@@ -411,6 +411,21 @@ class ScreenshotTest {
         c.floorVersion++
         c.x = 5.6f; c.z = -4f
     }
+    @Test fun hfFt8() = shot("X6_hf_ft8", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Hf))) { vm ->
+        val slot = System.currentTimeMillis() / 15_000 * 15_000 - 15_000
+        fun l(t: String, snr: Int, f: Float, dt: Float, back: Int = 0) =
+            com.allnetworktools.ui.pages.sdr.HfLine(slot - back * 15_000L, ft8 = com.allnetworktools.data.sdr.Ft8Decode(t, f, dt, snr))
+        vm.tools.hf.addForTest(listOf(
+            l("CQ F4ABC JN18", -7, 955f, 0.1f), l("K1ABC F4XYZ -12", -16, 1338f, 0.3f), l("CQ DX 9A1A JN75", 4, 1708f, 0.2f),
+            l("EA9ACD HA5LGO R-13", -5, 1292f, 0.5f), l("JA1FWS OK2BV JN89", -3, 1771f, 1.4f), l("LY2EW DL1KDA RR73", -1, 1824f, 0.4f),
+            l("CQ HB9CUZ JN47", 12, 2124f, 0.3f, 1), l("SA5QED IQ5PJ 73", 9, 892f, 0.3f, 1),
+        ))
+    }
+    @Test fun hfWsprIdle() = shot("X6b_hf_wspr_idle", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.Hf))) { vm ->
+        Scenario.sdrDevice.value = com.allnetworktools.data.sdr.SdrDevice("Blog V4", null, com.allnetworktools.data.sdr.SdrKind.RtlSdr)
+        val w = com.allnetworktools.data.sdr.HfBands.WSPR.first { it.name == "2 m" }
+        vm.tools.hf.choose(com.allnetworktools.data.sdr.HfMode.Wspr, w, null)
+    }
     @Test fun nfcTransport() = shot("X5_nfc_transport", nav = NavState(Network.Nfc, Page.ToolPage(Tool.NfcTransport))) { vm ->
         val d = java.time.LocalDate.now()
         vm.tools.nfc.setTransportForTest(

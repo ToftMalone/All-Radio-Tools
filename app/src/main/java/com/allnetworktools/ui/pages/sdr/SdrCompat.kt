@@ -25,6 +25,7 @@ private val NEEDS: Map<Tool, SdrNeed> = mapOf(
     Tool.AntPlus to SdrNeed(4_000_000, 2455.0 to 2459.0),
     Tool.Zigbee to SdrNeed(4_000_000, 2405.0 to 2480.0),
     Tool.Sstv to SdrNeed(2_000_000, 144.0 to 146.0),
+    Tool.Hf to SdrNeed(2_400_000, 7.0 to 7.1, 14.0 to 14.1, 28.0 to 28.2, 50.2 to 50.4, 144.1 to 144.5),
     Tool.Zwave to SdrNeed(2_000_000, 868.0 to 870.0),
     Tool.Sarsat to SdrNeed(2_000_000, 406.0 to 406.1),
     Tool.LoraAprs to SdrNeed(2_000_000, 433.0 to 435.0),

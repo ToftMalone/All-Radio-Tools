@@ -3525,4 +3525,28 @@
     </plurals>
     <string name="transport_book">"Carnet de tickets"</string>
     <string name="transport_special">"incident enregistré"</string>
+    <string name="hf_entry">"Modes numériques radioamateurs en HF, 6 m et 2 m, comme WSJT-X"</string>
+    <string name="hf_dial">"fréquence %1$s MHz USB"</string>
+    <string name="hf_decoding">"décodage…"</string>
+    <string name="hf_next">"prochain décodage dans %1$d s"</string>
+    <string name="hf_slots_ft8">"décodé toutes les 15 s"</string>
+    <string name="hf_slots_wspr">"décodé toutes les 2 min"</string>
+    <string name="hf_listening">"À l\'écoute · %1$s dB"</string>
+    <string name="hf_out_of_reach">"Cette radio commence à %1$s : choisissez 6 m ou 2 m, ou ajoutez un convertisseur dans les réglages SDR."</string>
+    <string name="hf_none">"Rien de décodé pour l\'instant"</string>
+    <string name="hf_none_ft8">"Le FT8 est décodé à la fin de chaque créneau de 15 secondes. Une bande active montre des dizaines de stations par minute."</string>
+    <string name="hf_none_wspr">"Les balises WSPR émettent pendant presque deux minutes à chaque minute paire : les premiers spots arrivent après un créneau complet."</string>
+    <string name="hf_how">"La radio est réglée sur la fréquence d\'appel en USB, comme dans WSJT-X, et le téléphone décode chaque créneau sur son horloge UTC : gardez l\'heure du téléphone synchronisée. FT8 : 8-FSK, LDPC (174, 91) et CRC de 14 bits, la limite est vers -20 dB. WSPR : 4-FSK à 1,46 Hz, code convolutif K = 32, jusque vers -28 dB. Le RTL-SDR atteint 6 m et 2 m ; les bandes HF demandent un HackRF, un Airspy HF+ ou un convertisseur. Rien n\'est émis."</string>
+    <plurals name="p_hf_messages">
+        <item quantity="one">"%1$d message"</item>
+        <item quantity="other">"%1$d messages"</item>
+    </plurals>
+    <plurals name="p_hf_cq">
+        <item quantity="one">"%1$d appel CQ"</item>
+        <item quantity="other">"%1$d appels CQ"</item>
+    </plurals>
+    <plurals name="p_hf_spots">
+        <item quantity="one">"%1$d spot"</item>
+        <item quantity="other">"%1$d spots"</item>
+    </plurals>
 </resources>

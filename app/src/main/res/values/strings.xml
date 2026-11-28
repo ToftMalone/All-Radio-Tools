@@ -3450,4 +3450,28 @@
     </plurals>
     <string name="transport_book">"Ticket book"</string>
     <string name="transport_special">"incident recorded"</string>
+    <string name="hf_entry">"Amateur digital modes on HF, 6 m and 2 m, like WSJT-X"</string>
+    <string name="hf_dial">"dial %1$s MHz USB"</string>
+    <string name="hf_decoding">"decoding…"</string>
+    <string name="hf_next">"next decode in %1$d s"</string>
+    <string name="hf_slots_ft8">"decoded every 15 s"</string>
+    <string name="hf_slots_wspr">"decoded every 2 min"</string>
+    <string name="hf_listening">"Listening · %1$s dB"</string>
+    <string name="hf_out_of_reach">"This radio starts at %1$s: choose 6 m or 2 m, or add an upconverter in the SDR settings."</string>
+    <string name="hf_none">"Nothing decoded yet"</string>
+    <string name="hf_none_ft8">"FT8 is decoded at the end of each 15-second slot. A busy band shows dozens of stations a minute."</string>
+    <string name="hf_none_wspr">"WSPR beacons send for almost two minutes from each even minute: the first spots come after one full slot."</string>
+    <string name="hf_how">"The radio is tuned to the dial frequency in USB, as in WSJT-X, and the phone decodes each slot on its UTC clock: keep the phone\'s time synchronised. FT8: 8-FSK, LDPC (174, 91) and a 14-bit CRC, -20 dB is about the limit. WSPR: 4-FSK at 1.46 Hz, a K = 32 convolutional code, down to about -28 dB. The RTL-SDR reaches 6 m and 2 m; HF bands need a HackRF, an Airspy HF+ or an upconverter. Nothing is transmitted."</string>
+    <plurals name="p_hf_messages">
+        <item quantity="one">"%1$d message"</item>
+        <item quantity="other">"%1$d messages"</item>
+    </plurals>
+    <plurals name="p_hf_cq">
+        <item quantity="one">"%1$d calling CQ"</item>
+        <item quantity="other">"%1$d calling CQ"</item>
+    </plurals>
+    <plurals name="p_hf_spots">
+        <item quantity="one">"%1$d spot"</item>
+        <item quantity="other">"%1$d spots"</item>
+    </plurals>
 </resources>

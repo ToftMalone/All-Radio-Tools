@@ -323,6 +323,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
             Tool.AntPlus -> com.allnetworktools.ui.pages.sdr.AntTool(vm)
             Tool.Zigbee -> com.allnetworktools.ui.pages.sdr.ZigbeeTool(vm)
             Tool.Sstv -> com.allnetworktools.ui.pages.sdr.SstvTool(vm)
+            Tool.Hf -> com.allnetworktools.ui.pages.sdr.HfTool(vm)
             Tool.Zwave -> com.allnetworktools.ui.pages.sdr.ZwaveTool(vm)
             Tool.Sarsat -> com.allnetworktools.ui.pages.sdr.SarsatTool(vm)
             Tool.LoraAprs -> com.allnetworktools.ui.pages.sdr.LoraAprsTool(vm)
