@@ -411,6 +411,24 @@ class ScreenshotTest {
         c.floorVersion++
         c.x = 5.6f; c.z = -4f
     }
+    @Test fun nfcTransport() = shot("X5_nfc_transport", nav = NavState(Network.Nfc, Page.ToolPage(Tool.NfcTransport))) { vm ->
+        val d = java.time.LocalDate.now()
+        vm.tools.nfc.setTransportForTest(
+            com.allnetworktools.data.nfc.TransportCard(
+                com.allnetworktools.data.nfc.Calypso.NAVIGO, "Navigo", "Île-de-France", true, "123456789", d.plusYears(4), true, 0,
+                listOf(
+                    com.allnetworktools.data.nfc.TransportContract(1, 0, "Navigo Mois", d.withDayOfMonth(1), d.withDayOfMonth(d.lengthOfMonth()), null, 8640, null, null, "1–5", 1),
+                    com.allnetworktools.data.nfc.TransportContract(2, 0x200, null, null, d.plusYears(1), null, null, 7, 10, null, null),
+                ),
+                listOf(
+                    com.allnetworktools.data.nfc.TransportEvent(d.atTime(18, 5).minusDays(1), com.allnetworktools.data.nfc.TransportMode.Bus, com.allnetworktools.data.nfc.TransportEventKind.TransferEntry, 91, "4321", null, 2),
+                    com.allnetworktools.data.nfc.TransportEvent(d.atTime(8, 41).minusDays(1), com.allnetworktools.data.nfc.TransportMode.Metro, com.allnetworktools.data.nfc.TransportEventKind.Entry, 14, "6/3", null, 1),
+                    com.allnetworktools.data.nfc.TransportEvent(d.atTime(8, 12).minusDays(2), com.allnetworktools.data.nfc.TransportMode.Train, com.allnetworktools.data.nfc.TransportEventKind.Exit, null, "21/9", null, 1, special = true),
+                ),
+            ),
+        )
+    }
+    @Test fun nfcTransportIdle() = shot("X5b_nfc_transport_idle", dark = true, nav = NavState(Network.Nfc, Page.ToolPage(Tool.NfcTransport)))
     @Test fun cellCoverageIdle() = shot("X4b_cell_coverage_idle", nav = NavState(Network.Cellular, Page.ToolPage(Tool.CellCoverage))) { vm ->
         vm.tools.cellCoverage.support = com.allnetworktools.ui.pages.wifi.ArSupport(com.google.ar.core.ArCoreApk.Availability.UNSUPPORTED_DEVICE_NOT_CAPABLE, tofCamera = false)
     }

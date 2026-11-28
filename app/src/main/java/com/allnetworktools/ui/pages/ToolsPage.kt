@@ -208,6 +208,7 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
             S(R.string.analysis),
             listOf(
                 ToolEntry(Tool.NfcBank, S(R.string.nfc_bank), S(R.string.nfc_bank_sub)),
+                ToolEntry(Tool.NfcTransport, S(R.string.transport_title), S(R.string.transport_entry)),
                 ToolEntry(Tool.NfcDump, S(R.string.nfc_memory), S(R.string.nfc_memory_sub)),
                 ToolEntry(Tool.NfcAntenna, S(R.string.nfc_antenna), S(R.string.nfc_antenna_sub)),
             ),

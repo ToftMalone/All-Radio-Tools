@@ -558,6 +558,143 @@ private fun CardFace(card: EmvCard) {
     }
 }
 
+// ---- transport card -------------------------------------------------------------------------
+
+@Composable
+fun NfcTransportTool(vm: MainViewModel) {
+    val c = vm.tools.nfc
+    Listen(c, NfcMode.Transport)
+    PageColumn {
+        val t = c.transport
+        if (t == null) {
+            HoldTag(S(R.string.nfc_hold_card), S(R.string.transport_hold), c.working)
+            if (c.transportFailed) Text(S(R.string.transport_failed), style = rf(14, 20), color = AntTheme.net.poor)
+            Text(S(R.string.transport_info), style = rf(13, 18), color = cs.onSurfaceVariant)
+            return@PageColumn
+        }
+        val today = remember { java.time.LocalDate.now() }
+        val fmt = remember { java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM) }
+        HeroCard {
+            Text(t.networkName ?: S(R.string.transport_calypso), style = gs(28, 34, 500))
+            Text(
+                listOfNotNull(t.region, if (t.intercode) "Intercode" else "Calypso", t.networkHex.takeIf { t.networkName == null }).joinToString(" · "),
+                style = rf(14, 20),
+            )
+            val active = t.contracts.count { it.validOn(today) == true }
+            Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                HeroChip(
+                    if (active > 0) P(R.plurals.p_transport_valid, active, active) else S(R.string.transport_no_valid),
+                    if (active > 0) AntTheme.net.good else AntTheme.net.fair,
+                )
+                if (t.personalised) HeroChip(S(R.string.transport_personal), cs.onSurfaceVariant)
+            }
+        }
+        InfoList(S(R.string.nfc_card_info)) {
+            t.serial?.let { InfoRow(S(R.string.transport_number), it) }
+            t.validUntil?.let { InfoRow(S(R.string.transport_card_valid), fmt.format(it)) }
+            InfoRow(S(R.string.transport_kind), if (t.personalised) S(R.string.transport_personal) else S(R.string.transport_anonymous))
+            InfoRow(S(R.string.nfc_card_network), t.networkHex)
+        }
+        if (!t.intercode) {
+            Text(S(R.string.transport_not_intercode), style = rf(14, 20), color = cs.onSurfaceVariant)
+            return@PageColumn
+        }
+        SectionTitle(S(R.string.transport_contracts))
+        if (t.contracts.isEmpty()) Text(S(R.string.transport_no_contract), style = rf(14, 20), color = cs.onSurfaceVariant)
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            t.contracts.forEachIndexed { i, k ->
+                val valid = k.validOn(today)
+                Column(Modifier.fillMaxWidth().clip(groupShape(i, t.contracts.size)).background(cs.surfaceContainerLow).padding(14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(k.name ?: if (k.journeysTotal != null) S(R.string.transport_book) else S(R.string.transport_tariff, k.tariff), Modifier.weight(1f), style = rf(15, 20, 600))
+                        if (valid != null) Text(
+                            if (valid) S(R.string.transport_valid) else S(R.string.transport_expired),
+                            style = rf(12, 16, 700), color = if (valid) AntTheme.net.good else cs.onSurfaceVariant,
+                        )
+                    }
+                    val period = when {
+                        k.start != null && k.end != null -> S(R.string.transport_from_to, fmt.format(k.start), fmt.format(k.end))
+                        k.end != null -> S(R.string.transport_until, fmt.format(k.end))
+                        else -> null
+                    }
+                    val details = listOfNotNull(
+                        period,
+                        k.zones?.let { S(R.string.transport_zones, it) },
+                        k.journeysLeft?.let { left -> k.journeysTotal?.let { P(R.plurals.p_transport_trips_left, left, left, it) } ?: P(R.plurals.p_transport_trips, left, left) },
+                        k.price?.let { "%.2f €".format(Locale.getDefault(), it / 100.0) },
+                    )
+                    if (details.isNotEmpty()) Text(details.joinToString(" · "), Modifier.padding(top = 2.dp), style = rf(13, 18), color = cs.onSurfaceVariant)
+                    if (k.journeysLeft != null && (k.journeysTotal ?: 0) > 0) {
+                        LevelBar(k.journeysLeft.toFloat() / k.journeysTotal!!, AntTheme.accent.accent, Modifier.padding(top = 8.dp))
+                    }
+                }
+            }
+        }
+        SectionTitle(S(R.string.transport_trips))
+        if (t.events.isEmpty()) Text(S(R.string.transport_no_trip), style = rf(14, 20), color = cs.onSurfaceVariant)
+        val timeFmt = remember { java.time.format.DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM, java.time.format.FormatStyle.SHORT) }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            t.events.forEachIndexed { i, e ->
+                Row(
+                    Modifier.fillMaxWidth().clip(groupShape(i, t.events.size)).background(cs.surfaceContainerLow).padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Box(Modifier.size(36.dp).clip(CircleShape).background(if (e.special) AntTheme.net.poor.copy(alpha = 0.18f) else AntTheme.accent.container), contentAlignment = Alignment.Center) {
+                        Symbol(modeIcon(e.mode), size = 20.dp, tint = if (e.special) AntTheme.net.poor else AntTheme.accent.onContainer)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            listOfNotNull(modeLabel(e.mode), e.line?.let { S(R.string.transport_line, it) }).joinToString(" · ").ifEmpty { kindLabel(e.kind) },
+                            style = rf(15, 20, 600),
+                        )
+                        Text(
+                            listOfNotNull(e.at?.let(timeFmt::format), kindLabel(e.kind).takeIf { e.mode != null }, e.location?.let { S(R.string.transport_stop, it) }, S(R.string.transport_special).takeIf { e.special }).joinToString(" · "),
+                            style = rf(12, 16), color = if (e.special) AntTheme.net.poor else cs.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+        Text(S(R.string.transport_privacy), style = rf(13, 18), color = cs.onSurfaceVariant)
+    }
+}
+
+private fun modeIcon(m: com.allnetworktools.data.nfc.TransportMode?) = when (m) {
+    com.allnetworktools.data.nfc.TransportMode.Bus, com.allnetworktools.data.nfc.TransportMode.Coach -> Sym.DirectionsBus
+    com.allnetworktools.data.nfc.TransportMode.Metro -> Sym.Subway
+    com.allnetworktools.data.nfc.TransportMode.Tram -> Sym.Tram
+    com.allnetworktools.data.nfc.TransportMode.Train -> Sym.Train
+    com.allnetworktools.data.nfc.TransportMode.Ferry -> Sym.Boat
+    com.allnetworktools.data.nfc.TransportMode.Parking -> Sym.LocalParking
+    com.allnetworktools.data.nfc.TransportMode.Taxi -> Sym.LocalTaxi
+    com.allnetworktools.data.nfc.TransportMode.TopUp -> Sym.CreditCard
+    else -> Sym.Nfc
+}
+
+private fun modeLabel(m: com.allnetworktools.data.nfc.TransportMode?) = when (m) {
+    com.allnetworktools.data.nfc.TransportMode.Bus -> S(R.string.transport_bus)
+    com.allnetworktools.data.nfc.TransportMode.Coach -> S(R.string.transport_coach)
+    com.allnetworktools.data.nfc.TransportMode.Metro -> S(R.string.transport_metro)
+    com.allnetworktools.data.nfc.TransportMode.Tram -> S(R.string.transport_tram)
+    com.allnetworktools.data.nfc.TransportMode.Train -> S(R.string.transport_train)
+    com.allnetworktools.data.nfc.TransportMode.Ferry -> S(R.string.transport_ferry)
+    com.allnetworktools.data.nfc.TransportMode.Parking -> S(R.string.transport_parking)
+    com.allnetworktools.data.nfc.TransportMode.Taxi -> S(R.string.transport_taxi)
+    com.allnetworktools.data.nfc.TransportMode.TopUp -> S(R.string.transport_top_up)
+    com.allnetworktools.data.nfc.TransportMode.Other, null -> null
+}
+
+private fun kindLabel(k: com.allnetworktools.data.nfc.TransportEventKind) = when (k) {
+    com.allnetworktools.data.nfc.TransportEventKind.Entry -> S(R.string.transport_entry_event)
+    com.allnetworktools.data.nfc.TransportEventKind.Exit -> S(R.string.transport_exit_event)
+    com.allnetworktools.data.nfc.TransportEventKind.TransferEntry -> S(R.string.transport_transfer)
+    com.allnetworktools.data.nfc.TransportEventKind.TransferExit -> S(R.string.transport_exit_event)
+    com.allnetworktools.data.nfc.TransportEventKind.Inspection -> S(R.string.transport_inspection)
+    com.allnetworktools.data.nfc.TransportEventKind.TopUp -> S(R.string.transport_top_up)
+    com.allnetworktools.data.nfc.TransportEventKind.Cancelled -> S(R.string.transport_cancelled)
+    com.allnetworktools.data.nfc.TransportEventKind.Other -> S(R.string.transport_validation)
+}
+
 // ---- memory ---------------------------------------------------------------------------------
 
 @Composable

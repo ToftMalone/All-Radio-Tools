@@ -25,7 +25,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /** What the open NFC page does with the next tag. */
-enum class NfcMode { Read, Write, Copy, Erase, Lock, Bank, Dump, Antenna }
+enum class NfcMode { Read, Write, Copy, Erase, Lock, Bank, Transport, Dump, Antenna }
 
 /** Live figures of the antenna test while a tag is held. */
 data class AntennaStats(
@@ -78,6 +78,14 @@ class NfcController(private val context: Context, private val repo: NfcRepositor
         private set
     var cardFailed by mutableStateOf(false)
         private set
+
+    var transport by mutableStateOf<com.allnetworktools.data.nfc.TransportCard?>(null)
+        private set
+    var transportFailed by mutableStateOf(false)
+        private set
+
+    /** For screenshots. */
+    internal fun setTransportForTest(t: com.allnetworktools.data.nfc.TransportCard?) { transport = t; transportFailed = false }
 
     var dump by mutableStateOf<Dump?>(null)
         private set
@@ -155,6 +163,16 @@ class NfcController(private val context: Context, private val repo: NfcRepositor
                         }.getOrNull()
                     }
                     post { card = c; cardFailed = c == null }
+                }
+                NfcMode.Transport -> {
+                    val t = IsoDep.get(tag)?.let { d ->
+                        runCatching {
+                            d.connect()
+                            d.timeout = 3000
+                            try { com.allnetworktools.data.nfc.Calypso.read(Apdu { d.transceive(it) }) } finally { runCatching { d.close() } }
+                        }.getOrNull()
+                    }
+                    post { transport = t; transportFailed = t == null }
                 }
                 NfcMode.Dump -> {
                     val s = TagIo.scan(tag, System.currentTimeMillis())

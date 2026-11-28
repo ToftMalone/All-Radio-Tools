@@ -256,6 +256,13 @@ class FakeApp : AntApplication() {
     override val wifi by lazy { fakeWifi() }
     override val bluetooth by lazy { fakeBluetooth() }
     override val cell by lazy { fakeCell() }
+    /** A phone with NFC on (Robolectric has no adapter); no tag ever comes. */
+    override val nfc by lazy {
+        object : com.allnetworktools.data.nfc.NfcRepository(this) {
+            override val hasNfc = true
+            override val enabled: kotlinx.coroutines.flow.Flow<Boolean> = kotlinx.coroutines.flow.flowOf(true)
+        }
+    }
     override val gnss by lazy { fakeGnss() }
     override val tles by lazy {
         object : com.allnetworktools.data.orbit.TleRepository(null) {
