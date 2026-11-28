@@ -96,9 +96,11 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
                 ToolEntry(Tool.Tracker, S(R.string.hot_cold), S(R.string.find_a_device)),
                 ToolEntry(Tool.Earbuds, S(R.string.earbuds_battery), S(R.string.airpods_and_beats_left_right_case)),
                 ToolEntry(Tool.Beacons, S(R.string.beacons), "iBeacon, Eddystone, AltBeacon"),
+                ToolEntry(Tool.BleSensors, S(R.string.sensors_title), S(R.string.sensors_entry)),
+                ToolEntry(Tool.Auracast, "Auracast", S(R.string.auracast_entry)),
             ),
         ),
-        ToolGroup(S(R.string.security_2), listOf(ToolEntry(Tool.UnknownTrackers, S(R.string.unknown_trackers), S(R.string.airtag_smarttag_tile_following_you)), ToolEntry(Tool.BleSpam, S(R.string.blespam_title), S(R.string.blespam_subtitle)), ToolEntry(Tool.Glasses, S(R.string.glasses_title), S(R.string.glasses_subtitle)))),
+        ToolGroup(S(R.string.security_2), listOf(ToolEntry(Tool.UnknownTrackers, S(R.string.unknown_trackers), S(R.string.airtag_smarttag_tile_following_you)), ToolEntry(Tool.BleSpam, S(R.string.blespam_title), S(R.string.blespam_subtitle)), ToolEntry(Tool.Glasses, S(R.string.glasses_title), S(R.string.glasses_subtitle)), ToolEntry(Tool.Skimmers, S(R.string.skimmer_title), S(R.string.skimmer_entry)))),
     )
     Network.Cellular -> listOf(
         ToolGroup(

@@ -3338,4 +3338,53 @@
     <string name="spectrum_move_left">"Move left"</string>
     <string name="spectrum_move_right">"Move right"</string>
     <string name="spectrum_move_switch">"Switch between coarse and fine moves"</string>
+    <string name="sensors_title">"BLE sensors"</string>
+    <string name="sensors_entry">"Xiaomi, Ruuvi, Govee, SwitchBot thermometers"</string>
+    <string name="sensors_subtitle">"Thermometers and weather sensors that broadcast their readings, read without connecting."</string>
+    <string name="sensors_none">"No sensor yet"</string>
+    <string name="sensors_none_body">"Sensors send their readings every few seconds. Bring the phone within a few metres."</string>
+    <string name="sensors_battery">"battery %1$d %%"</string>
+    <string name="sensors_encrypted">"Encrypted readings: the sensor\'s key is needed to read them."</string>
+    <string name="sensors_info">"Formats read: pvvx and ATC firmware on Xiaomi thermometers, BTHome, Xiaomi MiBeacon (unencrypted), RuuviTag, Govee, SwitchBot, Qingping and Inkbird."</string>
+    <string name="skimmer_title">"Skimmer detector"</string>
+    <string name="skimmer_entry">"Bluetooth modules hidden in pumps and cash machines"</string>
+    <string name="skimmer_checked">"%1$d Bluetooth devices checked around you"</string>
+    <string name="skimmer_high_chip">"Likely skimmer module nearby"</string>
+    <string name="skimmer_searching">"Searching Classic and BLE devices"</string>
+    <string name="skimmer_none">"No suspect module"</string>
+    <string name="skimmer_none_body">"No Bluetooth serial module around. Stand close to the pump or cash machine for 30 seconds."</string>
+    <string name="skimmer_no_name">"No name"</string>
+    <string name="skimmer_reason_name">"serial module name"</string>
+    <string name="skimmer_reason_maker">"module maker\'s address"</string>
+    <string name="skimmer_reason_class">"no device type"</string>
+    <string name="skimmer_reason_ble">"BLE serial module"</string>
+    <string name="skimmer_risk_high">"High"</string>
+    <string name="skimmer_risk_medium">"Medium"</string>
+    <string name="skimmer_risk_low">"Low"</string>
+    <string name="skimmer_info">"Card skimmers send stolen card data through cheap Bluetooth serial modules (HC-05, HC-06, RN-42…) that keep their factory name. These modules are also in hobby and industrial gear: one near a pump or a cash machine is what should worry you. If in doubt, pay elsewhere and tell the staff."</string>
+    <string name="auracast_entry">"Bluetooth audio broadcasts nearby"</string>
+    <string name="auracast_subtitle">"LE Audio broadcasts: TVs, airports, gyms, conference rooms."</string>
+    <string name="auracast_none">"No broadcast yet"</string>
+    <string name="auracast_none_body">"No Auracast source around. They are still rare: newer TVs, some airports and venues."</string>
+    <string name="auracast_unnamed">"Broadcast %1$s"</string>
+    <string name="auracast_high">"high quality"</string>
+    <string name="auracast_standard">"standard quality"</string>
+    <string name="auracast_password">"password"</string>
+    <string name="auracast_open">"open"</string>
+    <string name="auracast_info">"To listen, pair LE Audio earbuds or hearing aids and pick the broadcast in Android\'s Bluetooth settings (Auracast). A broadcast with a password asks for it then."</string>
+    <plurals name="p_sensors_heard">
+        <item quantity="one">"sensor"</item>
+        <item quantity="other">"sensors"</item>
+    </plurals>
+    <plurals name="p_skimmer_suspects">
+        <item quantity="one">"suspect"</item>
+        <item quantity="other">"suspects"</item>
+    </plurals>
+    <plurals name="p_auracast_heard">
+        <item quantity="one">"broadcast"</item>
+        <item quantity="other">"broadcasts"</item>
+    </plurals>
+    <string name="sensors_dew">"dew point"</string>
+    <string name="sensors_moisture">"soil moisture"</string>
+    <string name="sensors_acceleration">"motion"</string>
 </resources>

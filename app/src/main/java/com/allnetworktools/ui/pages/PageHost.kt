@@ -381,7 +381,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
                     onLocate = { actions.request(PermGroup.Location) },
                 )
             }
-            Tool.Gatt, Tool.Paired, Tool.Tracker, Tool.UnknownTrackers, Tool.TrackerDetail, Tool.Beacons, Tool.Earbuds, Tool.BleSpam, Tool.Glasses -> BtToolRoute(vm, page)
+            Tool.Gatt, Tool.Paired, Tool.Tracker, Tool.UnknownTrackers, Tool.TrackerDetail, Tool.Beacons, Tool.Earbuds, Tool.BleSpam, Tool.Glasses, Tool.BleSensors, Tool.Skimmers, Tool.Auracast -> BtToolRoute(vm, page)
             Tool.CellDetail -> CellDetailTool(vm.cell.collectAsStateWithLifecycle().value.state, page.arg) {
                 vm.navigate { it.copy(page = Page.ToolPage(Tool.Neighbors)) }
             }
@@ -508,6 +508,9 @@ private fun BtToolRoute(vm: MainViewModel, page: Page.ToolPage) {
             )
         }
         Tool.Beacons -> com.allnetworktools.ui.pages.bt.BeaconsTool(ble)
+        Tool.BleSensors -> com.allnetworktools.ui.pages.bt.SensorsTool(ble)
+        Tool.Skimmers -> com.allnetworktools.ui.pages.bt.SkimmerTool(vm.tools.skimmers, ble)
+        Tool.Auracast -> com.allnetworktools.ui.pages.bt.AuracastTool(ble)
         Tool.BleSpam -> {
             val guard by com.allnetworktools.data.BleSpamGuard.running.collectAsStateWithLifecycle()
             val perms by vm.permissions.collectAsStateWithLifecycle()

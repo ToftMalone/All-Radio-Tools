@@ -44,6 +44,8 @@ object Scenario {
     var gnssDenied = false
     var throttled = false
     var bleEmpty = false
+    /** Adds BLE sensors, a serial module and an Auracast source to the BLE devices (for those tools' screenshots). */
+    var bleExtras = false
     var evilTwin = false
     /** Connected to Wi-Fi: the Internet tools of the Wi-Fi network are usable. */
     var onWifi = true
@@ -121,6 +123,18 @@ private fun Context.fakeWifi() = object : WifiRepository(this@fakeWifi) {
 private fun fakeBle(addr: String, name: String?, rssi: Int, hex: String, connectable: Boolean = true) =
     BleDevice.from(addr, name, rssi, null, connectable, 0, Ad.parseHex(hex))
 
+private val auracastName = "Salle Pleyel".toByteArray().joinToString("") { "%02X".format(it) }
+private val auracastProgram = "Concert".toByteArray().joinToString("") { "%02X".format(it) }
+private val bleExtraDevices = listOf(
+    fakeBle("CB:B8:33:4C:88:4F", "Ruuvi 884F", -58, "1BFF9904" + "0512FC5394C37C0004FFFC040CAC364200CDCBB8334C884F", connectable = false),
+    fakeBle("A4:C1:38:33:22:11", "ATC_332211", -63, "1216" + "1A18" + "112233C138A4" + "6608" + "D412" + "860B" + "55" + "07" + "04", connectable = false),
+    fakeBle("A4:C1:38:9E:4F:02", "GVH5075_4F02", -70, "08FF" + "88EC" + "0003365F64", connectable = false),
+    fakeBle("E2:10:5D:7A:0C:31", null, -74, "0916" + "3DFD" + "540064" + "05" + "96" + "2D", connectable = false),
+    fakeBle("98:D3:31:F5:2A:10", "HMSoft", -61, "020106"),
+    fakeBle("5C:22:A1:00:19:7E", null, -66, "0616" + "5218" + "563412" + "%02X".format(1 + auracastName.length / 2) + "30" + auracastName +
+        "%02X".format(5 + 2 + auracastProgram.length / 2 + 5) + "16" + "5618" + "06" + "%02X".format(2 + auracastProgram.length / 2 + 5) +
+        "%02X".format(1 + auracastProgram.length / 2) + "03" + auracastProgram + "0404667261", connectable = false),
+)
 private val bleDevices = listOf(
     fakeBle("F4:0E:11:A2:3C:9B", "Pixel Buds Pro 2", -48, "02010606162CFECD8256"),
     fakeBle("D3:11:6C:0A:52:9E", null, -52, "1EFF4C000719010E202B8F" + "00".repeat(20)),
@@ -155,7 +169,7 @@ private fun Context.fakeBluetooth() = object : BluetoothRepository(this@fakeBlue
     )
 
     override fun bleScan(lowPower: Boolean, staleMs: Long, filters: List<android.bluetooth.le.ScanFilter>?): Flow<List<BleDevice>> =
-        flowOf(if (Scenario.bleEmpty) emptyList() else bleDevices).onStart { Scenario.bleStarted = true }
+        flowOf(if (Scenario.bleEmpty) emptyList() else if (Scenario.bleExtras) bleExtraDevices + bleDevices else bleDevices).onStart { Scenario.bleStarted = true }
 }
 
 private fun cell(tech: RadioTech, band: String, pci: Int, label: String, arfcn: Int, level: Int, registered: Boolean = false) = CellMeasure(

@@ -3413,4 +3413,53 @@
     <string name="spectrum_move_left">"Aller à gauche"</string>
     <string name="spectrum_move_right">"Aller à droite"</string>
     <string name="spectrum_move_switch">"Basculer entre déplacement grossier et fin"</string>
+    <string name="sensors_title">"Capteurs BLE"</string>
+    <string name="sensors_entry">"Thermomètres Xiaomi, Ruuvi, Govee, SwitchBot"</string>
+    <string name="sensors_subtitle">"Thermomètres et capteurs météo qui diffusent leurs mesures, lus sans connexion."</string>
+    <string name="sensors_none">"Aucun capteur pour l\'instant"</string>
+    <string name="sensors_none_body">"Les capteurs envoient leurs mesures toutes les quelques secondes. Rapprochez le téléphone à quelques mètres."</string>
+    <string name="sensors_battery">"batterie %1$d %%"</string>
+    <string name="sensors_encrypted">"Mesures chiffrées : la clé du capteur est nécessaire pour les lire."</string>
+    <string name="sensors_info">"Formats lus : firmwares pvvx et ATC des thermomètres Xiaomi, BTHome, Xiaomi MiBeacon (non chiffré), RuuviTag, Govee, SwitchBot, Qingping et Inkbird."</string>
+    <string name="skimmer_title">"Détecteur de skimmers"</string>
+    <string name="skimmer_entry">"Modules Bluetooth cachés dans les pompes et distributeurs"</string>
+    <string name="skimmer_checked">"%1$d appareils Bluetooth vérifiés autour de vous"</string>
+    <string name="skimmer_high_chip">"Module de skimmer probable à proximité"</string>
+    <string name="skimmer_searching">"Recherche des appareils Classic et BLE"</string>
+    <string name="skimmer_none">"Aucun module suspect"</string>
+    <string name="skimmer_none_body">"Aucun module série Bluetooth autour. Restez près de la pompe ou du distributeur pendant 30 secondes."</string>
+    <string name="skimmer_no_name">"Sans nom"</string>
+    <string name="skimmer_reason_name">"nom de module série"</string>
+    <string name="skimmer_reason_maker">"adresse d\'un fabricant de modules"</string>
+    <string name="skimmer_reason_class">"aucun type d\'appareil"</string>
+    <string name="skimmer_reason_ble">"module série BLE"</string>
+    <string name="skimmer_risk_high">"Élevé"</string>
+    <string name="skimmer_risk_medium">"Moyen"</string>
+    <string name="skimmer_risk_low">"Faible"</string>
+    <string name="skimmer_info">"Les skimmers envoient les données de cartes volées par des modules Bluetooth série bon marché (HC-05, HC-06, RN-42…) qui gardent leur nom d\'usine. Ces modules équipent aussi du matériel amateur et industriel : c\'est leur présence près d\'une pompe ou d\'un distributeur qui doit alerter. En cas de doute, payez ailleurs et prévenez le personnel."</string>
+    <string name="auracast_entry">"Diffusions audio Bluetooth à proximité"</string>
+    <string name="auracast_subtitle">"Diffusions LE Audio : TV, aéroports, salles de sport, salles de conférence."</string>
+    <string name="auracast_none">"Aucune diffusion pour l\'instant"</string>
+    <string name="auracast_none_body">"Aucune source Auracast autour. Elles sont encore rares : TV récentes, certains aéroports et lieux publics."</string>
+    <string name="auracast_unnamed">"Diffusion %1$s"</string>
+    <string name="auracast_high">"haute qualité"</string>
+    <string name="auracast_standard">"qualité standard"</string>
+    <string name="auracast_password">"mot de passe"</string>
+    <string name="auracast_open">"ouverte"</string>
+    <string name="auracast_info">"Pour écouter, associez des écouteurs ou appareils auditifs LE Audio et choisissez la diffusion dans les réglages Bluetooth d\'Android (Auracast). Une diffusion protégée demande alors son mot de passe."</string>
+    <plurals name="p_sensors_heard">
+        <item quantity="one">"capteur"</item>
+        <item quantity="other">"capteurs"</item>
+    </plurals>
+    <plurals name="p_skimmer_suspects">
+        <item quantity="one">"suspect"</item>
+        <item quantity="other">"suspects"</item>
+    </plurals>
+    <plurals name="p_auracast_heard">
+        <item quantity="one">"diffusion"</item>
+        <item quantity="other">"diffusions"</item>
+    </plurals>
+    <string name="sensors_dew">"point de rosée"</string>
+    <string name="sensors_moisture">"humidité du sol"</string>
+    <string name="sensors_acceleration">"mouvement"</string>
 </resources>

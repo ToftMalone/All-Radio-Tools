@@ -69,6 +69,7 @@ class ScreenshotTest {
         Scenario.gnssDenied = false
         Scenario.throttled = false
         Scenario.bleEmpty = false
+        Scenario.bleExtras = false
         Scenario.evilTwin = false
         Scenario.onWifi = true
         Scenario.wifiStarted = false
@@ -370,6 +371,18 @@ class ScreenshotTest {
         listOf("Système" to 18f, "Cloudflare" to 9f, "Google" to 14f, "Quad9" to 21f).forEach { (k, v) -> c.compare[k] = v }
         c.phase = Phase.Results
     }
+    private fun bt(t: Tool) = NavState(Network.Bluetooth, Page.ToolPage(t))
+    @Test fun bleSensors() { Scenario.bleExtras = true; shot("X1_ble_sensors", nav = bt(Tool.BleSensors)) }
+    @Test fun skimmers() {
+        Scenario.bleExtras = true
+        shot("X2_skimmers", nav = bt(Tool.Skimmers)) { vm ->
+            vm.tools.skimmers.setForTest(listOf(
+                com.allnetworktools.ui.pages.bt.ClassicDevice("98:D3:32:10:4E:7A", "HC-05", 0x1F00, -57, 0),
+                com.allnetworktools.ui.pages.bt.ClassicDevice("40:4E:36:12:9A:01", "Galaxy S24", 0x5A020C, -64, 0),
+            ))
+        }
+    }
+    @Test fun auracast() { Scenario.bleExtras = true; shot("X3_auracast", dark = true, nav = bt(Tool.Auracast)) }
     @Test fun dnsSlowAdvice() = shot("70b_dns_slow_advice", nav = tool(Tool.Dns)) { vm ->
         val c = vm.tools.dns
         c.host = "wikipedia.org"
