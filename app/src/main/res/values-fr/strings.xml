@@ -3549,4 +3549,38 @@
         <item quantity="one">"%1$d spot"</item>
         <item quantity="other">"%1$d spots"</item>
     </plurals>
+    <string name="hunt_title">"Chasse aux émetteurs"</string>
+    <string name="hunt_entry">"Balaye jusqu\'à 6 GHz et signale les nouvelles porteuses (micros, traceurs)"</string>
+    <string name="hunt_all">"Tout (1 MHz – 6 GHz)"</string>
+    <string name="hunt_vhf_uhf">"30 MHz – 1 GHz"</string>
+    <string name="hunt_bugs">"Micros 380–470 MHz"</string>
+    <string name="hunt_cellular">"Mobile 0,7–2,7 GHz"</string>
+    <string name="hunt_wifi">"2,4 GHz"</string>
+    <string name="hunt_58">"Vidéo 5,8 GHz"</string>
+    <string name="hunt_out_of_reach">"Cette radio n\'atteint pas cette plage."</string>
+    <string name="hunt_learning">"Apprentissage de la bande · %1$d/%2$d"</string>
+    <string name="hunt_quiet">"Rien de nouveau sur les ondes"</string>
+    <string name="hunt_sweep_time">"%1$s s par balayage"</string>
+    <string name="hunt_alert">"Nouvel émetteur à l\'antenne"</string>
+    <string name="hunt_sweeping">"Balayage en cours"</string>
+    <string name="hunt_start">"Lancer la chasse"</string>
+    <string name="hunt_learning_title">"Apprentissage de ce qui émet"</string>
+    <string name="hunt_learning_body">"Les trois premiers balayages enregistrent chaque émetteur déjà présent. Laissez la pièce suspecte au calme pendant ce temps, ou faites-le ailleurs."</string>
+    <string name="hunt_none">"Aucun nouvel émetteur"</string>
+    <string name="hunt_none_body">"Une porteuse qui apparaît et reste deux balayages s\'affichera ici. Déplacez-vous lentement : le niveau monte près d\'elle."</string>
+    <string name="hunt_found">"Nouveaux depuis l\'apprentissage"</string>
+    <string name="hunt_rise">"%1$s dB"</string>
+    <string name="hunt_since">"depuis %1$s"</string>
+    <string name="hunt_gone">"éteint"</string>
+    <string name="hunt_on_air">"à l\'antenne"</string>
+    <string name="hunt_relearn">"Accepter ce qui émet maintenant"</string>
+    <string name="hunt_how">"La radio balaye la plage par pas de trois quarts de sa bande (20 MHz avec un HackRF, 2,4 MHz avec un RTL-SDR) et garde le niveau le plus fort de chaque tranche de 25 kHz. Les trois premiers balayages servent de référence ; ensuite une porteuse 10 dB au-dessus, et 12 dB au-dessus du bruit, sur deux balayages de suite, est nouvelle. Les rafales courtes (une télécommande, un paquet de téléphone) ne sont pas signalées. Touchez-en une pour l\'écouter. Rien n\'est enregistré."</string>
+    <plurals name="p_hunt_new">
+        <item quantity="one">"%1$d nouvel émetteur"</item>
+        <item quantity="other">"%1$d nouveaux émetteurs"</item>
+    </plurals>
+    <plurals name="p_hunt_sweeps">
+        <item quantity="one">"%1$d balayage"</item>
+        <item quantity="other">"%1$d balayages"</item>
+    </plurals>
 </resources>

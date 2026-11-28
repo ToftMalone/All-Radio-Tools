@@ -140,6 +140,7 @@ enum class Tool(
     Zigbee(Network.Sdr, { S(R.string.zigbee_title) }, Sym.Hub),
     Sstv(Network.Sdr, { "SSTV" }, Sym.PhotoCamera),
     Hf(Network.Sdr, { "FT8 / WSPR" }, Sym.Podcasts),
+    TxHunt(Network.Sdr, { S(R.string.hunt_title) }, Sym.Sensors),
     Zwave(Network.Sdr, { "Z-Wave" }, Sym.Lightbulb),
     Sarsat(Network.Sdr, { S(R.string.sarsat_title) }, Sym.Campaign),
     LoraAprs(Network.Sdr, { "LoRa APRS" }, Sym.Radio),

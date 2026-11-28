@@ -411,6 +411,14 @@ class ScreenshotTest {
         c.floorVersion++
         c.x = 5.6f; c.z = -4f
     }
+    @Test fun txHunt() = shot("X7_tx_hunt", nav = NavState(Network.Sdr, Page.ToolPage(Tool.TxHunt))) { vm ->
+        val now = System.currentTimeMillis()
+        vm.tools.hunt.setForTest(listOf(
+            com.allnetworktools.data.sdr.HuntEmitter(433_925_000L, -42f, -79f, now - 120_000, now, 6, false),
+            com.allnetworktools.data.sdr.HuntEmitter(1_204_000_000L, -55f, -81f, now - 600_000, now - 60_000, 3, true),
+        ), sweeps = 9, running = true, progress = 0.4f)
+    }
+    @Test fun txHuntIdle() = shot("X7b_tx_hunt_idle", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.TxHunt)))
     @Test fun hfFt8() = shot("X6_hf_ft8", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Hf))) { vm ->
         val slot = System.currentTimeMillis() / 15_000 * 15_000 - 15_000
         fun l(t: String, snr: Int, f: Float, dt: Float, back: Int = 0) =

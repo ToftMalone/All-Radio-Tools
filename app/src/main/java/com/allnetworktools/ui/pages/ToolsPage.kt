@@ -148,6 +148,7 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
         sdrGroup(
             R.string.sdr_cat_general, Sym.Headphones,
             ToolEntry(Tool.Listen, S(R.string.listen_title), S(R.string.listen_subtitle)),
+            ToolEntry(Tool.TxHunt, S(R.string.hunt_title), S(R.string.hunt_entry)),
         ),
         sdrGroup(
             R.string.aviation, Sym.Flight,
