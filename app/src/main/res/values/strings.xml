@@ -3508,4 +3508,44 @@
         <item quantity="one">"%1$d sweep"</item>
         <item quantity="other">"%1$d sweeps"</item>
     </plurals>
+    <string name="report_title">"Diagnostic report"</string>
+    <string name="report_entry">"Wi-Fi, mobile and security audit in one PDF"</string>
+    <string name="report_subtitle">"A PDF to hand to your installer, operator or landlord: every measure with a plain verdict."</string>
+    <string name="report_all_good">"Nothing to point out"</string>
+    <string name="report_wifi">"Wi-Fi connection"</string>
+    <string name="report_neighbours_toggle">"Networks around"</string>
+    <string name="report_neighbours">"Networks around (%1$d)"</string>
+    <string name="report_mobile">"Mobile network"</string>
+    <string name="report_audit">"Security audit"</string>
+    <string name="report_no_wifi">"Not connected to Wi-Fi when the report was made."</string>
+    <string name="report_no_cell">"No mobile service, or location and phone access not given."</string>
+    <string name="report_no_audit">"The security audit was not run."</string>
+    <string name="report_network">"Network"</string>
+    <string name="report_access_point">"Access point"</string>
+    <string name="report_signal">"Signal"</string>
+    <string name="report_channel">"Channel"</string>
+    <string name="report_same_channel">"Other networks on this channel"</string>
+    <string name="report_link_rate">"Link rate (down / up)"</string>
+    <string name="report_security">"Security"</string>
+    <string name="report_gateway">"Gateway"</string>
+    <string name="report_note_weak_wifi">"The Wi-Fi signal is weak here: video calls and streaming will stutter. Move the box, or add a mesh point or repeater between it and this room."</string>
+    <string name="report_note_fair_wifi">"The Wi-Fi signal is fair: enough for browsing, short for 4K or long video calls."</string>
+    <string name="report_note_crowded">"%1$d other networks share this channel: choose a quieter one in the box\'s settings."</string>
+    <string name="report_busiest">"Busiest channel: %1$d (%2$d networks)"</string>
+    <string name="report_operator">"Operator"</string>
+    <string name="report_technology">"Technology"</string>
+    <string name="report_band">"Band"</string>
+    <string name="report_cell_id">"Cell"</string>
+    <string name="report_neighbour_cells">"Neighbour cells heard"</string>
+    <string name="report_note_weak_cell">"The mobile signal is weak here: calls may drop indoors. Wi-Fi calling, or an operator\'s femtocell, help."</string>
+    <string name="report_score">"Score"</string>
+    <string name="report_run_audit">"Run the security audit first"</string>
+    <string name="report_audit_running">"Audit running…"</string>
+    <string name="report_save">"Save"</string>
+    <string name="report_share">"Share"</string>
+    <string name="report_footer">"Made by All Network Tools on the phone, with the measures of that moment and place. The app keeps no copy."</string>
+    <plurals name="p_report_issues">
+        <item quantity="one">"%1$d point to look at"</item>
+        <item quantity="other">"%1$d points to look at"</item>
+    </plurals>
 </resources>

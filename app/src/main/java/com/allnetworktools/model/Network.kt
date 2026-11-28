@@ -73,6 +73,7 @@ enum class Tool(
     WifiDirect(Network.Wifi, { "Wi-Fi Direct" }, Sym.WifiTethering),
     WifiAware(Network.Wifi, { "Wi-Fi Aware" }, Sym.Smartphone),
     Coverage(Network.Wifi, { S(R.string.coverage_map) }, Sym.GridOn),
+    Report(Network.Wifi, { S(R.string.report_title) }, Sym.Description),
     WifiRtt(Network.Wifi, { S(R.string.rtt_title) }, Sym.Straighten),
     Censor(Network.Wifi, { S(R.string.cen_title) }, Sym.Public),
 

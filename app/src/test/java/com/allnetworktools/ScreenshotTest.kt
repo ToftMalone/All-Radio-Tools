@@ -411,6 +411,12 @@ class ScreenshotTest {
         c.floorVersion++
         c.x = 5.6f; c.z = -4f
     }
+    @Test fun report() = shot("X8_report", nav = NavState(Network.Wifi, Page.ToolPage(Tool.Report))) { vm ->
+        vm.tools.audit.setForTest(listOf(
+            com.allnetworktools.data.SecCheck(com.allnetworktools.data.CheckLevel.Warn, "WPS", "Le WPS est actif sur la box."),
+            com.allnetworktools.data.SecCheck(com.allnetworktools.data.CheckLevel.Good, "WPA2", "Chiffrement correct."),
+        ), "Freebox-7A2C")
+    }
     @Test fun txHunt() = shot("X7_tx_hunt", nav = NavState(Network.Sdr, Page.ToolPage(Tool.TxHunt))) { vm ->
         val now = System.currentTimeMillis()
         vm.tools.hunt.setForTest(listOf(

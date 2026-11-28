@@ -3583,4 +3583,44 @@
         <item quantity="one">"%1$d balayage"</item>
         <item quantity="other">"%1$d balayages"</item>
     </plurals>
+    <string name="report_title">"Rapport de diagnostic"</string>
+    <string name="report_entry">"Wi-Fi, mobile et audit de sécurité en un PDF"</string>
+    <string name="report_subtitle">"Un PDF à remettre à votre installateur, opérateur ou propriétaire : chaque mesure avec un verdict clair."</string>
+    <string name="report_all_good">"Rien à signaler"</string>
+    <string name="report_wifi">"Connexion Wi-Fi"</string>
+    <string name="report_neighbours_toggle">"Réseaux alentour"</string>
+    <string name="report_neighbours">"Réseaux alentour (%1$d)"</string>
+    <string name="report_mobile">"Réseau mobile"</string>
+    <string name="report_audit">"Audit de sécurité"</string>
+    <string name="report_no_wifi">"Pas connecté au Wi-Fi au moment du rapport."</string>
+    <string name="report_no_cell">"Pas de service mobile, ou accès localisation et téléphone non accordés."</string>
+    <string name="report_no_audit">"L\'audit de sécurité n\'a pas été lancé."</string>
+    <string name="report_network">"Réseau"</string>
+    <string name="report_access_point">"Point d\'accès"</string>
+    <string name="report_signal">"Signal"</string>
+    <string name="report_channel">"Canal"</string>
+    <string name="report_same_channel">"Autres réseaux sur ce canal"</string>
+    <string name="report_link_rate">"Débit du lien (desc. / mont.)"</string>
+    <string name="report_security">"Sécurité"</string>
+    <string name="report_gateway">"Passerelle"</string>
+    <string name="report_note_weak_wifi">"Le signal Wi-Fi est faible ici : appels vidéo et streaming vont saccader. Déplacez la box, ou ajoutez un point mesh ou un répéteur entre elle et cette pièce."</string>
+    <string name="report_note_fair_wifi">"Le signal Wi-Fi est moyen : suffisant pour naviguer, juste pour la 4K ou de longs appels vidéo."</string>
+    <string name="report_note_crowded">"%1$d autres réseaux partagent ce canal : choisissez-en un plus calme dans les réglages de la box."</string>
+    <string name="report_busiest">"Canal le plus chargé : %1$d (%2$d réseaux)"</string>
+    <string name="report_operator">"Opérateur"</string>
+    <string name="report_technology">"Technologie"</string>
+    <string name="report_band">"Bande"</string>
+    <string name="report_cell_id">"Cellule"</string>
+    <string name="report_neighbour_cells">"Cellules voisines entendues"</string>
+    <string name="report_note_weak_cell">"Le signal mobile est faible ici : les appels peuvent couper en intérieur. Les appels Wi-Fi, ou un boîtier femtocell de l\'opérateur, aident."</string>
+    <string name="report_score">"Score"</string>
+    <string name="report_run_audit">"Lancer d\'abord l\'audit de sécurité"</string>
+    <string name="report_audit_running">"Audit en cours…"</string>
+    <string name="report_save">"Enregistrer"</string>
+    <string name="report_share">"Partager"</string>
+    <string name="report_footer">"Fait par All Network Tools sur le téléphone, avec les mesures de ce moment et de cet endroit. L\'appli n\'en garde aucune copie."</string>
+    <plurals name="p_report_issues">
+        <item quantity="one">"%1$d point à regarder"</item>
+        <item quantity="other">"%1$d points à regarder"</item>
+    </plurals>
 </resources>
