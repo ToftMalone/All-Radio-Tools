@@ -3462,4 +3462,12 @@
     <string name="sensors_dew">"point de rosée"</string>
     <string name="sensors_moisture">"humidité du sol"</string>
     <string name="sensors_acceleration">"mouvement"</string>
+    <string name="cell_coverage_title">"Carte de couverture mobile"</string>
+    <string name="cell_coverage_entry">"Le signal 4G et 5G, pièce par pièce"</string>
+    <string name="cell_coverage_csv">"couverture-mobile-%1$s.csv"</string>
+    <string name="cell_coverage_permission">"Les accès localisation et téléphone sont nécessaires pour lire le signal de la cellule."</string>
+    <string name="cell_coverage_no_service_title">"Aucun service mobile"</string>
+    <string name="cell_coverage_no_service">"Aucune cellule ne dessert le téléphone. Vérifiez la SIM et que le mode avion est coupé."</string>
+    <string name="cell_coverage_cells_crossed">"Cellules traversées"</string>
+    <string name="cell_coverage_legend">"RSRP au-dessus de -95 dBm : 4G et 5G à l\'aise en intérieur. Sous -110 dBm, appels et données décrochent."</string>
 </resources>

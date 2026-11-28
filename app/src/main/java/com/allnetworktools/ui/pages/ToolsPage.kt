@@ -109,6 +109,7 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
                 ToolEntry(Tool.Neighbors, S(R.string.neighbour_cells), S(R.string.nr_and_lte_cells_seen_by)),
                 ToolEntry(Tool.Handover, S(R.string.handover_log), S(R.string.cell_changes_on_the_move_csv)),
                 ToolEntry(Tool.DriveTest, S(R.string.drive_title), S(R.string.drive_subtitle)),
+                ToolEntry(Tool.CellCoverage, S(R.string.cell_coverage_title), S(R.string.cell_coverage_entry)),
             ),
         ),
         ToolGroup(

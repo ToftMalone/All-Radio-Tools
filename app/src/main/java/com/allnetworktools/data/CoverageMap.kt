@@ -12,7 +12,35 @@ import com.allnetworktools.util.S
  * One measurement taken while walking: where the phone was, in metres on the floor (x to the right, z towards the
  * viewer when the map starts, as AR tracking reports it), and the Wi-Fi signal there.
  */
-data class CoverageSample(val x: Float, val z: Float, val rssi: Int, val bssid: String?, val atMs: Long, val floorY: Float = 0f)
+/**
+ * One measurement where the phone was. [rssi] is on the Wi-Fi scale the colours use; [raw] the value measured when it
+ * is on another scale (a mobile cell's RSRP, see [CellScale]), else null.
+ */
+data class CoverageSample(val x: Float, val z: Float, val rssi: Int, val bssid: String?, val atMs: Long, val floorY: Float = 0f, val raw: Int? = null) {
+    /** The value as measured, for the figures shown. */
+    val shown: Int get() = raw ?: rssi
+}
+
+/**
+ * A mobile cell's RSRP on the Wi-Fi RSSI scale of the coverage colours, so that a colour means the same in both maps:
+ * -105 dBm RSRP (where 4G gets unreliable indoors) is coloured as -70 dBm of Wi-Fi, -85 dBm (good) as -52 dBm.
+ */
+object CellScale {
+    private val points = listOf(-125 to -85, -115 to -78, -105 to -70, -95 to -62, -85 to -52, -75 to -40, -65 to -30)
+
+    fun toWifi(rsrp: Int): Int = interpolate(rsrp, points)
+
+    fun fromWifi(wifi: Int): Int = interpolate(wifi, points.map { it.second to it.first })
+
+    private fun interpolate(v: Int, p: List<Pair<Int, Int>>): Int {
+        if (v <= p.first().first) return p.first().second + (v - p.first().first)
+        if (v >= p.last().first) return p.last().second + (v - p.last().first)
+        val i = p.indexOfLast { it.first <= v }
+        val (a0, b0) = p[i]
+        val (a1, b1) = p[i + 1]
+        return Math.round(b0 + (b1 - b0) * (v - a0).toFloat() / (a1 - a0))
+    }
+}
 
 /** A square of floor on the coverage map and its estimated signal. */
 data class CoverageCell(val ix: Int, val iz: Int, val rssi: Float)
@@ -80,15 +108,15 @@ object CoverageMap {
         distanceM = samples.zipWithNext { a, b -> hypot(b.x - a.x, b.z - a.z) }.sum(),
         areaM2 = cells.size * CELL_M * CELL_M,
         goodShare = if (cells.isEmpty()) 0f else cells.count { it.rssi >= -67f }.toFloat() / cells.size,
-        minRssi = samples.minOfOrNull { it.rssi },
-        maxRssi = samples.maxOfOrNull { it.rssi },
-        meanRssi = if (samples.isEmpty()) null else samples.map { it.rssi }.average().toFloat(),
+        minRssi = samples.minOfOrNull { it.shown },
+        maxRssi = samples.maxOfOrNull { it.shown },
+        meanRssi = if (samples.isEmpty()) null else samples.map { it.shown }.average().toFloat(),
         accessPoints = samples.mapNotNull { it.bssid }.distinct().size,
     )
 
-    fun csv(samples: List<CoverageSample>): String = buildString {
-        append("horodatage_ms,x_m,z_m,rssi_dbm,bssid\r\n")
-        samples.forEach { append("${it.atMs},${"%.2f".format(java.util.Locale.ROOT, it.x)},${"%.2f".format(java.util.Locale.ROOT, it.z)},${it.rssi},${it.bssid ?: ""}\r\n") }
+    fun csv(samples: List<CoverageSample>, column: String = "rssi_dbm"): String = buildString {
+        append("horodatage_ms,x_m,z_m,$column,${if (column == "rssi_dbm") "bssid" else "cellule"}\r\n")
+        samples.forEach { append("${it.atMs},${"%.2f".format(java.util.Locale.ROOT, it.x)},${"%.2f".format(java.util.Locale.ROOT, it.z)},${it.shown},${it.bssid ?: ""}\r\n") }
     }
 }
 

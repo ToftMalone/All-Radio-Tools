@@ -411,6 +411,18 @@ class ScreenshotTest {
         c.floorVersion++
         c.x = 5.6f; c.z = -4f
     }
+    @Test fun cellCoverageIdle() = shot("X4b_cell_coverage_idle", nav = NavState(Network.Cellular, Page.ToolPage(Tool.CellCoverage))) { vm ->
+        vm.tools.cellCoverage.support = com.allnetworktools.ui.pages.wifi.ArSupport(com.google.ar.core.ArCoreApk.Availability.UNSUPPORTED_DEVICE_NOT_CAPABLE, tofCamera = false)
+    }
+    @Test fun cellCoverageWalk() = shot("X4_cell_coverage", dark = true, nav = NavState(Network.Cellular, Page.ToolPage(Tool.CellCoverage))) { vm ->
+        val c = vm.tools.cellCoverage
+        c.support = com.allnetworktools.ui.pages.wifi.ArSupport(com.google.ar.core.ArCoreApk.Availability.SUPPORTED_INSTALLED, tofCamera = false)
+        val k = com.allnetworktools.data.CellScale
+        // Near the window, then deeper into the flat where the walls eat the 4G.
+        val walk = (0..14).map { com.allnetworktools.data.CoverageSample(it * 0.4f, 0f, k.toWifi(-84 - it), "LTE", it * 1000L, raw = -84 - it) } +
+            (1..10).map { com.allnetworktools.data.CoverageSample(5.6f, -it * 0.4f, k.toWifi(-100 - it * 2), "LTE", 20_000L + it * 1000L, raw = -100 - it * 2) }
+        c.samples.addAll(walk)
+    }
     @Test fun gnssIntegrity() = shot("75_gnss_integrity", nav = NavState(Network.Gnss, Page.ToolPage(Tool.GnssIntegrity)))
     @Test fun gnssRaw() = shot("76_gnss_raw", nav = NavState(Network.Gnss, Page.ToolPage(Tool.GnssRaw)))
     @Test fun gnssCompass() = shot("77_gnss_compass", nav = NavState(Network.Gnss, Page.ToolPage(Tool.CompassCheck)))

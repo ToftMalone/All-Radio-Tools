@@ -3387,4 +3387,12 @@
     <string name="sensors_dew">"dew point"</string>
     <string name="sensors_moisture">"soil moisture"</string>
     <string name="sensors_acceleration">"motion"</string>
+    <string name="cell_coverage_title">"Mobile coverage map"</string>
+    <string name="cell_coverage_entry">"4G and 5G signal, room by room"</string>
+    <string name="cell_coverage_csv">"mobile-coverage-%1$s.csv"</string>
+    <string name="cell_coverage_permission">"Location and phone access are needed to read the cell\'s signal."</string>
+    <string name="cell_coverage_no_service_title">"No mobile service"</string>
+    <string name="cell_coverage_no_service">"No cell is serving the phone. Check the SIM and that airplane mode is off."</string>
+    <string name="cell_coverage_cells_crossed">"Cells crossed"</string>
+    <string name="cell_coverage_legend">"RSRP above -95 dBm: 4G and 5G at ease indoors. Below -110 dBm, calls and data break up."</string>
 </resources>

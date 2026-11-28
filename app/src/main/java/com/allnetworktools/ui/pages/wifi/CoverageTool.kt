@@ -100,6 +100,27 @@ import com.allnetworktools.util.S
 enum class CoverageMode { Ar, Steps }
 
 /**
+ * What the map measures: the Wi-Fi connection, or the mobile serving cell. [shown] is the value measured (RSSI, or the
+ * cell's RSRP), [paint] the same on the Wi-Fi scale of the colours ([CellScale]).
+ */
+data class CoverageSignal(val shown: Int, val paint: Int, val name: String, val detail: String, val id: String?, val mobile: Boolean) {
+    companion object {
+        fun of(conn: WifiConnection?): CoverageSignal? = conn?.let {
+            CoverageSignal(it.rssi, it.rssi, it.ssid ?: S(R.string.hidden_network), listOfNotNull(it.bssid?.uppercase(), bandOf(it.frequency)).joinToString(" · "), it.bssid, false)
+        }
+
+        fun of(cell: com.allnetworktools.data.CellState?): CoverageSignal? {
+            val s = cell?.serving ?: return null
+            // 4G and 5G by their RSRP; 2G and 3G, which have none, by their RSSI, already on a Wi-Fi-like scale.
+            val shown = s.rsrp ?: s.rssi ?: return null
+            val paint = if (s.rsrp != null) com.allnetworktools.data.CellScale.toWifi(shown) else shown
+            val detail = listOfNotNull(cell.techLabel.takeIf { it.isNotBlank() }, s.band, s.pci?.let { "PCI $it" }).joinToString(" · ")
+            return CoverageSignal(shown, paint, cell.operator ?: S(R.string.mobile_network), detail, s.key, true)
+        }
+    }
+}
+
+/**
  * Walk-to-map Wi-Fi coverage: the phone's position comes from AR tracking (camera, motion sensors and depth) or,
  * without ARCore, from counted steps and the compass; a measurement is taken every 40 cm walked. Kept in memory only.
  */
@@ -121,9 +142,16 @@ class CoverageController {
     val floor = PaintedFloor()
     var floorVersion by mutableIntStateOf(0)
     private var rssi = -127
+    private var raw: Int? = null
     private var bssid: String? = null
 
-    fun signal(rssi: Int, bssid: String?) { this.rssi = rssi; this.bssid = bssid }
+    fun signal(rssi: Int, bssid: String?) { this.rssi = rssi; this.raw = null; this.bssid = bssid }
+
+    fun signal(s: CoverageSignal?) {
+        rssi = s?.paint ?: -127
+        raw = s?.shown?.takeIf { s.mobile }
+        bssid = s?.id
+    }
 
     fun start(mode: CoverageMode) {
         this.mode = mode
@@ -148,7 +176,7 @@ class CoverageController {
     fun moved(x: Float, z: Float, floorY: Float = 0f) {
         this.x = x; this.z = z
         if (running && rssi > -127 && CoverageMap.shouldSample(samples.lastOrNull(), x, z)) {
-            samples += CoverageSample(x, z, rssi, bssid, System.currentTimeMillis(), floorY)
+            samples += CoverageSample(x, z, rssi, bssid, System.currentTimeMillis(), floorY, raw)
         }
     }
 
@@ -168,7 +196,15 @@ class CoverageController {
 }
 
 @Composable
-fun CoverageTool(c: CoverageController, conn: WifiConnection?) {
+fun CoverageTool(c: CoverageController, conn: WifiConnection?) = CoverageTool(c, CoverageSignal.of(conn), mobile = false)
+
+/** The coverage map of the mobile network: the serving cell's signal, room by room. */
+@Composable
+fun CellCoverageTool(c: CoverageController, cell: com.allnetworktools.data.CellState?, permitted: Boolean, onGrant: () -> Unit) =
+    CoverageTool(c, CoverageSignal.of(cell), mobile = true, permitted, onGrant)
+
+@Composable
+fun CoverageTool(c: CoverageController, sig: CoverageSignal?, mobile: Boolean, permitted: Boolean = true, onGrant: () -> Unit = {}) {
     val context = LocalContext.current
     val actions = LocalActions.current
     LaunchedEffect(Unit) {
@@ -178,13 +214,15 @@ fun CoverageTool(c: CoverageController, conn: WifiConnection?) {
         }
     }
     val support = c.support ?: ArSupport(null, false)
-    LaunchedEffect(conn?.rssi, conn?.bssid) { c.signal(conn?.rssi ?: -127, conn?.bssid) }
+    var lastSig by remember { mutableStateOf(sig) }
+    LaunchedEffect(sig) { c.signal(sig); if (sig != null) lastSig = sig }
     // Back during a walk ends it and shows the map drawn so far, instead of leaving the tool.
     com.allnetworktools.ui.pages.ToolBack(c.running) { c.stop() }
     if (c.samples.isNotEmpty() && !c.running) {
         TopBarAction(Sym.Download) {
             val snapshot = c.samples.toList()
-            actions.saveFile(S(R.string.wifi_coverage_csv, System.currentTimeMillis() / 1000), "text/csv") { CoverageMap.csv(snapshot).toByteArray() }
+            val name = if (mobile) S(R.string.cell_coverage_csv, System.currentTimeMillis() / 1000) else S(R.string.wifi_coverage_csv, System.currentTimeMillis() / 1000)
+            actions.saveFile(name, "text/csv") { CoverageMap.csv(snapshot, if (mobile) "rsrp_dbm" else "rssi_dbm").toByteArray() }
         }
     }
     var cameraOk by remember { mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) }
@@ -193,16 +231,24 @@ fun CoverageTool(c: CoverageController, conn: WifiConnection?) {
         if (ok) c.start(CoverageMode.Ar)
     }
     PageColumn {
-        if (conn == null) {
-            ToolEmpty(Sym.WifiOff, S(R.string.no_wi_fi), S(R.string.connect_to_the_wi_fi_network), null)
+        if (mobile && !permitted) {
+            ToolEmpty(Sym.CellOff, S(R.string.cell_coverage_title), S(R.string.cell_coverage_permission), S(R.string.allow), onGrant)
             return@PageColumn
         }
+        // A walk under way goes on through a moment without service: the dead spot is what the map is for.
+        val shownSig = sig ?: lastSig.takeIf { c.running }
+        if (shownSig == null) {
+            if (mobile) ToolEmpty(Sym.CellOff, S(R.string.cell_coverage_no_service_title), S(R.string.cell_coverage_no_service), null)
+            else ToolEmpty(Sym.WifiOff, S(R.string.no_wi_fi), S(R.string.connect_to_the_wi_fi_network), null)
+            return@PageColumn
+        }
+        val conn = shownSig
         val arPossible = support.possible
         if (c.running && c.mode == CoverageMode.Ar) ArScreen(c, conn)
         SignalHero(c, conn)
         if (c.running && c.mode == CoverageMode.Steps) StepTracking(c)
         if (c.samples.isNotEmpty() || c.running) CoverageMapCard(c)
-        if (c.samples.isNotEmpty()) StatsTiles(c.samples)
+        if (c.samples.isNotEmpty()) StatsTiles(c.samples, mobile)
         if (!c.running) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (arPossible) AntFilterChip(S(R.string.augmented_reality), c.mode == CoverageMode.Ar, onClick = { c.mode = CoverageMode.Ar })
@@ -230,33 +276,35 @@ fun CoverageTool(c: CoverageController, conn: WifiConnection?) {
         }
         c.arError?.let { Text(it, Modifier.padding(horizontal = 4.dp), style = rf(12, 16), color = cs.error) }
         if (!c.running) DevicePanel(support, c)
-        Legend()
+        Legend(mobile)
     }
 }
 
 @Composable
-private fun SignalHero(c: CoverageController, conn: WifiConnection) {
+private fun SignalHero(c: CoverageController, sig: CoverageSignal) {
     val net = AntTheme.net
+    // Excellent, good, weak, then the colour's fair limit: Wi-Fi RSSI, or the usual 4G / 5G RSRP grades.
+    val t = if (sig.mobile) intArrayOf(-85, -95, -105, -105) else intArrayOf(-60, -70, -80, -75)
     HeroCard {
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            com.allnetworktools.ui.components.RollingText(conn.rssi.toString(), style = gs(56, 60, 500, -1.5f, tnum = true))
+            com.allnetworktools.ui.components.RollingText(sig.shown.toString(), style = gs(56, 60, 500, -1.5f, tnum = true))
             Text(S(R.string.dbm_here), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
         }
         Text(
-            if (c.running) S(R.string.walk_normally_holding_the_phone_in) else S(R.string.move_around_to_map_it, conn.ssid ?: S(R.string.hidden_network)),
+            if (c.running) S(R.string.walk_normally_holding_the_phone_in) else S(R.string.move_around_to_map_it, sig.name),
             style = rf(14, 20),
         )
         Row(Modifier.padding(top = 12.dp)) {
             HeroChip(
                 when {
-                    conn.rssi >= -60 -> S(R.string.excellent_signal)
-                    conn.rssi >= -70 -> S(R.string.good_signal)
-                    conn.rssi >= -80 -> S(R.string.weak_signal)
+                    sig.shown >= t[0] -> S(R.string.excellent_signal)
+                    sig.shown >= t[1] -> S(R.string.good_signal)
+                    sig.shown >= t[2] -> S(R.string.weak_signal)
                     else -> S(R.string.very_weak_signal)
                 },
                 when {
-                    conn.rssi >= -60 -> net.good
-                    conn.rssi >= -75 -> net.fair
+                    sig.shown >= t[1] -> net.good
+                    sig.shown >= t[3] -> net.fair
                     else -> cs.error
                 },
             )
@@ -270,7 +318,7 @@ private fun SignalHero(c: CoverageController, conn: WifiConnection) {
  * blue dot and arrow under the phone, the dBm scale and the network at the bottom.
  */
 @Composable
-private fun ArScreen(c: CoverageController, conn: WifiConnection) {
+private fun ArScreen(c: CoverageController, sig: CoverageSignal) {
     androidx.compose.ui.window.Dialog(
         { c.stop() },
         androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
@@ -298,8 +346,8 @@ private fun ArScreen(c: CoverageController, conn: WifiConnection) {
                 )
             }
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-                ScaleBar(Modifier.padding(horizontal = 8.dp, vertical = 10.dp))
-                NetworkBar(conn)
+                ScaleBar(Modifier.padding(horizontal = 8.dp, vertical = 10.dp), sig.mobile)
+                NetworkBar(sig)
             }
         }
     }
@@ -307,40 +355,40 @@ private fun ArScreen(c: CoverageController, conn: WifiConnection) {
 
 /** The dBm scale: a rounded colour bar with the values written on it. */
 @Composable
-private fun ScaleBar(modifier: Modifier) {
+private fun ScaleBar(modifier: Modifier, mobile: Boolean) {
     val stops = CoveragePalette.stops
     Box(
         modifier.fillMaxWidth().height(26.dp).clip(RoundedCornerShape(13.dp))
             .background(Brush.horizontalGradient(listOf(Color(stops.first().second)) + stops.map { Color(it.second) })),
     ) {
         Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("dBm", Modifier.weight(1f), style = rf(12, 16, 700), color = Color.White)
-            stops.forEach { (v, _) -> Text("$v", Modifier.weight(1f), style = rf(12, 16, 700, tnum = true), color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+            Text(if (mobile) "RSRP" else "dBm", Modifier.weight(1f), style = rf(12, 16, 700), color = Color.White)
+            stops.forEach { (v, _) -> Text("${if (mobile) com.allnetworktools.data.CellScale.fromWifi(v) else v}", Modifier.weight(1f), style = rf(12, 16, 700, tnum = true), color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
         }
     }
 }
 
 @Composable
-private fun NetworkBar(conn: WifiConnection) {
-    val color = Color(CoveragePalette.argb(conn.rssi.toFloat()))
+private fun NetworkBar(sig: CoverageSignal) {
+    val color = Color(CoveragePalette.argb(sig.paint.toFloat()))
     Row(
         Modifier.fillMaxWidth().background(Color(0xFF1B1B1F)).windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.navigationBars)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Box(Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color.White.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
-            com.allnetworktools.ui.components.Symbol(Sym.Wifi, size = 20.dp, filled = true, tint = Color.White)
+            com.allnetworktools.ui.components.Symbol(if (sig.mobile) Sym.CellBars3 else Sym.Wifi, size = 20.dp, filled = true, tint = Color.White)
         }
         Column(Modifier.weight(1f)) {
-            Text(conn.ssid ?: S(R.string.hidden_network), style = rf(15, 20, 600), color = Color.White, maxLines = 1)
+            Text(sig.name, style = rf(15, 20, 600), color = Color.White, maxLines = 1)
             Text(
-                listOfNotNull(conn.bssid?.uppercase(), bandOf(conn.frequency)).joinToString(" · "),
+                sig.detail,
                 style = rf(12, 16), color = Color.White.copy(alpha = 0.6f), maxLines = 1,
             )
         }
         Column(horizontalAlignment = Alignment.End) {
-            Text("${conn.rssi} dBm", style = rf(17, 22, 700, tnum = true), color = color)
-            Text(CoveragePalette.quality(conn.rssi), style = rf(12, 16, 600), color = Color.White.copy(alpha = 0.8f))
+            Text("${sig.shown} dBm", style = rf(17, 22, 700, tnum = true), color = color)
+            Text(CoveragePalette.quality(sig.paint), style = rf(12, 16, 600), color = Color.White.copy(alpha = 0.8f))
         }
     }
 }
@@ -509,20 +557,20 @@ private fun CoverageMapCard(c: CoverageController) {
 }
 
 @Composable
-private fun StatsTiles(samples: List<CoverageSample>) {
+private fun StatsTiles(samples: List<CoverageSample>, mobile: Boolean) {
     val s = remember(samples.size) { CoverageMap.stats(samples) }
     TileGrid(
         listOf(
             Triple(Sym.GridOn, S(R.string.area), fmt(s.areaM2, 1)) to "m²",
             Triple(Sym.CheckCircle, S(R.string.good_signal), fmt(s.goodShare * 100, 0)) to "%",
-            Triple(Sym.Wifi, S(R.string.medium), s.meanRssi?.let { fmt(it, 0) } ?: "—") to "dBm",
+            Triple(if (mobile) Sym.CellBars3 else Sym.Wifi, S(R.string.medium), s.meanRssi?.let { fmt(it, 0) } ?: "—") to "dBm",
             Triple(Sym.Route, S(R.string.walked), fmt(s.distanceM, 1)) to "m",
         ),
     ) { (t, u), mod -> MetricTile(t.second, t.third, u, t.first, mod) }
     InfoList(S(R.string.detail)) {
         InfoRow(S(R.string.measurements), s.samples.toString())
         InfoRow(S(R.string.weakest_strongest), "${s.minRssi} / ${s.maxRssi} dBm")
-        if (s.accessPoints > 1) InfoRow(S(R.string.access_points_crossed), s.accessPoints.toString())
+        if (s.accessPoints > 1) InfoRow(if (mobile) S(R.string.cell_coverage_cells_crossed) else S(R.string.access_points_crossed), s.accessPoints.toString())
     }
 }
 
@@ -557,9 +605,9 @@ private fun DevicePanel(support: ArSupport, c: CoverageController) {
 }
 
 @Composable
-private fun Legend() {
+private fun Legend(mobile: Boolean) {
     SectionCard {
-        ScaleBar(Modifier)
-        Text(S(R.string.above_67_dbm_comfortable_video_calls), Modifier.padding(top = 8.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
+        ScaleBar(Modifier, mobile)
+        Text(if (mobile) S(R.string.cell_coverage_legend) else S(R.string.above_67_dbm_comfortable_video_calls), Modifier.padding(top = 8.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
     }
 }

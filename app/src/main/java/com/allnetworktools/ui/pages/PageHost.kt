@@ -279,6 +279,15 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
                     notificationsGranted = PermGroup.Notifications in perms,
                 )
             }
+            Tool.CellCoverage -> {
+                val perms by vm.permissions.collectAsStateWithLifecycle()
+                val actions = LocalActions.current
+                com.allnetworktools.ui.pages.wifi.CellCoverageTool(
+                    vm.tools.cellCoverage, vm.cell.collectAsStateWithLifecycle().value.state,
+                    permitted = perms.location && perms.phone,
+                    onGrant = { actions.request(if (!perms.location) PermGroup.Location else PermGroup.Phone) },
+                )
+            }
             Tool.FakeCells -> {
                 val perms by vm.permissions.collectAsStateWithLifecycle()
                 val actions = LocalActions.current

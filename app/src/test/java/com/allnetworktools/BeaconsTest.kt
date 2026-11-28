@@ -83,6 +83,47 @@ class CoverageTest {
         assertTrue(m.csv(walk).startsWith("horodatage_ms,x_m,z_m,rssi_dbm,bssid"))
     }
 
+    @Test fun cellScaleMapsRsrpOntoTheWifiColours() {
+        val k = com.allnetworktools.data.CellScale
+        assertEquals(-70, k.toWifi(-105))
+        assertEquals(-52, k.toWifi(-85))
+        assertEquals(-74, k.toWifi(-110))
+        // Beyond the ends, dB for dB; and it goes both ways.
+        assertEquals(-95, k.toWifi(-135)); assertEquals(-20, k.toWifi(-55))
+        for (r in -140..-44) assertTrue("$r", kotlin.math.abs(r - k.fromWifi(k.toWifi(r))) <= 1)
+        // Monotonic, so a better signal is never a worse colour.
+        assertTrue((-140..-45).all { k.toWifi(it) <= k.toWifi(it + 1) })
+    }
+
+    @Test fun mobileSamplesKeepTheirRsrp() {
+        val k = com.allnetworktools.data.CellScale
+        val walk = (0..9).map { com.allnetworktools.data.CoverageSample(it * 0.4f, 0f, k.toWifi(-80 - it * 4), "LTE-6300-12", 0, raw = -80 - it * 4) }
+        val stats = m.stats(walk)
+        assertEquals(-116, stats.minRssi); assertEquals(-80, stats.maxRssi)
+        assertEquals(-98f, stats.meanRssi!!, 0.01f)
+        val csv = m.csv(walk, "rsrp_dbm")
+        assertTrue(csv.startsWith("horodatage_ms,x_m,z_m,rsrp_dbm,cellule"))
+        assertTrue(csv.contains(",-116,LTE-6300-12"))
+    }
+
+    @Test fun coverageSignalFromTheServingCell() {
+        val cell = com.allnetworktools.data.CellMeasure(
+            com.allnetworktools.data.RadioTech.LTE, true, "B20", null, 6300, 12, null, null, null, null, "208", "01",
+            -105, -11, 8, null, null, null, null, null,
+        )
+        val state = com.allnetworktools.data.CellState("Orange", 0, "4G", "LTE", "4G", false, true, cell, emptyList(), emptyList(), 3, true)
+        val sig = com.allnetworktools.ui.pages.wifi.CoverageSignal.of(state)!!
+        assertEquals(-105, sig.shown); assertEquals(-70, sig.paint)
+        assertTrue(sig.mobile); assertEquals("Orange", sig.name); assertEquals("LTE-6300-12", sig.id)
+        assertEquals(null, com.allnetworktools.ui.pages.wifi.CoverageSignal.of(state.copy(serving = null)))
+        val c = com.allnetworktools.ui.pages.wifi.CoverageController()
+        c.signal(sig); c.start(com.allnetworktools.ui.pages.wifi.CoverageMode.Steps); c.moved(0f, 0f)
+        assertEquals(-70, c.samples.single().rssi); assertEquals(-105, c.samples.single().shown)
+        // Lost service: nothing measured until it comes back.
+        c.signal(null); c.moved(1f, 0f)
+        assertEquals(1, c.samples.size)
+    }
+
     @Test fun wifimanPalette() {
         val p = com.allnetworktools.data.CoveragePalette
         assertEquals(0xFFE53935.toInt(), p.argb(-95f))
