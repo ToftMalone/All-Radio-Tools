@@ -417,6 +417,7 @@ class ScreenshotTest {
             com.allnetworktools.data.SecCheck(com.allnetworktools.data.CheckLevel.Good, "WPA2", "Chiffrement correct."),
         ), "Freebox-7A2C")
     }
+    @Test fun cellReport() = shot("X8b_cell_report", dark = true, nav = NavState(Network.Cellular, Page.ToolPage(Tool.CellReport)))
     @Test fun txHunt() = shot("X7_tx_hunt", nav = NavState(Network.Sdr, Page.ToolPage(Tool.TxHunt))) { vm ->
         val now = System.currentTimeMillis()
         vm.tools.hunt.setForTest(listOf(

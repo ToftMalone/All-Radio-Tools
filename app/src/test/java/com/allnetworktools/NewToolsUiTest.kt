@@ -170,15 +170,27 @@ class NewToolsUiTest {
         assertEquals(Page.ToolPage(Tool.Listen), vm.nav.value.page)
     }
 
-    /** #25: turning a section off takes it out of the report. */
-    @Test fun reportSectionToggle() {
+    /** #25: the Wi-Fi report shows only Wi-Fi; turning a part off takes it out. */
+    @Test fun wifiReportIsWifiOnly() {
         open(NavState(Network.Wifi, Page.ToolPage(Tool.Report)))
-        compose.onNodeWithText("Opérateur").assertExists()
-        // The label of the toggle (the section has the same title, further down).
-        compose.onAllNodesWithText("Réseau mobile")[0].performClick()
-        tick()
-        assertTrue(compose.onAllNodesWithText("Opérateur").fetchSemanticsNodes().isEmpty())
+        compose.onAllNodesWithText("Rapport de diagnostic Wi-Fi")[0].assertExists()
+        compose.onNodeWithText("Synthèse").assertExists()
+        compose.onAllNodesWithText("Point d'accès")[0].assertExists()
+        listOf("Opérateur", "RSRP", "Cellule de service", "Cartes SIM").forEach { assertTrue("$it shown", compose.onAllNodesWithText(it, substring = true).fetchSemanticsNodes().isEmpty()) }
+        tap("Connexion, point d'accès et adressage")
+        assertTrue(compose.onAllNodesWithText("Point d'accès").fetchSemanticsNodes().isEmpty())
         compose.onNodeWithText("Enregistrer").assertExists()
+    }
+
+    /** #25: the mobile report shows only the mobile network; turning a part off takes it out. */
+    @Test fun mobileReportIsMobileOnly() {
+        open(NavState(Network.Cellular, Page.ToolPage(Tool.CellReport)))
+        compose.onAllNodesWithText("Rapport de diagnostic mobile")[0].assertExists()
+        compose.onNodeWithText("Cellule de service").assertExists()
+        compose.onNodeWithText("Opérateur").assertExists()
+        listOf("SSID", "Point d'accès", "Wi-Fi", "Réseaux alentour", "Audit de sécurité").forEach { assertTrue("$it shown", compose.onAllNodesWithText(it, substring = true).fetchSemanticsNodes().isEmpty()) }
+        tap("SIM, cellule de service et signal")
+        assertTrue(compose.onAllNodesWithText("Opérateur").fetchSemanticsNodes().isEmpty())
     }
 
     /** #5, #6, #7: the Bluetooth tools list what the scan hears. */

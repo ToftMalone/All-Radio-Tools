@@ -168,7 +168,7 @@ fun PageHostContent(vm: MainViewModel, nav: NavState, onBack: () -> Unit) {
                     label = "pageTitle",
                 ) { (t, sub) ->
                     Column(Modifier.fillMaxWidth()) {
-                        Text(t, style = gs(22, 28, 500), maxLines = 1)
+                        Text(t, style = gs(22, 28, 500), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         Text(sub, style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1)
                     }
                 }
@@ -324,7 +324,8 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
             Tool.Zigbee -> com.allnetworktools.ui.pages.sdr.ZigbeeTool(vm)
             Tool.Sstv -> com.allnetworktools.ui.pages.sdr.SstvTool(vm)
             Tool.Hf -> com.allnetworktools.ui.pages.sdr.HfTool(vm)
-            Tool.Report -> ReportTool(vm)
+            Tool.Report -> ReportTool(vm, com.allnetworktools.data.ReportScope.Wifi)
+            Tool.CellReport -> ReportTool(vm, com.allnetworktools.data.ReportScope.Mobile)
             Tool.TxHunt -> com.allnetworktools.ui.pages.sdr.TxHuntTool(vm)
             Tool.Zwave -> com.allnetworktools.ui.pages.sdr.ZwaveTool(vm)
             Tool.Sarsat -> com.allnetworktools.ui.pages.sdr.SarsatTool(vm)
