@@ -88,6 +88,38 @@ class NewToolsUiTest {
         compose.onNodeWithText("Nouvelle carte").assertExists()
     }
 
+    /** #8: a whole walk from the phone's sensors: accelerometer shakes are steps, steps draw the map with the cell's RSRP. */
+    @Test fun mobileCoverageWalkFromTheSensors() {
+        val sm = app.getSystemService(android.hardware.SensorManager::class.java)
+        val shadow = org.robolectric.Shadows.shadowOf(sm)
+        shadow.addSensor(org.robolectric.shadows.ShadowSensor.newInstance(android.hardware.Sensor.TYPE_ACCELEROMETER))
+        val vm = open(NavState(Network.Cellular, Page.ToolPage(Tool.CellCoverage))) {
+            it.tools.cellCoverage.support = com.allnetworktools.ui.pages.wifi.ArSupport(com.google.ar.core.ArCoreApk.Availability.UNSUPPORTED_DEVICE_NOT_CAPABLE, false)
+        }
+        val c = vm.tools.cellCoverage
+        tap("Commencer à marcher")
+        tick(5)
+        assertTrue("listening to the accelerometer", shadow.listeners.isNotEmpty())
+        // Six seconds of walking at 1.8 steps a second: the acceleration swings ±3 m/s² around gravity, 50 times a second.
+        for (k in 0 until 300) {
+            val t = k / 50.0
+            val e = org.robolectric.shadows.ShadowSensorManager.createSensorEvent(3, android.hardware.Sensor.TYPE_ACCELEROMETER)
+            e.timestamp = (t * 1e9).toLong()
+            e.values[0] = 0f; e.values[1] = 0f; e.values[2] = (9.81 + 3 * Math.sin(2 * Math.PI * 1.8 * t)).toFloat()
+            shadow.sendSensorEventToListeners(e)
+        }
+        tick(5)
+        val walked = kotlin.math.hypot(c.x, c.z)
+        assertTrue("walked $walked m", walked in 4f..12f)
+        assertTrue("${c.samples.size} measurements", c.samples.size >= 8)
+        assertTrue(c.samples.all { it.raw != null })
+        tap("Terminer")
+        assertFalse(c.running)
+        // The map of the walk: its area and the cells crossed are shown.
+        compose.onNodeWithText("Surface").assertExists()
+        compose.onNodeWithText("Mesures").assertExists()
+    }
+
     /** #13: the card's passes and ticket book are shown, and the holder's name is not. */
     @Test fun transportCardShowsContractsNotTheHolder() {
         val today = java.time.LocalDate.now()
