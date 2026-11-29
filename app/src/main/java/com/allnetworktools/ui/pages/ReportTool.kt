@@ -1,6 +1,7 @@
 package com.allnetworktools.ui.pages
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -86,9 +87,13 @@ fun ReportTool(vm: MainViewModel) {
                     Triple(S(R.string.report_mobile), mobile) { v: Boolean -> mobile = v },
                     Triple(S(R.string.report_audit), security) { v: Boolean -> security = v },
                 ).forEach { (label, on, set) ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    // The whole row switches, not only the switch itself.
+                    Row(
+                        Modifier.fillMaxWidth().toggleable(on, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = set).padding(vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Text(label, Modifier.weight(1f), style = rf(15, 20))
-                        Switch(on, set)
+                        Switch(on, null)
                     }
                 }
             }

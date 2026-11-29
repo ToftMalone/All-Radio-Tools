@@ -1,0 +1,171 @@
+package com.allnetworktools
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.test.core.app.ApplicationProvider
+import com.allnetworktools.data.sdr.HfMode
+import com.allnetworktools.data.sdr.HuntEmitter
+import com.allnetworktools.data.nfc.TransportCard
+import com.allnetworktools.data.nfc.TransportContract
+import com.allnetworktools.model.Network
+import com.allnetworktools.model.Tool
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.util.concurrent.TimeUnit
+
+/** The new tools driven as a user would: taps on their controls, and what the screen and the tool do then. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "fr-w412dp-h915dp-xxhdpi", application = FakeApp::class)
+class NewToolsUiTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val app get() = ApplicationProvider.getApplicationContext<FakeApp>()
+
+    @After
+    fun reset() {
+        Scenario.sdrDevice.value = com.allnetworktools.data.sdr.SdrDevice("HackRF One", null)
+        Scenario.bleExtras = false
+    }
+
+    private fun open(nav: NavState, setup: (MainViewModel) -> Unit = {}): MainViewModel {
+        runBlocking { app.settings.setOnboardingDone(true) }
+        val vm = MainViewModel(app)
+        vm.navigate { nav }
+        setup(vm)
+        compose.mainClock.autoAdvance = false
+        compose.setContent { com.allnetworktools.ui.AntApp(vm) }
+        tick(20)
+        return vm
+    }
+
+    private fun tick(n: Int = 10) = repeat(n) {
+        compose.mainClock.advanceTimeBy(100)
+        org.robolectric.shadows.ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS)
+    }
+
+    /**
+     * A tap: a finger on the control when it is on screen; below the fold, its click action, as TalkBack would do it
+     * (scrolling in this test runner runs out of memory with native graphics).
+     */
+    private fun tap(text: String) {
+        val node = compose.onNodeWithText(text)
+        if (node.fetchSemanticsNode().boundsInRoot.height > 0) node.performClick()
+        else node.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        tick()
+    }
+
+    /** #8: the mobile map starts a walk with the step counter, and stops it. */
+    @Test fun mobileCoverageWalkStartsAndStops() {
+        val vm = open(NavState(Network.Cellular, Page.ToolPage(Tool.CellCoverage))) {
+            it.tools.cellCoverage.support = com.allnetworktools.ui.pages.wifi.ArSupport(com.google.ar.core.ArCoreApk.Availability.UNSUPPORTED_DEVICE_NOT_CAPABLE, false)
+        }
+        val c = vm.tools.cellCoverage
+        compose.onAllNodesWithText("RSRP", substring = true)[0].assertExists()
+        tap("Commencer à marcher")
+        assertTrue(c.running)
+        assertEquals(com.allnetworktools.ui.pages.wifi.CoverageMode.Steps, c.mode)
+        // Steps walked: measurements of the serving cell's RSRP, kept as measured.
+        c.moved(0f, 0f); c.moved(1f, 0f); c.moved(2f, 0f)
+        assertEquals(3, c.samples.size)
+        assertTrue(c.samples.all { it.raw != null && it.raw!! < -60 })
+        tap("Terminer")
+        assertFalse(c.running)
+        compose.onNodeWithText("Nouvelle carte").assertExists()
+    }
+
+    /** #13: the card's passes and ticket book are shown, and the holder's name is not. */
+    @Test fun transportCardShowsContractsNotTheHolder() {
+        val today = java.time.LocalDate.now()
+        open(NavState(Network.Nfc, Page.ToolPage(Tool.NfcTransport))) {
+            it.tools.nfc.setTransportForTest(
+                TransportCard(
+                    com.allnetworktools.data.nfc.Calypso.NAVIGO, "Navigo", "Île-de-France", true, "123", today.plusYears(1), true, 0,
+                    listOf(
+                        TransportContract(1, 0, "Navigo Mois", today.minusDays(3), today.plusDays(20), null, 8640, null, null, null, 1),
+                        TransportContract(2, 0x200, null, null, today.plusYears(1), null, null, 4, 10, null, null),
+                    ),
+                    emptyList(),
+                ),
+            )
+        }
+        compose.onNodeWithText("2 forfaits valables").assertIsDisplayed()
+        compose.onNodeWithText("Navigo Mois").assertIsDisplayed()
+        compose.onNodeWithText("Carnet de tickets").assertIsDisplayed()
+        compose.onNodeWithText("4 trajets restants sur 10", substring = true).assertIsDisplayed()
+        assertTrue(compose.onAllNodesWithText("DUPONT", substring = true).fetchSemanticsNodes().isEmpty())
+    }
+
+    /** #17: switching to WSPR keeps the band, and a band chip retunes the tool. */
+    @Test fun hfModeAndBandChips() {
+        val vm = open(NavState(Network.Sdr, Page.ToolPage(Tool.Hf)))
+        val c = vm.tools.hf
+        assertEquals("20 m", c.band.name)
+        tap("WSPR")
+        assertEquals(HfMode.Wspr, c.mode)
+        assertEquals(14_095_600L, c.band.dialHz)
+        tap("6 m")
+        assertEquals(50_293_000L, c.band.dialHz)
+        compose.onNodeWithText("WSPR · 6 m").assertIsDisplayed()
+    }
+
+    /** #18: a range chip picks the range; a found carrier, tapped, opens Listen on its frequency. */
+    @Test fun huntRangeAndListenHandOff() {
+        val vm = open(NavState(Network.Sdr, Page.ToolPage(Tool.TxHunt)))
+        val c = vm.tools.hunt
+        tap("Micros 380–470 MHz")
+        assertEquals(380_000_000L, c.range.startHz)
+        val now = System.currentTimeMillis()
+        compose.runOnIdle { c.setForTest(listOf(HuntEmitter(433_925_000L, -40f, -80f, now, now, 3, false)), 5, running = false, progress = 0f) }
+        tick()
+        compose.onNodeWithText("433,925 MHz").assertIsDisplayed()
+        tap("433,925 MHz")
+        assertEquals(433_925_000L, vm.tools.listen.frequencyHz)
+        assertEquals(Page.ToolPage(Tool.Listen), vm.nav.value.page)
+    }
+
+    /** #25: turning a section off takes it out of the report. */
+    @Test fun reportSectionToggle() {
+        open(NavState(Network.Wifi, Page.ToolPage(Tool.Report)))
+        compose.onNodeWithText("Opérateur").assertExists()
+        // The label of the toggle (the section has the same title, further down).
+        compose.onAllNodesWithText("Réseau mobile")[0].performClick()
+        tick()
+        assertTrue(compose.onAllNodesWithText("Opérateur").fetchSemanticsNodes().isEmpty())
+        compose.onNodeWithText("Enregistrer").assertExists()
+    }
+
+    /** #5, #6, #7: the Bluetooth tools list what the scan hears. */
+    @Test fun bluetoothToolsListWhatIsHeard() {
+        Scenario.bleExtras = true
+        open(NavState(Network.Bluetooth, Page.ToolPage(Tool.BleSensors)))
+        compose.onNodeWithText("Govee H5075").assertIsDisplayed()
+    }
+
+    @Test fun auracastListsTheBroadcast() {
+        Scenario.bleExtras = true
+        open(NavState(Network.Bluetooth, Page.ToolPage(Tool.Auracast)))
+        compose.onNodeWithText("Salle Pleyel").assertIsDisplayed()
+        compose.onNodeWithText("français", substring = true).assertIsDisplayed()
+    }
+
+    @Test fun skimmerFlagsTheModule() {
+        Scenario.bleExtras = true
+        open(NavState(Network.Bluetooth, Page.ToolPage(Tool.Skimmers)))
+        compose.onNodeWithText("HMSoft").assertIsDisplayed()
+    }
+}
