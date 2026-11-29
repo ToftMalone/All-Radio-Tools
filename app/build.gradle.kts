@@ -13,8 +13,8 @@ android {
         applicationId = "com.allnetworktools"
         minSdk = 31
         targetSdk = 37
-        versionCode = 69
-        versionName = "1.17.1"
+        versionCode = 70
+        versionName = "1.18"
     }
 
     buildTypes {
