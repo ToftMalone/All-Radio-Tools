@@ -186,7 +186,9 @@ class AmbeDecoder(private val uvQuality: Int = 3) {
         var sum43 = 0f
         for (i in 1..cur.l) {
             flokl[i] = prev.l.toFloat() / cur.l * i
-            intkl[i] = flokl[i].toInt()
+            // Issue #26: with the previous frame at 56 harmonics, the last one lands on index 56 and mbelib reads one
+            // past its arrays (C does not check): kept inside, its weight (deltal) is zero there anyway.
+            intkl[i] = minOf(flokl[i].toInt(), 55)
             deltal[i] = flokl[i] - intkl[i]
             sum43 += (1 - deltal[i]) * prev.log2Ml[intkl[i]] + deltal[i] * prev.log2Ml[intkl[i] + 1]
         }

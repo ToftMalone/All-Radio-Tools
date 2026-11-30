@@ -210,7 +210,7 @@ class PmrChannel(val hz: Long, private val offHz: Double, narrow: Boolean, priva
     private val toneSig = ToneSignalling({ s, d -> onEvent(PmrEvent.Tones(hz, s, d)) }, { d -> onEvent(PmrEvent.Tones(hz, "DTMF", d)) })
     // AMBE+2 decoders: one per DMR time slot (0 when the slot is not known), one for dPMR.
     private val ambe = Array(3) { AmbeDecoder() }
-    private val ambeDpmr = AmbeDecoder()
+    private var ambeDpmr = AmbeDecoder()
     /** Voice is played unless the call says it is encrypted (DMR privacy bit). */
     private val privacy = BooleanArray(3)
     private var dpmrCc = 0
@@ -383,7 +383,9 @@ class PmrChannel(val hz: Long, private val offHz: Double, narrow: Boolean, priva
         burst.copyInto(vs, 108, 156, 264)
         for (k in 0 until 3) {
             val pcm = FloatArray(160)
-            ambe[slot].decode(vs, 72 * k, pcm)
+            // A frame the decoder cannot take is silence and a fresh decoder, never the rest of the buffer lost
+            // (issue #26: one fault on every voice frame stopped the whole receiver).
+            try { ambe[slot].decode(vs, 72 * k, pcm) } catch (e: Exception) { pcm.fill(0f); ambe[slot] = AmbeDecoder(); com.allnetworktools.ui.pages.sdr.DspFaults.report(e) }
             onEvent(PmrEvent.Voice(hz, slot, pcm))
         }
     }
@@ -425,7 +427,7 @@ class PmrChannel(val hz: Long, private val offHz: Double, narrow: Boolean, priva
         val tch = dibits(sym, 48, 144)
         for (k in 0 until 4) {
             val pcm = FloatArray(160)
-            ambeDpmr.decode(tch, 72 * k, pcm)
+            try { ambeDpmr.decode(tch, 72 * k, pcm) } catch (e: Exception) { pcm.fill(0f); ambeDpmr = AmbeDecoder(); com.allnetworktools.ui.pages.sdr.DspFaults.report(e) }
             onEvent(PmrEvent.Voice(hz, 0, pcm))
         }
         val next = (f.sync + 1) % 4

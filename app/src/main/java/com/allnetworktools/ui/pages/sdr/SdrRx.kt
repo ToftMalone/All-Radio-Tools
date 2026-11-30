@@ -27,12 +27,18 @@ interface SdrSink {
 /** How many times a decoder failed on what it was given, this session (shown in the debug journal). */
 object DspFaults {
     private val count = java.util.concurrent.atomic.AtomicInteger()
+    @Volatile private var lastLogMs = 0L
     val total: Int get() = count.get()
 
     fun report(e: Throwable) {
         val n = count.incrementAndGet()
-        // The first ones say where; a decoder failing on every buffer must not fill the journal.
-        if (n <= 5 || n % 1000 == 0) com.allnetworktools.util.DebugLog.e("SDR", "Decoder failed on a buffer (fault $n) on ${Thread.currentThread().name}", e)
+        // At most one every 10 s, however many came before: a decoder failing on every buffer must not fill the
+        // journal, and one cleared by the user must still show the faults that follow (issue #26).
+        val now = System.currentTimeMillis()
+        if (now - lastLogMs >= 10_000) {
+            lastLogMs = now
+            com.allnetworktools.util.DebugLog.e("SDR", "Decoder failed on a buffer (fault $n) on ${Thread.currentThread().name}", e)
+        }
     }
 }
 
