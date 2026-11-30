@@ -3664,4 +3664,9 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="rp_note_bufferbloat_mobile">"De latentie stijgt sterk als de verbinding druk is: de cel is overbelast. Bellen en gamen haperen tijdens downloads."</string>
     <string name="rp_tool_wifi">"Wifirapport"</string>
     <string name="rp_tool_mobile">"Mobiel rapport"</string>
+    <string name="spectrum_marker_fine">"Marker: fijne stappen, %1$s per keer"</string>
+    <string name="spectrum_marker_coarse">"Marker: grove stappen, %1$s per keer"</string>
+    <string name="spectrum_marker_switch">"Wisselen tussen grove en fijne markerstappen"</string>
+    <string name="spectrum_marker_left">"Marker naar lagere frequentie"</string>
+    <string name="spectrum_marker_right">"Marker naar hogere frequentie"</string>
 </resources>

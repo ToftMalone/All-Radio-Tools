@@ -3671,4 +3671,9 @@ Una raffica è un flusso di finte trame di abbinamento che fa apparire un pop-up
     <string name="rp_note_bufferbloat_mobile">"La latenza sale molto quando la connessione è occupata: la cella è congestionata. Chiamate e giochi scattano durante i download."</string>
     <string name="rp_tool_wifi">"Rapporto Wi-Fi"</string>
     <string name="rp_tool_mobile">"Rapporto mobile"</string>
+    <string name="spectrum_marker_fine">"Marcatore: passi fini, %1$s alla volta"</string>
+    <string name="spectrum_marker_coarse">"Marcatore: passi grossi, %1$s alla volta"</string>
+    <string name="spectrum_marker_switch">"Passa tra passi grossi e fini del marcatore"</string>
+    <string name="spectrum_marker_left">"Marcatore verso frequenze più basse"</string>
+    <string name="spectrum_marker_right">"Marcatore verso frequenze più alte"</string>
 </resources>

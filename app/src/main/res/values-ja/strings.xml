@@ -3576,4 +3576,9 @@
     <string name="rp_note_bufferbloat_mobile">"接続が混むと遅延が大きく増えます。セルが混雑しています。ダウンロード中は通話やゲームがカクつきます。"</string>
     <string name="rp_tool_wifi">"Wi-Fi レポート"</string>
     <string name="rp_tool_mobile">"モバイルレポート"</string>
+    <string name="spectrum_marker_fine">"マーカー: 細かいステップ、%1$s ずつ"</string>
+    <string name="spectrum_marker_coarse">"マーカー: 大きいステップ、%1$s ずつ"</string>
+    <string name="spectrum_marker_switch">"マーカーの大きいステップと細かいステップを切り替え"</string>
+    <string name="spectrum_marker_left">"マーカーを低い周波数へ"</string>
+    <string name="spectrum_marker_right">"マーカーを高い周波数へ"</string>
 </resources>

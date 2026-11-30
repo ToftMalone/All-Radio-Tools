@@ -3664,4 +3664,9 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="rp_note_bufferbloat_mobile">"Latensen stiger mycket när anslutningen är belastad: cellen är överbelastad. Samtal och spel laggar under nedladdningar."</string>
     <string name="rp_tool_wifi">"Wifirapport"</string>
     <string name="rp_tool_mobile">"Mobilrapport"</string>
+    <string name="spectrum_marker_fine">"Markör: fina steg, %1$s åt gången"</string>
+    <string name="spectrum_marker_coarse">"Markör: grova steg, %1$s åt gången"</string>
+    <string name="spectrum_marker_switch">"Växla mellan grova och fina markörsteg"</string>
+    <string name="spectrum_marker_left">"Markör mot lägre frekvens"</string>
+    <string name="spectrum_marker_right">"Markör mot högre frekvens"</string>
 </resources>

@@ -3671,4 +3671,9 @@ Uma enxurrada é um fluxo de quadros de pareamento falsos que faz aparecer um po
     <string name="rp_note_bufferbloat_mobile">"A latência sobe muito quando a ligação está ocupada: a célula está congestionada. Chamadas e jogos falham durante os downloads."</string>
     <string name="rp_tool_wifi">"Relatório Wi-Fi"</string>
     <string name="rp_tool_mobile">"Relatório móvel"</string>
+    <string name="spectrum_marker_fine">"Marcador: passos finos, %1$s de cada vez"</string>
+    <string name="spectrum_marker_coarse">"Marcador: passos grossos, %1$s de cada vez"</string>
+    <string name="spectrum_marker_switch">"Alternar entre passos grossos e finos do marcador"</string>
+    <string name="spectrum_marker_left">"Marcador para frequências mais baixas"</string>
+    <string name="spectrum_marker_right">"Marcador para frequências mais altas"</string>
 </resources>

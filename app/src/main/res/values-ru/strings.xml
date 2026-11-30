@@ -3842,4 +3842,9 @@
     <string name="rp_note_bufferbloat_mobile">"Задержка сильно растёт при загруженном подключении: сота перегружена. Звонки и игры подтормаживают во время загрузок."</string>
     <string name="rp_tool_wifi">"Отчёт Wi-Fi"</string>
     <string name="rp_tool_mobile">"Отчёт мобильной сети"</string>
+    <string name="spectrum_marker_fine">"Маркер: мелкий шаг, по %1$s"</string>
+    <string name="spectrum_marker_coarse">"Маркер: крупный шаг, по %1$s"</string>
+    <string name="spectrum_marker_switch">"Переключить крупный и мелкий шаг маркера"</string>
+    <string name="spectrum_marker_left">"Маркер ниже по частоте"</string>
+    <string name="spectrum_marker_right">"Маркер выше по частоте"</string>
 </resources>

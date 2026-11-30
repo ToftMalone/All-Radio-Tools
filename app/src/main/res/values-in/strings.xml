@@ -3576,4 +3576,9 @@ Banjir adalah aliran frame pemasangan palsu yang memunculkan pop-up di setiap po
     <string name="rp_note_bufferbloat_mobile">"Latensi naik tinggi saat koneksi sibuk: sel sedang padat. Panggilan dan game tersendat saat mengunduh."</string>
     <string name="rp_tool_wifi">"Laporan Wi-Fi"</string>
     <string name="rp_tool_mobile">"Laporan seluler"</string>
+    <string name="spectrum_marker_fine">"Penanda: langkah halus, %1$s sekali geser"</string>
+    <string name="spectrum_marker_coarse">"Penanda: langkah kasar, %1$s sekali geser"</string>
+    <string name="spectrum_marker_switch">"Beralih antara langkah kasar dan halus penanda"</string>
+    <string name="spectrum_marker_left">"Penanda ke frekuensi lebih rendah"</string>
+    <string name="spectrum_marker_right">"Penanda ke frekuensi lebih tinggi"</string>
 </resources>

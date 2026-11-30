@@ -327,10 +327,12 @@ private fun MoveButton(left: Boolean, fine: Boolean, onLongClick: () -> Unit, on
     }
 }
 
-/** A move step as people read it: 50 kHz, 1 MHz, 2.5 MHz. */
-private fun moveLabel(hz: Double): String =
-    if (hz >= 1e6) "${java.math.BigDecimal(hz / 1e6).setScale(3, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()} MHz"
-    else "${java.math.BigDecimal(hz / 1e3).setScale(1, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()} kHz"
+/** A step as people read it: 250 Hz, 2.5 kHz, 50 kHz, 1 MHz, 2.5 MHz. */
+internal fun moveLabel(hz: Double): String = when {
+    hz >= 1e6 -> "${java.math.BigDecimal(hz / 1e6).setScale(3, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()} MHz"
+    hz >= 1e3 -> "${java.math.BigDecimal(hz / 1e3).setScale(2, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()} kHz"
+    else -> "${Math.round(hz)} Hz"
+}
 
 @Composable
 private fun RoundButton(icon: String, tint: Color = cs.onSurface, background: Color = cs.surfaceContainerHigh, enabled: Boolean = true, onClick: () -> Unit) {
@@ -356,12 +358,23 @@ private fun MarkerBar(vm: MainViewModel, c: SpectrumController, db: FloatArray?,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.Bottom) {
-            Text(fineMhz(marker.toDouble()) + " MHz", Modifier.weight(1f), style = rf(16, 20, 700, tnum = true), maxLines = 1)
+            // In fine steps, which can be a few hundred hertz, one more decimal (10 Hz).
+            val shown = if (c.fineMarker) "%.5f".format(Locale.getDefault(), marker / 1e6) else fineMhz(marker.toDouble())
+            Text("$shown MHz", Modifier.weight(1f), style = rf(16, 20, 700, tnum = true), maxLines = 1)
             Text(level?.let { "%.0f dBFS".format(Locale.getDefault(), it) } ?: "—", style = rf(13, 18, 500, tnum = true), color = cs.onSurfaceVariant, maxLines = 1)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            FlatButton(Sym.ChevronLeft) { c.nudgeMarker(-1, center.toLong()) }
-            FlatButton(Sym.ChevronRight) { c.nudgeMarker(1, center.toLong()) }
+            // A long press on either arrow switches between coarse steps and fine ones, a tenth as long (issue #29).
+            val actions = com.allnetworktools.ui.LocalActions.current
+            val haptics = AntTheme.haptics
+            val switchStep = {
+                c.fineMarker = !c.fineMarker
+                haptics.confirm()
+                val step = moveLabel((if (c.fineMarker) c.fineMarkerStepHz() else c.markerStepHz()).toDouble())
+                actions.toast(S(if (c.fineMarker) R.string.spectrum_marker_fine else R.string.spectrum_marker_coarse, step))
+            }
+            MarkerStepButton(left = true, fine = c.fineMarker, onLongClick = switchStep) { c.nudgeMarker(-1, center.toLong()) }
+            MarkerStepButton(left = false, fine = c.fineMarker, onLongClick = switchStep) { c.nudgeMarker(1, center.toLong()) }
             // The marker becomes the centre.
             FlatButton(Sym.GpsFixed) { c.retune(marker) }
             FlatButton(Sym.Search, lit = known, onClick = onAnalysis)
@@ -372,6 +385,31 @@ private fun MarkerBar(vm: MainViewModel, c: SpectrumController, db: FloatArray?,
                 vm.navigate { it.copy(page = com.allnetworktools.Page.ToolPage(com.allnetworktools.model.Tool.Listen)) }
             }
             FlatButton(Sym.Close) { c.markerHz = null }
+        }
+    }
+}
+
+/**
+ * A marker arrow: a double chevron for coarse steps, a single one for fine steps (a tenth); a long press switches,
+ * as on the move buttons.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.MarkerStepButton(left: Boolean, fine: Boolean, onLongClick: () -> Unit, onClick: () -> Unit) {
+    val icon = if (left) Sym.ChevronLeft else Sym.ChevronRight
+    val label = S(if (left) R.string.spectrum_marker_left else R.string.spectrum_marker_right)
+    Box(
+        Modifier.weight(1f).height(36.dp).clip(RoundedCornerShape(18.dp)).background(cs.surfaceContainerHigh)
+            .combinedClickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = label, onLongClickLabel = S(R.string.spectrum_marker_switch), onLongClick = onLongClick, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.animation.AnimatedContent(fine, label = "markerStep") { f ->
+            if (f) Symbol(icon, size = 20.dp, tint = cs.onSurface)
+            else Row(horizontalArrangement = Arrangement.spacedBy((-13).dp)) {
+                Symbol(icon, size = 20.dp, tint = cs.onSurface)
+                Symbol(icon, size = 20.dp, tint = cs.onSurface)
+            }
         }
     }
 }

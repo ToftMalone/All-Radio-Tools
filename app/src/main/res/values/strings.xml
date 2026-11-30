@@ -3684,4 +3684,9 @@
     <string name="rp_note_bufferbloat_mobile">"Latency rises a lot while the connection is busy: the cell is congested. Calls and games will lag during downloads."</string>
     <string name="rp_tool_wifi">"Wi-Fi report"</string>
     <string name="rp_tool_mobile">"Mobile report"</string>
+    <string name="spectrum_marker_fine">"Marker: fine steps, %1$s at a time"</string>
+    <string name="spectrum_marker_coarse">"Marker: coarse steps, %1$s at a time"</string>
+    <string name="spectrum_marker_switch">"Switch between coarse and fine marker steps"</string>
+    <string name="spectrum_marker_left">"Marker down in frequency"</string>
+    <string name="spectrum_marker_right">"Marker up in frequency"</string>
 </resources>

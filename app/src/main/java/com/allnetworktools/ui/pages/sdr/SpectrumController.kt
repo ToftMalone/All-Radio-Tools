@@ -70,6 +70,8 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
         private set
     /** The move buttons step a twentieth of the view (fine) instead of half of it (coarse); a long press switches. */
     var fineMove by androidx.compose.runtime.mutableStateOf(false)
+    /** The marker's arrows step a tenth of [markerStepHz] (fine) instead of all of it (coarse); a long press switches (issue #29). */
+    var fineMarker by androidx.compose.runtime.mutableStateOf(false)
     @Volatile private var wantZoom = 1
 
     fun chooseZoom(z: Int) {
@@ -92,11 +94,14 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
     /** Moves the marker by [steps] of [markerStepHz], on the grid of that step, kept inside the view around [centerHz]. */
     fun nudgeMarker(steps: Int, centerHz: Long) {
         val m = markerHz ?: return
-        val step = markerStepHz()
+        val step = if (fineMarker) fineMarkerStepHz() else markerStepHz()
         val half = spanMhz * 1e6 / zoom / 2
         val moved = (Math.round(m.toDouble() / step) + steps) * step
         markerHz = moved.coerceIn((centerHz - half).toLong(), (centerHz + half).toLong())
     }
+
+    /** A tenth of the coarse step (1 kHz for 10 kHz, 250 Hz for 2.5 kHz), never under 1 Hz. */
+    fun fineMarkerStepHz(): Long = maxOf(1L, markerStepHz() / 10)
 
     /** About 1 % of the view, rounded to 1, 2.5 or 5 times a power of ten (10 kHz for 1 MHz, 100 kHz for 10 MHz). */
     fun markerStepHz(): Long {

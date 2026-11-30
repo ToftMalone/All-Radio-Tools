@@ -3576,4 +3576,9 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="rp_note_bufferbloat_mobile">"Độ trễ tăng mạnh khi kết nối bận: cell đang quá tải. Cuộc gọi và game bị giật khi tải xuống."</string>
     <string name="rp_tool_wifi">"Báo cáo Wi-Fi"</string>
     <string name="rp_tool_mobile">"Báo cáo di động"</string>
+    <string name="spectrum_marker_fine">"Điểm đánh dấu: bước nhỏ, mỗi lần %1$s"</string>
+    <string name="spectrum_marker_coarse">"Điểm đánh dấu: bước lớn, mỗi lần %1$s"</string>
+    <string name="spectrum_marker_switch">"Chuyển giữa bước lớn và bước nhỏ của điểm đánh dấu"</string>
+    <string name="spectrum_marker_left">"Điểm đánh dấu về tần số thấp hơn"</string>
+    <string name="spectrum_marker_right">"Điểm đánh dấu về tần số cao hơn"</string>
 </resources>

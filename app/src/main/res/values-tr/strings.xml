@@ -3664,4 +3664,9 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="rp_note_bufferbloat_mobile">"Bağlantı meşgulken gecikme çok artıyor: hücre tıkalı. İndirmeler sırasında aramalar ve oyunlar takılır."</string>
     <string name="rp_tool_wifi">"Wi-Fi raporu"</string>
     <string name="rp_tool_mobile">"Mobil rapor"</string>
+    <string name="spectrum_marker_fine">"İşaretçi: ince adım, her seferde %1$s"</string>
+    <string name="spectrum_marker_coarse">"İşaretçi: kaba adım, her seferde %1$s"</string>
+    <string name="spectrum_marker_switch">"İşaretçinin kaba ve ince adımları arasında geçiş yap"</string>
+    <string name="spectrum_marker_left">"İşaretçiyi daha düşük frekansa al"</string>
+    <string name="spectrum_marker_right">"İşaretçiyi daha yüksek frekansa al"</string>
 </resources>

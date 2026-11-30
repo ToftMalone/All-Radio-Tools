@@ -3576,4 +3576,9 @@
     <string name="rp_note_bufferbloat_mobile">"连接繁忙时延迟大幅上升：小区拥塞。下载期间通话和游戏会卡顿。"</string>
     <string name="rp_tool_wifi">"Wi-Fi 报告"</string>
     <string name="rp_tool_mobile">"移动网络报告"</string>
+    <string name="spectrum_marker_fine">"标记：细调，每次 %1$s"</string>
+    <string name="spectrum_marker_coarse">"标记：粗调，每次 %1$s"</string>
+    <string name="spectrum_marker_switch">"在标记的粗调和细调之间切换"</string>
+    <string name="spectrum_marker_left">"标记移向更低频率"</string>
+    <string name="spectrum_marker_right">"标记移向更高频率"</string>
 </resources>

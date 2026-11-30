@@ -3671,4 +3671,9 @@ Una avalancha es un flujo de tramas de emparejamiento falsas que hace aparecer u
     <string name="rp_note_bufferbloat_mobile">"La latencia sube mucho cuando la conexión está ocupada: la celda está saturada. Llamadas y juegos irán a saltos durante las descargas."</string>
     <string name="rp_tool_wifi">"Informe Wi-Fi"</string>
     <string name="rp_tool_mobile">"Informe móvil"</string>
+    <string name="spectrum_marker_fine">"Marcador: pasos finos, %1$s cada vez"</string>
+    <string name="spectrum_marker_coarse">"Marcador: pasos gruesos, %1$s cada vez"</string>
+    <string name="spectrum_marker_switch">"Alternar entre pasos gruesos y finos del marcador"</string>
+    <string name="spectrum_marker_left">"Marcador hacia frecuencias más bajas"</string>
+    <string name="spectrum_marker_right">"Marcador hacia frecuencias más altas"</string>
 </resources>

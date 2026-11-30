@@ -3,6 +3,7 @@ package com.allnetworktools
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
@@ -191,6 +192,31 @@ class NewToolsUiTest {
         listOf("SSID", "Point d'accès", "Wi-Fi", "Réseaux alentour", "Audit de sécurité").forEach { assertTrue("$it shown", compose.onAllNodesWithText(it, substring = true).fetchSemanticsNodes().isEmpty()) }
         tap("SIM, cellule de service et signal")
         assertTrue(compose.onAllNodesWithText("Opérateur").fetchSemanticsNodes().isEmpty())
+    }
+
+    /** Issue #29: the marker's arrows step coarse (1 % of the view), and a long press switches to a tenth of it. */
+    @Test fun markerCoarseAndFineSteps() {
+        val vm = open(NavState(Network.Sdr, Page.ToolPage(Tool.Spectrum))) {
+            it.tools.spectrum.setForTest(FloatArray(1024) { -90f }, 98_000_000L)
+            it.tools.spectrum.markerHz = 97_000_000L
+        }
+        val c = vm.tools.spectrum
+        val up = compose.onNodeWithContentDescription("Marqueur vers le haut en fréquence")
+        fun click() { up.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick); tick() }
+        // 10 MHz shown: coarse steps of 100 kHz.
+        click()
+        assertEquals(97_100_000L, c.markerHz)
+        up.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnLongClick)
+        tick()
+        assertTrue(c.fineMarker)
+        click(); click()
+        assertEquals(97_120_000L, c.markerHz)
+        compose.onNodeWithContentDescription("Marqueur vers le bas en fréquence").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnLongClick)
+        tick()
+        assertFalse(c.fineMarker)
+        // Back to coarse steps: on the 100 kHz grid.
+        click()
+        assertEquals(97_200_000L, c.markerHz)
     }
 
     /** #5, #6, #7: the Bluetooth tools list what the scan hears. */

@@ -3752,4 +3752,9 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
     <string name="rp_note_bufferbloat_mobile">"Latența crește mult când conexiunea e ocupată: celula e congestionată. Apelurile și jocurile sacadează în timpul descărcărilor."</string>
     <string name="rp_tool_wifi">"Raport Wi-Fi"</string>
     <string name="rp_tool_mobile">"Raport mobil"</string>
+    <string name="spectrum_marker_fine">"Marcaj: pași fini, câte %1$s"</string>
+    <string name="spectrum_marker_coarse">"Marcaj: pași mari, câte %1$s"</string>
+    <string name="spectrum_marker_switch">"Comută între pașii mari și fini ai marcajului"</string>
+    <string name="spectrum_marker_left">"Marcaj spre frecvență mai joasă"</string>
+    <string name="spectrum_marker_right">"Marcaj spre frecvență mai înaltă"</string>
 </resources>

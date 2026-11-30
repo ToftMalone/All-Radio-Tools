@@ -3576,4 +3576,9 @@
     <string name="rp_note_bufferbloat_mobile">"ความหน่วงสูงขึ้นมากเมื่อการเชื่อมต่อไม่ว่าง: เซลล์แออัด การโทรและเกมจะกระตุกระหว่างดาวน์โหลด"</string>
     <string name="rp_tool_wifi">"รายงาน Wi-Fi"</string>
     <string name="rp_tool_mobile">"รายงานมือถือ"</string>
+    <string name="spectrum_marker_fine">"มาร์กเกอร์: ขั้นละเอียด ครั้งละ %1$s"</string>
+    <string name="spectrum_marker_coarse">"มาร์กเกอร์: ขั้นหยาบ ครั้งละ %1$s"</string>
+    <string name="spectrum_marker_switch">"สลับระหว่างขั้นหยาบและขั้นละเอียดของมาร์กเกอร์"</string>
+    <string name="spectrum_marker_left">"มาร์กเกอร์ไปยังความถี่ต่ำลง"</string>
+    <string name="spectrum_marker_right">"มาร์กเกอร์ไปยังความถี่สูงขึ้น"</string>
 </resources>

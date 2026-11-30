@@ -3842,4 +3842,9 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
     <string name="rp_note_bufferbloat_mobile">"Opóźnienie mocno rośnie przy obciążonym połączeniu: komórka jest przeciążona. Rozmowy i gry zacinają się podczas pobierania."</string>
     <string name="rp_tool_wifi">"Raport Wi-Fi"</string>
     <string name="rp_tool_mobile">"Raport komórkowy"</string>
+    <string name="spectrum_marker_fine">"Znacznik: drobne kroki, po %1$s"</string>
+    <string name="spectrum_marker_coarse">"Znacznik: duże kroki, po %1$s"</string>
+    <string name="spectrum_marker_switch">"Przełącz między dużymi a drobnymi krokami znacznika"</string>
+    <string name="spectrum_marker_left">"Znacznik w stronę niższej częstotliwości"</string>
+    <string name="spectrum_marker_right">"Znacznik w stronę wyższej częstotliwości"</string>
 </resources>

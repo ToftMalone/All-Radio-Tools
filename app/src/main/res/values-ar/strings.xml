@@ -4020,4 +4020,9 @@
     <string name="rp_note_bufferbloat_mobile">"يرتفع زمن الاستجابة كثيرًا عند انشغال الاتصال: الخلية مزدحمة. ستتقطع المكالمات والألعاب أثناء التنزيل."</string>
     <string name="rp_tool_wifi">"تقرير Wi-Fi"</string>
     <string name="rp_tool_mobile">"تقرير الجوال"</string>
+    <string name="spectrum_marker_fine">"المؤشر: خطوات دقيقة، %1$s في كل مرة"</string>
+    <string name="spectrum_marker_coarse">"المؤشر: خطوات كبيرة، %1$s في كل مرة"</string>
+    <string name="spectrum_marker_switch">"التبديل بين الخطوات الكبيرة والدقيقة للمؤشر"</string>
+    <string name="spectrum_marker_left">"المؤشر نحو تردد أدنى"</string>
+    <string name="spectrum_marker_right">"المؤشر نحو تردد أعلى"</string>
 </resources>

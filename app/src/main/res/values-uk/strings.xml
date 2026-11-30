@@ -3842,4 +3842,9 @@
     <string name="rp_note_bufferbloat_mobile">"Затримка сильно зростає при завантаженому з\'єднанні: сота перевантажена. Дзвінки й ігри гальмують під час завантажень."</string>
     <string name="rp_tool_wifi">"Звіт Wi-Fi"</string>
     <string name="rp_tool_mobile">"Звіт мобільної мережі"</string>
+    <string name="spectrum_marker_fine">"Маркер: дрібний крок, по %1$s"</string>
+    <string name="spectrum_marker_coarse">"Маркер: великий крок, по %1$s"</string>
+    <string name="spectrum_marker_switch">"Перемкнути великий і дрібний крок маркера"</string>
+    <string name="spectrum_marker_left">"Маркер нижче за частотою"</string>
+    <string name="spectrum_marker_right">"Маркер вище за частотою"</string>
 </resources>

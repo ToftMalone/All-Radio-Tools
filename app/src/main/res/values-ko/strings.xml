@@ -3576,4 +3576,9 @@
     <string name="rp_note_bufferbloat_mobile">"연결이 바쁠 때 지연이 크게 늘어납니다. 셀이 혼잡합니다. 다운로드 중에는 통화와 게임이 끊깁니다."</string>
     <string name="rp_tool_wifi">"Wi-Fi 보고서"</string>
     <string name="rp_tool_mobile">"모바일 보고서"</string>
+    <string name="spectrum_marker_fine">"마커: 미세 단계, 한 번에 %1$s"</string>
+    <string name="spectrum_marker_coarse">"마커: 큰 단계, 한 번에 %1$s"</string>
+    <string name="spectrum_marker_switch">"마커의 큰 단계와 미세 단계 전환"</string>
+    <string name="spectrum_marker_left">"마커를 낮은 주파수로"</string>
+    <string name="spectrum_marker_right">"마커를 높은 주파수로"</string>
 </resources>

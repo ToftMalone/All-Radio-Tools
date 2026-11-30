@@ -3759,4 +3759,9 @@
     <string name="rp_note_bufferbloat_mobile">"La latence monte beaucoup quand la connexion est chargée : la cellule est saturée. Appels et jeux saccadent pendant les téléchargements."</string>
     <string name="rp_tool_wifi">"Rapport Wi-Fi"</string>
     <string name="rp_tool_mobile">"Rapport mobile"</string>
+    <string name="spectrum_marker_fine">"Marqueur : pas fin, %1$s à la fois"</string>
+    <string name="spectrum_marker_coarse">"Marqueur : pas grossier, %1$s à la fois"</string>
+    <string name="spectrum_marker_switch">"Basculer entre pas grossier et pas fin du marqueur"</string>
+    <string name="spectrum_marker_left">"Marqueur vers le bas en fréquence"</string>
+    <string name="spectrum_marker_right">"Marqueur vers le haut en fréquence"</string>
 </resources>

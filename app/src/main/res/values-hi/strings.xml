@@ -3664,4 +3664,9 @@
     <string name="rp_note_bufferbloat_mobile">"कनेक्शन व्यस्त होने पर लेटेंसी बहुत बढ़ जाती है: सेल भीड़भाड़ वाला है। डाउनलोड के दौरान कॉल और गेम अटकेंगे।"</string>
     <string name="rp_tool_wifi">"वाई-फ़ाई रिपोर्ट"</string>
     <string name="rp_tool_mobile">"मोबाइल रिपोर्ट"</string>
+    <string name="spectrum_marker_fine">"मार्कर: बारीक कदम, हर बार %1$s"</string>
+    <string name="spectrum_marker_coarse">"मार्कर: मोटे कदम, हर बार %1$s"</string>
+    <string name="spectrum_marker_switch">"मार्कर के मोटे और बारीक कदमों के बीच बदलें"</string>
+    <string name="spectrum_marker_left">"मार्कर कम फ़्रीक्वेंसी की ओर"</string>
+    <string name="spectrum_marker_right">"मार्कर ज़्यादा फ़्रीक्वेंसी की ओर"</string>
 </resources>

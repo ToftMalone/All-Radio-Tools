@@ -3664,4 +3664,9 @@ Eine Flut ist ein Strom gefälschter Kopplungs-Frames, der auf jedem Telefon in 
     <string name="rp_note_bufferbloat_mobile">"Die Latenz steigt stark, wenn die Verbindung ausgelastet ist: Die Zelle ist überlastet. Anrufe und Spiele ruckeln bei Downloads."</string>
     <string name="rp_tool_wifi">"WLAN-Bericht"</string>
     <string name="rp_tool_mobile">"Mobilfunkbericht"</string>
+    <string name="spectrum_marker_fine">"Marker: feine Schritte, je %1$s"</string>
+    <string name="spectrum_marker_coarse">"Marker: grobe Schritte, je %1$s"</string>
+    <string name="spectrum_marker_switch">"Zwischen groben und feinen Markerschritten wechseln"</string>
+    <string name="spectrum_marker_left">"Marker zu tieferer Frequenz"</string>
+    <string name="spectrum_marker_right">"Marker zu höherer Frequenz"</string>
 </resources>

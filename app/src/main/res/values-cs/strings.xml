@@ -3842,4 +3842,9 @@ Záplava je proud falešných rámců párování, který vyvolá vyskakovací o
     <string name="rp_note_bufferbloat_mobile">"Odezva při vytíženém připojení hodně roste: buňka je přetížená. Hovory a hry se při stahování sekají."</string>
     <string name="rp_tool_wifi">"Zpráva Wi-Fi"</string>
     <string name="rp_tool_mobile">"Zpráva mobilní sítě"</string>
+    <string name="spectrum_marker_fine">"Značka: jemné kroky, po %1$s"</string>
+    <string name="spectrum_marker_coarse">"Značka: hrubé kroky, po %1$s"</string>
+    <string name="spectrum_marker_switch">"Přepnout mezi hrubými a jemnými kroky značky"</string>
+    <string name="spectrum_marker_left">"Značka na nižší frekvenci"</string>
+    <string name="spectrum_marker_right">"Značka na vyšší frekvenci"</string>
 </resources>
