@@ -38,6 +38,11 @@ class FourFskSync(
     private val before: Int,
     private val after: IntArray,
     private val threshold: Float = 0.86f,
+    /**
+     * Length of the moving average over the discriminator, in symbols. Close to a whole symbol, it takes in most of
+     * the symbol's energy against the noise: 0.9 decodes DMR about 4 dB weaker than half a symbol did (issue #26).
+     */
+    private val boxSymbols: Double = 0.9,
     private val onFrame: (FourFskSync.Frame) -> Unit,
 ) {
     /** A frame read: its sync (or the tag of a scheduled read), symbols normalised to ±1/±3, where symbol 0 lies, levels. */
@@ -71,7 +76,7 @@ class FourFskSync(
     private var peakAt = 0L
     private var peakSync = 0
     private val pending = ArrayDeque<Triple<Int, Long, Pair<Double, Double>>>()
-    private val box = FloatArray(maxOf(1, (sps / 2).roundToInt()))
+    private val box = FloatArray(maxOf(1, (sps * boxSymbols).roundToInt()))
     private var boxPos = 0
     private var boxSum = 0f
 
@@ -222,6 +227,10 @@ class PmrChannel(val hz: Long, private val offHz: Double, narrow: Boolean, priva
     // two seconds while there is something to say, so a call can be followed without filling the journal.
     private val dmrStats = IntArray(7) // voice syncs, bursts read, voice frames out, muted (privacy), headers, terminators, other data
     private var lastVoiceSyncN = -1L
+    /** DMR voice frames decoded without a bit error left, since the start (weak-signal tests, issue #26). */
+    var cleanFrames = 0L
+        private set
+    private var cleanAtLog = 0L
     private var statsFromN = 0L
 
     private fun logDmr() {
@@ -229,10 +238,12 @@ class PmrChannel(val hz: Long, private val offHz: Double, narrow: Boolean, priva
         statsFromN = nOut
         if (dmrStats.all { it == 0 }) return
         val (syncs, bursts, frames, muted, headers, terms, data) = dmrStats.toList()
+        val clean = cleanFrames - cleanAtLog
+        cleanAtLog = cleanFrames
         com.allnetworktools.util.DebugLog.i(
             "DMR",
             "${if (hz == 0L) "Listen" else "%.5f MHz".format(java.util.Locale.US, hz / 1e6)} · 2 s: voice syncs $syncs, B-F bursts read $bursts, " +
-                "voice frames $frames, muted as private $muted, headers $headers, terminators $terms, other data $data · privacy ${privacy.toList()}",
+                "voice frames $frames ($clean clean), muted as private $muted, headers $headers, terminators $terms, other data $data · privacy ${privacy.toList()}",
         )
         dmrStats.fill(0)
     }
@@ -329,8 +340,12 @@ class PmrChannel(val hz: Long, private val offHz: Double, narrow: Boolean, priva
         return out
     }
 
+    /** The carrier's offset (Hz) measured on each DMR sync: the middle of its four levels. For a receiver's AFC. */
+    var onCarrierOffset: ((Double) -> Unit)? = null
+
     private fun dmrFrame(f: FourFskSync.Frame) {
         val s = f.sync
+        onCarrierOffset?.invoke(f.b)
         val bits = dibits(f.symbols, 0, 132)
         digitalUntil = nOut + 50_000
         val slot = Dmr.syncSlot(s)
@@ -344,7 +359,8 @@ class PmrChannel(val hz: Long, private val offHz: Double, narrow: Boolean, priva
             // Burst A of a superframe: B to F follow on the same slot every 60 ms (288 symbols), with embedded
             // signalling where the sync was; they are read with A's timing and levels.
             dmr.cancelReads()
-            for (k in 1..5) dmr.schedule(slot, f.first + 288 * k * dmr.samplesPerSymbol, 132, f.a, f.b)
+            scheduleSuperframe(slot, s, f.first, f.a, f.b)
+            flywheel = 0
             dmrVoice(slot, bits)
             return
         }
@@ -368,7 +384,39 @@ class PmrChannel(val hz: Long, private val offHz: Double, narrow: Boolean, priva
         }
     }
 
+    /**
+     * B to F of a superframe, every 60 ms after A, and the next superframe's A: a voice sync missed in the noise does
+     * not lose 360 ms of voice, its burst is read at the time it is due and taken when its sync field still looks
+     * like the voice sync (weak-signal reception, issue #26).
+     */
+    private fun scheduleSuperframe(slot: Int, sync: Int, first: Double, a: Double, b: Double) {
+        for (k in 1..5) dmr.schedule(slot, first + 288 * k * dmr.samplesPerSymbol, 132, a, b)
+        dmr.schedule(FLYWHEEL + 10 * sync + slot, first + 288 * 6 * dmr.samplesPerSymbol, 132, a, b)
+    }
+
+    /** Superframes in a row taken on the flywheel, without their sync seen by the search. */
+    private var flywheel = 0
+
     private fun dmrVoiceBurst(f: FourFskSync.Frame) {
+        if (f.sync >= FLYWHEEL) {
+            val sync = (f.sync - FLYWHEEL) / 10
+            val slot = (f.sync - FLYWHEEL) % 10
+            // The sync field (symbols 54 to 77) against the voice sync, mean and scale removed.
+            val t = Dmr.syncSymbols(sync)
+            val tm = t.average()
+            var sm = 0.0
+            for (k in 0 until 24) sm += f.symbols[54 + k]
+            sm /= 24
+            var sxt = 0.0; var sxx = 0.0; var stt = 0.0
+            for (k in 0 until 24) { val x = f.symbols[54 + k] - sm; val y = t[k] - tm; sxt += x * y; sxx += x * x; stt += y * y }
+            val rho = if (sxx > 0) sxt / sqrt(sxx * stt) else 0.0
+            if (rho < FLYWHEEL_RHO || ++flywheel > FLYWHEEL_MAX) return
+            dmrStats[0]++
+            digitalUntil = nOut + 50_000
+            scheduleSuperframe(slot, sync, f.first, f.a, f.b)
+            dmrVoice(slot, dibits(f.symbols, 0, 132))
+            return
+        }
         dmrStats[1]++
         digitalUntil = nOut + 50_000
         dmrVoice(f.sync, dibits(f.symbols, 0, 132))
@@ -385,7 +433,7 @@ class PmrChannel(val hz: Long, private val offHz: Double, narrow: Boolean, priva
             val pcm = FloatArray(160)
             // A frame the decoder cannot take is silence and a fresh decoder, never the rest of the buffer lost
             // (issue #26: one fault on every voice frame stopped the whole receiver).
-            try { ambe[slot].decode(vs, 72 * k, pcm) } catch (e: Exception) { pcm.fill(0f); ambe[slot] = AmbeDecoder(); com.allnetworktools.ui.pages.sdr.DspFaults.report(e) }
+            try { ambe[slot].decode(vs, 72 * k, pcm); if (ambe[slot].lastErrors == 0) cleanFrames++ } catch (e: Exception) { pcm.fill(0f); ambe[slot] = AmbeDecoder(); com.allnetworktools.ui.pages.sdr.DspFaults.report(e) }
             onEvent(PmrEvent.Voice(hz, slot, pcm))
         }
     }
@@ -414,6 +462,15 @@ class PmrChannel(val hz: Long, private val offHz: Double, narrow: Boolean, priva
         digitalUntil = nOut + 50_000
         dpmr.cancelReads()
         onEvent(PmrEvent.DpmrEnd(hz, e))
+    }
+
+    private companion object {
+        /** Tags of the flywheel's reads: FLYWHEEL + 10 × sync pattern + slot. */
+        const val FLYWHEEL = 1000
+        /** How alike the sync field must still be, at the time it is due (the search asks 0.86 anywhere). */
+        const val FLYWHEEL_RHO = 0.55
+        /** Superframes (360 ms each) taken in a row without a sync found by the search. */
+        const val FLYWHEEL_MAX = 3
     }
 
     /** One payload frame ([f].sync is its number in the superframe): control channel, then four voice frames. */

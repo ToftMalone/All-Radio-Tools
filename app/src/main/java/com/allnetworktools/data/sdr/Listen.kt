@@ -102,6 +102,16 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
     private var prevIm = 0f
     private var deEmph = 0f
 
+    // Digital voice: a sharp channel filter at 50 kS/s (issue #26, weak signals).
+    internal var dvCutHz = DV_CUT
+        set(v) { field = v; hDv = lowPass(DV_TAPS, v / 50_000.0) }
+    private var hDv = lowPass(DV_TAPS, DV_CUT / 50_000.0)
+    private val hDvWide = lowPass(DV_TAPS, DV_CUT_WIDE / 50_000.0)
+    private val histDRe = FloatArray(2 * DV_TAPS)
+    private val histDIm = FloatArray(2 * DV_TAPS)
+    private var posD = 0
+    private var afcNorm = 0
+
     // SSB: the 50 kS/s channel goes through a band-pass made from a low-pass shifted to the middle of the sideband.
     private val hSsb = lowPass(SSB_TAPS, 1_200.0 / 50_000)
     private var ssbMode: ListenMode? = null
@@ -167,7 +177,29 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
 
     // Digital voice: the DMR and dPMR decoders of the PMR446 tool, fed with this receiver's discriminator; their 8 kHz
     // voice is brought to the 50 kS/s audio and queued, then played in step with the samples coming in.
-    private val digital = PmrChannel(0L, 0.0, false) { e -> if (e is PmrEvent.Voice) queueVoice(e.pcm) else dvEvent?.invoke(e) }
+    private val digital = PmrChannel(0L, 0.0, false) { e -> if (e is PmrEvent.Voice) queueVoice(e.pcm) else dvEvent?.invoke(e) }.also { c ->
+        // AFC: each sync tells how far the carrier sits from where it is listened to; half of it is corrected at
+        // once, so a radio a few kHz off (common at 446 MHz) still falls in the narrow channel filter.
+        c.onCarrierOffset = { hz ->
+            if (dvAfcOn) dvAfcHz = (dvAfcHz + 0.5 * hz).coerceIn(-DV_AFC_MAX, DV_AFC_MAX)
+            // Locked once two syncs in a row find the carrier close: then the narrow filter.
+            dvLockCount = if (kotlin.math.abs(hz) < 600) dvLockCount + 1 else 0
+            dvLastSync = dvSamples
+        }
+    }
+    /** Carrier offset followed in DMR/dPMR mode, Hz; back to 0 when the frequency or the mode changes. */
+    @Volatile var dvAfcHz = 0.0
+        private set
+    internal var dvAfcOn = true
+    private var dvLockCount = 0
+    private var dvSamples = 0L
+    private var dvLastSync = -1L
+    /** On the carrier: the narrow channel filter is used; a second without a sync and it is wide again, to find it. */
+    val dvLocked: Boolean get() = dvLockCount >= 2 && dvSamples - dvLastSync < 50_000
+    private var afcRe = 1.0
+    private var afcIm = 0.0
+    /** DMR voice frames decoded without a bit error left, since the start. */
+    val dvCleanFrames: Long get() = digital.cleanFrames
     /** What the digital decoders heard besides voice (calls, identities), for the screen. */
     @Volatile var dvEvent: ((PmrEvent) -> Unit)? = null
     private val dvBuf = FloatArray(AUDIO_RATE)
@@ -217,7 +249,7 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         val nl = notchesHz
         if (nl !== notchKey || offsetHz != notchOff) setNotches(nl, offsetHz)
         val step = -2 * PI * offsetHz / sampleRate
-        if (step != lastStep) { lastStep = step; stRe = cos(step); stIm = sin(step) }
+        if (step != lastStep) { lastStep = step; stRe = cos(step); stIm = sin(step); dvAfcHz = 0.0; dvLockCount = 0 }
         var i = 0
         var norm = 0
         while (i + 1 < len) {
@@ -260,6 +292,7 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         amAvg = 0f; agc = 1f; deEmph = 0f
         // Voice queued in DMR/dPMR mode is not for another mode (nor for a later return to it).
         dvQueued = 0; dvRead = 0; dvWrite = 0
+        dvAfcHz = 0.0; dvLockCount = 0
         if (m == ListenMode.Usb || m == ListenMode.Lsb) {
             // A low-pass moved to the middle of the sideband (1.5 kHz above or below the carrier).
             val w = 2 * PI * 1_500.0 / 50_000 * (if (m == ListenMode.Usb) 1 else -1)
@@ -315,9 +348,25 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
                 emit((hpOut * 0.8f).coerceIn(-1f, 1f))
             }
             ListenMode.Dv -> {
-                val dr = ar * prevRe + ai * prevIm
-                val di = ai * prevRe - ar * prevIm
-                prevRe = ar; prevIm = ai
+                // Back onto the carrier (AFC), then the 4FSK channel cut to ±DV_CUT Hz at 50 kS/s: stage 2 alone
+                // lets noise in well beyond it.
+                val w = -2 * PI * dvAfcHz / 50_000
+                val nr = afcRe * cos(w) - afcIm * sin(w)
+                afcIm = afcRe * sin(w) + afcIm * cos(w); afcRe = nr
+                if (++afcNorm == 4096) { afcNorm = 0; val g = 1.0 / hypot(afcRe, afcIm); afcRe *= g; afcIm *= g }
+                val xr = (ar * afcRe - ai * afcIm).toFloat()
+                val xi = (ar * afcIm + ai * afcRe).toFloat()
+                histDRe[posD] = xr; histDRe[posD + DV_TAPS] = xr
+                histDIm[posD] = xi; histDIm[posD + DV_TAPS] = xi
+                if (++posD == DV_TAPS) posD = 0
+                dvSamples++
+                val h = if (dvLocked) hDv else hDvWide
+                var cr = 0f
+                var ci = 0f
+                for (k in h.indices) { cr += h[k] * histDRe[posD + k]; ci += h[k] * histDIm[posD + k] }
+                val dr = cr * prevRe + ci * prevIm
+                val di = ci * prevRe - cr * prevIm
+                prevRe = cr; prevIm = ci
                 // The discriminator in Hz goes to the DMR and dPMR decoders, which hand back voice (see [voice]).
                 digital.pushFm(atan2(di, dr) * (50_000f / (2 * PI.toFloat())))
                 // Between voice frames, silence: digital signalling played as FM is only a buzz.
@@ -347,6 +396,10 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
     companion object {
         /** Pole radius of the notches: about 400 Hz wide at 250 kS/s. */
         private const val NOTCH_R = 0.99
+        private const val DV_TAPS = 63
+        private const val DV_CUT = 4_500.0
+        private const val DV_CUT_WIDE = 6_500.0
+        private const val DV_AFC_MAX = 5_000.0
 
         fun dbGain(db: Float): Float = Math.pow(10.0, db / 20.0).toFloat()
 
