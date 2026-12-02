@@ -37,6 +37,7 @@ import org.junit.Rule
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
@@ -284,6 +285,32 @@ class ScreenshotTest {
 
     private fun tool(t: Tool, arg: String? = null) = NavState(Network.Wifi, Page.ToolPage(t, arg))
 
+    /** The window to type the LAN scan's network (double NAT): a valid one, one too large, a public one. */
+    @Test fun lanTargetForm() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            com.allnetworktools.ui.theme.AntTheme(com.allnetworktools.data.AppSettings()) {
+                com.allnetworktools.ui.theme.ProvideAccent(Network.Wifi) {
+                    androidx.compose.foundation.layout.Column(
+                        androidx.compose.ui.Modifier.background(com.allnetworktools.ui.theme.cs.surface).then(androidx.compose.foundation.layout.PaddingValues(16.dp).let { androidx.compose.ui.Modifier.padding(it) }),
+                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(24.dp),
+                    ) {
+                        com.allnetworktools.ui.pages.wifi.LanTargetForm("192.168.0.0/23", {}, "192.168.1.0/24", {}, {})
+                        com.allnetworktools.ui.pages.wifi.LanTargetForm("10.0.0.0/16", {}, null, {}, {})
+                        com.allnetworktools.ui.pages.wifi.LanTargetForm("8.8.8.0/24", {}, null, {}, {})
+                    }
+                }
+            }
+        }
+        repeat(10) { compose.mainClock.advanceTimeBy(100); org.robolectric.shadows.ShadowLooper.idleMainLooper(100, java.util.concurrent.TimeUnit.MILLISECONDS) }
+        compose.onNodeWithText("510 adresses à analyser").assertExists()
+        compose.onNodeWithText("Revenir au réseau du Wi-Fi (192.168.1.0/24)").assertExists()
+        compose.onNodeWithText("Trop grand : /20 au maximum (4 094 adresses)").assertExists()
+        compose.onNodeWithText("Uniquement des réseaux privés", substring = true).assertExists()
+        val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+        val dir = File(System.getProperty("screenshots.dir") ?: "build/screenshots").apply { mkdirs() }
+        File(dir, "62b_lan_target.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
     @Test fun lanIdle() = shot("62_lan_idle", nav = tool(Tool.Lan))
     @Test fun lanResults() = shot("63_lan_results", nav = tool(Tool.Lan)) { vm ->
         vm.tools.lan.devices.addAll(FakeData.lan)

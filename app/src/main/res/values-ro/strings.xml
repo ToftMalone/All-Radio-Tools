@@ -3757,4 +3757,16 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
     <string name="spectrum_marker_switch">"Comută între pașii mari și fini ai marcajului"</string>
     <string name="spectrum_marker_left">"Marcaj spre frecvență mai joasă"</string>
     <string name="spectrum_marker_right">"Marcaj spre frecvență mai înaltă"</string>
+    <string name="lan_target_edit">"Schimbă rețeaua de scanat"</string>
+    <string name="lan_target_title">"Rețea de scanat"</string>
+    <string name="lan_target_help">"În spatele unui al doilea router (NAT dublu), dispozitivele celeilalte rețele rămân accesibile de aici: scrie adresa și prefixul ei."</string>
+    <string name="lan_target_hint">"Adresă/prefix, de ex. 192.168.0.0/24"</string>
+    <string name="lan_target_count">"Adrese de scanat: %1$d"</string>
+    <string name="lan_target_err_invalid">"Scrie o adresă și un prefix, ca 192.168.0.0/24"</string>
+    <string name="lan_target_err_large">"Prea mare: cel mult /%1$d (4.094 de adrese)"</string>
+    <string name="lan_target_err_private">"Doar rețele private: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x sau 169.254.x"</string>
+    <string name="lan_target_back_to_wifi">"Înapoi la rețeaua Wi-Fi (%1$s)"</string>
+    <string name="lan_target_scan">"Scanează"</string>
+    <string name="lan_target_custom">"Rețea personalizată"</string>
+    <string name="lan_target_via">"prin %1$s"</string>
 </resources>

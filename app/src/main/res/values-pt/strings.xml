@@ -3676,4 +3676,16 @@ Uma enxurrada é um fluxo de quadros de pareamento falsos que faz aparecer um po
     <string name="spectrum_marker_switch">"Alternar entre passos grossos e finos do marcador"</string>
     <string name="spectrum_marker_left">"Marcador para frequências mais baixas"</string>
     <string name="spectrum_marker_right">"Marcador para frequências mais altas"</string>
+    <string name="lan_target_edit">"Alterar a rede a analisar"</string>
+    <string name="lan_target_title">"Rede a analisar"</string>
+    <string name="lan_target_help">"Atrás de um segundo router (NAT duplo), os dispositivos da outra rede continuam acessíveis daqui: escreva o endereço e o prefixo dela."</string>
+    <string name="lan_target_hint">"Endereço/prefixo, ex. 192.168.0.0/24"</string>
+    <string name="lan_target_count">"%1$d endereços a analisar"</string>
+    <string name="lan_target_err_invalid">"Escreva um endereço e um prefixo, como 192.168.0.0/24"</string>
+    <string name="lan_target_err_large">"Demasiado grande: no máximo /%1$d (4094 endereços)"</string>
+    <string name="lan_target_err_private">"Apenas redes privadas: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x ou 169.254.x"</string>
+    <string name="lan_target_back_to_wifi">"Voltar à rede Wi-Fi (%1$s)"</string>
+    <string name="lan_target_scan">"Analisar"</string>
+    <string name="lan_target_custom">"Rede personalizada"</string>
+    <string name="lan_target_via">"via %1$s"</string>
 </resources>

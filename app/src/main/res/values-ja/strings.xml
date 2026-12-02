@@ -3581,4 +3581,16 @@
     <string name="spectrum_marker_switch">"マーカーの大きいステップと細かいステップを切り替え"</string>
     <string name="spectrum_marker_left">"マーカーを低い周波数へ"</string>
     <string name="spectrum_marker_right">"マーカーを高い周波数へ"</string>
+    <string name="lan_target_edit">"スキャンするネットワークを変更"</string>
+    <string name="lan_target_title">"スキャンするネットワーク"</string>
+    <string name="lan_target_help">"2台目のルーターの内側(二重NAT)でも、もう一方のネットワークの機器にはここから届きます。そのアドレスとプレフィックスを入力してください。"</string>
+    <string name="lan_target_hint">"アドレス/プレフィックス(例: 192.168.0.0/24)"</string>
+    <string name="lan_target_count">"スキャンするアドレス: %1$d 個"</string>
+    <string name="lan_target_err_invalid">"192.168.0.0/24 のようにアドレスとプレフィックスを入力してください"</string>
+    <string name="lan_target_err_large">"大きすぎます: 最大 /%1$d(4,094 アドレス)"</string>
+    <string name="lan_target_err_private">"プライベートネットワークのみ: 10.x、172.16–31.x、192.168.x、100.64–127.x、169.254.x"</string>
+    <string name="lan_target_back_to_wifi">"Wi-Fi のネットワークに戻す(%1$s)"</string>
+    <string name="lan_target_scan">"スキャン"</string>
+    <string name="lan_target_custom">"カスタムネットワーク"</string>
+    <string name="lan_target_via">"%1$s 経由"</string>
 </resources>

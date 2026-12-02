@@ -3689,4 +3689,16 @@
     <string name="spectrum_marker_switch">"Switch between coarse and fine marker steps"</string>
     <string name="spectrum_marker_left">"Marker down in frequency"</string>
     <string name="spectrum_marker_right">"Marker up in frequency"</string>
+    <string name="lan_target_edit">"Change the network to scan"</string>
+    <string name="lan_target_title">"Network to scan"</string>
+    <string name="lan_target_help">"Behind a second router (double NAT), the devices of the other network can still be reached from here: type its address and prefix."</string>
+    <string name="lan_target_hint">"Address/prefix, e.g. 192.168.0.0/24"</string>
+    <string name="lan_target_count">"%1$d addresses to scan"</string>
+    <string name="lan_target_err_invalid">"Type an address and a prefix, like 192.168.0.0/24"</string>
+    <string name="lan_target_err_large">"Too large: /%1$d at most (4,094 addresses)"</string>
+    <string name="lan_target_err_private">"Only private networks: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x or 169.254.x"</string>
+    <string name="lan_target_back_to_wifi">"Back to the Wi-Fi network (%1$s)"</string>
+    <string name="lan_target_scan">"Scan"</string>
+    <string name="lan_target_custom">"Custom network"</string>
+    <string name="lan_target_via">"via %1$s"</string>
 </resources>

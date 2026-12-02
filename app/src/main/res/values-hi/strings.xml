@@ -3669,4 +3669,16 @@
     <string name="spectrum_marker_switch">"मार्कर के मोटे और बारीक कदमों के बीच बदलें"</string>
     <string name="spectrum_marker_left">"मार्कर कम फ़्रीक्वेंसी की ओर"</string>
     <string name="spectrum_marker_right">"मार्कर ज़्यादा फ़्रीक्वेंसी की ओर"</string>
+    <string name="lan_target_edit">"स्कैन करने वाला नेटवर्क बदलें"</string>
+    <string name="lan_target_title">"स्कैन करने वाला नेटवर्क"</string>
+    <string name="lan_target_help">"दूसरे राउटर के पीछे (डबल NAT) भी दूसरे नेटवर्क के डिवाइस यहाँ से पहुँच में रहते हैं: उसका पता और प्रीफ़िक्स लिखें।"</string>
+    <string name="lan_target_hint">"पता/प्रीफ़िक्स, जैसे 192.168.0.0/24"</string>
+    <string name="lan_target_count">"स्कैन करने के लिए %1$d पते"</string>
+    <string name="lan_target_err_invalid">"192.168.0.0/24 जैसा पता और प्रीफ़िक्स लिखें"</string>
+    <string name="lan_target_err_large">"बहुत बड़ा: अधिकतम /%1$d (4,094 पते)"</string>
+    <string name="lan_target_err_private">"केवल निजी नेटवर्क: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x या 169.254.x"</string>
+    <string name="lan_target_back_to_wifi">"वाई-फ़ाई नेटवर्क पर लौटें (%1$s)"</string>
+    <string name="lan_target_scan">"स्कैन करें"</string>
+    <string name="lan_target_custom">"कस्टम नेटवर्क"</string>
+    <string name="lan_target_via">"%1$s के ज़रिए"</string>
 </resources>

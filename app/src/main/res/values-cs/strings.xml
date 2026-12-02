@@ -3847,4 +3847,16 @@ Záplava je proud falešných rámců párování, který vyvolá vyskakovací o
     <string name="spectrum_marker_switch">"Přepnout mezi hrubými a jemnými kroky značky"</string>
     <string name="spectrum_marker_left">"Značka na nižší frekvenci"</string>
     <string name="spectrum_marker_right">"Značka na vyšší frekvenci"</string>
+    <string name="lan_target_edit">"Změnit síť ke skenování"</string>
+    <string name="lan_target_title">"Síť ke skenování"</string>
+    <string name="lan_target_help">"Za druhým routerem (dvojitý NAT) jsou zařízení druhé sítě odsud stále dostupná: zadejte její adresu a prefix."</string>
+    <string name="lan_target_hint">"Adresa/prefix, např. 192.168.0.0/24"</string>
+    <string name="lan_target_count">"Adresy ke skenování: %1$d"</string>
+    <string name="lan_target_err_invalid">"Zadejte adresu a prefix, například 192.168.0.0/24"</string>
+    <string name="lan_target_err_large">"Příliš velká: nejvýše /%1$d (4 094 adres)"</string>
+    <string name="lan_target_err_private">"Jen soukromé sítě: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x nebo 169.254.x"</string>
+    <string name="lan_target_back_to_wifi">"Zpět na síť Wi-Fi (%1$s)"</string>
+    <string name="lan_target_scan">"Skenovat"</string>
+    <string name="lan_target_custom">"Vlastní síť"</string>
+    <string name="lan_target_via">"přes %1$s"</string>
 </resources>

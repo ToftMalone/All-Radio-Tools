@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +23,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +36,7 @@ import com.allnetworktools.data.net.LanCategory
 import com.allnetworktools.data.net.LanDevice
 import com.allnetworktools.data.net.LanScanner
 import com.allnetworktools.data.net.subnetHosts
+import com.allnetworktools.data.net.LanTarget
 import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.Symbol
@@ -70,6 +73,8 @@ class LanController(private val scope: CoroutineScope, private val scanner: LanS
     var total by mutableIntStateOf(254)
     var filter by mutableStateOf<LanCategory?>(null)
     var subnet by mutableStateOf("")
+    /** The network typed by the user (double NAT…), or null for the Wi-Fi's own; kept while the app runs. */
+    var target by mutableStateOf<LanTarget?>(null)
     var startedAt by mutableLongStateOf(0L)
     var durationMs by mutableLongStateOf(0L)
     val devices = mutableStateListOf<LanDevice>()
@@ -83,14 +88,17 @@ class LanController(private val scope: CoroutineScope, private val scanner: LanS
         if (ip == null) {
             phase = Phase.Error; return
         }
+        val t = target
         val prefix = conn.prefix ?: 24
-        val hosts = subnetHosts(ip, prefix)
-        subnet = "${hosts.first().substringBeforeLast('.')}.0/${prefix.coerceIn(24, 30)}"
+        val hosts = t?.hosts ?: subnetHosts(ip, prefix)
+        subnet = t?.label ?: "${hosts.first().substringBeforeLast('.')}.0/${prefix.coerceIn(24, 30)}"
+        // The Wi-Fi's gateway is only marked when it lies in the network scanned.
+        val gateway = conn.gateway?.takeIf { t == null || t.contains(it) }
         devices.clear(); scanned = 0; total = hosts.size; filter = null
         phase = Phase.Running
         startedAt = System.currentTimeMillis()
         job = scope.launch {
-            scanner.scan(hosts, ip, conn.gateway).collect { p ->
+            scanner.scan(hosts, ip, gateway).collect { p ->
                 scanned = p.scanned
                 devices.clear(); devices.addAll(p.devices)
                 if (p.done) {
@@ -116,17 +124,28 @@ fun LanTool(c: LanController, conn: WifiConnection?, onDevice: (String) -> Unit)
     LaunchedEffect(c.phase) { if (c.phase == Phase.Results) haptics.confirm() }
     val start = { haptics.confirm(); c.start(conn) }
     if (c.phase != Phase.Running) TopBarAction(Sym.Refresh, start)
-    val subnet = c.subnet.ifEmpty { conn?.ipv4?.let { "${it.substringBeforeLast('.')}.0/${(conn.prefix ?: 24).coerceIn(24, 30)}" } ?: "—" }
+    val wifiSubnet = conn?.ipv4?.let { "${it.substringBeforeLast('.')}.0/${(conn.prefix ?: 24).coerceIn(24, 30)}" }
+    val subnet = c.target?.label ?: c.subnet.ifEmpty { wifiSubnet ?: "—" }
+    var editTarget by remember { mutableStateOf(false) }
     PageColumn {
         if (c.phase == Phase.Error) {
             ToolError(Sym.WifiOff, S(R.string.no_local_network), S(R.string.connect_to_a_wi_fi_network_2), S(R.string.retry), start)
         }
         HeroCard {
             Row(verticalAlignment = Alignment.Top) {
-                Column(Modifier.weight(1f)) {
-                    Text(subnet, style = gs(26, 32, 500))
+                // A tap on the network chooses another one to scan (behind a second router, for instance).
+                val editLabel = S(R.string.lan_target_edit)
+                Column(
+                    Modifier.weight(1f)
+                        .clickable(enabled = c.phase != Phase.Running, onClickLabel = editLabel, role = androidx.compose.ui.semantics.Role.Button) { editTarget = true },
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(subnet, Modifier.weight(1f, fill = false), style = gs(26, 32, 500), maxLines = 1)
+                        if (c.phase != Phase.Running) Symbol(Sym.Edit, size = 20.dp, tint = acc.accent)
+                    }
                     Text(
-                        listOfNotNull(conn?.ssid, conn?.gateway?.let { S(R.string.gateway_2, it) }).joinToString(" · ").ifEmpty { S(R.string.local_network) },
+                        (if (c.target != null) listOfNotNull(S(R.string.lan_target_custom), conn?.ssid?.let { S(R.string.lan_target_via, it) })
+                        else listOfNotNull(conn?.ssid, conn?.gateway?.let { S(R.string.gateway_2, it) })).joinToString(" · ").ifEmpty { S(R.string.local_network) },
                         Modifier.graphicsLayer { alpha = 0.85f }, style = rf(13, 18),
                     )
                 }
@@ -179,6 +198,44 @@ fun LanTool(c: LanController, conn: WifiConnection?, onDevice: (String) -> Unit)
         if (c.phase == Phase.Empty) {
             ToolEmpty(Sym.DevicesOther, S(R.string.no_other_device), S(R.string.only_this_device_answers_the_network), S(R.string.restart_the_scan), start)
         }
+    }
+    if (editTarget) LanTargetDialog(c.target?.label ?: wifiSubnet.orEmpty(), wifiSubnet, custom = c.target != null, onDismiss = { editTarget = false }) { t ->
+        editTarget = false
+        c.target = t
+        start()
+    }
+}
+
+/** The network to scan: typed (address and prefix), or back to the Wi-Fi's own. */
+@Composable
+private fun LanTargetDialog(initial: String, wifiSubnet: String?, custom: Boolean, onDismiss: () -> Unit, onScan: (LanTarget?) -> Unit) {
+    var text by remember { mutableStateOf(initial) }
+    val target = LanTarget.parse(text).first
+    val apply = { if (target != null) onScan(target) }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(S(R.string.lan_target_title)) },
+        text = { LanTargetForm(text, { text = it }, wifiSubnet.takeIf { custom }, onWifi = { onScan(null) }, onDone = apply) },
+        confirmButton = { androidx.compose.material3.TextButton({ apply() }, enabled = target != null) { Text(S(R.string.lan_target_scan)) } },
+        dismissButton = { androidx.compose.material3.TextButton(onDismiss) { Text(S(R.string.cancel)) } },
+    )
+}
+
+/** The window's content: the field, what the text gives (addresses to scan, or what is wrong), the way back to the Wi-Fi's network. */
+@Composable
+internal fun LanTargetForm(text: String, onText: (String) -> Unit, backToWifi: String?, onWifi: () -> Unit, onDone: () -> Unit) {
+    val (target, error) = LanTarget.parse(text)
+    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(S(R.string.lan_target_help), style = rf(14, 20), color = cs.onSurfaceVariant)
+        com.allnetworktools.ui.tools.HostInputField(text, onText, S(R.string.lan_target_hint), Sym.Lan) { onDone() }
+        val msg = when (error) {
+            null -> target?.let { S(R.string.lan_target_count, it.hosts.size) }
+            LanTarget.Error.Invalid -> S(R.string.lan_target_err_invalid)
+            LanTarget.Error.TooLarge -> S(R.string.lan_target_err_large, LanTarget.MIN_PREFIX)
+            LanTarget.Error.NotPrivate -> S(R.string.lan_target_err_private)
+        }
+        if (msg != null && text.isNotBlank()) Text(msg, style = rf(13, 18), color = if (error == null) cs.onSurfaceVariant else cs.error)
+        if (backToWifi != null) AntFilterChip(S(R.string.lan_target_back_to_wifi, backToWifi), false, onWifi)
     }
 }
 

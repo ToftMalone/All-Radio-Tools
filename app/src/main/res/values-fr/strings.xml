@@ -3764,4 +3764,16 @@
     <string name="spectrum_marker_switch">"Basculer entre pas grossier et pas fin du marqueur"</string>
     <string name="spectrum_marker_left">"Marqueur vers le bas en fréquence"</string>
     <string name="spectrum_marker_right">"Marqueur vers le haut en fréquence"</string>
+    <string name="lan_target_edit">"Changer le réseau à analyser"</string>
+    <string name="lan_target_title">"Réseau à analyser"</string>
+    <string name="lan_target_help">"Derrière un second routeur (double NAT), les appareils de l\'autre réseau restent joignables d\'ici : tapez son adresse et son préfixe."</string>
+    <string name="lan_target_hint">"Adresse/préfixe, ex. 192.168.0.0/24"</string>
+    <string name="lan_target_count">"%1$d adresses à analyser"</string>
+    <string name="lan_target_err_invalid">"Tapez une adresse et un préfixe, comme 192.168.0.0/24"</string>
+    <string name="lan_target_err_large">"Trop grand : /%1$d au maximum (4 094 adresses)"</string>
+    <string name="lan_target_err_private">"Uniquement des réseaux privés : 10.x, 172.16–31.x, 192.168.x, 100.64–127.x ou 169.254.x"</string>
+    <string name="lan_target_back_to_wifi">"Revenir au réseau du Wi-Fi (%1$s)"</string>
+    <string name="lan_target_scan">"Analyser"</string>
+    <string name="lan_target_custom">"Réseau personnalisé"</string>
+    <string name="lan_target_via">"via %1$s"</string>
 </resources>

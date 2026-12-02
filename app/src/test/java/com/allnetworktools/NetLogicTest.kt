@@ -8,6 +8,7 @@ import java.util.Base64
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -66,6 +67,28 @@ class NetLogicTest {
     @Test
     fun widerSubnetsAreCappedToThe24AroundUs() {
         assertEquals("10.0.37.1", subnetHosts("10.0.37.9", 16).first())
+    }
+
+    /** A network typed for the LAN scan (double NAT): address and prefix, private only, a /20 at most. */
+    @Test
+    fun lanTargets() {
+        val (t, e) = com.allnetworktools.data.net.LanTarget.parse(" 192.168.0.37 / 24 ")
+        assertEquals(null, e)
+        assertEquals("192.168.0.0/24", t!!.label)
+        assertEquals(254, t.hosts.size)
+        assertEquals("192.168.0.1", t.hosts.first()); assertEquals("192.168.0.254", t.hosts.last())
+        assertTrue(t.contains("192.168.0.1")); assertFalse(t.contains("192.168.1.1"))
+        // One address alone: its /24.
+        assertEquals("10.1.2.0/24", com.allnetworktools.data.net.LanTarget.parse("10.1.2.3").first!!.label)
+        val wide = com.allnetworktools.data.net.LanTarget.parse("172.20.0.0/20").first!!
+        assertEquals(4094, wide.hosts.size)
+        assertEquals("172.20.15.254", wide.hosts.last())
+        assertEquals("100.64.0.0/22", com.allnetworktools.data.net.LanTarget.parse("100.64.1.9/22").first!!.label)
+        val err = { s: String -> com.allnetworktools.data.net.LanTarget.parse(s).second }
+        assertEquals(com.allnetworktools.data.net.LanTarget.Error.TooLarge, err("10.0.0.0/16"))
+        assertEquals(com.allnetworktools.data.net.LanTarget.Error.NotPrivate, err("8.8.8.0/24"))
+        assertEquals(com.allnetworktools.data.net.LanTarget.Error.NotPrivate, err("172.32.0.0/24"))
+        for (bad in listOf("", "192.168.1", "192.168.1.300/24", "192.168.1.0/31", "abc", "192.168.1.0/")) assertEquals(bad, com.allnetworktools.data.net.LanTarget.Error.Invalid, err(bad))
     }
 
     @Test

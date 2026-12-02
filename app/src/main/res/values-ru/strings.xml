@@ -3847,4 +3847,16 @@
     <string name="spectrum_marker_switch">"Переключить крупный и мелкий шаг маркера"</string>
     <string name="spectrum_marker_left">"Маркер ниже по частоте"</string>
     <string name="spectrum_marker_right">"Маркер выше по частоте"</string>
+    <string name="lan_target_edit">"Изменить сеть для сканирования"</string>
+    <string name="lan_target_title">"Сеть для сканирования"</string>
+    <string name="lan_target_help">"За вторым роутером (двойной NAT) устройства другой сети по-прежнему доступны отсюда: введите её адрес и префикс."</string>
+    <string name="lan_target_hint">"Адрес/префикс, напр. 192.168.0.0/24"</string>
+    <string name="lan_target_count">"Адресов для сканирования: %1$d"</string>
+    <string name="lan_target_err_invalid">"Введите адрес и префикс, например 192.168.0.0/24"</string>
+    <string name="lan_target_err_large">"Слишком большая: не больше /%1$d (4094 адреса)"</string>
+    <string name="lan_target_err_private">"Только частные сети: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x или 169.254.x"</string>
+    <string name="lan_target_back_to_wifi">"Вернуться к сети Wi-Fi (%1$s)"</string>
+    <string name="lan_target_scan">"Сканировать"</string>
+    <string name="lan_target_custom">"Своя сеть"</string>
+    <string name="lan_target_via">"через %1$s"</string>
 </resources>

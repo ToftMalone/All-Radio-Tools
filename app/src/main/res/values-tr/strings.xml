@@ -3669,4 +3669,16 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="spectrum_marker_switch">"İşaretçinin kaba ve ince adımları arasında geçiş yap"</string>
     <string name="spectrum_marker_left">"İşaretçiyi daha düşük frekansa al"</string>
     <string name="spectrum_marker_right">"İşaretçiyi daha yüksek frekansa al"</string>
+    <string name="lan_target_edit">"Taranacak ağı değiştir"</string>
+    <string name="lan_target_title">"Taranacak ağ"</string>
+    <string name="lan_target_help">"İkinci bir yönlendiricinin arkasında (çift NAT) diğer ağın cihazlarına buradan yine ulaşılabilir: adresini ve önekini yazın."</string>
+    <string name="lan_target_hint">"Adres/önek, ör. 192.168.0.0/24"</string>
+    <string name="lan_target_count">"Taranacak adres: %1$d"</string>
+    <string name="lan_target_err_invalid">"192.168.0.0/24 gibi bir adres ve önek yazın"</string>
+    <string name="lan_target_err_large">"Çok büyük: en fazla /%1$d (4.094 adres)"</string>
+    <string name="lan_target_err_private">"Yalnızca özel ağlar: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x veya 169.254.x"</string>
+    <string name="lan_target_back_to_wifi">"Wi-Fi ağına dön (%1$s)"</string>
+    <string name="lan_target_scan">"Tara"</string>
+    <string name="lan_target_custom">"Özel ağ"</string>
+    <string name="lan_target_via">"%1$s üzerinden"</string>
 </resources>

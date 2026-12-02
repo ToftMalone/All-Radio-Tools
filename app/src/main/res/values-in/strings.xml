@@ -3581,4 +3581,16 @@ Banjir adalah aliran frame pemasangan palsu yang memunculkan pop-up di setiap po
     <string name="spectrum_marker_switch">"Beralih antara langkah kasar dan halus penanda"</string>
     <string name="spectrum_marker_left">"Penanda ke frekuensi lebih rendah"</string>
     <string name="spectrum_marker_right">"Penanda ke frekuensi lebih tinggi"</string>
+    <string name="lan_target_edit">"Ubah jaringan yang dipindai"</string>
+    <string name="lan_target_title">"Jaringan yang dipindai"</string>
+    <string name="lan_target_help">"Di balik router kedua (NAT ganda), perangkat jaringan lain tetap dapat dijangkau dari sini: ketik alamat dan prefiksnya."</string>
+    <string name="lan_target_hint">"Alamat/prefiks, mis. 192.168.0.0/24"</string>
+    <string name="lan_target_count">"%1$d alamat untuk dipindai"</string>
+    <string name="lan_target_err_invalid">"Ketik alamat dan prefiks, seperti 192.168.0.0/24"</string>
+    <string name="lan_target_err_large">"Terlalu besar: paling banyak /%1$d (4.094 alamat)"</string>
+    <string name="lan_target_err_private">"Hanya jaringan pribadi: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x, atau 169.254.x"</string>
+    <string name="lan_target_back_to_wifi">"Kembali ke jaringan Wi-Fi (%1$s)"</string>
+    <string name="lan_target_scan">"Pindai"</string>
+    <string name="lan_target_custom">"Jaringan khusus"</string>
+    <string name="lan_target_via">"melalui %1$s"</string>
 </resources>

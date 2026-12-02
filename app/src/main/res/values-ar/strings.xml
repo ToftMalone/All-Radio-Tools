@@ -4025,4 +4025,16 @@
     <string name="spectrum_marker_switch">"التبديل بين الخطوات الكبيرة والدقيقة للمؤشر"</string>
     <string name="spectrum_marker_left">"المؤشر نحو تردد أدنى"</string>
     <string name="spectrum_marker_right">"المؤشر نحو تردد أعلى"</string>
+    <string name="lan_target_edit">"تغيير الشبكة المراد فحصها"</string>
+    <string name="lan_target_title">"الشبكة المراد فحصها"</string>
+    <string name="lan_target_help">"خلف موجّه ثانٍ (NAT مزدوج)، تبقى أجهزة الشبكة الأخرى قابلة للوصول من هنا: اكتب عنوانها وبادئتها."</string>
+    <string name="lan_target_hint">"العنوان/البادئة، مثل 192.168.0.0/24"</string>
+    <string name="lan_target_count">"عدد العناوين المراد فحصها: %1$d"</string>
+    <string name="lan_target_err_invalid">"اكتب عنوانًا وبادئة، مثل 192.168.0.0/24"</string>
+    <string name="lan_target_err_large">"كبيرة جدًا: /%1$d على الأكثر (4094 عنوانًا)"</string>
+    <string name="lan_target_err_private">"الشبكات الخاصة فقط: 10.x أو 172.16–31.x أو 192.168.x أو 100.64–127.x أو 169.254.x"</string>
+    <string name="lan_target_back_to_wifi">"العودة إلى شبكة Wi-Fi (%1$s)"</string>
+    <string name="lan_target_scan">"فحص"</string>
+    <string name="lan_target_custom">"شبكة مخصّصة"</string>
+    <string name="lan_target_via">"عبر %1$s"</string>
 </resources>

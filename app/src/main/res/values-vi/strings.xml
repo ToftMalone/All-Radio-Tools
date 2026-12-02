@@ -3581,4 +3581,16 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="spectrum_marker_switch">"Chuyển giữa bước lớn và bước nhỏ của điểm đánh dấu"</string>
     <string name="spectrum_marker_left">"Điểm đánh dấu về tần số thấp hơn"</string>
     <string name="spectrum_marker_right">"Điểm đánh dấu về tần số cao hơn"</string>
+    <string name="lan_target_edit">"Đổi mạng cần quét"</string>
+    <string name="lan_target_title">"Mạng cần quét"</string>
+    <string name="lan_target_help">"Sau một router thứ hai (NAT kép), các thiết bị của mạng kia vẫn truy cập được từ đây: hãy nhập địa chỉ và tiền tố của nó."</string>
+    <string name="lan_target_hint">"Địa chỉ/tiền tố, vd. 192.168.0.0/24"</string>
+    <string name="lan_target_count">"%1$d địa chỉ cần quét"</string>
+    <string name="lan_target_err_invalid">"Nhập địa chỉ và tiền tố, như 192.168.0.0/24"</string>
+    <string name="lan_target_err_large">"Quá lớn: tối đa /%1$d (4.094 địa chỉ)"</string>
+    <string name="lan_target_err_private">"Chỉ mạng riêng: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x hoặc 169.254.x"</string>
+    <string name="lan_target_back_to_wifi">"Quay lại mạng Wi-Fi (%1$s)"</string>
+    <string name="lan_target_scan">"Quét"</string>
+    <string name="lan_target_custom">"Mạng tùy chỉnh"</string>
+    <string name="lan_target_via">"qua %1$s"</string>
 </resources>

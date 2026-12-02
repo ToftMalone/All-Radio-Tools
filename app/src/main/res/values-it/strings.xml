@@ -3676,4 +3676,16 @@ Una raffica è un flusso di finte trame di abbinamento che fa apparire un pop-up
     <string name="spectrum_marker_switch">"Passa tra passi grossi e fini del marcatore"</string>
     <string name="spectrum_marker_left">"Marcatore verso frequenze più basse"</string>
     <string name="spectrum_marker_right">"Marcatore verso frequenze più alte"</string>
+    <string name="lan_target_edit">"Cambia la rete da analizzare"</string>
+    <string name="lan_target_title">"Rete da analizzare"</string>
+    <string name="lan_target_help">"Dietro un secondo router (doppio NAT), i dispositivi dell\'altra rete restano raggiungibili da qui: scrivi il suo indirizzo e il prefisso."</string>
+    <string name="lan_target_hint">"Indirizzo/prefisso, es. 192.168.0.0/24"</string>
+    <string name="lan_target_count">"%1$d indirizzi da analizzare"</string>
+    <string name="lan_target_err_invalid">"Scrivi un indirizzo e un prefisso, come 192.168.0.0/24"</string>
+    <string name="lan_target_err_large">"Troppo grande: al massimo /%1$d (4094 indirizzi)"</string>
+    <string name="lan_target_err_private">"Solo reti private: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x o 169.254.x"</string>
+    <string name="lan_target_back_to_wifi">"Torna alla rete Wi-Fi (%1$s)"</string>
+    <string name="lan_target_scan">"Analizza"</string>
+    <string name="lan_target_custom">"Rete personalizzata"</string>
+    <string name="lan_target_via">"tramite %1$s"</string>
 </resources>

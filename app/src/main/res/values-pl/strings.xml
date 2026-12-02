@@ -3847,4 +3847,16 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
     <string name="spectrum_marker_switch">"Przełącz między dużymi a drobnymi krokami znacznika"</string>
     <string name="spectrum_marker_left">"Znacznik w stronę niższej częstotliwości"</string>
     <string name="spectrum_marker_right">"Znacznik w stronę wyższej częstotliwości"</string>
+    <string name="lan_target_edit">"Zmień sieć do skanowania"</string>
+    <string name="lan_target_title">"Sieć do skanowania"</string>
+    <string name="lan_target_help">"Za drugim routerem (podwójny NAT) urządzenia drugiej sieci nadal są stąd osiągalne: wpisz jej adres i prefiks."</string>
+    <string name="lan_target_hint">"Adres/prefiks, np. 192.168.0.0/24"</string>
+    <string name="lan_target_count">"Adresy do skanowania: %1$d"</string>
+    <string name="lan_target_err_invalid">"Wpisz adres i prefiks, np. 192.168.0.0/24"</string>
+    <string name="lan_target_err_large">"Za duża: najwyżej /%1$d (4094 adresy)"</string>
+    <string name="lan_target_err_private">"Tylko sieci prywatne: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x lub 169.254.x"</string>
+    <string name="lan_target_back_to_wifi">"Wróć do sieci Wi-Fi (%1$s)"</string>
+    <string name="lan_target_scan">"Skanuj"</string>
+    <string name="lan_target_custom">"Własna sieć"</string>
+    <string name="lan_target_via">"przez %1$s"</string>
 </resources>

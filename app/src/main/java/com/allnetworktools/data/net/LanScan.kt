@@ -89,6 +89,48 @@ fun subnetHosts(ip: String, prefix: Int): List<String> {
     }
 }
 
+/**
+ * A network typed by the user to scan instead of the Wi-Fi's own: behind a second router (double NAT), the devices of
+ * the other network are still reachable from here. "192.168.0.0/24", "10.0.0.0/22", or one address (its /24).
+ */
+data class LanTarget(val network: Int, val prefix: Int) {
+    val label: String get() = "${ipOf(network)}/$prefix"
+    val hosts: List<String> get() = (1..(1 shl (32 - prefix)) - 2).map { ipOf(network + it) }
+    fun contains(ip: String?): Boolean = ip != null && intOf(ip)?.let { it and maskOf(prefix) == network } == true
+
+    enum class Error { Invalid, TooLarge, NotPrivate }
+
+    companion object {
+        /** At most a /20: 4,094 addresses, about a minute and a half. */
+        const val MIN_PREFIX = 20
+
+        fun parse(text: String): Pair<LanTarget?, Error?> {
+            val t = text.trim()
+            val m = Regex("""^(\d{1,3}(?:\.\d{1,3}){3})(?:\s*/\s*(\d{1,2}))?$""").matchEntire(t) ?: return null to Error.Invalid
+            val ip = intOf(m.groupValues[1]) ?: return null to Error.Invalid
+            val prefix = m.groupValues[2].ifEmpty { "24" }.toInt()
+            if (prefix > 30) return null to Error.Invalid
+            if (prefix < MIN_PREFIX) return null to Error.TooLarge
+            if (!isPrivate(ip)) return null to Error.NotPrivate
+            return LanTarget(ip and maskOf(prefix), prefix) to null
+        }
+
+        /** 10/8, 172.16/12, 192.168/16, 100.64/10 (an operator's NAT), 169.254/16 (link-local). */
+        fun isPrivate(ip: Int): Boolean {
+            fun inNet(net: String, p: Int) = ip and maskOf(p) == intOf(net)!!
+            return inNet("10.0.0.0", 8) || inNet("172.16.0.0", 12) || inNet("192.168.0.0", 16) || inNet("100.64.0.0", 10) || inNet("169.254.0.0", 16)
+        }
+
+        private fun maskOf(p: Int) = if (p == 0) 0 else -1 shl (32 - p)
+        private fun ipOf(v: Int) = "${(v ushr 24) and 255}.${(v ushr 16) and 255}.${(v ushr 8) and 255}.${v and 255}"
+        private fun intOf(ip: String): Int? {
+            val p = ip.split('.').map { it.toIntOrNull() ?: return null }
+            if (p.size != 4 || p.any { it !in 0..255 }) return null
+            return (p[0] shl 24) or (p[1] shl 16) or (p[2] shl 8) or p[3]
+        }
+    }
+}
+
 class LanScanner(private val context: Context) {
     private val nsd = context.getSystemService(NsdManager::class.java)
 

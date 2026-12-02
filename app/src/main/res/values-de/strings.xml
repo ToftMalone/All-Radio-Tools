@@ -3669,4 +3669,16 @@ Eine Flut ist ein Strom gefälschter Kopplungs-Frames, der auf jedem Telefon in 
     <string name="spectrum_marker_switch">"Zwischen groben und feinen Markerschritten wechseln"</string>
     <string name="spectrum_marker_left">"Marker zu tieferer Frequenz"</string>
     <string name="spectrum_marker_right">"Marker zu höherer Frequenz"</string>
+    <string name="lan_target_edit">"Zu scannendes Netz ändern"</string>
+    <string name="lan_target_title">"Zu scannendes Netz"</string>
+    <string name="lan_target_help">"Hinter einem zweiten Router (doppeltes NAT) sind die Geräte des anderen Netzes von hier aus weiter erreichbar: Geben Sie seine Adresse und sein Präfix ein."</string>
+    <string name="lan_target_hint">"Adresse/Präfix, z. B. 192.168.0.0/24"</string>
+    <string name="lan_target_count">"%1$d Adressen zu scannen"</string>
+    <string name="lan_target_err_invalid">"Geben Sie eine Adresse und ein Präfix ein, wie 192.168.0.0/24"</string>
+    <string name="lan_target_err_large">"Zu groß: höchstens /%1$d (4.094 Adressen)"</string>
+    <string name="lan_target_err_private">"Nur private Netze: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x oder 169.254.x"</string>
+    <string name="lan_target_back_to_wifi">"Zurück zum WLAN-Netz (%1$s)"</string>
+    <string name="lan_target_scan">"Scannen"</string>
+    <string name="lan_target_custom">"Eigenes Netz"</string>
+    <string name="lan_target_via">"über %1$s"</string>
 </resources>

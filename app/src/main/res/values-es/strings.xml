@@ -3676,4 +3676,16 @@ Una avalancha es un flujo de tramas de emparejamiento falsas que hace aparecer u
     <string name="spectrum_marker_switch">"Alternar entre pasos gruesos y finos del marcador"</string>
     <string name="spectrum_marker_left">"Marcador hacia frecuencias más bajas"</string>
     <string name="spectrum_marker_right">"Marcador hacia frecuencias más altas"</string>
+    <string name="lan_target_edit">"Cambiar la red a analizar"</string>
+    <string name="lan_target_title">"Red a analizar"</string>
+    <string name="lan_target_help">"Detrás de un segundo router (doble NAT), los dispositivos de la otra red siguen siendo accesibles desde aquí: escribe su dirección y su prefijo."</string>
+    <string name="lan_target_hint">"Dirección/prefijo, p. ej. 192.168.0.0/24"</string>
+    <string name="lan_target_count">"%1$d direcciones a analizar"</string>
+    <string name="lan_target_err_invalid">"Escribe una dirección y un prefijo, como 192.168.0.0/24"</string>
+    <string name="lan_target_err_large">"Demasiado grande: /%1$d como máximo (4094 direcciones)"</string>
+    <string name="lan_target_err_private">"Solo redes privadas: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x o 169.254.x"</string>
+    <string name="lan_target_back_to_wifi">"Volver a la red Wi-Fi (%1$s)"</string>
+    <string name="lan_target_scan">"Analizar"</string>
+    <string name="lan_target_custom">"Red personalizada"</string>
+    <string name="lan_target_via">"vía %1$s"</string>
 </resources>

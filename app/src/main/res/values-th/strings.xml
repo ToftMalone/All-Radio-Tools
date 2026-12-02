@@ -3581,4 +3581,16 @@
     <string name="spectrum_marker_switch">"สลับระหว่างขั้นหยาบและขั้นละเอียดของมาร์กเกอร์"</string>
     <string name="spectrum_marker_left">"มาร์กเกอร์ไปยังความถี่ต่ำลง"</string>
     <string name="spectrum_marker_right">"มาร์กเกอร์ไปยังความถี่สูงขึ้น"</string>
+    <string name="lan_target_edit">"เปลี่ยนเครือข่ายที่จะสแกน"</string>
+    <string name="lan_target_title">"เครือข่ายที่จะสแกน"</string>
+    <string name="lan_target_help">"หลังเราเตอร์ตัวที่สอง (NAT ซ้อน) อุปกรณ์ของอีกเครือข่ายยังเข้าถึงได้จากที่นี่: พิมพ์ที่อยู่และพรีฟิกซ์ของเครือข่ายนั้น"</string>
+    <string name="lan_target_hint">"ที่อยู่/พรีฟิกซ์ เช่น 192.168.0.0/24"</string>
+    <string name="lan_target_count">"ที่อยู่ที่จะสแกน %1$d รายการ"</string>
+    <string name="lan_target_err_invalid">"พิมพ์ที่อยู่และพรีฟิกซ์ เช่น 192.168.0.0/24"</string>
+    <string name="lan_target_err_large">"ใหญ่เกินไป: ไม่เกิน /%1$d (4,094 ที่อยู่)"</string>
+    <string name="lan_target_err_private">"เฉพาะเครือข่ายส่วนตัว: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x หรือ 169.254.x"</string>
+    <string name="lan_target_back_to_wifi">"กลับไปที่เครือข่าย Wi-Fi (%1$s)"</string>
+    <string name="lan_target_scan">"สแกน"</string>
+    <string name="lan_target_custom">"เครือข่ายที่กำหนดเอง"</string>
+    <string name="lan_target_via">"ผ่าน %1$s"</string>
 </resources>

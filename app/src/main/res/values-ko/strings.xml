@@ -3581,4 +3581,16 @@
     <string name="spectrum_marker_switch">"마커의 큰 단계와 미세 단계 전환"</string>
     <string name="spectrum_marker_left">"마커를 낮은 주파수로"</string>
     <string name="spectrum_marker_right">"마커를 높은 주파수로"</string>
+    <string name="lan_target_edit">"스캔할 네트워크 변경"</string>
+    <string name="lan_target_title">"스캔할 네트워크"</string>
+    <string name="lan_target_help">"두 번째 공유기 뒤(이중 NAT)에서도 다른 네트워크의 기기에 여기서 접근할 수 있습니다. 그 주소와 프리픽스를 입력하세요."</string>
+    <string name="lan_target_hint">"주소/프리픽스, 예: 192.168.0.0/24"</string>
+    <string name="lan_target_count">"스캔할 주소 %1$d개"</string>
+    <string name="lan_target_err_invalid">"192.168.0.0/24처럼 주소와 프리픽스를 입력하세요"</string>
+    <string name="lan_target_err_large">"너무 큽니다: 최대 /%1$d (주소 4,094개)"</string>
+    <string name="lan_target_err_private">"사설 네트워크만: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x 또는 169.254.x"</string>
+    <string name="lan_target_back_to_wifi">"Wi-Fi 네트워크로 돌아가기 (%1$s)"</string>
+    <string name="lan_target_scan">"스캔"</string>
+    <string name="lan_target_custom">"사용자 지정 네트워크"</string>
+    <string name="lan_target_via">"%1$s 경유"</string>
 </resources>

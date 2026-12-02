@@ -3669,4 +3669,16 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="spectrum_marker_switch">"Wisselen tussen grove en fijne markerstappen"</string>
     <string name="spectrum_marker_left">"Marker naar lagere frequentie"</string>
     <string name="spectrum_marker_right">"Marker naar hogere frequentie"</string>
+    <string name="lan_target_edit">"Te scannen netwerk wijzigen"</string>
+    <string name="lan_target_title">"Te scannen netwerk"</string>
+    <string name="lan_target_help">"Achter een tweede router (dubbele NAT) zijn de apparaten van het andere netwerk hiervandaan nog bereikbaar: typ het adres en de prefix."</string>
+    <string name="lan_target_hint">"Adres/prefix, bv. 192.168.0.0/24"</string>
+    <string name="lan_target_count">"%1$d adressen te scannen"</string>
+    <string name="lan_target_err_invalid">"Typ een adres en een prefix, zoals 192.168.0.0/24"</string>
+    <string name="lan_target_err_large">"Te groot: hoogstens /%1$d (4094 adressen)"</string>
+    <string name="lan_target_err_private">"Alleen privénetwerken: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x of 169.254.x"</string>
+    <string name="lan_target_back_to_wifi">"Terug naar het wifinetwerk (%1$s)"</string>
+    <string name="lan_target_scan">"Scannen"</string>
+    <string name="lan_target_custom">"Eigen netwerk"</string>
+    <string name="lan_target_via">"via %1$s"</string>
 </resources>

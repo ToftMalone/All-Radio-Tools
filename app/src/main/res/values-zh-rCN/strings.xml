@@ -3581,4 +3581,16 @@
     <string name="spectrum_marker_switch">"在标记的粗调和细调之间切换"</string>
     <string name="spectrum_marker_left">"标记移向更低频率"</string>
     <string name="spectrum_marker_right">"标记移向更高频率"</string>
+    <string name="lan_target_edit">"更改要扫描的网络"</string>
+    <string name="lan_target_title">"要扫描的网络"</string>
+    <string name="lan_target_help">"在第二台路由器之后（双重 NAT），仍可从这里访问另一个网络中的设备：请输入它的地址和前缀。"</string>
+    <string name="lan_target_hint">"地址/前缀，例如 192.168.0.0/24"</string>
+    <string name="lan_target_count">"要扫描的地址：%1$d 个"</string>
+    <string name="lan_target_err_invalid">"请输入地址和前缀，例如 192.168.0.0/24"</string>
+    <string name="lan_target_err_large">"范围太大：最多 /%1$d（4094 个地址）"</string>
+    <string name="lan_target_err_private">"仅限私有网络：10.x、172.16–31.x、192.168.x、100.64–127.x 或 169.254.x"</string>
+    <string name="lan_target_back_to_wifi">"返回 Wi-Fi 网络（%1$s）"</string>
+    <string name="lan_target_scan">"扫描"</string>
+    <string name="lan_target_custom">"自定义网络"</string>
+    <string name="lan_target_via">"经由 %1$s"</string>
 </resources>

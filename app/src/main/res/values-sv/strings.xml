@@ -3669,4 +3669,16 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="spectrum_marker_switch">"Växla mellan grova och fina markörsteg"</string>
     <string name="spectrum_marker_left">"Markör mot lägre frekvens"</string>
     <string name="spectrum_marker_right">"Markör mot högre frekvens"</string>
+    <string name="lan_target_edit">"Ändra nätverket som skannas"</string>
+    <string name="lan_target_title">"Nätverk att skanna"</string>
+    <string name="lan_target_help">"Bakom en andra router (dubbel NAT) går enheterna i det andra nätverket fortfarande att nå härifrån: skriv dess adress och prefix."</string>
+    <string name="lan_target_hint">"Adress/prefix, t.ex. 192.168.0.0/24"</string>
+    <string name="lan_target_count">"%1$d adresser att skanna"</string>
+    <string name="lan_target_err_invalid">"Skriv en adress och ett prefix, som 192.168.0.0/24"</string>
+    <string name="lan_target_err_large">"För stort: högst /%1$d (4 094 adresser)"</string>
+    <string name="lan_target_err_private">"Endast privata nätverk: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x eller 169.254.x"</string>
+    <string name="lan_target_back_to_wifi">"Tillbaka till wifinätverket (%1$s)"</string>
+    <string name="lan_target_scan">"Skanna"</string>
+    <string name="lan_target_custom">"Eget nätverk"</string>
+    <string name="lan_target_via">"via %1$s"</string>
 </resources>
