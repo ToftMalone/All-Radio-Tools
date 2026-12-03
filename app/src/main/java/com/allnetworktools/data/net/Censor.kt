@@ -1,5 +1,7 @@
 package com.allnetworktools.data.net
 
+import android.annotation.SuppressLint
+import com.allnetworktools.util.readAtMost
 import java.io.EOFException
 import java.net.ConnectException
 import java.net.Inet4Address
@@ -142,9 +144,15 @@ object Censor {
         runCatching { Socket().use { it.connect(InetSocketAddress(InetAddress.getByName(ip), port), TIMEOUT) }; ok() }.getOrElse(::classify)
     }
 
+    /**
+     * Only for [tls] with verify off: the handshake alone is the measurement (an app with its own authority, a decoy
+     * name), and the socket is closed right after it. Nothing is ever sent over a connection made with it.
+     */
     private val trustAll: SSLSocketFactory by lazy {
-        val tm = object : X509TrustManager {
+        val tm = @SuppressLint("CustomX509TrustManager") object : X509TrustManager {
+            @SuppressLint("TrustAllX509TrustManager")
             override fun checkClientTrusted(chain: Array<out X509Certificate>?, authType: String?) {}
+            @SuppressLint("TrustAllX509TrustManager")
             override fun checkServerTrusted(chain: Array<out X509Certificate>?, authType: String?) {}
             override fun getAcceptedIssuers(): Array<X509Certificate> = emptyArray()
         }
@@ -329,7 +337,7 @@ object Censor {
                 s.soTimeout = TIMEOUT
                 val req = "GET /headers HTTP/1.1\r\nHost: $ECHO_HOST\r\nX-Probe-Token: $token\r\nAccept: */*\r\nConnection: close\r\n\r\n"
                 s.getOutputStream().write(req.toByteArray())
-                s.getInputStream().readNBytes(65_536).toString(Charsets.ISO_8859_1)
+                s.getInputStream().readAtMost(65_536).toString(Charsets.ISO_8859_1)
             }
         }
         val resp = r.getOrElse {
@@ -360,7 +368,7 @@ object Censor {
         runCatching {
             val c = java.net.URL("https://www.cloudflare.com/cdn-cgi/trace").openConnection() as HttpsURLConnection
             c.connectTimeout = TIMEOUT; c.readTimeout = TIMEOUT
-            val t = c.inputStream.use { it.readNBytes(4096).toString(Charsets.UTF_8) }
+            val t = c.inputStream.use { it.readAtMost(4096).toString(Charsets.UTF_8) }
             c.disconnect()
             val kv = t.lines().mapNotNull { l -> l.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] } }.toMap()
             (kv["ip"] ?: return@runCatching null) to (kv["loc"] ?: "")
@@ -383,7 +391,7 @@ object Censor {
         val c = java.net.URL("https://api.ooni.io/api/v1/test-list/urls?country_code=${country.uppercase()}&limit=$limit").openConnection() as HttpsURLConnection
         c.connectTimeout = TIMEOUT; c.readTimeout = TIMEOUT * 2
         try {
-            parseOoni(c.inputStream.use { it.readNBytes(2_000_000).toString(Charsets.UTF_8) })
+            parseOoni(c.inputStream.use { it.readAtMost(2_000_000).toString(Charsets.UTF_8) })
         } finally {
             c.disconnect()
         }

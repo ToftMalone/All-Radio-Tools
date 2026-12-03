@@ -182,19 +182,24 @@ class LanScanner(private val context: Context) {
         }
     }
 
-    /** Sweeps [hosts] with ICMP/TCP probes while listening to mDNS, then resolves hostnames. */
-    fun scan(hosts: List<String>, selfIp: String, gateway: String?): Flow<LanProgress> = callbackFlow {
+    /**
+     * Sweeps [hosts] with ICMP/TCP probes while listening to mDNS, then resolves hostnames. [typed]: a network typed by
+     * the user rather than the Wi-Fi's own.
+     */
+    fun scan(hosts: List<String>, selfIp: String, gateway: String?, typed: Boolean = false): Flow<LanProgress> = callbackFlow {
         val found = ConcurrentHashMap<String, LanDevice>()
         val mdnsInfo = ConcurrentHashMap<String, Pair<String, MutableSet<String>>>()
         var scanned = 0
-        // mDNS answers come from the Wi-Fi's own network: only those inside the network scanned are kept,
-        // so a typed network (double NAT…) does not fill up with the Wi-Fi's devices.
+        // mDNS answers come from the Wi-Fi's own network: on a typed network (double NAT…) only those inside it are
+        // kept, so it does not fill up with the Wi-Fi's devices. On the Wi-Fi's own they all are, even outside the
+        // /24 swept on a bigger network, as before.
         val inScope = hosts.toHashSet()
+        fun keep(ip: String) = !typed || ip in inScope
         fun snapshot(done: Boolean) = LanProgress(scanned, hosts.size, found.values.sortedBy { it.order }, done)
 
         val mdnsJob = launch {
             mdns().collect { (ip, info) ->
-                if (ip !in inScope) return@collect
+                if (!keep(ip)) return@collect
                 val (name, type) = info
                 val entry = mdnsInfo.getOrPut(ip) { name to mutableSetOf() }
                 entry.second += type
@@ -203,7 +208,7 @@ class LanScanner(private val context: Context) {
                 trySend(snapshot(false))
             }
         }
-        if (selfIp in inScope) found[selfIp] = LanDevice(selfIp, isSelf = true)
+        if (keep(selfIp)) found[selfIp] = LanDevice(selfIp, isSelf = true)
         val sem = Semaphore(48)
         coroutineScope {
             hosts.filter { it != selfIp }.map { ip ->

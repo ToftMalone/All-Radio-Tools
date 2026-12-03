@@ -767,7 +767,6 @@
     <string name="mobile_network">"Мобільна мережа"</string>
     <string name="cells">"Соти"</string>
     <string name="sky">"Небо"</string>
-    <string name="spectrum">"Спектр"</string>
     <string name="wi_fi_scanner">"Сканер Wi-Fi"</string>
     <string name="lan_devices">"Пристрої в LAN"</string>
     <string name="lan_device">"Пристрій у LAN"</string>
@@ -923,13 +922,11 @@
     <string name="android_needs_the_nearby_devices_permission">"Android потрібен дозвіл «Пристрої поблизу» для пошуку пристроїв Wi-Fi Direct."</string>
     <string name="android_needs_the_location_permission_to">"Android потрібен дозвіл на місцезнаходження для пошуку пристроїв Wi-Fi Direct."</string>
     <string name="active_network">"Активна мережа"</string>
-    <string name="this_tool_arrives_in_the_next">"Цей інструмент з'явиться в наступній версії застосунку."</string>
     <string name="analysis">"Аналіз"</string>
     <string name="the_signal_room_by_room">"Сигнал по кімнатах"</string>
     <string name="local_network">"Локальна мережа"</string>
     <string name="host_discovery">"Виявлення вузлів"</string>
     <string name="tcp_common_ports">"TCP, поширені порти"</string>
-    <string name="discovery">"Виявлення"</string>
     <string name="devices_connected_directly">"Напряму під'єднані пристрої"</string>
     <string name="latency_jitter_loss">"Затримка, джиттер, втрати"</string>
     <string name="hops_to_the_host">"Стрибки до вузла"</string>
@@ -1343,7 +1340,6 @@
     <string name="elevation">"кут місця"</string>
     <string name="usb_access_to_the_hackrf_refused">"Доступ до радіо через USB заборонено"</string>
     <string name="could_not_open_the_hackrf">"Не вдалося відкрити радіо"</string>
-    <string name="the_hackrf_did_not_accept_the">"Радіо не прийняло налаштування"</string>
     <string name="aircraftground">"борт→земля"</string>
     <string name="groundaircraft">"земля→борт"</string>
     <string name="n_131_525_131_725_131_825">"%1$s %2$s · 131,525 / 131,725 / 131,825 МГц"</string>
@@ -1518,8 +1514,6 @@
     <string name="radiosondes_csv">"radiozondy-%1$s.csv"</string>
     <string name="rs41_m10_and_m20_mhz">"RS41, M10 і M20 · %1$s МГц"</string>
     <string name="received_3">"Прийнято: %1$s %2$s"</string>
-    <string name="settings_2">"Налаштування"</string>
-    <string name="amp">" · підс."</string>
     <string name="the_frequency_applies_at_the_next">"Частота застосовується під час наступного запуску. Знайдіть зонди аналізатором спектра (передустановка «Метеозонди»): "</string>
     <string name="a_line_that_comes_back_every">"лінія, що повторюється щосекунди між 400 і 406 МГц."</string>
     <string name="weather_stations_launch_balloons_twice_a">"Метеостанції запускають зонди двічі на день (близько 11:00 і 23:00 UTC). Météo-France використовує переважно "</string>
@@ -1536,7 +1530,6 @@
     <string name="wi_fi_2_4_ghz">"Wi-Fi 2,4 ГГц"</string>
     <string name="invalid_frequency_1_to_6000_mhz">"Неправильна частота (від 1 до 6000 МГц)"</string>
     <string name="frequency_refused_by_the_hackrf">"Частоту відхилено радіо"</string>
-    <string name="width_mhz_from_to_mhz">"Ширина %1$s МГц · від %2$s до %3$s МГц"</string>
     <string name="peak_mhz_dbfs">"Пік %1$s МГц · %%.0f дБFS"</string>
     <string name="start_the_analysis">"Почати аналіз"</string>
     <string name="centre_frequency_mhz">"Центральна частота (МГц)"</string>
@@ -1899,7 +1892,6 @@
     <string name="luxembourg">"Люксембург"</string>
     <string name="ukraine">"Україна"</string>
     <string name="bahamas">"Багами"</string>
-    <string name="satellite">"Супутник"</string>
     <string name="signal">"Сигнал"</string>
     <string name="notifications">"Сповіщення"</string>
     <string name="constellations">"Сузір’я"</string>
@@ -2437,7 +2429,6 @@
     <string name="cubesat_needs_location">"Увімкніть геолокацію, щоб бачити прольоти й ураховувати доплерівський зсув."</string>
     <string name="cubesat_no_elements">"Цього супутника немає в аматорському списку CelesTrak: ні прольотів, ні доплера."</string>
     <string name="cubesat_how_it_works">"Багато аматорських супутників і МКС передають телеметрію AX.25 на 2 м і 70 см: AFSK 1200 бод (як APRS) або G3RUH 9600 бод. Застосунок налаштовується на супутник, ураховує доплерівський зсув (до ±10 кГц на 70 см) за орбітою й вашим положенням і показує кадри з правильною контрольною сумою. Супутник чутно лише під час прольоту, по кілька хвилин; для МКС досить вертикальної антени, для малих супутників потрібна краща. Лише прийом."</string>
-    <string name="nfc_featured_short">"Читання"</string>
     <string name="nfc_reader">"Зчитувач міток"</string>
     <string name="nfc_reader_sub">"Чип, пам’ять, вміст та ідентифікатор будь-якої мітки чи картки"</string>
     <string name="nfc_home_description">"Мітки та картки: читання, запис, копіювання, банківські картки й тест антени."</string>
@@ -2612,7 +2603,6 @@
     <string name="wardriving_settings">"Налаштування вардрайвінгу"</string>
     <string name="wardriving_subtitle">"Wi-Fi і Bluetooth, записані в дорозі, для WiGLE.net"</string>
     <string name="wardriving_recording">"Запис"</string>
-    <string name="wardriving_hint">"Утримуйте Wi-Fi або Bluetooth, потім + щоб об’єднати"</string>
     <string name="wardriving_notification">"Нові: %1$d Wi-Fi · %2$d Bluetooth · %3$d у базі"</string>
     <string name="wardriving_waiting_gps">"Очікування GPS"</string>
     <string name="wardriving_running">"Триває вардрайвінг"</string>
@@ -2670,7 +2660,6 @@
         <item quantity="many">"%1$d спостережень до надсилання"</item>
         <item quantity="other">"%1$d спостереження до надсилання"</item>
     </plurals>
-    <string name="unknown_state_0x" formatted="false">"Невідомий стан (0x%02X)"</string>
     <string name="drone_detector">"Детектор дронів"</string>
     <string name="remote_id_subtitle">"Remote ID: дрони, що літають поруч"</string>
     <string name="drone_detection_running">"Виявлення дронів увімкнено"</string>
@@ -2804,8 +2793,6 @@
     <string name="spectrum_and_waterfall">"Спектр і водоспад"</string>
     <string name="spectrum_and_waterfall_range">"Спектр і водоспад, від %1$s до %2$s"</string>
     <string name="spectrum_marker">"Маркер %1$s МГц"</string>
-    <string name="spectrum_listen_here">"Слухати тут"</string>
-    <string name="spectrum_marker_clear">"Прибрати"</string>
     <string name="spectrum_marker_hint">"Торкніться спектра, щоб поставити маркер."</string>
     <string name="sdr_converter">"Конвертер"</string>
     <string name="sdr_converter_none">"Немає"</string>
@@ -2826,7 +2813,7 @@
     <string name="tx_gain_label">"Підсилення передавача"</string>
     <string name="tx_amp">"Підсилювач +14 дБ"</string>
     <string name="tx_rules_amateur">"Передавати можна лише на аматорських діапазонах, з вашим позивним і ліцензією. Ви відповідаєте за свої передачі: дотримуйтеся частотного плану й обмежень потужності вашої країни та використовуйте відповідну антену або фільтр, бо HackRF випромінює й гармоніки."</string>
-    <string name="tx_rules_ism">"На цьому діапазоні ліцензія не потрібна, але діють його обмеження потужності й часу передавання (у Європі 25 мВт і 1 % або 10 % часу залежно від піддіапазону). HackRF для цього не сертифікований; ви відповідаєте за свої передачі."</string>
+    <string name="tx_rules_ism" formatted="false">"На цьому діапазоні ліцензія не потрібна, але діють його обмеження потужності й часу передавання (у Європі 25 мВт і 1 % або 10 % часу залежно від піддіапазону). HackRF для цього не сертифікований; ви відповідаєте за свої передачі."</string>
     <string name="tx_on_air">"● В ефірі"</string>
     <string name="aprs_tx_no_fix">"Місцезнаходження ще немає: увімкніть геолокацію."</string>
     <string name="aprs_beacon_title">"Ваш маяк"</string>
@@ -2840,7 +2827,6 @@
     <string name="aprs_beacon_off">"Вимк."</string>
     <string name="aprs_beacon_every">"Кожні %1$d хв"</string>
     <string name="aprs_beacon_last">"Останній маяк о %1$s"</string>
-    <string name="sdr_auto_now">"Автоматично: LNA %1$d дБ · VGA %2$d дБ"</string>
     <string name="tx_licence_title">"Ліцензія радіоаматора"</string>
     <string name="tx_licence_confirm">"Підтвердити"</string>
     <string name="tx_callsign_line">"Позивний: %1$s"</string>
@@ -2930,7 +2916,7 @@
     <string name="zwave_node">"Вузол %1$d"</string>
     <string name="zwave_sent_received">"%1$d надіслано, %2$d отримано"</string>
     <string name="zwave_encrypted_n">"%1$d зашифровано"</string>
-    <string name="zwave_how_it_works">"Z-Wave пов\'язує вимикачі, датчики, замки й термостати з контролером на 868 МГц у Європі: R1 (9,6 кбіт/с) на 868,42 МГц, R2 (40 кбіт/с) на 868,40 МГц і R3 (100 кбіт/с) на 869,85 МГц, усі чутно одночасно. Кожен кадр відкрито показує свою мережу (home id), вузли джерела й призначення і, якщо він не зашифрований S0 чи S2, клас команди та команду (увімкнути, батарея 85 %, температура 21,5 °C…). Зашифровані кадри рахуються, але ніколи не відкриваються. Лише приймання."</string>
+    <string name="zwave_how_it_works" formatted="false">"Z-Wave пов\'язує вимикачі, датчики, замки й термостати з контролером на 868 МГц у Європі: R1 (9,6 кбіт/с) на 868,42 МГц, R2 (40 кбіт/с) на 868,40 МГц і R3 (100 кбіт/с) на 869,85 МГц, усі чутно одночасно. Кожен кадр відкрито показує свою мережу (home id), вузли джерела й призначення і, якщо він не зашифрований S0 чи S2, клас команди та команду (увімкнути, батарея 85 %, температура 21,5 °C…). Зашифровані кадри рахуються, але ніколи не відкриваються. Лише приймання."</string>
     <string name="sstv_subtitle">"Зображення повільного телебачення, МКС на 145,800 МГц"</string>
     <string name="sstv_waiting">"Очікування зображення"</string>
     <string name="sstv_progress">"Рядок %1$d з %2$d"</string>
@@ -3608,12 +3594,6 @@
         <item quantity="many">"%1$d проходів"</item>
         <item quantity="other">"%1$d проходу"</item>
     </plurals>
-    <plurals name="p_report_issues">
-        <item quantity="one">"%1$d пункт для перевірки"</item>
-        <item quantity="few">"%1$d пункти для перевірки"</item>
-        <item quantity="many">"%1$d пунктів для перевірки"</item>
-        <item quantity="other">"%1$d пункту для перевірки"</item>
-    </plurals>
     <plurals name="p_sensors_heard">
         <item quantity="one">"датчик"</item>
         <item quantity="few">"датчики"</item>
@@ -3670,4 +3650,8 @@
     <string name="speed_server_auto">"Обирається під час запуску тесту"</string>
     <string name="speed_privacy_auto">"Тест іде на найшвидшому з найближчих серверів Speedtest.net (Ookla): ваша IP-адреса передається Ookla та компанії, що обслуговує цей сервер."</string>
     <string name="speed_data_note">"Примітка: лінія працює на повній швидкості близько 20 секунд; на швидкому з\'єднанні тест може витратити кілька сотень МБ."</string>
+    <string name="label_standard">"Стандарт"</string>
+    <string name="label_source">"Джерело"</string>
+    <string name="label_flags">"Прапорці"</string>
+    <string name="label_observations">"Спостереження"</string>
 </resources>

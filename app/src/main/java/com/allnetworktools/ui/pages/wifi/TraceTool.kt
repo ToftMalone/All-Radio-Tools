@@ -187,7 +187,7 @@ fun TraceTool(c: TraceController) {
         }
         if (c.phase.active || c.phase == Phase.Empty) {
             HeroCard {
-                Text(c.host, style = gs(22, 28, 500), maxLines = 1)
+                Text(c.host, style = gs(22, 28, 500), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(S(R.string.icmp_hops_max, c.target ?: "…", c.maxHops), style = rf(13, 18))
                 PathStrip(c)
                 val last = c.hops.lastOrNull { it.destination }
@@ -304,7 +304,7 @@ private fun HopRow(h: Hop, first: Boolean, last: Boolean, index: Int, probing: B
         Column(Modifier.padding(vertical = 10.dp), horizontalAlignment = Alignment.End) {
             h.avg?.let { Text("${fmt(it, 1)} ms", style = gs(18, 22, 500, tnum = true)) }
             if (!probing) {
-                Text(h.rtts.joinToString(" · ") { it?.let { v -> fmt(v, 1) } ?: "*" }, style = mono(11, 16), color = cs.onSurfaceVariant, maxLines = 1)
+                Text(h.rtts.joinToString(" · ") { it?.let { v -> fmt(v, 1) } ?: "*" }, style = mono(11, 16), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

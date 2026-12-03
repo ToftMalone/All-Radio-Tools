@@ -256,7 +256,7 @@ private fun SuspectRow(s: CamSuspect, shape: androidx.compose.ui.graphics.Shape,
                 )
                 if (s.rssi != null) Text("${s.rssi} dBm", Modifier.padding(start = 8.dp), style = gs(13, 18, 700, tnum = true), color = levelColor(s.rssi))
             }
-            Text(s.address.lowercase(Locale.ROOT), style = mono(12, 17), color = cs.onSurfaceVariant, maxLines = 1)
+            Text(s.address.lowercase(Locale.ROOT), style = mono(12, 17), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (s.vendor != null) Text(s.vendor, style = rf(12, 16, 500), color = AntTheme.accent.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
             FlowRow(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 s.reasons.sortedBy { it.ordinal }.forEach { r -> ReasonChip(reasonLabel(r, s.ports), if (r == CamReason.Near) net.poor else cs.onSurfaceVariant) }
@@ -268,7 +268,7 @@ private fun SuspectRow(s: CamSuspect, shape: androidx.compose.ui.graphics.Shape,
 @Composable
 private fun ReasonChip(text: String, color: Color) {
     Box(Modifier.clip(RoundedCornerShape(8.dp)).background(cs.surfaceContainerHighest).padding(horizontal = 8.dp, vertical = 2.dp)) {
-        Text(text, style = rf(11, 15, 600), color = color, maxLines = 1)
+        Text(text, style = rf(11, 15, 600), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

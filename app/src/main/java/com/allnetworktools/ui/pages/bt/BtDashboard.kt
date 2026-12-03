@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
@@ -62,7 +63,7 @@ fun BtDashboard(vm: MainViewModel) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 LeadingIcon(Sym.Bluetooth, roles.accent, roles.onAccent, 56.dp, RoundedCornerShape(20.dp), 28.dp)
                 Column(Modifier.weight(1f)) {
-                    Text(bt.adapter.name ?: S(R.string.this_device), style = gs(24, 30, 500), color = roles.onContainer, maxLines = 1)
+                    Text(bt.adapter.name ?: S(R.string.this_device), style = gs(24, 30, 500), color = roles.onContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
                         bt.adapter.features.joinToString(" · ").ifEmpty { "Bluetooth" },
                         Modifier.graphicsLayer { alpha = 0.85f }, style = rf(13, 18), color = roles.onContainer,
@@ -97,7 +98,7 @@ fun BtDashboard(vm: MainViewModel) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     LeadingIcon(d.icon, roles.container, roles.onContainer, 48.dp, CircleShape)
                     Column(Modifier.weight(1f)) {
-                        Text(d.name, style = rf(16, 22, 600), maxLines = 1)
+                        Text(d.name, style = rf(16, 22, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(listOf(d.kind).plus(d.profiles.take(2)).joinToString(" · "), style = rf(12, 16), color = cs.onSurfaceVariant)
                     }
                     if (rssi != null) Text("${fmt(rssi)} dBm", style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
@@ -122,7 +123,7 @@ fun BtDashboard(vm: MainViewModel) {
                 ) {
                     Symbol(d.icon, size = 24.dp, tint = cs.onSurfaceVariant)
                     Column(Modifier.weight(1f)) {
-                        Text(d.name, style = rf(15, 20, 500), maxLines = 1)
+                        Text(d.name, style = rf(15, 20, 500), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(S(R.string.disconnected, d.kind), style = rf(12, 16), color = cs.onSurfaceVariant)
                     }
                     Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) { Symbol(Sym.Settings, size = 22.dp, tint = cs.onSurfaceVariant) }

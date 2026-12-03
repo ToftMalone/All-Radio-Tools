@@ -93,7 +93,7 @@ internal fun ToolSearchContent(onPick: (Network, Tool) -> Unit, onDismiss: () ->
             ) {
                 IconCircleButton(Sym.ArrowBack, onDismiss, tint = cs.onSurface, label = S(R.string.a11y_back))
                 Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) Text(S(R.string.search_tools), style = rf(16, 24), color = cs.onSurfaceVariant, maxLines = 1)
+                    if (query.isEmpty()) Text(S(R.string.search_tools), style = rf(16, 24), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     BasicTextField(
                         query, { query = it },
                         Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = S(R.string.search_tools) },
@@ -109,24 +109,29 @@ internal fun ToolSearchContent(onPick: (Network, Tool) -> Unit, onDismiss: () ->
             when {
                 query.isBlank() -> Hint(Sym.Search, S(R.string.search_tools_hint, all.size))
                 hits.isEmpty() -> Hint(Sym.SearchOff, S(R.string.search_no_tool, query.trim()))
-                else -> LazyColumn(
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    itemsIndexed(hits, key = { _, h -> "${h.network}/${h.tool}" }) { i, h ->
-                        val roles = AntTheme.net[h.network]
-                        Row(
-                            Modifier.rise(i, 25).fillMaxWidth().clip(groupShape(i, hits.size)).background(cs.surfaceContainerLow)
-                                .clickable { onPick(h.network, h.tool) }.padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        ) {
-                            LeadingIcon(h.icon, roles.container, roles.onContainer, 44.dp, RoundedCornerShape(14.dp), 24.dp)
-                            Column(Modifier.weight(1f)) {
-                                Text(h.title, style = rf(16, 22, 600), color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(h.subtitle, style = rf(13, 18), color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            }
-                            Box(Modifier.clip(CircleShape).background(roles.container).padding(horizontal = 10.dp, vertical = 4.dp)) {
-                                Text(h.network.label, style = rf(11, 14, 600), color = roles.onContainer, maxLines = 1)
+                else -> {
+                    // A row rises once, the first time it shows: scrolling back to it does not replay its entrance.
+                    val shown = remember { HashSet<String>() }
+                    LazyColumn(
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        itemsIndexed(hits, key = { _, h -> "${h.network}/${h.tool}" }) { i, h ->
+                            val roles = AntTheme.net[h.network]
+                            val enter = remember { shown.add("${h.network}/${h.tool}") }
+                            Row(
+                                Modifier.then(if (enter) Modifier.rise(i, 25) else Modifier).fillMaxWidth().clip(groupShape(i, hits.size)).background(cs.surfaceContainerLow)
+                                    .clickable { onPick(h.network, h.tool) }.padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            ) {
+                                LeadingIcon(h.icon, roles.container, roles.onContainer, 44.dp, RoundedCornerShape(14.dp), 24.dp)
+                                Column(Modifier.weight(1f)) {
+                                    Text(h.title, style = rf(16, 22, 600), color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(h.subtitle, style = rf(13, 18), color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                }
+                                Box(Modifier.clip(CircleShape).background(roles.container).padding(horizontal = 10.dp, vertical = 4.dp)) {
+                                    Text(h.network.label, style = rf(11, 14, 600), color = roles.onContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                }
                             }
                         }
                     }

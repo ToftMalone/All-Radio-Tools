@@ -160,7 +160,7 @@ class WifiRttRanger(private val context: Context) {
     }
 
     private fun isResponder(s: ScanResult): Boolean =
-        s.is80211mcResponder || (Build.VERSION.SDK_INT >= 33 && runCatching { s.is80211azNtbResponder }.getOrDefault(false))
+        s.is80211mcResponder || (Build.VERSION.SDK_INT >= 35 && s.is80211azNtbResponder)
 
     @Suppress("DEPRECATION")
     private fun ssidOf(s: ScanResult): String =

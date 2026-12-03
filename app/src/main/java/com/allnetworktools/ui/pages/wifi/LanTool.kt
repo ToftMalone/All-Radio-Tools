@@ -98,7 +98,7 @@ class LanController(private val scope: CoroutineScope, private val scanner: LanS
         phase = Phase.Running
         startedAt = System.currentTimeMillis()
         job = scope.launch {
-            scanner.scan(hosts, ip, gateway).collect { p ->
+            scanner.scan(hosts, ip, gateway, typed = t != null).collect { p ->
                 scanned = p.scanned
                 devices.clear(); devices.addAll(p.devices)
                 if (p.done) {
@@ -140,7 +140,7 @@ fun LanTool(c: LanController, conn: WifiConnection?, onDevice: (String) -> Unit)
                         .clickable(enabled = c.phase != Phase.Running, onClickLabel = editLabel, role = androidx.compose.ui.semantics.Role.Button) { editTarget = true },
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(subnet, Modifier.weight(1f, fill = false), style = gs(26, 32, 500), maxLines = 1)
+                        Text(subnet, Modifier.weight(1f, fill = false), style = gs(26, 32, 500), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if (c.phase != Phase.Running) Symbol(Sym.Edit, size = 20.dp, tint = acc.accent)
                     }
                     Text(
@@ -258,7 +258,7 @@ private fun LanItem(d: LanDevice, riseIndex: Int, index: Int, count: Int, onClic
                     }
                 }
             }
-            Text("${d.ip} · $type", style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1)
+            Text("${d.ip} · $type", style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Column(horizontalAlignment = Alignment.End) {
             Text(if (d.isSelf || d.ms == null) "—" else fmt(d.ms), style = gs(16, 20, 500, tnum = true))

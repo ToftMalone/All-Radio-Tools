@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
@@ -308,8 +309,8 @@ fun ToolsPage(net: Network, vm: MainViewModel) {
                         }
                     }
                     Spacer(Modifier.weight(1f, fill = false).heightIn(min = 12.dp))
-                    Text(g.title, Modifier.padding(top = 12.dp), style = rf(15, 20, 600), maxLines = 2)
-                    Text(g.items.joinToString(", ") { it.title }, Modifier.padding(top = 2.dp), style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 3)
+                    Text(g.title, Modifier.padding(top = 12.dp), style = rf(15, 20, 600), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(g.items.joinToString(", ") { it.title }, Modifier.padding(top = 2.dp), style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 }
             }
             return@PageColumn
@@ -335,8 +336,8 @@ fun ToolsPage(net: Network, vm: MainViewModel) {
                 ) {
                     LeadingIcon(e.icon, cs.surfaceContainerHighest, acc.accent, shape = RoundedCornerShape(14.dp))
                     Spacer(Modifier.weight(1f, fill = false).heightIn(min = 12.dp))
-                    Text(e.title, Modifier.padding(top = 12.dp), style = rf(15, 20, 600), maxLines = 2)
-                    Text(note ?: e.subtitle, Modifier.padding(top = 2.dp), style = rf(12, 16, if (soon) 600 else 400), color = if (soon) acc.accent else cs.onSurfaceVariant, maxLines = 2)
+                    Text(e.title, Modifier.padding(top = 12.dp), style = rf(15, 20, 600), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(note ?: e.subtitle, Modifier.padding(top = 2.dp), style = rf(12, 16, if (soon) 600 else 400), color = if (soon) acc.accent else cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

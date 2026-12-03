@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -191,7 +192,7 @@ fun SpectrumTool(vm: MainViewModel) {
                         label,
                         Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 8.dp, start = 18.dp)
                             .clip(RoundedCornerShape(8.dp)).background(cs.surfaceContainerHigh.copy(alpha = 0.85f)).padding(horizontal = 6.dp, vertical = 1.dp),
-                        style = rf(11, 14, 600, tnum = true), color = tint, maxLines = 2,
+                        style = rf(11, 14, 600, tnum = true), color = tint, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
                 }
                 WaterfallView(c, markerAt, onDrag = drag, onTap = put)
@@ -216,8 +217,8 @@ fun SpectrumTool(vm: MainViewModel) {
                     Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(24.dp)).background(cs.surfaceContainerHigh).clickable { editCenter = true },
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
                 ) {
-                    Text(fineMhz(center), style = rf(16, 20, 700, tnum = true), maxLines = 1)
-                    Text("± ${widthLabel(span / 2)} MHz", style = rf(11, 14, 500, tnum = true), color = cs.onSurfaceVariant, maxLines = 1)
+                    Text(fineMhz(center), style = rf(16, 20, 700, tnum = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("± ${widthLabel(span / 2)} MHz", style = rf(11, 14, 500, tnum = true), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 RoundButton(Sym.Add, enabled = c.zoom < SpectrumController.Zooms.last()) {
                     SpectrumController.Zooms.firstOrNull { it > c.zoom }?.let(c::chooseZoom)
@@ -360,8 +361,8 @@ private fun MarkerBar(vm: MainViewModel, c: SpectrumController, db: FloatArray?,
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.Bottom) {
             // In fine steps, which can be a few hundred hertz, one more decimal (10 Hz).
             val shown = if (c.fineMarker) "%.5f".format(Locale.getDefault(), marker / 1e6) else fineMhz(marker.toDouble())
-            Text("$shown MHz", Modifier.weight(1f), style = rf(16, 20, 700, tnum = true), maxLines = 1)
-            Text(level?.let { "%.0f dBFS".format(Locale.getDefault(), it) } ?: "—", style = rf(13, 18, 500, tnum = true), color = cs.onSurfaceVariant, maxLines = 1)
+            Text("$shown MHz", Modifier.weight(1f), style = rf(16, 20, 700, tnum = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(level?.let { "%.0f dBFS".format(Locale.getDefault(), it) } ?: "—", style = rf(13, 18, 500, tnum = true), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             // A long press on either arrow switches between coarse steps and fine ones, a tenth as long (issue #29).

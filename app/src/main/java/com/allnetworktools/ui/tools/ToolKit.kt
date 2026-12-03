@@ -54,6 +54,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -126,7 +127,7 @@ fun HostInputField(
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Symbol(Sym.History, size = 18.dp, tint = cs.onSurfaceVariant)
-                        Text(r, style = rf(13, 18, 500), color = cs.onSurfaceVariant, maxLines = 1)
+                        Text(r, style = rf(13, 18, 500), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -204,7 +205,7 @@ fun RowScope.ToolBtn(b: ToolButton, grow: Boolean = true) {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
         Symbol(b.icon, size = 20.dp, filled = true, tint = fg)
-        Text(b.text, style = rf(if (b.kind == BtnKind.Big) 16 else 15, 20, 600), color = fg, maxLines = 1)
+        Text(b.text, style = rf(if (b.kind == BtnKind.Big) 16 else 15, 20, 600), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -352,8 +353,8 @@ fun ProgressRing(fraction: Float, label: String, size: Dp = 96.dp, stroke: Dp = 
 @Composable
 fun HeroTile(value: String, label: String, modifier: Modifier = Modifier) {
     Column(modifier.clip(RoundedCornerShape(18.dp)).background(cs.surface).padding(horizontal = 12.dp, vertical = 10.dp)) {
-        Text(value, style = gs(24, 30, 500, tnum = true), color = cs.onSurface, maxLines = 1)
-        Text(label, style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1)
+        Text(value, style = gs(24, 30, 500, tnum = true), color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -365,7 +366,7 @@ fun HeroChip(text: String, dot: Color, blink: Boolean = false) {
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (blink) com.allnetworktools.ui.components.BlinkDot(dot, 8.dp, 1200) else Box(Modifier.size(8.dp).clip(CircleShape).background(dot))
-        Text(text, style = rf(12, 16, 600), color = cs.onSurface, maxLines = 1)
+        Text(text, style = rf(12, 16, 600), color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -384,7 +385,7 @@ fun LogCard(title: String, lines: List<Pair<String, Color?>>) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(cs.surfaceContainerLow).padding(horizontal = 16.dp, vertical = 14.dp)) {
         Text(title, Modifier.padding(bottom = 8.dp), style = rf(14, 20, 600), color = AntTheme.accent.accent)
         lines.forEachIndexed { i, (t, c) ->
-            Text(t, style = mono(11.5f, 22), color = c ?: if (i == 0) cs.onSurface else cs.onSurfaceVariant, maxLines = 1)
+            Text(t, style = mono(11.5f, 22), color = c ?: if (i == 0) cs.onSurface else cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

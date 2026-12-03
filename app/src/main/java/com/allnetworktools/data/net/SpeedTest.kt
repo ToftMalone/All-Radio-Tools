@@ -241,24 +241,33 @@ class SpeedEngine(
         return snap
     }
 
-    /** Every candidate pinged at once; the lowest best time wins. Its connection is kept for the test. */
+    /** Every candidate pinged at once; the lowest best time wins. Its connection is kept for the test, the others closed. */
     private suspend fun pick(): Pair<SpeedServer, SpeedTransport> = coroutineScope {
         val list = candidates()
-        val tried = list.map { sv ->
-            async {
-                val t = connect(sv)
-                val best = runCatching {
-                    withTimeoutOrNull(SpeedConfig.SELECT_TIMEOUT_MS) {
-                        (1..SpeedConfig.SELECT_PINGS).minOf { io(t, 0) { t.exchange(0, true, 0) }.ttfb }
+        val opened = list.map { it to connect(it) }
+        try {
+            val tried = opened.map { (sv, t) ->
+                async {
+                    val best = try {
+                        withTimeoutOrNull(SpeedConfig.SELECT_TIMEOUT_MS) {
+                            (1..SpeedConfig.SELECT_PINGS).minOf { io(t, 0) { t.exchange(0, true, 0) }.ttfb }
+                        }
+                    } catch (e: CancellationException) {
+                        // Cancelled by the user, not a server that failed: the test stops here.
+                        throw e
+                    } catch (_: Exception) {
+                        null
                     }
-                }.getOrNull()
-                Triple(sv, t, best)
-            }
-        }.awaitAll()
-        val win = tried.filter { it.third != null }.minByOrNull { it.third!! }
-        tried.forEach { if (it !== win) it.second.close() }
-        win ?: throw NoSpeedServerException()
-        win.first to win.second
+                    Triple(sv, t, best)
+                }
+            }.awaitAll()
+            val win = tried.filter { it.third != null }.minByOrNull { it.third!! } ?: throw NoSpeedServerException()
+            opened.forEach { if (it.second !== win.second) it.second.close() }
+            win.first to win.second
+        } catch (e: Throwable) {
+            opened.forEach { it.second.close() }
+            throw e
+        }
     }
 
     private suspend fun transfer(t: SpeedTransport, down: Boolean, emit: (SpeedSnapshot.() -> SpeedSnapshot) -> Unit) = coroutineScope {
@@ -272,13 +281,17 @@ class SpeedEngine(
         val workers = (0 until SpeedConfig.STREAMS).map { i ->
             launch {
                 val lane = STREAM_LANE + i
+                var failures = 0
                 while (isActive) {
                     try {
                         io(t, lane) { t.exchange(lane, down, if (down) SpeedConfig.DOWNLOAD_CHUNK else SpeedConfig.UPLOAD_CHUNK) }
+                        failures = 0
                     } catch (e: CancellationException) {
                         throw e
-                    } catch (_: Exception) {
-                        delay(200)
+                    } catch (e: Exception) {
+                        // A server that refuses (an HTTP error) or keeps failing is not hammered for the rest of the stage.
+                        if (e is SpeedHttpException || ++failures >= MAX_FAILURES) break
+                        delay(200L * failures)
                     }
                 }
             }
@@ -334,6 +347,8 @@ class SpeedEngine(
     companion object {
         /** First lane of the transfer connections. */
         const val STREAM_LANE = 2
+        /** Failed requests in a row after which a connection gives up for the stage. */
+        const val MAX_FAILURES = 5
     }
 }
 
@@ -440,7 +455,8 @@ class SpeedHttp(private val server: SpeedServer) : SpeedTransport {
                 while (true) {
                     val c = inp.read()
                     if (c < 0) throw IOException("connection closed")
-                    received++
+                    // A server sending endless headers would fill the memory: real ones send a few hundred bytes.
+                    if (++received > MAX_HEADER_BYTES) throw IOException("headers too long")
                     if (c == '\n'.code) {
                         val l = line.toString().trimEnd('\r')
                         line.setLength(0)
@@ -448,7 +464,7 @@ class SpeedHttp(private val server: SpeedServer) : SpeedTransport {
                         lines += l
                     } else line.append(c.toChar())
                 }
-                val status = lines.first().split(' ').getOrNull(1)?.toIntOrNull() ?: throw IOException("bad status line")
+                val status = lines.firstOrNull()?.split(' ')?.getOrNull(1)?.toIntOrNull() ?: throw IOException("bad status line")
                 val headers = lines.drop(1).mapNotNull { h -> h.indexOf(':').takeIf { it > 0 }?.let { h.substring(0, it).trim().lowercase() to h.substring(it + 1).trim() } }
                 fun header(name: String) = headers.filter { it.first == name }.map { it.second }
                 val length = header("content-length").firstOrNull()?.toLongOrNull()
@@ -503,7 +519,7 @@ class SpeedHttp(private val server: SpeedServer) : SpeedTransport {
             while (true) {
                 val sizeLine = readLine(inp)
                 total += sizeLine.length + 2
-                val size = sizeLine.substringBefore(';').trim().toLong(16)
+                val size = sizeLine.substringBefore(';').trim().toLongOrNull(16)?.takeIf { it >= 0 } ?: throw IOException("bad chunk size")
                 if (size == 0L) {
                     while (true) {
                         val trailer = readLine(inp)
@@ -522,6 +538,7 @@ class SpeedHttp(private val server: SpeedServer) : SpeedTransport {
                 val c = inp.read()
                 if (c < 0) throw IOException("connection closed")
                 if (c == '\n'.code) return sb.toString().trimEnd('\r')
+                if (sb.length >= MAX_HEADER_BYTES) throw IOException("line too long")
                 sb.append(c.toChar())
             }
         }
@@ -532,6 +549,8 @@ class SpeedHttp(private val server: SpeedServer) : SpeedTransport {
 
     companion object {
         const val USER_AGENT = SpeedServers.USER_AGENT
+        /** Status line and headers of one answer, or one line of a chunked body, at most. */
+        private const val MAX_HEADER_BYTES = 32 * 1024
         private val ZEROS = ByteArray(64 * 1024) { '0'.code.toByte() }
     }
 }

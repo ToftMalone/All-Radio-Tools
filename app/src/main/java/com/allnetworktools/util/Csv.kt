@@ -54,5 +54,5 @@ object Csv {
     }
 
     /** The same on a string, for the places that hold the whole text. */
-    fun guard(text: String): String = ByteArrayOutputStream().also { Guard(it).use { g -> g.write(text.toByteArray(Charsets.UTF_8)) } }.toString(Charsets.UTF_8)
+    fun guard(text: String): String = String(ByteArrayOutputStream().also { Guard(it).use { g -> g.write(text.toByteArray(Charsets.UTF_8)) } }.toByteArray(), Charsets.UTF_8)
 }

@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
@@ -162,7 +163,7 @@ private fun BaseRow(b: DectBase, band: Dect.Band, now: Long) {
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         LeadingIcon(Sym.Deskphone, acc.container, acc.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
         Column(Modifier.weight(1f)) {
-            Text("RFPI ${b.rfpi.hex}", style = rf(15, 20, 600, tnum = true), maxLines = 1)
+            Text("RFPI ${b.rfpi.hex}", style = rf(15, 20, 600, tnum = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
             val id = b.rfpi
             Text(
                 if (id.emc != null) S(R.string.dect_identity_a, "%04X".format(id.emc), id.fpn.toString()) else S(R.string.dect_identity, id.arcLetter.toString()),

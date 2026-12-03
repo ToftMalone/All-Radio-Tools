@@ -145,7 +145,7 @@ fun HomeScreen(
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 12.dp), verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f)) {
-                        Text("All Radio Tools", style = gs(32, 40, 500, -0.3f), color = cs.onSurface, maxLines = 1)
+                        Text("All Radio Tools", style = gs(32, 40, 500, -0.3f), color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(Greetings.ofThisLaunch, Modifier.padding(top = 4.dp), style = rf(14, 20), color = cs.onSurfaceVariant)
                     }
                     IconCircleButton(Sym.Search, { searching = true }, bg = cs.surfaceContainerHigh, tint = cs.onSurfaceVariant, label = S(R.string.search_tools))
@@ -412,7 +412,7 @@ private val PairCards = setOf(Network.Wifi, Network.Bluetooth)
 private fun ColumnScope.NetworkCardContent(network: Network) {
     CardIcon(network)
     Spacer(Modifier.weight(1f))
-    Text(network.label, style = rf(18, 24, 600), maxLines = 1)
+    Text(network.label, style = rf(18, 24, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
     Text(description(network), Modifier.padding(top = 4.dp).graphicsLayer { alpha = 0.85f }, style = rf(13, 18), maxLines = 3, overflow = TextOverflow.Ellipsis)
 }
 

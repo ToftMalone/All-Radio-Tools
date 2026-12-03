@@ -233,7 +233,7 @@ private fun HfRow(l: HfLine, i: Int, n: Int) {
                 }
                 Text("%.0f Hz · Δt %.1f s".format(Locale.getDefault(), f.freqHz, f.dtS), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
             } else if (w != null) {
-                Text("${w.call} · ${w.grid}", style = mono(15, 20, 600), maxLines = 1)
+                Text("${w.call} · ${w.grid}", style = mono(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     "${w.dbm} dBm (${wattsLabel(w.watts)}) · %.1f Hz".format(Locale.getDefault(), w.freqHz),
                     style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,

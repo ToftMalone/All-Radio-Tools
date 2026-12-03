@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.R
@@ -149,7 +150,7 @@ private fun PeerRow(p: AwarePeer, now: Long, onWave: () -> Unit) {
             Symbol(Sym.Smartphone, size = 22.dp, filled = true, tint = AntTheme.accent.onContainer)
         }
         Column(Modifier.weight(1f)) {
-            Text(p.name, style = rf(15, 20, 600), maxLines = 1)
+            Text(p.name, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
             val ago = ((now - p.lastSeenMs) / 1000).coerceAtLeast(0)
             Text(
                 listOfNotNull(

@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
@@ -179,7 +180,7 @@ private fun MeterRow(m: WmbusMeter, types: List<String>, quantities: List<String
         LeadingIcon(icon, acc.container, acc.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
         Column(Modifier.weight(1f)) {
             val maker = Wmbus.makers[f.mfr]?.let { "$it (${f.mfr})" } ?: f.mfr
-            Text("${types.getOrElse(Wmbus.typeIndex(f.type)) { "?" }} · $maker", style = rf(15, 20, 600), maxLines = 1)
+            Text("${types.getOrElse(Wmbus.typeIndex(f.type)) { "?" }} · $maker", style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
             val ago = ((now - m.lastSeenMs) / 1000).coerceAtLeast(0)
             Text(
                 listOf("ID ${f.id}", m.mode.label, snr(m.snrDb), "×${m.count}", if (ago <= 2) S(R.string.just_now) else S(R.string.s_ago, ago.toString())).joinToString(" · "),
@@ -192,7 +193,7 @@ private fun MeterRow(m: WmbusMeter, types: List<String>, quantities: List<String
                 val now0 = f.records.filter { it.storage == 0L && it.tariff == 0 && it.subunit == 0 && it.function == 0 && it.value != "-" }.take(6)
                 now0.forEach { r ->
                     Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                        Text(recordName(r, quantities), Modifier.weight(1f), style = rf(13, 18), color = cs.onSurfaceVariant, maxLines = 1)
+                        Text(recordName(r, quantities), Modifier.weight(1f), style = rf(13, 18), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(r.value + if (r.unit.isEmpty()) "" else " " + r.unit, style = rf(14, 18, 500, tnum = true))
                     }
                 }

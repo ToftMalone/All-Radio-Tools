@@ -34,6 +34,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.allnetworktools.data.net.Net
 import com.allnetworktools.data.net.Services
@@ -203,7 +204,7 @@ fun PortsTool(c: PortsController, prefill: String?, gateway: String?) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                     ProgressRing(frac, "${Math.round(frac * 100)} %")
                     Column(Modifier.weight(1f)) {
-                        Text(c.host, style = gs(22, 28, 500), maxLines = 1)
+                        Text(c.host, style = gs(22, 28, 500), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text("${fmt(c.scanned)} / ${fmt(c.total)} ports · ${c.preset.label.lowercase()}", style = rf(13, 18, tnum = true))
                         Text(
                             if (c.phase == Phase.Running) S(R.string.ports_s, c.open.size, P(R.plurals.p_open, c.open.size), fmt(c.portsPerSecond))
@@ -292,7 +293,7 @@ private fun PortItem(p: OpenPort, index: Int, count: Int) {
         ) { Text(p.port.toString(), style = mono(16, 20, 700), color = acc.onContainer) }
         Column(Modifier.weight(1f)) {
             Text(p.service, style = rf(15, 20, 600))
-            if (p.banner != null) Text(p.banner, style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 2)
+            if (p.banner != null) Text(p.banner, style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (p.warning != null) {
                 Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Symbol(Sym.Warning, size = 16.dp, filled = true, tint = AntTheme.net.fair)

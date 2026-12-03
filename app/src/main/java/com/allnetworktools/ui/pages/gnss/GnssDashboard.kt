@@ -33,6 +33,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
@@ -207,7 +208,7 @@ fun SkyPlot(sats: List<Satellite>, height: androidx.compose.ui.unit.Dp = 320.dp)
                         .background(if (s.used) col else track).border(2.dp, col, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(s.svid.toString(), style = rf(8, 10, 800), color = if (s.used) cs.surface else col, maxLines = 1)
+                    Text(s.svid.toString(), style = rf(8, 10, 800), color = if (s.used) cs.surface else col, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -227,7 +228,7 @@ private fun Cn0Bars(sats: List<Satellite>) {
                     Modifier.weight(1f).fillMaxHeight(),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Bottom,
                 ) {
-                    Text(Math.round(s.cn0).toString(), style = rf(9, 12, 600, tnum = true), color = cs.onSurfaceVariant, maxLines = 1)
+                    Text(Math.round(s.cn0).toString(), style = rf(9, 12, 600, tnum = true), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Box(
                         Modifier.padding(top = 3.dp).fillMaxWidth().fillMaxHeight(h * 0.86f)
                             .graphicsLayer { alpha = if (s.used) 1f else 0.35f }
@@ -239,6 +240,6 @@ private fun Cn0Bars(sats: List<Satellite>) {
     }
     androidx.compose.material3.HorizontalDivider(color = cs.outlineVariant)
     Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        sats.forEach { Text(it.id, Modifier.weight(1f), style = rf(8, 10), color = cs.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 1) }
+        sats.forEach { Text(it.id, Modifier.weight(1f), style = rf(8, 10), color = cs.onSurfaceVariant, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis) }
     }
 }

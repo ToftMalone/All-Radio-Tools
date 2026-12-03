@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
@@ -319,14 +320,14 @@ private fun PageRow(m: PocsagMessage) {
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         LeadingIcon(if (m.kind == PocsagMessage.Kind.Tone) Sym.Notifications else Sym.Sms, acc.container, acc.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
         Column(Modifier.weight(1f)) {
-            Text("RIC ${m.ric} · ${m.functionLetter}", style = rf(15, 20, 600, tnum = true), maxLines = 1)
+            Text("RIC ${m.ric} · ${m.functionLetter}", style = rf(15, 20, 600, tnum = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 "${clock.format(Date(m.timeMs))} · ${mhzList(listOf((m.freqMhz * 1e6).roundToLong()))} MHz · ${m.baud} bauds",
                 style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
             )
             Text(
                 if (m.kind == PocsagMessage.Kind.Tone) S(R.string.pocsag_tone_only) else m.text,
-                Modifier.padding(top = 4.dp), style = rf(13, 18), maxLines = 8,
+                Modifier.padding(top = 4.dp), style = rf(13, 18), maxLines = 8, overflow = TextOverflow.Ellipsis,
                 color = if (m.kind == PocsagMessage.Kind.Tone) cs.onSurfaceVariant else cs.onSurface,
             )
         }

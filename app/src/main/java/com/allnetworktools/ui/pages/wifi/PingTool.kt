@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.allnetworktools.data.net.Net
 import com.allnetworktools.ui.LocalActions
@@ -175,8 +176,8 @@ fun PingTool(c: PingController, prefill: String?) {
             HeroCard {
                 Row(verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f)) {
-                        Text(c.host, style = gs(22, 28, 500), maxLines = 1)
-                        Text(c.resolved ?: S(R.string.resolving), style = rf(13, 18), maxLines = 1)
+                        Text(c.host, style = gs(22, 28, 500), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(c.resolved ?: S(R.string.resolving), style = rf(13, 18), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     when (c.phase) {
                         Phase.Running -> HeroChip(if (c.count == 0) "$n" else "$n / ${c.count}", AntTheme.accent.accent, blink = true)

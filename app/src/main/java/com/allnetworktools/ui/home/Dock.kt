@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.allnetworktools.Page
 import com.allnetworktools.model.Network
@@ -133,7 +134,7 @@ private fun TabButton(icon: String, label: String, active: Boolean, onClick: () 
         if (labelAlpha > 0.01f) {
             Text(
                 label, Modifier.padding(start = 6.dp).graphicsLayer { alpha = labelAlpha },
-                style = rf(14, 20, 600), color = fg, maxLines = 1, softWrap = false,
+                style = rf(14, 20, 600), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false,
             )
         }
     }

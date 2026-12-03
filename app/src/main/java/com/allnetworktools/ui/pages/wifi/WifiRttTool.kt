@@ -15,6 +15,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.R
@@ -105,7 +106,7 @@ private fun TrackRow(t: RttTrack, onCalibrate: () -> Unit, onReset: () -> Unit) 
     Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(t.ssid, style = rf(15, 20, 600), maxLines = 1)
+                Text(t.ssid, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     listOfNotNull(t.bssid.uppercase(), "${t.frequency} MHz", t.rssi?.let { "$it dBm" }).joinToString(" · "),
                     style = rf(12, 16), color = cs.onSurfaceVariant,

@@ -765,7 +765,6 @@
     <string name="mobile_network">"モバイルネットワーク"</string>
     <string name="cells">"セル"</string>
     <string name="sky">"空"</string>
-    <string name="spectrum">"スペクトラム"</string>
     <string name="wi_fi_scanner">"Wi-Fiスキャナー"</string>
     <string name="lan_devices">"LANデバイス"</string>
     <string name="lan_device">"LANデバイス"</string>
@@ -921,13 +920,11 @@
     <string name="android_needs_the_nearby_devices_permission">"AndroidがWi-Fi Directデバイスを検索するには「付近のデバイス」権限が必要です。"</string>
     <string name="android_needs_the_location_permission_to">"AndroidがWi-Fi Directデバイスを検索するには位置情報の権限が必要です。"</string>
     <string name="active_network">"使用中のネットワーク"</string>
-    <string name="this_tool_arrives_in_the_next">"このツールは次のバージョンで登場します。"</string>
     <string name="analysis">"分析"</string>
     <string name="the_signal_room_by_room">"部屋ごとの信号"</string>
     <string name="local_network">"ローカルネットワーク"</string>
     <string name="host_discovery">"ホスト検出"</string>
     <string name="tcp_common_ports">"TCP、一般的なポート"</string>
-    <string name="discovery">"検出"</string>
     <string name="devices_connected_directly">"直接接続されたデバイス"</string>
     <string name="latency_jitter_loss">"レイテンシ、ジッター、損失"</string>
     <string name="hops_to_the_host">"ホストまでのホップ"</string>
@@ -1341,7 +1338,6 @@
     <string name="elevation">"仰角"</string>
     <string name="usb_access_to_the_hackrf_refused">"無線機への USB アクセスが拒否されました"</string>
     <string name="could_not_open_the_hackrf">"無線機を開けませんでした"</string>
-    <string name="the_hackrf_did_not_accept_the">"無線機が設定を受け付けませんでした"</string>
     <string name="aircraftground">"航空機→地上"</string>
     <string name="groundaircraft">"地上→航空機"</string>
     <string name="n_131_525_131_725_131_825">"%1$s %2$s · 131.525 / 131.725 / 131.825 MHz"</string>
@@ -1516,8 +1512,6 @@
     <string name="radiosondes_csv">"radiosondes-%1$s.csv"</string>
     <string name="rs41_m10_and_m20_mhz">"RS41、M10、M20 · %1$s MHz"</string>
     <string name="received_3">"%1$s %2$s 受信"</string>
-    <string name="settings_2">"設定"</string>
-    <string name="amp">" · アンプ"</string>
     <string name="the_frequency_applies_at_the_next">"周波数は次回の開始時に適用されます。スペクトラムアナライザー（「気象ゾンデ」プリセット）でゾンデを探してください： "</string>
     <string name="a_line_that_comes_back_every">"400～406 MHzの間で毎秒現れる線です。"</string>
     <string name="weather_stations_launch_balloons_twice_a">"気象機関は1日2回（11:00と23:00 UTC頃）気球を放球します。Météo-Franceは主に "</string>
@@ -1534,7 +1528,6 @@
     <string name="wi_fi_2_4_ghz">"Wi-Fi 2.4 GHz"</string>
     <string name="invalid_frequency_1_to_6000_mhz">"無効な周波数（1～6000 MHz）"</string>
     <string name="frequency_refused_by_the_hackrf">"無線機が周波数を拒否しました"</string>
-    <string name="width_mhz_from_to_mhz">"幅 %1$s MHz · %2$s ～ %3$s MHz"</string>
     <string name="peak_mhz_dbfs">"ピーク %1$s MHz · %%.0f dBFS"</string>
     <string name="start_the_analysis">"分析を開始"</string>
     <string name="centre_frequency_mhz">"中心周波数（MHz）"</string>
@@ -1897,7 +1890,6 @@
     <string name="luxembourg">"ルクセンブルク"</string>
     <string name="ukraine">"ウクライナ"</string>
     <string name="bahamas">"バハマ"</string>
-    <string name="satellite">"衛星"</string>
     <string name="signal">"信号"</string>
     <string name="notifications">"通知"</string>
     <string name="constellations">"衛星群"</string>
@@ -2263,7 +2255,6 @@
     <string name="cubesat_needs_location">"通過予報とドップラー補正には位置情報をオンにしてください。"</string>
     <string name="cubesat_no_elements">"この衛星は CelesTrak のアマチュア一覧にありません。通過予報とドップラーは使えません。"</string>
     <string name="cubesat_how_it_works">"多くのアマチュア衛星と ISS は 2 m と 70 cm で AX.25 テレメトリーを送っています。1200 ボー AFSK(APRS と同じ)または 9600 ボー G3RUH です。アプリは衛星に同調し、軌道と現在地からドップラー偏移(70 cm で最大 ±10 kHz)を補正し、チェックサムが正しいフレームを一覧表示します。衛星が聞こえるのは通過中の数分間だけです。ISS には垂直アンテナで十分ですが、小型衛星にはより良いアンテナが役立ちます。受信のみ。"</string>
-    <string name="nfc_featured_short">"読み取り"</string>
     <string name="nfc_reader">"タグリーダー"</string>
     <string name="nfc_reader_sub">"あらゆるタグやカードのチップ、メモリ、内容、識別情報"</string>
     <string name="nfc_home_description">"タグとカード：読み取り、書き込み、コピー、銀行カード、アンテナテスト。"</string>
@@ -2426,7 +2417,6 @@
     <string name="wardriving_settings">"ウォードライビングの設定"</string>
     <string name="wardriving_subtitle">"移動中に記録した Wi-Fi と Bluetooth（WiGLE.net 用）"</string>
     <string name="wardriving_recording">"記録中"</string>
-    <string name="wardriving_hint">"Wi-Fi か Bluetooth を長押しし、+ で結合"</string>
     <string name="wardriving_notification">"新規 Wi-Fi %1$d · Bluetooth %2$d · データベース %3$d"</string>
     <string name="wardriving_waiting_gps">"GPS を待機中"</string>
     <string name="wardriving_running">"ウォードライビング中"</string>
@@ -2475,7 +2465,6 @@
     <plurals name="p_wardriving_pending">
         <item quantity="other">"未送信の観測 %1$d 件"</item>
     </plurals>
-    <string name="unknown_state_0x" formatted="false">"不明な状態（0x%02X）"</string>
     <string name="drone_detector">"ドローン検知"</string>
     <string name="remote_id_subtitle">"リモートID：付近を飛ぶドローン"</string>
     <string name="drone_detection_running">"ドローン検知が有効"</string>
@@ -2597,8 +2586,6 @@
     <string name="spectrum_and_waterfall">"スペクトラムとウォーターフォール"</string>
     <string name="spectrum_and_waterfall_range">"スペクトラムとウォーターフォール、%1$s〜%2$s"</string>
     <string name="spectrum_marker">"マーカー %1$s MHz"</string>
-    <string name="spectrum_listen_here">"ここを聴く"</string>
-    <string name="spectrum_marker_clear">"削除"</string>
     <string name="spectrum_marker_hint">"スペクトラムをタップしてマーカーを置きます。"</string>
     <string name="sdr_converter">"コンバーター"</string>
     <string name="sdr_converter_none">"なし"</string>
@@ -2619,7 +2606,7 @@
     <string name="tx_gain_label">"送信ゲイン"</string>
     <string name="tx_amp">"アンプ +14 dB"</string>
     <string name="tx_rules_amateur">"送信はアマチュアバンドでのみ、あなたのコールサインと免許のもとで可能です。送信内容の責任はあなたにあります：自国のバンドプランと電力制限を守り、HackRF は高調波も出すため適切なアンテナやフィルターを使ってください。"</string>
-    <string name="tx_rules_ism">"このバンドは免許不要ですが、電力と送信時間の制限が適用されます（欧州ではサブバンドにより 25 mW、時間の 1 % または 10 %）。HackRF はこの用途の認証を受けていません。送信内容の責任はあなたにあります。"</string>
+    <string name="tx_rules_ism" formatted="false">"このバンドは免許不要ですが、電力と送信時間の制限が適用されます（欧州ではサブバンドにより 25 mW、時間の 1 % または 10 %）。HackRF はこの用途の認証を受けていません。送信内容の責任はあなたにあります。"</string>
     <string name="tx_on_air">"● 送信中"</string>
     <string name="aprs_tx_no_fix">"まだ位置がありません：位置情報をオンにしてください。"</string>
     <string name="aprs_beacon_title">"あなたのビーコン"</string>
@@ -2633,7 +2620,6 @@
     <string name="aprs_beacon_off">"オフ"</string>
     <string name="aprs_beacon_every">"%1$d 分ごと"</string>
     <string name="aprs_beacon_last">"最後のビーコン %1$s"</string>
-    <string name="sdr_auto_now">"自動：LNA %1$d dB · VGA %2$d dB"</string>
     <string name="tx_licence_title">"アマチュア無線の免許"</string>
     <string name="tx_licence_confirm">"確認"</string>
     <string name="tx_callsign_line">"コールサイン：%1$s"</string>
@@ -2723,7 +2709,7 @@
     <string name="zwave_node">"ノード %1$d"</string>
     <string name="zwave_sent_received">"送信 %1$d、受信 %2$d"</string>
     <string name="zwave_encrypted_n">"暗号化 %1$d"</string>
-    <string name="zwave_how_it_works">"Z-Wave は欧州では 868 MHz でスイッチ、センサー、錠、サーモスタットをコントローラーに接続します:R1(9.6 kbit/s)は 868.42 MHz、R2(40 kbit/s)は 868.40 MHz、R3(100 kbit/s)は 869.85 MHz で、すべて同時に受信します。各フレームはネットワーク(home id)、送信元と宛先ノード、そして S0 や S2 で暗号化されていなければコマンドクラスとコマンド(オン、電池 85 %、温度 21.5 °C…)を平文で示します。暗号化フレームは数えますが開きません。受信のみ。"</string>
+    <string name="zwave_how_it_works" formatted="false">"Z-Wave は欧州では 868 MHz でスイッチ、センサー、錠、サーモスタットをコントローラーに接続します:R1(9.6 kbit/s)は 868.42 MHz、R2(40 kbit/s)は 868.40 MHz、R3(100 kbit/s)は 869.85 MHz で、すべて同時に受信します。各フレームはネットワーク(home id)、送信元と宛先ノード、そして S0 や S2 で暗号化されていなければコマンドクラスとコマンド(オン、電池 85 %、温度 21.5 °C…)を平文で示します。暗号化フレームは数えますが開きません。受信のみ。"</string>
     <string name="sstv_subtitle">"低速走査テレビ画像、ISS は 145.800 MHz"</string>
     <string name="sstv_waiting">"画像待ち"</string>
     <string name="sstv_progress">"%1$d / %2$d 行"</string>
@@ -3360,9 +3346,6 @@
     <plurals name="p_hunt_sweeps">
         <item quantity="other">"走査 %1$d 回"</item>
     </plurals>
-    <plurals name="p_report_issues">
-        <item quantity="other">"確認すべき点 %1$d 件"</item>
-    </plurals>
     <plurals name="p_sensors_heard">
         <item quantity="other">"台のセンサー"</item>
     </plurals>
@@ -3404,4 +3387,8 @@
     <string name="speed_server_auto">"テスト開始時に選択"</string>
     <string name="speed_privacy_auto">"テストは最寄りの Speedtest.net（Ookla）サーバーのうち最速のもので行われます。IP アドレスは Ookla とそのサーバーの運営会社に共有されます。"</string>
     <string name="speed_data_note">"注意：回線は約 20 秒間最大速度で動作します。高速な接続では 1 回のテストで数百 MB を消費することがあります。"</string>
+    <string name="label_standard">"規格"</string>
+    <string name="label_source">"ソース"</string>
+    <string name="label_flags">"フラグ"</string>
+    <string name="label_observations">"観測"</string>
 </resources>

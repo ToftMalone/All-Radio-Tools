@@ -765,7 +765,6 @@
     <string name="mobile_network">"เครือข่ายมือถือ"</string>
     <string name="cells">"เซลล์"</string>
     <string name="sky">"ท้องฟ้า"</string>
-    <string name="spectrum">"สเปกตรัม"</string>
     <string name="wi_fi_scanner">"เครื่องสแกน Wi-Fi"</string>
     <string name="lan_devices">"อุปกรณ์ LAN"</string>
     <string name="lan_device">"อุปกรณ์ LAN"</string>
@@ -921,13 +920,11 @@
     <string name="android_needs_the_nearby_devices_permission">"Android ต้องการสิทธิ์ “อุปกรณ์ใกล้เคียง” เพื่อค้นหาอุปกรณ์ Wi-Fi Direct"</string>
     <string name="android_needs_the_location_permission_to">"Android ต้องการสิทธิ์ตำแหน่งเพื่อค้นหาอุปกรณ์ Wi-Fi Direct"</string>
     <string name="active_network">"เครือข่ายที่ใช้งาน"</string>
-    <string name="this_tool_arrives_in_the_next">"เครื่องมือนี้จะมาในแอปเวอร์ชันถัดไป"</string>
     <string name="analysis">"การวิเคราะห์"</string>
     <string name="the_signal_room_by_room">"สัญญาณทีละห้อง"</string>
     <string name="local_network">"เครือข่ายท้องถิ่น"</string>
     <string name="host_discovery">"การค้นหาโฮสต์"</string>
     <string name="tcp_common_ports">"TCP พอร์ตทั่วไป"</string>
-    <string name="discovery">"การค้นหา"</string>
     <string name="devices_connected_directly">"อุปกรณ์ที่เชื่อมต่อโดยตรง"</string>
     <string name="latency_jitter_loss">"ความหน่วง จิตเตอร์ การสูญหาย"</string>
     <string name="hops_to_the_host">"ฮอปไปยังโฮสต์"</string>
@@ -1341,7 +1338,6 @@
     <string name="elevation">"มุมเงย"</string>
     <string name="usb_access_to_the_hackrf_refused">"ถูกปฏิเสธการเข้าถึง USB ของวิทยุ"</string>
     <string name="could_not_open_the_hackrf">"เปิดวิทยุไม่ได้"</string>
-    <string name="the_hackrf_did_not_accept_the">"วิทยุไม่ยอมรับการตั้งค่า"</string>
     <string name="aircraftground">"เครื่องบิน→ภาคพื้น"</string>
     <string name="groundaircraft">"ภาคพื้น→เครื่องบิน"</string>
     <string name="n_131_525_131_725_131_825">"%1$s %2$s · 131.525 / 131.725 / 131.825 MHz"</string>
@@ -1516,8 +1512,6 @@
     <string name="radiosondes_csv">"radiosondes-%1$s.csv"</string>
     <string name="rs41_m10_and_m20_mhz">"RS41, M10 และ M20 · %1$s MHz"</string>
     <string name="received_3">"ได้รับ %1$s %2$s"</string>
-    <string name="settings_2">"การตั้งค่า"</string>
-    <string name="amp">" · แอมป์"</string>
     <string name="the_frequency_applies_at_the_next">"ความถี่มีผลในการเริ่มครั้งถัดไป ค้นหาซอนด์ด้วยเครื่องวิเคราะห์สเปกตรัม (ค่าล่วงหน้า “ซอนด์ตรวจอากาศ”): "</string>
     <string name="a_line_that_comes_back_every">"เส้นที่กลับมาทุกวินาทีระหว่าง 400 ถึง 406 MHz"</string>
     <string name="weather_stations_launch_balloons_twice_a">"สถานีอุตุนิยมวิทยาปล่อยบอลลูนวันละสองครั้ง (ราว 11:00 และ 23:00 UTC) Météo-France ส่วนใหญ่ใช้ "</string>
@@ -1534,7 +1528,6 @@
     <string name="wi_fi_2_4_ghz">"Wi-Fi 2.4 GHz"</string>
     <string name="invalid_frequency_1_to_6000_mhz">"ความถี่ไม่ถูกต้อง (1 ถึง 6000 MHz)"</string>
     <string name="frequency_refused_by_the_hackrf">"วิทยุปฏิเสธความถี่"</string>
-    <string name="width_mhz_from_to_mhz">"ความกว้าง %1$s MHz · จาก %2$s ถึง %3$s MHz"</string>
     <string name="peak_mhz_dbfs">"จุดสูงสุด %1$s MHz · %%.0f dBFS"</string>
     <string name="start_the_analysis">"เริ่มวิเคราะห์"</string>
     <string name="centre_frequency_mhz">"ความถี่กลาง (MHz)"</string>
@@ -1897,7 +1890,6 @@
     <string name="luxembourg">"ลักเซมเบิร์ก"</string>
     <string name="ukraine">"ยูเครน"</string>
     <string name="bahamas">"บาฮามาส"</string>
-    <string name="satellite">"ดาวเทียม"</string>
     <string name="signal">"สัญญาณ"</string>
     <string name="notifications">"การแจ้งเตือน"</string>
     <string name="constellations">"กลุ่มดาวเทียม"</string>
@@ -2263,7 +2255,6 @@
     <string name="cubesat_needs_location">"เปิดตำแหน่งเพื่อดูการโคจรผ่านและติดตามการเลื่อนดอปเพลอร์"</string>
     <string name="cubesat_no_elements">"ดาวเทียมนี้ไม่อยู่ในรายการสมัครเล่นของ CelesTrak จึงไม่มีการโคจรผ่านหรือดอปเพลอร์"</string>
     <string name="cubesat_how_it_works">"ดาวเทียมสมัครเล่นหลายดวงและ ISS ส่งข้อมูลโทรมาตร AX.25 บนย่าน 2 ม. และ 70 ซม. แบบ AFSK 1200 บอด (เหมือน APRS) หรือ G3RUH 9600 บอด แอปจูนไปที่ดาวเทียม ติดตามการเลื่อนดอปเพลอร์ (สูงสุด ±10 kHz บน 70 ซม.) จากวงโคจรและตำแหน่งของคุณ และแสดงเฟรมที่ checksum ถูกต้อง ดาวเทียมจะได้ยินเฉพาะตอนโคจรผ่านครั้งละไม่กี่นาที สำหรับ ISS ใช้เสาอากาศแนวตั้งก็พอ ส่วนดาวเทียมเล็กควรใช้เสาอากาศที่ดีกว่า รับอย่างเดียว"</string>
-    <string name="nfc_featured_short">"อ่าน"</string>
     <string name="nfc_reader">"เครื่องอ่านแท็ก"</string>
     <string name="nfc_reader_sub">"ชิป หน่วยความจำ เนื้อหา และตัวตนของแท็กหรือบัตรใดก็ได้"</string>
     <string name="nfc_home_description">"แท็กและบัตร: อ่าน เขียน คัดลอก บัตรธนาคาร และทดสอบเสาอากาศ"</string>
@@ -2426,7 +2417,6 @@
     <string name="wardriving_settings">"การตั้งค่าวอร์ไดรฟ์วิง"</string>
     <string name="wardriving_subtitle">"Wi-Fi และบลูทูธที่บันทึกระหว่างทาง สำหรับ WiGLE.net"</string>
     <string name="wardriving_recording">"กำลังบันทึก"</string>
-    <string name="wardriving_hint">"กด Wi-Fi หรือบลูทูธค้างไว้ แล้วแตะ + เพื่อรวมกัน"</string>
     <string name="wardriving_notification">"ใหม่: Wi-Fi %1$d · บลูทูธ %2$d · ในฐานข้อมูล %3$d"</string>
     <string name="wardriving_waiting_gps">"กำลังรอ GPS"</string>
     <string name="wardriving_running">"กำลังวอร์ไดรฟ์วิง"</string>
@@ -2475,7 +2465,6 @@
     <plurals name="p_wardriving_pending">
         <item quantity="other">"รอส่งการสังเกต %1$d รายการ"</item>
     </plurals>
-    <string name="unknown_state_0x" formatted="false">"สถานะไม่ทราบ (0x%02X)"</string>
     <string name="drone_detector">"ตัวตรวจจับโดรน"</string>
     <string name="remote_id_subtitle">"Remote ID: โดรนที่บินอยู่ใกล้เคียง"</string>
     <string name="drone_detection_running">"กำลังตรวจจับโดรน"</string>
@@ -2597,8 +2586,6 @@
     <string name="spectrum_and_waterfall">"สเปกตรัมและน้ำตก"</string>
     <string name="spectrum_and_waterfall_range">"สเปกตรัมและน้ำตก %1$s ถึง %2$s"</string>
     <string name="spectrum_marker">"มาร์กเกอร์ %1$s MHz"</string>
-    <string name="spectrum_listen_here">"ฟังที่นี่"</string>
-    <string name="spectrum_marker_clear">"ลบ"</string>
     <string name="spectrum_marker_hint">"แตะสเปกตรัมเพื่อวางมาร์กเกอร์"</string>
     <string name="sdr_converter">"คอนเวอร์เตอร์"</string>
     <string name="sdr_converter_none">"ไม่มี"</string>
@@ -2619,7 +2606,7 @@
     <string name="tx_gain_label">"เกนการส่ง"</string>
     <string name="tx_amp">"แอมป์ +14 dB"</string>
     <string name="tx_rules_amateur">"ส่งได้เฉพาะบนย่านสมัครเล่น พร้อมสัญญาณเรียกขานและใบอนุญาตของคุณ คุณรับผิดชอบสิ่งที่ส่ง: ปฏิบัติตามแผนย่านความถี่และขีดจำกัดกำลังของประเทศคุณ และใช้สายอากาศหรือฟิลเตอร์ที่เหมาะสม เพราะ HackRF ปล่อยฮาร์มอนิกด้วย"</string>
-    <string name="tx_rules_ism">"ย่านนี้ไม่ต้องใช้ใบอนุญาต แต่มีขีดจำกัดกำลังและเวลาส่ง (ในยุโรป 25 mW และ 1 % หรือ 10 % ของเวลาตามย่านย่อย) HackRF ไม่ได้รับการรับรองสำหรับเรื่องนี้ คุณรับผิดชอบสิ่งที่ส่ง"</string>
+    <string name="tx_rules_ism" formatted="false">"ย่านนี้ไม่ต้องใช้ใบอนุญาต แต่มีขีดจำกัดกำลังและเวลาส่ง (ในยุโรป 25 mW และ 1 % หรือ 10 % ของเวลาตามย่านย่อย) HackRF ไม่ได้รับการรับรองสำหรับเรื่องนี้ คุณรับผิดชอบสิ่งที่ส่ง"</string>
     <string name="tx_on_air">"● กำลังออกอากาศ"</string>
     <string name="aprs_tx_no_fix">"ยังไม่มีตำแหน่ง: เปิดตำแหน่ง"</string>
     <string name="aprs_beacon_title">"บีคอนของคุณ"</string>
@@ -2633,7 +2620,6 @@
     <string name="aprs_beacon_off">"ปิด"</string>
     <string name="aprs_beacon_every">"ทุก %1$d นาที"</string>
     <string name="aprs_beacon_last">"บีคอนล่าสุดเวลา %1$s"</string>
-    <string name="sdr_auto_now">"อัตโนมัติ: LNA %1$d dB · VGA %2$d dB"</string>
     <string name="tx_licence_title">"ใบอนุญาตวิทยุสมัครเล่น"</string>
     <string name="tx_licence_confirm">"ยืนยัน"</string>
     <string name="tx_callsign_line">"สัญญาณเรียกขาน: %1$s"</string>
@@ -2723,7 +2709,7 @@
     <string name="zwave_node">"โหนด %1$d"</string>
     <string name="zwave_sent_received">"ส่ง %1$d รับ %2$d"</string>
     <string name="zwave_encrypted_n">"เข้ารหัส %1$d"</string>
-    <string name="zwave_how_it_works">"Z-Wave เชื่อมสวิตช์ เซ็นเซอร์ กุญแจ และเทอร์โมสตัทเข้ากับตัวควบคุมที่ 868 MHz ในยุโรป: R1 (9.6 kbit/s) ที่ 868.42 MHz R2 (40 kbit/s) ที่ 868.40 MHz และ R3 (100 kbit/s) ที่ 869.85 MHz ได้ยินทั้งหมดพร้อมกัน แต่ละเฟรมแสดงเครือข่าย (home id) โหนดต้นทางและปลายทางอย่างเปิดเผย และหากไม่ได้เข้ารหัสด้วย S0 หรือ S2 จะแสดงคลาสคำสั่งและคำสั่ง (เปิด แบตเตอรี่ 85 % อุณหภูมิ 21.5 °C…) เฟรมที่เข้ารหัสจะถูกนับแต่ไม่เคยเปิด รับอย่างเดียว"</string>
+    <string name="zwave_how_it_works" formatted="false">"Z-Wave เชื่อมสวิตช์ เซ็นเซอร์ กุญแจ และเทอร์โมสตัทเข้ากับตัวควบคุมที่ 868 MHz ในยุโรป: R1 (9.6 kbit/s) ที่ 868.42 MHz R2 (40 kbit/s) ที่ 868.40 MHz และ R3 (100 kbit/s) ที่ 869.85 MHz ได้ยินทั้งหมดพร้อมกัน แต่ละเฟรมแสดงเครือข่าย (home id) โหนดต้นทางและปลายทางอย่างเปิดเผย และหากไม่ได้เข้ารหัสด้วย S0 หรือ S2 จะแสดงคลาสคำสั่งและคำสั่ง (เปิด แบตเตอรี่ 85 % อุณหภูมิ 21.5 °C…) เฟรมที่เข้ารหัสจะถูกนับแต่ไม่เคยเปิด รับอย่างเดียว"</string>
     <string name="sstv_subtitle">"ภาพโทรทัศน์สแกนช้า สถานีอวกาศนานาชาติที่ 145.800 MHz"</string>
     <string name="sstv_waiting">"รอภาพ"</string>
     <string name="sstv_progress">"บรรทัด %1$d จาก %2$d"</string>
@@ -3360,9 +3346,6 @@
     <plurals name="p_hunt_sweeps">
         <item quantity="other">"กวาด %1$d รอบ"</item>
     </plurals>
-    <plurals name="p_report_issues">
-        <item quantity="other">"%1$d จุดที่ควรดู"</item>
-    </plurals>
     <plurals name="p_sensors_heard">
         <item quantity="other">"เซ็นเซอร์"</item>
     </plurals>
@@ -3404,4 +3387,8 @@
     <string name="speed_server_auto">"เลือกเมื่อเริ่มการทดสอบ"</string>
     <string name="speed_privacy_auto">"การทดสอบใช้เซิร์ฟเวอร์ Speedtest.net (Ookla) ที่ใกล้และเร็วที่สุด ที่อยู่ IP ของคุณจะถูกแชร์กับ Ookla และบริษัทที่ดูแลเซิร์ฟเวอร์นั้น"</string>
     <string name="speed_data_note">"หมายเหตุ: สายจะทำงานเต็มความเร็วประมาณ 20 วินาที บนการเชื่อมต่อที่เร็ว การทดสอบหนึ่งครั้งอาจใช้ข้อมูลหลายร้อย MB"</string>
+    <string name="label_standard">"มาตรฐาน"</string>
+    <string name="label_source">"แหล่งที่มา"</string>
+    <string name="label_flags">"แฟล็ก"</string>
+    <string name="label_observations">"การสังเกต"</string>
 </resources>

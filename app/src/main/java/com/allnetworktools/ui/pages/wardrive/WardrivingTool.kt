@@ -199,7 +199,7 @@ fun WardrivingScreen(st: WardriveState, onUpload: () -> Unit, onExport: () -> Un
                         else P(R.plurals.p_wardriving_pending, st.pending.toInt(), st.pending.toInt()),
                         Modifier.weight(1f), style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
-                    Text(S(R.string.wardriving_queue, st.queue), style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1)
+                    Text(S(R.string.wardriving_queue, st.queue), style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -248,13 +248,13 @@ private fun Header(st: WardriveState, onUpload: () -> Unit, onExport: () -> Unit
                     when {
                         !st.running -> Text(S(R.string.wardriving_stopped), style = rf(14, 19, 500), color = cs.onSurface)
                         fix == null -> Text(S(R.string.wardriving_waiting_gps_sync), style = rf(14, 19, 500), color = cs.onSurface)
-                        else -> Text(String.format(Locale.US, "%.5f, %.5f", fix.lat, fix.lon), style = mono(14, 19, 600), color = cs.onSurface, maxLines = 1)
+                        else -> Text(String.format(Locale.US, "%.5f, %.5f", fix.lat, fix.lon), style = mono(14, 19, 600), color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 if (st.running && fix != null) {
                     Text(
                         (if (fix.gps) "GPS" else S(R.string.wardriving_network_fix)) + " ±${fix.accuracy.toInt()} m · ${fix.altitude.toInt()} m",
-                        style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1,
+                        style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -272,7 +272,7 @@ private fun Header(st: WardriveState, onUpload: () -> Unit, onExport: () -> Unit
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically,
             ) {
                 Symbol(Sym.Download, size = 20.dp, tint = acc.accent)
-                Text(S(R.string.wardriving_export), style = rf(15, 20, 600), color = acc.accent, maxLines = 1)
+                Text(S(R.string.wardriving_export), style = rf(15, 20, 600), color = acc.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Row(
                 Modifier.weight(1.4f).height(52.dp).clip(RoundedCornerShape(18.dp)).background(acc.accent).clickable(enabled = !sending, onClick = onUpload),
@@ -298,7 +298,7 @@ private fun Counter(modifier: Modifier, icon: String, value: String, tint: Color
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Symbol(icon, size = 20.dp, filled = true, tint = tint)
-        Text(value, style = gs(17, 22, 700, tnum = true), color = cs.onSurface, maxLines = 1)
+        Text(value, style = gs(17, 22, 700, tnum = true), color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -330,7 +330,7 @@ private fun NetworkLine(r: WardriveRow, onRow: (WardriveRow) -> Unit) {
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         Symbol(Sym.Block, size = 11.dp, tint = cs.onError)
-                        Text(S(R.string.wardriving_excluded), style = rf(10, 14, 700), color = cs.onError, maxLines = 1)
+                        Text(S(R.string.wardriving_excluded), style = rf(10, 14, 700), color = cs.onError, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 Text(
@@ -406,7 +406,7 @@ private fun GuardBadge(g: Guard) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Symbol(st.icon, size = 18.dp, filled = true, tint = st.color)
-        Text(st.label, style = rf(9, 11, 700), color = st.color, maxLines = 1)
+        Text(st.label, style = rf(9, 11, 700), color = st.color, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

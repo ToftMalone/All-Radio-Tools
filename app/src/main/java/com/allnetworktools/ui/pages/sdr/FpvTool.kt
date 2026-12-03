@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -594,8 +595,8 @@ private fun DroneHeader(icon: String, title: String, subtitle: String, onAir: Bo
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 LeadingIcon(icon, if (onAir) AntTheme.accent.accent else AntTheme.accent.container, if (onAir) AntTheme.accent.onAccent else AntTheme.accent.onContainer)
                 Column(Modifier.weight(1f)) {
-                    Text(title, style = rf(16, 22, 600), maxLines = 1)
-                    Text(subtitle, style = rf(13, 18), color = cs.onSurfaceVariant, maxLines = 2)
+                    Text(title, style = rf(16, 22, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(subtitle, style = rf(13, 18), color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -651,7 +652,7 @@ private fun AnalogPage(c: FpvController, d: SdrDevice?, now: Long) {
             ToolButtons(ToolButton(S(R.string.watch_the_video), Sym.Videocam, BtnKind.OutlineOnSurface) { c.watch(d, ch) })
         }
         InfoList(S(R.string.radio_telemetry)) {
-            InfoRow("Signal", "${fmt(dr.levelDb)} dBFS")
+            InfoRow(S(R.string.signal), "${fmt(dr.levelDb)} dBFS")
             InfoRow(S(R.string.trend), trendLabel(dr.levels))
             InfoRow(S(R.string.sync_quality), "${fmt(dr.syncQuality * 100)} %")
             InfoRow(S(R.string.last_seen), ago(dr.lastSeenMs, now))
@@ -707,8 +708,8 @@ private fun RcPage(c: FpvController, now: Long) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     LeadingIcon(Sym.Gamepad, if (onAir) AntTheme.accent.accent else AntTheme.accent.container, if (onAir) AntTheme.accent.onAccent else AntTheme.accent.onContainer)
                     Column(Modifier.weight(1f)) {
-                        Text(l.protocol, style = rf(16, 22, 600), maxLines = 2)
-                        Text("${l.variant} · ${RcBands.label(l.band)} · ${l.modulation.label}", style = rf(13, 18), color = cs.onSurfaceVariant, maxLines = 2)
+                        Text(l.protocol, style = rf(16, 22, 600), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text("${l.variant} · ${RcBands.label(l.band)} · ${l.modulation.label}", style = rf(13, 18), color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

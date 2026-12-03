@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
@@ -252,7 +253,7 @@ private fun FrameRow(f: CubesatFrame) {
         LeadingIcon(Sym.SatelliteAlt, acc.container, acc.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("${f.frame.src} → ${f.frame.dst}", Modifier.weight(1f), style = rf(15, 20, 600), maxLines = 1)
+                Text("${f.frame.src} → ${f.frame.dst}", Modifier.weight(1f), style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(hmsFmt.format(Date(f.atMs)), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
             }
             if (f.frame.path.isNotEmpty() || f.dopplerHz != 0.0) {
@@ -262,7 +263,7 @@ private fun FrameRow(f: CubesatFrame) {
                 )
             }
             val text = String(CharArray(f.frame.info.size) { val b = f.frame.info[it].toInt() and 0xFF; if (b in 32..126) b.toChar() else '·' })
-            Text(text, Modifier.padding(top = 4.dp), style = rf(13, 18), maxLines = 6)
+            Text(text, Modifier.padding(top = 4.dp), style = rf(13, 18), maxLines = 6, overflow = TextOverflow.Ellipsis)
         }
     }
 }

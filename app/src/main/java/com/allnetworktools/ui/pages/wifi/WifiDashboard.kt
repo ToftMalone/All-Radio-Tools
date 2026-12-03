@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
@@ -115,7 +116,7 @@ fun WifiDashboard(vm: MainViewModel) {
             Column(Modifier.fadeUp().fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(roles.container).padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 16.dp)) {
                 Row(verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f)) {
-                        Text(c.ssid ?: S(R.string.hidden_ssid), style = gs(28, 34, 500), maxLines = 1)
+                        Text(c.ssid ?: S(R.string.hidden_ssid), style = gs(28, 34, 500), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         val since = c.connectedAtElapsed?.let { S(R.string.connected_for, durationFr(now - it)) } ?: S(R.string.connected)
                         Text(since, Modifier.graphicsLayer { alpha = 0.85f }, style = rf(14, 20))
                     }
@@ -159,7 +160,7 @@ fun WifiDashboard(vm: MainViewModel) {
         InfoList(S(R.string.access_point), roles.accent) {
             InfoRow("BSSID", c.bssid ?: S(R.string.blocked))
             InfoRow(S(R.string.security_2), c.security ?: "—")
-            std?.let { InfoRow("Standard", "${it.first} · ${it.second}") }
+            std?.let { InfoRow(S(R.string.label_standard), "${it.first} · ${it.second}") }
             InfoRow(S(R.string.band), listOfNotNull("${c.band.label} GHz", unii(c.frequency)).joinToString(" · "))
             ap?.let { InfoRow(S(R.string.width), "${it.widthMhz} MHz") }
         }

@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
@@ -228,7 +229,7 @@ private fun DeviceRow(d: LpwanDevice, now: Long) {
                 else -> "LoRa"
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("$kind · ${d.id}", Modifier.weight(1f), style = rf(15, 20, 600, tnum = true), maxLines = 1)
+                Text("$kind · ${d.id}", Modifier.weight(1f), style = rf(15, 20, 600, tnum = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val ago = ((now - d.lastMs) / 1000).coerceAtLeast(0)
                 Text(if (ago <= 2) S(R.string.just_now) else S(R.string.s_ago, ago.toString()), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
             }
@@ -245,7 +246,7 @@ private fun DeviceRow(d: LpwanDevice, now: Long) {
                 style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
             )
             if (d.type != null && d.type != LoraWan.Type.JoinRequest) Text(S(R.string.lpwan_encrypted), Modifier.padding(top = 2.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
-            d.payload?.takeIf { it.isNotEmpty() }?.let { Text(it, Modifier.padding(top = 4.dp), style = rf(13, 18, 500, tnum = true), maxLines = 2) }
+            d.payload?.takeIf { it.isNotEmpty() }?.let { Text(it, Modifier.padding(top = 4.dp), style = rf(13, 18, 500, tnum = true), maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
     }
 }

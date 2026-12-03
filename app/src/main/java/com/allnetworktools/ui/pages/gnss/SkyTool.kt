@@ -48,6 +48,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
@@ -177,10 +178,10 @@ fun SkyTool(vm: MainViewModel) {
                                 contentAlignment = Alignment.Center,
                             ) { Text(o.sat.svid.toString(), style = rf(12, 16, 700), color = if (o.sat.used) cs.surface else col) }
                             Column(Modifier.weight(1f)) {
-                                Text(o.place, style = rf(15, 20, 600), maxLines = 1)
+                                Text(o.place, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(
                                     "${o.sat.constellation.label} ${o.sat.id} · ${latLon(o.lat, o.lon)}",
-                                    style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant, maxLines = 1,
+                                    style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 )
                             }
                             Column(horizontalAlignment = Alignment.End) {

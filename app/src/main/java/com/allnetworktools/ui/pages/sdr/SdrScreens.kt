@@ -77,7 +77,7 @@ fun SdrDashboard(vm: MainViewModel) {
         }
         InfoList(S(R.string.receiver)) {
             InfoRow(S(R.string.hardware), device?.name ?: "—")
-            InfoRow("Mode", S(R.string.receive_only_3))
+            InfoRow(S(R.string.listen_mode), S(R.string.receive_only_3))
         }
         SectionCard {
             Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

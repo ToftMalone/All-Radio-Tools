@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
@@ -300,7 +301,7 @@ private fun ChannelRow(s: PmrChannelState, listening: Boolean, running: Boolean,
             if (listening) Symbol(Sym.VolumeUp, size = 20.dp, tint = acc.accent)
             else if (s.lastMs > 0) {
                 val ago = ((now - s.lastMs) / 1000).coerceAtLeast(0)
-                Text(if (ago <= 2) S(R.string.just_now) else S(R.string.s_ago, ago.toString()), style = rf(11, 14, tnum = true), color = cs.onSurfaceVariant, maxLines = 1)
+                Text(if (ago <= 2) S(R.string.just_now) else S(R.string.s_ago, ago.toString()), style = rf(11, 14, tnum = true), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -316,7 +317,7 @@ private fun CallRow(c: PmrCall) {
             val tn = c.tones
             if (tn != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text((if (tn.first == "DTMF") "DTMF" else S(R.string.pmr_selcall) + " " + tn.first) + " · " + tn.second, Modifier.weight(1f), style = rf(15, 20, 600, tnum = true), maxLines = 2)
+                    Text((if (tn.first == "DTMF") "DTMF" else S(R.string.pmr_selcall) + " " + tn.first) + " · " + tn.second, Modifier.weight(1f), style = rf(15, 20, 600, tnum = true), maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(c.atMs)), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
                 }
                 Text("%.5f MHz".format(Locale.getDefault(), c.hz / 1e6), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
@@ -325,7 +326,7 @@ private fun CallRow(c: PmrCall) {
             val md = c.mdc
             if (md != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("MDC-1200 · " + mdcLabel(md), Modifier.weight(1f), style = rf(15, 20, 600), maxLines = 2)
+                    Text("MDC-1200 · " + mdcLabel(md), Modifier.weight(1f), style = rf(15, 20, 600), maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(c.atMs)), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
                 }
                 Text(
@@ -340,7 +341,7 @@ private fun CallRow(c: PmrCall) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         (if (fs.fs2) "FleetSync II" else "FleetSync") + " · " + S(R.string.pmr_fleetsync_id, fs.fleet, fs.unit),
-                        Modifier.weight(1f), style = rf(15, 20, 600), maxLines = 1,
+                        Modifier.weight(1f), style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Text(DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(c.atMs)), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
                 }
@@ -353,7 +354,7 @@ private fun CallRow(c: PmrCall) {
                 else -> S(R.string.pmr_private_call, id(c.dst))
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("${if (c.dmr) "DMR" else "dPMR"} · $what", Modifier.weight(1f), style = rf(15, 20, 600), maxLines = 1)
+                Text("${if (c.dmr) "DMR" else "dPMR"} · $what", Modifier.weight(1f), style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(DateFormat.getTimeInstance(DateFormat.MEDIUM).format(Date(c.atMs)), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
             }
             Text(

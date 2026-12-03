@@ -90,7 +90,7 @@ val levelNames = listOf(S(R.string.bad), S(R.string.poor), S(R.string.fair), S(R
 class SpeedController(private val scope: CoroutineScope) {
     var phase by mutableStateOf(Phase.Idle)
     var snap by mutableStateOf(SpeedSnapshot.Empty)
-    /** Where Speedtest.net places the phone; fetched when the page opens, kept while the app runs only. */
+    /** Where Speedtest.net places the phone; fetched when a test starts (not before: that shares the address), kept while the app runs only. */
     var client by mutableStateOf<SpeedClient?>(null)
     var measuredAt by mutableLongStateOf(0L)
     /** No server answered, rather than a connection lost mid-test. */
@@ -137,7 +137,6 @@ fun SpeedTool(c: SpeedController, networkLabel: String, networkIcon: String) {
     val actions = LocalActions.current
     val haptics = AntTheme.haptics
     val s = c.snap
-    LaunchedEffect(Unit) { c.load() }
     LaunchedEffect(c.phase) { if (c.phase == Phase.Results) haptics.confirm() }
     val export = {
         val name = "speed-results-${c.measuredAt / 1000}.csv"

@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
@@ -194,7 +195,7 @@ private fun CallRow(h: DscHeard, kinds: List<String>, natures: List<String>, me:
             val onBg = if (red) cs.onErrorContainer else cs.onSurface
             val sub = if (red) cs.onErrorContainer else cs.onSurfaceVariant
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(kinds.getOrElse(Dsc.kind(c)) { "?" }, Modifier.weight(1f), style = rf(15, 20, 600), color = onBg, maxLines = 1)
+                Text(kinds.getOrElse(Dsc.kind(c)) { "?" }, Modifier.weight(1f), style = rf(15, 20, 600), color = onBg, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(h.atMs)), style = rf(12, 16, tnum = true), color = sub)
             }
             Text(station(c.from), style = rf(13, 18, 500, tnum = true), color = onBg)

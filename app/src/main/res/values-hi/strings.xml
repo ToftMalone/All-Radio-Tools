@@ -765,7 +765,6 @@
     <string name="mobile_network">"मोबाइल नेटवर्क"</string>
     <string name="cells">"सेल"</string>
     <string name="sky">"आकाश"</string>
-    <string name="spectrum">"स्पेक्ट्रम"</string>
     <string name="wi_fi_scanner">"Wi-Fi स्कैनर"</string>
     <string name="lan_devices">"LAN डिवाइस"</string>
     <string name="lan_device">"LAN डिवाइस"</string>
@@ -921,13 +920,11 @@
     <string name="android_needs_the_nearby_devices_permission">"Wi-Fi Direct डिवाइस खोजने के लिए Android को “आस-पास के डिवाइस” अनुमति चाहिए।"</string>
     <string name="android_needs_the_location_permission_to">"Wi-Fi Direct डिवाइस खोजने के लिए Android को स्थान अनुमति चाहिए।"</string>
     <string name="active_network">"सक्रिय नेटवर्क"</string>
-    <string name="this_tool_arrives_in_the_next">"यह टूल ऐप के अगले संस्करण में आएगा।"</string>
     <string name="analysis">"विश्लेषण"</string>
     <string name="the_signal_room_by_room">"कमरे-दर-कमरे सिग्नल"</string>
     <string name="local_network">"लोकल नेटवर्क"</string>
     <string name="host_discovery">"होस्ट खोज"</string>
     <string name="tcp_common_ports">"TCP, सामान्य पोर्ट"</string>
-    <string name="discovery">"खोज"</string>
     <string name="devices_connected_directly">"सीधे जुड़े डिवाइस"</string>
     <string name="latency_jitter_loss">"लेटेंसी, जिटर, हानि"</string>
     <string name="hops_to_the_host">"होस्ट तक हॉप"</string>
@@ -1341,7 +1338,6 @@
     <string name="elevation">"ऊँचाई कोण"</string>
     <string name="usb_access_to_the_hackrf_refused">"रेडियो तक USB पहुँच अस्वीकृत"</string>
     <string name="could_not_open_the_hackrf">"रेडियो नहीं खुल सका"</string>
-    <string name="the_hackrf_did_not_accept_the">"रेडियो ने सेटिंग स्वीकार नहीं की"</string>
     <string name="aircraftground">"विमान→ज़मीन"</string>
     <string name="groundaircraft">"ज़मीन→विमान"</string>
     <string name="n_131_525_131_725_131_825">"%1$s %2$s · 131.525 / 131.725 / 131.825 MHz"</string>
@@ -1516,8 +1512,6 @@
     <string name="radiosondes_csv">"radiosondes-%1$s.csv"</string>
     <string name="rs41_m10_and_m20_mhz">"RS41, M10 और M20 · %1$s MHz"</string>
     <string name="received_3">"%1$s %2$s प्राप्त"</string>
-    <string name="settings_2">"सेटिंग्स"</string>
-    <string name="amp">" · एम्प"</string>
     <string name="the_frequency_applies_at_the_next">"आवृत्ति अगली शुरुआत पर लागू होती है। स्पेक्ट्रम विश्लेषक (“मौसम सोंड” प्रीसेट) से सोंड खोजें: "</string>
     <string name="a_line_that_comes_back_every">"400 और 406 MHz के बीच हर सेकंड लौटने वाली एक रेखा।"</string>
     <string name="weather_stations_launch_balloons_twice_a">"मौसम केंद्र दिन में दो बार गुब्बारे छोड़ते हैं (लगभग 11:00 और 23:00 UTC)। Météo-France ज़्यादातर "</string>
@@ -1534,7 +1528,6 @@
     <string name="wi_fi_2_4_ghz">"Wi-Fi 2.4 GHz"</string>
     <string name="invalid_frequency_1_to_6000_mhz">"अमान्य आवृत्ति (1 से 6000 MHz)"</string>
     <string name="frequency_refused_by_the_hackrf">"रेडियो ने आवृत्ति अस्वीकार की"</string>
-    <string name="width_mhz_from_to_mhz">"चौड़ाई %1$s MHz · %2$s से %3$s MHz"</string>
     <string name="peak_mhz_dbfs">"शिखर %1$s MHz · %%.0f dBFS"</string>
     <string name="start_the_analysis">"विश्लेषण शुरू करें"</string>
     <string name="centre_frequency_mhz">"केंद्र आवृत्ति (MHz)"</string>
@@ -1897,7 +1890,6 @@
     <string name="luxembourg">"लक्ज़मबर्ग"</string>
     <string name="ukraine">"यूक्रेन"</string>
     <string name="bahamas">"बहामास"</string>
-    <string name="satellite">"उपग्रह"</string>
     <string name="signal">"सिग्नल"</string>
     <string name="notifications">"सूचनाएँ"</string>
     <string name="constellations">"तारामंडल"</string>
@@ -2321,7 +2313,6 @@
     <string name="cubesat_needs_location">"पास देखने और डॉप्लर शिफ़्ट का पालन करने के लिए लोकेशन चालू करें।"</string>
     <string name="cubesat_no_elements">"यह उपग्रह CelesTrak की शौकिया सूची में नहीं है: पास या डॉप्लर नहीं।"</string>
     <string name="cubesat_how_it_works">"कई शौकिया उपग्रह और ISS 2 m और 70 cm पर AX.25 टेलीमेट्री भेजते हैं: 1200 बॉड AFSK (APRS जैसा) या 9600 बॉड G3RUH। ऐप उपग्रह पर ट्यून करता है, उसकी कक्षा और आपकी स्थिति से डॉप्लर शिफ़्ट (70 cm पर ±10 kHz तक) का पालन करता है, और सही चेकसम वाले फ़्रेम दिखाता है। उपग्रह केवल पास के दौरान कुछ मिनट सुनाई देता है; ISS के लिए वर्टिकल एंटीना काफ़ी है, छोटे उपग्रहों के लिए बेहतर एंटीना मदद करता है। केवल रिसीव।"</string>
-    <string name="nfc_featured_short">"पढ़ें"</string>
     <string name="nfc_reader">"टैग रीडर"</string>
     <string name="nfc_reader_sub">"किसी भी टैग या कार्ड की चिप, मेमोरी, सामग्री और पहचान"</string>
     <string name="nfc_home_description">"टैग और कार्ड: पढ़ना, लिखना, कॉपी, बैंक कार्ड और एंटीना टेस्ट।"</string>
@@ -2488,7 +2479,6 @@
     <string name="wardriving_settings">"वॉरड्राइविंग सेटिंग"</string>
     <string name="wardriving_subtitle">"रास्ते में दर्ज Wi-Fi और ब्लूटूथ, WiGLE.net के लिए"</string>
     <string name="wardriving_recording">"रिकॉर्ड हो रहा है"</string>
-    <string name="wardriving_hint">"Wi-Fi या ब्लूटूथ दबाए रखें, फिर जोड़ने के लिए +"</string>
     <string name="wardriving_notification">"नए: %1$d Wi-Fi · %2$d ब्लूटूथ · डेटाबेस में %3$d"</string>
     <string name="wardriving_waiting_gps">"GPS की प्रतीक्षा"</string>
     <string name="wardriving_running">"वॉरड्राइविंग जारी है"</string>
@@ -2540,7 +2530,6 @@
         <item quantity="one">"भेजने के लिए %1$d अवलोकन"</item>
         <item quantity="other">"भेजने के लिए %1$d अवलोकन"</item>
     </plurals>
-    <string name="unknown_state_0x" formatted="false">"अज्ञात स्थिति (0x%02X)"</string>
     <string name="drone_detector">"ड्रोन डिटेक्टर"</string>
     <string name="remote_id_subtitle">"रिमोट आईडी: पास में उड़ते ड्रोन"</string>
     <string name="drone_detection_running">"ड्रोन पहचान सक्रिय है"</string>
@@ -2666,8 +2655,6 @@
     <string name="spectrum_and_waterfall">"स्पेक्ट्रम और वॉटरफ़ॉल"</string>
     <string name="spectrum_and_waterfall_range">"स्पेक्ट्रम और वॉटरफ़ॉल, %1$s से %2$s"</string>
     <string name="spectrum_marker">"मार्कर %1$s MHz"</string>
-    <string name="spectrum_listen_here">"यहाँ सुनें"</string>
-    <string name="spectrum_marker_clear">"हटाएँ"</string>
     <string name="spectrum_marker_hint">"मार्कर लगाने के लिए स्पेक्ट्रम पर टैप करें।"</string>
     <string name="sdr_converter">"कनवर्टर"</string>
     <string name="sdr_converter_none">"कोई नहीं"</string>
@@ -2688,7 +2675,7 @@
     <string name="tx_gain_label">"प्रसारण गेन"</string>
     <string name="tx_amp">"एम्पलीफ़ायर +14 dB"</string>
     <string name="tx_rules_amateur">"प्रसारण केवल शौकिया बैंड पर, आपके कॉल साइन और लाइसेंस के साथ संभव है। आप जो प्रसारित करते हैं उसके ज़िम्मेदार आप हैं: अपने देश की बैंड योजना और पावर सीमाओं का पालन करें, और उपयुक्त एंटीना या फ़िल्टर उपयोग करें, क्योंकि HackRF हार्मोनिक्स भी उत्सर्जित करता है।"</string>
-    <string name="tx_rules_ism">"इस बैंड पर लाइसेंस की ज़रूरत नहीं, पर इसकी पावर और प्रसारण समय की सीमाएँ लागू हैं (यूरोप में उप-बैंड के अनुसार 25 mW और 1 % या 10 % समय)। HackRF इसके लिए प्रमाणित नहीं है; आप जो प्रसारित करते हैं उसके ज़िम्मेदार आप हैं।"</string>
+    <string name="tx_rules_ism" formatted="false">"इस बैंड पर लाइसेंस की ज़रूरत नहीं, पर इसकी पावर और प्रसारण समय की सीमाएँ लागू हैं (यूरोप में उप-बैंड के अनुसार 25 mW और 1 % या 10 % समय)। HackRF इसके लिए प्रमाणित नहीं है; आप जो प्रसारित करते हैं उसके ज़िम्मेदार आप हैं।"</string>
     <string name="tx_on_air">"● प्रसारण में"</string>
     <string name="aprs_tx_no_fix">"अभी कोई स्थिति नहीं: लोकेशन चालू करें।"</string>
     <string name="aprs_beacon_title">"आपका बीकन"</string>
@@ -2702,7 +2689,6 @@
     <string name="aprs_beacon_off">"बंद"</string>
     <string name="aprs_beacon_every">"हर %1$d मिनट"</string>
     <string name="aprs_beacon_last">"अंतिम बीकन %1$s पर"</string>
-    <string name="sdr_auto_now">"स्वचालित: LNA %1$d dB · VGA %2$d dB"</string>
     <string name="tx_licence_title">"शौकिया रेडियो लाइसेंस"</string>
     <string name="tx_licence_confirm">"पुष्टि करें"</string>
     <string name="tx_callsign_line">"कॉल साइन: %1$s"</string>
@@ -2792,7 +2778,7 @@
     <string name="zwave_node">"नोड %1$d"</string>
     <string name="zwave_sent_received">"%1$d भेजे, %2$d मिले"</string>
     <string name="zwave_encrypted_n">"%1$d एन्क्रिप्टेड"</string>
-    <string name="zwave_how_it_works">"Z-Wave यूरोप में 868 MHz पर स्विच, सेंसर, लॉक और थर्मोस्टेट को कंट्रोलर से जोड़ता है: R1 (9.6 kbit/s) 868.42 MHz पर, R2 (40 kbit/s) 868.40 MHz पर और R3 (100 kbit/s) 869.85 MHz पर, सभी एक साथ सुने जाते हैं। हर फ़्रेम खुले तौर पर अपना नेटवर्क (home id), स्रोत और गंतव्य नोड दिखाता है और, यदि S0 या S2 से एन्क्रिप्टेड नहीं है, कमांड क्लास और कमांड (चालू, बैटरी 85 %, तापमान 21.5 °C…)। एन्क्रिप्टेड फ़्रेम गिने जाते हैं लेकिन कभी खोले नहीं जाते। केवल प्राप्ति।"</string>
+    <string name="zwave_how_it_works" formatted="false">"Z-Wave यूरोप में 868 MHz पर स्विच, सेंसर, लॉक और थर्मोस्टेट को कंट्रोलर से जोड़ता है: R1 (9.6 kbit/s) 868.42 MHz पर, R2 (40 kbit/s) 868.40 MHz पर और R3 (100 kbit/s) 869.85 MHz पर, सभी एक साथ सुने जाते हैं। हर फ़्रेम खुले तौर पर अपना नेटवर्क (home id), स्रोत और गंतव्य नोड दिखाता है और, यदि S0 या S2 से एन्क्रिप्टेड नहीं है, कमांड क्लास और कमांड (चालू, बैटरी 85 %, तापमान 21.5 °C…)। एन्क्रिप्टेड फ़्रेम गिने जाते हैं लेकिन कभी खोले नहीं जाते। केवल प्राप्ति।"</string>
     <string name="sstv_subtitle">"स्लो-स्कैन टेलीविज़न चित्र, ISS 145.800 MHz पर"</string>
     <string name="sstv_waiting">"चित्र की प्रतीक्षा"</string>
     <string name="sstv_progress">"पंक्ति %1$d / %2$d"</string>
@@ -3442,10 +3428,6 @@
         <item quantity="one">"%1$d स्कैन"</item>
         <item quantity="other">"%1$d स्कैन"</item>
     </plurals>
-    <plurals name="p_report_issues">
-        <item quantity="one">"देखने लायक %1$d बात"</item>
-        <item quantity="other">"देखने लायक %1$d बातें"</item>
-    </plurals>
     <plurals name="p_sensors_heard">
         <item quantity="one">"सेंसर"</item>
         <item quantity="other">"सेंसर"</item>
@@ -3492,4 +3474,8 @@
     <string name="speed_server_auto">"टेस्ट शुरू होने पर चुना जाता है"</string>
     <string name="speed_privacy_auto">"टेस्ट Speedtest.net (Ookla) के सबसे नज़दीकी सर्वरों में से सबसे तेज़ पर चलता है: आपका IP पता Ookla और उस सर्वर को चलाने वाली कंपनी के साथ साझा होता है।"</string>
     <string name="speed_data_note">"ध्यान दें: लाइन लगभग 20 सेकंड पूरी स्पीड पर चलती है; तेज़ कनेक्शन पर एक टेस्ट कई सौ MB डेटा ले सकता है।"</string>
+    <string name="label_standard">"मानक"</string>
+    <string name="label_source">"स्रोत"</string>
+    <string name="label_flags">"फ़्लैग"</string>
+    <string name="label_observations">"प्रेक्षण"</string>
 </resources>

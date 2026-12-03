@@ -1,5 +1,6 @@
 package com.allnetworktools.data.net
 
+import com.allnetworktools.util.readAtMost
 import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -55,7 +56,8 @@ object Whois {
             s.connect(InetSocketAddress(server, 43), 5000)
             s.soTimeout = 8000
             s.getOutputStream().write("$query\r\n".toByteArray())
-            s.getInputStream().readBytes().toString(Charsets.UTF_8).take(100_000)
+            // A server that never stops talking cannot fill the memory: the first 100 kB are plenty for a whois record.
+            s.getInputStream().readAtMost(100_000).toString(Charsets.UTF_8)
         }
     }
 

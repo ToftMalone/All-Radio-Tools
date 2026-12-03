@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
@@ -272,7 +273,7 @@ private fun SensorRow(s: TpmsInfo, now: Long) {
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         LeadingIcon(Sym.TireRepair, acc.container, acc.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
         Column(Modifier.weight(1f)) {
-            Text(s.protocol, style = rf(15, 20, 600), maxLines = 1)
+            Text(s.protocol, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
             val ago = ((now - s.lastSeenMs) / 1000).coerceAtLeast(0)
             Text(
                 listOfNotNull(

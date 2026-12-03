@@ -409,7 +409,7 @@ private fun SondeRow(s: SondeInfo, me: Pair<Double, Double>?, selected: Boolean,
         }
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("${s.model} · ${s.serial}", Modifier.weight(1f), style = rf(15, 20, 600), maxLines = 1)
+                Text("${s.model} · ${s.serial}", Modifier.weight(1f), style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(if (s.ageS <= 1) S(R.string.just_now) else S(R.string.s_ago, s.ageS), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
             }
             Text(
@@ -422,7 +422,7 @@ private fun SondeRow(s: SondeInfo, me: Pair<Double, Double>?, selected: Boolean,
                 val where = "%.4f, %.4f".format(Locale.ROOT, l.lat, l.lon)
                 Text(
                     listOfNotNull(S(R.string.landing_expected_in_min, (l.inSeconds / 60).roundToInt().coerceAtLeast(1)), dist, where).joinToString(" · "),
-                    style = rf(13, 18, 600, tnum = true), color = AntTheme.accent.accent, maxLines = 2,
+                    style = rf(13, 18, 600, tnum = true), color = AntTheme.accent.accent, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
             }
             Text(

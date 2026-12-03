@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.allnetworktools.R
 import com.allnetworktools.data.BleDevice
@@ -127,7 +128,7 @@ private fun SeenRow(s: GlassesSeen, now: Long, threshold: Int) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             LeadingIcon(Sym.Eyeglasses, color.copy(alpha = 0.16f), color, 44.dp, RoundedCornerShape(14.dp), 24.dp)
             Column(Modifier.weight(1f)) {
-                Text(h.product, style = rf(16, 22, 600), maxLines = 2)
+                Text(h.product, style = rf(16, 22, 600), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val cam = when (h.camera) { true -> S(R.string.glasses_has_camera); false -> S(R.string.glasses_no_camera); null -> S(R.string.glasses_camera_unknown) }
                 val conf = S(when (h.confidence) { GlassesConfidence.High -> R.string.glasses_conf_high; GlassesConfidence.Medium -> R.string.glasses_conf_medium; GlassesConfidence.Low -> R.string.glasses_conf_low })
                 Text("$cam · $conf", style = rf(12, 16), color = cs.onSurfaceVariant)

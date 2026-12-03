@@ -768,7 +768,6 @@
     <string name="mobile_network">"Mobile network"</string>
     <string name="cells">"Cells"</string>
     <string name="sky">"Sky"</string>
-    <string name="spectrum">"Spectrum"</string>
     <string name="wi_fi_scanner">"Wi-Fi scanner"</string>
     <string name="lan_devices">"LAN devices"</string>
     <string name="lan_device">"LAN device"</string>
@@ -924,13 +923,11 @@
     <string name="android_needs_the_nearby_devices_permission">"Android needs the “Nearby devices” permission to search for Wi-Fi Direct devices."</string>
     <string name="android_needs_the_location_permission_to">"Android needs the location permission to search for Wi-Fi Direct devices."</string>
     <string name="active_network">"Active network"</string>
-    <string name="this_tool_arrives_in_the_next">"This tool arrives in the next version of the app."</string>
     <string name="analysis">"Analysis"</string>
     <string name="the_signal_room_by_room">"The signal room by room"</string>
     <string name="local_network">"Local network"</string>
     <string name="host_discovery">"Host discovery"</string>
     <string name="tcp_common_ports">"TCP, common ports"</string>
-    <string name="discovery">"Discovery"</string>
     <string name="devices_connected_directly">"Devices connected directly"</string>
     <string name="latency_jitter_loss">"Latency, jitter, loss"</string>
     <string name="hops_to_the_host">"Hops to the host"</string>
@@ -1344,7 +1341,6 @@
     <string name="elevation">"elevation"</string>
     <string name="usb_access_to_the_hackrf_refused">"USB access to the radio refused"</string>
     <string name="could_not_open_the_hackrf">"Could not open the radio"</string>
-    <string name="the_hackrf_did_not_accept_the">"The radio did not accept the configuration"</string>
     <string name="aircraftground">"aircraft→ground"</string>
     <string name="groundaircraft">"ground→aircraft"</string>
     <string name="n_131_525_131_725_131_825">"%1$s %2$s · 131.525 / 131.725 / 131.825 MHz"</string>
@@ -1519,8 +1515,6 @@
     <string name="radiosondes_csv">"radiosondes-%1$s.csv"</string>
     <string name="rs41_m10_and_m20_mhz">"RS41, M10 and M20 · %1$s MHz"</string>
     <string name="received_3">"%1$s %2$s received"</string>
-    <string name="settings_2">"Settings"</string>
-    <string name="amp">" · amp"</string>
     <string name="the_frequency_applies_at_the_next">"The frequency applies at the next start. Find sondes with the spectrum analyser (“Weather sondes” preset): "</string>
     <string name="a_line_that_comes_back_every">"a line that comes back every second between 400 and 406 MHz."</string>
     <string name="weather_stations_launch_balloons_twice_a">"Weather stations launch balloons twice a day (around 11:00 and 23:00 UTC). Météo-France mostly uses "</string>
@@ -1537,7 +1531,6 @@
     <string name="wi_fi_2_4_ghz">"Wi-Fi 2.4 GHz"</string>
     <string name="invalid_frequency_1_to_6000_mhz">"Invalid frequency (1 to 6000 MHz)"</string>
     <string name="frequency_refused_by_the_hackrf">"Frequency refused by the radio"</string>
-    <string name="width_mhz_from_to_mhz">"Width %1$s MHz · from %2$s to %3$s MHz"</string>
     <string name="peak_mhz_dbfs">"Peak %1$s MHz · %%.0f dBFS"</string>
     <string name="start_the_analysis">"Start the analysis"</string>
     <string name="centre_frequency_mhz">"Centre frequency (MHz)"</string>
@@ -1900,7 +1893,6 @@
     <string name="luxembourg">"Luxembourg"</string>
     <string name="ukraine">"Ukraine"</string>
     <string name="bahamas">"Bahamas"</string>
-    <string name="satellite">"Satellite"</string>
     <string name="signal">"Signal"</string>
     <string name="notifications">"Notifications"</string>
     <string name="constellations">"Constellations"</string>
@@ -2322,7 +2314,6 @@
     <string name="cubesat_needs_location">"Turn on location to see the passes and follow the Doppler shift."</string>
     <string name="cubesat_no_elements">"This satellite is not in CelesTrak\'s amateur list: no passes or Doppler."</string>
     <string name="cubesat_how_it_works">"Many amateur satellites and the ISS send AX.25 telemetry on 2 m and 70 cm: 1200 baud AFSK (as APRS) or 9600 baud G3RUH. The app tunes to the satellite, follows its Doppler shift (up to ±10 kHz on 70 cm) from its orbit and your position, and lists the frames whose checksum passes. A satellite is only heard during a pass, a few minutes at a time; a vertical antenna works for the ISS, a better one helps for small satellites. Receive only."</string>
-    <string name="nfc_featured_short">"Read"</string>
     <string name="nfc_reader">"Tag reader"</string>
     <string name="nfc_reader_sub">"Chip, memory, content and identity of any tag or card"</string>
     <string name="nfc_home_description">"Tags and cards: read, write, copy, bank cards and antenna test."</string>
@@ -2586,7 +2577,7 @@
     <string name="zwave_node">"Node %1$d"</string>
     <string name="zwave_sent_received">"%1$d sent, %2$d received"</string>
     <string name="zwave_encrypted_n">"%1$d encrypted"</string>
-    <string name="zwave_how_it_works">"Z-Wave links switches, sensors, locks and thermostats to their controller on 868 MHz in Europe: R1 (9.6 kbit/s) on 868.42 MHz, R2 (40 kbit/s) on 868.40 MHz and R3 (100 kbit/s) on 869.85 MHz, all heard at once. Each frame shows in the clear its network (home id), its source and destination nodes, and, unless it is encrypted with S0 or S2, the command class and command (switch on, battery 85 %, temperature 21.5 °C…). Encrypted frames are counted, never opened. Receive only."</string>
+    <string name="zwave_how_it_works" formatted="false">"Z-Wave links switches, sensors, locks and thermostats to their controller on 868 MHz in Europe: R1 (9.6 kbit/s) on 868.42 MHz, R2 (40 kbit/s) on 868.40 MHz and R3 (100 kbit/s) on 869.85 MHz, all heard at once. Each frame shows in the clear its network (home id), its source and destination nodes, and, unless it is encrypted with S0 or S2, the command class and command (switch on, battery 85 %, temperature 21.5 °C…). Encrypted frames are counted, never opened. Receive only."</string>
     <plurals name="p_zwave_networks">
         <item quantity="one">"network"</item>
         <item quantity="other">"networks"</item>
@@ -2604,7 +2595,7 @@
     <string name="sstv_iss">"ISS"</string>
     <string name="sstv_2m">"2 m SSTV"</string>
     <string name="sstv_how_it_works">"Slow-scan television sends a still picture as audio tones (1500 Hz black, 2300 Hz white, 1200 Hz line syncs). The app receives narrowband FM, follows the carrier however the Doppler moves it, and decodes the audio: the VIS header names the mode (Robot 36 and 72, Martin M1 and M2, Scottie S1, S2 and DX, PD50, PD90, PD120 and PD180 as the ISS uses, Wraase SC2-180); without it, the line rhythm is enough. The slant of the sender\'s clock is measured and corrected. Pictures are kept for the session and can be saved as PNG."</string>
-    <string name="zigbee_title">"Zigbee / 802.15.4"</string>
+    <string name="zigbee_title" translatable="false">"Zigbee / 802.15.4"</string>
     <string name="zigbee_subtitle">"Home automation and sensors at 2.4 GHz"</string>
     <string name="zigbee_line">"%1$d devices · %2$d frames"</string>
     <string name="zigbee_listening">"Channel %1$d (%2$s MHz)"</string>
@@ -2639,7 +2630,6 @@
     <string name="wardriving_settings">"Wardriving settings"</string>
     <string name="wardriving_subtitle">"Wi-Fi and Bluetooth logged on the move, for WiGLE.net"</string>
     <string name="wardriving_recording">"Recording"</string>
-    <string name="wardriving_hint">"Hold Wi-Fi or Bluetooth, then tap + to assemble them"</string>
     <string name="wardriving_notification">"%1$d new Wi-Fi · %2$d new Bluetooth · %3$d in the database"</string>
     <string name="wardriving_waiting_gps">"Waiting for GPS"</string>
     <string name="wardriving_running">"Wardriving in progress"</string>
@@ -2691,7 +2681,6 @@
         <item quantity="one">"%1$d sighting to upload"</item>
         <item quantity="other">"%1$d sightings to upload"</item>
     </plurals>
-    <string name="unknown_state_0x" formatted="false">"Unknown state (0x%02X)"</string>
     <string name="drone_detector">"Drone detector"</string>
     <string name="remote_id_subtitle">"Remote ID: drones flying nearby"</string>
     <string name="drone_detection_running">"Drone detection active"</string>
@@ -2873,8 +2862,6 @@
     <string name="spectrum_and_waterfall">"Spectrum and waterfall"</string>
     <string name="spectrum_and_waterfall_range">"Spectrum and waterfall, %1$s to %2$s"</string>
     <string name="spectrum_marker">"Marker %1$s MHz"</string>
-    <string name="spectrum_listen_here">"Listen here"</string>
-    <string name="spectrum_marker_clear">"Remove"</string>
     <string name="spectrum_marker_hint">"Tap the spectrum to place a marker."</string>
     <string name="sdr_converter">"Converter"</string>
     <string name="sdr_converter_none">"None"</string>
@@ -2895,7 +2882,7 @@
     <string name="tx_gain_label">"Transmit gain"</string>
     <string name="tx_amp">"Amplifier +14 dB"</string>
     <string name="tx_rules_amateur">"Transmitting is only possible on the amateur bands, with your call sign and licence. You answer for what you transmit: follow your country's band plan and power limits, and use a suitable antenna or filter, as the HackRF also emits harmonics."</string>
-    <string name="tx_rules_ism">"No licence is needed on this band, but its power and time-on-air limits apply (in Europe 25 mW and 1 % or 10 % of the time depending on the sub-band). The HackRF is not certified for it; you answer for what you transmit."</string>
+    <string name="tx_rules_ism" formatted="false">"No licence is needed on this band, but its power and time-on-air limits apply (in Europe 25 mW and 1 % or 10 % of the time depending on the sub-band). The HackRF is not certified for it; you answer for what you transmit."</string>
     <string name="tx_on_air">"● On air"</string>
     <string name="tx_mic_failed">"The microphone could not be opened."</string>
     <string name="tx_not_in_wfm">"No transmitting in WFM (broadcast): pick NFM, AM, USB or LSB."</string>
@@ -2920,7 +2907,6 @@
     <string name="sstv_send_go">"Send the picture"</string>
     <string name="sstv_tx_note">"With a HackRF and an amateur licence, a picture from the phone can be sent from Settings, with your call sign written on it."</string>
     <string name="listen_tx_note">"With a HackRF and an amateur licence, hold Talk to transmit the microphone on the amateur bands, in NFM, AM, USB or LSB."</string>
-    <string name="sdr_auto_now">"Automatic: LNA %1$d dB · VGA %2$d dB"</string>
     <string name="glasses_title">"Smart glasses"</string>
     <string name="glasses_subtitle">"Camera glasses nearby: Ray-Ban Meta, Spectacles…"</string>
     <string name="glasses_rayban_meta">"Ray-Ban Meta / Oakley Meta"</string>
@@ -3023,7 +3009,7 @@
     <string name="sig_fm">"Radio stations (wide FM, 200 kHz apart)."</string>
     <string name="sig_name_fm">"FM broadcast"</string>
     <string name="sig_dab">"Digital radio: one block carries several stations."</string>
-    <string name="sig_name_dab">"DAB+"</string>
+    <string name="sig_name_dab" translatable="false">"DAB+"</string>
     <string name="sig_dvbt">"Digital terrestrial TV: one multiplex of several channels."</string>
     <string name="sig_name_dvbt">"DVB-T (TNT)"</string>
     <string name="sig_sw">"Shortwave radio stations in AM, heard from far away."</string>
@@ -3031,53 +3017,53 @@
     <string name="sig_air">"Pilots and air traffic control, in AM."</string>
     <string name="sig_name_air">"Airband (AM voice)"</string>
     <string name="sig_acars">"Short text messages between aircraft and airlines."</string>
-    <string name="sig_name_acars">"ACARS"</string>
+    <string name="sig_name_acars" translatable="false">"ACARS"</string>
     <string name="sig_vdl2">"Digital data link of airliners (successor of ACARS)."</string>
-    <string name="sig_name_vdl2">"VDL Mode 2"</string>
+    <string name="sig_name_vdl2" translatable="false">"VDL Mode 2"</string>
     <string name="sig_adsb">"Aircraft broadcasting their position and identity."</string>
-    <string name="sig_name_adsb">"ADS-B / Mode S"</string>
+    <string name="sig_name_adsb" translatable="false">"ADS-B / Mode S"</string>
     <string name="sig_modes_up">"Radars and aircraft collision systems questioning aircraft."</string>
     <string name="sig_name_modes_up">"Mode S interrogation"</string>
     <string name="sig_milair">"Military aviation, in AM."</string>
     <string name="sig_name_milair">"Military airband (UHF)"</string>
     <string name="sig_flarm">"Collision warning of gliders and light aircraft."</string>
-    <string name="sig_name_flarm">"FLARM"</string>
+    <string name="sig_name_flarm" translatable="false">"FLARM"</string>
     <string name="sig_marine">"Ships and harbours talking on channel 16 and the others."</string>
     <string name="sig_name_marine">"Marine VHF"</string>
     <string name="sig_dsc">"Marine digital calls, distress alerts included."</string>
     <string name="sig_name_dsc">"Marine DSC"</string>
     <string name="sig_ais">"Ships broadcasting their position, course and name."</string>
-    <string name="sig_name_ais">"AIS"</string>
+    <string name="sig_name_ais" translatable="false">"AIS"</string>
     <string name="sig_sarsat">"Distress beacon (EPIRB, PLB, ELT): only real alerts or tests."</string>
     <string name="sig_name_sarsat">"COSPAS-SARSAT beacon"</string>
     <string name="sig_meteor">"Russian weather satellite sending pictures as it passes."</string>
-    <string name="sig_name_meteor">"Meteor-M LRPT"</string>
+    <string name="sig_name_meteor" translatable="false">"Meteor-M LRPT"</string>
     <string name="sig_wxsat">"Weather satellite pass (the old NOAA ones are retired)."</string>
     <string name="sig_name_wxsat">"Weather satellite"</string>
     <string name="sig_sonde">"Weather balloon sending pressure, humidity and position."</string>
     <string name="sig_name_sonde">"Radiosonde"</string>
     <string name="sig_gnss">"Satellite navigation: below the noise, it only shows when jammed."</string>
-    <string name="sig_name_gnss">"GPS / Galileo L1"</string>
+    <string name="sig_name_gnss" translatable="false">"GPS / Galileo L1"</string>
     <string name="sig_iridium">"Satellite phones and pagers."</string>
-    <string name="sig_name_iridium">"Iridium"</string>
+    <string name="sig_name_iridium" translatable="false">"Iridium"</string>
     <string name="sig_inmarsat">"Satellite links for ships and aircraft."</string>
-    <string name="sig_name_inmarsat">"Inmarsat"</string>
+    <string name="sig_name_inmarsat" translatable="false">"Inmarsat"</string>
     <string name="sig_amsat">"Amateur radio satellites and the space station."</string>
     <string name="sig_name_amsat">"Amateur satellite / ISS"</string>
     <string name="sig_ham_hf">"Radio amateurs on shortwave, often in SSB."</string>
     <string name="sig_name_ham_hf">"Amateur HF"</string>
     <string name="sig_ft8">"Radio amateurs\' digital mode, a 15-second cycle of weak tones."</string>
-    <string name="sig_name_ft8">"FT8 / FT4"</string>
+    <string name="sig_name_ft8" translatable="false">"FT8 / FT4"</string>
     <string name="sig_cb">"Citizens band: truckers and hobbyists."</string>
     <string name="sig_name_cb">"CB (27 MHz)"</string>
     <string name="sig_ham2m">"Radio amateurs, FM voice and repeaters."</string>
     <string name="sig_name_ham2m">"Amateur 2 m"</string>
     <string name="sig_aprs">"Radio amateurs\' positions and messages (1200 baud packets)."</string>
-    <string name="sig_name_aprs">"APRS"</string>
+    <string name="sig_name_aprs" translatable="false">"APRS"</string>
     <string name="sig_ham70">"Radio amateurs, FM voice, repeaters and digital modes."</string>
     <string name="sig_name_ham70">"Amateur 70 cm"</string>
     <string name="sig_lora_aprs">"Radio amateurs\' positions over LoRa."</string>
-    <string name="sig_name_lora_aprs">"LoRa APRS"</string>
+    <string name="sig_name_lora_aprs" translatable="false">"LoRa APRS"</string>
     <string name="sig_ham23">"Radio amateurs, also amateur TV."</string>
     <string name="sig_name_ham23">"Amateur 23 cm"</string>
     <string name="sig_pmr446">"Licence-free walkie-talkies, analogue or digital."</string>
@@ -3091,15 +3077,15 @@
     <string name="sig_audio863">"Wireless headphones, speakers and baby monitors."</string>
     <string name="sig_name_audio863">"Wireless audio (863–865 MHz)"</string>
     <string name="sig_lorawan">"Connected objects reporting to a LoRaWAN network."</string>
-    <string name="sig_name_lorawan">"LoRaWAN"</string>
+    <string name="sig_name_lorawan" translatable="false">"LoRaWAN"</string>
     <string name="sig_sigfox">"Very narrow messages of connected objects (Sigfox)."</string>
-    <string name="sig_name_sigfox">"Sigfox"</string>
+    <string name="sig_name_sigfox" translatable="false">"Sigfox"</string>
     <string name="sig_meshtastic">"Meshtastic mesh: off-grid messages between nodes."</string>
-    <string name="sig_name_meshtastic">"Meshtastic"</string>
+    <string name="sig_name_meshtastic" translatable="false">"Meshtastic"</string>
     <string name="sig_meshcore">"MeshCore mesh: off-grid messages and repeaters."</string>
-    <string name="sig_name_meshcore">"MeshCore"</string>
+    <string name="sig_name_meshcore" translatable="false">"MeshCore"</string>
     <string name="sig_zwave">"Smart home devices (switches, sensors, locks)."</string>
-    <string name="sig_name_zwave">"Z-Wave"</string>
+    <string name="sig_name_zwave" translatable="false">"Z-Wave"</string>
     <string name="sig_wmbus">"Water, heat and gas meters read by radio (Gazpar on 169 MHz)."</string>
     <string name="sig_name_wmbus">"Wireless M-Bus (meters)"</string>
     <string name="sig_pocsag">"Pagers: hospitals, fire brigades, alerts."</string>
@@ -3113,11 +3099,11 @@
     <string name="sig_ble">"Bluetooth devices announcing themselves."</string>
     <string name="sig_name_ble">"Bluetooth LE advertising"</string>
     <string name="sig_zigbee">"Smart home (Zigbee, Thread, Matter), 2 MHz channels."</string>
-    <string name="sig_name_zigbee">"Zigbee / Thread"</string>
+    <string name="sig_name_zigbee" translatable="false">"Zigbee / Thread"</string>
     <string name="sig_ant">"Sport sensors: heart rate, power, cadence."</string>
     <string name="sig_name_ant">"ANT+ (sport sensors)"</string>
     <string name="sig_wifi5">"Wi-Fi networks, 20 to 160 MHz wide."</string>
-    <string name="sig_name_wifi5">"Wi-Fi 5 GHz"</string>
+    <string name="sig_name_wifi5" translatable="false">"Wi-Fi 5 GHz"</string>
     <string name="sig_fpv">"Analogue video of FPV drones."</string>
     <string name="sig_name_fpv">"Drone FPV video"</string>
     <string name="sig_gsmr">"Railway mobile network (GSM-R)."</string>
@@ -3482,10 +3468,6 @@
         <item quantity="one">"%1$d sweep"</item>
         <item quantity="other">"%1$d sweeps"</item>
     </plurals>
-    <plurals name="p_report_issues">
-        <item quantity="one">"%1$d point to look at"</item>
-        <item quantity="other">"%1$d points to look at"</item>
-    </plurals>
     <string name="spectrum_marker_fine">"Marker: fine steps, %1$s at a time"</string>
     <string name="spectrum_marker_coarse">"Marker: coarse steps, %1$s at a time"</string>
     <string name="spectrum_marker_switch">"Switch between coarse and fine marker steps"</string>
@@ -3512,4 +3494,8 @@
     <string name="speed_server_auto">"Picked when the test starts"</string>
     <string name="speed_privacy_auto">"The test runs on the fastest of Speedtest.net\'s (Ookla) nearest servers: your IP address is shared with Ookla and with the company that runs that server. "</string>
     <string name="speed_data_note">"Note: the line runs at full speed for about 20 seconds; on a fast connection, a test can use several hundred MB of data."</string>
+    <string name="label_standard">"Standard"</string>
+    <string name="label_source">"Source"</string>
+    <string name="label_flags">"Flags"</string>
+    <string name="label_observations">"Observations"</string>
 </resources>

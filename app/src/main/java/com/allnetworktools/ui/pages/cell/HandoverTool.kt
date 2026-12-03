@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.data.HandoverEvent
@@ -114,7 +115,7 @@ private fun EventRow(e: HandoverEvent) {
         Column(Modifier.weight(1f)) {
             Text(
                 if (e.isStart) S(R.string.start_3, e.toTech, e.toCell ?: "?") else "${e.fromCell ?: "?"} → ${e.toCell ?: "?"}",
-                style = rf(14, 20, 600), maxLines = 1,
+                style = rf(14, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             Text(
                 listOfNotNull(
@@ -122,7 +123,7 @@ private fun EventRow(e: HandoverEvent) {
                     if (!e.isStart && e.fromTech != e.toTech) "${e.fromTech} → ${e.toTech}" else e.toTech,
                     e.band, e.pci?.let { "PCI $it" }, e.levelDbm?.let { "$it dBm" },
                 ).joinToString(" · "),
-                style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant, maxLines = 1,
+                style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
     }

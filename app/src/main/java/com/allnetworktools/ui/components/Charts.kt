@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.allnetworktools.ui.theme.Motion
@@ -188,7 +189,7 @@ fun SignalGauge(
         }
         Column(Modifier.fillMaxWidth().padding(top = u * 70), horizontalAlignment = Alignment.CenterHorizontally) {
             com.allnetworktools.ui.components.RollingText(display, style = gs(52, 56, 500, -1.5f, tnum = true))
-            Text(label, Modifier.padding(top = 2.dp), style = rf(13, 18, 500), maxLines = 1)
+            Text(label, Modifier.padding(top = 2.dp), style = rf(13, 18, 500), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         val endColor = androidx.compose.material3.LocalContentColor.current.copy(alpha = 0.75f)
         Text(fmt(range.start), Modifier.width(u * 52).offset(x = u * 0, y = u * 164), style = rf(11, 14), color = endColor, textAlign = androidx.compose.ui.text.style.TextAlign.Center)

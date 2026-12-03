@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.allnetworktools.data.CellMeasure
 import com.allnetworktools.data.CellState
@@ -119,7 +120,7 @@ fun CellDetailTool(state: CellState?, arg: String?, onNeighbors: () -> Unit) {
                     Text(if (nr) "NR" else m.tech.short, style = rf(11, 14, 600), color = if (nr) acc.onAccent else cs.onSurfaceVariant)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(m.title(), style = gs(22, 28, 500), maxLines = 1)
+                    Text(m.title(), style = gs(22, 28, 500), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     m.arfcnText()?.let { Text(it, style = rf(13, 18, tnum = true)) }
                     Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (serving) BlinkDot(AntTheme.net.good, 8.dp) else Box(Modifier.size(8.dp).clip(CircleShape).background(cs.outline))
@@ -158,7 +159,7 @@ fun CellDetailTool(state: CellState?, arg: String?, onNeighbors: () -> Unit) {
         TileGrid(tiles) { t, mod ->
             Column(mod.clip(RoundedCornerShape(20.dp)).background(cs.surfaceContainerLow).padding(horizontal = 16.dp, vertical = 12.dp)) {
                 Text(t.k, style = rf(12, 16), color = cs.onSurfaceVariant)
-                Text(t.v, style = gs(20, 26, 500, tnum = true), maxLines = 1)
+                Text(t.v, style = gs(20, 26, 500, tnum = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(t.q, style = rf(11, 14, 700), color = t.c)
             }
         }

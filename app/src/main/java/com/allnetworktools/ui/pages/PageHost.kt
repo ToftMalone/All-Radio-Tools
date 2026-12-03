@@ -40,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
@@ -169,7 +170,7 @@ fun PageHostContent(vm: MainViewModel, nav: NavState, onBack: () -> Unit) {
                 ) { (t, sub) ->
                     Column(Modifier.fillMaxWidth()) {
                         Text(t, style = gs(22, 28, 500), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                        Text(sub, style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1)
+                        Text(sub, style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 val a = topAction.value

@@ -47,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.allnetworktools.data.BleDevice
 import com.allnetworktools.data.GattClient
@@ -308,8 +309,8 @@ fun GattTool(c: GattController, address: String?, device: BleDevice?, bonded: Bo
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 LeadingIcon(device?.icon ?: Sym.Bluetooth, acc.accent, acc.onAccent, 56.dp, RoundedCornerShape(20.dp), 28.dp)
                 Column(Modifier.weight(1f)) {
-                    Text(device?.displayName ?: S(R.string.ble_device), style = gs(24, 30, 500), maxLines = 1)
-                    Text(listOfNotNull(address, device?.model?.takeIf { device.name != null && device.confidence >= 50 }, device?.maker).joinToString(" · "), style = mono(12, 16), maxLines = 1)
+                    Text(device?.displayName ?: S(R.string.ble_device), style = gs(24, 30, 500), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(listOfNotNull(address, device?.model?.takeIf { device.name != null && device.confidence >= 50 }, device?.maker).joinToString(" · "), style = mono(12, 16), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (device != null) {
                     Column(horizontalAlignment = Alignment.End) {
@@ -376,7 +377,7 @@ internal fun AdvertCard(device: BleDevice?) {
             )
             return@InfoList
         }
-        InfoRow("Flags", device.flags?.let(::flagsLabel) ?: "—")
+        InfoRow(S(R.string.label_flags), device.flags?.let(::flagsLabel) ?: "—")
         InfoRow(S(R.string.advertised_services), device.services.joinToString(", ").ifEmpty { S(R.string.none) })
         InfoRow(S(R.string.manufacturer_data), device.manufacturerHex?.let { if (it.length > 26) it.take(26) + "…" else it } ?: S(R.string.none_2))
         InfoRow(S(R.string.tx_power), device.txPower?.let { "$it dBm" } ?: S(R.string.not_advertised))
@@ -395,7 +396,7 @@ internal fun IdentityCard(d: BleDevice?) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             LeadingIcon(d.icon, if (d.isUnknown) cs.surfaceContainerHighest else acc.container, if (d.isUnknown) cs.onSurfaceVariant else acc.onContainer, 48.dp, RoundedCornerShape(16.dp), 26.dp)
             Column(Modifier.weight(1f)) {
-                Text(if (d.isUnknown) S(R.string.unidentified_device) else d.model ?: d.kind.label, style = rf(16, 22, 600), maxLines = 2)
+                Text(if (d.isUnknown) S(R.string.unidentified_device) else d.model ?: d.kind.label, style = rf(16, 22, 600), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(listOfNotNull(d.kind.label.takeIf { !d.isUnknown }, d.maker).joinToString(" · ").ifEmpty { S(R.string.no_clue_in_the_advertisement) }, style = rf(13, 18), color = cs.onSurfaceVariant)
             }
             if (!d.isUnknown) {
@@ -470,7 +471,7 @@ private fun ServiceCard(c: GattController, s: GattServiceUi, modifier: Modifier)
         ) {
             LeadingIcon(GattNames.serviceIcon(s.uuid), acc.container, acc.onContainer, 40.dp, RoundedCornerShape(14.dp), 22.dp)
             Column(Modifier.weight(1f)) {
-                Text(s.name, style = rf(15, 20, 600), maxLines = 1)
+                Text(s.name, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text("${GattNames.short(s.uuid)} · ${s.chars.size} ${P(R.plurals.p_characteristics, s.chars.size)}", style = rf(12, 16), color = cs.onSurfaceVariant)
             }
             Symbol(Sym.ChevronRight, Modifier.graphicsLayer { rotationZ = rot }, size = 24.dp, tint = cs.onSurfaceVariant)
@@ -516,8 +517,8 @@ private fun CharRow(c: GattController, ch: GattCharUi) {
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(flash.value)
                     .clickable { actions.copy(S(R.string.value), GattNames.hex(value)) }.padding(horizontal = 12.dp, vertical = 8.dp),
             ) {
-                Text(GattNames.hex(value), style = mono(12, 18), maxLines = 3)
-                GattNames.decode(ch.uuid, value)?.let { Text(it, style = rf(13, 18, 600), color = acc.accent, maxLines = 2) }
+                Text(GattNames.hex(value), style = mono(12, 18), maxLines = 3, overflow = TextOverflow.Ellipsis)
+                GattNames.decode(ch.uuid, value)?.let { Text(it, style = rf(13, 18, 600), color = acc.accent, maxLines = 2, overflow = TextOverflow.Ellipsis) }
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -583,7 +584,7 @@ private fun NotifyLog(c: GattController) {
             Row(Modifier.padding(top = if (i == 0) 10.dp else 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(fmtTime.format(Date(l.atMs)), style = mono(11, 18), color = cs.onSurfaceVariant)
                 Text(GattNames.short(l.uuid), style = mono(11, 18), color = acc.accent)
-                Text(GattNames.decode(l.uuid, l.value) ?: GattNames.hex(l.value), Modifier.weight(1f), style = mono(11, 18).copy(fontFamily = FontFamily.Monospace), maxLines = 1)
+                Text(GattNames.decode(l.uuid, l.value) ?: GattNames.hex(l.value), Modifier.weight(1f), style = mono(11, 18).copy(fontFamily = FontFamily.Monospace), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

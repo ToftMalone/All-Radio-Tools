@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.allnetworktools.data.net.Whois
 import com.allnetworktools.data.net.WhoisResult
@@ -106,7 +107,7 @@ fun WhoisTool(c: WhoisController) {
         }
         if (r != null && c.phase == Phase.Results) {
             HeroCard {
-                Text(r.query, style = gs(26, 32, 500), maxLines = 2)
+                Text(r.query, style = gs(26, 32, 500), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
                     if (r.isIp) listOfNotNull(r.netName, r.network).joinToString(" · ").ifEmpty { S(R.string.ip_address) }
                     else r.registrar ?: S(R.string.registrar_not_disclosed),

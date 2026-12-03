@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.net.wifi.p2p.WifiP2pDevice
 import android.net.wifi.p2p.WifiP2pManager
 import android.os.Looper
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -95,7 +96,7 @@ open class WifiDirectRepository(private val context: Context) {
             override fun onReceive(c: Context, i: Intent) = refresh()
         }
         val filter = IntentFilter(WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION)
-        context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         // Discovery stops on its own after about two minutes, so it is restarted periodically.
         val loop = launch {
             while (true) {

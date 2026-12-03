@@ -767,7 +767,6 @@
     <string name="mobile_network">"Mobilní síť"</string>
     <string name="cells">"Buňky"</string>
     <string name="sky">"Obloha"</string>
-    <string name="spectrum">"Spektrum"</string>
     <string name="wi_fi_scanner">"Skener Wi-Fi"</string>
     <string name="lan_devices">"Zařízení v LAN"</string>
     <string name="lan_device">"Zařízení v LAN"</string>
@@ -923,13 +922,11 @@
     <string name="android_needs_the_nearby_devices_permission">"Android potřebuje oprávnění „Zařízení v okolí“ k vyhledávání zařízení Wi-Fi Direct."</string>
     <string name="android_needs_the_location_permission_to">"Android potřebuje oprávnění k poloze k vyhledávání zařízení Wi-Fi Direct."</string>
     <string name="active_network">"Aktivní síť"</string>
-    <string name="this_tool_arrives_in_the_next">"Tento nástroj přijde v příští verzi aplikace."</string>
     <string name="analysis">"Analýza"</string>
     <string name="the_signal_room_by_room">"Signál místnost po místnosti"</string>
     <string name="local_network">"Místní síť"</string>
     <string name="host_discovery">"Vyhledání hostitelů"</string>
     <string name="tcp_common_ports">"TCP, běžné porty"</string>
-    <string name="discovery">"Vyhledávání"</string>
     <string name="devices_connected_directly">"Přímo připojená zařízení"</string>
     <string name="latency_jitter_loss">"Latence, jitter, ztráty"</string>
     <string name="hops_to_the_host">"Skoky k hostiteli"</string>
@@ -1343,7 +1340,6 @@
     <string name="elevation">"elevace"</string>
     <string name="usb_access_to_the_hackrf_refused">"Přístup USB k rádiu odepřen"</string>
     <string name="could_not_open_the_hackrf">"Rádio nelze otevřít"</string>
-    <string name="the_hackrf_did_not_accept_the">"Rádio nepřijalo nastavení"</string>
     <string name="aircraftground">"letadlo→země"</string>
     <string name="groundaircraft">"země→letadlo"</string>
     <string name="n_131_525_131_725_131_825">"%1$s %2$s · 131,525 / 131,725 / 131,825 MHz"</string>
@@ -1518,8 +1514,6 @@
     <string name="radiosondes_csv">"radiosondy-%1$s.csv"</string>
     <string name="rs41_m10_and_m20_mhz">"RS41, M10 a M20 · %1$s MHz"</string>
     <string name="received_3">"%1$s %2$s přijato"</string>
-    <string name="settings_2">"Nastavení"</string>
-    <string name="amp">" · zes."</string>
     <string name="the_frequency_applies_at_the_next">"Frekvence platí od příštího spuštění. Sondy najdete spektrálním analyzátorem (předvolba „Meteorologické sondy“): "</string>
     <string name="a_line_that_comes_back_every">"čára, která se každou sekundu vrací mezi 400 a 406 MHz."</string>
     <string name="weather_stations_launch_balloons_twice_a">"Meteostanice vypouštějí balóny dvakrát denně (kolem 11:00 a 23:00 UTC). Météo-France používá hlavně "</string>
@@ -1536,7 +1530,6 @@
     <string name="wi_fi_2_4_ghz">"Wi-Fi 2,4 GHz"</string>
     <string name="invalid_frequency_1_to_6000_mhz">"Neplatná frekvence (1 až 6000 MHz)"</string>
     <string name="frequency_refused_by_the_hackrf">"Frekvence odmítnuta rádiem"</string>
-    <string name="width_mhz_from_to_mhz">"Šířka %1$s MHz · od %2$s do %3$s MHz"</string>
     <string name="peak_mhz_dbfs">"Špička %1$s MHz · %%.0f dBFS"</string>
     <string name="start_the_analysis">"Spustit analýzu"</string>
     <string name="centre_frequency_mhz">"Střední frekvence (MHz)"</string>
@@ -1899,7 +1892,6 @@
     <string name="luxembourg">"Lucembursko"</string>
     <string name="ukraine">"Ukrajina"</string>
     <string name="bahamas">"Bahamy"</string>
-    <string name="satellite">"Satelit"</string>
     <string name="signal">"Signál"</string>
     <string name="notifications">"Oznámení"</string>
     <string name="constellations">"Konstelace"</string>
@@ -2437,7 +2429,6 @@
     <string name="cubesat_needs_location">"Zapněte polohu, abyste viděli přelety a sledovali Dopplerův posun."</string>
     <string name="cubesat_no_elements">"Družice není v amatérském seznamu CelesTrak: žádné přelety ani Doppler."</string>
     <string name="cubesat_how_it_works">"Mnoho radioamatérských družic a ISS vysílá telemetrii AX.25 na 2 m a 70 cm: AFSK 1200 Bd (jako APRS) nebo G3RUH 9600 Bd. Aplikace se naladí na družici, sleduje Dopplerův posun (až ±10 kHz na 70 cm) z její dráhy a vaší polohy a vypisuje rámce se správným kontrolním součtem. Družice je slyšet jen během přeletu, vždy pár minut; pro ISS stačí vertikální anténa, pro malé družice pomůže lepší. Pouze příjem."</string>
-    <string name="nfc_featured_short">"Číst"</string>
     <string name="nfc_reader">"Čtečka tagů"</string>
     <string name="nfc_reader_sub">"Čip, paměť, obsah a identita libovolného tagu nebo karty"</string>
     <string name="nfc_home_description">"Tagy a karty: čtení, zápis, kopírování, platební karty a test antény."</string>
@@ -2612,7 +2603,6 @@
     <string name="wardriving_settings">"Nastavení wardrivingu"</string>
     <string name="wardriving_subtitle">"Wi-Fi a Bluetooth zaznamenané na cestě, pro WiGLE.net"</string>
     <string name="wardriving_recording">"Nahrávání"</string>
-    <string name="wardriving_hint">"Podržte Wi-Fi nebo Bluetooth a klepnutím na + je spojte"</string>
     <string name="wardriving_notification">"Nové: %1$d Wi-Fi · %2$d Bluetooth · %3$d v databázi"</string>
     <string name="wardriving_waiting_gps">"Čeká se na GPS"</string>
     <string name="wardriving_running">"Probíhá wardriving"</string>
@@ -2670,7 +2660,6 @@
         <item quantity="many">"%1$d pozorování k odeslání"</item>
         <item quantity="other">"%1$d pozorování k odeslání"</item>
     </plurals>
-    <string name="unknown_state_0x" formatted="false">"Neznámý stav (0x%02X)"</string>
     <string name="drone_detector">"Detektor dronů"</string>
     <string name="remote_id_subtitle">"Remote ID: drony létající poblíž"</string>
     <string name="drone_detection_running">"Detekce dronů je aktivní"</string>
@@ -2804,8 +2793,6 @@
     <string name="spectrum_and_waterfall">"Spektrum a vodopád"</string>
     <string name="spectrum_and_waterfall_range">"Spektrum a vodopád, %1$s až %2$s"</string>
     <string name="spectrum_marker">"Značka %1$s MHz"</string>
-    <string name="spectrum_listen_here">"Poslouchat zde"</string>
-    <string name="spectrum_marker_clear">"Odebrat"</string>
     <string name="spectrum_marker_hint">"Klepnutím na spektrum umístíte značku."</string>
     <string name="sdr_converter">"Konvertor"</string>
     <string name="sdr_converter_none">"Žádný"</string>
@@ -2826,7 +2813,7 @@
     <string name="tx_gain_label">"Zisk vysílače"</string>
     <string name="tx_amp">"Zesilovač +14 dB"</string>
     <string name="tx_rules_amateur">"Vysílat lze jen na radioamatérských pásmech, s vaší značkou a licencí. Za vysílání odpovídáte: dodržujte kmitočtový plán a limity výkonu své země a použijte vhodnou anténu nebo filtr, protože HackRF vysílá i harmonické."</string>
-    <string name="tx_rules_ism">"Na tomto pásmu licence není potřeba, ale platí jeho limity výkonu a doby vysílání (v Evropě 25 mW a 1 % nebo 10 % času podle podpásma). HackRF pro to není certifikován; za vysílání odpovídáte."</string>
+    <string name="tx_rules_ism" formatted="false">"Na tomto pásmu licence není potřeba, ale platí jeho limity výkonu a doby vysílání (v Evropě 25 mW a 1 % nebo 10 % času podle podpásma). HackRF pro to není certifikován; za vysílání odpovídáte."</string>
     <string name="tx_on_air">"● Ve vysílání"</string>
     <string name="aprs_tx_no_fix">"Zatím žádná poloha: zapněte polohu."</string>
     <string name="aprs_beacon_title">"Váš majáček"</string>
@@ -2840,7 +2827,6 @@
     <string name="aprs_beacon_off">"Vypnuto"</string>
     <string name="aprs_beacon_every">"Každých %1$d min"</string>
     <string name="aprs_beacon_last">"Poslední majáček v %1$s"</string>
-    <string name="sdr_auto_now">"Automaticky: LNA %1$d dB · VGA %2$d dB"</string>
     <string name="tx_licence_title">"Radioamatérská licence"</string>
     <string name="tx_licence_confirm">"Potvrdit"</string>
     <string name="tx_callsign_line">"Volací značka: %1$s"</string>
@@ -2930,7 +2916,7 @@
     <string name="zwave_node">"Uzel %1$d"</string>
     <string name="zwave_sent_received">"%1$d odesláno, %2$d přijato"</string>
     <string name="zwave_encrypted_n">"%1$d šifrovaných"</string>
-    <string name="zwave_how_it_works">"Z-Wave spojuje vypínače, senzory, zámky a termostaty s ovladačem na 868 MHz v Evropě: R1 (9,6 kbit/s) na 868,42 MHz, R2 (40 kbit/s) na 868,40 MHz a R3 (100 kbit/s) na 869,85 MHz, všechny poslouchané současně. Každý rámec ukazuje čitelně svou síť (home id), zdrojový a cílový uzel a, není-li šifrován S0 nebo S2, třídu příkazu a příkaz (zapnout, baterie 85 %, teplota 21,5 °C…). Šifrované rámce se počítají, nikdy neotevírají. Jen příjem."</string>
+    <string name="zwave_how_it_works" formatted="false">"Z-Wave spojuje vypínače, senzory, zámky a termostaty s ovladačem na 868 MHz v Evropě: R1 (9,6 kbit/s) na 868,42 MHz, R2 (40 kbit/s) na 868,40 MHz a R3 (100 kbit/s) na 869,85 MHz, všechny poslouchané současně. Každý rámec ukazuje čitelně svou síť (home id), zdrojový a cílový uzel a, není-li šifrován S0 nebo S2, třídu příkazu a příkaz (zapnout, baterie 85 %, teplota 21,5 °C…). Šifrované rámce se počítají, nikdy neotevírají. Jen příjem."</string>
     <string name="sstv_subtitle">"Obrázky pomalé televize, ISS na 145,800 MHz"</string>
     <string name="sstv_waiting">"Čekání na obrázek"</string>
     <string name="sstv_progress">"Řádek %1$d z %2$d"</string>
@@ -3608,12 +3594,6 @@ Záplava je proud falešných rámců párování, který vyvolá vyskakovací o
         <item quantity="many">"%1$d průchodu"</item>
         <item quantity="other">"%1$d průchodů"</item>
     </plurals>
-    <plurals name="p_report_issues">
-        <item quantity="one">"%1$d bod ke kontrole"</item>
-        <item quantity="few">"%1$d body ke kontrole"</item>
-        <item quantity="many">"%1$d bodu ke kontrole"</item>
-        <item quantity="other">"%1$d bodů ke kontrole"</item>
-    </plurals>
     <plurals name="p_sensors_heard">
         <item quantity="one">"čidlo"</item>
         <item quantity="few">"čidla"</item>
@@ -3670,4 +3650,8 @@ Záplava je proud falešných rámců párování, který vyvolá vyskakovací o
     <string name="speed_server_auto">"Vybere se při spuštění testu"</string>
     <string name="speed_privacy_auto">"Test používá nejrychlejší z nejbližších serverů Speedtest.net (Ookla): vaše IP adresa se sdílí s Ookla a se společností, která server provozuje."</string>
     <string name="speed_data_note">"Poznámka: linka běží plnou rychlostí asi 20 sekund; na rychlém připojení může test spotřebovat několik set MB."</string>
+    <string name="label_standard">"Standard"</string>
+    <string name="label_source">"Zdroj"</string>
+    <string name="label_flags">"Příznaky"</string>
+    <string name="label_observations">"Pozorování"</string>
 </resources>

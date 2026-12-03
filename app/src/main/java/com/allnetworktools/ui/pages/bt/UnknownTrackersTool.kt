@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.allnetworktools.data.BleDevice
 import com.allnetworktools.data.FollowAssessment
@@ -381,7 +382,7 @@ private fun TrackerRow(t: TrackerCandidate, onClick: () -> Unit) {
             Text(t.title, style = rf(16, 22, 600), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             Text(
                 t.assessment.level.label + (if (t.firstHeardMs > 0) S(R.string.seen_at, clock.format(java.util.Date(t.firstHeardMs))) else ""),
-                style = rf(13, 18, 500), color = col, maxLines = 1,
+                style = rf(13, 18, 500), color = col, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
         SignalBars(t.device?.rssi)
@@ -449,8 +450,8 @@ private fun TrackerHero(t: TrackerCandidate, now: Long, onLocate: (BleDevice) ->
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             TrackerBadge(t.kind, col, 56.dp, RoundedCornerShape(20.dp), 46.dp)
             Column(Modifier.weight(1f)) {
-                Text(t.title, style = gs(22, 28, 500), maxLines = 2)
-                Text(t.signal.net.label, style = rf(13, 18), maxLines = 1)
+                Text(t.title, style = gs(22, 28, 500), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(t.signal.net.label, style = rf(13, 18), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (t.device != null) {
                 Column(horizontalAlignment = Alignment.End) {
@@ -473,8 +474,8 @@ private fun TrackerHero(t: TrackerCandidate, now: Long, onLocate: (BleDevice) ->
         Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             @Composable
             fun stat(v: String, k: String, m: Modifier) = Column(m.background(cs.surface.copy(alpha = 0.7f), RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 8.dp)) {
-                Text(v, style = rf(15, 20, 600, tnum = true), maxLines = 1)
-                Text(k, style = rf(11, 14), color = cs.onSurfaceVariant, maxLines = 1)
+                Text(v, style = rf(15, 20, 600, tnum = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(k, style = rf(11, 14), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             stat(minutes(a.durationMs), S(R.string.with_you), Modifier.weight(1f))
             stat(a.spreadM?.let { dist(it) } ?: "—", "distance", Modifier.weight(1f))

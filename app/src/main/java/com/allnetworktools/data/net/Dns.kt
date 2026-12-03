@@ -1,5 +1,6 @@
 package com.allnetworktools.data.net
 
+import com.allnetworktools.util.readAtMost
 import java.io.ByteArrayOutputStream
 import java.net.DatagramPacket
 import java.net.DatagramSocket
@@ -81,7 +82,7 @@ object DnsClient {
             c.setRequestProperty("Accept", "application/dns-message")
             c.outputStream.use { it.write(q) }
             // A DNS message is at most 64 KB: no more is read, whatever the server sends.
-            return c.inputStream.use { it.readNBytes(65_536) }
+            return c.inputStream.use { it.readAtMost(65_536) }
         } finally {
             c.disconnect()
         }

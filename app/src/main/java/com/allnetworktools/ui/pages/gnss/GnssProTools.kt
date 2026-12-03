@@ -479,7 +479,7 @@ fun GnssClockTool(vm: MainViewModel) {
             InfoRow(S(R.string.gps_week), gpsNs?.let { (it / GnssRaw.WEEK_NS).toString() } ?: "—")
             InfoRow(S(R.string.second_of_the_week), gpsNs?.let { fmt(((it % GnssRaw.WEEK_NS) / 1e9).toFloat(), 3) } ?: "—")
             InfoRow(S(R.string.leap_seconds), e?.let { "${GnssRaw.leap(it.clock)} s" + if (it.clock.leapSecond == null) S(R.string.default_value) else "" } ?: "18 s")
-            InfoRow("Source", if (rawUtc != null) S(R.string.gnss_clock_raw_measurements) else if (fix != null) S(R.string.fix_time_a_few_ms) else "—")
+            InfoRow(S(R.string.label_source), if (rawUtc != null) S(R.string.gnss_clock_raw_measurements) else if (fix != null) S(R.string.fix_time_a_few_ms) else "—")
         }
         if (e != null) {
             InfoList(S(R.string.phone_oscillator)) {
@@ -543,7 +543,7 @@ fun SkyMaskTool(vm: MainViewModel) {
                 Legend(cs.surfaceContainerHighest, S(R.string.not_seen_yet))
             }
         }
-        InfoList("Observations") {
+        InfoList(S(R.string.label_observations)) {
             InfoRow(S(R.string.satellite_measurements), c.mask.observations.toString())
             InfoRow(S(R.string.visible_satellites), gnss.satellites.count { it.elevation > 0f }.toString())
             InfoRow(S(R.string.received), gnss.satellites.count { it.cn0 > 0f }.toString())

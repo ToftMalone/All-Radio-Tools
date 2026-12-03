@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
@@ -180,7 +181,7 @@ private fun Vdl2Row(m: Vdl2Message) {
                 m.fromGround -> "${S(R.string.ground_station)} ${m.srcHex}"
                 else -> m.srcHex
             }
-            Text(title, style = rf(15, 20, 600), maxLines = 1)
+            Text(title, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
             val what = when (m.kind) {
                 Vdl2Message.Kind.Acars -> a?.let { "ACARS ${it.label}" + (Acars.Labels[it.label]?.let { l -> " $l" } ?: "") } ?: "ACARS"
                 Vdl2Message.Kind.Xid -> "XID"
@@ -198,7 +199,7 @@ private fun Vdl2Row(m: Vdl2Message) {
                 m.position?.let { "%.1f, %.1f".format(Locale.getDefault(), it.first, it.second) + (m.altFt?.let { ft -> " · FL${ft / 100}" } ?: "") },
             )
             if (detail.isNotEmpty()) Text(detail.joinToString(" · "), Modifier.padding(top = 2.dp), style = rf(13, 18))
-            if (a != null && a.text.isNotBlank()) Text(a.text, Modifier.padding(top = 4.dp), style = rf(13, 18), maxLines = 6)
+            if (a != null && a.text.isNotBlank()) Text(a.text, Modifier.padding(top = 4.dp), style = rf(13, 18), maxLines = 6, overflow = TextOverflow.Ellipsis)
         }
     }
 }

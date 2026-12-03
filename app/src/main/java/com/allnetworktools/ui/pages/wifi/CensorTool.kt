@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.allnetworktools.R
 import com.allnetworktools.data.net.Censor
@@ -269,9 +270,9 @@ private fun ResultRow(r: CensorResult) {
         LeadingIcon(icon, AntTheme.accent.container, AntTheme.accent.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(r.name, Modifier.weight(1f, fill = false), style = rf(15, 20, 600), maxLines = 1)
+                Text(r.name, Modifier.weight(1f, fill = false), style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Box(Modifier.size(8.dp).clip(CircleShape).background(color))
-                Text(verdictText(r.verdict), style = rf(13, 18, 600), color = color, maxLines = 1)
+                Text(verdictText(r.verdict), style = rf(13, 18, 600), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Text(
                 listOfNotNull(categoryLabel(r.category), if (r.viaEncryptedDns) S(R.string.cen_via_doh) else null, "${r.ms} ms").joinToString(" · "),

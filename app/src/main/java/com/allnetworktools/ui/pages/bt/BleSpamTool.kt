@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.allnetworktools.R
 import com.allnetworktools.data.BleDevice
@@ -111,14 +112,14 @@ fun BleSpamTool(watch: BleSpamWatch, devices: List<BleDevice>, guardRunning: Boo
                         Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             LeadingIcon(Sym.Pets, net.fair.copy(alpha = 0.18f), net.fair, 44.dp, RoundedCornerShape(14.dp), 24.dp)
                             Column(Modifier.weight(1f)) {
-                                Text(f.name ?: "Flipper Zero", style = rf(16, 22, 600), maxLines = 1)
+                                Text(f.name ?: "Flipper Zero", style = rf(16, 22, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 val color = when (f.color) {
                                     FlipperColor.White -> S(R.string.blespam_flipper_white)
                                     FlipperColor.Black -> S(R.string.blespam_flipper_black)
                                     FlipperColor.Transparent -> S(R.string.blespam_flipper_transparent)
                                     FlipperColor.Unknown -> S(if (f.clue == FlipperClue.Address) R.string.blespam_flipper_by_address else R.string.blespam_flipper_by_name)
                                 }
-                                Text("${f.address.uppercase(Locale.ROOT)} · $color", style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1)
+                                Text("${f.address.uppercase(Locale.ROOT)} · $color", style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             Text("${f.rssi} dBm", style = gs(14, 18, 700, tnum = true), color = cs.onSurface)
                         }
@@ -166,7 +167,7 @@ private fun KindRow(k: SpamKindState) {
     Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         LeadingIcon(if (k.attacking) Sym.Warning else Sym.Bluetooth, color.copy(alpha = 0.16f), color, 44.dp, RoundedCornerShape(14.dp), 24.dp)
         Column(Modifier.weight(1f)) {
-            Text(k.kind.label, style = rf(16, 22, 600), maxLines = 1)
+            Text(k.kind.label, style = rf(16, 22, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 S(R.string.blespam_kind_line, k.kind.target, k.fresh, k.addresses) +
                     (if (k.attacking) " · " + reasonsText(k.reasons) else " · " + S(R.string.blespam_probably_real)) +
@@ -184,7 +185,7 @@ private fun IncidentRow(i: SpamIncident) {
     Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Symbol(if (i.endMs == null) Sym.Warning else Sym.History, size = 22.dp, tint = if (i.endMs == null) net.poor else cs.onSurfaceVariant)
         Column(Modifier.weight(1f)) {
-            Text(i.kind.label, style = rf(15, 20, 600), maxLines = 1)
+            Text(i.kind.label, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 time(i.startMs) + " → " + (i.endMs?.let(::time) ?: S(R.string.blespam_ongoing)) + " · " + S(R.string.blespam_peak, i.peakFresh) + " · " + reasonsText(i.reasons),
                 style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,

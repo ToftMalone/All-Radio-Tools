@@ -375,7 +375,7 @@ private fun ModeAcRow(m: ModeAcInfo, onClick: () -> Unit) {
             Text(if (m.kind == ModeAcInfo.Kind.Squawk) "A" else if (m.kind == ModeAcInfo.Kind.Altitude) "C" else "A/C", style = rf(13, 18, 700), color = if (emergency) cs.onErrorContainer else AntTheme.accent.onContainer)
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = rf(15, 20, 600, tnum = true), color = if (emergency) cs.error else cs.onSurface, maxLines = 1)
+            Text(title, style = rf(15, 20, 600, tnum = true), color = if (emergency) cs.error else cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(
                     when (m.squawk) {
@@ -386,7 +386,7 @@ private fun ModeAcRow(m: ModeAcInfo, onClick: () -> Unit) {
                     "×${m.replies}",
                     if (m.ageS <= 2) S(R.string.just_now) else S(R.string.s_ago, m.ageS.toString()),
                 ).joinToString(" · "),
-                style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant, maxLines = 1,
+                style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -406,7 +406,7 @@ private fun PlaneRow(p: Plane, me: Pair<Double, Double>?, selected: Boolean, onC
         }
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(p.callsign ?: p.hex, Modifier.weight(1f), style = rf(15, 20, 600), maxLines = 1)
+                Text(p.callsign ?: p.hex, Modifier.weight(1f), style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(if (p.ageS <= 1) S(R.string.just_now) else S(R.string.s_ago, p.ageS), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
             }
             Text(

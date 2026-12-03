@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.allnetworktools.data.BleDevice
 import com.allnetworktools.data.BleVendor
@@ -189,7 +190,7 @@ fun BleActiveFilters(f: BleFilterState, onOpen: () -> Unit) {
                 Modifier.height(32.dp).clip(RoundedCornerShape(8.dp)).background(acc.container).clickable(onClick = onOpen).padding(start = 12.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text(label, style = rf(13, 18, 600), color = acc.onContainer, maxLines = 1)
+                Text(label, style = rf(13, 18, 600), color = acc.onContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Box(Modifier.size(24.dp).clip(CircleShape).clickable(onClick = remove), contentAlignment = Alignment.Center) {
                     Symbol(Sym.Close, size = 16.dp, tint = acc.onContainer)
                 }

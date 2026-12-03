@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.allnetworktools.data.net.LanDevice
 import com.allnetworktools.data.net.LanScanner
@@ -129,7 +130,7 @@ fun LanDeviceTool(c: LanDeviceController, ip: String?, device: LanDevice?, prefi
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 ShapeBadge(icon, cookieShape(), 72.dp, acc.accent, acc.onAccent, 34.dp, spinMs = 30_000)
                 Column(Modifier.weight(1f)) {
-                    Text(d.name, style = gs(24, 30, 500), maxLines = 2)
+                    Text(d.name, style = gs(24, 30, 500), maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text("$type · $target", Modifier.graphicsLayer { alpha = 0.85f }, style = rf(13, 18))
                 }
             }
@@ -176,7 +177,7 @@ fun LanDeviceTool(c: LanDeviceController, ip: String?, device: LanDevice?, prefi
             InfoRow("IPv4", target) { actions.copy(S(R.string.ip_address), target) }
             InfoRow(S(R.string.host_name), d.hostname ?: "—")
             d.mdnsName?.let { InfoRow(S(R.string.mdns_name), it) }
-            InfoRow("Type", type)
+            InfoRow(S(R.string.type), type)
             if (d.services.isNotEmpty()) InfoRow(S(R.string.advertised_services), d.services.joinToString(", ") { it.substringBefore("._").removePrefix("_") })
             InfoRow(S(R.string.mac_address), S(R.string.not_exposed_by_android))
         }
@@ -191,7 +192,7 @@ fun LanDeviceTool(c: LanDeviceController, ip: String?, device: LanDevice?, prefi
                         ) { Text(port.toString(), style = mono(13, 16, 700), color = acc.onContainer) }
                         Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
                             Text(Services.name(port), style = rf(14, 20, 600))
-                            if (banner != null) Text(banner, style = mono(12, 16), color = cs.onSurfaceVariant, maxLines = 2)
+                            if (banner != null) Text(banner, style = mono(12, 16), color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }

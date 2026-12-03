@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.allnetworktools.R
 import com.allnetworktools.data.Auracast
@@ -109,14 +110,14 @@ private fun SensorRow(d: BleDevice, r: SensorReading) {
     Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         LeadingIcon(if (r.encrypted) Sym.Lock else Sym.Thermostat, acc.container, acc.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
         Column(Modifier.weight(1f)) {
-            Text(r.model, style = rf(15, 20, 600), maxLines = 1)
+            Text(r.model, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(
                     d.name?.takeIf { it.isNotBlank() && it != r.model },
                     r.batteryPct?.let { S(R.string.sensors_battery, it) } ?: r.batteryMv?.let { "%.2f V".format(Locale.getDefault(), it / 1000.0) },
                     "${d.rssi} dBm",
                 ).joinToString(" · "),
-                style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant, maxLines = 2,
+                style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
             if (r.encrypted) Text(S(R.string.sensors_encrypted), style = rf(12, 16), color = cs.onSurfaceVariant)
             val more = listOfNotNull(r.pressureHpa?.let { "%.1f hPa".format(Locale.getDefault(), it) }) + r.extra.map { (k, v) -> "${measureName(k)} $v" }
@@ -245,8 +246,8 @@ private fun SuspectLine(s: Suspect) {
     Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         LeadingIcon(Sym.CreditCard, color.copy(alpha = 0.18f), color, 40.dp, RoundedCornerShape(12.dp), 22.dp)
         Column(Modifier.weight(1f)) {
-            Text(s.name?.takeIf { it.isNotBlank() } ?: S(R.string.skimmer_no_name), style = rf(15, 20, 600), maxLines = 1)
-            Text("${s.address} · ${if (s.ble) "BLE" else "Classic"} · ${s.rssi} dBm", style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant, maxLines = 1)
+            Text(s.name?.takeIf { it.isNotBlank() } ?: S(R.string.skimmer_no_name), style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("${s.address} · ${if (s.ble) "BLE" else "Classic"} · ${s.rssi} dBm", style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(s.verdict.reasons.joinToString(" · ") { reasonText(it) }, style = rf(12, 16), color = cs.onSurfaceVariant)
         }
         Text(
@@ -297,8 +298,8 @@ private fun BroadcastRow(d: BleDevice, b: AuracastBroadcast) {
     Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         LeadingIcon(if (b.encrypted) Sym.Lock else Sym.Podcasts, acc.container, acc.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
         Column(Modifier.weight(1f)) {
-            Text(b.name ?: S(R.string.auracast_unnamed, b.idHex), style = rf(15, 20, 600), maxLines = 1)
-            b.program?.let { Text(it, style = rf(13, 18), maxLines = 2) }
+            Text(b.name ?: S(R.string.auracast_unnamed, b.idHex), style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            b.program?.let { Text(it, style = rf(13, 18), maxLines = 2, overflow = TextOverflow.Ellipsis) }
             Text(
                 listOfNotNull(
                     "ID ${b.idHex}",

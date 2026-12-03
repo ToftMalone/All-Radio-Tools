@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
@@ -162,7 +163,7 @@ private fun AircraftRow(a: FlarmAircraft, type: String, me: Pair<Double, Double>
         LeadingIcon(Sym.Flight, acc.container, acc.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("$type · ${a.hexId}", Modifier.weight(1f), style = rf(15, 20, 600), maxLines = 1)
+                Text("$type · ${a.hexId}", Modifier.weight(1f), style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val ago = ((now - a.lastSeenMs) / 1000).coerceAtLeast(0)
                 Text(if (ago <= 2) S(R.string.just_now) else S(R.string.s_ago, ago.toString()), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
             }

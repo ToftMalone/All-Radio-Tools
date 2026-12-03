@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
@@ -258,14 +259,14 @@ private fun MessageRow(m: AcarsMessage) {
         Column(Modifier.weight(1f)) {
             Text(
                 listOfNotNull(m.flight, m.registration.ifBlank { null }).joinToString(" · ").ifEmpty { S(R.string.ground_station) },
-                style = rf(15, 20, 600), maxLines = 1,
+                style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             Text(
                 "${clock.format(Date(m.timeMs))} · ${"%.3f".format(Locale.getDefault(), m.freqMhz)} · ${m.label}" + (Acars.Labels[m.label]?.let { " $it" } ?: "") +
                     if (m.downlink) S(R.string.aircraft_ground) else S(R.string.ground_aircraft),
                 style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
             )
-            if (m.text.isNotBlank()) Text(m.text, Modifier.padding(top = 4.dp), style = rf(13, 18), maxLines = 6)
+            if (m.text.isNotBlank()) Text(m.text, Modifier.padding(top = 4.dp), style = rf(13, 18), maxLines = 6, overflow = TextOverflow.Ellipsis)
         }
     }
 }

@@ -767,7 +767,6 @@
     <string name="mobile_network">"Mobilnät"</string>
     <string name="cells">"Celler"</string>
     <string name="sky">"Himmel"</string>
-    <string name="spectrum">"Spektrum"</string>
     <string name="wi_fi_scanner">"Wifi-skanner"</string>
     <string name="lan_devices">"LAN-enheter"</string>
     <string name="lan_device">"LAN-enhet"</string>
@@ -923,13 +922,11 @@
     <string name="android_needs_the_nearby_devices_permission">"Android behöver behörigheten ”Enheter i närheten” för att söka efter Wi-Fi Direct-enheter."</string>
     <string name="android_needs_the_location_permission_to">"Android behöver platsbehörighet för att söka efter Wi-Fi Direct-enheter."</string>
     <string name="active_network">"Aktivt nätverk"</string>
-    <string name="this_tool_arrives_in_the_next">"Det här verktyget kommer i nästa version av appen."</string>
     <string name="analysis">"Analys"</string>
     <string name="the_signal_room_by_room">"Signalen rum för rum"</string>
     <string name="local_network">"Lokalt nätverk"</string>
     <string name="host_discovery">"Värdidentifiering"</string>
     <string name="tcp_common_ports">"TCP, vanliga portar"</string>
-    <string name="discovery">"Upptäckt"</string>
     <string name="devices_connected_directly">"Direktanslutna enheter"</string>
     <string name="latency_jitter_loss">"Latens, jitter, förlust"</string>
     <string name="hops_to_the_host">"Hopp till värden"</string>
@@ -1343,7 +1340,6 @@
     <string name="elevation">"elevation"</string>
     <string name="usb_access_to_the_hackrf_refused">"USB-åtkomst till radion nekades"</string>
     <string name="could_not_open_the_hackrf">"Kunde inte öppna radion"</string>
-    <string name="the_hackrf_did_not_accept_the">"Radion godtog inte inställningarna"</string>
     <string name="aircraftground">"flygplan→mark"</string>
     <string name="groundaircraft">"mark→flygplan"</string>
     <string name="n_131_525_131_725_131_825">"%1$s %2$s · 131,525 / 131,725 / 131,825 MHz"</string>
@@ -1518,8 +1514,6 @@
     <string name="radiosondes_csv">"radiosonder-%1$s.csv"</string>
     <string name="rs41_m10_and_m20_mhz">"RS41, M10 och M20 · %1$s MHz"</string>
     <string name="received_3">"%1$s %2$s mottagna"</string>
-    <string name="settings_2">"Inställningar"</string>
-    <string name="amp">" · först."</string>
     <string name="the_frequency_applies_at_the_next">"Frekvensen gäller vid nästa start. Hitta sonder med spektrumanalysatorn (förinställningen ”Vädersonder”): "</string>
     <string name="a_line_that_comes_back_every">"en linje som återkommer varje sekund mellan 400 och 406 MHz."</string>
     <string name="weather_stations_launch_balloons_twice_a">"Väderstationer släpper upp ballonger två gånger per dag (runt 11:00 och 23:00 UTC). Météo-France använder främst "</string>
@@ -1536,7 +1530,6 @@
     <string name="wi_fi_2_4_ghz">"Wifi 2,4 GHz"</string>
     <string name="invalid_frequency_1_to_6000_mhz">"Ogiltig frekvens (1 till 6000 MHz)"</string>
     <string name="frequency_refused_by_the_hackrf">"Frekvensen nekades av radion"</string>
-    <string name="width_mhz_from_to_mhz">"Bredd %1$s MHz · från %2$s till %3$s MHz"</string>
     <string name="peak_mhz_dbfs">"Topp %1$s MHz · %%.0f dBFS"</string>
     <string name="start_the_analysis">"Starta analysen"</string>
     <string name="centre_frequency_mhz">"Mittfrekvens (MHz)"</string>
@@ -1899,7 +1892,6 @@
     <string name="luxembourg">"Luxemburg"</string>
     <string name="ukraine">"Ukraina"</string>
     <string name="bahamas">"Bahamas"</string>
-    <string name="satellite">"Satellit"</string>
     <string name="signal">"Signal"</string>
     <string name="notifications">"Aviseringar"</string>
     <string name="constellations">"Konstellationer"</string>
@@ -2321,7 +2313,6 @@
     <string name="cubesat_needs_location">"Slå på plats för att se passagerna och följa dopplerförskjutningen."</string>
     <string name="cubesat_no_elements">"Satelliten finns inte i CelesTraks amatörlista: inga passager eller doppler."</string>
     <string name="cubesat_how_it_works">"Många amatörsatelliter och ISS sänder AX.25-telemetri på 2 m och 70 cm: AFSK 1200 baud (som APRS) eller G3RUH 9600 baud. Appen ställer in satelliten, följer dess dopplerförskjutning (upp till ±10 kHz på 70 cm) utifrån banan och din position och listar ramarna med giltig kontrollsumma. En satellit hörs bara under en passage, några minuter i taget; en vertikalantenn räcker för ISS, en bättre hjälper för små satelliter. Endast mottagning."</string>
-    <string name="nfc_featured_short">"Läs"</string>
     <string name="nfc_reader">"Taggläsare"</string>
     <string name="nfc_reader_sub">"Chip, minne, innehåll och identitet för alla taggar och kort"</string>
     <string name="nfc_home_description">"Taggar och kort: läsa, skriva, kopiera, bankkort och antenntest."</string>
@@ -2488,7 +2479,6 @@
     <string name="wardriving_settings">"Wardriving-inställningar"</string>
     <string name="wardriving_subtitle">"Wi-Fi och Bluetooth loggade på resande fot, för WiGLE.net"</string>
     <string name="wardriving_recording">"Spelar in"</string>
-    <string name="wardriving_hint">"Håll in Wi-Fi eller Bluetooth och tryck på + för att slå ihop dem"</string>
     <string name="wardriving_notification">"%1$d nya Wi-Fi · %2$d nya Bluetooth · %3$d i databasen"</string>
     <string name="wardriving_waiting_gps">"Väntar på GPS"</string>
     <string name="wardriving_running">"Wardriving pågår"</string>
@@ -2540,7 +2530,6 @@
         <item quantity="one">"%1$d observation att ladda upp"</item>
         <item quantity="other">"%1$d observationer att ladda upp"</item>
     </plurals>
-    <string name="unknown_state_0x" formatted="false">"Okänt tillstånd (0x%02X)"</string>
     <string name="drone_detector">"Drönardetektor"</string>
     <string name="remote_id_subtitle">"Remote ID: drönare som flyger i närheten"</string>
     <string name="drone_detection_running">"Drönardetektering aktiv"</string>
@@ -2666,8 +2655,6 @@
     <string name="spectrum_and_waterfall">"Spektrum och vattenfall"</string>
     <string name="spectrum_and_waterfall_range">"Spektrum och vattenfall, %1$s till %2$s"</string>
     <string name="spectrum_marker">"Markör %1$s MHz"</string>
-    <string name="spectrum_listen_here">"Lyssna här"</string>
-    <string name="spectrum_marker_clear">"Ta bort"</string>
     <string name="spectrum_marker_hint">"Tryck på spektrumet för att sätta en markör."</string>
     <string name="sdr_converter">"Konverter"</string>
     <string name="sdr_converter_none">"Ingen"</string>
@@ -2688,7 +2675,7 @@
     <string name="tx_gain_label">"Sändarförstärkning"</string>
     <string name="tx_amp">"Förstärkare +14 dB"</string>
     <string name="tx_rules_amateur">"Sändning är bara möjlig på amatörbanden, med din anropssignal och ditt certifikat. Du ansvarar för det du sänder: följ ditt lands bandplan och effektgränser, och använd en lämplig antenn eller ett filter, eftersom HackRF även sänder övertoner."</string>
-    <string name="tx_rules_ism">"Inget certifikat behövs på det här bandet, men dess gränser för effekt och sändningstid gäller (i Europa 25 mW och 1 % eller 10 % av tiden beroende på delband). HackRF är inte certifierad för det; du ansvarar för det du sänder."</string>
+    <string name="tx_rules_ism" formatted="false">"Inget certifikat behövs på det här bandet, men dess gränser för effekt och sändningstid gäller (i Europa 25 mW och 1 % eller 10 % av tiden beroende på delband). HackRF är inte certifierad för det; du ansvarar för det du sänder."</string>
     <string name="tx_on_air">"● I luften"</string>
     <string name="aprs_tx_no_fix">"Ingen position än: slå på plats."</string>
     <string name="aprs_beacon_title">"Din fyr"</string>
@@ -2702,7 +2689,6 @@
     <string name="aprs_beacon_off">"Av"</string>
     <string name="aprs_beacon_every">"Var %1$d:e min"</string>
     <string name="aprs_beacon_last">"Senaste fyr kl. %1$s"</string>
-    <string name="sdr_auto_now">"Automatiskt: LNA %1$d dB · VGA %2$d dB"</string>
     <string name="tx_licence_title">"Amatörradiocertifikat"</string>
     <string name="tx_licence_confirm">"Bekräfta"</string>
     <string name="tx_callsign_line">"Anropssignal: %1$s"</string>
@@ -2792,7 +2778,7 @@
     <string name="zwave_node">"Nod %1$d"</string>
     <string name="zwave_sent_received">"%1$d skickade, %2$d mottagna"</string>
     <string name="zwave_encrypted_n">"%1$d krypterade"</string>
-    <string name="zwave_how_it_works">"Z-Wave kopplar strömbrytare, sensorer, lås och termostater till sin styrenhet på 868 MHz i Europa: R1 (9,6 kbit/s) på 868,42 MHz, R2 (40 kbit/s) på 868,40 MHz och R3 (100 kbit/s) på 869,85 MHz, alla hörda samtidigt. Varje ram visar i klartext sitt nätverk (home id), käll- och målnoder och, om den inte är krypterad med S0 eller S2, kommandoklass och kommando (slå på, batteri 85 %, temperatur 21,5 °C…). Krypterade ramar räknas, öppnas aldrig. Endast mottagning."</string>
+    <string name="zwave_how_it_works" formatted="false">"Z-Wave kopplar strömbrytare, sensorer, lås och termostater till sin styrenhet på 868 MHz i Europa: R1 (9,6 kbit/s) på 868,42 MHz, R2 (40 kbit/s) på 868,40 MHz och R3 (100 kbit/s) på 869,85 MHz, alla hörda samtidigt. Varje ram visar i klartext sitt nätverk (home id), käll- och målnoder och, om den inte är krypterad med S0 eller S2, kommandoklass och kommando (slå på, batteri 85 %, temperatur 21,5 °C…). Krypterade ramar räknas, öppnas aldrig. Endast mottagning."</string>
     <string name="sstv_subtitle">"Långsamsvepte tv-bilder, ISS på 145,800 MHz"</string>
     <string name="sstv_waiting">"Väntar på en bild"</string>
     <string name="sstv_progress">"Rad %1$d av %2$d"</string>
@@ -3442,10 +3428,6 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
         <item quantity="one">"%1$d svep"</item>
         <item quantity="other">"%1$d svep"</item>
     </plurals>
-    <plurals name="p_report_issues">
-        <item quantity="one">"%1$d punkt att se över"</item>
-        <item quantity="other">"%1$d punkter att se över"</item>
-    </plurals>
     <plurals name="p_sensors_heard">
         <item quantity="one">"sensor"</item>
         <item quantity="other">"sensorer"</item>
@@ -3492,4 +3474,8 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="speed_server_auto">"Väljs när testet startar"</string>
     <string name="speed_privacy_auto">"Testet körs på den snabbaste av Speedtest.nets (Ookla) närmaste servrar: din IP-adress delas med Ookla och med företaget som driver servern."</string>
     <string name="speed_data_note">"Obs: linjen körs i full fart i cirka 20 sekunder; på en snabb anslutning kan ett test använda flera hundra MB."</string>
+    <string name="label_standard">"Standard"</string>
+    <string name="label_source">"Källa"</string>
+    <string name="label_flags">"Flaggor"</string>
+    <string name="label_observations">"Observationer"</string>
 </resources>

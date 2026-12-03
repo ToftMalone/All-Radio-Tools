@@ -113,7 +113,7 @@ fun Symbol(
             color = tint,
             textAlign = TextAlign.Center,
         ),
-        maxLines = 1,
+        maxLines = 1, overflow = TextOverflow.Ellipsis,
         softWrap = false,
     )
 }
@@ -179,7 +179,7 @@ fun MetricTile(label: String, value: String, unit: String = "", icon: String? = 
             Text(label, style = rf(12, 16), color = cs.onSurfaceVariant)
         }
         Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(value, style = gs(28, 32, 500, tnum = true), maxLines = 1)
+            Text(value, style = gs(28, 32, 500, tnum = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (unit.isNotEmpty()) Text(unit, Modifier.padding(bottom = 3.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
         }
     }
@@ -256,7 +256,7 @@ fun StatusChip(text: String, dot: Color, modifier: Modifier = Modifier, blink: B
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (blink) BlinkDot(dot, 8.dp) else Box(Modifier.size(8.dp).clip(CircleShape).background(dot))
-        Text(text, style = rf(12, 16, 500), color = cs.onSurface, maxLines = 1)
+        Text(text, style = rf(12, 16, 500), color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -264,7 +264,7 @@ fun StatusChip(text: String, dot: Color, modifier: Modifier = Modifier, blink: B
 @Composable
 fun TechChip(text: String, bg: Color, fg: Color, modifier: Modifier = Modifier) {
     Box(modifier.height(28.dp).clip(RoundedCornerShape(14.dp)).background(bg).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
-        Text(text, style = rf(12, 16, 700, tracking = 0.3f), color = fg, maxLines = 1)
+        Text(text, style = rf(12, 16, 700, tracking = 0.3f), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -286,7 +286,7 @@ fun IconChip(icon: String, text: String, iconTint: Color) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Symbol(icon, size = 18.dp, filled = true, tint = iconTint)
-        Text(text, style = rf(13, 18, 500), color = cs.onSurface, maxLines = 1)
+        Text(text, style = rf(13, 18, 500), color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -331,7 +331,7 @@ fun <T> SegmentedRow(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     icons[value]?.let { Symbol(it, Modifier.padding(end = 4.dp), size = 18.dp, filled = active, tint = fg) }
-                    Text(label, style = rf(if (height < 40.dp) 13 else 14, 18, 600), color = fg, maxLines = 1)
+                    Text(label, style = rf(if (height < 40.dp) 13 else 14, 18, 600), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -364,7 +364,7 @@ fun AntFilterChip(
     ) {
         if (selected && leadingDot == null) Symbol(Sym.Check, size = 18.dp, tint = onColor)
         if (leadingDot != null) Box(Modifier.padding(horizontal = 2.dp).size(8.dp).clip(CircleShape).background(if (selected) leadingDot else cs.outline))
-        Text(text, style = rf(13, 18, 600), color = if (selected) onColor else cs.onSurfaceVariant, maxLines = 1)
+        Text(text, style = rf(13, 18, 600), color = if (selected) onColor else cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (trailing != null) Text(trailing, style = rf(12, 16, 700, tnum = true), color = if (selected) onColor else cs.onSurfaceVariant)
     }
 }
@@ -399,7 +399,7 @@ fun PillButton(
             else -> fg
         }
         if (icon != null) Symbol(icon, size = 20.dp, filled = !outlined, tint = color)
-        Text(text, style = rf(if (height >= 56.dp) 16 else 14, 20, 600), color = color, maxLines = 1)
+        Text(text, style = rf(if (height >= 56.dp) 16 else 14, 20, 600), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

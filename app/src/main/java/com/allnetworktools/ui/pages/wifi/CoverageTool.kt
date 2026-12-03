@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -380,10 +381,10 @@ private fun NetworkBar(sig: CoverageSignal) {
             com.allnetworktools.ui.components.Symbol(if (sig.mobile) Sym.CellBars3 else Sym.Wifi, size = 20.dp, filled = true, tint = Color.White)
         }
         Column(Modifier.weight(1f)) {
-            Text(sig.name, style = rf(15, 20, 600), color = Color.White, maxLines = 1)
+            Text(sig.name, style = rf(15, 20, 600), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 sig.detail,
-                style = rf(12, 16), color = Color.White.copy(alpha = 0.6f), maxLines = 1,
+                style = rf(12, 16), color = Color.White.copy(alpha = 0.6f), maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
         Column(horizontalAlignment = Alignment.End) {

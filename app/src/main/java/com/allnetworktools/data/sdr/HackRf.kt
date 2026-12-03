@@ -12,6 +12,7 @@ import android.hardware.usb.UsbEndpoint
 import android.hardware.usb.UsbInterface
 import android.hardware.usb.UsbManager
 import android.hardware.usb.UsbRequest
+import androidx.core.content.ContextCompat
 import java.nio.ByteBuffer
 import java.util.concurrent.TimeoutException
 import kotlin.coroutines.resume
@@ -280,7 +281,7 @@ open class SdrRepository(private val context: Context) {
             addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED)
             addAction(UsbManager.ACTION_USB_DEVICE_DETACHED)
         }
-        context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         // Attach broadcasts are not guaranteed on every Android build: poll as a fallback.
         val poll = launch { while (true) { trySend(find()); delay(2000) } }
         awaitClose {
@@ -302,7 +303,7 @@ open class SdrRepository(private val context: Context) {
                 if (cont.isActive) cont.resume(i.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false))
             }
         }
-        context.registerReceiver(receiver, IntentFilter(action), Context.RECEIVER_NOT_EXPORTED)
+        ContextCompat.registerReceiver(context, receiver, IntentFilter(action), ContextCompat.RECEIVER_NOT_EXPORTED)
         val pi = PendingIntent.getBroadcast(context, 0, Intent(action).setPackage(context.packageName), PendingIntent.FLAG_MUTABLE)
         m.requestPermission(dev, pi)
         cont.invokeOnCancellation { runCatching { context.unregisterReceiver(receiver) } }

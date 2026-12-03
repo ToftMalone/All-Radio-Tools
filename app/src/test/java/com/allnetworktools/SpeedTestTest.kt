@@ -16,6 +16,11 @@ import java.io.IOException
 import java.util.Collections
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -57,7 +62,11 @@ class SpeedTestTest {
      * A server [pingMs] away on a line of [downMbps] / [upMbps] shared by every connection: requests move their bytes in
      * 10 ms steps, counted live, and stop when their lane is aborted.
      */
-    private class FakeLine(val pingMs: Double, val downMbps: Double, val upMbps: Double, val answers: Boolean = true) : SpeedTransport {
+    private class FakeLine(
+        val pingMs: Double, val downMbps: Double, val upMbps: Double, val answers: Boolean = true,
+        /** Answers pings, but refuses every transfer with this HTTP status. */
+        val refuse: Int? = null,
+    ) : SpeedTransport {
         val requests = Collections.synchronizedList(mutableListOf<String>())
         val lanes = Collections.synchronizedSet(mutableSetOf<Int>())
         val closed = AtomicBoolean(false)
@@ -73,6 +82,7 @@ class SpeedTestTest {
             aborted -= lane
             Thread.sleep(pingMs.toLong())
             if (bytes == 0L) return SpeedRaw(pingMs, 0.0, 0, 0.0)
+            refuse?.let { throw com.allnetworktools.data.net.SpeedHttpException(it) }
             busy += lane
             try {
                 var left = bytes
@@ -133,6 +143,33 @@ class SpeedTestTest {
         assertTrue(s.downSamples.size in 10..20)
         assertTrue(s.downLoadedPoints.isNotEmpty())
         assertTrue(s.scores!!.isNotEmpty())
+        assertTrue(line.closed.get())
+    }
+
+    /** Cancelling while the servers are being pinged stops the test: no "no server answered" error, every connection closed. */
+    @Test fun cancelWhilePickingAServer() = runBlocking {
+        val lines = List(3) { FakeLine(1500.0, 100.0, 50.0) }
+        var failure: Throwable? = null
+        val job = launch(Dispatchers.Default) {
+            try {
+                SpeedEngine({ lines.indices.map { server("s$it") } }, { lines[it.name.drop(1).toInt()] }, transferMs = 300).run { }
+            } catch (e: Throwable) {
+                failure = e
+                throw e
+            }
+        }
+        delay(200)
+        job.cancelAndJoin()
+        assertTrue("$failure", failure is CancellationException)
+        assertTrue(lines.all { it.closed.get() })
+    }
+
+    /** A server that refuses the transfers (an HTTP error) is asked once per connection, not hammered for 10 s. */
+    @Test fun refusingServerIsNotHammered() = runBlocking {
+        val line = FakeLine(5.0, 100.0, 50.0, refuse = 403)
+        val e = runCatching { SpeedEngine({ listOf(server("only")) }, { line }, transferMs = 1000).run { } }.exceptionOrNull()
+        assertTrue("$e", e is IOException)
+        assertEquals(6, line.requests.count { it == "d25000000" })
         assertTrue(line.closed.get())
     }
 

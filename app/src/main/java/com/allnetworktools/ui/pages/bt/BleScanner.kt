@@ -259,7 +259,7 @@ private fun BleItem(d: BleDevice, index: Int, count: Int, onClick: () -> Unit) {
         }
         Column(Modifier.width(56.dp), horizontalAlignment = Alignment.End) {
             Text(fmt(d.rssi), style = gs(18, 22, 500, tnum = true))
-            Text(distanceLabel(d.distanceM), style = rf(11, 14, tnum = true), color = cs.onSurfaceVariant, maxLines = 1)
+            Text(distanceLabel(d.distanceM), style = rf(11, 14, tnum = true), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             LevelBar(((d.rssi + 100) / 60f).coerceAtLeast(0.05f), roles.accent, Modifier.padding(top = 4.dp), height = 4.dp)
         }
     }

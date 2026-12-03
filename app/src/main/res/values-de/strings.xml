@@ -767,7 +767,6 @@
     <string name="mobile_network">"Mobilfunknetz"</string>
     <string name="cells">"Zellen"</string>
     <string name="sky">"Himmel"</string>
-    <string name="spectrum">"Spektrum"</string>
     <string name="wi_fi_scanner">"WLAN-Scanner"</string>
     <string name="lan_devices">"LAN-Geräte"</string>
     <string name="lan_device">"LAN-Gerät"</string>
@@ -923,13 +922,11 @@
     <string name="android_needs_the_nearby_devices_permission">"Android braucht die Berechtigung „Geräte in der Nähe“, um nach Wi-Fi-Direct-Geräten zu suchen."</string>
     <string name="android_needs_the_location_permission_to">"Android braucht die Standortberechtigung, um nach Wi-Fi-Direct-Geräten zu suchen."</string>
     <string name="active_network">"Aktives Netzwerk"</string>
-    <string name="this_tool_arrives_in_the_next">"Dieses Werkzeug kommt in der nächsten Version der App."</string>
     <string name="analysis">"Analyse"</string>
     <string name="the_signal_room_by_room">"Das Signal Raum für Raum"</string>
     <string name="local_network">"Lokales Netzwerk"</string>
     <string name="host_discovery">"Geräteerkennung"</string>
     <string name="tcp_common_ports">"TCP, gängige Ports"</string>
-    <string name="discovery">"Erkennung"</string>
     <string name="devices_connected_directly">"Direkt verbundene Geräte"</string>
     <string name="latency_jitter_loss">"Latenz, Jitter, Verlust"</string>
     <string name="hops_to_the_host">"Hops bis zum Host"</string>
@@ -1343,7 +1340,6 @@
     <string name="elevation">"Elevation"</string>
     <string name="usb_access_to_the_hackrf_refused">"USB-Zugriff auf das Funkgerät verweigert"</string>
     <string name="could_not_open_the_hackrf">"Funkgerät konnte nicht geöffnet werden"</string>
-    <string name="the_hackrf_did_not_accept_the">"Das Funkgerät hat die Konfiguration nicht angenommen"</string>
     <string name="aircraftground">"Flugzeug→Boden"</string>
     <string name="groundaircraft">"Boden→Flugzeug"</string>
     <string name="n_131_525_131_725_131_825">"%1$s %2$s · 131,525 / 131,725 / 131,825 MHz"</string>
@@ -1518,8 +1514,6 @@
     <string name="radiosondes_csv">"radiosonden-%1$s.csv"</string>
     <string name="rs41_m10_and_m20_mhz">"RS41, M10 und M20 · %1$s MHz"</string>
     <string name="received_3">"%1$s %2$s empfangen"</string>
-    <string name="settings_2">"Einstellungen"</string>
-    <string name="amp">" · Verst."</string>
     <string name="the_frequency_applies_at_the_next">"Die Frequenz gilt beim nächsten Start. Finde Sonden mit dem Spektrumanalysator (Voreinstellung „Wettersonden“): "</string>
     <string name="a_line_that_comes_back_every">"eine Linie, die jede Sekunde zwischen 400 und 406 MHz wiederkehrt."</string>
     <string name="weather_stations_launch_balloons_twice_a">"Wetterdienste lassen zweimal täglich Ballone steigen (gegen 11:00 und 23:00 UTC). Météo-France nutzt vor allem "</string>
@@ -1536,7 +1530,6 @@
     <string name="wi_fi_2_4_ghz">"WLAN 2,4 GHz"</string>
     <string name="invalid_frequency_1_to_6000_mhz">"Ungültige Frequenz (1 bis 6000 MHz)"</string>
     <string name="frequency_refused_by_the_hackrf">"Frequenz vom Funkgerät abgelehnt"</string>
-    <string name="width_mhz_from_to_mhz">"Breite %1$s MHz · von %2$s bis %3$s MHz"</string>
     <string name="peak_mhz_dbfs">"Spitze %1$s MHz · %%.0f dBFS"</string>
     <string name="start_the_analysis">"Analyse starten"</string>
     <string name="centre_frequency_mhz">"Mittenfrequenz (MHz)"</string>
@@ -1899,7 +1892,6 @@
     <string name="luxembourg">"Luxemburg"</string>
     <string name="ukraine">"Ukraine"</string>
     <string name="bahamas">"Bahamas"</string>
-    <string name="satellite">"Satellit"</string>
     <string name="signal">"Signal"</string>
     <string name="notifications">"Benachrichtigungen"</string>
     <string name="constellations">"Konstellationen"</string>
@@ -2321,7 +2313,6 @@
     <string name="cubesat_needs_location">"Schalten Sie den Standort ein, um die Überflüge zu sehen und der Doppler-Verschiebung zu folgen."</string>
     <string name="cubesat_no_elements">"Dieser Satellit steht nicht in der Amateurliste von CelesTrak: keine Überflüge und kein Doppler."</string>
     <string name="cubesat_how_it_works">"Viele Amateurfunksatelliten und die ISS senden AX.25-Telemetrie auf 2 m und 70 cm: AFSK mit 1200 Baud (wie APRS) oder G3RUH mit 9600 Baud. Die App stimmt auf den Satelliten ab, folgt seiner Doppler-Verschiebung (bis ±10 kHz auf 70 cm) aus Bahn und Ihrem Standort und listet die Rahmen mit gültiger Prüfsumme. Ein Satellit ist nur während eines Überflugs zu hören, jeweils einige Minuten; für die ISS genügt eine Vertikalantenne, für kleine Satelliten hilft eine bessere. Nur Empfang."</string>
-    <string name="nfc_featured_short">"Lesen"</string>
     <string name="nfc_reader">"Tag-Leser"</string>
     <string name="nfc_reader_sub">"Chip, Speicher, Inhalt und Identität jedes Tags oder jeder Karte"</string>
     <string name="nfc_home_description">"Tags und Karten: lesen, beschreiben, kopieren, Bankkarten und Antennentest."</string>
@@ -2488,7 +2479,6 @@
     <string name="wardriving_settings">"Wardriving-Einstellungen"</string>
     <string name="wardriving_subtitle">"Unterwegs erfasstes WLAN und Bluetooth, für WiGLE.net"</string>
     <string name="wardriving_recording">"Aufzeichnung"</string>
-    <string name="wardriving_hint">"WLAN oder Bluetooth gedrückt halten, dann + zum Verbinden"</string>
     <string name="wardriving_notification">"%1$d neue WLAN · %2$d neue Bluetooth · %3$d in der Datenbank"</string>
     <string name="wardriving_waiting_gps">"Warte auf GPS"</string>
     <string name="wardriving_running">"Wardriving läuft"</string>
@@ -2540,7 +2530,6 @@
         <item quantity="one">"%1$d Beobachtung zu senden"</item>
         <item quantity="other">"%1$d Beobachtungen zu senden"</item>
     </plurals>
-    <string name="unknown_state_0x" formatted="false">"Unbekannter Zustand (0x%02X)"</string>
     <string name="drone_detector">"Drohnendetektor"</string>
     <string name="remote_id_subtitle">"Remote ID: Drohnen in der Nähe"</string>
     <string name="drone_detection_running">"Drohnenerkennung aktiv"</string>
@@ -2666,8 +2655,6 @@
     <string name="spectrum_and_waterfall">"Spektrum und Wasserfall"</string>
     <string name="spectrum_and_waterfall_range">"Spektrum und Wasserfall, %1$s bis %2$s"</string>
     <string name="spectrum_marker">"Marker %1$s MHz"</string>
-    <string name="spectrum_listen_here">"Hier anhören"</string>
-    <string name="spectrum_marker_clear">"Entfernen"</string>
     <string name="spectrum_marker_hint">"Tippen Sie auf das Spektrum, um einen Marker zu setzen."</string>
     <string name="sdr_converter">"Konverter"</string>
     <string name="sdr_converter_none">"Keiner"</string>
@@ -2688,7 +2675,7 @@
     <string name="tx_gain_label">"Sendeverstärkung"</string>
     <string name="tx_amp">"Verstärker +14 dB"</string>
     <string name="tx_rules_amateur">"Senden ist nur auf den Amateurfunkbändern möglich, mit Ihrem Rufzeichen und Ihrer Lizenz. Sie sind für Ihre Aussendungen verantwortlich: Halten Sie Bandplan und Leistungsgrenzen Ihres Landes ein und verwenden Sie eine passende Antenne oder einen Filter, da der HackRF auch Oberwellen aussendet."</string>
-    <string name="tx_rules_ism">"Auf diesem Band ist keine Lizenz nötig, aber seine Leistungs- und Sendezeitgrenzen gelten (in Europa 25 mW und 1 % oder 10 % der Zeit je nach Teilband). Der HackRF ist dafür nicht zertifiziert; Sie sind für Ihre Aussendungen verantwortlich."</string>
+    <string name="tx_rules_ism" formatted="false">"Auf diesem Band ist keine Lizenz nötig, aber seine Leistungs- und Sendezeitgrenzen gelten (in Europa 25 mW und 1 % oder 10 % der Zeit je nach Teilband). Der HackRF ist dafür nicht zertifiziert; Sie sind für Ihre Aussendungen verantwortlich."</string>
     <string name="tx_on_air">"● Auf Sendung"</string>
     <string name="aprs_tx_no_fix">"Noch keine Position: Standort einschalten."</string>
     <string name="aprs_beacon_title">"Ihre Bake"</string>
@@ -2702,7 +2689,6 @@
     <string name="aprs_beacon_off">"Aus"</string>
     <string name="aprs_beacon_every">"Alle %1$d min"</string>
     <string name="aprs_beacon_last">"Letzte Bake um %1$s"</string>
-    <string name="sdr_auto_now">"Automatisch: LNA %1$d dB · VGA %2$d dB"</string>
     <string name="tx_licence_title">"Amateurfunklizenz"</string>
     <string name="tx_licence_confirm">"Bestätigen"</string>
     <string name="tx_callsign_line">"Rufzeichen: %1$s"</string>
@@ -2792,7 +2778,7 @@
     <string name="zwave_node">"Knoten %1$d"</string>
     <string name="zwave_sent_received">"%1$d gesendet, %2$d empfangen"</string>
     <string name="zwave_encrypted_n">"%1$d verschlüsselt"</string>
-    <string name="zwave_how_it_works">"Z-Wave verbindet Schalter, Sensoren, Schlösser und Thermostate in Europa auf 868 MHz mit ihrem Controller: R1 (9,6 kbit/s) auf 868,42 MHz, R2 (40 kbit/s) auf 868,40 MHz und R3 (100 kbit/s) auf 869,85 MHz, alle gleichzeitig gehört. Jeder Frame zeigt im Klartext sein Netz (Home-ID), Quell- und Zielknoten und, sofern er nicht mit S0 oder S2 verschlüsselt ist, Befehlsklasse und Befehl (einschalten, Batterie 85 %, Temperatur 21,5 °C…). Verschlüsselte Frames werden gezählt, nie geöffnet. Nur Empfang."</string>
+    <string name="zwave_how_it_works" formatted="false">"Z-Wave verbindet Schalter, Sensoren, Schlösser und Thermostate in Europa auf 868 MHz mit ihrem Controller: R1 (9,6 kbit/s) auf 868,42 MHz, R2 (40 kbit/s) auf 868,40 MHz und R3 (100 kbit/s) auf 869,85 MHz, alle gleichzeitig gehört. Jeder Frame zeigt im Klartext sein Netz (Home-ID), Quell- und Zielknoten und, sofern er nicht mit S0 oder S2 verschlüsselt ist, Befehlsklasse und Befehl (einschalten, Batterie 85 %, Temperatur 21,5 °C…). Verschlüsselte Frames werden gezählt, nie geöffnet. Nur Empfang."</string>
     <string name="sstv_subtitle">"Slow-Scan-TV-Bilder, ISS auf 145,800 MHz"</string>
     <string name="sstv_waiting">"Warte auf ein Bild"</string>
     <string name="sstv_progress">"Zeile %1$d von %2$d"</string>
@@ -3438,10 +3424,6 @@ Eine Flut ist ein Strom gefälschter Kopplungs-Frames, der auf jedem Telefon in 
         <item quantity="one">"%1$d Durchlauf"</item>
         <item quantity="other">"%1$d Durchläufe"</item>
     </plurals>
-    <plurals name="p_report_issues">
-        <item quantity="one">"%1$d Punkt zu prüfen"</item>
-        <item quantity="other">"%1$d Punkte zu prüfen"</item>
-    </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d Fahrt übrig"</item>
         <item quantity="other">"%1$d Fahrten übrig"</item>
@@ -3492,4 +3474,8 @@ Eine Flut ist ein Strom gefälschter Kopplungs-Frames, der auf jedem Telefon in 
     <string name="speed_server_auto">"Wird beim Teststart gewählt"</string>
     <string name="speed_privacy_auto">"Der Test läuft auf dem schnellsten der nächsten Speedtest.net-Server (Ookla): Ihre IP-Adresse wird mit Ookla und dem Betreiber dieses Servers geteilt."</string>
     <string name="speed_data_note">"Hinweis: Die Leitung läuft etwa 20 Sekunden mit voller Geschwindigkeit; auf einer schnellen Verbindung kann ein Test mehrere hundert MB verbrauchen."</string>
+    <string name="label_standard">"Standard"</string>
+    <string name="label_source">"Quelle"</string>
+    <string name="label_flags">"Flags"</string>
+    <string name="label_observations">"Beobachtungen"</string>
 </resources>

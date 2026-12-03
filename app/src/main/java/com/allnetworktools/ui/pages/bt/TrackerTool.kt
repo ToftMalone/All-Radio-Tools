@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.allnetworktools.data.BleDevice
 import com.allnetworktools.data.ringDevice
@@ -273,7 +274,7 @@ private fun PickDevice(nearby: List<BleDevice>, onFollow: (BleDevice) -> Unit) {
             ) {
                 LeadingIcon(d.icon, acc.container, acc.onContainer, 40.dp, CircleShape, 22.dp)
                 Column(Modifier.weight(1f)) {
-                    Text(d.displayName, style = rf(15, 20, 600), maxLines = 1)
+                    Text(d.displayName, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text("${d.rssi} dBm · ≈ ${fmt(rssiToMeters(d.rssi.toFloat()), 1)} m", style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
                 }
                 PillButton(S(R.string.follow), { onFollow(d) }, height = 36.dp, bg = acc.accent, fg = acc.onAccent)
@@ -303,7 +304,7 @@ private fun HotColdCard(c: TrackerController) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Symbol(d?.icon ?: Sym.Bluetooth, size = 22.dp, filled = true, tint = fg)
-            Text(d?.displayName ?: "", Modifier.weight(1f), style = rf(16, 22, 600), color = fg, maxLines = 1)
+            Text(d?.displayName ?: "", Modifier.weight(1f), style = rf(16, 22, 600), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val (icon, text) = when (c.trend) {
                 1 -> Sym.TrendingUp to S(R.string.getting_closer)
                 -1 -> Sym.TrendingDown to S(R.string.moving_away)
@@ -314,7 +315,7 @@ private fun HotColdCard(c: TrackerController) {
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Symbol(icon, size = 16.dp, tint = core)
-                Text(text, style = rf(12, 16, 600), color = cs.onSurface, maxLines = 1)
+                Text(text, style = rf(12, 16, 600), color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Box(Modifier.padding(top = 12.dp).size(292.dp), contentAlignment = Alignment.Center) {
@@ -339,8 +340,8 @@ private fun HotColdCard(c: TrackerController) {
         Row(Modifier.padding(top = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("${fmt(c.rssi)} dBm" to S(R.string.filtered_rssi), "${fmt(TxAt1m)} dBm" to "Tx @ 1 m", "n = 2,2" to S(R.string.model)).forEach { (v, k) ->
                 Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(cs.surface).padding(horizontal = 12.dp, vertical = 10.dp)) {
-                    Text(v, style = gs(16, 22, 600, tnum = true), color = cs.onSurface, maxLines = 1)
-                    Text(k, style = rf(11, 14), color = cs.onSurfaceVariant, maxLines = 1)
+                    Text(v, style = gs(16, 22, 600, tnum = true), color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(k, style = rf(11, 14), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

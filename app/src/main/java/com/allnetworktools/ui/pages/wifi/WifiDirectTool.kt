@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.data.P2pPeer
@@ -108,10 +109,10 @@ private fun PeerRow(p: P2pPeer) {
             Symbol(cat?.icon ?: Sym.WifiTethering, size = 22.dp, filled = true, tint = AntTheme.accent.onContainer)
         }
         Column(Modifier.weight(1f)) {
-            Text(p.name, style = rf(15, 20, 600), maxLines = 1)
+            Text(p.name, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(cat?.label, p.address, if (p.groupOwner) S(R.string.group_owner) else null).joinToString(" · "),
-                style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 2,
+                style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
         }
         val n = AntTheme.net

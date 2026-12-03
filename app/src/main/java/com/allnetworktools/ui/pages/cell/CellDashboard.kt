@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
@@ -82,7 +83,7 @@ fun CellDashboard(vm: MainViewModel) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(s?.operator ?: S(R.string.carrier), style = gs(28, 34, 500), color = roles.onContainer, maxLines = 1)
+                        Text(s?.operator ?: S(R.string.carrier), style = gs(28, 34, 500), color = roles.onContainer, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         s?.simSlot?.let {
                             Box(Modifier.height(24.dp).clip(RoundedCornerShape(8.dp)).background(cs.surface).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
                                 Text("SIM $it", style = rf(12, 16, 600), color = cs.onSurface)
@@ -149,7 +150,7 @@ fun CellDashboard(vm: MainViewModel) {
                             contentAlignment = Alignment.Center,
                         ) { Text(sim.slot.toString(), style = rf(14, 20, 700), color = if (sim.isDefaultData) roles.onAccent else cs.onSurface) }
                         Column(Modifier.weight(1f)) {
-                            Text(sim.operator, style = rf(15, 20, 600), maxLines = 1)
+                            Text(sim.operator, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             val role = (sim.roles.ifEmpty { listOf(S(R.string.idle)) } + listOfNotNull(if (sim.embedded) "eSIM" else null)).joinToString(" · ")
                             Text(role, style = rf(12, 16), color = cs.onSurfaceVariant)
                         }

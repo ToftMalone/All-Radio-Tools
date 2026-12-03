@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.data.EvilTwin
@@ -158,7 +159,7 @@ private fun ReportCard(r: SsidReport, conn: WifiConnection?) {
     SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Column(Modifier.weight(1f)) {
-                Text(r.ssid, style = rf(16, 22, 600), maxLines = 1)
+                Text(r.ssid, style = rf(16, 22, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text("${r.aps.size} ${P(R.plurals.p_access_points, r.aps.size)}" + if (r.ssid == conn?.ssid) S(R.string.your_network_2) else "", style = rf(12, 16), color = cs.onSurfaceVariant)
             }
             TechChip(r.risk.label, riskColor(r.risk), if (r.risk == TwinRisk.High) cs.onError else Color.White)
@@ -186,7 +187,7 @@ private fun ReportCard(r: SsidReport, conn: WifiConnection?) {
                                 ap.security, "${ap.band.label} GHz · ch ${ap.channel}",
                                 if (EvilTwin.locallyAdministered(ap.bssid)) S(R.string.local_address) else null,
                             ).joinToString(" · "),
-                            style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1,
+                            style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                     }
                     Text("${ap.rssi} dBm", style = rf(13, 18, 600, tnum = true))

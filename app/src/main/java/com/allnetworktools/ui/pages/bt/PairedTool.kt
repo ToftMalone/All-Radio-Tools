@@ -24,6 +24,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.allnetworktools.data.BondedDevice
 import com.allnetworktools.ui.LocalActions
@@ -83,7 +84,7 @@ fun PairedTool(device: BondedDevice?, rssi: Int?, onForget: () -> Boolean, onExp
                     if (device.connected) acc.onAccent else cs.onSurfaceVariant, 48.dp,
                     spinMs = if (device.connected) 30_000 else 0,
                 )
-                Text(device.name, Modifier.padding(top = 16.dp), style = gs(26, 32, 500), textAlign = TextAlign.Center, maxLines = 2)
+                Text(device.name, Modifier.padding(top = 16.dp), style = gs(26, 32, 500), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
                     listOfNotNull(device.kind, rssi?.let { "${fmt(it)} dBm" }).joinToString(" · "),
                     Modifier.padding(top = 2.dp), style = rf(13, 18),
@@ -143,9 +144,9 @@ fun PairedTool(device: BondedDevice?, rssi: Int?, onForget: () -> Boolean, onExp
         }
         InfoList(S(R.string.information_2)) {
             InfoRow(S(R.string.address), device.address) { actions.copy(S(R.string.address), device.address) }
-            InfoRow("Type", device.transport)
+            InfoRow(S(R.string.type), device.transport)
             InfoRow(S(R.string.category), device.kind)
-            InfoRow("Signal", rssi?.let { "${fmt(it)} dBm" } ?: S(R.string.not_advertised_2))
+            InfoRow(S(R.string.signal), rssi?.let { "${fmt(it)} dBm" } ?: S(R.string.not_advertised_2))
         }
         if (device.transport != "Classique (BR/EDR)") {
             PillButton(S(R.string.explore_gatt_services), onExplore, Modifier.fillMaxWidth(), icon = Sym.AccountTree, height = 48.dp, outlined = true, bg = acc.accent)

@@ -191,7 +191,7 @@ private fun TagLine(s: TagScan, shape: androidx.compose.ui.graphics.Shape, onCli
         }
         Column(Modifier.weight(1f)) {
             Text(s.chip.name, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(s.uidHex.ifEmpty { "—" }, style = mono(12, 17), color = cs.onSurfaceVariant, maxLines = 1)
+            Text(s.uidHex.ifEmpty { "—" }, style = mono(12, 17), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         s.ndef?.contents?.firstOrNull()?.let { Symbol(contentIcon(it), size = 18.dp, tint = cs.onSurfaceVariant) }
     }
@@ -217,7 +217,7 @@ fun NfcReadTool(vm: MainViewModel) {
                     Symbol(familyIcon(s.chip.family), size = 28.dp, tint = AntTheme.accent.onAccent)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(s.chip.name, style = gs(24, 30, 500), maxLines = 2)
+                    Text(s.chip.name, style = gs(24, 30, 500), maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(s.manufacturer ?: S(R.string.nfc_maker_unknown), style = rf(14, 20))
                 }
             }
@@ -545,7 +545,7 @@ private fun CardFace(card: EmvCard) {
             .padding(22.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(card.label ?: card.scheme, Modifier.weight(1f), style = rf(16, 22, 600), color = Color.White, maxLines = 1)
+            Text(card.label ?: card.scheme, Modifier.weight(1f), style = rf(16, 22, 600), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Symbol(Sym.Contactless, size = 28.dp, tint = Color.White)
         }
         Spacer(Modifier.weight(1f))
@@ -753,7 +753,7 @@ private fun DumpLine(address: Int, bytes: ByteArray?, note: DumpNote?) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("%03d".format(address), Modifier.width(34.dp), style = mono(11, 16), color = cs.onSurfaceVariant)
         Text(bytes?.let { NfcChips.hex(it, " ") } ?: "?? ".repeat(4).trim(), Modifier.weight(1f), style = mono(11, 16), color = if (bytes == null) cs.onSurfaceVariant else cs.onSurface)
-        if (noteText != null) Text(noteText, style = rf(10, 14, 600), color = AntTheme.accent.accent, maxLines = 1)
+        if (noteText != null) Text(noteText, style = rf(10, 14, 600), color = AntTheme.accent.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

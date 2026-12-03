@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.allnetworktools.data.BleDevice
 import com.allnetworktools.data.Battery
@@ -92,7 +93,7 @@ private fun BeaconCard(d: BleDevice, b: Beacon, onUrl: (String) -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             LeadingIcon(if (b.kind == com.allnetworktools.data.BeaconKind.EddystoneUrl) Sym.Link else Sym.Sensors, acc.container, acc.onContainer, 44.dp, RoundedCornerShape(14.dp), 24.dp)
             Column(Modifier.weight(1f)) {
-                Text(b.kind.label + (b.maker?.let { " · $it" } ?: ""), style = rf(16, 22, 600), maxLines = 1)
+                Text(b.kind.label + (b.maker?.let { " · $it" } ?: ""), style = rf(16, 22, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     "${d.rssi} dBm" + (b.distanceM(d.rssi)?.let { " · ≈ ${if (it < 10) fmt(it, 1) else fmt(it)} m" } ?: ""),
                     style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
@@ -167,7 +168,7 @@ private fun EarbudsCard(d: BleDevice, e: EarbudsStatus) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             LeadingIcon(Sym.Headphones, acc.container, acc.onContainer, 44.dp, RoundedCornerShape(14.dp), 24.dp)
             Column(Modifier.weight(1f)) {
-                Text(e.model, style = rf(16, 22, 600), maxLines = 1)
+                Text(e.model, style = rf(16, 22, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text("${d.rssi} dBm", style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
             }
         }
