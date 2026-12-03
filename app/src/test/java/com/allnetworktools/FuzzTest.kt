@@ -83,6 +83,9 @@ class FuzzTest {
             probe("TrackerDetect.classify", { raw }) { TrackerDetect.classify(a, "C4:7C:8D:1E:2B:3F") }
             probe("Glasses.match", { raw }) { Glasses.match(BleDevice("C4:7C:8D:1E:2B:3F", name, -60, null, BleKind.Unknown, null, true, 0L, raw = raw)) }
             probe("RemoteId.ble", { raw }) { a.forEach { RemoteId.parseServiceData(it.data); RemoteId.parseMessage(it.data) } }
+            probe("BleSensors.parse", { raw }) { com.allnetworktools.data.BleSensors.parse(a, name) }
+            probe("Auracast.parse", { raw }) { com.allnetworktools.data.Auracast.parse(a) }
+            probe("Skimmers.assess", { raw }) { com.allnetworktools.data.Skimmers.assess(name, "98:D3:32:11:22:33", if (rnd.nextBoolean()) rnd.nextInt(1 shl 24) else null, rnd.nextBoolean()) }
         }
         report()
     }
@@ -127,6 +130,24 @@ class FuzzTest {
             probe("Tle.parseAll", h) { com.allnetworktools.data.orbit.Tle.parseAll(String(b, Charsets.ISO_8859_1)) }
             probe("Horus.parse", h) { Horus.parse(b) }
             probe("Acars.parse", h) { Acars.parse(b, b.size, 131.725, 0L) }
+        }
+        report()
+    }
+
+    /** A transit card answers what it likes: any records, any lengths, into the Calypso and Intercode decoder. */
+    @Test fun transitCards() {
+        repeat(100_000) {
+            fun rec() = bytes(if (rnd.nextInt(4) == 0) 6 else 29)
+            val env = rec()
+            // Half of them claim to be Intercode (the network's country code 250), so the deep branches are reached.
+            if (env.size >= 5 && rnd.nextBoolean()) { env[1] = (env[1].toInt() and 0xF8 or 0x02).toByte(); env[2] = 0x50 }
+            val h = { hex(env) }
+            probe("Calypso.decode", h) {
+                com.allnetworktools.data.nfc.Calypso.decode(
+                    env, rec().takeIf { rnd.nextBoolean() }, rec().takeIf { rnd.nextBoolean() }, List(rnd.nextInt(5)) { rec().takeIf { rnd.nextInt(4) != 0 } },
+                    List(rnd.nextInt(4)) { rec() }, List(rnd.nextInt(3)) { rec() }, rec().takeIf { rnd.nextBoolean() }, List(rnd.nextInt(5)) { rec().takeIf { rnd.nextBoolean() } },
+                )
+            }
         }
         report()
     }

@@ -181,7 +181,8 @@ class SkimmerController(private val context: Context) {
             addAction(BluetoothAdapter.ACTION_DISCOVERY_STARTED)
             addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED)
         }
-        if (Build.VERSION.SDK_INT >= 33) context.registerReceiver(r, filter, Context.RECEIVER_EXPORTED) else context.registerReceiver(r, filter)
+        // Not exported: the system's Bluetooth broadcasts still come in, while another app cannot send fake devices.
+        androidx.core.content.ContextCompat.registerReceiver(context, r, filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
         runCatching { adapter?.startDiscovery() }
     }
 
