@@ -509,21 +509,22 @@ class ScreenshotTest {
         vm.tools.skyMask.version++
     }
     @Test fun speedEmpty() = shot("71_speed_empty", nav = tool(Tool.Speed)) { vm ->
-        vm.tools.speed.client = SpeedFake.client; vm.tools.speed.servers = listOf(SpeedFake.server); vm.tools.speed.server = SpeedFake.server
+        vm.tools.speed.client = SpeedFake.client
     }
-    @Test fun speedOokla() = shot("71b_speed_ookla", nav = tool(Tool.Speed)) { vm ->
+    /** Mid-download: the live speed, the server picked, the progress. */
+    @Test fun speedRunning() = shot("71b_speed_running", nav = tool(Tool.Speed)) { vm ->
         val c = vm.tools.speed
         c.client = SpeedFake.client
-        c.servers = com.allnetworktools.data.net.SpeedServers.parse(
-            """[{"lat":"48.8742","lon":"2.3470","name":"Paris","country":"France","sponsor":"KEYYO","host":"perf.keyyo.net:8080"},
-               {"lat":"48.85","lon":"2.35","name":"Paris","country":"France","sponsor":"Orange","host":"speedtest.orange.example:8080"},
-               {"lat":"45.76","lon":"4.83","name":"Lyon","country":"France","sponsor":"Free SAS","host":"lyon.free.example:8080"}]""",
+        val f = SpeedFake.finished()
+        c.snap = f.copy(
+            stage = com.allnetworktools.data.net.SpeedStage.Download, progress = 0.38f, scores = null,
+            downSamples = f.downSamples.take(60), download = 812e6, upload = null, upSamples = emptyList(), upLoadedPoints = emptyList(),
         )
-        c.server = c.servers[1]
+        c.phase = Phase.Running
     }
     @Test fun speedResults() = shot("72_speed_results", nav = tool(Tool.Speed)) { vm ->
         val c = vm.tools.speed
-        c.client = SpeedFake.client; c.servers = listOf(SpeedFake.server); c.server = SpeedFake.server; c.testedOn = SpeedFake.server
+        c.client = SpeedFake.client
         c.snap = SpeedFake.finished()
         c.measuredAt = 1_792_485_000_000
         c.phase = Phase.Results

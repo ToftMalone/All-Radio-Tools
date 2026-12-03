@@ -2,7 +2,6 @@ package com.allnetworktools.ui.pages.wifi
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,18 +35,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.allnetworktools.data.Country
 import com.allnetworktools.data.WorldMap
-import com.allnetworktools.data.net.CfBucketView
-import com.allnetworktools.data.net.CfCsv
-import com.allnetworktools.data.net.CfConfig
-import com.allnetworktools.data.net.CfEngine
-import com.allnetworktools.data.net.CfExperience
-import com.allnetworktools.data.net.CfHttp
-import com.allnetworktools.data.net.CfMath
+import com.allnetworktools.data.net.NoSpeedServerException
 import com.allnetworktools.data.net.SpeedClient
+import com.allnetworktools.data.net.SpeedCsv
+import com.allnetworktools.data.net.SpeedEngine
+import com.allnetworktools.data.net.SpeedExperience
+import com.allnetworktools.data.net.SpeedHttp
+import com.allnetworktools.data.net.SpeedMath
+import com.allnetworktools.data.net.SpeedSample
 import com.allnetworktools.data.net.SpeedServer
 import com.allnetworktools.data.net.SpeedServers
-import com.allnetworktools.data.net.CfSnapshot
-import com.allnetworktools.data.net.CfStep
+import com.allnetworktools.data.net.SpeedSnapshot
+import com.allnetworktools.data.net.SpeedStage
 import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.InfoList
 import com.allnetworktools.ui.components.InfoRow
@@ -73,7 +72,6 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.cos
-import kotlin.math.log10
 import kotlin.math.sin
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -86,80 +84,40 @@ fun mbps(v: Float) = if (v >= 100) fmt(v) else fmt(v, 1)
 
 private fun mbpsOf(bps: Double?) = bps?.let { mbps((it / 1e6).toFloat()) } ?: "—"
 private fun msOf(v: Double?) = v?.let { if (it >= 100) fmt(it.toFloat()) else fmt(it.toFloat(), 1) } ?: "—"
-private fun pctOf(v: Double?) = v?.let { if (it == 0.0) "0" else fmt((it * 100).toFloat(), 1) } ?: "—"
-
-/** 100 ko, 1 Mo, 250 Mo: the transfer sizes the way the site labels them, in French units. */
-fun sizeLabel(bytes: Long) = if (bytes >= 1_000_000) S(R.string.mb, bytes / 1_000_000) else S(R.string.kb, bytes / 1_000)
 
 val levelNames = listOf(S(R.string.bad), S(R.string.poor), S(R.string.fair), S(R.string.good), S(R.string.excellent))
 
 class SpeedController(private val scope: CoroutineScope) {
     var phase by mutableStateOf(Phase.Idle)
-    var paused by mutableStateOf(false)
-    var snap by mutableStateOf(CfSnapshot.Empty)
-    /** Where Speedtest.net places the phone. */
+    var snap by mutableStateOf(SpeedSnapshot.Empty)
+    /** Where Speedtest.net places the phone; fetched when the page opens, kept while the app runs only. */
     var client by mutableStateOf<SpeedClient?>(null)
     var measuredAt by mutableLongStateOf(0L)
-    /** Speedtest.net's nearest servers, and the one picked (the nearest until another is tapped); kept while the app runs only. */
-    var servers by mutableStateOf<List<SpeedServer>>(emptyList())
-    var server by mutableStateOf<SpeedServer?>(null)
-    /** The server the results on screen came from. */
-    var testedOn by mutableStateOf<SpeedServer?>(null)
-    var listing by mutableStateOf(false)
-    var listFailed by mutableStateOf(false)
-    private var engine: CfEngine? = null
-    private var http: CfHttp? = null
+    /** No server answered, rather than a connection lost mid-test. */
+    var noServer by mutableStateOf(false)
     private var job: Job? = null
 
-    /** Fetches the server list and the phone's details the first time the page opens, or again after a failure. */
     fun load() {
         if (client == null) scope.launch { client = SpeedServers.client() }
-        if (servers.isNotEmpty() || listing) return
-        listing = true
-        listFailed = false
-        scope.launch {
-            val l = runCatching { SpeedServers.nearest() }.getOrNull().orEmpty()
-            servers = l
-            if (server == null) server = l.firstOrNull()
-            listFailed = l.isEmpty()
-            listing = false
-        }
     }
 
+    /** Picks the fastest of Speedtest.net's nearest servers, then measures latency, download and upload at full speed. */
     fun start() {
         job?.cancel()
-        http?.close()
-        val sv = server ?: return load()
-        testedOn = sv
-        val h = CfHttp(sv).also { http = it }
-        // Big final files only off metered networks (mobile data, metered Wi-Fi).
-        val metered = runCatching {
-            com.allnetworktools.util.Res.context?.getSystemService(android.net.ConnectivityManager::class.java)?.isActiveNetworkMetered
-        }.getOrNull() ?: true
-        engine = CfEngine(h, bigFiles = !metered)
-        snap = CfSnapshot.Empty
+        snap = SpeedSnapshot.Empty
         measuredAt = 0L
-        resume()
-    }
-
-    fun pause() {
-        job?.cancel()
-        paused = true
-    }
-
-    fun resume() {
-        val e = engine ?: return
-        paused = false
+        noServer = false
         phase = Phase.Running
+        load()
         job = scope.launch {
             try {
-                e.run { snap = it }
+                SpeedEngine({ SpeedServers.nearest() }, ::SpeedHttp).run { snap = it }
                 measuredAt = System.currentTimeMillis()
                 phase = Phase.Results
-                http?.close()
             } catch (c: CancellationException) {
                 throw c
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                noServer = e is NoSpeedServerException || snap.server == null
                 phase = Phase.Error
             }
         }
@@ -167,15 +125,11 @@ class SpeedController(private val scope: CoroutineScope) {
 
     fun cancel() {
         job?.cancel()
-        http?.close()
-        engine = null
-        paused = false
         phase = Phase.Idle
-        snap = CfSnapshot.Empty
+        snap = SpeedSnapshot.Empty
     }
 
-    /** The site's CSV export, byte for byte the same columns. */
-    fun csv(): String = CfCsv.format(snap)
+    fun csv(): String = SpeedCsv.format(snap)
 }
 
 @Composable
@@ -198,18 +152,15 @@ fun SpeedTool(c: SpeedController, networkLabel: String, networkIcon: String) {
         if (c.phase == Phase.Error) {
             ToolError(
                 Sym.SignalDisconnected, S(R.string.test_interrupted),
-                S(R.string.speed_server_lost, c.testedOn?.label ?: "Speedtest.net"),
+                if (c.noServer) S(R.string.speed_no_server) else S(R.string.speed_server_lost, s.server?.label ?: "Speedtest.net"),
                 S(R.string.retry),
-            ) { c.resume() }
+            ) { c.start() }
         }
-        if (c.phase != Phase.Running && !c.paused) ServerPicker(c)
         ProgressCard(c, start)
         AimCard(s)
-        ServerCard(c.client, (if (c.phase == Phase.Idle) c.server else c.testedOn) ?: c.server, networkLabel)
-        if (s.stepIndex >= 0) {
+        ServerCard(c.client, s.server, networkLabel)
+        if (s.latencyPoints.isNotEmpty()) {
             SectionTitle(S(R.string.measurements))
-            BandwidthMeasurements(S(R.string.download_measurements), S(R.string.download_test), s.downBuckets, AntTheme.accent.accent, s.download)
-            BandwidthMeasurements(S(R.string.upload_measurements), S(R.string.upload_test), s.upBuckets, AntTheme.net.galileo, s.upload)
             LatencyMeasurements(s)
         }
         if (c.phase == Phase.Results) {
@@ -222,13 +173,13 @@ fun SpeedTool(c: SpeedController, networkLabel: String, networkIcon: String) {
     }
 }
 
-/** Download and upload: the 90th percentile so far, and every request's speed over time with that percentile drawn across. */
+/** Download and upload: live while they run, then the result; the speed every 100 ms, with the result drawn across. */
 @Composable
-private fun SpeedCards(s: CfSnapshot) {
+private fun SpeedCards(s: SpeedSnapshot) {
     val down = AntTheme.accent.accent
     val up = AntTheme.net.galileo
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(Triple(S(R.string.download), Sym.Download, down) to (s.download to s.downPoints), Triple(S(R.string.upload), Sym.Upload, up) to (s.upload to s.upPoints))
+        listOf(Triple(S(R.string.download), Sym.Download, down) to (s.download to s.downSamples), Triple(S(R.string.upload), Sym.Upload, up) to (s.upload to s.upSamples))
             .forEach { (head, data) ->
                 val (label, icon, color) = head
                 val (bps, points) = data
@@ -241,36 +192,35 @@ private fun SpeedCards(s: CfSnapshot) {
                         Text(mbpsOf(bps), style = gs(36, 40, 500, -1f, tnum = true))
                         Text(S(R.string.mbps), Modifier.padding(bottom = 4.dp), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
                     }
-                    OverTime(points.mapNotNull { p -> p.bps?.let { p.atMs to it } }, bps, color, Modifier.fillMaxWidth().height(48.dp).padding(top = 8.dp))
+                    OverTime(points, bps, color, Modifier.fillMaxWidth().height(48.dp).padding(top = 8.dp))
                 }
             }
     }
 }
 
 @Composable
-private fun OverTime(points: List<Pair<Long, Double>>, p90: Double?, color: Color, modifier: Modifier) {
+private fun OverTime(points: List<SpeedSample>, p90: Double?, color: Color, modifier: Modifier) {
     val track = cs.outlineVariant
     Canvas(modifier) {
         drawLine(track, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
-        if (points.isEmpty()) return@Canvas
-        val t0 = points.minOf { it.first }
-        val t1 = maxOf(points.maxOf { it.first }, t0 + 1)
-        val top = maxOf(points.maxOf { it.second }, p90 ?: 0.0) * 1.1
-        val r = 2.5f.dp.toPx()
-        fun y(v: Double) = (size.height - r - (v / top) * (size.height - 2 * r)).toFloat()
-        points.forEach { (t, v) ->
-            val x = r + (t - t0).toFloat() / (t1 - t0) * (size.width - 2 * r)
-            drawCircle(color.copy(alpha = 0.55f), r, Offset(x, y(v)))
-        }
+        if (points.size < 2) return@Canvas
+        val t1 = maxOf(com.allnetworktools.data.net.SpeedConfig.TRANSFER_MS, points.last().atMs)
+        val top = maxOf(points.maxOf { it.bps }, p90 ?: 0.0) * 1.1
+        if (top <= 0) return@Canvas
+        fun xy(p: SpeedSample) = Offset(p.atMs.toFloat() / t1 * size.width, (size.height - (p.bps / top) * size.height).toFloat())
+        val path = Path()
+        points.forEachIndexed { i, p -> val o = xy(p); if (i == 0) path.moveTo(o.x, o.y) else path.lineTo(o.x, o.y) }
+        drawPath(path, color.copy(alpha = 0.7f), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
         if (p90 != null && p90 > 0) {
-            drawLine(color, Offset(0f, y(p90)), Offset(size.width, y(p90)), 1.5f.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
+            val y = (size.height - (p90 / top) * size.height).toFloat()
+            drawLine(color, Offset(0f, y), Offset(size.width, y), 1.5f.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)))
         }
     }
 }
 
 /** Latency and jitter idle, with their values under download and upload load. */
 @Composable
-private fun LatencyCards(s: CfSnapshot) {
+private fun LatencyCards(s: SpeedSnapshot) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         LoadedMetric(S(R.string.latency), Sym.NetworkPing, s.latency, s.downLoadedLatency, s.upLoadedLatency, Modifier.weight(1f))
         LoadedMetric(S(R.string.jitter), Sym.SwapVert, s.jitter, s.downLoadedJitter, s.upLoadedJitter, Modifier.weight(1f))
@@ -302,51 +252,34 @@ private fun LoadedMetric(label: String, icon: String, idle: Double?, down: Doubl
     }
 }
 
-private fun stepText(step: CfStep?, done: Int, s: CfSnapshot): String = when (step) {
-    is CfStep.Latency -> S(R.string.latency_requests, done, step.packets)
-    is CfStep.Transfer -> if (step.streams > 1) "${if (step.down) S(R.string.download) else S(R.string.upload)} ${sizeLabel(step.bytes)} · ${S(R.string.parallel_connections, step.streams)}"
-        else S(R.string.requests, if (step.down) S(R.string.download) else S(R.string.upload), sizeLabel(step.bytes), done, step.count)
-    null -> ""
-}
-
 @Composable
 private fun ProgressCard(c: SpeedController, start: () -> Unit) {
     val s = c.snap
-    val total = CfConfig.steps.size
-    if (c.phase == Phase.Running || c.paused || (c.phase == Phase.Error && s.stepIndex >= 0)) {
+    if (c.phase == Phase.Running) {
         SectionCard {
-            val step = s.step
-            val within = when (step) {
-                is CfStep.Latency -> s.stepDone.toFloat() / step.packets
-                is CfStep.Transfer -> s.stepDone.toFloat() / step.count
-                null -> 0f
-            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (c.paused) S(R.string.paused) else S(R.string.step_of, (s.stepIndex + 1).coerceIn(1, total), total),
+                    when (s.stage) {
+                        SpeedStage.Ping -> S(R.string.speed_stage_ping)
+                        SpeedStage.Download -> S(R.string.speed_stage_download)
+                        SpeedStage.Upload -> S(R.string.speed_stage_upload)
+                        else -> S(R.string.speed_stage_server)
+                    },
                     Modifier.weight(1f), style = rf(14, 20, 600), color = AntTheme.accent.accent,
                 )
-                Text(fmt(((s.stepIndex.coerceAtLeast(0) + within) / total * 100), 0) + " %", style = rf(13, 18, 600, tnum = true), color = cs.onSurfaceVariant)
+                Text(fmt(s.progress * 100, 0) + " %", style = rf(13, 18, 600, tnum = true), color = cs.onSurfaceVariant)
             }
-            Text(stepText(step, s.stepDone, s), Modifier.padding(top = 2.dp, bottom = 10.dp), style = rf(13, 18), color = cs.onSurfaceVariant)
-            LevelBar((s.stepIndex.coerceAtLeast(0) + within) / total, AntTheme.accent.accent)
+            s.server?.let { Text(listOfNotNull(it.label, it.country).joinToString(", "), Modifier.padding(top = 2.dp), style = rf(13, 18), color = cs.onSurfaceVariant) }
+            Box(Modifier.padding(top = 10.dp)) { LevelBar(s.progress, AntTheme.accent.accent) }
         }
     }
-    when {
-        c.phase == Phase.Running -> ToolButtons(
-            ToolButton("Pause", Sym.Pause, BtnKind.OutlineOnSurface) { c.pause() },
-            ToolButton(S(R.string.cancel), Sym.Close, BtnKind.OutlineOnSurface) { c.cancel() },
-        )
-        c.paused -> ToolButtons(
-            ToolButton(S(R.string.resume), Sym.PlayArrow, BtnKind.Fill) { c.resume() },
-            ToolButton(S(R.string.cancel), Sym.Close, BtnKind.OutlineOnSurface) { c.cancel() },
-        )
-        c.phase == Phase.Results -> ToolButtons(ToolButton(S(R.string.run_the_test_again), Sym.Refresh, BtnKind.Big, start))
-        c.phase == Phase.Idle -> {
+    when (c.phase) {
+        Phase.Running -> ToolButtons(ToolButton(S(R.string.cancel), Sym.Close, BtnKind.OutlineOnSurface) { c.cancel() })
+        Phase.Results -> ToolButtons(ToolButton(S(R.string.run_the_test_again), Sym.Refresh, BtnKind.Big, start))
+        Phase.Idle -> {
             ToolButtons(ToolButton(S(R.string.start_2), Sym.PlayArrow, BtnKind.Big, start))
             Text(
-                S(R.string.speed_privacy_ookla, c.server?.sponsor ?: c.server?.host ?: "Speedtest.net").trimEnd() + " " +
-                    S(R.string.note_a_speed_test_can_use),
+                S(R.string.speed_privacy_auto).trimEnd() + " " + S(R.string.speed_data_note),
                 Modifier.padding(horizontal = 4.dp), style = rf(12, 16), color = cs.onSurfaceVariant,
             )
         }
@@ -356,12 +289,12 @@ private fun ProgressCard(c: SpeedController, start: () -> Unit) {
 
 /** Network quality score: streaming, gaming and video calls, one to five stars as on the site. */
 @Composable
-private fun AimCard(s: CfSnapshot) {
+private fun AimCard(s: SpeedSnapshot) {
     InfoList(S(R.string.network_quality_score)) {
         listOf(
-            Triple(CfExperience.Streaming, S(R.string.video_streaming), Sym.Tv),
-            Triple(CfExperience.Gaming, S(R.string.online_gaming), Sym.Gamepad),
-            Triple(CfExperience.Rtc, S(R.string.video_calls), Sym.Videocam),
+            Triple(SpeedExperience.Streaming, S(R.string.video_streaming), Sym.Tv),
+            Triple(SpeedExperience.Gaming, S(R.string.online_gaming), Sym.Gamepad),
+            Triple(SpeedExperience.Rtc, S(R.string.video_calls), Sym.Videocam),
         ).forEach { (e, label, icon) ->
             val score = s.scores?.get(e)
             val bad = score?.level == 0
@@ -406,34 +339,6 @@ private fun Stars(filled: Int, color: Color) {
     }
 }
 
-/** The test server: Speedtest.net's (Ookla) ten nearest, nearest first; the nearest is picked until another is tapped. */
-@Composable
-private fun ServerPicker(c: SpeedController) {
-    InfoList(S(R.string.speed_server)) {
-        when {
-            c.listing -> Text(S(R.string.speed_server_finding_ookla), style = rf(13, 18), color = cs.onSurfaceVariant)
-            c.servers.isEmpty() ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(S(R.string.speed_server_list_failed), Modifier.weight(1f), style = rf(13, 18), color = cs.error)
-                    TextAction(S(R.string.retry), { c.load() })
-                }
-            else -> c.servers.forEach { sv ->
-                val picked = sv == c.server
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (picked) AntTheme.accent.container else Color.Transparent)
-                        .clickable { c.server = sv }.padding(horizontal = 10.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(sv.sponsor ?: sv.name, style = rf(14, 20, 600), color = if (picked) AntTheme.accent.onContainer else cs.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                        Text(listOfNotNull(sv.name.takeIf { it != sv.sponsor }, sv.country).joinToString(", "), style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                    }
-                }
-            }
-        }
-    }
-}
-
 /** Server location: the server the test runs against, and where Speedtest.net places the phone. */
 @Composable
 private fun ServerCard(client: SpeedClient?, server: SpeedServer?, networkLabel: String) {
@@ -443,7 +348,7 @@ private fun ServerCard(client: SpeedClient?, server: SpeedServer?, networkLabel:
     InfoList(S(R.string.server_location)) {
         val at = server?.lat?.let { la -> server.lon?.let { la to it } }
         if (at != null) MiniMap(countries, at, client?.lat?.let { la -> client.lon?.let { la to it } })
-        InfoRow(S(R.string.server), server?.let { listOfNotNull(it.label, it.country).joinToString(", ") } ?: "Speedtest.net")
+        InfoRow(S(R.string.server), server?.let { listOfNotNull(it.label, it.country).joinToString(", ") } ?: S(R.string.speed_server_auto))
         InfoRow(S(R.string.your_network_4), client?.isp ?: networkLabel)
         client?.ip?.let { ip -> InfoRow(S(R.string.your_ip_address), ip) { actions.copy(S(R.string.ip_address), ip) } }
         client?.country?.let { InfoRow(S(R.string.your_estimated_location), it) }
@@ -493,34 +398,6 @@ private fun MiniMap(countries: List<Country>, server: Pair<Double, Double>, clie
     }
 }
 
-/** Per transfer size: requests done, and a box plot (min, quartiles, max) of their speeds on a shared log scale. */
-@Composable
-private fun BandwidthMeasurements(title: String, test: String, buckets: List<CfBucketView>, color: Color, p90: Double?) {
-    if (buckets.isEmpty()) return
-    val all = buckets.flatMap { b -> b.timings.mapNotNull { it.bps } }.filter { it > 0 }
-    InfoList(title, trailing = { Text(S(R.string.n_90th_percentile_mbps, mbpsOf(p90)), style = rf(12, 16, 600, tnum = true), color = cs.onSurfaceVariant) }) {
-        val lo = all.minOrNull()?.let { log10(it) - 0.1 } ?: 0.0
-        val hi = all.maxOrNull()?.let { log10(it) + 0.1 } ?: 1.0
-        buckets.forEach { b ->
-            val v = b.timings.mapNotNull { it.bps }
-            androidx.compose.material3.HorizontalDivider(color = cs.outlineVariant, thickness = 1.dp)
-            Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("$test ${sizeLabel(b.bytes)}", Modifier.weight(1f), style = rf(13, 18, 600))
-                    Text("${b.timings.size}/${b.planned}", style = rf(12, 16, 600, tnum = true), color = cs.onSurfaceVariant)
-                }
-                if (v.isNotEmpty()) {
-                    BoxPlot(v.map(::log10), lo, hi, color, Modifier.padding(top = 6.dp).fillMaxWidth().height(18.dp))
-                    Text(
-                        S(R.string.min_median_max_mbps, mbpsOf(v.min()), mbpsOf(CfMath.percentile(v, 0.5)), mbpsOf(v.max())),
-                        Modifier.padding(top = 4.dp), style = rf(11, 14, tnum = true), color = cs.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-    }
-}
-
 @Composable
 private fun BoxPlot(values: List<Double>, lo: Double, hi: Double, color: Color, modifier: Modifier) {
     val track = cs.surfaceContainerHighest
@@ -529,9 +406,9 @@ private fun BoxPlot(values: List<Double>, lo: Double, hi: Double, color: Color, 
         fun x(v: Double) = ((v - lo) / span).toFloat().coerceIn(0f, 1f) * size.width
         val mid = size.height / 2
         drawLine(track, Offset(0f, mid), Offset(size.width, mid), 2.dp.toPx(), cap = StrokeCap.Round)
-        val q1 = x(CfMath.percentile(values, 0.25))
-        val q3 = x(CfMath.percentile(values, 0.75))
-        val med = x(CfMath.percentile(values, 0.5))
+        val q1 = x(SpeedMath.percentile(values, 0.25))
+        val q3 = x(SpeedMath.percentile(values, 0.75))
+        val med = x(SpeedMath.percentile(values, 0.5))
         drawLine(color, Offset(x(values.min()), mid), Offset(x(values.max()), mid), 2.dp.toPx(), cap = StrokeCap.Round)
         drawRoundRect(color.copy(alpha = 0.35f), Offset(q1, 0f), androidx.compose.ui.geometry.Size(maxOf(q3 - q1, 2f), size.height), androidx.compose.ui.geometry.CornerRadius(4.dp.toPx()))
         drawLine(color, Offset(med, 0f), Offset(med, size.height), 3.dp.toPx(), cap = StrokeCap.Round)
@@ -540,7 +417,7 @@ private fun BoxPlot(values: List<Double>, lo: Double, hi: Double, color: Color, 
 }
 
 @Composable
-private fun LatencyMeasurements(s: CfSnapshot) {
+private fun LatencyMeasurements(s: SpeedSnapshot) {
     val rows = listOf(S(R.string.idle_2) to s.latencyPoints, S(R.string.during_download) to s.downLoadedPoints, S(R.string.during_upload) to s.upLoadedPoints).filter { it.second.isNotEmpty() }
     if (rows.isEmpty()) return
     val all = rows.flatMap { it.second }
@@ -551,11 +428,11 @@ private fun LatencyMeasurements(s: CfSnapshot) {
             Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(label, Modifier.weight(1f), style = rf(13, 18, 600))
-                    Text(S(R.string.median_ms, msOf(CfMath.percentile(v, 0.5))), style = rf(12, 16, 600, tnum = true), color = cs.onSurfaceVariant)
+                    Text(S(R.string.median_ms, msOf(SpeedMath.percentile(v, 0.5))), style = rf(12, 16, 600, tnum = true), color = cs.onSurfaceVariant)
                 }
                 BoxPlot(v, 0.0, hi, AntTheme.accent.accent, Modifier.padding(top = 6.dp).fillMaxWidth().height(18.dp))
                 Text(
-                    S(R.string.measurements_min_max_ms_jitter_ms, v.size, msOf(v.min()), msOf(v.max()), msOf(CfMath.jitter(v))),
+                    S(R.string.measurements_min_max_ms_jitter_ms, v.size, msOf(v.min()), msOf(v.max()), msOf(SpeedMath.jitter(v))),
                     Modifier.padding(top = 4.dp), style = rf(11, 14, tnum = true), color = cs.onSurfaceVariant,
                 )
             }

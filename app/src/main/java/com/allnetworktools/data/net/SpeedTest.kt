@@ -4,10 +4,8 @@ import java.io.BufferedInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
-import java.net.HttpURLConnection
 import java.net.InetSocketAddress
 import java.net.Socket
-import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
@@ -17,240 +15,119 @@ import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
-import kotlinx.coroutines.withContext
-import org.json.JSONObject
+import kotlinx.coroutines.withTimeoutOrNull
 
 /*
- * The measuring engine is a port of Cloudflare's open-source one (@cloudflare/speedtest 1.14): its plan of latency,
- * download and upload rounds, its rules for stopping a direction early, its per-request timing and its results maths
- * (90th percentile bandwidth, median latency, jitter, loaded latency, AIM scores). It runs against Speedtest.net's
- * (Ookla) servers, over their HTTP interface: see [SpeedServer].
+ * A speed test run the way Speedtest.net's app runs one: the fastest of Ookla's nearest servers, its latency, then the
+ * line at full speed for a fixed time each way, over several connections at once from the first second. The speed is
+ * sampled every 100 ms; the result leaves out the slowest 30 % of the samples (the ramp up) and the fastest 10 %
+ * (bursts), and averages the rest, as Speedtest.net describes its own method.
  */
 
-sealed interface CfStep {
-    data class Latency(val packets: Int) : CfStep
-    /**
-     * [final]: a big transfer that runs even after the ladder stopped, so a fast line can show its full speed; skipped
-     * when big files are off (metered network) or when it would take more than [CfConfig.FINAL_MAX_SECONDS]. It is
-     * split over [streams] connections at once: one TCP connection alone tops out around 600 Mbit/s on a phone.
-     */
-    data class Transfer(
-        val down: Boolean,
-        val bytes: Long,
-        val count: Int,
-        val bypassMinDuration: Boolean = false,
-        val final: Boolean = false,
-        val streams: Int = 1,
-    ) : CfStep
+object SpeedConfig {
+    /** Latency pings to each candidate server; the one with the lowest wins. */
+    const val SELECT_PINGS = 3
+    const val SELECT_TIMEOUT_MS = 3000L
+    const val PINGS = 10
+    const val TRANSFER_MS = 10_000L
+    const val STREAMS = 6
+    /** Per request: big downloads so a connection rarely stops; uploads as legacy clients send them, 4 MB at most. */
+    const val DOWNLOAD_CHUNK = 25_000_000L
+    const val UPLOAD_CHUNK = 4_000_000L
+    const val SAMPLE_MS = 100L
+    /** The live speed on screen: the samples of the last second. */
+    const val LIVE_WINDOW_MS = 1000L
+    const val LOADED_PING_EVERY_MS = 250L
+    const val DROP_SLOWEST = 0.30
+    const val DROP_FASTEST = 0.10
 }
 
-object CfConfig {
-    val steps: List<CfStep> = listOf(
-        CfStep.Latency(2), // initial ttfb estimation
-        CfStep.Transfer(true, 100_000, 1, bypassMinDuration = true), // initial download estimation
-        CfStep.Latency(20),
-        CfStep.Transfer(true, 100_000, 9),
-        CfStep.Latency(2),
-        CfStep.Transfer(true, 1_000_000, 8),
-        CfStep.Latency(2),
-        CfStep.Transfer(false, 100_000, 8),
-        CfStep.Latency(2),
-        CfStep.Transfer(false, 1_000_000, 6),
-        CfStep.Latency(2),
-        CfStep.Transfer(true, 10_000_000, 6),
-        CfStep.Latency(2),
-        CfStep.Transfer(false, 10_000_000, 4),
-        CfStep.Latency(2),
-        CfStep.Transfer(true, 25_000_000, 4),
-        CfStep.Latency(2),
-        CfStep.Transfer(false, 25_000_000, 4),
-        CfStep.Latency(2),
-        CfStep.Transfer(true, 100_000_000, 3),
-        CfStep.Latency(2),
-        CfStep.Transfer(false, 50_000_000, 3),
-        CfStep.Latency(2),
-        CfStep.Transfer(true, 250_000_000, 2),
-        // Beyond the site: one connection caps out near 600 Mbit/s, so finish on big files over parallel connections.
-        CfStep.Latency(2),
-        CfStep.Transfer(true, 500_000_000, 1, final = true, streams = CfConfig.FINAL_STREAMS),
-        CfStep.Latency(2),
-        CfStep.Transfer(true, 1_000_000_000, 1, final = true, streams = CfConfig.FINAL_STREAMS),
-        CfStep.Latency(2),
-        CfStep.Transfer(false, 500_000_000, 1, final = true, streams = CfConfig.FINAL_STREAMS),
-        CfStep.Latency(2),
-        CfStep.Transfer(false, 1_000_000_000, 1, final = true, streams = CfConfig.FINAL_STREAMS),
-    )
+enum class SpeedStage { Server, Ping, Download, Upload, Done }
 
-    /** A final file that would take longer than this at the speed measured so far is skipped: it would add nothing. */
-    const val FINAL_MAX_SECONDS = 40.0
-    /** Parallel connections of the final transfers, as many as Ookla's app opens on a fast line. */
-    const val FINAL_STREAMS = 6
-    /** Their speed: the bytes from 10 % to 90 % of the total over that time, if it lasted this long. */
-    const val FINAL_MIN_WINDOW_MS = 1000.0
+/** The speed over one sample, [atMs] after the transfer started. */
+data class SpeedSample(val atMs: Long, val bps: Double)
 
-    // The site's own overrides of the engine defaults (400 ms, 250 ms, 20 points).
-    const val LOADED_LATENCY_THROTTLE_MS = 100L
-    const val FINISH_REQUEST_DURATION = 1000.0
-    const val ESTIMATED_SERVER_TIME = 0.0
-    const val LATENCY_PERCENTILE = 0.5
-    const val BANDWIDTH_PERCENTILE = 0.9
-    const val BANDWIDTH_MIN_REQUEST_DURATION = 10.0
-    const val LOADED_REQUEST_MIN_DURATION = 100.0
-    const val LOADED_LATENCY_MAX_POINTS = 100
-    const val MAX_RETRIES = 3
-}
-
-/** One request as the transport saw it: milliseconds, and bytes received (headers and body). */
-class CfRaw(val ttfb: Double, val payloadMs: Double, val transferSize: Long, val connectMs: Double, val serverTiming: String?)
-
-/** One request as the engine scores it. [ping] is the time to first byte minus the server's time; bps is null when unusable. */
-data class CfTiming(
-    val bytes: Long,
-    val ttfb: Double,
-    val payloadMs: Double,
-    val serverTime: Double,
-    val transferSize: Long,
-    val ping: Double,
-    val duration: Double,
-    val bps: Double?,
-    val atMs: Long,
-)
-
-class CfHttpException(val status: Int, val retryAfter: String?) : IOException("HTTP $status")
-
-/**
- * Requests on lanes: 0 carries the measurements, 1 the latency pings sent while a transfer loads the line, and
- * [CfEngine.STREAM_LANE] onwards the parallel connections of the final downloads.
- */
-interface CfTransport {
-    fun exchange(lane: Int, down: Boolean, bytes: Long, during: String?): CfRaw
-    /** Aborts whatever [lane] is doing, from another thread. */
-    fun abort(lane: Int)
-    /** Body bytes received ([down]) or sent so far on every lane, read live while requests run; 0 when the transport cannot tell. */
-    fun moved(down: Boolean): Long = 0
-}
-
-/** The engine's request timing, with its running estimate of the gap between the server's own time and what the client sees. */
-class CfClock(var serverTimeDelta: Double = 0.0) {
-    fun timing(raw: CfRaw, down: Boolean, bytes: Long, atMs: Long): CfTiming {
-        val serverTime = serverTime(raw.serverTiming)
-        // On a new HTTP/1.1 connection, the time to first byte minus the TCP handshake is the server's total time.
-        if (serverTime != null && raw.connectMs > 0) {
-            val delta = maxOf(0.0, raw.ttfb - raw.connectMs) - serverTime
-            if (delta > 0 && delta <= 15 && delta <= serverTime && serverTime <= 150) {
-                serverTimeDelta = serverTimeDelta * 0.25 + delta * 0.75
-            }
-        }
-        val base = serverTime ?: CfConfig.ESTIMATED_SERVER_TIME
-        var ping = raw.ttfb - base - serverTimeDelta
-        if (ping <= 1) ping = maxOf(0.0, raw.ttfb - base)
-        val duration = if (down) ping + raw.payloadMs else raw.ttfb
-        val bits = if (down && raw.transferSize > 0) 8.0 * raw.transferSize else 8.0 * bytes * 1.005
-        val bps = if (duration == 0.0) null else bits / (duration / 1000)
-        return CfTiming(bytes, raw.ttfb, raw.payloadMs, serverTime ?: -1.0, raw.transferSize, ping, duration, bps, atMs)
-    }
-
-    companion object {
-        private val reqDur = Regex("""(?:^|,\s*)cfReq(?:uest)?Dur(?:ation)?;\s*dur=([0-9.]+)""", RegexOption.IGNORE_CASE)
-        private val speedDur = Regex("""(?:^|,\s*)cfSpeed[a-zA-Z]*;\s*dur=([0-9.]+)""", RegexOption.IGNORE_CASE)
-
-        fun serverTime(header: String?): Double? {
-            header ?: return null
-            reqDur.find(header)?.groupValues?.get(1)?.toDoubleOrNull()?.let { if (it > 0.01) return it }
-            val sum = speedDur.findAll(header).sumOf { it.groupValues[1].toDoubleOrNull() ?: 0.0 }
-            return if (sum > 0.01) sum else null
-        }
-    }
-}
-
-enum class CfExperience { Streaming, Gaming, Rtc }
+enum class SpeedExperience { Streaming, Gaming, Rtc }
 
 /** [level] 0 bad, 1 poor, 2 average, 3 good, 4 great. */
-data class CfScore(val points: Int, val level: Int)
+data class SpeedScore(val points: Int, val level: Int)
 
-/** [parallel]: one final download over several connections, whose single timing is their combined speed. */
-class CfBucket(val bytes: Long, val parallel: Boolean = false) {
-    val timings = mutableListOf<CfTiming>()
-    val side = mutableListOf<CfTiming>()
-    var planned = 0
-}
-
-data class CfBucketView(val bytes: Long, val planned: Int, val timings: List<CfTiming>, val side: List<CfTiming> = emptyList())
-
-data class CfSnapshot(
-    val stepIndex: Int,
-    val stepDone: Int,
-    val finished: Boolean,
-    val download: Double?,
-    val upload: Double?,
+data class SpeedSnapshot(
+    /** Null before the test starts. */
+    val stage: SpeedStage?,
+    /** Of the whole test, 0 to 1. */
+    val progress: Float,
+    val server: SpeedServer?,
     val latency: Double?,
     val jitter: Double?,
-    val downLoadedLatency: Double?,
-    val downLoadedJitter: Double?,
-    val upLoadedLatency: Double?,
-    val upLoadedJitter: Double?,
+    /** The result once its stage is over, the live speed while it runs. */
+    val download: Double?,
+    val upload: Double?,
+    val downSamples: List<SpeedSample>,
+    val upSamples: List<SpeedSample>,
     val latencyPoints: List<Double>,
     val downLoadedPoints: List<Double>,
     val upLoadedPoints: List<Double>,
-    val downBuckets: List<CfBucketView>,
-    val upBuckets: List<CfBucketView>,
+    val downBytes: Long,
+    val upBytes: Long,
     /** Null until the test ends; an experience is missing when one of its inputs could not be measured. */
-    val scores: Map<CfExperience, CfScore>?,
+    val scores: Map<SpeedExperience, SpeedScore>?,
     val durationMs: Long,
 ) {
-    val step: CfStep? get() = CfConfig.steps.getOrNull(stepIndex)
-    val downPoints: List<CfTiming> get() = downBuckets.flatMap { it.timings }.sortedBy { it.atMs }
-    val upPoints: List<CfTiming> get() = upBuckets.flatMap { it.timings }.sortedBy { it.atMs }
+    val finished: Boolean get() = stage == SpeedStage.Done
+    val downLoadedLatency: Double? get() = downLoadedPoints.takeIf { it.isNotEmpty() }?.let { SpeedMath.percentile(it, 0.5) }
+    val upLoadedLatency: Double? get() = upLoadedPoints.takeIf { it.isNotEmpty() }?.let { SpeedMath.percentile(it, 0.5) }
+    val downLoadedJitter: Double? get() = SpeedMath.jitter(downLoadedPoints)
+    val upLoadedJitter: Double? get() = SpeedMath.jitter(upLoadedPoints)
 
     companion object {
-        val Empty = CfSnapshot(-1, 0, false, null, null, null, null, null, null, null, null, emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), null, 0)
+        val Empty = SpeedSnapshot(null, 0f, null, null, null, null, null, emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), 0, 0, null, 0)
     }
 }
 
-/** The site's "download CSV": one row per download and upload request, with the loaded-latency pings sent during it. */
-object CfCsv {
-    fun format(s: CfSnapshot): String {
-        class Row(val time: Long, val cells: List<String>)
-        val rows = mutableListOf<Row>()
-        listOf("download" to s.downBuckets, "upload" to s.upBuckets).forEach { (dir, buckets) ->
-            buckets.sortedBy { it.bytes }.forEach { b ->
-                // Each ping goes to the first request that ended after it, or the last one.
-                val owner = b.side.map { p -> b.timings.indexOfFirst { it.atMs > p.atMs }.let { i -> if (i >= 0) i else b.timings.size - 1 } }
-                b.timings.forEachIndexed { i, t ->
-                    val loaded = b.side.filterIndexed { k, _ -> owner[k] == i }.joinToString(" ") { num(it.ping) }
-                    rows += Row(t.atMs, listOf(t.atMs.toString(), dir, b.bytes.toString(), num(t.ping), t.bps?.let(::num) ?: "", num(t.duration), num(t.serverTime), t.transferSize.toString(), loaded))
-                }
-            }
-        }
-        return buildString {
-            append("time,direction,bytes,latency,bps,duration,serverTime,responseSize,loadedLatencies")
-            rows.sortedBy { it.time }.forEach { r -> append('\n').append(r.cells.joinToString(",")) }
-        }
-    }
+/** One request as the transport saw it: milliseconds, and bytes received (headers and body). */
+class SpeedRaw(val ttfb: Double, val payloadMs: Double, val transferSize: Long, val connectMs: Double)
 
-    /** Numbers as JavaScript prints them: no ".0" on whole values, no exponent. */
-    fun num(v: Double): String = when {
-        v.isNaN() -> "NaN"
-        v == Math.rint(v) && abs(v) < 1e21 -> v.toLong().toString()
-        else -> java.math.BigDecimal(v.toString()).toPlainString()
-    }
+class SpeedHttpException(val status: Int) : IOException("HTTP $status")
+
+/** No server answered the selection pings. */
+class NoSpeedServerException : IOException("no server")
+
+/** Requests on lanes: 0 the latency pings, 1 the pings sent while the line is loaded, [SpeedEngine.STREAM_LANE] on the transfers. */
+interface SpeedTransport {
+    fun exchange(lane: Int, down: Boolean, bytes: Long): SpeedRaw
+    /** Aborts whatever [lane] is doing, from another thread. */
+    fun abort(lane: Int)
+    /** Body bytes received ([down]) or sent so far on every lane, read live while requests run. */
+    fun moved(down: Boolean): Long
+    fun close()
 }
 
-/** The engine's results maths. */
-object CfMath {
+/** CSV export: the latency pings, then every speed sample. */
+object SpeedCsv {
+    fun format(s: SpeedSnapshot): String = buildString {
+        append("stage,time_ms,mbps,latency_ms")
+        s.latencyPoints.forEach { append("\nping,,,").append(num(it)) }
+        listOf("download" to (s.downSamples to s.downLoadedPoints), "upload" to (s.upSamples to s.upLoadedPoints)).forEach { (stage, data) ->
+            data.first.forEach { append('\n').append(stage).append(',').append(it.atMs).append(',').append(num(it.bps / 1e6)).append(',') }
+            data.second.forEach { append('\n').append(stage).append("_ping,,,").append(num(it)) }
+        }
+    }
+
+    fun num(v: Double): String = String.format(java.util.Locale.US, "%.3f", v).trimEnd('0').trimEnd('.')
+}
+
+object SpeedMath {
     /** Linear interpolation between the closest ranks, 0 for no values. */
     fun percentile(values: List<Double>, p: Double): Double {
         if (values.isEmpty()) return 0.0
@@ -267,34 +144,13 @@ object CfMath {
     fun jitter(values: List<Double>): Double? =
         if (values.size < 2) null else values.zipWithNext { a, b -> abs(a - b) }.sum() / (values.size - 1)
 
-    fun bandwidth(buckets: Collection<CfBucket>): Double = percentile(
-        buckets.filter { !it.parallel }.flatMap { it.timings }.filter { it.duration >= CfConfig.BANDWIDTH_MIN_REQUEST_DURATION }.mapNotNull { it.bps }.filter { it != 0.0 },
-        CfConfig.BANDWIDTH_PERCENTILE,
-    )
-
-    /** The site's 90th percentile, or the parallel final transfers' combined speed when they went faster. */
-    fun speed(buckets: Collection<CfBucket>): Double =
-        maxOf(bandwidth(buckets), buckets.filter { it.parallel }.flatMap { it.timings }.mapNotNull { it.bps }.maxOrNull() ?: 0.0)
-
-    /**
-     * Combined speed of parallel connections from (nanoseconds, bytes so far) samples: the bytes moved between 10 % and
-     * 90 % of [total], leaving out the slow start and the tail where few connections are left. Null under a second.
-     */
-    fun windowRate(samples: List<Pair<Long, Long>>, total: Long): Double? {
-        val inside = samples.filter { it.second >= total / 10 && it.second <= total * 9 / 10 }
-        if (inside.size < 2) return null
-        val (t0, b0) = inside.first()
-        val (t1, b1) = inside.last()
-        val ms = (t1 - t0) / 1e6
-        return if (ms < CfConfig.FINAL_MIN_WINDOW_MS || b1 <= b0) null else (b1 - b0) * 8.0 / (ms / 1000)
+    /** The samples without their slowest 30 % and fastest 10 %, averaged; null with none. */
+    fun speed(samples: List<Double>): Double? {
+        if (samples.isEmpty()) return null
+        val s = samples.sorted()
+        val kept = s.subList((s.size * SpeedConfig.DROP_SLOWEST).toInt(), s.size - (s.size * SpeedConfig.DROP_FASTEST).toInt())
+        return (kept.ifEmpty { s }).average()
     }
-
-    /** Pings sent during the transfer sizes that kept the line busy (every request at least 100 ms), the last 100. */
-    fun loadedPings(buckets: Collection<CfBucket>): List<Double> = buckets
-        .filter { b -> b.timings.isNotEmpty() && b.timings.minOf { it.duration } >= CfConfig.LOADED_REQUEST_MIN_DURATION }
-        .flatMap { it.side }
-        .takeLast(CfConfig.LOADED_LATENCY_MAX_POINTS)
-        .map { it.ping }
 
     private fun threshold(domain: List<Double>, range: List<Int>): (Double) -> Int = { v ->
         var i = 0
@@ -311,20 +167,18 @@ object CfMath {
     )
 
     /**
-     * Cloudflare's experiences without their packet-loss term, which these servers cannot measure: each counts the
-     * [LOSS_FREE] points a loss-free line scored for it there instead, so a line gets the same score as on the site.
+     * Cloudflare's AIM experiences (streaming, gaming, video calls) without their packet-loss term, which these servers
+     * cannot measure: each counts the [LOSS_FREE] points a loss-free line scored for it there instead.
      */
-    private val experiences: Map<CfExperience, Pair<List<String>, List<Double>>> = mapOf(
-        CfExperience.Streaming to (listOf("latency", "download", "loadedLatencyIncrease") to listOf(15.0, 20.0, 40.0, 60.0)),
-        CfExperience.Gaming to (listOf("latency", "loadedLatencyIncrease") to listOf(5.0, 15.0, 25.0, 30.0)),
-        CfExperience.Rtc to (listOf("latency", "jitter", "loadedLatencyIncrease") to listOf(5.0, 15.0, 25.0, 40.0)),
+    private val experiences: Map<SpeedExperience, Pair<List<String>, List<Double>>> = mapOf(
+        SpeedExperience.Streaming to (listOf("latency", "download", "loadedLatencyIncrease") to listOf(15.0, 20.0, 40.0, 60.0)),
+        SpeedExperience.Gaming to (listOf("latency", "loadedLatencyIncrease") to listOf(5.0, 15.0, 25.0, 30.0)),
+        SpeedExperience.Rtc to (listOf("latency", "jitter", "loadedLatencyIncrease") to listOf(5.0, 15.0, 25.0, 40.0)),
     )
     private const val LOSS_FREE = 10
 
-    /**
-     * AIM scores. Values follow the site's summary: absent when never measured, and a missing loaded latency next to a measured one makes the increase NaN, which scores like the best band.
-     */
-    fun scores(download: Double?, upload: Double?, latency: Double?, jitter: Double?, downLoaded: Double?, upLoaded: Double?): Map<CfExperience, CfScore> {
+    /** Absent when never measured; a missing loaded latency next to a measured one makes the increase NaN, scored like the best band. */
+    fun scores(download: Double?, upload: Double?, latency: Double?, jitter: Double?, downLoaded: Double?, upLoaded: Double?): Map<SpeedExperience, SpeedScore> {
         val increase = if (latency != null && latency != 0.0 && ((downLoaded ?: 0.0) != 0.0 || (upLoaded ?: 0.0) != 0.0)) {
             maxOf(downLoaded ?: Double.NaN, upLoaded ?: Double.NaN) - latency
         } else null
@@ -332,17 +186,13 @@ object CfMath {
             "latency" to latency, "loadedLatencyIncrease" to increase,
             "jitter" to if (latency != null) jitter ?: Double.NaN else null, "download" to download, "upload" to upload,
         )
-        val points = buildMap {
-            scoring.forEach { (k, fn) ->
-                values[k]?.let { put(k, fn(it)) }
-            }
-        }
+        val points = buildMap { scoring.forEach { (k, fn) -> values[k]?.let { put(k, fn(it)) } } }
         return buildMap {
             experiences.forEach { (e, def) ->
                 val (input, thresholds) = def
                 if (input.all { it in points }) {
                     val sum = maxOf(0, input.sumOf { points.getValue(it) } + LOSS_FREE)
-                    put(e, CfScore(sum, threshold(thresholds, listOf(0, 1, 2, 3, 4))(sum.toDouble())))
+                    put(e, SpeedScore(sum, threshold(thresholds, listOf(0, 1, 2, 3, 4))(sum.toDouble())))
                 }
             }
         }
@@ -350,181 +200,128 @@ object CfMath {
 }
 
 /**
- * Runs the plan. [run] picks up where a paused run stopped: the step, and the requests already made in it. A request cut
- * by a pause is lost, as on the site.
+ * Runs a test: picks the server with the lowest latency among [candidates] (each reached through [connect]), measures
+ * its latency, then downloads and uploads at full speed for [transferMs] each.
  */
-class CfEngine(
-    private val transport: CfTransport,
+class SpeedEngine(
+    private val candidates: suspend () -> List<SpeedServer>,
+    private val connect: (SpeedServer) -> SpeedTransport,
     private val now: () -> Long = System::currentTimeMillis,
-    /** The 500 MB and 1 GB final downloads; off on a metered network so a test never eats a data plan. */
-    private val bigFiles: Boolean = true,
+    private val transferMs: Long = SpeedConfig.TRANSFER_MS,
 ) {
-    private val lock = Any()
-    private val latency = mutableListOf<CfTiming>()
-    private val down = LinkedHashMap<Long, CfBucket>()
-    private val up = LinkedHashMap<Long, CfBucket>()
-    private var downStarted = false
-    private var upStarted = false
-    private var downDone = false
-    private var upDone = false
-    private val clock = CfClock()
-    private var stepIndex = 0
-    private var counter = 0
-    private var plannedStep = -1
-    private val round = mutableListOf<Double>()
-    private var runMs = 0L
-    var finished = false
-        private set
+    private var snap = SpeedSnapshot.Empty
+    private var started = 0L
 
-    suspend fun run(onUpdate: (CfSnapshot) -> Unit) {
-        val started = now()
-        val emit = { onUpdate(snapshot(runMs + now() - started)) }
-        try {
-            while (stepIndex < CfConfig.steps.size) {
-                emit()
-                when (val step = CfConfig.steps[stepIndex]) {
-                    is CfStep.Latency -> while (counter < step.packets) {
-                        val t = request(0, true, 0, "idle")
-                        synchronized(lock) { latency += t }
-                        counter++
-                        emit()
-                    }
-                    is CfStep.Transfer -> when {
-                        step.final -> if (runFinal(step)) parallel(step, emit)
-                        !(if (step.down) downDone else upDone) -> transfer(step, emit)
-                    }
-                }
-                stepIndex++
-                counter = 0
-                round.clear()
-            }
-            finished = true
-        } finally {
-            runMs += now() - started
+    suspend fun run(onUpdate: (SpeedSnapshot) -> Unit): SpeedSnapshot {
+        started = now()
+        fun emit(f: SpeedSnapshot.() -> SpeedSnapshot) {
+            snap = snap.f().copy(durationMs = now() - started)
+            onUpdate(snap)
         }
-        onUpdate(snapshot(runMs))
-    }
-
-    private fun runFinal(step: CfStep.Transfer): Boolean {
-        if (!bigFiles) return false
-        val bps = synchronized(lock) { (if (step.down) down else up).let { if (it.isEmpty()) 0.0 else CfMath.speed(it.values) } }
-        return bps > 0 && step.bytes * 8.0 / bps < CfConfig.FINAL_MAX_SECONDS
-    }
-
-    private suspend fun transfer(step: CfStep.Transfer, emit: () -> Unit) = coroutineScope {
-        val bucket = synchronized(lock) {
-            if (step.down) downStarted = true else upStarted = true
-            (if (step.down) down else up).getOrPut(step.bytes) { CfBucket(step.bytes) }.also {
-                if (plannedStep != stepIndex) { it.planned += step.count; plannedStep = stepIndex }
-            }
-        }
-        val side = loadedPings(bucket, step.down, emit)
+        emit { copy(stage = SpeedStage.Server, progress = 0f) }
+        val (server, transport) = pick()
         try {
-            while (counter < step.count) {
-                val t = request(0, step.down, step.bytes, null)
-                if (t.bps != null && t.bps.isFinite() && t.bps > 0) {
-                    synchronized(lock) { bucket.timings += t }
-                    round += t.duration
-                }
-                counter++
-                emit()
+            emit { copy(stage = SpeedStage.Ping, progress = 0.05f, server = server) }
+            val pings = mutableListOf<Double>()
+            repeat(SpeedConfig.PINGS) { i ->
+                pings += io(transport, 0) { transport.exchange(0, true, 0) }.ttfb
+                emit { copy(progress = 0.05f + 0.05f * (i + 1) / SpeedConfig.PINGS, latencyPoints = pings.toList(), latency = SpeedMath.percentile(pings, 0.5), jitter = SpeedMath.jitter(pings)) }
+            }
+            transfer(transport, true, ::emit)
+            transfer(transport, false, ::emit)
+            emit {
+                copy(
+                    stage = SpeedStage.Done, progress = 1f,
+                    scores = SpeedMath.scores(download, upload, latency, jitter, downLoadedLatency, upLoadedLatency),
+                )
             }
         } finally {
-            side.cancel()
+            transport.close()
         }
-        val lastOfType = CfConfig.steps.drop(stepIndex + 1).none { it is CfStep.Transfer && it.down == step.down }
-        val slowEnough = !step.bypassMinDuration && round.isNotEmpty() && round.min() > CfConfig.FINISH_REQUEST_DURATION
-        if (lastOfType || slowEnough) synchronized(lock) { if (step.down) downDone = true else upDone = true }
+        return snap
     }
 
-    /** Latency under load: zero-byte pings on their own connection, one every 400 ms after the previous answer. */
-    private fun CoroutineScope.loadedPings(bucket: CfBucket, down: Boolean, emit: () -> Unit): Job {
-        val sideClock = CfClock(clock.serverTimeDelta)
-        return launch {
-            delay(20)
+    /** Every candidate pinged at once; the lowest best time wins. Its connection is kept for the test. */
+    private suspend fun pick(): Pair<SpeedServer, SpeedTransport> = coroutineScope {
+        val list = candidates()
+        val tried = list.map { sv ->
+            async {
+                val t = connect(sv)
+                val best = runCatching {
+                    withTimeoutOrNull(SpeedConfig.SELECT_TIMEOUT_MS) {
+                        (1..SpeedConfig.SELECT_PINGS).minOf { io(t, 0) { t.exchange(0, true, 0) }.ttfb }
+                    }
+                }.getOrNull()
+                Triple(sv, t, best)
+            }
+        }.awaitAll()
+        val win = tried.filter { it.third != null }.minByOrNull { it.third!! }
+        tried.forEach { if (it !== win) it.second.close() }
+        win ?: throw NoSpeedServerException()
+        win.first to win.second
+    }
+
+    private suspend fun transfer(t: SpeedTransport, down: Boolean, emit: (SpeedSnapshot.() -> SpeedSnapshot) -> Unit) = coroutineScope {
+        val stage = if (down) SpeedStage.Download else SpeedStage.Upload
+        val p0 = if (down) 0.10f else 0.55f
+        val base = t.moved(down)
+        val start = now()
+        val samples = mutableListOf<SpeedSample>()
+        val loaded = mutableListOf<Double>()
+        emit { copy(stage = stage, progress = p0) }
+        val workers = (0 until SpeedConfig.STREAMS).map { i ->
+            launch {
+                val lane = STREAM_LANE + i
+                while (isActive) {
+                    try {
+                        io(t, lane) { t.exchange(lane, down, if (down) SpeedConfig.DOWNLOAD_CHUNK else SpeedConfig.UPLOAD_CHUNK) }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        delay(200)
+                    }
+                }
+            }
+        }
+        val pinger = launch {
+            delay(SpeedConfig.LOADED_PING_EVERY_MS)
             while (isActive) {
-                runCatching { io(1) { transport.exchange(1, true, 0, if (down) "download" else "upload") } }
-                    .onSuccess { raw -> synchronized(lock) { bucket.side += sideClock.timing(raw, true, 0, now()) }; emit() }
+                runCatching { io(t, 1) { t.exchange(1, true, 0) } }
+                    .onSuccess { r -> synchronized(loaded) { loaded += r.ttfb } }
                     .onFailure { if (it is CancellationException) throw it }
-                delay(CfConfig.LOADED_LATENCY_THROTTLE_MS)
+                delay(SpeedConfig.LOADED_PING_EVERY_MS)
             }
         }
-    }
-
-    /**
-     * A final transfer split over [CfStep.Transfer.streams] connections at once, measured as one: the bytes every
-     * connection moved together, sampled live. A failure only skips it.
-     */
-    private suspend fun parallel(step: CfStep.Transfer, emit: () -> Unit) = coroutineScope {
-        val bucket = synchronized(lock) {
-            if (step.down) downStarted = true else upStarted = true
-            (if (step.down) down else up).getOrPut(step.bytes) { CfBucket(step.bytes, parallel = true) }.also {
-                if (plannedStep != stepIndex) { it.planned += 1; plannedStep = stepIndex }
-            }
-        }
-        val side = loadedPings(bucket, step.down, emit)
-        val per = step.bytes / step.streams
-        val base = transport.moved(step.down)
-        val samples = mutableListOf<Pair<Long, Long>>()
-        val sampler = launch {
-            while (isActive) {
-                synchronized(samples) { samples += System.nanoTime() to transport.moved(step.down) - base }
-                delay(100)
-            }
-        }
-        val started = System.nanoTime()
-        try {
-            val raws = (0 until step.streams).map { i ->
-                async {
-                    io(STREAM_LANE + i) { transport.exchange(STREAM_LANE + i, step.down, per, null) }
-                }
-            }.awaitAll()
-            sampler.cancelAndJoin()
-            val ms = (System.nanoTime() - started) / 1e6
-            val bps = CfMath.windowRate(synchronized(samples) { samples.toList() }, per * step.streams)
-                // Too fast for the window: everything over the whole time. No live byte counts: each connection's speed added up.
-                ?: if (transport.moved(step.down) > base) per * step.streams * 8.0 / (ms / 1000)
-                else raws.sumOf { clock.timing(it, step.down, per, now()).bps ?: 0.0 }
-            if (bps > 0) synchronized(lock) {
-                bucket.timings += CfTiming(step.bytes, raws.minOf { it.ttfb }, ms, -1.0, raws.sumOf { it.transferSize }, raws.minOf { it.ttfb }, ms, bps, now())
-            }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            // A bonus measurement: losing it leaves the ladder's result.
-        } finally {
-            sampler.cancel()
-            side.cancel()
-        }
-        counter++
-        emit()
-    }
-
-    /** One request on [lane], retried up to three times after a 429 as the server's Retry-After says. */
-    private suspend fun request(lane: Int, down: Boolean, bytes: Long, during: String?): CfTiming {
-        var retries = 0
+        var lastT = start
+        var lastB = 0L
         while (true) {
-            try {
-                val raw = io(lane) { transport.exchange(lane, down, bytes, during) }
-                return clock.timing(raw, down, bytes, now())
-            } catch (e: CfHttpException) {
-                if (e.status != 429 || retries++ >= CfConfig.MAX_RETRIES) throw e
-                delay(retryDelay(e.retryAfter))
+            delay(SpeedConfig.SAMPLE_MS)
+            val at = now()
+            val bytes = t.moved(down) - base
+            if (at > lastT) samples += SpeedSample(at - start, (bytes - lastB) * 8000.0 / (at - lastT))
+            lastT = at
+            lastB = bytes
+            val done = at - start >= transferMs
+            val live = samples.filter { it.atMs > at - start - SpeedConfig.LIVE_WINDOW_MS }.map { it.bps }.average().takeIf { !it.isNaN() }
+            val result = if (done) SpeedMath.speed(samples.map { it.bps }) else live
+            val points = synchronized(loaded) { loaded.toList() }
+            val progress = p0 + 0.45f * ((at - start).toFloat() / transferMs).coerceAtMost(1f)
+            emit {
+                if (down) copy(progress = progress, download = result, downSamples = samples.toList(), downLoadedPoints = points, downBytes = bytes)
+                else copy(progress = progress, upload = result, upSamples = samples.toList(), upLoadedPoints = points, upBytes = bytes)
             }
+            if (done) break
         }
-    }
-
-    private fun retryDelay(retryAfter: String?): Long {
-        retryAfter ?: return 5000
-        retryAfter.trim().toDoubleOrNull()?.let { if (it >= 0) return (it * 1000).toLong() }
-        return runCatching { maxOf(0L, java.text.SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss zzz", java.util.Locale.US).parse(retryAfter)!!.time - now()) }.getOrDefault(5000)
+        workers.forEach { it.cancel() }
+        pinger.cancel()
+        if (lastB == 0L) throw IOException("nothing moved")
     }
 
     /** Blocking transport call that a cancelled coroutine aborts by closing the lane's connection. */
-    private suspend fun <T> io(lane: Int, block: () -> T): T = coroutineScope {
+    private suspend fun <T> io(t: SpeedTransport, lane: Int, block: () -> T): T = coroutineScope {
         val done = AtomicBoolean(false)
         val watch = launch(start = CoroutineStart.UNDISPATCHED) {
-            try { awaitCancellation() } finally { if (!done.get()) transport.abort(lane) }
+            try { awaitCancellation() } finally { if (!done.get()) t.abort(lane) }
         }
         try {
             runInterruptible(Dispatchers.IO) { block() }
@@ -535,45 +332,13 @@ class CfEngine(
     }
 
     companion object {
-        /** First lane of the parallel connections. */
+        /** First lane of the transfer connections. */
         const val STREAM_LANE = 2
-    }
-
-    fun snapshot(durationMs: Long = runMs): CfSnapshot = synchronized(lock) {
-        val pings = latency.map { it.ping }
-        val lat = if (pings.isEmpty()) null else CfMath.percentile(pings, CfConfig.LATENCY_PERCENTILE)
-        val jit = CfMath.jitter(pings)
-        val dl = if (downStarted) CfMath.speed(down.values) else null
-        val ul = if (upStarted) CfMath.speed(up.values) else null
-        val dPings = if (downStarted) CfMath.loadedPings(down.values) else null
-        val uPings = if (upStarted) CfMath.loadedPings(up.values) else null
-        val dLoaded = dPings?.let { CfMath.percentile(it, CfConfig.LATENCY_PERCENTILE) }
-        val uLoaded = uPings?.let { CfMath.percentile(it, CfConfig.LATENCY_PERCENTILE) }
-        CfSnapshot(
-            stepIndex = stepIndex,
-            stepDone = counter,
-            finished = finished,
-            download = dl,
-            upload = ul,
-            latency = lat,
-            jitter = jit,
-            downLoadedLatency = dLoaded,
-            downLoadedJitter = dPings?.let(CfMath::jitter),
-            upLoadedLatency = uLoaded,
-            upLoadedJitter = uPings?.let(CfMath::jitter),
-            latencyPoints = pings,
-            downLoadedPoints = dPings.orEmpty(),
-            upLoadedPoints = uPings.orEmpty(),
-            downBuckets = down.values.map { CfBucketView(it.bytes, it.planned, it.timings.toList(), it.side.toList()) },
-            upBuckets = up.values.map { CfBucketView(it.bytes, it.planned, it.timings.toList(), it.side.toList()) },
-            scores = if (finished) CfMath.scores(dl, ul, lat, jit, dLoaded, uLoaded) else null,
-            durationMs = durationMs,
-        )
     }
 }
 
-/** HTTP/1.1 over TLS on a kept-alive socket per lane, timed like the browser's resource timing, to any [SpeedServer]. */
-class CfHttp(private val server: SpeedServer) : CfTransport {
+/** HTTP/1.1 over TLS to a [SpeedServer], on a kept-alive socket per lane, counting the bytes moved as they go. */
+class SpeedHttp(private val server: SpeedServer) : SpeedTransport {
     private val host = server.host
     /** Every request of a run carries a random id, so no cache in between answers it. */
     private val measId = (Math.random() * 1e16).toLong().toString()
@@ -584,14 +349,14 @@ class CfHttp(private val server: SpeedServer) : CfTransport {
 
     override fun moved(down: Boolean): Long = (if (down) live else sentLive).get()
 
-    override fun exchange(lane: Int, down: Boolean, bytes: Long, during: String?): CfRaw =
-        lanes.getOrPut(lane) { Lane() }.exchange(down, bytes, during)
+    override fun exchange(lane: Int, down: Boolean, bytes: Long): SpeedRaw =
+        lanes.getOrPut(lane) { Lane() }.exchange(down, bytes)
 
     override fun abort(lane: Int) {
         lanes[lane]?.closeSocket()
     }
 
-    fun close() {
+    override fun close() {
         lanes.values.forEach { it.closeSocket() }
         lanes.clear()
     }
@@ -607,7 +372,7 @@ class CfHttp(private val server: SpeedServer) : CfTransport {
             socket = null
         }
 
-        fun exchange(down: Boolean, bytes: Long, during: String?): CfRaw {
+        fun exchange(down: Boolean, bytes: Long): SpeedRaw {
             val path = server.path(down, bytes, measId)
             val reused = socket != null
             val connectMs = if (reused) 0.0 else connect()
@@ -616,7 +381,7 @@ class CfHttp(private val server: SpeedServer) : CfTransport {
             } catch (e: IOException) {
                 closeSocket()
                 // A kept-alive connection the server already closed fails before any answer: retry once on a new one.
-                if (!reused || e is CfHttpException || e is Answered || Thread.currentThread().isInterrupted) throw (e as? Answered)?.cause ?: e
+                if (!reused || e is SpeedHttpException || e is Answered || Thread.currentThread().isInterrupted) throw (e as? Answered)?.cause ?: e
                 try {
                     send(path, if (down) 0 else bytes, connect())
                 } catch (again: Answered) {
@@ -643,7 +408,7 @@ class CfHttp(private val server: SpeedServer) : CfTransport {
             return tcp
         }
 
-        private fun send(path: String, upload: Long, connectMs: Double): CfRaw {
+        private fun send(path: String, upload: Long, connectMs: Double): SpeedRaw {
             val out = output!!
             val inp = input!!
             val head = buildString {
@@ -697,16 +462,15 @@ class CfHttp(private val server: SpeedServer) : CfTransport {
                 if (header("connection").any { it.equals("close", true) }) closeSocket()
                 if (status !in 200..299) {
                     closeSocket()
-                    throw CfHttpException(status, header("retry-after").firstOrNull())
+                    throw SpeedHttpException(status)
                 }
-                return CfRaw(
+                return SpeedRaw(
                     ttfb = (tFirst - t0) / 1e6,
                     payloadMs = (tEnd - tFirst) / 1e6,
                     transferSize = received,
                     connectMs = connectMs,
-                    serverTiming = header("server-timing").joinToString(", ").ifEmpty { null },
                 )
-            } catch (e: CfHttpException) {
+            } catch (e: SpeedHttpException) {
                 throw e
             } catch (e: IOException) {
                 throw Answered(e)
