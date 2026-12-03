@@ -3517,4 +3517,5 @@ Eine Flut ist ein Strom gefälschter Kopplungs-Frames, der auf jedem Telefon in 
     <string name="speed_server_ookla_note">"Die nächsten Server von Speedtest.net (Ookla), der nächste zuerst. Kein Paketverlust auf diesen Servern."</string>
     <string name="speed_server_libre_note">"Die am schnellsten antwortenden öffentlichen LibreSpeed-Server, der schnellste zuerst. Kein Paketverlust auf diesen Servern."</string>
     <string name="speed_server_lost">"Die Verbindung zu %1$s ist während der Messung abgebrochen."</string>
+    <string name="speed_privacy_other">"Wenn Sie den Test starten, wird Ihre IP-Adresse mit %1$s geteilt, das den Server betreibt, und mit Cloudflare, das Ihr Netz und Ihren Standort anzeigt."</string>
 </resources>

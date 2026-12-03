@@ -3517,4 +3517,5 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="speed_server_ookla_note">"Speedtest.nets (Ookla) närmaste servrar, närmast först. Ingen paketförlust på dessa servrar."</string>
     <string name="speed_server_libre_note">"LibreSpeeds offentliga servrar som svarar snabbast, snabbast först. Ingen paketförlust på dessa servrar."</string>
     <string name="speed_server_lost">"Anslutningen till %1$s misslyckades under mätningen."</string>
+    <string name="speed_privacy_other">"När du startar testet delas din IP-adress med %1$s, som driver servern, och med Cloudflare, som visar ditt nät och din plats."</string>
 </resources>

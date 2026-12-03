@@ -3517,4 +3517,5 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="speed_server_ookla_note">"De dichtstbijzijnde servers van Speedtest.net (Ookla), dichtstbijzijnde eerst. Geen pakketverlies op deze servers."</string>
     <string name="speed_server_libre_note">"De openbare LibreSpeed-servers die het snelst antwoorden, snelste eerst. Geen pakketverlies op deze servers."</string>
     <string name="speed_server_lost">"De verbinding met %1$s is tijdens de meting mislukt."</string>
+    <string name="speed_privacy_other">"Als u de test start, wordt uw IP-adres gedeeld met %1$s, dat de server beheert, en met Cloudflare, dat uw netwerk en locatie toont."</string>
 </resources>

@@ -364,7 +364,7 @@ private fun ProgressCard(c: SpeedController, start: () -> Unit) {
         c.phase == Phase.Idle -> {
             ToolButtons(ToolButton(S(R.string.start_2), Sym.PlayArrow, BtnKind.Big, start))
             Text(
-                S(R.string.when_you_start_the_speed_test) +
+                (if (c.server.provider == SpeedProvider.Cloudflare) S(R.string.when_you_start_the_speed_test) else S(R.string.speed_privacy_other, c.server.sponsor ?: c.server.host)).trimEnd() + " " +
                     S(R.string.note_a_speed_test_can_use),
                 Modifier.padding(horizontal = 4.dp), style = rf(12, 16), color = cs.onSurfaceVariant,
             )

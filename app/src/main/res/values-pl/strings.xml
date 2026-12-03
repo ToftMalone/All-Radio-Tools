@@ -3695,4 +3695,5 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
     <string name="speed_server_ookla_note">"Najbliższe serwery Speedtest.net (Ookla), od najbliższego. Brak pomiaru utraty pakietów na tych serwerach."</string>
     <string name="speed_server_libre_note">"Publiczne serwery LibreSpeed, które odpowiadają najszybciej, od najszybszego. Brak pomiaru utraty pakietów na tych serwerach."</string>
     <string name="speed_server_lost">"Połączenie z %1$s zostało przerwane podczas pomiaru."</string>
+    <string name="speed_privacy_other">"Po uruchomieniu testu Twój adres IP jest udostępniany %1$s, który prowadzi serwer, oraz Cloudflare, który pokazuje Twoją sieć i lokalizację."</string>
 </resources>

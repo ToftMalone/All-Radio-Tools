@@ -3429,4 +3429,5 @@ Banjir adalah aliran frame pemasangan palsu yang memunculkan pop-up di setiap po
     <string name="speed_server_ookla_note">"Server Speedtest.net (Ookla) terdekat, yang terdekat lebih dulu. Tanpa packet loss di server ini."</string>
     <string name="speed_server_libre_note">"Server publik LibreSpeed yang menjawab paling cepat, yang tercepat lebih dulu. Tanpa packet loss di server ini."</string>
     <string name="speed_server_lost">"Koneksi ke %1$s gagal selama pengukuran."</string>
+    <string name="speed_privacy_other">"Saat Anda memulai tes, alamat IP Anda dibagikan dengan %1$s, pengelola server, dan dengan Cloudflare, yang menampilkan jaringan dan lokasi Anda."</string>
 </resources>

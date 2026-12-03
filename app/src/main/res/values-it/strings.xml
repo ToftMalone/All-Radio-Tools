@@ -3524,4 +3524,5 @@ Una raffica è un flusso di finte trame di abbinamento che fa apparire un pop-up
     <string name="speed_server_ookla_note">"I server Speedtest.net (Ookla) più vicini, dal più vicino. Nessuna perdita di pacchetti su questi server."</string>
     <string name="speed_server_libre_note">"I server pubblici LibreSpeed che rispondono più velocemente, dal più rapido. Nessuna perdita di pacchetti su questi server."</string>
     <string name="speed_server_lost">"La connessione a %1$s si è interrotta durante la misura."</string>
+    <string name="speed_privacy_other">"Quando avvii il test, il tuo indirizzo IP è condiviso con %1$s, che gestisce il server, e con Cloudflare, che indica la tua rete e la tua posizione."</string>
 </resources>

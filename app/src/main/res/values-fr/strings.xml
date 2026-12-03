@@ -3612,4 +3612,5 @@
     <string name="speed_server_ookla_note">"Les serveurs Speedtest.net (Ookla) les plus proches, du plus proche au plus loin. Pas de perte de paquets sur ces serveurs."</string>
     <string name="speed_server_libre_note">"Les serveurs publics LibreSpeed qui répondent le plus vite, du plus rapide au plus lent. Pas de perte de paquets sur ces serveurs."</string>
     <string name="speed_server_lost">"La connexion à %1$s a échoué pendant la mesure."</string>
+    <string name="speed_privacy_other">"Lorsque vous lancez le test de vitesse, votre adresse IP est partagée avec %1$s, qui gère le serveur, et avec Cloudflare, qui indique votre réseau et votre position. "</string>
 </resources>

@@ -3524,4 +3524,5 @@ Una avalancha es un flujo de tramas de emparejamiento falsas que hace aparecer u
     <string name="speed_server_ookla_note">"Los servidores de Speedtest.net (Ookla) más cercanos, el más cercano primero. Sin pérdida de paquetes en estos servidores."</string>
     <string name="speed_server_libre_note">"Los servidores públicos de LibreSpeed que responden más rápido, el más rápido primero. Sin pérdida de paquetes en estos servidores."</string>
     <string name="speed_server_lost">"La conexión con %1$s falló durante la medición."</string>
+    <string name="speed_privacy_other">"Al iniciar la prueba, tu dirección IP se comparte con %1$s, que gestiona el servidor, y con Cloudflare, que muestra tu red y tu ubicación."</string>
 </resources>

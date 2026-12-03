@@ -3429,4 +3429,5 @@
     <string name="speed_server_ookla_note">"가장 가까운 Speedtest.net(Ookla) 서버, 가까운 순. 이 서버에서는 패킷 손실을 측정하지 않습니다."</string>
     <string name="speed_server_libre_note">"가장 빨리 응답하는 LibreSpeed 공개 서버, 빠른 순. 이 서버에서는 패킷 손실을 측정하지 않습니다."</string>
     <string name="speed_server_lost">"측정 중 %1$s 연결이 실패했습니다."</string>
+    <string name="speed_privacy_other">"테스트를 시작하면 IP 주소가 서버를 운영하는 %1$s 및 네트워크와 위치를 보여 주는 Cloudflare와 공유됩니다."</string>
 </resources>

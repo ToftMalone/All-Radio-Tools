@@ -3429,4 +3429,5 @@
     <string name="speed_server_ookla_note">"最近的 Speedtest.net（Ookla）服务器，由近到远。这些服务器不测丢包。"</string>
     <string name="speed_server_libre_note">"响应最快的 LibreSpeed 公共服务器，由快到慢。这些服务器不测丢包。"</string>
     <string name="speed_server_lost">"测量期间与 %1$s 的连接失败。"</string>
+    <string name="speed_privacy_other">"开始测试时，您的 IP 地址会与运营服务器的 %1$s 以及显示您网络和位置的 Cloudflare 共享。"</string>
 </resources>

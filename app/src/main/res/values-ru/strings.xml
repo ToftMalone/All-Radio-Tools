@@ -3695,4 +3695,5 @@
     <string name="speed_server_ookla_note">"Ближайшие серверы Speedtest.net (Ookla), сначала ближайший. Без потери пакетов на этих серверах."</string>
     <string name="speed_server_libre_note">"Публичные серверы LibreSpeed, которые отвечают быстрее всего, сначала самый быстрый. Без потери пакетов на этих серверах."</string>
     <string name="speed_server_lost">"Соединение с %1$s прервалось во время измерения."</string>
+    <string name="speed_privacy_other">"При запуске теста ваш IP-адрес передаётся %1$s, который обслуживает сервер, и Cloudflare, который показывает вашу сеть и местоположение."</string>
 </resources>

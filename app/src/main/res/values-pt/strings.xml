@@ -3524,4 +3524,5 @@ Uma enxurrada é um fluxo de quadros de pareamento falsos que faz aparecer um po
     <string name="speed_server_ookla_note">"Os servidores Speedtest.net (Ookla) mais próximos, o mais próximo primeiro. Sem perda de pacotes nestes servidores."</string>
     <string name="speed_server_libre_note">"Os servidores públicos LibreSpeed que respondem mais depressa, o mais rápido primeiro. Sem perda de pacotes nestes servidores."</string>
     <string name="speed_server_lost">"A ligação a %1$s falhou durante a medição."</string>
+    <string name="speed_privacy_other">"Ao iniciar o teste, o seu endereço IP é partilhado com %1$s, que gere o servidor, e com a Cloudflare, que mostra a sua rede e localização."</string>
 </resources>

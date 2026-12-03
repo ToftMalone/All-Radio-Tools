@@ -3873,4 +3873,5 @@
     <string name="speed_server_ookla_note">"أقرب خوادم Speedtest.net ‏(Ookla)، الأقرب أولاً. لا يُقاس فقدان الحزم على هذه الخوادم."</string>
     <string name="speed_server_libre_note">"خوادم LibreSpeed العامة الأسرع استجابة، الأسرع أولاً. لا يُقاس فقدان الحزم على هذه الخوادم."</string>
     <string name="speed_server_lost">"فشل الاتصال بـ %1$s أثناء القياس."</string>
+    <string name="speed_privacy_other">"عند بدء الاختبار، تتم مشاركة عنوان IP الخاص بك مع %1$s الذي يدير الخادم، ومع Cloudflare التي تعرض شبكتك وموقعك."</string>
 </resources>

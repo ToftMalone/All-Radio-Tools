@@ -3429,4 +3429,5 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="speed_server_ookla_note">"Các máy chủ Speedtest.net (Ookla) gần nhất, gần nhất trước. Không đo mất gói trên các máy chủ này."</string>
     <string name="speed_server_libre_note">"Các máy chủ công khai LibreSpeed phản hồi nhanh nhất, nhanh nhất trước. Không đo mất gói trên các máy chủ này."</string>
     <string name="speed_server_lost">"Kết nối tới %1$s bị lỗi trong khi đo."</string>
+    <string name="speed_privacy_other">"Khi bắt đầu kiểm tra, địa chỉ IP của bạn được chia sẻ với %1$s, đơn vị vận hành máy chủ, và với Cloudflare, nơi hiển thị mạng và vị trí của bạn."</string>
 </resources>

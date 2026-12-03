@@ -3605,4 +3605,5 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
     <string name="speed_server_ookla_note">"Cele mai apropiate servere Speedtest.net (Ookla), de la cel mai apropiat. Fără pierderea de pachete pe aceste servere."</string>
     <string name="speed_server_libre_note">"Serverele publice LibreSpeed care răspund cel mai repede, de la cel mai rapid. Fără pierderea de pachete pe aceste servere."</string>
     <string name="speed_server_lost">"Conexiunea la %1$s a eșuat în timpul măsurării."</string>
+    <string name="speed_privacy_other">"Când porniți testul, adresa IP este partajată cu %1$s, care administrează serverul, și cu Cloudflare, care arată rețeaua și locația."</string>
 </resources>

@@ -3517,4 +3517,5 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="speed_server_ookla_note">"Speedtest.net\'in (Ookla) en yakın sunucuları, en yakını önce. Bu sunucularda paket kaybı yok."</string>
     <string name="speed_server_libre_note">"En hızlı yanıt veren herkese açık LibreSpeed sunucuları, en hızlısı önce. Bu sunucularda paket kaybı yok."</string>
     <string name="speed_server_lost">"Ölçüm sırasında %1$s bağlantısı koptu."</string>
+    <string name="speed_privacy_other">"Testi başlattığınızda IP adresiniz sunucuyu işleten %1$s ve ağınızı ve konumunuzu gösteren Cloudflare ile paylaşılır."</string>
 </resources>

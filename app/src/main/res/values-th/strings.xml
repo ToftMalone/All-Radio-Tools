@@ -3429,4 +3429,5 @@
     <string name="speed_server_ookla_note">"เซิร์ฟเวอร์ Speedtest.net (Ookla) ที่ใกล้ที่สุด เรียงจากใกล้ที่สุด ไม่มีการวัดการสูญหายของแพ็กเก็ตบนเซิร์ฟเวอร์เหล่านี้"</string>
     <string name="speed_server_libre_note">"เซิร์ฟเวอร์สาธารณะของ LibreSpeed ที่ตอบเร็วที่สุด เรียงจากเร็วที่สุด ไม่มีการวัดการสูญหายของแพ็กเก็ตบนเซิร์ฟเวอร์เหล่านี้"</string>
     <string name="speed_server_lost">"การเชื่อมต่อกับ %1$s ล้มเหลวระหว่างการวัด"</string>
+    <string name="speed_privacy_other">"เมื่อเริ่มการทดสอบ ที่อยู่ IP ของคุณจะถูกแชร์กับ %1$s ผู้ดูแลเซิร์ฟเวอร์ และกับ Cloudflare ที่แสดงเครือข่ายและตำแหน่งของคุณ"</string>
 </resources>

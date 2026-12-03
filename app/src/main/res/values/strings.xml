@@ -3537,4 +3537,5 @@
     <string name="speed_server_ookla_note">"Speedtest.net\'s (Ookla) nearest servers, nearest first. No packet loss on these servers."</string>
     <string name="speed_server_libre_note">"LibreSpeed\'s public servers that answer fastest, fastest first. No packet loss on these servers."</string>
     <string name="speed_server_lost">"The connection to %1$s failed during the measurement."</string>
+    <string name="speed_privacy_other">"When you start the speed test, your IP address is shared with %1$s, which runs the server, and with Cloudflare, which shows your network and location. "</string>
 </resources>

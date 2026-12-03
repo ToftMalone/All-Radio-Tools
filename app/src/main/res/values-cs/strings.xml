@@ -3695,4 +3695,5 @@ Záplava je proud falešných rámců párování, který vyvolá vyskakovací o
     <string name="speed_server_ookla_note">"Nejbližší servery Speedtest.net (Ookla), od nejbližšího. Na těchto serverech se ztráta paketů neměří."</string>
     <string name="speed_server_libre_note">"Veřejné servery LibreSpeed, které odpovídají nejrychleji, od nejrychlejšího. Na těchto serverech se ztráta paketů neměří."</string>
     <string name="speed_server_lost">"Spojení s %1$s během měření selhalo."</string>
+    <string name="speed_privacy_other">"Po spuštění testu se vaše IP adresa sdílí s %1$s, který provozuje server, a s Cloudflare, který ukazuje vaši síť a polohu."</string>
 </resources>

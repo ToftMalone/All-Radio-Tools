@@ -3517,4 +3517,5 @@
     <string name="speed_server_ookla_note">"Speedtest.net (Ookla) के सबसे नज़दीकी सर्वर, सबसे नज़दीकी पहले। इन सर्वरों पर पैकेट लॉस नहीं।"</string>
     <string name="speed_server_libre_note">"सबसे तेज़ जवाब देने वाले LibreSpeed के सार्वजनिक सर्वर, सबसे तेज़ पहले। इन सर्वरों पर पैकेट लॉस नहीं।"</string>
     <string name="speed_server_lost">"मापन के दौरान %1$s से कनेक्शन विफल हो गया।"</string>
+    <string name="speed_privacy_other">"टेस्ट शुरू करने पर आपका IP पता सर्वर चलाने वाले %1$s और आपका नेटवर्क व स्थान दिखाने वाले Cloudflare के साथ साझा होता है।"</string>
 </resources>
