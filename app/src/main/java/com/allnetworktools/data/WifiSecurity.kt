@@ -9,11 +9,9 @@ import com.allnetworktools.data.net.DnsClient
 import com.allnetworktools.data.net.DnsServer
 import com.allnetworktools.data.net.DnsType
 import com.allnetworktools.data.net.Net
-import java.net.HttpURLConnection
 import java.net.Inet4Address
 import java.net.Inet6Address
 import java.net.InetAddress
-import java.net.URL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.allnetworktools.R
@@ -97,9 +95,6 @@ object NetworkAudit {
 
 /** Network probes, replaced by fakes in tests. */
 interface NetProbes {
-    /** HTTP status and body length of the connectivity check URL, redirects not followed; null when unreachable. */
-    suspend fun connectivityCheck(): Triple<Int, Int, String?>?
-
     /** IPv4 addresses from the system resolver; empty for "no such domain", null on network error. */
     suspend fun systemResolve(host: String): List<String>?
 
@@ -113,23 +108,6 @@ interface NetProbes {
 }
 
 class RealProbes : NetProbes {
-    override suspend fun connectivityCheck(): Triple<Int, Int, String?>? = withContext(Dispatchers.IO) {
-        runCatching {
-            val c = URL(ConnectivityUrl).openConnection() as HttpURLConnection
-            c.instanceFollowRedirects = false
-            c.connectTimeout = 5000
-            c.readTimeout = 5000
-            c.useCaches = false
-            try {
-                val code = c.responseCode
-                val body = runCatching { (if (code >= 400) c.errorStream else c.inputStream)?.use { it.readBytes().size } ?: 0 }.getOrDefault(0)
-                Triple(code, body, c.getHeaderField("Location"))
-            } finally {
-                c.disconnect()
-            }
-        }.getOrNull()
-    }
-
     override suspend fun systemResolve(host: String): List<String>? = withContext(Dispatchers.IO) {
         try {
             InetAddress.getAllByName(host).filterIsInstance<Inet4Address>().mapNotNull { it.hostAddress }
@@ -148,10 +126,6 @@ class RealProbes : NetProbes {
 
     override suspend fun tcpOpen(host: String, port: Int): Boolean =
         runCatching { Net.tcp(InetAddress.getByName(host), port, 1200).state == Net.Tcp.Open }.getOrDefault(false)
-
-    companion object {
-        const val ConnectivityUrl = "http://connectivitycheck.gstatic.com/generate_204"
-    }
 }
 
 // ---- 3. Man-in-the-middle watch ------------------------------------------------------------------

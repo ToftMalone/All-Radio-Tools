@@ -242,13 +242,11 @@ class NewToolsTest {
     // ---- Wi-Fi security --------------------------------------------------------------------------
 
     private class FakeProbes(
-        val http: Triple<Int, Int, String?>? = Triple(204, 0, null),
         val answers: Map<String, List<String>> = mapOf("one.one.one.one" to listOf("1.1.1.1", "1.0.0.1"), "dns.google" to listOf("8.8.8.8")),
         val hijackNx: String? = null,
         val intercept: Boolean = false,
         val hop: String? = "192.168.1.254",
     ) : com.allnetworktools.data.NetProbes {
-        override suspend fun connectivityCheck() = http
         override suspend fun systemResolve(host: String) = answers[host] ?: hijackNx?.let { listOf(it) } ?: emptyList()
         override suspend fun udpQuery(server: String, host: String) =
             if (server == "192.0.2.53") (if (intercept) listOf("1.1.1.1") else null) else answers[host]
