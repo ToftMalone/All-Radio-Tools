@@ -313,7 +313,7 @@ private fun BestChannelCard(all: List<WifiAp>, band: WifiBand, ownSsid: String?,
                 style = rf(15, 20, 600),
             )
             if (current != null) Text(
-                S(R.string.wifi_best_current, label(current), loadName(current.load), current.networks),
+                P(R.plurals.p_wifi_best_current, current.networks, label(current), loadName(current.load), current.networks),
                 style = rf(13, 18), color = cs.onSurfaceVariant,
             )
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

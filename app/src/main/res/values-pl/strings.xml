@@ -1897,8 +1897,6 @@
     <string name="constellations">"Konstelacje"</string>
     <string name="identification">"Identyfikacja"</string>
     <string name="good">"Dobry"</string>
-    <string name="diagnostics">"Diagnostyka"</string>
-    <string name="expert">"Ekspert"</string>
     <string name="drones">"Drony"</string>
     <string name="ping_download_upload">"Ping, pobieranie, wysyłanie"</string>
     <plurals name="p_permissions">
@@ -2223,14 +2221,12 @@
     <string name="tracker_guard_on">"Czuwa przy zamkniętej aplikacji: alarm, gdy śledzi Cię lokalizator"</string>
     <string name="tracker_guard_off">"Wyłączona: tylko gdy ten ekran jest otwarty"</string>
     <string name="tracker_guard_running">"Ochrona przed lokalizatorami aktywna"</string>
-    <string name="tracker_guard_count">"%1$d lokalizatorów wokół · %2$d Cię śledzi"</string>
     <string name="tracker_alerts">"Alerty o lokalizatorach"</string>
     <string name="tracker_following_title">"Być może śledzi Cię lokalizator"</string>
     <string name="tracker_following_text">"%1$s, z Tobą od %2$d min"</string>
     <string name="fake_cell_detector">"Wykrywacz fałszywych stacji"</string>
     <string name="fake_cell_subtitle">"IMSI catchery: wymuszone 2G, dziwne komórki"</string>
     <string name="fake_cell_watch_running">"Nadzór stacji bazowych aktywny"</string>
-    <string name="fake_cell_anomalies_n">"%1$d zauważonych oznak"</string>
     <string name="fake_cell_alerts">"Alerty o fałszywych stacjach"</string>
     <string name="suspicious_cell">"Podejrzana komórka"</string>
     <string name="cell_watch">"Nadzór sieci"</string>
@@ -2242,7 +2238,6 @@
     <string name="nothing_suspicious">"Nic podejrzanego"</string>
     <string name="permissions_needed">"Wymagane uprawnienia"</string>
     <string name="cell_watch_permission_body">"Odczyt komórek wymaga dokładnej lokalizacji i dostępu do stanu telefonu."</string>
-    <string name="neighbours_n">"%1$d sąsiednich"</string>
     <string name="cell_watch_empty_body">"Każda zmiana komórki jest sprawdzana. Tu pojawią się oznaki fałszywej stacji bazowej."</string>
     <string name="cell_watch_how_it_works">"Fałszywa stacja bazowa (IMSI catcher) podszywa się pod maszt operatora, aby identyfikować telefony w pobliżu, czasem by je podsłuchiwać. Często wymusza przejście na 2G, którego szyfrowanie jest słabe. To narzędzie śledzi komórki używane przez telefon i notuje widoczne oznaki: wymuszone 2G, kod sieci testowej, komórkę ze zmieniającym się kodem obszaru, komórkę bez sąsiadów, nienaturalnie silną nową komórkę lub brak masztu operatora w pobliżu według ANFR. Android nie informuje, czy rozmowa jest szyfrowana: to tylko wskazówki, 2G na wsi lub nowy maszt mogą je wywołać."</string>
     <string name="anomaly_test_network">"Sieć testowa"</string>
@@ -2287,7 +2282,6 @@
     <string name="max_service_info">"Rozmiar informacji o usłudze"</string>
     <string name="instant_communication">"Tryb natychmiastowej komunikacji"</string>
     <string name="wi_fi_aware_how_it_works">"Wi-Fi Aware (Neighbor Awareness Networking) pozwala telefonom znajdować się nawzajem i komunikować bezpośrednio, bez routera i internetu. Android znajduje tylko usługi, których nazwę zna, więc to narzędzie znajduje inne telefony, na których jest otwarte. Z Wi-Fi RTT na obu telefonach odległość między nimi jest mierzona z dokładnością do około metra. Przycisk machania wysyła pozdrowienie, aby sprawdzić łącze w obie strony."</string>
-    <string name="tpms_heard">"%1$s MHz · odebrano pakietów: %2$d"</string>
     <string name="tpms_listening">"Nasłuch czujników opon"</string>
     <string name="americas_asia">"Ameryka, Azja"</string>
     <string name="tpms_none_yet">"Jeszcze brak czujników"</string>
@@ -2323,14 +2317,13 @@
     <string name="squawk_emergency">"Niebezpieczeństwo"</string>
     <string name="mode_ac_info">" Mode A/C: starsze odpowiedzi radarowe transponderów, z ADS-B lub bez, niosą squawk albo wysokość, nie mówiąc, co to jest; kod jest przypisywany samolotowi, gdy na tej wysokości leci dokładnie jeden. 7500, 7600 i 7700 są na czerwono."</string>
     <string name="horus_info">" Dekodowane są też amatorskie balony Horus (Horus Binary v1 i v2, zwykle 434,2–434,9 MHz), gdy częstotliwość różni się od ich o mniej niż 4 kHz."</string>
-    <string name="ism_heard">"%1$s · odczyty: %2$d · nieznane serie: %3$d"</string>
     <string name="ism_listening">"Nasłuch czujników"</string>
     <string name="ism_none_yet_body">"Stacje pogodowe i termometry nadają co 30 sekund do kilku minut. Większość w Europie używa 433,92 MHz; stacje Bresser, LaCrosse i Fine Offset często 868,3 MHz."</string>
-    <string name="ism_how_it_works">"Wiele małych urządzeń nadaje odczyty w pasmach ISM bez szyfrowania: stacje pogodowe, termometry, monitory energii, liczniki, czujniki drzwi i ruchu, piloty o stałym kodzie. Aplikacja dekoduje %1$d rodzin urządzeń według formatów opisanych przez rtl_433, w przeniesieniu OnAir, i pokazuje odczyt tylko po pozytywnej kontroli CRC, sumy kontrolnej lub powtórzenia. Nierozpoznane serie są liczone. Tylko odbiór."</string>
+    <string name="ism_how_it_works">"Wiele małych urządzeń nadaje odczyty w pasmach ISM bez szyfrowania: stacje pogodowe, termometry, monitory energii, liczniki, czujniki drzwi i ruchu, piloty o stałym kodzie. Aplikacja dekoduje %1$s według formatów opisanych przez rtl_433, w przeniesieniu OnAir, i pokazuje odczyt tylko po pozytywnej kontroli CRC, sumy kontrolnej lub powtórzenia. Nierozpoznane serie są liczone. Tylko odbiór."</string>
     <string name="ism_channel">"Kanał %1$s"</string>
     <string name="ism_subtitle">"Stacje pogodowe, liczniki, czujniki"</string>
     <string name="flarm_subtitle">"Szybowce i lotnictwo lekkie"</string>
-    <string name="flarm_heard">"868,2 / 868,4 MHz · %1$d nieśledzonych na życzenie · %2$d nie zdekodowano"</string>
+    <string name="flarm_heard">"868,2 / 868,4 MHz · %1$s · %2$s"</string>
     <string name="flarm_listening">"Nasłuch obu kanałów"</string>
     <string name="flarm_none_yet">"Brak statków powietrznych"</string>
     <string name="flarm_none_yet_body">"Każdy FLARM nadaje mniej więcej raz na sekundę, ale tylko w promieniu kilkudziesięciu kilometrów, głównie w dni lotne w pobliżu lotnisk szybowcowych. Antena na zewnątrz lub wysoko bardzo pomaga."</string>
@@ -2339,7 +2332,7 @@
     <string name="flarm_no_position">"Włącz lokalizację, aby zobaczyć, gdzie są statki powietrzne: FLARM wysyła skrócone pozycje, aplikacja uzupełnia je wokół telefonu."</string>
     <string name="flarm_on_ground">"na ziemi"</string>
     <string name="wmbus_subtitle">"Liczniki wody, ciepła i gazu"</string>
-    <string name="wmbus_heard">"868,95 MHz · telegramy: %1$d · szyfrowane: %2$d"</string>
+    <string name="wmbus_heard">"868,95 MHz · %1$s · %2$s"</string>
     <string name="wmbus_listening">"Nasłuch liczników"</string>
     <string name="wmbus_none_yet">"Brak liczników"</string>
     <string name="wmbus_none_yet_body">"Liczniki radiowe nadają co 8 sekund do kilku minut, często słabo i z piwnic. Spróbuj przy pomieszczeniu liczników lub na klatce schodowej; nadają też podzielniki kosztów na grzejnikach."</string>
@@ -2354,7 +2347,6 @@
         <item quantity="other">"licznika"</item>
     </plurals>
     <string name="dsc_subtitle">"Wywołania statków na kanale 70"</string>
-    <string name="dsc_heard">"Kanał 70 · 156,525 MHz · niebezpieczeństwo: %1$d"</string>
     <string name="dsc_listening">"Nasłuch kanału 70"</string>
     <string name="dsc_none_yet">"Brak wywołań"</string>
     <string name="dsc_none_yet_body">"Kanał 70 przez większość czasu milczy: wywołanie trwa pół sekundy. W pobliżu portu lub stacji brzegowej można spodziewać się kilku wywołań na godzinę (testy, rutyna, zapytania o pozycję); alarmy o niebezpieczeństwie są rzadkie. Widok na morze pomaga."</string>
@@ -2373,7 +2365,7 @@
         <item quantity="other">"wywołania"</item>
     </plurals>
     <string name="vdl2_subtitle">"Łącze danych samolotów, 136,7–137 MHz"</string>
-    <string name="vdl2_heard">"statki powietrzne: %1$d · stacje naziemne: %2$d · 136,725–136,975 MHz"</string>
+    <string name="vdl2_heard">"%1$s · %2$s · 136,725–136,975 MHz"</string>
     <string name="vdl2_listening">"Nasłuch 6 kanałów"</string>
     <string name="vdl2_none_yet">"Brak wiadomości"</string>
     <string name="vdl2_none_yet_body">"Samoloty w locie słychać do 200 km lub dalej, stacje naziemne tylko w pobliżu lotniska. Serie są krótkie i częste: zwykle wystarczy kilka minut z anteną na zewnątrz."</string>
@@ -2382,7 +2374,6 @@
     <string name="vdl2_airports">"lotniska %1$s"</string>
     <string name="vdl2_destination">"cel %1$s"</string>
     <string name="dect_subtitle">"Stacje bazowe telefonów bezprzewodowych"</string>
-    <string name="dect_heard">"Nośna %1$d · %2$s MHz · serie słuchawek: %3$d"</string>
     <string name="dect_scanning">"Skanowanie nośnych"</string>
     <string name="dect_none_yet">"Brak stacji bazowych"</string>
     <string name="dect_none_yet_body">"Każda baza DECT nadaje swoją tożsamość nawet bez trwającej rozmowy, więc telefony sąsiadów pojawiają się w pełnym skanie (ok. 10–40 s). Ściany mocno tłumią 1,9 GHz: spróbuj przy oknie. Niektóre bazy w trybie eko milczą bez rozmowy."</string>
@@ -2401,7 +2392,7 @@
     </plurals>
     <string name="pmr_subtitle">"Krótkofalówki: FM, DMR, dPMR"</string>
     <string name="pmr_active">"aktywne kanały"</string>
-    <string name="pmr_heard">"usłyszane kanały: %1$d · wywołania cyfrowe: %2$d · 446,0–446,2 MHz"</string>
+    <string name="pmr_heard">"%1$s · %2$s · 446,0–446,2 MHz"</string>
     <string name="pmr_listening">"Obserwacja 16 kanałów"</string>
     <string name="pmr_listening_to">"Odsłuch kanału %1$d"</string>
     <string name="pmr_tap_to_listen">"Dotknij kanału, aby go słuchać: FM lub zdekodowany głos DMR / dPMR"</string>
@@ -2413,7 +2404,7 @@
     <string name="pmr_emergency">"alarm"</string>
     <string name="pmr_encrypted">"szyfrowane"</string>
     <string name="lpwan_subtitle">"Urządzenia IoT na 868 MHz"</string>
-    <string name="lpwan_heard">"LoRa: %1$d · Sigfox: %2$d · uszkodzone ramki: %3$d"</string>
+    <string name="lpwan_heard">"LoRa: %1$d · Sigfox: %2$d · %3$s"</string>
     <string name="lpwan_listening">"Nasłuch 868,1–868,5 MHz"</string>
     <string name="lpwan_none_yet">"Brak urządzeń"</string>
     <string name="lpwan_none_yet_body">"Czujniki nadają często co 10 minut do kilku godzin, więc zostaw nasłuch włączony. W mieście częste są czujniki parkingowe, liczniki i lokalizatory; antena na zewnątrz bardzo pomaga."</string>
@@ -2475,7 +2466,6 @@
     <string name="nfc_writable">"Zapisywalny"</string>
     <string name="nfc_locked">"Zablokowany"</string>
     <string name="nfc_blank">"Pusty, gotowy do zapisu"</string>
-    <string name="nfc_bytes">"%1$d B"</string>
     <string name="nfc_memory_total">"Pamięć"</string>
     <string name="nfc_memory_free">"Na zawartość"</string>
     <string name="nfc_content">"Zawartość"</string>
@@ -2513,7 +2503,6 @@
     <string name="nfc_f_package">"Pakiet aplikacji (com.example.app)"</string>
     <string name="nfc_help_wifi">"Telefony z Androidem, które dotkną tego tagu, zaproponują połączenie z siecią. Co najmniej 8 znaków dla WPA."</string>
     <string name="nfc_help_app">"Otwiera aplikację lub jej stronę w Sklepie Play, jeśli nie jest zainstalowana."</string>
-    <string name="nfc_size_needed">"Potrzeba %1$d B na tagu."</string>
     <string name="nfc_fill_fields">"Wypełnij pola, aby przygotować zawartość."</string>
     <string name="nfc_ready_to_write">"Gotowe do zapisu"</string>
     <string name="nfc_change_content">"Zmień zawartość"</string>
@@ -2526,7 +2515,6 @@
     <string name="nfc_copy_note">"Kopiowana jest tylko zawartość NDEF (link, tekst, Wi-Fi…): ani identyfikator, ani pamięć chroniona."</string>
     <string name="nfc_copy_source">"Do skopiowania: %1$s"</string>
     <string name="nfc_copy_step2">"2. Przyłóż pusty tag"</string>
-    <string name="nfc_copy_step2_text">"Na każdy przyłożony teraz tag zapisywane jest %1$d B."</string>
     <string name="nfc_copy_other">"Kopiuj inny tag"</string>
     <string name="nfc_erase">"Wymaż"</string>
     <string name="nfc_lock">"Zablokuj"</string>
@@ -2552,7 +2540,6 @@
     <string name="nfc_card_failed">"Żadna aplikacja płatnicza nie odpowiedziała: to nie karta płatnicza albo została odsunięta."</string>
     <string name="nfc_dump_note">"Sektory MIFARE Classic są otwierane tylko publicznymi kluczami domyślnymi producentów."</string>
     <string name="nfc_dump_unsupported">"Układ NFC tego telefonu nie może odczytać tej pamięci (MIFARE Classic wymaga układu NXP)."</string>
-    <string name="nfc_dump_sectors">"Otwarto %1$d z %2$d sektorów kluczem publicznym"</string>
     <string name="nfc_dump_copy">"Kopiuj zrzut"</string>
     <string name="nfc_sector">"Sektor %1$d"</string>
     <string name="nfc_n_lock">"Blokada"</string>
@@ -2603,7 +2590,7 @@
     <string name="wardriving_settings">"Ustawienia wardrivingu"</string>
     <string name="wardriving_subtitle">"Wi-Fi i Bluetooth rejestrowane w drodze, dla WiGLE.net"</string>
     <string name="wardriving_recording">"Nagrywanie"</string>
-    <string name="wardriving_notification">"Nowe: %1$d Wi-Fi · %2$d Bluetooth · %3$d w bazie"</string>
+    <string name="wardriving_notification">"%1$s · %2$s · %3$d w bazie"</string>
     <string name="wardriving_waiting_gps">"Oczekiwanie na GPS"</string>
     <string name="wardriving_running">"Wardriving w toku"</string>
     <string name="wardriving_upload">"Wyślij do WiGLE.net"</string>
@@ -2637,7 +2624,6 @@
     <string name="wardriving_add">"Dodaj"</string>
     <string name="wardriving_no_exclusion">"Brak wykluczonych adresów"</string>
     <string name="wardriving_database">"Baza danych"</string>
-    <string name="wardriving_db_counts">"Sieci Wi-Fi: %1$d · urządzenia Bluetooth: %2$d"</string>
     <string name="wardriving_clear">"Wyczyść bazę"</string>
     <string name="wardriving_clear_confirm">"Usunąć wszystkie zapisane sieci i obserwacje? To, co nie zostało wysłane do WiGLE.net, przepadnie."</string>
     <string name="wardriving_throttle_title">"Częstsze skanowanie Wi-Fi"</string>
@@ -2851,7 +2837,6 @@
     <string name="debug_log_cleared">"Dziennik debugowania wyczyszczony"</string>
     <string name="meshtastic_subtitle">"Sieć mesh LoRa bez infrastruktury, 868 i 433 MHz"</string>
     <string name="meshcore_subtitle">"Sieć mesh LoRa z przekaźnikami, 869,618 MHz"</string>
-    <string name="mesh_packets_line">"%1$d pakietów, %2$d czytelnych"</string>
     <string name="mesh_listening">"Nasłuch wokół %1$s MHz"</string>
     <string name="mesh_tab_nodes">"Węzły"</string>
     <string name="mesh_tab_map">"Mapa"</string>
@@ -2861,7 +2846,6 @@
     <string name="mesh_no_messages">"Nie usłyszano jeszcze żadnej wiadomości na kanale publicznym."</string>
     <string name="mesh_no_packets">"Nie odebrano jeszcze żadnego pakietu."</string>
     <string name="mesh_clear">"Wyczyść"</string>
-    <string name="mesh_bad_crc">"Zignorowano %1$d ramek odebranych z błędami (za słabych lub nakładających się)."</string>
     <string name="mesh_direct">"bezpośrednio"</string>
     <string name="mesh_signed">"podpis sprawdzony"</string>
     <string name="mesh_encrypted_only">"tylko ruch prywatny"</string>
@@ -2869,7 +2853,6 @@
     <string name="mesh_channel_util">"Kanał zajęty %1$s %% · własne nadawanie %2$s %%"</string>
     <string name="mesh_uptime">"Działa od %1$d h %2$d min"</string>
     <string name="mesh_via_mqtt">"Przekazane z internetu (MQTT)"</string>
-    <string name="mesh_copies">"usłyszany %1$d razy"</string>
     <string name="mesh_band">"Pasmo"</string>
     <string name="mesh_channels">"Odczytywane kanały"</string>
     <string name="mesh_add_channel">"Dodaj kanał"</string>
@@ -2888,40 +2871,31 @@
     <string name="meshcore_hashtag">"#nazwa kanału"</string>
     <string name="meshcore_invalid_hashtag">"Nieprawidłowa nazwa (bez spacji)"</string>
     <string name="lora_aprs_subtitle">"Beacony APRS przez LoRa, 433,775 MHz"</string>
-    <string name="lora_aprs_line">"%1$d z pozycją · %2$d pakietów"</string>
     <string name="lora_aprs_listening">"Nasłuch na 433,775 i 434,855 MHz"</string>
     <string name="lora_aprs_none_yet">"Nie usłyszano jeszcze żadnej stacji"</string>
     <string name="lora_aprs_none_yet_body">"Trackery LoRa APRS i iGate\'y nadają beacon co kilka minut. Pozostaw odbiór włączony i antenę odsłoniętą: SF12 sięga daleko, ale powoli."</string>
     <string name="lora_aprs_how_it_works">"LoRa APRS przenosi beacony APRS krótkofalowców (pozycja, symbol, komentarz, pogoda) przez LoRa zamiast packet radio 1200 bodów: małe trackery, iGate\'y i digipeatery, głównie na 433,775 MHz (SF12, 125 kHz) w Europie i 434,855 MHz (SF9) w Polsce. Oba kanały są odbierane jednocześnie przy jednym strojeniu, przez ten sam odbiornik LoRa co narzędzia mesh, i dekodowane przez ten sam dekoder APRS co narzędzie APRS. Tylko odbiór."</string>
     <string name="sarsat_title">"Radiolatarnie 406 MHz"</string>
     <string name="sarsat_subtitle">"Radiolatarnie ratunkowe EPIRB, ELT, PLB"</string>
-    <string name="sarsat_line">"%1$d usłyszanych impulsów · %2$d autotestów"</string>
     <string name="sarsat_listening">"Nasłuch od 406,0 do 406,1 MHz"</string>
     <string name="sarsat_none_yet">"Nie usłyszano jeszcze żadnej radiolatarni"</string>
     <string name="sarsat_none_yet_body">"Radiolatarnie 406 MHz nadają tylko po uruchomieniu lub przez kilka sekund podczas autotestu. Brak sygnału to norma i dobra wiadomość."</string>
     <string name="sarsat_how_it_works">"Radiolatarnie ratunkowe COSPAS-SARSAT (EPIRB na statkach, ELT w samolotach, PLB dla osób) wysyłają co 50 sekund półsekundowy impuls na 406 MHz, odbierany przez satelity, które alarmują ośrodki ratownicze. Aplikacja szuka tego impulsu między 406,0 a 406,1 MHz, demoduluje jego modulację fazy 400 bit/s i sprawdza oba kody BCH: identyfikator radiolatarni (15 cyfr szesnastkowych), kraj, protokół, identyfikację (MMSI, adres samolotu, numer seryjny) oraz, jeśli radiolatarnia ma GPS, jej pozycję. Impulsy autotestu są tak oznaczane. Prawdziwy alarm jest już w rękach służb ratunkowych: nie działaj na własną rękę. Radiolatarnie pierwszej generacji; tylko odbiór."</string>
-    <string name="sarsat_failed">"Nie udało się zdekodować %1$d impulsów przypominających radiolatarnie (za słabe lub radiolatarnia drugiej generacji)."</string>
     <string name="sarsat_self_test">"Autotest"</string>
     <string name="sarsat_alert">"Wiadomość alarmowa"</string>
     <string name="sarsat_homing">"Naprowadzanie 121,5 MHz"</string>
-    <string name="sarsat_corrected">"naprawiono %1$d bitów"</string>
     <string name="sarsat_open_map">"Pokaż na mapie"</string>
     <string name="zwave_subtitle">"Automatyka domowa na 868 MHz"</string>
-    <string name="zwave_line">"%1$d węzłów · %2$d ramek"</string>
     <string name="zwave_listening">"Nasłuch na 868,40, 868,42 i 869,85 MHz"</string>
     <string name="zwave_none_yet">"Nie usłyszano jeszcze żadnej ramki"</string>
     <string name="zwave_none_yet_body">"Urządzenia Z-Wave odzywają się, gdy coś się dzieje (włącznik, czujnik, zamek), i co jakiś czas raportują. Pozostaw odbiór włączony w pobliżu instalacji."</string>
     <string name="zwave_network">"Sieć %1$s"</string>
     <string name="zwave_controller">"Kontroler (węzeł 1)"</string>
     <string name="zwave_node">"Węzeł %1$d"</string>
-    <string name="zwave_sent_received">"%1$d wysłanych, %2$d odebranych"</string>
-    <string name="zwave_encrypted_n">"%1$d zaszyfrowanych"</string>
     <string name="zwave_how_it_works" formatted="false">"Z-Wave łączy włączniki, czujniki, zamki i termostaty z kontrolerem na 868 MHz w Europie: R1 (9,6 kbit/s) na 868,42 MHz, R2 (40 kbit/s) na 868,40 MHz i R3 (100 kbit/s) na 869,85 MHz, wszystkie odbierane jednocześnie. Każda ramka pokazuje jawnie swoją sieć (home id), węzeł źródłowy i docelowy oraz, jeśli nie jest szyfrowana S0 lub S2, klasę polecenia i polecenie (włącz, bateria 85 %, temperatura 21,5 °C…). Zaszyfrowane ramki są liczone, nigdy otwierane. Tylko odbiór."</string>
     <string name="sstv_subtitle">"Obrazy telewizji wolnoskanowej, ISS na 145,800 MHz"</string>
     <string name="sstv_waiting">"Oczekiwanie na obraz"</string>
     <string name="sstv_progress">"Linia %1$d z %2$d"</string>
-    <string name="sstv_complete">"Kompletny obraz, %1$d z %2$d linii"</string>
-    <string name="sstv_cut">"Obraz przerwany, %1$d z %2$d linii"</string>
     <string name="sstv_frequency_line">"Na %1$s MHz"</string>
     <string name="sstv_receiving">"Odbiór obrazu"</string>
     <string name="sstv_listening">"Nasłuch · %1$s dB"</string>
@@ -2930,13 +2904,11 @@
     <string name="sstv_2m">"SSTV 2 m"</string>
     <string name="sstv_how_it_works">"Telewizja wolnoskanowa przesyła nieruchomy obraz jako tony audio (1500 Hz czerń, 2300 Hz biel, 1200 Hz synchronizacja linii). Aplikacja odbiera wąskopasmowe FM, śledzi nośną niezależnie od przesunięcia Dopplera i dekoduje dźwięk: nagłówek VIS podaje tryb (Robot 36 i 72, Martin M1 i M2, Scottie S1, S2 i DX, PD50, PD90, PD120 i PD180, jak używa ISS, Wraase SC2-180); bez niego wystarcza rytm linii. Pochylenie wynikające z zegara nadawcy jest mierzone i korygowane. Obrazy są przechowywane w trakcie sesji i można je zapisać jako PNG."</string>
     <string name="zigbee_subtitle">"Automatyka domowa i czujniki na 2,4 GHz"</string>
-    <string name="zigbee_line">"%1$d urządzeń · %2$d ramek"</string>
     <string name="zigbee_listening">"Kanał %1$d (%2$s MHz)"</string>
     <string name="zigbee_networks_tab">"Sieci"</string>
     <string name="zigbee_none_yet">"Nie usłyszano jeszcze żadnej ramki"</string>
     <string name="zigbee_none_yet_body">"Sieci Zigbee działają na jednym kanale (często 11, 15, 20 lub 25, między kanałami Wi-Fi). Przejrzenie wszystkich pokazuje, który jest używany; potem zostań na nim."</string>
     <string name="zigbee_pan">"PAN %1$s · kanał %2$d"</string>
-    <string name="zigbee_frames_n">"%1$d ramek"</string>
     <string name="zigbee_join_open">"dołączanie otwarte"</string>
     <string name="zigbee_join_closed">"dołączanie zamknięte"</string>
     <string name="zigbee_coordinator">"Koordynator"</string>
@@ -2946,7 +2918,6 @@
     <string name="zigbee_channel_note">"Kanały 11 do 26 są oddalone o 5 MHz, od 2405 do 2480 MHz. Po kolei każdy kanał jest odsłuchiwany przez dwie sekundy."</string>
     <string name="zigbee_how_it_works">"Zigbee, Thread i inne sieci IEEE 802.15.4 łączą żarówki, gniazdka, czujniki i piloty na 2,4 GHz z O-QPSK 250 kbit/s. Aplikacja demoduluje po jednym kanale 2 MHz, dopasowuje każdy symbol do jego 32-chipowego wzorca i sprawdza CRC ramki; potem odczytuje, co każda ramka mówi jawnie: sieć (PAN ID i rozszerzony PAN ID), krótkie i rozszerzone adresy, producenta układu, nagłówek sieci Zigbee, beacony (dołączanie otwarte lub zamknięte) oraz, dla ramek niezaszyfrowanych, klaster i profil Zigbee (On/Off, Temperatura, Home Automation…). Zaszyfrowane dane są liczone, nigdy otwierane. Tylko odbiór."</string>
     <string name="ant_subtitle">"Czujniki sportowe na 2457 MHz"</string>
-    <string name="ant_line">"Odebrano %1$d wiadomości"</string>
     <string name="ant_listening">"Nasłuch na 2457 MHz"</string>
     <string name="ant_none_yet">"Nie usłyszano jeszcze żadnego czujnika"</string>
     <string name="ant_none_yet_body">"Czujniki ANT+ nadają cztery razy na sekundę, gdy są używane: załóż pas na tętno, kręć pedałami lub kołem i trzymaj antenę w odległości kilku metrów."</string>
@@ -2988,7 +2959,6 @@
     <string name="blespam_kind_line">"Celuje w %1$s · nowe adresy w 10 s: %2$d z %3$d"</string>
     <string name="blespam_probably_real">"prawdopodobnie prawdziwe urządzenie"</string>
     <string name="blespam_ongoing">"trwa"</string>
-    <string name="blespam_peak">"do %1$d adresów / 10 s"</string>
     <string name="blespam_how_it_works">"Wykrywa zalewy okien parowania (AirPods, Fast Pair, Swift Pair, Galaxy) wysyłane przez Flipper Zero lub aplikację, odróżnia je od prawdziwych akcesoriów i wyświetla Flipper Zero w zasięgu. Tylko nasłuchuje.
 
 Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące okno na każdym pobliskim telefonie (okno „nowe AirPods” na iPhonie, Fast Pair na Androidzie, Swift Pair w Windows, konfiguracja Galaxy na Samsungu), za każdym razem z nowego adresu; jedna z nich zawieszała iOS 17. Potrafi to Flipper Zero, ESP32 lub aplikacja na telefon. Ramka okna to jeszcze nie atak: prawdziwe AirPods też ją wysyłają. Staje się nim, gdy 6 nowych adresów niesie ten sam rodzaj w ciągu 10 sekund (3 dla okien akcji iPhone\'a), gdy jeden adres przechodzi przez kilka ramek, gdy 4 nowe adresy przychodzą z tym samym poziomem sygnału (jedno radio za nimi) lub gdy słychać ramkę zawieszającą iOS 17. Flipper Zero rozpoznaje się po usłudze koloru obudowy, nazwie lub bloku adresów, ale podczas spamowania zmienia adres i przestaje być rozpoznawalny. Sygnatury: Bluetooth-LE-Spam (Simon Dankelmann) i Wall of Flippers (K3YOMI); pomysły na wykrywanie od Melvina Olivet. Aby zatrzymać okna na telefonie: wyłącz Bluetooth na chwilę lub oddal się od źródła (najsilniejszy sygnał jest najbliżej)."</string>
@@ -3034,7 +3004,6 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
     <string name="glasses_ev_company">"Producent %1$s (%2$s)"</string>
     <string name="glasses_ev_service">"Usługa %1$s (%2$s)"</string>
     <string name="glasses_ev_name">"Nazwa „%1$s”"</string>
-    <string name="glasses_nearby_now">"Okulary z kamerą w pobliżu: %1$d"</string>
     <string name="glasses_none_now">"Brak okularów z kamerą w pobliżu"</string>
     <string name="glasses_none_body">"Nasłuch Bluetooth w poszukiwaniu Ray-Ban Meta, Oakley Meta, Snap Spectacles i innych inteligentnych okularów."</string>
     <string name="glasses_camera_nearby">"Kamera w pobliżu"</string>
@@ -3072,7 +3041,6 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
     <string name="wifi_best_not_connected">"Brak połączenia w tym paśmie: najspokojniejszy jest %1$s."</string>
     <string name="wifi_best_move">"Ustaw router na %1$s: około %2$d dB mniej zakłóceń."</string>
     <string name="wifi_best_stay">"Twoja sieć jest już na dobrym wyborze: %1$s."</string>
-    <string name="wifi_best_current">"Twoja sieć teraz: %1$s, %2$s (nakłada się na nią %3$d innych sieci)."</string>
     <string name="wifi_best_dfs">"Kanał DFS: router nasłuchuje tam radarów meteorologicznych i opuszcza kanał na jakiś czas, gdy pojawi się radar."</string>
     <string name="wifi_best_note">"Na podstawie sieci odbieranych tutaj: sprawdź też w pomieszczeniach, w których najczęściej używasz Wi-Fi. Kanał „automatyczny” routera może zrobić to samo."</string>
     <string name="rtt_title">"Odległość Wi-Fi (RTT)"</string>
@@ -3081,13 +3049,11 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
     <string name="rtt_unsupported">"Wi-Fi RTT niedostępne"</string>
     <string name="rtt_unsupported_body">"Ten telefon nie obsługuje pomiaru czasu podróży w obie strony Wi-Fi (802.11mc). Obsługują go Pixele i wiele nowych telefonów Samsung, Xiaomi i OnePlus."</string>
     <string name="rtt_nearest">"do %1$s, najbliższego"</string>
-    <string name="rtt_responders">"%1$d punktów dostępu odpowiada na RTT, z %2$d odebranych"</string>
     <string name="rtt_off">"RTT wyłączone"</string>
     <string name="rtt_off_body">"Android mierzy odległości tylko przy włączonym Wi-Fi i lokalizacji. Włącz je, aby zacząć."</string>
     <string name="rtt_searching">"Szukanie zgodnych punktów dostępu"</string>
-    <string name="rtt_measuring">"Pomiar %1$d punktów dostępu"</string>
     <string name="rtt_none_title">"Brak jeszcze zgodnego punktu dostępu"</string>
-    <string name="rtt_none_body">"Żadna z %1$d odebranych sieci nie odpowiada na pomiar czasu podróży. Potrzebny jest punkt dostępu z 802.11mc („FTM”), jak wiele systemów mesh (Google Nest Wifi, niektóre Eero, TP-Link Deco, ASUS ZenWiFi) i nowe routery Wi-Fi 6/7. Lista odświeża się co 30 sekund."</string>
+    <string name="rtt_none_body">"Żadna z %1$s nie odpowiada na pomiar czasu podróży. Potrzebny jest punkt dostępu z 802.11mc („FTM”), jak wiele systemów mesh (Google Nest Wifi, niektóre Eero, TP-Link Deco, ASUS ZenWiFi) i nowe routery Wi-Fi 6/7. Lista odświeża się co 30 sekund."</string>
     <string name="rtt_access_points">"Punkty dostępu"</string>
     <string name="rtt_closer">"zbliża się"</string>
     <string name="rtt_farther">"oddala się"</string>
@@ -3100,7 +3066,6 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
     <string name="drive_running">"Drive test w toku"</string>
     <string name="drive_permission">"Drive test potrzebuje lokalizacji (aby umieścić każdy pomiar) i dostępu do telefonu (aby odczytać komórkę i jej sygnał). Nic nie opuszcza telefonu, chyba że to wyeksportujesz."</string>
     <string name="drive_hero_empty">"Rozpocznij, a potem jedź, idź lub pedałuj: sygnał jest zapisywany co 15 m, także przy wyłączonym ekranie."</string>
-    <string name="drive_hero">"%1$d punktów · %2$s · %3$d zmian komórki"</string>
     <string name="drive_route_quality">"Sygnał na trasie"</string>
     <string name="drive_route_network">"Sieć na trasie"</string>
     <string name="drive_worst">"Najsłabszy punkt: %1$s"</string>
@@ -3262,8 +3227,6 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
         <item quantity="many">"%2$d ukrytych narzędzi: %1$s nie może ich uruchomić"</item>
         <item quantity="other">"%2$d ukrytego narzędzia: %1$s nie może ich uruchomić"</item>
     </plurals>
-    <string name="drive_notification">"%1$s km · %2$d punktów"</string>
-    <string name="rtt_success">"%1$d/%2$d pomiarów"</string>
     <string name="meshtastic_band_433">"433 MHz (UE)"</string>
     <string name="meshtastic_band_868">"868 MHz (UE)"</string>
     <string name="sig_name_nr3500">"5G 3,5 GHz"</string>
@@ -3283,7 +3246,6 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
     <string name="cen_results">"Wyniki"</string>
     <string name="cen_progress">"Test %1$d / %2$d"</string>
     <string name="cen_blocked_of">"zablokowanych z %1$d"</string>
-    <string name="cen_summary">"%1$d dostępnych · %2$d zablokowanych · %3$d anomalii"</string>
     <string name="cen_where">"Publiczny IP %1$s · %2$s"</string>
     <string name="cen_empty_title">"Brak testów"</string>
     <string name="cen_empty_body">"Wybierz testy w Ustawieniach i uruchom je: każda strona zajmuje kilka sekund."</string>
@@ -3320,7 +3282,6 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
     <string name="cen_custom">"Dodaj stronę"</string>
     <string name="cen_ooni">"Lista testów OONI"</string>
     <string name="cen_ooni_load">"Wczytaj listę dla %1$s"</string>
-    <string name="cen_ooni_loaded">"%1$d stron z OONI"</string>
     <string name="cen_ooni_failed">"Nie udało się wczytać listy OONI"</string>
     <string name="cen_country">"Kraj (dwie litery)"</string>
     <string name="cen_how">"Tak jak OONI Probe, to narzędzie sprawdza z twojego telefonu, w bieżącej sieci, czy strony WWW, komunikatory i sposoby obchodzenia cenzury są blokowane. Każda strona jest rozwiązywana przez DNS sieci i przez szyfrowany DNS (DoH), którego sieć nie może odczytać ani zmienić, a następnie łączona przez TCP i TLS. Wynik mówi, gdzie jest blokada: w DNS (brak odpowiedzi lub fałszywy adres), na adresie IP, w uzgadnianiu TLS z nazwą strony (filtrowanie SNI, potwierdzone tym samym uzgadnianiem z inną nazwą) lub przechwytywanie (certyfikat, któremu telefon nie ufa). Komunikatory oraz Tor, jego mosty, Snowflake, szyfrowany DNS i VPN są testowane na własnych serwerach. Strona niedostępna wszędzie wygląda jak blokada IP. Nic nie jest wysyłane do OONI, a wyniki zostają w telefonie."</string>
@@ -3351,7 +3312,6 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
     <string name="a11y_history">"Historia"</string>
     <string name="a11y_clear">"Wyczyść"</string>
     <string name="search_tools">"Szukaj narzędzia"</string>
-    <string name="search_tools_hint">"Wpisz część nazwy narzędzia, jego funkcji lub radia: %1$d narzędzi."</string>
     <string name="search_no_tool">"Żadne narzędzie nie pasuje do „%1$s”."</string>
     <string name="sdr_tuner_unsupported">"Ten RTL-SDR ma tuner %1$s, jeszcze nieobsługiwany (tylko R820T, R820T2 i R828D)"</string>
     <string name="spectrum_snapshot">"Zrzut widma"</string>
@@ -3417,7 +3377,7 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
     <string name="advice_adsb_title">"Brak samolotów od 2 minut"</string>
     <string name="advice_adsb_body">"ADS-B wymaga anteny na 1090 MHz (elementy 6,9 cm) z otwartym widokiem na niebo, najlepiej na zewnątrz lub przy oknie. Sprawdź też wzmocnienie."</string>
     <string name="advice_channel_title">"Twój kanał Wi-Fi jest zatłoczony"</string>
-    <string name="advice_channel_body">"Twoja sieć jest na %1$s z %2$d innymi sieciami; %3$s jest %4$s. Przestaw na niego router, by połączenie było szybsze i stabilniejsze."</string>
+    <string name="advice_channel_body">"Twoja sieć jest na %1$s z %2$s; %3$s jest %4$s. Przestaw na niego router, by połączenie było szybsze i stabilniejsze."</string>
     <string name="advice_dns_slow_title">"Twój DNS jest wolny"</string>
     <string name="advice_dns_slow_body">"Serwer DNS twojego połączenia odpowiada w %1$s ms, %2$s w %3$s ms. Wybierz go jako prywatny DNS w ustawieniach Androida: strony otworzą się szybciej."</string>
     <string name="advice_dns_down_title">"Twój DNS nie odpowiada"</string>
@@ -3499,7 +3459,6 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
     <string name="sensors_none_body">"Czujniki wysyłają odczyty co kilka sekund. Zbliż telefon na kilka metrów."</string>
     <string name="sensors_subtitle">"Termometry i czujniki pogodowe nadające swoje odczyty, czytane bez łączenia."</string>
     <string name="sensors_title">"Czujniki BLE"</string>
-    <string name="skimmer_checked">"Sprawdzone urządzenia Bluetooth wokół ciebie: %1$d"</string>
     <string name="skimmer_entry">"Moduły Bluetooth ukryte w dystrybutorach i bankomatach"</string>
     <string name="skimmer_high_chip">"Prawdopodobny moduł skimmera w pobliżu"</string>
     <string name="skimmer_info">"Skimmery wysyłają skradzione dane kart przez tanie szeregowe moduły Bluetooth (HC-05, HC-06, RN-42…), które zachowują fabryczną nazwę. Takie moduły są też w sprzęcie hobbystycznym i przemysłowym: niepokoić powinien moduł przy dystrybutorze lub bankomacie. W razie wątpliwości zapłać gdzie indziej i powiadom obsługę."</string>
@@ -3633,7 +3592,6 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
     <string name="lan_target_title">"Sieć do skanowania"</string>
     <string name="lan_target_help">"Za drugim routerem (podwójny NAT) urządzenia drugiej sieci nadal są stąd osiągalne: wpisz jej adres i prefiks."</string>
     <string name="lan_target_hint">"Adres/prefiks, np. 192.168.0.0/24"</string>
-    <string name="lan_target_count">"Adresy do skanowania: %1$d"</string>
     <string name="lan_target_err_invalid">"Wpisz adres i prefiks, np. 192.168.0.0/24"</string>
     <string name="lan_target_err_large">"Za duża: najwyżej /%1$d (4094 adresy)"</string>
     <string name="lan_target_err_private">"Tylko sieci prywatne: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x lub 169.254.x"</string>
@@ -3654,4 +3612,383 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
     <string name="label_source">"Źródło"</string>
     <string name="label_flags">"Flagi"</string>
     <string name="label_observations">"Obserwacje"</string>
+    <string name="internet">"Internet"</string>
+    <plurals name="p_trackers_around">
+        <item quantity="one">"%1$d lokalizator wokół"</item>
+        <item quantity="few">"%1$d lokalizatory wokół"</item>
+        <item quantity="many">"%1$d lokalizatorów wokół"</item>
+        <item quantity="other">"%1$d lokalizatora wokół"</item>
+    </plurals>
+    <plurals name="p_trackers_following">
+        <item quantity="one">"%1$d Cię śledzi"</item>
+        <item quantity="few">"%1$d Cię śledzą"</item>
+        <item quantity="many">"%1$d Cię śledzi"</item>
+        <item quantity="other">"%1$d Cię śledzi"</item>
+    </plurals>
+    <plurals name="p_fake_cell_signs">
+        <item quantity="one">"%1$d zauważona oznaka"</item>
+        <item quantity="few">"%1$d zauważone oznaki"</item>
+        <item quantity="many">"%1$d zauważonych oznak"</item>
+        <item quantity="other">"%1$d zauważonej oznaki"</item>
+    </plurals>
+    <plurals name="p_neighbours">
+        <item quantity="one">"%1$d sąsiednia"</item>
+        <item quantity="few">"%1$d sąsiednie"</item>
+        <item quantity="many">"%1$d sąsiednich"</item>
+        <item quantity="other">"%1$d sąsiedniej"</item>
+    </plurals>
+    <plurals name="p_tpms_heard">
+        <item quantity="one">"%1$s MHz · odebrano pakietów: %2$d"</item>
+        <item quantity="few">"%1$s MHz · odebrano pakietów: %2$d"</item>
+        <item quantity="many">"%1$s MHz · odebrano pakietów: %2$d"</item>
+        <item quantity="other">"%1$s MHz · odebrano pakietów: %2$d"</item>
+    </plurals>
+    <plurals name="p_ism_readings">
+        <item quantity="one">"odczyty: %1$d"</item>
+        <item quantity="few">"odczyty: %1$d"</item>
+        <item quantity="many">"odczyty: %1$d"</item>
+        <item quantity="other">"odczyty: %1$d"</item>
+    </plurals>
+    <plurals name="p_ism_unknown">
+        <item quantity="one">"nieznane serie: %1$d"</item>
+        <item quantity="few">"nieznane serie: %1$d"</item>
+        <item quantity="many">"nieznane serie: %1$d"</item>
+        <item quantity="other">"nieznane serie: %1$d"</item>
+    </plurals>
+    <plurals name="p_flarm_private">
+        <item quantity="one">"%1$d nieśledzony na życzenie"</item>
+        <item quantity="few">"%1$d nieśledzone na życzenie"</item>
+        <item quantity="many">"%1$d nieśledzonych na życzenie"</item>
+        <item quantity="other">"%1$d nieśledzonego na życzenie"</item>
+    </plurals>
+    <plurals name="p_flarm_undecoded">
+        <item quantity="one">"%1$d nie zdekodowano"</item>
+        <item quantity="few">"%1$d nie zdekodowano"</item>
+        <item quantity="many">"%1$d nie zdekodowano"</item>
+        <item quantity="other">"%1$d nie zdekodowano"</item>
+    </plurals>
+    <plurals name="p_wmbus_telegrams">
+        <item quantity="one">"telegramy: %1$d"</item>
+        <item quantity="few">"telegramy: %1$d"</item>
+        <item quantity="many">"telegramy: %1$d"</item>
+        <item quantity="other">"telegramy: %1$d"</item>
+    </plurals>
+    <plurals name="p_wmbus_encrypted">
+        <item quantity="one">"szyfrowane: %1$d"</item>
+        <item quantity="few">"szyfrowane: %1$d"</item>
+        <item quantity="many">"szyfrowane: %1$d"</item>
+        <item quantity="other">"szyfrowane: %1$d"</item>
+    </plurals>
+    <plurals name="p_dsc_heard">
+        <item quantity="one">"Kanał 70 · 156,525 MHz · niebezpieczeństwo: %1$d"</item>
+        <item quantity="few">"Kanał 70 · 156,525 MHz · niebezpieczeństwo: %1$d"</item>
+        <item quantity="many">"Kanał 70 · 156,525 MHz · niebezpieczeństwo: %1$d"</item>
+        <item quantity="other">"Kanał 70 · 156,525 MHz · niebezpieczeństwo: %1$d"</item>
+    </plurals>
+    <plurals name="p_vdl2_aircraft">
+        <item quantity="one">"statki powietrzne: %1$d"</item>
+        <item quantity="few">"statki powietrzne: %1$d"</item>
+        <item quantity="many">"statki powietrzne: %1$d"</item>
+        <item quantity="other">"statki powietrzne: %1$d"</item>
+    </plurals>
+    <plurals name="p_vdl2_stations">
+        <item quantity="one">"stacje naziemne: %1$d"</item>
+        <item quantity="few">"stacje naziemne: %1$d"</item>
+        <item quantity="many">"stacje naziemne: %1$d"</item>
+        <item quantity="other">"stacje naziemne: %1$d"</item>
+    </plurals>
+    <plurals name="p_dect_heard">
+        <item quantity="one">"Nośna %1$d · %2$s MHz · serie słuchawek: %3$d"</item>
+        <item quantity="few">"Nośna %1$d · %2$s MHz · serie słuchawek: %3$d"</item>
+        <item quantity="many">"Nośna %1$d · %2$s MHz · serie słuchawek: %3$d"</item>
+        <item quantity="other">"Nośna %1$d · %2$s MHz · serie słuchawek: %3$d"</item>
+    </plurals>
+    <plurals name="p_pmr_channels">
+        <item quantity="one">"usłyszane kanały: %1$d"</item>
+        <item quantity="few">"usłyszane kanały: %1$d"</item>
+        <item quantity="many">"usłyszane kanały: %1$d"</item>
+        <item quantity="other">"usłyszane kanały: %1$d"</item>
+    </plurals>
+    <plurals name="p_pmr_calls">
+        <item quantity="one">"wywołania cyfrowe: %1$d"</item>
+        <item quantity="few">"wywołania cyfrowe: %1$d"</item>
+        <item quantity="many">"wywołania cyfrowe: %1$d"</item>
+        <item quantity="other">"wywołania cyfrowe: %1$d"</item>
+    </plurals>
+    <plurals name="p_lpwan_bad">
+        <item quantity="one">"uszkodzone ramki: %1$d"</item>
+        <item quantity="few">"uszkodzone ramki: %1$d"</item>
+        <item quantity="many">"uszkodzone ramki: %1$d"</item>
+        <item quantity="other">"uszkodzone ramki: %1$d"</item>
+    </plurals>
+    <plurals name="p_nfc_bytes">
+        <item quantity="one">"%1$d B"</item>
+        <item quantity="few">"%1$d B"</item>
+        <item quantity="many">"%1$d B"</item>
+        <item quantity="other">"%1$d B"</item>
+    </plurals>
+    <plurals name="p_nfc_size_needed">
+        <item quantity="one">"Potrzeba %1$d B na tagu."</item>
+        <item quantity="few">"Potrzeba %1$d B na tagu."</item>
+        <item quantity="many">"Potrzeba %1$d B na tagu."</item>
+        <item quantity="other">"Potrzeba %1$d B na tagu."</item>
+    </plurals>
+    <plurals name="p_nfc_copy_step2_text">
+        <item quantity="one">"Na każdy przyłożony teraz tag zapisywane jest %1$d B."</item>
+        <item quantity="few">"Na każdy przyłożony teraz tag zapisywane jest %1$d B."</item>
+        <item quantity="many">"Na każdy przyłożony teraz tag zapisywane jest %1$d B."</item>
+        <item quantity="other">"Na każdy przyłożony teraz tag zapisywane jest %1$d B."</item>
+    </plurals>
+    <plurals name="p_nfc_dump_sectors">
+        <item quantity="one">"Otwarto %1$d z %2$d sektora kluczem publicznym"</item>
+        <item quantity="few">"Otwarto %1$d z %2$d sektorów kluczem publicznym"</item>
+        <item quantity="many">"Otwarto %1$d z %2$d sektorów kluczem publicznym"</item>
+        <item quantity="other">"Otwarto %1$d z %2$d sektora kluczem publicznym"</item>
+    </plurals>
+    <plurals name="p_n_packets">
+        <item quantity="one">"%1$d pakiet"</item>
+        <item quantity="few">"%1$d pakiety"</item>
+        <item quantity="many">"%1$d pakietów"</item>
+        <item quantity="other">"%1$d pakietu"</item>
+    </plurals>
+    <plurals name="p_mesh_readable">
+        <item quantity="one">"%1$d czytelny"</item>
+        <item quantity="few">"%1$d czytelne"</item>
+        <item quantity="many">"%1$d czytelnych"</item>
+        <item quantity="other">"%1$d czytelnego"</item>
+    </plurals>
+    <plurals name="p_mesh_bad_crc">
+        <item quantity="one">"Zignorowano %1$d ramkę odebraną z błędami (za słabą lub nakładającą się)."</item>
+        <item quantity="few">"Zignorowano %1$d ramki odebrane z błędami (za słabe lub nakładające się)."</item>
+        <item quantity="many">"Zignorowano %1$d ramek odebranych z błędami (za słabych lub nakładających się)."</item>
+        <item quantity="other">"Zignorowano %1$d ramki odebranej z błędami (za słabej lub nakładającej się)."</item>
+    </plurals>
+    <plurals name="p_mesh_copies">
+        <item quantity="one">"usłyszany %1$d raz"</item>
+        <item quantity="few">"usłyszany %1$d razy"</item>
+        <item quantity="many">"usłyszany %1$d razy"</item>
+        <item quantity="other">"usłyszany %1$d raza"</item>
+    </plurals>
+    <plurals name="p_lora_aprs_positions">
+        <item quantity="one">"%1$d z pozycją"</item>
+        <item quantity="few">"%1$d z pozycją"</item>
+        <item quantity="many">"%1$d z pozycją"</item>
+        <item quantity="other">"%1$d z pozycją"</item>
+    </plurals>
+    <plurals name="p_sarsat_bursts">
+        <item quantity="one">"%1$d usłyszany impuls"</item>
+        <item quantity="few">"%1$d usłyszane impulsy"</item>
+        <item quantity="many">"%1$d usłyszanych impulsów"</item>
+        <item quantity="other">"%1$d usłyszanego impulsu"</item>
+    </plurals>
+    <plurals name="p_sarsat_selftests">
+        <item quantity="one">"%1$d autotest"</item>
+        <item quantity="few">"%1$d autotesty"</item>
+        <item quantity="many">"%1$d autotestów"</item>
+        <item quantity="other">"%1$d autotestu"</item>
+    </plurals>
+    <plurals name="p_sarsat_failed">
+        <item quantity="one">"Nie udało się zdekodować %1$d impulsu przypominającego radiolatarnię (za słaby lub radiolatarnia drugiej generacji)."</item>
+        <item quantity="few">"Nie udało się zdekodować %1$d impulsów przypominających radiolatarnie (za słabe lub radiolatarnia drugiej generacji)."</item>
+        <item quantity="many">"Nie udało się zdekodować %1$d impulsów przypominających radiolatarnie (za słabe lub radiolatarnia drugiej generacji)."</item>
+        <item quantity="other">"Nie udało się zdekodować %1$d impulsu przypominającego radiolatarnię (za słaby lub radiolatarnia drugiej generacji)."</item>
+    </plurals>
+    <plurals name="p_sarsat_corrected">
+        <item quantity="one">"naprawiono %1$d bit"</item>
+        <item quantity="few">"naprawiono %1$d bity"</item>
+        <item quantity="many">"naprawiono %1$d bitów"</item>
+        <item quantity="other">"naprawiono %1$d bitu"</item>
+    </plurals>
+    <plurals name="p_zwave_nodes">
+        <item quantity="one">"%1$d węzeł"</item>
+        <item quantity="few">"%1$d węzły"</item>
+        <item quantity="many">"%1$d węzłów"</item>
+        <item quantity="other">"%1$d węzła"</item>
+    </plurals>
+    <plurals name="p_n_frames">
+        <item quantity="one">"%1$d ramka"</item>
+        <item quantity="few">"%1$d ramki"</item>
+        <item quantity="many">"%1$d ramek"</item>
+        <item quantity="other">"%1$d ramki"</item>
+    </plurals>
+    <plurals name="p_zwave_sent">
+        <item quantity="one">"%1$d wysłana"</item>
+        <item quantity="few">"%1$d wysłane"</item>
+        <item quantity="many">"%1$d wysłanych"</item>
+        <item quantity="other">"%1$d wysłanej"</item>
+    </plurals>
+    <plurals name="p_zwave_received">
+        <item quantity="one">"%1$d odebrana"</item>
+        <item quantity="few">"%1$d odebrane"</item>
+        <item quantity="many">"%1$d odebranych"</item>
+        <item quantity="other">"%1$d odebranej"</item>
+    </plurals>
+    <plurals name="p_zwave_encrypted">
+        <item quantity="one">"%1$d zaszyfrowana"</item>
+        <item quantity="few">"%1$d zaszyfrowane"</item>
+        <item quantity="many">"%1$d zaszyfrowanych"</item>
+        <item quantity="other">"%1$d zaszyfrowanej"</item>
+    </plurals>
+    <plurals name="p_sstv_complete">
+        <item quantity="one">"Kompletny obraz, %1$d z %2$d linii"</item>
+        <item quantity="few">"Kompletny obraz, %1$d z %2$d linii"</item>
+        <item quantity="many">"Kompletny obraz, %1$d z %2$d linii"</item>
+        <item quantity="other">"Kompletny obraz, %1$d z %2$d linii"</item>
+    </plurals>
+    <plurals name="p_sstv_cut">
+        <item quantity="one">"Obraz przerwany, %1$d z %2$d linii"</item>
+        <item quantity="few">"Obraz przerwany, %1$d z %2$d linii"</item>
+        <item quantity="many">"Obraz przerwany, %1$d z %2$d linii"</item>
+        <item quantity="other">"Obraz przerwany, %1$d z %2$d linii"</item>
+    </plurals>
+    <plurals name="p_n_devices">
+        <item quantity="one">"%1$d urządzenie"</item>
+        <item quantity="few">"%1$d urządzenia"</item>
+        <item quantity="many">"%1$d urządzeń"</item>
+        <item quantity="other">"%1$d urządzenia"</item>
+    </plurals>
+    <plurals name="p_ant_line">
+        <item quantity="one">"Odebrano %1$d wiadomość"</item>
+        <item quantity="few">"Odebrano %1$d wiadomości"</item>
+        <item quantity="many">"Odebrano %1$d wiadomości"</item>
+        <item quantity="other">"Odebrano %1$d wiadomości"</item>
+    </plurals>
+    <plurals name="p_new_wifi">
+        <item quantity="one">"Nowe: %1$d Wi-Fi"</item>
+        <item quantity="few">"Nowe: %1$d Wi-Fi"</item>
+        <item quantity="many">"Nowe: %1$d Wi-Fi"</item>
+        <item quantity="other">"Nowe: %1$d Wi-Fi"</item>
+    </plurals>
+    <plurals name="p_new_bt">
+        <item quantity="one">"%1$d Bluetooth"</item>
+        <item quantity="few">"%1$d Bluetooth"</item>
+        <item quantity="many">"%1$d Bluetooth"</item>
+        <item quantity="other">"%1$d Bluetooth"</item>
+    </plurals>
+    <plurals name="p_wifi_networks">
+        <item quantity="one">"Sieci Wi-Fi: %1$d"</item>
+        <item quantity="few">"Sieci Wi-Fi: %1$d"</item>
+        <item quantity="many">"Sieci Wi-Fi: %1$d"</item>
+        <item quantity="other">"Sieci Wi-Fi: %1$d"</item>
+    </plurals>
+    <plurals name="p_bt_devices">
+        <item quantity="one">"urządzenia Bluetooth: %1$d"</item>
+        <item quantity="few">"urządzenia Bluetooth: %1$d"</item>
+        <item quantity="many">"urządzenia Bluetooth: %1$d"</item>
+        <item quantity="other">"urządzenia Bluetooth: %1$d"</item>
+    </plurals>
+    <plurals name="p_blespam_peak">
+        <item quantity="one">"do %1$d adresu / 10 s"</item>
+        <item quantity="few">"do %1$d adresów / 10 s"</item>
+        <item quantity="many">"do %1$d adresów / 10 s"</item>
+        <item quantity="other">"do %1$d adresu / 10 s"</item>
+    </plurals>
+    <plurals name="p_glasses_nearby">
+        <item quantity="one">"Okulary z kamerą w pobliżu: %1$d"</item>
+        <item quantity="few">"Okulary z kamerą w pobliżu: %1$d"</item>
+        <item quantity="many">"Okulary z kamerą w pobliżu: %1$d"</item>
+        <item quantity="other">"Okulary z kamerą w pobliżu: %1$d"</item>
+    </plurals>
+    <plurals name="p_wifi_best_current">
+        <item quantity="one">"Twoja sieć teraz: %1$s, %2$s (nakłada się na nią %3$d inna sieć)."</item>
+        <item quantity="few">"Twoja sieć teraz: %1$s, %2$s (nakładają się na nią %3$d inne sieci)."</item>
+        <item quantity="many">"Twoja sieć teraz: %1$s, %2$s (nakłada się na nią %3$d innych sieci)."</item>
+        <item quantity="other">"Twoja sieć teraz: %1$s, %2$s (nakłada się na nią %3$d innej sieci)."</item>
+    </plurals>
+    <plurals name="p_rtt_responders">
+        <item quantity="one">"%1$d punkt dostępu odpowiada na RTT, z %2$d odebranych"</item>
+        <item quantity="few">"%1$d punkty dostępu odpowiadają na RTT, z %2$d odebranych"</item>
+        <item quantity="many">"%1$d punktów dostępu odpowiada na RTT, z %2$d odebranych"</item>
+        <item quantity="other">"%1$d punktu dostępu odpowiada na RTT, z %2$d odebranych"</item>
+    </plurals>
+    <plurals name="p_rtt_measuring">
+        <item quantity="one">"Pomiar %1$d punktu dostępu"</item>
+        <item quantity="few">"Pomiar %1$d punktów dostępu"</item>
+        <item quantity="many">"Pomiar %1$d punktów dostępu"</item>
+        <item quantity="other">"Pomiar %1$d punktu dostępu"</item>
+    </plurals>
+    <plurals name="p_rtt_success">
+        <item quantity="one">"pomiary: %1$d/%2$d"</item>
+        <item quantity="few">"pomiary: %1$d/%2$d"</item>
+        <item quantity="many">"pomiary: %1$d/%2$d"</item>
+        <item quantity="other">"pomiary: %1$d/%2$d"</item>
+    </plurals>
+    <plurals name="p_drive_notification">
+        <item quantity="one">"%1$s km · %2$d punkt"</item>
+        <item quantity="few">"%1$s km · %2$d punkty"</item>
+        <item quantity="many">"%1$s km · %2$d punktów"</item>
+        <item quantity="other">"%1$s km · %2$d punktu"</item>
+    </plurals>
+    <plurals name="p_points">
+        <item quantity="one">"%1$d punkt"</item>
+        <item quantity="few">"%1$d punkty"</item>
+        <item quantity="many">"%1$d punktów"</item>
+        <item quantity="other">"%1$d punktu"</item>
+    </plurals>
+    <plurals name="p_n_cell_changes">
+        <item quantity="one">"%1$d zmiana komórki"</item>
+        <item quantity="few">"%1$d zmiany komórki"</item>
+        <item quantity="many">"%1$d zmian komórki"</item>
+        <item quantity="other">"%1$d zmiany komórki"</item>
+    </plurals>
+    <plurals name="p_cen_accessible">
+        <item quantity="one">"%1$d dostępna"</item>
+        <item quantity="few">"%1$d dostępne"</item>
+        <item quantity="many">"%1$d dostępnych"</item>
+        <item quantity="other">"%1$d dostępnej"</item>
+    </plurals>
+    <plurals name="p_cen_blocked">
+        <item quantity="one">"%1$d zablokowana"</item>
+        <item quantity="few">"%1$d zablokowane"</item>
+        <item quantity="many">"%1$d zablokowanych"</item>
+        <item quantity="other">"%1$d zablokowanej"</item>
+    </plurals>
+    <plurals name="p_cen_anomalies">
+        <item quantity="one">"%1$d anomalia"</item>
+        <item quantity="few">"%1$d anomalie"</item>
+        <item quantity="many">"%1$d anomalii"</item>
+        <item quantity="other">"%1$d anomalii"</item>
+    </plurals>
+    <plurals name="p_cen_ooni_loaded">
+        <item quantity="one">"%1$d strona z OONI"</item>
+        <item quantity="few">"%1$d strony z OONI"</item>
+        <item quantity="many">"%1$d stron z OONI"</item>
+        <item quantity="other">"%1$d strony z OONI"</item>
+    </plurals>
+    <plurals name="p_search_tools_hint">
+        <item quantity="one">"Wpisz część nazwy narzędzia, jego funkcji lub radia: %1$d narzędzie."</item>
+        <item quantity="few">"Wpisz część nazwy narzędzia, jego funkcji lub radia: %1$d narzędzia."</item>
+        <item quantity="many">"Wpisz część nazwy narzędzia, jego funkcji lub radia: %1$d narzędzi."</item>
+        <item quantity="other">"Wpisz część nazwy narzędzia, jego funkcji lub radia: %1$d narzędzia."</item>
+    </plurals>
+    <plurals name="p_skimmer_checked">
+        <item quantity="one">"Sprawdzone urządzenia Bluetooth wokół ciebie: %1$d"</item>
+        <item quantity="few">"Sprawdzone urządzenia Bluetooth wokół ciebie: %1$d"</item>
+        <item quantity="many">"Sprawdzone urządzenia Bluetooth wokół ciebie: %1$d"</item>
+        <item quantity="other">"Sprawdzone urządzenia Bluetooth wokół ciebie: %1$d"</item>
+    </plurals>
+    <plurals name="p_lan_target_count">
+        <item quantity="one">"Adresy do skanowania: %1$d"</item>
+        <item quantity="few">"Adresy do skanowania: %1$d"</item>
+        <item quantity="many">"Adresy do skanowania: %1$d"</item>
+        <item quantity="other">"Adresy do skanowania: %1$d"</item>
+    </plurals>
+    <plurals name="p_networks_heard">
+        <item quantity="one">"%1$d odebranej sieci"</item>
+        <item quantity="few">"%1$d odebranych sieci"</item>
+        <item quantity="many">"%1$d odebranych sieci"</item>
+        <item quantity="other">"%1$d odebranej sieci"</item>
+    </plurals>
+    <plurals name="p_ism_models">
+        <item quantity="one">"%1$d rodzinę urządzeń"</item>
+        <item quantity="few">"%1$d rodziny urządzeń"</item>
+        <item quantity="many">"%1$d rodzin urządzeń"</item>
+        <item quantity="other">"%1$d rodziny urządzeń"</item>
+    </plurals>
+    <plurals name="p_other_networks">
+        <item quantity="one">"%1$d inną siecią"</item>
+        <item quantity="few">"%1$d innymi sieciami"</item>
+        <item quantity="many">"%1$d innymi sieciami"</item>
+        <item quantity="other">"%1$d innymi sieciami"</item>
+    </plurals>
 </resources>

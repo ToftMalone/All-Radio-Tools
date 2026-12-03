@@ -143,7 +143,7 @@ private fun appLabel(a: CardApp) = when (a) {
     CardApp.Passport -> S(R.string.nfc_app_passport)
 }
 
-private fun bytes(n: Int) = S(R.string.nfc_bytes, n)
+private fun bytes(n: Int) = P(R.plurals.p_nfc_bytes, n, n)
 
 // ---- dashboard ------------------------------------------------------------------------------
 
@@ -415,7 +415,7 @@ fun NfcWriteTool(vm: MainViewModel) {
             when (kind) {
                 Kind.Wifi -> S(R.string.nfc_help_wifi)
                 Kind.App -> S(R.string.nfc_help_app)
-                else -> message?.let { S(R.string.nfc_size_needed, Ndef.sizeOnTag(it)) } ?: S(R.string.nfc_fill_fields)
+                else -> message?.let { Ndef.sizeOnTag(it).let { n -> P(R.plurals.p_nfc_size_needed, n, n) } } ?: S(R.string.nfc_fill_fields)
             },
             style = rf(13, 18), color = cs.onSurfaceVariant,
         )
@@ -440,7 +440,7 @@ fun NfcCopyTool(vm: MainViewModel) {
         InfoList(S(R.string.nfc_copy_source, src.chip.name)) {
             src.ndef?.contents?.forEach { ContentRow(it) }
         }
-        HoldTag(S(R.string.nfc_copy_step2), S(R.string.nfc_copy_step2_text, src.message?.byteArrayLength ?: 0), c.working)
+        HoldTag(S(R.string.nfc_copy_step2), (src.message?.byteArrayLength ?: 0).let { P(R.plurals.p_nfc_copy_step2_text, it, it) }, c.working)
         ResultBanner(c.writeResult, P(R.plurals.p_nfc_copies, c.written, c.written))
         PillButton(S(R.string.nfc_copy_other), { c.resetCopy(); c.resetWrites() }, icon = Sym.RestartAlt, height = 48.dp, outlined = true)
     }
@@ -714,7 +714,7 @@ fun NfcDumpTool(vm: MainViewModel) {
             Text(
                 when {
                     d.unsupported -> S(R.string.nfc_dump_unsupported)
-                    d.sectors > 0 -> S(R.string.nfc_dump_sectors, d.keysFound, d.sectors)
+                    d.sectors > 0 -> P(R.plurals.p_nfc_dump_sectors, d.sectors, d.keysFound, d.sectors)
                     else -> P(R.plurals.p_nfc_units, d.rows.size, d.rows.size, d.unit)
                 },
                 style = rf(14, 20),

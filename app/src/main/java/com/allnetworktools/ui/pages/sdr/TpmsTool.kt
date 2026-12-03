@@ -213,7 +213,7 @@ fun TpmsTool(vm: MainViewModel) {
                 com.allnetworktools.ui.components.RollingText("${c.sensors.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
                 Text(P(R.plurals.p_sensors, c.sensors.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
             }
-            Text(S(R.string.tpms_heard, mhz, c.readings), style = rf(14, 20))
+            Text(P(R.plurals.p_tpms_heard, c.readings, mhz, c.readings), style = rf(14, 20))
             Row(Modifier.padding(top = 12.dp)) {
                 when {
                     c.error != null -> HeroChip(c.error!!, AntTheme.net.poor)

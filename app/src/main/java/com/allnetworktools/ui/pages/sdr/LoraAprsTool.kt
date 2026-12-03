@@ -111,7 +111,7 @@ fun LoraAprsTool(vm: MainViewModel) {
                 com.allnetworktools.ui.components.RollingText("${c.stations.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
                 Text(P(R.plurals.p_stations, c.stations.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
             }
-            Text(S(R.string.lora_aprs_line, withPos.size, c.totalPackets), style = rf(14, 20, tnum = true))
+            Text(P(R.plurals.p_lora_aprs_positions, withPos.size, withPos.size) + " · " + P(R.plurals.p_n_packets, c.totalPackets, c.totalPackets), style = rf(14, 20, tnum = true))
             Row(Modifier.padding(top = 12.dp)) {
                 when {
                     c.error != null -> HeroChip(c.error!!, AntTheme.net.poor)
@@ -152,7 +152,7 @@ fun LoraAprsTool(vm: MainViewModel) {
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
                     Text(
-                        S(R.string.lora_aprs_how_it_works) + (if (c.badFrames > 0) "\n\n" + S(R.string.mesh_bad_crc, c.badFrames) else ""),
+                        S(R.string.lora_aprs_how_it_works) + (if (c.badFrames > 0) "\n\n" + P(R.plurals.p_mesh_bad_crc, c.badFrames, c.badFrames) else ""),
                         style = rf(13, 18), color = cs.onSurfaceVariant,
                     )
                 }

@@ -1,5 +1,6 @@
 package com.allnetworktools.ui.pages.sdr
 
+import com.allnetworktools.util.P
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -198,7 +199,7 @@ fun SstvTool(vm: MainViewModel) {
             Text(
                 when {
                     c.receiving != null && p != null -> S(R.string.sstv_progress, p.image.lines, p.image.height)
-                    p != null -> S(if (p.image.complete) R.string.sstv_complete else R.string.sstv_cut, p.image.lines, p.image.height)
+                    p != null -> P(if (p.image.complete) R.plurals.p_sstv_complete else R.plurals.p_sstv_cut, p.image.height, p.image.lines, p.image.height)
                     else -> S(R.string.sstv_frequency_line, c.frequencyMhz.replace('.', ','))
                 },
                 style = rf(14, 20, tnum = true),

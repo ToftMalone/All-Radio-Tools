@@ -1897,8 +1897,6 @@
     <string name="access_points_accept">"تقبل"</string>
     <string name="access_point_accepts">"تقبل"</string>
     <string name="good">"جيد"</string>
-    <string name="diagnostics">"التشخيص"</string>
-    <string name="expert">"خبير"</string>
     <string name="drones">"المسيّرات"</string>
     <string name="ping_download_upload">"Ping، التنزيل، الرفع"</string>
     <plurals name="p_permissions">
@@ -2329,14 +2327,12 @@
     <string name="tracker_guard_on">"تراقب والتطبيق مغلق: تنبيه إذا كان متعقّب يلاحقك"</string>
     <string name="tracker_guard_off">"متوقفة: فقط عندما تكون هذه الشاشة مفتوحة"</string>
     <string name="tracker_guard_running">"الحماية من المتعقّبات نشطة"</string>
-    <string name="tracker_guard_count">"%1$d متعقّب حولك · %2$d يلاحقك"</string>
     <string name="tracker_alerts">"تنبيهات المتعقّبات"</string>
     <string name="tracker_following_title">"قد يكون متعقّب يلاحقك"</string>
     <string name="tracker_following_text">"%1$s، معك منذ %2$d دقيقة"</string>
     <string name="fake_cell_detector">"كاشف المحطات المزيفة"</string>
     <string name="fake_cell_subtitle">"ملتقطات IMSI: فرض الجيل الثاني وخلايا غريبة"</string>
     <string name="fake_cell_watch_running">"مراقبة المحطات نشطة"</string>
-    <string name="fake_cell_anomalies_n">"تم رصد %1$d علامة"</string>
     <string name="fake_cell_alerts">"تنبيهات المحطات المزيفة"</string>
     <string name="suspicious_cell">"خلية مشبوهة"</string>
     <string name="cell_watch">"مراقبة الشبكة"</string>
@@ -2348,7 +2344,6 @@
     <string name="nothing_suspicious">"لا شيء مريب"</string>
     <string name="permissions_needed">"الأذونات مطلوبة"</string>
     <string name="cell_watch_permission_body">"تتطلب قراءة الخلايا الموقع الدقيق والوصول إلى حالة الهاتف."</string>
-    <string name="neighbours_n">"%1$d مجاورة"</string>
     <string name="cell_watch_empty_body">"يُفحص كل تغيير للخلية. تظهر هنا علامات المحطة المزيفة."</string>
     <string name="cell_watch_how_it_works">"المحطة القاعدية المزيفة (ملتقط IMSI) تنتحل صفة برج مشغّل لتحديد الهواتف القريبة وأحيانًا للتنصت عليها. وغالبًا ما تجبر الهواتف على الانتقال إلى الجيل الثاني ذي التشفير الضعيف. تراقب هذه الأداة الخلايا التي يستخدمها هاتفك وتسجّل العلامات الظاهرة: فرض الجيل الثاني، رمز شبكة اختبار، خلية يتغير رمز منطقتها، خلية بلا جيران، خلية جديدة قوية بشكل غير عادي، أو عدم وجود برج للمشغّل قريبًا وفق ANFR. لا يكشف أندرويد ما إذا كانت المكالمة مشفّرة، لذا فهي مؤشرات فقط: قد يطلق الجيل الثاني في الريف أو برج جديد بعضها."</string>
     <string name="anomaly_test_network">"شبكة اختبار"</string>
@@ -2393,7 +2388,6 @@
     <string name="max_service_info">"حجم معلومات الخدمة"</string>
     <string name="instant_communication">"وضع الاتصال الفوري"</string>
     <string name="wi_fi_aware_how_it_works">"يتيح Wi-Fi Aware (شبكات الوعي بالجوار) للهواتف العثور على بعضها والتواصل مباشرة دون موجّه أو إنترنت. لا يجد أندرويد إلا الخدمات التي يعرف اسمها، لذا تجد هذه الأداة الهواتف الأخرى التي فتحتها. مع Wi-Fi RTT على الهاتفين تُقاس المسافة بينهما بدقة تقارب مترًا واحدًا. يرسل زر التلويح تحية لاختبار الاتصال في الاتجاهين."</string>
-    <string name="tpms_heard">"%1$s ميغاهرتز · تم استقبال %2$d حزمة"</string>
     <string name="tpms_listening">"جارٍ الاستماع إلى حساسات الإطارات"</string>
     <string name="americas_asia">"الأمريكيتان، آسيا"</string>
     <string name="tpms_none_yet">"لا يوجد حساس بعد"</string>
@@ -2433,14 +2427,13 @@
     <string name="squawk_emergency">"طوارئ"</string>
     <string name="mode_ac_info">" الوضع A/C: ردود الرادار القديمة من أجهزة المرسل المستجيب، مع ADS-B أو بدونه، تحمل إما رمز سكواك أو ارتفاعًا دون تحديد أيهما؛ يُطابَق الرمز مع طائرة عندما تطير طائرة واحدة فقط على ذلك الارتفاع. تظهر 7500 و7600 و7700 بالأحمر."</string>
     <string name="horus_info">" تُفك أيضًا مناطيد Horus الهاوية (Horus Binary v1 وv2، عادة بين 434.2 و434.9 ميغاهرتز) عندما يكون التردد ضمن 4 كيلوهرتز من ترددها."</string>
-    <string name="ism_heard">"%1$s · %2$d قراءة · %3$d دفقة مجهولة"</string>
     <string name="ism_listening">"جارٍ الاستماع إلى الحساسات"</string>
     <string name="ism_none_yet_body">"ترسل محطات الطقس ومقاييس الحرارة كل 30 ثانية إلى بضع دقائق. يستخدم معظمها 433.92 ميغاهرتز في أوروبا، وكثيرًا ما تستخدم محطات Bresser وLaCrosse وFine Offset تردد 868.3 ميغاهرتز."</string>
-    <string name="ism_how_it_works">"ترسل أجهزة صغيرة كثيرة قراءاتها في نطاقات ISM دون تشفير: محطات الطقس، ومقاييس الحرارة، ومراقبات الطاقة، والعدادات، وحساسات الأبواب والحركة، وأجهزة التحكم ذات الرمز الثابت. يفك التطبيق %1$d عائلة من الأجهزة بالصيغ التي يوثقها rtl_433 كما ينقلها OnAir، ولا يعرض قراءة إلا إذا اجتازت فحص CRC أو مجموع التحقق أو التكرار. تُعد الدفقات غير المعروفة. استقبال فقط."</string>
+    <string name="ism_how_it_works">"ترسل أجهزة صغيرة كثيرة قراءاتها في نطاقات ISM دون تشفير: محطات الطقس، ومقاييس الحرارة، ومراقبات الطاقة، والعدادات، وحساسات الأبواب والحركة، وأجهزة التحكم ذات الرمز الثابت. يفك التطبيق %1$s بالصيغ التي يوثقها rtl_433 كما ينقلها OnAir، ولا يعرض قراءة إلا إذا اجتازت فحص CRC أو مجموع التحقق أو التكرار. تُعد الدفقات غير المعروفة. استقبال فقط."</string>
     <string name="ism_channel">"القناة %1$s"</string>
     <string name="ism_subtitle">"محطات الطقس والعدادات والحساسات"</string>
     <string name="flarm_subtitle">"الطائرات الشراعية والخفيفة"</string>
-    <string name="flarm_heard">"868.2 / 868.4 ميغاهرتز · %1$d لا يُتتبَّع بناءً على الطلب · %2$d لم يُفك ترميزها"</string>
+    <string name="flarm_heard">"868.2 / 868.4 ميغاهرتز · %1$s · %2$s"</string>
     <string name="flarm_listening">"الاستماع إلى القناتين"</string>
     <string name="flarm_none_yet">"لا طائرات بعد"</string>
     <string name="flarm_none_yet_body">"يرسل كل جهاز FLARM نحو مرة في الثانية، لكن ضمن بضع عشرات من الكيلومترات فقط، وغالبًا في أيام الطيران قرب مطارات الطيران الشراعي. يساعد كثيرًا هوائي في الخارج أو في مكان مرتفع."</string>
@@ -2449,7 +2442,7 @@
     <string name="flarm_no_position">"فعّل الموقع لرؤية أماكن الطائرات: يرسل FLARM مواقع مختصرة ويكملها التطبيق حول الهاتف."</string>
     <string name="flarm_on_ground">"على الأرض"</string>
     <string name="wmbus_subtitle">"عدادات الماء والحرارة والغاز"</string>
-    <string name="wmbus_heard">"868.95 ميغاهرتز · %1$d برقية · %2$d مشفرة"</string>
+    <string name="wmbus_heard">"868.95 ميغاهرتز · %1$s · %2$s"</string>
     <string name="wmbus_listening">"الاستماع إلى العدادات"</string>
     <string name="wmbus_none_yet">"لا عدادات بعد"</string>
     <string name="wmbus_none_yet_body">"ترسل العدادات اللاسلكية كل 8 ثوانٍ إلى بضع دقائق، وغالبًا بإشارة ضعيفة من الأقبية. جرّب قرب غرفة العدادات أو بيت الدرج؛ ترسل موزعات تكاليف التدفئة على المشعات أيضًا."</string>
@@ -2466,7 +2459,6 @@
         <item quantity="other">"عداد"</item>
     </plurals>
     <string name="dsc_subtitle">"نداءات السفن على القناة 70"</string>
-    <string name="dsc_heard">"القناة 70 · 156.525 ميغاهرتز · %1$d استغاثة"</string>
     <string name="dsc_listening">"الاستماع إلى القناة 70"</string>
     <string name="dsc_none_yet">"لا نداءات بعد"</string>
     <string name="dsc_none_yet_body">"القناة 70 صامتة معظم الوقت: يستغرق النداء نصف ثانية. قرب ميناء أو محطة ساحلية توقع بضعة نداءات في الساعة (اختبارات، نداءات روتينية، طلبات موقع)؛ تنبيهات الاستغاثة نادرة. رؤية البحر تساعد."</string>
@@ -2487,7 +2479,7 @@
         <item quantity="other">"نداء"</item>
     </plurals>
     <string name="vdl2_subtitle">"وصلة بيانات الطائرات، 136.7–137 ميغاهرتز"</string>
-    <string name="vdl2_heard">"%1$d طائرة · %2$d محطة أرضية · 136.725–136.975 ميغاهرتز"</string>
+    <string name="vdl2_heard">"%1$s · %2$s · 136.725–136.975 ميغاهرتز"</string>
     <string name="vdl2_listening">"الاستماع إلى القنوات الست"</string>
     <string name="vdl2_none_yet">"لا رسائل بعد"</string>
     <string name="vdl2_none_yet_body">"تُسمع الطائرات في الجو حتى 200 كم أو أكثر، والمحطات الأرضية قرب المطار فقط. الدفقات قصيرة ومتكررة: تكفي عادة بضع دقائق مع هوائي في الخارج."</string>
@@ -2496,7 +2488,6 @@
     <string name="vdl2_airports">"المطارات %1$s"</string>
     <string name="vdl2_destination">"الوجهة %1$s"</string>
     <string name="dect_subtitle">"قواعد الهواتف اللاسلكية"</string>
-    <string name="dect_heard">"الحامل %1$d · %2$s ميغاهرتز · %3$d دفقة من السماعات"</string>
     <string name="dect_scanning">"مسح الحوامل"</string>
     <string name="dect_none_yet">"لا قواعد بعد"</string>
     <string name="dect_none_yet_body">"ترسل كل قاعدة DECT هويتها حتى دون مكالمة جارية، لذا تظهر هواتف الجيران خلال مسح كامل (نحو 10 إلى 40 ثانية). تُضعف الجدران تردد 1.9 غيغاهرتز كثيرًا: جرّب قرب نافذة. تصمت بعض القواعد في الوضع الاقتصادي دون مكالمة."</string>
@@ -2517,7 +2508,7 @@
     </plurals>
     <string name="pmr_subtitle">"أجهزة اللاسلكي: FM وDMR وdPMR"</string>
     <string name="pmr_active">"قنوات نشطة"</string>
-    <string name="pmr_heard">"%1$d قناة مسموعة · %2$d نداء رقمي · 446.0–446.2 ميغاهرتز"</string>
+    <string name="pmr_heard">"%1$s · %2$s · 446.0–446.2 ميغاهرتز"</string>
     <string name="pmr_listening">"مراقبة القنوات الـ16"</string>
     <string name="pmr_listening_to">"الاستماع إلى القناة %1$d"</string>
     <string name="pmr_tap_to_listen">"المس قناة للاستماع إليها: FM أو صوت DMR / dPMR بعد فك ترميزه"</string>
@@ -2529,7 +2520,7 @@
     <string name="pmr_emergency">"طوارئ"</string>
     <string name="pmr_encrypted">"مشفر"</string>
     <string name="lpwan_subtitle">"الأجهزة المتصلة على 868 ميغاهرتز"</string>
-    <string name="lpwan_heard">"%1$d LoRa · %2$d Sigfox · %3$d إطار تالف"</string>
+    <string name="lpwan_heard">"%1$d LoRa · %2$d Sigfox · %3$s"</string>
     <string name="lpwan_listening">"الاستماع إلى 868.1–868.5 ميغاهرتز"</string>
     <string name="lpwan_none_yet">"لا أجهزة بعد"</string>
     <string name="lpwan_none_yet_body">"كثيرًا ما ترسل الحساسات مرة كل 10 دقائق إلى بضع ساعات، فاترك الاستقبال يعمل. في المدن تكثر حساسات المواقف والعدادات وأجهزة التتبع؛ يساعد كثيرًا هوائي في الخارج."</string>
@@ -2591,7 +2582,6 @@
     <string name="nfc_writable">"قابل للكتابة"</string>
     <string name="nfc_locked">"مقفل"</string>
     <string name="nfc_blank">"فارغ وجاهز للكتابة"</string>
-    <string name="nfc_bytes">"%1$d بايت"</string>
     <string name="nfc_memory_total">"الذاكرة"</string>
     <string name="nfc_memory_free">"للمحتوى"</string>
     <string name="nfc_content">"المحتوى"</string>
@@ -2629,7 +2619,6 @@
     <string name="nfc_f_package">"حزمة التطبيق (com.example.app)"</string>
     <string name="nfc_help_wifi">"هواتف Android التي تلمس هذا الوسم تعرض الانضمام إلى الشبكة. 8 أحرف على الأقل لـ WPA."</string>
     <string name="nfc_help_app">"يفتح التطبيق، أو صفحته في Play إن لم يكن مثبتًا."</string>
-    <string name="nfc_size_needed">"يلزم %1$d بايت على الوسم."</string>
     <string name="nfc_fill_fields">"املأ الحقول لتحضير المحتوى."</string>
     <string name="nfc_ready_to_write">"جاهز للكتابة"</string>
     <string name="nfc_change_content">"تغيير المحتوى"</string>
@@ -2642,7 +2631,6 @@
     <string name="nfc_copy_note">"يُنسخ محتوى NDEF فقط (رابط، نص، Wi-Fi…): لا المعرّف ولا الذاكرة المحمية."</string>
     <string name="nfc_copy_source">"للنسخ: %1$s"</string>
     <string name="nfc_copy_step2">"2. قرّب الوسم الفارغ"</string>
-    <string name="nfc_copy_step2_text">"تُكتب %1$d بايت على كل وسم تقرّبه الآن."</string>
     <string name="nfc_copy_other">"نسخ وسم آخر"</string>
     <string name="nfc_erase">"مسح"</string>
     <string name="nfc_lock">"قفل"</string>
@@ -2668,7 +2656,6 @@
     <string name="nfc_card_failed">"لم يستجب أي تطبيق دفع: ليست بطاقة مصرفية، أو أُبعدت."</string>
     <string name="nfc_dump_note">"لا تُفتح قطاعات MIFARE Classic إلا بالمفاتيح الافتراضية العامة للشركات المصنّعة."</string>
     <string name="nfc_dump_unsupported">"لا تستطيع شريحة NFC في هذا الهاتف قراءة هذه الذاكرة (يتطلب MIFARE Classic شريحة NXP)."</string>
-    <string name="nfc_dump_sectors">"فُتح %1$d من %2$d قطاعات بمفتاح عام"</string>
     <string name="nfc_dump_copy">"نسخ المحتوى"</string>
     <string name="nfc_sector">"القطاع %1$d"</string>
     <string name="nfc_n_lock">"قفل"</string>
@@ -2727,7 +2714,7 @@
     <string name="wardriving_settings">"إعدادات التجوال اللاسلكي"</string>
     <string name="wardriving_subtitle">"شبكات Wi-Fi وبلوتوث مسجّلة أثناء التنقل، لـ WiGLE.net"</string>
     <string name="wardriving_recording">"جارٍ التسجيل"</string>
-    <string name="wardriving_notification">"جديد: %1$d Wi-Fi · %2$d بلوتوث · %3$d في القاعدة"</string>
+    <string name="wardriving_notification">"%1$s · %2$s · %3$d في القاعدة"</string>
     <string name="wardriving_waiting_gps">"بانتظار GPS"</string>
     <string name="wardriving_running">"التجوال اللاسلكي قيد التشغيل"</string>
     <string name="wardriving_upload">"الإرسال إلى WiGLE.net"</string>
@@ -2761,7 +2748,6 @@
     <string name="wardriving_add">"إضافة"</string>
     <string name="wardriving_no_exclusion">"لا توجد عناوين مستبعدة"</string>
     <string name="wardriving_database">"قاعدة البيانات"</string>
-    <string name="wardriving_db_counts">"شبكات Wi-Fi: %1$d · أجهزة بلوتوث: %2$d"</string>
     <string name="wardriving_clear">"مسح القاعدة"</string>
     <string name="wardriving_clear_confirm">"حذف كل الشبكات والمشاهدات المسجّلة؟ سيضيع ما لم يُرسل إلى WiGLE.net."</string>
     <string name="wardriving_throttle_title">"عمليات بحث Wi-Fi أكثر تكرارًا"</string>
@@ -2989,7 +2975,6 @@
     <string name="debug_log_cleared">"تم مسح سجل التصحيح"</string>
     <string name="meshtastic_subtitle">"شبكة LoRa متداخلة بلا بنية تحتية، 868 و433 ميغاهرتز"</string>
     <string name="meshcore_subtitle">"شبكة LoRa متداخلة مع مكررات، 869.618 ميغاهرتز"</string>
-    <string name="mesh_packets_line">"%1$d حزمة، %2$d مقروءة"</string>
     <string name="mesh_listening">"استماع حول %1$s ميغاهرتز"</string>
     <string name="mesh_tab_nodes">"العُقد"</string>
     <string name="mesh_tab_map">"الخريطة"</string>
@@ -2999,7 +2984,6 @@
     <string name="mesh_no_messages">"لم تُسمع أي رسالة على قناة مفتوحة بعد."</string>
     <string name="mesh_no_packets">"لم تُستقبل أي حزمة بعد."</string>
     <string name="mesh_clear">"مسح"</string>
-    <string name="mesh_bad_crc">"تم تجاهل %1$d إطارًا تالفًا (ضعيفة جدًا أو متداخلة)."</string>
     <string name="mesh_direct">"مباشر"</string>
     <string name="mesh_signed">"التوقيع صحيح"</string>
     <string name="mesh_encrypted_only">"حركة خاصة فقط"</string>
@@ -3007,7 +2991,6 @@
     <string name="mesh_channel_util">"القناة مشغولة %1$s %% · إرسال ذاتي %2$s %%"</string>
     <string name="mesh_uptime">"يعمل منذ %1$d س %2$d د"</string>
     <string name="mesh_via_mqtt">"مُرحَّل من الإنترنت (MQTT)"</string>
-    <string name="mesh_copies">"سُمع %1$d مرات"</string>
     <string name="mesh_band">"النطاق"</string>
     <string name="mesh_channels">"القنوات المقروءة"</string>
     <string name="mesh_add_channel">"إضافة قناة"</string>
@@ -3026,40 +3009,31 @@
     <string name="meshcore_hashtag">"#اسم القناة"</string>
     <string name="meshcore_invalid_hashtag">"اسم غير صالح (بلا مسافات)"</string>
     <string name="lora_aprs_subtitle">"منارات APRS عبر LoRa، 433.775 ميغاهرتز"</string>
-    <string name="lora_aprs_line">"%1$d بموقع · %2$d حزمة"</string>
     <string name="lora_aprs_listening">"استماع على 433.775 و434.855 ميغاهرتز"</string>
     <string name="lora_aprs_none_yet">"لم تُسمع أي محطة بعد"</string>
     <string name="lora_aprs_none_yet_body">"ترسل متتبعات LoRa APRS وبوابات iGate منارة كل بضع دقائق. أبقِ الاستماع مفعّلًا والهوائي مكشوفًا: SF12 يصل بعيدًا لكنه بطيء."</string>
     <string name="lora_aprs_how_it_works">"ينقل LoRa APRS منارات APRS لهواة الراديو (الموقع والرمز والتعليق والطقس) عبر LoRa بدلًا من راديو الحزم 1200 باود: متتبعات صغيرة وبوابات iGate ومكررات رقمية، غالبًا على 433.775 ميغاهرتز (SF12، 125 كيلوهرتز) في أوروبا و434.855 ميغاهرتز (SF9) في بولندا. تُسمع القناتان معًا بضبط واحد، بمستقبل LoRa نفسه المستخدم في أدوات الشبكات المتداخلة، وتُفك بمفكك APRS نفسه المستخدم في أداة APRS. استقبال فقط."</string>
     <string name="sarsat_title">"منارات 406 ميغاهرتز"</string>
     <string name="sarsat_subtitle">"منارات الطوارئ EPIRB وELT وPLB"</string>
-    <string name="sarsat_line">"%1$d رشقة مسموعة · %2$d اختبار ذاتي"</string>
     <string name="sarsat_listening">"استماع على 406.0 إلى 406.1 ميغاهرتز"</string>
     <string name="sarsat_none_yet">"لم تُسمع أي منارة بعد"</string>
     <string name="sarsat_none_yet_body">"لا تبث منارات 406 ميغاهرتز إلا عند تفعيلها، أو لبضع ثوانٍ أثناء الاختبار الذاتي. عدم سماع شيء أمر طبيعي، وهو خبر سار."</string>
     <string name="sarsat_how_it_works">"ترسل منارات الطوارئ COSPAS-SARSAT (EPIRB على السفن وELT على الطائرات وPLB للأشخاص) رشقة مدتها نصف ثانية على 406 ميغاهرتز كل 50 ثانية، تلتقطها الأقمار الصناعية وتنقلها إلى مراكز الإنقاذ. يبحث التطبيق عن هذه الرشقة في 406.0 إلى 406.1 ميغاهرتز، ويزيل تعديل الطور 400 بت/ث، ويتحقق من رمزي BCH: معرّف المنارة (15 رقمًا ست عشريًا) والبلد والبروتوكول والهوية (MMSI، عنوان الطائرة، الرقم التسلسلي)، وموقعها إن كانت المنارة مزودة بـ GPS. تُوسم رشقات الاختبار الذاتي بذلك. الإنذار الحقيقي يكون قد وصل فرق الإنقاذ بالفعل: لا تتصرف بنفسك. منارات الجيل الأول؛ استقبال فقط."</string>
-    <string name="sarsat_failed">"تعذّر فك %1$d رشقة تشبه المنارات (ضعيفة جدًا أو منارة من الجيل الثاني)."</string>
     <string name="sarsat_self_test">"اختبار ذاتي"</string>
     <string name="sarsat_alert">"استغاثة"</string>
     <string name="sarsat_homing">"توجيه 121.5 ميغاهرتز"</string>
-    <string name="sarsat_corrected">"بتات مصححة: %1$d"</string>
     <string name="sarsat_open_map">"عرض على الخريطة"</string>
     <string name="zwave_subtitle">"أتمتة منزلية على 868 ميغاهرتز"</string>
-    <string name="zwave_line">"%1$d عقدة · %2$d إطار"</string>
     <string name="zwave_listening">"استماع على 868.40 و868.42 و869.85 ميغاهرتز"</string>
     <string name="zwave_none_yet">"لم يُسمع أي إطار بعد"</string>
     <string name="zwave_none_yet_body">"تبث أجهزة Z-Wave عند حدوث شيء (مفتاح، مستشعر، قفل) وترسل تقارير من حين لآخر. أبقِ الاستماع مفعّلًا قرب التركيب."</string>
     <string name="zwave_network">"الشبكة %1$s"</string>
     <string name="zwave_controller">"وحدة التحكم (العقدة 1)"</string>
     <string name="zwave_node">"العقدة %1$d"</string>
-    <string name="zwave_sent_received">"%1$d مُرسل، %2$d مُستقبل"</string>
-    <string name="zwave_encrypted_n">"%1$d مشفر"</string>
     <string name="zwave_how_it_works" formatted="false">"يربط Z-Wave المفاتيح والمستشعرات والأقفال وأجهزة الحرارة بوحدة تحكم على 868 ميغاهرتز في أوروبا: R1 (9.6 كيلوبت/ث) على 868.42 ميغاهرتز وR2 (40 كيلوبت/ث) على 868.40 ميغاهرتز وR3 (100 كيلوبت/ث) على 869.85 ميغاهرتز، وكلها تُسمع معًا. يُظهر كل إطار بوضوح شبكته (home id) وعقدتي المصدر والوجهة، وإن لم يكن مشفرًا بـ S0 أو S2، فئة الأمر والأمر (تشغيل، بطارية 85 %، حرارة 21.5 °C…). تُحسب الإطارات المشفرة لكنها لا تُفتح أبدًا. استقبال فقط."</string>
     <string name="sstv_subtitle">"صور التلفزيون البطيء، محطة الفضاء الدولية على 145.800 ميغاهرتز"</string>
     <string name="sstv_waiting">"بانتظار صورة"</string>
     <string name="sstv_progress">"السطر %1$d من %2$d"</string>
-    <string name="sstv_complete">"الصورة مكتملة، %1$d من %2$d سطرًا"</string>
-    <string name="sstv_cut">"الصورة مقطوعة، %1$d من %2$d سطرًا"</string>
     <string name="sstv_frequency_line">"على %1$s ميغاهرتز"</string>
     <string name="sstv_receiving">"استقبال صورة"</string>
     <string name="sstv_listening">"استماع · %1$s ديسيبل"</string>
@@ -3068,13 +3042,11 @@
     <string name="sstv_2m">"SSTV 2 م"</string>
     <string name="sstv_how_it_works">"ينقل التلفزيون البطيء صورة ثابتة بنغمات صوتية (1500 هرتز أسود، 2300 هرتز أبيض، 1200 هرتز مزامنة السطر). يستقبل التطبيق FM ضيق النطاق، ويتتبع الحامل مهما أزاحه دوبلر، ويفك الصوت: يحدد رأس VIS النمط (Robot 36 و72، Martin M1 وM2، Scottie S1 وS2 وDX، PD50 وPD90 وPD120 وPD180 كما في محطة الفضاء الدولية، Wraase SC2-180)؛ ومن دونه يكفي إيقاع الأسطر. يُقاس الميل الناتج عن ساعة المرسل ويُصحح. تُحفظ الصور طوال الجلسة وتُحفظ بصيغة PNG."</string>
     <string name="zigbee_subtitle">"أتمتة منزلية ومستشعرات على 2.4 غيغاهرتز"</string>
-    <string name="zigbee_line">"%1$d جهاز · %2$d إطار"</string>
     <string name="zigbee_listening">"القناة %1$d (%2$s ميغاهرتز)"</string>
     <string name="zigbee_networks_tab">"الشبكات"</string>
     <string name="zigbee_none_yet">"لم يُسمع أي إطار بعد"</string>
     <string name="zigbee_none_yet_body">"تعمل شبكات Zigbee على قناة واحدة (غالبًا 11 أو 15 أو 20 أو 25، بين قنوات Wi-Fi). المرور على الكل يُظهر أيها مستخدمة؛ ثم ابقَ عليها."</string>
     <string name="zigbee_pan">"PAN %1$s · القناة %2$d"</string>
-    <string name="zigbee_frames_n">"%1$d إطار"</string>
     <string name="zigbee_join_open">"الانضمام مفتوح"</string>
     <string name="zigbee_join_closed">"الانضمام مغلق"</string>
     <string name="zigbee_coordinator">"المنسق"</string>
@@ -3084,7 +3056,6 @@
     <string name="zigbee_channel_note">"القنوات 11 إلى 26 متباعدة بـ 5 ميغاهرتز، من 2405 إلى 2480 ميغاهرتز. بالتناوب، يُستمع لكل قناة ثانيتين."</string>
     <string name="zigbee_how_it_works">"تربط Zigbee وThread وشبكات IEEE 802.15.4 الأخرى المصابيح والمقابس والمستشعرات وأجهزة التحكم على 2.4 غيغاهرتز بتعديل O-QPSK بسرعة 250 كيلوبت/ث. يزيل التطبيق تعديل قناة واحدة بعرض 2 ميغاهرتز في كل مرة، ويطابق كل رمز مع نمطه ذي 32 شريحة ويتحقق من CRC الإطار، ثم يقرأ ما يكشفه كل إطار بوضوح: الشبكة (PAN ID وPAN ID الموسّع)، والعناوين القصيرة والموسّعة، وصانع الشريحة، ورأس شبكة Zigbee، والمنارات (الانضمام مفتوح أو مغلق)، وللإطارات غير المشفرة، عنقود Zigbee وملفه (On/Off، الحرارة، Home Automation…). يُحسب المحتوى المشفر ولا يُفتح أبدًا. استقبال فقط."</string>
     <string name="ant_subtitle">"مستشعرات رياضية على 2457 ميغاهرتز"</string>
-    <string name="ant_line">"%1$d رسالة مستقبلة"</string>
     <string name="ant_listening">"استماع على 2457 ميغاهرتز"</string>
     <string name="ant_none_yet">"لم يُسمع أي مستشعر بعد"</string>
     <string name="ant_none_yet_body">"تبث مستشعرات ANT+ أربع مرات في الثانية أثناء استخدامها: ارتدِ حزام نبض القلب أو أدر الدواسات أو العجلة وأبقِ الهوائي على بعد أمتار قليلة."</string>
@@ -3126,7 +3097,6 @@
     <string name="blespam_kind_line">"الهدف %1$s · عناوين جديدة خلال 10 ث: %2$d من %3$d"</string>
     <string name="blespam_probably_real">"على الأرجح جهاز حقيقي"</string>
     <string name="blespam_ongoing">"جارٍ"</string>
-    <string name="blespam_peak">"حتى %1$d عنوانًا / 10 ث"</string>
     <string name="blespam_how_it_works">"يكتشف سيول نوافذ الإقران (AirPods وFast Pair وSwift Pair وGalaxy) التي يرسلها Flipper Zero أو تطبيق، ويميزها عن الملحقات الحقيقية، ويُظهر أجهزة Flipper Zero في النطاق. يستمع فقط.
 
 السيل تدفق من إطارات إقران مزيفة تُظهر نافذة منبثقة على كل هاتف قريب (نافذة «AirPods جديدة» على iPhone، وFast Pair على Android، وSwift Pair على Windows، وإعداد Galaxy على Samsung)، كل مرة من عنوان جديد؛ وأحدها كان يُسقط iOS 17. يستطيع ذلك Flipper Zero أو ESP32 أو تطبيق هاتف. إطار منبثق وحده ليس هجومًا: فسماعات AirPods الحقيقية ترسله أيضًا. يصبح هجومًا عندما تحمل 6 عناوين جديدة النوع نفسه خلال 10 ثوانٍ (3 لنوافذ إجراءات iPhone)، أو عندما يمر عنوان واحد على عدة إطارات، أو عندما تصل 4 عناوين جديدة بقوة الإشارة نفسها (راديو واحد خلفها)، أو عند سماع الإطار الذي كان يُسقط iOS 17. يُعرف Flipper Zero بخدمة لون الهيكل أو اسمه أو كتلة عناوينه، لكنه يغيّر عنوانه أثناء الإغراق فلا يعود يُعرف. البصمات: Bluetooth-LE-Spam (Simon Dankelmann) وWall of Flippers (K3YOMI)؛ أفكار الكشف من Melvin Olivet. لإيقاف النوافذ على هاتف: أوقف Bluetooth مؤقتًا أو ابتعد عن المصدر (أقوى إشارة هي الأقرب)."</string>
@@ -3172,7 +3142,6 @@
     <string name="glasses_ev_company">"الصانع %1$s (%2$s)"</string>
     <string name="glasses_ev_service">"الخدمة %1$s (%2$s)"</string>
     <string name="glasses_ev_name">"الاسم «%1$s»"</string>
-    <string name="glasses_nearby_now">"نظارات بكاميرا قريبة: %1$d"</string>
     <string name="glasses_none_now">"لا توجد نظارات بكاميرا قريبة"</string>
     <string name="glasses_none_body">"يستمع إلى Bluetooth بحثًا عن Ray-Ban Meta وOakley Meta وSnap Spectacles ونظارات ذكية أخرى."</string>
     <string name="glasses_camera_nearby">"كاميرا قريبة"</string>
@@ -3210,7 +3179,6 @@
     <string name="wifi_best_not_connected">"غير متصل على هذا النطاق: الأهدأ هي %1$s."</string>
     <string name="wifi_best_move">"انقل الموجّه إلى %1$s: تداخل أقل بنحو %2$d ديسيبل."</string>
     <string name="wifi_best_stay">"شبكتك على خيار جيد بالفعل: %1$s."</string>
-    <string name="wifi_best_current">"شبكتك الآن: %1$s، %2$s (تتداخل معها %3$d شبكات أخرى)."</string>
     <string name="wifi_best_dfs">"قناة DFS: يراقب الموجّه فيها رادارات الطقس ويغادر القناة مؤقتًا إن رصد واحدًا."</string>
     <string name="wifi_best_note">"بناءً على الشبكات المسموعة هنا: تحقق أيضًا في الغرف التي تستخدم فيها Wi-Fi أكثر. يمكن لقناة الموجّه «التلقائية» أن تفعل الشيء نفسه."</string>
     <string name="rtt_title">"مسافة Wi-Fi (RTT)"</string>
@@ -3219,13 +3187,11 @@
     <string name="rtt_unsupported">"Wi-Fi RTT غير متاح"</string>
     <string name="rtt_unsupported_body">"لا يدعم هذا الهاتف قياس زمن ذهاب وإياب Wi-Fi (802.11mc). تدعمه هواتف Pixel والعديد من هواتف Samsung وXiaomi وOnePlus الحديثة."</string>
     <string name="rtt_nearest">"إلى %1$s، الأقرب"</string>
-    <string name="rtt_responders">"%1$d نقطة وصول تستجيب لـ RTT من أصل %2$d مسموعة"</string>
     <string name="rtt_off">"RTT متوقف"</string>
     <string name="rtt_off_body">"لا يقيس Android المسافات إلا عند تفعيل Wi-Fi والموقع. فعّلهما للبدء."</string>
     <string name="rtt_searching">"البحث عن نقاط وصول متوافقة"</string>
-    <string name="rtt_measuring">"قياس %1$d نقطة وصول"</string>
     <string name="rtt_none_title">"لا توجد نقاط وصول متوافقة بعد"</string>
-    <string name="rtt_none_body">"لا تستجيب أي من الشبكات الـ %1$d المسموعة لقياس زمن الذهاب والإياب. يلزم نقطة وصول تدعم 802.11mc («FTM»)، كما في كثير من أنظمة الشبكات المتداخلة (Google Nest Wifi وبعض Eero وTP-Link Deco وASUS ZenWiFi) والموجّهات الحديثة Wi-Fi 6/7. تُحدّث القائمة كل 30 ثانية."</string>
+    <string name="rtt_none_body">"لا تستجيب أي من %1$s لقياس زمن الذهاب والإياب. يلزم نقطة وصول تدعم 802.11mc («FTM»)، كما في كثير من أنظمة الشبكات المتداخلة (Google Nest Wifi وبعض Eero وTP-Link Deco وASUS ZenWiFi) والموجّهات الحديثة Wi-Fi 6/7. تُحدّث القائمة كل 30 ثانية."</string>
     <string name="rtt_access_points">"نقاط الوصول"</string>
     <string name="rtt_closer">"يقترب"</string>
     <string name="rtt_farther">"يبتعد"</string>
@@ -3238,7 +3204,6 @@
     <string name="drive_running">"اختبار القيادة جارٍ"</string>
     <string name="drive_permission">"يحتاج اختبار القيادة إلى الموقع (لتحديد مكان كل قياس) والوصول إلى الهاتف (لقراءة الخلية وإشارتها). لا يغادر شيء الهاتف إلا إذا صدّرته."</string>
     <string name="drive_hero_empty">"ابدأ، ثم قُد أو امشِ أو اركب الدراجة: تُسجل الإشارة كل 15 م، حتى والشاشة مطفأة."</string>
-    <string name="drive_hero">"%1$d نقطة · %2$s · %3$d تغيير خلية"</string>
     <string name="drive_route_quality">"الإشارة على طول المسار"</string>
     <string name="drive_route_network">"الشبكة على طول المسار"</string>
     <string name="drive_worst">"أضعف نقطة: %1$s"</string>
@@ -3414,8 +3379,6 @@
         <item quantity="many">"%2$d أداة مخفية: لا يستطيع %1$s تشغيلها"</item>
         <item quantity="other">"%2$d أداة مخفية: لا يستطيع %1$s تشغيلها"</item>
     </plurals>
-    <string name="drive_notification">"%1$s km · %2$d نقطة"</string>
-    <string name="rtt_success">"%1$d/%2$d قياسات"</string>
     <string name="meshtastic_band_433">"433 MHz (الاتحاد الأوروبي)"</string>
     <string name="meshtastic_band_868">"868 MHz (الاتحاد الأوروبي)"</string>
     <string name="sig_name_nr3500">"5G 3.5 GHz"</string>
@@ -3435,7 +3398,6 @@
     <string name="cen_results">"النتائج"</string>
     <string name="cen_progress">"اختبار %1$d / %2$d"</string>
     <string name="cen_blocked_of">"محجوبة من أصل %1$d"</string>
-    <string name="cen_summary">"%1$d متاحة · %2$d محجوبة · %3$d حالات شاذة"</string>
     <string name="cen_where">"عنوان IP العام %1$s · %2$s"</string>
     <string name="cen_empty_title">"لا اختبارات بعد"</string>
     <string name="cen_empty_body">"اختر الاختبارات من الإعدادات ثم شغّلها: يستغرق كل موقع بضع ثوانٍ."</string>
@@ -3472,7 +3434,6 @@
     <string name="cen_custom">"إضافة موقع"</string>
     <string name="cen_ooni">"قائمة اختبارات OONI"</string>
     <string name="cen_ooni_load">"تحميل قائمة %1$s"</string>
-    <string name="cen_ooni_loaded">"%1$d موقعًا من OONI"</string>
     <string name="cen_ooni_failed">"تعذّر تحميل قائمة OONI"</string>
     <string name="cen_country">"البلد (حرفان)"</string>
     <string name="cen_how">"مثل OONI Probe، تتحقق هذه الأداة من هاتفك وعبر الشبكة الحالية مما إذا كانت مواقع الويب وتطبيقات المراسلة ووسائل التحايل على الرقابة محجوبة. يُستعلم عن كل موقع عبر DNS الشبكة وعبر DNS مشفّر (DoH) لا تستطيع الشبكة قراءته ولا تغييره، ثم يُتصل به عبر TCP وTLS. تبيّن النتيجة مكان الحجب: DNS (لا رد أو عنوان مزيف)، أو عنوان IP، أو مصافحة TLS التي تذكر اسم الموقع (تصفية SNI، مؤكدة بنجاح المصافحة نفسها باسم آخر)، أو اعتراض (شهادة لا يثق بها الهاتف). تُختبر تطبيقات المراسلة وTor وجسوره وSnowflake وDNS المشفّر وشبكات VPN على خوادمها الخاصة. الموقع المتوقف في كل مكان يبدو كحجب IP. لا يُرسل شيء إلى OONI وتبقى النتائج على الهاتف."</string>
@@ -3503,7 +3464,6 @@
     <string name="a11y_history">"السجل"</string>
     <string name="a11y_clear">"مسح"</string>
     <string name="search_tools">"البحث عن أداة"</string>
-    <string name="search_tools_hint">"اكتب جزءًا من اسم الأداة أو وظيفتها أو الراديو: %1$d أداة."</string>
     <string name="search_no_tool">"لا توجد أداة تطابق «%1$s»."</string>
     <string name="sdr_tuner_unsupported">"يحتوي جهاز RTL-SDR هذا على موالف %1$s غير مدعوم بعد (المدعوم فقط R820T وR820T2 وR828D)"</string>
     <string name="spectrum_snapshot">"لقطة الطيف"</string>
@@ -3571,7 +3531,7 @@
     <string name="advice_adsb_title">"لا طائرات منذ دقيقتين"</string>
     <string name="advice_adsb_body">"يحتاج ADS-B إلى هوائي لتردد 1090 ميغاهرتز (عناصر بطول 6.9 سم) برؤية مفتوحة للسماء، ويُفضّل في الخارج أو عند نافذة. تحقّق من الكسب أيضًا."</string>
     <string name="advice_channel_title">"قناة Wi-Fi لديك مزدحمة"</string>
-    <string name="advice_channel_body">"شبكتك على %1$s مع %2$d شبكات أخرى؛ %3$s %4$s. اضبط الراوتر عليها لاتصال أسرع وأكثر ثباتًا."</string>
+    <string name="advice_channel_body">"شبكتك على %1$s مع %2$s؛ %3$s %4$s. اضبط الراوتر عليها لاتصال أسرع وأكثر ثباتًا."</string>
     <string name="advice_dns_slow_title">"DNS لديك بطيء"</string>
     <string name="advice_dns_slow_body">"يستجيب خادم DNS لاتصالك خلال %1$s مللي ثانية، و%2$s خلال %3$s مللي ثانية. اختره كـ DNS خاص في إعدادات أندرويد: ستفتح المواقع أسرع."</string>
     <string name="advice_dns_down_title">"DNS لديك لا يستجيب"</string>
@@ -3653,7 +3613,6 @@
     <string name="sensors_none_body">"ترسل المستشعرات قراءاتها كل بضع ثوانٍ. قرّب الهاتف لمسافة بضعة أمتار."</string>
     <string name="sensors_subtitle">"موازين حرارة ومستشعرات طقس تبث قراءاتها، تُقرأ دون اتصال."</string>
     <string name="sensors_title">"مستشعرات BLE"</string>
-    <string name="skimmer_checked">"تم فحص %1$d جهاز بلوتوث حولك"</string>
     <string name="skimmer_entry">"وحدات بلوتوث مخبأة في مضخات الوقود وأجهزة الصراف"</string>
     <string name="skimmer_high_chip">"وحدة سرقة بطاقات محتملة بالقرب منك"</string>
     <string name="skimmer_info">"ترسل أجهزة سرقة البطاقات البيانات المسروقة عبر وحدات بلوتوث تسلسلية رخيصة (HC-05 وHC-06 وRN-42…) تحتفظ باسم المصنع. توجد هذه الوحدات أيضًا في معدات الهواة والصناعة: ما يجب أن يقلقك هو وحدة قرب مضخة أو جهاز صراف. إن شككت، ادفع في مكان آخر وأبلغ الموظفين."</string>
@@ -3809,7 +3768,6 @@
     <string name="lan_target_title">"الشبكة المراد فحصها"</string>
     <string name="lan_target_help">"خلف موجّه ثانٍ (NAT مزدوج)، تبقى أجهزة الشبكة الأخرى قابلة للوصول من هنا: اكتب عنوانها وبادئتها."</string>
     <string name="lan_target_hint">"العنوان/البادئة، مثل 192.168.0.0/24"</string>
-    <string name="lan_target_count">"عدد العناوين المراد فحصها: %1$d"</string>
     <string name="lan_target_err_invalid">"اكتب عنوانًا وبادئة، مثل 192.168.0.0/24"</string>
     <string name="lan_target_err_large">"كبيرة جدًا: /%1$d على الأكثر (4094 عنوانًا)"</string>
     <string name="lan_target_err_private">"الشبكات الخاصة فقط: 10.x أو 172.16–31.x أو 192.168.x أو 100.64–127.x أو 169.254.x"</string>
@@ -3830,4 +3788,509 @@
     <string name="label_source">"المصدر"</string>
     <string name="label_flags">"العلامات"</string>
     <string name="label_observations">"الأرصاد"</string>
+    <string name="internet">"الإنترنت"</string>
+    <plurals name="p_trackers_around">
+        <item quantity="zero">"أجهزة تتبّع حولك: %1$d"</item>
+        <item quantity="one">"أجهزة تتبّع حولك: %1$d"</item>
+        <item quantity="two">"أجهزة تتبّع حولك: %1$d"</item>
+        <item quantity="few">"أجهزة تتبّع حولك: %1$d"</item>
+        <item quantity="many">"أجهزة تتبّع حولك: %1$d"</item>
+        <item quantity="other">"أجهزة تتبّع حولك: %1$d"</item>
+    </plurals>
+    <plurals name="p_trackers_following">
+        <item quantity="zero">"تلاحقك: %1$d"</item>
+        <item quantity="one">"تلاحقك: %1$d"</item>
+        <item quantity="two">"تلاحقك: %1$d"</item>
+        <item quantity="few">"تلاحقك: %1$d"</item>
+        <item quantity="many">"تلاحقك: %1$d"</item>
+        <item quantity="other">"تلاحقك: %1$d"</item>
+    </plurals>
+    <plurals name="p_fake_cell_signs">
+        <item quantity="zero">"علامات مرصودة: %1$d"</item>
+        <item quantity="one">"علامات مرصودة: %1$d"</item>
+        <item quantity="two">"علامات مرصودة: %1$d"</item>
+        <item quantity="few">"علامات مرصودة: %1$d"</item>
+        <item quantity="many">"علامات مرصودة: %1$d"</item>
+        <item quantity="other">"علامات مرصودة: %1$d"</item>
+    </plurals>
+    <plurals name="p_neighbours">
+        <item quantity="zero">"خلايا مجاورة: %1$d"</item>
+        <item quantity="one">"خلايا مجاورة: %1$d"</item>
+        <item quantity="two">"خلايا مجاورة: %1$d"</item>
+        <item quantity="few">"خلايا مجاورة: %1$d"</item>
+        <item quantity="many">"خلايا مجاورة: %1$d"</item>
+        <item quantity="other">"خلايا مجاورة: %1$d"</item>
+    </plurals>
+    <plurals name="p_tpms_heard">
+        <item quantity="zero">"%1$s ميغاهرتز · الحزم المستقبلة: %2$d"</item>
+        <item quantity="one">"%1$s ميغاهرتز · الحزم المستقبلة: %2$d"</item>
+        <item quantity="two">"%1$s ميغاهرتز · الحزم المستقبلة: %2$d"</item>
+        <item quantity="few">"%1$s ميغاهرتز · الحزم المستقبلة: %2$d"</item>
+        <item quantity="many">"%1$s ميغاهرتز · الحزم المستقبلة: %2$d"</item>
+        <item quantity="other">"%1$s ميغاهرتز · الحزم المستقبلة: %2$d"</item>
+    </plurals>
+    <plurals name="p_ism_readings">
+        <item quantity="zero">"القراءات: %1$d"</item>
+        <item quantity="one">"القراءات: %1$d"</item>
+        <item quantity="two">"القراءات: %1$d"</item>
+        <item quantity="few">"القراءات: %1$d"</item>
+        <item quantity="many">"القراءات: %1$d"</item>
+        <item quantity="other">"القراءات: %1$d"</item>
+    </plurals>
+    <plurals name="p_ism_unknown">
+        <item quantity="zero">"دفقات مجهولة: %1$d"</item>
+        <item quantity="one">"دفقات مجهولة: %1$d"</item>
+        <item quantity="two">"دفقات مجهولة: %1$d"</item>
+        <item quantity="few">"دفقات مجهولة: %1$d"</item>
+        <item quantity="many">"دفقات مجهولة: %1$d"</item>
+        <item quantity="other">"دفقات مجهولة: %1$d"</item>
+    </plurals>
+    <plurals name="p_flarm_private">
+        <item quantity="zero">"غير متتبَّعة بناءً على الطلب: %1$d"</item>
+        <item quantity="one">"غير متتبَّعة بناءً على الطلب: %1$d"</item>
+        <item quantity="two">"غير متتبَّعة بناءً على الطلب: %1$d"</item>
+        <item quantity="few">"غير متتبَّعة بناءً على الطلب: %1$d"</item>
+        <item quantity="many">"غير متتبَّعة بناءً على الطلب: %1$d"</item>
+        <item quantity="other">"غير متتبَّعة بناءً على الطلب: %1$d"</item>
+    </plurals>
+    <plurals name="p_flarm_undecoded">
+        <item quantity="zero">"لم يُفك ترميزها: %1$d"</item>
+        <item quantity="one">"لم يُفك ترميزها: %1$d"</item>
+        <item quantity="two">"لم يُفك ترميزها: %1$d"</item>
+        <item quantity="few">"لم يُفك ترميزها: %1$d"</item>
+        <item quantity="many">"لم يُفك ترميزها: %1$d"</item>
+        <item quantity="other">"لم يُفك ترميزها: %1$d"</item>
+    </plurals>
+    <plurals name="p_wmbus_telegrams">
+        <item quantity="zero">"البرقيات: %1$d"</item>
+        <item quantity="one">"البرقيات: %1$d"</item>
+        <item quantity="two">"البرقيات: %1$d"</item>
+        <item quantity="few">"البرقيات: %1$d"</item>
+        <item quantity="many">"البرقيات: %1$d"</item>
+        <item quantity="other">"البرقيات: %1$d"</item>
+    </plurals>
+    <plurals name="p_wmbus_encrypted">
+        <item quantity="zero">"المشفرة: %1$d"</item>
+        <item quantity="one">"المشفرة: %1$d"</item>
+        <item quantity="two">"المشفرة: %1$d"</item>
+        <item quantity="few">"المشفرة: %1$d"</item>
+        <item quantity="many">"المشفرة: %1$d"</item>
+        <item quantity="other">"المشفرة: %1$d"</item>
+    </plurals>
+    <plurals name="p_dsc_heard">
+        <item quantity="zero">"القناة 70 · 156.525 ميغاهرتز · نداءات الاستغاثة: %1$d"</item>
+        <item quantity="one">"القناة 70 · 156.525 ميغاهرتز · نداءات الاستغاثة: %1$d"</item>
+        <item quantity="two">"القناة 70 · 156.525 ميغاهرتز · نداءات الاستغاثة: %1$d"</item>
+        <item quantity="few">"القناة 70 · 156.525 ميغاهرتز · نداءات الاستغاثة: %1$d"</item>
+        <item quantity="many">"القناة 70 · 156.525 ميغاهرتز · نداءات الاستغاثة: %1$d"</item>
+        <item quantity="other">"القناة 70 · 156.525 ميغاهرتز · نداءات الاستغاثة: %1$d"</item>
+    </plurals>
+    <plurals name="p_vdl2_aircraft">
+        <item quantity="zero">"الطائرات: %1$d"</item>
+        <item quantity="one">"الطائرات: %1$d"</item>
+        <item quantity="two">"الطائرات: %1$d"</item>
+        <item quantity="few">"الطائرات: %1$d"</item>
+        <item quantity="many">"الطائرات: %1$d"</item>
+        <item quantity="other">"الطائرات: %1$d"</item>
+    </plurals>
+    <plurals name="p_vdl2_stations">
+        <item quantity="zero">"المحطات الأرضية: %1$d"</item>
+        <item quantity="one">"المحطات الأرضية: %1$d"</item>
+        <item quantity="two">"المحطات الأرضية: %1$d"</item>
+        <item quantity="few">"المحطات الأرضية: %1$d"</item>
+        <item quantity="many">"المحطات الأرضية: %1$d"</item>
+        <item quantity="other">"المحطات الأرضية: %1$d"</item>
+    </plurals>
+    <plurals name="p_dect_heard">
+        <item quantity="zero">"الحامل %1$d · %2$s ميغاهرتز · دفقات السماعات: %3$d"</item>
+        <item quantity="one">"الحامل %1$d · %2$s ميغاهرتز · دفقات السماعات: %3$d"</item>
+        <item quantity="two">"الحامل %1$d · %2$s ميغاهرتز · دفقات السماعات: %3$d"</item>
+        <item quantity="few">"الحامل %1$d · %2$s ميغاهرتز · دفقات السماعات: %3$d"</item>
+        <item quantity="many">"الحامل %1$d · %2$s ميغاهرتز · دفقات السماعات: %3$d"</item>
+        <item quantity="other">"الحامل %1$d · %2$s ميغاهرتز · دفقات السماعات: %3$d"</item>
+    </plurals>
+    <plurals name="p_pmr_channels">
+        <item quantity="zero">"القنوات المسموعة: %1$d"</item>
+        <item quantity="one">"القنوات المسموعة: %1$d"</item>
+        <item quantity="two">"القنوات المسموعة: %1$d"</item>
+        <item quantity="few">"القنوات المسموعة: %1$d"</item>
+        <item quantity="many">"القنوات المسموعة: %1$d"</item>
+        <item quantity="other">"القنوات المسموعة: %1$d"</item>
+    </plurals>
+    <plurals name="p_pmr_calls">
+        <item quantity="zero">"النداءات الرقمية: %1$d"</item>
+        <item quantity="one">"النداءات الرقمية: %1$d"</item>
+        <item quantity="two">"النداءات الرقمية: %1$d"</item>
+        <item quantity="few">"النداءات الرقمية: %1$d"</item>
+        <item quantity="many">"النداءات الرقمية: %1$d"</item>
+        <item quantity="other">"النداءات الرقمية: %1$d"</item>
+    </plurals>
+    <plurals name="p_lpwan_bad">
+        <item quantity="zero">"الإطارات التالفة: %1$d"</item>
+        <item quantity="one">"الإطارات التالفة: %1$d"</item>
+        <item quantity="two">"الإطارات التالفة: %1$d"</item>
+        <item quantity="few">"الإطارات التالفة: %1$d"</item>
+        <item quantity="many">"الإطارات التالفة: %1$d"</item>
+        <item quantity="other">"الإطارات التالفة: %1$d"</item>
+    </plurals>
+    <plurals name="p_nfc_bytes">
+        <item quantity="zero">"%1$d بايت"</item>
+        <item quantity="one">"%1$d بايت"</item>
+        <item quantity="two">"%1$d بايت"</item>
+        <item quantity="few">"%1$d بايت"</item>
+        <item quantity="many">"%1$d بايت"</item>
+        <item quantity="other">"%1$d بايت"</item>
+    </plurals>
+    <plurals name="p_nfc_size_needed">
+        <item quantity="zero">"يلزم %1$d بايت على الوسم."</item>
+        <item quantity="one">"يلزم %1$d بايت على الوسم."</item>
+        <item quantity="two">"يلزم %1$d بايت على الوسم."</item>
+        <item quantity="few">"يلزم %1$d بايت على الوسم."</item>
+        <item quantity="many">"يلزم %1$d بايت على الوسم."</item>
+        <item quantity="other">"يلزم %1$d بايت على الوسم."</item>
+    </plurals>
+    <plurals name="p_nfc_copy_step2_text">
+        <item quantity="zero">"يُكتب %1$d بايت على كل وسم تقرّبه الآن."</item>
+        <item quantity="one">"يُكتب %1$d بايت على كل وسم تقرّبه الآن."</item>
+        <item quantity="two">"يُكتب %1$d بايت على كل وسم تقرّبه الآن."</item>
+        <item quantity="few">"يُكتب %1$d بايت على كل وسم تقرّبه الآن."</item>
+        <item quantity="many">"يُكتب %1$d بايت على كل وسم تقرّبه الآن."</item>
+        <item quantity="other">"يُكتب %1$d بايت على كل وسم تقرّبه الآن."</item>
+    </plurals>
+    <plurals name="p_nfc_dump_sectors">
+        <item quantity="zero">"القطاعات المفتوحة بمفتاح عام: %1$d من %2$d"</item>
+        <item quantity="one">"القطاعات المفتوحة بمفتاح عام: %1$d من %2$d"</item>
+        <item quantity="two">"القطاعات المفتوحة بمفتاح عام: %1$d من %2$d"</item>
+        <item quantity="few">"القطاعات المفتوحة بمفتاح عام: %1$d من %2$d"</item>
+        <item quantity="many">"القطاعات المفتوحة بمفتاح عام: %1$d من %2$d"</item>
+        <item quantity="other">"القطاعات المفتوحة بمفتاح عام: %1$d من %2$d"</item>
+    </plurals>
+    <plurals name="p_n_packets">
+        <item quantity="zero">"الحزم: %1$d"</item>
+        <item quantity="one">"الحزم: %1$d"</item>
+        <item quantity="two">"الحزم: %1$d"</item>
+        <item quantity="few">"الحزم: %1$d"</item>
+        <item quantity="many">"الحزم: %1$d"</item>
+        <item quantity="other">"الحزم: %1$d"</item>
+    </plurals>
+    <plurals name="p_mesh_readable">
+        <item quantity="zero">"المقروءة: %1$d"</item>
+        <item quantity="one">"المقروءة: %1$d"</item>
+        <item quantity="two">"المقروءة: %1$d"</item>
+        <item quantity="few">"المقروءة: %1$d"</item>
+        <item quantity="many">"المقروءة: %1$d"</item>
+        <item quantity="other">"المقروءة: %1$d"</item>
+    </plurals>
+    <plurals name="p_mesh_bad_crc">
+        <item quantity="zero">"إطارات تالفة تم تجاهلها (ضعيفة جدًا أو متداخلة): %1$d"</item>
+        <item quantity="one">"إطارات تالفة تم تجاهلها (ضعيفة جدًا أو متداخلة): %1$d"</item>
+        <item quantity="two">"إطارات تالفة تم تجاهلها (ضعيفة جدًا أو متداخلة): %1$d"</item>
+        <item quantity="few">"إطارات تالفة تم تجاهلها (ضعيفة جدًا أو متداخلة): %1$d"</item>
+        <item quantity="many">"إطارات تالفة تم تجاهلها (ضعيفة جدًا أو متداخلة): %1$d"</item>
+        <item quantity="other">"إطارات تالفة تم تجاهلها (ضعيفة جدًا أو متداخلة): %1$d"</item>
+    </plurals>
+    <plurals name="p_mesh_copies">
+        <item quantity="zero">"مرات السماع: %1$d"</item>
+        <item quantity="one">"مرات السماع: %1$d"</item>
+        <item quantity="two">"مرات السماع: %1$d"</item>
+        <item quantity="few">"مرات السماع: %1$d"</item>
+        <item quantity="many">"مرات السماع: %1$d"</item>
+        <item quantity="other">"مرات السماع: %1$d"</item>
+    </plurals>
+    <plurals name="p_lora_aprs_positions">
+        <item quantity="zero">"بموقع: %1$d"</item>
+        <item quantity="one">"بموقع: %1$d"</item>
+        <item quantity="two">"بموقع: %1$d"</item>
+        <item quantity="few">"بموقع: %1$d"</item>
+        <item quantity="many">"بموقع: %1$d"</item>
+        <item quantity="other">"بموقع: %1$d"</item>
+    </plurals>
+    <plurals name="p_sarsat_bursts">
+        <item quantity="zero">"الرشقات المسموعة: %1$d"</item>
+        <item quantity="one">"الرشقات المسموعة: %1$d"</item>
+        <item quantity="two">"الرشقات المسموعة: %1$d"</item>
+        <item quantity="few">"الرشقات المسموعة: %1$d"</item>
+        <item quantity="many">"الرشقات المسموعة: %1$d"</item>
+        <item quantity="other">"الرشقات المسموعة: %1$d"</item>
+    </plurals>
+    <plurals name="p_sarsat_selftests">
+        <item quantity="zero">"الاختبارات الذاتية: %1$d"</item>
+        <item quantity="one">"الاختبارات الذاتية: %1$d"</item>
+        <item quantity="two">"الاختبارات الذاتية: %1$d"</item>
+        <item quantity="few">"الاختبارات الذاتية: %1$d"</item>
+        <item quantity="many">"الاختبارات الذاتية: %1$d"</item>
+        <item quantity="other">"الاختبارات الذاتية: %1$d"</item>
+    </plurals>
+    <plurals name="p_sarsat_failed">
+        <item quantity="zero">"رشقات تشبه المنارات تعذّر فكها (ضعيفة جدًا أو منارة من الجيل الثاني): %1$d"</item>
+        <item quantity="one">"رشقات تشبه المنارات تعذّر فكها (ضعيفة جدًا أو منارة من الجيل الثاني): %1$d"</item>
+        <item quantity="two">"رشقات تشبه المنارات تعذّر فكها (ضعيفة جدًا أو منارة من الجيل الثاني): %1$d"</item>
+        <item quantity="few">"رشقات تشبه المنارات تعذّر فكها (ضعيفة جدًا أو منارة من الجيل الثاني): %1$d"</item>
+        <item quantity="many">"رشقات تشبه المنارات تعذّر فكها (ضعيفة جدًا أو منارة من الجيل الثاني): %1$d"</item>
+        <item quantity="other">"رشقات تشبه المنارات تعذّر فكها (ضعيفة جدًا أو منارة من الجيل الثاني): %1$d"</item>
+    </plurals>
+    <plurals name="p_sarsat_corrected">
+        <item quantity="zero">"بتات مصححة: %1$d"</item>
+        <item quantity="one">"بتات مصححة: %1$d"</item>
+        <item quantity="two">"بتات مصححة: %1$d"</item>
+        <item quantity="few">"بتات مصححة: %1$d"</item>
+        <item quantity="many">"بتات مصححة: %1$d"</item>
+        <item quantity="other">"بتات مصححة: %1$d"</item>
+    </plurals>
+    <plurals name="p_zwave_nodes">
+        <item quantity="zero">"العقد: %1$d"</item>
+        <item quantity="one">"العقد: %1$d"</item>
+        <item quantity="two">"العقد: %1$d"</item>
+        <item quantity="few">"العقد: %1$d"</item>
+        <item quantity="many">"العقد: %1$d"</item>
+        <item quantity="other">"العقد: %1$d"</item>
+    </plurals>
+    <plurals name="p_n_frames">
+        <item quantity="zero">"الإطارات: %1$d"</item>
+        <item quantity="one">"الإطارات: %1$d"</item>
+        <item quantity="two">"الإطارات: %1$d"</item>
+        <item quantity="few">"الإطارات: %1$d"</item>
+        <item quantity="many">"الإطارات: %1$d"</item>
+        <item quantity="other">"الإطارات: %1$d"</item>
+    </plurals>
+    <plurals name="p_zwave_sent">
+        <item quantity="zero">"المُرسلة: %1$d"</item>
+        <item quantity="one">"المُرسلة: %1$d"</item>
+        <item quantity="two">"المُرسلة: %1$d"</item>
+        <item quantity="few">"المُرسلة: %1$d"</item>
+        <item quantity="many">"المُرسلة: %1$d"</item>
+        <item quantity="other">"المُرسلة: %1$d"</item>
+    </plurals>
+    <plurals name="p_zwave_received">
+        <item quantity="zero">"المُستقبلة: %1$d"</item>
+        <item quantity="one">"المُستقبلة: %1$d"</item>
+        <item quantity="two">"المُستقبلة: %1$d"</item>
+        <item quantity="few">"المُستقبلة: %1$d"</item>
+        <item quantity="many">"المُستقبلة: %1$d"</item>
+        <item quantity="other">"المُستقبلة: %1$d"</item>
+    </plurals>
+    <plurals name="p_zwave_encrypted">
+        <item quantity="zero">"المشفرة: %1$d"</item>
+        <item quantity="one">"المشفرة: %1$d"</item>
+        <item quantity="two">"المشفرة: %1$d"</item>
+        <item quantity="few">"المشفرة: %1$d"</item>
+        <item quantity="many">"المشفرة: %1$d"</item>
+        <item quantity="other">"المشفرة: %1$d"</item>
+    </plurals>
+    <plurals name="p_sstv_complete">
+        <item quantity="zero">"الصورة مكتملة، الأسطر: %1$d من %2$d"</item>
+        <item quantity="one">"الصورة مكتملة، الأسطر: %1$d من %2$d"</item>
+        <item quantity="two">"الصورة مكتملة، الأسطر: %1$d من %2$d"</item>
+        <item quantity="few">"الصورة مكتملة، الأسطر: %1$d من %2$d"</item>
+        <item quantity="many">"الصورة مكتملة، الأسطر: %1$d من %2$d"</item>
+        <item quantity="other">"الصورة مكتملة، الأسطر: %1$d من %2$d"</item>
+    </plurals>
+    <plurals name="p_sstv_cut">
+        <item quantity="zero">"الصورة مقطوعة، الأسطر: %1$d من %2$d"</item>
+        <item quantity="one">"الصورة مقطوعة، الأسطر: %1$d من %2$d"</item>
+        <item quantity="two">"الصورة مقطوعة، الأسطر: %1$d من %2$d"</item>
+        <item quantity="few">"الصورة مقطوعة، الأسطر: %1$d من %2$d"</item>
+        <item quantity="many">"الصورة مقطوعة، الأسطر: %1$d من %2$d"</item>
+        <item quantity="other">"الصورة مقطوعة، الأسطر: %1$d من %2$d"</item>
+    </plurals>
+    <plurals name="p_n_devices">
+        <item quantity="zero">"الأجهزة: %1$d"</item>
+        <item quantity="one">"الأجهزة: %1$d"</item>
+        <item quantity="two">"الأجهزة: %1$d"</item>
+        <item quantity="few">"الأجهزة: %1$d"</item>
+        <item quantity="many">"الأجهزة: %1$d"</item>
+        <item quantity="other">"الأجهزة: %1$d"</item>
+    </plurals>
+    <plurals name="p_ant_line">
+        <item quantity="zero">"الرسائل المستقبلة: %1$d"</item>
+        <item quantity="one">"الرسائل المستقبلة: %1$d"</item>
+        <item quantity="two">"الرسائل المستقبلة: %1$d"</item>
+        <item quantity="few">"الرسائل المستقبلة: %1$d"</item>
+        <item quantity="many">"الرسائل المستقبلة: %1$d"</item>
+        <item quantity="other">"الرسائل المستقبلة: %1$d"</item>
+    </plurals>
+    <plurals name="p_new_wifi">
+        <item quantity="zero">"جديد: %1$d Wi-Fi"</item>
+        <item quantity="one">"جديد: %1$d Wi-Fi"</item>
+        <item quantity="two">"جديد: %1$d Wi-Fi"</item>
+        <item quantity="few">"جديد: %1$d Wi-Fi"</item>
+        <item quantity="many">"جديد: %1$d Wi-Fi"</item>
+        <item quantity="other">"جديد: %1$d Wi-Fi"</item>
+    </plurals>
+    <plurals name="p_new_bt">
+        <item quantity="zero">"%1$d بلوتوث"</item>
+        <item quantity="one">"%1$d بلوتوث"</item>
+        <item quantity="two">"%1$d بلوتوث"</item>
+        <item quantity="few">"%1$d بلوتوث"</item>
+        <item quantity="many">"%1$d بلوتوث"</item>
+        <item quantity="other">"%1$d بلوتوث"</item>
+    </plurals>
+    <plurals name="p_wifi_networks">
+        <item quantity="zero">"شبكات Wi-Fi: %1$d"</item>
+        <item quantity="one">"شبكات Wi-Fi: %1$d"</item>
+        <item quantity="two">"شبكات Wi-Fi: %1$d"</item>
+        <item quantity="few">"شبكات Wi-Fi: %1$d"</item>
+        <item quantity="many">"شبكات Wi-Fi: %1$d"</item>
+        <item quantity="other">"شبكات Wi-Fi: %1$d"</item>
+    </plurals>
+    <plurals name="p_bt_devices">
+        <item quantity="zero">"أجهزة بلوتوث: %1$d"</item>
+        <item quantity="one">"أجهزة بلوتوث: %1$d"</item>
+        <item quantity="two">"أجهزة بلوتوث: %1$d"</item>
+        <item quantity="few">"أجهزة بلوتوث: %1$d"</item>
+        <item quantity="many">"أجهزة بلوتوث: %1$d"</item>
+        <item quantity="other">"أجهزة بلوتوث: %1$d"</item>
+    </plurals>
+    <plurals name="p_blespam_peak">
+        <item quantity="zero">"أقصى عدد للعناوين / 10 ث: %1$d"</item>
+        <item quantity="one">"أقصى عدد للعناوين / 10 ث: %1$d"</item>
+        <item quantity="two">"أقصى عدد للعناوين / 10 ث: %1$d"</item>
+        <item quantity="few">"أقصى عدد للعناوين / 10 ث: %1$d"</item>
+        <item quantity="many">"أقصى عدد للعناوين / 10 ث: %1$d"</item>
+        <item quantity="other">"أقصى عدد للعناوين / 10 ث: %1$d"</item>
+    </plurals>
+    <plurals name="p_glasses_nearby">
+        <item quantity="zero">"نظارات بكاميرا قريبة: %1$d"</item>
+        <item quantity="one">"نظارات بكاميرا قريبة: %1$d"</item>
+        <item quantity="two">"نظارات بكاميرا قريبة: %1$d"</item>
+        <item quantity="few">"نظارات بكاميرا قريبة: %1$d"</item>
+        <item quantity="many">"نظارات بكاميرا قريبة: %1$d"</item>
+        <item quantity="other">"نظارات بكاميرا قريبة: %1$d"</item>
+    </plurals>
+    <plurals name="p_wifi_best_current">
+        <item quantity="zero">"شبكتك الآن: %1$s، %2$s (الشبكات الأخرى المتداخلة معها: %3$d)."</item>
+        <item quantity="one">"شبكتك الآن: %1$s، %2$s (الشبكات الأخرى المتداخلة معها: %3$d)."</item>
+        <item quantity="two">"شبكتك الآن: %1$s، %2$s (الشبكات الأخرى المتداخلة معها: %3$d)."</item>
+        <item quantity="few">"شبكتك الآن: %1$s، %2$s (الشبكات الأخرى المتداخلة معها: %3$d)."</item>
+        <item quantity="many">"شبكتك الآن: %1$s، %2$s (الشبكات الأخرى المتداخلة معها: %3$d)."</item>
+        <item quantity="other">"شبكتك الآن: %1$s، %2$s (الشبكات الأخرى المتداخلة معها: %3$d)."</item>
+    </plurals>
+    <plurals name="p_rtt_responders">
+        <item quantity="zero">"نقاط الوصول التي تستجيب لـ RTT: %1$d من أصل %2$d"</item>
+        <item quantity="one">"نقاط الوصول التي تستجيب لـ RTT: %1$d من أصل %2$d"</item>
+        <item quantity="two">"نقاط الوصول التي تستجيب لـ RTT: %1$d من أصل %2$d"</item>
+        <item quantity="few">"نقاط الوصول التي تستجيب لـ RTT: %1$d من أصل %2$d"</item>
+        <item quantity="many">"نقاط الوصول التي تستجيب لـ RTT: %1$d من أصل %2$d"</item>
+        <item quantity="other">"نقاط الوصول التي تستجيب لـ RTT: %1$d من أصل %2$d"</item>
+    </plurals>
+    <plurals name="p_rtt_measuring">
+        <item quantity="zero">"قياس نقاط الوصول: %1$d"</item>
+        <item quantity="one">"قياس نقاط الوصول: %1$d"</item>
+        <item quantity="two">"قياس نقاط الوصول: %1$d"</item>
+        <item quantity="few">"قياس نقاط الوصول: %1$d"</item>
+        <item quantity="many">"قياس نقاط الوصول: %1$d"</item>
+        <item quantity="other">"قياس نقاط الوصول: %1$d"</item>
+    </plurals>
+    <plurals name="p_rtt_success">
+        <item quantity="zero">"القياسات: %1$d/%2$d"</item>
+        <item quantity="one">"القياسات: %1$d/%2$d"</item>
+        <item quantity="two">"القياسات: %1$d/%2$d"</item>
+        <item quantity="few">"القياسات: %1$d/%2$d"</item>
+        <item quantity="many">"القياسات: %1$d/%2$d"</item>
+        <item quantity="other">"القياسات: %1$d/%2$d"</item>
+    </plurals>
+    <plurals name="p_drive_notification">
+        <item quantity="zero">"%1$s كم · النقاط: %2$d"</item>
+        <item quantity="one">"%1$s كم · النقاط: %2$d"</item>
+        <item quantity="two">"%1$s كم · النقاط: %2$d"</item>
+        <item quantity="few">"%1$s كم · النقاط: %2$d"</item>
+        <item quantity="many">"%1$s كم · النقاط: %2$d"</item>
+        <item quantity="other">"%1$s كم · النقاط: %2$d"</item>
+    </plurals>
+    <plurals name="p_points">
+        <item quantity="zero">"النقاط: %1$d"</item>
+        <item quantity="one">"النقاط: %1$d"</item>
+        <item quantity="two">"النقاط: %1$d"</item>
+        <item quantity="few">"النقاط: %1$d"</item>
+        <item quantity="many">"النقاط: %1$d"</item>
+        <item quantity="other">"النقاط: %1$d"</item>
+    </plurals>
+    <plurals name="p_n_cell_changes">
+        <item quantity="zero">"تغييرات الخلية: %1$d"</item>
+        <item quantity="one">"تغييرات الخلية: %1$d"</item>
+        <item quantity="two">"تغييرات الخلية: %1$d"</item>
+        <item quantity="few">"تغييرات الخلية: %1$d"</item>
+        <item quantity="many">"تغييرات الخلية: %1$d"</item>
+        <item quantity="other">"تغييرات الخلية: %1$d"</item>
+    </plurals>
+    <plurals name="p_cen_accessible">
+        <item quantity="zero">"متاحة: %1$d"</item>
+        <item quantity="one">"متاحة: %1$d"</item>
+        <item quantity="two">"متاحة: %1$d"</item>
+        <item quantity="few">"متاحة: %1$d"</item>
+        <item quantity="many">"متاحة: %1$d"</item>
+        <item quantity="other">"متاحة: %1$d"</item>
+    </plurals>
+    <plurals name="p_cen_blocked">
+        <item quantity="zero">"محجوبة: %1$d"</item>
+        <item quantity="one">"محجوبة: %1$d"</item>
+        <item quantity="two">"محجوبة: %1$d"</item>
+        <item quantity="few">"محجوبة: %1$d"</item>
+        <item quantity="many">"محجوبة: %1$d"</item>
+        <item quantity="other">"محجوبة: %1$d"</item>
+    </plurals>
+    <plurals name="p_cen_anomalies">
+        <item quantity="zero">"حالات شاذة: %1$d"</item>
+        <item quantity="one">"حالات شاذة: %1$d"</item>
+        <item quantity="two">"حالات شاذة: %1$d"</item>
+        <item quantity="few">"حالات شاذة: %1$d"</item>
+        <item quantity="many">"حالات شاذة: %1$d"</item>
+        <item quantity="other">"حالات شاذة: %1$d"</item>
+    </plurals>
+    <plurals name="p_cen_ooni_loaded">
+        <item quantity="zero">"مواقع من OONI: %1$d"</item>
+        <item quantity="one">"مواقع من OONI: %1$d"</item>
+        <item quantity="two">"مواقع من OONI: %1$d"</item>
+        <item quantity="few">"مواقع من OONI: %1$d"</item>
+        <item quantity="many">"مواقع من OONI: %1$d"</item>
+        <item quantity="other">"مواقع من OONI: %1$d"</item>
+    </plurals>
+    <plurals name="p_search_tools_hint">
+        <item quantity="zero">"اكتب جزءًا من اسم الأداة أو وظيفتها أو الراديو. عدد الأدوات: %1$d."</item>
+        <item quantity="one">"اكتب جزءًا من اسم الأداة أو وظيفتها أو الراديو. عدد الأدوات: %1$d."</item>
+        <item quantity="two">"اكتب جزءًا من اسم الأداة أو وظيفتها أو الراديو. عدد الأدوات: %1$d."</item>
+        <item quantity="few">"اكتب جزءًا من اسم الأداة أو وظيفتها أو الراديو. عدد الأدوات: %1$d."</item>
+        <item quantity="many">"اكتب جزءًا من اسم الأداة أو وظيفتها أو الراديو. عدد الأدوات: %1$d."</item>
+        <item quantity="other">"اكتب جزءًا من اسم الأداة أو وظيفتها أو الراديو. عدد الأدوات: %1$d."</item>
+    </plurals>
+    <plurals name="p_skimmer_checked">
+        <item quantity="zero">"أجهزة بلوتوث تم فحصها حولك: %1$d"</item>
+        <item quantity="one">"أجهزة بلوتوث تم فحصها حولك: %1$d"</item>
+        <item quantity="two">"أجهزة بلوتوث تم فحصها حولك: %1$d"</item>
+        <item quantity="few">"أجهزة بلوتوث تم فحصها حولك: %1$d"</item>
+        <item quantity="many">"أجهزة بلوتوث تم فحصها حولك: %1$d"</item>
+        <item quantity="other">"أجهزة بلوتوث تم فحصها حولك: %1$d"</item>
+    </plurals>
+    <plurals name="p_lan_target_count">
+        <item quantity="zero">"عدد العناوين المراد فحصها: %1$d"</item>
+        <item quantity="one">"عدد العناوين المراد فحصها: %1$d"</item>
+        <item quantity="two">"عدد العناوين المراد فحصها: %1$d"</item>
+        <item quantity="few">"عدد العناوين المراد فحصها: %1$d"</item>
+        <item quantity="many">"عدد العناوين المراد فحصها: %1$d"</item>
+        <item quantity="other">"عدد العناوين المراد فحصها: %1$d"</item>
+    </plurals>
+    <plurals name="p_networks_heard">
+        <item quantity="zero">"الشبكات الـ %1$d المسموعة"</item>
+        <item quantity="one">"الشبكات الـ %1$d المسموعة"</item>
+        <item quantity="two">"الشبكات الـ %1$d المسموعة"</item>
+        <item quantity="few">"الشبكات الـ %1$d المسموعة"</item>
+        <item quantity="many">"الشبكات الـ %1$d المسموعة"</item>
+        <item quantity="other">"الشبكات الـ %1$d المسموعة"</item>
+    </plurals>
+    <plurals name="p_ism_models">
+        <item quantity="zero">"%1$d عائلة من الأجهزة"</item>
+        <item quantity="one">"%1$d عائلة من الأجهزة"</item>
+        <item quantity="two">"%1$d عائلتين من الأجهزة"</item>
+        <item quantity="few">"%1$d عائلات من الأجهزة"</item>
+        <item quantity="many">"%1$d عائلة من الأجهزة"</item>
+        <item quantity="other">"%1$d عائلة من الأجهزة"</item>
+    </plurals>
+    <plurals name="p_other_networks">
+        <item quantity="zero">"%1$d شبكة أخرى"</item>
+        <item quantity="one">"%1$d شبكة أخرى"</item>
+        <item quantity="two">"%1$d شبكتين أخريين"</item>
+        <item quantity="few">"%1$d شبكات أخرى"</item>
+        <item quantity="many">"%1$d شبكة أخرى"</item>
+        <item quantity="other">"%1$d شبكة أخرى"</item>
+    </plurals>
 </resources>

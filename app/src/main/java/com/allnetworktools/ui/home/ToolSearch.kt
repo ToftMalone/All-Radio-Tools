@@ -1,5 +1,6 @@
 package com.allnetworktools.ui.home
 
+import com.allnetworktools.util.P
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -107,7 +108,7 @@ internal fun ToolSearchContent(onPick: (Network, Tool) -> Unit, onDismiss: () ->
                 if (query.isNotEmpty()) IconCircleButton(Sym.Close, { query = "" }, tint = cs.onSurfaceVariant, label = S(R.string.a11y_clear))
             }
             when {
-                query.isBlank() -> Hint(Sym.Search, S(R.string.search_tools_hint, all.size))
+                query.isBlank() -> Hint(Sym.Search, P(R.plurals.p_search_tools_hint, all.size, all.size))
                 hits.isEmpty() -> Hint(Sym.SearchOff, S(R.string.search_no_tool, query.trim()))
                 else -> {
                     // A row rises once, the first time it shows: scrolling back to it does not replay its entrance.

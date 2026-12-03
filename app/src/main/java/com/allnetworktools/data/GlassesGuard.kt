@@ -1,5 +1,6 @@
 package com.allnetworktools.data
 
+import com.allnetworktools.util.P
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
@@ -137,7 +138,7 @@ class GlassesGuardService : Service() {
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(S(R.string.glasses_guard_running))
-            .setContentText(if (near > 0) S(R.string.glasses_nearby_now, near) else S(R.string.glasses_none_now))
+            .setContentText(if (near > 0) P(R.plurals.p_glasses_nearby, near, near) else S(R.string.glasses_none_now))
             .setOngoing(true)
             .setContentIntent(openIntent())
             .addAction(Notification.Action.Builder(null, S(R.string.stop), stop).build())

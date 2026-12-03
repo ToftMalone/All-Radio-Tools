@@ -1,5 +1,6 @@
 package com.allnetworktools.ui.pages.wifi
 
+import com.allnetworktools.util.P
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -70,12 +71,12 @@ fun WifiRttTool(permitted: Boolean, permissionText: String, onFix: () -> Unit) {
                 com.allnetworktools.ui.components.RollingText(nearest?.distanceM?.let { metres(it) } ?: "—", style = gs(56, 60, 500, -1.5f, tnum = true))
                 Text(if (nearest != null) "m" else "", Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
             }
-            Text(nearest?.let { S(R.string.rtt_nearest, it.ssid) } ?: S(R.string.rtt_responders, state.responders, state.heard), style = rf(14, 20))
+            Text(nearest?.let { S(R.string.rtt_nearest, it.ssid) } ?: P(R.plurals.p_rtt_responders, state.responders, state.responders, state.heard), style = rf(14, 20))
             Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 when {
                     !state.available -> HeroChip(S(R.string.rtt_off), AntTheme.net.poor)
                     state.responders == 0 -> HeroChip(S(R.string.rtt_searching), AntTheme.net.fair, blink = true)
-                    else -> HeroChip(S(R.string.rtt_measuring, state.responders), AntTheme.net.good, blink = true)
+                    else -> HeroChip(P(R.plurals.p_rtt_measuring, state.responders, state.responders), AntTheme.net.good, blink = true)
                 }
             }
         }
@@ -83,7 +84,7 @@ fun WifiRttTool(permitted: Boolean, permissionText: String, onFix: () -> Unit) {
         if (state.available && state.responders == 0) {
             SectionCard {
                 Text(S(R.string.rtt_none_title), style = rf(16, 22, 600))
-                Text(S(R.string.rtt_none_body, state.heard), Modifier.padding(top = 4.dp), style = rf(13, 18), color = cs.onSurfaceVariant)
+                Text(S(R.string.rtt_none_body, P(R.plurals.p_networks_heard, state.heard, state.heard)), Modifier.padding(top = 4.dp), style = rf(13, 18), color = cs.onSurfaceVariant)
             }
         }
         com.allnetworktools.ui.components.AppearSection(state.tracks.isNotEmpty()) {
@@ -127,7 +128,7 @@ private fun TrackRow(t: RttTrack, onCalibrate: () -> Unit, onReset: () -> Unit) 
         Text(
             listOfNotNull(
                 trend,
-                S(R.string.rtt_success, t.successes, t.attempts),
+                P(R.plurals.p_rtt_success, t.attempts, t.successes, t.attempts),
                 if (t.offsetM != 0.0) S(R.string.rtt_calibrated, metres(t.offsetM)) else null,
             ).joinToString(" · "),
             style = rf(12, 16), color = cs.onSurfaceVariant,

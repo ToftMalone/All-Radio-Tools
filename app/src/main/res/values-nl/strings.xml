@@ -1897,8 +1897,6 @@
     <string name="constellations">"Constellaties"</string>
     <string name="identification">"Identificatie"</string>
     <string name="good">"Goed"</string>
-    <string name="diagnostics">"Diagnose"</string>
-    <string name="expert">"Expert"</string>
     <string name="drones">"Drones"</string>
     <string name="ping_download_upload">"Ping, download, upload"</string>
     <plurals name="p_permissions">
@@ -2117,14 +2115,12 @@
     <string name="tracker_guard_on">"Bewaakt met de app gesloten: waarschuwt als een tracker je volgt"</string>
     <string name="tracker_guard_off">"Uit: alleen als dit scherm open is"</string>
     <string name="tracker_guard_running">"Trackerbewaking actief"</string>
-    <string name="tracker_guard_count">"%1$d trackers in de buurt · %2$d volgen je"</string>
     <string name="tracker_alerts">"Trackerwaarschuwingen"</string>
     <string name="tracker_following_title">"Mogelijk volgt een tracker je"</string>
     <string name="tracker_following_text">"%1$s, al %2$d min bij je"</string>
     <string name="fake_cell_detector">"Detector voor nepzendmasten"</string>
     <string name="fake_cell_subtitle">"IMSI-catchers: gedwongen 2G, vreemde cellen"</string>
     <string name="fake_cell_watch_running">"Zendmastbewaking actief"</string>
-    <string name="fake_cell_anomalies_n">"%1$d signalen opgemerkt"</string>
     <string name="fake_cell_alerts">"Waarschuwingen nepzendmasten"</string>
     <string name="suspicious_cell">"Verdachte cel"</string>
     <string name="cell_watch">"Netwerkbewaking"</string>
@@ -2136,7 +2132,6 @@
     <string name="nothing_suspicious">"Niets verdachts"</string>
     <string name="permissions_needed">"Toestemmingen nodig"</string>
     <string name="cell_watch_permission_body">"Het lezen van cellen vereist de precieze locatie en toegang tot de telefoonstatus."</string>
-    <string name="neighbours_n">"%1$d buren"</string>
     <string name="cell_watch_empty_body">"Elke celwissel wordt gecontroleerd. Signalen van een nepzendmast verschijnen hier."</string>
     <string name="cell_watch_how_it_works">"Een nepzendmast (IMSI-catcher) doet zich voor als mast van een provider om telefoons in de buurt te identificeren en soms af te luisteren. Vaak dwingt hij telefoons naar 2G, waarvan de versleuteling zwak is. Deze tool bewaakt de cellen die je telefoon gebruikt op zichtbare signalen: gedwongen 2G, een testnetwerkcode, een cel waarvan de gebiedscode verandert, een cel zonder buren, een ongewoon sterke nieuwe cel of volgens de ANFR geen mast van de provider in de buurt. Android vertelt niet of een gesprek versleuteld is: het zijn alleen aanwijzingen, 2G op het platteland of een nieuwe mast kunnen er een paar activeren."</string>
     <string name="anomaly_test_network">"Testnetwerk"</string>
@@ -2181,7 +2176,6 @@
     <string name="max_service_info">"Grootte service-info"</string>
     <string name="instant_communication">"Directe-communicatiemodus"</string>
     <string name="wi_fi_aware_how_it_works">"Wi-Fi Aware (Neighbor Awareness Networking) laat telefoons elkaar vinden en rechtstreeks communiceren, zonder router of internet. Android vindt alleen services waarvan het de naam kent, dus deze tool vindt de andere telefoons die hem open hebben. Met Wi-Fi RTT op beide telefoons wordt de afstand tot op ongeveer een meter gemeten. De zwaaiknop stuurt een groet om de verbinding in beide richtingen te testen."</string>
-    <string name="tpms_heard">"%1$s MHz · %2$d pakketten ontvangen"</string>
     <string name="tpms_listening">"Luisteren naar bandensensoren"</string>
     <string name="americas_asia">"Amerika, Azië"</string>
     <string name="tpms_none_yet">"Nog geen sensor"</string>
@@ -2213,14 +2207,13 @@
     <string name="squawk_emergency">"Noodgeval"</string>
     <string name="mode_ac_info">" Mode A/C: de oudere radarantwoorden van transponders, met of zonder ADS-B, bevatten een squawk of een hoogte zonder te zeggen welke; een code wordt aan een vliegtuig gekoppeld als er precies één op die hoogte vliegt. 7500, 7600 en 7700 staan in rood."</string>
     <string name="horus_info">" Horus-amateurballonnen (Horus Binary v1 en v2, meestal 434,2 tot 434,9 MHz) worden ook gedecodeerd als de frequentie binnen 4 kHz van de hunne ligt."</string>
-    <string name="ism_heard">"%1$s · %2$d metingen · %3$d onbekende bursts"</string>
     <string name="ism_listening">"Luisteren naar sensoren"</string>
     <string name="ism_none_yet_body">"Weerstations en thermometers zenden elke 30 seconden tot enkele minuten. De meeste gebruiken in Europa 433,92 MHz; Bresser-, LaCrosse- en Fine Offset-stations vaak 868,3 MHz."</string>
-    <string name="ism_how_it_works">"Veel kleine apparaten zenden hun metingen onversleuteld in de ISM-banden: weerstations, thermometers, energiemeters, nutsmeters, deur- en bewegingssensoren, afstandsbedieningen met vaste code. De app decodeert %1$d apparaatfamilies met de formaten die rtl_433 documenteert, zoals OnAir ze overneemt, en toont een meting alleen als de CRC, controlesom of herhaling klopt. Onbekende bursts worden geteld. Alleen ontvangst."</string>
+    <string name="ism_how_it_works">"Veel kleine apparaten zenden hun metingen onversleuteld in de ISM-banden: weerstations, thermometers, energiemeters, nutsmeters, deur- en bewegingssensoren, afstandsbedieningen met vaste code. De app decodeert %1$s met de formaten die rtl_433 documenteert, zoals OnAir ze overneemt, en toont een meting alleen als de CRC, controlesom of herhaling klopt. Onbekende bursts worden geteld. Alleen ontvangst."</string>
     <string name="ism_channel">"Kanaal %1$s"</string>
     <string name="ism_subtitle">"Weerstations, meters, sensoren"</string>
     <string name="flarm_subtitle">"Zweefvliegtuigen en kleine luchtvaart"</string>
-    <string name="flarm_heard">"868,2 / 868,4 MHz · %1$d op verzoek niet gevolgd · %2$d niet gedecodeerd"</string>
+    <string name="flarm_heard">"868,2 / 868,4 MHz · %1$s · %2$s"</string>
     <string name="flarm_listening">"Luisteren op beide kanalen"</string>
     <string name="flarm_none_yet">"Nog geen luchtvaartuigen"</string>
     <string name="flarm_none_yet_body">"Elke FLARM zendt ongeveer eens per seconde, maar alleen binnen enkele tientallen kilometers en vooral op vliegdagen bij zweefvliegvelden. Een antenne buiten of hoog helpt veel."</string>
@@ -2229,7 +2222,7 @@
     <string name="flarm_no_position">"Zet locatie aan om te zien waar de luchtvaartuigen zijn: FLARM zendt afgekapte posities, de app vult ze aan rond de telefoon."</string>
     <string name="flarm_on_ground">"op de grond"</string>
     <string name="wmbus_subtitle">"Water-, warmte- en gasmeters"</string>
-    <string name="wmbus_heard">"868,95 MHz · %1$d telegrammen · %2$d versleuteld"</string>
+    <string name="wmbus_heard">"868,95 MHz · %1$s · %2$s"</string>
     <string name="wmbus_listening">"Luisteren naar meters"</string>
     <string name="wmbus_none_yet">"Nog geen meters"</string>
     <string name="wmbus_none_yet_body">"Radiometers zenden elke 8 seconden tot enkele minuten, vaak zwak en vanuit kelders. Probeer het bij de meterkast of in een trappenhuis; ook kostenverdelers op radiatoren zenden."</string>
@@ -2242,7 +2235,6 @@
         <item quantity="other">"meters"</item>
     </plurals>
     <string name="dsc_subtitle">"Scheepsoproepen op kanaal 70"</string>
-    <string name="dsc_heard">"Kanaal 70 · 156,525 MHz · %1$d nood"</string>
     <string name="dsc_listening">"Luisteren op kanaal 70"</string>
     <string name="dsc_none_yet">"Nog geen oproepen"</string>
     <string name="dsc_none_yet_body">"Kanaal 70 is meestal stil: een oproep duurt een halve seconde. Bij een haven of kuststation zijn een paar oproepen per uur te verwachten (tests, routine, positieverzoeken); noodalarmen zijn zeldzaam. Zicht op zee helpt."</string>
@@ -2259,7 +2251,7 @@
         <item quantity="other">"oproepen"</item>
     </plurals>
     <string name="vdl2_subtitle">"Datalink van verkeersvliegtuigen, 136,7–137 MHz"</string>
-    <string name="vdl2_heard">"%1$d luchtvaartuigen · %2$d grondstations · 136,725–136,975 MHz"</string>
+    <string name="vdl2_heard">"%1$s · %2$s · 136,725–136,975 MHz"</string>
     <string name="vdl2_listening">"Luisteren op de 6 kanalen"</string>
     <string name="vdl2_none_yet">"Nog geen berichten"</string>
     <string name="vdl2_none_yet_body">"Vliegtuigen in de lucht zijn tot 200 km of verder te horen, grondstations alleen bij een luchthaven. Bursts zijn kort en frequent: een paar minuten met een antenne buiten volstaat meestal."</string>
@@ -2268,7 +2260,6 @@
     <string name="vdl2_airports">"luchthavens %1$s"</string>
     <string name="vdl2_destination">"bestemming %1$s"</string>
     <string name="dect_subtitle">"Basisstations van draadloze telefoons"</string>
-    <string name="dect_heard">"Draaggolf %1$d · %2$s MHz · %3$d handsetbursts"</string>
     <string name="dect_scanning">"Draaggolven worden gescand"</string>
     <string name="dect_none_yet">"Nog geen basisstation"</string>
     <string name="dect_none_yet_body">"Elk DECT-basisstation zendt zijn identiteit ook zonder gesprek, dus telefoons van de buren verschijnen binnen een volledige scan (ongeveer 10 tot 40 s). Muren dempen 1,9 GHz sterk: probeer bij een raam. Sommige basisstations in eco-modus zwijgen zonder gesprek."</string>
@@ -2285,7 +2276,7 @@
     </plurals>
     <string name="pmr_subtitle">"Portofoons: FM, DMR, dPMR"</string>
     <string name="pmr_active">"actieve kanalen"</string>
-    <string name="pmr_heard">"%1$d kanalen gehoord · %2$d digitale oproepen · 446,0–446,2 MHz"</string>
+    <string name="pmr_heard">"%1$s · %2$s · 446,0–446,2 MHz"</string>
     <string name="pmr_listening">"Alle 16 kanalen bewaakt"</string>
     <string name="pmr_listening_to">"Luisteren naar kanaal %1$d"</string>
     <string name="pmr_tap_to_listen">"Tik op een kanaal om te luisteren: FM of gedecodeerde DMR-/dPMR-spraak"</string>
@@ -2297,7 +2288,7 @@
     <string name="pmr_emergency">"noodoproep"</string>
     <string name="pmr_encrypted">"versleuteld"</string>
     <string name="lpwan_subtitle">"Verbonden apparaten op 868 MHz"</string>
-    <string name="lpwan_heard">"%1$d LoRa · %2$d Sigfox · %3$d beschadigde frames"</string>
+    <string name="lpwan_heard">"%1$d LoRa · %2$d Sigfox · %3$s"</string>
     <string name="lpwan_listening">"Luisteren op 868,1–868,5 MHz"</string>
     <string name="lpwan_none_yet">"Nog geen apparaten"</string>
     <string name="lpwan_none_yet_body">"Sensoren zenden vaak eens per 10 minuten tot enkele uren, dus laat het lopen. In de stad zijn parkeersensoren, meters en trackers gewoon; een antenne buiten helpt veel."</string>
@@ -2359,7 +2350,6 @@
     <string name="nfc_writable">"Beschrijfbaar"</string>
     <string name="nfc_locked">"Vergrendeld"</string>
     <string name="nfc_blank">"Leeg, klaar om te schrijven"</string>
-    <string name="nfc_bytes">"%1$d bytes"</string>
     <string name="nfc_memory_total">"Geheugen"</string>
     <string name="nfc_memory_free">"Voor inhoud"</string>
     <string name="nfc_content">"Inhoud"</string>
@@ -2397,7 +2387,6 @@
     <string name="nfc_f_package">"App-pakket (com.example.app)"</string>
     <string name="nfc_help_wifi">"Android-telefoons die deze tag aanraken, bieden aan het netwerk te verbinden. Minstens 8 tekens bij WPA."</string>
     <string name="nfc_help_app">"Opent de app, of de Play Store-pagina als die niet geïnstalleerd is."</string>
-    <string name="nfc_size_needed">"Heeft %1$d bytes op de tag nodig."</string>
     <string name="nfc_fill_fields">"Vul de velden in om de inhoud voor te bereiden."</string>
     <string name="nfc_ready_to_write">"Klaar om te schrijven"</string>
     <string name="nfc_change_content">"Inhoud wijzigen"</string>
@@ -2410,7 +2399,6 @@
     <string name="nfc_copy_note">"Alleen de NDEF-inhoud (link, tekst, wifi…) wordt gekopieerd: niet het kenmerk en niet het beveiligde geheugen."</string>
     <string name="nfc_copy_source">"Te kopiëren: %1$s"</string>
     <string name="nfc_copy_step2">"2. Houd de lege tag ertegen"</string>
-    <string name="nfc_copy_step2_text">"Op elke tag die je nu ertegen houdt, worden %1$d bytes geschreven."</string>
     <string name="nfc_copy_other">"Andere tag kopiëren"</string>
     <string name="nfc_erase">"Wissen"</string>
     <string name="nfc_lock">"Vergrendelen"</string>
@@ -2436,7 +2424,6 @@
     <string name="nfc_card_failed">"Geen betaalapplicatie antwoordde: geen bankpas, of hij werd weggehaald."</string>
     <string name="nfc_dump_note">"MIFARE Classic-sectoren worden alleen geopend met de openbare standaardsleutels van de fabrikanten."</string>
     <string name="nfc_dump_unsupported">"De NFC-chip van deze telefoon kan dit geheugen niet lezen (MIFARE Classic vereist een NXP-chip)."</string>
-    <string name="nfc_dump_sectors">"%1$d van %2$d sectoren geopend met een openbare sleutel"</string>
     <string name="nfc_dump_copy">"Dump kopiëren"</string>
     <string name="nfc_sector">"Sector %1$d"</string>
     <string name="nfc_n_lock">"Slot"</string>
@@ -2479,7 +2466,7 @@
     <string name="wardriving_settings">"Wardriving-instellingen"</string>
     <string name="wardriving_subtitle">"Wifi en Bluetooth onderweg vastgelegd, voor WiGLE.net"</string>
     <string name="wardriving_recording">"Opnemen"</string>
-    <string name="wardriving_notification">"%1$d nieuwe wifi · %2$d nieuwe Bluetooth · %3$d in de database"</string>
+    <string name="wardriving_notification">"%1$s · %2$s · %3$d in de database"</string>
     <string name="wardriving_waiting_gps">"Wachten op gps"</string>
     <string name="wardriving_running">"Wardriving bezig"</string>
     <string name="wardriving_upload">"Uploaden naar WiGLE.net"</string>
@@ -2513,7 +2500,6 @@
     <string name="wardriving_add">"Toevoegen"</string>
     <string name="wardriving_no_exclusion">"Geen uitgesloten adres"</string>
     <string name="wardriving_database">"Database"</string>
-    <string name="wardriving_db_counts">"%1$d wifinetwerken · %2$d Bluetooth-apparaten"</string>
     <string name="wardriving_clear">"Database wissen"</string>
     <string name="wardriving_clear_confirm">"Alle opgeslagen netwerken en waarnemingen wissen? Wat niet naar WiGLE.net is gestuurd, gaat verloren."</string>
     <string name="wardriving_throttle_title">"Vaker wifi scannen"</string>
@@ -2713,7 +2699,6 @@
     <string name="debug_log_cleared">"Foutopsporingslog gewist"</string>
     <string name="meshtastic_subtitle">"LoRa-mesh zonder netwerk, 868 en 433 MHz"</string>
     <string name="meshcore_subtitle">"LoRa-mesh met repeaters, 869,618 MHz"</string>
-    <string name="mesh_packets_line">"%1$d pakketten, %2$d leesbaar"</string>
     <string name="mesh_listening">"Luistert rond %1$s MHz"</string>
     <string name="mesh_tab_nodes">"Nodes"</string>
     <string name="mesh_tab_map">"Kaart"</string>
@@ -2723,7 +2708,6 @@
     <string name="mesh_no_messages">"Nog geen bericht gehoord op een openbaar kanaal."</string>
     <string name="mesh_no_packets">"Nog geen pakket ontvangen."</string>
     <string name="mesh_clear">"Wissen"</string>
-    <string name="mesh_bad_crc">"%1$d frames met fouten (te zwak of overlappend) zijn genegeerd."</string>
     <string name="mesh_direct">"direct"</string>
     <string name="mesh_signed">"handtekening gecontroleerd"</string>
     <string name="mesh_encrypted_only">"alleen privéverkeer"</string>
@@ -2731,7 +2715,6 @@
     <string name="mesh_channel_util">"Kanaal bezet %1$s %% · eigen uitzendingen %2$s %%"</string>
     <string name="mesh_uptime">"Actief sinds %1$d u %2$d min"</string>
     <string name="mesh_via_mqtt">"Doorgestuurd vanaf internet (MQTT)"</string>
-    <string name="mesh_copies">"%1$d keer gehoord"</string>
     <string name="mesh_band">"Band"</string>
     <string name="mesh_channels">"Gelezen kanalen"</string>
     <string name="mesh_add_channel">"Kanaal toevoegen"</string>
@@ -2750,40 +2733,31 @@
     <string name="meshcore_hashtag">"#kanaalnaam"</string>
     <string name="meshcore_invalid_hashtag">"Naam ongeldig (geen spaties)"</string>
     <string name="lora_aprs_subtitle">"APRS-bakens via LoRa, 433,775 MHz"</string>
-    <string name="lora_aprs_line">"%1$d met positie · %2$d pakketten"</string>
     <string name="lora_aprs_listening">"Luistert op 433,775 en 434,855 MHz"</string>
     <string name="lora_aprs_none_yet">"Nog geen station gehoord"</string>
     <string name="lora_aprs_none_yet_body">"LoRa-APRS-trackers en iGates zenden elke paar minuten een baken. Laat de ontvangst lopen en de antenne vrij: SF12 reikt ver, maar langzaam."</string>
     <string name="lora_aprs_how_it_works">"LoRa APRS brengt de APRS-bakens van zendamateurs (positie, symbool, commentaar, weer) via LoRa in plaats van 1200 baud packet radio: kleine trackers, iGates en digipeaters, meestal op 433,775 MHz (SF12, 125 kHz) in Europa en 434,855 MHz (SF9) in Polen. Beide kanalen worden met één afstemming tegelijk gehoord, door dezelfde LoRa-ontvanger als de mesh-tools, en gedecodeerd door dezelfde APRS-decoder als de APRS-tool. Alleen ontvangen."</string>
     <string name="sarsat_title">"406 MHz-bakens"</string>
     <string name="sarsat_subtitle">"Noodbakens EPIRB, ELT, PLB"</string>
-    <string name="sarsat_line">"%1$d bursts gehoord · %2$d zelftests"</string>
     <string name="sarsat_listening">"Luistert van 406,0 tot 406,1 MHz"</string>
     <string name="sarsat_none_yet">"Nog geen baken gehoord"</string>
     <string name="sarsat_none_yet_body">"406 MHz-bakens zenden alleen als ze afgaan, of een paar seconden tijdens een zelftest. Niets horen is normaal, en goed nieuws."</string>
     <string name="sarsat_how_it_works">"COSPAS-SARSAT-noodbakens (EPIRB op schepen, ELT in vliegtuigen, PLB voor personen) zenden elke 50 seconden een burst van een halve seconde op 406 MHz, opgevangen door satellieten die reddingscentra alarmeren. De app zoekt die burst tussen 406,0 en 406,1 MHz, demoduleert zijn fasemodulatie van 400 bit/s en controleert beide BCH-codes: identiteit van het baken (15 hexadecimale cijfers), land, protocol, identificatie (MMSI, vliegtuigadres, serienummer) en, als het baken gps heeft, zijn positie. Zelftest-bursts worden als zodanig gemarkeerd. Een echt alarm ligt al bij de hulpdiensten: onderneem zelf niets. Bakens van de eerste generatie; alleen ontvangen."</string>
-    <string name="sarsat_failed">"%1$d bursts die op bakens leken konden niet worden gedecodeerd (te zwak, of een baken van de tweede generatie)."</string>
     <string name="sarsat_self_test">"Zelftest"</string>
     <string name="sarsat_alert">"Noodbericht"</string>
     <string name="sarsat_homing">"Peilzender 121,5 MHz"</string>
-    <string name="sarsat_corrected">"%1$d bits hersteld"</string>
     <string name="sarsat_open_map">"Op een kaart tonen"</string>
     <string name="zwave_subtitle">"Domotica op 868 MHz"</string>
-    <string name="zwave_line">"%1$d nodes · %2$d frames"</string>
     <string name="zwave_listening">"Luistert op 868,40, 868,42 en 869,85 MHz"</string>
     <string name="zwave_none_yet">"Nog geen frame gehoord"</string>
     <string name="zwave_none_yet_body">"Z-Wave-apparaten zenden als er iets gebeurt (een schakelaar, een sensor, een slot) en melden zich af en toe. Laat de ontvangst lopen in de buurt van de installatie."</string>
     <string name="zwave_network">"Netwerk %1$s"</string>
     <string name="zwave_controller">"Controller (node 1)"</string>
     <string name="zwave_node">"Node %1$d"</string>
-    <string name="zwave_sent_received">"%1$d verzonden, %2$d ontvangen"</string>
-    <string name="zwave_encrypted_n">"%1$d versleuteld"</string>
     <string name="zwave_how_it_works" formatted="false">"Z-Wave verbindt schakelaars, sensoren, sloten en thermostaten in Europa op 868 MHz met hun controller: R1 (9,6 kbit/s) op 868,42 MHz, R2 (40 kbit/s) op 868,40 MHz en R3 (100 kbit/s) op 869,85 MHz, allemaal tegelijk gehoord. Elk frame toont leesbaar zijn netwerk (home id), bron- en doelnode en, tenzij het met S0 of S2 is versleuteld, de commandoklasse en het commando (aanzetten, batterij 85 %, temperatuur 21,5 °C…). Versleutelde frames worden geteld, nooit geopend. Alleen ontvangen."</string>
     <string name="sstv_subtitle">"Slow-scan-tv-beelden, ISS op 145,800 MHz"</string>
     <string name="sstv_waiting">"Wacht op een beeld"</string>
     <string name="sstv_progress">"Lijn %1$d van %2$d"</string>
-    <string name="sstv_complete">"Volledig beeld, %1$d van %2$d lijnen"</string>
-    <string name="sstv_cut">"Beeld afgebroken, %1$d van %2$d lijnen"</string>
     <string name="sstv_frequency_line">"Op %1$s MHz"</string>
     <string name="sstv_receiving">"Beeld wordt ontvangen"</string>
     <string name="sstv_listening">"Luistert · %1$s dB"</string>
@@ -2792,13 +2766,11 @@
     <string name="sstv_2m">"SSTV 2 m"</string>
     <string name="sstv_how_it_works">"Slow-scan-televisie verstuurt een stilstaand beeld als audiotonen (1500 Hz zwart, 2300 Hz wit, 1200 Hz lijnsynchronisatie). De app ontvangt smalband-FM, volgt de draaggolf hoe de doppler hem ook verschuift, en decodeert het geluid: de VIS-kop noemt de modus (Robot 36 en 72, Martin M1 en M2, Scottie S1, S2 en DX, PD50, PD90, PD120 en PD180 zoals het ISS gebruikt, Wraase SC2-180); zonder kop volstaat het lijnritme. De scheefheid door de klok van de zender wordt gemeten en gecorrigeerd. Beelden blijven bewaard voor de sessie en kunnen als PNG worden opgeslagen."</string>
     <string name="zigbee_subtitle">"Domotica en sensoren op 2,4 GHz"</string>
-    <string name="zigbee_line">"%1$d apparaten · %2$d frames"</string>
     <string name="zigbee_listening">"Kanaal %1$d (%2$s MHz)"</string>
     <string name="zigbee_networks_tab">"Netwerken"</string>
     <string name="zigbee_none_yet">"Nog geen frame gehoord"</string>
     <string name="zigbee_none_yet_body">"Zigbee-netwerken zitten op één kanaal (vaak 11, 15, 20 of 25, tussen de wifikanalen). Ze allemaal doorlopen laat zien welk in gebruik is; blijf daar dan op."</string>
     <string name="zigbee_pan">"PAN %1$s · kanaal %2$d"</string>
-    <string name="zigbee_frames_n">"%1$d frames"</string>
     <string name="zigbee_join_open">"aanmelden open"</string>
     <string name="zigbee_join_closed">"aanmelden gesloten"</string>
     <string name="zigbee_coordinator">"Coördinator"</string>
@@ -2808,7 +2780,6 @@
     <string name="zigbee_channel_note">"De kanalen 11 tot 26 liggen 5 MHz uit elkaar, van 2405 tot 2480 MHz. Om beurten wordt elk kanaal twee seconden beluisterd."</string>
     <string name="zigbee_how_it_works">"Zigbee, Thread en andere IEEE 802.15.4-netwerken verbinden lampen, stekkers, sensoren en afstandsbedieningen op 2,4 GHz met 250 kbit/s O-QPSK. De app demoduleert telkens één kanaal van 2 MHz, koppelt elk symbool aan zijn patroon van 32 chips en controleert de CRC van het frame; daarna leest hij wat elk frame leesbaar zegt: netwerk (PAN ID en uitgebreide PAN ID), korte en uitgebreide adressen, de chipfabrikant, de Zigbee-netwerkkop, bakens (aanmelden open of gesloten) en, bij niet-versleutelde frames, het Zigbee-cluster en profiel (On/Off, Temperatuur, Home Automation…). Versleutelde inhoud wordt geteld, nooit geopend. Alleen ontvangen."</string>
     <string name="ant_subtitle">"Sportsensoren op 2457 MHz"</string>
-    <string name="ant_line">"%1$d berichten ontvangen"</string>
     <string name="ant_listening">"Luistert op 2457 MHz"</string>
     <string name="ant_none_yet">"Nog geen sensor gehoord"</string>
     <string name="ant_none_yet_body">"ANT+-sensoren zenden vier keer per seconde zolang ze in gebruik zijn: doe de hartslagband om, draai de pedalen of het wiel en houd de antenne binnen een paar meter."</string>
@@ -2850,7 +2821,6 @@
     <string name="blespam_kind_line">"Richt zich op %1$s · nieuwe adressen in 10 s: %2$d van %3$d"</string>
     <string name="blespam_probably_real">"waarschijnlijk een echt apparaat"</string>
     <string name="blespam_ongoing">"bezig"</string>
-    <string name="blespam_peak">"tot %1$d adressen / 10 s"</string>
     <string name="blespam_how_it_works">"Herkent vloeden van koppel-pop-ups (AirPods, Fast Pair, Swift Pair, Galaxy) verstuurd door een Flipper Zero of een app, onderscheidt ze van echte accessoires en toont de Flipper Zero\'s binnen bereik. Hij luistert alleen.
 
 Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een pop-up laat verschijnen (het venster „nieuwe AirPods” op iPhone, Fast Pair op Android, Swift Pair op Windows, Galaxy-installatie op Samsung), telkens vanaf een nieuw adres; een daarvan liet iOS 17 vastlopen. Een Flipper Zero, een ESP32 of een telefoon-app kan het. Een pop-upframe zien is geen aanval: echte AirPods sturen er ook een. Het wordt er een als 6 nieuwe adressen binnen 10 seconden hetzelfde soort dragen (3 voor de actie-pop-ups van de iPhone), als één adres meerdere frames doorloopt, als 4 nieuwe adressen met hetzelfde signaalniveau binnenkomen (één radio erachter) of als het crashframe van iOS 17 wordt gehoord. Een Flipper Zero wordt herkend aan de dienst van zijn behuizingskleur, zijn naam of zijn adresblok, maar tijdens het spammen wisselt hij van adres en is hij niet meer herkenbaar. Handtekeningen: Bluetooth-LE-Spam (Simon Dankelmann) en Wall of Flippers (K3YOMI); detectie-ideeën van Melvin Olivet. Om de pop-ups op je telefoon te stoppen: zet Bluetooth een tijdje uit of loop weg van de bron (het sterkste signaal is het dichtstbijzijnde)."</string>
@@ -2896,7 +2866,6 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="glasses_ev_company">"Fabrikant %1$s (%2$s)"</string>
     <string name="glasses_ev_service">"Dienst %1$s (%2$s)"</string>
     <string name="glasses_ev_name">"Naam „%1$s”"</string>
-    <string name="glasses_nearby_now">"%1$d camerabril(len) in de buurt"</string>
     <string name="glasses_none_now">"Geen camerabril in de buurt"</string>
     <string name="glasses_none_body">"Luistert naar Bluetooth voor Ray-Ban Meta, Oakley Meta, Snap Spectacles en andere slimme brillen."</string>
     <string name="glasses_camera_nearby">"Camera in de buurt"</string>
@@ -2934,7 +2903,6 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="wifi_best_not_connected">"Niet verbonden op deze band: het rustigst is %1$s."</string>
     <string name="wifi_best_move">"Zet je router op %1$s: ongeveer %2$d dB minder storing."</string>
     <string name="wifi_best_stay">"Je netwerk zit al op een goede keuze: %1$s."</string>
-    <string name="wifi_best_current">"Je netwerk nu: %1$s, %2$s (%3$d andere netwerken overlappen het)."</string>
     <string name="wifi_best_dfs">"DFS-kanaal: je router let daar op weerradars en verlaat het kanaal een tijdje als er een opduikt."</string>
     <string name="wifi_best_note">"Op basis van de netwerken die hier worden ontvangen: controleer ook in de kamers waar je wifi het meest gebruikt. Het kanaal „automatisch” van de router kan hetzelfde doen."</string>
     <string name="rtt_title">"Wifi-afstand (RTT)"</string>
@@ -2943,13 +2911,11 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="rtt_unsupported">"Wifi-RTT niet beschikbaar"</string>
     <string name="rtt_unsupported_body">"Deze telefoon ondersteunt de wifi-retourtijdmeting (802.11mc) niet. Pixels en veel recente Samsung-, Xiaomi- en OnePlus-telefoons wel."</string>
     <string name="rtt_nearest">"tot %1$s, de dichtstbijzijnde"</string>
-    <string name="rtt_responders">"%1$d accesspoints antwoorden op RTT, van %2$d ontvangen"</string>
     <string name="rtt_off">"RTT uitgeschakeld"</string>
     <string name="rtt_off_body">"Android meet alleen afstanden met wifi en locatie aan. Zet ze aan om te beginnen."</string>
     <string name="rtt_searching">"Zoekt naar compatibele accesspoints"</string>
-    <string name="rtt_measuring">"Meet %1$d accesspoints"</string>
     <string name="rtt_none_title">"Nog geen compatibel accesspoint"</string>
-    <string name="rtt_none_body">"Geen van de %1$d ontvangen netwerken antwoordt op de retourtijdmeting. Daarvoor is een accesspoint met 802.11mc („FTM”) nodig, zoals veel meshsystemen (Google Nest Wifi, sommige Eero, TP-Link Deco, ASUS ZenWiFi) en recente wifi 6/7-routers. De lijst wordt elke 30 seconden vernieuwd."</string>
+    <string name="rtt_none_body">"Geen van de %1$s antwoordt op de retourtijdmeting. Daarvoor is een accesspoint met 802.11mc („FTM”) nodig, zoals veel meshsystemen (Google Nest Wifi, sommige Eero, TP-Link Deco, ASUS ZenWiFi) en recente wifi 6/7-routers. De lijst wordt elke 30 seconden vernieuwd."</string>
     <string name="rtt_access_points">"Accesspoints"</string>
     <string name="rtt_closer">"komt dichterbij"</string>
     <string name="rtt_farther">"gaat verder weg"</string>
@@ -2962,7 +2928,6 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="drive_running">"Drive test bezig"</string>
     <string name="drive_permission">"De drive test heeft de locatie nodig (om elke meting te plaatsen) en toegang tot de telefoon (om de cel en het signaal te lezen). Niets verlaat de telefoon tenzij je het exporteert."</string>
     <string name="drive_hero_empty">"Start, en rij, loop of fiets: het signaal wordt elke 15 m vastgelegd, ook met het scherm uit."</string>
-    <string name="drive_hero">"%1$d punten · %2$s · %3$d celwissels"</string>
     <string name="drive_route_quality">"Signaal langs de route"</string>
     <string name="drive_route_network">"Netwerk langs de route"</string>
     <string name="drive_worst">"Zwakste punt: %1$s"</string>
@@ -3110,8 +3075,6 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
         <item quantity="one">"%2$d tool verborgen: de %1$s kan hem niet draaien"</item>
         <item quantity="other">"%2$d tools verborgen: de %1$s kan ze niet draaien"</item>
     </plurals>
-    <string name="drive_notification">"%1$s km · %2$d punten"</string>
-    <string name="rtt_success">"%1$d/%2$d metingen"</string>
     <string name="meshtastic_band_433">"433 MHz (EU)"</string>
     <string name="meshtastic_band_868">"868 MHz (EU)"</string>
     <string name="sig_name_nr3500">"5G 3,5 GHz"</string>
@@ -3131,7 +3094,6 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="cen_results">"Resultaten"</string>
     <string name="cen_progress">"Test %1$d / %2$d"</string>
     <string name="cen_blocked_of">"geblokkeerd van %1$d"</string>
-    <string name="cen_summary">"%1$d bereikbaar · %2$d geblokkeerd · %3$d afwijkingen"</string>
     <string name="cen_where">"Publiek IP %1$s · %2$s"</string>
     <string name="cen_empty_title">"Nog geen test"</string>
     <string name="cen_empty_body">"Kies de tests in Instellingen en start ze: elke site duurt een paar seconden."</string>
@@ -3168,7 +3130,6 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="cen_custom">"Site toevoegen"</string>
     <string name="cen_ooni">"OONI-testlijst"</string>
     <string name="cen_ooni_load">"Lijst laden voor %1$s"</string>
-    <string name="cen_ooni_loaded">"%1$d sites van OONI"</string>
     <string name="cen_ooni_failed">"Kon de OONI-lijst niet laden"</string>
     <string name="cen_country">"Land (twee letters)"</string>
     <string name="cen_how">"Net als OONI Probe controleert dit hulpmiddel vanaf je telefoon, via het huidige netwerk, of websites, berichtenapps en manieren om censuur te omzeilen geblokkeerd zijn. Elke site wordt opgezocht met de DNS van het netwerk en met versleutelde DNS (DoH), die het netwerk niet kan lezen of wijzigen, en daarna bereikt via TCP en TLS. Het resultaat zegt waar de blokkade zit: de DNS (geen antwoord of een vals adres), het IP-adres, de TLS-handshake met de naam van de site (SNI-filtering, bevestigd door dezelfde handshake met een andere naam) of onderschepping (een certificaat dat de telefoon niet vertrouwt). Berichtenapps en Tor, zijn bridges, Snowflake, versleutelde DNS en VPN\'s worden op hun eigen servers getest. Een site die overal plat ligt, lijkt op een IP-blokkade. Er wordt niets naar OONI gestuurd en de resultaten blijven op de telefoon."</string>
@@ -3199,7 +3160,6 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="a11y_history">"Geschiedenis"</string>
     <string name="a11y_clear">"Wissen"</string>
     <string name="search_tools">"Tool zoeken"</string>
-    <string name="search_tools_hint">"Typ een deel van de naam van een tool, wat hij doet of zijn radio: %1$d tools."</string>
     <string name="search_no_tool">"Geen tool komt overeen met ‘%1$s’."</string>
     <string name="sdr_tuner_unsupported">"Deze RTL-SDR-stick heeft een %1$s-tuner, nog niet ondersteund (alleen R820T, R820T2 en R828D)"</string>
     <string name="spectrum_snapshot">"Spectrumopname"</string>
@@ -3263,7 +3223,7 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="advice_adsb_title">"Al 2 minuten geen vliegtuig"</string>
     <string name="advice_adsb_body">"ADS-B vraagt een antenne voor 1090 MHz (elementen van 6,9 cm) met vrij zicht op de lucht, liefst buiten of bij een raam. Controleer ook de versterking."</string>
     <string name="advice_channel_title">"Je wifikanaal is druk"</string>
-    <string name="advice_channel_body">"Je netwerk zit op %1$s met %2$d andere netwerken; %3$s is %4$s. Zet je router daarop voor een snellere, stabielere verbinding."</string>
+    <string name="advice_channel_body">"Je netwerk zit op %1$s met %2$s; %3$s is %4$s. Zet je router daarop voor een snellere, stabielere verbinding."</string>
     <string name="advice_dns_slow_title">"Je DNS is traag"</string>
     <string name="advice_dns_slow_body">"De DNS-server van je verbinding antwoordt in %1$s ms, %2$s in %3$s ms. Kies hem als privé-DNS in de Android-instellingen: sites openen sneller."</string>
     <string name="advice_dns_down_title">"Je DNS antwoordt niet"</string>
@@ -3345,7 +3305,6 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="sensors_none_body">"Sensoren sturen hun metingen om de paar seconden. Breng de telefoon binnen enkele meters."</string>
     <string name="sensors_subtitle">"Thermometers en weersensoren die hun metingen uitzenden, gelezen zonder verbinding."</string>
     <string name="sensors_title">"BLE-sensoren"</string>
-    <string name="skimmer_checked">"%1$d Bluetooth-apparaten om je heen gecontroleerd"</string>
     <string name="skimmer_entry">"Bluetooth-modules verstopt in pompen en geldautomaten"</string>
     <string name="skimmer_high_chip">"Waarschijnlijk skimmermodule in de buurt"</string>
     <string name="skimmer_info">"Kaartskimmers versturen gestolen kaartgegevens via goedkope seriële Bluetooth-modules (HC-05, HC-06, RN-42…) die hun fabrieksnaam houden. Zulke modules zitten ook in hobby- en industriële apparatuur: één bij een pomp of geldautomaat is wat je zorgen moet baren. Betaal bij twijfel ergens anders en waarschuw het personeel."</string>
@@ -3457,7 +3416,6 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="lan_target_title">"Te scannen netwerk"</string>
     <string name="lan_target_help">"Achter een tweede router (dubbele NAT) zijn de apparaten van het andere netwerk hiervandaan nog bereikbaar: typ het adres en de prefix."</string>
     <string name="lan_target_hint">"Adres/prefix, bv. 192.168.0.0/24"</string>
-    <string name="lan_target_count">"%1$d adressen te scannen"</string>
     <string name="lan_target_err_invalid">"Typ een adres en een prefix, zoals 192.168.0.0/24"</string>
     <string name="lan_target_err_large">"Te groot: hoogstens /%1$d (4094 adressen)"</string>
     <string name="lan_target_err_private">"Alleen privénetwerken: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x of 169.254.x"</string>
@@ -3478,4 +3436,257 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="label_source">"Bron"</string>
     <string name="label_flags">"Vlaggen"</string>
     <string name="label_observations">"Waarnemingen"</string>
+    <string name="internet">"Internet"</string>
+    <plurals name="p_trackers_around">
+        <item quantity="one">"%1$d tracker in de buurt"</item>
+        <item quantity="other">"%1$d trackers in de buurt"</item>
+    </plurals>
+    <plurals name="p_trackers_following">
+        <item quantity="one">"%1$d volgt je"</item>
+        <item quantity="other">"%1$d volgen je"</item>
+    </plurals>
+    <plurals name="p_fake_cell_signs">
+        <item quantity="one">"%1$d signaal opgemerkt"</item>
+        <item quantity="other">"%1$d signalen opgemerkt"</item>
+    </plurals>
+    <plurals name="p_neighbours">
+        <item quantity="one">"%1$d buurcel"</item>
+        <item quantity="other">"%1$d buurcellen"</item>
+    </plurals>
+    <plurals name="p_tpms_heard">
+        <item quantity="one">"%1$s MHz · %2$d pakket ontvangen"</item>
+        <item quantity="other">"%1$s MHz · %2$d pakketten ontvangen"</item>
+    </plurals>
+    <plurals name="p_ism_readings">
+        <item quantity="one">"%1$d meting"</item>
+        <item quantity="other">"%1$d metingen"</item>
+    </plurals>
+    <plurals name="p_ism_unknown">
+        <item quantity="one">"%1$d onbekende burst"</item>
+        <item quantity="other">"%1$d onbekende bursts"</item>
+    </plurals>
+    <plurals name="p_flarm_private">
+        <item quantity="one">"%1$d op verzoek niet gevolgd"</item>
+        <item quantity="other">"%1$d op verzoek niet gevolgd"</item>
+    </plurals>
+    <plurals name="p_flarm_undecoded">
+        <item quantity="one">"%1$d niet gedecodeerd"</item>
+        <item quantity="other">"%1$d niet gedecodeerd"</item>
+    </plurals>
+    <plurals name="p_wmbus_telegrams">
+        <item quantity="one">"%1$d telegram"</item>
+        <item quantity="other">"%1$d telegrammen"</item>
+    </plurals>
+    <plurals name="p_wmbus_encrypted">
+        <item quantity="one">"%1$d versleuteld"</item>
+        <item quantity="other">"%1$d versleuteld"</item>
+    </plurals>
+    <plurals name="p_dsc_heard">
+        <item quantity="one">"Kanaal 70 · 156,525 MHz · %1$d noodoproep"</item>
+        <item quantity="other">"Kanaal 70 · 156,525 MHz · %1$d noodoproepen"</item>
+    </plurals>
+    <plurals name="p_vdl2_aircraft">
+        <item quantity="one">"%1$d luchtvaartuig"</item>
+        <item quantity="other">"%1$d luchtvaartuigen"</item>
+    </plurals>
+    <plurals name="p_vdl2_stations">
+        <item quantity="one">"%1$d grondstation"</item>
+        <item quantity="other">"%1$d grondstations"</item>
+    </plurals>
+    <plurals name="p_dect_heard">
+        <item quantity="one">"Draaggolf %1$d · %2$s MHz · %3$d handsetburst"</item>
+        <item quantity="other">"Draaggolf %1$d · %2$s MHz · %3$d handsetbursts"</item>
+    </plurals>
+    <plurals name="p_pmr_channels">
+        <item quantity="one">"%1$d kanaal gehoord"</item>
+        <item quantity="other">"%1$d kanalen gehoord"</item>
+    </plurals>
+    <plurals name="p_pmr_calls">
+        <item quantity="one">"%1$d digitale oproep"</item>
+        <item quantity="other">"%1$d digitale oproepen"</item>
+    </plurals>
+    <plurals name="p_lpwan_bad">
+        <item quantity="one">"%1$d beschadigd frame"</item>
+        <item quantity="other">"%1$d beschadigde frames"</item>
+    </plurals>
+    <plurals name="p_nfc_bytes">
+        <item quantity="one">"%1$d byte"</item>
+        <item quantity="other">"%1$d bytes"</item>
+    </plurals>
+    <plurals name="p_nfc_size_needed">
+        <item quantity="one">"Heeft %1$d byte op de tag nodig."</item>
+        <item quantity="other">"Heeft %1$d bytes op de tag nodig."</item>
+    </plurals>
+    <plurals name="p_nfc_copy_step2_text">
+        <item quantity="one">"Op elke tag die je nu ertegen houdt, wordt %1$d byte geschreven."</item>
+        <item quantity="other">"Op elke tag die je nu ertegen houdt, worden %1$d bytes geschreven."</item>
+    </plurals>
+    <plurals name="p_nfc_dump_sectors">
+        <item quantity="one">"%1$d van %2$d sector geopend met een openbare sleutel"</item>
+        <item quantity="other">"%1$d van %2$d sectoren geopend met een openbare sleutel"</item>
+    </plurals>
+    <plurals name="p_n_packets">
+        <item quantity="one">"%1$d pakket"</item>
+        <item quantity="other">"%1$d pakketten"</item>
+    </plurals>
+    <plurals name="p_mesh_readable">
+        <item quantity="one">"%1$d leesbaar"</item>
+        <item quantity="other">"%1$d leesbaar"</item>
+    </plurals>
+    <plurals name="p_mesh_bad_crc">
+        <item quantity="one">"%1$d frame met fouten (te zwak of overlappend) is genegeerd."</item>
+        <item quantity="other">"%1$d frames met fouten (te zwak of overlappend) zijn genegeerd."</item>
+    </plurals>
+    <plurals name="p_mesh_copies">
+        <item quantity="one">"%1$d keer gehoord"</item>
+        <item quantity="other">"%1$d keer gehoord"</item>
+    </plurals>
+    <plurals name="p_lora_aprs_positions">
+        <item quantity="one">"%1$d met positie"</item>
+        <item quantity="other">"%1$d met positie"</item>
+    </plurals>
+    <plurals name="p_sarsat_bursts">
+        <item quantity="one">"%1$d burst gehoord"</item>
+        <item quantity="other">"%1$d bursts gehoord"</item>
+    </plurals>
+    <plurals name="p_sarsat_selftests">
+        <item quantity="one">"%1$d zelftest"</item>
+        <item quantity="other">"%1$d zelftests"</item>
+    </plurals>
+    <plurals name="p_sarsat_failed">
+        <item quantity="one">"%1$d burst die op een baken leek kon niet worden gedecodeerd (te zwak, of een baken van de tweede generatie)."</item>
+        <item quantity="other">"%1$d bursts die op bakens leken konden niet worden gedecodeerd (te zwak, of een baken van de tweede generatie)."</item>
+    </plurals>
+    <plurals name="p_sarsat_corrected">
+        <item quantity="one">"%1$d bit hersteld"</item>
+        <item quantity="other">"%1$d bits hersteld"</item>
+    </plurals>
+    <plurals name="p_zwave_nodes">
+        <item quantity="one">"%1$d node"</item>
+        <item quantity="other">"%1$d nodes"</item>
+    </plurals>
+    <plurals name="p_n_frames">
+        <item quantity="one">"%1$d frame"</item>
+        <item quantity="other">"%1$d frames"</item>
+    </plurals>
+    <plurals name="p_zwave_sent">
+        <item quantity="one">"%1$d verzonden"</item>
+        <item quantity="other">"%1$d verzonden"</item>
+    </plurals>
+    <plurals name="p_zwave_received">
+        <item quantity="one">"%1$d ontvangen"</item>
+        <item quantity="other">"%1$d ontvangen"</item>
+    </plurals>
+    <plurals name="p_zwave_encrypted">
+        <item quantity="one">"%1$d versleuteld"</item>
+        <item quantity="other">"%1$d versleuteld"</item>
+    </plurals>
+    <plurals name="p_sstv_complete">
+        <item quantity="one">"Volledig beeld, %1$d van %2$d lijn"</item>
+        <item quantity="other">"Volledig beeld, %1$d van %2$d lijnen"</item>
+    </plurals>
+    <plurals name="p_sstv_cut">
+        <item quantity="one">"Beeld afgebroken, %1$d van %2$d lijn"</item>
+        <item quantity="other">"Beeld afgebroken, %1$d van %2$d lijnen"</item>
+    </plurals>
+    <plurals name="p_n_devices">
+        <item quantity="one">"%1$d apparaat"</item>
+        <item quantity="other">"%1$d apparaten"</item>
+    </plurals>
+    <plurals name="p_ant_line">
+        <item quantity="one">"%1$d bericht ontvangen"</item>
+        <item quantity="other">"%1$d berichten ontvangen"</item>
+    </plurals>
+    <plurals name="p_new_wifi">
+        <item quantity="one">"%1$d nieuwe wifi"</item>
+        <item quantity="other">"%1$d nieuwe wifi"</item>
+    </plurals>
+    <plurals name="p_new_bt">
+        <item quantity="one">"%1$d nieuw Bluetooth-apparaat"</item>
+        <item quantity="other">"%1$d nieuwe Bluetooth-apparaten"</item>
+    </plurals>
+    <plurals name="p_wifi_networks">
+        <item quantity="one">"%1$d wifinetwerk"</item>
+        <item quantity="other">"%1$d wifinetwerken"</item>
+    </plurals>
+    <plurals name="p_bt_devices">
+        <item quantity="one">"%1$d Bluetooth-apparaat"</item>
+        <item quantity="other">"%1$d Bluetooth-apparaten"</item>
+    </plurals>
+    <plurals name="p_blespam_peak">
+        <item quantity="one">"tot %1$d adres / 10 s"</item>
+        <item quantity="other">"tot %1$d adressen / 10 s"</item>
+    </plurals>
+    <plurals name="p_glasses_nearby">
+        <item quantity="one">"%1$d camerabril in de buurt"</item>
+        <item quantity="other">"%1$d camerabrillen in de buurt"</item>
+    </plurals>
+    <plurals name="p_wifi_best_current">
+        <item quantity="one">"Je netwerk nu: %1$s, %2$s (%3$d ander netwerk overlapt het)."</item>
+        <item quantity="other">"Je netwerk nu: %1$s, %2$s (%3$d andere netwerken overlappen het)."</item>
+    </plurals>
+    <plurals name="p_rtt_responders">
+        <item quantity="one">"%1$d accesspoint antwoordt op RTT, van %2$d ontvangen"</item>
+        <item quantity="other">"%1$d accesspoints antwoorden op RTT, van %2$d ontvangen"</item>
+    </plurals>
+    <plurals name="p_rtt_measuring">
+        <item quantity="one">"Meet %1$d accesspoint"</item>
+        <item quantity="other">"Meet %1$d accesspoints"</item>
+    </plurals>
+    <plurals name="p_rtt_success">
+        <item quantity="one">"%1$d/%2$d meting"</item>
+        <item quantity="other">"%1$d/%2$d metingen"</item>
+    </plurals>
+    <plurals name="p_drive_notification">
+        <item quantity="one">"%1$s km · %2$d punt"</item>
+        <item quantity="other">"%1$s km · %2$d punten"</item>
+    </plurals>
+    <plurals name="p_points">
+        <item quantity="one">"%1$d punt"</item>
+        <item quantity="other">"%1$d punten"</item>
+    </plurals>
+    <plurals name="p_n_cell_changes">
+        <item quantity="one">"%1$d celwissel"</item>
+        <item quantity="other">"%1$d celwissels"</item>
+    </plurals>
+    <plurals name="p_cen_accessible">
+        <item quantity="one">"%1$d bereikbaar"</item>
+        <item quantity="other">"%1$d bereikbaar"</item>
+    </plurals>
+    <plurals name="p_cen_blocked">
+        <item quantity="one">"%1$d geblokkeerd"</item>
+        <item quantity="other">"%1$d geblokkeerd"</item>
+    </plurals>
+    <plurals name="p_cen_anomalies">
+        <item quantity="one">"%1$d afwijking"</item>
+        <item quantity="other">"%1$d afwijkingen"</item>
+    </plurals>
+    <plurals name="p_cen_ooni_loaded">
+        <item quantity="one">"%1$d site van OONI"</item>
+        <item quantity="other">"%1$d sites van OONI"</item>
+    </plurals>
+    <plurals name="p_search_tools_hint">
+        <item quantity="one">"Typ een deel van de naam van een tool, wat hij doet of zijn radio: %1$d tool."</item>
+        <item quantity="other">"Typ een deel van de naam van een tool, wat hij doet of zijn radio: %1$d tools."</item>
+    </plurals>
+    <plurals name="p_skimmer_checked">
+        <item quantity="one">"%1$d Bluetooth-apparaat om je heen gecontroleerd"</item>
+        <item quantity="other">"%1$d Bluetooth-apparaten om je heen gecontroleerd"</item>
+    </plurals>
+    <plurals name="p_lan_target_count">
+        <item quantity="one">"%1$d adres te scannen"</item>
+        <item quantity="other">"%1$d adressen te scannen"</item>
+    </plurals>
+    <plurals name="p_networks_heard">
+        <item quantity="one">"%1$d ontvangen netwerken"</item>
+        <item quantity="other">"%1$d ontvangen netwerken"</item>
+    </plurals>
+    <plurals name="p_ism_models">
+        <item quantity="one">"%1$d apparaatfamilie"</item>
+        <item quantity="other">"%1$d apparaatfamilies"</item>
+    </plurals>
+    <plurals name="p_other_networks">
+        <item quantity="one">"%1$d ander netwerk"</item>
+        <item quantity="other">"%1$d andere netwerken"</item>
+    </plurals>
 </resources>

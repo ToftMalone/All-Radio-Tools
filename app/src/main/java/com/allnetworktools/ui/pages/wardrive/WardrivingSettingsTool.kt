@@ -212,7 +212,7 @@ private fun DatabaseCard(wifi: Long, ble: Long, pending: Long) {
     var confirm by remember { mutableStateOf(false) }
     SectionTitle(S(R.string.wardriving_database))
     Card {
-        Text(S(R.string.wardriving_db_counts, wifi.toInt(), ble.toInt()), style = rf(15, 20, 600))
+        Text(P(R.plurals.p_wifi_networks, wifi.toInt(), wifi.toInt()) + " · " + P(R.plurals.p_bt_devices, ble.toInt(), ble.toInt()), style = rf(15, 20, 600))
         Text(P(R.plurals.p_wardriving_pending, pending.toInt(), pending.toInt()), style = rf(13, 18), color = cs.onSurfaceVariant)
         PillButton(S(R.string.wardriving_clear), { confirm = true }, icon = Sym.Delete, height = 40.dp, outlined = true, bg = AntTheme.net.poor)
     }

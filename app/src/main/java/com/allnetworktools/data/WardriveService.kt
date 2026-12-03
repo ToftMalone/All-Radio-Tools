@@ -1,5 +1,6 @@
 package com.allnetworktools.data
 
+import com.allnetworktools.util.P
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
@@ -430,7 +431,7 @@ class WardriveService : Service() {
     }
 
     private fun notificationText(st: WardriveState) =
-        S(R.string.wardriving_notification, st.newWifi, st.newBle, st.db.total.toInt()) + if (st.fix == null) " · " + S(R.string.wardriving_waiting_gps) else ""
+        S(R.string.wardriving_notification, P(R.plurals.p_new_wifi, st.newWifi, st.newWifi), P(R.plurals.p_new_bt, st.newBle, st.newBle), st.db.total.toInt()) + if (st.fix == null) " · " + S(R.string.wardriving_waiting_gps) else ""
 
     @SuppressLint("LaunchActivityFromNotification")
     private fun ongoing(st: WardriveState): Notification {

@@ -1897,8 +1897,6 @@
     <string name="access_points_accept">"จุดยอมรับโปรโตคอลที่เก่ากว่า"</string>
     <string name="access_point_accepts">"จุดยอมรับโปรโตคอลที่เก่ากว่า"</string>
     <string name="good">"ดี"</string>
-    <string name="diagnostics">"การวินิจฉัย"</string>
-    <string name="expert">"ผู้เชี่ยวชาญ"</string>
     <string name="drones">"โดรน"</string>
     <string name="ping_download_upload">"Ping, ดาวน์โหลด, อัปโหลด"</string>
     <plurals name="p_permissions">
@@ -2064,14 +2062,12 @@
     <string name="tracker_guard_on">"เฝ้าระวังแม้ปิดแอป: แจ้งเตือนหากมีอุปกรณ์ติดตามตามคุณ"</string>
     <string name="tracker_guard_off">"ปิดอยู่: ทำงานเฉพาะเมื่อเปิดหน้านี้"</string>
     <string name="tracker_guard_running">"การป้องกันอุปกรณ์ติดตามทำงานอยู่"</string>
-    <string name="tracker_guard_count">"รอบตัว %1$d · ติดตามคุณ %2$d"</string>
     <string name="tracker_alerts">"การแจ้งเตือนอุปกรณ์ติดตาม"</string>
     <string name="tracker_following_title">"อาจมีอุปกรณ์ติดตามตามคุณอยู่"</string>
     <string name="tracker_following_text">"%1$s อยู่กับคุณมา %2$d นาที"</string>
     <string name="fake_cell_detector">"ตัวตรวจจับเสาสัญญาณปลอม"</string>
     <string name="fake_cell_subtitle">"IMSI catcher: บังคับ 2G, เซลล์แปลก"</string>
     <string name="fake_cell_watch_running">"กำลังเฝ้าระวังเสาสัญญาณ"</string>
-    <string name="fake_cell_anomalies_n">"พบสัญญาณ %1$d รายการ"</string>
     <string name="fake_cell_alerts">"การแจ้งเตือนเสาสัญญาณปลอม"</string>
     <string name="suspicious_cell">"เซลล์น่าสงสัย"</string>
     <string name="cell_watch">"เฝ้าระวังเครือข่าย"</string>
@@ -2083,7 +2079,6 @@
     <string name="nothing_suspicious">"ไม่มีสิ่งน่าสงสัย"</string>
     <string name="permissions_needed">"ต้องได้รับสิทธิ์"</string>
     <string name="cell_watch_permission_body">"การอ่านข้อมูลเซลล์ต้องใช้ตำแหน่งแบบแม่นยำและสิทธิ์เข้าถึงสถานะโทรศัพท์"</string>
-    <string name="neighbours_n">"ใกล้เคียง %1$d"</string>
     <string name="cell_watch_empty_body">"ตรวจสอบทุกครั้งที่เปลี่ยนเซลล์ สัญญาณของเสาปลอมจะแสดงที่นี่"</string>
     <string name="cell_watch_how_it_works">"สถานีฐานปลอม (IMSI catcher) แอบอ้างเป็นเสาของผู้ให้บริการเพื่อระบุโทรศัพท์รอบข้าง และบางครั้งเพื่อดักฟัง มักบังคับให้โทรศัพท์ลดลงไปใช้ 2G ซึ่งเข้ารหัสอ่อน เครื่องมือนี้เฝ้าดูเซลล์ที่โทรศัพท์ใช้และบันทึกสัญญาณที่มองเห็นได้: การบังคับ 2G รหัสเครือข่ายทดสอบ เซลล์ที่รหัสพื้นที่เปลี่ยน เซลล์ที่ไม่มีเซลล์ใกล้เคียง เซลล์ใหม่ที่แรงผิดปกติ หรือไม่มีเสาของผู้ให้บริการใกล้เคียงตามข้อมูล ANFR Android ไม่บอกว่าการโทรเข้ารหัสหรือไม่ จึงเป็นเพียงข้อบ่งชี้ 2G ในชนบทหรือเสาใหม่ก็อาจทำให้เกิดได้"</string>
     <string name="anomaly_test_network">"เครือข่ายทดสอบ"</string>
@@ -2128,7 +2123,6 @@
     <string name="max_service_info">"ขนาดข้อมูลบริการ"</string>
     <string name="instant_communication">"โหมดสื่อสารทันที"</string>
     <string name="wi_fi_aware_how_it_works">"Wi-Fi Aware (Neighbor Awareness Networking) ช่วยให้โทรศัพท์ค้นหากันและสื่อสารกันโดยตรงได้ โดยไม่ต้องใช้เราเตอร์หรืออินเทอร์เน็ต Android ค้นหาได้เฉพาะบริการที่รู้ชื่อเท่านั้น เครื่องมือนี้จึงค้นหาโทรศัพท์เครื่องอื่นที่เปิดเครื่องมือนี้อยู่ หากทั้งสองเครื่องรองรับ Wi-Fi RTT จะวัดระยะห่างได้แม่นยำราวหนึ่งเมตร ปุ่มโบกมือจะส่งคำทักทายเพื่อทดสอบการเชื่อมต่อทั้งสองทาง"</string>
-    <string name="tpms_heard">"%1$s MHz · ได้รับ %2$d แพ็กเก็ต"</string>
     <string name="tpms_listening">"กำลังฟังเซ็นเซอร์ยาง"</string>
     <string name="americas_asia">"ทวีปอเมริกา เอเชีย"</string>
     <string name="tpms_none_yet">"ยังไม่มีเซ็นเซอร์"</string>
@@ -2158,14 +2152,13 @@
     <string name="squawk_emergency">"ฉุกเฉิน"</string>
     <string name="mode_ac_info">" Mode A/C: การตอบสนองเรดาร์แบบเก่าของทรานสปอนเดอร์ ไม่ว่ามี ADS-B หรือไม่ จะส่งรหัสสควอคหรือความสูงโดยไม่บอกว่าเป็นอะไร รหัสจะจับคู่กับเครื่องบินเมื่อมีเพียงลำเดียวบินที่ความสูงนั้น 7500, 7600 และ 7700 แสดงเป็นสีแดง"</string>
     <string name="horus_info">" บอลลูนสมัครเล่น Horus (Horus Binary v1 และ v2 ปกติ 434.2 ถึง 434.9 MHz) จะถูกถอดรหัสด้วยเมื่อความถี่อยู่ห่างจากความถี่ของบอลลูนไม่เกิน 4 kHz"</string>
-    <string name="ism_heard">"%1$s · %2$d ค่าที่อ่านได้ · %3$d ชุดสัญญาณที่ไม่รู้จัก"</string>
     <string name="ism_listening">"กำลังฟังเซ็นเซอร์"</string>
     <string name="ism_none_yet_body">"สถานีตรวจอากาศและเทอร์โมมิเตอร์ส่งทุก 30 วินาทีถึงไม่กี่นาที ในยุโรปส่วนใหญ่ใช้ 433.92 MHz สถานี Bresser, LaCrosse และ Fine Offset มักใช้ 868.3 MHz"</string>
-    <string name="ism_how_it_works">"อุปกรณ์เล็ก ๆ จำนวนมากส่งค่าที่วัดได้ในย่าน ISM โดยไม่เข้ารหัส เช่น สถานีตรวจอากาศ เทอร์โมมิเตอร์ เครื่องวัดพลังงาน มิเตอร์ เซ็นเซอร์ประตูและการเคลื่อนไหว รีโมตรหัสคงที่ แอปถอดรหัส %1$d ตระกูลอุปกรณ์ตามรูปแบบที่ rtl_433 บันทึกไว้และ OnAir นำมาใช้ และแสดงค่าเฉพาะเมื่อผ่านการตรวจ CRC, checksum หรือการทำซ้ำ ชุดสัญญาณที่ไม่รู้จักจะถูกนับไว้ รับอย่างเดียว"</string>
+    <string name="ism_how_it_works">"อุปกรณ์เล็ก ๆ จำนวนมากส่งค่าที่วัดได้ในย่าน ISM โดยไม่เข้ารหัส เช่น สถานีตรวจอากาศ เทอร์โมมิเตอร์ เครื่องวัดพลังงาน มิเตอร์ เซ็นเซอร์ประตูและการเคลื่อนไหว รีโมตรหัสคงที่ แอปถอดรหัส %1$sตามรูปแบบที่ rtl_433 บันทึกไว้และ OnAir นำมาใช้ และแสดงค่าเฉพาะเมื่อผ่านการตรวจ CRC, checksum หรือการทำซ้ำ ชุดสัญญาณที่ไม่รู้จักจะถูกนับไว้ รับอย่างเดียว"</string>
     <string name="ism_channel">"ช่อง %1$s"</string>
     <string name="ism_subtitle">"สถานีตรวจอากาศ มิเตอร์ เซ็นเซอร์"</string>
     <string name="flarm_subtitle">"เครื่องร่อนและอากาศยานขนาดเล็ก"</string>
-    <string name="flarm_heard">"868.2 / 868.4 MHz · ไม่ติดตามตามคำขอ %1$d · ยังถอดรหัสไม่ได้ %2$d"</string>
+    <string name="flarm_heard">"868.2 / 868.4 MHz · %1$s · %2$s"</string>
     <string name="flarm_listening">"กำลังฟังทั้งสองช่อง"</string>
     <string name="flarm_none_yet">"ยังไม่มีอากาศยาน"</string>
     <string name="flarm_none_yet_body">"FLARM แต่ละเครื่องส่งประมาณวินาทีละครั้ง แต่รับได้ในระยะไม่กี่สิบกิโลเมตร และส่วนใหญ่ในวันที่มีการบินใกล้สนามเครื่องร่อน เสาอากาศภายนอกหรือบนที่สูงช่วยได้มาก"</string>
@@ -2174,7 +2167,7 @@
     <string name="flarm_no_position">"เปิดตำแหน่งเพื่อดูว่าอากาศยานอยู่ที่ใด FLARM ส่งตำแหน่งแบบตัดทอน แอปจะเติมให้ครบโดยอิงโทรศัพท์"</string>
     <string name="flarm_on_ground">"บนพื้น"</string>
     <string name="wmbus_subtitle">"มิเตอร์น้ำ ความร้อน และแก๊ส"</string>
-    <string name="wmbus_heard">"868.95 MHz · %1$d เทเลแกรม · เข้ารหัส %2$d"</string>
+    <string name="wmbus_heard">"868.95 MHz · %1$s · %2$s"</string>
     <string name="wmbus_listening">"กำลังฟังมิเตอร์"</string>
     <string name="wmbus_none_yet">"ยังไม่มีมิเตอร์"</string>
     <string name="wmbus_none_yet_body">"มิเตอร์แบบวิทยุส่งทุก 8 วินาทีถึงไม่กี่นาที มักสัญญาณอ่อนและส่งจากชั้นใต้ดิน ลองใกล้ห้องมิเตอร์หรือบันได ตัวแบ่งค่าความร้อนบนหม้อน้ำก็ส่งเช่นกัน"</string>
@@ -2186,7 +2179,6 @@
         <item quantity="other">"มิเตอร์"</item>
     </plurals>
     <string name="dsc_subtitle">"การเรียกของเรือบนช่อง 70"</string>
-    <string name="dsc_heard">"ช่อง 70 · 156.525 MHz · อันตราย %1$d"</string>
     <string name="dsc_listening">"กำลังฟังช่อง 70"</string>
     <string name="dsc_none_yet">"ยังไม่มีการเรียก"</string>
     <string name="dsc_none_yet_body">"ช่อง 70 เงียบเกือบตลอดเวลา การเรียกหนึ่งครั้งยาวครึ่งวินาที ใกล้ท่าเรือหรือสถานีชายฝั่งอาจได้ยินชั่วโมงละไม่กี่ครั้ง (ทดสอบ เรียกปกติ ขอตำแหน่ง) การแจ้งเหตุอันตรายพบได้ยาก มองเห็นทะเลจะช่วยได้"</string>
@@ -2202,7 +2194,7 @@
         <item quantity="other">"การเรียก"</item>
     </plurals>
     <string name="vdl2_subtitle">"ดาต้าลิงก์ของเครื่องบินโดยสาร 136.7–137 MHz"</string>
-    <string name="vdl2_heard">"อากาศยาน %1$d · สถานีภาคพื้น %2$d · 136.725–136.975 MHz"</string>
+    <string name="vdl2_heard">"%1$s · %2$s · 136.725–136.975 MHz"</string>
     <string name="vdl2_listening">"กำลังฟัง 6 ช่อง"</string>
     <string name="vdl2_none_yet">"ยังไม่มีข้อความ"</string>
     <string name="vdl2_none_yet_body">"เครื่องบินที่บินอยู่รับได้ไกลถึง 200 กม. หรือมากกว่า สถานีภาคพื้นรับได้เฉพาะใกล้สนามบิน สัญญาณส่งสั้นและถี่ ใช้เสาอากาศภายนอกไม่กี่นาทีมักจะได้ข้อความ"</string>
@@ -2211,7 +2203,6 @@
     <string name="vdl2_airports">"สนามบิน %1$s"</string>
     <string name="vdl2_destination">"ปลายทาง %1$s"</string>
     <string name="dect_subtitle">"ฐานโทรศัพท์ไร้สาย"</string>
-    <string name="dect_heard">"คลื่นพาห์ %1$d · %2$s MHz · ชุดสัญญาณจากเครื่องลูก %3$d"</string>
     <string name="dect_scanning">"กำลังสแกนคลื่นพาห์"</string>
     <string name="dect_none_yet">"ยังไม่มีฐาน"</string>
     <string name="dect_none_yet_body">"ฐาน DECT ทุกเครื่องส่งตัวตนแม้ไม่มีการโทร โทรศัพท์ของเพื่อนบ้านจึงปรากฏภายในการสแกนครบหนึ่งรอบ (ราว 10–40 วินาที) ผนังลดทอน 1.9 GHz มาก ลองใกล้หน้าต่าง ฐานบางรุ่นในโหมดประหยัดจะเงียบเมื่อไม่มีการโทร"</string>
@@ -2227,7 +2218,7 @@
     </plurals>
     <string name="pmr_subtitle">"วิทยุสื่อสาร: FM, DMR, dPMR"</string>
     <string name="pmr_active">"ช่องที่ใช้งาน"</string>
-    <string name="pmr_heard">"ได้ยิน %1$d ช่อง · การเรียกดิจิทัล %2$d · 446.0–446.2 MHz"</string>
+    <string name="pmr_heard">"%1$s · %2$s · 446.0–446.2 MHz"</string>
     <string name="pmr_listening">"กำลังเฝ้าทั้ง 16 ช่อง"</string>
     <string name="pmr_listening_to">"กำลังฟังช่อง %1$d"</string>
     <string name="pmr_tap_to_listen">"แตะช่องเพื่อฟัง: FM หรือเสียง DMR / dPMR ที่ถอดรหัสแล้ว"</string>
@@ -2239,7 +2230,7 @@
     <string name="pmr_emergency">"ฉุกเฉิน"</string>
     <string name="pmr_encrypted">"เข้ารหัส"</string>
     <string name="lpwan_subtitle">"อุปกรณ์ IoT บน 868 MHz"</string>
-    <string name="lpwan_heard">"LoRa %1$d · Sigfox %2$d · เฟรมเสีย %3$d"</string>
+    <string name="lpwan_heard">"LoRa %1$d · Sigfox %2$d · %3$s"</string>
     <string name="lpwan_listening">"กำลังฟัง 868.1–868.5 MHz"</string>
     <string name="lpwan_none_yet">"ยังไม่มีอุปกรณ์"</string>
     <string name="lpwan_none_yet_body">"เซ็นเซอร์มักส่งทุก 10 นาทีถึงไม่กี่ชั่วโมง จึงควรเปิดรับไว้ ในเมืองมีเซ็นเซอร์ที่จอดรถ มิเตอร์ และตัวติดตามจำนวนมาก เสาอากาศภายนอกช่วยได้มาก"</string>
@@ -2301,7 +2292,6 @@
     <string name="nfc_writable">"เขียนได้"</string>
     <string name="nfc_locked">"ล็อกแล้ว"</string>
     <string name="nfc_blank">"ว่าง พร้อมเขียน"</string>
-    <string name="nfc_bytes">"%1$d ไบต์"</string>
     <string name="nfc_memory_total">"หน่วยความจำ"</string>
     <string name="nfc_memory_free">"สำหรับเนื้อหา"</string>
     <string name="nfc_content">"เนื้อหา"</string>
@@ -2339,7 +2329,6 @@
     <string name="nfc_f_package">"แพ็กเกจแอป (com.example.app)"</string>
     <string name="nfc_help_wifi">"โทรศัพท์ Android ที่แตะแท็กนี้จะเสนอให้เข้าร่วมเครือข่าย WPA ต้องมีอย่างน้อย 8 ตัวอักษร"</string>
     <string name="nfc_help_app">"เปิดแอป หรือหน้า Play Store หากยังไม่ได้ติดตั้ง"</string>
-    <string name="nfc_size_needed">"ต้องใช้ %1$d ไบต์บนแท็ก"</string>
     <string name="nfc_fill_fields">"กรอกช่องเพื่อเตรียมเนื้อหา"</string>
     <string name="nfc_ready_to_write">"พร้อมเขียน"</string>
     <string name="nfc_change_content">"เปลี่ยนเนื้อหา"</string>
@@ -2352,7 +2341,6 @@
     <string name="nfc_copy_note">"คัดลอกเฉพาะเนื้อหา NDEF (ลิงก์ ข้อความ Wi-Fi…) ไม่รวมตัวระบุหรือหน่วยความจำที่ป้องกัน"</string>
     <string name="nfc_copy_source">"ที่จะคัดลอก: %1$s"</string>
     <string name="nfc_copy_step2">"2. นำแท็กเปล่ามาใกล้"</string>
-    <string name="nfc_copy_step2_text">"เขียน %1$d ไบต์ลงในทุกแท็กที่นำมาใกล้ตอนนี้"</string>
     <string name="nfc_copy_other">"คัดลอกแท็กอื่น"</string>
     <string name="nfc_erase">"ลบ"</string>
     <string name="nfc_lock">"ล็อก"</string>
@@ -2378,7 +2366,6 @@
     <string name="nfc_card_failed">"ไม่มีแอปชำระเงินตอบกลับ: ไม่ใช่บัตรธนาคาร หรือถูกเอาออกไป"</string>
     <string name="nfc_dump_note">"เซกเตอร์ MIFARE Classic จะเปิดด้วยคีย์เริ่มต้นสาธารณะของผู้ผลิตเท่านั้น"</string>
     <string name="nfc_dump_unsupported">"ชิป NFC ของโทรศัพท์นี้อ่านหน่วยความจำนี้ไม่ได้ (MIFARE Classic ต้องใช้ชิป NXP)"</string>
-    <string name="nfc_dump_sectors">"เปิด %1$d จาก %2$d เซกเตอร์ด้วยคีย์สาธารณะ"</string>
     <string name="nfc_dump_copy">"คัดลอกดัมพ์"</string>
     <string name="nfc_sector">"เซกเตอร์ %1$d"</string>
     <string name="nfc_n_lock">"ล็อก"</string>
@@ -2417,7 +2404,7 @@
     <string name="wardriving_settings">"การตั้งค่าวอร์ไดรฟ์วิง"</string>
     <string name="wardriving_subtitle">"Wi-Fi และบลูทูธที่บันทึกระหว่างทาง สำหรับ WiGLE.net"</string>
     <string name="wardriving_recording">"กำลังบันทึก"</string>
-    <string name="wardriving_notification">"ใหม่: Wi-Fi %1$d · บลูทูธ %2$d · ในฐานข้อมูล %3$d"</string>
+    <string name="wardriving_notification">"%1$s · %2$s · ในฐานข้อมูล %3$d"</string>
     <string name="wardriving_waiting_gps">"กำลังรอ GPS"</string>
     <string name="wardriving_running">"กำลังวอร์ไดรฟ์วิง"</string>
     <string name="wardriving_upload">"ส่งไปยัง WiGLE.net"</string>
@@ -2451,7 +2438,6 @@
     <string name="wardriving_add">"เพิ่ม"</string>
     <string name="wardriving_no_exclusion">"ไม่มีที่อยู่ที่ยกเว้น"</string>
     <string name="wardriving_database">"ฐานข้อมูล"</string>
-    <string name="wardriving_db_counts">"เครือข่าย Wi-Fi %1$d · อุปกรณ์บลูทูธ %2$d"</string>
     <string name="wardriving_clear">"ล้างฐานข้อมูล"</string>
     <string name="wardriving_clear_confirm">"ลบเครือข่ายและการสังเกตที่บันทึกไว้ทั้งหมดหรือไม่ ข้อมูลที่ยังไม่ได้ส่งไปยัง WiGLE.net จะหายไป"</string>
     <string name="wardriving_throttle_title">"สแกน Wi-Fi บ่อยขึ้น"</string>
@@ -2644,7 +2630,6 @@
     <string name="debug_log_cleared">"ล้างบันทึกดีบักแล้ว"</string>
     <string name="meshtastic_subtitle">"เครือข่ายเมช LoRa ไม่ต้องใช้โครงสร้างพื้นฐาน 868 และ 433 MHz"</string>
     <string name="meshcore_subtitle">"เครือข่ายเมช LoRa พร้อมรีพีตเตอร์ 869.618 MHz"</string>
-    <string name="mesh_packets_line">"%1$d แพ็กเก็ต อ่านได้ %2$d"</string>
     <string name="mesh_listening">"กำลังรับฟังรอบ %1$s MHz"</string>
     <string name="mesh_tab_nodes">"โหนด"</string>
     <string name="mesh_tab_map">"แผนที่"</string>
@@ -2654,7 +2639,6 @@
     <string name="mesh_no_messages">"ยังไม่ได้ยินข้อความในช่องเปิด"</string>
     <string name="mesh_no_packets">"ยังไม่ได้รับแพ็กเก็ต"</string>
     <string name="mesh_clear">"ล้าง"</string>
-    <string name="mesh_bad_crc">"ละเว้นเฟรมเสีย %1$d เฟรม (อ่อนเกินไปหรือซ้อนทับ)"</string>
     <string name="mesh_direct">"โดยตรง"</string>
     <string name="mesh_signed">"ลายเซ็นถูกต้อง"</string>
     <string name="mesh_encrypted_only">"เฉพาะทราฟฟิกส่วนตัว"</string>
@@ -2662,7 +2646,6 @@
     <string name="mesh_channel_util">"ช่องสัญญาณไม่ว่าง %1$s %% · ส่งเอง %2$s %%"</string>
     <string name="mesh_uptime">"ทำงานมา %1$d ชม. %2$d นาที"</string>
     <string name="mesh_via_mqtt">"ส่งต่อจากอินเทอร์เน็ต (MQTT)"</string>
-    <string name="mesh_copies">"ได้ยิน %1$d ครั้ง"</string>
     <string name="mesh_band">"ย่านความถี่"</string>
     <string name="mesh_channels">"ช่องที่อ่านได้"</string>
     <string name="mesh_add_channel">"เพิ่มช่อง"</string>
@@ -2681,40 +2664,31 @@
     <string name="meshcore_hashtag">"#ชื่อช่อง"</string>
     <string name="meshcore_invalid_hashtag">"ชื่อไม่ถูกต้อง (ห้ามมีช่องว่าง)"</string>
     <string name="lora_aprs_subtitle">"บีคอน APRS ผ่าน LoRa 433.775 MHz"</string>
-    <string name="lora_aprs_line">"%1$d พร้อมตำแหน่ง · %2$d แพ็กเก็ต"</string>
     <string name="lora_aprs_listening">"กำลังรับฟัง 433.775 และ 434.855 MHz"</string>
     <string name="lora_aprs_none_yet">"ยังไม่ได้ยินสถานี"</string>
     <string name="lora_aprs_none_yet_body">"ตัวติดตาม LoRa APRS และ iGate ส่งบีคอนทุกไม่กี่นาที เปิดการรับฟังไว้และวางเสาอากาศในที่โล่ง: SF12 ไปได้ไกลแต่ช้า"</string>
     <string name="lora_aprs_how_it_works">"LoRa APRS ส่งบีคอน APRS ของนักวิทยุสมัครเล่น (ตำแหน่ง สัญลักษณ์ ความเห็น สภาพอากาศ) ผ่าน LoRa แทนวิทยุแพ็กเก็ต 1200 baud: ตัวติดตามขนาดเล็ก iGate และดิจิพีตเตอร์ ส่วนใหญ่ใช้ 433.775 MHz (SF12, 125 kHz) ในยุโรป และ 434.855 MHz (SF9) ในโปแลนด์ ได้ยินทั้งสองช่องพร้อมกันในการจูนครั้งเดียว ด้วยเครื่องรับ LoRa ตัวเดียวกับเครื่องมือเมช และถอดรหัสด้วยตัวถอดรหัส APRS ตัวเดียวกับเครื่องมือ APRS รับอย่างเดียว"</string>
     <string name="sarsat_title">"บีคอน 406 MHz"</string>
     <string name="sarsat_subtitle">"บีคอนฉุกเฉิน EPIRB, ELT, PLB"</string>
-    <string name="sarsat_line">"ได้ยิน %1$d เบิร์สต์ · ทดสอบตัวเอง %2$d"</string>
     <string name="sarsat_listening">"กำลังรับฟัง 406.0 ถึง 406.1 MHz"</string>
     <string name="sarsat_none_yet">"ยังไม่ได้ยินบีคอน"</string>
     <string name="sarsat_none_yet_body">"บีคอน 406 MHz ส่งเฉพาะเมื่อถูกเปิดใช้งาน หรือไม่กี่วินาทีระหว่างการทดสอบตัวเอง การไม่ได้ยินอะไรเป็นเรื่องปกติ และเป็นข่าวดี"</string>
     <string name="sarsat_how_it_works">"บีคอนฉุกเฉิน COSPAS-SARSAT (EPIRB บนเรือ ELT บนเครื่องบิน PLB สำหรับบุคคล) ส่งเบิร์สต์ครึ่งวินาทีที่ 406 MHz ทุก 50 วินาที ดาวเทียมรับไว้แล้วส่งต่อไปยังศูนย์กู้ภัย แอปค้นหาเบิร์สต์นี้ใน 406.0 ถึง 406.1 MHz ดีมอดูเลตการมอดูเลตเฟส 400 bit/s และตรวจรหัส BCH ทั้งสอง: ID บีคอน (เลขฐานสิบหก 15 หลัก) ประเทศ โปรโตคอล การระบุตัว (MMSI ที่อยู่อากาศยาน หมายเลขซีเรียล) และตำแหน่งหากบีคอนมี GPS เบิร์สต์ทดสอบตัวเองจะถูกระบุไว้ สัญญาณเตือนจริงถึงทีมกู้ภัยแล้ว: อย่าดำเนินการเอง บีคอนรุ่นแรก รับอย่างเดียว"</string>
-    <string name="sarsat_failed">"ถอดรหัสเบิร์สต์ที่คล้ายบีคอนไม่ได้ %1$d รายการ (อ่อนเกินไปหรือเป็นบีคอนรุ่นที่สอง)"</string>
     <string name="sarsat_self_test">"ทดสอบตัวเอง"</string>
     <string name="sarsat_alert">"ขอความช่วยเหลือ"</string>
     <string name="sarsat_homing">"นำทาง 121.5 MHz"</string>
-    <string name="sarsat_corrected">"แก้ไข %1$d บิต"</string>
     <string name="sarsat_open_map">"แสดงบนแผนที่"</string>
     <string name="zwave_subtitle">"ระบบบ้านอัตโนมัติที่ 868 MHz"</string>
-    <string name="zwave_line">"%1$d โหนด · %2$d เฟรม"</string>
     <string name="zwave_listening">"กำลังรับฟัง 868.40, 868.42 และ 869.85 MHz"</string>
     <string name="zwave_none_yet">"ยังไม่ได้ยินเฟรม"</string>
     <string name="zwave_none_yet_body">"อุปกรณ์ Z-Wave ส่งเมื่อมีเหตุการณ์ (สวิตช์ เซ็นเซอร์ กุญแจ) และรายงานเป็นระยะ เปิดการรับฟังไว้ใกล้การติดตั้ง"</string>
     <string name="zwave_network">"เครือข่าย %1$s"</string>
     <string name="zwave_controller">"ตัวควบคุม (โหนด 1)"</string>
     <string name="zwave_node">"โหนด %1$d"</string>
-    <string name="zwave_sent_received">"ส่ง %1$d รับ %2$d"</string>
-    <string name="zwave_encrypted_n">"เข้ารหัส %1$d"</string>
     <string name="zwave_how_it_works" formatted="false">"Z-Wave เชื่อมสวิตช์ เซ็นเซอร์ กุญแจ และเทอร์โมสตัทเข้ากับตัวควบคุมที่ 868 MHz ในยุโรป: R1 (9.6 kbit/s) ที่ 868.42 MHz R2 (40 kbit/s) ที่ 868.40 MHz และ R3 (100 kbit/s) ที่ 869.85 MHz ได้ยินทั้งหมดพร้อมกัน แต่ละเฟรมแสดงเครือข่าย (home id) โหนดต้นทางและปลายทางอย่างเปิดเผย และหากไม่ได้เข้ารหัสด้วย S0 หรือ S2 จะแสดงคลาสคำสั่งและคำสั่ง (เปิด แบตเตอรี่ 85 % อุณหภูมิ 21.5 °C…) เฟรมที่เข้ารหัสจะถูกนับแต่ไม่เคยเปิด รับอย่างเดียว"</string>
     <string name="sstv_subtitle">"ภาพโทรทัศน์สแกนช้า สถานีอวกาศนานาชาติที่ 145.800 MHz"</string>
     <string name="sstv_waiting">"รอภาพ"</string>
     <string name="sstv_progress">"บรรทัด %1$d จาก %2$d"</string>
-    <string name="sstv_complete">"ภาพสมบูรณ์ %1$d จาก %2$d บรรทัด"</string>
-    <string name="sstv_cut">"ภาพขาด %1$d จาก %2$d บรรทัด"</string>
     <string name="sstv_frequency_line">"ที่ %1$s MHz"</string>
     <string name="sstv_receiving">"กำลังรับภาพ"</string>
     <string name="sstv_listening">"กำลังรับฟัง · %1$s dB"</string>
@@ -2723,13 +2697,11 @@
     <string name="sstv_2m">"SSTV 2 m"</string>
     <string name="sstv_how_it_works">"โทรทัศน์สแกนช้าส่งภาพนิ่งเป็นเสียงโทน (1500 Hz ดำ 2300 Hz ขาว 1200 Hz ซิงก์บรรทัด) แอปรับ FM แบนด์แคบ ติดตามคลื่นพาหะไม่ว่าดอปเพลอร์จะเลื่อนไปเท่าใด และถอดรหัสเสียง: ส่วนหัว VIS บอกโหมด (Robot 36 และ 72, Martin M1 และ M2, Scottie S1, S2 และ DX, PD50, PD90, PD120 และ PD180 แบบสถานีอวกาศนานาชาติ, Wraase SC2-180) หากไม่มี จังหวะบรรทัดก็เพียงพอ ความเอียงจากนาฬิกาของเครื่องส่งจะถูกวัดและแก้ไข ภาพจะเก็บไว้ตลอดเซสชันและบันทึกเป็น PNG ได้"</string>
     <string name="zigbee_subtitle">"ระบบบ้านอัตโนมัติและเซ็นเซอร์ที่ 2.4 GHz"</string>
-    <string name="zigbee_line">"%1$d อุปกรณ์ · %2$d เฟรม"</string>
     <string name="zigbee_listening">"ช่อง %1$d (%2$s MHz)"</string>
     <string name="zigbee_networks_tab">"เครือข่าย"</string>
     <string name="zigbee_none_yet">"ยังไม่ได้ยินเฟรม"</string>
     <string name="zigbee_none_yet_body">"เครือข่าย Zigbee ทำงานบนช่องเดียว (มักเป็น 11, 15, 20 หรือ 25 ระหว่างช่อง Wi-Fi) การวนทุกช่องจะแสดงว่าช่องใดถูกใช้ จากนั้นให้อยู่ที่ช่องนั้น"</string>
     <string name="zigbee_pan">"PAN %1$s · ช่อง %2$d"</string>
-    <string name="zigbee_frames_n">"%1$d เฟรม"</string>
     <string name="zigbee_join_open">"เปิดให้เข้าร่วม"</string>
     <string name="zigbee_join_closed">"ปิดการเข้าร่วม"</string>
     <string name="zigbee_coordinator">"ผู้ประสานงาน"</string>
@@ -2739,7 +2711,6 @@
     <string name="zigbee_channel_note">"ช่อง 11 ถึง 26 ห่างกัน 5 MHz ตั้งแต่ 2405 ถึง 2480 MHz เมื่อวน แต่ละช่องจะรับฟังสองวินาที"</string>
     <string name="zigbee_how_it_works">"Zigbee, Thread และเครือข่าย IEEE 802.15.4 อื่น ๆ เชื่อมหลอดไฟ ปลั๊ก เซ็นเซอร์ และรีโมตที่ 2.4 GHz ด้วย O-QPSK 250 kbit/s แอปดีมอดูเลตทีละช่องกว้าง 2 MHz จับคู่แต่ละสัญลักษณ์กับรูปแบบ 32 ชิป และตรวจ CRC ของเฟรม แล้วอ่านสิ่งที่แต่ละเฟรมเปิดเผย: เครือข่าย (PAN ID และ PAN ID แบบขยาย) ที่อยู่แบบสั้นและแบบขยาย ผู้ผลิตชิป ส่วนหัวเครือข่าย Zigbee บีคอน (เปิดหรือปิดการเข้าร่วม) และสำหรับเฟรมที่ไม่เข้ารหัส คลัสเตอร์และโปรไฟล์ Zigbee (On/Off อุณหภูมิ Home Automation…) เนื้อหาที่เข้ารหัสจะถูกนับแต่ไม่เคยเปิด รับอย่างเดียว"</string>
     <string name="ant_subtitle">"เซ็นเซอร์กีฬาที่ 2457 MHz"</string>
-    <string name="ant_line">"ได้รับ %1$d ข้อความ"</string>
     <string name="ant_listening">"กำลังรับฟัง 2457 MHz"</string>
     <string name="ant_none_yet">"ยังไม่ได้ยินเซ็นเซอร์"</string>
     <string name="ant_none_yet_body">"เซ็นเซอร์ ANT+ ส่งสี่ครั้งต่อวินาทีขณะใช้งาน: สวมสายวัดชีพจร หมุนบันไดหรือล้อ และให้เสาอากาศอยู่ในระยะไม่กี่เมตร"</string>
@@ -2781,7 +2752,6 @@
     <string name="blespam_kind_line">"เป้าหมาย %1$s · ที่อยู่ใหม่ใน 10 วิ: %2$d จาก %3$d"</string>
     <string name="blespam_probably_real">"น่าจะเป็นอุปกรณ์จริง"</string>
     <string name="blespam_ongoing">"กำลังเกิดขึ้น"</string>
-    <string name="blespam_peak">"สูงสุด %1$d ที่อยู่ / 10 วิ"</string>
     <string name="blespam_how_it_works">"ตรวจจับการถล่มป๊อปอัปจับคู่ (AirPods, Fast Pair, Swift Pair, Galaxy) ที่ส่งโดย Flipper Zero หรือแอป แยกออกจากอุปกรณ์เสริมจริง และแสดง Flipper Zero ในระยะ รับฟังอย่างเดียว
 
 การถล่มคือกระแสเฟรมจับคู่ปลอมที่ทำให้ป๊อปอัปขึ้นบนทุกโทรศัพท์ใกล้เคียง (หน้าต่าง «AirPods ใหม่» บน iPhone, Fast Pair บน Android, Swift Pair บน Windows, การตั้งค่า Galaxy บน Samsung) แต่ละครั้งจากที่อยู่ใหม่ หนึ่งในนั้นเคยทำให้ iOS 17 ค้าง Flipper Zero, ESP32 หรือแอปโทรศัพท์ทำได้ เฟรมป๊อปอัปเดียวไม่ใช่การโจมตี: AirPods จริงก็ส่งเช่นกัน จะเป็นการโจมตีเมื่อที่อยู่ใหม่ 6 รายการส่งประเภทเดียวกันภายใน 10 วินาที (3 รายการสำหรับหน้าต่างการทำงานของ iPhone) เมื่อที่อยู่เดียววนหลายเฟรม เมื่อที่อยู่ใหม่ 4 รายการมาด้วยระดับสัญญาณเดียวกัน (วิทยุตัวเดียวอยู่เบื้องหลัง) หรือเมื่อได้ยินเฟรมที่เคยทำให้ iOS 17 ค้าง Flipper Zero ถูกจดจำจากบริการสีตัวเครื่อง ชื่อ หรือบล็อกที่อยู่ แต่ระหว่างสแปมจะเปลี่ยนที่อยู่และจดจำไม่ได้อีก ลายเซ็น: Bluetooth-LE-Spam (Simon Dankelmann) และ Wall of Flippers (K3YOMI) แนวคิดการตรวจจับจาก Melvin Olivet หากต้องการหยุดป๊อปอัปบนโทรศัพท์: ปิด Bluetooth ชั่วคราวหรือออกห่างจากต้นทาง (สัญญาณแรงที่สุดคือใกล้ที่สุด)"</string>
@@ -2827,7 +2797,6 @@
     <string name="glasses_ev_company">"ผู้ผลิต %1$s (%2$s)"</string>
     <string name="glasses_ev_service">"บริการ %1$s (%2$s)"</string>
     <string name="glasses_ev_name">"ชื่อ «%1$s»"</string>
-    <string name="glasses_nearby_now">"แว่นมีกล้องใกล้ ๆ: %1$d"</string>
     <string name="glasses_none_now">"ไม่มีแว่นมีกล้องใกล้ ๆ"</string>
     <string name="glasses_none_body">"รับฟัง Bluetooth เพื่อหา Ray-Ban Meta, Oakley Meta, Snap Spectacles และแว่นอัจฉริยะอื่น ๆ"</string>
     <string name="glasses_camera_nearby">"มีกล้องใกล้ ๆ"</string>
@@ -2865,7 +2834,6 @@
     <string name="wifi_best_not_connected">"ไม่ได้เชื่อมต่อในย่านนี้: ช่องที่เงียบที่สุดคือ %1$s"</string>
     <string name="wifi_best_move">"ย้ายเราเตอร์ไปที่ %1$s: สัญญาณรบกวนลดลงประมาณ %2$d dB"</string>
     <string name="wifi_best_stay">"เครือข่ายของคุณอยู่ในตัวเลือกที่ดีแล้ว: %1$s"</string>
-    <string name="wifi_best_current">"เครือข่ายของคุณตอนนี้: %1$s, %2$s (ซ้อนทับกับเครือข่ายอื่น %3$d เครือข่าย)"</string>
     <string name="wifi_best_dfs">"ช่อง DFS: เราเตอร์เฝ้าดูเรดาร์ตรวจอากาศที่นั่น และออกจากช่องชั่วคราวหากตรวจพบ"</string>
     <string name="wifi_best_note">"อิงจากเครือข่ายที่ได้ยินที่นี่: ตรวจสอบในห้องที่คุณใช้ Wi-Fi มากที่สุดด้วย ช่อง «อัตโนมัติ» ของเราเตอร์ก็ทำแบบเดียวกันได้"</string>
     <string name="rtt_title">"ระยะทาง Wi-Fi (RTT)"</string>
@@ -2874,13 +2842,11 @@
     <string name="rtt_unsupported">"ไม่มี Wi-Fi RTT"</string>
     <string name="rtt_unsupported_body">"โทรศัพท์นี้ไม่รองรับการวัดเวลาไปกลับของ Wi-Fi (802.11mc) Pixel และ Samsung, Xiaomi และ OnePlus รุ่นใหม่หลายรุ่นรองรับ"</string>
     <string name="rtt_nearest">"ถึง %1$s ใกล้ที่สุด"</string>
-    <string name="rtt_responders">"แอกเซสพอยต์ %1$d จาก %2$d ที่ได้ยินตอบรับ RTT"</string>
     <string name="rtt_off">"RTT ปิดอยู่"</string>
     <string name="rtt_off_body">"Android วัดระยะเฉพาะเมื่อเปิด Wi-Fi และตำแหน่ง เปิดเพื่อเริ่ม"</string>
     <string name="rtt_searching">"กำลังค้นหาแอกเซสพอยต์ที่รองรับ"</string>
-    <string name="rtt_measuring">"กำลังวัดแอกเซสพอยต์ %1$d ตัว"</string>
     <string name="rtt_none_title">"ยังไม่มีแอกเซสพอยต์ที่รองรับ"</string>
-    <string name="rtt_none_body">"ไม่มีเครือข่ายใดใน %1$d ที่ได้ยินตอบรับการวัดเวลาไปกลับ ต้องใช้แอกเซสพอยต์ที่รองรับ 802.11mc («FTM») เช่นในระบบเมชหลายรุ่น (Google Nest Wifi, Eero บางรุ่น, TP-Link Deco, ASUS ZenWiFi) และเราเตอร์ Wi-Fi 6/7 รุ่นใหม่ รายการรีเฟรชทุก 30 วินาที"</string>
+    <string name="rtt_none_body">"ไม่มีเครือข่ายใดใน %1$sตอบรับการวัดเวลาไปกลับ ต้องใช้แอกเซสพอยต์ที่รองรับ 802.11mc («FTM») เช่นในระบบเมชหลายรุ่น (Google Nest Wifi, Eero บางรุ่น, TP-Link Deco, ASUS ZenWiFi) และเราเตอร์ Wi-Fi 6/7 รุ่นใหม่ รายการรีเฟรชทุก 30 วินาที"</string>
     <string name="rtt_access_points">"แอกเซสพอยต์"</string>
     <string name="rtt_closer">"เข้าใกล้"</string>
     <string name="rtt_farther">"ห่างออกไป"</string>
@@ -2893,7 +2859,6 @@
     <string name="drive_running">"กำลังไดรฟ์เทสต์"</string>
     <string name="drive_permission">"ไดรฟ์เทสต์ต้องใช้ตำแหน่ง (เพื่อระบุจุดของแต่ละการวัด) และการเข้าถึงโทรศัพท์ (เพื่ออ่านเซลล์และสัญญาณ) ไม่มีสิ่งใดออกจากโทรศัพท์เว้นแต่คุณจะส่งออก"</string>
     <string name="drive_hero_empty">"เริ่ม แล้วขับ เดิน หรือปั่นจักรยาน: บันทึกสัญญาณทุก 15 ม. แม้หน้าจอปิด"</string>
-    <string name="drive_hero">"%1$d จุด · %2$s · เปลี่ยนเซลล์ %3$d ครั้ง"</string>
     <string name="drive_route_quality">"สัญญาณตลอดเส้นทาง"</string>
     <string name="drive_route_network">"เครือข่ายตลอดเส้นทาง"</string>
     <string name="drive_worst">"จุดที่อ่อนที่สุด: %1$s"</string>
@@ -3034,8 +2999,6 @@
     <plurals name="p_sdr_tools_hidden">
         <item quantity="other">"ซ่อนเครื่องมือ %2$d รายการ: %1$s เรียกใช้ไม่ได้"</item>
     </plurals>
-    <string name="drive_notification">"%1$s km · %2$d จุด"</string>
-    <string name="rtt_success">"%1$d/%2$d การวัด"</string>
     <string name="meshtastic_band_433">"433 MHz (EU)"</string>
     <string name="meshtastic_band_868">"868 MHz (EU)"</string>
     <string name="sig_name_nr3500">"5G 3.5 GHz"</string>
@@ -3055,7 +3018,6 @@
     <string name="cen_results">"ผลลัพธ์"</string>
     <string name="cen_progress">"ทดสอบ %1$d / %2$d"</string>
     <string name="cen_blocked_of">"ถูกบล็อกจาก %1$d"</string>
-    <string name="cen_summary">"เข้าถึงได้ %1$d · ถูกบล็อก %2$d · ผิดปกติ %3$d"</string>
     <string name="cen_where">"IP สาธารณะ %1$s · %2$s"</string>
     <string name="cen_empty_title">"ยังไม่มีการทดสอบ"</string>
     <string name="cen_empty_body">"เลือกการทดสอบในการตั้งค่าแล้วเริ่ม: แต่ละเว็บใช้เวลาไม่กี่วินาที"</string>
@@ -3092,7 +3054,6 @@
     <string name="cen_custom">"เพิ่มเว็บไซต์"</string>
     <string name="cen_ooni">"รายการทดสอบ OONI"</string>
     <string name="cen_ooni_load">"โหลดรายการของ %1$s"</string>
-    <string name="cen_ooni_loaded">"%1$d เว็บไซต์จาก OONI"</string>
     <string name="cen_ooni_failed">"โหลดรายการ OONI ไม่ได้"</string>
     <string name="cen_country">"ประเทศ (สองตัวอักษร)"</string>
     <string name="cen_how">"เช่นเดียวกับ OONI Probe เครื่องมือนี้ตรวจจากโทรศัพท์ของคุณผ่านเครือข่ายปัจจุบันว่าเว็บไซต์ แอปแชท และวิธีหลบเลี่ยงการเซ็นเซอร์ถูกบล็อกหรือไม่ แต่ละเว็บถูกค้นหาด้วย DNS ของเครือข่ายและ DNS เข้ารหัส (DoH) ที่เครือข่ายอ่านหรือแก้ไม่ได้ แล้วเชื่อมต่อผ่าน TCP และ TLS ผลลัพธ์บอกว่าบล็อกที่ไหน: DNS (ไม่ตอบหรือที่อยู่ปลอม) ที่อยู่ IP การจับมือ TLS ที่ระบุชื่อเว็บ (การกรอง SNI ยืนยันด้วยการจับมือแบบเดียวกันด้วยชื่ออื่นที่ผ่าน) หรือการดักจับ (ใบรับรองที่โทรศัพท์ไม่เชื่อถือ) แอปแชท รวมถึง Tor บริดจ์ Snowflake DNS เข้ารหัส และ VPN ถูกทดสอบบนเซิร์ฟเวอร์ของตัวเอง เว็บที่ล่มทุกที่ดูเหมือนถูกบล็อก IP ไม่มีอะไรถูกส่งไป OONI และผลลัพธ์อยู่บนโทรศัพท์"</string>
@@ -3123,7 +3084,6 @@
     <string name="a11y_history">"ประวัติ"</string>
     <string name="a11y_clear">"ล้าง"</string>
     <string name="search_tools">"ค้นหาเครื่องมือ"</string>
-    <string name="search_tools_hint">"พิมพ์ส่วนหนึ่งของชื่อเครื่องมือ สิ่งที่ทำ หรือวิทยุ: %1$d เครื่องมือ"</string>
     <string name="search_no_tool">"ไม่มีเครื่องมือที่ตรงกับ “%1$s”"</string>
     <string name="sdr_tuner_unsupported">"RTL-SDR นี้ใช้จูนเนอร์ %1$s ซึ่งยังไม่รองรับ (รองรับเฉพาะ R820T, R820T2 และ R828D)"</string>
     <string name="spectrum_snapshot">"ภาพสเปกตรัม"</string>
@@ -3187,7 +3147,7 @@
     <string name="advice_adsb_title">"ไม่มีเครื่องบินมา 2 นาที"</string>
     <string name="advice_adsb_body">"ADS-B ต้องใช้เสาอากาศ 1090 MHz (ชิ้นยาว 6.9 ซม.) ที่มองเห็นท้องฟ้าโล่ง ดีที่สุดคือข้างนอกหรือริมหน้าต่าง ตรวจสอบเกนด้วย"</string>
     <string name="advice_channel_title">"ช่อง Wi-Fi ของคุณแออัด"</string>
-    <string name="advice_channel_body">"เครือข่ายของคุณอยู่บน %1$s ร่วมกับอีก %2$d เครือข่าย %3$s %4$s ตั้งเราเตอร์ไปที่นั่นเพื่อการเชื่อมต่อที่เร็วและเสถียรขึ้น"</string>
+    <string name="advice_channel_body">"เครือข่ายของคุณอยู่บน %1$s ร่วมกับ%2$s %3$s %4$s ตั้งเราเตอร์ไปที่นั่นเพื่อการเชื่อมต่อที่เร็วและเสถียรขึ้น"</string>
     <string name="advice_dns_slow_title">"DNS ของคุณช้า"</string>
     <string name="advice_dns_slow_body">"เซิร์ฟเวอร์ DNS ของการเชื่อมต่อตอบใน %1$s ms ส่วน %2$s ตอบใน %3$s ms เลือกเป็น DNS ส่วนตัวในการตั้งค่า Android แล้วเว็บจะเปิดเร็วขึ้น"</string>
     <string name="advice_dns_down_title">"DNS ของคุณไม่ตอบ"</string>
@@ -3269,7 +3229,6 @@
     <string name="sensors_none_body">"เซ็นเซอร์ส่งค่าทุกไม่กี่วินาที นำโทรศัพท์เข้าใกล้ในระยะไม่กี่เมตร"</string>
     <string name="sensors_subtitle">"เทอร์โมมิเตอร์และเซ็นเซอร์สภาพอากาศที่กระจายค่าที่วัดได้ อ่านโดยไม่ต้องเชื่อมต่อ"</string>
     <string name="sensors_title">"เซ็นเซอร์ BLE"</string>
-    <string name="skimmer_checked">"ตรวจสอบอุปกรณ์ Bluetooth รอบตัวแล้ว %1$d เครื่อง"</string>
     <string name="skimmer_entry">"โมดูล Bluetooth ที่ซ่อนในตู้จ่ายน้ำมันและตู้ ATM"</string>
     <string name="skimmer_high_chip">"อาจมีโมดูลสกิมเมอร์อยู่ใกล้ๆ"</string>
     <string name="skimmer_info">"สกิมเมอร์บัตรส่งข้อมูลบัตรที่ขโมยผ่านโมดูลอนุกรม Bluetooth ราคาถูก (HC-05, HC-06, RN-42…) ที่ยังคงชื่อจากโรงงาน โมดูลเหล่านี้มีในอุปกรณ์งานอดิเรกและอุตสาหกรรมด้วย: ที่น่ากังวลคือโมดูลใกล้ตู้จ่ายน้ำมันหรือตู้ ATM หากไม่แน่ใจ ให้จ่ายที่อื่นและแจ้งพนักงาน"</string>
@@ -3370,7 +3329,6 @@
     <string name="lan_target_title">"เครือข่ายที่จะสแกน"</string>
     <string name="lan_target_help">"หลังเราเตอร์ตัวที่สอง (NAT ซ้อน) อุปกรณ์ของอีกเครือข่ายยังเข้าถึงได้จากที่นี่: พิมพ์ที่อยู่และพรีฟิกซ์ของเครือข่ายนั้น"</string>
     <string name="lan_target_hint">"ที่อยู่/พรีฟิกซ์ เช่น 192.168.0.0/24"</string>
-    <string name="lan_target_count">"ที่อยู่ที่จะสแกน %1$d รายการ"</string>
     <string name="lan_target_err_invalid">"พิมพ์ที่อยู่และพรีฟิกซ์ เช่น 192.168.0.0/24"</string>
     <string name="lan_target_err_large">"ใหญ่เกินไป: ไม่เกิน /%1$d (4,094 ที่อยู่)"</string>
     <string name="lan_target_err_private">"เฉพาะเครือข่ายส่วนตัว: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x หรือ 169.254.x"</string>
@@ -3391,4 +3349,194 @@
     <string name="label_source">"แหล่งที่มา"</string>
     <string name="label_flags">"แฟล็ก"</string>
     <string name="label_observations">"การสังเกต"</string>
+    <string name="internet">"อินเทอร์เน็ต"</string>
+    <plurals name="p_trackers_around">
+        <item quantity="other">"รอบตัว %1$d"</item>
+    </plurals>
+    <plurals name="p_trackers_following">
+        <item quantity="other">"ติดตามคุณ %1$d"</item>
+    </plurals>
+    <plurals name="p_fake_cell_signs">
+        <item quantity="other">"พบสัญญาณ %1$d รายการ"</item>
+    </plurals>
+    <plurals name="p_neighbours">
+        <item quantity="other">"ใกล้เคียง %1$d"</item>
+    </plurals>
+    <plurals name="p_tpms_heard">
+        <item quantity="other">"%1$s MHz · ได้รับ %2$d แพ็กเก็ต"</item>
+    </plurals>
+    <plurals name="p_ism_readings">
+        <item quantity="other">"%1$d ค่าที่อ่านได้"</item>
+    </plurals>
+    <plurals name="p_ism_unknown">
+        <item quantity="other">"%1$d ชุดสัญญาณที่ไม่รู้จัก"</item>
+    </plurals>
+    <plurals name="p_flarm_private">
+        <item quantity="other">"ไม่ติดตามตามคำขอ %1$d"</item>
+    </plurals>
+    <plurals name="p_flarm_undecoded">
+        <item quantity="other">"ยังถอดรหัสไม่ได้ %1$d"</item>
+    </plurals>
+    <plurals name="p_wmbus_telegrams">
+        <item quantity="other">"%1$d เทเลแกรม"</item>
+    </plurals>
+    <plurals name="p_wmbus_encrypted">
+        <item quantity="other">"เข้ารหัส %1$d"</item>
+    </plurals>
+    <plurals name="p_dsc_heard">
+        <item quantity="other">"ช่อง 70 · 156.525 MHz · อันตราย %1$d"</item>
+    </plurals>
+    <plurals name="p_vdl2_aircraft">
+        <item quantity="other">"อากาศยาน %1$d"</item>
+    </plurals>
+    <plurals name="p_vdl2_stations">
+        <item quantity="other">"สถานีภาคพื้น %1$d"</item>
+    </plurals>
+    <plurals name="p_dect_heard">
+        <item quantity="other">"คลื่นพาห์ %1$d · %2$s MHz · ชุดสัญญาณจากเครื่องลูก %3$d"</item>
+    </plurals>
+    <plurals name="p_pmr_channels">
+        <item quantity="other">"ได้ยิน %1$d ช่อง"</item>
+    </plurals>
+    <plurals name="p_pmr_calls">
+        <item quantity="other">"การเรียกดิจิทัล %1$d"</item>
+    </plurals>
+    <plurals name="p_lpwan_bad">
+        <item quantity="other">"เฟรมเสีย %1$d"</item>
+    </plurals>
+    <plurals name="p_nfc_bytes">
+        <item quantity="other">"%1$d ไบต์"</item>
+    </plurals>
+    <plurals name="p_nfc_size_needed">
+        <item quantity="other">"ต้องใช้ %1$d ไบต์บนแท็ก"</item>
+    </plurals>
+    <plurals name="p_nfc_copy_step2_text">
+        <item quantity="other">"เขียน %1$d ไบต์ลงในทุกแท็กที่นำมาใกล้ตอนนี้"</item>
+    </plurals>
+    <plurals name="p_nfc_dump_sectors">
+        <item quantity="other">"เปิด %1$d จาก %2$d เซกเตอร์ด้วยคีย์สาธารณะ"</item>
+    </plurals>
+    <plurals name="p_n_packets">
+        <item quantity="other">"%1$d แพ็กเก็ต"</item>
+    </plurals>
+    <plurals name="p_mesh_readable">
+        <item quantity="other">"อ่านได้ %1$d"</item>
+    </plurals>
+    <plurals name="p_mesh_bad_crc">
+        <item quantity="other">"ละเว้นเฟรมเสีย %1$d เฟรม (อ่อนเกินไปหรือซ้อนทับ)"</item>
+    </plurals>
+    <plurals name="p_mesh_copies">
+        <item quantity="other">"ได้ยิน %1$d ครั้ง"</item>
+    </plurals>
+    <plurals name="p_lora_aprs_positions">
+        <item quantity="other">"%1$d พร้อมตำแหน่ง"</item>
+    </plurals>
+    <plurals name="p_sarsat_bursts">
+        <item quantity="other">"ได้ยิน %1$d เบิร์สต์"</item>
+    </plurals>
+    <plurals name="p_sarsat_selftests">
+        <item quantity="other">"ทดสอบตัวเอง %1$d"</item>
+    </plurals>
+    <plurals name="p_sarsat_failed">
+        <item quantity="other">"ถอดรหัสเบิร์สต์ที่คล้ายบีคอนไม่ได้ %1$d รายการ (อ่อนเกินไปหรือเป็นบีคอนรุ่นที่สอง)"</item>
+    </plurals>
+    <plurals name="p_sarsat_corrected">
+        <item quantity="other">"แก้ไข %1$d บิต"</item>
+    </plurals>
+    <plurals name="p_zwave_nodes">
+        <item quantity="other">"%1$d โหนด"</item>
+    </plurals>
+    <plurals name="p_n_frames">
+        <item quantity="other">"%1$d เฟรม"</item>
+    </plurals>
+    <plurals name="p_zwave_sent">
+        <item quantity="other">"ส่ง %1$d"</item>
+    </plurals>
+    <plurals name="p_zwave_received">
+        <item quantity="other">"รับ %1$d"</item>
+    </plurals>
+    <plurals name="p_zwave_encrypted">
+        <item quantity="other">"เข้ารหัส %1$d"</item>
+    </plurals>
+    <plurals name="p_sstv_complete">
+        <item quantity="other">"ภาพสมบูรณ์ %1$d จาก %2$d บรรทัด"</item>
+    </plurals>
+    <plurals name="p_sstv_cut">
+        <item quantity="other">"ภาพขาด %1$d จาก %2$d บรรทัด"</item>
+    </plurals>
+    <plurals name="p_n_devices">
+        <item quantity="other">"%1$d อุปกรณ์"</item>
+    </plurals>
+    <plurals name="p_ant_line">
+        <item quantity="other">"ได้รับ %1$d ข้อความ"</item>
+    </plurals>
+    <plurals name="p_new_wifi">
+        <item quantity="other">"ใหม่: Wi-Fi %1$d"</item>
+    </plurals>
+    <plurals name="p_new_bt">
+        <item quantity="other">"บลูทูธ %1$d"</item>
+    </plurals>
+    <plurals name="p_wifi_networks">
+        <item quantity="other">"เครือข่าย Wi-Fi %1$d"</item>
+    </plurals>
+    <plurals name="p_bt_devices">
+        <item quantity="other">"อุปกรณ์บลูทูธ %1$d"</item>
+    </plurals>
+    <plurals name="p_blespam_peak">
+        <item quantity="other">"สูงสุด %1$d ที่อยู่ / 10 วิ"</item>
+    </plurals>
+    <plurals name="p_glasses_nearby">
+        <item quantity="other">"แว่นมีกล้องใกล้ ๆ: %1$d"</item>
+    </plurals>
+    <plurals name="p_wifi_best_current">
+        <item quantity="other">"เครือข่ายของคุณตอนนี้: %1$s, %2$s (ซ้อนทับกับเครือข่ายอื่น %3$d เครือข่าย)"</item>
+    </plurals>
+    <plurals name="p_rtt_responders">
+        <item quantity="other">"แอกเซสพอยต์ %1$d จาก %2$d ที่ได้ยินตอบรับ RTT"</item>
+    </plurals>
+    <plurals name="p_rtt_measuring">
+        <item quantity="other">"กำลังวัดแอกเซสพอยต์ %1$d ตัว"</item>
+    </plurals>
+    <plurals name="p_rtt_success">
+        <item quantity="other">"%1$d/%2$d การวัด"</item>
+    </plurals>
+    <plurals name="p_drive_notification">
+        <item quantity="other">"%1$s km · %2$d จุด"</item>
+    </plurals>
+    <plurals name="p_points">
+        <item quantity="other">"%1$d จุด"</item>
+    </plurals>
+    <plurals name="p_n_cell_changes">
+        <item quantity="other">"เปลี่ยนเซลล์ %1$d ครั้ง"</item>
+    </plurals>
+    <plurals name="p_cen_accessible">
+        <item quantity="other">"เข้าถึงได้ %1$d"</item>
+    </plurals>
+    <plurals name="p_cen_blocked">
+        <item quantity="other">"ถูกบล็อก %1$d"</item>
+    </plurals>
+    <plurals name="p_cen_anomalies">
+        <item quantity="other">"ผิดปกติ %1$d"</item>
+    </plurals>
+    <plurals name="p_cen_ooni_loaded">
+        <item quantity="other">"%1$d เว็บไซต์จาก OONI"</item>
+    </plurals>
+    <plurals name="p_search_tools_hint">
+        <item quantity="other">"พิมพ์ส่วนหนึ่งของชื่อเครื่องมือ สิ่งที่ทำ หรือวิทยุ: %1$d เครื่องมือ"</item>
+    </plurals>
+    <plurals name="p_skimmer_checked">
+        <item quantity="other">"ตรวจสอบอุปกรณ์ Bluetooth รอบตัวแล้ว %1$d เครื่อง"</item>
+    </plurals>
+    <plurals name="p_lan_target_count">
+        <item quantity="other">"ที่อยู่ที่จะสแกน %1$d รายการ"</item>
+    </plurals>
+    <plurals name="p_networks_heard">
+        <item quantity="other">"%1$d ที่ได้ยิน"</item>
+    </plurals>
+    <plurals name="p_ism_models">
+        <item quantity="other">"%1$d ตระกูลอุปกรณ์"</item>
+    </plurals>
+    <plurals name="p_other_networks">
+        <item quantity="other">"อีก %1$d เครือข่าย"</item>
+    </plurals>
 </resources>

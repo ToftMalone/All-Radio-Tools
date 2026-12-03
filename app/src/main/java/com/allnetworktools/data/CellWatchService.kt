@@ -1,5 +1,6 @@
 package com.allnetworktools.data
 
+import com.allnetworktools.util.P
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
@@ -164,7 +165,7 @@ class CellWatchService : Service() {
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(S(R.string.fake_cell_watch_running))
-            .setContentText(S(R.string.fake_cell_anomalies_n, anomalies))
+            .setContentText(P(R.plurals.p_fake_cell_signs, anomalies, anomalies))
             .setOngoing(true)
             .setContentIntent(openIntent())
             .addAction(Notification.Action.Builder(null, S(R.string.stop), stop).build())

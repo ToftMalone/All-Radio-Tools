@@ -1,5 +1,6 @@
 package com.allnetworktools.ui.pages.sdr
 
+import com.allnetworktools.util.P
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
@@ -221,7 +222,7 @@ fun PmrTool(vm: MainViewModel) {
                 com.allnetworktools.ui.components.RollingText("$active", style = gs(56, 60, 500, -1.5f, tnum = true))
                 Text(S(R.string.pmr_active), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
             }
-            Text(S(R.string.pmr_heard, c.channels.count { it.lastMs > 0 }, c.calls.count { it.fleet == null && it.mdc == null && it.tones == null }), style = rf(14, 20))
+            Text(S(R.string.pmr_heard, c.channels.count { it.lastMs > 0 }.let { P(R.plurals.p_pmr_channels, it, it) }, c.calls.count { it.fleet == null && it.mdc == null && it.tones == null }.let { P(R.plurals.p_pmr_calls, it, it) }), style = rf(14, 20))
             Row(Modifier.padding(top = 12.dp)) {
                 when {
                     c.error != null -> HeroChip(c.error!!, AntTheme.net.poor)

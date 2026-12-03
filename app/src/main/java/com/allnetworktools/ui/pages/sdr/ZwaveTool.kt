@@ -125,7 +125,7 @@ fun ZwaveTool(vm: MainViewModel) {
                 com.allnetworktools.ui.components.RollingText("${homes.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
                 Text(P(R.plurals.p_zwave_networks, homes.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
             }
-            Text(S(R.string.zwave_line, c.nodes.size, c.frames.size), style = rf(14, 20, tnum = true))
+            Text(P(R.plurals.p_zwave_nodes, c.nodes.size, c.nodes.size) + " · " + P(R.plurals.p_n_frames, c.frames.size, c.frames.size), style = rf(14, 20, tnum = true))
             Row(Modifier.padding(top = 12.dp)) {
                 when {
                     c.error != null -> HeroChip(c.error!!, AntTheme.net.poor)
@@ -159,8 +159,8 @@ fun ZwaveTool(vm: MainViewModel) {
                                     Text(if (n.id == 1) S(R.string.zwave_controller) else S(R.string.zwave_node, n.id), style = rf(14, 20, 600))
                                     n.last?.let { Text(it, style = rf(12, 16), maxLines = 2, overflow = TextOverflow.Ellipsis) }
                                     Text(
-                                        listOfNotNull(S(R.string.zwave_sent_received, n.sent, n.received), n.rate?.let { Zwave.rateName(it) }, n.snrDb?.let { "SNR %.0f dB".format(Locale.getDefault(), it) },
-                                            if (n.encrypted > 0) S(R.string.zwave_encrypted_n, n.encrypted) else null).joinToString(" · "),
+                                        listOfNotNull(P(R.plurals.p_zwave_sent, n.sent, n.sent), P(R.plurals.p_zwave_received, n.received, n.received), n.rate?.let { Zwave.rateName(it) }, n.snrDb?.let { "SNR %.0f dB".format(Locale.getDefault(), it) },
+                                            if (n.encrypted > 0) P(R.plurals.p_zwave_encrypted, n.encrypted, n.encrypted) else null).joinToString(" · "),
                                         style = rf(11, 16, tnum = true), color = cs.onSurfaceVariant,
                                     )
                                 }
@@ -195,7 +195,7 @@ fun ZwaveTool(vm: MainViewModel) {
             SectionCard {
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(S(R.string.zwave_how_it_works) + (if (c.bad > 0) "\n\n" + S(R.string.mesh_bad_crc, c.bad) else ""), style = rf(13, 18), color = cs.onSurfaceVariant)
+                    Text(S(R.string.zwave_how_it_works) + (if (c.bad > 0) "\n\n" + P(R.plurals.p_mesh_bad_crc, c.bad, c.bad) else ""), style = rf(13, 18), color = cs.onSurfaceVariant)
                 }
             }
         }

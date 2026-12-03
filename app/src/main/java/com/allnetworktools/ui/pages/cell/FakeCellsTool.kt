@@ -1,5 +1,6 @@
 package com.allnetworktools.ui.pages.cell
 
+import com.allnetworktools.util.P
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -107,7 +108,7 @@ fun FakeCellsTool(permitted: Boolean, onGrant: () -> Unit, onNotifications: () -
                 Text(S(R.string.serving_cell), style = rf(14, 20, 600), color = AntTheme.accent.accent)
                 Text(CellWatch.label(c), Modifier.padding(top = 4.dp), style = rf(15, 20, 500))
                 Text(
-                    listOfNotNull(c.level?.let { "$it dBm" }, c.pci?.let { "PCI $it" }, S(R.string.neighbours_n, state.neighbours)).joinToString(" · "),
+                    listOfNotNull(c.level?.let { "$it dBm" }, c.pci?.let { "PCI $it" }, P(R.plurals.p_neighbours, state.neighbours, state.neighbours)).joinToString(" · "),
                     style = rf(13, 18), color = cs.onSurfaceVariant,
                 )
             }

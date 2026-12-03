@@ -1,5 +1,6 @@
 package com.allnetworktools.ui.pages.bt
 
+import com.allnetworktools.util.P
 import android.os.SystemClock
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -187,7 +188,7 @@ private fun IncidentRow(i: SpamIncident) {
         Column(Modifier.weight(1f)) {
             Text(i.kind.label, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                time(i.startMs) + " → " + (i.endMs?.let(::time) ?: S(R.string.blespam_ongoing)) + " · " + S(R.string.blespam_peak, i.peakFresh) + " · " + reasonsText(i.reasons),
+                time(i.startMs) + " → " + (i.endMs?.let(::time) ?: S(R.string.blespam_ongoing)) + " · " + P(R.plurals.p_blespam_peak, i.peakFresh, i.peakFresh) + " · " + reasonsText(i.reasons),
                 style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
             )
         }

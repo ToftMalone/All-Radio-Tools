@@ -1,5 +1,6 @@
 package com.allnetworktools.ui.pages.wifi
 
+import com.allnetworktools.util.P
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -207,7 +208,7 @@ fun CensorTool(c: CensorController, networkLabel: String, networkIcon: String) {
                 com.allnetworktools.ui.components.RollingText("$blocked", style = gs(56, 60, 500, -1.5f, tnum = true), color = if (blocked > 0) AntTheme.net.poor else cs.onSurface)
                 Text(S(R.string.cen_blocked_of, c.results.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
             }
-            Text(S(R.string.cen_summary, ok, blocked, odd), style = rf(14, 20))
+            Text(listOf(P(R.plurals.p_cen_accessible, ok, ok), P(R.plurals.p_cen_blocked, blocked, blocked), P(R.plurals.p_cen_anomalies, odd, odd)).joinToString(" · "), style = rf(14, 20))
             c.where?.let { (ip, cc) -> Text(S(R.string.cen_where, ip, cc), style = rf(12, 16), color = cs.onSurfaceVariant) }
             if (c.running) {
                 LinearProgressIndicator(
@@ -322,7 +323,7 @@ private fun Settings(c: CensorController) {
                 HostInputField(c.country, { c.country = it.uppercase().take(2) }, S(R.string.cen_country), Sym.Language, keyboardType = androidx.compose.ui.text.input.KeyboardType.Text, onDone = { c.loadOoni() })
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     AntFilterChip(S(R.string.cen_ooni_load, c.country), false, { c.loadOoni() })
-                    if (c.ooni.isNotEmpty()) AntFilterChip(S(R.string.cen_ooni_loaded, c.ooni.size), c.ooniOn, { if (!c.running) c.ooniOn = !c.ooniOn })
+                    if (c.ooni.isNotEmpty()) AntFilterChip(P(R.plurals.p_cen_ooni_loaded, c.ooni.size, c.ooni.size), c.ooniOn, { if (!c.running) c.ooniOn = !c.ooniOn })
                 }
                 if (c.ooniLoading) LinearProgressIndicator(Modifier.fillMaxWidth())
                 if (c.ooniFailed) Text(S(R.string.cen_ooni_failed), style = rf(12, 16), color = cs.error)

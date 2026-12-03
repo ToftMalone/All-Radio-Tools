@@ -219,7 +219,7 @@ fun SkimmerTool(c: SkimmerController, ble: List<BleDevice>) {
                 com.allnetworktools.ui.components.RollingText(suspects.size.toString(), style = gs(56, 60, 500, -1.5f, tnum = true))
                 Text(P(R.plurals.p_skimmer_suspects, suspects.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
             }
-            Text(S(R.string.skimmer_checked, c.devices.size + ble.size), style = rf(14, 20))
+            Text((c.devices.size + ble.size).let { P(R.plurals.p_skimmer_checked, it, it) }, style = rf(14, 20))
             Row(Modifier.padding(top = 12.dp)) {
                 when {
                     high > 0 -> HeroChip(S(R.string.skimmer_high_chip), net.poor)

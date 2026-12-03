@@ -160,7 +160,7 @@ fun LpwanTool(vm: MainViewModel) {
                 com.allnetworktools.ui.components.RollingText("${c.devices.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
                 Text(P(R.plurals.p_devices, c.devices.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
             }
-            Text(S(R.string.lpwan_heard, c.devices.count { !it.sigfox }, c.devices.count { it.sigfox }, c.badFrames), style = rf(14, 20))
+            Text(S(R.string.lpwan_heard, c.devices.count { !it.sigfox }, c.devices.count { it.sigfox }, P(R.plurals.p_lpwan_bad, c.badFrames, c.badFrames)), style = rf(14, 20))
             Row(Modifier.padding(top = 12.dp)) {
                 when {
                     c.error != null -> HeroChip(c.error!!, AntTheme.net.poor)

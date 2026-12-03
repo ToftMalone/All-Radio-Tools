@@ -1,5 +1,6 @@
 package com.allnetworktools.ui.pages.wifi
 
+import com.allnetworktools.util.P
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -229,7 +230,7 @@ internal fun LanTargetForm(text: String, onText: (String) -> Unit, backToWifi: S
         Text(S(R.string.lan_target_help), style = rf(14, 20), color = cs.onSurfaceVariant)
         com.allnetworktools.ui.tools.HostInputField(text, onText, S(R.string.lan_target_hint), Sym.Lan) { onDone() }
         val msg = when (error) {
-            null -> target?.let { S(R.string.lan_target_count, it.hosts.size) }
+            null -> target?.let { P(R.plurals.p_lan_target_count, it.hosts.size, it.hosts.size) }
             LanTarget.Error.Invalid -> S(R.string.lan_target_err_invalid)
             LanTarget.Error.TooLarge -> S(R.string.lan_target_err_large, LanTarget.MIN_PREFIX)
             LanTarget.Error.NotPrivate -> S(R.string.lan_target_err_private)

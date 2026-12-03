@@ -58,24 +58,30 @@ private object CategoryMemory {
 }
 
 private fun groups(net: Network, connectedDevice: String?, servingLabel: String?): List<ToolGroup> = when (net) {
+    // The radio itself, the devices behind the box, then the Internet tools, in the same order as on mobile data.
     Network.Wifi -> listOf(
         ToolGroup(
             S(R.string.analysis),
             listOf(
-                ToolEntry(Tool.Speed, S(R.string.speed_test), S(R.string.ping_download_upload)),
                 ToolEntry(Tool.Coverage, S(R.string.coverage_map), S(R.string.the_signal_room_by_room)),
                 ToolEntry(Tool.WifiRtt, S(R.string.rtt_title), S(R.string.rtt_subtitle)),
-                ToolEntry(Tool.Lan, S(R.string.lan_devices), S(R.string.host_discovery)),
                 ToolEntry(Tool.WifiDirect, "Wi-Fi Direct", S(R.string.devices_connected_directly)),
                 ToolEntry(Tool.WifiAware, "Wi-Fi Aware", S(R.string.wi_fi_aware_subtitle)),
             ),
         ),
         ToolGroup(
-            S(R.string.diagnostics),
+            S(R.string.local_network),
             listOf(
+                ToolEntry(Tool.Lan, S(R.string.lan_devices), S(R.string.host_discovery)),
+                ToolEntry(Tool.Ports, S(R.string.port_scan), S(R.string.tcp_common_ports)),
+            ),
+        ),
+        ToolGroup(
+            S(R.string.internet),
+            listOf(
+                ToolEntry(Tool.Speed, S(R.string.speed_test), S(R.string.ping_download_upload)),
                 ToolEntry(Tool.Ping, "Ping", S(R.string.latency_jitter_loss)),
                 ToolEntry(Tool.Trace, "Traceroute", S(R.string.hops_to_the_host)),
-                ToolEntry(Tool.Ports, S(R.string.port_scan), S(R.string.tcp_common_ports)),
                 ToolEntry(Tool.Dns, "DNS Lookup", "A, AAAA, MX, TXT, NS"),
                 ToolEntry(Tool.Whois, "Whois", S(R.string.domain_or_ip_address)),
                 ToolEntry(Tool.Censor, S(R.string.cen_title), S(R.string.cen_subtitle)),
@@ -134,14 +140,13 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
                 ToolEntry(Tool.GnssClock, S(R.string.atomic_clock), S(R.string.satellite_utc_time_phone_offset)),
                 ToolEntry(Tool.CompassCheck, S(R.string.compass_and_gnss_course), S(R.string.check_the_compass_while_walking)),
                 ToolEntry(Tool.SkyMask, S(R.string.sky_mask), S(R.string.where_obstacles_hide_the_sky)),
-            ),
-        ),
-        ToolGroup(
-            S(R.string.expert),
-            listOf(
-                ToolEntry(Tool.GnssIntegrity, S(R.string.jamming_and_spoofing), S(R.string.detect_a_jammer_or_fake_signals)),
                 ToolEntry(Tool.GnssRaw, S(R.string.raw_measurements), S(R.string.dual_frequency_l1_l5_rinex_export)),
             ),
+        ),
+        // Jamming and spoofing protect the position, like the security tools of the other radios.
+        ToolGroup(
+            S(R.string.security_2),
+            listOf(ToolEntry(Tool.GnssIntegrity, S(R.string.jamming_and_spoofing), S(R.string.detect_a_jammer_or_fake_signals))),
         ),
     )
     Network.Sdr -> listOf(

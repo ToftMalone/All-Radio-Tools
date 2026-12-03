@@ -1,5 +1,6 @@
 package com.allnetworktools.ui.pages.cell
 
+import com.allnetworktools.util.P
 import android.graphics.Canvas
 import android.graphics.Paint
 import androidx.compose.foundation.background
@@ -113,7 +114,7 @@ fun DriveTestTool(permitted: Boolean, onGrant: () -> Unit, notificationsGranted:
             }
             Text(
                 if (points.isEmpty()) S(R.string.drive_hero_empty)
-                else S(R.string.drive_hero, points.size, duration(sum.durationS), sum.handovers),
+                else listOf(P(R.plurals.p_points, points.size, points.size), duration(sum.durationS), P(R.plurals.p_n_cell_changes, sum.handovers, sum.handovers)).joinToString(" · "),
                 style = rf(14, 20),
             )
             Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

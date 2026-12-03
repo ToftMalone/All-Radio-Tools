@@ -1,5 +1,6 @@
 package com.allnetworktools.data
 
+import com.allnetworktools.util.P
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
@@ -162,7 +163,7 @@ class TrackerGuardService : Service() {
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(S(R.string.tracker_guard_running))
-            .setContentText(S(R.string.tracker_guard_count, total, following))
+            .setContentText(P(R.plurals.p_trackers_around, total, total) + " · " + P(R.plurals.p_trackers_following, following, following))
             .setOngoing(true)
             .setContentIntent(openIntent())
             .addAction(Notification.Action.Builder(null, S(R.string.stop), stop).build())

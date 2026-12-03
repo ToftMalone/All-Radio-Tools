@@ -1897,8 +1897,6 @@
     <string name="constellations">"Konstellationer"</string>
     <string name="identification">"Identifiering"</string>
     <string name="good">"Bra"</string>
-    <string name="diagnostics">"Diagnostik"</string>
-    <string name="expert">"Expert"</string>
     <string name="drones">"Drönare"</string>
     <string name="ping_download_upload">"Ping, nedladdning, uppladdning"</string>
     <plurals name="p_permissions">
@@ -2117,14 +2115,12 @@
     <string name="tracker_guard_on">"Vakar med appen stängd: varnar om en spårare följer dig"</string>
     <string name="tracker_guard_off">"Av: bara när den här skärmen är öppen"</string>
     <string name="tracker_guard_running">"Spårarvakt aktiv"</string>
-    <string name="tracker_guard_count">"%1$d spårare i närheten · %2$d följer dig"</string>
     <string name="tracker_alerts">"Spårarvarningar"</string>
     <string name="tracker_following_title">"En spårare kanske följer dig"</string>
     <string name="tracker_following_text">"%1$s, med dig i %2$d min"</string>
     <string name="fake_cell_detector">"Detektor för falska basstationer"</string>
     <string name="fake_cell_subtitle">"IMSI-catchers: tvingad 2G, konstiga celler"</string>
     <string name="fake_cell_watch_running">"Basstationsövervakning aktiv"</string>
-    <string name="fake_cell_anomalies_n">"%1$d tecken noterade"</string>
     <string name="fake_cell_alerts">"Varningar falska basstationer"</string>
     <string name="suspicious_cell">"Misstänkt cell"</string>
     <string name="cell_watch">"Nätövervakning"</string>
@@ -2136,7 +2132,6 @@
     <string name="nothing_suspicious">"Inget misstänkt"</string>
     <string name="permissions_needed">"Behörigheter krävs"</string>
     <string name="cell_watch_permission_body">"För att läsa cellerna krävs exakt plats och åtkomst till telefonstatus."</string>
-    <string name="neighbours_n">"%1$d grannar"</string>
     <string name="cell_watch_empty_body">"Varje cellbyte kontrolleras. Tecken på en falsk basstation visas här."</string>
     <string name="cell_watch_how_it_works">"En falsk basstation (IMSI-catcher) utger sig för att vara en operatörs mast för att identifiera telefoner i närheten och ibland avlyssna dem. Den tvingar ofta ner telefoner till 2G, vars kryptering är svag. Det här verktyget övervakar cellerna din telefon använder efter synliga tecken: tvingad 2G, en testnätskod, en cell vars områdeskod ändras, en cell utan grannar, en ovanligt stark ny cell eller enligt ANFR ingen mast från operatören i närheten. Android visar inte om ett samtal är krypterat: det är bara indikationer, 2G på landet eller en ny mast kan utlösa några."</string>
     <string name="anomaly_test_network">"Testnät"</string>
@@ -2181,7 +2176,6 @@
     <string name="max_service_info">"Storlek på tjänstinfo"</string>
     <string name="instant_communication">"Läge för direktkommunikation"</string>
     <string name="wi_fi_aware_how_it_works">"Wi-Fi Aware (Neighbor Awareness Networking) låter telefoner hitta varandra och kommunicera direkt, utan router eller internet. Android hittar bara tjänster vars namn det känner till, så verktyget hittar de andra telefonerna som har det öppet. Med Wi-Fi RTT på båda mäts avståndet mellan dem på ungefär en meter när. Vinka-knappen skickar en hälsning för att testa länken åt båda hållen."</string>
-    <string name="tpms_heard">"%1$s MHz · %2$d paket mottagna"</string>
     <string name="tpms_listening">"Lyssnar efter däcksensorer"</string>
     <string name="americas_asia">"Amerika, Asien"</string>
     <string name="tpms_none_yet">"Ingen sensor än"</string>
@@ -2213,14 +2207,13 @@
     <string name="squawk_emergency">"Nödläge"</string>
     <string name="mode_ac_info">" Mode A/C: transpondrarnas äldre radarsvar, med eller utan ADS-B, bär antingen en squawk eller en höjd utan att säga vilket; en kod kopplas till ett flygplan när exakt ett flyger på den höjden. 7500, 7600 och 7700 visas i rött."</string>
     <string name="horus_info">" Horus-amatörballonger (Horus Binary v1 och v2, oftast 434,2 till 434,9 MHz) avkodas också när frekvensen ligger inom 4 kHz från deras."</string>
-    <string name="ism_heard">"%1$s · %2$d avläsningar · %3$d okända skurar"</string>
     <string name="ism_listening">"Lyssnar efter sensorer"</string>
     <string name="ism_none_yet_body">"Väderstationer och termometrar sänder var 30:e sekund till med några minuters mellanrum. De flesta använder 433,92 MHz i Europa; Bresser-, LaCrosse- och Fine Offset-stationer ofta 868,3 MHz."</string>
-    <string name="ism_how_it_works">"Många små enheter sänder sina mätvärden okrypterat i ISM-banden: väderstationer, termometrar, energimätare, mätare, dörr- och rörelsesensorer, fjärrkontroller med fast kod. Appen avkodar %1$d enhetsfamiljer med formaten som rtl_433 dokumenterar, så som OnAir portar dem, och visar ett värde bara när CRC, kontrollsumma eller upprepning stämmer. Okända skurar räknas. Endast mottagning."</string>
+    <string name="ism_how_it_works">"Många små enheter sänder sina mätvärden okrypterat i ISM-banden: väderstationer, termometrar, energimätare, mätare, dörr- och rörelsesensorer, fjärrkontroller med fast kod. Appen avkodar %1$s med formaten som rtl_433 dokumenterar, så som OnAir portar dem, och visar ett värde bara när CRC, kontrollsumma eller upprepning stämmer. Okända skurar räknas. Endast mottagning."</string>
     <string name="ism_channel">"Kanal %1$s"</string>
     <string name="ism_subtitle">"Väderstationer, mätare, sensorer"</string>
     <string name="flarm_subtitle">"Segelflyg och småflyg"</string>
-    <string name="flarm_heard">"868,2 / 868,4 MHz · %1$d spåras inte på begäran · %2$d ej avkodade"</string>
+    <string name="flarm_heard">"868,2 / 868,4 MHz · %1$s · %2$s"</string>
     <string name="flarm_listening">"Lyssnar på båda kanalerna"</string>
     <string name="flarm_none_yet">"Inga luftfartyg ännu"</string>
     <string name="flarm_none_yet_body">"Varje FLARM sänder ungefär en gång per sekund, men bara inom några mil och mest på flygdagar nära segelflygfält. En antenn utomhus eller högt upp hjälper mycket."</string>
@@ -2229,7 +2222,7 @@
     <string name="flarm_no_position">"Slå på plats för att se var luftfartygen är: FLARM sänder avkortade positioner som appen kompletterar kring telefonen."</string>
     <string name="flarm_on_ground">"på marken"</string>
     <string name="wmbus_subtitle">"Vatten-, värme- och gasmätare"</string>
-    <string name="wmbus_heard">"868,95 MHz · %1$d telegram · %2$d krypterade"</string>
+    <string name="wmbus_heard">"868,95 MHz · %1$s · %2$s"</string>
     <string name="wmbus_listening">"Lyssnar efter mätare"</string>
     <string name="wmbus_none_yet">"Inga mätare ännu"</string>
     <string name="wmbus_none_yet_body">"Radiomätare sänder var 8:e sekund till med några minuters mellanrum, ofta svagt och från källare. Försök nära mätarrummet eller i ett trapphus; värmekostnadsfördelare på element sänder också."</string>
@@ -2242,7 +2235,6 @@
         <item quantity="other">"mätare"</item>
     </plurals>
     <string name="dsc_subtitle">"Fartygsanrop på kanal 70"</string>
-    <string name="dsc_heard">"Kanal 70 · 156,525 MHz · %1$d nöd"</string>
     <string name="dsc_listening">"Lyssnar på kanal 70"</string>
     <string name="dsc_none_yet">"Inga anrop ännu"</string>
     <string name="dsc_none_yet_body">"Kanal 70 är tyst för det mesta: ett anrop varar en halv sekund. Nära en hamn eller kustradiostation kan du vänta några anrop i timmen (tester, rutinanrop, positionsförfrågningar); nödlarm är sällsynta. Havsutsikt hjälper."</string>
@@ -2259,7 +2251,7 @@
         <item quantity="other">"anrop"</item>
     </plurals>
     <string name="vdl2_subtitle">"Datalänk för trafikflyg, 136,7–137 MHz"</string>
-    <string name="vdl2_heard">"%1$d luftfartyg · %2$d markstationer · 136,725–136,975 MHz"</string>
+    <string name="vdl2_heard">"%1$s · %2$s · 136,725–136,975 MHz"</string>
     <string name="vdl2_listening">"Lyssnar på de 6 kanalerna"</string>
     <string name="vdl2_none_yet">"Inga meddelanden ännu"</string>
     <string name="vdl2_none_yet_body">"Flygplan i luften hörs upp till 200 km eller mer, markstationer bara nära en flygplats. Skurarna är korta och täta: några minuter med en antenn utomhus räcker oftast."</string>
@@ -2268,7 +2260,6 @@
     <string name="vdl2_airports">"flygplatser %1$s"</string>
     <string name="vdl2_destination">"destination %1$s"</string>
     <string name="dect_subtitle">"Basstationer för trådlösa telefoner"</string>
-    <string name="dect_heard">"Bärvåg %1$d · %2$s MHz · %3$d lurskurar"</string>
     <string name="dect_scanning">"Söker igenom bärvågorna"</string>
     <string name="dect_none_yet">"Ingen basstation ännu"</string>
     <string name="dect_none_yet_body">"Varje DECT-bas sänder sin identitet även utan pågående samtal, så grannarnas telefoner syns inom en hel genomsökning (cirka 10–40 s). Väggar dämpar 1,9 GHz mycket: försök vid ett fönster. Vissa baser i eco-läge är tysta utan samtal."</string>
@@ -2285,7 +2276,7 @@
     </plurals>
     <string name="pmr_subtitle">"Komradio: FM, DMR, dPMR"</string>
     <string name="pmr_active">"aktiva kanaler"</string>
-    <string name="pmr_heard">"%1$d kanaler hörda · %2$d digitala anrop · 446,0–446,2 MHz"</string>
+    <string name="pmr_heard">"%1$s · %2$s · 446,0–446,2 MHz"</string>
     <string name="pmr_listening">"Bevakar alla 16 kanaler"</string>
     <string name="pmr_listening_to">"Lyssnar på kanal %1$d"</string>
     <string name="pmr_tap_to_listen">"Tryck på en kanal för att lyssna: FM eller avkodat DMR-/dPMR-tal"</string>
@@ -2297,7 +2288,7 @@
     <string name="pmr_emergency">"nödanrop"</string>
     <string name="pmr_encrypted">"krypterat"</string>
     <string name="lpwan_subtitle">"Uppkopplade saker på 868 MHz"</string>
-    <string name="lpwan_heard">"%1$d LoRa · %2$d Sigfox · %3$d skadade ramar"</string>
+    <string name="lpwan_heard">"%1$d LoRa · %2$d Sigfox · %3$s"</string>
     <string name="lpwan_listening">"Lyssnar på 868,1–868,5 MHz"</string>
     <string name="lpwan_none_yet">"Inga enheter ännu"</string>
     <string name="lpwan_none_yet_body">"Sensorer sänder ofta en gång var 10:e minut till med några timmars mellanrum, så låt det gå. I stan är parkeringssensorer, mätare och spårare vanliga; en antenn utomhus hjälper mycket."</string>
@@ -2359,7 +2350,6 @@
     <string name="nfc_writable">"Skrivbar"</string>
     <string name="nfc_locked">"Låst"</string>
     <string name="nfc_blank">"Tom, redo att skrivas"</string>
-    <string name="nfc_bytes">"%1$d byte"</string>
     <string name="nfc_memory_total">"Minne"</string>
     <string name="nfc_memory_free">"För innehåll"</string>
     <string name="nfc_content">"Innehåll"</string>
@@ -2397,7 +2387,6 @@
     <string name="nfc_f_package">"Apppaket (com.example.app)"</string>
     <string name="nfc_help_wifi">"Android-telefoner som rör vid taggen erbjuder sig att ansluta till nätverket. Minst 8 tecken för WPA."</string>
     <string name="nfc_help_app">"Öppnar appen, eller dess sida i Play Butik om den inte är installerad."</string>
-    <string name="nfc_size_needed">"Kräver %1$d byte på taggen."</string>
     <string name="nfc_fill_fields">"Fyll i fälten för att förbereda innehållet."</string>
     <string name="nfc_ready_to_write">"Redo att skriva"</string>
     <string name="nfc_change_content">"Ändra innehållet"</string>
@@ -2410,7 +2399,6 @@
     <string name="nfc_copy_note">"Bara NDEF-innehållet (länk, text, Wi-Fi…) kopieras: varken identifieraren eller skyddat minne."</string>
     <string name="nfc_copy_source">"Att kopiera: %1$s"</string>
     <string name="nfc_copy_step2">"2. Håll fram den tomma taggen"</string>
-    <string name="nfc_copy_step2_text">"%1$d byte skrivs på varje tagg som hålls fram nu."</string>
     <string name="nfc_copy_other">"Kopiera en annan tagg"</string>
     <string name="nfc_erase">"Radera"</string>
     <string name="nfc_lock">"Lås"</string>
@@ -2436,7 +2424,6 @@
     <string name="nfc_card_failed">"Ingen betalapplikation svarade: inte ett bankkort, eller så flyttades det bort."</string>
     <string name="nfc_dump_note">"MIFARE Classic-sektorer öppnas bara med tillverkarnas offentliga standardnycklar."</string>
     <string name="nfc_dump_unsupported">"Telefonens NFC-chip kan inte läsa det här minnet (MIFARE Classic kräver ett NXP-chip)."</string>
-    <string name="nfc_dump_sectors">"%1$d av %2$d sektorer öppnade med en offentlig nyckel"</string>
     <string name="nfc_dump_copy">"Kopiera dumpen"</string>
     <string name="nfc_sector">"Sektor %1$d"</string>
     <string name="nfc_n_lock">"Lås"</string>
@@ -2479,7 +2466,7 @@
     <string name="wardriving_settings">"Wardriving-inställningar"</string>
     <string name="wardriving_subtitle">"Wi-Fi och Bluetooth loggade på resande fot, för WiGLE.net"</string>
     <string name="wardriving_recording">"Spelar in"</string>
-    <string name="wardriving_notification">"%1$d nya Wi-Fi · %2$d nya Bluetooth · %3$d i databasen"</string>
+    <string name="wardriving_notification">"%1$s · %2$s · %3$d i databasen"</string>
     <string name="wardriving_waiting_gps">"Väntar på GPS"</string>
     <string name="wardriving_running">"Wardriving pågår"</string>
     <string name="wardriving_upload">"Ladda upp till WiGLE.net"</string>
@@ -2513,7 +2500,6 @@
     <string name="wardriving_add">"Lägg till"</string>
     <string name="wardriving_no_exclusion">"Ingen utesluten adress"</string>
     <string name="wardriving_database">"Databas"</string>
-    <string name="wardriving_db_counts">"%1$d Wi-Fi-nätverk · %2$d Bluetooth-enheter"</string>
     <string name="wardriving_clear">"Töm databasen"</string>
     <string name="wardriving_clear_confirm">"Radera alla sparade nätverk och observationer? Det som inte skickats till WiGLE.net går förlorat."</string>
     <string name="wardriving_throttle_title">"Tätare Wi-Fi-sökningar"</string>
@@ -2713,7 +2699,6 @@
     <string name="debug_log_cleared">"Felsökningsloggen rensad"</string>
     <string name="meshtastic_subtitle">"LoRa-mesh utan nät, 868 och 433 MHz"</string>
     <string name="meshcore_subtitle">"LoRa-mesh med repeatrar, 869,618 MHz"</string>
-    <string name="mesh_packets_line">"%1$d paket, %2$d läsbara"</string>
     <string name="mesh_listening">"Lyssnar runt %1$s MHz"</string>
     <string name="mesh_tab_nodes">"Noder"</string>
     <string name="mesh_tab_map">"Karta"</string>
@@ -2723,7 +2708,6 @@
     <string name="mesh_no_messages">"Inget meddelande hört på en öppen kanal än."</string>
     <string name="mesh_no_packets">"Inget paket mottaget än."</string>
     <string name="mesh_clear">"Rensa"</string>
-    <string name="mesh_bad_crc">"%1$d ramar med fel (för svaga eller överlappande) ignorerades."</string>
     <string name="mesh_direct">"direkt"</string>
     <string name="mesh_signed">"signatur kontrollerad"</string>
     <string name="mesh_encrypted_only">"endast privat trafik"</string>
@@ -2731,7 +2715,6 @@
     <string name="mesh_channel_util">"Kanalen upptagen %1$s %% · egna sändningar %2$s %%"</string>
     <string name="mesh_uptime">"Igång i %1$d h %2$d min"</string>
     <string name="mesh_via_mqtt">"Vidarebefordrad från internet (MQTT)"</string>
-    <string name="mesh_copies">"hörd %1$d gånger"</string>
     <string name="mesh_band">"Band"</string>
     <string name="mesh_channels">"Lästa kanaler"</string>
     <string name="mesh_add_channel">"Lägg till kanalen"</string>
@@ -2750,40 +2733,31 @@
     <string name="meshcore_hashtag">"#kanalnamn"</string>
     <string name="meshcore_invalid_hashtag">"Ogiltigt namn (inga mellanslag)"</string>
     <string name="lora_aprs_subtitle">"APRS-fyrar via LoRa, 433,775 MHz"</string>
-    <string name="lora_aprs_line">"%1$d med position · %2$d paket"</string>
     <string name="lora_aprs_listening">"Lyssnar på 433,775 och 434,855 MHz"</string>
     <string name="lora_aprs_none_yet">"Ingen station hörd än"</string>
     <string name="lora_aprs_none_yet_body">"LoRa APRS-spårare och iGates sänder en fyr med några minuters mellanrum. Låt mottagningen vara igång och antennen fri: SF12 når långt, men långsamt."</string>
     <string name="lora_aprs_how_it_works">"LoRa APRS bär sändaramatörernas APRS-fyrar (position, symbol, kommentar, väder) över LoRa i stället för 1200 baud packet radio: små spårare, iGates och digipeatrar, mest på 433,775 MHz (SF12, 125 kHz) i Europa och 434,855 MHz (SF9) i Polen. Båda kanalerna hörs samtidigt med en inställning, av samma LoRa-mottagare som meshverktygen, och avkodas av samma APRS-avkodare som APRS-verktyget. Endast mottagning."</string>
     <string name="sarsat_title">"406 MHz-nödsändare"</string>
     <string name="sarsat_subtitle">"Nödsändare EPIRB, ELT, PLB"</string>
-    <string name="sarsat_line">"%1$d skurar hörda · %2$d självtester"</string>
     <string name="sarsat_listening">"Lyssnar 406,0 till 406,1 MHz"</string>
     <string name="sarsat_none_yet">"Ingen nödsändare hörd än"</string>
     <string name="sarsat_none_yet_body">"406 MHz-nödsändare sänder bara när de utlöses, eller några sekunder under ett självtest. Att inte höra något är det vanliga, och goda, beskedet."</string>
     <string name="sarsat_how_it_works">"COSPAS-SARSAT-nödsändare (EPIRB på fartyg, ELT på flygplan, PLB för personer) sänder en halvsekunds skur var 50:e sekund på 406 MHz, som fångas upp av satelliter som larmar räddningscentraler. Appen söker igenom 406,0 till 406,1 MHz efter den skuren, demodulerar dess fasmodulering på 400 bit/s och kontrollerar båda BCH-koderna: nödsändarens identitet (15 hexadecimala siffror), land, protokoll, identifiering (MMSI, flygplansadress, serienummer) och, om nödsändaren har GPS, dess position. Självtestskurar markeras som sådana. Ett verkligt larm är redan hos räddningstjänsten: agera inte själv. Första generationens nödsändare; endast mottagning."</string>
-    <string name="sarsat_failed">"%1$d skurar som såg ut som nödsändare kunde inte avkodas (för svaga, eller en nödsändare av andra generationen)."</string>
     <string name="sarsat_self_test">"Självtest"</string>
     <string name="sarsat_alert">"Nödmeddelande"</string>
     <string name="sarsat_homing">"Pejlsändare 121,5 MHz"</string>
-    <string name="sarsat_corrected">"%1$d bitar lagade"</string>
     <string name="sarsat_open_map">"Visa på en karta"</string>
     <string name="zwave_subtitle">"Hemautomation på 868 MHz"</string>
-    <string name="zwave_line">"%1$d noder · %2$d ramar"</string>
     <string name="zwave_listening">"Lyssnar på 868,40, 868,42 och 869,85 MHz"</string>
     <string name="zwave_none_yet">"Ingen ram hörd än"</string>
     <string name="zwave_none_yet_body">"Z-Wave-enheter pratar när något händer (en strömbrytare, en sensor, ett lås) och rapporterar då och då. Låt mottagningen vara igång nära installationen."</string>
     <string name="zwave_network">"Nätverk %1$s"</string>
     <string name="zwave_controller">"Styrenhet (nod 1)"</string>
     <string name="zwave_node">"Nod %1$d"</string>
-    <string name="zwave_sent_received">"%1$d skickade, %2$d mottagna"</string>
-    <string name="zwave_encrypted_n">"%1$d krypterade"</string>
     <string name="zwave_how_it_works" formatted="false">"Z-Wave kopplar strömbrytare, sensorer, lås och termostater till sin styrenhet på 868 MHz i Europa: R1 (9,6 kbit/s) på 868,42 MHz, R2 (40 kbit/s) på 868,40 MHz och R3 (100 kbit/s) på 869,85 MHz, alla hörda samtidigt. Varje ram visar i klartext sitt nätverk (home id), käll- och målnoder och, om den inte är krypterad med S0 eller S2, kommandoklass och kommando (slå på, batteri 85 %, temperatur 21,5 °C…). Krypterade ramar räknas, öppnas aldrig. Endast mottagning."</string>
     <string name="sstv_subtitle">"Långsamsvepte tv-bilder, ISS på 145,800 MHz"</string>
     <string name="sstv_waiting">"Väntar på en bild"</string>
     <string name="sstv_progress">"Rad %1$d av %2$d"</string>
-    <string name="sstv_complete">"Hel bild, %1$d av %2$d rader"</string>
-    <string name="sstv_cut">"Bilden avbruten, %1$d av %2$d rader"</string>
     <string name="sstv_frequency_line">"På %1$s MHz"</string>
     <string name="sstv_receiving">"Tar emot en bild"</string>
     <string name="sstv_listening">"Lyssnar · %1$s dB"</string>
@@ -2792,13 +2766,11 @@
     <string name="sstv_2m">"SSTV 2 m"</string>
     <string name="sstv_how_it_works">"Långsamsvept tv skickar en stillbild som ljudtoner (1500 Hz svart, 2300 Hz vitt, 1200 Hz radsynk). Appen tar emot smalbandig FM, följer bärvågen hur dopplern än flyttar den och avkodar ljudet: VIS-huvudet anger läget (Robot 36 och 72, Martin M1 och M2, Scottie S1, S2 och DX, PD50, PD90, PD120 och PD180 som ISS använder, Wraase SC2-180); utan det räcker radrytmen. Lutningen från sändarens klocka mäts och korrigeras. Bilderna sparas under sessionen och kan sparas som PNG."</string>
     <string name="zigbee_subtitle">"Hemautomation och sensorer på 2,4 GHz"</string>
-    <string name="zigbee_line">"%1$d enheter · %2$d ramar"</string>
     <string name="zigbee_listening">"Kanal %1$d (%2$s MHz)"</string>
     <string name="zigbee_networks_tab">"Nätverk"</string>
     <string name="zigbee_none_yet">"Ingen ram hörd än"</string>
     <string name="zigbee_none_yet_body">"Zigbee-nät ligger på en kanal (ofta 11, 15, 20 eller 25, mellan wifikanalerna). Går du igenom alla ser du vilken som används; stanna sedan på den."</string>
     <string name="zigbee_pan">"PAN %1$s · kanal %2$d"</string>
-    <string name="zigbee_frames_n">"%1$d ramar"</string>
     <string name="zigbee_join_open">"anslutning öppen"</string>
     <string name="zigbee_join_closed">"anslutning stängd"</string>
     <string name="zigbee_coordinator">"Koordinator"</string>
@@ -2808,7 +2780,6 @@
     <string name="zigbee_channel_note">"Kanalerna 11 till 26 ligger 5 MHz isär, från 2405 till 2480 MHz. I tur och ordning lyssnas varje kanal av i två sekunder."</string>
     <string name="zigbee_how_it_works">"Zigbee, Thread och andra IEEE 802.15.4-nät kopplar lampor, uttag, sensorer och fjärrkontroller på 2,4 GHz med 250 kbit/s O-QPSK. Appen demodulerar en kanal på 2 MHz åt gången, matchar varje symbol mot sitt mönster på 32 chip och kontrollerar ramens CRC; sedan läser den vad varje ram säger i klartext: nätverk (PAN ID och utökat PAN ID), korta och utökade adresser, chiptillverkaren, Zigbee-nätverkshuvudet, fyrar (anslutning öppen eller stängd) och, för okrypterade ramar, Zigbee-kluster och profil (On/Off, Temperatur, Home Automation…). Krypterat innehåll räknas, öppnas aldrig. Endast mottagning."</string>
     <string name="ant_subtitle">"Sportsensorer på 2457 MHz"</string>
-    <string name="ant_line">"%1$d meddelanden mottagna"</string>
     <string name="ant_listening">"Lyssnar på 2457 MHz"</string>
     <string name="ant_none_yet">"Ingen sensor hörd än"</string>
     <string name="ant_none_yet_body">"ANT+-sensorer sänder fyra gånger per sekund medan de används: ta på pulsbandet, trampa eller snurra hjulet och håll antennen inom några meter."</string>
@@ -2850,7 +2821,6 @@
     <string name="blespam_kind_line">"Riktar sig mot %1$s · nya adresser på 10 s: %2$d av %3$d"</string>
     <string name="blespam_probably_real">"troligen en riktig enhet"</string>
     <string name="blespam_ongoing">"pågår"</string>
-    <string name="blespam_peak">"upp till %1$d adresser / 10 s"</string>
     <string name="blespam_how_it_works">"Upptäcker flöden av parkopplingspopuper (AirPods, Fast Pair, Swift Pair, Galaxy) som skickas av en Flipper Zero eller en app, skiljer dem från riktiga tillbehör och listar Flipper Zero inom räckhåll. Den lyssnar bara.
 
 Ett flöde är en ström av falska parkopplingsramar som får en popup att visas på varje telefon i närheten (rutan ”nya AirPods” på iPhone, Fast Pair på Android, Swift Pair på Windows, Galaxy-konfiguration på Samsung), varje gång från en ny adress; en av dem fick iOS 17 att krascha. En Flipper Zero, en ESP32 eller en telefonapp kan göra det. Att se en popupram är ingen attack: riktiga AirPods skickar också en. Det blir en när 6 nya adresser bär samma sort inom 10 sekunder (3 för iPhones åtgärdspopuper), när en adress går igenom flera ramar, när 4 nya adresser kommer med samma signalnivå (en radio bakom dem) eller när kraschramen för iOS 17 hörs. En Flipper Zero känns igen på tjänsten för sin höljesfärg, sitt namn eller sitt adressblock, men medan den spammar byter den adress och går inte längre att känna igen. Signaturer: Bluetooth-LE-Spam (Simon Dankelmann) och Wall of Flippers (K3YOMI); detektionsidéer från Melvin Olivet. För att stoppa popuperna på din telefon: stäng av Bluetooth en stund eller gå bort från källan (den starkaste signalen är den närmaste)."</string>
@@ -2896,7 +2866,6 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="glasses_ev_company">"Tillverkare %1$s (%2$s)"</string>
     <string name="glasses_ev_service">"Tjänst %1$s (%2$s)"</string>
     <string name="glasses_ev_name">"Namn ”%1$s”"</string>
-    <string name="glasses_nearby_now">"%1$d par kameraglasögon i närheten"</string>
     <string name="glasses_none_now">"Inga kameraglasögon i närheten"</string>
     <string name="glasses_none_body">"Lyssnar på Bluetooth efter Ray-Ban Meta, Oakley Meta, Snap Spectacles och andra smarta glasögon."</string>
     <string name="glasses_camera_nearby">"Kamera i närheten"</string>
@@ -2934,7 +2903,6 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="wifi_best_not_connected">"Inte ansluten på det här bandet: lugnast är %1$s."</string>
     <string name="wifi_best_move">"Ställ din router på %1$s: ungefär %2$d dB mindre störningar."</string>
     <string name="wifi_best_stay">"Ditt nätverk ligger redan på ett bra val: %1$s."</string>
-    <string name="wifi_best_current">"Ditt nätverk nu: %1$s, %2$s (%3$d andra nätverk överlappar det)."</string>
     <string name="wifi_best_dfs">"DFS-kanal: din router lyssnar efter väderradar där och lämnar kanalen en stund om en dyker upp."</string>
     <string name="wifi_best_note">"Baserat på nätverken som hörs här: kontrollera också i rummen där du använder wifi mest. Routerns ”automatiska” kanal kan göra samma jobb."</string>
     <string name="rtt_title">"Wifi-avstånd (RTT)"</string>
@@ -2943,13 +2911,11 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="rtt_unsupported">"Wifi-RTT inte tillgängligt"</string>
     <string name="rtt_unsupported_body">"Den här telefonen stöder inte mätning av wifins tur och returtid (802.11mc). Pixel och många nya Samsung-, Xiaomi- och OnePlus-telefoner gör det."</string>
     <string name="rtt_nearest">"till %1$s, den närmaste"</string>
-    <string name="rtt_responders">"%1$d åtkomstpunkter svarar på RTT, av %2$d hörda"</string>
     <string name="rtt_off">"RTT avstängt"</string>
     <string name="rtt_off_body">"Android mäter bara avstånd med wifi och plats påslagna. Slå på dem för att börja."</string>
     <string name="rtt_searching">"Söker kompatibla åtkomstpunkter"</string>
-    <string name="rtt_measuring">"Mäter %1$d åtkomstpunkter"</string>
     <string name="rtt_none_title">"Ingen kompatibel åtkomstpunkt än"</string>
-    <string name="rtt_none_body">"Inget av de %1$d hörda nätverken svarar på tur och retur-mätning. Det krävs en åtkomstpunkt med 802.11mc (”FTM”), som många meshsystem (Google Nest Wifi, vissa Eero, TP-Link Deco, ASUS ZenWiFi) och nya wifi 6/7-routrar. Listan uppdateras var 30:e sekund."</string>
+    <string name="rtt_none_body">"Inget av de %1$s svarar på tur och retur-mätning. Det krävs en åtkomstpunkt med 802.11mc (”FTM”), som många meshsystem (Google Nest Wifi, vissa Eero, TP-Link Deco, ASUS ZenWiFi) och nya wifi 6/7-routrar. Listan uppdateras var 30:e sekund."</string>
     <string name="rtt_access_points">"Åtkomstpunkter"</string>
     <string name="rtt_closer">"närmar sig"</string>
     <string name="rtt_farther">"avlägsnar sig"</string>
@@ -2962,7 +2928,6 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="drive_running">"Drive test pågår"</string>
     <string name="drive_permission">"Drive testet behöver plats (för att placera varje mätning) och telefonåtkomst (för att läsa cellen och dess signal). Inget lämnar telefonen om du inte exporterar det."</string>
     <string name="drive_hero_empty">"Starta och kör, gå eller cykla: signalen registreras var 15:e meter, även med skärmen avstängd."</string>
-    <string name="drive_hero">"%1$d punkter · %2$s · %3$d cellbyten"</string>
     <string name="drive_route_quality">"Signal längs rutten"</string>
     <string name="drive_route_network">"Nät längs rutten"</string>
     <string name="drive_worst">"Svagaste punkten: %1$s"</string>
@@ -3110,8 +3075,6 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
         <item quantity="one">"%2$d verktyg dolt: %1$s kan inte köra det"</item>
         <item quantity="other">"%2$d verktyg dolda: %1$s kan inte köra dem"</item>
     </plurals>
-    <string name="drive_notification">"%1$s km · %2$d punkter"</string>
-    <string name="rtt_success">"%1$d/%2$d mätningar"</string>
     <string name="meshtastic_band_433">"433 MHz (EU)"</string>
     <string name="meshtastic_band_868">"868 MHz (EU)"</string>
     <string name="sig_name_nr3500">"5G 3,5 GHz"</string>
@@ -3131,7 +3094,6 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="cen_results">"Resultat"</string>
     <string name="cen_progress">"Test %1$d / %2$d"</string>
     <string name="cen_blocked_of">"blockerade av %1$d"</string>
-    <string name="cen_summary">"%1$d nåbara · %2$d blockerade · %3$d avvikelser"</string>
     <string name="cen_where">"Publik IP %1$s · %2$s"</string>
     <string name="cen_empty_title">"Inga tester än"</string>
     <string name="cen_empty_body">"Välj testerna i Inställningar och starta dem: varje webbplats tar några sekunder."</string>
@@ -3168,7 +3130,6 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="cen_custom">"Lägg till en webbplats"</string>
     <string name="cen_ooni">"OONI:s testlista"</string>
     <string name="cen_ooni_load">"Ladda listan för %1$s"</string>
-    <string name="cen_ooni_loaded">"%1$d webbplatser från OONI"</string>
     <string name="cen_ooni_failed">"Kunde inte ladda OONI-listan"</string>
     <string name="cen_country">"Land (två bokstäver)"</string>
     <string name="cen_how">"Precis som OONI Probe kontrollerar det här verktyget från din telefon, över det aktuella nätet, om webbplatser, meddelandeappar och sätt att kringgå censur är blockerade. Varje webbplats slås upp med nätets DNS och med krypterad DNS (DoH), som nätet varken kan läsa eller ändra, och nås sedan över TCP och TLS. Resultatet visar var blockeringen sitter: DNS (inget svar eller en falsk adress), IP-adressen, TLS-handskakningen som namnger webbplatsen (SNI-filtrering, bekräftad av samma handskakning med ett annat namn) eller en avlyssning (ett certifikat som telefonen inte litar på). Meddelandeappar samt Tor, dess bryggor, Snowflake, krypterad DNS och VPN testas mot sina egna servrar. En webbplats som är nere överallt ser ut som en IP-blockering. Inget skickas till OONI och resultaten stannar på telefonen."</string>
@@ -3199,7 +3160,6 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="a11y_history">"Historik"</string>
     <string name="a11y_clear">"Rensa"</string>
     <string name="search_tools">"Sök ett verktyg"</string>
-    <string name="search_tools_hint">"Skriv en del av ett verktygs namn, vad det gör eller dess radio: %1$d verktyg."</string>
     <string name="search_no_tool">"Inget verktyg matchar ”%1$s”."</string>
     <string name="sdr_tuner_unsupported">"Den här RTL-SDR-stickan har en %1$s-tuner som inte stöds än (bara R820T, R820T2 och R828D)"</string>
     <string name="spectrum_snapshot">"Spektrumbild"</string>
@@ -3263,7 +3223,7 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="advice_adsb_title">"Inget flygplan på 2 minuter"</string>
     <string name="advice_adsb_body">"ADS-B kräver en antenn för 1090 MHz (element på 6,9 cm) med fri sikt mot himlen, helst ute eller vid ett fönster. Kontrollera också förstärkningen."</string>
     <string name="advice_channel_title">"Din wifikanal är trång"</string>
-    <string name="advice_channel_body">"Ditt nätverk är på %1$s med %2$d andra nätverk; %3$s är %4$s. Ställ din router på den för en snabbare, stabilare anslutning."</string>
+    <string name="advice_channel_body">"Ditt nätverk är på %1$s med %2$s; %3$s är %4$s. Ställ din router på den för en snabbare, stabilare anslutning."</string>
     <string name="advice_dns_slow_title">"Din DNS är långsam"</string>
     <string name="advice_dns_slow_body">"Din anslutnings DNS-server svarar på %1$s ms, %2$s på %3$s ms. Välj den som privat DNS i Androids inställningar: sidor öppnas snabbare."</string>
     <string name="advice_dns_down_title">"Din DNS svarar inte"</string>
@@ -3345,7 +3305,6 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="sensors_none_body">"Sensorer skickar sina mätvärden med några sekunders mellanrum. För telefonen inom några meter."</string>
     <string name="sensors_subtitle">"Termometrar och vädersensorer som sänder ut sina mätvärden, lästa utan anslutning."</string>
     <string name="sensors_title">"BLE-sensorer"</string>
-    <string name="skimmer_checked">"%1$d Bluetooth-enheter kontrollerade omkring dig"</string>
     <string name="skimmer_entry">"Bluetooth-moduler gömda i bensinpumpar och uttagsautomater"</string>
     <string name="skimmer_high_chip">"Trolig skimmermodul i närheten"</string>
     <string name="skimmer_info">"Kortskimmers skickar stulna kortuppgifter via billiga seriella Bluetooth-moduler (HC-05, HC-06, RN-42…) som behåller sitt fabriksnamn. Sådana moduler finns också i hobby- och industriutrustning: en nära en pump eller uttagsautomat är vad som bör oroa dig. Om du är osäker, betala någon annanstans och säg till personalen."</string>
@@ -3457,7 +3416,6 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="lan_target_title">"Nätverk att skanna"</string>
     <string name="lan_target_help">"Bakom en andra router (dubbel NAT) går enheterna i det andra nätverket fortfarande att nå härifrån: skriv dess adress och prefix."</string>
     <string name="lan_target_hint">"Adress/prefix, t.ex. 192.168.0.0/24"</string>
-    <string name="lan_target_count">"%1$d adresser att skanna"</string>
     <string name="lan_target_err_invalid">"Skriv en adress och ett prefix, som 192.168.0.0/24"</string>
     <string name="lan_target_err_large">"För stort: högst /%1$d (4 094 adresser)"</string>
     <string name="lan_target_err_private">"Endast privata nätverk: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x eller 169.254.x"</string>
@@ -3478,4 +3436,257 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="label_source">"Källa"</string>
     <string name="label_flags">"Flaggor"</string>
     <string name="label_observations">"Observationer"</string>
+    <string name="internet">"Internet"</string>
+    <plurals name="p_trackers_around">
+        <item quantity="one">"%1$d spårare i närheten"</item>
+        <item quantity="other">"%1$d spårare i närheten"</item>
+    </plurals>
+    <plurals name="p_trackers_following">
+        <item quantity="one">"%1$d följer dig"</item>
+        <item quantity="other">"%1$d följer dig"</item>
+    </plurals>
+    <plurals name="p_fake_cell_signs">
+        <item quantity="one">"%1$d tecken noterat"</item>
+        <item quantity="other">"%1$d tecken noterade"</item>
+    </plurals>
+    <plurals name="p_neighbours">
+        <item quantity="one">"%1$d granne"</item>
+        <item quantity="other">"%1$d grannar"</item>
+    </plurals>
+    <plurals name="p_tpms_heard">
+        <item quantity="one">"%1$s MHz · %2$d paket mottaget"</item>
+        <item quantity="other">"%1$s MHz · %2$d paket mottagna"</item>
+    </plurals>
+    <plurals name="p_ism_readings">
+        <item quantity="one">"%1$d avläsning"</item>
+        <item quantity="other">"%1$d avläsningar"</item>
+    </plurals>
+    <plurals name="p_ism_unknown">
+        <item quantity="one">"%1$d okänd skur"</item>
+        <item quantity="other">"%1$d okända skurar"</item>
+    </plurals>
+    <plurals name="p_flarm_private">
+        <item quantity="one">"%1$d spåras inte på begäran"</item>
+        <item quantity="other">"%1$d spåras inte på begäran"</item>
+    </plurals>
+    <plurals name="p_flarm_undecoded">
+        <item quantity="one">"%1$d ej avkodad"</item>
+        <item quantity="other">"%1$d ej avkodade"</item>
+    </plurals>
+    <plurals name="p_wmbus_telegrams">
+        <item quantity="one">"%1$d telegram"</item>
+        <item quantity="other">"%1$d telegram"</item>
+    </plurals>
+    <plurals name="p_wmbus_encrypted">
+        <item quantity="one">"%1$d krypterat"</item>
+        <item quantity="other">"%1$d krypterade"</item>
+    </plurals>
+    <plurals name="p_dsc_heard">
+        <item quantity="one">"Kanal 70 · 156,525 MHz · %1$d nödanrop"</item>
+        <item quantity="other">"Kanal 70 · 156,525 MHz · %1$d nödanrop"</item>
+    </plurals>
+    <plurals name="p_vdl2_aircraft">
+        <item quantity="one">"%1$d luftfartyg"</item>
+        <item quantity="other">"%1$d luftfartyg"</item>
+    </plurals>
+    <plurals name="p_vdl2_stations">
+        <item quantity="one">"%1$d markstation"</item>
+        <item quantity="other">"%1$d markstationer"</item>
+    </plurals>
+    <plurals name="p_dect_heard">
+        <item quantity="one">"Bärvåg %1$d · %2$s MHz · %3$d lurskur"</item>
+        <item quantity="other">"Bärvåg %1$d · %2$s MHz · %3$d lurskurar"</item>
+    </plurals>
+    <plurals name="p_pmr_channels">
+        <item quantity="one">"%1$d kanal hörd"</item>
+        <item quantity="other">"%1$d kanaler hörda"</item>
+    </plurals>
+    <plurals name="p_pmr_calls">
+        <item quantity="one">"%1$d digitalt anrop"</item>
+        <item quantity="other">"%1$d digitala anrop"</item>
+    </plurals>
+    <plurals name="p_lpwan_bad">
+        <item quantity="one">"%1$d skadad ram"</item>
+        <item quantity="other">"%1$d skadade ramar"</item>
+    </plurals>
+    <plurals name="p_nfc_bytes">
+        <item quantity="one">"%1$d byte"</item>
+        <item quantity="other">"%1$d byte"</item>
+    </plurals>
+    <plurals name="p_nfc_size_needed">
+        <item quantity="one">"Kräver %1$d byte på taggen."</item>
+        <item quantity="other">"Kräver %1$d byte på taggen."</item>
+    </plurals>
+    <plurals name="p_nfc_copy_step2_text">
+        <item quantity="one">"%1$d byte skrivs på varje tagg som hålls fram nu."</item>
+        <item quantity="other">"%1$d byte skrivs på varje tagg som hålls fram nu."</item>
+    </plurals>
+    <plurals name="p_nfc_dump_sectors">
+        <item quantity="one">"%1$d av %2$d sektor öppnad med en offentlig nyckel"</item>
+        <item quantity="other">"%1$d av %2$d sektorer öppnade med en offentlig nyckel"</item>
+    </plurals>
+    <plurals name="p_n_packets">
+        <item quantity="one">"%1$d paket"</item>
+        <item quantity="other">"%1$d paket"</item>
+    </plurals>
+    <plurals name="p_mesh_readable">
+        <item quantity="one">"%1$d läsbart"</item>
+        <item quantity="other">"%1$d läsbara"</item>
+    </plurals>
+    <plurals name="p_mesh_bad_crc">
+        <item quantity="one">"%1$d ram med fel (för svag eller överlappande) ignorerades."</item>
+        <item quantity="other">"%1$d ramar med fel (för svaga eller överlappande) ignorerades."</item>
+    </plurals>
+    <plurals name="p_mesh_copies">
+        <item quantity="one">"hörd %1$d gång"</item>
+        <item quantity="other">"hörd %1$d gånger"</item>
+    </plurals>
+    <plurals name="p_lora_aprs_positions">
+        <item quantity="one">"%1$d med position"</item>
+        <item quantity="other">"%1$d med position"</item>
+    </plurals>
+    <plurals name="p_sarsat_bursts">
+        <item quantity="one">"%1$d skur hörd"</item>
+        <item quantity="other">"%1$d skurar hörda"</item>
+    </plurals>
+    <plurals name="p_sarsat_selftests">
+        <item quantity="one">"%1$d självtest"</item>
+        <item quantity="other">"%1$d självtester"</item>
+    </plurals>
+    <plurals name="p_sarsat_failed">
+        <item quantity="one">"%1$d skur som såg ut som en nödsändare kunde inte avkodas (för svag, eller en nödsändare av andra generationen)."</item>
+        <item quantity="other">"%1$d skurar som såg ut som nödsändare kunde inte avkodas (för svaga, eller en nödsändare av andra generationen)."</item>
+    </plurals>
+    <plurals name="p_sarsat_corrected">
+        <item quantity="one">"%1$d bit lagad"</item>
+        <item quantity="other">"%1$d bitar lagade"</item>
+    </plurals>
+    <plurals name="p_zwave_nodes">
+        <item quantity="one">"%1$d nod"</item>
+        <item quantity="other">"%1$d noder"</item>
+    </plurals>
+    <plurals name="p_n_frames">
+        <item quantity="one">"%1$d ram"</item>
+        <item quantity="other">"%1$d ramar"</item>
+    </plurals>
+    <plurals name="p_zwave_sent">
+        <item quantity="one">"%1$d skickad"</item>
+        <item quantity="other">"%1$d skickade"</item>
+    </plurals>
+    <plurals name="p_zwave_received">
+        <item quantity="one">"%1$d mottagen"</item>
+        <item quantity="other">"%1$d mottagna"</item>
+    </plurals>
+    <plurals name="p_zwave_encrypted">
+        <item quantity="one">"%1$d krypterad"</item>
+        <item quantity="other">"%1$d krypterade"</item>
+    </plurals>
+    <plurals name="p_sstv_complete">
+        <item quantity="one">"Hel bild, %1$d av %2$d rad"</item>
+        <item quantity="other">"Hel bild, %1$d av %2$d rader"</item>
+    </plurals>
+    <plurals name="p_sstv_cut">
+        <item quantity="one">"Bilden avbruten, %1$d av %2$d rad"</item>
+        <item quantity="other">"Bilden avbruten, %1$d av %2$d rader"</item>
+    </plurals>
+    <plurals name="p_n_devices">
+        <item quantity="one">"%1$d enhet"</item>
+        <item quantity="other">"%1$d enheter"</item>
+    </plurals>
+    <plurals name="p_ant_line">
+        <item quantity="one">"%1$d meddelande mottaget"</item>
+        <item quantity="other">"%1$d meddelanden mottagna"</item>
+    </plurals>
+    <plurals name="p_new_wifi">
+        <item quantity="one">"%1$d nytt Wi-Fi"</item>
+        <item quantity="other">"%1$d nya Wi-Fi"</item>
+    </plurals>
+    <plurals name="p_new_bt">
+        <item quantity="one">"%1$d ny Bluetooth-enhet"</item>
+        <item quantity="other">"%1$d nya Bluetooth-enheter"</item>
+    </plurals>
+    <plurals name="p_wifi_networks">
+        <item quantity="one">"%1$d Wi-Fi-nätverk"</item>
+        <item quantity="other">"%1$d Wi-Fi-nätverk"</item>
+    </plurals>
+    <plurals name="p_bt_devices">
+        <item quantity="one">"%1$d Bluetooth-enhet"</item>
+        <item quantity="other">"%1$d Bluetooth-enheter"</item>
+    </plurals>
+    <plurals name="p_blespam_peak">
+        <item quantity="one">"upp till %1$d adress / 10 s"</item>
+        <item quantity="other">"upp till %1$d adresser / 10 s"</item>
+    </plurals>
+    <plurals name="p_glasses_nearby">
+        <item quantity="one">"%1$d par kameraglasögon i närheten"</item>
+        <item quantity="other">"%1$d par kameraglasögon i närheten"</item>
+    </plurals>
+    <plurals name="p_wifi_best_current">
+        <item quantity="one">"Ditt nätverk nu: %1$s, %2$s (%3$d annat nätverk överlappar det)."</item>
+        <item quantity="other">"Ditt nätverk nu: %1$s, %2$s (%3$d andra nätverk överlappar det)."</item>
+    </plurals>
+    <plurals name="p_rtt_responders">
+        <item quantity="one">"%1$d åtkomstpunkt svarar på RTT, av %2$d hörda"</item>
+        <item quantity="other">"%1$d åtkomstpunkter svarar på RTT, av %2$d hörda"</item>
+    </plurals>
+    <plurals name="p_rtt_measuring">
+        <item quantity="one">"Mäter %1$d åtkomstpunkt"</item>
+        <item quantity="other">"Mäter %1$d åtkomstpunkter"</item>
+    </plurals>
+    <plurals name="p_rtt_success">
+        <item quantity="one">"%1$d/%2$d mätning"</item>
+        <item quantity="other">"%1$d/%2$d mätningar"</item>
+    </plurals>
+    <plurals name="p_drive_notification">
+        <item quantity="one">"%1$s km · %2$d punkt"</item>
+        <item quantity="other">"%1$s km · %2$d punkter"</item>
+    </plurals>
+    <plurals name="p_points">
+        <item quantity="one">"%1$d punkt"</item>
+        <item quantity="other">"%1$d punkter"</item>
+    </plurals>
+    <plurals name="p_n_cell_changes">
+        <item quantity="one">"%1$d cellbyte"</item>
+        <item quantity="other">"%1$d cellbyten"</item>
+    </plurals>
+    <plurals name="p_cen_accessible">
+        <item quantity="one">"%1$d nåbar"</item>
+        <item quantity="other">"%1$d nåbara"</item>
+    </plurals>
+    <plurals name="p_cen_blocked">
+        <item quantity="one">"%1$d blockerad"</item>
+        <item quantity="other">"%1$d blockerade"</item>
+    </plurals>
+    <plurals name="p_cen_anomalies">
+        <item quantity="one">"%1$d avvikelse"</item>
+        <item quantity="other">"%1$d avvikelser"</item>
+    </plurals>
+    <plurals name="p_cen_ooni_loaded">
+        <item quantity="one">"%1$d webbplats från OONI"</item>
+        <item quantity="other">"%1$d webbplatser från OONI"</item>
+    </plurals>
+    <plurals name="p_search_tools_hint">
+        <item quantity="one">"Skriv en del av ett verktygs namn, vad det gör eller dess radio: %1$d verktyg."</item>
+        <item quantity="other">"Skriv en del av ett verktygs namn, vad det gör eller dess radio: %1$d verktyg."</item>
+    </plurals>
+    <plurals name="p_skimmer_checked">
+        <item quantity="one">"%1$d Bluetooth-enhet kontrollerad omkring dig"</item>
+        <item quantity="other">"%1$d Bluetooth-enheter kontrollerade omkring dig"</item>
+    </plurals>
+    <plurals name="p_lan_target_count">
+        <item quantity="one">"%1$d adress att skanna"</item>
+        <item quantity="other">"%1$d adresser att skanna"</item>
+    </plurals>
+    <plurals name="p_networks_heard">
+        <item quantity="one">"%1$d hörda nätverken"</item>
+        <item quantity="other">"%1$d hörda nätverken"</item>
+    </plurals>
+    <plurals name="p_ism_models">
+        <item quantity="one">"%1$d enhetsfamilj"</item>
+        <item quantity="other">"%1$d enhetsfamiljer"</item>
+    </plurals>
+    <plurals name="p_other_networks">
+        <item quantity="one">"%1$d annat nätverk"</item>
+        <item quantity="other">"%1$d andra nätverk"</item>
+    </plurals>
 </resources>

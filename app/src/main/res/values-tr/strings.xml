@@ -1897,8 +1897,6 @@
     <string name="constellations">"Takımyıldızlar"</string>
     <string name="identification">"Tanımlama"</string>
     <string name="good">"İyi"</string>
-    <string name="diagnostics">"Tanılama"</string>
-    <string name="expert">"Uzman"</string>
     <string name="drones">"Dronlar"</string>
     <string name="ping_download_upload">"Ping, indirme, yükleme"</string>
     <plurals name="p_permissions">
@@ -2117,14 +2115,12 @@
     <string name="tracker_guard_on">"Uygulama kapalıyken izler: bir takip cihazı sizi izlerse uyarır"</string>
     <string name="tracker_guard_off">"Kapalı: yalnızca bu ekran açıkken"</string>
     <string name="tracker_guard_running">"Takip cihazı koruması etkin"</string>
-    <string name="tracker_guard_count">"Çevrede %1$d takip cihazı · %2$d sizi izliyor"</string>
     <string name="tracker_alerts">"Takip cihazı uyarıları"</string>
     <string name="tracker_following_title">"Bir takip cihazı sizi izliyor olabilir"</string>
     <string name="tracker_following_text">"%1$s, %2$d dakikadır sizinle"</string>
     <string name="fake_cell_detector">"Sahte baz istasyonu dedektörü"</string>
     <string name="fake_cell_subtitle">"IMSI yakalayıcılar: zorunlu 2G, tuhaf hücreler"</string>
     <string name="fake_cell_watch_running">"Baz istasyonu izleme etkin"</string>
-    <string name="fake_cell_anomalies_n">"%1$d işaret fark edildi"</string>
     <string name="fake_cell_alerts">"Sahte baz istasyonu uyarıları"</string>
     <string name="suspicious_cell">"Şüpheli hücre"</string>
     <string name="cell_watch">"Ağ izleme"</string>
@@ -2136,7 +2132,6 @@
     <string name="nothing_suspicious">"Şüpheli bir şey yok"</string>
     <string name="permissions_needed">"İzinler gerekli"</string>
     <string name="cell_watch_permission_body">"Hücreleri okumak için hassas konum ve telefon durumuna erişim gerekir."</string>
-    <string name="neighbours_n">"%1$d komşu"</string>
     <string name="cell_watch_empty_body">"Her hücre değişimi kontrol edilir. Sahte baz istasyonu işaretleri burada görünür."</string>
     <string name="cell_watch_how_it_works">"Sahte baz istasyonu (IMSI yakalayıcı), çevredeki telefonları tanımlamak ve bazen dinlemek için bir operatör direği gibi davranır. Genellikle telefonları şifrelemesi zayıf olan 2G'ye zorlar. Bu araç telefonunuzun kullandığı hücreleri izler ve görünen işaretleri kaydeder: zorunlu 2G, test ağı kodu, alan kodu değişen hücre, komşusuz hücre, alışılmadık derecede güçlü yeni hücre veya ANFR'ye göre yakında operatör direği olmaması. Android bir aramanın şifreli olup olmadığını söylemez: bunlar yalnızca ipuçlarıdır; kırsalda 2G veya yeni bir direk bazılarını tetikleyebilir."</string>
     <string name="anomaly_test_network">"Test ağı"</string>
@@ -2181,7 +2176,6 @@
     <string name="max_service_info">"Hizmet bilgisi boyutu"</string>
     <string name="instant_communication">"Anlık iletişim modu"</string>
     <string name="wi_fi_aware_how_it_works">"Wi-Fi Aware (Neighbor Awareness Networking), telefonların birbirini bulmasını ve yönlendirici ya da internet olmadan doğrudan iletişim kurmasını sağlar. Android yalnızca adını bildiği hizmetleri bulur; bu yüzden bu araç, onu açmış olan diğer telefonları bulur. İki telefonda da Wi-Fi RTT varsa aralarındaki mesafe yaklaşık bir metre hassasiyetle ölçülür. El sallama düğmesi, bağlantıyı iki yönde test etmek için bir selam gönderir."</string>
-    <string name="tpms_heard">"%1$s MHz · %2$d paket alındı"</string>
     <string name="tpms_listening">"Lastik sensörleri dinleniyor"</string>
     <string name="americas_asia">"Amerika, Asya"</string>
     <string name="tpms_none_yet">"Henüz sensör yok"</string>
@@ -2213,14 +2207,13 @@
     <string name="squawk_emergency">"Acil durum"</string>
     <string name="mode_ac_info">" Mod A/C: transponderlerin eski radar yanıtları, ADS-B olsun olmasın, hangisi olduğunu söylemeden bir squawk ya da bir irtifa taşır; o irtifada tam bir uçak uçuyorsa kod ona eşlenir. 7500, 7600 ve 7700 kırmızı gösterilir."</string>
     <string name="horus_info">" Horus amatör balonları (Horus Binary v1 ve v2, genellikle 434,2–434,9 MHz) da, frekans onlarınkine 4 kHz\'den yakınsa çözülür."</string>
-    <string name="ism_heard">"%1$s · %2$d ölçüm · %3$d bilinmeyen patlama"</string>
     <string name="ism_listening">"Sensörler dinleniyor"</string>
     <string name="ism_none_yet_body">"Hava istasyonları ve termometreler 30 saniyede bir ile birkaç dakikada bir yayın yapar. Avrupa\'da çoğu 433,92 MHz kullanır; Bresser, LaCrosse ve Fine Offset istasyonları çoğunlukla 868,3 MHz kullanır."</string>
-    <string name="ism_how_it_works">"Birçok küçük cihaz ölçümlerini ISM bantlarında şifresiz yayınlar: hava istasyonları, termometreler, enerji ölçerler, sayaçlar, kapı ve hareket sensörleri, sabit kodlu kumandalar. Uygulama, rtl_433\'ün belgelediği ve OnAir\'in aktardığı biçimlerle %1$d cihaz ailesini çözer ve bir ölçümü yalnızca CRC, sağlama toplamı ya da tekrar denetimi geçerse gösterir. Tanınmayan patlamalar sayılır. Yalnızca alım."</string>
+    <string name="ism_how_it_works">"Birçok küçük cihaz ölçümlerini ISM bantlarında şifresiz yayınlar: hava istasyonları, termometreler, enerji ölçerler, sayaçlar, kapı ve hareket sensörleri, sabit kodlu kumandalar. Uygulama, rtl_433\'ün belgelediği ve OnAir\'in aktardığı biçimlerle %1$s çözer ve bir ölçümü yalnızca CRC, sağlama toplamı ya da tekrar denetimi geçerse gösterir. Tanınmayan patlamalar sayılır. Yalnızca alım."</string>
     <string name="ism_channel">"Kanal %1$s"</string>
     <string name="ism_subtitle">"Hava istasyonları, sayaçlar, sensörler"</string>
     <string name="flarm_subtitle">"Planörler ve hafif hava araçları"</string>
-    <string name="flarm_heard">"868,2 / 868,4 MHz · %1$d istek üzerine izlenmiyor · %2$d çözülemedi"</string>
+    <string name="flarm_heard">"868,2 / 868,4 MHz · %1$s · %2$s"</string>
     <string name="flarm_listening">"İki kanal dinleniyor"</string>
     <string name="flarm_none_yet">"Henüz hava aracı yok"</string>
     <string name="flarm_none_yet_body">"Her FLARM yaklaşık saniyede bir yayın yapar, ancak yalnızca birkaç on kilometre içinde ve çoğunlukla uçuş günlerinde planör sahalarının yakınında. Dışarıda ya da yüksekte bir anten çok yardımcı olur."</string>
@@ -2229,7 +2222,7 @@
     <string name="flarm_no_position">"Hava araçlarının nerede olduğunu görmek için konumu açın: FLARM kısaltılmış konumlar gönderir, uygulama bunları telefonun çevresinde tamamlar."</string>
     <string name="flarm_on_ground">"yerde"</string>
     <string name="wmbus_subtitle">"Su, ısı ve gaz sayaçları"</string>
-    <string name="wmbus_heard">"868,95 MHz · %1$d telgraf · %2$d şifreli"</string>
+    <string name="wmbus_heard">"868,95 MHz · %1$s · %2$s"</string>
     <string name="wmbus_listening">"Sayaçlar dinleniyor"</string>
     <string name="wmbus_none_yet">"Henüz sayaç yok"</string>
     <string name="wmbus_none_yet_body">"Radyolu sayaçlar 8 saniyede bir ile birkaç dakikada bir, çoğu zaman zayıf ve bodrumdan yayın yapar. Sayaç odası ya da merdiven boşluğu yakınında deneyin; radyatörlerdeki ısı payı ölçerler de yayın yapar."</string>
@@ -2242,7 +2235,6 @@
         <item quantity="other">"sayaç"</item>
     </plurals>
     <string name="dsc_subtitle">"Kanal 70\'te gemi çağrıları"</string>
-    <string name="dsc_heard">"Kanal 70 · 156,525 MHz · %1$d tehlike"</string>
     <string name="dsc_listening">"Kanal 70 dinleniyor"</string>
     <string name="dsc_none_yet">"Henüz çağrı yok"</string>
     <string name="dsc_none_yet_body">"Kanal 70 çoğu zaman sessizdir: bir çağrı yarım saniye sürer. Bir liman ya da kıyı istasyonu yakınında saatte birkaç çağrı bekleyin (testler, rutin çağrılar, konum istekleri); tehlike alarmları nadirdir. Denizi görmek yardımcı olur."</string>
@@ -2259,7 +2251,7 @@
         <item quantity="other">"çağrı"</item>
     </plurals>
     <string name="vdl2_subtitle">"Yolcu uçağı veri bağı, 136,7–137 MHz"</string>
-    <string name="vdl2_heard">"%1$d hava aracı · %2$d yer istasyonu · 136,725–136,975 MHz"</string>
+    <string name="vdl2_heard">"%1$s · %2$s · 136,725–136,975 MHz"</string>
     <string name="vdl2_listening">"6 kanal dinleniyor"</string>
     <string name="vdl2_none_yet">"Henüz mesaj yok"</string>
     <string name="vdl2_none_yet_body">"Uçuştaki uçaklar 200 km veya daha uzaktan duyulur, yer istasyonları yalnızca bir havalimanı yakınında. Patlamalar kısa ve sıktır: dışarıda bir antenle birkaç dakika genellikle yeter."</string>
@@ -2268,7 +2260,6 @@
     <string name="vdl2_airports">"havalimanları %1$s"</string>
     <string name="vdl2_destination">"varış %1$s"</string>
     <string name="dect_subtitle">"Telsiz telefon baz istasyonları"</string>
-    <string name="dect_heard">"Taşıyıcı %1$d · %2$s MHz · %3$d el cihazı patlaması"</string>
     <string name="dect_scanning">"Taşıyıcılar taranıyor"</string>
     <string name="dect_none_yet">"Henüz baz istasyonu yok"</string>
     <string name="dect_none_yet_body">"Her DECT baz istasyonu görüşme yokken bile kimliğini gönderir, bu yüzden komşuların telefonları tam bir taramada (yaklaşık 10–40 sn) görünür. Duvarlar 1,9 GHz\'i çok zayıflatır: pencere yanında deneyin. Eko moddaki bazı baz istasyonları görüşme dışında sessiz kalır."</string>
@@ -2285,7 +2276,7 @@
     </plurals>
     <string name="pmr_subtitle">"Telsizler: FM, DMR, dPMR"</string>
     <string name="pmr_active">"etkin kanal"</string>
-    <string name="pmr_heard">"%1$d kanal duyuldu · %2$d sayısal çağrı · 446,0–446,2 MHz"</string>
+    <string name="pmr_heard">"%1$s · %2$s · 446,0–446,2 MHz"</string>
     <string name="pmr_listening">"16 kanal izleniyor"</string>
     <string name="pmr_listening_to">"Kanal %1$d dinleniyor"</string>
     <string name="pmr_tap_to_listen">"Dinlemek için bir kanala dokunun: FM veya çözülmüş DMR / dPMR sesi"</string>
@@ -2297,7 +2288,7 @@
     <string name="pmr_emergency">"acil"</string>
     <string name="pmr_encrypted">"şifreli"</string>
     <string name="lpwan_subtitle">"868 MHz\'te bağlı nesneler"</string>
-    <string name="lpwan_heard">"%1$d LoRa · %2$d Sigfox · %3$d bozuk çerçeve"</string>
+    <string name="lpwan_heard">"%1$d LoRa · %2$d Sigfox · %3$s"</string>
     <string name="lpwan_listening">"868,1–868,5 MHz dinleniyor"</string>
     <string name="lpwan_none_yet">"Henüz cihaz yok"</string>
     <string name="lpwan_none_yet_body">"Sensörler çoğu zaman 10 dakikada bir ile birkaç saatte bir yayın yapar, çalışır bırakın. Şehirde park sensörleri, sayaçlar ve izleyiciler yaygındır; dışarıda bir anten çok yardımcı olur."</string>
@@ -2359,7 +2350,6 @@
     <string name="nfc_writable">"Yazılabilir"</string>
     <string name="nfc_locked">"Kilitli"</string>
     <string name="nfc_blank">"Boş, yazmaya hazır"</string>
-    <string name="nfc_bytes">"%1$d bayt"</string>
     <string name="nfc_memory_total">"Bellek"</string>
     <string name="nfc_memory_free">"İçerik için"</string>
     <string name="nfc_content">"İçerik"</string>
@@ -2397,7 +2387,6 @@
     <string name="nfc_f_package">"Uygulama paketi (com.example.app)"</string>
     <string name="nfc_help_wifi">"Bu etikete dokunan Android telefonlar ağa katılmayı önerir. WPA için en az 8 karakter."</string>
     <string name="nfc_help_app">"Uygulamayı açar, yüklü değilse Play Store sayfasını açar."</string>
-    <string name="nfc_size_needed">"Etikette %1$d bayt gerekir."</string>
     <string name="nfc_fill_fields">"İçeriği hazırlamak için alanları doldurun."</string>
     <string name="nfc_ready_to_write">"Yazmaya hazır"</string>
     <string name="nfc_change_content">"İçeriği değiştir"</string>
@@ -2410,7 +2399,6 @@
     <string name="nfc_copy_note">"Yalnızca NDEF içeriği (bağlantı, metin, Wi-Fi…) kopyalanır: ne tanımlayıcı ne de korumalı bellek."</string>
     <string name="nfc_copy_source">"Kopyalanacak: %1$s"</string>
     <string name="nfc_copy_step2">"2. Boş etiketi yaklaştırın"</string>
-    <string name="nfc_copy_step2_text">"Şimdi yaklaştırılan her etikete %1$d bayt yazılır."</string>
     <string name="nfc_copy_other">"Başka bir etiket kopyala"</string>
     <string name="nfc_erase">"Sil"</string>
     <string name="nfc_lock">"Kilitle"</string>
@@ -2436,7 +2424,6 @@
     <string name="nfc_card_failed">"Hiçbir ödeme uygulaması yanıt vermedi: banka kartı değil ya da uzaklaştırıldı."</string>
     <string name="nfc_dump_note">"MIFARE Classic sektörleri yalnızca üreticilerin herkese açık varsayılan anahtarlarıyla açılır."</string>
     <string name="nfc_dump_unsupported">"Bu telefonun NFC çipi bu belleği okuyamıyor (MIFARE Classic bir NXP çipi gerektirir)."</string>
-    <string name="nfc_dump_sectors">"%2$d sektörden %1$d tanesi herkese açık bir anahtarla açıldı"</string>
     <string name="nfc_dump_copy">"Dökümü kopyala"</string>
     <string name="nfc_sector">"Sektör %1$d"</string>
     <string name="nfc_n_lock">"Kilit"</string>
@@ -2479,7 +2466,7 @@
     <string name="wardriving_settings">"Wardriving ayarları"</string>
     <string name="wardriving_subtitle">"Yolda kaydedilen Wi-Fi ve Bluetooth, WiGLE.net için"</string>
     <string name="wardriving_recording">"Kaydediliyor"</string>
-    <string name="wardriving_notification">"Yeni: %1$d Wi-Fi · %2$d Bluetooth · veritabanında %3$d"</string>
+    <string name="wardriving_notification">"%1$s · %2$s · veritabanında %3$d"</string>
     <string name="wardriving_waiting_gps">"GPS bekleniyor"</string>
     <string name="wardriving_running">"Wardriving sürüyor"</string>
     <string name="wardriving_upload">"WiGLE.net\'e gönder"</string>
@@ -2513,7 +2500,6 @@
     <string name="wardriving_add">"Ekle"</string>
     <string name="wardriving_no_exclusion">"Hariç tutulan adres yok"</string>
     <string name="wardriving_database">"Veritabanı"</string>
-    <string name="wardriving_db_counts">"%1$d Wi-Fi ağı · %2$d Bluetooth cihazı"</string>
     <string name="wardriving_clear">"Veritabanını temizle"</string>
     <string name="wardriving_clear_confirm">"Kaydedilen tüm ağlar ve gözlemler silinsin mi? WiGLE.net\'e gönderilmeyenler kaybolacak."</string>
     <string name="wardriving_throttle_title">"Daha sık Wi-Fi taraması"</string>
@@ -2713,7 +2699,6 @@
     <string name="debug_log_cleared">"Hata ayıklama günlüğü temizlendi"</string>
     <string name="meshtastic_subtitle">"Şebekesiz LoRa mesh, 868 ve 433 MHz"</string>
     <string name="meshcore_subtitle">"Röleli LoRa mesh, 869,618 MHz"</string>
-    <string name="mesh_packets_line">"%1$d paket, %2$d okunabilir"</string>
     <string name="mesh_listening">"%1$s MHz civarı dinleniyor"</string>
     <string name="mesh_tab_nodes">"Düğümler"</string>
     <string name="mesh_tab_map">"Harita"</string>
@@ -2723,7 +2708,6 @@
     <string name="mesh_no_messages">"Henüz açık bir kanalda mesaj duyulmadı."</string>
     <string name="mesh_no_packets">"Henüz paket alınmadı."</string>
     <string name="mesh_clear">"Temizle"</string>
-    <string name="mesh_bad_crc">"Hatalı alınan %1$d çerçeve (çok zayıf veya üst üste binmiş) yok sayıldı."</string>
     <string name="mesh_direct">"doğrudan"</string>
     <string name="mesh_signed">"imza doğrulandı"</string>
     <string name="mesh_encrypted_only">"yalnızca özel trafik"</string>
@@ -2731,7 +2715,6 @@
     <string name="mesh_channel_util">"Kanal dolu %1$s %% · kendi yayınları %2$s %%"</string>
     <string name="mesh_uptime">"%1$d sa %2$d dk\'dır çalışıyor"</string>
     <string name="mesh_via_mqtt">"İnternetten aktarıldı (MQTT)"</string>
-    <string name="mesh_copies">"%1$d kez duyuldu"</string>
     <string name="mesh_band">"Bant"</string>
     <string name="mesh_channels">"Okunan kanallar"</string>
     <string name="mesh_add_channel">"Kanalı ekle"</string>
@@ -2750,40 +2733,31 @@
     <string name="meshcore_hashtag">"#kanal adı"</string>
     <string name="meshcore_invalid_hashtag">"Ad geçersiz (boşluk olmamalı)"</string>
     <string name="lora_aprs_subtitle">"LoRa üzerinden APRS işaretleri, 433,775 MHz"</string>
-    <string name="lora_aprs_line">"%1$d konumlu · %2$d paket"</string>
     <string name="lora_aprs_listening">"433,775 ve 434,855 MHz dinleniyor"</string>
     <string name="lora_aprs_none_yet">"Henüz istasyon duyulmadı"</string>
     <string name="lora_aprs_none_yet_body">"LoRa APRS izleyicileri ve iGate\'ler birkaç dakikada bir işaret gönderir. Alımı açık, anteni açıkta bırakın: SF12 uzağa ulaşır ama yavaştır."</string>
     <string name="lora_aprs_how_it_works">"LoRa APRS, amatör telsizcilerin APRS işaretlerini (konum, sembol, yorum, hava durumu) 1200 baud paket radyo yerine LoRa üzerinden taşır: küçük izleyiciler, iGate\'ler ve digipeater\'lar, Avrupa\'da çoğunlukla 433,775 MHz (SF12, 125 kHz), Polonya\'da 434,855 MHz (SF9). İki kanal tek ayarla aynı anda, mesh araçlarıyla aynı LoRa alıcısı tarafından duyulur ve APRS aracıyla aynı APRS kod çözücüsüyle çözülür. Yalnızca alım."</string>
     <string name="sarsat_title">"406 MHz işaretleri"</string>
     <string name="sarsat_subtitle">"EPIRB, ELT, PLB acil durum işaretleri"</string>
-    <string name="sarsat_line">"%1$d patlama duyuldu · %2$d öz test"</string>
     <string name="sarsat_listening">"406,0–406,1 MHz dinleniyor"</string>
     <string name="sarsat_none_yet">"Henüz işaret duyulmadı"</string>
     <string name="sarsat_none_yet_body">"406 MHz işaretleri yalnızca tetiklendiğinde veya bir öz test sırasında birkaç saniye yayın yapar. Hiçbir şey duymamak olağandır ve iyi haberdir."</string>
     <string name="sarsat_how_it_works">"COSPAS-SARSAT acil durum işaretleri (gemilerde EPIRB, uçaklarda ELT, kişiler için PLB) 406 MHz\'de her 50 saniyede bir yarım saniyelik bir patlama gönderir; uydular bunu yakalayıp kurtarma merkezlerini uyarır. Uygulama bu patlamayı 406,0–406,1 MHz arasında arar, 400 bit/s faz modülasyonunu çözer ve iki BCH kodunu da denetler: işaret kimliği (15 onaltılık basamak), ülke, protokol, kimlik (MMSI, uçak adresi, seri numarası) ve işaretin GPS\'i varsa konumu. Öz test patlamaları öyle işaretlenir. Gerçek bir alarm zaten kurtarma ekiplerinin elindedir: kendi başınıza harekete geçmeyin. Birinci nesil işaretler; yalnızca alım."</string>
-    <string name="sarsat_failed">"İşarete benzeyen %1$d patlama çözülemedi (çok zayıf veya ikinci nesil işaret)."</string>
     <string name="sarsat_self_test">"Öz test"</string>
     <string name="sarsat_alert">"Tehlike mesajı"</string>
     <string name="sarsat_homing">"121,5 MHz yön bulma"</string>
-    <string name="sarsat_corrected">"%1$d bit onarıldı"</string>
     <string name="sarsat_open_map">"Haritada göster"</string>
     <string name="zwave_subtitle">"868 MHz\'de ev otomasyonu"</string>
-    <string name="zwave_line">"%1$d düğüm · %2$d çerçeve"</string>
     <string name="zwave_listening">"868,40, 868,42 ve 869,85 MHz dinleniyor"</string>
     <string name="zwave_none_yet">"Henüz çerçeve duyulmadı"</string>
     <string name="zwave_none_yet_body">"Z-Wave cihazları bir şey olduğunda (bir anahtar, bir sensör, bir kilit) konuşur ve ara sıra rapor verir. Alımı tesisatın yakınında açık bırakın."</string>
     <string name="zwave_network">"Ağ %1$s"</string>
     <string name="zwave_controller">"Denetleyici (düğüm 1)"</string>
     <string name="zwave_node">"Düğüm %1$d"</string>
-    <string name="zwave_sent_received">"%1$d gönderildi, %2$d alındı"</string>
-    <string name="zwave_encrypted_n">"%1$d şifreli"</string>
     <string name="zwave_how_it_works" formatted="false">"Z-Wave, Avrupa\'da 868 MHz\'de anahtarları, sensörleri, kilitleri ve termostatları denetleyicilerine bağlar: 868,42 MHz\'de R1 (9,6 kbit/s), 868,40 MHz\'de R2 (40 kbit/s) ve 869,85 MHz\'de R3 (100 kbit/s), hepsi aynı anda duyulur. Her çerçeve ağını (home id), kaynak ve hedef düğümlerini ve S0 veya S2 ile şifreli değilse komut sınıfını ve komutu (aç, pil %85, sıcaklık 21,5 °C…) açıkça gösterir. Şifreli çerçeveler sayılır, asla açılmaz. Yalnızca alım."</string>
     <string name="sstv_subtitle">"Yavaş taramalı TV görüntüleri, ISS 145,800 MHz\'de"</string>
     <string name="sstv_waiting">"Görüntü bekleniyor"</string>
     <string name="sstv_progress">"Satır %1$d / %2$d"</string>
-    <string name="sstv_complete">"Tam görüntü, %1$d / %2$d satır"</string>
-    <string name="sstv_cut">"Görüntü yarıda kaldı, %1$d / %2$d satır"</string>
     <string name="sstv_frequency_line">"%1$s MHz\'de"</string>
     <string name="sstv_receiving">"Görüntü alınıyor"</string>
     <string name="sstv_listening">"Dinleniyor · %1$s dB"</string>
@@ -2792,13 +2766,11 @@
     <string name="sstv_2m">"SSTV 2 m"</string>
     <string name="sstv_how_it_works">"Yavaş taramalı televizyon, durağan bir görüntüyü ses tonları olarak gönderir (1500 Hz siyah, 2300 Hz beyaz, 1200 Hz satır senkronu). Uygulama dar bant FM alır, Doppler taşıyıcıyı nasıl kaydırırsa kaydırsın onu izler ve sesi çözer: VIS başlığı modu belirtir (Robot 36 ve 72, Martin M1 ve M2, Scottie S1, S2 ve DX, ISS\'in kullandığı PD50, PD90, PD120 ve PD180, Wraase SC2-180); başlık yoksa satır ritmi yeterlidir. Göndericinin saatinden kaynaklanan eğiklik ölçülür ve düzeltilir. Görüntüler oturum boyunca tutulur ve PNG olarak kaydedilebilir."</string>
     <string name="zigbee_subtitle">"2,4 GHz\'de ev otomasyonu ve sensörler"</string>
-    <string name="zigbee_line">"%1$d cihaz · %2$d çerçeve"</string>
     <string name="zigbee_listening">"Kanal %1$d (%2$s MHz)"</string>
     <string name="zigbee_networks_tab">"Ağlar"</string>
     <string name="zigbee_none_yet">"Henüz çerçeve duyulmadı"</string>
     <string name="zigbee_none_yet_body">"Zigbee ağları tek bir kanalda durur (çoğu zaman Wi-Fi kanallarının arasındaki 11, 15, 20 veya 25). Hepsini taramak hangisinin kullanıldığını gösterir; sonra onda kalın."</string>
     <string name="zigbee_pan">"PAN %1$s · kanal %2$d"</string>
-    <string name="zigbee_frames_n">"%1$d çerçeve"</string>
     <string name="zigbee_join_open">"katılım açık"</string>
     <string name="zigbee_join_closed">"katılım kapalı"</string>
     <string name="zigbee_coordinator">"Koordinatör"</string>
@@ -2808,7 +2780,6 @@
     <string name="zigbee_channel_note">"11–26 arası kanallar 2405\'ten 2480 MHz\'e 5 MHz arayla dizilir. Sırayla her kanal iki saniye dinlenir."</string>
     <string name="zigbee_how_it_works">"Zigbee, Thread ve diğer IEEE 802.15.4 ağları ampulleri, prizleri, sensörleri ve kumandaları 2,4 GHz\'de 250 kbit/s O-QPSK ile bağlar. Uygulama her seferinde 2 MHz\'lik bir kanalı çözer, her sembolü 32 çiplik desenine eşler ve çerçevenin CRC\'sini denetler; ardından her çerçevenin açıkça söylediğini okur: ağ (PAN ID ve genişletilmiş PAN ID), kısa ve genişletilmiş adresler, çip üreticisi, Zigbee ağ başlığı, işaretler (katılım açık veya kapalı) ve şifresiz çerçevelerde Zigbee kümesi ve profili (On/Off, Sıcaklık, Home Automation…). Şifreli içerik sayılır, asla açılmaz. Yalnızca alım."</string>
     <string name="ant_subtitle">"2457 MHz\'de spor sensörleri"</string>
-    <string name="ant_line">"%1$d mesaj alındı"</string>
     <string name="ant_listening">"2457 MHz dinleniyor"</string>
     <string name="ant_none_yet">"Henüz sensör duyulmadı"</string>
     <string name="ant_none_yet_body">"ANT+ sensörleri kullanımdayken saniyede dört kez yayın yapar: nabız kemerini takın, pedalı veya tekerleği çevirin ve anteni birkaç metre içinde tutun."</string>
@@ -2850,7 +2821,6 @@
     <string name="blespam_kind_line">"Hedef %1$s · 10 sn\'de yeni adres: %2$d / %3$d"</string>
     <string name="blespam_probably_real">"muhtemelen gerçek bir cihaz"</string>
     <string name="blespam_ongoing">"sürüyor"</string>
-    <string name="blespam_peak">"en fazla %1$d adres / 10 sn"</string>
     <string name="blespam_how_it_works">"Bir Flipper Zero veya bir uygulamanın gönderdiği eşleştirme açılır pencere sellerini (AirPods, Fast Pair, Swift Pair, Galaxy) tespit eder, onları gerçek aksesuarlardan ayırır ve menzildeki Flipper Zero\'ları listeler. Yalnızca dinler.
 
 Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme çerçeveleri akışıdır (iPhone\'da “yeni AirPods” penceresi, Android\'de Fast Pair, Windows\'ta Swift Pair, Samsung\'da Galaxy kurulumu), her seferinde yeni bir adresten; bunlardan biri iOS 17\'yi çökertiyordu. Bir Flipper Zero, bir ESP32 veya bir telefon uygulaması bunu yapabilir. Bir açılır pencere çerçevesi görmek saldırı değildir: gerçek AirPods de bir tane gönderir. 6 yeni adres 10 saniye içinde aynı türü taşıdığında (iPhone eylem pencereleri için 3), bir adres birden çok çerçeveyi dolaştığında, 4 yeni adres aynı sinyal seviyesiyle geldiğinde (arkalarında tek bir telsiz) veya iOS 17\'yi çökerten çerçeve duyulduğunda saldırıya dönüşür. Bir Flipper Zero gövde renginin hizmetinden, adından veya adres bloğundan tanınır, ama spam yaparken adresini değiştirir ve artık tanınmaz. İmzalar: Bluetooth-LE-Spam (Simon Dankelmann) ve Wall of Flippers (K3YOMI); tespit fikirleri Melvin Olivet\'ten. Telefonunuzdaki açılır pencereleri durdurmak için: Bluetooth\'u bir süre kapatın veya kaynaktan uzaklaşın (en güçlü sinyal en yakındır)."</string>
@@ -2896,7 +2866,6 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="glasses_ev_company">"Üretici %1$s (%2$s)"</string>
     <string name="glasses_ev_service">"Hizmet %1$s (%2$s)"</string>
     <string name="glasses_ev_name">"Ad “%1$s”"</string>
-    <string name="glasses_nearby_now">"Yakında %1$d kameralı gözlük"</string>
     <string name="glasses_none_now">"Yakında kameralı gözlük yok"</string>
     <string name="glasses_none_body">"Ray-Ban Meta, Oakley Meta, Snap Spectacles ve diğer akıllı gözlükler için Bluetooth dinleniyor."</string>
     <string name="glasses_camera_nearby">"Yakında kamera"</string>
@@ -2934,7 +2903,6 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="wifi_best_not_connected">"Bu bantta bağlı değilsiniz: en sakini %1$s."</string>
     <string name="wifi_best_move">"Modeminizi %1$s olarak ayarlayın: yaklaşık %2$d dB daha az parazit."</string>
     <string name="wifi_best_stay">"Ağınız zaten iyi bir seçimde: %1$s."</string>
-    <string name="wifi_best_current">"Ağınız şu an: %1$s, %2$s (%3$d başka ağ üst üste biniyor)."</string>
     <string name="wifi_best_dfs">"DFS kanalı: modeminiz orada hava radarlarını dinler ve biri çıkarsa kanalı bir süre terk eder."</string>
     <string name="wifi_best_note">"Burada duyulan ağlara göre: Wi-Fi\'yi en çok kullandığınız odalarda da kontrol edin. Modemin “otomatik” kanalı da aynı işi görebilir."</string>
     <string name="rtt_title">"Wi-Fi mesafesi (RTT)"</string>
@@ -2943,13 +2911,11 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="rtt_unsupported">"Wi-Fi RTT kullanılamıyor"</string>
     <string name="rtt_unsupported_body">"Bu telefon Wi-Fi gidiş-dönüş süresi ölçümünü (802.11mc) desteklemiyor. Pixel\'ler ve birçok yeni Samsung, Xiaomi ve OnePlus destekler."</string>
     <string name="rtt_nearest">"%1$s\'e, en yakına"</string>
-    <string name="rtt_responders">"Duyulan %2$d ağdan %1$d erişim noktası RTT\'ye yanıt veriyor"</string>
     <string name="rtt_off">"RTT kapalı"</string>
     <string name="rtt_off_body">"Android mesafeyi yalnızca Wi-Fi ve konum açıkken ölçer. Başlamak için açın."</string>
     <string name="rtt_searching">"Uyumlu erişim noktaları aranıyor"</string>
-    <string name="rtt_measuring">"%1$d erişim noktası ölçülüyor"</string>
     <string name="rtt_none_title">"Henüz uyumlu erişim noktası yok"</string>
-    <string name="rtt_none_body">"Duyulan %1$d ağın hiçbiri gidiş-dönüş ölçümüne yanıt vermiyor. 802.11mc (“FTM”) destekli bir erişim noktası gerekir; birçok mesh sistemi (Google Nest Wifi, bazı Eero, TP-Link Deco, ASUS ZenWiFi) ve yeni Wi-Fi 6/7 modemlerde bulunur. Liste her 30 saniyede yenilenir."</string>
+    <string name="rtt_none_body">"Duyulan %1$s hiçbiri gidiş-dönüş ölçümüne yanıt vermiyor. 802.11mc (“FTM”) destekli bir erişim noktası gerekir; birçok mesh sistemi (Google Nest Wifi, bazı Eero, TP-Link Deco, ASUS ZenWiFi) ve yeni Wi-Fi 6/7 modemlerde bulunur. Liste her 30 saniyede yenilenir."</string>
     <string name="rtt_access_points">"Erişim noktaları"</string>
     <string name="rtt_closer">"yaklaşıyor"</string>
     <string name="rtt_farther">"uzaklaşıyor"</string>
@@ -2962,7 +2928,6 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="drive_running">"Sürüş testi sürüyor"</string>
     <string name="drive_permission">"Sürüş testi konuma (her ölçümü yerleştirmek için) ve telefon erişimine (hücreyi ve sinyalini okumak için) ihtiyaç duyar. Siz dışa aktarmadıkça hiçbir şey telefondan çıkmaz."</string>
     <string name="drive_hero_empty">"Başlatın, sonra araba, yürüyerek veya bisikletle gidin: sinyal ekran kapalıyken de her 15 m\'de kaydedilir."</string>
-    <string name="drive_hero">"%1$d nokta · %2$s · %3$d hücre değişimi"</string>
     <string name="drive_route_quality">"Rota boyunca sinyal"</string>
     <string name="drive_route_network">"Rota boyunca şebeke"</string>
     <string name="drive_worst">"En zayıf nokta: %1$s"</string>
@@ -3110,8 +3075,6 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
         <item quantity="one">"%2$d araç gizlendi: %1$s bunu çalıştıramıyor"</item>
         <item quantity="other">"%2$d araç gizlendi: %1$s bunları çalıştıramıyor"</item>
     </plurals>
-    <string name="drive_notification">"%1$s km · %2$d nokta"</string>
-    <string name="rtt_success">"%1$d/%2$d ölçüm"</string>
     <string name="meshtastic_band_433">"433 MHz (AB)"</string>
     <string name="meshtastic_band_868">"868 MHz (AB)"</string>
     <string name="sig_name_nr3500">"5G 3,5 GHz"</string>
@@ -3131,7 +3094,6 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="cen_results">"Sonuçlar"</string>
     <string name="cen_progress">"Test %1$d / %2$d"</string>
     <string name="cen_blocked_of">"%1$d içinden engelli"</string>
-    <string name="cen_summary">"%1$d erişilebilir · %2$d engelli · %3$d anormallik"</string>
     <string name="cen_where">"Genel IP %1$s · %2$s"</string>
     <string name="cen_empty_title">"Henüz test yok"</string>
     <string name="cen_empty_body">"Testleri Ayarlar\'dan seçip başlatın: her site birkaç saniye sürer."</string>
@@ -3168,7 +3130,6 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="cen_custom">"Site ekle"</string>
     <string name="cen_ooni">"OONI test listesi"</string>
     <string name="cen_ooni_load">"%1$s için listeyi yükle"</string>
-    <string name="cen_ooni_loaded">"OONI\'den %1$d site"</string>
     <string name="cen_ooni_failed">"OONI listesi yüklenemedi"</string>
     <string name="cen_country">"Ülke (iki harf)"</string>
     <string name="cen_how">"OONI Probe gibi bu araç, telefonunuzdan ve mevcut ağ üzerinden web sitelerinin, mesajlaşma uygulamalarının ve sansürü aşma yollarının engellenip engellenmediğini denetler. Her site ağın DNS\'i ile ve ağın okuyamadığı ya da değiştiremediği şifreli DNS (DoH) ile çözümlenir, ardından TCP ve TLS ile bağlanılır. Sonuç engelin nerede olduğunu gösterir: DNS (yanıt yok ya da sahte adres), IP adresi, siteyi adlandıran TLS el sıkışması (aynı el sıkışmanın başka bir adla geçmesiyle doğrulanan SNI filtreleme) ya da araya girme (telefonun güvenmediği bir sertifika). Mesajlaşma uygulamaları ile Tor, köprüleri, Snowflake, şifreli DNS ve VPN\'ler kendi sunucularında test edilir. Her yerde kapalı olan bir site IP engeline benzer. OONI\'ye hiçbir şey gönderilmez ve sonuçlar telefonda kalır."</string>
@@ -3199,7 +3160,6 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="a11y_history">"Geçmiş"</string>
     <string name="a11y_clear">"Temizle"</string>
     <string name="search_tools">"Araç ara"</string>
-    <string name="search_tools_hint">"Bir aracın adının, işlevinin veya radyosunun bir kısmını yazın: %1$d araç."</string>
     <string name="search_no_tool">"“%1$s” ile eşleşen araç yok."</string>
     <string name="sdr_tuner_unsupported">"Bu RTL-SDR çubuğunda %1$s alıcı var, henüz desteklenmiyor (yalnızca R820T, R820T2 ve R828D)"</string>
     <string name="spectrum_snapshot">"Spektrum görüntüsü"</string>
@@ -3263,7 +3223,7 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="advice_adsb_title">"2 dakikadır uçak yok"</string>
     <string name="advice_adsb_body">"ADS-B, gökyüzünü açıkça gören 1090 MHz bir anten ister (6,9 cm elemanlar), tercihen dışarıda ya da pencerede. Kazancı da kontrol edin."</string>
     <string name="advice_channel_title">"Wi-Fi kanalınız kalabalık"</string>
-    <string name="advice_channel_body">"Ağınız %1$s üzerinde, %2$d başka ağla birlikte; %3$s %4$s. Daha hızlı ve kararlı bir bağlantı için modeminizi oraya alın."</string>
+    <string name="advice_channel_body">"Ağınız %1$s üzerinde, %2$s birlikte; %3$s %4$s. Daha hızlı ve kararlı bir bağlantı için modeminizi oraya alın."</string>
     <string name="advice_dns_slow_title">"DNS\'iniz yavaş"</string>
     <string name="advice_dns_slow_body">"Bağlantınızın DNS sunucusu %1$s ms\'de yanıt veriyor, %2$s %3$s ms\'de. Android ayarlarında özel DNS olarak seçin: siteler daha hızlı açılır."</string>
     <string name="advice_dns_down_title">"DNS\'iniz yanıt vermiyor"</string>
@@ -3345,7 +3305,6 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="sensors_none_body">"Sensörler ölçümlerini birkaç saniyede bir gönderir. Telefonu birkaç metre yakına getirin."</string>
     <string name="sensors_subtitle">"Ölçümlerini yayınlayan termometreler ve hava sensörleri, bağlanmadan okunur."</string>
     <string name="sensors_title">"BLE sensörleri"</string>
-    <string name="skimmer_checked">"Çevrenizdeki %1$d Bluetooth cihazı kontrol edildi"</string>
     <string name="skimmer_entry">"Akaryakıt pompalarına ve ATM\'lere gizlenmiş Bluetooth modülleri"</string>
     <string name="skimmer_high_chip">"Yakında muhtemel kopyalama modülü"</string>
     <string name="skimmer_info">"Kart kopyalayıcılar çalınan kart verilerini fabrika adlarını koruyan ucuz Bluetooth seri modülleriyle (HC-05, HC-06, RN-42…) gönderir. Bu modüller hobi ve endüstri cihazlarında da bulunur: sizi asıl endişelendirmesi gereken, bir pompanın veya ATM\'nin yanındaki modüldür. Şüphe durumunda başka yerde ödeyin ve personele haber verin."</string>
@@ -3457,7 +3416,6 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="lan_target_title">"Taranacak ağ"</string>
     <string name="lan_target_help">"İkinci bir yönlendiricinin arkasında (çift NAT) diğer ağın cihazlarına buradan yine ulaşılabilir: adresini ve önekini yazın."</string>
     <string name="lan_target_hint">"Adres/önek, ör. 192.168.0.0/24"</string>
-    <string name="lan_target_count">"Taranacak adres: %1$d"</string>
     <string name="lan_target_err_invalid">"192.168.0.0/24 gibi bir adres ve önek yazın"</string>
     <string name="lan_target_err_large">"Çok büyük: en fazla /%1$d (4.094 adres)"</string>
     <string name="lan_target_err_private">"Yalnızca özel ağlar: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x veya 169.254.x"</string>
@@ -3478,4 +3436,257 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="label_source">"Kaynak"</string>
     <string name="label_flags">"Bayraklar"</string>
     <string name="label_observations">"Gözlemler"</string>
+    <string name="internet">"İnternet"</string>
+    <plurals name="p_trackers_around">
+        <item quantity="one">"Çevrede %1$d takip cihazı"</item>
+        <item quantity="other">"Çevrede %1$d takip cihazı"</item>
+    </plurals>
+    <plurals name="p_trackers_following">
+        <item quantity="one">"%1$d sizi izliyor"</item>
+        <item quantity="other">"%1$d sizi izliyor"</item>
+    </plurals>
+    <plurals name="p_fake_cell_signs">
+        <item quantity="one">"%1$d işaret fark edildi"</item>
+        <item quantity="other">"%1$d işaret fark edildi"</item>
+    </plurals>
+    <plurals name="p_neighbours">
+        <item quantity="one">"%1$d komşu"</item>
+        <item quantity="other">"%1$d komşu"</item>
+    </plurals>
+    <plurals name="p_tpms_heard">
+        <item quantity="one">"%1$s MHz · %2$d paket alındı"</item>
+        <item quantity="other">"%1$s MHz · %2$d paket alındı"</item>
+    </plurals>
+    <plurals name="p_ism_readings">
+        <item quantity="one">"%1$d ölçüm"</item>
+        <item quantity="other">"%1$d ölçüm"</item>
+    </plurals>
+    <plurals name="p_ism_unknown">
+        <item quantity="one">"%1$d bilinmeyen patlama"</item>
+        <item quantity="other">"%1$d bilinmeyen patlama"</item>
+    </plurals>
+    <plurals name="p_flarm_private">
+        <item quantity="one">"%1$d istek üzerine izlenmiyor"</item>
+        <item quantity="other">"%1$d istek üzerine izlenmiyor"</item>
+    </plurals>
+    <plurals name="p_flarm_undecoded">
+        <item quantity="one">"%1$d çözülemedi"</item>
+        <item quantity="other">"%1$d çözülemedi"</item>
+    </plurals>
+    <plurals name="p_wmbus_telegrams">
+        <item quantity="one">"%1$d telgraf"</item>
+        <item quantity="other">"%1$d telgraf"</item>
+    </plurals>
+    <plurals name="p_wmbus_encrypted">
+        <item quantity="one">"%1$d şifreli"</item>
+        <item quantity="other">"%1$d şifreli"</item>
+    </plurals>
+    <plurals name="p_dsc_heard">
+        <item quantity="one">"Kanal 70 · 156,525 MHz · %1$d tehlike"</item>
+        <item quantity="other">"Kanal 70 · 156,525 MHz · %1$d tehlike"</item>
+    </plurals>
+    <plurals name="p_vdl2_aircraft">
+        <item quantity="one">"%1$d hava aracı"</item>
+        <item quantity="other">"%1$d hava aracı"</item>
+    </plurals>
+    <plurals name="p_vdl2_stations">
+        <item quantity="one">"%1$d yer istasyonu"</item>
+        <item quantity="other">"%1$d yer istasyonu"</item>
+    </plurals>
+    <plurals name="p_dect_heard">
+        <item quantity="one">"Taşıyıcı %1$d · %2$s MHz · %3$d el cihazı patlaması"</item>
+        <item quantity="other">"Taşıyıcı %1$d · %2$s MHz · %3$d el cihazı patlaması"</item>
+    </plurals>
+    <plurals name="p_pmr_channels">
+        <item quantity="one">"%1$d kanal duyuldu"</item>
+        <item quantity="other">"%1$d kanal duyuldu"</item>
+    </plurals>
+    <plurals name="p_pmr_calls">
+        <item quantity="one">"%1$d sayısal çağrı"</item>
+        <item quantity="other">"%1$d sayısal çağrı"</item>
+    </plurals>
+    <plurals name="p_lpwan_bad">
+        <item quantity="one">"%1$d bozuk çerçeve"</item>
+        <item quantity="other">"%1$d bozuk çerçeve"</item>
+    </plurals>
+    <plurals name="p_nfc_bytes">
+        <item quantity="one">"%1$d bayt"</item>
+        <item quantity="other">"%1$d bayt"</item>
+    </plurals>
+    <plurals name="p_nfc_size_needed">
+        <item quantity="one">"Etikette %1$d bayt gerekir."</item>
+        <item quantity="other">"Etikette %1$d bayt gerekir."</item>
+    </plurals>
+    <plurals name="p_nfc_copy_step2_text">
+        <item quantity="one">"Şimdi yaklaştırılan her etikete %1$d bayt yazılır."</item>
+        <item quantity="other">"Şimdi yaklaştırılan her etikete %1$d bayt yazılır."</item>
+    </plurals>
+    <plurals name="p_nfc_dump_sectors">
+        <item quantity="one">"%2$d sektörden %1$d tanesi herkese açık bir anahtarla açıldı"</item>
+        <item quantity="other">"%2$d sektörden %1$d tanesi herkese açık bir anahtarla açıldı"</item>
+    </plurals>
+    <plurals name="p_n_packets">
+        <item quantity="one">"%1$d paket"</item>
+        <item quantity="other">"%1$d paket"</item>
+    </plurals>
+    <plurals name="p_mesh_readable">
+        <item quantity="one">"%1$d okunabilir"</item>
+        <item quantity="other">"%1$d okunabilir"</item>
+    </plurals>
+    <plurals name="p_mesh_bad_crc">
+        <item quantity="one">"Hatalı alınan %1$d çerçeve (çok zayıf veya üst üste binmiş) yok sayıldı."</item>
+        <item quantity="other">"Hatalı alınan %1$d çerçeve (çok zayıf veya üst üste binmiş) yok sayıldı."</item>
+    </plurals>
+    <plurals name="p_mesh_copies">
+        <item quantity="one">"%1$d kez duyuldu"</item>
+        <item quantity="other">"%1$d kez duyuldu"</item>
+    </plurals>
+    <plurals name="p_lora_aprs_positions">
+        <item quantity="one">"%1$d konumlu"</item>
+        <item quantity="other">"%1$d konumlu"</item>
+    </plurals>
+    <plurals name="p_sarsat_bursts">
+        <item quantity="one">"%1$d patlama duyuldu"</item>
+        <item quantity="other">"%1$d patlama duyuldu"</item>
+    </plurals>
+    <plurals name="p_sarsat_selftests">
+        <item quantity="one">"%1$d öz test"</item>
+        <item quantity="other">"%1$d öz test"</item>
+    </plurals>
+    <plurals name="p_sarsat_failed">
+        <item quantity="one">"İşarete benzeyen %1$d patlama çözülemedi (çok zayıf veya ikinci nesil işaret)."</item>
+        <item quantity="other">"İşarete benzeyen %1$d patlama çözülemedi (çok zayıf veya ikinci nesil işaret)."</item>
+    </plurals>
+    <plurals name="p_sarsat_corrected">
+        <item quantity="one">"%1$d bit onarıldı"</item>
+        <item quantity="other">"%1$d bit onarıldı"</item>
+    </plurals>
+    <plurals name="p_zwave_nodes">
+        <item quantity="one">"%1$d düğüm"</item>
+        <item quantity="other">"%1$d düğüm"</item>
+    </plurals>
+    <plurals name="p_n_frames">
+        <item quantity="one">"%1$d çerçeve"</item>
+        <item quantity="other">"%1$d çerçeve"</item>
+    </plurals>
+    <plurals name="p_zwave_sent">
+        <item quantity="one">"%1$d gönderildi"</item>
+        <item quantity="other">"%1$d gönderildi"</item>
+    </plurals>
+    <plurals name="p_zwave_received">
+        <item quantity="one">"%1$d alındı"</item>
+        <item quantity="other">"%1$d alındı"</item>
+    </plurals>
+    <plurals name="p_zwave_encrypted">
+        <item quantity="one">"%1$d şifreli"</item>
+        <item quantity="other">"%1$d şifreli"</item>
+    </plurals>
+    <plurals name="p_sstv_complete">
+        <item quantity="one">"Tam görüntü, %1$d / %2$d satır"</item>
+        <item quantity="other">"Tam görüntü, %1$d / %2$d satır"</item>
+    </plurals>
+    <plurals name="p_sstv_cut">
+        <item quantity="one">"Görüntü yarıda kaldı, %1$d / %2$d satır"</item>
+        <item quantity="other">"Görüntü yarıda kaldı, %1$d / %2$d satır"</item>
+    </plurals>
+    <plurals name="p_n_devices">
+        <item quantity="one">"%1$d cihaz"</item>
+        <item quantity="other">"%1$d cihaz"</item>
+    </plurals>
+    <plurals name="p_ant_line">
+        <item quantity="one">"%1$d mesaj alındı"</item>
+        <item quantity="other">"%1$d mesaj alındı"</item>
+    </plurals>
+    <plurals name="p_new_wifi">
+        <item quantity="one">"Yeni: %1$d Wi-Fi"</item>
+        <item quantity="other">"Yeni: %1$d Wi-Fi"</item>
+    </plurals>
+    <plurals name="p_new_bt">
+        <item quantity="one">"%1$d Bluetooth"</item>
+        <item quantity="other">"%1$d Bluetooth"</item>
+    </plurals>
+    <plurals name="p_wifi_networks">
+        <item quantity="one">"%1$d Wi-Fi ağı"</item>
+        <item quantity="other">"%1$d Wi-Fi ağı"</item>
+    </plurals>
+    <plurals name="p_bt_devices">
+        <item quantity="one">"%1$d Bluetooth cihazı"</item>
+        <item quantity="other">"%1$d Bluetooth cihazı"</item>
+    </plurals>
+    <plurals name="p_blespam_peak">
+        <item quantity="one">"en fazla %1$d adres / 10 sn"</item>
+        <item quantity="other">"en fazla %1$d adres / 10 sn"</item>
+    </plurals>
+    <plurals name="p_glasses_nearby">
+        <item quantity="one">"Yakında %1$d kameralı gözlük"</item>
+        <item quantity="other">"Yakında %1$d kameralı gözlük"</item>
+    </plurals>
+    <plurals name="p_wifi_best_current">
+        <item quantity="one">"Ağınız şu an: %1$s, %2$s (%3$d başka ağ üst üste biniyor)."</item>
+        <item quantity="other">"Ağınız şu an: %1$s, %2$s (%3$d başka ağ üst üste biniyor)."</item>
+    </plurals>
+    <plurals name="p_rtt_responders">
+        <item quantity="one">"Duyulan %2$d ağdan %1$d erişim noktası RTT\'ye yanıt veriyor"</item>
+        <item quantity="other">"Duyulan %2$d ağdan %1$d erişim noktası RTT\'ye yanıt veriyor"</item>
+    </plurals>
+    <plurals name="p_rtt_measuring">
+        <item quantity="one">"%1$d erişim noktası ölçülüyor"</item>
+        <item quantity="other">"%1$d erişim noktası ölçülüyor"</item>
+    </plurals>
+    <plurals name="p_rtt_success">
+        <item quantity="one">"%1$d/%2$d ölçüm"</item>
+        <item quantity="other">"%1$d/%2$d ölçüm"</item>
+    </plurals>
+    <plurals name="p_drive_notification">
+        <item quantity="one">"%1$s km · %2$d nokta"</item>
+        <item quantity="other">"%1$s km · %2$d nokta"</item>
+    </plurals>
+    <plurals name="p_points">
+        <item quantity="one">"%1$d nokta"</item>
+        <item quantity="other">"%1$d nokta"</item>
+    </plurals>
+    <plurals name="p_n_cell_changes">
+        <item quantity="one">"%1$d hücre değişimi"</item>
+        <item quantity="other">"%1$d hücre değişimi"</item>
+    </plurals>
+    <plurals name="p_cen_accessible">
+        <item quantity="one">"%1$d erişilebilir"</item>
+        <item quantity="other">"%1$d erişilebilir"</item>
+    </plurals>
+    <plurals name="p_cen_blocked">
+        <item quantity="one">"%1$d engelli"</item>
+        <item quantity="other">"%1$d engelli"</item>
+    </plurals>
+    <plurals name="p_cen_anomalies">
+        <item quantity="one">"%1$d anormallik"</item>
+        <item quantity="other">"%1$d anormallik"</item>
+    </plurals>
+    <plurals name="p_cen_ooni_loaded">
+        <item quantity="one">"OONI\'den %1$d site"</item>
+        <item quantity="other">"OONI\'den %1$d site"</item>
+    </plurals>
+    <plurals name="p_search_tools_hint">
+        <item quantity="one">"Bir aracın adının, işlevinin veya radyosunun bir kısmını yazın: %1$d araç."</item>
+        <item quantity="other">"Bir aracın adının, işlevinin veya radyosunun bir kısmını yazın: %1$d araç."</item>
+    </plurals>
+    <plurals name="p_skimmer_checked">
+        <item quantity="one">"Çevrenizdeki %1$d Bluetooth cihazı kontrol edildi"</item>
+        <item quantity="other">"Çevrenizdeki %1$d Bluetooth cihazı kontrol edildi"</item>
+    </plurals>
+    <plurals name="p_lan_target_count">
+        <item quantity="one">"Taranacak adres: %1$d"</item>
+        <item quantity="other">"Taranacak adres: %1$d"</item>
+    </plurals>
+    <plurals name="p_networks_heard">
+        <item quantity="one">"%1$d ağın"</item>
+        <item quantity="other">"%1$d ağın"</item>
+    </plurals>
+    <plurals name="p_ism_models">
+        <item quantity="one">"%1$d cihaz ailesini"</item>
+        <item quantity="other">"%1$d cihaz ailesini"</item>
+    </plurals>
+    <plurals name="p_other_networks">
+        <item quantity="one">"%1$d başka ağla"</item>
+        <item quantity="other">"%1$d başka ağla"</item>
+    </plurals>
 </resources>

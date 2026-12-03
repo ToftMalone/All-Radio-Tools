@@ -169,7 +169,7 @@ fun MeshScreen(vm: MainViewModel, c: MeshController, fileName: String, emptyIcon
                 Text(P(R.plurals.p_mesh_nodes, s.nodes.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
             }
             Text(
-                P(R.plurals.p_mesh_messages, s.messages.size, s.messages.size) + " · " + S(R.string.mesh_packets_line, s.total, s.readable),
+                P(R.plurals.p_mesh_messages, s.messages.size, s.messages.size) + " · " + P(R.plurals.p_n_packets, s.total, s.total) + " · " + P(R.plurals.p_mesh_readable, s.readable, s.readable),
                 style = rf(14, 20, tnum = true),
             )
             Row(Modifier.padding(top = 12.dp)) {
@@ -237,7 +237,7 @@ fun MeshScreen(vm: MainViewModel, c: MeshController, fileName: String, emptyIcon
             SectionCard {
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(info + (if (s.badCrc > 0) "\n\n" + S(R.string.mesh_bad_crc, s.badCrc) else ""), style = rf(13, 18), color = cs.onSurfaceVariant)
+                    Text(info + (if (s.badCrc > 0) "\n\n" + P(R.plurals.p_mesh_bad_crc, s.badCrc, s.badCrc) else ""), style = rf(13, 18), color = cs.onSurfaceVariant)
                 }
             }
         }
@@ -316,7 +316,7 @@ private fun MessageRow(m: MeshMessage, now: Long) {
         }
         Text(m.text, style = rf(15, 21))
         Text(
-            listOfNotNull(m.channel, m.snrDb?.let { "SNR " + snr(it) }, hopsText(m.hops), if (m.copies > 1) S(R.string.mesh_copies, m.copies) else null).joinToString(" · "),
+            listOfNotNull(m.channel, m.snrDb?.let { "SNR " + snr(it) }, hopsText(m.hops), if (m.copies > 1) P(R.plurals.p_mesh_copies, m.copies, m.copies) else null).joinToString(" · "),
             style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
         )
     }

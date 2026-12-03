@@ -135,7 +135,7 @@ fun SarsatTool(vm: MainViewModel) {
                 com.allnetworktools.ui.components.RollingText("${c.beacons.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
                 Text(P(R.plurals.p_sarsat_beacons, c.beacons.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
             }
-            Text(S(R.string.sarsat_line, c.bursts, c.beacons.count { it.beacon.selfTest }), style = rf(14, 20, tnum = true))
+            Text(c.beacons.count { it.beacon.selfTest }.let { t -> P(R.plurals.p_sarsat_bursts, c.bursts, c.bursts) + " · " + P(R.plurals.p_sarsat_selftests, t, t) }, style = rf(14, 20, tnum = true))
             Row(Modifier.padding(top = 12.dp)) {
                 when {
                     c.error != null -> HeroChip(c.error!!, AntTheme.net.poor)
@@ -173,7 +173,7 @@ fun SarsatTool(vm: MainViewModel) {
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
                     Text(
-                        S(R.string.sarsat_how_it_works) + (if (c.failed > 0) "\n\n" + S(R.string.sarsat_failed, c.failed) else ""),
+                        S(R.string.sarsat_how_it_works) + (if (c.failed > 0) "\n\n" + P(R.plurals.p_sarsat_failed, c.failed, c.failed) else ""),
                         style = rf(13, 18), color = cs.onSurfaceVariant,
                     )
                 }
@@ -209,7 +209,7 @@ private fun BeaconRow(s: SarsatBeacon, now: Long, selected: Boolean, onClick: ()
                 style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
             )
             if (selected) {
-                Text(b.protoName + (if (b.corrected > 0) " · " + S(R.string.sarsat_corrected, b.corrected) else ""), Modifier.padding(top = 4.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
+                Text(b.protoName + (if (b.corrected > 0) " · " + P(R.plurals.p_sarsat_corrected, b.corrected, b.corrected) else ""), Modifier.padding(top = 4.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
                 Text(b.rawHex, style = rf(11, 15, tnum = true), color = cs.onSurfaceVariant)
                 if (b.lat != null && b.lon != null) Text(
                     S(R.string.sarsat_open_map), Modifier.padding(top = 6.dp).clickable { onMap(b.lat, b.lon) }, style = rf(13, 18, 600), color = acc.accent,

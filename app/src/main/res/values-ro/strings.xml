@@ -1897,8 +1897,6 @@
     <string name="constellations">"Constelații"</string>
     <string name="identification">"Identificare"</string>
     <string name="good">"Bun"</string>
-    <string name="diagnostics">"Diagnosticare"</string>
-    <string name="expert">"Expert"</string>
     <string name="drones">"Drone"</string>
     <string name="ping_download_upload">"Ping, descărcare, încărcare"</string>
     <plurals name="p_permissions">
@@ -2170,14 +2168,12 @@
     <string name="tracker_guard_on">"Supraveghează cu aplicația închisă: alertă dacă te urmărește un tracker"</string>
     <string name="tracker_guard_off">"Oprită: doar cât timp acest ecran este deschis"</string>
     <string name="tracker_guard_running">"Paza anti-tracker activă"</string>
-    <string name="tracker_guard_count">"%1$d trackere în jur · %2$d te urmăresc"</string>
     <string name="tracker_alerts">"Alerte trackere"</string>
     <string name="tracker_following_title">"Poate te urmărește un tracker"</string>
     <string name="tracker_following_text">"%1$s, cu tine de %2$d min"</string>
     <string name="fake_cell_detector">"Detector de antene false"</string>
     <string name="fake_cell_subtitle">"IMSI catchers: 2G forțat, celule ciudate"</string>
     <string name="fake_cell_watch_running">"Supravegherea antenelor activă"</string>
-    <string name="fake_cell_anomalies_n">"%1$d semne observate"</string>
     <string name="fake_cell_alerts">"Alerte antene false"</string>
     <string name="suspicious_cell">"Celulă suspectă"</string>
     <string name="cell_watch">"Supravegherea rețelei"</string>
@@ -2189,7 +2185,6 @@
     <string name="nothing_suspicious">"Nimic suspect"</string>
     <string name="permissions_needed">"Permisiuni necesare"</string>
     <string name="cell_watch_permission_body">"Citirea celulelor necesită localizarea precisă și accesul la starea telefonului."</string>
-    <string name="neighbours_n">"%1$d vecine"</string>
     <string name="cell_watch_empty_body">"Fiecare schimbare de celulă este verificată. Semnele unei antene false apar aici."</string>
     <string name="cell_watch_how_it_works">"O antenă falsă (IMSI catcher) se dă drept antena unui operator pentru a identifica telefoanele din jur, uneori pentru a le asculta. Adesea forțează telefoanele să treacă în 2G, a cărui criptare e slabă. Acest instrument supraveghează celulele folosite de telefon și notează semnele vizibile: 2G forțat, cod de rețea de test, celulă al cărei cod de zonă se schimbă, celulă fără vecine, celulă nouă neobișnuit de puternică sau nicio antenă a operatorului în apropiere conform ANFR. Android nu arată dacă un apel este criptat: sunt doar indicii, 2G la țară sau o antenă nouă pot declanșa unele."</string>
     <string name="anomaly_test_network">"Rețea de test"</string>
@@ -2234,7 +2229,6 @@
     <string name="max_service_info">"Dimensiunea informațiilor serviciului"</string>
     <string name="instant_communication">"Mod de comunicare instantanee"</string>
     <string name="wi_fi_aware_how_it_works">"Wi-Fi Aware (Neighbor Awareness Networking) permite telefoanelor să se găsească și să comunice direct, fără router sau internet. Android găsește doar serviciile al căror nume îl cunoaște, așa că acest instrument găsește celelalte telefoane care îl au deschis. Cu Wi-Fi RTT pe ambele, distanța dintre ele este măsurată cu o precizie de aproximativ un metru. Butonul de salut trimite un salut pentru a testa legătura în ambele sensuri."</string>
-    <string name="tpms_heard">"%1$s MHz · %2$d pachete primite"</string>
     <string name="tpms_listening">"Ascultă senzorii de anvelope"</string>
     <string name="americas_asia">"America, Asia"</string>
     <string name="tpms_none_yet">"Încă niciun senzor"</string>
@@ -2268,14 +2262,13 @@
     <string name="squawk_emergency">"Urgență"</string>
     <string name="mode_ac_info">" Mod A/C: vechile răspunsuri radar ale transponderelor, cu sau fără ADS-B, poartă fie un squawk, fie o altitudine, fără să spună care; un cod e asociat unui avion când doar unul zboară la acea altitudine. 7500, 7600 și 7700 apar cu roșu."</string>
     <string name="horus_info">" Baloanele amatoare Horus (Horus Binary v1 și v2, de obicei între 434,2 și 434,9 MHz) sunt decodate și ele, când frecvența e la mai puțin de 4 kHz de a lor."</string>
-    <string name="ism_heard">"%1$s · %2$d citiri · %3$d rafale necunoscute"</string>
     <string name="ism_listening">"Ascultă senzorii"</string>
     <string name="ism_none_yet_body">"Stațiile meteo și termometrele emit la 30 de secunde până la câteva minute. Majoritatea folosesc 433,92 MHz în Europa; stațiile Bresser, LaCrosse și Fine Offset folosesc des 868,3 MHz."</string>
-    <string name="ism_how_it_works">"Multe dispozitive mici își transmit citirile în benzile ISM fără criptare: stații meteo, termometre, monitoare de energie, contoare, senzori de ușă și mișcare, telecomenzi cu cod fix. Aplicația decodează %1$d familii de dispozitive cu formatele documentate de rtl_433, așa cum le portează OnAir, și afișează o citire doar dacă trece CRC-ul, suma de control sau repetiția. Rafalele nerecunoscute sunt numărate. Doar recepție."</string>
+    <string name="ism_how_it_works">"Multe dispozitive mici își transmit citirile în benzile ISM fără criptare: stații meteo, termometre, monitoare de energie, contoare, senzori de ușă și mișcare, telecomenzi cu cod fix. Aplicația decodează %1$s cu formatele documentate de rtl_433, așa cum le portează OnAir, și afișează o citire doar dacă trece CRC-ul, suma de control sau repetiția. Rafalele nerecunoscute sunt numărate. Doar recepție."</string>
     <string name="ism_channel">"Canal %1$s"</string>
     <string name="ism_subtitle">"Stații meteo, contoare, senzori"</string>
     <string name="flarm_subtitle">"Planoare și aviație ușoară"</string>
-    <string name="flarm_heard">"868,2 / 868,4 MHz · %1$d neurmărite la cerere · %2$d nedecodate"</string>
+    <string name="flarm_heard">"868,2 / 868,4 MHz · %1$s · %2$s"</string>
     <string name="flarm_listening">"Ascultă ambele canale"</string>
     <string name="flarm_none_yet">"Încă nicio aeronavă"</string>
     <string name="flarm_none_yet_body">"Fiecare FLARM emite cam o dată pe secundă, dar doar pe câteva zeci de kilometri și mai ales în zilele de zbor, lângă aerodromurile de zbor fără motor. O antenă afară sau sus ajută mult."</string>
@@ -2284,7 +2277,7 @@
     <string name="flarm_no_position">"Activați locația pentru a vedea unde sunt aeronavele: FLARM trimite poziții trunchiate, aplicația le completează în jurul telefonului."</string>
     <string name="flarm_on_ground">"la sol"</string>
     <string name="wmbus_subtitle">"Contoare de apă, căldură și gaz"</string>
-    <string name="wmbus_heard">"868,95 MHz · %1$d telegrame · %2$d criptate"</string>
+    <string name="wmbus_heard">"868,95 MHz · %1$s · %2$s"</string>
     <string name="wmbus_listening">"Ascultă contoarele"</string>
     <string name="wmbus_none_yet">"Încă niciun contor"</string>
     <string name="wmbus_none_yet_body">"Contoarele radio emit la 8 secunde până la câteva minute, adesea slab și din subsoluri. Încercați lângă camera contoarelor sau pe o casă a scării; și repartitoarele de costuri de pe calorifere emit."</string>
@@ -2298,7 +2291,6 @@
         <item quantity="other">"de contoare"</item>
     </plurals>
     <string name="dsc_subtitle">"Apeluri ale navelor pe canalul 70"</string>
-    <string name="dsc_heard">"Canal 70 · 156,525 MHz · %1$d pericol"</string>
     <string name="dsc_listening">"Ascultă canalul 70"</string>
     <string name="dsc_none_yet">"Încă niciun apel"</string>
     <string name="dsc_none_yet_body">"Canalul 70 tace aproape mereu: un apel durează o jumătate de secundă. Lângă un port sau o stație de coastă, așteptați câteva apeluri pe oră (teste, apeluri de rutină, cereri de poziție); alertele de pericol sunt rare. Vederea spre mare ajută."</string>
@@ -2316,7 +2308,7 @@
         <item quantity="other">"de apeluri"</item>
     </plurals>
     <string name="vdl2_subtitle">"Legătura de date a avioanelor, 136,7–137 MHz"</string>
-    <string name="vdl2_heard">"%1$d aeronave · %2$d stații de sol · 136,725–136,975 MHz"</string>
+    <string name="vdl2_heard">"%1$s · %2$s · 136,725–136,975 MHz"</string>
     <string name="vdl2_listening">"Ascultă cele 6 canale"</string>
     <string name="vdl2_none_yet">"Încă niciun mesaj"</string>
     <string name="vdl2_none_yet_body">"Avioanele în zbor se aud până la 200 km sau mai mult, stațiile de sol doar lângă un aeroport. Rafalele sunt scurte și dese: de obicei ajung câteva minute cu o antenă afară."</string>
@@ -2325,7 +2317,6 @@
     <string name="vdl2_airports">"aeroporturi %1$s"</string>
     <string name="vdl2_destination">"destinație %1$s"</string>
     <string name="dect_subtitle">"Baze de telefoane fără fir"</string>
-    <string name="dect_heard">"Purtătoare %1$d · %2$s MHz · %3$d rafale de receptoare"</string>
     <string name="dect_scanning">"Scanare a purtătoarelor"</string>
     <string name="dect_none_yet">"Încă nicio bază"</string>
     <string name="dect_none_yet_body">"Fiecare bază DECT își trimite identitatea chiar și fără apel în curs, așa că telefoanele vecinilor apar într-o scanare completă (circa 10–40 s). Pereții atenuează mult 1,9 GHz: încercați lângă o fereastră. Unele baze în modul eco tac fără apel."</string>
@@ -2343,7 +2334,7 @@
     </plurals>
     <string name="pmr_subtitle">"Stații portabile: FM, DMR, dPMR"</string>
     <string name="pmr_active">"canale active"</string>
-    <string name="pmr_heard">"%1$d canale auzite · %2$d apeluri digitale · 446,0–446,2 MHz"</string>
+    <string name="pmr_heard">"%1$s · %2$s · 446,0–446,2 MHz"</string>
     <string name="pmr_listening">"Monitorizare pe cele 16 canale"</string>
     <string name="pmr_listening_to">"Ascultă canalul %1$d"</string>
     <string name="pmr_tap_to_listen">"Atingeți un canal pentru a-l asculta: FM sau voce DMR / dPMR decodată"</string>
@@ -2355,7 +2346,7 @@
     <string name="pmr_emergency">"urgență"</string>
     <string name="pmr_encrypted">"criptat"</string>
     <string name="lpwan_subtitle">"Obiecte conectate pe 868 MHz"</string>
-    <string name="lpwan_heard">"%1$d LoRa · %2$d Sigfox · %3$d cadre deteriorate"</string>
+    <string name="lpwan_heard">"%1$d LoRa · %2$d Sigfox · %3$s"</string>
     <string name="lpwan_listening">"Ascultă 868,1–868,5 MHz"</string>
     <string name="lpwan_none_yet">"Încă niciun dispozitiv"</string>
     <string name="lpwan_none_yet_body">"Senzorii emit adesea o dată la 10 minute până la câteva ore, deci lăsați să ruleze. În oraș sunt frecvenți senzori de parcare, contoare și trackere; o antenă afară ajută mult."</string>
@@ -2417,7 +2408,6 @@
     <string name="nfc_writable">"Inscriptibilă"</string>
     <string name="nfc_locked">"Blocată"</string>
     <string name="nfc_blank">"Goală, gata de scriere"</string>
-    <string name="nfc_bytes">"%1$d octeți"</string>
     <string name="nfc_memory_total">"Memorie"</string>
     <string name="nfc_memory_free">"Pentru conținut"</string>
     <string name="nfc_content">"Conținut"</string>
@@ -2455,7 +2445,6 @@
     <string name="nfc_f_package">"Pachetul aplicației (com.example.app)"</string>
     <string name="nfc_help_wifi">"Telefoanele Android care ating această etichetă propun conectarea la rețea. Minimum 8 caractere pentru WPA."</string>
     <string name="nfc_help_app">"Deschide aplicația sau pagina ei din Play Store dacă nu este instalată."</string>
-    <string name="nfc_size_needed">"Sunt necesari %1$d octeți pe etichetă."</string>
     <string name="nfc_fill_fields">"Completează câmpurile pentru a pregăti conținutul."</string>
     <string name="nfc_ready_to_write">"Gata de scriere"</string>
     <string name="nfc_change_content">"Schimbă conținutul"</string>
@@ -2468,7 +2457,6 @@
     <string name="nfc_copy_note">"Se copiază doar conținutul NDEF (link, text, Wi-Fi…): nici identificatorul, nici memoria protejată."</string>
     <string name="nfc_copy_source">"De copiat: %1$s"</string>
     <string name="nfc_copy_step2">"2. Apropie eticheta goală"</string>
-    <string name="nfc_copy_step2_text">"Se scriu %1$d octeți pe fiecare etichetă apropiată acum."</string>
     <string name="nfc_copy_other">"Copiază altă etichetă"</string>
     <string name="nfc_erase">"Șterge"</string>
     <string name="nfc_lock">"Blochează"</string>
@@ -2494,7 +2482,6 @@
     <string name="nfc_card_failed">"Nicio aplicație de plată nu a răspuns: nu este un card bancar sau a fost îndepărtat."</string>
     <string name="nfc_dump_note">"Sectoarele MIFARE Classic sunt deschise doar cu cheile implicite publice ale producătorilor."</string>
     <string name="nfc_dump_unsupported">"Cipul NFC al acestui telefon nu poate citi această memorie (MIFARE Classic necesită un cip NXP)."</string>
-    <string name="nfc_dump_sectors">"%1$d din %2$d sectoare deschise cu o cheie publică"</string>
     <string name="nfc_dump_copy">"Copiază conținutul"</string>
     <string name="nfc_sector">"Sectorul %1$d"</string>
     <string name="nfc_n_lock">"Blocare"</string>
@@ -2541,7 +2528,7 @@
     <string name="wardriving_settings">"Setări wardriving"</string>
     <string name="wardriving_subtitle">"Wi-Fi și Bluetooth înregistrate pe drum, pentru WiGLE.net"</string>
     <string name="wardriving_recording">"Înregistrare"</string>
-    <string name="wardriving_notification">"%1$d Wi-Fi · %2$d Bluetooth noi · %3$d în bază"</string>
+    <string name="wardriving_notification">"%1$s · %2$s · %3$d în bază"</string>
     <string name="wardriving_waiting_gps">"Se așteaptă GPS-ul"</string>
     <string name="wardriving_running">"Wardriving în curs"</string>
     <string name="wardriving_upload">"Trimite la WiGLE.net"</string>
@@ -2575,7 +2562,6 @@
     <string name="wardriving_add">"Adaugă"</string>
     <string name="wardriving_no_exclusion">"Nicio adresă exclusă"</string>
     <string name="wardriving_database">"Bază de date"</string>
-    <string name="wardriving_db_counts">"%1$d rețele Wi-Fi · %2$d dispozitive Bluetooth"</string>
     <string name="wardriving_clear">"Golește baza"</string>
     <string name="wardriving_clear_confirm">"Ștergeți toate rețelele și observațiile înregistrate? Ce nu a fost trimis la WiGLE.net se va pierde."</string>
     <string name="wardriving_throttle_title">"Scanări Wi-Fi mai dese"</string>
@@ -2782,7 +2768,6 @@
     <string name="debug_log_cleared">"Jurnalul de depanare a fost șters"</string>
     <string name="meshtastic_subtitle">"Rețea mesh LoRa fără infrastructură, 868 și 433 MHz"</string>
     <string name="meshcore_subtitle">"Rețea mesh LoRa cu repetoare, 869,618 MHz"</string>
-    <string name="mesh_packets_line">"%1$d pachete, %2$d lizibile"</string>
     <string name="mesh_listening">"Ascultare în jur de %1$s MHz"</string>
     <string name="mesh_tab_nodes">"Noduri"</string>
     <string name="mesh_tab_map">"Hartă"</string>
@@ -2792,7 +2777,6 @@
     <string name="mesh_no_messages">"Niciun mesaj auzit încă pe un canal public."</string>
     <string name="mesh_no_packets">"Niciun pachet primit încă."</string>
     <string name="mesh_clear">"Golește"</string>
-    <string name="mesh_bad_crc">"%1$d cadre primite cu erori (prea slabe sau suprapuse) au fost ignorate."</string>
     <string name="mesh_direct">"direct"</string>
     <string name="mesh_signed">"semnătură verificată"</string>
     <string name="mesh_encrypted_only">"doar trafic privat"</string>
@@ -2800,7 +2784,6 @@
     <string name="mesh_channel_util">"Canal ocupat %1$s %% · emisii proprii %2$s %%"</string>
     <string name="mesh_uptime">"Pornit de %1$d h %2$d min"</string>
     <string name="mesh_via_mqtt">"Retransmis din internet (MQTT)"</string>
-    <string name="mesh_copies">"auzit de %1$d ori"</string>
     <string name="mesh_band">"Bandă"</string>
     <string name="mesh_channels">"Canale citite"</string>
     <string name="mesh_add_channel">"Adaugă canalul"</string>
@@ -2819,40 +2802,31 @@
     <string name="meshcore_hashtag">"#nume canal"</string>
     <string name="meshcore_invalid_hashtag">"Nume nevalid (fără spații)"</string>
     <string name="lora_aprs_subtitle">"Balize APRS prin LoRa, 433,775 MHz"</string>
-    <string name="lora_aprs_line">"%1$d cu poziție · %2$d pachete"</string>
     <string name="lora_aprs_listening">"Ascultare pe 433,775 și 434,855 MHz"</string>
     <string name="lora_aprs_none_yet">"Nicio stație auzită încă"</string>
     <string name="lora_aprs_none_yet_body">"Trackerele LoRa APRS și iGate-urile emit o baliză la câteva minute. Lasă recepția pornită și antena degajată: SF12 ajunge departe, dar încet."</string>
     <string name="lora_aprs_how_it_works">"LoRa APRS transportă balizele APRS ale radioamatorilor (poziție, simbol, comentariu, vreme) prin LoRa în loc de packet radio la 1200 baud: trackere mici, iGate-uri și digipeatere, mai ales pe 433,775 MHz (SF12, 125 kHz) în Europa și 434,855 MHz (SF9) în Polonia. Ambele canale sunt ascultate simultan cu o singură acordare, de același receptor LoRa ca instrumentele mesh, și decodate de același decodor APRS ca instrumentul APRS. Doar recepție."</string>
     <string name="sarsat_title">"Balize 406 MHz"</string>
     <string name="sarsat_subtitle">"Radiobalize de urgență EPIRB, ELT, PLB"</string>
-    <string name="sarsat_line">"%1$d rafale auzite · %2$d autoteste"</string>
     <string name="sarsat_listening">"Ascultare 406,0–406,1 MHz"</string>
     <string name="sarsat_none_yet">"Nicio baliză auzită încă"</string>
     <string name="sarsat_none_yet_body">"Balizele de 406 MHz emit doar când sunt declanșate, sau câteva secunde în timpul unui autotest. Să nu auzi nimic e normal, și e o veste bună."</string>
     <string name="sarsat_how_it_works">"Radiobalizele de urgență COSPAS-SARSAT (EPIRB pe nave, ELT pe aeronave, PLB pentru persoane) trimit la fiecare 50 de secunde o rafală de jumătate de secundă pe 406 MHz, captată de sateliți care alertează centrele de salvare. Aplicația caută această rafală între 406,0 și 406,1 MHz, îi demodulează modulația de fază de 400 bit/s și verifică ambele coduri BCH: identitatea balizei (15 cifre hexazecimale), țara, protocolul, identificarea (MMSI, adresa aeronavei, numărul de serie) și, dacă baliza are GPS, poziția. Rafalele de autotest sunt marcate ca atare. O alertă reală este deja în mâinile serviciilor de salvare: nu acționa pe cont propriu. Balize de primă generație; doar recepție."</string>
-    <string name="sarsat_failed">"%1$d rafale care păreau balize nu au putut fi decodate (prea slabe sau baliză de a doua generație)."</string>
     <string name="sarsat_self_test">"Autotest"</string>
     <string name="sarsat_alert">"Mesaj de urgență"</string>
     <string name="sarsat_homing">"Radiogoniometrare 121,5 MHz"</string>
-    <string name="sarsat_corrected">"%1$d biți reparați"</string>
     <string name="sarsat_open_map">"Arată pe hartă"</string>
     <string name="zwave_subtitle">"Automatizare casnică pe 868 MHz"</string>
-    <string name="zwave_line">"%1$d noduri · %2$d cadre"</string>
     <string name="zwave_listening">"Ascultare pe 868,40, 868,42 și 869,85 MHz"</string>
     <string name="zwave_none_yet">"Niciun cadru auzit încă"</string>
     <string name="zwave_none_yet_body">"Dispozitivele Z-Wave vorbesc când se întâmplă ceva (un întrerupător, un senzor, o încuietoare) și raportează din când în când. Lasă recepția pornită lângă instalație."</string>
     <string name="zwave_network">"Rețea %1$s"</string>
     <string name="zwave_controller">"Controler (nod 1)"</string>
     <string name="zwave_node">"Nod %1$d"</string>
-    <string name="zwave_sent_received">"%1$d trimise, %2$d primite"</string>
-    <string name="zwave_encrypted_n">"%1$d criptate"</string>
     <string name="zwave_how_it_works" formatted="false">"Z-Wave leagă întrerupătoare, senzori, încuietori și termostate de controlerul lor pe 868 MHz în Europa: R1 (9,6 kbit/s) pe 868,42 MHz, R2 (40 kbit/s) pe 868,40 MHz și R3 (100 kbit/s) pe 869,85 MHz, toate ascultate simultan. Fiecare cadru arată în clar rețeaua (home id), nodurile sursă și destinație și, dacă nu e criptat cu S0 sau S2, clasa de comandă și comanda (pornire, baterie 85 %, temperatură 21,5 °C…). Cadrele criptate sunt numărate, niciodată deschise. Doar recepție."</string>
     <string name="sstv_subtitle">"Imagini de televiziune cu scanare lentă, ISS pe 145,800 MHz"</string>
     <string name="sstv_waiting">"Se așteaptă o imagine"</string>
     <string name="sstv_progress">"Linia %1$d din %2$d"</string>
-    <string name="sstv_complete">"Imagine completă, %1$d din %2$d linii"</string>
-    <string name="sstv_cut">"Imagine întreruptă, %1$d din %2$d linii"</string>
     <string name="sstv_frequency_line">"Pe %1$s MHz"</string>
     <string name="sstv_receiving">"Se primește o imagine"</string>
     <string name="sstv_listening">"Ascultare · %1$s dB"</string>
@@ -2861,13 +2835,11 @@
     <string name="sstv_2m">"SSTV 2 m"</string>
     <string name="sstv_how_it_works">"Televiziunea cu scanare lentă trimite o imagine statică sub formă de tonuri audio (1500 Hz negru, 2300 Hz alb, 1200 Hz sincronizare de linie). Aplicația recepționează FM în bandă îngustă, urmărește purtătoarea oricât ar deplasa-o efectul Doppler și decodează sunetul: antetul VIS indică modul (Robot 36 și 72, Martin M1 și M2, Scottie S1, S2 și DX, PD50, PD90, PD120 și PD180 cum folosește ISS, Wraase SC2-180); fără el ajunge ritmul liniilor. Înclinarea dată de ceasul emițătorului este măsurată și corectată. Imaginile sunt păstrate pe durata sesiunii și pot fi salvate ca PNG."</string>
     <string name="zigbee_subtitle">"Automatizare casnică și senzori pe 2,4 GHz"</string>
-    <string name="zigbee_line">"%1$d dispozitive · %2$d cadre"</string>
     <string name="zigbee_listening">"Canalul %1$d (%2$s MHz)"</string>
     <string name="zigbee_networks_tab">"Rețele"</string>
     <string name="zigbee_none_yet">"Niciun cadru auzit încă"</string>
     <string name="zigbee_none_yet_body">"Rețelele Zigbee stau pe un singur canal (des 11, 15, 20 sau 25, între canalele Wi-Fi). Parcurgerea tuturor arată care e folosit; apoi rămâi pe el."</string>
     <string name="zigbee_pan">"PAN %1$s · canalul %2$d"</string>
-    <string name="zigbee_frames_n">"%1$d cadre"</string>
     <string name="zigbee_join_open">"aderare deschisă"</string>
     <string name="zigbee_join_closed">"aderare închisă"</string>
     <string name="zigbee_coordinator">"Coordonator"</string>
@@ -2877,7 +2849,6 @@
     <string name="zigbee_channel_note">"Canalele 11–26 sunt la 5 MHz unul de altul, de la 2405 la 2480 MHz. Pe rând, fiecare canal este ascultat două secunde."</string>
     <string name="zigbee_how_it_works">"Zigbee, Thread și alte rețele IEEE 802.15.4 leagă becuri, prize, senzori și telecomenzi pe 2,4 GHz cu O-QPSK la 250 kbit/s. Aplicația demodulează câte un canal de 2 MHz, potrivește fiecare simbol cu modelul său de 32 de chipuri și verifică CRC-ul cadrului, apoi citește ce spune fiecare cadru în clar: rețea (PAN ID și PAN ID extins), adrese scurte și extinse, producătorul cipului, antetul de rețea Zigbee, balizele (aderare deschisă sau închisă) și, pentru cadrele necriptate, clusterul și profilul Zigbee (On/Off, Temperatură, Home Automation…). Conținutul criptat este numărat, niciodată deschis. Doar recepție."</string>
     <string name="ant_subtitle">"Senzori sportivi pe 2457 MHz"</string>
-    <string name="ant_line">"%1$d mesaje primite"</string>
     <string name="ant_listening">"Ascultare pe 2457 MHz"</string>
     <string name="ant_none_yet">"Niciun senzor auzit încă"</string>
     <string name="ant_none_yet_body">"Senzorii ANT+ emit de patru ori pe secundă cât sunt folosiți: pune centura de puls, învârte pedalele sau roata și ține antena la câțiva metri."</string>
@@ -2919,7 +2890,6 @@
     <string name="blespam_kind_line">"Țintește %1$s · adrese noi în 10 s: %2$d din %3$d"</string>
     <string name="blespam_probably_real">"probabil un dispozitiv real"</string>
     <string name="blespam_ongoing">"în desfășurare"</string>
-    <string name="blespam_peak">"până la %1$d adrese / 10 s"</string>
     <string name="blespam_how_it_works">"Detectează valurile de pop-up-uri de asociere (AirPods, Fast Pair, Swift Pair, Galaxy) trimise de un Flipper Zero sau o aplicație, le deosebește de accesoriile reale și listează Flipper Zero din raza de acțiune. Doar ascultă.
 
 Un val este un flux de cadre de asociere false care face să apară un pop-up pe fiecare telefon din apropiere (fereastra „AirPods noi” pe iPhone, Fast Pair pe Android, Swift Pair pe Windows, configurarea Galaxy pe Samsung), de fiecare dată de la o adresă nouă; unul dintre ele bloca iOS 17. Un Flipper Zero, un ESP32 sau o aplicație de telefon pot face asta. A vedea un cadru pop-up nu e un atac: și AirPods reale trimit unul. Devine atac când 6 adrese noi poartă același tip în 10 secunde (3 pentru pop-up-urile de acțiune ale iPhone), când o adresă trece prin mai multe cadre, când 4 adrese noi sosesc cu același nivel de semnal (un singur radio în spate) sau când se aude cadrul care bloca iOS 17. Un Flipper Zero se recunoaște după serviciul culorii carcasei, nume sau blocul de adrese, dar cât trimite spam își schimbă adresa și nu mai poate fi recunoscut. Semnături: Bluetooth-LE-Spam (Simon Dankelmann) și Wall of Flippers (K3YOMI); idei de detectare de la Melvin Olivet. Ca să oprești pop-up-urile pe telefon: oprește Bluetooth un timp sau îndepărtează-te de sursă (cel mai puternic semnal e cel mai apropiat)."</string>
@@ -2965,7 +2935,6 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
     <string name="glasses_ev_company">"Producător %1$s (%2$s)"</string>
     <string name="glasses_ev_service">"Serviciu %1$s (%2$s)"</string>
     <string name="glasses_ev_name">"Nume „%1$s”"</string>
-    <string name="glasses_nearby_now">"Ochelari cu cameră în apropiere: %1$d"</string>
     <string name="glasses_none_now">"Niciun ochelar cu cameră în apropiere"</string>
     <string name="glasses_none_body">"Ascultă Bluetooth după Ray-Ban Meta, Oakley Meta, Snap Spectacles și alți ochelari inteligenți."</string>
     <string name="glasses_camera_nearby">"Cameră în apropiere"</string>
@@ -3003,7 +2972,6 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
     <string name="wifi_best_not_connected">"Neconectat pe această bandă: cel mai liniștit este %1$s."</string>
     <string name="wifi_best_move">"Pune routerul pe %1$s: cu aproximativ %2$d dB mai puține interferențe."</string>
     <string name="wifi_best_stay">"Rețeaua ta e deja pe o alegere bună: %1$s."</string>
-    <string name="wifi_best_current">"Rețeaua ta acum: %1$s, %2$s (o suprapun alte %3$d rețele)."</string>
     <string name="wifi_best_dfs">"Canal DFS: routerul ascultă acolo radarele meteo și părăsește canalul o vreme dacă apare unul."</string>
     <string name="wifi_best_note">"Pe baza rețelelor captate aici: verifică și în camerele unde folosești cel mai mult Wi-Fi. Canalul „automat” al routerului poate face același lucru."</string>
     <string name="rtt_title">"Distanță Wi-Fi (RTT)"</string>
@@ -3012,13 +2980,11 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
     <string name="rtt_unsupported">"Wi-Fi RTT indisponibil"</string>
     <string name="rtt_unsupported_body">"Acest telefon nu suportă măsurarea timpului dus-întors Wi-Fi (802.11mc). Pixel și multe telefoane recente Samsung, Xiaomi și OnePlus o suportă."</string>
     <string name="rtt_nearest">"până la %1$s, cel mai apropiat"</string>
-    <string name="rtt_responders">"%1$d puncte de acces răspund la RTT, din %2$d captate"</string>
     <string name="rtt_off">"RTT oprit"</string>
     <string name="rtt_off_body">"Android măsoară distanțe doar cu Wi-Fi și locația pornite. Pornește-le ca să începi."</string>
     <string name="rtt_searching">"Se caută puncte de acces compatibile"</string>
-    <string name="rtt_measuring">"Se măsoară %1$d puncte de acces"</string>
     <string name="rtt_none_title">"Niciun punct de acces compatibil încă"</string>
-    <string name="rtt_none_body">"Niciuna dintre cele %1$d rețele captate nu răspunde la măsurarea dus-întors. E nevoie de un punct de acces 802.11mc („FTM”), cum au multe sisteme mesh (Google Nest Wifi, unele Eero, TP-Link Deco, ASUS ZenWiFi) și routerele Wi-Fi 6/7 recente. Lista se actualizează la fiecare 30 de secunde."</string>
+    <string name="rtt_none_body">"Niciuna dintre cele %1$s nu răspunde la măsurarea dus-întors. E nevoie de un punct de acces 802.11mc („FTM”), cum au multe sisteme mesh (Google Nest Wifi, unele Eero, TP-Link Deco, ASUS ZenWiFi) și routerele Wi-Fi 6/7 recente. Lista se actualizează la fiecare 30 de secunde."</string>
     <string name="rtt_access_points">"Puncte de acces"</string>
     <string name="rtt_closer">"se apropie"</string>
     <string name="rtt_farther">"se îndepărtează"</string>
@@ -3031,7 +2997,6 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
     <string name="drive_running">"Drive test în desfășurare"</string>
     <string name="drive_permission">"Drive testul are nevoie de locație (ca să plaseze fiecare măsurătoare) și de acces la telefon (ca să citească celula și semnalul ei). Nimic nu părăsește telefonul decât dacă îl exporți."</string>
     <string name="drive_hero_empty">"Pornește, apoi condu, mergi pe jos sau pe bicicletă: semnalul este înregistrat la fiecare 15 m, și cu ecranul stins."</string>
-    <string name="drive_hero">"%1$d puncte · %2$s · %3$d schimbări de celulă"</string>
     <string name="drive_route_quality">"Semnalul de-a lungul traseului"</string>
     <string name="drive_route_network">"Rețeaua de-a lungul traseului"</string>
     <string name="drive_worst">"Cel mai slab punct: %1$s"</string>
@@ -3186,8 +3151,6 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
         <item quantity="few">"%2$d instrumente ascunse: %1$s nu le poate rula"</item>
         <item quantity="other">"%2$d de instrumente ascunse: %1$s nu le poate rula"</item>
     </plurals>
-    <string name="drive_notification">"%1$s km · %2$d puncte"</string>
-    <string name="rtt_success">"%1$d/%2$d măsurători"</string>
     <string name="meshtastic_band_433">"433 MHz (UE)"</string>
     <string name="meshtastic_band_868">"868 MHz (UE)"</string>
     <string name="sig_name_nr3500">"5G 3,5 GHz"</string>
@@ -3207,7 +3170,6 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
     <string name="cen_results">"Rezultate"</string>
     <string name="cen_progress">"Test %1$d / %2$d"</string>
     <string name="cen_blocked_of">"blocate din %1$d"</string>
-    <string name="cen_summary">"%1$d accesibile · %2$d blocate · %3$d anomalii"</string>
     <string name="cen_where">"IP public %1$s · %2$s"</string>
     <string name="cen_empty_title">"Niciun test încă"</string>
     <string name="cen_empty_body">"Alegeți testele în Setări, apoi porniți-le: fiecare site durează câteva secunde."</string>
@@ -3244,7 +3206,6 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
     <string name="cen_custom">"Adaugă un site"</string>
     <string name="cen_ooni">"Lista de teste OONI"</string>
     <string name="cen_ooni_load">"Încarcă lista pentru %1$s"</string>
-    <string name="cen_ooni_loaded">"%1$d site-uri de la OONI"</string>
     <string name="cen_ooni_failed">"Lista OONI nu a putut fi încărcată"</string>
     <string name="cen_country">"Țară (două litere)"</string>
     <string name="cen_how">"La fel ca OONI Probe, acest instrument verifică de pe telefon, în rețeaua actuală, dacă site-uri, aplicații de mesagerie și metode de ocolire a cenzurii sunt blocate. Fiecare site este rezolvat cu DNS-ul rețelei și cu DNS criptat (DoH), pe care rețeaua nu îl poate citi sau modifica, apoi contactat prin TCP și TLS. Rezultatul arată unde este blocajul: DNS-ul (niciun răspuns sau o adresă falsă), adresa IP, handshake-ul TLS care numește site-ul (filtrare SNI, confirmată de același handshake cu alt nume) sau o interceptare (un certificat în care telefonul nu are încredere). Aplicațiile de mesagerie și Tor, punțile sale, Snowflake, DNS-ul criptat și VPN-urile sunt testate pe propriile servere. Un site căzut peste tot arată ca un blocaj de IP. Nimic nu este trimis la OONI, iar rezultatele rămân pe telefon."</string>
@@ -3275,7 +3236,6 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
     <string name="a11y_history">"Istoric"</string>
     <string name="a11y_clear">"Șterge"</string>
     <string name="search_tools">"Caută un instrument"</string>
-    <string name="search_tools_hint">"Scrie o parte din numele unui instrument, ce face sau radioul lui: %1$d instrumente."</string>
     <string name="search_no_tool">"Niciun instrument nu corespunde cu „%1$s”."</string>
     <string name="sdr_tuner_unsupported">"Acest stick RTL-SDR are un tuner %1$s, încă nesuportat (doar R820T, R820T2 și R828D)"</string>
     <string name="spectrum_snapshot">"Captură a spectrului"</string>
@@ -3340,7 +3300,7 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
     <string name="advice_adsb_title">"Niciun avion de 2 minute"</string>
     <string name="advice_adsb_body">"ADS-B cere o antenă pentru 1090 MHz (elemente de 6,9 cm) cu vedere liberă spre cer, ideal afară sau la o fereastră. Verifică și câștigul."</string>
     <string name="advice_channel_title">"Canalul tău Wi-Fi e aglomerat"</string>
-    <string name="advice_channel_body">"Rețeaua ta e pe %1$s cu alte %2$d rețele; %3$s este %4$s. Mută routerul pe el pentru o conexiune mai rapidă și mai stabilă."</string>
+    <string name="advice_channel_body">"Rețeaua ta e pe %1$s cu %2$s; %3$s este %4$s. Mută routerul pe el pentru o conexiune mai rapidă și mai stabilă."</string>
     <string name="advice_dns_slow_title">"DNS-ul tău e lent"</string>
     <string name="advice_dns_slow_body">"Serverul DNS al conexiunii tale răspunde în %1$s ms, %2$s în %3$s ms. Alege-l ca DNS privat în setările Android: site-urile se vor deschide mai repede."</string>
     <string name="advice_dns_down_title">"DNS-ul tău nu răspunde"</string>
@@ -3422,7 +3382,6 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
     <string name="sensors_none_body">"Senzorii își trimit valorile la câteva secunde. Apropie telefonul la câțiva metri."</string>
     <string name="sensors_subtitle">"Termometre și senzori meteo care își difuzează valorile, citite fără conectare."</string>
     <string name="sensors_title">"Senzori BLE"</string>
-    <string name="skimmer_checked">"%1$d dispozitive Bluetooth verificate în jurul tău"</string>
     <string name="skimmer_entry">"Module Bluetooth ascunse în pompe și bancomate"</string>
     <string name="skimmer_high_chip">"Probabil modul skimmer în apropiere"</string>
     <string name="skimmer_info">"Skimmerele de carduri trimit datele furate prin module seriale Bluetooth ieftine (HC-05, HC-06, RN-42…) care își păstrează numele din fabrică. Aceste module se găsesc și în echipamente de hobby și industriale: unul lângă o pompă sau un bancomat ar trebui să te îngrijoreze. Dacă ai dubii, plătește în altă parte și anunță personalul."</string>
@@ -3545,7 +3504,6 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
     <string name="lan_target_title">"Rețea de scanat"</string>
     <string name="lan_target_help">"În spatele unui al doilea router (NAT dublu), dispozitivele celeilalte rețele rămân accesibile de aici: scrie adresa și prefixul ei."</string>
     <string name="lan_target_hint">"Adresă/prefix, de ex. 192.168.0.0/24"</string>
-    <string name="lan_target_count">"Adrese de scanat: %1$d"</string>
     <string name="lan_target_err_invalid">"Scrie o adresă și un prefix, ca 192.168.0.0/24"</string>
     <string name="lan_target_err_large">"Prea mare: cel mult /%1$d (4.094 de adrese)"</string>
     <string name="lan_target_err_private">"Doar rețele private: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x sau 169.254.x"</string>
@@ -3566,4 +3524,320 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
     <string name="label_source">"Sursă"</string>
     <string name="label_flags">"Indicatori"</string>
     <string name="label_observations">"Observații"</string>
+    <string name="internet">"Internet"</string>
+    <plurals name="p_trackers_around">
+        <item quantity="one">"%1$d tracker în jur"</item>
+        <item quantity="few">"%1$d trackere în jur"</item>
+        <item quantity="other">"%1$d de trackere în jur"</item>
+    </plurals>
+    <plurals name="p_trackers_following">
+        <item quantity="one">"%1$d te urmărește"</item>
+        <item quantity="few">"%1$d te urmăresc"</item>
+        <item quantity="other">"%1$d te urmăresc"</item>
+    </plurals>
+    <plurals name="p_fake_cell_signs">
+        <item quantity="one">"%1$d semn observat"</item>
+        <item quantity="few">"%1$d semne observate"</item>
+        <item quantity="other">"%1$d de semne observate"</item>
+    </plurals>
+    <plurals name="p_neighbours">
+        <item quantity="one">"%1$d vecină"</item>
+        <item quantity="few">"%1$d vecine"</item>
+        <item quantity="other">"%1$d de vecine"</item>
+    </plurals>
+    <plurals name="p_tpms_heard">
+        <item quantity="one">"%1$s MHz · %2$d pachet primit"</item>
+        <item quantity="few">"%1$s MHz · %2$d pachete primite"</item>
+        <item quantity="other">"%1$s MHz · %2$d de pachete primite"</item>
+    </plurals>
+    <plurals name="p_ism_readings">
+        <item quantity="one">"%1$d citire"</item>
+        <item quantity="few">"%1$d citiri"</item>
+        <item quantity="other">"%1$d de citiri"</item>
+    </plurals>
+    <plurals name="p_ism_unknown">
+        <item quantity="one">"%1$d rafală necunoscută"</item>
+        <item quantity="few">"%1$d rafale necunoscute"</item>
+        <item quantity="other">"%1$d de rafale necunoscute"</item>
+    </plurals>
+    <plurals name="p_flarm_private">
+        <item quantity="one">"%1$d neurmărită la cerere"</item>
+        <item quantity="few">"%1$d neurmărite la cerere"</item>
+        <item quantity="other">"%1$d neurmărite la cerere"</item>
+    </plurals>
+    <plurals name="p_flarm_undecoded">
+        <item quantity="one">"%1$d nedecodată"</item>
+        <item quantity="few">"%1$d nedecodate"</item>
+        <item quantity="other">"%1$d nedecodate"</item>
+    </plurals>
+    <plurals name="p_wmbus_telegrams">
+        <item quantity="one">"%1$d telegramă"</item>
+        <item quantity="few">"%1$d telegrame"</item>
+        <item quantity="other">"%1$d de telegrame"</item>
+    </plurals>
+    <plurals name="p_wmbus_encrypted">
+        <item quantity="one">"%1$d criptată"</item>
+        <item quantity="few">"%1$d criptate"</item>
+        <item quantity="other">"%1$d criptate"</item>
+    </plurals>
+    <plurals name="p_dsc_heard">
+        <item quantity="one">"Canal 70 · 156,525 MHz · %1$d apel de pericol"</item>
+        <item quantity="few">"Canal 70 · 156,525 MHz · %1$d apeluri de pericol"</item>
+        <item quantity="other">"Canal 70 · 156,525 MHz · %1$d de apeluri de pericol"</item>
+    </plurals>
+    <plurals name="p_vdl2_aircraft">
+        <item quantity="one">"%1$d aeronavă"</item>
+        <item quantity="few">"%1$d aeronave"</item>
+        <item quantity="other">"%1$d de aeronave"</item>
+    </plurals>
+    <plurals name="p_vdl2_stations">
+        <item quantity="one">"%1$d stație de sol"</item>
+        <item quantity="few">"%1$d stații de sol"</item>
+        <item quantity="other">"%1$d de stații de sol"</item>
+    </plurals>
+    <plurals name="p_dect_heard">
+        <item quantity="one">"Purtătoare %1$d · %2$s MHz · %3$d rafală de receptoare"</item>
+        <item quantity="few">"Purtătoare %1$d · %2$s MHz · %3$d rafale de receptoare"</item>
+        <item quantity="other">"Purtătoare %1$d · %2$s MHz · %3$d de rafale de receptoare"</item>
+    </plurals>
+    <plurals name="p_pmr_channels">
+        <item quantity="one">"%1$d canal auzit"</item>
+        <item quantity="few">"%1$d canale auzite"</item>
+        <item quantity="other">"%1$d de canale auzite"</item>
+    </plurals>
+    <plurals name="p_pmr_calls">
+        <item quantity="one">"%1$d apel digital"</item>
+        <item quantity="few">"%1$d apeluri digitale"</item>
+        <item quantity="other">"%1$d de apeluri digitale"</item>
+    </plurals>
+    <plurals name="p_lpwan_bad">
+        <item quantity="one">"%1$d cadru deteriorat"</item>
+        <item quantity="few">"%1$d cadre deteriorate"</item>
+        <item quantity="other">"%1$d de cadre deteriorate"</item>
+    </plurals>
+    <plurals name="p_nfc_bytes">
+        <item quantity="one">"%1$d octet"</item>
+        <item quantity="few">"%1$d octeți"</item>
+        <item quantity="other">"%1$d de octeți"</item>
+    </plurals>
+    <plurals name="p_nfc_size_needed">
+        <item quantity="one">"Este necesar %1$d octet pe etichetă."</item>
+        <item quantity="few">"Sunt necesari %1$d octeți pe etichetă."</item>
+        <item quantity="other">"Sunt necesari %1$d de octeți pe etichetă."</item>
+    </plurals>
+    <plurals name="p_nfc_copy_step2_text">
+        <item quantity="one">"Se scrie %1$d octet pe fiecare etichetă apropiată acum."</item>
+        <item quantity="few">"Se scriu %1$d octeți pe fiecare etichetă apropiată acum."</item>
+        <item quantity="other">"Se scriu %1$d de octeți pe fiecare etichetă apropiată acum."</item>
+    </plurals>
+    <plurals name="p_nfc_dump_sectors">
+        <item quantity="one">"%1$d din %2$d sector deschis cu o cheie publică"</item>
+        <item quantity="few">"%1$d din %2$d sectoare deschise cu o cheie publică"</item>
+        <item quantity="other">"%1$d din %2$d de sectoare deschise cu o cheie publică"</item>
+    </plurals>
+    <plurals name="p_n_packets">
+        <item quantity="one">"%1$d pachet"</item>
+        <item quantity="few">"%1$d pachete"</item>
+        <item quantity="other">"%1$d de pachete"</item>
+    </plurals>
+    <plurals name="p_mesh_readable">
+        <item quantity="one">"%1$d lizibil"</item>
+        <item quantity="few">"%1$d lizibile"</item>
+        <item quantity="other">"%1$d lizibile"</item>
+    </plurals>
+    <plurals name="p_mesh_bad_crc">
+        <item quantity="one">"%1$d cadru primit cu erori (prea slab sau suprapus) a fost ignorat."</item>
+        <item quantity="few">"%1$d cadre primite cu erori (prea slabe sau suprapuse) au fost ignorate."</item>
+        <item quantity="other">"%1$d de cadre primite cu erori (prea slabe sau suprapuse) au fost ignorate."</item>
+    </plurals>
+    <plurals name="p_mesh_copies">
+        <item quantity="one">"auzit %1$d dată"</item>
+        <item quantity="few">"auzit de %1$d ori"</item>
+        <item quantity="other">"auzit de %1$d de ori"</item>
+    </plurals>
+    <plurals name="p_lora_aprs_positions">
+        <item quantity="one">"%1$d cu poziție"</item>
+        <item quantity="few">"%1$d cu poziție"</item>
+        <item quantity="other">"%1$d cu poziție"</item>
+    </plurals>
+    <plurals name="p_sarsat_bursts">
+        <item quantity="one">"%1$d rafală auzită"</item>
+        <item quantity="few">"%1$d rafale auzite"</item>
+        <item quantity="other">"%1$d de rafale auzite"</item>
+    </plurals>
+    <plurals name="p_sarsat_selftests">
+        <item quantity="one">"%1$d autotest"</item>
+        <item quantity="few">"%1$d autoteste"</item>
+        <item quantity="other">"%1$d de autoteste"</item>
+    </plurals>
+    <plurals name="p_sarsat_failed">
+        <item quantity="one">"%1$d rafală care părea baliză nu a putut fi decodată (prea slabă sau baliză de a doua generație)."</item>
+        <item quantity="few">"%1$d rafale care păreau balize nu au putut fi decodate (prea slabe sau baliză de a doua generație)."</item>
+        <item quantity="other">"%1$d de rafale care păreau balize nu au putut fi decodate (prea slabe sau baliză de a doua generație)."</item>
+    </plurals>
+    <plurals name="p_sarsat_corrected">
+        <item quantity="one">"%1$d bit reparat"</item>
+        <item quantity="few">"%1$d biți reparați"</item>
+        <item quantity="other">"%1$d de biți reparați"</item>
+    </plurals>
+    <plurals name="p_zwave_nodes">
+        <item quantity="one">"%1$d nod"</item>
+        <item quantity="few">"%1$d noduri"</item>
+        <item quantity="other">"%1$d de noduri"</item>
+    </plurals>
+    <plurals name="p_n_frames">
+        <item quantity="one">"%1$d cadru"</item>
+        <item quantity="few">"%1$d cadre"</item>
+        <item quantity="other">"%1$d de cadre"</item>
+    </plurals>
+    <plurals name="p_zwave_sent">
+        <item quantity="one">"%1$d trimis"</item>
+        <item quantity="few">"%1$d trimise"</item>
+        <item quantity="other">"%1$d trimise"</item>
+    </plurals>
+    <plurals name="p_zwave_received">
+        <item quantity="one">"%1$d primit"</item>
+        <item quantity="few">"%1$d primite"</item>
+        <item quantity="other">"%1$d primite"</item>
+    </plurals>
+    <plurals name="p_zwave_encrypted">
+        <item quantity="one">"%1$d criptat"</item>
+        <item quantity="few">"%1$d criptate"</item>
+        <item quantity="other">"%1$d criptate"</item>
+    </plurals>
+    <plurals name="p_sstv_complete">
+        <item quantity="one">"Imagine completă, %1$d din %2$d linie"</item>
+        <item quantity="few">"Imagine completă, %1$d din %2$d linii"</item>
+        <item quantity="other">"Imagine completă, %1$d din %2$d de linii"</item>
+    </plurals>
+    <plurals name="p_sstv_cut">
+        <item quantity="one">"Imagine întreruptă, %1$d din %2$d linie"</item>
+        <item quantity="few">"Imagine întreruptă, %1$d din %2$d linii"</item>
+        <item quantity="other">"Imagine întreruptă, %1$d din %2$d de linii"</item>
+    </plurals>
+    <plurals name="p_n_devices">
+        <item quantity="one">"%1$d dispozitiv"</item>
+        <item quantity="few">"%1$d dispozitive"</item>
+        <item quantity="other">"%1$d de dispozitive"</item>
+    </plurals>
+    <plurals name="p_ant_line">
+        <item quantity="one">"%1$d mesaj primit"</item>
+        <item quantity="few">"%1$d mesaje primite"</item>
+        <item quantity="other">"%1$d de mesaje primite"</item>
+    </plurals>
+    <plurals name="p_new_wifi">
+        <item quantity="one">"%1$d rețea Wi-Fi nouă"</item>
+        <item quantity="few">"%1$d rețele Wi-Fi noi"</item>
+        <item quantity="other">"%1$d de rețele Wi-Fi noi"</item>
+    </plurals>
+    <plurals name="p_new_bt">
+        <item quantity="one">"%1$d Bluetooth nou"</item>
+        <item quantity="few">"%1$d Bluetooth noi"</item>
+        <item quantity="other">"%1$d de Bluetooth noi"</item>
+    </plurals>
+    <plurals name="p_wifi_networks">
+        <item quantity="one">"%1$d rețea Wi-Fi"</item>
+        <item quantity="few">"%1$d rețele Wi-Fi"</item>
+        <item quantity="other">"%1$d de rețele Wi-Fi"</item>
+    </plurals>
+    <plurals name="p_bt_devices">
+        <item quantity="one">"%1$d dispozitiv Bluetooth"</item>
+        <item quantity="few">"%1$d dispozitive Bluetooth"</item>
+        <item quantity="other">"%1$d de dispozitive Bluetooth"</item>
+    </plurals>
+    <plurals name="p_blespam_peak">
+        <item quantity="one">"până la %1$d adresă / 10 s"</item>
+        <item quantity="few">"până la %1$d adrese / 10 s"</item>
+        <item quantity="other">"până la %1$d de adrese / 10 s"</item>
+    </plurals>
+    <plurals name="p_glasses_nearby">
+        <item quantity="one">"Ochelari cu cameră în apropiere: %1$d"</item>
+        <item quantity="few">"Ochelari cu cameră în apropiere: %1$d"</item>
+        <item quantity="other">"Ochelari cu cameră în apropiere: %1$d"</item>
+    </plurals>
+    <plurals name="p_wifi_best_current">
+        <item quantity="one">"Rețeaua ta acum: %1$s, %2$s (o mai suprapune %3$d rețea)."</item>
+        <item quantity="few">"Rețeaua ta acum: %1$s, %2$s (o suprapun alte %3$d rețele)."</item>
+        <item quantity="other">"Rețeaua ta acum: %1$s, %2$s (o suprapun alte %3$d de rețele)."</item>
+    </plurals>
+    <plurals name="p_rtt_responders">
+        <item quantity="one">"%1$d punct de acces răspunde la RTT, din %2$d captate"</item>
+        <item quantity="few">"%1$d puncte de acces răspund la RTT, din %2$d captate"</item>
+        <item quantity="other">"%1$d de puncte de acces răspund la RTT, din %2$d captate"</item>
+    </plurals>
+    <plurals name="p_rtt_measuring">
+        <item quantity="one">"Se măsoară %1$d punct de acces"</item>
+        <item quantity="few">"Se măsoară %1$d puncte de acces"</item>
+        <item quantity="other">"Se măsoară %1$d de puncte de acces"</item>
+    </plurals>
+    <plurals name="p_rtt_success">
+        <item quantity="one">"%1$d/%2$d măsurătoare"</item>
+        <item quantity="few">"%1$d/%2$d măsurători"</item>
+        <item quantity="other">"%1$d/%2$d de măsurători"</item>
+    </plurals>
+    <plurals name="p_drive_notification">
+        <item quantity="one">"%1$s km · %2$d punct"</item>
+        <item quantity="few">"%1$s km · %2$d puncte"</item>
+        <item quantity="other">"%1$s km · %2$d de puncte"</item>
+    </plurals>
+    <plurals name="p_points">
+        <item quantity="one">"%1$d punct"</item>
+        <item quantity="few">"%1$d puncte"</item>
+        <item quantity="other">"%1$d de puncte"</item>
+    </plurals>
+    <plurals name="p_n_cell_changes">
+        <item quantity="one">"%1$d schimbare de celulă"</item>
+        <item quantity="few">"%1$d schimbări de celulă"</item>
+        <item quantity="other">"%1$d de schimbări de celulă"</item>
+    </plurals>
+    <plurals name="p_cen_accessible">
+        <item quantity="one">"%1$d accesibil"</item>
+        <item quantity="few">"%1$d accesibile"</item>
+        <item quantity="other">"%1$d accesibile"</item>
+    </plurals>
+    <plurals name="p_cen_blocked">
+        <item quantity="one">"%1$d blocat"</item>
+        <item quantity="few">"%1$d blocate"</item>
+        <item quantity="other">"%1$d blocate"</item>
+    </plurals>
+    <plurals name="p_cen_anomalies">
+        <item quantity="one">"%1$d anomalie"</item>
+        <item quantity="few">"%1$d anomalii"</item>
+        <item quantity="other">"%1$d de anomalii"</item>
+    </plurals>
+    <plurals name="p_cen_ooni_loaded">
+        <item quantity="one">"%1$d site de la OONI"</item>
+        <item quantity="few">"%1$d site-uri de la OONI"</item>
+        <item quantity="other">"%1$d de site-uri de la OONI"</item>
+    </plurals>
+    <plurals name="p_search_tools_hint">
+        <item quantity="one">"Scrie o parte din numele unui instrument, ce face sau radioul lui: %1$d instrument."</item>
+        <item quantity="few">"Scrie o parte din numele unui instrument, ce face sau radioul lui: %1$d instrumente."</item>
+        <item quantity="other">"Scrie o parte din numele unui instrument, ce face sau radioul lui: %1$d de instrumente."</item>
+    </plurals>
+    <plurals name="p_skimmer_checked">
+        <item quantity="one">"%1$d dispozitiv Bluetooth verificat în jurul tău"</item>
+        <item quantity="few">"%1$d dispozitive Bluetooth verificate în jurul tău"</item>
+        <item quantity="other">"%1$d de dispozitive Bluetooth verificate în jurul tău"</item>
+    </plurals>
+    <plurals name="p_lan_target_count">
+        <item quantity="one">"Adrese de scanat: %1$d"</item>
+        <item quantity="few">"Adrese de scanat: %1$d"</item>
+        <item quantity="other">"Adrese de scanat: %1$d"</item>
+    </plurals>
+    <plurals name="p_networks_heard">
+        <item quantity="one">"%1$d rețea captată"</item>
+        <item quantity="few">"%1$d rețele captate"</item>
+        <item quantity="other">"%1$d de rețele captate"</item>
+    </plurals>
+    <plurals name="p_ism_models">
+        <item quantity="one">"%1$d familie de dispozitive"</item>
+        <item quantity="few">"%1$d familii de dispozitive"</item>
+        <item quantity="other">"%1$d de familii de dispozitive"</item>
+    </plurals>
+    <plurals name="p_other_networks">
+        <item quantity="one">"încă %1$d rețea"</item>
+        <item quantity="few">"alte %1$d rețele"</item>
+        <item quantity="other">"alte %1$d de rețele"</item>
+    </plurals>
 </resources>

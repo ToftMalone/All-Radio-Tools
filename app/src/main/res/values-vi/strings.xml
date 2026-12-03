@@ -1897,8 +1897,6 @@
     <string name="access_points_accept">"chấp nhận"</string>
     <string name="access_point_accepts">"chấp nhận"</string>
     <string name="good">"Tốt"</string>
-    <string name="diagnostics">"Chẩn đoán"</string>
-    <string name="expert">"Chuyên gia"</string>
     <string name="drones">"Drone"</string>
     <string name="ping_download_upload">"Ping, tải xuống, tải lên"</string>
     <plurals name="p_permissions">
@@ -2064,14 +2062,12 @@
     <string name="tracker_guard_on">"Giám sát khi đóng ứng dụng: cảnh báo nếu thiết bị theo dõi bám theo bạn"</string>
     <string name="tracker_guard_off">"Tắt: chỉ khi màn hình này đang mở"</string>
     <string name="tracker_guard_running">"Bảo vệ chống thiết bị theo dõi đang bật"</string>
-    <string name="tracker_guard_count">"%1$d thiết bị quanh đây · %2$d đang bám theo"</string>
     <string name="tracker_alerts">"Cảnh báo thiết bị theo dõi"</string>
     <string name="tracker_following_title">"Có thể có thiết bị đang bám theo bạn"</string>
     <string name="tracker_following_text">"%1$s, đi cùng bạn %2$d phút"</string>
     <string name="fake_cell_detector">"Bộ phát hiện trạm giả"</string>
     <string name="fake_cell_subtitle">"IMSI catcher: ép 2G, cell bất thường"</string>
     <string name="fake_cell_watch_running">"Đang giám sát trạm"</string>
-    <string name="fake_cell_anomalies_n">"Phát hiện %1$d dấu hiệu"</string>
     <string name="fake_cell_alerts">"Cảnh báo trạm giả"</string>
     <string name="suspicious_cell">"Cell đáng ngờ"</string>
     <string name="cell_watch">"Giám sát mạng"</string>
@@ -2083,7 +2079,6 @@
     <string name="nothing_suspicious">"Không có gì đáng ngờ"</string>
     <string name="permissions_needed">"Cần cấp quyền"</string>
     <string name="cell_watch_permission_body">"Đọc thông tin cell cần vị trí chính xác và quyền truy cập trạng thái điện thoại."</string>
-    <string name="neighbours_n">"%1$d lân cận"</string>
     <string name="cell_watch_empty_body">"Mỗi lần đổi cell đều được kiểm tra. Dấu hiệu của trạm giả sẽ hiện ở đây."</string>
     <string name="cell_watch_how_it_works">"Trạm gốc giả (IMSI catcher) giả làm trạm của nhà mạng để nhận diện các điện thoại xung quanh, đôi khi để nghe lén. Nó thường ép điện thoại xuống 2G, loại có mã hóa yếu. Công cụ này giám sát các cell điện thoại dùng và ghi lại dấu hiệu nhìn thấy được: ép 2G, mã mạng thử nghiệm, cell có mã vùng thay đổi, cell không có lân cận, cell mới mạnh bất thường, hoặc theo ANFR không có trạm của nhà mạng gần đó. Android không cho biết cuộc gọi có được mã hóa hay không, nên đây chỉ là dấu hiệu: 2G ở nông thôn hay trạm mới cũng có thể gây ra."</string>
     <string name="anomaly_test_network">"Mạng thử nghiệm"</string>
@@ -2128,7 +2123,6 @@
     <string name="max_service_info">"Kích thước thông tin dịch vụ"</string>
     <string name="instant_communication">"Chế độ giao tiếp tức thì"</string>
     <string name="wi_fi_aware_how_it_works">"Wi-Fi Aware (Neighbor Awareness Networking) cho phép các điện thoại tìm thấy nhau và giao tiếp trực tiếp, không cần bộ định tuyến hay Internet. Android chỉ tìm được dịch vụ mà nó biết tên, nên công cụ này tìm các điện thoại khác cũng đang mở nó. Khi cả hai máy có Wi-Fi RTT, khoảng cách giữa chúng được đo với độ chính xác khoảng một mét. Nút vẫy tay gửi lời chào để thử kết nối theo cả hai chiều."</string>
-    <string name="tpms_heard">"%1$s MHz · đã nhận %2$d gói"</string>
     <string name="tpms_listening">"Đang nghe cảm biến lốp"</string>
     <string name="americas_asia">"Châu Mỹ, châu Á"</string>
     <string name="tpms_none_yet">"Chưa có cảm biến"</string>
@@ -2158,14 +2152,13 @@
     <string name="squawk_emergency">"Khẩn cấp"</string>
     <string name="mode_ac_info">" Chế độ A/C: các phản hồi radar kiểu cũ của bộ phát đáp, có hoặc không có ADS-B, mang mã squawk hoặc độ cao mà không cho biết là cái nào; mã được ghép với máy bay khi chỉ đúng một chiếc bay ở độ cao đó. 7500, 7600 và 7700 hiển thị màu đỏ."</string>
     <string name="horus_info">" Bóng bay nghiệp dư Horus (Horus Binary v1 và v2, thường 434,2 đến 434,9 MHz) cũng được giải mã khi tần số cách tần số của chúng dưới 4 kHz."</string>
-    <string name="ism_heard">"%1$s · %2$d số đo · %3$d đợt không rõ"</string>
     <string name="ism_listening">"Đang nghe cảm biến"</string>
     <string name="ism_none_yet_body">"Trạm thời tiết và nhiệt kế phát mỗi 30 giây đến vài phút. Phần lớn dùng 433,92 MHz ở châu Âu; trạm Bresser, LaCrosse và Fine Offset thường dùng 868,3 MHz."</string>
-    <string name="ism_how_it_works">"Nhiều thiết bị nhỏ phát số đo trong các băng ISM mà không mã hóa: trạm thời tiết, nhiệt kế, máy đo năng lượng, đồng hồ đo, cảm biến cửa và chuyển động, điều khiển mã cố định. Ứng dụng giải mã %1$d họ thiết bị theo định dạng rtl_433 mô tả và OnAir chuyển sang, chỉ hiện số đo khi qua kiểm tra CRC, tổng kiểm tra hoặc lặp lại. Các đợt không nhận ra được đếm lại. Chỉ thu."</string>
+    <string name="ism_how_it_works">"Nhiều thiết bị nhỏ phát số đo trong các băng ISM mà không mã hóa: trạm thời tiết, nhiệt kế, máy đo năng lượng, đồng hồ đo, cảm biến cửa và chuyển động, điều khiển mã cố định. Ứng dụng giải mã %1$s theo định dạng rtl_433 mô tả và OnAir chuyển sang, chỉ hiện số đo khi qua kiểm tra CRC, tổng kiểm tra hoặc lặp lại. Các đợt không nhận ra được đếm lại. Chỉ thu."</string>
     <string name="ism_channel">"Kênh %1$s"</string>
     <string name="ism_subtitle">"Trạm thời tiết, đồng hồ đo, cảm biến"</string>
     <string name="flarm_subtitle">"Tàu lượn và máy bay hạng nhẹ"</string>
-    <string name="flarm_heard">"868,2 / 868,4 MHz · %1$d không theo dõi theo yêu cầu · %2$d chưa giải mã"</string>
+    <string name="flarm_heard">"868,2 / 868,4 MHz · %1$s · %2$s"</string>
     <string name="flarm_listening">"Đang nghe cả hai kênh"</string>
     <string name="flarm_none_yet">"Chưa có máy bay"</string>
     <string name="flarm_none_yet_body">"Mỗi FLARM phát khoảng một lần mỗi giây, nhưng chỉ trong vài chục km và chủ yếu vào ngày bay gần sân tàu lượn. Ăng-ten ngoài trời hoặc đặt cao giúp rất nhiều."</string>
@@ -2174,7 +2167,7 @@
     <string name="flarm_no_position">"Bật vị trí để xem máy bay ở đâu: FLARM gửi vị trí rút gọn, ứng dụng bổ sung quanh điện thoại."</string>
     <string name="flarm_on_ground">"trên mặt đất"</string>
     <string name="wmbus_subtitle">"Đồng hồ nước, nhiệt và gas"</string>
-    <string name="wmbus_heard">"868,95 MHz · %1$d bản tin · %2$d đã mã hóa"</string>
+    <string name="wmbus_heard">"868,95 MHz · %1$s · %2$s"</string>
     <string name="wmbus_listening">"Đang nghe đồng hồ"</string>
     <string name="wmbus_none_yet">"Chưa có đồng hồ"</string>
     <string name="wmbus_none_yet_body">"Đồng hồ vô tuyến phát mỗi 8 giây đến vài phút, thường yếu và từ tầng hầm. Hãy thử gần phòng đồng hồ hoặc cầu thang; bộ phân bổ chi phí sưởi trên lò sưởi cũng phát."</string>
@@ -2186,7 +2179,6 @@
         <item quantity="other">"đồng hồ"</item>
     </plurals>
     <string name="dsc_subtitle">"Cuộc gọi tàu trên kênh 70"</string>
-    <string name="dsc_heard">"Kênh 70 · 156,525 MHz · %1$d cấp cứu"</string>
     <string name="dsc_listening">"Đang nghe kênh 70"</string>
     <string name="dsc_none_yet">"Chưa có cuộc gọi"</string>
     <string name="dsc_none_yet_body">"Kênh 70 hầu như im lặng: một cuộc gọi kéo dài nửa giây. Gần cảng hoặc đài duyên hải, có thể có vài cuộc gọi mỗi giờ (thử, thường lệ, hỏi vị trí); báo động cấp cứu rất hiếm. Nhìn ra biển sẽ có ích."</string>
@@ -2202,7 +2194,7 @@
         <item quantity="other">"cuộc gọi"</item>
     </plurals>
     <string name="vdl2_subtitle">"Liên kết dữ liệu máy bay, 136,7–137 MHz"</string>
-    <string name="vdl2_heard">"%1$d máy bay · %2$d trạm mặt đất · 136,725–136,975 MHz"</string>
+    <string name="vdl2_heard">"%1$s · %2$s · 136,725–136,975 MHz"</string>
     <string name="vdl2_listening">"Đang nghe 6 kênh"</string>
     <string name="vdl2_none_yet">"Chưa có tin nhắn"</string>
     <string name="vdl2_none_yet_body">"Máy bay đang bay nghe được tới 200 km hoặc xa hơn, trạm mặt đất chỉ gần sân bay. Các đợt phát ngắn và dày: vài phút với ăng-ten ngoài trời thường là đủ."</string>
@@ -2211,7 +2203,6 @@
     <string name="vdl2_airports">"sân bay %1$s"</string>
     <string name="vdl2_destination">"điểm đến %1$s"</string>
     <string name="dect_subtitle">"Đế điện thoại không dây"</string>
-    <string name="dect_heard">"Sóng mang %1$d · %2$s MHz · %3$d đợt từ tay con"</string>
     <string name="dect_scanning">"Đang quét sóng mang"</string>
     <string name="dect_none_yet">"Chưa có đế nào"</string>
     <string name="dect_none_yet_body">"Mỗi đế DECT gửi danh tính ngay cả khi không có cuộc gọi, nên điện thoại nhà hàng xóm xuất hiện trong một lượt quét đầy đủ (khoảng 10–40 giây). Tường làm suy giảm 1,9 GHz nhiều: hãy thử gần cửa sổ. Một số đế ở chế độ tiết kiệm im lặng khi không gọi."</string>
@@ -2227,7 +2218,7 @@
     </plurals>
     <string name="pmr_subtitle">"Bộ đàm: FM, DMR, dPMR"</string>
     <string name="pmr_active">"kênh đang hoạt động"</string>
-    <string name="pmr_heard">"%1$d kênh đã nghe · %2$d cuộc gọi số · 446,0–446,2 MHz"</string>
+    <string name="pmr_heard">"%1$s · %2$s · 446,0–446,2 MHz"</string>
     <string name="pmr_listening">"Đang theo dõi 16 kênh"</string>
     <string name="pmr_listening_to">"Đang nghe kênh %1$d"</string>
     <string name="pmr_tap_to_listen">"Chạm vào một kênh để nghe: FM hoặc giọng DMR / dPMR đã giải mã"</string>
@@ -2239,7 +2230,7 @@
     <string name="pmr_emergency">"khẩn cấp"</string>
     <string name="pmr_encrypted">"đã mã hóa"</string>
     <string name="lpwan_subtitle">"Thiết bị IoT trên 868 MHz"</string>
-    <string name="lpwan_heard">"%1$d LoRa · %2$d Sigfox · %3$d khung hỏng"</string>
+    <string name="lpwan_heard">"%1$d LoRa · %2$d Sigfox · %3$s"</string>
     <string name="lpwan_listening">"Đang nghe 868,1–868,5 MHz"</string>
     <string name="lpwan_none_yet">"Chưa có thiết bị"</string>
     <string name="lpwan_none_yet_body">"Cảm biến thường phát 10 phút đến vài giờ một lần, nên hãy để chạy. Trong thành phố, cảm biến đỗ xe, đồng hồ đo và thiết bị định vị rất phổ biến; ăng-ten ngoài trời giúp nhiều."</string>
@@ -2301,7 +2292,6 @@
     <string name="nfc_writable">"Ghi được"</string>
     <string name="nfc_locked">"Đã khóa"</string>
     <string name="nfc_blank">"Trống, sẵn sàng ghi"</string>
-    <string name="nfc_bytes">"%1$d byte"</string>
     <string name="nfc_memory_total">"Bộ nhớ"</string>
     <string name="nfc_memory_free">"Cho nội dung"</string>
     <string name="nfc_content">"Nội dung"</string>
@@ -2339,7 +2329,6 @@
     <string name="nfc_f_package">"Gói ứng dụng (com.example.app)"</string>
     <string name="nfc_help_wifi">"Điện thoại Android chạm vào thẻ này sẽ đề nghị kết nối mạng. WPA cần ít nhất 8 ký tự."</string>
     <string name="nfc_help_app">"Mở ứng dụng, hoặc trang Play Store nếu chưa cài."</string>
-    <string name="nfc_size_needed">"Cần %1$d byte trên thẻ."</string>
     <string name="nfc_fill_fields">"Điền các trường để chuẩn bị nội dung."</string>
     <string name="nfc_ready_to_write">"Sẵn sàng ghi"</string>
     <string name="nfc_change_content">"Đổi nội dung"</string>
@@ -2352,7 +2341,6 @@
     <string name="nfc_copy_note">"Chỉ sao chép nội dung NDEF (liên kết, văn bản, Wi-Fi…): không gồm mã định danh hay bộ nhớ được bảo vệ."</string>
     <string name="nfc_copy_source">"Cần sao chép: %1$s"</string>
     <string name="nfc_copy_step2">"2. Đưa thẻ trống lại gần"</string>
-    <string name="nfc_copy_step2_text">"%1$d byte được ghi lên mỗi thẻ đưa lại gần bây giờ."</string>
     <string name="nfc_copy_other">"Sao chép thẻ khác"</string>
     <string name="nfc_erase">"Xóa"</string>
     <string name="nfc_lock">"Khóa"</string>
@@ -2378,7 +2366,6 @@
     <string name="nfc_card_failed">"Không có ứng dụng thanh toán nào trả lời: không phải thẻ ngân hàng, hoặc đã bị đưa ra xa."</string>
     <string name="nfc_dump_note">"Các sector MIFARE Classic chỉ được mở bằng khóa mặc định công khai của nhà sản xuất."</string>
     <string name="nfc_dump_unsupported">"Chip NFC của điện thoại này không đọc được bộ nhớ này (MIFARE Classic cần chip NXP)."</string>
-    <string name="nfc_dump_sectors">"Đã mở %1$d/%2$d sector bằng khóa công khai"</string>
     <string name="nfc_dump_copy">"Sao chép dump"</string>
     <string name="nfc_sector">"Sector %1$d"</string>
     <string name="nfc_n_lock">"Khóa"</string>
@@ -2417,7 +2404,7 @@
     <string name="wardriving_settings">"Cài đặt wardriving"</string>
     <string name="wardriving_subtitle">"Wi-Fi và Bluetooth ghi lại trên đường, cho WiGLE.net"</string>
     <string name="wardriving_recording">"Đang ghi"</string>
-    <string name="wardriving_notification">"Mới: %1$d Wi-Fi · %2$d Bluetooth · %3$d trong CSDL"</string>
+    <string name="wardriving_notification">"%1$s · %2$s · %3$d trong CSDL"</string>
     <string name="wardriving_waiting_gps">"Đang chờ GPS"</string>
     <string name="wardriving_running">"Đang wardriving"</string>
     <string name="wardriving_upload">"Gửi lên WiGLE.net"</string>
@@ -2451,7 +2438,6 @@
     <string name="wardriving_add">"Thêm"</string>
     <string name="wardriving_no_exclusion">"Không có địa chỉ bị loại trừ"</string>
     <string name="wardriving_database">"Cơ sở dữ liệu"</string>
-    <string name="wardriving_db_counts">"%1$d mạng Wi-Fi · %2$d thiết bị Bluetooth"</string>
     <string name="wardriving_clear">"Xóa cơ sở dữ liệu"</string>
     <string name="wardriving_clear_confirm">"Xóa mọi mạng và quan sát đã ghi? Những gì chưa gửi lên WiGLE.net sẽ mất."</string>
     <string name="wardriving_throttle_title">"Quét Wi-Fi thường xuyên hơn"</string>
@@ -2644,7 +2630,6 @@
     <string name="debug_log_cleared">"Đã xóa nhật ký gỡ lỗi"</string>
     <string name="meshtastic_subtitle">"Mạng lưới LoRa không cần hạ tầng, 868 và 433 MHz"</string>
     <string name="meshcore_subtitle">"Mạng lưới LoRa có bộ lặp, 869,618 MHz"</string>
-    <string name="mesh_packets_line">"%1$d gói, %2$d đọc được"</string>
     <string name="mesh_listening">"Đang nghe quanh %1$s MHz"</string>
     <string name="mesh_tab_nodes">"Nút"</string>
     <string name="mesh_tab_map">"Bản đồ"</string>
@@ -2654,7 +2639,6 @@
     <string name="mesh_no_messages">"Chưa nghe thấy tin nhắn nào trên kênh công khai."</string>
     <string name="mesh_no_packets">"Chưa nhận được gói nào."</string>
     <string name="mesh_clear">"Xóa"</string>
-    <string name="mesh_bad_crc">"Đã bỏ qua %1$d khung nhận bị lỗi (quá yếu hoặc chồng lấn)."</string>
     <string name="mesh_direct">"trực tiếp"</string>
     <string name="mesh_signed">"đã kiểm tra chữ ký"</string>
     <string name="mesh_encrypted_only">"chỉ lưu lượng riêng tư"</string>
@@ -2662,7 +2646,6 @@
     <string name="mesh_channel_util">"Kênh bận %1$s %% · phát của chính nó %2$s %%"</string>
     <string name="mesh_uptime">"Đã chạy %1$d giờ %2$d phút"</string>
     <string name="mesh_via_mqtt">"Chuyển tiếp từ Internet (MQTT)"</string>
-    <string name="mesh_copies">"nghe thấy %1$d lần"</string>
     <string name="mesh_band">"Băng tần"</string>
     <string name="mesh_channels">"Kênh được đọc"</string>
     <string name="mesh_add_channel">"Thêm kênh"</string>
@@ -2681,40 +2664,31 @@
     <string name="meshcore_hashtag">"#tên kênh"</string>
     <string name="meshcore_invalid_hashtag">"Tên không hợp lệ (không có dấu cách)"</string>
     <string name="lora_aprs_subtitle">"Đèn hiệu APRS qua LoRa, 433,775 MHz"</string>
-    <string name="lora_aprs_line">"%1$d có vị trí · %2$d gói"</string>
     <string name="lora_aprs_listening">"Đang nghe 433,775 và 434,855 MHz"</string>
     <string name="lora_aprs_none_yet">"Chưa nghe thấy trạm nào"</string>
     <string name="lora_aprs_none_yet_body">"Thiết bị theo dõi LoRa APRS và iGate phát đèn hiệu vài phút một lần. Hãy để chế độ thu chạy và ăng-ten thông thoáng: SF12 đi xa nhưng chậm."</string>
     <string name="lora_aprs_how_it_works">"LoRa APRS mang đèn hiệu APRS của giới vô tuyến nghiệp dư (vị trí, biểu tượng, chú thích, thời tiết) qua LoRa thay cho packet radio 1200 baud: thiết bị theo dõi nhỏ, iGate và digipeater, chủ yếu ở 433,775 MHz (SF12, 125 kHz) tại châu Âu và 434,855 MHz (SF9) tại Ba Lan. Cả hai kênh được nghe cùng lúc với một lần dò, bằng cùng bộ thu LoRa của các công cụ mạng lưới, và giải mã bằng cùng bộ giải mã APRS của công cụ APRS. Chỉ thu."</string>
     <string name="sarsat_title">"Đèn hiệu 406 MHz"</string>
     <string name="sarsat_subtitle">"Đèn hiệu cứu nạn EPIRB, ELT, PLB"</string>
-    <string name="sarsat_line">"Nghe thấy %1$d xung · %2$d lần tự kiểm tra"</string>
     <string name="sarsat_listening">"Đang nghe 406,0 đến 406,1 MHz"</string>
     <string name="sarsat_none_yet">"Chưa nghe thấy đèn hiệu nào"</string>
     <string name="sarsat_none_yet_body">"Đèn hiệu 406 MHz chỉ phát khi được kích hoạt, hoặc vài giây khi tự kiểm tra. Không nghe thấy gì là bình thường, và là tin tốt."</string>
     <string name="sarsat_how_it_works">"Đèn hiệu cứu nạn COSPAS-SARSAT (EPIRB trên tàu, ELT trên máy bay, PLB cho người) phát một xung nửa giây mỗi 50 giây trên 406 MHz, được vệ tinh thu và báo cho các trung tâm cứu hộ. Ứng dụng tìm xung đó trong khoảng 406,0 đến 406,1 MHz, giải điều chế pha 400 bit/s và kiểm tra cả hai mã BCH: định danh đèn hiệu (15 chữ số thập lục phân), quốc gia, giao thức, nhận dạng (MMSI, địa chỉ máy bay, số sê-ri) và, nếu đèn hiệu có GPS, vị trí của nó. Xung tự kiểm tra được đánh dấu như vậy. Một cảnh báo thật đã nằm trong tay lực lượng cứu hộ: đừng tự hành động. Đèn hiệu thế hệ thứ nhất; chỉ thu."</string>
-    <string name="sarsat_failed">"Không giải mã được %1$d xung trông giống đèn hiệu (quá yếu, hoặc đèn hiệu thế hệ thứ hai)."</string>
     <string name="sarsat_self_test">"Tự kiểm tra"</string>
     <string name="sarsat_alert">"Tin cứu nạn"</string>
     <string name="sarsat_homing">"Dẫn đường 121,5 MHz"</string>
-    <string name="sarsat_corrected">"Đã sửa %1$d bit"</string>
     <string name="sarsat_open_map">"Hiển thị trên bản đồ"</string>
     <string name="zwave_subtitle">"Nhà thông minh trên 868 MHz"</string>
-    <string name="zwave_line">"%1$d nút · %2$d khung"</string>
     <string name="zwave_listening">"Đang nghe 868,40, 868,42 và 869,85 MHz"</string>
     <string name="zwave_none_yet">"Chưa nghe thấy khung nào"</string>
     <string name="zwave_none_yet_body">"Thiết bị Z-Wave lên tiếng khi có chuyện xảy ra (công tắc, cảm biến, khóa) và thỉnh thoảng báo cáo. Hãy để chế độ thu chạy gần hệ thống."</string>
     <string name="zwave_network">"Mạng %1$s"</string>
     <string name="zwave_controller">"Bộ điều khiển (nút 1)"</string>
     <string name="zwave_node">"Nút %1$d"</string>
-    <string name="zwave_sent_received">"%1$d gửi, %2$d nhận"</string>
-    <string name="zwave_encrypted_n">"%1$d đã mã hóa"</string>
     <string name="zwave_how_it_works" formatted="false">"Z-Wave kết nối công tắc, cảm biến, khóa và bộ điều nhiệt với bộ điều khiển trên 868 MHz ở châu Âu: R1 (9,6 kbit/s) ở 868,42 MHz, R2 (40 kbit/s) ở 868,40 MHz và R3 (100 kbit/s) ở 869,85 MHz, tất cả được nghe cùng lúc. Mỗi khung cho thấy rõ mạng của nó (home id), nút nguồn và nút đích và, nếu không mã hóa bằng S0 hoặc S2, lớp lệnh và lệnh (bật, pin 85 %, nhiệt độ 21,5 °C…). Khung mã hóa được đếm, không bao giờ được mở. Chỉ thu."</string>
     <string name="sstv_subtitle">"Ảnh truyền hình quét chậm, ISS trên 145,800 MHz"</string>
     <string name="sstv_waiting">"Đang chờ ảnh"</string>
     <string name="sstv_progress">"Dòng %1$d trên %2$d"</string>
-    <string name="sstv_complete">"Ảnh hoàn chỉnh, %1$d trên %2$d dòng"</string>
-    <string name="sstv_cut">"Ảnh bị cắt, %1$d trên %2$d dòng"</string>
     <string name="sstv_frequency_line">"Trên %1$s MHz"</string>
     <string name="sstv_receiving">"Đang nhận ảnh"</string>
     <string name="sstv_listening">"Đang nghe · %1$s dB"</string>
@@ -2723,13 +2697,11 @@
     <string name="sstv_2m">"SSTV 2 m"</string>
     <string name="sstv_how_it_works">"Truyền hình quét chậm gửi một ảnh tĩnh dưới dạng âm thanh (1500 Hz đen, 2300 Hz trắng, 1200 Hz đồng bộ dòng). Ứng dụng thu FM băng hẹp, bám theo sóng mang dù hiệu ứng Doppler dịch nó thế nào, và giải mã âm thanh: phần đầu VIS cho biết chế độ (Robot 36 và 72, Martin M1 và M2, Scottie S1, S2 và DX, PD50, PD90, PD120 và PD180 như ISS dùng, Wraase SC2-180); không có nó thì nhịp dòng là đủ. Độ nghiêng do đồng hồ của máy phát được đo và sửa. Ảnh được giữ trong phiên và có thể lưu dạng PNG."</string>
     <string name="zigbee_subtitle">"Nhà thông minh và cảm biến ở 2,4 GHz"</string>
-    <string name="zigbee_line">"%1$d thiết bị · %2$d khung"</string>
     <string name="zigbee_listening">"Kênh %1$d (%2$s MHz)"</string>
     <string name="zigbee_networks_tab">"Mạng"</string>
     <string name="zigbee_none_yet">"Chưa nghe thấy khung nào"</string>
     <string name="zigbee_none_yet_body">"Mạng Zigbee nằm trên một kênh (thường là 11, 15, 20 hoặc 25, giữa các kênh Wi-Fi). Quét hết các kênh cho thấy kênh nào đang dùng; sau đó ở lại trên kênh đó."</string>
     <string name="zigbee_pan">"PAN %1$s · kênh %2$d"</string>
-    <string name="zigbee_frames_n">"%1$d khung"</string>
     <string name="zigbee_join_open">"đang mở tham gia"</string>
     <string name="zigbee_join_closed">"đã đóng tham gia"</string>
     <string name="zigbee_coordinator">"Bộ điều phối"</string>
@@ -2739,7 +2711,6 @@
     <string name="zigbee_channel_note">"Các kênh 11 đến 26 cách nhau 5 MHz, từ 2405 đến 2480 MHz. Lần lượt, mỗi kênh được nghe hai giây."</string>
     <string name="zigbee_how_it_works">"Zigbee, Thread và các mạng IEEE 802.15.4 khác kết nối bóng đèn, ổ cắm, cảm biến và điều khiển ở 2,4 GHz bằng O-QPSK 250 kbit/s. Ứng dụng giải điều chế từng kênh 2 MHz, so mỗi ký hiệu với mẫu 32 chip của nó và kiểm tra CRC của khung, rồi đọc những gì mỗi khung nói rõ: mạng (PAN ID và PAN ID mở rộng), địa chỉ ngắn và mở rộng, nhà sản xuất chip, phần đầu mạng Zigbee, đèn hiệu (mở hoặc đóng tham gia) và, với khung không mã hóa, cụm và hồ sơ Zigbee (On/Off, Nhiệt độ, Home Automation…). Nội dung mã hóa được đếm, không bao giờ được mở. Chỉ thu."</string>
     <string name="ant_subtitle">"Cảm biến thể thao trên 2457 MHz"</string>
-    <string name="ant_line">"Đã nhận %1$d tin"</string>
     <string name="ant_listening">"Đang nghe 2457 MHz"</string>
     <string name="ant_none_yet">"Chưa nghe thấy cảm biến nào"</string>
     <string name="ant_none_yet_body">"Cảm biến ANT+ phát bốn lần mỗi giây khi đang dùng: đeo đai nhịp tim, đạp pedal hoặc quay bánh xe, và giữ ăng-ten trong vòng vài mét."</string>
@@ -2781,7 +2752,6 @@
     <string name="blespam_kind_line">"Nhắm vào %1$s · địa chỉ mới trong 10 giây: %2$d trên %3$d"</string>
     <string name="blespam_probably_real">"có lẽ là thiết bị thật"</string>
     <string name="blespam_ongoing">"đang diễn ra"</string>
-    <string name="blespam_peak">"tới %1$d địa chỉ / 10 giây"</string>
     <string name="blespam_how_it_works">"Phát hiện lũ cửa sổ ghép đôi (AirPods, Fast Pair, Swift Pair, Galaxy) do Flipper Zero hoặc một ứng dụng gửi, phân biệt chúng với phụ kiện thật và liệt kê các Flipper Zero trong tầm. Chỉ lắng nghe.
 
 Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên mọi điện thoại gần đó (bảng “AirPods mới” trên iPhone, Fast Pair trên Android, Swift Pair trên Windows, thiết lập Galaxy trên Samsung), mỗi lần từ một địa chỉ mới; một trong số đó từng làm iOS 17 bị treo. Flipper Zero, ESP32 hoặc một ứng dụng điện thoại đều làm được. Thấy một khung bật lên chưa phải là tấn công: AirPods thật cũng gửi. Nó thành tấn công khi 6 địa chỉ mới mang cùng loại trong 10 giây (3 với các cửa sổ hành động của iPhone), khi một địa chỉ đi qua nhiều khung, khi 4 địa chỉ mới đến với cùng mức tín hiệu (một máy phát đằng sau) hoặc khi nghe thấy khung làm treo iOS 17. Flipper Zero được nhận ra qua dịch vụ màu thân, tên hoặc khối địa chỉ, nhưng khi spam nó đổi địa chỉ và không còn nhận ra được. Chữ ký: Bluetooth-LE-Spam (Simon Dankelmann) và Wall of Flippers (K3YOMI); ý tưởng phát hiện từ Melvin Olivet. Để dừng cửa sổ trên điện thoại: tắt Bluetooth một lúc hoặc tránh xa nguồn (tín hiệu mạnh nhất là gần nhất)."</string>
@@ -2827,7 +2797,6 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="glasses_ev_company">"Nhà sản xuất %1$s (%2$s)"</string>
     <string name="glasses_ev_service">"Dịch vụ %1$s (%2$s)"</string>
     <string name="glasses_ev_name">"Tên “%1$s”"</string>
-    <string name="glasses_nearby_now">"%1$d kính có camera ở gần"</string>
     <string name="glasses_none_now">"Không có kính có camera ở gần"</string>
     <string name="glasses_none_body">"Đang nghe Bluetooth để tìm Ray-Ban Meta, Oakley Meta, Snap Spectacles và các kính thông minh khác."</string>
     <string name="glasses_camera_nearby">"Có camera ở gần"</string>
@@ -2865,7 +2834,6 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="wifi_best_not_connected">"Không kết nối ở băng này: yên nhất là %1$s."</string>
     <string name="wifi_best_move">"Hãy đặt router của bạn sang %1$s: giảm khoảng %2$d dB nhiễu."</string>
     <string name="wifi_best_stay">"Mạng của bạn đã ở lựa chọn tốt: %1$s."</string>
-    <string name="wifi_best_current">"Mạng của bạn hiện tại: %1$s, %2$s (%3$d mạng khác chồng lấn)."</string>
     <string name="wifi_best_dfs">"Kênh DFS: router của bạn dò radar thời tiết ở đó và rời kênh một lúc nếu phát hiện."</string>
     <string name="wifi_best_note">"Dựa trên các mạng nghe được ở đây: hãy kiểm tra cả ở những phòng bạn dùng Wi-Fi nhiều nhất. Kênh “tự động” của router có thể làm việc tương tự."</string>
     <string name="rtt_title">"Khoảng cách Wi-Fi (RTT)"</string>
@@ -2874,13 +2842,11 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="rtt_unsupported">"Không có Wi-Fi RTT"</string>
     <string name="rtt_unsupported_body">"Điện thoại này không hỗ trợ đo thời gian khứ hồi Wi-Fi (802.11mc). Pixel và nhiều điện thoại Samsung, Xiaomi, OnePlus mới có hỗ trợ."</string>
     <string name="rtt_nearest">"tới %1$s, gần nhất"</string>
-    <string name="rtt_responders">"%1$d điểm truy cập trả lời RTT, trên %2$d nghe thấy"</string>
     <string name="rtt_off">"RTT đang tắt"</string>
     <string name="rtt_off_body">"Android chỉ đo khoảng cách khi Wi-Fi và vị trí đều bật. Hãy bật chúng để bắt đầu."</string>
     <string name="rtt_searching">"Đang tìm điểm truy cập tương thích"</string>
-    <string name="rtt_measuring">"Đang đo %1$d điểm truy cập"</string>
     <string name="rtt_none_title">"Chưa có điểm truy cập tương thích"</string>
-    <string name="rtt_none_body">"Không mạng nào trong %1$d mạng nghe thấy trả lời phép đo khứ hồi. Cần điểm truy cập có 802.11mc (“FTM”), có ở nhiều hệ thống mesh (Google Nest Wifi, một số Eero, TP-Link Deco, ASUS ZenWiFi) và router Wi-Fi 6/7 mới. Danh sách cập nhật mỗi 30 giây."</string>
+    <string name="rtt_none_body">"Không mạng nào trong %1$s trả lời phép đo khứ hồi. Cần điểm truy cập có 802.11mc (“FTM”), có ở nhiều hệ thống mesh (Google Nest Wifi, một số Eero, TP-Link Deco, ASUS ZenWiFi) và router Wi-Fi 6/7 mới. Danh sách cập nhật mỗi 30 giây."</string>
     <string name="rtt_access_points">"Điểm truy cập"</string>
     <string name="rtt_closer">"đang lại gần"</string>
     <string name="rtt_farther">"đang ra xa"</string>
@@ -2893,7 +2859,6 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="drive_running">"Đang drive test"</string>
     <string name="drive_permission">"Drive test cần vị trí (để đặt mỗi phép đo) và quyền điện thoại (để đọc ô và tín hiệu của nó). Không có gì rời khỏi điện thoại trừ khi bạn xuất."</string>
     <string name="drive_hero_empty">"Bắt đầu, rồi lái xe, đi bộ hoặc đạp xe: tín hiệu được ghi mỗi 15 m, cả khi tắt màn hình."</string>
-    <string name="drive_hero">"%1$d điểm · %2$s · %3$d lần đổi ô"</string>
     <string name="drive_route_quality">"Tín hiệu dọc tuyến"</string>
     <string name="drive_route_network">"Mạng dọc tuyến"</string>
     <string name="drive_worst">"Điểm yếu nhất: %1$s"</string>
@@ -3034,8 +2999,6 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <plurals name="p_sdr_tools_hidden">
         <item quantity="other">"Ẩn %2$d công cụ: %1$s không chạy được"</item>
     </plurals>
-    <string name="drive_notification">"%1$s km · %2$d điểm"</string>
-    <string name="rtt_success">"%1$d/%2$d lần đo"</string>
     <string name="meshtastic_band_433">"433 MHz (EU)"</string>
     <string name="meshtastic_band_868">"868 MHz (EU)"</string>
     <string name="sig_name_nr3500">"5G 3,5 GHz"</string>
@@ -3055,7 +3018,6 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="cen_results">"Kết quả"</string>
     <string name="cen_progress">"Kiểm tra %1$d / %2$d"</string>
     <string name="cen_blocked_of">"bị chặn trên %1$d"</string>
-    <string name="cen_summary">"%1$d truy cập được · %2$d bị chặn · %3$d bất thường"</string>
     <string name="cen_where">"IP công khai %1$s · %2$s"</string>
     <string name="cen_empty_title">"Chưa có kiểm tra"</string>
     <string name="cen_empty_body">"Chọn các kiểm tra trong Cài đặt rồi chạy: mỗi trang mất vài giây."</string>
@@ -3092,7 +3054,6 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="cen_custom">"Thêm trang"</string>
     <string name="cen_ooni">"Danh sách kiểm tra OONI"</string>
     <string name="cen_ooni_load">"Tải danh sách cho %1$s"</string>
-    <string name="cen_ooni_loaded">"%1$d trang từ OONI"</string>
     <string name="cen_ooni_failed">"Không tải được danh sách OONI"</string>
     <string name="cen_country">"Quốc gia (hai chữ cái)"</string>
     <string name="cen_how">"Giống OONI Probe, công cụ này kiểm tra từ điện thoại của bạn, qua mạng hiện tại, xem các trang web, ứng dụng nhắn tin và cách vượt kiểm duyệt có bị chặn không. Mỗi trang được phân giải bằng DNS của mạng và bằng DNS mã hóa (DoH) mà mạng không đọc hay sửa được, rồi kết nối qua TCP và TLS. Kết quả cho biết chặn ở đâu: DNS (không trả lời hoặc địa chỉ giả), địa chỉ IP, bắt tay TLS nêu tên trang (lọc SNI, được xác nhận khi cùng bắt tay đó với tên khác thành công) hoặc chặn bắt (chứng chỉ điện thoại không tin). Ứng dụng nhắn tin cùng Tor, cầu nối, Snowflake, DNS mã hóa và VPN được kiểm tra trên chính máy chủ của chúng. Trang sập ở mọi nơi trông giống chặn IP. Không gì được gửi tới OONI và kết quả ở lại trên điện thoại."</string>
@@ -3123,7 +3084,6 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="a11y_history">"Lịch sử"</string>
     <string name="a11y_clear">"Xóa"</string>
     <string name="search_tools">"Tìm công cụ"</string>
-    <string name="search_tools_hint">"Nhập một phần tên công cụ, chức năng hoặc sóng của nó: %1$d công cụ."</string>
     <string name="search_no_tool">"Không có công cụ nào khớp với “%1$s”."</string>
     <string name="sdr_tuner_unsupported">"USB RTL-SDR này dùng bộ dò %1$s, chưa được hỗ trợ (chỉ R820T, R820T2 và R828D)"</string>
     <string name="spectrum_snapshot">"Ảnh phổ"</string>
@@ -3187,7 +3147,7 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="advice_adsb_title">"Không có máy bay trong 2 phút"</string>
     <string name="advice_adsb_body">"ADS-B cần ăng-ten 1090 MHz (thanh 6,9 cm) nhìn thoáng lên trời, tốt nhất ở ngoài hoặc bên cửa sổ. Kiểm tra cả độ lợi."</string>
     <string name="advice_channel_title">"Kênh Wi-Fi của bạn đông đúc"</string>
-    <string name="advice_channel_body">"Mạng của bạn ở %1$s cùng %2$d mạng khác; %3$s đang %4$s. Chuyển bộ định tuyến sang đó để kết nối nhanh và ổn định hơn."</string>
+    <string name="advice_channel_body">"Mạng của bạn ở %1$s cùng %2$s; %3$s đang %4$s. Chuyển bộ định tuyến sang đó để kết nối nhanh và ổn định hơn."</string>
     <string name="advice_dns_slow_title">"DNS của bạn chậm"</string>
     <string name="advice_dns_slow_body">"Máy chủ DNS của kết nối trả lời trong %1$s ms, %2$s trong %3$s ms. Chọn nó làm DNS riêng trong cài đặt Android: trang web mở nhanh hơn."</string>
     <string name="advice_dns_down_title">"DNS của bạn không trả lời"</string>
@@ -3269,7 +3229,6 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="sensors_none_body">"Cảm biến gửi số đo vài giây một lần. Hãy đưa điện thoại lại gần trong vài mét."</string>
     <string name="sensors_subtitle">"Nhiệt kế và cảm biến thời tiết phát số đo, đọc mà không cần kết nối."</string>
     <string name="sensors_title">"Cảm biến BLE"</string>
-    <string name="skimmer_checked">"Đã kiểm tra %1$d thiết bị Bluetooth quanh bạn"</string>
     <string name="skimmer_entry">"Mô-đun Bluetooth giấu trong cây xăng và máy ATM"</string>
     <string name="skimmer_high_chip">"Có thể có mô-đun skimmer gần đây"</string>
     <string name="skimmer_info">"Thiết bị skimmer gửi dữ liệu thẻ bị đánh cắp qua các mô-đun Bluetooth nối tiếp giá rẻ (HC-05, HC-06, RN-42…) vẫn giữ tên xuất xưởng. Các mô-đun này cũng có trong thiết bị nghiệp dư và công nghiệp: điều đáng lo là một mô-đun gần cây xăng hoặc ATM. Nếu nghi ngờ, hãy thanh toán chỗ khác và báo cho nhân viên."</string>
@@ -3370,7 +3329,6 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="lan_target_title">"Mạng cần quét"</string>
     <string name="lan_target_help">"Sau một router thứ hai (NAT kép), các thiết bị của mạng kia vẫn truy cập được từ đây: hãy nhập địa chỉ và tiền tố của nó."</string>
     <string name="lan_target_hint">"Địa chỉ/tiền tố, vd. 192.168.0.0/24"</string>
-    <string name="lan_target_count">"%1$d địa chỉ cần quét"</string>
     <string name="lan_target_err_invalid">"Nhập địa chỉ và tiền tố, như 192.168.0.0/24"</string>
     <string name="lan_target_err_large">"Quá lớn: tối đa /%1$d (4.094 địa chỉ)"</string>
     <string name="lan_target_err_private">"Chỉ mạng riêng: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x hoặc 169.254.x"</string>
@@ -3391,4 +3349,194 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="label_source">"Nguồn"</string>
     <string name="label_flags">"Cờ"</string>
     <string name="label_observations">"Quan sát"</string>
+    <string name="internet">"Internet"</string>
+    <plurals name="p_trackers_around">
+        <item quantity="other">"%1$d thiết bị quanh đây"</item>
+    </plurals>
+    <plurals name="p_trackers_following">
+        <item quantity="other">"%1$d đang bám theo"</item>
+    </plurals>
+    <plurals name="p_fake_cell_signs">
+        <item quantity="other">"Phát hiện %1$d dấu hiệu"</item>
+    </plurals>
+    <plurals name="p_neighbours">
+        <item quantity="other">"%1$d lân cận"</item>
+    </plurals>
+    <plurals name="p_tpms_heard">
+        <item quantity="other">"%1$s MHz · đã nhận %2$d gói"</item>
+    </plurals>
+    <plurals name="p_ism_readings">
+        <item quantity="other">"%1$d số đo"</item>
+    </plurals>
+    <plurals name="p_ism_unknown">
+        <item quantity="other">"%1$d đợt không rõ"</item>
+    </plurals>
+    <plurals name="p_flarm_private">
+        <item quantity="other">"%1$d không theo dõi theo yêu cầu"</item>
+    </plurals>
+    <plurals name="p_flarm_undecoded">
+        <item quantity="other">"%1$d chưa giải mã"</item>
+    </plurals>
+    <plurals name="p_wmbus_telegrams">
+        <item quantity="other">"%1$d bản tin"</item>
+    </plurals>
+    <plurals name="p_wmbus_encrypted">
+        <item quantity="other">"%1$d đã mã hóa"</item>
+    </plurals>
+    <plurals name="p_dsc_heard">
+        <item quantity="other">"Kênh 70 · 156,525 MHz · %1$d cấp cứu"</item>
+    </plurals>
+    <plurals name="p_vdl2_aircraft">
+        <item quantity="other">"%1$d máy bay"</item>
+    </plurals>
+    <plurals name="p_vdl2_stations">
+        <item quantity="other">"%1$d trạm mặt đất"</item>
+    </plurals>
+    <plurals name="p_dect_heard">
+        <item quantity="other">"Sóng mang %1$d · %2$s MHz · %3$d đợt từ tay con"</item>
+    </plurals>
+    <plurals name="p_pmr_channels">
+        <item quantity="other">"%1$d kênh đã nghe"</item>
+    </plurals>
+    <plurals name="p_pmr_calls">
+        <item quantity="other">"%1$d cuộc gọi số"</item>
+    </plurals>
+    <plurals name="p_lpwan_bad">
+        <item quantity="other">"%1$d khung hỏng"</item>
+    </plurals>
+    <plurals name="p_nfc_bytes">
+        <item quantity="other">"%1$d byte"</item>
+    </plurals>
+    <plurals name="p_nfc_size_needed">
+        <item quantity="other">"Cần %1$d byte trên thẻ."</item>
+    </plurals>
+    <plurals name="p_nfc_copy_step2_text">
+        <item quantity="other">"%1$d byte được ghi lên mỗi thẻ đưa lại gần bây giờ."</item>
+    </plurals>
+    <plurals name="p_nfc_dump_sectors">
+        <item quantity="other">"Đã mở %1$d/%2$d sector bằng khóa công khai"</item>
+    </plurals>
+    <plurals name="p_n_packets">
+        <item quantity="other">"%1$d gói"</item>
+    </plurals>
+    <plurals name="p_mesh_readable">
+        <item quantity="other">"%1$d đọc được"</item>
+    </plurals>
+    <plurals name="p_mesh_bad_crc">
+        <item quantity="other">"Đã bỏ qua %1$d khung nhận bị lỗi (quá yếu hoặc chồng lấn)."</item>
+    </plurals>
+    <plurals name="p_mesh_copies">
+        <item quantity="other">"nghe thấy %1$d lần"</item>
+    </plurals>
+    <plurals name="p_lora_aprs_positions">
+        <item quantity="other">"%1$d có vị trí"</item>
+    </plurals>
+    <plurals name="p_sarsat_bursts">
+        <item quantity="other">"Nghe thấy %1$d xung"</item>
+    </plurals>
+    <plurals name="p_sarsat_selftests">
+        <item quantity="other">"%1$d lần tự kiểm tra"</item>
+    </plurals>
+    <plurals name="p_sarsat_failed">
+        <item quantity="other">"Không giải mã được %1$d xung trông giống đèn hiệu (quá yếu, hoặc đèn hiệu thế hệ thứ hai)."</item>
+    </plurals>
+    <plurals name="p_sarsat_corrected">
+        <item quantity="other">"Đã sửa %1$d bit"</item>
+    </plurals>
+    <plurals name="p_zwave_nodes">
+        <item quantity="other">"%1$d nút"</item>
+    </plurals>
+    <plurals name="p_n_frames">
+        <item quantity="other">"%1$d khung"</item>
+    </plurals>
+    <plurals name="p_zwave_sent">
+        <item quantity="other">"%1$d gửi"</item>
+    </plurals>
+    <plurals name="p_zwave_received">
+        <item quantity="other">"%1$d nhận"</item>
+    </plurals>
+    <plurals name="p_zwave_encrypted">
+        <item quantity="other">"%1$d đã mã hóa"</item>
+    </plurals>
+    <plurals name="p_sstv_complete">
+        <item quantity="other">"Ảnh hoàn chỉnh, %1$d trên %2$d dòng"</item>
+    </plurals>
+    <plurals name="p_sstv_cut">
+        <item quantity="other">"Ảnh bị cắt, %1$d trên %2$d dòng"</item>
+    </plurals>
+    <plurals name="p_n_devices">
+        <item quantity="other">"%1$d thiết bị"</item>
+    </plurals>
+    <plurals name="p_ant_line">
+        <item quantity="other">"Đã nhận %1$d tin"</item>
+    </plurals>
+    <plurals name="p_new_wifi">
+        <item quantity="other">"Mới: %1$d Wi-Fi"</item>
+    </plurals>
+    <plurals name="p_new_bt">
+        <item quantity="other">"%1$d Bluetooth"</item>
+    </plurals>
+    <plurals name="p_wifi_networks">
+        <item quantity="other">"%1$d mạng Wi-Fi"</item>
+    </plurals>
+    <plurals name="p_bt_devices">
+        <item quantity="other">"%1$d thiết bị Bluetooth"</item>
+    </plurals>
+    <plurals name="p_blespam_peak">
+        <item quantity="other">"tới %1$d địa chỉ / 10 giây"</item>
+    </plurals>
+    <plurals name="p_glasses_nearby">
+        <item quantity="other">"%1$d kính có camera ở gần"</item>
+    </plurals>
+    <plurals name="p_wifi_best_current">
+        <item quantity="other">"Mạng của bạn hiện tại: %1$s, %2$s (%3$d mạng khác chồng lấn)."</item>
+    </plurals>
+    <plurals name="p_rtt_responders">
+        <item quantity="other">"%1$d điểm truy cập trả lời RTT, trên %2$d nghe thấy"</item>
+    </plurals>
+    <plurals name="p_rtt_measuring">
+        <item quantity="other">"Đang đo %1$d điểm truy cập"</item>
+    </plurals>
+    <plurals name="p_rtt_success">
+        <item quantity="other">"%1$d/%2$d lần đo"</item>
+    </plurals>
+    <plurals name="p_drive_notification">
+        <item quantity="other">"%1$s km · %2$d điểm"</item>
+    </plurals>
+    <plurals name="p_points">
+        <item quantity="other">"%1$d điểm"</item>
+    </plurals>
+    <plurals name="p_n_cell_changes">
+        <item quantity="other">"%1$d lần đổi ô"</item>
+    </plurals>
+    <plurals name="p_cen_accessible">
+        <item quantity="other">"%1$d truy cập được"</item>
+    </plurals>
+    <plurals name="p_cen_blocked">
+        <item quantity="other">"%1$d bị chặn"</item>
+    </plurals>
+    <plurals name="p_cen_anomalies">
+        <item quantity="other">"%1$d bất thường"</item>
+    </plurals>
+    <plurals name="p_cen_ooni_loaded">
+        <item quantity="other">"%1$d trang từ OONI"</item>
+    </plurals>
+    <plurals name="p_search_tools_hint">
+        <item quantity="other">"Nhập một phần tên công cụ, chức năng hoặc sóng của nó: %1$d công cụ."</item>
+    </plurals>
+    <plurals name="p_skimmer_checked">
+        <item quantity="other">"Đã kiểm tra %1$d thiết bị Bluetooth quanh bạn"</item>
+    </plurals>
+    <plurals name="p_lan_target_count">
+        <item quantity="other">"%1$d địa chỉ cần quét"</item>
+    </plurals>
+    <plurals name="p_networks_heard">
+        <item quantity="other">"%1$d mạng nghe thấy"</item>
+    </plurals>
+    <plurals name="p_ism_models">
+        <item quantity="other">"%1$d họ thiết bị"</item>
+    </plurals>
+    <plurals name="p_other_networks">
+        <item quantity="other">"%1$d mạng khác"</item>
+    </plurals>
 </resources>

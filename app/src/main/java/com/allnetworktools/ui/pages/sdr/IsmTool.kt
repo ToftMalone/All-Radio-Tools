@@ -233,7 +233,7 @@ fun IsmTool(vm: MainViewModel) {
                 com.allnetworktools.ui.components.RollingText("${c.devices.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
                 Text(P(R.plurals.p_devices, c.devices.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
             }
-            Text(S(R.string.ism_heard, band, c.readings, c.unknown), style = rf(14, 20))
+            Text(listOf(band, P(R.plurals.p_ism_readings, c.readings, c.readings), P(R.plurals.p_ism_unknown, c.unknown, c.unknown)).joinToString(" · "), style = rf(14, 20))
             Row(Modifier.padding(top = 12.dp)) {
                 when {
                     c.error != null -> HeroChip(c.error!!, AntTheme.net.poor)
@@ -280,7 +280,7 @@ fun IsmTool(vm: MainViewModel) {
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(S(R.string.ism_how_it_works, Ism.deviceNames.size), style = rf(13, 18), color = cs.onSurfaceVariant)
+                        Text(S(R.string.ism_how_it_works, P(R.plurals.p_ism_models, Ism.deviceNames.size, Ism.deviceNames.size)), style = rf(13, 18), color = cs.onSurfaceVariant)
                         Text(S(R.string.ism_tapo_note), style = rf(13, 18), color = cs.onSurfaceVariant)
                     }
                 }

@@ -125,7 +125,7 @@ fun Vdl2Tool(vm: MainViewModel) {
                 com.allnetworktools.ui.components.RollingText("${c.messages.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
                 Text(P(R.plurals.p_messages, c.messages.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
             }
-            Text(S(R.string.vdl2_heard, aircraft, stations), style = rf(14, 20))
+            Text(S(R.string.vdl2_heard, P(R.plurals.p_vdl2_aircraft, aircraft, aircraft), P(R.plurals.p_vdl2_stations, stations, stations)), style = rf(14, 20))
             Row(Modifier.padding(top = 12.dp)) {
                 when {
                     c.error != null -> HeroChip(c.error!!, AntTheme.net.poor)

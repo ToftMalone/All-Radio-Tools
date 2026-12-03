@@ -1897,8 +1897,6 @@
     <string name="access_points_accept">"पुराना प्रोटोकॉल स्वीकार करते हैं"</string>
     <string name="access_point_accepts">"पुराना प्रोटोकॉल स्वीकार करता है"</string>
     <string name="good">"अच्छा"</string>
-    <string name="diagnostics">"निदान"</string>
-    <string name="expert">"विशेषज्ञ"</string>
     <string name="drones">"ड्रोन"</string>
     <string name="ping_download_upload">"Ping, डाउनलोड, अपलोड"</string>
     <plurals name="p_permissions">
@@ -2117,14 +2115,12 @@
     <string name="tracker_guard_on">"ऐप बंद होने पर भी निगरानी: कोई ट्रैकर पीछा करे तो अलर्ट"</string>
     <string name="tracker_guard_off">"बंद: केवल यह स्क्रीन खुली रहने पर"</string>
     <string name="tracker_guard_running">"ट्रैकर सुरक्षा सक्रिय"</string>
-    <string name="tracker_guard_count">"आसपास %1$d ट्रैकर · %2$d आपका पीछा कर रहे हैं"</string>
     <string name="tracker_alerts">"ट्रैकर अलर्ट"</string>
     <string name="tracker_following_title">"शायद कोई ट्रैकर आपका पीछा कर रहा है"</string>
     <string name="tracker_following_text">"%1$s, %2$d मिनट से आपके साथ"</string>
     <string name="fake_cell_detector">"नकली टावर डिटेक्टर"</string>
     <string name="fake_cell_subtitle">"IMSI कैचर: ज़बरदस्ती 2G, अजीब सेल"</string>
     <string name="fake_cell_watch_running">"टावर निगरानी सक्रिय"</string>
-    <string name="fake_cell_anomalies_n">"%1$d संकेत मिले"</string>
     <string name="fake_cell_alerts">"नकली टावर अलर्ट"</string>
     <string name="suspicious_cell">"संदिग्ध सेल"</string>
     <string name="cell_watch">"नेटवर्क निगरानी"</string>
@@ -2136,7 +2132,6 @@
     <string name="nothing_suspicious">"कुछ भी संदिग्ध नहीं"</string>
     <string name="permissions_needed">"अनुमतियाँ ज़रूरी हैं"</string>
     <string name="cell_watch_permission_body">"सेल पढ़ने के लिए सटीक लोकेशन और फ़ोन की स्थिति तक पहुँच चाहिए।"</string>
-    <string name="neighbours_n">"%1$d पड़ोसी"</string>
     <string name="cell_watch_empty_body">"हर सेल बदलाव की जाँच होती है। नकली टावर के संकेत यहाँ दिखेंगे।"</string>
     <string name="cell_watch_how_it_works">"नकली बेस स्टेशन (IMSI कैचर) आसपास के फ़ोनों की पहचान करने और कभी-कभी उन्हें सुनने के लिए ऑपरेटर का टावर होने का दिखावा करता है। यह अक्सर फ़ोनों को 2G पर ले जाता है, जिसका एन्क्रिप्शन कमज़ोर है। यह टूल आपके फ़ोन द्वारा उपयोग किए गए सेल पर नज़र रखता है और दिखने वाले संकेत दर्ज करता है: ज़बरदस्ती 2G, टेस्ट नेटवर्क कोड, बदलते एरिया कोड वाला सेल, बिना पड़ोसी का सेल, असामान्य रूप से मज़बूत नया सेल, या ANFR के अनुसार पास में ऑपरेटर का कोई टावर न होना। Android यह नहीं बताता कि कॉल एन्क्रिप्टेड है या नहीं, इसलिए ये केवल संकेत हैं: गाँव में 2G या नया टावर भी कुछ संकेत दे सकते हैं।"</string>
     <string name="anomaly_test_network">"टेस्ट नेटवर्क"</string>
@@ -2181,7 +2176,6 @@
     <string name="max_service_info">"सेवा जानकारी का आकार"</string>
     <string name="instant_communication">"तुरंत संचार मोड"</string>
     <string name="wi_fi_aware_how_it_works">"Wi-Fi Aware (Neighbor Awareness Networking) फ़ोनों को बिना राउटर या इंटरनेट के एक-दूसरे को खोजने और सीधे बात करने देता है। Android केवल उन्हीं सेवाओं को खोजता है जिनका नाम वह जानता है, इसलिए यह टूल उन दूसरे फ़ोनों को खोजता है जिन पर यह खुला है। दोनों फ़ोनों पर Wi-Fi RTT होने पर उनके बीच की दूरी लगभग एक मीटर की सटीकता से मापी जाती है। हाथ हिलाने वाला बटन दोनों दिशाओं में लिंक जाँचने के लिए अभिवादन भेजता है।"</string>
-    <string name="tpms_heard">"%1$s MHz · %2$d पैकेट प्राप्त"</string>
     <string name="tpms_listening">"टायर सेंसर सुने जा रहे हैं"</string>
     <string name="americas_asia">"अमेरिका, एशिया"</string>
     <string name="tpms_none_yet">"अभी कोई सेंसर नहीं"</string>
@@ -2213,14 +2207,13 @@
     <string name="squawk_emergency">"आपातकाल"</string>
     <string name="mode_ac_info">" मोड A/C: ट्रांसपोंडरों के पुराने रडार उत्तर, ADS-B के साथ या बिना, या तो स्क्वॉक या ऊँचाई ले जाते हैं, बिना बताए कि कौन-सा; जब उस ऊँचाई पर ठीक एक विमान उड़ता है तो कोड उससे जोड़ा जाता है। 7500, 7600 और 7700 लाल में दिखते हैं।"</string>
     <string name="horus_info">" Horus शौकिया गुब्बारे (Horus Binary v1 और v2, आमतौर पर 434.2 से 434.9 MHz) भी डिकोड होते हैं, जब आवृत्ति उनकी आवृत्ति से 4 kHz के भीतर हो।"</string>
-    <string name="ism_heard">"%1$s · %2$d रीडिंग · %3$d अज्ञात बर्स्ट"</string>
     <string name="ism_listening">"सेंसर सुने जा रहे हैं"</string>
     <string name="ism_none_yet_body">"मौसम स्टेशन और थर्मामीटर हर 30 सेकंड से कुछ मिनट में भेजते हैं। यूरोप में ज़्यादातर 433.92 MHz इस्तेमाल करते हैं; Bresser, LaCrosse और Fine Offset स्टेशन अक्सर 868.3 MHz पर होते हैं।"</string>
-    <string name="ism_how_it_works">"कई छोटे उपकरण अपनी रीडिंग ISM बैंड में बिना एन्क्रिप्शन के भेजते हैं: मौसम स्टेशन, थर्मामीटर, ऊर्जा मॉनिटर, मीटर, दरवाज़े और गति सेंसर, फ़िक्स्ड-कोड रिमोट। ऐप rtl_433 द्वारा प्रलेखित और OnAir द्वारा पोर्ट किए गए प्रारूपों से %1$d उपकरण परिवारों को डिकोड करता है और रीडिंग तभी दिखाता है जब उसका CRC, चेकसम या दोहराव जाँच में पास हो। न पहचाने गए बर्स्ट गिने जाते हैं। केवल रिसीव।"</string>
+    <string name="ism_how_it_works">"कई छोटे उपकरण अपनी रीडिंग ISM बैंड में बिना एन्क्रिप्शन के भेजते हैं: मौसम स्टेशन, थर्मामीटर, ऊर्जा मॉनिटर, मीटर, दरवाज़े और गति सेंसर, फ़िक्स्ड-कोड रिमोट। ऐप rtl_433 द्वारा प्रलेखित और OnAir द्वारा पोर्ट किए गए प्रारूपों से %1$s को डिकोड करता है और रीडिंग तभी दिखाता है जब उसका CRC, चेकसम या दोहराव जाँच में पास हो। न पहचाने गए बर्स्ट गिने जाते हैं। केवल रिसीव।"</string>
     <string name="ism_channel">"चैनल %1$s"</string>
     <string name="ism_subtitle">"मौसम स्टेशन, मीटर, सेंसर"</string>
     <string name="flarm_subtitle">"ग्लाइडर और हल्के विमान"</string>
-    <string name="flarm_heard">"868.2 / 868.4 MHz · %1$d अनुरोध पर ट्रैक नहीं · %2$d डिकोड नहीं हुए"</string>
+    <string name="flarm_heard">"868.2 / 868.4 MHz · %1$s · %2$s"</string>
     <string name="flarm_listening">"दोनों चैनल सुने जा रहे हैं"</string>
     <string name="flarm_none_yet">"अभी कोई विमान नहीं"</string>
     <string name="flarm_none_yet_body">"हर FLARM लगभग हर सेकंड भेजता है, पर सिर्फ़ कुछ दसियों किलोमीटर तक और ज़्यादातर उड़ान वाले दिनों में ग्लाइडिंग स्थलों के पास। बाहर या ऊँचाई पर लगा एंटीना बहुत मदद करता है।"</string>
@@ -2229,7 +2222,7 @@
     <string name="flarm_no_position">"विमान कहाँ हैं यह देखने के लिए लोकेशन चालू करें: FLARM छोटी की गई स्थितियाँ भेजता है, ऐप उन्हें फ़ोन के आसपास पूरा करता है।"</string>
     <string name="flarm_on_ground">"ज़मीन पर"</string>
     <string name="wmbus_subtitle">"पानी, ऊष्मा और गैस मीटर"</string>
-    <string name="wmbus_heard">"868.95 MHz · %1$d टेलीग्राम · %2$d एन्क्रिप्टेड"</string>
+    <string name="wmbus_heard">"868.95 MHz · %1$s · %2$s"</string>
     <string name="wmbus_listening">"मीटर सुने जा रहे हैं"</string>
     <string name="wmbus_none_yet">"अभी कोई मीटر नहीं"</string>
     <string name="wmbus_none_yet_body">"रेडियो मीटर हर 8 सेकंड से कुछ मिनट में, अक्सर कमज़ोर और तहख़ानों से भेजते हैं। मीटर रूम या सीढ़ियों के पास आज़माएँ; रेडिएटर पर लगे हीट कॉस्ट एलोकेटर भी भेजते हैं।"</string>
@@ -2242,7 +2235,6 @@
         <item quantity="other">"मीटर"</item>
     </plurals>
     <string name="dsc_subtitle">"चैनल 70 पर जहाज़ों की कॉल"</string>
-    <string name="dsc_heard">"चैनल 70 · 156.525 MHz · %1$d संकट"</string>
     <string name="dsc_listening">"चैनल 70 सुना जा रहा है"</string>
     <string name="dsc_none_yet">"अभी कोई कॉल नहीं"</string>
     <string name="dsc_none_yet_body">"चैनल 70 ज़्यादातर समय शांत रहता है: एक कॉल आधे सेकंड की होती है। बंदरगाह या तटीय स्टेशन के पास घंटे में कुछ कॉल की उम्मीद करें (परीक्षण, सामान्य कॉल, स्थिति अनुरोध); संकट अलर्ट दुर्लभ हैं। समुद्र दिखना मदद करता है।"</string>
@@ -2259,7 +2251,7 @@
         <item quantity="other">"कॉल"</item>
     </plurals>
     <string name="vdl2_subtitle">"विमानों का डेटालिंक, 136.7–137 MHz"</string>
-    <string name="vdl2_heard">"%1$d विमान · %2$d ग्राउंड स्टेशन · 136.725–136.975 MHz"</string>
+    <string name="vdl2_heard">"%1$s · %2$s · 136.725–136.975 MHz"</string>
     <string name="vdl2_listening">"6 चैनल सुने जा रहे हैं"</string>
     <string name="vdl2_none_yet">"अभी कोई संदेश नहीं"</string>
     <string name="vdl2_none_yet_body">"उड़ान में विमान 200 किमी या अधिक तक सुनाई देते हैं, ग्राउंड स्टेशन केवल हवाई अड्डे के पास। बर्स्ट छोटे और बार-बार होते हैं: बाहर एंटीना के साथ कुछ मिनट आमतौर पर काफ़ी होते हैं।"</string>
@@ -2268,7 +2260,6 @@
     <string name="vdl2_airports">"हवाई अड्डे %1$s"</string>
     <string name="vdl2_destination">"गंतव्य %1$s"</string>
     <string name="dect_subtitle">"कॉर्डलेस फ़ोन बेस स्टेशन"</string>
-    <string name="dect_heard">"कैरियर %1$d · %2$s MHz · %3$d हैंडसेट बर्स्ट"</string>
     <string name="dect_scanning">"कैरियर स्कैन हो रहे हैं"</string>
     <string name="dect_none_yet">"अभी कोई बेस स्टेशन नहीं"</string>
     <string name="dect_none_yet_body">"हर DECT बेस कॉल न चलने पर भी अपनी पहचान भेजता है, इसलिए पड़ोसियों के फ़ोन एक पूरे स्कैन (लगभग 10–40 सेकंड) में दिख जाते हैं। दीवारें 1.9 GHz को बहुत कमज़ोर करती हैं: खिड़की के पास आज़माएँ। इको मोड वाले कुछ बेस कॉल के बिना चुप रहते हैं।"</string>
@@ -2285,7 +2276,7 @@
     </plurals>
     <string name="pmr_subtitle">"वॉकी-टॉकी: FM, DMR, dPMR"</string>
     <string name="pmr_active">"सक्रिय चैनल"</string>
-    <string name="pmr_heard">"%1$d चैनल सुने गए · %2$d डिजिटल कॉल · 446.0–446.2 MHz"</string>
+    <string name="pmr_heard">"%1$s · %2$s · 446.0–446.2 MHz"</string>
     <string name="pmr_listening">"सभी 16 चैनलों पर नज़र"</string>
     <string name="pmr_listening_to">"चैनल %1$d सुना जा रहा है"</string>
     <string name="pmr_tap_to_listen">"सुनने के लिए किसी चैनल पर टैप करें: FM या डिकोड की गई DMR / dPMR आवाज़"</string>
@@ -2297,7 +2288,7 @@
     <string name="pmr_emergency">"आपातकाल"</string>
     <string name="pmr_encrypted">"एन्क्रिप्टेड"</string>
     <string name="lpwan_subtitle">"868 MHz पर जुड़े उपकरण"</string>
-    <string name="lpwan_heard">"%1$d LoRa · %2$d Sigfox · %3$d क्षतिग्रस्त फ़्रेम"</string>
+    <string name="lpwan_heard">"%1$d LoRa · %2$d Sigfox · %3$s"</string>
     <string name="lpwan_listening">"868.1–868.5 MHz सुना जा रहा है"</string>
     <string name="lpwan_none_yet">"अभी कोई उपकरण नहीं"</string>
     <string name="lpwan_none_yet_body">"सेंसर अक्सर हर 10 मिनट से कुछ घंटों में एक बार भेजते हैं, इसलिए चलने दें। शहर में पार्किंग सेंसर, मीटर और ट्रैकर आम हैं; बाहर लगा एंटीना बहुत मदद करता है।"</string>
@@ -2359,7 +2350,6 @@
     <string name="nfc_writable">"लिखने योग्य"</string>
     <string name="nfc_locked">"लॉक"</string>
     <string name="nfc_blank">"खाली, लिखने को तैयार"</string>
-    <string name="nfc_bytes">"%1$d बाइट"</string>
     <string name="nfc_memory_total">"मेमोरी"</string>
     <string name="nfc_memory_free">"सामग्री के लिए"</string>
     <string name="nfc_content">"सामग्री"</string>
@@ -2397,7 +2387,6 @@
     <string name="nfc_f_package">"ऐप पैकेज (com.example.app)"</string>
     <string name="nfc_help_wifi">"इस टैग को छूने वाले Android फ़ोन नेटवर्क से जुड़ने का सुझाव देते हैं। WPA के लिए कम से कम 8 अक्षर।"</string>
     <string name="nfc_help_app">"ऐप खोलता है, या इंस्टॉल न हो तो उसका Play Store पेज।"</string>
-    <string name="nfc_size_needed">"टैग पर %1$d बाइट चाहिए।"</string>
     <string name="nfc_fill_fields">"सामग्री तैयार करने के लिए फ़ील्ड भरें।"</string>
     <string name="nfc_ready_to_write">"लिखने को तैयार"</string>
     <string name="nfc_change_content">"सामग्री बदलें"</string>
@@ -2410,7 +2399,6 @@
     <string name="nfc_copy_note">"केवल NDEF सामग्री (लिंक, टेक्स्ट, Wi-Fi…) कॉपी होती है: न पहचानकर्ता, न सुरक्षित मेमोरी।"</string>
     <string name="nfc_copy_source">"कॉपी करना है: %1$s"</string>
     <string name="nfc_copy_step2">"2. खाली टैग पास लाएँ"</string>
-    <string name="nfc_copy_step2_text">"अब पास लाए गए हर टैग पर %1$d बाइट लिखे जाते हैं।"</string>
     <string name="nfc_copy_other">"दूसरा टैग कॉपी करें"</string>
     <string name="nfc_erase">"मिटाएँ"</string>
     <string name="nfc_lock">"लॉक करें"</string>
@@ -2436,7 +2424,6 @@
     <string name="nfc_card_failed">"किसी भुगतान एप्लिकेशन ने जवाब नहीं दिया: बैंक कार्ड नहीं है, या दूर हट गया।"</string>
     <string name="nfc_dump_note">"MIFARE Classic सेक्टर केवल निर्माताओं की सार्वजनिक डिफ़ॉल्ट कुंजियों से खोले जाते हैं।"</string>
     <string name="nfc_dump_unsupported">"इस फ़ोन की NFC चिप यह मेमोरी नहीं पढ़ सकती (MIFARE Classic को NXP चिप चाहिए)।"</string>
-    <string name="nfc_dump_sectors">"%2$d में से %1$d सेक्टर सार्वजनिक कुंजी से खुले"</string>
     <string name="nfc_dump_copy">"डंप कॉपी करें"</string>
     <string name="nfc_sector">"सेक्टर %1$d"</string>
     <string name="nfc_n_lock">"लॉक"</string>
@@ -2479,7 +2466,7 @@
     <string name="wardriving_settings">"वॉरड्राइविंग सेटिंग"</string>
     <string name="wardriving_subtitle">"रास्ते में दर्ज Wi-Fi और ब्लूटूथ, WiGLE.net के लिए"</string>
     <string name="wardriving_recording">"रिकॉर्ड हो रहा है"</string>
-    <string name="wardriving_notification">"नए: %1$d Wi-Fi · %2$d ब्लूटूथ · डेटाबेस में %3$d"</string>
+    <string name="wardriving_notification">"%1$s · %2$s · डेटाबेस में %3$d"</string>
     <string name="wardriving_waiting_gps">"GPS की प्रतीक्षा"</string>
     <string name="wardriving_running">"वॉरड्राइविंग जारी है"</string>
     <string name="wardriving_upload">"WiGLE.net पर भेजें"</string>
@@ -2513,7 +2500,6 @@
     <string name="wardriving_add">"जोड़ें"</string>
     <string name="wardriving_no_exclusion">"कोई पता बाहर नहीं रखा"</string>
     <string name="wardriving_database">"डेटाबेस"</string>
-    <string name="wardriving_db_counts">"%1$d Wi-Fi नेटवर्क · %2$d ब्लूटूथ डिवाइस"</string>
     <string name="wardriving_clear">"डेटाबेस साफ़ करें"</string>
     <string name="wardriving_clear_confirm">"सभी दर्ज नेटवर्क और अवलोकन मिटाएँ? जो WiGLE.net पर नहीं भेजा गया, वह खो जाएगा।"</string>
     <string name="wardriving_throttle_title">"ज़्यादा बार Wi-Fi स्कैन"</string>
@@ -2713,7 +2699,6 @@
     <string name="debug_log_cleared">"डीबग लॉग साफ़ हो गया"</string>
     <string name="meshtastic_subtitle">"बिना इन्फ्रास्ट्रक्चर का LoRa मेश, 868 और 433 MHz"</string>
     <string name="meshcore_subtitle">"रिपीटर वाला LoRa मेश, 869.618 MHz"</string>
-    <string name="mesh_packets_line">"%1$d पैकेट, %2$d पढ़ने योग्य"</string>
     <string name="mesh_listening">"%1$s MHz के आसपास सुन रहा है"</string>
     <string name="mesh_tab_nodes">"नोड"</string>
     <string name="mesh_tab_map">"मानचित्र"</string>
@@ -2723,7 +2708,6 @@
     <string name="mesh_no_messages">"किसी खुले चैनल पर अभी तक कोई संदेश नहीं सुना गया।"</string>
     <string name="mesh_no_packets">"अभी तक कोई पैकेट नहीं मिला।"</string>
     <string name="mesh_clear">"साफ़ करें"</string>
-    <string name="mesh_bad_crc">"%1$d खराब फ़्रेम अनदेखे किए गए (बहुत कमज़ोर या ओवरलैप)।"</string>
     <string name="mesh_direct">"सीधा"</string>
     <string name="mesh_signed">"हस्ताक्षर सत्यापित"</string>
     <string name="mesh_encrypted_only">"केवल निजी ट्रैफ़िक"</string>
@@ -2731,7 +2715,6 @@
     <string name="mesh_channel_util">"चैनल व्यस्त %1$s %% · अपना प्रसारण %2$s %%"</string>
     <string name="mesh_uptime">"%1$d घं %2$d मि से चालू"</string>
     <string name="mesh_via_mqtt">"इंटरनेट से रिले (MQTT)"</string>
-    <string name="mesh_copies">"%1$d बार सुना"</string>
     <string name="mesh_band">"बैंड"</string>
     <string name="mesh_channels">"पढ़ने योग्य चैनल"</string>
     <string name="mesh_add_channel">"चैनल जोड़ें"</string>
@@ -2750,40 +2733,31 @@
     <string name="meshcore_hashtag">"#चैनल का नाम"</string>
     <string name="meshcore_invalid_hashtag">"अमान्य नाम (बिना स्पेस)"</string>
     <string name="lora_aprs_subtitle">"LoRa पर APRS बीकन, 433.775 MHz"</string>
-    <string name="lora_aprs_line">"%1$d स्थिति के साथ · %2$d पैकेट"</string>
     <string name="lora_aprs_listening">"433.775 और 434.855 MHz पर सुन रहा है"</string>
     <string name="lora_aprs_none_yet">"अभी तक कोई स्टेशन नहीं सुना"</string>
     <string name="lora_aprs_none_yet_body">"LoRa APRS ट्रैकर और iGate हर कुछ मिनट में बीकन भेजते हैं। सुनना चालू रखें और एंटीना खुला रखें: SF12 दूर तक जाता है लेकिन धीमा है।"</string>
     <string name="lora_aprs_how_it_works">"LoRa APRS रेडियो शौकीनों के APRS बीकन (स्थिति, प्रतीक, टिप्पणी, मौसम) को 1200 baud पैकेट रेडियो की जगह LoRa पर ले जाता है: छोटे ट्रैकर, iGate और डिजीपीटर, ज़्यादातर यूरोप में 433.775 MHz (SF12, 125 kHz) और पोलैंड में 434.855 MHz (SF9) पर। दोनों चैनल एक ही ट्यूनिंग पर एक साथ सुने जाते हैं, मेश टूल वाले उसी LoRa रिसीवर से, और APRS टूल वाले उसी APRS डिकोडर से डिकोड होते हैं। केवल प्राप्ति।"</string>
     <string name="sarsat_title">"406 MHz बीकन"</string>
     <string name="sarsat_subtitle">"आपातकालीन बीकन EPIRB, ELT, PLB"</string>
-    <string name="sarsat_line">"%1$d बर्स्ट सुने · %2$d सेल्फ़-टेस्ट"</string>
     <string name="sarsat_listening">"406.0 से 406.1 MHz पर सुन रहा है"</string>
     <string name="sarsat_none_yet">"अभी तक कोई बीकन नहीं सुना"</string>
     <string name="sarsat_none_yet_body">"406 MHz बीकन केवल सक्रिय होने पर प्रसारण करते हैं, या सेल्फ़-टेस्ट के दौरान कुछ सेकंड। कुछ न सुनना सामान्य है, और यह अच्छी खबर है।"</string>
     <string name="sarsat_how_it_works">"COSPAS-SARSAT आपातकालीन बीकन (जहाज़ों पर EPIRB, विमानों पर ELT, लोगों के लिए PLB) हर 50 सेकंड में 406 MHz पर आधे सेकंड का बर्स्ट भेजते हैं, जिसे उपग्रह पकड़कर बचाव केंद्रों तक पहुँचाते हैं। ऐप 406.0 से 406.1 MHz में यह बर्स्ट खोजता है, इसके 400 bit/s फ़ेज़ मॉड्यूलेशन को डिमॉड्यूलेट करता है और दोनों BCH कोड जाँचता है: बीकन ID (15 हेक्स अंक), देश, प्रोटोकॉल, पहचान (MMSI, विमान पता, सीरियल नंबर) और, यदि बीकन में GPS है, उसकी स्थिति। सेल्फ़-टेस्ट बर्स्ट को वैसे ही चिह्नित किया जाता है। असली अलार्म पहले ही बचाव दल तक पहुँच चुका होता है: खुद कार्रवाई न करें। पहली पीढ़ी के बीकन; केवल प्राप्ति।"</string>
-    <string name="sarsat_failed">"बीकन जैसे %1$d बर्स्ट डिकोड नहीं हो सके (बहुत कमज़ोर, या दूसरी पीढ़ी का बीकन)।"</string>
     <string name="sarsat_self_test">"सेल्फ़-टेस्ट"</string>
     <string name="sarsat_alert">"संकट"</string>
     <string name="sarsat_homing">"होमिंग 121.5 MHz"</string>
-    <string name="sarsat_corrected">"%1$d बिट सुधारे गए"</string>
     <string name="sarsat_open_map">"मानचित्र पर दिखाएँ"</string>
     <string name="zwave_subtitle">"868 MHz पर होम ऑटोमेशन"</string>
-    <string name="zwave_line">"%1$d नोड · %2$d फ़्रेम"</string>
     <string name="zwave_listening">"868.40, 868.42 और 869.85 MHz पर सुन रहा है"</string>
     <string name="zwave_none_yet">"अभी तक कोई फ़्रेम नहीं सुना"</string>
     <string name="zwave_none_yet_body">"Z-Wave डिवाइस तब प्रसारण करते हैं जब कुछ होता है (स्विच, सेंसर, लॉक), और समय-समय पर रिपोर्ट करते हैं। इंस्टॉलेशन के पास सुनना चालू रखें।"</string>
     <string name="zwave_network">"नेटवर्क %1$s"</string>
     <string name="zwave_controller">"कंट्रोलर (नोड 1)"</string>
     <string name="zwave_node">"नोड %1$d"</string>
-    <string name="zwave_sent_received">"%1$d भेजे, %2$d मिले"</string>
-    <string name="zwave_encrypted_n">"%1$d एन्क्रिप्टेड"</string>
     <string name="zwave_how_it_works" formatted="false">"Z-Wave यूरोप में 868 MHz पर स्विच, सेंसर, लॉक और थर्मोस्टेट को कंट्रोलर से जोड़ता है: R1 (9.6 kbit/s) 868.42 MHz पर, R2 (40 kbit/s) 868.40 MHz पर और R3 (100 kbit/s) 869.85 MHz पर, सभी एक साथ सुने जाते हैं। हर फ़्रेम खुले तौर पर अपना नेटवर्क (home id), स्रोत और गंतव्य नोड दिखाता है और, यदि S0 या S2 से एन्क्रिप्टेड नहीं है, कमांड क्लास और कमांड (चालू, बैटरी 85 %, तापमान 21.5 °C…)। एन्क्रिप्टेड फ़्रेम गिने जाते हैं लेकिन कभी खोले नहीं जाते। केवल प्राप्ति।"</string>
     <string name="sstv_subtitle">"स्लो-स्कैन टेलीविज़न चित्र, ISS 145.800 MHz पर"</string>
     <string name="sstv_waiting">"चित्र की प्रतीक्षा"</string>
     <string name="sstv_progress">"पंक्ति %1$d / %2$d"</string>
-    <string name="sstv_complete">"चित्र पूरा, %1$d / %2$d पंक्तियाँ"</string>
-    <string name="sstv_cut">"चित्र कटा, %1$d / %2$d पंक्तियाँ"</string>
     <string name="sstv_frequency_line">"%1$s MHz पर"</string>
     <string name="sstv_receiving">"चित्र प्राप्त हो रहा है"</string>
     <string name="sstv_listening">"सुन रहा है · %1$s dB"</string>
@@ -2792,13 +2766,11 @@
     <string name="sstv_2m">"SSTV 2 m"</string>
     <string name="sstv_how_it_works">"स्लो-स्कैन टेलीविज़न ध्वनि टोन (1500 Hz काला, 2300 Hz सफ़ेद, 1200 Hz पंक्ति सिंक) के रूप में एक स्थिर चित्र भेजता है। ऐप नैरो FM प्राप्त करता है, कैरियर को डॉप्लर जितना भी खिसकाए उसका पीछा करता है, और ऑडियो डिकोड करता है: VIS हेडर मोड बताता है (Robot 36 और 72, Martin M1 और M2, Scottie S1, S2 और DX, PD50, PD90, PD120 और ISS जैसा PD180, Wraase SC2-180); इसके बिना पंक्ति लय काफ़ी है। ट्रांसमीटर की घड़ी से होने वाला झुकाव मापा और सुधारा जाता है। चित्र सत्र भर रखे जाते हैं और PNG में सहेजे जाते हैं।"</string>
     <string name="zigbee_subtitle">"2.4 GHz पर होम ऑटोमेशन और सेंसर"</string>
-    <string name="zigbee_line">"%1$d डिवाइस · %2$d फ़्रेम"</string>
     <string name="zigbee_listening">"चैनल %1$d (%2$s MHz)"</string>
     <string name="zigbee_networks_tab">"नेटवर्क"</string>
     <string name="zigbee_none_yet">"अभी तक कोई फ़्रेम नहीं सुना"</string>
     <string name="zigbee_none_yet_body">"Zigbee नेटवर्क एक ही चैनल पर चलते हैं (अक्सर 11, 15, 20 या 25, Wi-Fi चैनलों के बीच)। सब पर घूमने से पता चलता है कौन-सा इस्तेमाल हो रहा है; फिर उसी पर रहें।"</string>
     <string name="zigbee_pan">"PAN %1$s · चैनल %2$d"</string>
-    <string name="zigbee_frames_n">"%1$d फ़्रेम"</string>
     <string name="zigbee_join_open">"जुड़ना खुला"</string>
     <string name="zigbee_join_closed">"जुड़ना बंद"</string>
     <string name="zigbee_coordinator">"कोऑर्डिनेटर"</string>
@@ -2808,7 +2780,6 @@
     <string name="zigbee_channel_note">"चैनल 11 से 26 तक 5 MHz के अंतर पर हैं, 2405 से 2480 MHz। बारी-बारी में हर चैनल को दो सेकंड सुना जाता है।"</string>
     <string name="zigbee_how_it_works">"Zigbee, Thread और अन्य IEEE 802.15.4 नेटवर्क 2.4 GHz पर O-QPSK 250 kbit/s से बल्ब, प्लग, सेंसर और रिमोट जोड़ते हैं। ऐप एक बार में एक 2 MHz चैनल डिमॉड्यूलेट करता है, हर प्रतीक को उसके 32-चिप पैटर्न से मिलाता है और फ़्रेम CRC जाँचता है, फिर वह पढ़ता है जो हर फ़्रेम खुले में बताता है: नेटवर्क (PAN ID और विस्तारित PAN ID), छोटे और विस्तारित पते, चिप निर्माता, Zigbee नेटवर्क हेडर, बीकन (जुड़ना खुला या बंद) और, बिना एन्क्रिप्शन वाले फ़्रेम के लिए, Zigbee क्लस्टर और प्रोफ़ाइल (On/Off, तापमान, Home Automation…)। एन्क्रिप्टेड सामग्री गिनी जाती है, कभी खोली नहीं जाती। केवल प्राप्ति।"</string>
     <string name="ant_subtitle">"2457 MHz पर खेल सेंसर"</string>
-    <string name="ant_line">"%1$d संदेश मिले"</string>
     <string name="ant_listening">"2457 MHz पर सुन रहा है"</string>
     <string name="ant_none_yet">"अभी तक कोई सेंसर नहीं सुना"</string>
     <string name="ant_none_yet_body">"ANT+ सेंसर उपयोग में रहते हुए सेकंड में चार बार प्रसारण करते हैं: हार्ट-रेट स्ट्रैप पहनें, पैडल या पहिया घुमाएँ और एंटीना कुछ मीटर के भीतर रखें।"</string>
@@ -2850,7 +2821,6 @@
     <string name="blespam_kind_line">"लक्ष्य %1$s · 10 से. में नए पते: %2$d / %3$d"</string>
     <string name="blespam_probably_real">"शायद असली डिवाइस"</string>
     <string name="blespam_ongoing">"जारी"</string>
-    <string name="blespam_peak">"%1$d पते / 10 से. तक"</string>
     <string name="blespam_how_it_works">"Flipper Zero या किसी ऐप द्वारा भेजी गई पेयरिंग पॉप-अप की बाढ़ (AirPods, Fast Pair, Swift Pair, Galaxy) पहचानता है, उन्हें असली एक्सेसरी से अलग करता है, और रेंज में Flipper Zero दिखाता है। केवल सुनता है।
 
 बाढ़ नकली पेयरिंग फ़्रेम की धारा है जो पास के हर फ़ोन पर पॉप-अप लाती है (iPhone पर «नए AirPods» विंडो, Android पर Fast Pair, Windows पर Swift Pair, Samsung पर Galaxy सेटअप), हर बार नए पते से; इनमें से एक iOS 17 को क्रैश करता था। Flipper Zero, ESP32 या फ़ोन ऐप ऐसा कर सकते हैं। अकेला पॉप-अप फ़्रेम हमला नहीं है: असली AirPods भी इसे भेजते हैं। यह हमला तब बनता है जब 10 सेकंड में 6 नए पते एक ही प्रकार लाते हैं (iPhone एक्शन विंडो के लिए 3), जब एक पता कई फ़्रेम में घूमता है, जब 4 नए पते एक ही सिग्नल स्तर से आते हैं (पीछे एक ही रेडियो), या जब iOS 17 को क्रैश करने वाला फ़्रेम सुना जाता है। Flipper Zero अपनी बॉडी-रंग सेवा, नाम या पता ब्लॉक से पहचाना जाता है, लेकिन स्पैम के दौरान वह पता बदल लेता है और पहचाना नहीं जाता। सिग्नेचर: Bluetooth-LE-Spam (Simon Dankelmann) और Wall of Flippers (K3YOMI); पहचान के विचार Melvin Olivet से। फ़ोन पर पॉप-अप रोकने के लिए: थोड़ी देर Bluetooth बंद करें या स्रोत से दूर जाएँ (सबसे तेज़ सिग्नल सबसे पास है)।"</string>
@@ -2896,7 +2866,6 @@
     <string name="glasses_ev_company">"निर्माता %1$s (%2$s)"</string>
     <string name="glasses_ev_service">"सेवा %1$s (%2$s)"</string>
     <string name="glasses_ev_name">"नाम «%1$s»"</string>
-    <string name="glasses_nearby_now">"पास में कैमरा चश्मे: %1$d"</string>
     <string name="glasses_none_now">"पास में कोई कैमरा चश्मा नहीं"</string>
     <string name="glasses_none_body">"Ray-Ban Meta, Oakley Meta, Snap Spectacles और अन्य स्मार्ट चश्मों के लिए Bluetooth सुनता है।"</string>
     <string name="glasses_camera_nearby">"पास में कैमरा"</string>
@@ -2934,7 +2903,6 @@
     <string name="wifi_best_not_connected">"इस बैंड पर कनेक्ट नहीं: सबसे शांत %1$s है।"</string>
     <string name="wifi_best_move">"राउटर को %1$s पर ले जाएँ: लगभग %2$d dB कम हस्तक्षेप।"</string>
     <string name="wifi_best_stay">"आपका नेटवर्क पहले से अच्छे विकल्प पर है: %1$s।"</string>
-    <string name="wifi_best_current">"आपका नेटवर्क अभी: %1$s, %2$s (%3$d अन्य नेटवर्क इससे ओवरलैप करते हैं)।"</string>
     <string name="wifi_best_dfs">"DFS चैनल: राउटर वहाँ मौसम रडार पर नज़र रखता है और रडार मिलने पर कुछ देर चैनल छोड़ देता है।"</string>
     <string name="wifi_best_note">"यहाँ सुने गए नेटवर्क के आधार पर: उन कमरों में भी जाँचें जहाँ आप Wi-Fi सबसे ज़्यादा इस्तेमाल करते हैं। राउटर का «स्वचालित» चैनल भी यही कर सकता है।"</string>
     <string name="rtt_title">"Wi-Fi दूरी (RTT)"</string>
@@ -2943,13 +2911,11 @@
     <string name="rtt_unsupported">"Wi-Fi RTT उपलब्ध नहीं"</string>
     <string name="rtt_unsupported_body">"यह फ़ोन Wi-Fi राउंड-ट्रिप टाइम मापन (802.11mc) का समर्थन नहीं करता। Pixel और कई नए Samsung, Xiaomi और OnePlus करते हैं।"</string>
     <string name="rtt_nearest">"%1$s तक, सबसे पास"</string>
-    <string name="rtt_responders">"%2$d सुने गए में से %1$d एक्सेस पॉइंट RTT का जवाब देते हैं"</string>
     <string name="rtt_off">"RTT बंद"</string>
     <string name="rtt_off_body">"Android केवल Wi-Fi और स्थान चालू होने पर दूरी मापता है। शुरू करने के लिए इन्हें चालू करें।"</string>
     <string name="rtt_searching">"संगत एक्सेस पॉइंट खोज रहा है"</string>
-    <string name="rtt_measuring">"%1$d एक्सेस पॉइंट माप रहा है"</string>
     <string name="rtt_none_title">"अभी तक कोई संगत एक्सेस पॉइंट नहीं"</string>
-    <string name="rtt_none_body">"सुने गए %1$d नेटवर्क में से कोई भी राउंड-ट्रिप मापन का जवाब नहीं देता। 802.11mc («FTM») वाला एक्सेस पॉइंट चाहिए, जैसा कई मेश सिस्टम (Google Nest Wifi, कुछ Eero, TP-Link Deco, ASUS ZenWiFi) और नए Wi-Fi 6/7 राउटर में होता है। सूची हर 30 सेकंड में ताज़ा होती है।"</string>
+    <string name="rtt_none_body">"%1$s में से कोई भी राउंड-ट्रिप मापन का जवाब नहीं देता। 802.11mc («FTM») वाला एक्सेस पॉइंट चाहिए, जैसा कई मेश सिस्टम (Google Nest Wifi, कुछ Eero, TP-Link Deco, ASUS ZenWiFi) और नए Wi-Fi 6/7 राउटर में होता है। सूची हर 30 सेकंड में ताज़ा होती है।"</string>
     <string name="rtt_access_points">"एक्सेस पॉइंट"</string>
     <string name="rtt_closer">"पास आ रहा है"</string>
     <string name="rtt_farther">"दूर जा रहा है"</string>
@@ -2962,7 +2928,6 @@
     <string name="drive_running">"ड्राइव टेस्ट जारी"</string>
     <string name="drive_permission">"ड्राइव टेस्ट को स्थान (हर माप की जगह तय करने के लिए) और फ़ोन एक्सेस (सेल और उसका सिग्नल पढ़ने के लिए) चाहिए। जब तक आप एक्सपोर्ट न करें, कुछ भी फ़ोन से बाहर नहीं जाता।"</string>
     <string name="drive_hero_empty">"शुरू करें, फिर ड्राइव करें, चलें या साइकिल चलाएँ: सिग्नल हर 15 मी पर रिकॉर्ड होता है, स्क्रीन बंद होने पर भी।"</string>
-    <string name="drive_hero">"%1$d बिंदु · %2$s · %3$d सेल परिवर्तन"</string>
     <string name="drive_route_quality">"रास्ते भर सिग्नल"</string>
     <string name="drive_route_network">"रास्ते भर नेटवर्क"</string>
     <string name="drive_worst">"सबसे कमज़ोर बिंदु: %1$s"</string>
@@ -3110,8 +3075,6 @@
         <item quantity="one">"%2$d टूल छिपा: %1$s इसे नहीं चला सकता"</item>
         <item quantity="other">"%2$d टूल छिपे: %1$s इन्हें नहीं चला सकता"</item>
     </plurals>
-    <string name="drive_notification">"%1$s km · %2$d बिंदु"</string>
-    <string name="rtt_success">"%1$d/%2$d माप"</string>
     <string name="meshtastic_band_433">"433 MHz (EU)"</string>
     <string name="meshtastic_band_868">"868 MHz (EU)"</string>
     <string name="sig_name_nr3500">"5G 3.5 GHz"</string>
@@ -3131,7 +3094,6 @@
     <string name="cen_results">"नतीजे"</string>
     <string name="cen_progress">"टेस्ट %1$d / %2$d"</string>
     <string name="cen_blocked_of">"%1$d में से ब्लॉक"</string>
-    <string name="cen_summary">"%1$d उपलब्ध · %2$d ब्लॉक · %3$d विसंगतियाँ"</string>
     <string name="cen_where">"सार्वजनिक IP %1$s · %2$s"</string>
     <string name="cen_empty_title">"अभी कोई टेस्ट नहीं"</string>
     <string name="cen_empty_body">"सेटिंग्स में टेस्ट चुनें, फिर चलाएँ: हर साइट में कुछ सेकंड लगते हैं।"</string>
@@ -3168,7 +3130,6 @@
     <string name="cen_custom">"साइट जोड़ें"</string>
     <string name="cen_ooni">"OONI टेस्ट सूची"</string>
     <string name="cen_ooni_load">"%1$s की सूची लोड करें"</string>
-    <string name="cen_ooni_loaded">"OONI से %1$d साइटें"</string>
     <string name="cen_ooni_failed">"OONI सूची लोड नहीं हो सकी"</string>
     <string name="cen_country">"देश (दो अक्षर)"</string>
     <string name="cen_how">"OONI Probe की तरह, यह टूल आपके फ़ोन से मौजूदा नेटवर्क पर जाँचता है कि वेबसाइटें, मैसेजिंग ऐप और सेंसरशिप से बचने के तरीके ब्लॉक हैं या नहीं। हर साइट को नेटवर्क के DNS से और एन्क्रिप्टेड DNS (DoH) से खोजा जाता है, जिसे नेटवर्क न पढ़ सकता है न बदल सकता है, फिर TCP और TLS से जोड़ा जाता है। नतीजा बताता है कि ब्लॉकिंग कहाँ है: DNS (कोई जवाब नहीं या नकली पता), IP पता, साइट का नाम बताने वाला TLS हैंडशेक (SNI फ़िल्टरिंग, जिसकी पुष्टि दूसरे नाम से उसी हैंडशेक के सफल होने से होती है) या इंटरसेप्शन (ऐसा प्रमाणपत्र जिस पर फ़ोन भरोसा नहीं करता)। मैसेजिंग ऐप और Tor, उसके ब्रिज, Snowflake, एन्क्रिप्टेड DNS और VPN उनके अपने सर्वरों पर जाँचे जाते हैं। हर जगह बंद साइट IP ब्लॉक जैसी दिखती है। OONI को कुछ नहीं भेजा जाता और नतीजे फ़ोन पर ही रहते हैं।"</string>
@@ -3199,7 +3160,6 @@
     <string name="a11y_history">"इतिहास"</string>
     <string name="a11y_clear">"साफ़ करें"</string>
     <string name="search_tools">"टूल खोजें"</string>
-    <string name="search_tools_hint">"टूल के नाम, काम या रेडियो का कुछ हिस्सा लिखें: %1$d टूल।"</string>
     <string name="search_no_tool">"“%1$s” से कोई टूल मेल नहीं खाता।"</string>
     <string name="sdr_tuner_unsupported">"इस RTL-SDR स्टिक में %1$s ट्यूनर है, जो अभी समर्थित नहीं है (केवल R820T, R820T2 और R828D)"</string>
     <string name="spectrum_snapshot">"स्पेक्ट्रम स्नैपशॉट"</string>
@@ -3263,7 +3223,7 @@
     <string name="advice_adsb_title">"2 मिनट से कोई विमान नहीं"</string>
     <string name="advice_adsb_body">"ADS-B को 1090 MHz का एंटीना (6.9 सेमी के तत्व) चाहिए जिससे आसमान साफ़ दिखे, बेहतर है बाहर या खिड़की पर। गेन भी जाँचें।"</string>
     <string name="advice_channel_title">"आपका Wi-Fi चैनल भीड़भाड़ वाला है"</string>
-    <string name="advice_channel_body">"आपका नेटवर्क %1$s पर %2$d अन्य नेटवर्क के साथ है; %3$s %4$s है। तेज़ और स्थिर कनेक्शन के लिए अपना राउटर उस पर करें।"</string>
+    <string name="advice_channel_body">"आपका नेटवर्क %1$s पर %2$s के साथ है; %3$s %4$s है। तेज़ और स्थिर कनेक्शन के लिए अपना राउटर उस पर करें।"</string>
     <string name="advice_dns_slow_title">"आपका DNS धीमा है"</string>
     <string name="advice_dns_slow_body">"आपके कनेक्शन का DNS सर्वर %1$s ms में जवाब देता है, %2$s %3$s ms में। Android सेटिंग में उसे निजी DNS चुनें: साइटें तेज़ी से खुलेंगी।"</string>
     <string name="advice_dns_down_title">"आपका DNS जवाब नहीं दे रहा"</string>
@@ -3345,7 +3305,6 @@
     <string name="sensors_none_body">"सेंसर हर कुछ सेकंड में रीडिंग भेजते हैं। फ़ोन को कुछ मीटर के भीतर लाएँ।"</string>
     <string name="sensors_subtitle">"अपनी रीडिंग प्रसारित करने वाले थर्मामीटर और मौसम सेंसर, बिना जुड़े पढ़े जाते हैं।"</string>
     <string name="sensors_title">"BLE सेंसर"</string>
-    <string name="skimmer_checked">"आपके आस-पास %1$d ब्लूटूथ डिवाइस जाँचे गए"</string>
     <string name="skimmer_entry">"पेट्रोल पंप और ATM में छिपे ब्लूटूथ मॉड्यूल"</string>
     <string name="skimmer_high_chip">"पास में संभावित स्किमर मॉड्यूल"</string>
     <string name="skimmer_info">"कार्ड स्किमर चुराए गए कार्ड डेटा को सस्ते ब्लूटूथ सीरियल मॉड्यूल (HC-05, HC-06, RN-42…) से भेजते हैं, जो अपना फ़ैक्टरी नाम रखते हैं। ये मॉड्यूल शौकिया और औद्योगिक उपकरणों में भी होते हैं: चिंता की बात पंप या ATM के पास वाला मॉड्यूल है। संदेह हो तो कहीं और भुगतान करें और कर्मचारियों को बताएँ।"</string>
@@ -3457,7 +3416,6 @@
     <string name="lan_target_title">"स्कैन करने वाला नेटवर्क"</string>
     <string name="lan_target_help">"दूसरे राउटर के पीछे (डबल NAT) भी दूसरे नेटवर्क के डिवाइस यहाँ से पहुँच में रहते हैं: उसका पता और प्रीफ़िक्स लिखें।"</string>
     <string name="lan_target_hint">"पता/प्रीफ़िक्स, जैसे 192.168.0.0/24"</string>
-    <string name="lan_target_count">"स्कैन करने के लिए %1$d पते"</string>
     <string name="lan_target_err_invalid">"192.168.0.0/24 जैसा पता और प्रीफ़िक्स लिखें"</string>
     <string name="lan_target_err_large">"बहुत बड़ा: अधिकतम /%1$d (4,094 पते)"</string>
     <string name="lan_target_err_private">"केवल निजी नेटवर्क: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x या 169.254.x"</string>
@@ -3478,4 +3436,257 @@
     <string name="label_source">"स्रोत"</string>
     <string name="label_flags">"फ़्लैग"</string>
     <string name="label_observations">"प्रेक्षण"</string>
+    <string name="internet">"इंटरनेट"</string>
+    <plurals name="p_trackers_around">
+        <item quantity="one">"आसपास %1$d ट्रैकर"</item>
+        <item quantity="other">"आसपास %1$d ट्रैकर"</item>
+    </plurals>
+    <plurals name="p_trackers_following">
+        <item quantity="one">"%1$d आपका पीछा कर रहा है"</item>
+        <item quantity="other">"%1$d आपका पीछा कर रहे हैं"</item>
+    </plurals>
+    <plurals name="p_fake_cell_signs">
+        <item quantity="one">"%1$d संकेत मिला"</item>
+        <item quantity="other">"%1$d संकेत मिले"</item>
+    </plurals>
+    <plurals name="p_neighbours">
+        <item quantity="one">"%1$d पड़ोसी"</item>
+        <item quantity="other">"%1$d पड़ोसी"</item>
+    </plurals>
+    <plurals name="p_tpms_heard">
+        <item quantity="one">"%1$s MHz · %2$d पैकेट प्राप्त"</item>
+        <item quantity="other">"%1$s MHz · %2$d पैकेट प्राप्त"</item>
+    </plurals>
+    <plurals name="p_ism_readings">
+        <item quantity="one">"%1$d रीडिंग"</item>
+        <item quantity="other">"%1$d रीडिंग"</item>
+    </plurals>
+    <plurals name="p_ism_unknown">
+        <item quantity="one">"%1$d अज्ञात बर्स्ट"</item>
+        <item quantity="other">"%1$d अज्ञात बर्स्ट"</item>
+    </plurals>
+    <plurals name="p_flarm_private">
+        <item quantity="one">"%1$d अनुरोध पर ट्रैक नहीं"</item>
+        <item quantity="other">"%1$d अनुरोध पर ट्रैक नहीं"</item>
+    </plurals>
+    <plurals name="p_flarm_undecoded">
+        <item quantity="one">"%1$d डिकोड नहीं हुआ"</item>
+        <item quantity="other">"%1$d डिकोड नहीं हुए"</item>
+    </plurals>
+    <plurals name="p_wmbus_telegrams">
+        <item quantity="one">"%1$d टेलीग्राम"</item>
+        <item quantity="other">"%1$d टेलीग्राम"</item>
+    </plurals>
+    <plurals name="p_wmbus_encrypted">
+        <item quantity="one">"%1$d एन्क्रिप्टेड"</item>
+        <item quantity="other">"%1$d एन्क्रिप्टेड"</item>
+    </plurals>
+    <plurals name="p_dsc_heard">
+        <item quantity="one">"चैनल 70 · 156.525 MHz · %1$d संकट"</item>
+        <item quantity="other">"चैनल 70 · 156.525 MHz · %1$d संकट"</item>
+    </plurals>
+    <plurals name="p_vdl2_aircraft">
+        <item quantity="one">"%1$d विमान"</item>
+        <item quantity="other">"%1$d विमान"</item>
+    </plurals>
+    <plurals name="p_vdl2_stations">
+        <item quantity="one">"%1$d ग्राउंड स्टेशन"</item>
+        <item quantity="other">"%1$d ग्राउंड स्टेशन"</item>
+    </plurals>
+    <plurals name="p_dect_heard">
+        <item quantity="one">"कैरियर %1$d · %2$s MHz · %3$d हैंडसेट बर्स्ट"</item>
+        <item quantity="other">"कैरियर %1$d · %2$s MHz · %3$d हैंडसेट बर्स्ट"</item>
+    </plurals>
+    <plurals name="p_pmr_channels">
+        <item quantity="one">"%1$d चैनल सुना गया"</item>
+        <item quantity="other">"%1$d चैनल सुने गए"</item>
+    </plurals>
+    <plurals name="p_pmr_calls">
+        <item quantity="one">"%1$d डिजिटल कॉल"</item>
+        <item quantity="other">"%1$d डिजिटल कॉल"</item>
+    </plurals>
+    <plurals name="p_lpwan_bad">
+        <item quantity="one">"%1$d क्षतिग्रस्त फ़्रेम"</item>
+        <item quantity="other">"%1$d क्षतिग्रस्त फ़्रेम"</item>
+    </plurals>
+    <plurals name="p_nfc_bytes">
+        <item quantity="one">"%1$d बाइट"</item>
+        <item quantity="other">"%1$d बाइट"</item>
+    </plurals>
+    <plurals name="p_nfc_size_needed">
+        <item quantity="one">"टैग पर %1$d बाइट चाहिए।"</item>
+        <item quantity="other">"टैग पर %1$d बाइट चाहिए।"</item>
+    </plurals>
+    <plurals name="p_nfc_copy_step2_text">
+        <item quantity="one">"अब पास लाए गए हर टैग पर %1$d बाइट लिखा जाता है।"</item>
+        <item quantity="other">"अब पास लाए गए हर टैग पर %1$d बाइट लिखे जाते हैं।"</item>
+    </plurals>
+    <plurals name="p_nfc_dump_sectors">
+        <item quantity="one">"%2$d में से %1$d सेक्टर सार्वजनिक कुंजी से खुला"</item>
+        <item quantity="other">"%2$d में से %1$d सेक्टर सार्वजनिक कुंजी से खुले"</item>
+    </plurals>
+    <plurals name="p_n_packets">
+        <item quantity="one">"%1$d पैकेट"</item>
+        <item quantity="other">"%1$d पैकेट"</item>
+    </plurals>
+    <plurals name="p_mesh_readable">
+        <item quantity="one">"%1$d पढ़ने योग्य"</item>
+        <item quantity="other">"%1$d पढ़ने योग्य"</item>
+    </plurals>
+    <plurals name="p_mesh_bad_crc">
+        <item quantity="one">"%1$d खराब फ़्रेम अनदेखा किया गया (बहुत कमज़ोर या ओवरलैप)।"</item>
+        <item quantity="other">"%1$d खराब फ़्रेम अनदेखे किए गए (बहुत कमज़ोर या ओवरलैप)।"</item>
+    </plurals>
+    <plurals name="p_mesh_copies">
+        <item quantity="one">"%1$d बार सुना"</item>
+        <item quantity="other">"%1$d बार सुना"</item>
+    </plurals>
+    <plurals name="p_lora_aprs_positions">
+        <item quantity="one">"%1$d स्थिति के साथ"</item>
+        <item quantity="other">"%1$d स्थिति के साथ"</item>
+    </plurals>
+    <plurals name="p_sarsat_bursts">
+        <item quantity="one">"%1$d बर्स्ट सुना"</item>
+        <item quantity="other">"%1$d बर्स्ट सुने"</item>
+    </plurals>
+    <plurals name="p_sarsat_selftests">
+        <item quantity="one">"%1$d सेल्फ़-टेस्ट"</item>
+        <item quantity="other">"%1$d सेल्फ़-टेस्ट"</item>
+    </plurals>
+    <plurals name="p_sarsat_failed">
+        <item quantity="one">"बीकन जैसा %1$d बर्स्ट डिकोड नहीं हो सका (बहुत कमज़ोर, या दूसरी पीढ़ी का बीकन)।"</item>
+        <item quantity="other">"बीकन जैसे %1$d बर्स्ट डिकोड नहीं हो सके (बहुत कमज़ोर, या दूसरी पीढ़ी का बीकन)।"</item>
+    </plurals>
+    <plurals name="p_sarsat_corrected">
+        <item quantity="one">"%1$d बिट सुधारा गया"</item>
+        <item quantity="other">"%1$d बिट सुधारे गए"</item>
+    </plurals>
+    <plurals name="p_zwave_nodes">
+        <item quantity="one">"%1$d नोड"</item>
+        <item quantity="other">"%1$d नोड"</item>
+    </plurals>
+    <plurals name="p_n_frames">
+        <item quantity="one">"%1$d फ़्रेम"</item>
+        <item quantity="other">"%1$d फ़्रेम"</item>
+    </plurals>
+    <plurals name="p_zwave_sent">
+        <item quantity="one">"%1$d भेजा"</item>
+        <item quantity="other">"%1$d भेजे"</item>
+    </plurals>
+    <plurals name="p_zwave_received">
+        <item quantity="one">"%1$d मिला"</item>
+        <item quantity="other">"%1$d मिले"</item>
+    </plurals>
+    <plurals name="p_zwave_encrypted">
+        <item quantity="one">"%1$d एन्क्रिप्टेड"</item>
+        <item quantity="other">"%1$d एन्क्रिप्टेड"</item>
+    </plurals>
+    <plurals name="p_sstv_complete">
+        <item quantity="one">"चित्र पूरा, %1$d / %2$d पंक्ति"</item>
+        <item quantity="other">"चित्र पूरा, %1$d / %2$d पंक्तियाँ"</item>
+    </plurals>
+    <plurals name="p_sstv_cut">
+        <item quantity="one">"चित्र कटा, %1$d / %2$d पंक्ति"</item>
+        <item quantity="other">"चित्र कटा, %1$d / %2$d पंक्तियाँ"</item>
+    </plurals>
+    <plurals name="p_n_devices">
+        <item quantity="one">"%1$d डिवाइस"</item>
+        <item quantity="other">"%1$d डिवाइस"</item>
+    </plurals>
+    <plurals name="p_ant_line">
+        <item quantity="one">"%1$d संदेश मिला"</item>
+        <item quantity="other">"%1$d संदेश मिले"</item>
+    </plurals>
+    <plurals name="p_new_wifi">
+        <item quantity="one">"नए: %1$d Wi-Fi"</item>
+        <item quantity="other">"नए: %1$d Wi-Fi"</item>
+    </plurals>
+    <plurals name="p_new_bt">
+        <item quantity="one">"%1$d ब्लूटूथ"</item>
+        <item quantity="other">"%1$d ब्लूटूथ"</item>
+    </plurals>
+    <plurals name="p_wifi_networks">
+        <item quantity="one">"%1$d Wi-Fi नेटवर्क"</item>
+        <item quantity="other">"%1$d Wi-Fi नेटवर्क"</item>
+    </plurals>
+    <plurals name="p_bt_devices">
+        <item quantity="one">"%1$d ब्लूटूथ डिवाइस"</item>
+        <item quantity="other">"%1$d ब्लूटूथ डिवाइस"</item>
+    </plurals>
+    <plurals name="p_blespam_peak">
+        <item quantity="one">"%1$d पता / 10 से. तक"</item>
+        <item quantity="other">"%1$d पते / 10 से. तक"</item>
+    </plurals>
+    <plurals name="p_glasses_nearby">
+        <item quantity="one">"पास में कैमरा चश्मे: %1$d"</item>
+        <item quantity="other">"पास में कैमरा चश्मे: %1$d"</item>
+    </plurals>
+    <plurals name="p_wifi_best_current">
+        <item quantity="one">"आपका नेटवर्क अभी: %1$s, %2$s (%3$d अन्य नेटवर्क इससे ओवरलैप करता है)।"</item>
+        <item quantity="other">"आपका नेटवर्क अभी: %1$s, %2$s (%3$d अन्य नेटवर्क इससे ओवरलैप करते हैं)।"</item>
+    </plurals>
+    <plurals name="p_rtt_responders">
+        <item quantity="one">"%2$d सुने गए में से %1$d एक्सेस पॉइंट RTT का जवाब देता है"</item>
+        <item quantity="other">"%2$d सुने गए में से %1$d एक्सेस पॉइंट RTT का जवाब देते हैं"</item>
+    </plurals>
+    <plurals name="p_rtt_measuring">
+        <item quantity="one">"%1$d एक्सेस पॉइंट माप रहा है"</item>
+        <item quantity="other">"%1$d एक्सेस पॉइंट माप रहा है"</item>
+    </plurals>
+    <plurals name="p_rtt_success">
+        <item quantity="one">"%1$d/%2$d माप"</item>
+        <item quantity="other">"%1$d/%2$d माप"</item>
+    </plurals>
+    <plurals name="p_drive_notification">
+        <item quantity="one">"%1$s km · %2$d बिंदु"</item>
+        <item quantity="other">"%1$s km · %2$d बिंदु"</item>
+    </plurals>
+    <plurals name="p_points">
+        <item quantity="one">"%1$d बिंदु"</item>
+        <item quantity="other">"%1$d बिंदु"</item>
+    </plurals>
+    <plurals name="p_n_cell_changes">
+        <item quantity="one">"%1$d सेल परिवर्तन"</item>
+        <item quantity="other">"%1$d सेल परिवर्तन"</item>
+    </plurals>
+    <plurals name="p_cen_accessible">
+        <item quantity="one">"%1$d उपलब्ध"</item>
+        <item quantity="other">"%1$d उपलब्ध"</item>
+    </plurals>
+    <plurals name="p_cen_blocked">
+        <item quantity="one">"%1$d ब्लॉक"</item>
+        <item quantity="other">"%1$d ब्लॉक"</item>
+    </plurals>
+    <plurals name="p_cen_anomalies">
+        <item quantity="one">"%1$d विसंगति"</item>
+        <item quantity="other">"%1$d विसंगतियाँ"</item>
+    </plurals>
+    <plurals name="p_cen_ooni_loaded">
+        <item quantity="one">"OONI से %1$d साइट"</item>
+        <item quantity="other">"OONI से %1$d साइटें"</item>
+    </plurals>
+    <plurals name="p_search_tools_hint">
+        <item quantity="one">"टूल के नाम, काम या रेडियो का कुछ हिस्सा लिखें: %1$d टूल।"</item>
+        <item quantity="other">"टूल के नाम, काम या रेडियो का कुछ हिस्सा लिखें: %1$d टूल।"</item>
+    </plurals>
+    <plurals name="p_skimmer_checked">
+        <item quantity="one">"आपके आस-पास %1$d ब्लूटूथ डिवाइस जाँचा गया"</item>
+        <item quantity="other">"आपके आस-पास %1$d ब्लूटूथ डिवाइस जाँचे गए"</item>
+    </plurals>
+    <plurals name="p_lan_target_count">
+        <item quantity="one">"स्कैन करने के लिए %1$d पता"</item>
+        <item quantity="other">"स्कैन करने के लिए %1$d पते"</item>
+    </plurals>
+    <plurals name="p_networks_heard">
+        <item quantity="one">"सुने गए %1$d नेटवर्क"</item>
+        <item quantity="other">"सुने गए %1$d नेटवर्क"</item>
+    </plurals>
+    <plurals name="p_ism_models">
+        <item quantity="one">"%1$d उपकरण परिवार"</item>
+        <item quantity="other">"%1$d उपकरण परिवारों"</item>
+    </plurals>
+    <plurals name="p_other_networks">
+        <item quantity="one">"%1$d अन्य नेटवर्क"</item>
+        <item quantity="other">"%1$d अन्य नेटवर्क"</item>
+    </plurals>
 </resources>

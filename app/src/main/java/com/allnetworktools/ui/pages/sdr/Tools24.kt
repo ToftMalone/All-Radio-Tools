@@ -155,7 +155,7 @@ fun ZigbeeTool(vm: MainViewModel) {
                 com.allnetworktools.ui.components.RollingText("${c.networks.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
                 Text(P(R.plurals.p_zwave_networks, c.networks.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
             }
-            Text(S(R.string.zigbee_line, c.devices.size, c.frames.size), style = rf(14, 20, tnum = true))
+            Text(P(R.plurals.p_n_devices, c.devices.size, c.devices.size) + " · " + P(R.plurals.p_n_frames, c.frames.size, c.frames.size), style = rf(14, 20, tnum = true))
             Row(Modifier.padding(top = 12.dp)) {
                 when {
                     c.error != null -> HeroChip(c.error!!, AntTheme.net.poor)
@@ -182,7 +182,7 @@ fun ZigbeeTool(vm: MainViewModel) {
                     SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)) {
                         Text(S(R.string.zigbee_pan, Zigbee.short(n.pan), n.channel) + (n.extPan?.let { " · " + Zigbee.ext(it) } ?: ""), style = rf(13, 18, 600, tnum = true), color = cs.onSurfaceVariant)
                         Text(
-                            listOfNotNull(S(R.string.zigbee_frames_n, n.frames), if (n.encrypted > 0) S(R.string.zwave_encrypted_n, n.encrypted) else null,
+                            listOfNotNull(P(R.plurals.p_n_frames, n.frames, n.frames), if (n.encrypted > 0) P(R.plurals.p_zwave_encrypted, n.encrypted, n.encrypted) else null,
                                 n.permitJoin?.let { S(if (it) R.string.zigbee_join_open else R.string.zigbee_join_closed) }, ago(now, n.lastMs)).joinToString(" · "),
                             style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
                         )
@@ -312,7 +312,7 @@ fun AntTool(vm: MainViewModel) {
                 com.allnetworktools.ui.components.RollingText("${c.sensors.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
                 Text(P(R.plurals.p_ant_sensors, c.sensors.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
             }
-            Text(S(R.string.ant_line, c.total), style = rf(14, 20, tnum = true))
+            Text(P(R.plurals.p_ant_line, c.total, c.total), style = rf(14, 20, tnum = true))
             Row(Modifier.padding(top = 12.dp)) {
                 when {
                     c.error != null -> HeroChip(c.error!!, AntTheme.net.poor)

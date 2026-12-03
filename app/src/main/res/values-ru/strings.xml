@@ -1897,8 +1897,6 @@
     <string name="constellations">"Созвездия"</string>
     <string name="identification">"Идентификация"</string>
     <string name="good">"Хороший"</string>
-    <string name="diagnostics">"Диагностика"</string>
-    <string name="expert">"Эксперт"</string>
     <string name="drones">"Дроны"</string>
     <string name="ping_download_upload">"Пинг, загрузка, выгрузка"</string>
     <plurals name="p_permissions">
@@ -2223,14 +2221,12 @@
     <string name="tracker_guard_on">"Следит при закрытом приложении: оповестит, если за вами следует трекер"</string>
     <string name="tracker_guard_off">"Выключено: только пока открыт этот экран"</string>
     <string name="tracker_guard_running">"Защита от трекеров включена"</string>
-    <string name="tracker_guard_count">"%1$d трекеров рядом · %2$d следуют за вами"</string>
     <string name="tracker_alerts">"Оповещения о трекерах"</string>
     <string name="tracker_following_title">"Возможно, за вами следует трекер"</string>
     <string name="tracker_following_text">"%1$s, с вами уже %2$d мин"</string>
     <string name="fake_cell_detector">"Детектор поддельных базовых станций"</string>
     <string name="fake_cell_subtitle">"IMSI-ловушки: принудительный 2G, странные соты"</string>
     <string name="fake_cell_watch_running">"Наблюдение за сотами включено"</string>
-    <string name="fake_cell_anomalies_n">"%1$d признаков замечено"</string>
     <string name="fake_cell_alerts">"Оповещения о поддельных станциях"</string>
     <string name="suspicious_cell">"Подозрительная сота"</string>
     <string name="cell_watch">"Наблюдение за сетью"</string>
@@ -2242,7 +2238,6 @@
     <string name="nothing_suspicious">"Ничего подозрительного"</string>
     <string name="permissions_needed">"Нужны разрешения"</string>
     <string name="cell_watch_permission_body">"Для чтения сот нужны точное местоположение и доступ к состоянию телефона."</string>
-    <string name="neighbours_n">"%1$d соседних"</string>
     <string name="cell_watch_empty_body">"Каждая смена соты проверяется. Здесь появятся признаки поддельной базовой станции."</string>
     <string name="cell_watch_how_it_works">"Поддельная базовая станция (IMSI-ловушка) выдаёт себя за вышку оператора, чтобы опознавать телефоны поблизости, а иногда и прослушивать их. Часто она переводит телефоны в 2G, где шифрование слабое. Этот инструмент следит за сотами телефона и отмечает видимые признаки: принудительный 2G, код тестовой сети, сота со сменой кода зоны, сота без соседей, необычно сильная новая сота или отсутствие вышки оператора рядом по данным ANFR. Android не сообщает, зашифрован ли звонок: это лишь признаки, 2G в сельской местности или новая вышка могут вызвать некоторые из них."</string>
     <string name="anomaly_test_network">"Тестовая сеть"</string>
@@ -2287,7 +2282,6 @@
     <string name="max_service_info">"Размер данных службы"</string>
     <string name="instant_communication">"Режим мгновенной связи"</string>
     <string name="wi_fi_aware_how_it_works">"Wi-Fi Aware (Neighbor Awareness Networking) позволяет телефонам находить друг друга и общаться напрямую, без роутера и интернета. Android находит только службы с известным ему именем, поэтому этот инструмент находит другие телефоны, на которых он открыт. При поддержке Wi-Fi RTT на обоих телефонах расстояние между ними измеряется с точностью около метра. Кнопка «помахать» отправляет приветствие, чтобы проверить связь в обе стороны."</string>
-    <string name="tpms_heard">"%1$s МГц · принято пакетов: %2$d"</string>
     <string name="tpms_listening">"Прослушивание датчиков шин"</string>
     <string name="americas_asia">"Америка, Азия"</string>
     <string name="tpms_none_yet">"Датчиков пока нет"</string>
@@ -2323,14 +2317,13 @@
     <string name="squawk_emergency">"Бедствие"</string>
     <string name="mode_ac_info">" Mode A/C: старые радарные ответы транспондеров, с ADS-B или без, несут либо сквок, либо высоту, не указывая что именно; код сопоставляется с самолётом, если на этой высоте летит ровно один. 7500, 7600 и 7700 выделены красным."</string>
     <string name="horus_info">" Также декодируются любительские шары Horus (Horus Binary v1 и v2, обычно 434,2–434,9 МГц), если частота отличается от их частоты не более чем на 4 кГц."</string>
-    <string name="ism_heard">"%1$s · показаний: %2$d · неизвестных пакетов: %3$d"</string>
     <string name="ism_listening">"Прослушивание датчиков"</string>
     <string name="ism_none_yet_body">"Метеостанции и термометры передают раз в 30 секунд или несколько минут. Большинство в Европе работает на 433,92 МГц; станции Bresser, LaCrosse и Fine Offset часто на 868,3 МГц."</string>
-    <string name="ism_how_it_works">"Многие небольшие устройства передают показания в диапазонах ISM без шифрования: метеостанции, термометры, счётчики энергии, приборы учёта, датчики дверей и движения, пульты с фиксированным кодом. Приложение декодирует %1$d семейств устройств по форматам, описанным rtl_433, в переносе OnAir, и показывает значение только после проверки CRC, контрольной суммы или повтора. Нераспознанные пакеты подсчитываются. Только приём."</string>
+    <string name="ism_how_it_works">"Многие небольшие устройства передают показания в диапазонах ISM без шифрования: метеостанции, термометры, счётчики энергии, приборы учёта, датчики дверей и движения, пульты с фиксированным кодом. Приложение декодирует %1$s по форматам, описанным rtl_433, в переносе OnAir, и показывает значение только после проверки CRC, контрольной суммы или повтора. Нераспознанные пакеты подсчитываются. Только приём."</string>
     <string name="ism_channel">"Канал %1$s"</string>
     <string name="ism_subtitle">"Метеостанции, счётчики, датчики"</string>
     <string name="flarm_subtitle">"Планеры и лёгкая авиация"</string>
-    <string name="flarm_heard">"868,2 / 868,4 МГц · %1$d не отслеживаются по запросу · %2$d не декодировано"</string>
+    <string name="flarm_heard">"868,2 / 868,4 МГц · %1$s · %2$s"</string>
     <string name="flarm_listening">"Прослушивание обоих каналов"</string>
     <string name="flarm_none_yet">"Пока нет воздушных судов"</string>
     <string name="flarm_none_yet_body">"Каждый FLARM передаёт примерно раз в секунду, но только в радиусе нескольких десятков километров и в основном в лётные дни около планерных аэродромов. Антенна снаружи или повыше очень помогает."</string>
@@ -2339,7 +2332,7 @@
     <string name="flarm_no_position">"Включите геолокацию, чтобы видеть, где воздушные суда: FLARM передаёт усечённые координаты, приложение дополняет их относительно телефона."</string>
     <string name="flarm_on_ground">"на земле"</string>
     <string name="wmbus_subtitle">"Счётчики воды, тепла и газа"</string>
-    <string name="wmbus_heard">"868,95 МГц · телеграмм: %1$d · зашифровано: %2$d"</string>
+    <string name="wmbus_heard">"868,95 МГц · %1$s · %2$s"</string>
     <string name="wmbus_listening">"Прослушивание счётчиков"</string>
     <string name="wmbus_none_yet">"Пока нет счётчиков"</string>
     <string name="wmbus_none_yet_body">"Радиосчётчики передают раз в 8 секунд или несколько минут, часто слабо и из подвалов. Попробуйте у счётчиковой или на лестнице; распределители тепла на радиаторах тоже передают."</string>
@@ -2354,7 +2347,6 @@
         <item quantity="other">"счётчика"</item>
     </plurals>
     <string name="dsc_subtitle">"Вызовы судов на 70-м канале"</string>
-    <string name="dsc_heard">"Канал 70 · 156,525 МГц · бедствие: %1$d"</string>
     <string name="dsc_listening">"Прослушивание канала 70"</string>
     <string name="dsc_none_yet">"Пока нет вызовов"</string>
     <string name="dsc_none_yet_body">"Канал 70 почти всегда молчит: вызов длится полсекунды. У порта или береговой станции ждите несколько вызовов в час (тесты, обычные вызовы, запросы координат); сигналы бедствия редки. Помогает вид на море."</string>
@@ -2373,7 +2365,7 @@
         <item quantity="other">"вызова"</item>
     </plurals>
     <string name="vdl2_subtitle">"Канал данных авиалайнеров, 136,7–137 МГц"</string>
-    <string name="vdl2_heard">"ВС: %1$d · наземных станций: %2$d · 136,725–136,975 МГц"</string>
+    <string name="vdl2_heard">"%1$s · %2$s · 136,725–136,975 МГц"</string>
     <string name="vdl2_listening">"Прослушивание 6 каналов"</string>
     <string name="vdl2_none_yet">"Пока нет сообщений"</string>
     <string name="vdl2_none_yet_body">"Самолёты в полёте слышны на 200 км и дальше, наземные станции — только около аэропорта. Пакеты короткие и частые: обычно хватает нескольких минут с антенной снаружи."</string>
@@ -2382,7 +2374,6 @@
     <string name="vdl2_airports">"аэропорты %1$s"</string>
     <string name="vdl2_destination">"пункт назначения %1$s"</string>
     <string name="dect_subtitle">"Базы радиотелефонов"</string>
-    <string name="dect_heard">"Несущая %1$d · %2$s МГц · пакетов трубок: %3$d"</string>
     <string name="dect_scanning">"Сканирование несущих"</string>
     <string name="dect_none_yet">"Пока нет баз"</string>
     <string name="dect_none_yet_body">"Каждая база DECT передаёт свою идентичность даже без разговора, поэтому телефоны соседей появляются за полный цикл сканирования (около 10–40 с). Стены сильно ослабляют 1,9 ГГц: попробуйте у окна. Некоторые базы в эко-режиме молчат без разговора."</string>
@@ -2401,7 +2392,7 @@
     </plurals>
     <string name="pmr_subtitle">"Рации: FM, DMR, dPMR"</string>
     <string name="pmr_active">"активных каналов"</string>
-    <string name="pmr_heard">"услышано каналов: %1$d · цифровых вызовов: %2$d · 446,0–446,2 МГц"</string>
+    <string name="pmr_heard">"%1$s · %2$s · 446,0–446,2 МГц"</string>
     <string name="pmr_listening">"Наблюдение за 16 каналами"</string>
     <string name="pmr_listening_to">"Прослушивание канала %1$d"</string>
     <string name="pmr_tap_to_listen">"Коснитесь канала, чтобы слушать: FM или декодированный голос DMR / dPMR"</string>
@@ -2413,7 +2404,7 @@
     <string name="pmr_emergency">"экстренный"</string>
     <string name="pmr_encrypted">"зашифрован"</string>
     <string name="lpwan_subtitle">"Подключённые устройства на 868 МГц"</string>
-    <string name="lpwan_heard">"LoRa: %1$d · Sigfox: %2$d · повреждённых кадров: %3$d"</string>
+    <string name="lpwan_heard">"LoRa: %1$d · Sigfox: %2$d · %3$s"</string>
     <string name="lpwan_listening">"Прослушивание 868,1–868,5 МГц"</string>
     <string name="lpwan_none_yet">"Пока нет устройств"</string>
     <string name="lpwan_none_yet_body">"Датчики часто передают раз в 10 минут или несколько часов, так что оставьте приём включённым. В городе обычны датчики парковки, счётчики и трекеры; антенна снаружи очень помогает."</string>
@@ -2475,7 +2466,6 @@
     <string name="nfc_writable">"Записываемая"</string>
     <string name="nfc_locked">"Заблокирована"</string>
     <string name="nfc_blank">"Пустая, готова к записи"</string>
-    <string name="nfc_bytes">"%1$d байт"</string>
     <string name="nfc_memory_total">"Память"</string>
     <string name="nfc_memory_free">"Для содержимого"</string>
     <string name="nfc_content">"Содержимое"</string>
@@ -2513,7 +2503,6 @@
     <string name="nfc_f_package">"Пакет приложения (com.example.app)"</string>
     <string name="nfc_help_wifi">"Телефоны Android, коснувшиеся этой метки, предложат подключиться к сети. Для WPA не менее 8 символов."</string>
     <string name="nfc_help_app">"Открывает приложение или его страницу в Play Маркете, если оно не установлено."</string>
-    <string name="nfc_size_needed">"На метке нужно %1$d байт."</string>
     <string name="nfc_fill_fields">"Заполните поля, чтобы подготовить содержимое."</string>
     <string name="nfc_ready_to_write">"Готово к записи"</string>
     <string name="nfc_change_content">"Изменить содержимое"</string>
@@ -2526,7 +2515,6 @@
     <string name="nfc_copy_note">"Копируется только содержимое NDEF (ссылка, текст, Wi-Fi…): ни идентификатор, ни защищённая память."</string>
     <string name="nfc_copy_source">"Копировать: %1$s"</string>
     <string name="nfc_copy_step2">"2. Поднесите пустую метку"</string>
-    <string name="nfc_copy_step2_text">"На каждую поднесённую сейчас метку записывается %1$d байт."</string>
     <string name="nfc_copy_other">"Копировать другую метку"</string>
     <string name="nfc_erase">"Стереть"</string>
     <string name="nfc_lock">"Заблокировать"</string>
@@ -2552,7 +2540,6 @@
     <string name="nfc_card_failed">"Ни одно платёжное приложение не ответило: это не банковская карта, или её убрали."</string>
     <string name="nfc_dump_note">"Секторы MIFARE Classic открываются только публичными ключами производителей по умолчанию."</string>
     <string name="nfc_dump_unsupported">"NFC-чип этого телефона не может прочитать эту память (для MIFARE Classic нужен чип NXP)."</string>
-    <string name="nfc_dump_sectors">"Открыто %1$d из %2$d секторов публичным ключом"</string>
     <string name="nfc_dump_copy">"Копировать дамп"</string>
     <string name="nfc_sector">"Сектор %1$d"</string>
     <string name="nfc_n_lock">"Блокировка"</string>
@@ -2603,7 +2590,7 @@
     <string name="wardriving_settings">"Настройки вардрайвинга"</string>
     <string name="wardriving_subtitle">"Wi-Fi и Bluetooth, записанные в пути, для WiGLE.net"</string>
     <string name="wardriving_recording">"Запись"</string>
-    <string name="wardriving_notification">"Новые: %1$d Wi-Fi · %2$d Bluetooth · %3$d в базе"</string>
+    <string name="wardriving_notification">"%1$s · %2$s · %3$d в базе"</string>
     <string name="wardriving_waiting_gps">"Ожидание GPS"</string>
     <string name="wardriving_running">"Идёт вардрайвинг"</string>
     <string name="wardriving_upload">"Отправить на WiGLE.net"</string>
@@ -2637,7 +2624,6 @@
     <string name="wardriving_add">"Добавить"</string>
     <string name="wardriving_no_exclusion">"Нет исключённых адресов"</string>
     <string name="wardriving_database">"База данных"</string>
-    <string name="wardriving_db_counts">"Сети Wi-Fi: %1$d · устройства Bluetooth: %2$d"</string>
     <string name="wardriving_clear">"Очистить базу"</string>
     <string name="wardriving_clear_confirm">"Удалить все записанные сети и наблюдения? То, что не отправлено на WiGLE.net, будет потеряно."</string>
     <string name="wardriving_throttle_title">"Более частое сканирование Wi-Fi"</string>
@@ -2851,7 +2837,6 @@
     <string name="debug_log_cleared">"Журнал отладки очищен"</string>
     <string name="meshtastic_subtitle">"Mesh-сеть LoRa без инфраструктуры, 868 и 433 МГц"</string>
     <string name="meshcore_subtitle">"Mesh-сеть LoRa с ретрансляторами, 869,618 МГц"</string>
-    <string name="mesh_packets_line">"%1$d пакетов, %2$d читаемых"</string>
     <string name="mesh_listening">"Приём около %1$s МГц"</string>
     <string name="mesh_tab_nodes">"Узлы"</string>
     <string name="mesh_tab_map">"Карта"</string>
@@ -2861,7 +2846,6 @@
     <string name="mesh_no_messages">"На открытом канале ещё не слышно сообщений."</string>
     <string name="mesh_no_packets">"Пакетов ещё не получено."</string>
     <string name="mesh_clear">"Очистить"</string>
-    <string name="mesh_bad_crc">"Проигнорировано %1$d кадров с ошибками (слишком слабых или наложившихся)."</string>
     <string name="mesh_direct">"напрямую"</string>
     <string name="mesh_signed">"подпись проверена"</string>
     <string name="mesh_encrypted_only">"только частный трафик"</string>
@@ -2869,7 +2853,6 @@
     <string name="mesh_channel_util">"Канал занят %1$s %% · свои передачи %2$s %%"</string>
     <string name="mesh_uptime">"Работает %1$d ч %2$d мин"</string>
     <string name="mesh_via_mqtt">"Передано из интернета (MQTT)"</string>
-    <string name="mesh_copies">"услышан %1$d раз"</string>
     <string name="mesh_band">"Диапазон"</string>
     <string name="mesh_channels">"Читаемые каналы"</string>
     <string name="mesh_add_channel">"Добавить канал"</string>
@@ -2888,40 +2871,31 @@
     <string name="meshcore_hashtag">"#название канала"</string>
     <string name="meshcore_invalid_hashtag">"Неверное название (без пробелов)"</string>
     <string name="lora_aprs_subtitle">"Маяки APRS через LoRa, 433,775 МГц"</string>
-    <string name="lora_aprs_line">"%1$d с позицией · %2$d пакетов"</string>
     <string name="lora_aprs_listening">"Приём на 433,775 и 434,855 МГц"</string>
     <string name="lora_aprs_none_yet">"Станций ещё не слышно"</string>
     <string name="lora_aprs_none_yet_body">"Трекеры LoRa APRS и iGate передают маяк каждые несколько минут. Оставьте приём включённым, а антенну открытой: SF12 бьёт далеко, но медленно."</string>
     <string name="lora_aprs_how_it_works">"LoRa APRS переносит маяки APRS радиолюбителей (позиция, символ, комментарий, погода) через LoRa вместо пакетной радиосвязи 1200 бод: небольшие трекеры, iGate и дигипитеры, в основном на 433,775 МГц (SF12, 125 кГц) в Европе и 434,855 МГц (SF9) в Польше. Оба канала слышны одновременно при одной настройке, тем же приёмником LoRa, что и mesh-инструменты, и декодируются тем же декодером APRS, что и инструмент APRS. Только приём."</string>
     <string name="sarsat_title">"Маяки 406 МГц"</string>
     <string name="sarsat_subtitle">"Аварийные маяки EPIRB, ELT, PLB"</string>
-    <string name="sarsat_line">"%1$d пакетов услышано · %2$d самотестов"</string>
     <string name="sarsat_listening">"Приём 406,0–406,1 МГц"</string>
     <string name="sarsat_none_yet">"Маяков ещё не слышно"</string>
     <string name="sarsat_none_yet_body">"Маяки 406 МГц передают только при срабатывании или несколько секунд во время самотеста. Ничего не слышать — нормально, и это хорошая новость."</string>
     <string name="sarsat_how_it_works">"Аварийные маяки COSPAS-SARSAT (EPIRB на судах, ELT на самолётах, PLB для людей) каждые 50 секунд передают полсекундный пакет на 406 МГц, который принимают спутники и передают спасательным центрам. Приложение ищет этот пакет в диапазоне 406,0–406,1 МГц, демодулирует его фазовую модуляцию 400 бит/с и проверяет оба кода BCH: идентификатор маяка (15 шестнадцатеричных цифр), страну, протокол, идентификацию (MMSI, адрес воздушного судна, серийный номер) и, если у маяка есть GPS, его позицию. Пакеты самотеста помечаются соответственно. Настоящая тревога уже у спасательных служб: не действуйте самостоятельно. Маяки первого поколения; только приём."</string>
-    <string name="sarsat_failed">"Не удалось декодировать %1$d пакетов, похожих на маяки (слишком слабые или маяк второго поколения)."</string>
     <string name="sarsat_self_test">"Самотест"</string>
     <string name="sarsat_alert">"Сигнал бедствия"</string>
     <string name="sarsat_homing">"Приводной 121,5 МГц"</string>
-    <string name="sarsat_corrected">"исправлено битов: %1$d"</string>
     <string name="sarsat_open_map">"Показать на карте"</string>
     <string name="zwave_subtitle">"Домашняя автоматизация на 868 МГц"</string>
-    <string name="zwave_line">"%1$d узлов · %2$d кадров"</string>
     <string name="zwave_listening">"Приём на 868,40, 868,42 и 869,85 МГц"</string>
     <string name="zwave_none_yet">"Кадров ещё не слышно"</string>
     <string name="zwave_none_yet_body">"Устройства Z-Wave выходят в эфир, когда что-то происходит (выключатель, датчик, замок), и время от времени отчитываются. Оставьте приём включённым рядом с установкой."</string>
     <string name="zwave_network">"Сеть %1$s"</string>
     <string name="zwave_controller">"Контроллер (узел 1)"</string>
     <string name="zwave_node">"Узел %1$d"</string>
-    <string name="zwave_sent_received">"%1$d отправлено, %2$d получено"</string>
-    <string name="zwave_encrypted_n">"%1$d зашифровано"</string>
     <string name="zwave_how_it_works" formatted="false">"Z-Wave связывает выключатели, датчики, замки и термостаты с контроллером на 868 МГц в Европе: R1 (9,6 кбит/с) на 868,42 МГц, R2 (40 кбит/с) на 868,40 МГц и R3 (100 кбит/с) на 869,85 МГц, все слышны одновременно. Каждый кадр открыто показывает свою сеть (home id), узлы источника и назначения и, если он не зашифрован S0 или S2, класс команды и команду (включить, батарея 85 %, температура 21,5 °C…). Зашифрованные кадры считаются, но никогда не открываются. Только приём."</string>
     <string name="sstv_subtitle">"Изображения медленного телевидения, МКС на 145,800 МГц"</string>
     <string name="sstv_waiting">"Ожидание изображения"</string>
     <string name="sstv_progress">"Строка %1$d из %2$d"</string>
-    <string name="sstv_complete">"Изображение полное, %1$d из %2$d строк"</string>
-    <string name="sstv_cut">"Изображение прервано, %1$d из %2$d строк"</string>
     <string name="sstv_frequency_line">"На %1$s МГц"</string>
     <string name="sstv_receiving">"Приём изображения"</string>
     <string name="sstv_listening">"Приём · %1$s дБ"</string>
@@ -2930,13 +2904,11 @@
     <string name="sstv_2m">"SSTV 2 м"</string>
     <string name="sstv_how_it_works">"Медленное телевидение передаёт неподвижное изображение звуковыми тонами (1500 Гц — чёрный, 2300 Гц — белый, 1200 Гц — синхронизация строк). Приложение принимает узкополосную ЧМ, следует за несущей, как бы её ни сдвигал эффект Доплера, и декодирует звук: заголовок VIS называет режим (Robot 36 и 72, Martin M1 и M2, Scottie S1, S2 и DX, PD50, PD90, PD120 и PD180, как у МКС, Wraase SC2-180); без него достаточно ритма строк. Наклон из-за часов передатчика измеряется и исправляется. Изображения хранятся в течение сессии и сохраняются в PNG."</string>
     <string name="zigbee_subtitle">"Домашняя автоматизация и датчики на 2,4 ГГц"</string>
-    <string name="zigbee_line">"%1$d устройств · %2$d кадров"</string>
     <string name="zigbee_listening">"Канал %1$d (%2$s МГц)"</string>
     <string name="zigbee_networks_tab">"Сети"</string>
     <string name="zigbee_none_yet">"Кадров ещё не слышно"</string>
     <string name="zigbee_none_yet_body">"Сети Zigbee работают на одном канале (часто 11, 15, 20 или 25, между каналами Wi-Fi). Перебор всех покажет, какой используется; затем оставайтесь на нём."</string>
     <string name="zigbee_pan">"PAN %1$s · канал %2$d"</string>
-    <string name="zigbee_frames_n">"%1$d кадров"</string>
     <string name="zigbee_join_open">"присоединение открыто"</string>
     <string name="zigbee_join_closed">"присоединение закрыто"</string>
     <string name="zigbee_coordinator">"Координатор"</string>
@@ -2946,7 +2918,6 @@
     <string name="zigbee_channel_note">"Каналы 11–26 идут через 5 МГц, от 2405 до 2480 МГц. По очереди каждый канал прослушивается две секунды."</string>
     <string name="zigbee_how_it_works">"Zigbee, Thread и другие сети IEEE 802.15.4 связывают лампы, розетки, датчики и пульты на 2,4 ГГц с O-QPSK 250 кбит/с. Приложение демодулирует по одному каналу 2 МГц, сопоставляет каждый символ с его 32-чиповым шаблоном и проверяет CRC кадра, затем читает то, что каждый кадр сообщает открыто: сеть (PAN ID и расширенный PAN ID), короткие и расширенные адреса, производителя чипа, сетевой заголовок Zigbee, маяки (присоединение открыто или закрыто) и, для незашифрованных кадров, кластер и профиль Zigbee (On/Off, Температура, Home Automation…). Зашифрованное содержимое считается, но никогда не открывается. Только приём."</string>
     <string name="ant_subtitle">"Спортивные датчики на 2457 МГц"</string>
-    <string name="ant_line">"Получено сообщений: %1$d"</string>
     <string name="ant_listening">"Приём на 2457 МГц"</string>
     <string name="ant_none_yet">"Датчиков ещё не слышно"</string>
     <string name="ant_none_yet_body">"Датчики ANT+ передают четыре раза в секунду, пока используются: наденьте пульсометр, крутите педали или колесо и держите антенну в пределах нескольких метров."</string>
@@ -2988,7 +2959,6 @@
     <string name="blespam_kind_line">"Цель %1$s · новых адресов за 10 с: %2$d из %3$d"</string>
     <string name="blespam_probably_real">"вероятно, настоящее устройство"</string>
     <string name="blespam_ongoing">"идёт"</string>
-    <string name="blespam_peak">"до %1$d адресов / 10 с"</string>
     <string name="blespam_how_it_works">"Обнаруживает лавины окон сопряжения (AirPods, Fast Pair, Swift Pair, Galaxy), отправляемые Flipper Zero или приложением, отличает их от настоящих аксессуаров и показывает Flipper Zero в зоне действия. Только слушает.
 
 Лавина — это поток поддельных кадров сопряжения, вызывающий всплывающее окно на каждом телефоне поблизости (окно «новые AirPods» на iPhone, Fast Pair на Android, Swift Pair в Windows, настройка Galaxy на Samsung), каждый раз с нового адреса; один из них вызывал сбой iOS 17. Это умеют Flipper Zero, ESP32 или приложение для телефона. Кадр всплывающего окна — ещё не атака: настоящие AirPods тоже его отправляют. Атакой это становится, когда 6 новых адресов несут один и тот же тип за 10 секунд (3 для окон действий iPhone), когда один адрес перебирает несколько кадров, когда 4 новых адреса приходят с одинаковым уровнем сигнала (за ними одно радио) или когда слышен кадр, ронявший iOS 17. Flipper Zero узнаётся по службе цвета корпуса, имени или блоку адресов, но во время спама он меняет адрес и перестаёт узнаваться. Сигнатуры: Bluetooth-LE-Spam (Simon Dankelmann) и Wall of Flippers (K3YOMI); идеи обнаружения от Melvin Olivet. Чтобы остановить окна на телефоне: на время выключите Bluetooth или отойдите от источника (самый сильный сигнал — самый близкий)."</string>
@@ -3034,7 +3004,6 @@
     <string name="glasses_ev_company">"Производитель %1$s (%2$s)"</string>
     <string name="glasses_ev_service">"Служба %1$s (%2$s)"</string>
     <string name="glasses_ev_name">"Имя «%1$s»"</string>
-    <string name="glasses_nearby_now">"Очков с камерой рядом: %1$d"</string>
     <string name="glasses_none_now">"Очков с камерой рядом нет"</string>
     <string name="glasses_none_body">"Слушает Bluetooth в поисках Ray-Ban Meta, Oakley Meta, Snap Spectacles и других умных очков."</string>
     <string name="glasses_camera_nearby">"Камера рядом"</string>
@@ -3072,7 +3041,6 @@
     <string name="wifi_best_not_connected">"Нет подключения в этом диапазоне: самый спокойный — %1$s."</string>
     <string name="wifi_best_move">"Переключите роутер на %1$s: примерно на %2$d дБ меньше помех."</string>
     <string name="wifi_best_stay">"Ваша сеть уже на хорошем выборе: %1$s."</string>
-    <string name="wifi_best_current">"Ваша сеть сейчас: %1$s, %2$s (её перекрывают ещё %3$d сетей)."</string>
     <string name="wifi_best_dfs">"Канал DFS: роутер следит там за метеорадарами и на время покидает канал, если обнаружит радар."</string>
     <string name="wifi_best_note">"По сетям, слышным здесь: проверьте и в комнатах, где вы чаще всего пользуетесь Wi-Fi. «Автоматический» канал роутера может сделать то же самое."</string>
     <string name="rtt_title">"Расстояние Wi-Fi (RTT)"</string>
@@ -3081,13 +3049,11 @@
     <string name="rtt_unsupported">"Wi-Fi RTT недоступен"</string>
     <string name="rtt_unsupported_body">"Этот телефон не поддерживает измерение времени прохождения сигнала Wi-Fi (802.11mc). Pixel и многие новые Samsung, Xiaomi и OnePlus поддерживают."</string>
     <string name="rtt_nearest">"до %1$s, ближайшей"</string>
-    <string name="rtt_responders">"%1$d точек доступа отвечают на RTT из %2$d услышанных"</string>
     <string name="rtt_off">"RTT выключен"</string>
     <string name="rtt_off_body">"Android измеряет расстояния только при включённых Wi-Fi и геолокации. Включите их, чтобы начать."</string>
     <string name="rtt_searching">"Поиск совместимых точек доступа"</string>
-    <string name="rtt_measuring">"Измерение %1$d точек доступа"</string>
     <string name="rtt_none_title">"Совместимых точек доступа пока нет"</string>
-    <string name="rtt_none_body">"Ни одна из %1$d услышанных сетей не отвечает на измерение времени прохождения. Нужна точка доступа с 802.11mc («FTM»), как во многих mesh-системах (Google Nest Wifi, некоторые Eero, TP-Link Deco, ASUS ZenWiFi) и новых роутерах Wi-Fi 6/7. Список обновляется каждые 30 секунд."</string>
+    <string name="rtt_none_body">"Ни одна из %1$s не отвечает на измерение времени прохождения. Нужна точка доступа с 802.11mc («FTM»), как во многих mesh-системах (Google Nest Wifi, некоторые Eero, TP-Link Deco, ASUS ZenWiFi) и новых роутерах Wi-Fi 6/7. Список обновляется каждые 30 секунд."</string>
     <string name="rtt_access_points">"Точки доступа"</string>
     <string name="rtt_closer">"приближается"</string>
     <string name="rtt_farther">"удаляется"</string>
@@ -3100,7 +3066,6 @@
     <string name="drive_running">"Идёт драйв-тест"</string>
     <string name="drive_permission">"Драйв-тесту нужна геолокация (чтобы привязать каждое измерение) и доступ к телефону (чтобы читать соту и её сигнал). Ничего не покидает телефон, если вы не экспортируете."</string>
     <string name="drive_hero_empty">"Начните, затем езжайте, идите или крутите педали: сигнал записывается каждые 15 м, даже при выключенном экране."</string>
-    <string name="drive_hero">"%1$d точек · %2$s · %3$d смен соты"</string>
     <string name="drive_route_quality">"Сигнал по маршруту"</string>
     <string name="drive_route_network">"Сеть по маршруту"</string>
     <string name="drive_worst">"Самая слабая точка: %1$s"</string>
@@ -3262,8 +3227,6 @@
         <item quantity="many">"Скрыто %2$d инструментов: %1$s не может их запустить"</item>
         <item quantity="other">"Скрыто %2$d инструмента: %1$s не может их запустить"</item>
     </plurals>
-    <string name="drive_notification">"%1$s km · %2$d точек"</string>
-    <string name="rtt_success">"%1$d/%2$d измерений"</string>
     <string name="meshtastic_band_433">"433 MHz (ЕС)"</string>
     <string name="meshtastic_band_868">"868 MHz (ЕС)"</string>
     <string name="sig_name_nr3500">"5G 3,5 GHz"</string>
@@ -3283,7 +3246,6 @@
     <string name="cen_results">"Результаты"</string>
     <string name="cen_progress">"Тест %1$d / %2$d"</string>
     <string name="cen_blocked_of">"заблокировано из %1$d"</string>
-    <string name="cen_summary">"%1$d доступно · %2$d заблокировано · %3$d аномалий"</string>
     <string name="cen_where">"Публичный IP %1$s · %2$s"</string>
     <string name="cen_empty_title">"Тестов ещё нет"</string>
     <string name="cen_empty_body">"Выберите тесты в Настройках и запустите их: каждый сайт занимает несколько секунд."</string>
@@ -3320,7 +3282,6 @@
     <string name="cen_custom">"Добавить сайт"</string>
     <string name="cen_ooni">"Список тестов OONI"</string>
     <string name="cen_ooni_load">"Загрузить список для %1$s"</string>
-    <string name="cen_ooni_loaded">"%1$d сайтов из OONI"</string>
     <string name="cen_ooni_failed">"Не удалось загрузить список OONI"</string>
     <string name="cen_country">"Страна (две буквы)"</string>
     <string name="cen_how">"Как и OONI Probe, этот инструмент проверяет с вашего телефона в текущей сети, заблокированы ли сайты, мессенджеры и способы обхода цензуры. Каждый сайт разрешается через DNS сети и через шифрованный DNS (DoH), который сеть не может ни прочитать, ни изменить, а затем к нему подключаются по TCP и TLS. Результат показывает, где блокировка: в DNS (нет ответа или ложный адрес), по IP-адресу, на рукопожатии TLS с именем сайта (фильтрация SNI, подтверждённая тем же рукопожатием с другим именем) или перехват (сертификат, которому телефон не доверяет). Мессенджеры, а также Tor, его мосты, Snowflake, шифрованный DNS и VPN проверяются на их собственных серверах. Сайт, недоступный везде, выглядит как блокировка IP. Ничего не отправляется в OONI, результаты остаются на телефоне."</string>
@@ -3351,7 +3312,6 @@
     <string name="a11y_history">"История"</string>
     <string name="a11y_clear">"Очистить"</string>
     <string name="search_tools">"Найти инструмент"</string>
-    <string name="search_tools_hint">"Введите часть названия инструмента, его назначения или радио: %1$d инструментов."</string>
     <string name="search_no_tool">"Нет инструментов по запросу «%1$s»."</string>
     <string name="sdr_tuner_unsupported">"У этого RTL-SDR тюнер %1$s, пока не поддерживается (только R820T, R820T2 и R828D)"</string>
     <string name="spectrum_snapshot">"Снимок спектра"</string>
@@ -3417,7 +3377,7 @@
     <string name="advice_adsb_title">"Ни одного самолёта 2 минуты"</string>
     <string name="advice_adsb_body">"Для ADS-B нужна антенна на 1090 МГц (элементы 6,9 см) с открытым видом на небо, лучше снаружи или у окна. Проверьте и усиление."</string>
     <string name="advice_channel_title">"Ваш канал Wi-Fi перегружен"</string>
-    <string name="advice_channel_body">"Ваша сеть на %1$s вместе с %2$d другими сетями; %3$s — %4$s. Переключите на него роутер для более быстрого и стабильного соединения."</string>
+    <string name="advice_channel_body">"Ваша сеть на %1$s вместе с %2$s; %3$s — %4$s. Переключите на него роутер для более быстрого и стабильного соединения."</string>
     <string name="advice_dns_slow_title">"Ваш DNS медленный"</string>
     <string name="advice_dns_slow_body">"DNS-сервер вашего подключения отвечает за %1$s мс, %2$s — за %3$s мс. Выберите его как частный DNS в настройках Android: сайты будут открываться быстрее."</string>
     <string name="advice_dns_down_title">"Ваш DNS не отвечает"</string>
@@ -3499,7 +3459,6 @@
     <string name="sensors_none_body">"Датчики передают показания каждые несколько секунд. Поднесите телефон на расстояние нескольких метров."</string>
     <string name="sensors_subtitle">"Термометры и метеодатчики, транслирующие показания, читаются без подключения."</string>
     <string name="sensors_title">"Датчики BLE"</string>
-    <string name="skimmer_checked">"Проверено Bluetooth-устройств вокруг: %1$d"</string>
     <string name="skimmer_entry">"Bluetooth-модули, спрятанные в колонках АЗС и банкоматах"</string>
     <string name="skimmer_high_chip">"Рядом вероятный модуль скиммера"</string>
     <string name="skimmer_info">"Скиммеры передают украденные данные карт через дешёвые последовательные Bluetooth-модули (HC-05, HC-06, RN-42…), сохраняющие заводское имя. Такие модули есть и в любительской и промышленной технике: настораживать должен модуль рядом с колонкой или банкоматом. Если сомневаетесь, заплатите в другом месте и предупредите персонал."</string>
@@ -3633,7 +3592,6 @@
     <string name="lan_target_title">"Сеть для сканирования"</string>
     <string name="lan_target_help">"За вторым роутером (двойной NAT) устройства другой сети по-прежнему доступны отсюда: введите её адрес и префикс."</string>
     <string name="lan_target_hint">"Адрес/префикс, напр. 192.168.0.0/24"</string>
-    <string name="lan_target_count">"Адресов для сканирования: %1$d"</string>
     <string name="lan_target_err_invalid">"Введите адрес и префикс, например 192.168.0.0/24"</string>
     <string name="lan_target_err_large">"Слишком большая: не больше /%1$d (4094 адреса)"</string>
     <string name="lan_target_err_private">"Только частные сети: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x или 169.254.x"</string>
@@ -3654,4 +3612,383 @@
     <string name="label_source">"Источник"</string>
     <string name="label_flags">"Флаги"</string>
     <string name="label_observations">"Наблюдения"</string>
+    <string name="internet">"Интернет"</string>
+    <plurals name="p_trackers_around">
+        <item quantity="one">"%1$d трекер рядом"</item>
+        <item quantity="few">"%1$d трекера рядом"</item>
+        <item quantity="many">"%1$d трекеров рядом"</item>
+        <item quantity="other">"%1$d трекера рядом"</item>
+    </plurals>
+    <plurals name="p_trackers_following">
+        <item quantity="one">"%1$d следует за вами"</item>
+        <item quantity="few">"%1$d следуют за вами"</item>
+        <item quantity="many">"%1$d следуют за вами"</item>
+        <item quantity="other">"%1$d следуют за вами"</item>
+    </plurals>
+    <plurals name="p_fake_cell_signs">
+        <item quantity="one">"замечен %1$d признак"</item>
+        <item quantity="few">"замечено %1$d признака"</item>
+        <item quantity="many">"замечено %1$d признаков"</item>
+        <item quantity="other">"замечено %1$d признака"</item>
+    </plurals>
+    <plurals name="p_neighbours">
+        <item quantity="one">"%1$d соседняя"</item>
+        <item quantity="few">"%1$d соседние"</item>
+        <item quantity="many">"%1$d соседних"</item>
+        <item quantity="other">"%1$d соседние"</item>
+    </plurals>
+    <plurals name="p_tpms_heard">
+        <item quantity="one">"%1$s МГц · принято пакетов: %2$d"</item>
+        <item quantity="few">"%1$s МГц · принято пакетов: %2$d"</item>
+        <item quantity="many">"%1$s МГц · принято пакетов: %2$d"</item>
+        <item quantity="other">"%1$s МГц · принято пакетов: %2$d"</item>
+    </plurals>
+    <plurals name="p_ism_readings">
+        <item quantity="one">"показаний: %1$d"</item>
+        <item quantity="few">"показаний: %1$d"</item>
+        <item quantity="many">"показаний: %1$d"</item>
+        <item quantity="other">"показаний: %1$d"</item>
+    </plurals>
+    <plurals name="p_ism_unknown">
+        <item quantity="one">"неизвестных пакетов: %1$d"</item>
+        <item quantity="few">"неизвестных пакетов: %1$d"</item>
+        <item quantity="many">"неизвестных пакетов: %1$d"</item>
+        <item quantity="other">"неизвестных пакетов: %1$d"</item>
+    </plurals>
+    <plurals name="p_flarm_private">
+        <item quantity="one">"%1$d не отслеживается по запросу"</item>
+        <item quantity="few">"%1$d не отслеживаются по запросу"</item>
+        <item quantity="many">"%1$d не отслеживаются по запросу"</item>
+        <item quantity="other">"%1$d не отслеживаются по запросу"</item>
+    </plurals>
+    <plurals name="p_flarm_undecoded">
+        <item quantity="one">"%1$d не декодирован"</item>
+        <item quantity="few">"%1$d не декодировано"</item>
+        <item quantity="many">"%1$d не декодировано"</item>
+        <item quantity="other">"%1$d не декодировано"</item>
+    </plurals>
+    <plurals name="p_wmbus_telegrams">
+        <item quantity="one">"телеграмм: %1$d"</item>
+        <item quantity="few">"телеграмм: %1$d"</item>
+        <item quantity="many">"телеграмм: %1$d"</item>
+        <item quantity="other">"телеграмм: %1$d"</item>
+    </plurals>
+    <plurals name="p_wmbus_encrypted">
+        <item quantity="one">"зашифровано: %1$d"</item>
+        <item quantity="few">"зашифровано: %1$d"</item>
+        <item quantity="many">"зашифровано: %1$d"</item>
+        <item quantity="other">"зашифровано: %1$d"</item>
+    </plurals>
+    <plurals name="p_dsc_heard">
+        <item quantity="one">"Канал 70 · 156,525 МГц · бедствие: %1$d"</item>
+        <item quantity="few">"Канал 70 · 156,525 МГц · бедствие: %1$d"</item>
+        <item quantity="many">"Канал 70 · 156,525 МГц · бедствие: %1$d"</item>
+        <item quantity="other">"Канал 70 · 156,525 МГц · бедствие: %1$d"</item>
+    </plurals>
+    <plurals name="p_vdl2_aircraft">
+        <item quantity="one">"ВС: %1$d"</item>
+        <item quantity="few">"ВС: %1$d"</item>
+        <item quantity="many">"ВС: %1$d"</item>
+        <item quantity="other">"ВС: %1$d"</item>
+    </plurals>
+    <plurals name="p_vdl2_stations">
+        <item quantity="one">"наземных станций: %1$d"</item>
+        <item quantity="few">"наземных станций: %1$d"</item>
+        <item quantity="many">"наземных станций: %1$d"</item>
+        <item quantity="other">"наземных станций: %1$d"</item>
+    </plurals>
+    <plurals name="p_dect_heard">
+        <item quantity="one">"Несущая %1$d · %2$s МГц · пакетов трубок: %3$d"</item>
+        <item quantity="few">"Несущая %1$d · %2$s МГц · пакетов трубок: %3$d"</item>
+        <item quantity="many">"Несущая %1$d · %2$s МГц · пакетов трубок: %3$d"</item>
+        <item quantity="other">"Несущая %1$d · %2$s МГц · пакетов трубок: %3$d"</item>
+    </plurals>
+    <plurals name="p_pmr_channels">
+        <item quantity="one">"услышано каналов: %1$d"</item>
+        <item quantity="few">"услышано каналов: %1$d"</item>
+        <item quantity="many">"услышано каналов: %1$d"</item>
+        <item quantity="other">"услышано каналов: %1$d"</item>
+    </plurals>
+    <plurals name="p_pmr_calls">
+        <item quantity="one">"цифровых вызовов: %1$d"</item>
+        <item quantity="few">"цифровых вызовов: %1$d"</item>
+        <item quantity="many">"цифровых вызовов: %1$d"</item>
+        <item quantity="other">"цифровых вызовов: %1$d"</item>
+    </plurals>
+    <plurals name="p_lpwan_bad">
+        <item quantity="one">"повреждённых кадров: %1$d"</item>
+        <item quantity="few">"повреждённых кадров: %1$d"</item>
+        <item quantity="many">"повреждённых кадров: %1$d"</item>
+        <item quantity="other">"повреждённых кадров: %1$d"</item>
+    </plurals>
+    <plurals name="p_nfc_bytes">
+        <item quantity="one">"%1$d байт"</item>
+        <item quantity="few">"%1$d байта"</item>
+        <item quantity="many">"%1$d байт"</item>
+        <item quantity="other">"%1$d байта"</item>
+    </plurals>
+    <plurals name="p_nfc_size_needed">
+        <item quantity="one">"На метке нужен %1$d байт."</item>
+        <item quantity="few">"На метке нужно %1$d байта."</item>
+        <item quantity="many">"На метке нужно %1$d байт."</item>
+        <item quantity="other">"На метке нужно %1$d байта."</item>
+    </plurals>
+    <plurals name="p_nfc_copy_step2_text">
+        <item quantity="one">"На каждую поднесённую сейчас метку записывается %1$d байт."</item>
+        <item quantity="few">"На каждую поднесённую сейчас метку записывается %1$d байта."</item>
+        <item quantity="many">"На каждую поднесённую сейчас метку записывается %1$d байт."</item>
+        <item quantity="other">"На каждую поднесённую сейчас метку записывается %1$d байта."</item>
+    </plurals>
+    <plurals name="p_nfc_dump_sectors">
+        <item quantity="one">"Открыто %1$d из %2$d сектора публичным ключом"</item>
+        <item quantity="few">"Открыто %1$d из %2$d секторов публичным ключом"</item>
+        <item quantity="many">"Открыто %1$d из %2$d секторов публичным ключом"</item>
+        <item quantity="other">"Открыто %1$d из %2$d сектора публичным ключом"</item>
+    </plurals>
+    <plurals name="p_n_packets">
+        <item quantity="one">"%1$d пакет"</item>
+        <item quantity="few">"%1$d пакета"</item>
+        <item quantity="many">"%1$d пакетов"</item>
+        <item quantity="other">"%1$d пакета"</item>
+    </plurals>
+    <plurals name="p_mesh_readable">
+        <item quantity="one">"%1$d читаемый"</item>
+        <item quantity="few">"%1$d читаемых"</item>
+        <item quantity="many">"%1$d читаемых"</item>
+        <item quantity="other">"%1$d читаемых"</item>
+    </plurals>
+    <plurals name="p_mesh_bad_crc">
+        <item quantity="one">"Проигнорирован %1$d кадр с ошибками (слишком слабый или наложившийся)."</item>
+        <item quantity="few">"Проигнорировано %1$d кадра с ошибками (слишком слабых или наложившихся)."</item>
+        <item quantity="many">"Проигнорировано %1$d кадров с ошибками (слишком слабых или наложившихся)."</item>
+        <item quantity="other">"Проигнорировано %1$d кадра с ошибками (слишком слабых или наложившихся)."</item>
+    </plurals>
+    <plurals name="p_mesh_copies">
+        <item quantity="one">"услышан %1$d раз"</item>
+        <item quantity="few">"услышан %1$d раза"</item>
+        <item quantity="many">"услышан %1$d раз"</item>
+        <item quantity="other">"услышан %1$d раза"</item>
+    </plurals>
+    <plurals name="p_lora_aprs_positions">
+        <item quantity="one">"%1$d с позицией"</item>
+        <item quantity="few">"%1$d с позицией"</item>
+        <item quantity="many">"%1$d с позицией"</item>
+        <item quantity="other">"%1$d с позицией"</item>
+    </plurals>
+    <plurals name="p_sarsat_bursts">
+        <item quantity="one">"услышан %1$d пакет"</item>
+        <item quantity="few">"услышано %1$d пакета"</item>
+        <item quantity="many">"услышано %1$d пакетов"</item>
+        <item quantity="other">"услышано %1$d пакета"</item>
+    </plurals>
+    <plurals name="p_sarsat_selftests">
+        <item quantity="one">"%1$d самотест"</item>
+        <item quantity="few">"%1$d самотеста"</item>
+        <item quantity="many">"%1$d самотестов"</item>
+        <item quantity="other">"%1$d самотеста"</item>
+    </plurals>
+    <plurals name="p_sarsat_failed">
+        <item quantity="one">"Не удалось декодировать %1$d пакет, похожий на маяк (слишком слабый или маяк второго поколения)."</item>
+        <item quantity="few">"Не удалось декодировать %1$d пакета, похожих на маяки (слишком слабые или маяк второго поколения)."</item>
+        <item quantity="many">"Не удалось декодировать %1$d пакетов, похожих на маяки (слишком слабые или маяк второго поколения)."</item>
+        <item quantity="other">"Не удалось декодировать %1$d пакета, похожих на маяки (слишком слабые или маяк второго поколения)."</item>
+    </plurals>
+    <plurals name="p_sarsat_corrected">
+        <item quantity="one">"исправлено битов: %1$d"</item>
+        <item quantity="few">"исправлено битов: %1$d"</item>
+        <item quantity="many">"исправлено битов: %1$d"</item>
+        <item quantity="other">"исправлено битов: %1$d"</item>
+    </plurals>
+    <plurals name="p_zwave_nodes">
+        <item quantity="one">"%1$d узел"</item>
+        <item quantity="few">"%1$d узла"</item>
+        <item quantity="many">"%1$d узлов"</item>
+        <item quantity="other">"%1$d узла"</item>
+    </plurals>
+    <plurals name="p_n_frames">
+        <item quantity="one">"%1$d кадр"</item>
+        <item quantity="few">"%1$d кадра"</item>
+        <item quantity="many">"%1$d кадров"</item>
+        <item quantity="other">"%1$d кадра"</item>
+    </plurals>
+    <plurals name="p_zwave_sent">
+        <item quantity="one">"%1$d отправлен"</item>
+        <item quantity="few">"%1$d отправлено"</item>
+        <item quantity="many">"%1$d отправлено"</item>
+        <item quantity="other">"%1$d отправлено"</item>
+    </plurals>
+    <plurals name="p_zwave_received">
+        <item quantity="one">"%1$d получен"</item>
+        <item quantity="few">"%1$d получено"</item>
+        <item quantity="many">"%1$d получено"</item>
+        <item quantity="other">"%1$d получено"</item>
+    </plurals>
+    <plurals name="p_zwave_encrypted">
+        <item quantity="one">"%1$d зашифрован"</item>
+        <item quantity="few">"%1$d зашифровано"</item>
+        <item quantity="many">"%1$d зашифровано"</item>
+        <item quantity="other">"%1$d зашифровано"</item>
+    </plurals>
+    <plurals name="p_sstv_complete">
+        <item quantity="one">"Изображение полное, %1$d из %2$d строки"</item>
+        <item quantity="few">"Изображение полное, %1$d из %2$d строк"</item>
+        <item quantity="many">"Изображение полное, %1$d из %2$d строк"</item>
+        <item quantity="other">"Изображение полное, %1$d из %2$d строки"</item>
+    </plurals>
+    <plurals name="p_sstv_cut">
+        <item quantity="one">"Изображение прервано, %1$d из %2$d строки"</item>
+        <item quantity="few">"Изображение прервано, %1$d из %2$d строк"</item>
+        <item quantity="many">"Изображение прервано, %1$d из %2$d строк"</item>
+        <item quantity="other">"Изображение прервано, %1$d из %2$d строки"</item>
+    </plurals>
+    <plurals name="p_n_devices">
+        <item quantity="one">"%1$d устройство"</item>
+        <item quantity="few">"%1$d устройства"</item>
+        <item quantity="many">"%1$d устройств"</item>
+        <item quantity="other">"%1$d устройства"</item>
+    </plurals>
+    <plurals name="p_ant_line">
+        <item quantity="one">"Получено сообщений: %1$d"</item>
+        <item quantity="few">"Получено сообщений: %1$d"</item>
+        <item quantity="many">"Получено сообщений: %1$d"</item>
+        <item quantity="other">"Получено сообщений: %1$d"</item>
+    </plurals>
+    <plurals name="p_new_wifi">
+        <item quantity="one">"Новые: %1$d Wi-Fi"</item>
+        <item quantity="few">"Новые: %1$d Wi-Fi"</item>
+        <item quantity="many">"Новые: %1$d Wi-Fi"</item>
+        <item quantity="other">"Новые: %1$d Wi-Fi"</item>
+    </plurals>
+    <plurals name="p_new_bt">
+        <item quantity="one">"%1$d Bluetooth"</item>
+        <item quantity="few">"%1$d Bluetooth"</item>
+        <item quantity="many">"%1$d Bluetooth"</item>
+        <item quantity="other">"%1$d Bluetooth"</item>
+    </plurals>
+    <plurals name="p_wifi_networks">
+        <item quantity="one">"Сети Wi-Fi: %1$d"</item>
+        <item quantity="few">"Сети Wi-Fi: %1$d"</item>
+        <item quantity="many">"Сети Wi-Fi: %1$d"</item>
+        <item quantity="other">"Сети Wi-Fi: %1$d"</item>
+    </plurals>
+    <plurals name="p_bt_devices">
+        <item quantity="one">"устройства Bluetooth: %1$d"</item>
+        <item quantity="few">"устройства Bluetooth: %1$d"</item>
+        <item quantity="many">"устройства Bluetooth: %1$d"</item>
+        <item quantity="other">"устройства Bluetooth: %1$d"</item>
+    </plurals>
+    <plurals name="p_blespam_peak">
+        <item quantity="one">"до %1$d адреса / 10 с"</item>
+        <item quantity="few">"до %1$d адресов / 10 с"</item>
+        <item quantity="many">"до %1$d адресов / 10 с"</item>
+        <item quantity="other">"до %1$d адреса / 10 с"</item>
+    </plurals>
+    <plurals name="p_glasses_nearby">
+        <item quantity="one">"Очков с камерой рядом: %1$d"</item>
+        <item quantity="few">"Очков с камерой рядом: %1$d"</item>
+        <item quantity="many">"Очков с камерой рядом: %1$d"</item>
+        <item quantity="other">"Очков с камерой рядом: %1$d"</item>
+    </plurals>
+    <plurals name="p_wifi_best_current">
+        <item quantity="one">"Ваша сеть сейчас: %1$s, %2$s (её перекрывает ещё %3$d сеть)."</item>
+        <item quantity="few">"Ваша сеть сейчас: %1$s, %2$s (её перекрывают ещё %3$d сети)."</item>
+        <item quantity="many">"Ваша сеть сейчас: %1$s, %2$s (её перекрывают ещё %3$d сетей)."</item>
+        <item quantity="other">"Ваша сеть сейчас: %1$s, %2$s (её перекрывают ещё %3$d сети)."</item>
+    </plurals>
+    <plurals name="p_rtt_responders">
+        <item quantity="one">"%1$d точка доступа отвечает на RTT (всего услышано: %2$d)"</item>
+        <item quantity="few">"%1$d точки доступа отвечают на RTT (всего услышано: %2$d)"</item>
+        <item quantity="many">"%1$d точек доступа отвечают на RTT (всего услышано: %2$d)"</item>
+        <item quantity="other">"%1$d точки доступа отвечают на RTT (всего услышано: %2$d)"</item>
+    </plurals>
+    <plurals name="p_rtt_measuring">
+        <item quantity="one">"Измерение %1$d точки доступа"</item>
+        <item quantity="few">"Измерение %1$d точек доступа"</item>
+        <item quantity="many">"Измерение %1$d точек доступа"</item>
+        <item quantity="other">"Измерение %1$d точки доступа"</item>
+    </plurals>
+    <plurals name="p_rtt_success">
+        <item quantity="one">"измерений: %1$d/%2$d"</item>
+        <item quantity="few">"измерений: %1$d/%2$d"</item>
+        <item quantity="many">"измерений: %1$d/%2$d"</item>
+        <item quantity="other">"измерений: %1$d/%2$d"</item>
+    </plurals>
+    <plurals name="p_drive_notification">
+        <item quantity="one">"%1$s км · %2$d точка"</item>
+        <item quantity="few">"%1$s км · %2$d точки"</item>
+        <item quantity="many">"%1$s км · %2$d точек"</item>
+        <item quantity="other">"%1$s км · %2$d точки"</item>
+    </plurals>
+    <plurals name="p_points">
+        <item quantity="one">"%1$d точка"</item>
+        <item quantity="few">"%1$d точки"</item>
+        <item quantity="many">"%1$d точек"</item>
+        <item quantity="other">"%1$d точки"</item>
+    </plurals>
+    <plurals name="p_n_cell_changes">
+        <item quantity="one">"%1$d смена соты"</item>
+        <item quantity="few">"%1$d смены соты"</item>
+        <item quantity="many">"%1$d смен соты"</item>
+        <item quantity="other">"%1$d смены соты"</item>
+    </plurals>
+    <plurals name="p_cen_accessible">
+        <item quantity="one">"%1$d доступен"</item>
+        <item quantity="few">"%1$d доступно"</item>
+        <item quantity="many">"%1$d доступно"</item>
+        <item quantity="other">"%1$d доступно"</item>
+    </plurals>
+    <plurals name="p_cen_blocked">
+        <item quantity="one">"%1$d заблокирован"</item>
+        <item quantity="few">"%1$d заблокировано"</item>
+        <item quantity="many">"%1$d заблокировано"</item>
+        <item quantity="other">"%1$d заблокировано"</item>
+    </plurals>
+    <plurals name="p_cen_anomalies">
+        <item quantity="one">"%1$d аномалия"</item>
+        <item quantity="few">"%1$d аномалии"</item>
+        <item quantity="many">"%1$d аномалий"</item>
+        <item quantity="other">"%1$d аномалии"</item>
+    </plurals>
+    <plurals name="p_cen_ooni_loaded">
+        <item quantity="one">"%1$d сайт из OONI"</item>
+        <item quantity="few">"%1$d сайта из OONI"</item>
+        <item quantity="many">"%1$d сайтов из OONI"</item>
+        <item quantity="other">"%1$d сайта из OONI"</item>
+    </plurals>
+    <plurals name="p_search_tools_hint">
+        <item quantity="one">"Введите часть названия инструмента, его назначения или радио: %1$d инструмент."</item>
+        <item quantity="few">"Введите часть названия инструмента, его назначения или радио: %1$d инструмента."</item>
+        <item quantity="many">"Введите часть названия инструмента, его назначения или радио: %1$d инструментов."</item>
+        <item quantity="other">"Введите часть названия инструмента, его назначения или радио: %1$d инструмента."</item>
+    </plurals>
+    <plurals name="p_skimmer_checked">
+        <item quantity="one">"Проверено Bluetooth-устройств вокруг: %1$d"</item>
+        <item quantity="few">"Проверено Bluetooth-устройств вокруг: %1$d"</item>
+        <item quantity="many">"Проверено Bluetooth-устройств вокруг: %1$d"</item>
+        <item quantity="other">"Проверено Bluetooth-устройств вокруг: %1$d"</item>
+    </plurals>
+    <plurals name="p_lan_target_count">
+        <item quantity="one">"Адресов для сканирования: %1$d"</item>
+        <item quantity="few">"Адресов для сканирования: %1$d"</item>
+        <item quantity="many">"Адресов для сканирования: %1$d"</item>
+        <item quantity="other">"Адресов для сканирования: %1$d"</item>
+    </plurals>
+    <plurals name="p_networks_heard">
+        <item quantity="one">"%1$d услышанной сети"</item>
+        <item quantity="few">"%1$d услышанных сетей"</item>
+        <item quantity="many">"%1$d услышанных сетей"</item>
+        <item quantity="other">"%1$d услышанной сети"</item>
+    </plurals>
+    <plurals name="p_ism_models">
+        <item quantity="one">"%1$d семейство устройств"</item>
+        <item quantity="few">"%1$d семейства устройств"</item>
+        <item quantity="many">"%1$d семейств устройств"</item>
+        <item quantity="other">"%1$d семейства устройств"</item>
+    </plurals>
+    <plurals name="p_other_networks">
+        <item quantity="one">"%1$d другой сетью"</item>
+        <item quantity="few">"%1$d другими сетями"</item>
+        <item quantity="many">"%1$d другими сетями"</item>
+        <item quantity="other">"%1$d другими сетями"</item>
+    </plurals>
 </resources>

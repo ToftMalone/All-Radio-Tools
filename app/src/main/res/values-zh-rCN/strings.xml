@@ -1897,8 +1897,6 @@
     <string name="access_points_accept">"个接受较旧的协议"</string>
     <string name="access_point_accepts">"个接受较旧的协议"</string>
     <string name="good">"良好"</string>
-    <string name="diagnostics">"诊断"</string>
-    <string name="expert">"专家"</string>
     <string name="drones">"无人机"</string>
     <string name="ping_download_upload">"Ping、下载、上传"</string>
     <plurals name="p_permissions">
@@ -2064,14 +2062,12 @@
     <string name="tracker_guard_on">"关闭应用也在监视：有追踪器跟随你时提醒"</string>
     <string name="tracker_guard_off">"已关闭：仅在打开此页面时"</string>
     <string name="tracker_guard_running">"防追踪守护已开启"</string>
-    <string name="tracker_guard_count">"周围 %1$d 个追踪器 · %2$d 个在跟随你"</string>
     <string name="tracker_alerts">"追踪器提醒"</string>
     <string name="tracker_following_title">"可能有追踪器在跟随你"</string>
     <string name="tracker_following_text">"%1$s，已跟随你 %2$d 分钟"</string>
     <string name="fake_cell_detector">"伪基站探测器"</string>
     <string name="fake_cell_subtitle">"IMSI 捕获器：强制 2G、可疑小区"</string>
     <string name="fake_cell_watch_running">"基站监视已开启"</string>
-    <string name="fake_cell_anomalies_n">"发现 %1$d 个迹象"</string>
     <string name="fake_cell_alerts">"伪基站提醒"</string>
     <string name="suspicious_cell">"可疑小区"</string>
     <string name="cell_watch">"网络监视"</string>
@@ -2083,7 +2079,6 @@
     <string name="nothing_suspicious">"没有可疑情况"</string>
     <string name="permissions_needed">"需要权限"</string>
     <string name="cell_watch_permission_body">"读取小区信息需要精确位置和电话状态访问权限。"</string>
-    <string name="neighbours_n">"%1$d 个邻区"</string>
     <string name="cell_watch_empty_body">"每次切换小区都会检查。伪基站的迹象会显示在这里。"</string>
     <string name="cell_watch_how_it_works">"伪基站（IMSI 捕获器）冒充运营商基站，用来识别周围的手机，有时还会监听。它常强制手机切换到加密较弱的 2G。此工具监视手机使用的小区并记录可见的迹象：强制 2G、测试网络代码、区域码变化的小区、没有邻区的小区、异常强的新小区，或根据 ANFR 附近没有该运营商的基站。Android 不会显示通话是否加密，因此这些只是迹象：乡村的 2G 或新建基站也可能触发其中一些。"</string>
     <string name="anomaly_test_network">"测试网络"</string>
@@ -2128,7 +2123,6 @@
     <string name="max_service_info">"服务信息大小"</string>
     <string name="instant_communication">"即时通信模式"</string>
     <string name="wi_fi_aware_how_it_works">"Wi-Fi Aware（邻近感知网络）让手机无需路由器或互联网即可互相发现并直接通信。Android 只能找到它知道名称的服务，因此此工具会找到同样打开它的其他手机。若两部手机都支持 Wi-Fi RTT，它们之间的距离可精确到约 1 米。招手按钮会发送问候，用来双向测试连接。"</string>
-    <string name="tpms_heard">"%1$s MHz · 已收到 %2$d 个数据包"</string>
     <string name="tpms_listening">"正在接收胎压传感器"</string>
     <string name="americas_asia">"美洲、亚洲"</string>
     <string name="tpms_none_yet">"暂无传感器"</string>
@@ -2158,14 +2152,13 @@
     <string name="squawk_emergency">"紧急情况"</string>
     <string name="mode_ac_info">" A/C 模式：应答机的旧式雷达应答（无论有无 ADS-B）携带应答码或高度，但不说明是哪一种；当恰好只有一架飞机在该高度飞行时，代码会与其匹配。7500、7600 和 7700 以红色显示。"</string>
     <string name="horus_info">" 当频率与其相差 4 kHz 以内时，也会解码 Horus 业余气球（Horus Binary v1 和 v2，通常为 434.2–434.9 MHz）。"</string>
-    <string name="ism_heard">"%1$s · %2$d 条读数 · %3$d 个未知突发"</string>
     <string name="ism_listening">"正在接收传感器"</string>
     <string name="ism_none_yet_body">"气象站和温度计每 30 秒到几分钟发送一次。欧洲大多使用 433.92 MHz；Bresser、LaCrosse 和 Fine Offset 气象站常用 868.3 MHz。"</string>
-    <string name="ism_how_it_works">"许多小型设备在 ISM 频段中以不加密的方式发送读数：气象站、温度计、电能监测器、各类表计、门磁和人体感应器、固定码遥控器。本应用按 rtl_433 记录、由 OnAir 移植的格式解码 %1$d 个设备系列，只显示通过 CRC、校验和或重复检查的读数。无法识别的突发只计数。仅接收。"</string>
+    <string name="ism_how_it_works">"许多小型设备在 ISM 频段中以不加密的方式发送读数：气象站、温度计、电能监测器、各类表计、门磁和人体感应器、固定码遥控器。本应用按 rtl_433 记录、由 OnAir 移植的格式解码 %1$s，只显示通过 CRC、校验和或重复检查的读数。无法识别的突发只计数。仅接收。"</string>
     <string name="ism_channel">"通道 %1$s"</string>
     <string name="ism_subtitle">"气象站、表计、传感器"</string>
     <string name="flarm_subtitle">"滑翔机和轻型飞机"</string>
-    <string name="flarm_heard">"868.2 / 868.4 MHz · 应要求不追踪 %1$d · 未解码 %2$d"</string>
+    <string name="flarm_heard">"868.2 / 868.4 MHz · %1$s · %2$s"</string>
     <string name="flarm_listening">"正在接收两个信道"</string>
     <string name="flarm_none_yet">"暂无航空器"</string>
     <string name="flarm_none_yet_body">"每台 FLARM 大约每秒发送一次，但只在几十公里内可收到，主要是在飞行日的滑翔场附近。室外或高处的天线帮助很大。"</string>
@@ -2174,7 +2167,7 @@
     <string name="flarm_no_position">"打开定位即可看到航空器位置：FLARM 发送截断的位置，应用以手机为参考补全。"</string>
     <string name="flarm_on_ground">"在地面"</string>
     <string name="wmbus_subtitle">"水表、热表和燃气表"</string>
-    <string name="wmbus_heard">"868.95 MHz · %1$d 条报文 · %2$d 个已加密"</string>
+    <string name="wmbus_heard">"868.95 MHz · %1$s · %2$s"</string>
     <string name="wmbus_listening">"正在接收表计"</string>
     <string name="wmbus_none_yet">"暂无表计"</string>
     <string name="wmbus_none_yet_body">"无线表计每 8 秒到几分钟发送一次，信号常常较弱且来自地下室。请在表计间或楼梯间附近尝试；暖气片上的热分配表也会发送。"</string>
@@ -2186,7 +2179,6 @@
         <item quantity="other">"台表计"</item>
     </plurals>
     <string name="dsc_subtitle">"70 频道上的船舶呼叫"</string>
-    <string name="dsc_heard">"70 频道 · 156.525 MHz · 遇险 %1$d"</string>
     <string name="dsc_listening">"正在接收 70 频道"</string>
     <string name="dsc_none_yet">"暂无呼叫"</string>
     <string name="dsc_none_yet_body">"70 频道大多数时间是安静的：一次呼叫只有半秒。在港口或海岸电台附近，每小时可能有几次呼叫(测试、常规呼叫、位置请求)；遇险报警很少见。能看到海面会有帮助。"</string>
@@ -2202,7 +2194,7 @@
         <item quantity="other">"次呼叫"</item>
     </plurals>
     <string name="vdl2_subtitle">"客机数据链，136.7–137 MHz"</string>
-    <string name="vdl2_heard">"%1$d 架航空器 · %2$d 个地面站 · 136.725–136.975 MHz"</string>
+    <string name="vdl2_heard">"%1$s · %2$s · 136.725–136.975 MHz"</string>
     <string name="vdl2_listening">"正在接收 6 个信道"</string>
     <string name="vdl2_none_yet">"暂无消息"</string>
     <string name="vdl2_none_yet_body">"飞行中的飞机在 200 公里甚至更远都能收到，地面站只有在机场附近才能收到。突发短而频繁：用室外天线等几分钟通常就有消息。"</string>
@@ -2211,7 +2203,6 @@
     <string name="vdl2_airports">"机场 %1$s"</string>
     <string name="vdl2_destination">"目的地 %1$s"</string>
     <string name="dect_subtitle">"无绳电话基站"</string>
-    <string name="dect_heard">"载波 %1$d · %2$s MHz · 手机突发 %3$d"</string>
     <string name="dect_scanning">"正在扫描载波"</string>
     <string name="dect_none_yet">"暂无基站"</string>
     <string name="dect_none_yet_body">"每个 DECT 基站即使没有通话也会发送身份，所以邻居的电话在一次完整扫描(约 10 到 40 秒)内就会出现。墙壁对 1.9 GHz 衰减很大：请靠近窗户。部分处于节能模式的基站在没有通话时不发射。"</string>
@@ -2227,7 +2218,7 @@
     </plurals>
     <string name="pmr_subtitle">"对讲机：FM、DMR、dPMR"</string>
     <string name="pmr_active">"个活动信道"</string>
-    <string name="pmr_heard">"已收到 %1$d 个信道 · %2$d 次数字呼叫 · 446.0–446.2 MHz"</string>
+    <string name="pmr_heard">"%1$s · %2$s · 446.0–446.2 MHz"</string>
     <string name="pmr_listening">"正在监视 16 个信道"</string>
     <string name="pmr_listening_to">"正在收听信道 %1$d"</string>
     <string name="pmr_tap_to_listen">"点按频道收听：FM 或解码后的 DMR / dPMR 语音"</string>
@@ -2239,7 +2230,7 @@
     <string name="pmr_emergency">"紧急"</string>
     <string name="pmr_encrypted">"已加密"</string>
     <string name="lpwan_subtitle">"868 MHz 物联网设备"</string>
-    <string name="lpwan_heard">"LoRa %1$d · Sigfox %2$d · 损坏帧 %3$d"</string>
+    <string name="lpwan_heard">"LoRa %1$d · Sigfox %2$d · %3$s"</string>
     <string name="lpwan_listening">"正在接收 868.1–868.5 MHz"</string>
     <string name="lpwan_none_yet">"暂无设备"</string>
     <string name="lpwan_none_yet_body">"传感器通常每 10 分钟到几小时才发送一次，请保持接收。城市中常见停车传感器、表计和追踪器；室外天线帮助很大。"</string>
@@ -2301,7 +2292,6 @@
     <string name="nfc_writable">"可写"</string>
     <string name="nfc_locked">"已锁定"</string>
     <string name="nfc_blank">"空白，可写入"</string>
-    <string name="nfc_bytes">"%1$d 字节"</string>
     <string name="nfc_memory_total">"存储"</string>
     <string name="nfc_memory_free">"可用于内容"</string>
     <string name="nfc_content">"内容"</string>
@@ -2339,7 +2329,6 @@
     <string name="nfc_f_package">"应用包名 (com.example.app)"</string>
     <string name="nfc_help_wifi">"触碰此标签的 Android 手机会提示加入该网络。WPA 至少 8 个字符。"</string>
     <string name="nfc_help_app">"打开应用；未安装时打开其 Play 商店页面。"</string>
-    <string name="nfc_size_needed">"需要标签上有 %1$d 字节。"</string>
     <string name="nfc_fill_fields">"填写字段以准备内容。"</string>
     <string name="nfc_ready_to_write">"准备写入"</string>
     <string name="nfc_change_content">"更改内容"</string>
@@ -2352,7 +2341,6 @@
     <string name="nfc_copy_note">"只复制 NDEF 内容（链接、文本、Wi-Fi…）：不包括标识符和受保护的存储。"</string>
     <string name="nfc_copy_source">"要复制：%1$s"</string>
     <string name="nfc_copy_step2">"2. 靠近空白标签"</string>
-    <string name="nfc_copy_step2_text">"现在靠近的每个标签都会写入 %1$d 字节。"</string>
     <string name="nfc_copy_other">"复制另一个标签"</string>
     <string name="nfc_erase">"擦除"</string>
     <string name="nfc_lock">"锁定"</string>
@@ -2378,7 +2366,6 @@
     <string name="nfc_card_failed">"没有支付应用响应：不是银行卡，或已移开。"</string>
     <string name="nfc_dump_note">"MIFARE Classic 扇区仅用厂商公开的默认密钥打开。"</string>
     <string name="nfc_dump_unsupported">"本机的 NFC 芯片无法读取此存储（MIFARE Classic 需要 NXP 芯片）。"</string>
-    <string name="nfc_dump_sectors">"已用公开密钥打开 %2$d 个扇区中的 %1$d 个"</string>
     <string name="nfc_dump_copy">"复制转储"</string>
     <string name="nfc_sector">"扇区 %1$d"</string>
     <string name="nfc_n_lock">"锁"</string>
@@ -2417,7 +2404,7 @@
     <string name="wardriving_settings">"驾驶扫描设置"</string>
     <string name="wardriving_subtitle">"途中记录的 Wi-Fi 和蓝牙，用于 WiGLE.net"</string>
     <string name="wardriving_recording">"正在记录"</string>
-    <string name="wardriving_notification">"新 Wi-Fi %1$d · 新蓝牙 %2$d · 数据库 %3$d"</string>
+    <string name="wardriving_notification">"%1$s · %2$s · 数据库 %3$d"</string>
     <string name="wardriving_waiting_gps">"正在等待 GPS"</string>
     <string name="wardriving_running">"驾驶扫描进行中"</string>
     <string name="wardriving_upload">"上传到 WiGLE.net"</string>
@@ -2451,7 +2438,6 @@
     <string name="wardriving_add">"添加"</string>
     <string name="wardriving_no_exclusion">"没有排除的地址"</string>
     <string name="wardriving_database">"数据库"</string>
-    <string name="wardriving_db_counts">"Wi-Fi 网络 %1$d · 蓝牙设备 %2$d"</string>
     <string name="wardriving_clear">"清空数据库"</string>
     <string name="wardriving_clear_confirm">"删除所有记录的网络和观测？未发送到 WiGLE.net 的内容将丢失。"</string>
     <string name="wardriving_throttle_title">"更频繁的 Wi-Fi 扫描"</string>
@@ -2644,7 +2630,6 @@
     <string name="debug_log_cleared">"调试日志已清除"</string>
     <string name="meshtastic_subtitle">"无需基础设施的 LoRa 网状网络,868 和 433 MHz"</string>
     <string name="meshcore_subtitle">"带中继器的 LoRa 网状网络,869.618 MHz"</string>
-    <string name="mesh_packets_line">"%1$d 个数据包,%2$d 个可读"</string>
     <string name="mesh_listening">"正在 %1$s MHz 附近接收"</string>
     <string name="mesh_tab_nodes">"节点"</string>
     <string name="mesh_tab_map">"地图"</string>
@@ -2654,7 +2639,6 @@
     <string name="mesh_no_messages">"尚未在公开频道收到消息。"</string>
     <string name="mesh_no_packets">"尚未收到数据包。"</string>
     <string name="mesh_clear">"清除"</string>
-    <string name="mesh_bad_crc">"已忽略 %1$d 个损坏帧(太弱或重叠)。"</string>
     <string name="mesh_direct">"直连"</string>
     <string name="mesh_signed">"签名已验证"</string>
     <string name="mesh_encrypted_only">"仅私密流量"</string>
@@ -2662,7 +2646,6 @@
     <string name="mesh_channel_util">"信道占用 %1$s %% · 自身发射 %2$s %%"</string>
     <string name="mesh_uptime">"已运行 %1$d 小时 %2$d 分"</string>
     <string name="mesh_via_mqtt">"经互联网转发 (MQTT)"</string>
-    <string name="mesh_copies">"收到 %1$d 次"</string>
     <string name="mesh_band">"频段"</string>
     <string name="mesh_channels">"可读频道"</string>
     <string name="mesh_add_channel">"添加频道"</string>
@@ -2681,40 +2664,31 @@
     <string name="meshcore_hashtag">"#频道名称"</string>
     <string name="meshcore_invalid_hashtag">"名称无效(不能含空格)"</string>
     <string name="lora_aprs_subtitle">"LoRa 上的 APRS 信标,433.775 MHz"</string>
-    <string name="lora_aprs_line">"%1$d 个有位置 · %2$d 个数据包"</string>
     <string name="lora_aprs_listening">"正在 433.775 和 434.855 MHz 接收"</string>
     <string name="lora_aprs_none_yet">"尚未收到电台"</string>
     <string name="lora_aprs_none_yet_body">"LoRa APRS 追踪器和 iGate 每隔几分钟发送一次信标。请保持接收开启,并让天线处于开阔处:SF12 传得远但很慢。"</string>
     <string name="lora_aprs_how_it_works">"LoRa APRS 通过 LoRa 而非 1200 波特分组无线电传送业余无线电的 APRS 信标(位置、符号、备注、天气):小型追踪器、iGate 和数字中继,在欧洲主要使用 433.775 MHz(SF12,125 kHz),在波兰使用 434.855 MHz(SF9)。两个频道在同一调谐下同时接收,使用与网状网络工具相同的 LoRa 接收机,并由与 APRS 工具相同的 APRS 解码器解码。仅接收。"</string>
     <string name="sarsat_title">"406 MHz 信标"</string>
     <string name="sarsat_subtitle">"遇险信标 EPIRB、ELT、PLB"</string>
-    <string name="sarsat_line">"收到 %1$d 个突发 · %2$d 次自检"</string>
     <string name="sarsat_listening">"正在 406.0 至 406.1 MHz 接收"</string>
     <string name="sarsat_none_yet">"尚未收到信标"</string>
     <string name="sarsat_none_yet_body">"406 MHz 信标只在被触发时发射,或在自检时发射几秒钟。什么也听不到是正常的,而且是好消息。"</string>
     <string name="sarsat_how_it_works">"COSPAS-SARSAT 遇险信标(船上的 EPIRB、飞机上的 ELT、个人用 PLB)每 50 秒在 406 MHz 发送一个半秒的突发,由卫星接收并转发给救援中心。应用在 406.0 至 406.1 MHz 中寻找该突发,解调其 400 bit/s 相位调制,并校验两个 BCH 码:信标 ID(15 位十六进制)、国家、协议、身份(MMSI、航空器地址、序列号),如果信标带 GPS 则还有其位置。自检突发会被标注。真正的警报已经送达救援人员:请勿自行行动。第一代信标;仅接收。"</string>
-    <string name="sarsat_failed">"有 %1$d 个疑似信标的突发无法解码(太弱或为第二代信标)。"</string>
     <string name="sarsat_self_test">"自检"</string>
     <string name="sarsat_alert">"遇险"</string>
     <string name="sarsat_homing">"寻向 121.5 MHz"</string>
-    <string name="sarsat_corrected">"已纠正 %1$d 位"</string>
     <string name="sarsat_open_map">"在地图上显示"</string>
     <string name="zwave_subtitle">"868 MHz 家庭自动化"</string>
-    <string name="zwave_line">"%1$d 个节点 · %2$d 帧"</string>
     <string name="zwave_listening">"正在 868.40、868.42 和 869.85 MHz 接收"</string>
     <string name="zwave_none_yet">"尚未收到帧"</string>
     <string name="zwave_none_yet_body">"Z-Wave 设备在有事件发生时(开关、传感器、门锁)以及定期报告时发射。请在设备附近保持接收开启。"</string>
     <string name="zwave_network">"网络 %1$s"</string>
     <string name="zwave_controller">"控制器(节点 1)"</string>
     <string name="zwave_node">"节点 %1$d"</string>
-    <string name="zwave_sent_received">"已发送 %1$d,已接收 %2$d"</string>
-    <string name="zwave_encrypted_n">"加密 %1$d"</string>
     <string name="zwave_how_it_works" formatted="false">"Z-Wave 在欧洲以 868 MHz 将开关、传感器、门锁和温控器连接到控制器:R1(9.6 kbit/s)在 868.42 MHz,R2(40 kbit/s)在 868.40 MHz,R3(100 kbit/s)在 869.85 MHz,全部同时接收。每帧以明文显示其网络(home id)、源节点和目标节点,如果未经 S0 或 S2 加密,还会显示命令类和命令(开启、电量 85 %、温度 21.5 °C…)。加密帧只计数,从不打开。仅接收。"</string>
     <string name="sstv_subtitle">"慢扫描电视图像,国际空间站在 145.800 MHz"</string>
     <string name="sstv_waiting">"等待图像"</string>
     <string name="sstv_progress">"第 %1$d / %2$d 行"</string>
-    <string name="sstv_complete">"图像完整,%1$d / %2$d 行"</string>
-    <string name="sstv_cut">"图像中断,%1$d / %2$d 行"</string>
     <string name="sstv_frequency_line">"%1$s MHz"</string>
     <string name="sstv_receiving">"正在接收图像"</string>
     <string name="sstv_listening">"接收中 · %1$s dB"</string>
@@ -2723,13 +2697,11 @@
     <string name="sstv_2m">"SSTV 2 m"</string>
     <string name="sstv_how_it_works">"慢扫描电视以音调(1500 Hz 为黑,2300 Hz 为白,1200 Hz 为行同步)传送静态图像。应用接收窄带 FM,无论多普勒如何偏移都跟踪载波,并解码音频:VIS 头指明模式(Robot 36 和 72、Martin M1 和 M2、Scottie S1、S2 和 DX、PD50、PD90、PD120 以及与国际空间站相同的 PD180、Wraase SC2-180);没有它,行节奏也足够。发射机时钟造成的倾斜会被测量并校正。图像在会话期间保留,并可保存为 PNG。"</string>
     <string name="zigbee_subtitle">"2.4 GHz 家庭自动化与传感器"</string>
-    <string name="zigbee_line">"%1$d 台设备 · %2$d 帧"</string>
     <string name="zigbee_listening">"信道 %1$d(%2$s MHz)"</string>
     <string name="zigbee_networks_tab">"网络"</string>
     <string name="zigbee_none_yet">"尚未收到帧"</string>
     <string name="zigbee_none_yet_body">"Zigbee 网络在单一信道上运行(通常为 11、15、20 或 25,位于 Wi-Fi 信道之间)。轮流扫描全部信道可找出正在使用的那个;然后停留在该信道。"</string>
     <string name="zigbee_pan">"PAN %1$s · 信道 %2$d"</string>
-    <string name="zigbee_frames_n">"%1$d 帧"</string>
     <string name="zigbee_join_open">"允许加入"</string>
     <string name="zigbee_join_closed">"禁止加入"</string>
     <string name="zigbee_coordinator">"协调器"</string>
@@ -2739,7 +2711,6 @@
     <string name="zigbee_channel_note">"信道 11 至 26 间隔 5 MHz,从 2405 到 2480 MHz。轮流时每个信道接收两秒。"</string>
     <string name="zigbee_how_it_works">"Zigbee、Thread 及其他 IEEE 802.15.4 网络在 2.4 GHz 上以 O-QPSK 250 kbit/s 连接灯泡、插座、传感器和遥控器。应用每次解调一个 2 MHz 信道,将每个符号与其 32 码片图案匹配并校验帧 CRC,然后读取每帧以明文透露的信息:网络(PAN ID 和扩展 PAN ID)、短地址和扩展地址、芯片厂商、Zigbee 网络头、信标(允许或禁止加入),以及未加密帧的 Zigbee 簇和配置文件(On/Off、温度、Home Automation…)。加密内容只计数,从不打开。仅接收。"</string>
     <string name="ant_subtitle">"2457 MHz 运动传感器"</string>
-    <string name="ant_line">"已收到 %1$d 条消息"</string>
     <string name="ant_listening">"正在 2457 MHz 接收"</string>
     <string name="ant_none_yet">"尚未收到传感器"</string>
     <string name="ant_none_yet_body">"ANT+ 传感器在使用时每秒发射四次:戴上心率带、踩踏板或转动车轮,并将天线保持在几米之内。"</string>
@@ -2781,7 +2752,6 @@
     <string name="blespam_kind_line">"目标 %1$s · 10 秒内新地址:%2$d / %3$d"</string>
     <string name="blespam_probably_real">"可能是真实设备"</string>
     <string name="blespam_ongoing">"进行中"</string>
-    <string name="blespam_peak">"最多 %1$d 个地址 / 10 秒"</string>
     <string name="blespam_how_it_works">"检测 Flipper Zero 或应用发送的配对弹窗轰炸(AirPods、Fast Pair、Swift Pair、Galaxy),将其与真实配件区分,并显示范围内的 Flipper Zero。仅监听。
 
 轰炸是一连串伪造的配对帧,会让附近每部手机弹出窗口(iPhone 上的「新 AirPods」窗口、Android 上的 Fast Pair、Windows 上的 Swift Pair、三星上的 Galaxy 设置),每次都来自新地址;其中一种曾导致 iOS 17 崩溃。Flipper Zero、ESP32 或手机应用都能做到。单个弹窗帧并不是攻击:真正的 AirPods 也会发送。当 10 秒内有 6 个新地址携带同一类型(iPhone 操作窗口为 3 个)、一个地址轮换多种帧、4 个新地址以相同信号强度到达(背后是同一台电台),或收到曾导致 iOS 17 崩溃的帧时,才算攻击。Flipper Zero 可通过机身颜色服务、名称或地址段识别,但轰炸时它会更换地址而无法识别。特征库:Bluetooth-LE-Spam(Simon Dankelmann)和 Wall of Flippers(K3YOMI);检测思路来自 Melvin Olivet。要停止手机上的弹窗:暂时关闭蓝牙,或远离来源(信号最强的最近)。"</string>
@@ -2827,7 +2797,6 @@
     <string name="glasses_ev_company">"厂商 %1$s(%2$s)"</string>
     <string name="glasses_ev_service">"服务 %1$s(%2$s)"</string>
     <string name="glasses_ev_name">"名称「%1$s」"</string>
-    <string name="glasses_nearby_now">"附近摄像头眼镜:%1$d"</string>
     <string name="glasses_none_now">"附近没有摄像头眼镜"</string>
     <string name="glasses_none_body">"通过蓝牙搜寻 Ray-Ban Meta、Oakley Meta、Snap Spectacles 及其他智能眼镜。"</string>
     <string name="glasses_camera_nearby">"附近有摄像头"</string>
@@ -2865,7 +2834,6 @@
     <string name="wifi_best_not_connected">"未在此频段连接:最清静的是 %1$s。"</string>
     <string name="wifi_best_move">"将路由器改到 %1$s:干扰约减少 %2$d dB。"</string>
     <string name="wifi_best_stay">"你的网络已经在不错的选择上:%1$s。"</string>
-    <string name="wifi_best_current">"你的网络当前:%1$s,%2$s(另有 %3$d 个网络与之重叠)。"</string>
     <string name="wifi_best_dfs">"DFS 信道:路由器会在此监测气象雷达,一旦检测到会暂时离开该信道。"</string>
     <string name="wifi_best_note">"基于此处收到的网络:也请在最常使用 Wi-Fi 的房间检查。路由器的「自动」信道也能做到同样的事。"</string>
     <string name="rtt_title">"Wi-Fi 测距 (RTT)"</string>
@@ -2874,13 +2842,11 @@
     <string name="rtt_unsupported">"Wi-Fi RTT 不可用"</string>
     <string name="rtt_unsupported_body">"此手机不支持 Wi-Fi 往返时间测量 (802.11mc)。Pixel 以及许多较新的三星、小米和一加机型支持。"</string>
     <string name="rtt_nearest">"到最近的 %1$s"</string>
-    <string name="rtt_responders">"收到的 %2$d 个接入点中有 %1$d 个响应 RTT"</string>
     <string name="rtt_off">"RTT 已关闭"</string>
     <string name="rtt_off_body">"Android 仅在 Wi-Fi 和位置均开启时测量距离。请开启后开始。"</string>
     <string name="rtt_searching">"正在搜索兼容的接入点"</string>
-    <string name="rtt_measuring">"正在测量 %1$d 个接入点"</string>
     <string name="rtt_none_title">"暂无兼容的接入点"</string>
-    <string name="rtt_none_body">"收到的 %1$d 个网络都不响应往返时间测量。需要支持 802.11mc(「FTM」)的接入点,许多网状系统(Google Nest Wifi、部分 Eero、TP-Link Deco、ASUS ZenWiFi)和较新的 Wi-Fi 6/7 路由器都支持。列表每 30 秒刷新一次。"</string>
+    <string name="rtt_none_body">"收到的 %1$s都不响应往返时间测量。需要支持 802.11mc(「FTM」)的接入点,许多网状系统(Google Nest Wifi、部分 Eero、TP-Link Deco、ASUS ZenWiFi)和较新的 Wi-Fi 6/7 路由器都支持。列表每 30 秒刷新一次。"</string>
     <string name="rtt_access_points">"接入点"</string>
     <string name="rtt_closer">"靠近中"</string>
     <string name="rtt_farther">"远离中"</string>
@@ -2893,7 +2859,6 @@
     <string name="drive_running">"路测进行中"</string>
     <string name="drive_permission">"路测需要位置权限(为每次测量定位)和电话权限(读取小区及其信号)。除非你导出,否则任何数据都不会离开手机。"</string>
     <string name="drive_hero_empty">"开始后驾车、步行或骑行:每 15 米记录一次信号,即使屏幕关闭。"</string>
-    <string name="drive_hero">"%1$d 个点 · %2$s · %3$d 次切换小区"</string>
     <string name="drive_route_quality">"沿途信号"</string>
     <string name="drive_route_network">"沿途网络"</string>
     <string name="drive_worst">"最弱点:%1$s"</string>
@@ -3034,8 +2999,6 @@
     <plurals name="p_sdr_tools_hidden">
         <item quantity="other">"已隐藏 %2$d 个工具:%1$s 无法运行"</item>
     </plurals>
-    <string name="drive_notification">"%1$s km · %2$d 个点"</string>
-    <string name="rtt_success">"%1$d/%2$d 次测量"</string>
     <string name="meshtastic_band_433">"433 MHz (欧盟)"</string>
     <string name="meshtastic_band_868">"868 MHz (欧盟)"</string>
     <string name="sig_name_nr3500">"5G 3.5 GHz"</string>
@@ -3055,7 +3018,6 @@
     <string name="cen_results">"结果"</string>
     <string name="cen_progress">"测试 %1$d / %2$d"</string>
     <string name="cen_blocked_of">"个被封锁，共 %1$d 个"</string>
-    <string name="cen_summary">"%1$d 可访问 · %2$d 被封锁 · %3$d 异常"</string>
     <string name="cen_where">"公网 IP %1$s · %2$s"</string>
     <string name="cen_empty_title">"尚无测试"</string>
     <string name="cen_empty_body">"在设置中选择测试后运行：每个网站需要几秒钟。"</string>
@@ -3092,7 +3054,6 @@
     <string name="cen_custom">"添加网站"</string>
     <string name="cen_ooni">"OONI 测试列表"</string>
     <string name="cen_ooni_load">"加载 %1$s 的列表"</string>
-    <string name="cen_ooni_loaded">"来自 OONI 的 %1$d 个网站"</string>
     <string name="cen_ooni_failed">"无法加载 OONI 列表"</string>
     <string name="cen_country">"国家（两个字母）"</string>
     <string name="cen_how">"与 OONI Probe 一样，此工具从你的手机通过当前网络检查网站、即时通讯应用和绕过审查的方法是否被封锁。每个网站都会用网络的 DNS 以及网络无法读取或篡改的加密 DNS（DoH）解析，然后通过 TCP 和 TLS 连接。结果会说明封锁发生在哪里：DNS（无响应或虚假地址）、IP 地址、包含网站名称的 TLS 握手（SNI 过滤，以同一握手换用其他名称能通过来确认），或劫持（手机不信任的证书）。即时通讯应用以及 Tor、其网桥、Snowflake、加密 DNS 和 VPN 都在它们自己的服务器上测试。到处都宕机的网站看起来像 IP 封锁。不会向 OONI 发送任何内容，结果保留在手机上。"</string>
@@ -3123,7 +3084,6 @@
     <string name="a11y_history">"历史记录"</string>
     <string name="a11y_clear">"清除"</string>
     <string name="search_tools">"搜索工具"</string>
-    <string name="search_tools_hint">"输入工具名称、功能或无线电的一部分：共 %1$d 个工具。"</string>
     <string name="search_no_tool">"没有与“%1$s”匹配的工具。"</string>
     <string name="sdr_tuner_unsupported">"此 RTL-SDR 使用 %1$s 调谐器，暂不支持（仅支持 R820T、R820T2 和 R828D）"</string>
     <string name="spectrum_snapshot">"频谱快照"</string>
@@ -3187,7 +3147,7 @@
     <string name="advice_adsb_title">"2 分钟内没有飞机"</string>
     <string name="advice_adsb_body">"ADS-B 需要一根 1090 MHz 天线（振子 6.9 厘米）且能开阔地看到天空，最好在室外或窗边。也请检查增益。"</string>
     <string name="advice_channel_title">"您的 Wi-Fi 信道拥挤"</string>
-    <string name="advice_channel_body">"您的网络在%1$s，与另外 %2$d 个网络共用；%3$s%4$s。把路由器改到那里，连接更快更稳。"</string>
+    <string name="advice_channel_body">"您的网络在%1$s，与%2$s共用；%3$s%4$s。把路由器改到那里，连接更快更稳。"</string>
     <string name="advice_dns_slow_title">"您的 DNS 较慢"</string>
     <string name="advice_dns_slow_body">"您连接的 DNS 服务器 %1$s 毫秒应答，%2$s 只需 %3$s 毫秒。在 Android 设置中把它设为私人 DNS，网站打开更快。"</string>
     <string name="advice_dns_down_title">"您的 DNS 没有应答"</string>
@@ -3269,7 +3229,6 @@
     <string name="sensors_none_body">"传感器每隔几秒发送一次读数。请把手机靠近到几米以内。"</string>
     <string name="sensors_subtitle">"广播读数的温度计和气象传感器，无需连接即可读取。"</string>
     <string name="sensors_title">"BLE 传感器"</string>
-    <string name="skimmer_checked">"已检查周围 %1$d 台蓝牙设备"</string>
     <string name="skimmer_entry">"藏在加油机和 ATM 中的蓝牙模块"</string>
     <string name="skimmer_high_chip">"附近可能有盗刷模块"</string>
     <string name="skimmer_info">"盗刷器通过保留出厂名称的廉价蓝牙串口模块（HC-05、HC-06、RN-42…）发送被盗的卡数据。这类模块也用于爱好和工业设备：需要警惕的是加油机或 ATM 旁边的模块。如有疑问，请换个地方付款并告知工作人员。"</string>
@@ -3370,7 +3329,6 @@
     <string name="lan_target_title">"要扫描的网络"</string>
     <string name="lan_target_help">"在第二台路由器之后（双重 NAT），仍可从这里访问另一个网络中的设备：请输入它的地址和前缀。"</string>
     <string name="lan_target_hint">"地址/前缀，例如 192.168.0.0/24"</string>
-    <string name="lan_target_count">"要扫描的地址：%1$d 个"</string>
     <string name="lan_target_err_invalid">"请输入地址和前缀，例如 192.168.0.0/24"</string>
     <string name="lan_target_err_large">"范围太大：最多 /%1$d（4094 个地址）"</string>
     <string name="lan_target_err_private">"仅限私有网络：10.x、172.16–31.x、192.168.x、100.64–127.x 或 169.254.x"</string>
@@ -3391,4 +3349,194 @@
     <string name="label_source">"来源"</string>
     <string name="label_flags">"标志"</string>
     <string name="label_observations">"观测"</string>
+    <string name="internet">"互联网"</string>
+    <plurals name="p_trackers_around">
+        <item quantity="other">"周围 %1$d 个追踪器"</item>
+    </plurals>
+    <plurals name="p_trackers_following">
+        <item quantity="other">"%1$d 个在跟随你"</item>
+    </plurals>
+    <plurals name="p_fake_cell_signs">
+        <item quantity="other">"发现 %1$d 个迹象"</item>
+    </plurals>
+    <plurals name="p_neighbours">
+        <item quantity="other">"%1$d 个邻区"</item>
+    </plurals>
+    <plurals name="p_tpms_heard">
+        <item quantity="other">"%1$s MHz · 已收到 %2$d 个数据包"</item>
+    </plurals>
+    <plurals name="p_ism_readings">
+        <item quantity="other">"%1$d 条读数"</item>
+    </plurals>
+    <plurals name="p_ism_unknown">
+        <item quantity="other">"%1$d 个未知突发"</item>
+    </plurals>
+    <plurals name="p_flarm_private">
+        <item quantity="other">"应要求不追踪 %1$d"</item>
+    </plurals>
+    <plurals name="p_flarm_undecoded">
+        <item quantity="other">"未解码 %1$d"</item>
+    </plurals>
+    <plurals name="p_wmbus_telegrams">
+        <item quantity="other">"%1$d 条报文"</item>
+    </plurals>
+    <plurals name="p_wmbus_encrypted">
+        <item quantity="other">"%1$d 个已加密"</item>
+    </plurals>
+    <plurals name="p_dsc_heard">
+        <item quantity="other">"70 频道 · 156.525 MHz · 遇险 %1$d"</item>
+    </plurals>
+    <plurals name="p_vdl2_aircraft">
+        <item quantity="other">"%1$d 架航空器"</item>
+    </plurals>
+    <plurals name="p_vdl2_stations">
+        <item quantity="other">"%1$d 个地面站"</item>
+    </plurals>
+    <plurals name="p_dect_heard">
+        <item quantity="other">"载波 %1$d · %2$s MHz · 手机突发 %3$d"</item>
+    </plurals>
+    <plurals name="p_pmr_channels">
+        <item quantity="other">"已收到 %1$d 个信道"</item>
+    </plurals>
+    <plurals name="p_pmr_calls">
+        <item quantity="other">"%1$d 次数字呼叫"</item>
+    </plurals>
+    <plurals name="p_lpwan_bad">
+        <item quantity="other">"损坏帧 %1$d"</item>
+    </plurals>
+    <plurals name="p_nfc_bytes">
+        <item quantity="other">"%1$d 字节"</item>
+    </plurals>
+    <plurals name="p_nfc_size_needed">
+        <item quantity="other">"需要标签上有 %1$d 字节。"</item>
+    </plurals>
+    <plurals name="p_nfc_copy_step2_text">
+        <item quantity="other">"现在靠近的每个标签都会写入 %1$d 字节。"</item>
+    </plurals>
+    <plurals name="p_nfc_dump_sectors">
+        <item quantity="other">"已用公开密钥打开 %2$d 个扇区中的 %1$d 个"</item>
+    </plurals>
+    <plurals name="p_n_packets">
+        <item quantity="other">"%1$d 个数据包"</item>
+    </plurals>
+    <plurals name="p_mesh_readable">
+        <item quantity="other">"%1$d 个可读"</item>
+    </plurals>
+    <plurals name="p_mesh_bad_crc">
+        <item quantity="other">"已忽略 %1$d 个损坏帧(太弱或重叠)。"</item>
+    </plurals>
+    <plurals name="p_mesh_copies">
+        <item quantity="other">"收到 %1$d 次"</item>
+    </plurals>
+    <plurals name="p_lora_aprs_positions">
+        <item quantity="other">"%1$d 个有位置"</item>
+    </plurals>
+    <plurals name="p_sarsat_bursts">
+        <item quantity="other">"收到 %1$d 个突发"</item>
+    </plurals>
+    <plurals name="p_sarsat_selftests">
+        <item quantity="other">"%1$d 次自检"</item>
+    </plurals>
+    <plurals name="p_sarsat_failed">
+        <item quantity="other">"有 %1$d 个疑似信标的突发无法解码(太弱或为第二代信标)。"</item>
+    </plurals>
+    <plurals name="p_sarsat_corrected">
+        <item quantity="other">"已纠正 %1$d 位"</item>
+    </plurals>
+    <plurals name="p_zwave_nodes">
+        <item quantity="other">"%1$d 个节点"</item>
+    </plurals>
+    <plurals name="p_n_frames">
+        <item quantity="other">"%1$d 帧"</item>
+    </plurals>
+    <plurals name="p_zwave_sent">
+        <item quantity="other">"已发送 %1$d"</item>
+    </plurals>
+    <plurals name="p_zwave_received">
+        <item quantity="other">"已接收 %1$d"</item>
+    </plurals>
+    <plurals name="p_zwave_encrypted">
+        <item quantity="other">"加密 %1$d"</item>
+    </plurals>
+    <plurals name="p_sstv_complete">
+        <item quantity="other">"图像完整,%1$d / %2$d 行"</item>
+    </plurals>
+    <plurals name="p_sstv_cut">
+        <item quantity="other">"图像中断,%1$d / %2$d 行"</item>
+    </plurals>
+    <plurals name="p_n_devices">
+        <item quantity="other">"%1$d 台设备"</item>
+    </plurals>
+    <plurals name="p_ant_line">
+        <item quantity="other">"已收到 %1$d 条消息"</item>
+    </plurals>
+    <plurals name="p_new_wifi">
+        <item quantity="other">"新 Wi-Fi %1$d"</item>
+    </plurals>
+    <plurals name="p_new_bt">
+        <item quantity="other">"新蓝牙 %1$d"</item>
+    </plurals>
+    <plurals name="p_wifi_networks">
+        <item quantity="other">"Wi-Fi 网络 %1$d"</item>
+    </plurals>
+    <plurals name="p_bt_devices">
+        <item quantity="other">"蓝牙设备 %1$d"</item>
+    </plurals>
+    <plurals name="p_blespam_peak">
+        <item quantity="other">"最多 %1$d 个地址 / 10 秒"</item>
+    </plurals>
+    <plurals name="p_glasses_nearby">
+        <item quantity="other">"附近摄像头眼镜:%1$d"</item>
+    </plurals>
+    <plurals name="p_wifi_best_current">
+        <item quantity="other">"你的网络当前:%1$s,%2$s(另有 %3$d 个网络与之重叠)。"</item>
+    </plurals>
+    <plurals name="p_rtt_responders">
+        <item quantity="other">"收到的 %2$d 个接入点中有 %1$d 个响应 RTT"</item>
+    </plurals>
+    <plurals name="p_rtt_measuring">
+        <item quantity="other">"正在测量 %1$d 个接入点"</item>
+    </plurals>
+    <plurals name="p_rtt_success">
+        <item quantity="other">"%1$d/%2$d 次测量"</item>
+    </plurals>
+    <plurals name="p_drive_notification">
+        <item quantity="other">"%1$s km · %2$d 个点"</item>
+    </plurals>
+    <plurals name="p_points">
+        <item quantity="other">"%1$d 个点"</item>
+    </plurals>
+    <plurals name="p_n_cell_changes">
+        <item quantity="other">"%1$d 次切换小区"</item>
+    </plurals>
+    <plurals name="p_cen_accessible">
+        <item quantity="other">"%1$d 可访问"</item>
+    </plurals>
+    <plurals name="p_cen_blocked">
+        <item quantity="other">"%1$d 被封锁"</item>
+    </plurals>
+    <plurals name="p_cen_anomalies">
+        <item quantity="other">"%1$d 异常"</item>
+    </plurals>
+    <plurals name="p_cen_ooni_loaded">
+        <item quantity="other">"来自 OONI 的 %1$d 个网站"</item>
+    </plurals>
+    <plurals name="p_search_tools_hint">
+        <item quantity="other">"输入工具名称、功能或无线电的一部分：共 %1$d 个工具。"</item>
+    </plurals>
+    <plurals name="p_skimmer_checked">
+        <item quantity="other">"已检查周围 %1$d 台蓝牙设备"</item>
+    </plurals>
+    <plurals name="p_lan_target_count">
+        <item quantity="other">"要扫描的地址：%1$d 个"</item>
+    </plurals>
+    <plurals name="p_networks_heard">
+        <item quantity="other">"%1$d 个网络"</item>
+    </plurals>
+    <plurals name="p_ism_models">
+        <item quantity="other">"%1$d 个设备系列"</item>
+    </plurals>
+    <plurals name="p_other_networks">
+        <item quantity="other">"另外 %1$d 个网络"</item>
+    </plurals>
 </resources>

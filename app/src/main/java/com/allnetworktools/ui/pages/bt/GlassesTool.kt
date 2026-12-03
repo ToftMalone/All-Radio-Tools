@@ -1,5 +1,6 @@
 package com.allnetworktools.ui.pages.bt
 
+import com.allnetworktools.util.P
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -64,7 +65,7 @@ fun GlassesTool(watch: GlassesWatch, devices: List<BleDevice>, guardRunning: Boo
     val near = watch.nearby(now)
     PageColumn {
         HeroCard {
-            Text(if (near.isNotEmpty()) S(R.string.glasses_nearby_now, near.size) else S(R.string.glasses_none_now), style = rf(26, 32, 600))
+            Text(if (near.isNotEmpty()) P(R.plurals.p_glasses_nearby, near.size, near.size) else S(R.string.glasses_none_now), style = rf(26, 32, 600))
             Text(
                 if (near.isNotEmpty()) near.joinToString(" · ") { it.hit.product } else S(R.string.glasses_none_body),
                 style = rf(14, 20),

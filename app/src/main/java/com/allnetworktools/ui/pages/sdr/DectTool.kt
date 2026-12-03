@@ -105,7 +105,7 @@ fun DectTool(vm: MainViewModel) {
                 com.allnetworktools.ui.components.RollingText("${c.bases.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
                 Text(P(R.plurals.p_bases, c.bases.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
             }
-            Text(S(R.string.dect_heard, c.carrier, "%.3f".format(Locale.getDefault(), c.band.carrierHz(c.carrier) / 1e6), c.handsetBursts), style = rf(14, 20, tnum = true))
+            Text(P(R.plurals.p_dect_heard, c.handsetBursts, c.carrier, "%.3f".format(Locale.getDefault(), c.band.carrierHz(c.carrier) / 1e6), c.handsetBursts), style = rf(14, 20, tnum = true))
             Row(Modifier.padding(top = 12.dp)) {
                 when {
                     c.error != null -> HeroChip(c.error!!, AntTheme.net.poor)

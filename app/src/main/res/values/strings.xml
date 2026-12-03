@@ -1898,8 +1898,6 @@
     <string name="constellations">"Constellations"</string>
     <string name="identification">"Identification"</string>
     <string name="good">"Good"</string>
-    <string name="diagnostics">"Diagnostics"</string>
-    <string name="expert">"Expert"</string>
     <string name="drones">"Drones"</string>
     <string name="ping_download_upload">"Ping, download, upload"</string>
     <plurals name="p_permissions">
@@ -2118,14 +2116,12 @@
     <string name="tracker_guard_on">"Watching with the app closed: alerts if a tracker follows you"</string>
     <string name="tracker_guard_off">"Off: only while this screen is open"</string>
     <string name="tracker_guard_running">"Tracker guard active"</string>
-    <string name="tracker_guard_count">"%1$d trackers around · %2$d following you"</string>
     <string name="tracker_alerts">"Tracker alerts"</string>
     <string name="tracker_following_title">"A tracker may be following you"</string>
     <string name="tracker_following_text">"%1$s, with you for %2$d min"</string>
     <string name="fake_cell_detector">"Fake cell detector"</string>
     <string name="fake_cell_subtitle">"IMSI catchers: forced 2G, odd cells"</string>
     <string name="fake_cell_watch_running">"Fake cell watch active"</string>
-    <string name="fake_cell_anomalies_n">"%1$d signs noticed"</string>
     <string name="fake_cell_alerts">"Fake cell alerts"</string>
     <string name="suspicious_cell">"Suspicious cell"</string>
     <string name="cell_watch">"Cell watch"</string>
@@ -2137,7 +2133,6 @@
     <string name="nothing_suspicious">"Nothing suspicious"</string>
     <string name="permissions_needed">"Permissions needed"</string>
     <string name="cell_watch_permission_body">"Reading the cells needs precise location and access to the phone state."</string>
-    <string name="neighbours_n">"%1$d neighbours"</string>
     <string name="cell_watch_empty_body">"Every change of cell is checked. Signs of a fake base station show up here."</string>
     <string name="cell_watch_how_it_works">"A fake base station (IMSI catcher) poses as an operator's mast to identify the phones around, sometimes to listen to them. It often forces phones down to 2G, whose encryption is weak. This tool watches the cells your phone uses for the signs it can see: forced 2G, a test network code, a cell whose area code changes, a cell without neighbours, an unusually strong new cell, or no mast of the operator nearby according to the ANFR. Android does not tell whether a call is encrypted, so these are only hints: 2G in the countryside or a new mast can set some off."</string>
     <string name="anomaly_test_network">"Test network"</string>
@@ -2182,7 +2177,6 @@
     <string name="max_service_info">"Service info size"</string>
     <string name="instant_communication">"Instant communication mode"</string>
     <string name="wi_fi_aware_how_it_works">"Wi-Fi Aware (Neighbor Awareness Networking) lets phones find each other and talk directly, without a router or Internet. Android only finds services whose name it knows, so this tool finds the other phones that have it open. With Wi-Fi RTT on both phones, the distance between them is measured to about a metre. The wave button sends a hello to test the link both ways."</string>
-    <string name="tpms_heard">"%1$s MHz · %2$d packets received"</string>
     <string name="tpms_listening">"Listening for tyre sensors"</string>
     <string name="americas_asia">"Americas, Asia"</string>
     <string name="tpms_none_yet">"No sensor yet"</string>
@@ -2214,14 +2208,13 @@
     <string name="squawk_emergency">"Emergency"</string>
     <string name="mode_ac_info">" Mode A/C: the older radar replies, from transponders with or without ADS-B, carry either a squawk or an altitude without saying which; a code is matched to an aircraft when exactly one flies at that altitude. 7500, 7600 and 7700 are shown in red."</string>
     <string name="horus_info">" Horus amateur balloons (Horus Binary v1 and v2, usually 434.2 to 434.9 MHz) are decoded too, when the frequency is within 4 kHz of theirs."</string>
-    <string name="ism_heard">"%1$s · %2$d readings · %3$d unknown bursts"</string>
     <string name="ism_listening">"Listening for sensors"</string>
     <string name="ism_none_yet_body">"Weather stations and thermometers send every 30 seconds to a few minutes. Most of them use 433.92 MHz in Europe; Bresser, LaCrosse and Fine Offset stations often use 868.3 MHz."</string>
-    <string name="ism_how_it_works">"Many small devices radio their readings in the ISM bands without encryption: weather stations, thermometers, energy monitors, utility meters, door and motion sensors, fixed-code remotes. The app decodes %1$d device families with the formats documented by rtl_433, as OnAir ports them, and shows a reading only when its CRC, checksum or repetition check passes. Bursts no format recognises are counted. Receive only."</string>
+    <string name="ism_how_it_works">"Many small devices radio their readings in the ISM bands without encryption: weather stations, thermometers, energy monitors, utility meters, door and motion sensors, fixed-code remotes. The app decodes %1$s with the formats documented by rtl_433, as OnAir ports them, and shows a reading only when its CRC, checksum or repetition check passes. Bursts no format recognises are counted. Receive only."</string>
     <string name="ism_channel">"Ch. %1$s"</string>
     <string name="ism_subtitle">"Weather stations, meters, sensors"</string>
     <string name="flarm_subtitle">"Gliders and light aircraft"</string>
-    <string name="flarm_heard">"868.2 / 868.4 MHz · %1$d not tracked on request · %2$d not decoded"</string>
+    <string name="flarm_heard">"868.2 / 868.4 MHz · %1$s · %2$s"</string>
     <string name="flarm_listening">"Listening on both channels"</string>
     <string name="flarm_none_yet">"No aircraft yet"</string>
     <string name="flarm_none_yet_body">"Each FLARM sends about once a second, but only within a few tens of kilometres and mostly on flying days, near gliding sites. An antenna outside or high up helps a lot."</string>
@@ -2230,7 +2223,7 @@
     <string name="flarm_no_position">"Turn on location to see where the aircraft are: FLARM sends positions truncated, the app completes them around the phone."</string>
     <string name="flarm_on_ground">"on the ground"</string>
     <string name="wmbus_subtitle">"Water, heat and gas meters"</string>
-    <string name="wmbus_heard">"868.95 MHz · %1$d telegrams · %2$d encrypted"</string>
+    <string name="wmbus_heard">"868.95 MHz · %1$s · %2$s"</string>
     <string name="wmbus_listening">"Listening for meters"</string>
     <string name="wmbus_none_yet">"No meter yet"</string>
     <string name="wmbus_none_yet_body">"Radio meters send every 8 seconds to a few minutes, often weakly and from cellars. Try near a building\'s meter room or a stairwell; heat cost allocators on radiators send too."</string>
@@ -2243,7 +2236,6 @@
         <item quantity="other">"meters"</item>
     </plurals>
     <string name="dsc_subtitle">"Ship calls on channel 70"</string>
-    <string name="dsc_heard">"Channel 70 · 156.525 MHz · %1$d distress"</string>
     <string name="dsc_listening">"Listening on channel 70"</string>
     <string name="dsc_none_yet">"No call yet"</string>
     <string name="dsc_none_yet_body">"Channel 70 is silent most of the time: a call lasts half a second. Near a port or a coast station, expect a few calls an hour (tests, routine calls, position requests); distress alerts are rare. A view of the sea helps."</string>
@@ -2260,7 +2252,7 @@
         <item quantity="other">"calls"</item>
     </plurals>
     <string name="vdl2_subtitle">"Airliner datalink, 136.7–137 MHz"</string>
-    <string name="vdl2_heard">"%1$d aircraft · %2$d ground stations · 136.725–136.975 MHz"</string>
+    <string name="vdl2_heard">"%1$s · %2$s · 136.725–136.975 MHz"</string>
     <string name="vdl2_listening">"Listening on the 6 channels"</string>
     <string name="vdl2_none_yet">"No message yet"</string>
     <string name="vdl2_none_yet_body">"Aircraft in flight are heard up to 200 km or more, ground stations only near an airport. Bursts are short and frequent: a few minutes with an antenna outside usually bring messages."</string>
@@ -2269,7 +2261,6 @@
     <string name="vdl2_airports">"airports %1$s"</string>
     <string name="vdl2_destination">"destination %1$s"</string>
     <string name="dect_subtitle">"Cordless phone base stations"</string>
-    <string name="dect_heard">"Carrier %1$d · %2$s MHz · %3$d handset bursts"</string>
     <string name="dect_scanning">"Scanning the carriers"</string>
     <string name="dect_none_yet">"No base station yet"</string>
     <string name="dect_none_yet_body">"Every DECT base sends its identity even when no call is going on, so neighbours\' phones show up within a full scan (about 10 to 40 s). Walls cut 1.9 GHz a lot: try near a window. Some bases in eco mode stay silent without a call."</string>
@@ -2286,7 +2277,7 @@
     </plurals>
     <string name="pmr_subtitle">"Walkie-talkies: FM, DMR, dPMR"</string>
     <string name="pmr_active">"active channels"</string>
-    <string name="pmr_heard">"%1$d channels heard · %2$d digital calls · 446.0–446.2 MHz"</string>
+    <string name="pmr_heard">"%1$s · %2$s · 446.0–446.2 MHz"</string>
     <string name="pmr_listening">"Watching all 16 channels"</string>
     <string name="pmr_listening_to">"Listening to channel %1$d"</string>
     <string name="pmr_tap_to_listen">"Tap a channel to listen: FM, or DMR / dPMR voice decoded"</string>
@@ -2298,7 +2289,7 @@
     <string name="pmr_emergency">"emergency"</string>
     <string name="pmr_encrypted">"encrypted"</string>
     <string name="lpwan_subtitle">"Connected objects on 868 MHz"</string>
-    <string name="lpwan_heard">"%1$d LoRa · %2$d Sigfox · %3$d damaged frames"</string>
+    <string name="lpwan_heard">"%1$d LoRa · %2$d Sigfox · %3$s"</string>
     <string name="lpwan_listening">"Listening on 868.1–868.5 MHz"</string>
     <string name="lpwan_none_yet">"No device yet"</string>
     <string name="lpwan_none_yet_body">"Sensors often send once every 10 minutes to a few hours, so leave it running. In town, parking sensors, meters and trackers are common; an antenna outside helps a lot."</string>
@@ -2360,7 +2351,6 @@
     <string name="nfc_writable">"Writable"</string>
     <string name="nfc_locked">"Locked"</string>
     <string name="nfc_blank">"Blank, ready to write"</string>
-    <string name="nfc_bytes">"%1$d bytes"</string>
     <string name="nfc_memory_total">"Memory"</string>
     <string name="nfc_memory_free">"For content"</string>
     <string name="nfc_content">"Content"</string>
@@ -2398,7 +2388,6 @@
     <string name="nfc_f_package">"App package (com.example.app)"</string>
     <string name="nfc_help_wifi">"Android phones that touch this tag offer to join the network. 8 characters at least for WPA."</string>
     <string name="nfc_help_app">"Opens the app, or its Play Store page when it is not installed."</string>
-    <string name="nfc_size_needed">"Needs %1$d bytes on the tag."</string>
     <string name="nfc_fill_fields">"Fill in the fields to prepare the content."</string>
     <string name="nfc_ready_to_write">"Ready to write"</string>
     <string name="nfc_change_content">"Change the content"</string>
@@ -2411,7 +2400,6 @@
     <string name="nfc_copy_note">"Only the NDEF content (link, text, Wi-Fi…) is copied: not the identifier, nor protected memory."</string>
     <string name="nfc_copy_source">"To copy: %1$s"</string>
     <string name="nfc_copy_step2">"2. Hold the blank tag"</string>
-    <string name="nfc_copy_step2_text">"%1$d bytes are written on every tag held now."</string>
     <string name="nfc_copy_other">"Copy another tag"</string>
     <string name="nfc_erase">"Erase"</string>
     <string name="nfc_lock">"Lock"</string>
@@ -2437,7 +2425,6 @@
     <string name="nfc_card_failed">"No payment application answered: not a bank card, or it moved away."</string>
     <string name="nfc_dump_note">"MIFARE Classic sectors are opened only with the makers\' public default keys."</string>
     <string name="nfc_dump_unsupported">"This phone\'s NFC chip cannot read this memory (MIFARE Classic needs an NXP chip)."</string>
-    <string name="nfc_dump_sectors">"%1$d of %2$d sectors open with a public key"</string>
     <string name="nfc_dump_copy">"Copy the dump"</string>
     <string name="nfc_sector">"Sector %1$d"</string>
     <string name="nfc_n_lock">"Lock"</string>
@@ -2494,7 +2481,6 @@
     <string name="debug_log_cleared">"Debug log cleared"</string>
     <string name="meshtastic_subtitle">"Off-grid LoRa mesh, 868 and 433 MHz"</string>
     <string name="meshcore_subtitle">"LoRa mesh with repeaters, 869.618 MHz"</string>
-    <string name="mesh_packets_line">"%1$d packets, %2$d readable"</string>
     <string name="mesh_listening">"Listening around %1$s MHz"</string>
     <string name="mesh_tab_nodes">"Nodes"</string>
     <string name="mesh_tab_map">"Map"</string>
@@ -2504,7 +2490,6 @@
     <string name="mesh_no_messages">"No message heard on a public channel yet."</string>
     <string name="mesh_no_packets">"No packet received yet."</string>
     <string name="mesh_clear">"Clear"</string>
-    <string name="mesh_bad_crc">"%1$d frames received with errors (too weak or overlapping) were ignored."</string>
     <string name="mesh_direct">"direct"</string>
     <string name="mesh_signed">"signature checked"</string>
     <string name="mesh_encrypted_only">"private traffic only"</string>
@@ -2512,7 +2497,6 @@
     <string name="mesh_channel_util">"Channel busy %1$s %% · own transmissions %2$s %%"</string>
     <string name="mesh_uptime">"Running for %1$d h %2$d min"</string>
     <string name="mesh_via_mqtt">"Relayed from the Internet (MQTT)"</string>
-    <string name="mesh_copies">"heard %1$d times"</string>
     <string name="mesh_band">"Band"</string>
     <string name="mesh_channels">"Channels read"</string>
     <string name="mesh_add_channel">"Add the channel"</string>
@@ -2545,38 +2529,31 @@
         <item quantity="other">"%1$d hops"</item>
     </plurals>
     <string name="lora_aprs_subtitle">"APRS beacons over LoRa, 433.775 MHz"</string>
-    <string name="lora_aprs_line">"%1$d with a position · %2$d packets"</string>
     <string name="lora_aprs_listening">"Listening on 433.775 and 434.855 MHz"</string>
     <string name="lora_aprs_none_yet">"No station heard yet"</string>
     <string name="lora_aprs_none_yet_body">"LoRa APRS trackers and iGates beacon every few minutes. Leave the reception running, the antenna clear: SF12 carries far, but slowly."</string>
     <string name="lora_aprs_how_it_works">"LoRa APRS carries the radio amateurs\' APRS beacons (position, symbol, comment, weather) over LoRa instead of 1200 baud packet radio: small trackers, iGates and digipeaters, mostly on 433.775 MHz (SF12, 125 kHz) in Europe, and 434.855 MHz (SF9) in Poland. Both channels are heard at once from one tuning, by the same LoRa receiver as the mesh tools, and decoded by the same APRS decoder as the APRS tool. Receive only."</string>
     <string name="sarsat_title">"406 MHz beacons"</string>
     <string name="sarsat_subtitle">"Distress beacons EPIRB, ELT, PLB"</string>
-    <string name="sarsat_line">"%1$d bursts heard · %2$d self-tests"</string>
     <string name="sarsat_listening">"Listening 406.0 to 406.1 MHz"</string>
     <string name="sarsat_none_yet">"No beacon heard yet"</string>
     <string name="sarsat_none_yet_body">"406 MHz beacons only transmit when set off, or for a few seconds during a self-test. Hearing nothing is the usual, and good, news."</string>
     <string name="sarsat_how_it_works">"COSPAS-SARSAT distress beacons (EPIRB on ships, ELT on aircraft, PLB for people) send a half-second burst every 50 seconds on 406 MHz, picked up by satellites that alert rescue centres. The app searches 406.0 to 406.1 MHz for that burst, demodulates its 400 bit/s phase modulation and checks both BCH codes: beacon identity (15 hex digits), country, protocol, identification (MMSI, aircraft address, serial) and, when the beacon has a GPS, its position. Self-test bursts are marked as such. A real alert is already in the hands of the rescue services: do not act on it. First-generation beacons; receive only."</string>
-    <string name="sarsat_failed">"%1$d bursts that looked like beacons could not be decoded (too weak, or a second-generation beacon)."</string>
     <string name="sarsat_self_test">"Self-test"</string>
     <string name="sarsat_alert">"Distress message"</string>
     <string name="sarsat_homing">"121.5 MHz homing"</string>
-    <string name="sarsat_corrected">"%1$d bits repaired"</string>
     <string name="sarsat_open_map">"Show on a map"</string>
     <plurals name="p_sarsat_beacons">
         <item quantity="one">"beacon"</item>
         <item quantity="other">"beacons"</item>
     </plurals>
     <string name="zwave_subtitle">"Home automation on 868 MHz"</string>
-    <string name="zwave_line">"%1$d nodes · %2$d frames"</string>
     <string name="zwave_listening">"Listening on 868.40, 868.42 and 869.85 MHz"</string>
     <string name="zwave_none_yet">"No frame heard yet"</string>
     <string name="zwave_none_yet_body">"Z-Wave devices talk when something happens (a switch, a sensor, a lock) and report now and then. Leave the reception running near the installation."</string>
     <string name="zwave_network">"Network %1$s"</string>
     <string name="zwave_controller">"Controller (node 1)"</string>
     <string name="zwave_node">"Node %1$d"</string>
-    <string name="zwave_sent_received">"%1$d sent, %2$d received"</string>
-    <string name="zwave_encrypted_n">"%1$d encrypted"</string>
     <string name="zwave_how_it_works" formatted="false">"Z-Wave links switches, sensors, locks and thermostats to their controller on 868 MHz in Europe: R1 (9.6 kbit/s) on 868.42 MHz, R2 (40 kbit/s) on 868.40 MHz and R3 (100 kbit/s) on 869.85 MHz, all heard at once. Each frame shows in the clear its network (home id), its source and destination nodes, and, unless it is encrypted with S0 or S2, the command class and command (switch on, battery 85 %, temperature 21.5 °C…). Encrypted frames are counted, never opened. Receive only."</string>
     <plurals name="p_zwave_networks">
         <item quantity="one">"network"</item>
@@ -2585,8 +2562,6 @@
     <string name="sstv_subtitle">"Slow-scan TV pictures, ISS on 145.800 MHz"</string>
     <string name="sstv_waiting">"Waiting for a picture"</string>
     <string name="sstv_progress">"Line %1$d of %2$d"</string>
-    <string name="sstv_complete">"Complete picture, %1$d of %2$d lines"</string>
-    <string name="sstv_cut">"Picture cut short, %1$d of %2$d lines"</string>
     <string name="sstv_frequency_line">"On %1$s MHz"</string>
     <string name="sstv_receiving">"Receiving a picture"</string>
     <string name="sstv_listening">"Listening · %1$s dB"</string>
@@ -2597,13 +2572,11 @@
     <string name="sstv_how_it_works">"Slow-scan television sends a still picture as audio tones (1500 Hz black, 2300 Hz white, 1200 Hz line syncs). The app receives narrowband FM, follows the carrier however the Doppler moves it, and decodes the audio: the VIS header names the mode (Robot 36 and 72, Martin M1 and M2, Scottie S1, S2 and DX, PD50, PD90, PD120 and PD180 as the ISS uses, Wraase SC2-180); without it, the line rhythm is enough. The slant of the sender\'s clock is measured and corrected. Pictures are kept for the session and can be saved as PNG."</string>
     <string name="zigbee_title" translatable="false">"Zigbee / 802.15.4"</string>
     <string name="zigbee_subtitle">"Home automation and sensors at 2.4 GHz"</string>
-    <string name="zigbee_line">"%1$d devices · %2$d frames"</string>
     <string name="zigbee_listening">"Channel %1$d (%2$s MHz)"</string>
     <string name="zigbee_networks_tab">"Networks"</string>
     <string name="zigbee_none_yet">"No frame heard yet"</string>
     <string name="zigbee_none_yet_body">"Zigbee networks sit on one channel (often 11, 15, 20 or 25, between the Wi-Fi channels). Sweeping all of them shows which one is in use; then stay on it."</string>
     <string name="zigbee_pan">"PAN %1$s · channel %2$d"</string>
-    <string name="zigbee_frames_n">"%1$d frames"</string>
     <string name="zigbee_join_open">"joining open"</string>
     <string name="zigbee_join_closed">"joining closed"</string>
     <string name="zigbee_coordinator">"Coordinator"</string>
@@ -2613,7 +2586,6 @@
     <string name="zigbee_channel_note">"Channels 11 to 26 lie 5 MHz apart from 2405 to 2480 MHz. In turn, each channel is heard for two seconds."</string>
     <string name="zigbee_how_it_works">"Zigbee, Thread and other IEEE 802.15.4 networks link bulbs, plugs, sensors and remotes at 2.4 GHz with 250 kbit/s O-QPSK. The app demodulates one 2 MHz channel at a time, matches each symbol to its 32-chip pattern and checks the frame\'s CRC, then reads what every frame says in the clear: network (PAN ID and extended PAN ID), short and extended addresses, the chip vendor, the Zigbee network header, beacons (joining open or closed) and, for frames not encrypted, the Zigbee cluster and profile (On/Off, Temperature, Home Automation…). Encrypted payloads are counted, never opened. Receive only."</string>
     <string name="ant_subtitle">"Sports sensors on 2457 MHz"</string>
-    <string name="ant_line">"%1$d messages received"</string>
     <string name="ant_listening">"Listening on 2457 MHz"</string>
     <string name="ant_none_yet">"No sensor heard yet"</string>
     <string name="ant_none_yet_body">"ANT+ sensors send four times a second while in use: wear the heart rate strap, turn the pedals or the wheel, and keep the antenna within a few metres."</string>
@@ -2630,7 +2602,7 @@
     <string name="wardriving_settings">"Wardriving settings"</string>
     <string name="wardriving_subtitle">"Wi-Fi and Bluetooth logged on the move, for WiGLE.net"</string>
     <string name="wardriving_recording">"Recording"</string>
-    <string name="wardriving_notification">"%1$d new Wi-Fi · %2$d new Bluetooth · %3$d in the database"</string>
+    <string name="wardriving_notification">"%1$s · %2$s · %3$d in the database"</string>
     <string name="wardriving_waiting_gps">"Waiting for GPS"</string>
     <string name="wardriving_running">"Wardriving in progress"</string>
     <string name="wardriving_upload">"Upload to WiGLE.net"</string>
@@ -2664,7 +2636,6 @@
     <string name="wardriving_add">"Add"</string>
     <string name="wardriving_no_exclusion">"No excluded address"</string>
     <string name="wardriving_database">"Database"</string>
-    <string name="wardriving_db_counts">"%1$d Wi-Fi networks · %2$d Bluetooth devices"</string>
     <string name="wardriving_clear">"Clear the database"</string>
     <string name="wardriving_clear_confirm">"Erase every network and sighting recorded? Whatever has not been sent to WiGLE.net will be lost."</string>
     <string name="wardriving_throttle_title">"More frequent Wi-Fi scans"</string>
@@ -2816,7 +2787,6 @@
     <string name="blespam_kind_line">"Targets %1$s · new addresses in 10 s: %2$d of %3$d"</string>
     <string name="blespam_probably_real">"probably a real device"</string>
     <string name="blespam_ongoing">"ongoing"</string>
-    <string name="blespam_peak">"up to %1$d addresses / 10 s"</string>
     <string name="blespam_how_it_works">"Spots pairing pop-up floods (AirPods, Fast Pair, Swift Pair, Galaxy) sent by a Flipper Zero or an app, tells them from real accessories, and lists the Flipper Zeros in range. It only listens.\n\nA flood is a stream of fake pairing frames that makes a pop-up appear on every phone nearby (the “new AirPods” sheet on iPhone, Fast Pair on Android, Swift Pair on Windows, Galaxy setup on Samsung), from a new address each time; one of them used to crash iOS 17. A Flipper Zero, an ESP32 or a phone app can do it. Seeing a pop-up frame is not an attack: real AirPods send one. It becomes one when 6 new addresses carry the same kind within 10 seconds (3 for the iPhone action pop-ups), when one address walks through several frames, when 4 new addresses arrive at the same signal level (one radio behind them), or when the iOS 17 crash frame is heard. A Flipper Zero is recognised by the service of its body colour, its name or its address block, but while it spams it changes its address and is no longer recognisable. Signatures: Bluetooth-LE-Spam (Simon Dankelmann) and Wall of Flippers (K3YOMI); detection ideas contributed by Melvin Olivet. To stop the pop-ups on your phone: turn Bluetooth off for a while, or move away from the source (the strongest signal is the nearest)."</string>
     <string name="blespam_flipper_by_address">"by its address"</string>
     <string name="blespam_reason_crafted">"frame no product sends"</string>
@@ -2920,7 +2890,6 @@
     <string name="glasses_ev_company">"Maker %1$s (%2$s)"</string>
     <string name="glasses_ev_service">"Service %1$s (%2$s)"</string>
     <string name="glasses_ev_name">"Name “%1$s”"</string>
-    <string name="glasses_nearby_now">"%1$d pair(s) of camera glasses nearby"</string>
     <string name="glasses_none_now">"No camera glasses nearby"</string>
     <string name="glasses_none_body">"Listening to Bluetooth for Ray-Ban Meta, Oakley Meta, Snap Spectacles and other smart glasses."</string>
     <string name="glasses_camera_nearby">"Camera nearby"</string>
@@ -2965,7 +2934,6 @@
     <string name="wifi_best_not_connected">"Not connected on this band: the quietest is %1$s."</string>
     <string name="wifi_best_move">"Set your box on %1$s: about %2$d dB less interference."</string>
     <string name="wifi_best_stay">"Your network is already on a good choice: %1$s."</string>
-    <string name="wifi_best_current">"Your network now: %1$s, %2$s (%3$d other networks overlap it)."</string>
     <string name="wifi_best_dfs">"DFS channel: your box listens for weather radars there and leaves the channel for a while if one appears."</string>
     <string name="wifi_best_note">"Based on the networks heard here: check again in the rooms where you use Wi-Fi the most. The box\'s \"auto\" channel may do the same job."</string>
     <string name="rtt_title">"Wi-Fi distance (RTT)"</string>
@@ -2974,17 +2942,14 @@
     <string name="rtt_unsupported">"Wi-Fi RTT unavailable"</string>
     <string name="rtt_unsupported_body">"This phone does not support Wi-Fi round-trip time (802.11mc). Pixels and many recent Samsung, Xiaomi and OnePlus phones do."</string>
     <string name="rtt_nearest">"to %1$s, the nearest"</string>
-    <string name="rtt_responders">"%1$d access points answer RTT, out of %2$d heard"</string>
     <string name="rtt_off">"RTT turned off"</string>
     <string name="rtt_off_body">"Android only measures distances with Wi-Fi and location turned on. Turn them on to start."</string>
     <string name="rtt_searching">"Looking for compatible access points"</string>
-    <string name="rtt_measuring">"Measuring %1$d access points"</string>
     <string name="rtt_none_title">"No compatible access point yet"</string>
-    <string name="rtt_none_body">"None of the %1$d networks heard answer round-trip timing. It needs an access point with 802.11mc (\"FTM\"), found on many mesh systems (Google Nest Wifi, some Eero, TP-Link Deco, ASUS ZenWiFi) and recent Wi-Fi 6/7 boxes. The list refreshes every 30 seconds."</string>
+    <string name="rtt_none_body">"None of the %1$s answer round-trip timing. It needs an access point with 802.11mc (\"FTM\"), found on many mesh systems (Google Nest Wifi, some Eero, TP-Link Deco, ASUS ZenWiFi) and recent Wi-Fi 6/7 boxes. The list refreshes every 30 seconds."</string>
     <string name="rtt_access_points">"Access points"</string>
     <string name="rtt_closer">"getting closer"</string>
     <string name="rtt_farther">"getting farther"</string>
-    <string name="rtt_success">"%1$d/%2$d measurements"</string>
     <string name="rtt_calibrated">"offset %1$s m"</string>
     <string name="rtt_calibrate">"I am next to it (0 m)"</string>
     <string name="rtt_reset">"Remove the offset"</string>
@@ -2992,10 +2957,8 @@
     <string name="drive_title">"Drive test"</string>
     <string name="drive_subtitle">"Signal along a trip, on a map, KML"</string>
     <string name="drive_running">"Drive test running"</string>
-    <string name="drive_notification">"%1$s km · %2$d points"</string>
     <string name="drive_permission">"The drive test needs location (to place each measurement) and phone access (to read the cell and its signal). Nothing leaves the phone unless you export it."</string>
     <string name="drive_hero_empty">"Start, then drive, walk or ride: the signal is recorded every 15 m, with the screen off too."</string>
-    <string name="drive_hero">"%1$d points · %2$s · %3$d cell changes"</string>
     <string name="drive_route_quality">"Signal along the route"</string>
     <string name="drive_route_network">"Network along the route"</string>
     <string name="drive_worst">"Weakest point: %1$s"</string>
@@ -3151,7 +3114,6 @@
     <string name="cen_results">"Results"</string>
     <string name="cen_progress">"Testing %1$d / %2$d"</string>
     <string name="cen_blocked_of">"blocked out of %1$d"</string>
-    <string name="cen_summary">"%1$d accessible · %2$d blocked · %3$d anomalies"</string>
     <string name="cen_where">"Public IP %1$s · %2$s"</string>
     <string name="cen_empty_title">"No test yet"</string>
     <string name="cen_empty_body">"Pick the tests in Settings, then run them: each site takes a few seconds."</string>
@@ -3188,7 +3150,6 @@
     <string name="cen_custom">"Add a site"</string>
     <string name="cen_ooni">"OONI test list"</string>
     <string name="cen_ooni_load">"Load the list for %1$s"</string>
-    <string name="cen_ooni_loaded">"%1$d sites from OONI"</string>
     <string name="cen_ooni_failed">"Could not load the OONI list"</string>
     <string name="cen_country">"Country (two letters)"</string>
     <string name="cen_how">"Like OONI Probe, this tool checks from your phone, over the current network, whether websites, messaging apps and ways around censorship are blocked. Each site is looked up with the network\'s DNS and with encrypted DNS (DoH), which the network can neither read nor change, then reached over TCP and TLS. The result says where it is blocked: DNS (no answer, or a false address), the IP address, the TLS handshake naming the site (SNI filtering, confirmed by the same handshake with another name), or an interception (a certificate the phone does not trust). Messaging apps and Tor, its bridges, Snowflake, encrypted DNS and VPNs are tested on their own servers. A site down everywhere looks like an IP block. Nothing is sent to OONI and results stay on the phone."</string>
@@ -3219,7 +3180,6 @@
     <string name="a11y_history">"History"</string>
     <string name="a11y_clear">"Clear"</string>
     <string name="search_tools">"Search a tool"</string>
-    <string name="search_tools_hint">"Type part of a tool\'s name, what it does or its radio: %1$d tools to search."</string>
     <string name="search_no_tool">"No tool matches “%1$s”."</string>
     <string name="sdr_tuner_unsupported">"This RTL-SDR stick has an %1$s tuner, not supported yet (only R820T, R820T2 and R828D are)"</string>
     <string name="spectrum_snapshot">"Spectrum snapshot"</string>
@@ -3283,7 +3243,7 @@
     <string name="advice_adsb_title">"No aircraft for 2 minutes"</string>
     <string name="advice_adsb_body">"ADS-B wants an antenna for 1090 MHz (6.9 cm elements) with a clear view of the sky, ideally outside or at a window. Check the gain too."</string>
     <string name="advice_channel_title">"Your Wi-Fi channel is crowded"</string>
-    <string name="advice_channel_body">"Your network is on %1$s with %2$d other networks; %3$s is %4$s. Set your box on it in its settings for a faster, steadier connection."</string>
+    <string name="advice_channel_body">"Your network is on %1$s with %2$s; %3$s is %4$s. Set your box on it in its settings for a faster, steadier connection."</string>
     <string name="advice_dns_slow_title">"Your DNS is slow"</string>
     <string name="advice_dns_slow_body">"Your connection\'s DNS server answers in %1$s ms, %2$s in %3$s ms. Set it as Private DNS in Android\'s settings: sites open faster."</string>
     <string name="advice_dns_down_title">"Your DNS isn\'t answering"</string>
@@ -3308,7 +3268,6 @@
     <string name="sensors_info">"Formats read: pvvx and ATC firmware on Xiaomi thermometers, BTHome, Xiaomi MiBeacon (unencrypted), RuuviTag, Govee, SwitchBot, Qingping and Inkbird."</string>
     <string name="skimmer_title">"Skimmer detector"</string>
     <string name="skimmer_entry">"Bluetooth modules hidden in pumps and cash machines"</string>
-    <string name="skimmer_checked">"%1$d Bluetooth devices checked around you"</string>
     <string name="skimmer_high_chip">"Likely skimmer module nearby"</string>
     <string name="skimmer_searching">"Searching Classic and BLE devices"</string>
     <string name="skimmer_none">"No suspect module"</string>
@@ -3477,7 +3436,6 @@
     <string name="lan_target_title">"Network to scan"</string>
     <string name="lan_target_help">"Behind a second router (double NAT), the devices of the other network can still be reached from here: type its address and prefix."</string>
     <string name="lan_target_hint">"Address/prefix, e.g. 192.168.0.0/24"</string>
-    <string name="lan_target_count">"%1$d addresses to scan"</string>
     <string name="lan_target_err_invalid">"Type an address and a prefix, like 192.168.0.0/24"</string>
     <string name="lan_target_err_large">"Too large: /%1$d at most (4,094 addresses)"</string>
     <string name="lan_target_err_private">"Only private networks: 10.x, 172.16–31.x, 192.168.x, 100.64–127.x or 169.254.x"</string>
@@ -3498,4 +3456,257 @@
     <string name="label_source">"Source"</string>
     <string name="label_flags">"Flags"</string>
     <string name="label_observations">"Observations"</string>
+    <string name="internet">"Internet"</string>
+    <plurals name="p_trackers_around">
+        <item quantity="one">"%1$d tracker around"</item>
+        <item quantity="other">"%1$d trackers around"</item>
+    </plurals>
+    <plurals name="p_trackers_following">
+        <item quantity="one">"%1$d following you"</item>
+        <item quantity="other">"%1$d following you"</item>
+    </plurals>
+    <plurals name="p_fake_cell_signs">
+        <item quantity="one">"%1$d sign noticed"</item>
+        <item quantity="other">"%1$d signs noticed"</item>
+    </plurals>
+    <plurals name="p_neighbours">
+        <item quantity="one">"%1$d neighbour"</item>
+        <item quantity="other">"%1$d neighbours"</item>
+    </plurals>
+    <plurals name="p_tpms_heard">
+        <item quantity="one">"%1$s MHz · %2$d packet received"</item>
+        <item quantity="other">"%1$s MHz · %2$d packets received"</item>
+    </plurals>
+    <plurals name="p_ism_readings">
+        <item quantity="one">"%1$d reading"</item>
+        <item quantity="other">"%1$d readings"</item>
+    </plurals>
+    <plurals name="p_ism_unknown">
+        <item quantity="one">"%1$d unknown burst"</item>
+        <item quantity="other">"%1$d unknown bursts"</item>
+    </plurals>
+    <plurals name="p_flarm_private">
+        <item quantity="one">"%1$d not tracked on request"</item>
+        <item quantity="other">"%1$d not tracked on request"</item>
+    </plurals>
+    <plurals name="p_flarm_undecoded">
+        <item quantity="one">"%1$d not decoded"</item>
+        <item quantity="other">"%1$d not decoded"</item>
+    </plurals>
+    <plurals name="p_wmbus_telegrams">
+        <item quantity="one">"%1$d telegram"</item>
+        <item quantity="other">"%1$d telegrams"</item>
+    </plurals>
+    <plurals name="p_wmbus_encrypted">
+        <item quantity="one">"%1$d encrypted"</item>
+        <item quantity="other">"%1$d encrypted"</item>
+    </plurals>
+    <plurals name="p_dsc_heard">
+        <item quantity="one">"Channel 70 · 156.525 MHz · %1$d distress call"</item>
+        <item quantity="other">"Channel 70 · 156.525 MHz · %1$d distress calls"</item>
+    </plurals>
+    <plurals name="p_vdl2_aircraft">
+        <item quantity="one">"%1$d aircraft"</item>
+        <item quantity="other">"%1$d aircraft"</item>
+    </plurals>
+    <plurals name="p_vdl2_stations">
+        <item quantity="one">"%1$d ground station"</item>
+        <item quantity="other">"%1$d ground stations"</item>
+    </plurals>
+    <plurals name="p_dect_heard">
+        <item quantity="one">"Carrier %1$d · %2$s MHz · %3$d handset burst"</item>
+        <item quantity="other">"Carrier %1$d · %2$s MHz · %3$d handset bursts"</item>
+    </plurals>
+    <plurals name="p_pmr_channels">
+        <item quantity="one">"%1$d channel heard"</item>
+        <item quantity="other">"%1$d channels heard"</item>
+    </plurals>
+    <plurals name="p_pmr_calls">
+        <item quantity="one">"%1$d digital call"</item>
+        <item quantity="other">"%1$d digital calls"</item>
+    </plurals>
+    <plurals name="p_lpwan_bad">
+        <item quantity="one">"%1$d damaged frame"</item>
+        <item quantity="other">"%1$d damaged frames"</item>
+    </plurals>
+    <plurals name="p_nfc_bytes">
+        <item quantity="one">"%1$d byte"</item>
+        <item quantity="other">"%1$d bytes"</item>
+    </plurals>
+    <plurals name="p_nfc_size_needed">
+        <item quantity="one">"Needs %1$d byte on the tag."</item>
+        <item quantity="other">"Needs %1$d bytes on the tag."</item>
+    </plurals>
+    <plurals name="p_nfc_copy_step2_text">
+        <item quantity="one">"%1$d byte is written on every tag held now."</item>
+        <item quantity="other">"%1$d bytes are written on every tag held now."</item>
+    </plurals>
+    <plurals name="p_nfc_dump_sectors">
+        <item quantity="one">"%1$d of %2$d sector open with a public key"</item>
+        <item quantity="other">"%1$d of %2$d sectors open with a public key"</item>
+    </plurals>
+    <plurals name="p_n_packets">
+        <item quantity="one">"%1$d packet"</item>
+        <item quantity="other">"%1$d packets"</item>
+    </plurals>
+    <plurals name="p_mesh_readable">
+        <item quantity="one">"%1$d readable"</item>
+        <item quantity="other">"%1$d readable"</item>
+    </plurals>
+    <plurals name="p_mesh_bad_crc">
+        <item quantity="one">"%1$d frame received with errors (too weak or overlapping) was ignored."</item>
+        <item quantity="other">"%1$d frames received with errors (too weak or overlapping) were ignored."</item>
+    </plurals>
+    <plurals name="p_mesh_copies">
+        <item quantity="one">"heard %1$d time"</item>
+        <item quantity="other">"heard %1$d times"</item>
+    </plurals>
+    <plurals name="p_lora_aprs_positions">
+        <item quantity="one">"%1$d with a position"</item>
+        <item quantity="other">"%1$d with a position"</item>
+    </plurals>
+    <plurals name="p_sarsat_bursts">
+        <item quantity="one">"%1$d burst heard"</item>
+        <item quantity="other">"%1$d bursts heard"</item>
+    </plurals>
+    <plurals name="p_sarsat_selftests">
+        <item quantity="one">"%1$d self-test"</item>
+        <item quantity="other">"%1$d self-tests"</item>
+    </plurals>
+    <plurals name="p_sarsat_failed">
+        <item quantity="one">"%1$d burst that looked like a beacon could not be decoded (too weak, or a second-generation beacon)."</item>
+        <item quantity="other">"%1$d bursts that looked like beacons could not be decoded (too weak, or a second-generation beacon)."</item>
+    </plurals>
+    <plurals name="p_sarsat_corrected">
+        <item quantity="one">"%1$d bit repaired"</item>
+        <item quantity="other">"%1$d bits repaired"</item>
+    </plurals>
+    <plurals name="p_zwave_nodes">
+        <item quantity="one">"%1$d node"</item>
+        <item quantity="other">"%1$d nodes"</item>
+    </plurals>
+    <plurals name="p_n_frames">
+        <item quantity="one">"%1$d frame"</item>
+        <item quantity="other">"%1$d frames"</item>
+    </plurals>
+    <plurals name="p_zwave_sent">
+        <item quantity="one">"%1$d sent"</item>
+        <item quantity="other">"%1$d sent"</item>
+    </plurals>
+    <plurals name="p_zwave_received">
+        <item quantity="one">"%1$d received"</item>
+        <item quantity="other">"%1$d received"</item>
+    </plurals>
+    <plurals name="p_zwave_encrypted">
+        <item quantity="one">"%1$d encrypted"</item>
+        <item quantity="other">"%1$d encrypted"</item>
+    </plurals>
+    <plurals name="p_sstv_complete">
+        <item quantity="one">"Complete picture, %1$d of %2$d line"</item>
+        <item quantity="other">"Complete picture, %1$d of %2$d lines"</item>
+    </plurals>
+    <plurals name="p_sstv_cut">
+        <item quantity="one">"Picture cut short, %1$d of %2$d line"</item>
+        <item quantity="other">"Picture cut short, %1$d of %2$d lines"</item>
+    </plurals>
+    <plurals name="p_n_devices">
+        <item quantity="one">"%1$d device"</item>
+        <item quantity="other">"%1$d devices"</item>
+    </plurals>
+    <plurals name="p_ant_line">
+        <item quantity="one">"%1$d message received"</item>
+        <item quantity="other">"%1$d messages received"</item>
+    </plurals>
+    <plurals name="p_new_wifi">
+        <item quantity="one">"%1$d new Wi-Fi"</item>
+        <item quantity="other">"%1$d new Wi-Fi"</item>
+    </plurals>
+    <plurals name="p_new_bt">
+        <item quantity="one">"%1$d new Bluetooth"</item>
+        <item quantity="other">"%1$d new Bluetooth"</item>
+    </plurals>
+    <plurals name="p_wifi_networks">
+        <item quantity="one">"%1$d Wi-Fi network"</item>
+        <item quantity="other">"%1$d Wi-Fi networks"</item>
+    </plurals>
+    <plurals name="p_bt_devices">
+        <item quantity="one">"%1$d Bluetooth device"</item>
+        <item quantity="other">"%1$d Bluetooth devices"</item>
+    </plurals>
+    <plurals name="p_blespam_peak">
+        <item quantity="one">"up to %1$d address / 10 s"</item>
+        <item quantity="other">"up to %1$d addresses / 10 s"</item>
+    </plurals>
+    <plurals name="p_glasses_nearby">
+        <item quantity="one">"%1$d pair of camera glasses nearby"</item>
+        <item quantity="other">"%1$d pairs of camera glasses nearby"</item>
+    </plurals>
+    <plurals name="p_wifi_best_current">
+        <item quantity="one">"Your network now: %1$s, %2$s (%3$d other network overlaps it)."</item>
+        <item quantity="other">"Your network now: %1$s, %2$s (%3$d other networks overlap it)."</item>
+    </plurals>
+    <plurals name="p_rtt_responders">
+        <item quantity="one">"%1$d access point answers RTT, out of %2$d heard"</item>
+        <item quantity="other">"%1$d access points answer RTT, out of %2$d heard"</item>
+    </plurals>
+    <plurals name="p_rtt_measuring">
+        <item quantity="one">"Measuring %1$d access point"</item>
+        <item quantity="other">"Measuring %1$d access points"</item>
+    </plurals>
+    <plurals name="p_rtt_success">
+        <item quantity="one">"%1$d/%2$d measurement"</item>
+        <item quantity="other">"%1$d/%2$d measurements"</item>
+    </plurals>
+    <plurals name="p_drive_notification">
+        <item quantity="one">"%1$s km · %2$d point"</item>
+        <item quantity="other">"%1$s km · %2$d points"</item>
+    </plurals>
+    <plurals name="p_points">
+        <item quantity="one">"%1$d point"</item>
+        <item quantity="other">"%1$d points"</item>
+    </plurals>
+    <plurals name="p_n_cell_changes">
+        <item quantity="one">"%1$d cell change"</item>
+        <item quantity="other">"%1$d cell changes"</item>
+    </plurals>
+    <plurals name="p_cen_accessible">
+        <item quantity="one">"%1$d accessible"</item>
+        <item quantity="other">"%1$d accessible"</item>
+    </plurals>
+    <plurals name="p_cen_blocked">
+        <item quantity="one">"%1$d blocked"</item>
+        <item quantity="other">"%1$d blocked"</item>
+    </plurals>
+    <plurals name="p_cen_anomalies">
+        <item quantity="one">"%1$d anomaly"</item>
+        <item quantity="other">"%1$d anomalies"</item>
+    </plurals>
+    <plurals name="p_cen_ooni_loaded">
+        <item quantity="one">"%1$d site from OONI"</item>
+        <item quantity="other">"%1$d sites from OONI"</item>
+    </plurals>
+    <plurals name="p_search_tools_hint">
+        <item quantity="one">"Type part of a tool\'s name, what it does or its radio: %1$d tool to search."</item>
+        <item quantity="other">"Type part of a tool\'s name, what it does or its radio: %1$d tools to search."</item>
+    </plurals>
+    <plurals name="p_skimmer_checked">
+        <item quantity="one">"%1$d Bluetooth device checked around you"</item>
+        <item quantity="other">"%1$d Bluetooth devices checked around you"</item>
+    </plurals>
+    <plurals name="p_lan_target_count">
+        <item quantity="one">"%1$d address to scan"</item>
+        <item quantity="other">"%1$d addresses to scan"</item>
+    </plurals>
+    <plurals name="p_networks_heard">
+        <item quantity="one">"%1$d network heard"</item>
+        <item quantity="other">"%1$d networks heard"</item>
+    </plurals>
+    <plurals name="p_ism_models">
+        <item quantity="one">"%1$d device family"</item>
+        <item quantity="other">"%1$d device families"</item>
+    </plurals>
+    <plurals name="p_other_networks">
+        <item quantity="one">"%1$d other network"</item>
+        <item quantity="other">"%1$d other networks"</item>
+    </plurals>
 </resources>

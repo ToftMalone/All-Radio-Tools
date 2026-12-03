@@ -1,5 +1,6 @@
 package com.allnetworktools.data
 
+import com.allnetworktools.util.P
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Notification
@@ -280,7 +281,7 @@ class DriveTestService : Service() {
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(S(R.string.drive_running))
-            .setContentText(S(R.string.drive_notification, String.format(Locale.getDefault(), "%.1f", km), points))
+            .setContentText(P(R.plurals.p_drive_notification, points, String.format(Locale.getDefault(), "%.1f", km), points))
             .setOngoing(true)
             .setContentIntent(open)
             .addAction(Notification.Action.Builder(null, S(R.string.stop), stop).build())

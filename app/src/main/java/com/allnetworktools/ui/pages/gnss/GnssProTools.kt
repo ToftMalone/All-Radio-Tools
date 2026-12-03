@@ -1,5 +1,6 @@
 package com.allnetworktools.ui.pages.gnss
 
+import com.allnetworktools.util.P
 import android.hardware.GeomagneticField
 import android.hardware.Sensor
 import android.hardware.SensorEvent
