@@ -1756,7 +1756,6 @@
     <string name="poor">"Слабко"</string>
     <string name="your_internet_speed">"Швидкість вашого Інтернету"</string>
     <string name="test_interrupted">"Тест перервано"</string>
-    <string name="the_connection_to_the_cloudflare_server">"Під час вимірювання не вдалося підключитися до сервера Cloudflare."</string>
     <string name="download_measurements">"Вимірювання завантаження"</string>
     <string name="download_test">"Тест завантаження"</string>
     <string name="upload_measurements">"Вимірювання вивантаження"</string>
@@ -1766,16 +1765,12 @@
     <string name="upload">"Вивантаження"</string>
     <string name="mbps">" Мбіт/с"</string>
     <string name="latency">"Затримка"</string>
-    <string name="packet_loss">"Втрата пакетів"</string>
     <string name="latency_requests">"Затримка · %1$s/%2$s запитів"</string>
     <string name="requests">"%1$s %2$s · %3$s/%4$s запитів"</string>
-    <string name="packet_loss_packets">"Втрата пакетів · %1$s/%2$s пакетів"</string>
-    <string name="packet_loss_connecting">"Втрата пакетів · підключення…"</string>
     <string name="paused">"Пауза"</string>
     <string name="step_of">"Крок %1$s з %2$s"</string>
     <string name="resume">"Продовжити"</string>
     <string name="run_the_test_again">"Повторити тест"</string>
-    <string name="when_you_start_the_speed_test">"Під час запуску тесту швидкості ваша IP-адреса передається Cloudflare й обробляється відповідно до його політики конфіденційності. "</string>
     <string name="note_a_speed_test_can_use">"Увага: тест швидкості може витратити до 200 МБ трафіку."</string>
     <string name="network_quality_score">"Оцінка якості мережі"</string>
     <string name="video_streaming">"Потокове відео"</string>
@@ -1795,12 +1790,6 @@
     <string name="latency_measurements">"Вимірювання затримки"</string>
     <string name="median_ms">"медіана %1$s мс"</string>
     <string name="measurements_min_max_ms_jitter_ms">"Вимірювань: %1$s · мін %2$s · макс %3$s мс · джиттер %4$s мс"</string>
-    <string name="packet_loss_measurements">"Вимірювання втрати пакетів"</string>
-    <string name="packet_loss_could_not_be_measured">"Не вдалося виміряти втрату пакетів: ретранслятор TURN Cloudflare (UDP 3478) не відповідає з цієї мережі."</string>
-    <string name="received_4">"Отримано %1$s"</string>
-    <string name="lost_2">"Втрачено %1$s"</string>
-    <string name="in_transit">"У дорозі %1$s"</string>
-    <string name="udp_packets_sent_through_cloudflare_s">"%1$s/%2$s UDP-пакетів надіслано через ретранслятор TURN Cloudflare"</string>
     <string name="icmp_filtered_by_this_router">"ICMP фільтрується цим роутером"</string>
     <string name="gateway_local_network">"Шлюз · локальна мережа"</string>
     <string name="private_carrier_network">"Приватна мережа / мережа оператора"</string>
@@ -3688,12 +3677,8 @@
     <string name="lan_target_custom">"Власна мережа"</string>
     <string name="lan_target_via">"через %1$s"</string>
     <string name="speed_server">"Сервер тесту"</string>
-    <string name="speed_server_cloudflare">"Найближчий дата-центр Cloudflare, вимірювання як на speed.cloudflare.com, із втратою пакетів."</string>
     <string name="speed_server_finding_ookla">"Пошук найближчих серверів Speedtest.net…"</string>
-    <string name="speed_server_finding_libre">"Пінг публічних серверів LibreSpeed…"</string>
     <string name="speed_server_list_failed">"Не вдалося завантажити список серверів."</string>
-    <string name="speed_server_ookla_note">"Найближчі сервери Speedtest.net (Ookla), спершу найближчий. Без втрати пакетів на цих серверах."</string>
-    <string name="speed_server_libre_note">"Публічні сервери LibreSpeed, що відповідають найшвидше, спершу найшвидший. Без втрати пакетів на цих серверах."</string>
     <string name="speed_server_lost">"З\'єднання з %1$s перервалося під час вимірювання."</string>
-    <string name="speed_privacy_other">"Під час запуску тесту ваша IP-адреса передається %1$s, що обслуговує сервер, і Cloudflare, що показує вашу мережу та розташування."</string>
+    <string name="speed_privacy_ookla">"Під час запуску тесту ваша IP-адреса передається Ookla (Speedtest.net) і %1$s, що обслуговує сервер."</string>
 </resources>

@@ -1754,7 +1754,6 @@
     <string name="poor">"不良"</string>
     <string name="your_internet_speed">"インターネット速度"</string>
     <string name="test_interrupted">"テストが中断されました"</string>
-    <string name="the_connection_to_the_cloudflare_server">"測定中にCloudflareサーバーへの接続に失敗しました。"</string>
     <string name="download_measurements">"ダウンロード測定"</string>
     <string name="download_test">"ダウンロードテスト"</string>
     <string name="upload_measurements">"アップロード測定"</string>
@@ -1764,16 +1763,12 @@
     <string name="upload">"アップロード"</string>
     <string name="mbps">" Mbps"</string>
     <string name="latency">"レイテンシ"</string>
-    <string name="packet_loss">"パケット損失"</string>
     <string name="latency_requests">"レイテンシ · %1$s/%2$s リクエスト"</string>
     <string name="requests">"%1$s %2$s · %3$s/%4$s リクエスト"</string>
-    <string name="packet_loss_packets">"パケット損失 · %1$s/%2$s パケット"</string>
-    <string name="packet_loss_connecting">"パケット損失 · 接続中…"</string>
     <string name="paused">"一時停止"</string>
     <string name="step_of">"ステップ %1$s / %2$s"</string>
     <string name="resume">"再開"</string>
     <string name="run_the_test_again">"テストを再実行"</string>
-    <string name="when_you_start_the_speed_test">"速度テストを開始すると、IPアドレスがCloudflareと共有され、同社のプライバシーポリシーに従って扱われます。 "</string>
     <string name="note_a_speed_test_can_use">"注：速度テストでは最大200 MBのデータを使用することがあります。"</string>
     <string name="network_quality_score">"ネットワーク品質スコア"</string>
     <string name="video_streaming">"動画ストリーミング"</string>
@@ -1793,12 +1788,6 @@
     <string name="latency_measurements">"レイテンシ測定"</string>
     <string name="median_ms">"中央値 %1$s ms"</string>
     <string name="measurements_min_max_ms_jitter_ms">"%1$s 回測定 · 最小 %2$s · 最大 %3$s ms · ジッター %4$s ms"</string>
-    <string name="packet_loss_measurements">"パケット損失測定"</string>
-    <string name="packet_loss_could_not_be_measured">"パケット損失を測定できませんでした：このネットワークからはCloudflareのTURNリレー（UDP 3478）が応答しません。"</string>
-    <string name="received_4">"受信 %1$s"</string>
-    <string name="lost_2">"損失 %1$s"</string>
-    <string name="in_transit">"転送中 %1$s"</string>
-    <string name="udp_packets_sent_through_cloudflare_s">"CloudflareのTURNリレー経由で %1$s/%2$s UDPパケットを送信"</string>
     <string name="icmp_filtered_by_this_router">"このルーターはICMPをフィルターしています"</string>
     <string name="gateway_local_network">"ゲートウェイ · ローカルネットワーク"</string>
     <string name="private_carrier_network">"プライベート / 通信事業者ネットワーク"</string>
@@ -3422,12 +3411,8 @@
     <string name="lan_target_custom">"カスタムネットワーク"</string>
     <string name="lan_target_via">"%1$s 経由"</string>
     <string name="speed_server">"テストサーバー"</string>
-    <string name="speed_server_cloudflare">"最寄りの Cloudflare データセンター。speed.cloudflare.com と同じ方法で、パケットロスも測定します。"</string>
     <string name="speed_server_finding_ookla">"最寄りの Speedtest.net サーバーを検索中…"</string>
-    <string name="speed_server_finding_libre">"LibreSpeed の公開サーバーに ping 中…"</string>
     <string name="speed_server_list_failed">"サーバー一覧を読み込めませんでした。"</string>
-    <string name="speed_server_ookla_note">"Speedtest.net（Ookla）の最寄りのサーバー（近い順）。これらのサーバーではパケットロスは測定しません。"</string>
-    <string name="speed_server_libre_note">"応答が最も速い LibreSpeed の公開サーバー（速い順）。これらのサーバーではパケットロスは測定しません。"</string>
     <string name="speed_server_lost">"測定中に %1$s との接続が失敗しました。"</string>
-    <string name="speed_privacy_other">"テストを開始すると、IP アドレスがサーバーを運営する %1$s と、ネットワークと位置を表示する Cloudflare に共有されます。"</string>
+    <string name="speed_privacy_ookla">"テストを開始すると、IP アドレスが Ookla（Speedtest.net）と、サーバーを運営する %1$s に共有されます。"</string>
 </resources>

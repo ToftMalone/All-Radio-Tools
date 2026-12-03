@@ -1756,7 +1756,6 @@
     <string name="poor">"Svag"</string>
     <string name="your_internet_speed">"Din internethastighet"</string>
     <string name="test_interrupted">"Testet avbröts"</string>
-    <string name="the_connection_to_the_cloudflare_server">"Anslutningen till Cloudflares server misslyckades under mätningen."</string>
     <string name="download_measurements">"Nedladdningsmätningar"</string>
     <string name="download_test">"Nedladdningstest"</string>
     <string name="upload_measurements">"Uppladdningsmätningar"</string>
@@ -1766,16 +1765,12 @@
     <string name="upload">"Uppladdning"</string>
     <string name="mbps">" Mbit/s"</string>
     <string name="latency">"Latens"</string>
-    <string name="packet_loss">"Paketförlust"</string>
     <string name="latency_requests">"Latens · %1$s/%2$s förfrågningar"</string>
     <string name="requests">"%1$s %2$s · %3$s/%4$s förfrågningar"</string>
-    <string name="packet_loss_packets">"Paketförlust · %1$s/%2$s paket"</string>
-    <string name="packet_loss_connecting">"Paketförlust · ansluter…"</string>
     <string name="paused">"Pausad"</string>
     <string name="step_of">"Steg %1$s av %2$s"</string>
     <string name="resume">"Fortsätt"</string>
     <string name="run_the_test_again">"Kör testet igen"</string>
-    <string name="when_you_start_the_speed_test">"När du startar hastighetstestet delas din IP-adress med Cloudflare och hanteras enligt deras integritetspolicy. "</string>
     <string name="note_a_speed_test_can_use">"Obs: ett hastighetstest kan använda upp till 200 MB data."</string>
     <string name="network_quality_score">"Betyg för nätverkskvalitet"</string>
     <string name="video_streaming">"Videostreaming"</string>
@@ -1795,12 +1790,6 @@
     <string name="latency_measurements">"Latensmätningar"</string>
     <string name="median_ms">"median %1$s ms"</string>
     <string name="measurements_min_max_ms_jitter_ms">"%1$s mätningar · min %2$s · max %3$s ms · jitter %4$s ms"</string>
-    <string name="packet_loss_measurements">"Mätningar av paketförlust"</string>
-    <string name="packet_loss_could_not_be_measured">"Paketförlusten kunde inte mätas: Cloudflares TURN-relä (UDP 3478) svarar inte från det här nätverket."</string>
-    <string name="received_4">"Mottagna %1$s"</string>
-    <string name="lost_2">"Förlorade %1$s"</string>
-    <string name="in_transit">"På väg %1$s"</string>
-    <string name="udp_packets_sent_through_cloudflare_s">"%1$s/%2$s UDP-paket skickade via Cloudflares TURN-relä"</string>
     <string name="icmp_filtered_by_this_router">"ICMP filtrerat av den här routern"</string>
     <string name="gateway_local_network">"Gateway · lokalt nätverk"</string>
     <string name="private_carrier_network">"Privat nätverk / operatörsnät"</string>
@@ -3510,12 +3499,8 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="lan_target_custom">"Eget nätverk"</string>
     <string name="lan_target_via">"via %1$s"</string>
     <string name="speed_server">"Testserver"</string>
-    <string name="speed_server_cloudflare">"Cloudflares närmaste datacenter, mätt som speed.cloudflare.com, med paketförlust."</string>
     <string name="speed_server_finding_ookla">"Söker Speedtest.nets närmaste servrar…"</string>
-    <string name="speed_server_finding_libre">"Pingar LibreSpeeds offentliga servrar…"</string>
     <string name="speed_server_list_failed">"Serverlistan kunde inte laddas."</string>
-    <string name="speed_server_ookla_note">"Speedtest.nets (Ookla) närmaste servrar, närmast först. Ingen paketförlust på dessa servrar."</string>
-    <string name="speed_server_libre_note">"LibreSpeeds offentliga servrar som svarar snabbast, snabbast först. Ingen paketförlust på dessa servrar."</string>
     <string name="speed_server_lost">"Anslutningen till %1$s misslyckades under mätningen."</string>
-    <string name="speed_privacy_other">"När du startar testet delas din IP-adress med %1$s, som driver servern, och med Cloudflare, som visar ditt nät och din plats."</string>
+    <string name="speed_privacy_ookla">"När du startar testet delas din IP-adress med Ookla (Speedtest.net) och med %1$s, som driver servern."</string>
 </resources>

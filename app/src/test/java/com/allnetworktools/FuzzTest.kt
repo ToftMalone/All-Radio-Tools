@@ -11,7 +11,6 @@ import com.allnetworktools.data.Earbuds
 import com.allnetworktools.data.Glasses
 import com.allnetworktools.data.TrackerDetect
 import com.allnetworktools.data.net.DnsClient
-import com.allnetworktools.data.net.Stun
 import com.allnetworktools.data.nfc.Emv
 import com.allnetworktools.data.nfc.NfcChips
 import com.allnetworktools.data.nfc.Wsc
@@ -96,7 +95,6 @@ class FuzzTest {
             val h = { hex(b) }
             probe("RemoteId.wifi", h) { RemoteId.parseWifiVendorIe(b); RemoteId.parseNan(b); RemoteId.parseMessage(b); RemoteId.parseServiceData(b) }
             probe("DnsClient.parse", h) { runCatching { DnsClient.parse(b, 1f) }.onFailure { if (it !is java.io.IOException) throw it } }
-            probe("Stun.decode", h) { Stun.decode(b) }
             probe("Emv.parse", h) { Emv.parse(b); Emv.dol(b) }
             probe("Wsc.parse", h) { Wsc.parse(b) }
             probe("NfcChips", h) { NfcChips.fromVersion(b); NfcChips.desfire(b); NfcChips.manufacturer(b); if (b.size >= 8) NfcChips.iso15693(b.copyOf(8), b) }

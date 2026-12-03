@@ -1756,7 +1756,6 @@
     <string name="poor">"Zayıf"</string>
     <string name="your_internet_speed">"İnternet hızınız"</string>
     <string name="test_interrupted">"Test kesildi"</string>
-    <string name="the_connection_to_the_cloudflare_server">"Ölçüm sırasında Cloudflare sunucusuna bağlantı başarısız oldu."</string>
     <string name="download_measurements">"İndirme ölçümleri"</string>
     <string name="download_test">"İndirme testi"</string>
     <string name="upload_measurements">"Yükleme ölçümleri"</string>
@@ -1766,16 +1765,12 @@
     <string name="upload">"Yükleme"</string>
     <string name="mbps">" Mbps"</string>
     <string name="latency">"Gecikme"</string>
-    <string name="packet_loss">"Paket kaybı"</string>
     <string name="latency_requests">"Gecikme · %1$s/%2$s istek"</string>
     <string name="requests">"%1$s %2$s · %3$s/%4$s istek"</string>
-    <string name="packet_loss_packets">"Paket kaybı · %1$s/%2$s paket"</string>
-    <string name="packet_loss_connecting">"Paket kaybı · bağlanıyor…"</string>
     <string name="paused">"Duraklatıldı"</string>
     <string name="step_of">"Adım %1$s / %2$s"</string>
     <string name="resume">"Devam et"</string>
     <string name="run_the_test_again">"Testi yeniden çalıştır"</string>
-    <string name="when_you_start_the_speed_test">"Hız testini başlattığınızda IP adresiniz Cloudflare ile paylaşılır ve onun gizlilik politikasına göre işlenir. "</string>
     <string name="note_a_speed_test_can_use">"Not: bir hız testi 200 MB'a kadar veri kullanabilir."</string>
     <string name="network_quality_score">"Ağ kalitesi puanı"</string>
     <string name="video_streaming">"Video akışı"</string>
@@ -1795,12 +1790,6 @@
     <string name="latency_measurements">"Gecikme ölçümleri"</string>
     <string name="median_ms">"medyan %1$s ms"</string>
     <string name="measurements_min_max_ms_jitter_ms">"%1$s ölçüm · min %2$s · maks %3$s ms · titreşim %4$s ms"</string>
-    <string name="packet_loss_measurements">"Paket kaybı ölçümleri"</string>
-    <string name="packet_loss_could_not_be_measured">"Paket kaybı ölçülemedi: Cloudflare'in TURN rölesi (UDP 3478) bu ağdan yanıt vermiyor."</string>
-    <string name="received_4">"Alınan %1$s"</string>
-    <string name="lost_2">"Kaybolan %1$s"</string>
-    <string name="in_transit">"Yolda %1$s"</string>
-    <string name="udp_packets_sent_through_cloudflare_s">"Cloudflare'in TURN rölesi üzerinden %1$s/%2$s UDP paketi gönderildi"</string>
     <string name="icmp_filtered_by_this_router">"ICMP bu yönlendirici tarafından filtreleniyor"</string>
     <string name="gateway_local_network">"Ağ geçidi · yerel ağ"</string>
     <string name="private_carrier_network">"Özel / operatör ağı"</string>
@@ -3510,12 +3499,8 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="lan_target_custom">"Özel ağ"</string>
     <string name="lan_target_via">"%1$s üzerinden"</string>
     <string name="speed_server">"Test sunucusu"</string>
-    <string name="speed_server_cloudflare">"En yakın Cloudflare veri merkezi, speed.cloudflare.com gibi ölçülür, paket kaybıyla."</string>
     <string name="speed_server_finding_ookla">"En yakın Speedtest.net sunucuları aranıyor…"</string>
-    <string name="speed_server_finding_libre">"Herkese açık LibreSpeed sunucularına ping atılıyor…"</string>
     <string name="speed_server_list_failed">"Sunucu listesi yüklenemedi."</string>
-    <string name="speed_server_ookla_note">"Speedtest.net\'in (Ookla) en yakın sunucuları, en yakını önce. Bu sunucularda paket kaybı yok."</string>
-    <string name="speed_server_libre_note">"En hızlı yanıt veren herkese açık LibreSpeed sunucuları, en hızlısı önce. Bu sunucularda paket kaybı yok."</string>
     <string name="speed_server_lost">"Ölçüm sırasında %1$s bağlantısı koptu."</string>
-    <string name="speed_privacy_other">"Testi başlattığınızda IP adresiniz sunucuyu işleten %1$s ve ağınızı ve konumunuzu gösteren Cloudflare ile paylaşılır."</string>
+    <string name="speed_privacy_ookla">"Testi başlattığınızda IP adresiniz Ookla (Speedtest.net) ve sunucuyu işleten %1$s ile paylaşılır."</string>
 </resources>

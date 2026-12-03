@@ -5,28 +5,14 @@ import com.allnetworktools.data.net.CfClock
 import com.allnetworktools.data.net.CfConfig
 import com.allnetworktools.data.net.CfEngine
 import com.allnetworktools.data.net.CfExperience
-import com.allnetworktools.data.net.CfHttp
 import com.allnetworktools.data.net.CfMath
-import com.allnetworktools.data.net.CfMeta
-import com.allnetworktools.data.net.CfPacketLoss
 import com.allnetworktools.data.net.CfRaw
 import com.allnetworktools.data.net.CfScore
 import com.allnetworktools.data.net.CfSnapshot
 import com.allnetworktools.data.net.CfStep
 import com.allnetworktools.data.net.CfTiming
 import com.allnetworktools.data.net.CfTransport
-import com.allnetworktools.data.net.Stun
-import com.allnetworktools.data.net.TurnClient
-import java.net.DatagramPacket
-import java.net.DatagramSocket
-import java.net.InetAddress
-import java.net.InetSocketAddress
-import java.nio.ByteBuffer
-import java.security.MessageDigest
 import java.util.Collections
-import javax.crypto.Mac
-import javax.crypto.spec.SecretKeySpec
-import kotlin.concurrent.thread
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -62,15 +48,15 @@ class SpeedTestTest {
     }
 
     @Test fun aimScores() {
-        val s = CfMath.scores(100e6, 50e6, 15.0, 2.0, 40.0, 30.0, 0.0)
+        val s = CfMath.scores(100e6, 50e6, 15.0, 2.0, 40.0, 30.0)
         assertEquals(CfScore(55, 3), s[CfExperience.Streaming])
         assertEquals(CfScore(25, 3), s[CfExperience.Gaming])
         assertEquals(CfScore(35, 3), s[CfExperience.Rtc])
-        // A very lossy, slow line.
-        val bad = CfMath.scores(0.5e6, 0.2e6, 600.0, 150.0, 900.0, 900.0, 0.6)
+        // A very slow line.
+        val bad = CfMath.scores(0.5e6, 0.2e6, 600.0, 150.0, 900.0, 900.0)
         assertEquals(0, bad.getValue(CfExperience.Gaming).level)
         // No loaded latency at all: the experiences that need it cannot be scored.
-        assertTrue(CfMath.scores(100e6, 50e6, 15.0, 2.0, 0.0, 0.0, 0.0).isEmpty())
+        assertTrue(CfMath.scores(100e6, 50e6, 15.0, 2.0, 0.0, 0.0).isEmpty())
     }
 
     /** A line with [downMbps] / [upMbps] and a 10 ms round trip; every request is answered instantly. */
@@ -87,8 +73,7 @@ class SpeedTestTest {
 
     @Test fun planStopsEachDirectionOnceRequestsTakeOverASecond() = runBlocking {
         val line = FakeLine(downMbps = 100.0, upMbps = 50.0)
-        var lossStep: CfStep.PacketLoss? = null
-        val engine = CfEngine(line, { step, _ -> lossStep = step; CfPacketLoss(step.packets, step.packets, step.packets, emptyList()) })
+        val engine = CfEngine(line)
         var last: CfSnapshot? = null
         engine.run { last = it }
         val s = last!!
@@ -101,31 +86,16 @@ class SpeedTestTest {
         assertEquals(10.0, s.latency!!, 1e-9)
         assertEquals(100e6, s.download!!, 1e6)
         assertEquals(50e6 * 1.005, s.upload!!, 1e6)
-        assertEquals(1000, lossStep!!.packets)
-        assertEquals(0.0, s.packetLoss!!.ratio, 0.0)
         assertNotNull(s.scores)
         assertEquals(listOf(100_000L, 1_000_000L, 10_000_000L, 25_000_000L), s.downBuckets.map { it.bytes })
         assertEquals(10, s.downBuckets[0].planned)
-    }
-
-    /** Ookla's and LibreSpeed's servers have no TURN relay: the packet-loss step is skipped, the rest runs as on Cloudflare. */
-    @Test fun noRelayNoPacketLoss() = runBlocking {
-        val line = FakeLine(downMbps = 100.0, upMbps = 50.0)
-        var last: CfSnapshot? = null
-        CfEngine(line, null).run { last = it }
-        val s = last!!
-        assertTrue(s.finished)
-        assertEquals(null, s.packetLoss)
-        assertEquals(null, s.packetLossLive)
-        assertEquals(null, s.packetLossError)
-        assertEquals(100e6, s.download!!, 1e6)
     }
 
     /** A fast line ends on 500 MB then 1 GB each way, each over six connections at once; a slower one or a metered network skips them. */
     @Test fun fastLineFinishesOnBigFilesInParallel() = runBlocking {
         val fast = FakeLine(downMbps = 900.0, upMbps = 300.0)
         var last: CfSnapshot? = null
-        CfEngine(fast, { step, _ -> CfPacketLoss(step.packets, step.packets, step.packets, emptyList()) }).run { last = it }
+        CfEngine(fast).run { last = it }
         assertEquals(6, fast.requests.count { it == "d83333333" })
         assertEquals(6, fast.requests.count { it == "d166666666" })
         assertEquals(6, fast.requests.count { it == "u83333333" })
@@ -137,16 +107,16 @@ class SpeedTestTest {
         assertEquals(1.8e9, last!!.upload!!, 0.1e9)
 
         val metered = FakeLine(downMbps = 900.0, upMbps = 300.0)
-        CfEngine(metered, { step, _ -> CfPacketLoss(step.packets, step.packets, step.packets, emptyList()) }, bigFiles = false).run { }
+        CfEngine(metered, bigFiles = false).run { }
         assertTrue(metered.requests.none { it.endsWith("83333333") || it.endsWith("166666666") })
 
         // 1 GB at 150 Mbit/s would take 53 s: only the 500 MB file runs, and then 1 GB at 900 Mbit/s fits.
         val mid = FakeLine(downMbps = 150.0, upMbps = 50.0)
-        CfEngine(mid, { step, _ -> CfPacketLoss(step.packets, step.packets, step.packets, emptyList()) }).run { }
+        CfEngine(mid).run { }
         assertEquals(6, mid.requests.count { it == "d83333333" })
 
         val slow = FakeLine(downMbps = 50.0, upMbps = 20.0)
-        CfEngine(slow, { step, _ -> CfPacketLoss(step.packets, step.packets, step.packets, emptyList()) }).run { }
+        CfEngine(slow).run { }
         assertTrue(slow.requests.none { it.endsWith("83333333") || it.endsWith("166666666") })
     }
 
@@ -158,26 +128,6 @@ class SpeedTestTest {
         assertEquals(800e6, CfMath.windowRate(samples, 410_000_000)!!, 1e6)
         assertNull(CfMath.windowRate(samples.take(12), 100_000_000))
         assertNull(CfMath.windowRate(emptyList(), 400_000_000))
-    }
-
-    @Test fun packetLossThroughTurnRelays() = runBlocking {
-        FakeTurn(user = "u", pass = "p", dropEvery = 10).use { turn ->
-            val step = CfStep.PacketLoss(200, batchSize = 10, batchWaitMs = 1, responsesWaitMs = 300)
-            val r = CfHttp.runPacketLoss(step, TurnClient(turn.address, "u", "p"), TurnClient(turn.address, "u", "p")) {}
-            assertEquals(200, r.sent)
-            assertEquals(180, r.received)
-            assertEquals((1..20).map { it * 10 }, r.lost)
-            assertEquals(0.1, r.ratio, 1e-9)
-            assertTrue("allocations were authenticated", turn.authenticated >= 2)
-        }
-    }
-
-    @Test(expected = java.io.IOException::class)
-    fun wrongTurnPasswordFails() = runBlocking {
-        FakeTurn(user = "u", pass = "p", dropEvery = 0).use { turn ->
-            CfHttp.runPacketLoss(CfStep.PacketLoss(10, 10, 1, 100), TurnClient(turn.address, "u", "nope"), TurnClient(turn.address, "u", "nope")) {}
-        }
-        Unit
     }
 
     @Test fun csvLikeTheSite() {
@@ -197,21 +147,12 @@ class SpeedTestTest {
         )
     }
 
-    @Test fun stunFingerprintAndAddresses() {
-        val tid = ByteArray(12) { it.toByte() }
-        val addr = InetSocketAddress(InetAddress.getByName("192.0.2.1"), 32853)
-        val msg = Stun.encode(0x0101, tid, listOf(0x0020 to Stun.xorAddress(addr, tid)))
-        val m = Stun.decode(msg)!!
-        assertEquals(addr, Stun.xorAddress(m[0x0020]!!, tid))
-        // RFC 8489 §14.7: CRC-32 of the message up to the attribute, XOR 0x5354554E.
-        val crc = java.util.zip.CRC32().apply { update(msg, 0, msg.size - 8) }.value.toInt() xor 0x5354554E
-        assertEquals(crc, ByteBuffer.wrap(m[Stun.A_FINGERPRINT]!!).int)
-    }
 }
 
 /** Data for the speed test screenshots: a finished run on a 840/610 Mb/s line. */
 object SpeedFake {
-    val meta = CfMeta("203.0.113.42", 12322, "Free SAS", "Lyon", "Auvergne-Rhône-Alpes", "FR", 45.76, 4.84, "MRS", "Marseille", "FR", 43.44, 5.22)
+    val client = com.allnetworktools.data.net.SpeedClient("203.0.113.42", "Free SAS", "FR", 45.76, 4.84)
+    val server = com.allnetworktools.data.net.SpeedServer("speedtest.example.net", 8080, "Marseille", "Free SAS", "France", 43.30, 5.37)
 
     fun finished(): CfSnapshot {
         val rnd = java.util.Random(3)
@@ -226,112 +167,15 @@ object SpeedFake {
         val idle = List(44) { 6.0 + rnd.nextDouble() * 2 }
         val dl = List(20) { 14.0 + rnd.nextDouble() * 8 }
         val ul = List(20) { 22.0 + rnd.nextDouble() * 10 }
-        val loss = CfPacketLoss(1000, 1000, 1000, emptyList())
         return CfSnapshot(
             stepIndex = CfConfig.steps.size, stepDone = 0, finished = true,
             download = 842e6, upload = 612e6, latency = CfMath.percentile(idle, 0.5), jitter = CfMath.jitter(idle),
             downLoadedLatency = CfMath.percentile(dl, 0.5), downLoadedJitter = CfMath.jitter(dl),
             upLoadedLatency = CfMath.percentile(ul, 0.5), upLoadedJitter = CfMath.jitter(ul),
-            packetLoss = loss, packetLossLive = loss, packetLossError = null,
             latencyPoints = idle, downLoadedPoints = dl, upLoadedPoints = ul,
             downBuckets = down, upBuckets = up,
-            scores = CfMath.scores(842e6, 612e6, CfMath.percentile(idle, 0.5), CfMath.jitter(idle), CfMath.percentile(dl, 0.5), CfMath.percentile(ul, 0.5), 0.0),
+            scores = CfMath.scores(842e6, 612e6, CfMath.percentile(idle, 0.5), CfMath.jitter(idle), CfMath.percentile(dl, 0.5), CfMath.percentile(ul, 0.5)),
             durationMs = 41_000,
         )
-    }
-}
-
-/**
- * A TURN server on localhost, just enough of RFC 8656: long-term-credential Allocate (401 first), CreatePermission, Send
- * indications relayed from the allocation's own UDP port, Data indications back. Drops every [dropEvery]th relayed message.
- */
-class FakeTurn(private val user: String, private val pass: String, private val dropEvery: Int) : AutoCloseable {
-    private val socket = DatagramSocket(0, InetAddress.getLoopbackAddress())
-    val address = InetSocketAddress(InetAddress.getLoopbackAddress(), socket.localPort)
-    private val realm = "fake.turn"
-    private val nonce = "n0nce"
-    private val relays = Collections.synchronizedMap(mutableMapOf<InetSocketAddress, DatagramSocket>())
-    @Volatile var authenticated = 0
-    @Volatile private var open = true
-    private var relayed = 0
-
-    private val loop = thread(isDaemon = true) {
-        val buf = ByteArray(2048)
-        while (open) {
-            val p = DatagramPacket(buf, buf.size)
-            runCatching { socket.receive(p) }.onFailure { return@thread }
-            val raw = buf.copyOf(p.length)
-            val m = Stun.decode(raw) ?: continue
-            val client = InetSocketAddress(p.address, p.port)
-            when (m.type) {
-                Stun.ALLOCATE or Stun.REQUEST, Stun.CREATE_PERMISSION or Stun.REQUEST -> {
-                    if (!integrityOk(raw)) {
-                        reply(client, (m.type and 0x3EEF) or Stun.ERROR, m.tid, listOf(Stun.A_ERROR_CODE to byteArrayOf(0, 0, 4, 1), Stun.A_REALM to realm.toByteArray(), Stun.A_NONCE to nonce.toByteArray()))
-                        continue
-                    }
-                    if (m.type == Stun.ALLOCATE or Stun.REQUEST) {
-                        authenticated++
-                        val relay = DatagramSocket(0, InetAddress.getLoopbackAddress())
-                        relays[client] = relay
-                        thread(isDaemon = true) { pump(relay, client) }
-                        val at = InetSocketAddress(InetAddress.getLoopbackAddress(), relay.localPort)
-                        reply(client, Stun.ALLOCATE or Stun.SUCCESS, m.tid, listOf(Stun.A_XOR_RELAYED_ADDRESS to Stun.xorAddress(at, m.tid)), key())
-                    } else {
-                        reply(client, Stun.CREATE_PERMISSION or Stun.SUCCESS, m.tid, emptyList(), key())
-                    }
-                }
-                Stun.SEND or Stun.INDICATION -> {
-                    val relay = relays[client] ?: continue
-                    val peer = Stun.xorAddress(m[Stun.A_XOR_PEER_ADDRESS]!!, m.tid)
-                    val data = m[Stun.A_DATA]!!
-                    relayed++
-                    if (dropEvery > 0 && relayed % dropEvery == 0) continue
-                    relay.send(DatagramPacket(data, data.size, peer))
-                }
-            }
-        }
-    }
-
-    private fun pump(relay: DatagramSocket, client: InetSocketAddress) {
-        val buf = ByteArray(2048)
-        while (open) {
-            val p = DatagramPacket(buf, buf.size)
-            runCatching { relay.receive(p) }.onFailure { return }
-            val tid = ByteArray(12).also { java.util.Random().nextBytes(it) }
-            val from = InetSocketAddress(p.address, p.port)
-            reply(client, Stun.DATA or Stun.INDICATION, tid, listOf(Stun.A_XOR_PEER_ADDRESS to Stun.xorAddress(from, tid), Stun.A_DATA to buf.copyOf(p.length)))
-        }
-    }
-
-    private fun key() = MessageDigest.getInstance("MD5").digest("$user:$realm:$pass".toByteArray())
-
-    /** Checks MESSAGE-INTEGRITY independently of the client's encoder: HMAC-SHA1 up to the attribute, length patched to end it. */
-    private fun integrityOk(raw: ByteArray): Boolean {
-        var p = 20
-        while (p + 4 <= raw.size) {
-            val t = ((raw[p].toInt() and 0xFF) shl 8) or (raw[p + 1].toInt() and 0xFF)
-            val l = ((raw[p + 2].toInt() and 0xFF) shl 8) or (raw[p + 3].toInt() and 0xFF)
-            if (t == Stun.A_MESSAGE_INTEGRITY) {
-                val head = raw.copyOf(p)
-                val len = p - 20 + 24
-                head[2] = (len shr 8).toByte(); head[3] = len.toByte()
-                val mac = Mac.getInstance("HmacSHA1").apply { init(SecretKeySpec(key(), "HmacSHA1")) }.doFinal(head)
-                return mac.contentEquals(raw.copyOfRange(p + 4, p + 24))
-            }
-            p += 4 + (l + 3) / 4 * 4
-        }
-        return false
-    }
-
-    private fun reply(to: InetSocketAddress, type: Int, tid: ByteArray, attrs: List<Pair<Int, ByteArray>>, key: ByteArray? = null) {
-        val msg = Stun.encode(type, tid, attrs, key)
-        runCatching { socket.send(DatagramPacket(msg, msg.size, to)) }
-    }
-
-    override fun close() {
-        open = false
-        socket.close()
-        relays.values.forEach { it.close() }
-        loop.join(1000)
     }
 }

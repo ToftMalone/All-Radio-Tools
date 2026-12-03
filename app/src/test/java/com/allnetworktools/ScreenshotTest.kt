@@ -509,23 +509,21 @@ class ScreenshotTest {
         vm.tools.skyMask.version++
     }
     @Test fun speedEmpty() = shot("71_speed_empty", nav = tool(Tool.Speed)) { vm ->
-        vm.tools.speed.meta = SpeedFake.meta
+        vm.tools.speed.client = SpeedFake.client; vm.tools.speed.servers = listOf(SpeedFake.server); vm.tools.speed.server = SpeedFake.server
     }
     @Test fun speedOokla() = shot("71b_speed_ookla", nav = tool(Tool.Speed)) { vm ->
         val c = vm.tools.speed
-        c.meta = SpeedFake.meta
-        val l = com.allnetworktools.data.net.SpeedServers.parseOokla(
+        c.client = SpeedFake.client
+        c.servers = com.allnetworktools.data.net.SpeedServers.parse(
             """[{"lat":"48.8742","lon":"2.3470","name":"Paris","country":"France","sponsor":"KEYYO","host":"perf.keyyo.net:8080"},
                {"lat":"48.85","lon":"2.35","name":"Paris","country":"France","sponsor":"Orange","host":"speedtest.orange.example:8080"},
                {"lat":"45.76","lon":"4.83","name":"Lyon","country":"France","sponsor":"Free SAS","host":"lyon.free.example:8080"}]""",
         )
-        c.lists[com.allnetworktools.data.net.SpeedProvider.Ookla] = l
-        c.choose(com.allnetworktools.data.net.SpeedProvider.Ookla)
-        c.server = l[1]
+        c.server = c.servers[1]
     }
     @Test fun speedResults() = shot("72_speed_results", nav = tool(Tool.Speed)) { vm ->
         val c = vm.tools.speed
-        c.meta = SpeedFake.meta
+        c.client = SpeedFake.client; c.servers = listOf(SpeedFake.server); c.server = SpeedFake.server; c.testedOn = SpeedFake.server
         c.snap = SpeedFake.finished()
         c.measuredAt = 1_792_485_000_000
         c.phase = Phase.Results

@@ -1754,7 +1754,6 @@
     <string name="poor">"कमज़ोर"</string>
     <string name="your_internet_speed">"आपकी इंटरनेट गति"</string>
     <string name="test_interrupted">"परीक्षण बाधित"</string>
-    <string name="the_connection_to_the_cloudflare_server">"माप के दौरान Cloudflare सर्वर से कनेक्शन विफल रहा।"</string>
     <string name="download_measurements">"डाउनलोड माप"</string>
     <string name="download_test">"डाउनलोड परीक्षण"</string>
     <string name="upload_measurements">"अपलोड माप"</string>
@@ -1764,16 +1763,12 @@
     <string name="upload">"अपलोड"</string>
     <string name="mbps">" Mbps"</string>
     <string name="latency">"लेटेंसी"</string>
-    <string name="packet_loss">"पैकेट हानि"</string>
     <string name="latency_requests">"लेटेंसी · %1$s/%2$s अनुरोध"</string>
     <string name="requests">"%1$s %2$s · %3$s/%4$s अनुरोध"</string>
-    <string name="packet_loss_packets">"पैकेट हानि · %1$s/%2$s पैकेट"</string>
-    <string name="packet_loss_connecting">"पैकेट हानि · कनेक्ट हो रहा है…"</string>
     <string name="paused">"रुका हुआ"</string>
     <string name="step_of">"चरण %1$s / %2$s"</string>
     <string name="resume">"फिर शुरू करें"</string>
     <string name="run_the_test_again">"परीक्षण फिर चलाएँ"</string>
-    <string name="when_you_start_the_speed_test">"जब आप स्पीड टेस्ट शुरू करते हैं, तो आपका IP पता Cloudflare के साथ साझा होता है और उसकी गोपनीयता नीति के अनुसार संभाला जाता है। "</string>
     <string name="note_a_speed_test_can_use">"ध्यान दें: एक स्पीड टेस्ट 200 MB तक डेटा उपयोग कर सकता है।"</string>
     <string name="network_quality_score">"नेटवर्क गुणवत्ता स्कोर"</string>
     <string name="video_streaming">"वीडियो स्ट्रीमिंग"</string>
@@ -1793,12 +1788,6 @@
     <string name="latency_measurements">"लेटेंसी माप"</string>
     <string name="median_ms">"माध्यिका %1$s ms"</string>
     <string name="measurements_min_max_ms_jitter_ms">"%1$s माप · न्यूनतम %2$s · अधिकतम %3$s ms · जिटर %4$s ms"</string>
-    <string name="packet_loss_measurements">"पैकेट हानि माप"</string>
-    <string name="packet_loss_could_not_be_measured">"पैकेट हानि मापी नहीं जा सकी: Cloudflare का TURN रिले (UDP 3478) इस नेटवर्क से उत्तर नहीं देता।"</string>
-    <string name="received_4">"प्राप्त %1$s"</string>
-    <string name="lost_2">"खोए %1$s"</string>
-    <string name="in_transit">"रास्ते में %1$s"</string>
-    <string name="udp_packets_sent_through_cloudflare_s">"Cloudflare के TURN रिले से %1$s/%2$s UDP पैकेट भेजे गए"</string>
     <string name="icmp_filtered_by_this_router">"इस राउटर द्वारा ICMP फ़िल्टर"</string>
     <string name="gateway_local_network">"गेटवे · लोकल नेटवर्क"</string>
     <string name="private_carrier_network">"निजी / ऑपरेटर नेटवर्क"</string>
@@ -3510,12 +3499,8 @@
     <string name="lan_target_custom">"कस्टम नेटवर्क"</string>
     <string name="lan_target_via">"%1$s के ज़रिए"</string>
     <string name="speed_server">"टेस्ट सर्वर"</string>
-    <string name="speed_server_cloudflare">"Cloudflare का सबसे नज़दीकी डेटा सेंटर, speed.cloudflare.com की तरह मापा गया, पैकेट लॉस सहित।"</string>
     <string name="speed_server_finding_ookla">"Speedtest.net के सबसे नज़दीकी सर्वर खोजे जा रहे हैं…"</string>
-    <string name="speed_server_finding_libre">"LibreSpeed के सार्वजनिक सर्वरों का पिंग मापा जा रहा है…"</string>
     <string name="speed_server_list_failed">"सर्वर सूची लोड नहीं हो सकी।"</string>
-    <string name="speed_server_ookla_note">"Speedtest.net (Ookla) के सबसे नज़दीकी सर्वर, सबसे नज़दीकी पहले। इन सर्वरों पर पैकेट लॉस नहीं।"</string>
-    <string name="speed_server_libre_note">"सबसे तेज़ जवाब देने वाले LibreSpeed के सार्वजनिक सर्वर, सबसे तेज़ पहले। इन सर्वरों पर पैकेट लॉस नहीं।"</string>
     <string name="speed_server_lost">"मापन के दौरान %1$s से कनेक्शन विफल हो गया।"</string>
-    <string name="speed_privacy_other">"टेस्ट शुरू करने पर आपका IP पता सर्वर चलाने वाले %1$s और आपका नेटवर्क व स्थान दिखाने वाले Cloudflare के साथ साझा होता है।"</string>
+    <string name="speed_privacy_ookla">"टेस्ट शुरू करने पर आपका IP पता Ookla (Speedtest.net) और सर्वर चलाने वाले %1$s के साथ साझा होता है।"</string>
 </resources>

@@ -1756,7 +1756,6 @@
     <string name="poor">"Scarso"</string>
     <string name="your_internet_speed">"La tua velocità Internet"</string>
     <string name="test_interrupted">"Test interrotto"</string>
-    <string name="the_connection_to_the_cloudflare_server">"La connessione al server Cloudflare non è riuscita durante la misura."</string>
     <string name="download_measurements">"Misure di download"</string>
     <string name="download_test">"Test di download"</string>
     <string name="upload_measurements">"Misure di upload"</string>
@@ -1766,16 +1765,12 @@
     <string name="upload">"Upload"</string>
     <string name="mbps">" Mbps"</string>
     <string name="latency">"Latenza"</string>
-    <string name="packet_loss">"Perdita di pacchetti"</string>
     <string name="latency_requests">"Latenza · %1$s/%2$s richieste"</string>
     <string name="requests">"%1$s %2$s · %3$s/%4$s richieste"</string>
-    <string name="packet_loss_packets">"Perdita di pacchetti · %1$s/%2$s pacchetti"</string>
-    <string name="packet_loss_connecting">"Perdita di pacchetti · connessione…"</string>
     <string name="paused">"In pausa"</string>
     <string name="step_of">"Passo %1$s di %2$s"</string>
     <string name="resume">"Riprendi"</string>
     <string name="run_the_test_again">"Ripeti il test"</string>
-    <string name="when_you_start_the_speed_test">"Avviando il test di velocità, il tuo indirizzo IP viene condiviso con Cloudflare e trattato secondo la sua informativa sulla privacy. "</string>
     <string name="note_a_speed_test_can_use">"Nota: un test di velocità può consumare fino a 200 MB di dati."</string>
     <string name="network_quality_score">"Punteggio di qualità della rete"</string>
     <string name="video_streaming">"Streaming video"</string>
@@ -1795,12 +1790,6 @@
     <string name="latency_measurements">"Misure di latenza"</string>
     <string name="median_ms">"mediana %1$s ms"</string>
     <string name="measurements_min_max_ms_jitter_ms">"%1$s misure · min %2$s · max %3$s ms · jitter %4$s ms"</string>
-    <string name="packet_loss_measurements">"Misure di perdita di pacchetti"</string>
-    <string name="packet_loss_could_not_be_measured">"Impossibile misurare la perdita di pacchetti: il relay TURN di Cloudflare (UDP 3478) non risponde da questa rete."</string>
-    <string name="received_4">"Ricevuti %1$s"</string>
-    <string name="lost_2">"Persi %1$s"</string>
-    <string name="in_transit">"In transito %1$s"</string>
-    <string name="udp_packets_sent_through_cloudflare_s">"%1$s/%2$s pacchetti UDP inviati tramite il relay TURN di Cloudflare"</string>
     <string name="icmp_filtered_by_this_router">"ICMP filtrato da questo router"</string>
     <string name="gateway_local_network">"Gateway · rete locale"</string>
     <string name="private_carrier_network">"Rete privata / dell'operatore"</string>
@@ -3517,12 +3506,8 @@ Una raffica è un flusso di finte trame di abbinamento che fa apparire un pop-up
     <string name="lan_target_custom">"Rete personalizzata"</string>
     <string name="lan_target_via">"tramite %1$s"</string>
     <string name="speed_server">"Server di prova"</string>
-    <string name="speed_server_cloudflare">"Il data center Cloudflare più vicino, misurato come speed.cloudflare.com, con perdita di pacchetti."</string>
     <string name="speed_server_finding_ookla">"Ricerca dei server Speedtest.net più vicini…"</string>
-    <string name="speed_server_finding_libre">"Ping dei server pubblici LibreSpeed…"</string>
     <string name="speed_server_list_failed">"Impossibile caricare l\'elenco dei server."</string>
-    <string name="speed_server_ookla_note">"I server Speedtest.net (Ookla) più vicini, dal più vicino. Nessuna perdita di pacchetti su questi server."</string>
-    <string name="speed_server_libre_note">"I server pubblici LibreSpeed che rispondono più velocemente, dal più rapido. Nessuna perdita di pacchetti su questi server."</string>
     <string name="speed_server_lost">"La connessione a %1$s si è interrotta durante la misura."</string>
-    <string name="speed_privacy_other">"Quando avvii il test, il tuo indirizzo IP è condiviso con %1$s, che gestisce il server, e con Cloudflare, che indica la tua rete e la tua posizione."</string>
+    <string name="speed_privacy_ookla">"Quando avvii il test, il tuo indirizzo IP è condiviso con Ookla (Speedtest.net) e con %1$s, che gestisce il server."</string>
 </resources>

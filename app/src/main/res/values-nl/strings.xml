@@ -1756,7 +1756,6 @@
     <string name="poor">"Matig"</string>
     <string name="your_internet_speed">"Je internetsnelheid"</string>
     <string name="test_interrupted">"Test onderbroken"</string>
-    <string name="the_connection_to_the_cloudflare_server">"De verbinding met de Cloudflare-server is tijdens de meting mislukt."</string>
     <string name="download_measurements">"Downloadmetingen"</string>
     <string name="download_test">"Downloadtest"</string>
     <string name="upload_measurements">"Uploadmetingen"</string>
@@ -1766,16 +1765,12 @@
     <string name="upload">"Upload"</string>
     <string name="mbps">" Mbit/s"</string>
     <string name="latency">"Latentie"</string>
-    <string name="packet_loss">"Pakketverlies"</string>
     <string name="latency_requests">"Latentie · %1$s/%2$s verzoeken"</string>
     <string name="requests">"%1$s %2$s · %3$s/%4$s verzoeken"</string>
-    <string name="packet_loss_packets">"Pakketverlies · %1$s/%2$s pakketten"</string>
-    <string name="packet_loss_connecting">"Pakketverlies · verbinden…"</string>
     <string name="paused">"Gepauzeerd"</string>
     <string name="step_of">"Stap %1$s van %2$s"</string>
     <string name="resume">"Hervatten"</string>
     <string name="run_the_test_again">"Test opnieuw uitvoeren"</string>
-    <string name="when_you_start_the_speed_test">"Als je de snelheidstest start, wordt je IP-adres gedeeld met Cloudflare en verwerkt volgens zijn privacybeleid. "</string>
     <string name="note_a_speed_test_can_use">"Let op: een snelheidstest kan tot 200 MB data verbruiken."</string>
     <string name="network_quality_score">"Score netwerkkwaliteit"</string>
     <string name="video_streaming">"Videostreaming"</string>
@@ -1795,12 +1790,6 @@
     <string name="latency_measurements">"Latentiemetingen"</string>
     <string name="median_ms">"mediaan %1$s ms"</string>
     <string name="measurements_min_max_ms_jitter_ms">"%1$s metingen · min %2$s · max %3$s ms · jitter %4$s ms"</string>
-    <string name="packet_loss_measurements">"Metingen pakketverlies"</string>
-    <string name="packet_loss_could_not_be_measured">"Pakketverlies kon niet worden gemeten: de TURN-relay van Cloudflare (UDP 3478) antwoordt niet vanaf dit netwerk."</string>
-    <string name="received_4">"Ontvangen %1$s"</string>
-    <string name="lost_2">"Verloren %1$s"</string>
-    <string name="in_transit">"Onderweg %1$s"</string>
-    <string name="udp_packets_sent_through_cloudflare_s">"%1$s/%2$s UDP-pakketten verzonden via de TURN-relay van Cloudflare"</string>
     <string name="icmp_filtered_by_this_router">"ICMP gefilterd door deze router"</string>
     <string name="gateway_local_network">"Gateway · lokaal netwerk"</string>
     <string name="private_carrier_network">"Privé-/providernetwerk"</string>
@@ -3510,12 +3499,8 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="lan_target_custom">"Eigen netwerk"</string>
     <string name="lan_target_via">"via %1$s"</string>
     <string name="speed_server">"Testserver"</string>
-    <string name="speed_server_cloudflare">"Het dichtstbijzijnde Cloudflare-datacenter, gemeten zoals speed.cloudflare.com, met pakketverlies."</string>
     <string name="speed_server_finding_ookla">"Dichtstbijzijnde Speedtest.net-servers zoeken…"</string>
-    <string name="speed_server_finding_libre">"Openbare LibreSpeed-servers pingen…"</string>
     <string name="speed_server_list_failed">"De serverlijst kon niet worden geladen."</string>
-    <string name="speed_server_ookla_note">"De dichtstbijzijnde servers van Speedtest.net (Ookla), dichtstbijzijnde eerst. Geen pakketverlies op deze servers."</string>
-    <string name="speed_server_libre_note">"De openbare LibreSpeed-servers die het snelst antwoorden, snelste eerst. Geen pakketverlies op deze servers."</string>
     <string name="speed_server_lost">"De verbinding met %1$s is tijdens de meting mislukt."</string>
-    <string name="speed_privacy_other">"Als u de test start, wordt uw IP-adres gedeeld met %1$s, dat de server beheert, en met Cloudflare, dat uw netwerk en locatie toont."</string>
+    <string name="speed_privacy_ookla">"Als u de test start, wordt uw IP-adres gedeeld met Ookla (Speedtest.net) en met %1$s, dat de server beheert."</string>
 </resources>

@@ -1756,7 +1756,6 @@
     <string name="poor">"Slabé"</string>
     <string name="your_internet_speed">"Vaše rychlost internetu"</string>
     <string name="test_interrupted">"Test přerušen"</string>
-    <string name="the_connection_to_the_cloudflare_server">"Spojení se serverem Cloudflare během měření selhalo."</string>
     <string name="download_measurements">"Měření stahování"</string>
     <string name="download_test">"Test stahování"</string>
     <string name="upload_measurements">"Měření nahrávání"</string>
@@ -1766,16 +1765,12 @@
     <string name="upload">"Nahrávání"</string>
     <string name="mbps">" Mb/s"</string>
     <string name="latency">"Latence"</string>
-    <string name="packet_loss">"Ztráta paketů"</string>
     <string name="latency_requests">"Latence · %1$s/%2$s požadavků"</string>
     <string name="requests">"%1$s %2$s · %3$s/%4$s požadavků"</string>
-    <string name="packet_loss_packets">"Ztráta paketů · %1$s/%2$s paketů"</string>
-    <string name="packet_loss_connecting">"Ztráta paketů · připojování…"</string>
     <string name="paused">"Pozastaveno"</string>
     <string name="step_of">"Krok %1$s z %2$s"</string>
     <string name="resume">"Pokračovat"</string>
     <string name="run_the_test_again">"Spustit test znovu"</string>
-    <string name="when_you_start_the_speed_test">"Spuštěním testu rychlosti se vaše IP adresa sdílí se společností Cloudflare a zpracovává podle jejích zásad ochrany soukromí. "</string>
     <string name="note_a_speed_test_can_use">"Poznámka: test rychlosti může spotřebovat až 200 MB dat."</string>
     <string name="network_quality_score">"Hodnocení kvality sítě"</string>
     <string name="video_streaming">"Streamování videa"</string>
@@ -1795,12 +1790,6 @@
     <string name="latency_measurements">"Měření latence"</string>
     <string name="median_ms">"medián %1$s ms"</string>
     <string name="measurements_min_max_ms_jitter_ms">"%1$s měření · min %2$s · max %3$s ms · jitter %4$s ms"</string>
-    <string name="packet_loss_measurements">"Měření ztráty paketů"</string>
-    <string name="packet_loss_could_not_be_measured">"Ztrátu paketů nebylo možné změřit: relé TURN společnosti Cloudflare (UDP 3478) z této sítě neodpovídá."</string>
-    <string name="received_4">"Přijato %1$s"</string>
-    <string name="lost_2">"Ztraceno %1$s"</string>
-    <string name="in_transit">"Na cestě %1$s"</string>
-    <string name="udp_packets_sent_through_cloudflare_s">"%1$s/%2$s paketů UDP odesláno přes relé TURN Cloudflare"</string>
     <string name="icmp_filtered_by_this_router">"ICMP filtrováno tímto routerem"</string>
     <string name="gateway_local_network">"Brána · místní síť"</string>
     <string name="private_carrier_network">"Soukromá síť / síť operátora"</string>
@@ -3688,12 +3677,8 @@ Záplava je proud falešných rámců párování, který vyvolá vyskakovací o
     <string name="lan_target_custom">"Vlastní síť"</string>
     <string name="lan_target_via">"přes %1$s"</string>
     <string name="speed_server">"Testovací server"</string>
-    <string name="speed_server_cloudflare">"Nejbližší datové centrum Cloudflare, měřeno jako speed.cloudflare.com, se ztrátou paketů."</string>
     <string name="speed_server_finding_ookla">"Hledání nejbližších serverů Speedtest.net…"</string>
-    <string name="speed_server_finding_libre">"Ping veřejných serverů LibreSpeed…"</string>
     <string name="speed_server_list_failed">"Seznam serverů se nepodařilo načíst."</string>
-    <string name="speed_server_ookla_note">"Nejbližší servery Speedtest.net (Ookla), od nejbližšího. Na těchto serverech se ztráta paketů neměří."</string>
-    <string name="speed_server_libre_note">"Veřejné servery LibreSpeed, které odpovídají nejrychleji, od nejrychlejšího. Na těchto serverech se ztráta paketů neměří."</string>
     <string name="speed_server_lost">"Spojení s %1$s během měření selhalo."</string>
-    <string name="speed_privacy_other">"Po spuštění testu se vaše IP adresa sdílí s %1$s, který provozuje server, a s Cloudflare, který ukazuje vaši síť a polohu."</string>
+    <string name="speed_privacy_ookla">"Po spuštění testu se vaše IP adresa sdílí s Ookla (Speedtest.net) a s %1$s, který provozuje server."</string>
 </resources>

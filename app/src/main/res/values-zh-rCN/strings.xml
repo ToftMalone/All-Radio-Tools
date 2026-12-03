@@ -1754,7 +1754,6 @@
     <string name="poor">"较差"</string>
     <string name="your_internet_speed">"您的网速"</string>
     <string name="test_interrupted">"测试中断"</string>
-    <string name="the_connection_to_the_cloudflare_server">"测量期间与 Cloudflare 服务器的连接失败。"</string>
     <string name="download_measurements">"下载测量"</string>
     <string name="download_test">"下载测试"</string>
     <string name="upload_measurements">"上传测量"</string>
@@ -1764,16 +1763,12 @@
     <string name="upload">"上传"</string>
     <string name="mbps">" Mbps"</string>
     <string name="latency">"延迟"</string>
-    <string name="packet_loss">"丢包"</string>
     <string name="latency_requests">"延迟 · %1$s/%2$s 个请求"</string>
     <string name="requests">"%1$s %2$s · %3$s/%4$s 个请求"</string>
-    <string name="packet_loss_packets">"丢包 · %1$s/%2$s 个包"</string>
-    <string name="packet_loss_connecting">"丢包 · 连接中…"</string>
     <string name="paused">"已暂停"</string>
     <string name="step_of">"第 %1$s / %2$s 步"</string>
     <string name="resume">"继续"</string>
     <string name="run_the_test_again">"再次运行测试"</string>
-    <string name="when_you_start_the_speed_test">"开始测速时，您的 IP 地址会与 Cloudflare 共享，并按照其隐私政策处理。 "</string>
     <string name="note_a_speed_test_can_use">"注意：一次测速最多可能使用 200 MB 数据。"</string>
     <string name="network_quality_score">"网络质量评分"</string>
     <string name="video_streaming">"视频串流"</string>
@@ -1793,12 +1788,6 @@
     <string name="latency_measurements">"延迟测量"</string>
     <string name="median_ms">"中位数 %1$s ms"</string>
     <string name="measurements_min_max_ms_jitter_ms">"%1$s 次测量 · 最小 %2$s · 最大 %3$s ms · 抖动 %4$s ms"</string>
-    <string name="packet_loss_measurements">"丢包测量"</string>
-    <string name="packet_loss_could_not_be_measured">"无法测量丢包：从此网络无法访问 Cloudflare 的 TURN 中继（UDP 3478）。"</string>
-    <string name="received_4">"已接收 %1$s"</string>
-    <string name="lost_2">"已丢失 %1$s"</string>
-    <string name="in_transit">"传输中 %1$s"</string>
-    <string name="udp_packets_sent_through_cloudflare_s">"通过 Cloudflare 的 TURN 中继发送了 %1$s/%2$s 个 UDP 包"</string>
     <string name="icmp_filtered_by_this_router">"此路由器过滤了 ICMP"</string>
     <string name="gateway_local_network">"网关 · 局域网"</string>
     <string name="private_carrier_network">"私有 / 运营商网络"</string>
@@ -3422,12 +3411,8 @@
     <string name="lan_target_custom">"自定义网络"</string>
     <string name="lan_target_via">"经由 %1$s"</string>
     <string name="speed_server">"测试服务器"</string>
-    <string name="speed_server_cloudflare">"最近的 Cloudflare 数据中心，按 speed.cloudflare.com 的方式测量，包含丢包。"</string>
     <string name="speed_server_finding_ookla">"正在查找最近的 Speedtest.net 服务器…"</string>
-    <string name="speed_server_finding_libre">"正在 ping LibreSpeed 公共服务器…"</string>
     <string name="speed_server_list_failed">"无法加载服务器列表。"</string>
-    <string name="speed_server_ookla_note">"最近的 Speedtest.net（Ookla）服务器，由近到远。这些服务器不测丢包。"</string>
-    <string name="speed_server_libre_note">"响应最快的 LibreSpeed 公共服务器，由快到慢。这些服务器不测丢包。"</string>
     <string name="speed_server_lost">"测量期间与 %1$s 的连接失败。"</string>
-    <string name="speed_privacy_other">"开始测试时，您的 IP 地址会与运营服务器的 %1$s 以及显示您网络和位置的 Cloudflare 共享。"</string>
+    <string name="speed_privacy_ookla">"开始测试时，您的 IP 地址会与 Ookla（Speedtest.net）以及运营服务器的 %1$s 共享。"</string>
 </resources>

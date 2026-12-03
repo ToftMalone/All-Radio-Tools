@@ -1754,7 +1754,6 @@
     <string name="poor">"Lemah"</string>
     <string name="your_internet_speed">"Kecepatan Internet Anda"</string>
     <string name="test_interrupted">"Pengujian terputus"</string>
-    <string name="the_connection_to_the_cloudflare_server">"Koneksi ke server Cloudflare gagal selama pengukuran."</string>
     <string name="download_measurements">"Pengukuran unduhan"</string>
     <string name="download_test">"Uji unduhan"</string>
     <string name="upload_measurements">"Pengukuran unggahan"</string>
@@ -1764,16 +1763,12 @@
     <string name="upload">"Unggah"</string>
     <string name="mbps">" Mbps"</string>
     <string name="latency">"Latensi"</string>
-    <string name="packet_loss">"Kehilangan paket"</string>
     <string name="latency_requests">"Latensi · %1$s/%2$s permintaan"</string>
     <string name="requests">"%1$s %2$s · %3$s/%4$s permintaan"</string>
-    <string name="packet_loss_packets">"Kehilangan paket · %1$s/%2$s paket"</string>
-    <string name="packet_loss_connecting">"Kehilangan paket · menghubungkan…"</string>
     <string name="paused">"Dijeda"</string>
     <string name="step_of">"Langkah %1$s dari %2$s"</string>
     <string name="resume">"Lanjutkan"</string>
     <string name="run_the_test_again">"Jalankan uji lagi"</string>
-    <string name="when_you_start_the_speed_test">"Saat Anda memulai uji kecepatan, alamat IP Anda dibagikan dengan Cloudflare dan ditangani sesuai kebijakan privasinya. "</string>
     <string name="note_a_speed_test_can_use">"Catatan: uji kecepatan dapat memakai hingga 200 MB data."</string>
     <string name="network_quality_score">"Skor kualitas jaringan"</string>
     <string name="video_streaming">"Streaming video"</string>
@@ -1793,12 +1788,6 @@
     <string name="latency_measurements">"Pengukuran latensi"</string>
     <string name="median_ms">"median %1$s ms"</string>
     <string name="measurements_min_max_ms_jitter_ms">"%1$s pengukuran · min %2$s · maks %3$s ms · jitter %4$s ms"</string>
-    <string name="packet_loss_measurements">"Pengukuran kehilangan paket"</string>
-    <string name="packet_loss_could_not_be_measured">"Kehilangan paket tidak dapat diukur: relay TURN Cloudflare (UDP 3478) tidak menjawab dari jaringan ini."</string>
-    <string name="received_4">"Diterima %1$s"</string>
-    <string name="lost_2">"Hilang %1$s"</string>
-    <string name="in_transit">"Dalam perjalanan %1$s"</string>
-    <string name="udp_packets_sent_through_cloudflare_s">"%1$s/%2$s paket UDP dikirim melalui relay TURN Cloudflare"</string>
     <string name="icmp_filtered_by_this_router">"ICMP difilter oleh router ini"</string>
     <string name="gateway_local_network">"Gateway · jaringan lokal"</string>
     <string name="private_carrier_network">"Jaringan privat / operator"</string>
@@ -3422,12 +3411,8 @@ Banjir adalah aliran frame pemasangan palsu yang memunculkan pop-up di setiap po
     <string name="lan_target_custom">"Jaringan khusus"</string>
     <string name="lan_target_via">"melalui %1$s"</string>
     <string name="speed_server">"Server pengujian"</string>
-    <string name="speed_server_cloudflare">"Pusat data Cloudflare terdekat, diukur seperti speed.cloudflare.com, dengan packet loss."</string>
     <string name="speed_server_finding_ookla">"Mencari server Speedtest.net terdekat…"</string>
-    <string name="speed_server_finding_libre">"Melakukan ping ke server publik LibreSpeed…"</string>
     <string name="speed_server_list_failed">"Daftar server tidak dapat dimuat."</string>
-    <string name="speed_server_ookla_note">"Server Speedtest.net (Ookla) terdekat, yang terdekat lebih dulu. Tanpa packet loss di server ini."</string>
-    <string name="speed_server_libre_note">"Server publik LibreSpeed yang menjawab paling cepat, yang tercepat lebih dulu. Tanpa packet loss di server ini."</string>
     <string name="speed_server_lost">"Koneksi ke %1$s gagal selama pengukuran."</string>
-    <string name="speed_privacy_other">"Saat Anda memulai tes, alamat IP Anda dibagikan dengan %1$s, pengelola server, dan dengan Cloudflare, yang menampilkan jaringan dan lokasi Anda."</string>
+    <string name="speed_privacy_ookla">"Saat Anda memulai tes, alamat IP Anda dibagikan dengan Ookla (Speedtest.net) dan dengan %1$s, pengelola server."</string>
 </resources>

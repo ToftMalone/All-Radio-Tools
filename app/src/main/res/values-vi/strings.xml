@@ -1754,7 +1754,6 @@
     <string name="poor">"Kém"</string>
     <string name="your_internet_speed">"Tốc độ Internet của bạn"</string>
     <string name="test_interrupted">"Bài kiểm tra bị gián đoạn"</string>
-    <string name="the_connection_to_the_cloudflare_server">"Kết nối tới máy chủ Cloudflare thất bại trong khi đo."</string>
     <string name="download_measurements">"Phép đo tải xuống"</string>
     <string name="download_test">"Kiểm tra tải xuống"</string>
     <string name="upload_measurements">"Phép đo tải lên"</string>
@@ -1764,16 +1763,12 @@
     <string name="upload">"Tải lên"</string>
     <string name="mbps">" Mbps"</string>
     <string name="latency">"Độ trễ"</string>
-    <string name="packet_loss">"Mất gói"</string>
     <string name="latency_requests">"Độ trễ · %1$s/%2$s yêu cầu"</string>
     <string name="requests">"%1$s %2$s · %3$s/%4$s yêu cầu"</string>
-    <string name="packet_loss_packets">"Mất gói · %1$s/%2$s gói"</string>
-    <string name="packet_loss_connecting">"Mất gói · đang kết nối…"</string>
     <string name="paused">"Đã tạm dừng"</string>
     <string name="step_of">"Bước %1$s trên %2$s"</string>
     <string name="resume">"Tiếp tục"</string>
     <string name="run_the_test_again">"Chạy lại bài kiểm tra"</string>
-    <string name="when_you_start_the_speed_test">"Khi bạn bắt đầu kiểm tra tốc độ, địa chỉ IP của bạn được chia sẻ với Cloudflare và xử lý theo chính sách quyền riêng tư của họ. "</string>
     <string name="note_a_speed_test_can_use">"Lưu ý: một lần kiểm tra tốc độ có thể dùng tới 200 MB dữ liệu."</string>
     <string name="network_quality_score">"Điểm chất lượng mạng"</string>
     <string name="video_streaming">"Xem video trực tuyến"</string>
@@ -1793,12 +1788,6 @@
     <string name="latency_measurements">"Phép đo độ trễ"</string>
     <string name="median_ms">"trung vị %1$s ms"</string>
     <string name="measurements_min_max_ms_jitter_ms">"%1$s phép đo · min %2$s · max %3$s ms · jitter %4$s ms"</string>
-    <string name="packet_loss_measurements">"Phép đo mất gói"</string>
-    <string name="packet_loss_could_not_be_measured">"Không đo được mất gói: relay TURN của Cloudflare (UDP 3478) không trả lời từ mạng này."</string>
-    <string name="received_4">"Đã nhận %1$s"</string>
-    <string name="lost_2">"Bị mất %1$s"</string>
-    <string name="in_transit">"Đang truyền %1$s"</string>
-    <string name="udp_packets_sent_through_cloudflare_s">"Đã gửi %1$s/%2$s gói UDP qua relay TURN của Cloudflare"</string>
     <string name="icmp_filtered_by_this_router">"ICMP bị bộ định tuyến này lọc"</string>
     <string name="gateway_local_network">"Cổng mạng · mạng cục bộ"</string>
     <string name="private_carrier_network">"Mạng riêng / nhà mạng"</string>
@@ -3422,12 +3411,8 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="lan_target_custom">"Mạng tùy chỉnh"</string>
     <string name="lan_target_via">"qua %1$s"</string>
     <string name="speed_server">"Máy chủ kiểm tra"</string>
-    <string name="speed_server_cloudflare">"Trung tâm dữ liệu Cloudflare gần nhất, đo như speed.cloudflare.com, có mất gói."</string>
     <string name="speed_server_finding_ookla">"Đang tìm các máy chủ Speedtest.net gần nhất…"</string>
-    <string name="speed_server_finding_libre">"Đang ping các máy chủ công khai LibreSpeed…"</string>
     <string name="speed_server_list_failed">"Không tải được danh sách máy chủ."</string>
-    <string name="speed_server_ookla_note">"Các máy chủ Speedtest.net (Ookla) gần nhất, gần nhất trước. Không đo mất gói trên các máy chủ này."</string>
-    <string name="speed_server_libre_note">"Các máy chủ công khai LibreSpeed phản hồi nhanh nhất, nhanh nhất trước. Không đo mất gói trên các máy chủ này."</string>
     <string name="speed_server_lost">"Kết nối tới %1$s bị lỗi trong khi đo."</string>
-    <string name="speed_privacy_other">"Khi bắt đầu kiểm tra, địa chỉ IP của bạn được chia sẻ với %1$s, đơn vị vận hành máy chủ, và với Cloudflare, nơi hiển thị mạng và vị trí của bạn."</string>
+    <string name="speed_privacy_ookla">"Khi bắt đầu kiểm tra, địa chỉ IP của bạn được chia sẻ với Ookla (Speedtest.net) và với %1$s, đơn vị vận hành máy chủ."</string>
 </resources>

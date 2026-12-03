@@ -34,11 +34,10 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /*
- * speed.cloudflare.com, measured the way the site measures it: the site runs Cloudflare's open-source engine
- * (@cloudflare/speedtest 1.14) with its default configuration, and this file ports that engine step for step — the
- * same 25-step plan of latency, download, upload and packet-loss rounds against the same endpoints, the same rules
- * for stopping a direction early, the same per-request timing (time to first byte minus the server's own time) and
- * the same results maths (90th percentile bandwidth, median latency, jitter, loaded latency, AIM scores).
+ * The measuring engine is a port of Cloudflare's open-source one (@cloudflare/speedtest 1.14): its plan of latency,
+ * download and upload rounds, its rules for stopping a direction early, its per-request timing and its results maths
+ * (90th percentile bandwidth, median latency, jitter, loaded latency, AIM scores). It runs against Speedtest.net's
+ * (Ookla) servers, over their HTTP interface: see [SpeedServer].
  */
 
 sealed interface CfStep {
@@ -56,14 +55,9 @@ sealed interface CfStep {
         val final: Boolean = false,
         val streams: Int = 1,
     ) : CfStep
-    data class PacketLoss(val packets: Int, val batchSize: Int, val batchWaitMs: Long, val responsesWaitMs: Long, val connectionTimeoutMs: Long = 5000) : CfStep
 }
 
 object CfConfig {
-    const val HOST = "speed.cloudflare.com"
-    /** The site overrides the engine's default relay (turn.speed.cloudflare.com:50000) with this one. */
-    const val TURN_URI = "turn.cloudflare.com:3478"
-
     val steps: List<CfStep> = listOf(
         CfStep.Latency(2), // initial ttfb estimation
         CfStep.Transfer(true, 100_000, 1, bypassMinDuration = true), // initial download estimation
@@ -74,7 +68,6 @@ object CfConfig {
         CfStep.Latency(2),
         CfStep.Transfer(false, 100_000, 8),
         CfStep.Latency(2),
-        CfStep.PacketLoss(1000, batchSize = 10, batchWaitMs = 10, responsesWaitMs = 3000),
         CfStep.Transfer(false, 1_000_000, 6),
         CfStep.Latency(2),
         CfStep.Transfer(true, 10_000_000, 6),
@@ -188,10 +181,6 @@ enum class CfExperience { Streaming, Gaming, Rtc }
 /** [level] 0 bad, 1 poor, 2 average, 3 good, 4 great. */
 data class CfScore(val points: Int, val level: Int)
 
-data class CfPacketLoss(val total: Int, val sent: Int, val received: Int, val lost: List<Int>) {
-    val ratio: Double get() = if (sent == 0) 0.0 else lost.size.toDouble() / sent
-}
-
 /** [parallel]: one final download over several connections, whose single timing is their combined speed. */
 class CfBucket(val bytes: Long, val parallel: Boolean = false) {
     val timings = mutableListOf<CfTiming>()
@@ -213,9 +202,6 @@ data class CfSnapshot(
     val downLoadedJitter: Double?,
     val upLoadedLatency: Double?,
     val upLoadedJitter: Double?,
-    val packetLoss: CfPacketLoss?,
-    val packetLossLive: CfPacketLoss?,
-    val packetLossError: String?,
     val latencyPoints: List<Double>,
     val downLoadedPoints: List<Double>,
     val upLoadedPoints: List<Double>,
@@ -230,7 +216,7 @@ data class CfSnapshot(
     val upPoints: List<CfTiming> get() = upBuckets.flatMap { it.timings }.sortedBy { it.atMs }
 
     companion object {
-        val Empty = CfSnapshot(-1, 0, false, null, null, null, null, null, null, null, null, null, null, null, emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), null, 0)
+        val Empty = CfSnapshot(-1, 0, false, null, null, null, null, null, null, null, null, emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), null, 0)
     }
 }
 
@@ -317,7 +303,6 @@ object CfMath {
     }
 
     private val scoring: Map<String, (Double) -> Int> = mapOf(
-        "packetLoss" to threshold(listOf(0.01, 0.05, 0.25, 0.5), listOf(10, 5, 0, -10, -20)),
         "latency" to threshold(listOf(10.0, 20.0, 50.0, 100.0, 500.0), listOf(20, 10, 5, 0, -10, -20)),
         "loadedLatencyIncrease" to threshold(listOf(10.0, 20.0, 50.0, 100.0, 500.0), listOf(20, 10, 5, 0, -10, -20)),
         "jitter" to threshold(listOf(10.0, 20.0, 100.0, 500.0), listOf(10, 5, 0, -10, -20)),
@@ -325,38 +310,38 @@ object CfMath {
         "upload" to threshold(listOf(1e6, 10e6, 50e6, 100e6), listOf(0, 5, 10, 20, 30)),
     )
 
+    /**
+     * Cloudflare's experiences without their packet-loss term, which these servers cannot measure: each counts the
+     * [LOSS_FREE] points a loss-free line scored for it there instead, so a line gets the same score as on the site.
+     */
     private val experiences: Map<CfExperience, Pair<List<String>, List<Double>>> = mapOf(
-        CfExperience.Streaming to (listOf("latency", "packetLoss", "download", "loadedLatencyIncrease") to listOf(15.0, 20.0, 40.0, 60.0)),
-        CfExperience.Gaming to (listOf("latency", "packetLoss", "loadedLatencyIncrease") to listOf(5.0, 15.0, 25.0, 30.0)),
-        CfExperience.Rtc to (listOf("latency", "jitter", "packetLoss", "loadedLatencyIncrease") to listOf(5.0, 15.0, 25.0, 40.0)),
+        CfExperience.Streaming to (listOf("latency", "download", "loadedLatencyIncrease") to listOf(15.0, 20.0, 40.0, 60.0)),
+        CfExperience.Gaming to (listOf("latency", "loadedLatencyIncrease") to listOf(5.0, 15.0, 25.0, 30.0)),
+        CfExperience.Rtc to (listOf("latency", "jitter", "loadedLatencyIncrease") to listOf(5.0, 15.0, 25.0, 40.0)),
     )
+    private const val LOSS_FREE = 10
 
     /**
-     * AIM scores. Values follow the site's summary: absent when never measured, an unmeasured packet loss counts 0 points,
-     * and a missing loaded latency next to a measured one makes the increase NaN, which scores like the best band.
+     * AIM scores. Values follow the site's summary: absent when never measured, and a missing loaded latency next to a measured one makes the increase NaN, which scores like the best band.
      */
-    fun scores(download: Double?, upload: Double?, latency: Double?, jitter: Double?, downLoaded: Double?, upLoaded: Double?, packetLoss: Double?): Map<CfExperience, CfScore> {
+    fun scores(download: Double?, upload: Double?, latency: Double?, jitter: Double?, downLoaded: Double?, upLoaded: Double?): Map<CfExperience, CfScore> {
         val increase = if (latency != null && latency != 0.0 && ((downLoaded ?: 0.0) != 0.0 || (upLoaded ?: 0.0) != 0.0)) {
             maxOf(downLoaded ?: Double.NaN, upLoaded ?: Double.NaN) - latency
         } else null
         val values = mapOf(
-            "packetLoss" to packetLoss, "latency" to latency, "loadedLatencyIncrease" to increase,
+            "latency" to latency, "loadedLatencyIncrease" to increase,
             "jitter" to if (latency != null) jitter ?: Double.NaN else null, "download" to download, "upload" to upload,
         )
         val points = buildMap {
             scoring.forEach { (k, fn) ->
-                val v = values[k]
-                when {
-                    v != null -> put(k, fn(v))
-                    k == "packetLoss" -> put(k, 0)
-                }
+                values[k]?.let { put(k, fn(it)) }
             }
         }
         return buildMap {
             experiences.forEach { (e, def) ->
                 val (input, thresholds) = def
                 if (input.all { it in points }) {
-                    val sum = maxOf(0, input.sumOf { points.getValue(it) })
+                    val sum = maxOf(0, input.sumOf { points.getValue(it) } + LOSS_FREE)
                     put(e, CfScore(sum, threshold(thresholds, listOf(0, 1, 2, 3, 4))(sum.toDouble())))
                 }
             }
@@ -370,8 +355,6 @@ object CfMath {
  */
 class CfEngine(
     private val transport: CfTransport,
-    /** Cloudflare's TURN relay; null on the other servers, which have none: the step is skipped. */
-    private val packetLoss: (suspend (CfStep.PacketLoss, (CfPacketLoss) -> Unit) -> CfPacketLoss)?,
     private val now: () -> Long = System::currentTimeMillis,
     /** The 500 MB and 1 GB final downloads; off on a metered network so a test never eats a data plan. */
     private val bigFiles: Boolean = true,
@@ -384,9 +367,6 @@ class CfEngine(
     private var upStarted = false
     private var downDone = false
     private var upDone = false
-    private var loss: CfPacketLoss? = null
-    private var lossLive: CfPacketLoss? = null
-    private var lossError: String? = null
     private val clock = CfClock()
     private var stepIndex = 0
     private var counter = 0
@@ -412,18 +392,6 @@ class CfEngine(
                     is CfStep.Transfer -> when {
                         step.final -> if (runFinal(step)) parallel(step, emit)
                         !(if (step.down) downDone else upDone) -> transfer(step, emit)
-                    }
-                    is CfStep.PacketLoss -> if (packetLoss != null) {
-                        synchronized(lock) { lossLive = CfPacketLoss(step.packets, 0, 0, emptyList()); lossError = null }
-                        emit()
-                        try {
-                            val r = packetLoss(step) { synchronized(lock) { lossLive = it }; emit() }
-                            synchronized(lock) { loss = r; lossLive = r }
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            synchronized(lock) { lossError = e.message ?: e.javaClass.simpleName; lossLive = null }
-                        }
                     }
                 }
                 stepIndex++
@@ -593,41 +561,21 @@ class CfEngine(
             downLoadedJitter = dPings?.let(CfMath::jitter),
             upLoadedLatency = uLoaded,
             upLoadedJitter = uPings?.let(CfMath::jitter),
-            packetLoss = loss,
-            packetLossLive = lossLive,
-            packetLossError = lossError,
             latencyPoints = pings,
             downLoadedPoints = dPings.orEmpty(),
             upLoadedPoints = uPings.orEmpty(),
             downBuckets = down.values.map { CfBucketView(it.bytes, it.planned, it.timings.toList(), it.side.toList()) },
             upBuckets = up.values.map { CfBucketView(it.bytes, it.planned, it.timings.toList(), it.side.toList()) },
-            scores = if (finished) CfMath.scores(dl, ul, lat, jit, dLoaded, uLoaded, loss?.ratio) else null,
+            scores = if (finished) CfMath.scores(dl, ul, lat, jit, dLoaded, uLoaded) else null,
             durationMs = durationMs,
         )
     }
 }
 
-/** Where the test runs from and to, as speed.cloudflare.com/meta reports it. */
-data class CfMeta(
-    val clientIp: String?,
-    val asn: Int?,
-    val asOrganization: String?,
-    val city: String?,
-    val region: String?,
-    val country: String?,
-    val lat: Double?,
-    val lon: Double?,
-    val colo: String?,
-    val coloCity: String?,
-    val coloCountry: String?,
-    val coloLat: Double?,
-    val coloLon: Double?,
-)
-
 /** HTTP/1.1 over TLS on a kept-alive socket per lane, timed like the browser's resource timing, to any [SpeedServer]. */
-class CfHttp(private val server: SpeedServer = SpeedServer.Cloudflare) : CfTransport {
+class CfHttp(private val server: SpeedServer) : CfTransport {
     private val host = server.host
-    /** The site tags every request of a run with a random measurement id. */
+    /** Every request of a run carries a random id, so no cache in between answers it. */
     private val measId = (Math.random() * 1e16).toLong().toString()
 
     private val lanes = ConcurrentHashMap<Int, Lane>()
@@ -653,8 +601,6 @@ class CfHttp(private val server: SpeedServer = SpeedServer.Cloudflare) : CfTrans
         private var input: InputStream? = null
         private var output: OutputStream? = null
         private val buf = ByteArray(64 * 1024)
-        private var limit = Long.MAX_VALUE
-        private var body = 0L
 
         fun closeSocket() {
             runCatching { socket?.close() }
@@ -662,10 +608,7 @@ class CfHttp(private val server: SpeedServer = SpeedServer.Cloudflare) : CfTrans
         }
 
         fun exchange(down: Boolean, bytes: Long, during: String?): CfRaw {
-            if (!down && bytes > server.uploadChunk) return chunked(bytes, during)
-            val path = server.path(down, bytes, measId, during)
-            // A server that sends whole mebibytes (LibreSpeed) is cut off once the bytes asked for have come.
-            limit = if (down && bytes > 0 && server.provider == SpeedProvider.LibreSpeed) bytes else Long.MAX_VALUE
+            val path = server.path(down, bytes, measId)
             val reused = socket != null
             val connectMs = if (reused) 0.0 else connect()
             return try {
@@ -680,26 +623,6 @@ class CfHttp(private val server: SpeedServer = SpeedServer.Cloudflare) : CfTrans
                     throw again.cause
                 }
             }
-        }
-
-        /**
-         * An upload bigger than the server takes in one body, sent as back-to-back requests on the kept-alive connection:
-         * timed from the first one sent to the last one answered, as one request.
-         */
-        private fun chunked(bytes: Long, during: String?): CfRaw {
-            var left = bytes
-            var ms = 0.0
-            var size = 0L
-            var connectMs = -1.0
-            while (left > 0) {
-                val part = minOf(left, server.uploadChunk)
-                val r = exchange(false, part, during)
-                if (connectMs < 0) connectMs = r.connectMs
-                ms += r.ttfb + r.payloadMs
-                size += r.transferSize
-                left -= part
-            }
-            return CfRaw(ms, 0.0, size, connectMs, null)
         }
 
         /** Returns the TCP handshake time (the browser's connectStart → secureConnectionStart). */
@@ -728,8 +651,8 @@ class CfHttp(private val server: SpeedServer = SpeedServer.Cloudflare) : CfTrans
                 append("Host: ").append(host).append(if (server.port != 443) ":${server.port}" else "").append("\r\n")
                 append("User-Agent: ").append(USER_AGENT).append("\r\n")
                 append("Accept: */*\r\nAccept-Encoding: identity\r\nCache-Control: no-cache\r\n")
-                append("Referer: ").append(server.referer).append("\r\n")
-                if (upload > 0) append("Content-Type: ").append(server.uploadType).append("\r\nContent-Length: ").append(upload).append("\r\n")
+                append("Referer: https://www.speedtest.net/\r\n")
+                if (upload > 0) append("Content-Type: application/octet-stream\r\nContent-Length: ").append(upload).append("\r\n")
                 append("Connection: keep-alive\r\n\r\n")
             }.toByteArray()
             val t0 = System.nanoTime()
@@ -745,9 +668,8 @@ class CfHttp(private val server: SpeedServer = SpeedServer.Cloudflare) : CfTrans
             val first = inp.read()
             if (first < 0) throw IOException("connection closed")
             val tFirst = System.nanoTime()
-            body = 0L
-            var received = 1L
             try {
+                var received = 1L
                 val lines = mutableListOf<String>()
                 val line = StringBuilder().append(first.toChar())
                 while (true) {
@@ -786,11 +708,6 @@ class CfHttp(private val server: SpeedServer = SpeedServer.Cloudflare) : CfTrans
                 )
             } catch (e: CfHttpException) {
                 throw e
-            } catch (_: Enough) {
-                // The bytes asked for are in: the rest of the server's file is dropped with the connection.
-                val tEnd = System.nanoTime()
-                closeSocket()
-                return CfRaw((tFirst - t0) / 1e6, (tEnd - tFirst) / 1e6, received + body, connectMs, null)
             } catch (e: IOException) {
                 throw Answered(e)
             }
@@ -803,8 +720,6 @@ class CfHttp(private val server: SpeedServer = SpeedServer.Cloudflare) : CfTrans
                 if (r < 0) throw IOException("connection closed")
                 left -= r
                 live.addAndGet(r.toLong())
-                body += r
-                if (body >= limit) throw Enough()
             }
             return n
         }
@@ -816,8 +731,6 @@ class CfHttp(private val server: SpeedServer = SpeedServer.Cloudflare) : CfTrans
                 if (r < 0) return total
                 total += r
                 live.addAndGet(r.toLong())
-                body += r
-                if (body >= limit) throw Enough()
             }
         }
 
@@ -853,95 +766,8 @@ class CfHttp(private val server: SpeedServer = SpeedServer.Cloudflare) : CfTrans
     /** A failure after the server started answering: never retried. */
     private class Answered(override val cause: IOException) : IOException(cause)
 
-    /** The bytes asked for have all come in. */
-    private class Enough : IOException()
-
     companion object {
-        const val USER_AGENT = "Mozilla/5.0 (Linux; Android) AllRadioTools"
+        const val USER_AGENT = SpeedServers.USER_AGENT
         private val ZEROS = ByteArray(64 * 1024) { '0'.code.toByte() }
-
-        private fun get(path: String): String {
-            val c = URL("https://${CfConfig.HOST}$path").openConnection() as HttpURLConnection
-            c.connectTimeout = 5000; c.readTimeout = 5000
-            c.setRequestProperty("User-Agent", USER_AGENT)
-            c.setRequestProperty("Referer", "https://${CfConfig.HOST}/")
-            c.setRequestProperty("Origin", "https://${CfConfig.HOST}")
-            return try { c.inputStream.bufferedReader().readText() } finally { c.disconnect() }
-        }
-
-        suspend fun meta(): CfMeta? = withContext(Dispatchers.IO) {
-            runCatching {
-                val j = JSONObject(get("/meta"))
-                fun s(o: JSONObject?, k: String) = o?.optString(k)?.ifEmpty { null }
-                fun d(o: JSONObject?, k: String) = o?.optString(k)?.toDoubleOrNull()
-                val colo = j.optJSONObject("colo")
-                CfMeta(
-                    clientIp = s(j, "clientIp"),
-                    asn = j.optInt("asn").takeIf { it > 0 },
-                    asOrganization = s(j, "asOrganization"),
-                    city = s(j, "city"),
-                    region = s(j, "region"),
-                    country = s(j, "country"),
-                    lat = d(j, "latitude"),
-                    lon = d(j, "longitude"),
-                    colo = s(colo, "iata") ?: s(j, "colo"),
-                    coloCity = s(colo, "city"),
-                    coloCountry = s(colo, "cca2"),
-                    coloLat = d(colo, "lat"),
-                    coloLon = d(colo, "lon"),
-                )
-            }.getOrNull()
-        }
-
-        /**
-         * The site's packet-loss test: 1000 numbered UDP messages, in batches of ten every 10 ms, from one TURN allocation to
-         * another through turn.cloudflare.com, then 3 s of silence after the last answer before counting the missing ones.
-         */
-        suspend fun packetLoss(step: CfStep.PacketLoss, onProgress: (CfPacketLoss) -> Unit): CfPacketLoss = withContext(Dispatchers.IO) {
-            val creds = runCatching { JSONObject(get("/turn-creds")) }.getOrNull()
-            val user = creds?.optString("username")?.ifEmpty { null }
-            val pass = creds?.optString("credential")?.ifEmpty { null }
-            if (creds == null || creds.has("error") || user == null || pass == null) throw IOException("unable to get turn server credentials")
-            val server = TurnClient.resolve(creds.optString("server").ifEmpty { CfConfig.TURN_URI })
-            runPacketLoss(step, TurnClient(server, user, pass), TurnClient(server, user, pass), onProgress)
-        }
-
-        suspend fun runPacketLoss(step: CfStep.PacketLoss, sender: TurnClient, receiver: TurnClient, onProgress: (CfPacketLoss) -> Unit): CfPacketLoss = coroutineScope {
-            try {
-                val deadline = System.currentTimeMillis() + step.connectionTimeoutMs
-                val relayA = runInterruptible { sender.allocate(deadline) }
-                val relayB = runInterruptible { receiver.allocate(deadline) }
-                runInterruptible { sender.permit(relayB.address, deadline); receiver.permit(relayA.address, deadline) }
-                val received = ConcurrentHashMap.newKeySet<Int>()
-                val lastAnswer = AtomicLong(0)
-                val rx = launch(Dispatchers.IO) {
-                    while (isActive) {
-                        val data = receiver.receive() ?: continue
-                        val n = String(data).toIntOrNull() ?: continue
-                        if (n in 1..step.packets && received.add(n)) lastAnswer.set(System.currentTimeMillis())
-                    }
-                }
-                fun result(sent: Int) = CfPacketLoss(step.packets, sent, received.size, (1..sent).filter { it !in received })
-                var sent = 0
-                while (sent < step.packets) {
-                    repeat(minOf(step.batchSize, step.packets - sent)) {
-                        sent++
-                        sender.send(relayB, sent.toString().toByteArray())
-                    }
-                    onProgress(result(sent))
-                    delay(step.batchWaitMs)
-                }
-                val allSent = System.currentTimeMillis()
-                while (received.size < sent && System.currentTimeMillis() - maxOf(allSent, lastAnswer.get()) < step.responsesWaitMs) {
-                    delay(50)
-                    onProgress(result(sent))
-                }
-                rx.cancelAndJoin()
-                result(sent).also(onProgress)
-            } finally {
-                sender.close()
-                receiver.close()
-            }
-        }
     }
 }

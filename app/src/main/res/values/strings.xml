@@ -1757,7 +1757,6 @@
     <string name="poor">"Poor"</string>
     <string name="your_internet_speed">"Your Internet speed"</string>
     <string name="test_interrupted">"Test interrupted"</string>
-    <string name="the_connection_to_the_cloudflare_server">"The connection to the Cloudflare server failed during the measurement."</string>
     <string name="download_measurements">"Download measurements"</string>
     <string name="download_test">"Download test"</string>
     <string name="upload_measurements">"Upload measurements"</string>
@@ -1767,16 +1766,12 @@
     <string name="upload">"Upload"</string>
     <string name="mbps">" Mbps"</string>
     <string name="latency">"Latency"</string>
-    <string name="packet_loss">"Packet loss"</string>
     <string name="latency_requests">"Latency · %1$s/%2$s requests"</string>
     <string name="requests">"%1$s %2$s · %3$s/%4$s requests"</string>
-    <string name="packet_loss_packets">"Packet loss · %1$s/%2$s packets"</string>
-    <string name="packet_loss_connecting">"Packet loss · connecting…"</string>
     <string name="paused">"Paused"</string>
     <string name="step_of">"Step %1$s of %2$s"</string>
     <string name="resume">"Resume"</string>
     <string name="run_the_test_again">"Run the test again"</string>
-    <string name="when_you_start_the_speed_test">"When you start the speed test, your IP address is shared with Cloudflare and handled according to its privacy policy. "</string>
     <string name="note_a_speed_test_can_use">"Note: a speed test can use up to 200 MB of data."</string>
     <string name="network_quality_score">"Network quality score"</string>
     <string name="video_streaming">"Video streaming"</string>
@@ -1796,12 +1791,6 @@
     <string name="latency_measurements">"Latency measurements"</string>
     <string name="median_ms">"median %1$s ms"</string>
     <string name="measurements_min_max_ms_jitter_ms">"%1$s measurements · min %2$s · max %3$s ms · jitter %4$s ms"</string>
-    <string name="packet_loss_measurements">"Packet loss measurements"</string>
-    <string name="packet_loss_could_not_be_measured">"Packet loss could not be measured: Cloudflare's TURN relay (UDP 3478) does not answer from this network."</string>
-    <string name="received_4">"Received %1$s"</string>
-    <string name="lost_2">"Lost %1$s"</string>
-    <string name="in_transit">"In transit %1$s"</string>
-    <string name="udp_packets_sent_through_cloudflare_s">"%1$s/%2$s UDP packets sent through Cloudflare's TURN relay"</string>
     <string name="icmp_filtered_by_this_router">"ICMP filtered by this router"</string>
     <string name="gateway_local_network">"Gateway · local network"</string>
     <string name="private_carrier_network">"Private / carrier network"</string>
@@ -3530,12 +3519,8 @@
     <string name="lan_target_custom">"Custom network"</string>
     <string name="lan_target_via">"via %1$s"</string>
     <string name="speed_server">"Test server"</string>
-    <string name="speed_server_cloudflare">"Cloudflare\'s nearest data centre, measured like speed.cloudflare.com, with packet loss."</string>
     <string name="speed_server_finding_ookla">"Finding Speedtest.net\'s nearest servers…"</string>
-    <string name="speed_server_finding_libre">"Pinging LibreSpeed\'s public servers…"</string>
     <string name="speed_server_list_failed">"The server list could not be loaded."</string>
-    <string name="speed_server_ookla_note">"Speedtest.net\'s (Ookla) nearest servers, nearest first. No packet loss on these servers."</string>
-    <string name="speed_server_libre_note">"LibreSpeed\'s public servers that answer fastest, fastest first. No packet loss on these servers."</string>
     <string name="speed_server_lost">"The connection to %1$s failed during the measurement."</string>
-    <string name="speed_privacy_other">"When you start the speed test, your IP address is shared with %1$s, which runs the server, and with Cloudflare, which shows your network and location. "</string>
+    <string name="speed_privacy_ookla">"When you start the speed test, your IP address is shared with Ookla (Speedtest.net) and with %1$s, which runs the server. "</string>
 </resources>

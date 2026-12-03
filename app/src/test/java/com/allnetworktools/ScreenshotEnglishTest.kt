@@ -66,7 +66,7 @@ class ScreenshotEnglishTest {
     @Test fun settings() = shot("50_settings", NavState(page = Page.Settings))
     @Test fun speedResults() = shot("72_speed_results", NavState(Network.Wifi, Page.ToolPage(Tool.Speed))) { vm ->
         val c = vm.tools.speed
-        c.meta = SpeedFake.meta
+        c.client = SpeedFake.client; c.servers = listOf(SpeedFake.server); c.server = SpeedFake.server; c.testedOn = SpeedFake.server
         c.snap = SpeedFake.finished()
         c.measuredAt = 1_792_485_000_000
         c.phase = Phase.Results
