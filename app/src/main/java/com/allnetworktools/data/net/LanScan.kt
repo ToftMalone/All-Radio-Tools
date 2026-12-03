@@ -41,6 +41,8 @@ data class LanDevice(
     val isGateway: Boolean = false,
 ) {
     val lastOctet: Int get() = ip.substringAfterLast('.').toIntOrNull() ?: 0
+    /** Numeric order of the whole address, so a /20 lists 10.0.1.5 after 10.0.0.200. */
+    val order: Long get() = ip.split('.').fold(0L) { a, p -> a * 256 + (p.toLongOrNull() ?: 0) }
 
     val name: String get() = when {
         isSelf -> android.os.Build.MODEL
@@ -185,10 +187,14 @@ class LanScanner(private val context: Context) {
         val found = ConcurrentHashMap<String, LanDevice>()
         val mdnsInfo = ConcurrentHashMap<String, Pair<String, MutableSet<String>>>()
         var scanned = 0
-        fun snapshot(done: Boolean) = LanProgress(scanned, hosts.size, found.values.sortedBy { it.lastOctet }, done)
+        // mDNS answers come from the Wi-Fi's own network: only those inside the network scanned are kept,
+        // so a typed network (double NAT…) does not fill up with the Wi-Fi's devices.
+        val inScope = hosts.toHashSet()
+        fun snapshot(done: Boolean) = LanProgress(scanned, hosts.size, found.values.sortedBy { it.order }, done)
 
         val mdnsJob = launch {
             mdns().collect { (ip, info) ->
+                if (ip !in inScope) return@collect
                 val (name, type) = info
                 val entry = mdnsInfo.getOrPut(ip) { name to mutableSetOf() }
                 entry.second += type
@@ -197,7 +203,7 @@ class LanScanner(private val context: Context) {
                 trySend(snapshot(false))
             }
         }
-        found[selfIp] = LanDevice(selfIp, isSelf = true)
+        if (selfIp in inScope) found[selfIp] = LanDevice(selfIp, isSelf = true)
         val sem = Semaphore(48)
         coroutineScope {
             hosts.filter { it != selfIp }.map { ip ->

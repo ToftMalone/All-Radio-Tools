@@ -72,6 +72,8 @@ class NetLogicTest {
     /** A network typed for the LAN scan (double NAT): address and prefix, private only, a /20 at most. */
     @Test
     fun lanTargets() {
+        val sorted = listOf("10.0.1.5", "10.0.0.200", "10.0.0.9").map { com.allnetworktools.data.net.LanDevice(it) }.sortedBy { it.order }
+        assertEquals(listOf("10.0.0.9", "10.0.0.200", "10.0.1.5"), sorted.map { it.ip })
         val (t, e) = com.allnetworktools.data.net.LanTarget.parse(" 192.168.0.37 / 24 ")
         assertEquals(null, e)
         assertEquals("192.168.0.0/24", t!!.label)
