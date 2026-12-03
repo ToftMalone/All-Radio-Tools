@@ -24,6 +24,7 @@ import java.util.TimeZone
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import org.json.JSONObject
 
@@ -317,10 +318,22 @@ class WardriveSettingsRepository(private val context: Context) {
     }
 
     val settings: Flow<WardriveSettings> = context.wardriveStore.data.map { p ->
-        WardriveSettings(p[K.name].orEmpty(), p[K.token].orEmpty(), p[K.user].orEmpty(), p[K.excl].orEmpty(), p[K.upTo] ?: 0L)
+        WardriveSettings(p[K.name].orEmpty(), com.allnetworktools.util.Secrets.open(p[K.token].orEmpty()), p[K.user].orEmpty(), p[K.excl].orEmpty(), p[K.upTo] ?: 0L)
     }
 
-    suspend fun setAccount(name: String, token: String, user: String) = context.wardriveStore.edit { it[K.name] = name; it[K.token] = token; it[K.user] = user }
+    /** The token is stored sealed by the Android Keystore ([com.allnetworktools.util.Secrets]), never in plain text. */
+    suspend fun setAccount(name: String, token: String, user: String) = context.wardriveStore.edit {
+        it[K.name] = name; it[K.token] = com.allnetworktools.util.Secrets.seal(token); it[K.user] = user
+    }
+
+    /** The token as stored, for tests: it must never be the token itself. */
+    internal suspend fun storedTokenForTest(): String? = context.wardriveStore.data.first()[K.token]
+
+    /** A token stored in plain text by an older version is sealed. */
+    suspend fun sealStoredToken() = context.wardriveStore.edit {
+        val t = it[K.token]
+        if (!t.isNullOrEmpty() && !com.allnetworktools.util.Secrets.isSealed(t)) it[K.token] = com.allnetworktools.util.Secrets.seal(t)
+    }
     suspend fun disconnect() = context.wardriveStore.edit { it.remove(K.name); it.remove(K.token); it.remove(K.user) }
     suspend fun setExclusions(v: Set<String>) = context.wardriveStore.edit { it[K.excl] = v }
     suspend fun setUploadedUpTo(id: Long) = context.wardriveStore.edit { it[K.upTo] = id }

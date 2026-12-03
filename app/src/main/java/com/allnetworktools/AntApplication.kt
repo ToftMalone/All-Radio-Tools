@@ -1,6 +1,7 @@
 package com.allnetworktools
 
 import android.app.Application
+import kotlinx.coroutines.launch
 import com.allnetworktools.data.BluetoothRepository
 import com.allnetworktools.data.CellRepository
 import com.allnetworktools.data.GnssRepository
@@ -27,6 +28,10 @@ open class AntApplication : Application() {
             override fun onActivityDestroyed(a: android.app.Activity) = log(a, "destroyed" + if (a.isChangingConfigurations) " (configuration change)" else "")
         })
         startLocale = resources.configuration.locales[0]
+        // A WiGLE token saved in plain text by an older version is sealed by the Keystore, off the main thread.
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+            runCatching { com.allnetworktools.data.Wardrive.settings(this@AntApplication).sealStoredToken() }
+        }
     }
 
     /** Language the process started in: labels built once (enum titles, lists) are in this language. */

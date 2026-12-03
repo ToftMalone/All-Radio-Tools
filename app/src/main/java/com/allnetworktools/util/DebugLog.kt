@@ -157,13 +157,39 @@ object DebugLog {
     fun size(): Long = synchronized(lock) { (previous?.takeIf { it.exists() }?.length() ?: 0L) + (current?.length() ?: 0L) }
 
     /** Writes the whole journal, oldest line first. */
+    /** The journal as it leaves the phone (saved or shared): MAC addresses and public IPs masked, see [redact]. */
     fun writeTo(dest: OutputStream) {
         synchronized(lock) {
             runCatching { out?.flush() }
+            val w = dest.bufferedWriter()
             for (f in listOfNotNull(previous, current)) {
-                if (f.exists()) f.inputStream().use { it.copyTo(dest) }
+                if (f.exists()) f.bufferedReader().useLines { lines -> lines.forEach { w.write(redact(it)); w.write("\n") } }
+            }
+            w.flush()
+        }
+    }
+
+    private val Mac = Regex("""(?<![0-9A-Fa-f:-])((?:[0-9A-Fa-f]{2}[:-]){2}[0-9A-Fa-f]{2})[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}[:-][0-9A-Fa-f]{2}(?![0-9A-Fa-f:-])""")
+    private val Ipv4 = Regex("""(?<![\d.])(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?![\d.])""")
+    private val Ipv6 = Regex("""(?<![0-9A-Fa-f:])([23][0-9A-Fa-f]{3}):[0-9A-Fa-f]{0,4}(?::[0-9A-Fa-f]{0,4}){1,6}(?![0-9A-Fa-f:])""")
+
+    /**
+     * A journal line as it may be shown to strangers (users post theirs in public issues): MAC addresses keep their
+     * maker's half (AA:BB:CC:xx:xx:xx), public IPv4 their first two numbers, global IPv6 their first group. Private,
+     * loopback and link-local addresses stay: they tell nothing about the user and help find what went wrong.
+     */
+    fun redact(line: String): String {
+        var s = Mac.replace(line) { "${it.groupValues[1]}:xx:xx:xx" }
+        s = Ipv4.replace(s) { m ->
+            val b = (1..4).map { m.groupValues[it].toInt() }
+            when {
+                b.any { it > 255 } -> m.value
+                b[0] == 10 || b[0] == 127 || b[0] == 0 || (b[0] == 172 && b[1] in 16..31) || (b[0] == 192 && b[1] == 168) ||
+                    (b[0] == 169 && b[1] == 254) || (b[0] == 100 && b[1] in 64..127) || b[0] >= 224 -> m.value
+                else -> "${b[0]}.${b[1]}.x.x"
             }
         }
+        return Ipv6.replace(s) { "${it.groupValues[1]}:xxxx::" }
     }
 
     /** A copy of the journal in the cache folder, ready to be shared as a file. */
