@@ -172,29 +172,6 @@ class NewToolsUiTest {
         assertEquals(Page.ToolPage(Tool.Listen), vm.nav.value.page)
     }
 
-    /** #25: the Wi-Fi report shows only Wi-Fi; turning a part off takes it out. */
-    @Test fun wifiReportIsWifiOnly() {
-        open(NavState(Network.Wifi, Page.ToolPage(Tool.Report)))
-        compose.onAllNodesWithText("Rapport de diagnostic Wi-Fi")[0].assertExists()
-        compose.onNodeWithText("Synthèse").assertExists()
-        compose.onAllNodesWithText("Point d'accès")[0].assertExists()
-        listOf("Opérateur", "RSRP", "Cellule de service", "Cartes SIM").forEach { assertTrue("$it shown", compose.onAllNodesWithText(it, substring = true).fetchSemanticsNodes().isEmpty()) }
-        tap("Connexion, point d'accès et adressage")
-        assertTrue(compose.onAllNodesWithText("Point d'accès").fetchSemanticsNodes().isEmpty())
-        compose.onNodeWithText("Enregistrer").assertExists()
-    }
-
-    /** #25: the mobile report shows only the mobile network; turning a part off takes it out. */
-    @Test fun mobileReportIsMobileOnly() {
-        open(NavState(Network.Cellular, Page.ToolPage(Tool.CellReport)))
-        compose.onAllNodesWithText("Rapport de diagnostic mobile")[0].assertExists()
-        compose.onNodeWithText("Cellule de service").assertExists()
-        compose.onNodeWithText("Opérateur").assertExists()
-        listOf("SSID", "Point d'accès", "Wi-Fi", "Réseaux alentour", "Audit de sécurité").forEach { assertTrue("$it shown", compose.onAllNodesWithText(it, substring = true).fetchSemanticsNodes().isEmpty()) }
-        tap("SIM, cellule de service et signal")
-        assertTrue(compose.onAllNodesWithText("Opérateur").fetchSemanticsNodes().isEmpty())
-    }
-
     /** Issue #29: the marker's arrows step coarse (1 % of the view), and a long press switches to a tenth of it. */
     @Test fun markerCoarseAndFineSteps() {
         val vm = open(NavState(Network.Sdr, Page.ToolPage(Tool.Spectrum))) {

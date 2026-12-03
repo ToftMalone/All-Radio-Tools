@@ -438,13 +438,6 @@ class ScreenshotTest {
         c.floorVersion++
         c.x = 5.6f; c.z = -4f
     }
-    @Test fun report() = shot("X8_report", nav = NavState(Network.Wifi, Page.ToolPage(Tool.Report))) { vm ->
-        vm.tools.audit.setForTest(listOf(
-            com.allnetworktools.data.SecCheck(com.allnetworktools.data.CheckLevel.Warn, "WPS", "Le WPS est actif sur la box."),
-            com.allnetworktools.data.SecCheck(com.allnetworktools.data.CheckLevel.Good, "WPA2", "Chiffrement correct."),
-        ), "Freebox-7A2C")
-    }
-    @Test fun cellReport() = shot("X8b_cell_report", dark = true, nav = NavState(Network.Cellular, Page.ToolPage(Tool.CellReport)))
     @Test fun txHunt() = shot("X7_tx_hunt", nav = NavState(Network.Sdr, Page.ToolPage(Tool.TxHunt))) { vm ->
         val now = System.currentTimeMillis()
         vm.tools.hunt.setForTest(listOf(
@@ -517,6 +510,18 @@ class ScreenshotTest {
     }
     @Test fun speedEmpty() = shot("71_speed_empty", nav = tool(Tool.Speed)) { vm ->
         vm.tools.speed.meta = SpeedFake.meta
+    }
+    @Test fun speedOokla() = shot("71b_speed_ookla", nav = tool(Tool.Speed)) { vm ->
+        val c = vm.tools.speed
+        c.meta = SpeedFake.meta
+        val l = com.allnetworktools.data.net.SpeedServers.parseOokla(
+            """[{"lat":"48.8742","lon":"2.3470","name":"Paris","country":"France","sponsor":"KEYYO","host":"perf.keyyo.net:8080"},
+               {"lat":"48.85","lon":"2.35","name":"Paris","country":"France","sponsor":"Orange","host":"speedtest.orange.example:8080"},
+               {"lat":"45.76","lon":"4.83","name":"Lyon","country":"France","sponsor":"Free SAS","host":"lyon.free.example:8080"}]""",
+        )
+        c.lists[com.allnetworktools.data.net.SpeedProvider.Ookla] = l
+        c.choose(com.allnetworktools.data.net.SpeedProvider.Ookla)
+        c.server = l[1]
     }
     @Test fun speedResults() = shot("72_speed_results", nav = tool(Tool.Speed)) { vm ->
         val c = vm.tools.speed

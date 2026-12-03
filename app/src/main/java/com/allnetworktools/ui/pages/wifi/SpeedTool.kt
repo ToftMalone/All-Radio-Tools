@@ -2,6 +2,9 @@ package com.allnetworktools.ui.pages.wifi
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,9 +46,13 @@ import com.allnetworktools.data.net.CfExperience
 import com.allnetworktools.data.net.CfHttp
 import com.allnetworktools.data.net.CfMath
 import com.allnetworktools.data.net.CfMeta
+import com.allnetworktools.data.net.SpeedProvider
+import com.allnetworktools.data.net.SpeedServer
+import com.allnetworktools.data.net.SpeedServers
 import com.allnetworktools.data.net.CfSnapshot
 import com.allnetworktools.data.net.CfStep
 import com.allnetworktools.ui.LocalActions
+import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.InfoList
 import com.allnetworktools.ui.components.InfoRow
 import com.allnetworktools.ui.components.LevelBar
@@ -96,6 +103,14 @@ class SpeedController(private val scope: CoroutineScope) {
     var snap by mutableStateOf(CfSnapshot.Empty)
     var meta by mutableStateOf<CfMeta?>(null)
     var measuredAt by mutableLongStateOf(0L)
+    /** The server picked for the next test; Cloudflare until another is chosen, kept while the app runs only. */
+    var server by mutableStateOf(SpeedServer.Cloudflare)
+    /** The server the results on screen came from. */
+    var testedOn by mutableStateOf(SpeedServer.Cloudflare)
+    var provider by mutableStateOf(SpeedProvider.Cloudflare)
+    val lists = androidx.compose.runtime.mutableStateMapOf<SpeedProvider, List<SpeedServer>>()
+    var listing by mutableStateOf<SpeedProvider?>(null)
+    var listFailed by mutableStateOf<SpeedProvider?>(null)
     private var engine: CfEngine? = null
     private var http: CfHttp? = null
     private var job: Job? = null
@@ -104,15 +119,32 @@ class SpeedController(private val scope: CoroutineScope) {
         if (meta == null) scope.launch { meta = CfHttp.meta() }
     }
 
+    /** Switches provider; Ookla's and LibreSpeed's lists are fetched the first time, and the best server is picked. */
+    fun choose(p: SpeedProvider) {
+        provider = p
+        listFailed = null
+        if (p == SpeedProvider.Cloudflare) { server = SpeedServer.Cloudflare; return }
+        lists[p]?.firstOrNull()?.let { server = it; return }
+        listing = p
+        scope.launch {
+            val l = runCatching { if (p == SpeedProvider.Ookla) SpeedServers.ookla() else SpeedServers.libreSpeed() }.getOrNull().orEmpty()
+            if (l.isNotEmpty()) lists[p] = l else listFailed = p
+            if (listing == p) listing = null
+            if (provider == p) l.firstOrNull()?.let { server = it }
+        }
+    }
+
     fun start() {
         job?.cancel()
         http?.close()
-        val h = CfHttp().also { http = it }
+        if (provider != server.provider) return
+        testedOn = server
+        val h = CfHttp(server).also { http = it }
         // Big final files only off metered networks (mobile data, metered Wi-Fi).
         val metered = runCatching {
             com.allnetworktools.util.Res.context?.getSystemService(android.net.ConnectivityManager::class.java)?.isActiveNetworkMetered
         }.getOrNull() ?: true
-        engine = CfEngine(h, CfHttp::packetLoss, bigFiles = !metered)
+        engine = CfEngine(h, if (server.provider == SpeedProvider.Cloudflare) CfHttp::packetLoss else null, bigFiles = !metered)
         snap = CfSnapshot.Empty
         measuredAt = 0L
         loadMeta()
@@ -173,11 +205,16 @@ fun SpeedTool(c: SpeedController, networkLabel: String, networkIcon: String) {
         SpeedCards(s)
         LatencyCards(s)
         if (c.phase == Phase.Error) {
-            ToolError(Sym.SignalDisconnected, S(R.string.test_interrupted), S(R.string.the_connection_to_the_cloudflare_server), S(R.string.retry)) { c.resume() }
+            ToolError(
+                Sym.SignalDisconnected, S(R.string.test_interrupted),
+                if (c.testedOn.provider == SpeedProvider.Cloudflare) S(R.string.the_connection_to_the_cloudflare_server) else S(R.string.speed_server_lost, c.testedOn.label),
+                S(R.string.retry),
+            ) { c.resume() }
         }
+        if (c.phase != Phase.Running && !c.paused) ServerPicker(c)
         ProgressCard(c, start)
         AimCard(s)
-        ServerCard(c.meta, networkLabel)
+        ServerCard(c.meta, if (c.phase == Phase.Idle) c.server else c.testedOn, networkLabel)
         if (s.stepIndex >= 0) {
             SectionTitle(S(R.string.measurements))
             BandwidthMeasurements(S(R.string.download_measurements), S(R.string.download_test), s.downBuckets, AntTheme.accent.accent, s.download)
@@ -388,17 +425,66 @@ private fun Stars(filled: Int, color: Color) {
     }
 }
 
-/** Server location: the Cloudflare data centre the test ran against, and where Cloudflare places the phone. */
+/** Who runs the test: Cloudflare, one of Speedtest.net's (Ookla) nearest servers, or one of LibreSpeed's fastest. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ServerCard(meta: CfMeta?, networkLabel: String) {
+private fun ServerPicker(c: SpeedController) {
+    InfoList(S(R.string.speed_server)) {
+        FlowRow(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SpeedProvider.entries.forEach { p ->
+                AntFilterChip(
+                    when (p) { SpeedProvider.Cloudflare -> "Cloudflare"; SpeedProvider.Ookla -> "Ookla"; SpeedProvider.LibreSpeed -> "LibreSpeed" },
+                    c.provider == p, { c.choose(p) },
+                )
+            }
+        }
+        val list = c.lists[c.provider]
+        when {
+            c.provider == SpeedProvider.Cloudflare ->
+                Text(S(R.string.speed_server_cloudflare), style = rf(13, 18), color = cs.onSurfaceVariant)
+            c.listing == c.provider ->
+                Text(if (c.provider == SpeedProvider.Ookla) S(R.string.speed_server_finding_ookla) else S(R.string.speed_server_finding_libre), style = rf(13, 18), color = cs.onSurfaceVariant)
+            c.listFailed == c.provider || list.isNullOrEmpty() ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(S(R.string.speed_server_list_failed), Modifier.weight(1f), style = rf(13, 18), color = cs.error)
+                    TextAction(S(R.string.retry), { c.choose(c.provider) })
+                }
+            else -> {
+                Text(if (c.provider == SpeedProvider.Ookla) S(R.string.speed_server_ookla_note) else S(R.string.speed_server_libre_note), Modifier.padding(bottom = 6.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
+                list.forEach { sv ->
+                    val picked = sv == c.server
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (picked) AntTheme.accent.container else Color.Transparent)
+                            .clickable { c.server = sv }.padding(horizontal = 10.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(sv.sponsor ?: sv.name, style = rf(14, 20, 600), color = if (picked) AntTheme.accent.onContainer else cs.onSurface, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                            Text(listOfNotNull(sv.name.takeIf { it != sv.sponsor }, sv.country).joinToString(", "), style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        }
+                        sv.pingMs?.let { Text("$it ms", style = rf(12, 16, 600, tnum = true), color = cs.onSurfaceVariant) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Server location: the server the test runs against, and where Cloudflare places the phone. */
+@Composable
+private fun ServerCard(meta: CfMeta?, server: SpeedServer, networkLabel: String) {
     val actions = LocalActions.current
     val context = LocalContext.current
     val countries by produceState<List<Country>>(emptyList()) { value = WorldMap.load(context) }
     InfoList(S(R.string.server_location)) {
-        if (meta?.coloLat != null && meta.coloLon != null) {
-            MiniMap(countries, meta.coloLat to meta.coloLon, meta.lat?.let { la -> meta.lon?.let { la to it } })
-        }
-        InfoRow(S(R.string.server), listOfNotNull(meta?.coloCity, meta?.colo?.let { "($it)" }).joinToString(" ").ifEmpty { "Cloudflare" })
+        val cloudflare = server.provider == SpeedProvider.Cloudflare
+        val at = if (cloudflare) meta?.coloLat?.let { la -> meta.coloLon?.let { la to it } } else server.lat?.let { la -> server.lon?.let { la to it } }
+        if (at != null) MiniMap(countries, at, meta?.lat?.let { la -> meta.lon?.let { la to it } })
+        InfoRow(
+            S(R.string.server),
+            if (cloudflare) listOfNotNull(meta?.coloCity, meta?.colo?.let { "($it)" }).joinToString(" ").ifEmpty { "Cloudflare" }
+            else listOfNotNull(server.label, server.country).joinToString(", "),
+        )
         InfoRow(S(R.string.your_network_4), listOfNotNull(meta?.asOrganization, meta?.asn?.let { "AS$it" }).joinToString(" · ").ifEmpty { networkLabel })
         meta?.clientIp?.let { ip -> InfoRow(S(R.string.your_ip_address), ip) { actions.copy(S(R.string.ip_address), ip) } }
         listOfNotNull(meta?.city, meta?.region, meta?.country).takeIf { it.isNotEmpty() }?.let { InfoRow(S(R.string.your_estimated_location), it.joinToString(", ")) }

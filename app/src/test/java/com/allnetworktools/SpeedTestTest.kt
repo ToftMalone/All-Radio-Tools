@@ -108,6 +108,19 @@ class SpeedTestTest {
         assertEquals(10, s.downBuckets[0].planned)
     }
 
+    /** Ookla's and LibreSpeed's servers have no TURN relay: the packet-loss step is skipped, the rest runs as on Cloudflare. */
+    @Test fun noRelayNoPacketLoss() = runBlocking {
+        val line = FakeLine(downMbps = 100.0, upMbps = 50.0)
+        var last: CfSnapshot? = null
+        CfEngine(line, null).run { last = it }
+        val s = last!!
+        assertTrue(s.finished)
+        assertEquals(null, s.packetLoss)
+        assertEquals(null, s.packetLossLive)
+        assertEquals(null, s.packetLossError)
+        assertEquals(100e6, s.download!!, 1e6)
+    }
+
     /** A fast line ends on 500 MB then 1 GB each way, each over six connections at once; a slower one or a metered network skips them. */
     @Test fun fastLineFinishesOnBigFilesInParallel() = runBlocking {
         val fast = FakeLine(downMbps = 900.0, upMbps = 300.0)

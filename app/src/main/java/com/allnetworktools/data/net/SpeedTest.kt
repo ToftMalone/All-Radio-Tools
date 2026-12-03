@@ -370,7 +370,8 @@ object CfMath {
  */
 class CfEngine(
     private val transport: CfTransport,
-    private val packetLoss: suspend (CfStep.PacketLoss, (CfPacketLoss) -> Unit) -> CfPacketLoss,
+    /** Cloudflare's TURN relay; null on the other servers, which have none: the step is skipped. */
+    private val packetLoss: (suspend (CfStep.PacketLoss, (CfPacketLoss) -> Unit) -> CfPacketLoss)?,
     private val now: () -> Long = System::currentTimeMillis,
     /** The 500 MB and 1 GB final downloads; off on a metered network so a test never eats a data plan. */
     private val bigFiles: Boolean = true,
@@ -412,7 +413,7 @@ class CfEngine(
                         step.final -> if (runFinal(step)) parallel(step, emit)
                         !(if (step.down) downDone else upDone) -> transfer(step, emit)
                     }
-                    is CfStep.PacketLoss -> {
+                    is CfStep.PacketLoss -> if (packetLoss != null) {
                         synchronized(lock) { lossLive = CfPacketLoss(step.packets, 0, 0, emptyList()); lossError = null }
                         emit()
                         try {
@@ -623,8 +624,9 @@ data class CfMeta(
     val coloLon: Double?,
 )
 
-/** HTTP/1.1 over TLS on a kept-alive socket per lane, timed like the browser's resource timing. */
-class CfHttp(private val host: String = CfConfig.HOST) : CfTransport {
+/** HTTP/1.1 over TLS on a kept-alive socket per lane, timed like the browser's resource timing, to any [SpeedServer]. */
+class CfHttp(private val server: SpeedServer = SpeedServer.Cloudflare) : CfTransport {
+    private val host = server.host
     /** The site tags every request of a run with a random measurement id. */
     private val measId = (Math.random() * 1e16).toLong().toString()
 
@@ -651,6 +653,8 @@ class CfHttp(private val host: String = CfConfig.HOST) : CfTransport {
         private var input: InputStream? = null
         private var output: OutputStream? = null
         private val buf = ByteArray(64 * 1024)
+        private var limit = Long.MAX_VALUE
+        private var body = 0L
 
         fun closeSocket() {
             runCatching { socket?.close() }
@@ -658,7 +662,10 @@ class CfHttp(private val host: String = CfConfig.HOST) : CfTransport {
         }
 
         fun exchange(down: Boolean, bytes: Long, during: String?): CfRaw {
-            val path = (if (down) "/__down" else "/__up") + "?measId=$measId&" + (during?.let { "during=$it&" } ?: "") + "bytes=$bytes"
+            if (!down && bytes > server.uploadChunk) return chunked(bytes, during)
+            val path = server.path(down, bytes, measId, during)
+            // A server that sends whole mebibytes (LibreSpeed) is cut off once the bytes asked for have come.
+            limit = if (down && bytes > 0 && server.provider == SpeedProvider.LibreSpeed) bytes else Long.MAX_VALUE
             val reused = socket != null
             val connectMs = if (reused) 0.0 else connect()
             return try {
@@ -675,15 +682,35 @@ class CfHttp(private val host: String = CfConfig.HOST) : CfTransport {
             }
         }
 
+        /**
+         * An upload bigger than the server takes in one body, sent as back-to-back requests on the kept-alive connection:
+         * timed from the first one sent to the last one answered, as one request.
+         */
+        private fun chunked(bytes: Long, during: String?): CfRaw {
+            var left = bytes
+            var ms = 0.0
+            var size = 0L
+            var connectMs = -1.0
+            while (left > 0) {
+                val part = minOf(left, server.uploadChunk)
+                val r = exchange(false, part, during)
+                if (connectMs < 0) connectMs = r.connectMs
+                ms += r.ttfb + r.payloadMs
+                size += r.transferSize
+                left -= part
+            }
+            return CfRaw(ms, 0.0, size, connectMs, null)
+        }
+
         /** Returns the TCP handshake time (the browser's connectStart → secureConnectionStart). */
         private fun connect(): Double {
             val raw = Socket()
             socket = raw
             raw.tcpNoDelay = true
             val t0 = System.nanoTime()
-            raw.connect(InetSocketAddress(host, 443), 10_000)
+            raw.connect(InetSocketAddress(host, server.port), 10_000)
             val tcp = (System.nanoTime() - t0) / 1e6
-            val ssl = (SSLSocketFactory.getDefault() as SSLSocketFactory).createSocket(raw, host, 443, true) as SSLSocket
+            val ssl = (SSLSocketFactory.getDefault() as SSLSocketFactory).createSocket(raw, host, server.port, true) as SSLSocket
             socket = ssl
             ssl.soTimeout = 30_000
             ssl.sslParameters = ssl.sslParameters.apply { endpointIdentificationAlgorithm = "HTTPS" }
@@ -698,11 +725,11 @@ class CfHttp(private val host: String = CfConfig.HOST) : CfTransport {
             val inp = input!!
             val head = buildString {
                 append(if (upload > 0) "POST" else "GET").append(' ').append(path).append(" HTTP/1.1\r\n")
-                append("Host: ").append(host).append("\r\n")
+                append("Host: ").append(host).append(if (server.port != 443) ":${server.port}" else "").append("\r\n")
                 append("User-Agent: ").append(USER_AGENT).append("\r\n")
-                append("Accept: */*\r\n")
-                append("Referer: https://").append(host).append("/\r\n")
-                if (upload > 0) append("Content-Type: text/plain;charset=UTF-8\r\nContent-Length: ").append(upload).append("\r\n")
+                append("Accept: */*\r\nAccept-Encoding: identity\r\nCache-Control: no-cache\r\n")
+                append("Referer: ").append(server.referer).append("\r\n")
+                if (upload > 0) append("Content-Type: ").append(server.uploadType).append("\r\nContent-Length: ").append(upload).append("\r\n")
                 append("Connection: keep-alive\r\n\r\n")
             }.toByteArray()
             val t0 = System.nanoTime()
@@ -718,8 +745,9 @@ class CfHttp(private val host: String = CfConfig.HOST) : CfTransport {
             val first = inp.read()
             if (first < 0) throw IOException("connection closed")
             val tFirst = System.nanoTime()
+            body = 0L
+            var received = 1L
             try {
-                var received = 1L
                 val lines = mutableListOf<String>()
                 val line = StringBuilder().append(first.toChar())
                 while (true) {
@@ -758,6 +786,11 @@ class CfHttp(private val host: String = CfConfig.HOST) : CfTransport {
                 )
             } catch (e: CfHttpException) {
                 throw e
+            } catch (_: Enough) {
+                // The bytes asked for are in: the rest of the server's file is dropped with the connection.
+                val tEnd = System.nanoTime()
+                closeSocket()
+                return CfRaw((tFirst - t0) / 1e6, (tEnd - tFirst) / 1e6, received + body, connectMs, null)
             } catch (e: IOException) {
                 throw Answered(e)
             }
@@ -770,6 +803,8 @@ class CfHttp(private val host: String = CfConfig.HOST) : CfTransport {
                 if (r < 0) throw IOException("connection closed")
                 left -= r
                 live.addAndGet(r.toLong())
+                body += r
+                if (body >= limit) throw Enough()
             }
             return n
         }
@@ -781,6 +816,8 @@ class CfHttp(private val host: String = CfConfig.HOST) : CfTransport {
                 if (r < 0) return total
                 total += r
                 live.addAndGet(r.toLong())
+                body += r
+                if (body >= limit) throw Enough()
             }
         }
 
@@ -815,6 +852,9 @@ class CfHttp(private val host: String = CfConfig.HOST) : CfTransport {
 
     /** A failure after the server started answering: never retried. */
     private class Answered(override val cause: IOException) : IOException(cause)
+
+    /** The bytes asked for have all come in. */
+    private class Enough : IOException()
 
     companion object {
         const val USER_AGENT = "Mozilla/5.0 (Linux; Android) AllRadioTools"

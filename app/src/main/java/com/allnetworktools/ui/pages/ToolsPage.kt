@@ -63,7 +63,6 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
             listOf(
                 ToolEntry(Tool.Speed, S(R.string.speed_test), S(R.string.ping_download_upload)),
                 ToolEntry(Tool.Coverage, S(R.string.coverage_map), S(R.string.the_signal_room_by_room)),
-                ToolEntry(Tool.Report, S(R.string.rp_tool_wifi), S(R.string.rp_entry_wifi)),
                 ToolEntry(Tool.WifiRtt, S(R.string.rtt_title), S(R.string.rtt_subtitle)),
                 ToolEntry(Tool.Lan, S(R.string.lan_devices), S(R.string.host_discovery)),
                 ToolEntry(Tool.WifiDirect, "Wi-Fi Direct", S(R.string.devices_connected_directly)),
@@ -111,7 +110,6 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
                 ToolEntry(Tool.Handover, S(R.string.handover_log), S(R.string.cell_changes_on_the_move_csv)),
                 ToolEntry(Tool.DriveTest, S(R.string.drive_title), S(R.string.drive_subtitle)),
                 ToolEntry(Tool.CellCoverage, S(R.string.cell_coverage_title), S(R.string.cell_coverage_entry)),
-                ToolEntry(Tool.CellReport, S(R.string.rp_tool_mobile), S(R.string.rp_entry_mobile)),
             ),
         ),
         ToolGroup(
