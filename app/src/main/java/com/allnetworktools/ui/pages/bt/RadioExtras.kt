@@ -58,6 +58,10 @@ private class FirstHeard {
     private val at = HashMap<String, Long>()
     fun <T> order(items: List<T>, key: (T) -> String): List<T> {
         val now = System.currentTimeMillis()
+        // Only what is listed now is remembered: tags that change address every few minutes (or a spammer that makes
+        // thousands up) would otherwise fill this map for as long as the tool stays open.
+        val keys = items.mapTo(HashSet()) { key(it) }
+        at.keys.retainAll(keys)
         items.forEach { at.getOrPut(key(it)) { now } }
         return items.sortedWith(compareBy<T>({ at[key(it)] }, { key(it) }))
     }

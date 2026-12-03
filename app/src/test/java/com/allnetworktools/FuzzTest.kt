@@ -152,6 +152,60 @@ class FuzzTest {
         report()
     }
 
+    /** The decoders the first fuzz tests left out (the AMBE fault of issue #26 hid in one of those): bits, bytes, pulses. */
+    @Test fun moreDecoders() {
+        val sdr = "com.allnetworktools.data.sdr"
+        fun bits(n: Int) = IntArray(n) { rnd.nextInt(2) }
+        repeat(60_000) {
+            val b = bytes(if (rnd.nextInt(5) == 0) 300 else 40)
+            val h = { hex(b) }
+            probe("AdsbDecode", h) { if (b.size >= 7) { val m = b.copyOf(14); if (rnd.nextBoolean()) m[0] = (17 shl 3).toByte(); com.allnetworktools.data.sdr.AdsbDecode.decode(m) } }
+            probe("Dmr.readData", h) { com.allnetworktools.data.sdr.Dmr.readData(bits(264)) }
+            probe("Dsc.parse", h) { com.allnetworktools.data.sdr.Dsc.parse(List(rnd.nextInt(40)) { rnd.nextInt(128) }, rnd.nextInt(128), rnd.nextBoolean()); com.allnetworktools.data.sdr.Dsc.decode(rnd.nextInt(1024)) }
+            probe("FleetSync.decode", h) { com.allnetworktools.data.sdr.FleetSync.decode(bits(rnd.nextInt(200))); com.allnetworktools.data.sdr.FleetSync.decode(bits(com.allnetworktools.data.sdr.FleetSync.FS1_BITS)) }
+            probe("Mdc1200.decode", h) { com.allnetworktools.data.sdr.Mdc1200.decode(bits(rnd.nextInt(240))); com.allnetworktools.data.sdr.Mdc1200.decode(bits(112)) }
+            probe("Sarsat.decode", h) { com.allnetworktools.data.sdr.Sarsat.decode(bits(if (rnd.nextBoolean()) 144 else if (rnd.nextBoolean()) 112 else rnd.nextInt(200))) }
+            probe("Sigfox.parse", h) { val x = bits(rnd.nextInt(500)); com.allnetworktools.data.sdr.Sigfox.parse(x, rnd.nextInt(x.size + 1)) }
+            probe("Meteomodem.parse", h) { com.allnetworktools.data.sdr.Meteomodem.parse(b); com.allnetworktools.data.sdr.Meteomodem.parse(b.copyOf(maxOf(b.size, 120))) }
+            probe("LoraPhy", h) {
+                val sf = 7 + rnd.nextInt(6)
+                val bins = List(rnd.nextInt(80)) { rnd.nextInt(1 shl sf) }
+                com.allnetworktools.data.sdr.LoraPhy.readHeader(bins, sf); com.allnetworktools.data.sdr.LoraPhy.decode(bins, sf, rnd.nextBoolean())
+            }
+            probe("Tpms.decodeRow", h) { val row = ByteArray(rnd.nextInt(400)) { rnd.nextInt(2).toByte() }; com.allnetworktools.data.sdr.Tpms.decodeRow(row, 20 + rnd.nextInt(200)) }
+            probe("Tpms.decodeOok", h) { val n = rnd.nextInt(120); com.allnetworktools.data.sdr.Tpms.decodeOok(IntArray(n) { 1 + rnd.nextInt(400) }, IntArray(n) { 1 + rnd.nextInt(400) }, 2_000_000.0) }
+            probe("Ism.decode", h) {
+                val widths = floatArrayOf(100f, 200f, 250f, 300f, 400f, 500f, 600f, 1000f, 1500f, 2000f, 4000f, 9000f)
+                val p = List(rnd.nextInt(160)) { com.allnetworktools.data.sdr.IsmPulse(widths[rnd.nextInt(widths.size)] * (0.9f + rnd.nextFloat() * 0.2f), widths[rnd.nextInt(widths.size)] * (0.9f + rnd.nextFloat() * 0.2f)) }
+                com.allnetworktools.data.sdr.Ism.decode(com.allnetworktools.data.sdr.IsmTrain(rnd.nextBoolean(), p))
+            }
+            probe("GattNames.decode", h) { com.allnetworktools.data.GattNames.decode(java.util.UUID.fromString("0000%04x-0000-1000-8000-00805f9b34fb".format(0x2A00 + rnd.nextInt(0x100))), b) }
+            probe("Censor.parseOoni", h) { runCatching { com.allnetworktools.data.net.Censor.parseOoni(String(b, Charsets.ISO_8859_1)) }.onFailure { if (it !is org.json.JSONException) throw it } }
+        }
+        // Meteor LRPT: frames, packets and the JPEG inside, 20 000 of each.
+        val frames = com.allnetworktools.data.sdr.FrameDecoder()
+        val seg = com.allnetworktools.data.sdr.SegmentDecoder()
+        var packets = ArrayList<com.allnetworktools.data.sdr.LrptPacket>()
+        val asm = listOf(8, 10).map { z -> com.allnetworktools.data.sdr.PacketAssembler(z) { packets += it } }
+        repeat(20_000) {
+            val f = ByteArray(1020).also(rnd::nextBytes)
+            val h = { "LRPT frame ${hex(f.copyOf(16))}…" }
+            probe("Lrpt.FrameDecoder", h) { frames.decode(f) }
+            val data = ByteArray(if (rnd.nextInt(4) == 0) 892 else 892 - rnd.nextInt(4)).also(rnd::nextBytes)
+            // A pointer inside the zone most of the time, so packets are cut out and decoded.
+            if (rnd.nextInt(3) != 0) for (z in listOf(8, 10)) { data[z - 2] = rnd.nextInt(4).toByte() }
+            probe("Lrpt.PacketAssembler", h) { asm.forEach { it.frame(data) } }
+            probe("Lrpt.SegmentDecoder", h) {
+                packets.forEach { seg.decode(it) }
+                seg.decode(com.allnetworktools.data.sdr.LrptPacket(64 + rnd.nextInt(6), rnd.nextInt(16384), bytes(300)))
+            }
+            packets = ArrayList()
+            probe("Rs255.decode", h) { com.allnetworktools.data.sdr.Rs255.decode(ByteArray(255).also(rnd::nextBytes), rnd.nextBoolean()) }
+            probe("LrptJpeg.decodeBlocks", h) { val d = bytes(400); com.allnetworktools.data.sdr.LrptJpeg.decodeBlocks(d, rnd.nextInt(d.size + 1), d.size, 14, com.allnetworktools.data.sdr.LrptJpeg.quantTable(rnd.nextInt(101))) }
+        }
+        report()
+    }
+
     /** An APRS information field is free text: positions, objects, weather, messages, telemetry, Mic-E, compressed. */
     @Test fun aprsText() {
         val starts = "!=/@;)`':>_T<?}{$*,#%&+.-0123456789"
