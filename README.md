@@ -26,21 +26,26 @@ The home screen offers six networks. Each one has its dashboard, its main tool i
 
 ### 📶 Wi-Fi
 
+The Tools page sorts them in four groups: Analysis, Local network, Internet and Security.
+
 | Tool | What it does |
 | --- | --- |
 | Wi-Fi scanner | Nearby networks, channels, congestion, access points of the connected network |
-| Speed test | The [speed.cloudflare.com](https://speed.cloudflare.com) test, step by step: same measurements, same calculations (90th percentile throughput, idle and loaded latency and jitter, packet loss through Cloudflare's TURN relay), network quality score and the same CSV export as the site. On fast lines it ends with 500 MB then 1 GB each way over **six parallel connections**, like Ookla's app, so speeds above 600 Mbit/s are measured (skipped on metered connections) |
 | Coverage map | Walk around and the map draws itself: in **augmented reality** (ARCore, ToF sensor when available) the floor is coloured under your feet like in WiFiman; without ARCore, a step counter and the compass trace your path |
-| LAN devices | Discover the devices on your network |
-| Ping, Traceroute, Port scan, DNS | The network diagnostic classics |
-| Whois | Who owns a domain or an IP address |
+| Wi-Fi distance (RTT) | Distance to the access points that support 802.11mc (FTM), to a metre or two, without connecting |
 | Wi-Fi Direct | Nearby Wi-Fi Direct devices |
 | Wi-Fi Aware | What the phone's Wi-Fi Aware (NAN) supports, and the nearby phones with the tool open, with their distance through Wi-Fi RTT; wave at them to test the link |
+| LAN devices | Discover the devices on your network, or on another private network you type (for example behind a second router) |
+| Port scan | Common TCP ports of a device |
+| Speed test | Like Speedtest.net's app: the fastest of Ookla's nearest servers is picked by itself, then the line runs at full speed for 10 seconds each way over **six parallel connections**. Latency, jitter, latency under load, and a CSV export |
+| Ping, Traceroute, DNS | The network diagnostic classics |
+| Whois | Who owns a domain or an IP address |
+| Censorship test | Like OONI Probe: whether websites, messaging apps, Tor and VPNs are blocked on the current network, and where (DNS, IP address, TLS/SNI, interception); the OONI list of a country can be added. Nothing is sent to OONI |
 | Network audit | Encryption, WPS, PMF, router |
 | Rogue access points | "Evil twins" of the connected network |
 | Man in the middle | ARP spoofing and rogue DHCP |
 
-The Internet tools (speed test, ping, traceroute, port scan, DNS lookup, whois) are **available over Wi-Fi only**: when the phone is not connected to Wi-Fi, they are greyed out and say so.
+The Internet tools (speed test, ping, traceroute, DNS lookup, whois, censorship test) and the port scan are **available over Wi-Fi only**: when the phone is not connected to Wi-Fi, they are greyed out and say so.
 
 ### 🔵 Bluetooth
 
@@ -52,7 +57,10 @@ The Internet tools (speed test, ping, traceroute, port scan, DNS lookup, whois) 
 | Unknown trackers | Trackers that might be following you (AirTag, Find My accessories, AirPods, Google tags, Galaxy SmartTag, Tile, Chipolo, Pebblebee), each with a **drawing faithful to the real object**, sorted by detection time, with "play sound". A **background guard** keeps watching with the app closed and alerts you when a tracker follows you; tags connected to their owner are ignored, as in AirGuard |
 | BLE spam detector | Pairing pop-up floods (Apple AirPods and Nearby Action, the iOS 17 crash frame, Google Fast Pair, Microsoft Swift Pair, Samsung Easy Setup, Lovespouse) told from real accessories: a burst of new addresses, one address walking a list, one radio behind several addresses, or a frame no product sends. Each alert says why, a history keeps them, and the Flipper Zeros in range are listed (body colour, name or address block). Signatures from [Bluetooth-LE-Spam](https://github.com/simondankelmann/Bluetooth-LE-Spam) and [Wall of Flippers](https://github.com/K3YOMI/Wall-of-Flippers); detection ideas by Melvin Olivet |
 | Smart glasses | Camera glasses nearby: Ray-Ban Meta and Oakley Meta (Luxottica 0x0D53), Snap Spectacles (0x03C2, service 0xFE45), Meta glasses or Quest headsets (0x058E, 0x01AB, services 0xFD5F, 0xFEB7, 0xFEB8), HeyCyan-based glasses (Nilox…), Vuzix, and display-only glasses (Even Realities) told apart. Each match shows its evidence, a confidence and a rough distance; an alert distance (close, room, far) and a **background watch** that alerts with the app closed. Identifiers checked against the Bluetooth SIG's assigned numbers; findings of [Nearby Glasses](https://github.com/yjeanrenaud/yj_nearbyglasses), [NoPeek](https://github.com/getnopeek/nopeek-android) and ZuckOff |
+| Skimmer detector | Bluetooth serial modules (HC-05, HC-06, RN-42…) that card skimmers hide in fuel pumps and cash machines, Classic and BLE, with a risk level and why |
 | Beacons | iBeacon, Eddystone, AltBeacon |
+| BLE sensors | Thermometers and weather sensors read without connecting: pvvx and ATC firmware on Xiaomi thermometers, BTHome, Xiaomi MiBeacon (unencrypted), RuuviTag, Govee, SwitchBot, Qingping and Inkbird |
+| Auracast | LE Audio broadcasts nearby (TVs, airports, gyms, conference rooms): name, quality, open or with a password |
 | Earbuds battery | AirPods and Beats: left, right, case |
 
 ### 📱 Mobile network
@@ -62,8 +70,10 @@ The Internet tools (speed test, ping, traceroute, port scan, DNS lookup, whois) 
 | Serving cell | Identifiers and measurements of the connected cell (LTE, NR) |
 | Neighbouring cells | Cells seen by the modem |
 | Handover log | Cell changes while travelling, started by hand, CSV export |
+| Drive test | The serving cell, its technology and signal along a trip, on a map, with KML and CSV export |
+| Mobile coverage map | The 4G and 5G signal room by room, like the Wi-Fi coverage map, and the cells crossed |
 | Cell tower map | Your carrier's towers, from ANFR open data (France) |
-| Speed test, Ping, Traceroute, DNS lookup, Whois | The same tools as in Wi-Fi, **available over mobile data only**: while Wi-Fi is connected, or mobile data is off, they are greyed out and say so |
+| Speed test, Ping, Traceroute, DNS lookup, Whois, Censorship test | The same tools as in Wi-Fi, **available over mobile data only**: while Wi-Fi is connected, or mobile data is off, they are greyed out and say so |
 | Fake cell detector | Watches the network, even with the app closed, for the signs of an IMSI catcher: forced 2G, test network codes, inconsistent area codes, cells without neighbours, unusually strong new cells, no matching ANFR mast nearby |
 
 ### 🛰️ GNSS
@@ -156,7 +166,8 @@ The decoders work with the **radio alone**: neither the phone's Wi-Fi nor its Bl
 ### 📤 Exports
 
 Only when you ask, to the location you choose:
-- **CSV**: speed test, coverage map, aircraft, radiosondes, ships, APRS, ACARS, VDL Mode 2, POCSAG, TPMS, ISM sensors, meters, DSC calls, LoRaWAN / Sigfox, Meshtastic and MeshCore packets, LoRa APRS, 406 MHz beacons, Z-Wave, Zigbee, ANT+, handover log, wardriving (WiGLE format);
+- **CSV**: speed test, coverage maps, drive test, censorship test, aircraft, radiosondes, ships, APRS, ACARS, VDL Mode 2, POCSAG, TPMS, ISM sensors, meters, DSC calls, LoRaWAN / Sigfox, Meshtastic and MeshCore packets, LoRa APRS, 406 MHz beacons, Z-Wave, Zigbee, ANT+, handover log, wardriving (WiGLE format);
+- **KML**: drive test;
 - **RINEX**: GNSS raw measurements;
 - **PNG**: Meteor-M and SSTV images;
 - **Debug log** (Settings, App): a detailed journal of the app, at most 50 MB, to share or save when reporting a bug, or to clear.
@@ -180,7 +191,7 @@ The debug log stays on the phone until you share or save it.
 | Local network (Android 17) | LAN scan, ping, port scan |
 | Install apps | Built-in updates |
 
-No account, no ads, no trackers. Internet is used for updates, the speed test (Cloudflare), satellite elements (CelesTrak) and cell tower data. Augmented reality uses "Google Play Services for AR" if installed; otherwise the step counter takes over.
+No account, no ads, no trackers. Internet is used for updates, the speed test (Speedtest.net servers by Ookla: your IP address is shared with Ookla and the server's operator), the censorship test, satellite elements (CelesTrak) and cell tower data. Augmented reality uses "Google Play Services for AR" if installed; otherwise the step counter takes over.
 
 ---
 
@@ -232,7 +243,7 @@ All Radio Tools is free software released under the [GNU General Public License 
 
 ## 🙏 Thanks
 
-- [@cloudflare/speedtest](https://github.com/cloudflare/speedtest), the open source engine behind speed.cloudflare.com, ported for the speed test.
+- [OONI](https://ooni.org) for the censorship test's method and its per-country test lists.
 - [AirGuard](https://github.com/seemoo-lab/AirGuard) (SEEMOO, TU Darmstadt) for tracker detection and the rules that tell a tag near its owner from one following you.
 - [rs1729/RS](https://github.com/rs1729/RS) for the radiosonde formats.
 - [rtl_433](https://github.com/merbanan/rtl_433) for the tyre pressure and ISM sensor formats.

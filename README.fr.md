@@ -26,21 +26,26 @@ L'écran d'accueil propose six réseaux. Chacun a son tableau de bord, son outil
 
 ### 📶 Wi-Fi
 
+La page Outils les range en quatre groupes : Analyse, Réseau local, Internet et Sécurité.
+
 | Outil | À quoi ça sert |
 | --- | --- |
 | Scanner Wi-Fi | Réseaux alentour, canaux, occupation, points d'accès du réseau connecté |
-| Test de débit | Le test de [speed.cloudflare.com](https://speed.cloudflare.com), étape par étape : mêmes mesures, mêmes calculs (débit au 90ᵉ centile, latence et gigue au repos et sous charge, perte de paquets via le relais TURN de Cloudflare), score de qualité réseau et export CSV identique au site. Sur les lignes rapides, il se termine par 500 Mo puis 1 Go dans chaque sens sur **six connexions en parallèle**, comme l'app Ookla, pour mesurer au-delà de 600 Mbit/s (ignoré sur les connexions limitées) |
 | Carte de couverture | On marche, la carte se dessine : en **réalité augmentée** (ARCore, capteur ToF quand il existe) le sol se colore sous vos pas comme dans WiFiman ; sans ARCore, un podomètre et la boussole tracent le parcours |
-| Appareils du LAN | Découvrir les appareils du réseau |
-| Ping, Traceroute, Scan de ports, DNS | Les classiques du diagnostic réseau |
-| Whois | Propriétaire d'un domaine ou d'une adresse IP |
+| Distance Wi-Fi (RTT) | Distance aux points d'accès compatibles 802.11mc (FTM), au mètre près, sans s'y connecter |
 | Wi-Fi Direct | Appareils Wi-Fi Direct à proximité |
 | Wi-Fi Aware | Ce que gère le Wi-Fi Aware (NAN) du téléphone, et les téléphones à proximité qui ont l'outil ouvert, avec leur distance par Wi-Fi RTT ; un coucou pour tester le lien |
+| Appareils du LAN | Découvrir les appareils de votre réseau, ou d'un autre réseau privé que vous tapez (par exemple derrière un second routeur) |
+| Scan de ports | Ports TCP courants d'un appareil |
+| Test de débit | Comme l'app Speedtest.net : le plus rapide des serveurs Ookla les plus proches est choisi tout seul, puis la ligne tourne à pleine vitesse 10 secondes dans chaque sens sur **six connexions en parallèle**. Latence, gigue, latence sous charge et export CSV |
+| Ping, Traceroute, DNS | Les classiques du diagnostic réseau |
+| Whois | Propriétaire d'un domaine ou d'une adresse IP |
+| Test de censure | Comme OONI Probe : les sites, messageries, Tor et VPN sont-ils bloqués sur le réseau actuel, et où (DNS, adresse IP, TLS/SNI, interception) ; la liste OONI d'un pays peut être ajoutée. Rien n'est envoyé à OONI |
 | Audit du réseau | Chiffrement, WPS, PMF, box |
 | Faux points d'accès | « Evil twin » du réseau connecté |
 | Homme du milieu | ARP spoofing et DHCP pirate |
 
-Les outils Internet (test de débit, ping, traceroute, scan de ports, DNS, whois) sont **disponibles uniquement en Wi-Fi** : quand le téléphone n'est pas connecté au Wi-Fi, ils sont grisés et le disent.
+Les outils Internet (test de débit, ping, traceroute, DNS, whois, test de censure) et le scan de ports sont **disponibles uniquement en Wi-Fi** : quand le téléphone n'est pas connecté au Wi-Fi, ils sont grisés et le disent.
 
 ### 🔵 Bluetooth
 
@@ -51,7 +56,11 @@ Les outils Internet (test de débit, ping, traceroute, scan de ports, DNS, whois
 | Chaud/Froid | Retrouver un appareil au signal |
 | Traqueurs inconnus | Les traqueurs qui pourraient vous suivre (AirTag, accessoires Localiser, AirPods, tags Google, Galaxy SmartTag, Tile, Chipolo, Pebblebee), chacun avec son **dessin fidèle à l'objet**, triés par date de détection, avec « faire sonner ». Une **garde en arrière-plan** continue de surveiller app fermée et vous alerte quand un traqueur vous suit ; les balises connectées à leur propriétaire sont ignorées, comme dans AirGuard |
 | Détecteur de spam BLE | Rafales de pop-ups d'appairage (AirPods et Nearby Action d'Apple, la trame de crash iOS 17, Fast Pair de Google, Swift Pair de Microsoft, Easy Setup de Samsung, Lovespouse) distinguées des vrais accessoires : rafale de nouvelles adresses, une adresse qui fait défiler une liste, une seule radio derrière plusieurs adresses, ou une trame qu'aucun produit n'envoie. Chaque alerte dit pourquoi, un historique les garde, et les Flipper Zero à portée sont listés (couleur de coque, nom ou bloc d'adresses). Signatures issues de [Bluetooth-LE-Spam](https://github.com/simondankelmann/Bluetooth-LE-Spam) et [Wall of Flippers](https://github.com/K3YOMI/Wall-of-Flippers) ; idées de détection de Melvin Olivet |
+| Lunettes connectées | Les lunettes à caméra à proximité : Ray-Ban Meta et Oakley Meta (Luxottica 0x0D53), Snap Spectacles (0x03C2, service 0xFE45), lunettes Meta ou casques Quest (0x058E, 0x01AB, services 0xFD5F, 0xFEB7, 0xFEB8), lunettes à base HeyCyan (Nilox…), Vuzix, et les lunettes à simple affichage (Even Realities) mises à part. Chaque détection montre ses indices, une confiance et une distance approximative ; une distance d'alerte (proche, pièce, loin) et une **veille en arrière-plan** qui alerte app fermée |
+| Détecteur de skimmers | Les modules série Bluetooth (HC-05, HC-06, RN-42…) que les skimmers de cartes cachent dans les pompes à essence et les distributeurs, en Classic et BLE, avec un niveau de risque et pourquoi |
 | Balises | iBeacon, Eddystone, AltBeacon |
+| Capteurs BLE | Thermomètres et capteurs météo lus sans connexion : firmwares pvvx et ATC des thermomètres Xiaomi, BTHome, Xiaomi MiBeacon (non chiffré), RuuviTag, Govee, SwitchBot, Qingping et Inkbird |
+| Auracast | Diffusions LE Audio à proximité (TV, aéroports, salles de sport, salles de réunion) : nom, qualité, ouverte ou avec mot de passe |
 | Batterie des écouteurs | AirPods et Beats : gauche, droite, boîtier |
 
 ### 📱 Réseau mobile
@@ -61,8 +70,10 @@ Les outils Internet (test de débit, ping, traceroute, scan de ports, DNS, whois
 | Cellule de service | Identifiants et mesures de la cellule connectée (LTE, NR) |
 | Cellules voisines | Cellules détectées par le modem |
 | Journal de handover | Changements de cellule en trajet, lancé à la main, export CSV |
+| Drive test | La cellule de service, sa technologie et son signal le long d'un trajet, sur une carte, avec export KML et CSV |
+| Carte de couverture mobile | Le signal 4G et 5G pièce par pièce, comme la carte de couverture Wi-Fi, et les cellules traversées |
 | Carte des antennes | Antennes de votre opérateur, d'après les données ouvertes de l'ANFR |
-| Test de débit, Ping, Traceroute, DNS, Whois | Les mêmes outils qu'en Wi-Fi, **disponibles uniquement avec les données mobiles** : tant que le Wi-Fi est connecté, ou que les données mobiles sont coupées, ils sont grisés et le disent |
+| Test de débit, Ping, Traceroute, DNS, Whois, Test de censure | Les mêmes outils qu'en Wi-Fi, **disponibles uniquement avec les données mobiles** : tant que le Wi-Fi est connecté, ou que les données mobiles sont coupées, ils sont grisés et le disent |
 | Détecteur de fausses antennes | Surveille le réseau, même app fermée, pour repérer les signes d'un IMSI-catcher : 2G forcée, codes de réseau de test, codes de zone incohérents, cellules sans voisines, nouvelles cellules anormalement fortes, aucune antenne ANFR correspondante à proximité |
 
 ### 🛰️ GNSS
@@ -144,7 +155,8 @@ Les décodeurs fonctionnent avec la **radio seule** : ni le Wi-Fi ni le Bluetoot
 ### 📤 Exports
 
 Uniquement quand vous le demandez, à l'emplacement que vous choisissez :
-- **CSV** : test de débit, carte de couverture, avions, ballons-sondes, navires, APRS, ACARS, VDL Mode 2, POCSAG, TPMS, capteurs ISM, compteurs, appels ASN, LoRaWAN / Sigfox, paquets Meshtastic et MeshCore, LoRa APRS, balises 406 MHz, Z-Wave, Zigbee, ANT+, journal de handover, wardriving (format WiGLE) ;
+- **CSV** : test de débit, cartes de couverture, drive test, test de censure, avions, ballons-sondes, navires, APRS, ACARS, VDL Mode 2, POCSAG, TPMS, capteurs ISM, compteurs, appels ASN, LoRaWAN / Sigfox, paquets Meshtastic et MeshCore, LoRa APRS, balises 406 MHz, Z-Wave, Zigbee, ANT+, journal de handover, wardriving (format WiGLE) ;
+- **KML** : drive test ;
 - **RINEX** : mesures brutes GNSS ;
 - **PNG** : images Meteor-M et SSTV ;
 - **Journal de debug** (Réglages, Application) : un journal détaillé de l'app, 50 Mo au plus, à partager ou enregistrer pour signaler un bug, ou à vider.
@@ -168,7 +180,7 @@ Le journal de debug reste sur le téléphone tant que vous ne le partagez ou ne 
 | Réseau local (Android 17) | Scan du LAN, ping, scan de ports |
 | Installer des applications | Mise à jour intégrée |
 
-Aucun compte, aucune publicité, aucun traceur. Internet sert aux mises à jour, au test de débit (Cloudflare), aux éléments de satellites (CelesTrak) et aux données d'antennes. La réalité augmentée utilise « Services Google Play pour la RA » s'il est installé ; sinon le podomètre prend le relais.
+Aucun compte, aucune publicité, aucun traceur. Internet sert aux mises à jour, au test de débit (serveurs Speedtest.net d'Ookla : votre adresse IP est partagée avec Ookla et l'opérateur du serveur), au test de censure, aux éléments de satellites (CelesTrak) et aux données d'antennes. La réalité augmentée utilise « Services Google Play pour la RA » s'il est installé ; sinon le podomètre prend le relais.
 
 ---
 
@@ -214,7 +226,7 @@ All Radio Tools est un logiciel libre publié sous la [licence publique généra
 
 ## 🙏 Remerciements
 
-- [@cloudflare/speedtest](https://github.com/cloudflare/speedtest), le moteur open source de speed.cloudflare.com, porté pour le test de débit.
+- [OONI](https://ooni.org) pour la méthode du test de censure et ses listes de tests par pays.
 - [AirGuard](https://github.com/seemoo-lab/AirGuard) (SEEMOO, TU Darmstadt) pour la détection des traqueurs et les règles qui distinguent une balise près de son propriétaire d'une balise qui vous suit.
 - [rs1729/RS](https://github.com/rs1729/RS) pour les formats de sondes.
 - [rtl_433](https://github.com/merbanan/rtl_433) pour les formats des capteurs de pression des pneus et des capteurs ISM.
