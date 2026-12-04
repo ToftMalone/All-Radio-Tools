@@ -53,9 +53,6 @@ object ServiceProbes {
     val TlsPorts = setOf(443, 4443, 5001, 8443, 9443, 10443)
     private val HttpPorts = Net.HttpPorts + setOf(1400, 1880, 2869, 5357, 7547, 8001, 8123, 49152, 49153, 49154, 49155, 49156, 49157) - TlsPorts
 
-    /** The ports checked on each device: nmap's most common ones, and those of home automation, databases and debugging. */
-    val AuditPorts: List<Int> = (Services.Top100 + listOf(1400, 1880, 1883, 2375, 4443, 5001, 5555, 5901, 5902, 6379, 7547, 8001, 8123, 8883, 9000, 9443, 10443, 11211, 27017)).distinct().sorted()
-
     suspend fun probe(ip: String, port: Int): ServiceResult = runInterruptible(Dispatchers.IO) {
         runCatching { probeBlocking(ip, port) }.getOrElse { ServiceResult(port, Services.name(port)) }
     }

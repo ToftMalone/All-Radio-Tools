@@ -3998,7 +3998,7 @@ Záplava je proud falešných rámců párování, který vyvolá vyskakovací o
     <string name="da_entry">"Otevřené porty, služby a známé zranitelnosti"</string>
     <string name="da_device">"Prověřené zařízení"</string>
     <string name="da_intro_title">"Prověřte zařízení ve své síti"</string>
-    <string name="da_intro_body">"Aplikace najde zařízení v %1$s, na každém zkontroluje asi 120 portů, rozpozná software za otevřenými porty a vyhledá jeho známé zranitelnosti. Zkouší anonymní přihlášení k FTP, Redis, MQTT, Memcached a SNMP, jako by to udělal vetřelec, aniž by cokoli měnila. Prověřujte jen síť, která je vaše nebo kterou smíte testovat."</string>
+    <string name="da_intro_body">"Aplikace najde zařízení v %1$s, na každém zkontroluje všech 65 535 portů, rozpozná software za otevřenými porty a vyhledá jeho známé zranitelnosti. Zkouší anonymní přihlášení k FTP, Redis, MQTT, Memcached a SNMP, jako by to udělal vetřelec, aniž by cokoli měnila. Prověřujte jen síť, která je vaše nebo kterou smíte testovat."</string>
     <string name="da_start">"Spustit audit"</string>
     <string name="da_restart">"Prověřit znovu"</string>
     <string name="da_phase_discover">"Hledání zařízení"</string>

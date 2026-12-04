@@ -3847,7 +3847,7 @@
     <string name="da_entry">"Ports ouverts, services et vulnérabilités connues"</string>
     <string name="da_device">"Appareil audité"</string>
     <string name="da_intro_title">"Auditer les appareils de votre réseau"</string>
-    <string name="da_intro_body">"L\'app trouve les appareils de %1$s, vérifie environ 120 ports sur chacun, reconnaît les logiciels derrière les ports ouverts et cherche leurs vulnérabilités connues. Elle tente les connexions anonymes sur FTP, Redis, MQTT, Memcached et SNMP, comme le ferait un intrus, sans rien modifier. N\'auditez qu\'un réseau qui est le vôtre ou que vous avez le droit de tester."</string>
+    <string name="da_intro_body">"L\'app trouve les appareils de %1$s, vérifie les 65 535 ports de chacun, reconnaît les logiciels derrière les ports ouverts et cherche leurs vulnérabilités connues. Elle tente les connexions anonymes sur FTP, Redis, MQTT, Memcached et SNMP, comme le ferait un intrus, sans rien modifier. N\'auditez qu\'un réseau qui est le vôtre ou que vous avez le droit de tester."</string>
     <string name="da_start">"Lancer l\'audit"</string>
     <string name="da_restart">"Relancer l\'audit"</string>
     <string name="da_phase_discover">"Recherche des appareils"</string>

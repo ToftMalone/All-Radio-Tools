@@ -101,6 +101,8 @@ class DeviceAuditController(private val scope: CoroutineScope, private val scann
     /** The NVD's answer per product and version ([com.allnetworktools.data.net.Product.key]). */
     val vulns = mutableStateMapOf<String, ProductVulns>()
     private var job: Job? = null
+    /** Per device being checked, the share of its ports done. */
+    val portProgress = mutableStateMapOf<String, Float>()
 
     val running: Boolean get() = phase == Phase.Discover || phase == Phase.Probe || phase == Phase.Cves
 
@@ -114,8 +116,8 @@ class DeviceAuditController(private val scope: CoroutineScope, private val scann
         }
         val prefix = conn.prefix ?: 24
         val hosts = subnetHosts(ip, prefix)
-        subnet = "${hosts.first().substringBeforeLast('.')}.0/${prefix.coerceIn(24, 30)}"
-        reports.clear(); vulns.clear()
+        subnet = com.allnetworktools.data.net.subnetLabel(ip, prefix)
+        reports.clear(); vulns.clear(); portProgress.clear()
         scanned = 0; total = hosts.size; cvesDone = 0; cvesTotal = 0; nvdFailed = false
         phase = Phase.Discover
         val t0 = System.currentTimeMillis()
@@ -138,7 +140,7 @@ class DeviceAuditController(private val scope: CoroutineScope, private val scann
                 found.map { d ->
                     async {
                         gate.withPermit {
-                            val r = DeviceAuditor.audit(d, replies, forwards)
+                            val r = DeviceAuditor.audit(d, replies, forwards) { f -> scope.launch { portProgress[d.ip] = f } }
                             val i = reports.indexOfFirst { it.ip == d.ip }
                             if (i >= 0) reports[i] = r else reports.add(r)
                         }
@@ -226,7 +228,9 @@ fun DeviceAuditTool(c: DeviceAuditController, conn: WifiConnection?, onDevice: (
                         DeviceAuditController.Phase.Probe -> c.reports.count { it.done }.let { Triple(it, c.reports.size, S(R.string.da_phase_probe)) }
                         else -> Triple(c.cvesDone, c.cvesTotal, S(R.string.da_phase_cves))
                     }
-                    ProgressBar(done / all.toFloat().coerceAtLeast(1f), Modifier.padding(top = 14.dp), track = cs.surface)
+                    // While ports are checked, the devices half done count for their share.
+                    val partial = if (c.phase == DeviceAuditController.Phase.Probe) c.reports.filter { !it.done }.sumOf { (c.portProgress[it.ip] ?: 0f).toDouble() * 0.9 }.toFloat() else 0f
+                    ProgressBar((done + partial) / all.toFloat().coerceAtLeast(1f), Modifier.padding(top = 14.dp), track = cs.surface)
                     Text("$text · $done / $all", Modifier.padding(top = 8.dp), style = mono(12, 16))
                 }
                 androidx.compose.foundation.layout.FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -295,7 +299,8 @@ private fun DeviceRow(r: DeviceReport, c: DeviceAuditController, onClick: () -> 
             }
         }
         if (!r.done) {
-            Text(S(R.string.da_checking), style = rf(12, 16, 600), color = AntTheme.net.fair)
+            val pct = c.portProgress[r.ip]?.let { java.text.NumberFormat.getPercentInstance().format(it.coerceIn(0f, 0.99f).toDouble()) }
+            Text(listOfNotNull(S(R.string.da_checking), pct).joinToString(" "), style = rf(12, 16, 600, tnum = true), color = AntTheme.net.fair)
         } else {
             val col = levelColor(risk)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

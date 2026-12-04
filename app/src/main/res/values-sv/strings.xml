@@ -3700,7 +3700,7 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="da_entry">"Öppna portar, tjänster och kända sårbarheter"</string>
     <string name="da_device">"Granskad enhet"</string>
     <string name="da_intro_title">"Granska enheterna på ditt nätverk"</string>
-    <string name="da_intro_body">"Appen hittar enheterna på %1$s, kontrollerar ett 120-tal portar på var och en, känner igen programvaran bakom de öppna och slår upp dess kända sårbarheter. Den provar anonyma inloggningar på FTP, Redis, MQTT, Memcached och SNMP, som en inkräktare skulle, utan att ändra något. Granska bara ett nätverk som är ditt eller som du får testa."</string>
+    <string name="da_intro_body">"Appen hittar enheterna på %1$s, kontrollerar alla 65 535 portar på var och en, känner igen programvaran bakom de öppna och slår upp dess kända sårbarheter. Den provar anonyma inloggningar på FTP, Redis, MQTT, Memcached och SNMP, som en inkräktare skulle, utan att ändra något. Granska bara ett nätverk som är ditt eller som du får testa."</string>
     <string name="da_start">"Starta granskningen"</string>
     <string name="da_restart">"Granska igen"</string>
     <string name="da_phase_discover">"Söker enheter"</string>

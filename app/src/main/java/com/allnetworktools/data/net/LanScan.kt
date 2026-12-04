@@ -9,6 +9,7 @@ import java.net.InetAddress
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.awaitClose
@@ -77,10 +78,21 @@ data class LanDevice(
 
 data class LanProgress(val scanned: Int, val total: Int, val devices: List<LanDevice>, val done: Boolean)
 
-/** Hosts of the /24 (or smaller) subnet around [ip]. */
+/** The prefix actually swept on the Wi-Fi's own network: a bigger one is cut to the /20 around this device (4,094 addresses). */
+fun sweptPrefix(prefix: Int?): Int = (prefix ?: 24).coerceIn(LanTarget.MIN_PREFIX, 30)
+
+/** "192.168.0.0/22": the network swept around [ip]. */
+fun subnetLabel(ip: String, prefix: Int?): String {
+    val p = sweptPrefix(prefix)
+    val parts = ip.split('.').map { it.toInt() }
+    val net = ((parts[0] shl 24) or (parts[1] shl 16) or (parts[2] shl 8) or parts[3]) and (-1 shl (32 - p))
+    return "${(net ushr 24) and 255}.${(net ushr 16) and 255}.${(net ushr 8) and 255}.${net and 255}/$p"
+}
+
+/** Hosts of the subnet around [ip], at most the /20 around it. */
 fun subnetHosts(ip: String, prefix: Int): List<String> {
     val parts = ip.split('.').map { it.toInt() }
-    val p = prefix.coerceIn(24, 30)
+    val p = sweptPrefix(prefix)
     val self = (parts[0] shl 24) or (parts[1] shl 16) or (parts[2] shl 8) or parts[3]
     val mask = (-1 shl (32 - p))
     val net = self and mask
@@ -209,6 +221,16 @@ class LanScanner(private val context: Context) {
             }
         }
         if (keep(selfIp)) found[selfIp] = LanDevice(selfIp, isSelf = true)
+        // UPnP devices (TVs, boxes, consoles, cameras) answer a multicast search even when every port is closed to us.
+        val ssdpJob = launch {
+            runCatching { Ssdp.search(listOf(Ssdp.ALL), 4000) }.getOrNull().orEmpty().map { it.ip }.distinct().forEach { ip ->
+                if (ip in inScope && ip != selfIp && found[ip] == null) {
+                    found[ip] = LanDevice(ip, isGateway = ip == gateway)
+                    trySend(snapshot(false))
+                }
+            }
+        }
+        val netbios = ConcurrentHashMap<String, String>()
         val sem = Semaphore(48)
         coroutineScope {
             hosts.filter { it != selfIp }.map { ip ->
@@ -216,9 +238,9 @@ class LanScanner(private val context: Context) {
                     sem.withPermit {
                         val probe = probeHost(ip)
                         if (probe != null) {
-                            val (ms, ports) = probe
+                            probe.name?.let { netbios[ip] = it }
                             val prev = found[ip] ?: LanDevice(ip, isGateway = ip == gateway)
-                            found[ip] = prev.copy(ms = ms, openPorts = prev.openPorts + ports)
+                            found[ip] = prev.copy(ms = probe.ms, openPorts = prev.openPorts + probe.ports)
                         }
                         synchronized(this@callbackFlow) { scanned++ }
                         trySend(snapshot(false))
@@ -226,12 +248,30 @@ class LanScanner(private val context: Context) {
                 }
             }.awaitAll()
         }
-        // Reverse DNS for everything that answered.
+        // Devices that answer nothing at all (a phone asleep, a computer behind its firewall) still answer the Wi-Fi's
+        // ARP: a connection to an empty address fails with "no route to host" once ARP gives up, one to a silent
+        // device just waits. Only trusted when empty addresses do fail that way here (not behind a VPN, for instance).
+        // Only on the Wi-Fi's own network: a typed one lies behind a router, out of reach of our ARP.
+        val silent = if (typed) emptyList() else hosts.filter { it != selfIp && found[it] == null }
+        if (silent.isNotEmpty()) {
+            // Each wait blocks a thread for up to 5 s: its own pool, so the 64 shared I/O threads do not hold it back.
+            val verdicts = coroutineScope {
+                silent.map { ip -> async(arpIo) { ip to arpPresent(ip) } }.awaitAll()
+            }
+            val unreachable = verdicts.count { !it.second }
+            val present = verdicts.filter { it.second }.map { it.first }
+            if (arpTrusted(verdicts.size, unreachable, present.size)) {
+                present.forEach { ip -> if (found[ip] == null) found[ip] = LanDevice(ip, isGateway = ip == gateway) }
+                trySend(snapshot(false))
+            }
+        }
+        ssdpJob.join()
+        // Reverse DNS for everything that answered, else the name a Windows computer gave over NetBIOS.
         coroutineScope {
             found.values.map { d ->
                 async {
-                    val name = Net.reverse(InetAddress.getByName(d.ip), 1500)
-                    if (name != null && name != d.ip) found[d.ip] = found.getValue(d.ip).copy(hostname = name)
+                    val name = Net.reverse(InetAddress.getByName(d.ip), 1500)?.takeIf { it != d.ip } ?: netbios[d.ip]
+                    if (name != null) found[d.ip] = found.getValue(d.ip).copy(hostname = name)
                 }
             }.awaitAll()
         }
@@ -242,25 +282,109 @@ class LanScanner(private val context: Context) {
         awaitClose { mdnsJob.cancel() }
     }
 
+    /** A quick look: the ports most devices open or refuse at once. The ARP pass then finds those that answer none. */
     private val aliveProbePorts = listOf(80, 443, 22, 445, 139, 62078, 8080, 8008, 7000, 9100)
 
-    /** Returns (latency, open ports) if the host answered anything, else null. */
-    private suspend fun probeHost(ip: String): Pair<Float, Set<Int>>? = withContext(Dispatchers.IO) {
-        val addr = InetAddress.getByName(ip)
-        val t0 = System.nanoTime()
-        val reachable = withTimeoutOrNull(900) { runInterruptible { addr.isReachable(700) } } == true
-        val icmpMs = (System.nanoTime() - t0) / 1e6f
-        val results = coroutineScope { aliveProbePorts.map { p -> async { p to Net.tcp(addr, p, 450) } }.awaitAll() }
-        val open = results.filter { it.second.state == Net.Tcp.Open }.map { it.first }.toSet()
-        val answered = results.filter { it.second.state == Net.Tcp.Open || it.second.state == Net.Tcp.Closed }
-        when {
-            reachable -> icmpMs to open
-            answered.isNotEmpty() -> answered.minOf { it.second.ms } to open
-            else -> null
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val arpIo = Dispatchers.IO.limitedParallelism(128)
+
+    /** False when the address is empty ("no route to host" once ARP gave up), true when something holds it. */
+    private fun arpPresent(ip: String): Boolean = runCatching {
+        java.net.Socket().use { it.connect(java.net.InetSocketAddress(InetAddress.getByName(ip), 80), ARP_WAIT_MS) }
+        true
+    }.getOrElse { e ->
+        when (e) {
+            is java.net.SocketTimeoutException -> true
+            is java.net.NoRouteToHostException -> false
+            is java.net.ConnectException -> e.message?.contains("ECONNREFUSED") == true
+            else -> false
         }
     }
 
-    suspend fun isAlive(ip: String): Float? = probeHost(ip)?.first
+    /** What answered: the latency, the open ports, and its NetBIOS name. */
+    data class HostProbe(val ms: Float, val ports: Set<Int>, val name: String?)
+
+    /** Whatever answers: a ping, a TCP port open or refused, or NetBIOS (which also gives a Windows computer's name). */
+    private suspend fun probeHost(ip: String): HostProbe? = withContext(Dispatchers.IO) {
+        val addr = InetAddress.getByName(ip)
+        coroutineScope {
+            val nb = async { runInterruptible { netbios(addr) } }
+            val t0 = System.nanoTime()
+            val reachable = withTimeoutOrNull(900) { runInterruptible { addr.isReachable(700) } } == true
+            val icmpMs = (System.nanoTime() - t0) / 1e6f
+            val results = aliveProbePorts.map { p -> async { p to Net.tcp(addr, p, 450) } }.awaitAll()
+            val open = results.filter { it.second.state == Net.Tcp.Open }.map { it.first }.toSet()
+            val answered = results.filter { it.second.state == Net.Tcp.Open || it.second.state == Net.Tcp.Closed }
+            val (nbMs, nbName) = nb.await()
+            when {
+                reachable -> HostProbe(icmpMs, open, nbName)
+                answered.isNotEmpty() -> HostProbe(answered.minOf { it.second.ms }, open, nbName)
+                nbMs != null -> HostProbe(nbMs, open, nbName)
+                else -> null
+            }
+        }
+    }
+
+    suspend fun isAlive(ip: String): Float? = probeHost(ip)?.ms
+
+    /**
+     * A NetBIOS node status query: a name back, or a refusal of the port, both mean someone is there. Returns the time
+     * it took (null when nothing answered) and the name.
+     */
+    private fun netbios(addr: InetAddress): Pair<Float?, String?> {
+        val t0 = System.nanoTime()
+        fun ms() = (System.nanoTime() - t0) / 1e6f
+        return runCatching { netbiosQuery(addr, ::ms) }.getOrElse { e -> (if (e is java.net.PortUnreachableException) ms() else null) to null }
+    }
+
+    private fun netbiosQuery(addr: InetAddress, ms: () -> Float): Pair<Float?, String?> =
+        java.net.DatagramSocket().use { s ->
+            s.soTimeout = 700
+            s.connect(addr, 137)
+            s.send(java.net.DatagramPacket(NbStat, NbStat.size))
+            val buf = ByteArray(1024)
+            val p = java.net.DatagramPacket(buf, buf.size)
+            try {
+                s.receive(p)
+                ms() to nbName(buf.copyOf(p.length))
+            } catch (_: java.net.PortUnreachableException) {
+                ms() to null
+            } catch (_: java.net.SocketTimeoutException) {
+                null to null
+            }
+        }
+
+    companion object {
+        /** Long enough for ARP to give up on an empty address (3 tries a second apart), short of a TCP retry's end. */
+        const val ARP_WAIT_MS = 5000
+
+        /**
+         * Whether the ARP pass can be believed: empty addresses must have failed as such. On a network where nothing
+         * reports "no route to host" (a VPN, a stack that only times out), every address would look taken.
+         */
+        fun arpTrusted(tried: Int, unreachable: Int, present: Int): Boolean =
+            present == 0 || (unreachable > 0 && (tried < 8 || present <= tried / 2))
+
+        /** NetBIOS node status request for "*". */
+        val NbStat: ByteArray = byteArrayOf(0x41, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x20) +
+            ("CK" + "A".repeat(30)).toByteArray(Charsets.US_ASCII) + byteArrayOf(0x00, 0x00, 0x21, 0x00, 0x01)
+
+        /** The computer's own name (a unique name of type 0x00) in a node status answer. */
+        fun nbName(r: ByteArray): String? {
+            if (r.size < 57) return null
+            val count = r[56].toInt() and 0xFF
+            for (i in 0 until count) {
+                val at = 57 + i * 18
+                if (at + 18 > r.size) break
+                val suffix = r[at + 15].toInt() and 0xFF
+                val group = (r[at + 16].toInt() and 0x80) != 0
+                if (suffix == 0 && !group) {
+                    return String(r, at, 15, Charsets.US_ASCII).trim().filter { it.code in 33..126 }.ifEmpty { null }
+                }
+            }
+            return null
+        }
+    }
 
     /** Probes [ports] on one device, reading banners of the open ones. */
     suspend fun services(ip: String, ports: List<Int>): List<Pair<Int, String?>> = coroutineScope {

@@ -3552,7 +3552,7 @@ Banjir adalah aliran frame pemasangan palsu yang memunculkan pop-up di setiap po
     <string name="da_entry">"Port terbuka, layanan, dan kerentanan yang diketahui"</string>
     <string name="da_device">"Perangkat yang diaudit"</string>
     <string name="da_intro_title">"Audit perangkat di jaringan Anda"</string>
-    <string name="da_intro_body">"Aplikasi menemukan perangkat di %1$s, memeriksa sekitar 120 port di masing-masing, mengenali perangkat lunak di balik port terbuka, dan mencari kerentanan yang diketahui. Aplikasi mencoba masuk anonim ke FTP, Redis, MQTT, Memcached, dan SNMP, seperti yang dilakukan penyusup, tanpa mengubah apa pun. Audit hanya jaringan milik Anda atau yang boleh Anda uji."</string>
+    <string name="da_intro_body">"Aplikasi menemukan perangkat di %1$s, memeriksa seluruh 65.535 port di masing-masing, mengenali perangkat lunak di balik port terbuka, dan mencari kerentanan yang diketahui. Aplikasi mencoba masuk anonim ke FTP, Redis, MQTT, Memcached, dan SNMP, seperti yang dilakukan penyusup, tanpa mengubah apa pun. Audit hanya jaringan milik Anda atau yang boleh Anda uji."</string>
     <string name="da_start">"Mulai audit"</string>
     <string name="da_restart">"Audit lagi"</string>
     <string name="da_phase_discover">"Mencari perangkat"</string>

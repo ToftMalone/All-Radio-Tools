@@ -3700,7 +3700,7 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="da_entry">"Açık portlar, hizmetler ve bilinen güvenlik açıkları"</string>
     <string name="da_device">"Denetlenen cihaz"</string>
     <string name="da_intro_title">"Ağınızdaki cihazları denetleyin"</string>
-    <string name="da_intro_body">"Uygulama %1$s ağındaki cihazları bulur, her birinde yaklaşık 120 portu kontrol eder, açık olanların arkasındaki yazılımı tanır ve bilinen güvenlik açıklarını arar. Bir saldırganın yapacağı gibi FTP, Redis, MQTT, Memcached ve SNMP\'de anonim giriş dener, hiçbir şeyi değiştirmeden. Yalnızca size ait ya da test etme izniniz olan bir ağı denetleyin."</string>
+    <string name="da_intro_body">"Uygulama %1$s ağındaki cihazları bulur, her birinde 65.535 portun tamamını kontrol eder, açık olanların arkasındaki yazılımı tanır ve bilinen güvenlik açıklarını arar. Bir saldırganın yapacağı gibi FTP, Redis, MQTT, Memcached ve SNMP\'de anonim giriş dener, hiçbir şeyi değiştirmeden. Yalnızca size ait ya da test etme izniniz olan bir ağı denetleyin."</string>
     <string name="da_start">"Denetimi başlat"</string>
     <string name="da_restart">"Yeniden denetle"</string>
     <string name="da_phase_discover">"Cihazlar aranıyor"</string>

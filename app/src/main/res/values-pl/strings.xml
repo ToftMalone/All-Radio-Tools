@@ -3998,7 +3998,7 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
     <string name="da_entry">"Otwarte porty, usługi i znane podatności"</string>
     <string name="da_device">"Sprawdzone urządzenie"</string>
     <string name="da_intro_title">"Sprawdź urządzenia w swojej sieci"</string>
-    <string name="da_intro_body">"Aplikacja znajduje urządzenia w %1$s, sprawdza na każdym około 120 portów, rozpoznaje oprogramowanie za otwartymi portami i wyszukuje jego znane podatności. Próbuje anonimowego logowania do FTP, Redis, MQTT, Memcached i SNMP, jak zrobiłby intruz, niczego nie zmieniając. Sprawdzaj tylko sieć, która jest twoja lub którą wolno ci testować."</string>
+    <string name="da_intro_body">"Aplikacja znajduje urządzenia w %1$s, sprawdza na każdym wszystkie 65 535 portów, rozpoznaje oprogramowanie za otwartymi portami i wyszukuje jego znane podatności. Próbuje anonimowego logowania do FTP, Redis, MQTT, Memcached i SNMP, jak zrobiłby intruz, niczego nie zmieniając. Sprawdzaj tylko sieć, która jest twoja lub którą wolno ci testować."</string>
     <string name="da_start">"Rozpocznij audyt"</string>
     <string name="da_restart">"Sprawdź ponownie"</string>
     <string name="da_phase_discover">"Szukanie urządzeń"</string>

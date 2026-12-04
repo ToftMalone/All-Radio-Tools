@@ -3720,7 +3720,7 @@
     <string name="da_entry">"Open ports, services and known vulnerabilities"</string>
     <string name="da_device">"Audited device"</string>
     <string name="da_intro_title">"Audit the devices on your network"</string>
-    <string name="da_intro_body">"The app finds the devices on %1$s, checks about 120 ports on each, recognises the software behind the open ones and looks up its known vulnerabilities. It tries anonymous logins on FTP, Redis, MQTT, Memcached and SNMP, as an intruder would, without changing anything. Only audit a network that is yours or that you are allowed to test."</string>
+    <string name="da_intro_body">"The app finds the devices on %1$s, checks all 65,535 ports of each, recognises the software behind the open ones and looks up its known vulnerabilities. It tries anonymous logins on FTP, Redis, MQTT, Memcached and SNMP, as an intruder would, without changing anything. Only audit a network that is yours or that you are allowed to test."</string>
     <string name="da_start">"Start the audit"</string>
     <string name="da_restart">"Audit again"</string>
     <string name="da_phase_discover">"Finding devices"</string>

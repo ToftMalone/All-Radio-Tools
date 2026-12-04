@@ -3849,7 +3849,7 @@ Una raffica è un flusso di finte trame di abbinamento che fa apparire un pop-up
     <string name="da_entry">"Porte aperte, servizi e vulnerabilità note"</string>
     <string name="da_device">"Dispositivo verificato"</string>
     <string name="da_intro_title">"Verifica i dispositivi della tua rete"</string>
-    <string name="da_intro_body">"L\'app trova i dispositivi di %1$s, controlla circa 120 porte su ciascuno, riconosce il software dietro quelle aperte e cerca le sue vulnerabilità note. Prova accessi anonimi su FTP, Redis, MQTT, Memcached e SNMP, come farebbe un intruso, senza cambiare nulla. Verifica solo una rete tua o che hai il permesso di testare."</string>
+    <string name="da_intro_body">"L\'app trova i dispositivi di %1$s, controlla tutte le 65.535 porte di ciascuno, riconosce il software dietro quelle aperte e cerca le sue vulnerabilità note. Prova accessi anonimi su FTP, Redis, MQTT, Memcached e SNMP, come farebbe un intruso, senza cambiare nulla. Verifica solo una rete tua o che hai il permesso di testare."</string>
     <string name="da_start">"Avvia l\'audit"</string>
     <string name="da_restart">"Rifai l\'audit"</string>
     <string name="da_phase_discover">"Ricerca dei dispositivi"</string>

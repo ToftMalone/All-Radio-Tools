@@ -65,8 +65,55 @@ class NetLogicTest {
     }
 
     @Test
-    fun widerSubnetsAreCappedToThe24AroundUs() {
-        assertEquals("10.0.37.1", subnetHosts("10.0.37.9", 16).first())
+    fun widerSubnetsAreSweptUpToThe20AroundUs() {
+        val h22 = subnetHosts("192.168.2.42", 22)
+        assertEquals(1022, h22.size)
+        assertEquals("192.168.0.1", h22.first())
+        assertEquals("192.168.3.254", h22.last())
+        assertEquals("192.168.0.0/22", com.allnetworktools.data.net.subnetLabel("192.168.2.42", 22))
+        assertEquals("10.0.32.1", subnetHosts("10.0.37.9", 16).first())
+        assertEquals(4094, subnetHosts("10.0.37.9", 16).size)
+        assertEquals("10.0.32.0/20", com.allnetworktools.data.net.subnetLabel("10.0.37.9", 16))
+        assertEquals("192.168.1.0/24", com.allnetworktools.data.net.subnetLabel("192.168.1.42", null))
+    }
+
+    /** Silent devices found through ARP, only where empty addresses do fail as "no route to host". */
+    @Test
+    fun arpPassIsOnlyTrustedWhenEmptyAddressesFail() {
+        val trusted = { t: Int, u: Int, p: Int -> com.allnetworktools.data.net.LanScanner.arpTrusted(t, u, p) }
+        assertTrue(trusted(240, 236, 4))
+        assertTrue(trusted(240, 240, 0))
+        // Nothing ever reported unreachable (a VPN, a stack that only times out): every address would look taken.
+        assertFalse(trusted(240, 0, 240))
+        assertFalse(trusted(240, 20, 220))
+    }
+
+    /** The full port sweep finds the listening ports among closed ones, on this machine. */
+    @Test
+    fun portSweepFindsListeningPorts() = kotlinx.coroutines.runBlocking {
+        java.net.ServerSocket(0, 50, java.net.InetAddress.getByName("127.0.0.1")).use { a ->
+            java.net.ServerSocket(0, 50, java.net.InetAddress.getByName("127.0.0.1")).use { b ->
+                val lo = minOf(a.localPort, b.localPort) - 300
+                val hi = maxOf(a.localPort, b.localPort) + 300
+                var last = 0f
+                val open = com.allnetworktools.data.net.PortSweep.open("127.0.0.1", lo.coerceAtLeast(1)..hi.coerceAtMost(65535), window = 64, onProgress = { last = it })
+                assertTrue(a.localPort in open && b.localPort in open)
+                assertEquals(1f, last)
+            }
+        }
+    }
+
+    @Test
+    fun netbiosNodeStatus() {
+        val q = com.allnetworktools.data.net.LanScanner.NbStat
+        assertEquals(50, q.size)
+        assertEquals(0x21, q[q.size - 3].toInt())
+        fun entry(name: String, suffix: Int, group: Boolean) =
+            name.padEnd(15).toByteArray(Charsets.US_ASCII) + byteArrayOf(suffix.toByte(), (if (group) 0x84 else 0x04).toByte(), 0x00)
+        val head = ByteArray(56) + byteArrayOf(3)
+        val answer = head + entry("WORKGROUP", 0, true) + entry("PC-SALON", 0x20, false) + entry("PC-SALON", 0, false)
+        assertEquals("PC-SALON", com.allnetworktools.data.net.LanScanner.nbName(answer))
+        assertNull(com.allnetworktools.data.net.LanScanner.nbName(ByteArray(20)))
     }
 
     /** A network typed for the LAN scan (double NAT): address and prefix, private only, a /20 at most. */

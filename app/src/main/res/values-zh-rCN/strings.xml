@@ -3552,7 +3552,7 @@
     <string name="da_entry">"开放端口、服务和已知漏洞"</string>
     <string name="da_device">"已审计设备"</string>
     <string name="da_intro_title">"审计您网络中的设备"</string>
-    <string name="da_intro_body">"应用会找到 %1$s 上的设备,检查每台设备约 120 个端口,识别开放端口背后的软件并查询其已知漏洞。它会像入侵者那样尝试匿名登录 FTP、Redis、MQTT、Memcached 和 SNMP,但不做任何更改。请只审计属于您或您获准测试的网络。"</string>
+    <string name="da_intro_body">"应用会找到 %1$s 上的设备,检查每台设备的全部 65535 个端口,识别开放端口背后的软件并查询其已知漏洞。它会像入侵者那样尝试匿名登录 FTP、Redis、MQTT、Memcached 和 SNMP,但不做任何更改。请只审计属于您或您获准测试的网络。"</string>
     <string name="da_start">"开始审计"</string>
     <string name="da_restart">"再次审计"</string>
     <string name="da_phase_discover">"正在查找设备"</string>

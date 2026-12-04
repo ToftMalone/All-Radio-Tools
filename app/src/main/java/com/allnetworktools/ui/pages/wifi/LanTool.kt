@@ -37,6 +37,7 @@ import com.allnetworktools.data.net.LanCategory
 import com.allnetworktools.data.net.LanDevice
 import com.allnetworktools.data.net.LanScanner
 import com.allnetworktools.data.net.subnetHosts
+import com.allnetworktools.data.net.subnetLabel
 import com.allnetworktools.data.net.LanTarget
 import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.LeadingIcon
@@ -92,7 +93,7 @@ class LanController(private val scope: CoroutineScope, private val scanner: LanS
         val t = target
         val prefix = conn.prefix ?: 24
         val hosts = t?.hosts ?: subnetHosts(ip, prefix)
-        subnet = t?.label ?: "${hosts.first().substringBeforeLast('.')}.0/${prefix.coerceIn(24, 30)}"
+        subnet = t?.label ?: subnetLabel(ip, prefix)
         // The Wi-Fi's gateway is only marked when it lies in the network scanned.
         val gateway = conn.gateway?.takeIf { t == null || t.contains(it) }
         devices.clear(); scanned = 0; total = hosts.size; filter = null
@@ -125,7 +126,7 @@ fun LanTool(c: LanController, conn: WifiConnection?, onDevice: (String) -> Unit)
     LaunchedEffect(c.phase) { if (c.phase == Phase.Results) haptics.confirm() }
     val start = { haptics.confirm(); c.start(conn) }
     if (c.phase != Phase.Running) TopBarAction(Sym.Refresh, start)
-    val wifiSubnet = conn?.ipv4?.let { "${it.substringBeforeLast('.')}.0/${(conn.prefix ?: 24).coerceIn(24, 30)}" }
+    val wifiSubnet = conn?.ipv4?.let { subnetLabel(it, conn.prefix) }
     val subnet = c.target?.label ?: c.subnet.ifEmpty { wifiSubnet ?: "—" }
     var editTarget by remember { mutableStateOf(false) }
     PageColumn {

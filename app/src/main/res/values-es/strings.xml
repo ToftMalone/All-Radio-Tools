@@ -3849,7 +3849,7 @@ Una avalancha es un flujo de tramas de emparejamiento falsas que hace aparecer u
     <string name="da_entry">"Puertos abiertos, servicios y vulnerabilidades conocidas"</string>
     <string name="da_device">"Dispositivo auditado"</string>
     <string name="da_intro_title">"Auditar los dispositivos de su red"</string>
-    <string name="da_intro_body">"La app encuentra los dispositivos de %1$s, comprueba unos 120 puertos en cada uno, reconoce el software detrás de los abiertos y busca sus vulnerabilidades conocidas. Prueba accesos anónimos en FTP, Redis, MQTT, Memcached y SNMP, como haría un intruso, sin cambiar nada. Audite solo una red que sea suya o que tenga permiso para probar."</string>
+    <string name="da_intro_body">"La app encuentra los dispositivos de %1$s, comprueba los 65.535 puertos de cada uno, reconoce el software detrás de los abiertos y busca sus vulnerabilidades conocidas. Prueba accesos anónimos en FTP, Redis, MQTT, Memcached y SNMP, como haría un intruso, sin cambiar nada. Audite solo una red que sea suya o que tenga permiso para probar."</string>
     <string name="da_start">"Iniciar la auditoría"</string>
     <string name="da_restart">"Volver a auditar"</string>
     <string name="da_phase_discover">"Buscando dispositivos"</string>

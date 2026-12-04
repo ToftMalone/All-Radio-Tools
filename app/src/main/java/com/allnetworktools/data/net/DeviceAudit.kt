@@ -2,7 +2,6 @@ package com.allnetworktools.data.net
 
 import com.allnetworktools.data.CheckLevel
 import com.allnetworktools.data.SecCheck
-import java.net.InetAddress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -80,17 +79,11 @@ data class DeviceReport(
     fun cveCount(vulns: Map<String, ProductVulns>): Int = counted(vulns).size
 }
 
-/** Checks the ports of a device, then every open one, its SNMP, its DNS server and its UPnP description. */
+/** Checks all the TCP ports of a device, then every open one, its SNMP, its DNS server and its UPnP description. */
 object DeviceAuditor {
-    private val portGate = Semaphore(64)
-
-    suspend fun openPorts(ip: String, ports: List<Int> = ServiceProbes.AuditPorts): Set<Int> = coroutineScope {
-        val addr = withContext(Dispatchers.IO) { InetAddress.getByName(ip) }
-        ports.map { p -> async { portGate.withPermit { if (Net.tcp(addr, p, 700).state == Net.Tcp.Open) p else null } } }.awaitAll().filterNotNull().toSet()
-    }
-
-    suspend fun audit(device: LanDevice, ssdp: List<SsdpReply>, forwards: List<PortMapping> = emptyList()): DeviceReport = coroutineScope {
-        val ports = openPorts(device.ip) + device.openPorts
+    /** [onPorts]: the share of its 65,535 ports checked so far, 0 to 1. */
+    suspend fun audit(device: LanDevice, ssdp: List<SsdpReply>, forwards: List<PortMapping> = emptyList(), onPorts: (Float) -> Unit = {}): DeviceReport = coroutineScope {
+        val ports = PortSweep.open(device.ip, onProgress = onPorts) + device.openPorts
         val probeGate = Semaphore(6)
         val tcp = ports.sorted().map { p -> async { probeGate.withPermit { ServiceProbes.probe(device.ip, p) } } }
         val snmp = async(Dispatchers.IO) { ServiceProbes.snmp(device.ip) }

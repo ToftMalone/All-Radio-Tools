@@ -3849,7 +3849,7 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
     <string name="da_entry">"Porturi deschise, servicii și vulnerabilități cunoscute"</string>
     <string name="da_device">"Dispozitiv auditat"</string>
     <string name="da_intro_title">"Auditați dispozitivele din rețea"</string>
-    <string name="da_intro_body">"Aplicația găsește dispozitivele din %1$s, verifică circa 120 de porturi pe fiecare, recunoaște software-ul din spatele celor deschise și caută vulnerabilitățile cunoscute ale acestuia. Încearcă autentificări anonime pe FTP, Redis, MQTT, Memcached și SNMP, cum ar face un intrus, fără să schimbe nimic. Auditați doar o rețea care e a dvs. sau pe care aveți voie s-o testați."</string>
+    <string name="da_intro_body">"Aplicația găsește dispozitivele din %1$s, verifică toate cele 65.535 de porturi ale fiecăruia, recunoaște software-ul din spatele celor deschise și caută vulnerabilitățile cunoscute ale acestuia. Încearcă autentificări anonime pe FTP, Redis, MQTT, Memcached și SNMP, cum ar face un intrus, fără să schimbe nimic. Auditați doar o rețea care e a dvs. sau pe care aveți voie s-o testați."</string>
     <string name="da_start">"Pornește auditul"</string>
     <string name="da_restart">"Reia auditul"</string>
     <string name="da_phase_discover">"Căutare dispozitive"</string>

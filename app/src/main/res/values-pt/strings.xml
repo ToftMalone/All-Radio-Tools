@@ -3849,7 +3849,7 @@ Uma enxurrada é um fluxo de quadros de pareamento falsos que faz aparecer um po
     <string name="da_entry">"Portas abertas, serviços e vulnerabilidades conhecidas"</string>
     <string name="da_device">"Dispositivo auditado"</string>
     <string name="da_intro_title">"Auditar os dispositivos da sua rede"</string>
-    <string name="da_intro_body">"O app encontra os dispositivos de %1$s, verifica cerca de 120 portas em cada um, reconhece o software por trás das abertas e procura suas vulnerabilidades conhecidas. Ele tenta logins anônimos em FTP, Redis, MQTT, Memcached e SNMP, como faria um invasor, sem alterar nada. Audite apenas uma rede que seja sua ou que você tenha permissão para testar."</string>
+    <string name="da_intro_body">"O app encontra os dispositivos de %1$s, verifica as 65.535 portas de cada um, reconhece o software por trás das abertas e procura suas vulnerabilidades conhecidas. Ele tenta logins anônimos em FTP, Redis, MQTT, Memcached e SNMP, como faria um invasor, sem alterar nada. Audite apenas uma rede que seja sua ou que você tenha permissão para testar."</string>
     <string name="da_start">"Iniciar a auditoria"</string>
     <string name="da_restart">"Auditar de novo"</string>
     <string name="da_phase_discover">"Procurando dispositivos"</string>

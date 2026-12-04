@@ -3552,7 +3552,7 @@
     <string name="da_entry">"열린 포트, 서비스, 알려진 취약점"</string>
     <string name="da_device">"점검한 기기"</string>
     <string name="da_intro_title">"네트워크의 기기 점검"</string>
-    <string name="da_intro_body">"앱이 %1$s의 기기를 찾아 각 기기에서 약 120개 포트를 확인하고, 열린 포트 뒤의 소프트웨어를 식별해 알려진 취약점을 조회합니다. FTP, Redis, MQTT, Memcached, SNMP에는 침입자처럼 익명 로그인을 시도하지만 아무것도 바꾸지 않습니다. 내 네트워크나 테스트가 허락된 네트워크만 점검하세요."</string>
+    <string name="da_intro_body">"앱이 %1$s의 기기를 찾아 각 기기의 포트 65,535개를 모두 확인하고, 열린 포트 뒤의 소프트웨어를 식별해 알려진 취약점을 조회합니다. FTP, Redis, MQTT, Memcached, SNMP에는 침입자처럼 익명 로그인을 시도하지만 아무것도 바꾸지 않습니다. 내 네트워크나 테스트가 허락된 네트워크만 점검하세요."</string>
     <string name="da_start">"점검 시작"</string>
     <string name="da_restart">"다시 점검"</string>
     <string name="da_phase_discover">"기기 찾는 중"</string>

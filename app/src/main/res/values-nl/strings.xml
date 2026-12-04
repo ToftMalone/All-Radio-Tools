@@ -3700,7 +3700,7 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="da_entry">"Open poorten, diensten en bekende kwetsbaarheden"</string>
     <string name="da_device">"Gecontroleerd apparaat"</string>
     <string name="da_intro_title">"De apparaten op je netwerk controleren"</string>
-    <string name="da_intro_body">"De app vindt de apparaten op %1$s, controleert op elk zo\'n 120 poorten, herkent de software achter de open poorten en zoekt de bekende kwetsbaarheden ervan op. Hij probeert anoniem in te loggen bij FTP, Redis, MQTT, Memcached en SNMP, zoals een indringer zou doen, zonder iets te wijzigen. Controleer alleen een netwerk dat van jou is of dat je mag testen."</string>
+    <string name="da_intro_body">"De app vindt de apparaten op %1$s, controleert op elk alle 65.535 poorten, herkent de software achter de open poorten en zoekt de bekende kwetsbaarheden ervan op. Hij probeert anoniem in te loggen bij FTP, Redis, MQTT, Memcached en SNMP, zoals een indringer zou doen, zonder iets te wijzigen. Controleer alleen een netwerk dat van jou is of dat je mag testen."</string>
     <string name="da_start">"Audit starten"</string>
     <string name="da_restart">"Opnieuw controleren"</string>
     <string name="da_phase_discover">"Apparaten zoeken"</string>

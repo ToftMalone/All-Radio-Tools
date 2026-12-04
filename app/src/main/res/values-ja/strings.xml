@@ -3552,7 +3552,7 @@
     <string name="da_entry">"開いているポート、サービス、既知の脆弱性"</string>
     <string name="da_device">"監査した機器"</string>
     <string name="da_intro_title">"ネットワーク上の機器を監査"</string>
-    <string name="da_intro_body">"%1$s 上の機器を見つけ、それぞれ約 120 のポートを確認し、開いているポートの背後のソフトウェアを特定して既知の脆弱性を調べます。FTP、Redis、MQTT、Memcached、SNMP には侵入者と同じように匿名ログインを試しますが、何も変更しません。自分のネットワーク、またはテストを許可されたネットワークだけを監査してください。"</string>
+    <string name="da_intro_body">"%1$s 上の機器を見つけ、それぞれ 65,535 のポートをすべて確認し、開いているポートの背後のソフトウェアを特定して既知の脆弱性を調べます。FTP、Redis、MQTT、Memcached、SNMP には侵入者と同じように匿名ログインを試しますが、何も変更しません。自分のネットワーク、またはテストを許可されたネットワークだけを監査してください。"</string>
     <string name="da_start">"監査を開始"</string>
     <string name="da_restart">"もう一度監査"</string>
     <string name="da_phase_discover">"機器を探索中"</string>

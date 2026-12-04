@@ -3552,7 +3552,7 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="da_entry">"Cổng mở, dịch vụ và lỗ hổng đã biết"</string>
     <string name="da_device">"Thiết bị đã kiểm tra"</string>
     <string name="da_intro_title">"Kiểm tra thiết bị trong mạng của bạn"</string>
-    <string name="da_intro_body">"Ứng dụng tìm các thiết bị trên %1$s, kiểm tra khoảng 120 cổng trên mỗi thiết bị, nhận diện phần mềm sau các cổng mở và tra cứu lỗ hổng đã biết của chúng. Ứng dụng thử đăng nhập ẩn danh vào FTP, Redis, MQTT, Memcached và SNMP như một kẻ xâm nhập sẽ làm, mà không thay đổi gì. Chỉ kiểm tra mạng của bạn hoặc mạng bạn được phép thử."</string>
+    <string name="da_intro_body">"Ứng dụng tìm các thiết bị trên %1$s, kiểm tra toàn bộ 65.535 cổng trên mỗi thiết bị, nhận diện phần mềm sau các cổng mở và tra cứu lỗ hổng đã biết của chúng. Ứng dụng thử đăng nhập ẩn danh vào FTP, Redis, MQTT, Memcached và SNMP như một kẻ xâm nhập sẽ làm, mà không thay đổi gì. Chỉ kiểm tra mạng của bạn hoặc mạng bạn được phép thử."</string>
     <string name="da_start">"Bắt đầu kiểm tra"</string>
     <string name="da_restart">"Kiểm tra lại"</string>
     <string name="da_phase_discover">"Đang tìm thiết bị"</string>

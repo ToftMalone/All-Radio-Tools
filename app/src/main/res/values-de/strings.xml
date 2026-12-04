@@ -3700,7 +3700,7 @@ Eine Flut ist ein Strom gefälschter Kopplungs-Frames, der auf jedem Telefon in 
     <string name="da_entry">"Offene Ports, Dienste und bekannte Schwachstellen"</string>
     <string name="da_device">"Geprüftes Gerät"</string>
     <string name="da_intro_title">"Die Geräte Ihres Netzes prüfen"</string>
-    <string name="da_intro_body">"Die App findet die Geräte in %1$s, prüft auf jedem rund 120 Ports, erkennt die Software hinter den offenen und sucht deren bekannte Schwachstellen. Sie versucht anonyme Anmeldungen bei FTP, Redis, MQTT, Memcached und SNMP, wie es ein Eindringling täte, ohne etwas zu ändern. Prüfen Sie nur ein Netz, das Ihnen gehört oder das Sie testen dürfen."</string>
+    <string name="da_intro_body">"Die App findet die Geräte in %1$s, prüft auf jedem alle 65.535 Ports, erkennt die Software hinter den offenen und sucht deren bekannte Schwachstellen. Sie versucht anonyme Anmeldungen bei FTP, Redis, MQTT, Memcached und SNMP, wie es ein Eindringling täte, ohne etwas zu ändern. Prüfen Sie nur ein Netz, das Ihnen gehört oder das Sie testen dürfen."</string>
     <string name="da_start">"Audit starten"</string>
     <string name="da_restart">"Erneut prüfen"</string>
     <string name="da_phase_discover">"Geräte suchen"</string>
