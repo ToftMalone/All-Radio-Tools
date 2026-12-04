@@ -3844,4 +3844,19 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="da_oldtls_title">"Oude TLS-versies"</string>
     <string name="da_oldtls_detail">"De dienst accepteert nog %1$s, sinds 2020 door browsers opgegeven."</string>
     <string name="da_oldtls_fix">"Sta alleen TLS 1.2 en 1.3 toe, of werk het apparaat bij."</string>
+    <string name="da_attacks_note">"De audit probeert wat een indringer zou doen en stopt zodra hij het antwoord heeft: de EternalBlue-test op Windows-bestandsdeling, hoogstens 3 fabriekswachtwoorden per dienst (Telnet, FTP, webpagina\'s), de SNMP-community\'s, export-ciphers en heronderhandeling bij TLS. Niets wat gevonden wordt, wordt ooit gebruikt. Een apparaat dat inlogpogingen beperkt, kan een tijdje blokkeren."</string>
+    <string name="da_eternalblue_title">"EternalBlue (MS17-010)"</string>
+    <string name="da_eternalblue_detail">"De bestandsdeling reageert op de test van het lek dat WannaCry en NotPetya gebruikten: iedereen op het netwerk kan deze machine zonder wachtwoord overnemen."</string>
+    <string name="da_eternalblue_fix">"Installeer de Windows-updates (maart 2017 of nieuwer) en zet SMB 1 uit; vervang een systeem dat geen updates meer krijgt."</string>
+    <string name="da_default_login_title">"Fabriekswachtwoord geaccepteerd"</string>
+    <string name="da_default_login_detail">"%1$s accepteert de gebruiker „%2$s” met het wachtwoord „%3$s”: wie de fabriekswachtwoorden kent, kan de controle overnemen."</string>
+    <string name="da_default_login_fix">"Wijzig dit wachtwoord nu in de instellingen van het apparaat, in een lang wachtwoord dat je nergens anders gebruikt."</string>
+    <string name="da_snmp_private_title">"SNMP-community „private”"</string>
+    <string name="da_snmp_private_detail">"Het apparaat antwoordt op de community waarmee je gewoonlijk de instellingen wijzigt: iedereen op het netwerk kan het waarschijnlijk herconfigureren."</string>
+    <string name="da_export_title">"Export-ciphers geaccepteerd (FREAK, Logjam)"</string>
+    <string name="da_export_detail">"De dienst accepteert de verzwakte „export”-ciphers uit de jaren 90: een aanvaller in het midden kan de versleuteling kraken."</string>
+    <string name="da_export_fix">"Verwijder de EXPORT-ciphers uit de instellingen van de dienst, of werk het apparaat bij."</string>
+    <string name="da_reneg_title">"Onveilige TLS-heronderhandeling"</string>
+    <string name="da_reneg_detail">"De dienst beschermt heronderhandeling niet (RFC 5746): een aanvaller in het midden kan gegevens injecteren aan het begin van een verbinding."</string>
+    <string name="da_reneg_fix">"Werk het apparaat of zijn TLS-bibliotheek bij."</string>
 </resources>

@@ -4158,4 +4158,19 @@ Záplava je proud falešných rámců párování, který vyvolá vyskakovací o
     <string name="da_oldtls_title">"Staré verze TLS"</string>
     <string name="da_oldtls_detail">"Služba stále přijímá %1$s, které prohlížeče opustily v roce 2020."</string>
     <string name="da_oldtls_fix">"Povolte jen TLS 1.2 a 1.3, nebo zařízení aktualizujte."</string>
+    <string name="da_attacks_note">"Audit zkouší, co by udělal vetřelec, a skončí, jakmile má odpověď: test EternalBlue na sdílení souborů Windows, nejvýše 3 tovární hesla na službu (Telnet, FTP, webové stránky), komunity SNMP, exportní šifry a nové vyjednání v TLS. Nic nalezeného se nikdy nepoužije. Zařízení, které omezuje pokusy o přihlášení, se může na chvíli zablokovat."</string>
+    <string name="da_eternalblue_title">"EternalBlue (MS17-010)"</string>
+    <string name="da_eternalblue_detail">"Sdílení souborů odpovídá na test chyby, kterou využily WannaCry a NotPetya: kdokoli v síti může tento počítač ovládnout bez hesla."</string>
+    <string name="da_eternalblue_fix">"Nainstalujte aktualizace Windows (březen 2017 nebo novější) a vypněte SMB 1; systém bez aktualizací vyměňte."</string>
+    <string name="da_default_login_title">"Přijato tovární heslo"</string>
+    <string name="da_default_login_detail">"%1$s přijímá uživatele „%2$s“ s heslem „%3$s“: kdokoli, kdo zná tovární hesla, může převzít kontrolu."</string>
+    <string name="da_default_login_fix">"Změňte toto heslo hned v nastavení zařízení na dlouhé, které nepoužíváte nikde jinde."</string>
+    <string name="da_snmp_private_title">"Komunita SNMP „private“"</string>
+    <string name="da_snmp_private_detail">"Zařízení odpovídá komunitě, která obvykle smí měnit nastavení: kdokoli v síti ho nejspíš může překonfigurovat."</string>
+    <string name="da_export_title">"Přijímá exportní šifry (FREAK, Logjam)"</string>
+    <string name="da_export_detail">"Služba přijímá oslabené „exportní“ šifry z 90. let: útočník uprostřed může šifrování prolomit."</string>
+    <string name="da_export_fix">"Odeberte šifry EXPORT z nastavení služby, nebo zařízení aktualizujte."</string>
+    <string name="da_reneg_title">"Nezabezpečené nové vyjednání TLS"</string>
+    <string name="da_reneg_detail">"Služba nechrání nové vyjednání (RFC 5746): útočník uprostřed může vložit data na začátek spojení."</string>
+    <string name="da_reneg_fix">"Aktualizujte zařízení nebo jeho knihovnu TLS."</string>
 </resources>

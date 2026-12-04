@@ -63,7 +63,13 @@ object ServiceProbes {
     private fun probeBlocking(ip: String, port: Int): ServiceResult = when (port) {
         21 -> ftp(ip, port)
         22 -> ssh(ip, port)
-        23 -> ServiceResult(port, "telnet", findings = listOf(SecCheck(CheckLevel.Bad, S(R.string.da_telnet_title), S(R.string.telnet_credentials_sent_in_clear), S(R.string.da_telnet_fix))))
+        23 -> ServiceResult(
+            port, "telnet",
+            findings = listOfNotNull(
+                IntruderChecks.telnet(ip, port)?.let { defaultLogin("Telnet", it) },
+                SecCheck(CheckLevel.Bad, S(R.string.da_telnet_title), S(R.string.telnet_credentials_sent_in_clear), S(R.string.da_telnet_fix)),
+            ),
+        )
         25, 587 -> passive(ip, port).let { b -> ServiceResult(port, Services.name(port), b, listOfNotNull(Fingerprint.smtp(b))) }
         445 -> smb(ip, port)
         554 -> rtsp(ip, port)
@@ -156,6 +162,10 @@ object ServiceProbes {
         return ServiceResult(port, "ssh", b, listOfNotNull(Fingerprint.ssh(b)), findings, system = Fingerprint.sshSystem(b), ssh = algos)
     }
 
+    /** A factory password that worked: the session was closed right away. */
+    private fun defaultLogin(service: String, pair: Pair<String, String>) =
+        SecCheck(CheckLevel.Bad, S(R.string.da_default_login_title), S(R.string.da_default_login_detail, service, pair.first, pair.second.ifEmpty { "—" }), S(R.string.da_default_login_fix))
+
     /** The TLS versions and ciphers of a service that answered over HTTPS, each with its own ClientHello. */
     private fun withTls(ip: String, r: ServiceResult): ServiceResult {
         val t = Handshakes.tls(ip, r.port)
@@ -163,6 +173,8 @@ object ServiceProbes {
             if (t.ssl3) add(SecCheck(CheckLevel.Bad, S(R.string.da_sslv3_title), S(R.string.da_sslv3_detail), S(R.string.da_sslv3_fix)))
             if (t.rc4) add(SecCheck(CheckLevel.Bad, S(R.string.da_rc4_title), S(R.string.da_rc4_detail), S(R.string.da_rc4_fix)))
             if (t.tripleDes) add(SecCheck(CheckLevel.Warn, S(R.string.da_3des_title), S(R.string.da_3des_detail), S(R.string.da_3des_fix)))
+            if (t.rsaExport || t.dheExport) add(SecCheck(CheckLevel.Bad, S(R.string.da_export_title), S(R.string.da_export_detail), S(R.string.da_export_fix)))
+            if (t.insecureReneg) add(SecCheck(CheckLevel.Warn, S(R.string.da_reneg_title), S(R.string.da_reneg_detail), S(R.string.da_reneg_fix)))
             if (t.old.isNotEmpty()) add(SecCheck(CheckLevel.Warn, S(R.string.da_oldtls_title), S(R.string.da_oldtls_detail, t.old.joinToString(", ")), S(R.string.da_oldtls_fix)))
         }
         return r.copy(tls = t, findings = r.findings + findings)
@@ -182,6 +194,7 @@ object ServiceProbes {
             }
             if (r.startsWith("230")) findings.add(0, SecCheck(CheckLevel.Bad, S(R.string.da_ftp_anon_title), S(R.string.da_ftp_anon_detail), S(R.string.da_ftp_anon_fix)))
             runCatching { s.send("QUIT\r\n") }
+            if (!r.startsWith("230")) IntruderChecks.ftp(ip, port)?.let { findings.add(0, defaultLogin("FTP", it)) }
         }
         ServiceResult(port, "ftp", first, listOfNotNull(product), findings)
     }
@@ -189,6 +202,8 @@ object ServiceProbes {
     // ---- web ---------------------------------------------------------------------------------------
 
     /** Only to read a device's own web page: its certificate is never trusted for anything, nor anything sent to it. */
+    internal val trustAllFactory: SSLSocketFactory get() = trustAll
+
     private val trustAll: SSLSocketFactory by lazy {
         val tm = @SuppressLint("CustomX509TrustManager") object : X509TrustManager {
             @SuppressLint("TrustAllX509TrustManager")
@@ -228,8 +243,14 @@ object ServiceProbes {
         val title = Regex("""<title[^>]*>\s*([^<]{1,120}?)\s*</title>""", RegexOption.IGNORE_CASE).find(text)?.groupValues?.get(1)?.let(::unescape)
         val products = (Fingerprint.web(server) + Fingerprint.web(powered)).distinctBy { it.label }
         val status = head.lineSequence().first().substringAfter(' ').take(40)
+        val basic = status.startsWith("401") && h("WWW-Authenticate")?.startsWith("Basic", ignoreCase = true) == true
+        val login = if (basic) IntruderChecks.httpBasic(ip, port, tls) else null
         val banner = listOfNotNull(server, powered, "HTTP $status").joinToString(" · ")
-        return ServiceResult(port, if (tls) "https" else "http", banner, products, title = realm ?: title?.takeIf { it.isNotBlank() } ?: certOrg)
+        return ServiceResult(
+            port, if (tls) "https" else "http", banner, products,
+            findings = listOfNotNull(login?.let { defaultLogin(if (tls) "HTTPS" else "HTTP", it) }),
+            title = realm ?: title?.takeIf { it.isNotBlank() } ?: certOrg,
+        )
     }
 
     /** Reads until the peer closes, [max] bytes, or nothing more comes for a moment. */
@@ -305,6 +326,7 @@ object ServiceProbes {
         val findings = buildList {
             add(SecCheck(CheckLevel.Info, S(R.string.da_smb_title), S(R.string.file_sharing_exposed_on_the_network), S(R.string.da_smb_fix)))
             if (v1) add(0, SecCheck(CheckLevel.Bad, S(R.string.da_smb1_title), S(R.string.da_smb1_detail), S(R.string.da_smb1_fix)))
+            if (v1 && IntruderChecks.ms17010(ip) == true) add(0, SecCheck(CheckLevel.Bad, S(R.string.da_eternalblue_title), S(R.string.da_eternalblue_detail), S(R.string.da_eternalblue_fix)))
         }
         return ServiceResult(port, "smb", if (v1) "SMB 1, 2, 3" else "SMB 2/3", findings = findings)
     }
@@ -394,12 +416,18 @@ object ServiceProbes {
         }
     }.getOrNull()
 
-    /** SNMP v1 GetRequest for sysDescr.0 with the community "public". */
-    val SnmpGetSysDescr: ByteArray = byteArrayOf(
-        0x30, 0x29, 0x02, 0x01, 0x00, 0x04, 0x06) + "public".toByteArray(Charsets.US_ASCII) + byteArrayOf(
-        0xA0.toByte(), 0x1C, 0x02, 0x04, 0x41, 0x52, 0x54, 0x01, 0x02, 0x01, 0x00, 0x02, 0x01, 0x00,
-        0x30, 0x0E, 0x30, 0x0C, 0x06, 0x08, 0x2B, 0x06, 0x01, 0x02, 0x01, 0x01, 0x01, 0x00, 0x05, 0x00,
-    )
+    /** SNMP v1 GetRequest for sysDescr.0 with [community]. */
+    fun snmpGet(community: String): ByteArray {
+        val c = community.toByteArray(Charsets.US_ASCII)
+        val pdu = byteArrayOf(
+            0xA0.toByte(), 0x1C, 0x02, 0x04, 0x41, 0x52, 0x54, 0x01, 0x02, 0x01, 0x00, 0x02, 0x01, 0x00,
+            0x30, 0x0E, 0x30, 0x0C, 0x06, 0x08, 0x2B, 0x06, 0x01, 0x02, 0x01, 0x01, 0x01, 0x00, 0x05, 0x00,
+        )
+        val body = byteArrayOf(0x02, 0x01, 0x00, 0x04, c.size.toByte()) + c + pdu
+        return byteArrayOf(0x30, body.size.toByte()) + body
+    }
+
+    val SnmpGetSysDescr: ByteArray = snmpGet("public")
 
     /** The sysDescr in an SNMP answer, "" when the device answered without one; null when it is not an answer. */
     fun snmpSysDescr(r: ByteArray): String? {
@@ -422,11 +450,17 @@ object ServiceProbes {
 
     /** Whether the device answers SNMP to the community "public", and its description if so. */
     fun snmp(ip: String): ServiceResult? {
-        val r = udp(ip, 161, SnmpGetSysDescr) ?: return null
-        val descr = snmpSysDescr(r) ?: return null
+        val pub = udp(ip, 161, SnmpGetSysDescr)?.let(::snmpSysDescr)
+        // "private" is the community usually allowed to change settings; only read with it, never written.
+        val priv = udp(ip, 161, snmpGet("private"))?.let(::snmpSysDescr)
+        if (pub == null && priv == null) return null
+        val descr = pub ?: priv.orEmpty()
         return ServiceResult(
             161, "snmp", descr.ifEmpty { null },
-            findings = listOf(SecCheck(CheckLevel.Bad, S(R.string.da_snmp_title), S(R.string.da_snmp_detail), S(R.string.da_snmp_fix))),
+            findings = listOfNotNull(
+                if (priv != null) SecCheck(CheckLevel.Bad, S(R.string.da_snmp_private_title), S(R.string.da_snmp_private_detail), S(R.string.da_snmp_fix)) else null,
+                if (pub != null) SecCheck(CheckLevel.Bad, S(R.string.da_snmp_title), S(R.string.da_snmp_detail), S(R.string.da_snmp_fix)) else null,
+            ),
             system = descr.take(120).ifEmpty { null },
         )
     }

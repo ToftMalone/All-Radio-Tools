@@ -3864,4 +3864,19 @@
     <string name="da_oldtls_title">"Old TLS versions"</string>
     <string name="da_oldtls_detail">"The service still accepts %1$s, abandoned by browsers since 2020."</string>
     <string name="da_oldtls_fix">"Allow TLS 1.2 and 1.3 only, or update the device."</string>
+    <string name="da_attacks_note">"The audit tries what an intruder would, and stops as soon as it has the answer: the EternalBlue check on Windows file sharing, 3 factory passwords at most per service (Telnet, FTP, web pages), the SNMP communities, export ciphers and renegotiation on TLS. Nothing found is ever used. A device that limits login attempts may lock for a while."</string>
+    <string name="da_eternalblue_title">"EternalBlue (MS17-010)"</string>
+    <string name="da_eternalblue_detail">"The file sharing answers the check of the flaw WannaCry and NotPetya used: anyone on the network can take over this machine without a password."</string>
+    <string name="da_eternalblue_fix">"Install Windows updates (March 2017 or later) and turn SMB 1 off; replace a system that no longer gets updates."</string>
+    <string name="da_default_login_title">"Factory password accepted"</string>
+    <string name="da_default_login_detail">"%1$s accepts the user “%2$s” with the password “%3$s”: anyone who knows factory passwords can take control."</string>
+    <string name="da_default_login_fix">"Change this password now in the device\'s settings, for a long one used nowhere else."</string>
+    <string name="da_snmp_private_title">"SNMP community “private”"</string>
+    <string name="da_snmp_private_detail">"The device answers the community usually allowed to change its settings: anyone on the network can probably reconfigure it."</string>
+    <string name="da_export_title">"Export ciphers accepted (FREAK, Logjam)"</string>
+    <string name="da_export_detail">"The service accepts the weakened “export” ciphers of the 1990s: an attacker in the middle can break the encryption."</string>
+    <string name="da_export_fix">"Remove the EXPORT ciphers from the service\'s settings, or update the device."</string>
+    <string name="da_reneg_title">"Insecure TLS renegotiation"</string>
+    <string name="da_reneg_detail">"The service does not protect renegotiation (RFC 5746): an attacker in the middle can inject data at the start of a connection."</string>
+    <string name="da_reneg_fix">"Update the device or its TLS library."</string>
 </resources>

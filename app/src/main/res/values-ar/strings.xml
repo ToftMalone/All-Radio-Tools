@@ -4472,4 +4472,19 @@
     <string name="da_oldtls_title">"إصدارات TLS قديمة"</string>
     <string name="da_oldtls_detail">"لا تزال الخدمة تقبل %1$s، الذي تخلّت عنه المتصفحات منذ 2020."</string>
     <string name="da_oldtls_fix">"لا تسمح إلا بـ TLS 1.2 و1.3، أو حدّث الجهاز."</string>
+    <string name="da_attacks_note">"يجرّب التدقيق ما قد يفعله متسلل ويتوقف بمجرد حصوله على الجواب: اختبار EternalBlue على مشاركة ملفات Windows، و3 كلمات مرور مصنع على الأكثر لكل خدمة (Telnet وFTP وصفحات الويب)، ومجتمعات SNMP، وتشفيرات التصدير وإعادة التفاوض في TLS. لا يُستخدم أي شيء يُكتشف أبدًا. قد يُقفل جهاز يحدّ من محاولات الدخول لبعض الوقت."</string>
+    <string name="da_eternalblue_title">"EternalBlue (MS17-010)"</string>
+    <string name="da_eternalblue_detail">"تستجيب مشاركة الملفات لاختبار الثغرة التي استخدمها WannaCry وNotPetya: يمكن لأي شخص على الشبكة السيطرة على هذا الجهاز دون كلمة مرور."</string>
+    <string name="da_eternalblue_fix">"ثبّت تحديثات Windows (مارس 2017 أو أحدث) وعطّل SMB 1؛ واستبدل نظامًا لم يعد يتلقى تحديثات."</string>
+    <string name="da_default_login_title">"كلمة مرور المصنع مقبولة"</string>
+    <string name="da_default_login_detail">"تقبل خدمة %1$s المستخدم «%2$s» بكلمة المرور «%3$s»: يمكن لأي شخص يعرف كلمات مرور المصنع السيطرة عليها."</string>
+    <string name="da_default_login_fix">"غيّر كلمة المرور هذه فورًا في إعدادات الجهاز بكلمة طويلة لا تستخدمها في أي مكان آخر."</string>
+    <string name="da_snmp_private_title">"مجتمع SNMP «private»"</string>
+    <string name="da_snmp_private_detail">"يستجيب الجهاز للمجتمع المسموح له عادةً بتغيير الإعدادات: على الأرجح يمكن لأي شخص على الشبكة إعادة ضبطه."</string>
+    <string name="da_export_title">"تشفيرات التصدير مقبولة (FREAK، Logjam)"</string>
+    <string name="da_export_detail">"تقبل الخدمة تشفيرات «التصدير» المُضعفة من التسعينيات: يمكن لمهاجم في المنتصف كسر التشفير."</string>
+    <string name="da_export_fix">"أزِل تشفيرات EXPORT من إعدادات الخدمة، أو حدّث الجهاز."</string>
+    <string name="da_reneg_title">"إعادة تفاوض TLS غير آمنة"</string>
+    <string name="da_reneg_detail">"لا تحمي الخدمة إعادة التفاوض (RFC 5746): يمكن لمهاجم في المنتصف حقن بيانات في بداية الاتصال."</string>
+    <string name="da_reneg_fix">"حدّث الجهاز أو مكتبة TLS الخاصة به."</string>
 </resources>

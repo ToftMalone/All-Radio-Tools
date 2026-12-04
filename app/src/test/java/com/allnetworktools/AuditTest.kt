@@ -293,4 +293,53 @@ class AuditTest {
         assertEquals(0x0301, com.allnetworktools.data.net.Handshakes.serverHelloVersion(serverHello))
         assertNull(com.allnetworktools.data.net.Handshakes.serverHelloVersion(byteArrayOf(0x15, 3, 1, 0, 2, 2, 40, 0, 0, 0, 0)))
     }
+
+    // ---- what an intruder would try -------------------------------------------------------------------
+
+    @Test fun buildsTheEternalBlueCheck() {
+        val I = com.allnetworktools.data.net.IntruderChecks
+        val h = I.smbHeader(0x25, tid = 0x0800, uid = 0x0801)
+        assertEquals(32, h.size)
+        assertEquals(0x25, h[4].toInt())
+        assertEquals(0x00, h[24].toInt()); assertEquals(0x08, h[25].toInt())
+        assertEquals(0x01, h[28].toInt()); assertEquals(0x08, h[29].toInt())
+        for (msg in listOf(I.negotiate(), I.sessionSetup(), I.treeConnect("192.168.1.20", 2048), I.peekNamedPipe(1, 2048))) {
+            val len = ((msg[1].toInt() and 0xFF) shl 16) or ((msg[2].toInt() and 0xFF) shl 8) or (msg[3].toInt() and 0xFF)
+            assertEquals(msg.size - 4, len)
+            // The byte count matches the bytes after it.
+            val wc = msg[4 + 32].toInt() and 0xFF
+            val at = 4 + 32 + 1 + wc * 2
+            val bc = (msg[at].toInt() and 0xFF) or ((msg[at + 1].toInt() and 0xFF) shl 8)
+            assertEquals(msg.size - at - 2, bc)
+        }
+        assertTrue(String(I.treeConnect("192.168.1.20", 1), Charsets.US_ASCII).contains("\\\\192.168.1.20\\IPC$"))
+        val answer = I.smbHeader(0x25).also { it[5] = 0x05; it[6] = 0x02; it[7] = 0x00; it[8] = 0xC0.toByte() }
+        assertEquals(I.STATUS_INSUFF_SERVER_RESOURCES, I.status(answer))
+    }
+
+    @Test fun asksSnmpWithEitherCommunity() {
+        val pub = ServiceProbes.snmpGet("public")
+        assertEquals(43, pub.size)
+        assertEquals(pub.size - 2, pub[1].toInt())
+        val priv = ServiceProbes.snmpGet("private")
+        assertEquals(44, priv.size)
+        assertEquals(priv.size - 2, priv[1].toInt())
+        assertTrue(String(priv, Charsets.US_ASCII).contains("private"))
+    }
+
+    @Test fun seesTheRenegotiationExtension() {
+        // version, random, empty session id, suite, compression, then the extensions.
+        fun hello(vararg ext: Int): ByteArray {
+            val e = ext.flatMap { listOf((it shr 8).toByte(), it.toByte(), 0, 1, 0) }.toByteArray()
+            return byteArrayOf(3, 3) + ByteArray(32) + byteArrayOf(0, 0xC0.toByte(), 0x2F, 0) + byteArrayOf((e.size shr 8).toByte(), e.size.toByte()) + e
+        }
+        assertTrue(com.allnetworktools.data.net.Handshakes.hasExtension(hello(0x000B, 0xFF01), 0xFF01))
+        assertFalse(com.allnetworktools.data.net.Handshakes.hasExtension(hello(0x000B), 0xFF01))
+        assertFalse(com.allnetworktools.data.net.Handshakes.hasExtension(byteArrayOf(3, 3) + ByteArray(32) + byteArrayOf(0, 0, 0x2F, 0), 0xFF01))
+        val tls = com.allnetworktools.data.net.TlsSupport(false, false, false, false, false, rsaExport = true, insecureReneg = true)
+        val f = com.allnetworktools.data.net.DeviceFacts(tls = tls)
+        assertEquals(com.allnetworktools.data.net.CveVerdict.Confirmed, com.allnetworktools.data.net.Applicability.assess(cve("CVE-2015-0204", "FREAK"), openssh, f).verdict)
+        assertEquals(com.allnetworktools.data.net.CveVerdict.NotApplicable, com.allnetworktools.data.net.Applicability.assess(cve("CVE-2015-4000", "Logjam"), openssh, f).verdict)
+        assertEquals(com.allnetworktools.data.net.CveVerdict.Confirmed, com.allnetworktools.data.net.Applicability.assess(cve("CVE-2009-3555", "renegotiation"), openssh, f).verdict)
+    }
 }

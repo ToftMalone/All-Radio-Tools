@@ -241,6 +241,7 @@ fun DeviceAuditTool(c: DeviceAuditController, conn: WifiConnection?, onDevice: (
             }
             ToolButtons(b, modifier = Modifier.padding(top = 16.dp))
         }
+        if (c.phase == DeviceAuditController.Phase.Idle) Note(S(R.string.da_attacks_note))
         if (c.nvdFailed) Note(S(R.string.da_nvd_failed))
         if (c.reports.isNotEmpty()) {
             val list = c.reports.sortedWith(compareBy<DeviceReport>({ !it.done }, { it.risk(c.vulns).ordinal }, { -it.cveCount(c.vulns) }, { it.device.order }))

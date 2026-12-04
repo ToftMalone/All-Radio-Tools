@@ -4158,4 +4158,19 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
     <string name="da_oldtls_title">"Stare wersje TLS"</string>
     <string name="da_oldtls_detail">"Usługa nadal akceptuje %1$s, porzucone przez przeglądarki w 2020 roku."</string>
     <string name="da_oldtls_fix">"Zezwól tylko na TLS 1.2 i 1.3 albo zaktualizuj urządzenie."</string>
+    <string name="da_attacks_note">"Audyt próbuje tego, co zrobiłby intruz, i przerywa, gdy tylko ma odpowiedź: test EternalBlue na udostępnianiu plików Windows, najwyżej 3 hasła fabryczne na usługę (Telnet, FTP, strony WWW), społeczności SNMP, szyfry eksportowe i renegocjację w TLS. Nic, co zostanie znalezione, nie jest nigdy używane. Urządzenie ograniczające próby logowania może się na chwilę zablokować."</string>
+    <string name="da_eternalblue_title">"EternalBlue (MS17-010)"</string>
+    <string name="da_eternalblue_detail">"Udostępnianie plików odpowiada na test luki wykorzystanej przez WannaCry i NotPetya: każdy w sieci może przejąć tę maszynę bez hasła."</string>
+    <string name="da_eternalblue_fix">"Zainstaluj aktualizacje Windows (z marca 2017 lub nowsze) i wyłącz SMB 1; wymień system, który nie dostaje już aktualizacji."</string>
+    <string name="da_default_login_title">"Zaakceptowano hasło fabryczne"</string>
+    <string name="da_default_login_detail">"%1$s akceptuje użytkownika „%2$s” z hasłem „%3$s”: każdy, kto zna hasła fabryczne, może przejąć kontrolę."</string>
+    <string name="da_default_login_fix">"Zmień to hasło od razu w ustawieniach urządzenia na długie, nieużywane nigdzie indziej."</string>
+    <string name="da_snmp_private_title">"Społeczność SNMP „private”"</string>
+    <string name="da_snmp_private_detail">"Urządzenie odpowiada społeczności, która zwykle może zmieniać ustawienia: każdy w sieci prawdopodobnie może je przekonfigurować."</string>
+    <string name="da_export_title">"Akceptowane szyfry eksportowe (FREAK, Logjam)"</string>
+    <string name="da_export_detail">"Usługa akceptuje osłabione szyfry „eksportowe” z lat 90.: napastnik pośrodku może złamać szyfrowanie."</string>
+    <string name="da_export_fix">"Usuń szyfry EXPORT z ustawień usługi albo zaktualizuj urządzenie."</string>
+    <string name="da_reneg_title">"Niebezpieczna renegocjacja TLS"</string>
+    <string name="da_reneg_detail">"Usługa nie chroni renegocjacji (RFC 5746): napastnik pośrodku może wstrzyknąć dane na początku połączenia."</string>
+    <string name="da_reneg_fix">"Zaktualizuj urządzenie lub jego bibliotekę TLS."</string>
 </resources>

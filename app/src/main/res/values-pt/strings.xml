@@ -4001,4 +4001,19 @@ Uma enxurrada é um fluxo de quadros de pareamento falsos que faz aparecer um po
     <string name="da_oldtls_title">"Versões antigas de TLS"</string>
     <string name="da_oldtls_detail">"O serviço ainda aceita %1$s, abandonado pelos navegadores desde 2020."</string>
     <string name="da_oldtls_fix">"Permita apenas TLS 1.2 e 1.3, ou atualize o dispositivo."</string>
+    <string name="da_attacks_note">"A auditoria tenta o que um invasor faria e para assim que tem a resposta: o teste EternalBlue no compartilhamento de arquivos do Windows, no máximo 3 senhas de fábrica por serviço (Telnet, FTP, páginas web), as comunidades SNMP, as cifras export e a renegociação no TLS. Nada do que é encontrado é usado. Um dispositivo que limita as tentativas de login pode ficar bloqueado por um tempo."</string>
+    <string name="da_eternalblue_title">"EternalBlue (MS17-010)"</string>
+    <string name="da_eternalblue_detail">"O compartilhamento de arquivos responde ao teste da falha usada pelo WannaCry e pelo NotPetya: qualquer pessoa na rede pode assumir esta máquina sem senha."</string>
+    <string name="da_eternalblue_fix">"Instale as atualizações do Windows (março de 2017 ou mais recentes) e desative o SMB 1; substitua um sistema que não recebe mais atualizações."</string>
+    <string name="da_default_login_title">"Senha de fábrica aceita"</string>
+    <string name="da_default_login_detail">"%1$s aceita o usuário «%2$s» com a senha «%3$s»: qualquer pessoa que conheça as senhas de fábrica pode assumir o controle."</string>
+    <string name="da_default_login_fix">"Troque esta senha agora nas configurações do dispositivo, por uma longa que não use em nenhum outro lugar."</string>
+    <string name="da_snmp_private_title">"Comunidade SNMP «private»"</string>
+    <string name="da_snmp_private_detail">"O dispositivo responde à comunidade que costuma permitir mudar suas configurações: qualquer pessoa na rede provavelmente pode reconfigurá-lo."</string>
+    <string name="da_export_title">"Cifras export aceitas (FREAK, Logjam)"</string>
+    <string name="da_export_detail">"O serviço aceita as cifras «export» enfraquecidas dos anos 90: um atacante intermediário pode quebrar a criptografia."</string>
+    <string name="da_export_fix">"Remova as cifras EXPORT das configurações do serviço, ou atualize o dispositivo."</string>
+    <string name="da_reneg_title">"Renegociação TLS insegura"</string>
+    <string name="da_reneg_detail">"O serviço não protege a renegociação (RFC 5746): um atacante intermediário pode injetar dados no início de uma conexão."</string>
+    <string name="da_reneg_fix">"Atualize o dispositivo ou sua biblioteca TLS."</string>
 </resources>

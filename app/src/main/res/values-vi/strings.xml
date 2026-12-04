@@ -3688,4 +3688,19 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="da_oldtls_title">"Phiên bản TLS cũ"</string>
     <string name="da_oldtls_detail">"Dịch vụ vẫn chấp nhận %1$s, đã bị các trình duyệt bỏ từ năm 2020."</string>
     <string name="da_oldtls_fix">"Chỉ cho phép TLS 1.2 và 1.3, hoặc cập nhật thiết bị."</string>
+    <string name="da_attacks_note">"Bài kiểm tra thử những gì kẻ xâm nhập sẽ làm và dừng ngay khi có câu trả lời: kiểm tra EternalBlue trên chia sẻ tệp Windows, tối đa 3 mật khẩu mặc định cho mỗi dịch vụ (Telnet, FTP, trang web), các cộng đồng SNMP, bộ mã xuất khẩu và đàm phán lại trên TLS. Không bao giờ dùng những gì tìm thấy. Thiết bị giới hạn số lần đăng nhập có thể bị khóa một lúc."</string>
+    <string name="da_eternalblue_title">"EternalBlue (MS17-010)"</string>
+    <string name="da_eternalblue_detail">"Chia sẻ tệp phản hồi phép thử lỗ hổng mà WannaCry và NotPetya đã dùng: bất kỳ ai trong mạng cũng có thể chiếm máy này mà không cần mật khẩu."</string>
+    <string name="da_eternalblue_fix">"Cài các bản cập nhật Windows (tháng 3/2017 trở về sau) và tắt SMB 1; thay hệ thống không còn được cập nhật."</string>
+    <string name="da_default_login_title">"Chấp nhận mật khẩu mặc định"</string>
+    <string name="da_default_login_detail">"%1$s chấp nhận người dùng \"%2$s\" với mật khẩu \"%3$s\": ai biết mật khẩu mặc định đều có thể chiếm quyền điều khiển."</string>
+    <string name="da_default_login_fix">"Đổi ngay mật khẩu này trong cài đặt thiết bị, sang một mật khẩu dài không dùng ở đâu khác."</string>
+    <string name="da_snmp_private_title">"Cộng đồng SNMP \"private\""</string>
+    <string name="da_snmp_private_detail">"Thiết bị trả lời cộng đồng thường được phép đổi cài đặt: bất kỳ ai trong mạng có lẽ đều cấu hình lại được nó."</string>
+    <string name="da_export_title">"Chấp nhận bộ mã xuất khẩu (FREAK, Logjam)"</string>
+    <string name="da_export_detail">"Dịch vụ chấp nhận các bộ mã \"xuất khẩu\" bị làm yếu từ thập niên 90: kẻ tấn công ở giữa có thể phá mã hóa."</string>
+    <string name="da_export_fix">"Bỏ các bộ mã EXPORT khỏi cài đặt dịch vụ, hoặc cập nhật thiết bị."</string>
+    <string name="da_reneg_title">"Đàm phán lại TLS không an toàn"</string>
+    <string name="da_reneg_detail">"Dịch vụ không bảo vệ đàm phán lại (RFC 5746): kẻ tấn công ở giữa có thể chèn dữ liệu vào đầu kết nối."</string>
+    <string name="da_reneg_fix">"Cập nhật thiết bị hoặc thư viện TLS của nó."</string>
 </resources>

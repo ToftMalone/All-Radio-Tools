@@ -4158,4 +4158,19 @@
     <string name="da_oldtls_title">"Устаревшие версии TLS"</string>
     <string name="da_oldtls_detail">"Служба всё ещё принимает %1$s, от которых браузеры отказались в 2020 году."</string>
     <string name="da_oldtls_fix">"Разрешите только TLS 1.2 и 1.3 или обновите устройство."</string>
+    <string name="da_attacks_note">"Аудит пробует то, что сделал бы злоумышленник, и останавливается, как только получает ответ: проверка EternalBlue на общем доступе к файлам Windows, не более 3 заводских паролей на службу (Telnet, FTP, веб-страницы), сообщества SNMP, экспортные шифры и повторное согласование в TLS. Найденное никогда не используется. Устройство, ограничивающее попытки входа, может ненадолго заблокироваться."</string>
+    <string name="da_eternalblue_title">"EternalBlue (MS17-010)"</string>
+    <string name="da_eternalblue_detail">"Общий доступ к файлам отвечает на проверку уязвимости, которую использовали WannaCry и NotPetya: любой в сети может захватить эту машину без пароля."</string>
+    <string name="da_eternalblue_fix">"Установите обновления Windows (март 2017 года или новее) и отключите SMB 1; замените систему, которая больше не получает обновлений."</string>
+    <string name="da_default_login_title">"Принят заводской пароль"</string>
+    <string name="da_default_login_detail">"%1$s принимает пользователя «%2$s» с паролем «%3$s»: любой, кто знает заводские пароли, может получить управление."</string>
+    <string name="da_default_login_fix">"Сразу смените этот пароль в настройках устройства на длинный, нигде больше не используемый."</string>
+    <string name="da_snmp_private_title">"Сообщество SNMP «private»"</string>
+    <string name="da_snmp_private_detail">"Устройство отвечает на сообщество, которому обычно разрешено менять настройки: любой в сети, вероятно, может его перенастроить."</string>
+    <string name="da_export_title">"Принимаются экспортные шифры (FREAK, Logjam)"</string>
+    <string name="da_export_detail">"Служба принимает ослабленные «экспортные» шифры 1990-х: злоумышленник посередине может взломать шифрование."</string>
+    <string name="da_export_fix">"Уберите шифры EXPORT из настроек службы или обновите устройство."</string>
+    <string name="da_reneg_title">"Небезопасное повторное согласование TLS"</string>
+    <string name="da_reneg_detail">"Служба не защищает повторное согласование (RFC 5746): злоумышленник посередине может внедрить данные в начало соединения."</string>
+    <string name="da_reneg_fix">"Обновите устройство или его библиотеку TLS."</string>
 </resources>

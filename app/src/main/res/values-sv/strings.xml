@@ -3844,4 +3844,19 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="da_oldtls_title">"Gamla TLS-versioner"</string>
     <string name="da_oldtls_detail">"Tjänsten accepterar fortfarande %1$s, som webbläsarna övergav 2020."</string>
     <string name="da_oldtls_fix">"Tillåt bara TLS 1.2 och 1.3, eller uppdatera enheten."</string>
+    <string name="da_attacks_note">"Granskningen provar det en inkräktare skulle göra och slutar så fort den har svaret: EternalBlue-testet på Windows fildelning, högst 3 fabrikslösenord per tjänst (Telnet, FTP, webbsidor), SNMP-communities, exportchiffer och omförhandling i TLS. Inget som hittas används någonsin. En enhet som begränsar inloggningsförsök kan låsa sig en stund."</string>
+    <string name="da_eternalblue_title">"EternalBlue (MS17-010)"</string>
+    <string name="da_eternalblue_detail">"Fildelningen svarar på testet av bristen som WannaCry och NotPetya använde: vem som helst på nätverket kan ta över maskinen utan lösenord."</string>
+    <string name="da_eternalblue_fix">"Installera Windows-uppdateringarna (mars 2017 eller senare) och stäng av SMB 1; byt ut ett system som inte längre får uppdateringar."</string>
+    <string name="da_default_login_title">"Fabrikslösenord accepteras"</string>
+    <string name="da_default_login_detail">"%1$s accepterar användaren ”%2$s” med lösenordet ”%3$s”: den som känner till fabrikslösenord kan ta kontrollen."</string>
+    <string name="da_default_login_fix">"Byt lösenordet nu i enhetens inställningar, till ett långt som du inte använder någon annanstans."</string>
+    <string name="da_snmp_private_title">"SNMP-community ”private”"</string>
+    <string name="da_snmp_private_detail">"Enheten svarar på den community som brukar få ändra inställningarna: vem som helst på nätverket kan troligen konfigurera om den."</string>
+    <string name="da_export_title">"Exportchiffer accepteras (FREAK, Logjam)"</string>
+    <string name="da_export_detail">"Tjänsten accepterar de försvagade ”export”-chiffren från 90-talet: en angripare i mitten kan knäcka krypteringen."</string>
+    <string name="da_export_fix">"Ta bort EXPORT-chiffren från tjänstens inställningar, eller uppdatera enheten."</string>
+    <string name="da_reneg_title">"Osäker TLS-omförhandling"</string>
+    <string name="da_reneg_detail">"Tjänsten skyddar inte omförhandling (RFC 5746): en angripare i mitten kan injicera data i början av en anslutning."</string>
+    <string name="da_reneg_fix">"Uppdatera enheten eller dess TLS-bibliotek."</string>
 </resources>

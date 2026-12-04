@@ -3688,4 +3688,19 @@
     <string name="da_oldtls_title">"TLS เวอร์ชันเก่า"</string>
     <string name="da_oldtls_detail">"บริการยังยอมรับ %1$s ซึ่งเบราว์เซอร์เลิกใช้ตั้งแต่ปี 2020"</string>
     <string name="da_oldtls_fix">"อนุญาตเฉพาะ TLS 1.2 และ 1.3 หรืออัปเดตอุปกรณ์"</string>
+    <string name="da_attacks_note">"การตรวจสอบจะลองสิ่งที่ผู้บุกรุกจะทำ และหยุดทันทีที่ได้คำตอบ: การทดสอบ EternalBlue บนการแชร์ไฟล์ Windows รหัสผ่านจากโรงงานไม่เกิน 3 ชุดต่อบริการ (Telnet, FTP, หน้าเว็บ) community ของ SNMP ชุดรหัสส่งออก และการเจรจาใหม่บน TLS สิ่งที่พบจะไม่ถูกนำไปใช้ อุปกรณ์ที่จำกัดจำนวนครั้งในการล็อกอินอาจถูกล็อกชั่วคราว"</string>
+    <string name="da_eternalblue_title">"EternalBlue (MS17-010)"</string>
+    <string name="da_eternalblue_detail">"การแชร์ไฟล์ตอบสนองต่อการทดสอบช่องโหว่ที่ WannaCry และ NotPetya ใช้: ใครก็ได้ในเครือข่ายยึดเครื่องนี้ได้โดยไม่ต้องใช้รหัสผ่าน"</string>
+    <string name="da_eternalblue_fix">"ติดตั้งอัปเดต Windows (มีนาคม 2017 หรือใหม่กว่า) และปิด SMB 1 เปลี่ยนระบบที่ไม่ได้รับอัปเดตแล้ว"</string>
+    <string name="da_default_login_title">"ยอมรับรหัสผ่านจากโรงงาน"</string>
+    <string name="da_default_login_detail">"%1$s ยอมรับผู้ใช้ \"%2$s\" ด้วยรหัสผ่าน \"%3$s\": ใครที่รู้รหัสผ่านจากโรงงานก็ควบคุมได้"</string>
+    <string name="da_default_login_fix">"เปลี่ยนรหัสผ่านนี้ทันทีในการตั้งค่าอุปกรณ์ เป็นรหัสยาวที่ไม่ได้ใช้ที่อื่น"</string>
+    <string name="da_snmp_private_title">"SNMP community \"private\""</string>
+    <string name="da_snmp_private_detail">"อุปกรณ์ตอบ community ที่ปกติได้รับอนุญาตให้เปลี่ยนการตั้งค่า: ใครในเครือข่ายก็อาจตั้งค่าใหม่ได้"</string>
+    <string name="da_export_title">"ยอมรับชุดรหัสส่งออก (FREAK, Logjam)"</string>
+    <string name="da_export_detail">"บริการยอมรับชุดรหัส \"ส่งออก\" ที่อ่อนแอจากยุค 90: ผู้โจมตีตรงกลางเจาะการเข้ารหัสได้"</string>
+    <string name="da_export_fix">"เอาชุดรหัส EXPORT ออกจากการตั้งค่าบริการ หรืออัปเดตอุปกรณ์"</string>
+    <string name="da_reneg_title">"การเจรจา TLS ใหม่ที่ไม่ปลอดภัย"</string>
+    <string name="da_reneg_detail">"บริการไม่ป้องกันการเจรจาใหม่ (RFC 5746): ผู้โจมตีตรงกลางแทรกข้อมูลตอนเริ่มการเชื่อมต่อได้"</string>
+    <string name="da_reneg_fix">"อัปเดตอุปกรณ์หรือไลบรารี TLS ของมัน"</string>
 </resources>

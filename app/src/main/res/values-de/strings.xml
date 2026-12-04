@@ -3844,4 +3844,19 @@ Eine Flut ist ein Strom gefälschter Kopplungs-Frames, der auf jedem Telefon in 
     <string name="da_oldtls_title">"Alte TLS-Versionen"</string>
     <string name="da_oldtls_detail">"Der Dienst akzeptiert noch %1$s, von Browsern seit 2020 aufgegeben."</string>
     <string name="da_oldtls_fix">"Erlauben Sie nur TLS 1.2 und 1.3 oder aktualisieren Sie das Gerät."</string>
+    <string name="da_attacks_note">"Das Audit versucht, was ein Eindringling tun würde, und hört auf, sobald es die Antwort hat: der EternalBlue-Test an der Windows-Dateifreigabe, höchstens 3 Werkspasswörter pro Dienst (Telnet, FTP, Webseiten), die SNMP-Communities, Export-Chiffren und Neuverhandlung bei TLS. Nichts Gefundenes wird je benutzt. Ein Gerät, das Anmeldeversuche begrenzt, kann sich eine Weile sperren."</string>
+    <string name="da_eternalblue_title">"EternalBlue (MS17-010)"</string>
+    <string name="da_eternalblue_detail">"Die Dateifreigabe reagiert auf den Test der Lücke, die WannaCry und NotPetya nutzten: Jeder im Netz kann diesen Rechner ohne Passwort übernehmen."</string>
+    <string name="da_eternalblue_fix">"Installieren Sie die Windows-Updates (März 2017 oder neuer) und schalten Sie SMB 1 ab; ersetzen Sie ein System ohne Updates."</string>
+    <string name="da_default_login_title">"Werkspasswort akzeptiert"</string>
+    <string name="da_default_login_detail">"%1$s akzeptiert den Benutzer „%2$s“ mit dem Passwort „%3$s“: Jeder, der Werkspasswörter kennt, kann die Kontrolle übernehmen."</string>
+    <string name="da_default_login_fix">"Ändern Sie dieses Passwort sofort in den Einstellungen des Geräts, in ein langes, das Sie nirgends sonst verwenden."</string>
+    <string name="da_snmp_private_title">"SNMP-Community „private“"</string>
+    <string name="da_snmp_private_detail">"Das Gerät antwortet auf die Community, mit der man gewöhnlich seine Einstellungen ändert: Jeder im Netz kann es wohl umkonfigurieren."</string>
+    <string name="da_export_title">"Export-Chiffren akzeptiert (FREAK, Logjam)"</string>
+    <string name="da_export_detail">"Der Dienst akzeptiert die geschwächten „Export“-Chiffren der 1990er: Ein Angreifer in der Mitte kann die Verschlüsselung brechen."</string>
+    <string name="da_export_fix">"Entfernen Sie die EXPORT-Chiffren aus den Einstellungen des Dienstes oder aktualisieren Sie das Gerät."</string>
+    <string name="da_reneg_title">"Unsichere TLS-Neuverhandlung"</string>
+    <string name="da_reneg_detail">"Der Dienst schützt die Neuverhandlung nicht (RFC 5746): Ein Angreifer in der Mitte kann Daten am Anfang einer Verbindung einschleusen."</string>
+    <string name="da_reneg_fix">"Aktualisieren Sie das Gerät oder seine TLS-Bibliothek."</string>
 </resources>

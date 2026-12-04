@@ -3688,4 +3688,19 @@
     <string name="da_oldtls_title">"古い TLS バージョン"</string>
     <string name="da_oldtls_detail">"サービスはまだ %1$s を受け入れています。ブラウザーは 2020 年に廃止しました。"</string>
     <string name="da_oldtls_fix">"TLS 1.2 と 1.3 のみを許可するか、機器を更新してください。"</string>
+    <string name="da_attacks_note">"監査は侵入者が試すことを試し、答えが分かった時点で止めます。Windows のファイル共有への EternalBlue テスト、サービスごとに最大 3 つの工場出荷時パスワード(Telnet、FTP、Web ページ)、SNMP コミュニティ、TLS の輸出用暗号と再ネゴシエーションです。見つかったものを使うことは一切ありません。ログイン試行を制限する機器は、しばらくロックされることがあります。"</string>
+    <string name="da_eternalblue_title">"EternalBlue(MS17-010)"</string>
+    <string name="da_eternalblue_detail">"ファイル共有が、WannaCry や NotPetya が使った脆弱性のテストに反応しました。ネットワーク上の誰でもパスワードなしでこのマシンを乗っ取れます。"</string>
+    <string name="da_eternalblue_fix">"Windows の更新(2017 年 3 月以降)を入れ、SMB 1 をオフにしてください。更新が届かなくなったシステムは交換しましょう。"</string>
+    <string name="da_default_login_title">"工場出荷時のパスワードが通りました"</string>
+    <string name="da_default_login_detail">"%1$s がユーザー「%2$s」とパスワード「%3$s」を受け入れました。工場出荷時のパスワードを知る誰もが操作できます。"</string>
+    <string name="da_default_login_fix">"機器の設定ですぐにこのパスワードを、ほかで使っていない長いものに変えてください。"</string>
+    <string name="da_snmp_private_title">"SNMP コミュニティ「private」"</string>
+    <string name="da_snmp_private_detail">"機器は通常設定の変更が許されるコミュニティに応答しました。ネットワーク上の誰でも設定を変えられる可能性が高いです。"</string>
+    <string name="da_export_title">"輸出用暗号を受け入れ(FREAK、Logjam)"</string>
+    <string name="da_export_detail">"サービスは 1990 年代の弱められた「輸出用」暗号を受け入れています。中間者が暗号を破れます。"</string>
+    <string name="da_export_fix">"サービスの設定から EXPORT 暗号を外すか、機器を更新してください。"</string>
+    <string name="da_reneg_title">"安全でない TLS 再ネゴシエーション"</string>
+    <string name="da_reneg_detail">"サービスは再ネゴシエーションを保護していません(RFC 5746)。中間者が接続の冒頭にデータを差し込めます。"</string>
+    <string name="da_reneg_fix">"機器またはその TLS ライブラリを更新してください。"</string>
 </resources>

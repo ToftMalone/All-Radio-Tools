@@ -3999,4 +3999,19 @@
     <string name="da_oldtls_title">"Vieilles versions de TLS"</string>
     <string name="da_oldtls_detail">"Le service accepte encore %1$s, abandonné par les navigateurs depuis 2020."</string>
     <string name="da_oldtls_fix">"N\'autorisez que TLS 1.2 et 1.3, ou mettez l\'appareil à jour."</string>
+    <string name="da_attacks_note">"L\'audit tente ce que ferait un intrus, et s\'arrête dès qu\'il a la réponse : le test EternalBlue sur le partage de fichiers Windows, 3 mots de passe d\'usine au plus par service (Telnet, FTP, pages web), les communautés SNMP, les chiffrements export et la renégociation en TLS. Rien de ce qui est trouvé n\'est jamais utilisé. Un appareil qui limite les tentatives de connexion peut se bloquer un moment."</string>
+    <string name="da_eternalblue_title">"EternalBlue (MS17-010)"</string>
+    <string name="da_eternalblue_detail">"Le partage de fichiers répond au test de la faille utilisée par WannaCry et NotPetya : n\'importe qui sur le réseau peut prendre la main sur cette machine sans mot de passe."</string>
+    <string name="da_eternalblue_fix">"Installez les mises à jour Windows (mars 2017 ou plus récentes) et désactivez SMB 1 ; remplacez un système qui n\'a plus de mises à jour."</string>
+    <string name="da_default_login_title">"Mot de passe d\'usine accepté"</string>
+    <string name="da_default_login_detail">"%1$s accepte l\'utilisateur « %2$s » avec le mot de passe « %3$s » : n\'importe qui connaissant les mots de passe d\'usine peut en prendre le contrôle."</string>
+    <string name="da_default_login_fix">"Changez ce mot de passe tout de suite dans les réglages de l\'appareil, pour un long mot de passe utilisé nulle part ailleurs."</string>
+    <string name="da_snmp_private_title">"Communauté SNMP « private »"</string>
+    <string name="da_snmp_private_detail">"L\'appareil répond à la communauté qui sert d\'habitude à modifier ses réglages : n\'importe qui sur le réseau peut sans doute le reconfigurer."</string>
+    <string name="da_export_title">"Chiffrements export acceptés (FREAK, Logjam)"</string>
+    <string name="da_export_detail">"Le service accepte les chiffrements « export » affaiblis des années 90 : un attaquant au milieu peut casser le chiffrement."</string>
+    <string name="da_export_fix">"Retirez les chiffrements EXPORT des réglages du service, ou mettez l\'appareil à jour."</string>
+    <string name="da_reneg_title">"Renégociation TLS non sécurisée"</string>
+    <string name="da_reneg_detail">"Le service ne protège pas la renégociation (RFC 5746) : un attaquant au milieu peut injecter des données au début d\'une connexion."</string>
+    <string name="da_reneg_fix">"Mettez à jour l\'appareil ou sa bibliothèque TLS."</string>
 </resources>

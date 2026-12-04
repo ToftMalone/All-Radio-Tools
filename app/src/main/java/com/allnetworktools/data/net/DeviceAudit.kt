@@ -38,7 +38,7 @@ data class DeviceReport(
     /** What the handshakes learnt here, to sort the known vulnerabilities of its software. */
     val facts: DeviceFacts get() = DeviceFacts(
         ssh = services.firstNotNullOfOrNull { it.ssh },
-        tls = services.mapNotNull { it.tls }.reduceOrNull { a, b -> TlsSupport(a.ssl3 || b.ssl3, a.tls10 || b.tls10, a.tls11 || b.tls11, a.tripleDes || b.tripleDes, a.rc4 || b.rc4) },
+        tls = services.mapNotNull { it.tls }.reduceOrNull { a, b -> TlsSupport(a.ssl3 || b.ssl3, a.tls10 || b.tls10, a.tls11 || b.tls11, a.tripleDes || b.tripleDes, a.rc4 || b.rc4, a.rsaExport || b.rsaExport, a.dheExport || b.dheExport, a.insecureReneg || b.insecureReneg) },
         distro = system in setOf("Ubuntu", "Debian", "Raspberry Pi OS"),
     )
 

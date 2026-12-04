@@ -3844,4 +3844,19 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="da_oldtls_title">"Eski TLS sürümleri"</string>
     <string name="da_oldtls_detail">"Hizmet, tarayıcıların 2020\'den beri bıraktığı %1$s sürümünü hâlâ kabul ediyor."</string>
     <string name="da_oldtls_fix">"Yalnızca TLS 1.2 ve 1.3\'e izin verin ya da cihazı güncelleyin."</string>
+    <string name="da_attacks_note">"Denetim bir saldırganın yapacağını dener ve yanıtı alır almaz durur: Windows dosya paylaşımında EternalBlue testi, hizmet başına en fazla 3 fabrika şifresi (Telnet, FTP, web sayfaları), SNMP toplulukları, TLS\'de ihracat şifreleri ve yeniden anlaşma. Bulunan hiçbir şey asla kullanılmaz. Giriş denemelerini sınırlayan bir cihaz bir süre kilitlenebilir."</string>
+    <string name="da_eternalblue_title">"EternalBlue (MS17-010)"</string>
+    <string name="da_eternalblue_detail">"Dosya paylaşımı, WannaCry ve NotPetya\'nın kullandığı açığın testine yanıt veriyor: ağdaki herkes bu makineyi şifresiz ele geçirebilir."</string>
+    <string name="da_eternalblue_fix">"Windows güncellemelerini yükleyin (Mart 2017 veya sonrası) ve SMB 1\'i kapatın; artık güncelleme almayan bir sistemi değiştirin."</string>
+    <string name="da_default_login_title">"Fabrika şifresi kabul edildi"</string>
+    <string name="da_default_login_detail">"%1$s, \"%2$s\" kullanıcısını \"%3$s\" şifresiyle kabul ediyor: fabrika şifrelerini bilen herkes kontrolü ele alabilir."</string>
+    <string name="da_default_login_fix">"Bu şifreyi hemen cihaz ayarlarından, başka hiçbir yerde kullanmadığınız uzun bir şifreyle değiştirin."</string>
+    <string name="da_snmp_private_title">"SNMP topluluğu \"private\""</string>
+    <string name="da_snmp_private_detail">"Cihaz, genellikle ayarları değiştirmeye izinli topluluğa yanıt veriyor: ağdaki herkes muhtemelen onu yeniden yapılandırabilir."</string>
+    <string name="da_export_title">"İhracat şifreleri kabul ediliyor (FREAK, Logjam)"</string>
+    <string name="da_export_detail">"Hizmet, 1990\'ların zayıflatılmış \"ihracat\" şifrelerini kabul ediyor: ortadaki bir saldırgan şifrelemeyi kırabilir."</string>
+    <string name="da_export_fix">"EXPORT şifrelerini hizmet ayarlarından kaldırın ya da cihazı güncelleyin."</string>
+    <string name="da_reneg_title">"Güvensiz TLS yeniden anlaşması"</string>
+    <string name="da_reneg_detail">"Hizmet yeniden anlaşmayı korumuyor (RFC 5746): ortadaki bir saldırgan bağlantının başına veri ekleyebilir."</string>
+    <string name="da_reneg_fix">"Cihazı veya TLS kitaplığını güncelleyin."</string>
 </resources>

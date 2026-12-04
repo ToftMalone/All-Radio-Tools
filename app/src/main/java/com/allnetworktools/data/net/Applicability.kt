@@ -31,6 +31,9 @@ object Applicability {
         "CVE-2016-6329" to { f -> f.tls?.tripleDes },
         "CVE-2013-2566" to { f -> f.tls?.rc4 },
         "CVE-2015-2808" to { f -> f.tls?.rc4 },
+        "CVE-2015-0204" to { f -> f.tls?.rsaExport },
+        "CVE-2015-4000" to { f -> f.tls?.dheExport },
+        "CVE-2009-3555" to { f -> f.tls?.insecureReneg },
     )
 
     private val clientTools = listOf(

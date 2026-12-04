@@ -4001,4 +4001,19 @@ Una raffica è un flusso di finte trame di abbinamento che fa apparire un pop-up
     <string name="da_oldtls_title">"Vecchie versioni di TLS"</string>
     <string name="da_oldtls_detail">"Il servizio accetta ancora %1$s, abbandonato dai browser dal 2020."</string>
     <string name="da_oldtls_fix">"Consenti solo TLS 1.2 e 1.3, o aggiorna il dispositivo."</string>
+    <string name="da_attacks_note">"L\'audit prova ciò che farebbe un intruso e si ferma appena ha la risposta: il test EternalBlue sulla condivisione file di Windows, al massimo 3 password di fabbrica per servizio (Telnet, FTP, pagine web), le community SNMP, i cifrari export e la rinegoziazione TLS. Nulla di ciò che viene trovato è mai usato. Un dispositivo che limita i tentativi di accesso può bloccarsi per un po\'."</string>
+    <string name="da_eternalblue_title">"EternalBlue (MS17-010)"</string>
+    <string name="da_eternalblue_detail">"La condivisione file risponde al test della falla usata da WannaCry e NotPetya: chiunque in rete può prendere il controllo di questa macchina senza password."</string>
+    <string name="da_eternalblue_fix">"Installa gli aggiornamenti di Windows (marzo 2017 o successivi) e disattiva SMB 1; sostituisci un sistema che non riceve più aggiornamenti."</string>
+    <string name="da_default_login_title">"Password di fabbrica accettata"</string>
+    <string name="da_default_login_detail">"%1$s accetta l\'utente «%2$s» con la password «%3$s»: chiunque conosca le password di fabbrica può prenderne il controllo."</string>
+    <string name="da_default_login_fix">"Cambia subito questa password nelle impostazioni del dispositivo, con una lunga che non usi altrove."</string>
+    <string name="da_snmp_private_title">"Community SNMP «private»"</string>
+    <string name="da_snmp_private_detail">"Il dispositivo risponde alla community che di solito permette di cambiarne le impostazioni: chiunque in rete può probabilmente riconfigurarlo."</string>
+    <string name="da_export_title">"Cifrari export accettati (FREAK, Logjam)"</string>
+    <string name="da_export_detail">"Il servizio accetta i cifrari «export» indeboliti degli anni \'90: un attaccante nel mezzo può violare la crittografia."</string>
+    <string name="da_export_fix">"Rimuovi i cifrari EXPORT dalle impostazioni del servizio, o aggiorna il dispositivo."</string>
+    <string name="da_reneg_title">"Rinegoziazione TLS non sicura"</string>
+    <string name="da_reneg_detail">"Il servizio non protegge la rinegoziazione (RFC 5746): un attaccante nel mezzo può iniettare dati all\'inizio di una connessione."</string>
+    <string name="da_reneg_fix">"Aggiorna il dispositivo o la sua libreria TLS."</string>
 </resources>

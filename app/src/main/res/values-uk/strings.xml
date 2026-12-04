@@ -4158,4 +4158,19 @@
     <string name="da_oldtls_title">"Застарілі версії TLS"</string>
     <string name="da_oldtls_detail">"Служба досі приймає %1$s, від яких браузери відмовилися у 2020 році."</string>
     <string name="da_oldtls_fix">"Дозвольте лише TLS 1.2 і 1.3 або оновіть пристрій."</string>
+    <string name="da_attacks_note">"Аудит пробує те, що зробив би зловмисник, і зупиняється, щойно отримує відповідь: перевірка EternalBlue на спільному доступі до файлів Windows, не більше 3 заводських паролів на службу (Telnet, FTP, вебсторінки), спільноти SNMP, експортні шифри й повторне узгодження в TLS. Знайдене ніколи не використовується. Пристрій, що обмежує спроби входу, може ненадовго заблокуватися."</string>
+    <string name="da_eternalblue_title">"EternalBlue (MS17-010)"</string>
+    <string name="da_eternalblue_detail">"Спільний доступ до файлів відповідає на перевірку вразливості, яку використовували WannaCry і NotPetya: будь-хто в мережі може захопити цю машину без пароля."</string>
+    <string name="da_eternalblue_fix">"Установіть оновлення Windows (березень 2017 року або новіші) і вимкніть SMB 1; замініть систему, яка більше не отримує оновлень."</string>
+    <string name="da_default_login_title">"Прийнято заводський пароль"</string>
+    <string name="da_default_login_detail">"%1$s приймає користувача «%2$s» з паролем «%3$s»: будь-хто, хто знає заводські паролі, може отримати керування."</string>
+    <string name="da_default_login_fix">"Одразу змініть цей пароль у налаштуваннях пристрою на довгий, ніде більше не використовуваний."</string>
+    <string name="da_snmp_private_title">"Спільнота SNMP «private»"</string>
+    <string name="da_snmp_private_detail">"Пристрій відповідає спільноті, якій зазвичай дозволено змінювати налаштування: будь-хто в мережі, ймовірно, може його переналаштувати."</string>
+    <string name="da_export_title">"Приймаються експортні шифри (FREAK, Logjam)"</string>
+    <string name="da_export_detail">"Служба приймає ослаблені «експортні» шифри 1990-х: зловмисник посередині може зламати шифрування."</string>
+    <string name="da_export_fix">"Приберіть шифри EXPORT з налаштувань служби або оновіть пристрій."</string>
+    <string name="da_reneg_title">"Небезпечне повторне узгодження TLS"</string>
+    <string name="da_reneg_detail">"Служба не захищає повторне узгодження (RFC 5746): зловмисник посередині може вставити дані на початку з\'єднання."</string>
+    <string name="da_reneg_fix">"Оновіть пристрій або його бібліотеку TLS."</string>
 </resources>

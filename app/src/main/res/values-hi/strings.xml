@@ -3844,4 +3844,19 @@
     <string name="da_oldtls_title">"पुराने TLS संस्करण"</string>
     <string name="da_oldtls_detail">"सेवा अब भी %1$s स्वीकार करती है, जिसे ब्राउज़र 2020 से छोड़ चुके हैं।"</string>
     <string name="da_oldtls_fix">"केवल TLS 1.2 और 1.3 की अनुमति दें, या डिवाइस अपडेट करें।"</string>
+    <string name="da_attacks_note">"ऑडिट वही आज़माता है जो कोई घुसपैठिया करता, और जवाब मिलते ही रुक जाता है: Windows फ़ाइल साझाकरण पर EternalBlue जाँच, हर सेवा पर अधिकतम 3 फ़ैक्टरी पासवर्ड (Telnet, FTP, वेब पेज), SNMP कम्युनिटी, TLS पर एक्सपोर्ट सिफ़र और पुनर्वार्ता। जो मिलता है उसका कभी उपयोग नहीं किया जाता। लॉगिन प्रयास सीमित करने वाला डिवाइस कुछ देर के लिए लॉक हो सकता है।"</string>
+    <string name="da_eternalblue_title">"EternalBlue (MS17-010)"</string>
+    <string name="da_eternalblue_detail">"फ़ाइल साझाकरण उस खामी की जाँच का जवाब देता है जिसे WannaCry और NotPetya ने इस्तेमाल किया: नेटवर्क पर कोई भी बिना पासवर्ड इस मशीन पर कब्ज़ा कर सकता है।"</string>
+    <string name="da_eternalblue_fix">"Windows अपडेट इंस्टॉल करें (मार्च 2017 या नए) और SMB 1 बंद करें; जिस सिस्टम को अब अपडेट नहीं मिलते उसे बदलें।"</string>
+    <string name="da_default_login_title">"फ़ैक्टरी पासवर्ड स्वीकार"</string>
+    <string name="da_default_login_detail">"%1$s उपयोगकर्ता \"%2$s\" को पासवर्ड \"%3$s\" के साथ स्वीकार करता है: फ़ैक्टरी पासवर्ड जानने वाला कोई भी नियंत्रण ले सकता है।"</string>
+    <string name="da_default_login_fix">"डिवाइस की सेटिंग में यह पासवर्ड तुरंत बदलें, ऐसे लंबे पासवर्ड से जो कहीं और इस्तेमाल न हो।"</string>
+    <string name="da_snmp_private_title">"SNMP कम्युनिटी \"private\""</string>
+    <string name="da_snmp_private_detail">"डिवाइस उस कम्युनिटी को जवाब देता है जिसे आमतौर पर सेटिंग बदलने की अनुमति होती है: नेटवर्क पर कोई भी शायद इसे फिर से कॉन्फ़िगर कर सकता है।"</string>
+    <string name="da_export_title">"एक्सपोर्ट सिफ़र स्वीकार (FREAK, Logjam)"</string>
+    <string name="da_export_detail">"सेवा 1990 के दशक के कमज़ोर \"एक्सपोर्ट\" सिफ़र स्वीकार करती है: बीच का हमलावर एन्क्रिप्शन तोड़ सकता है।"</string>
+    <string name="da_export_fix">"सेवा की सेटिंग से EXPORT सिफ़र हटाएँ, या डिवाइस अपडेट करें।"</string>
+    <string name="da_reneg_title">"असुरक्षित TLS पुनर्वार्ता"</string>
+    <string name="da_reneg_detail">"सेवा पुनर्वार्ता की रक्षा नहीं करती (RFC 5746): बीच का हमलावर कनेक्शन की शुरुआत में डेटा डाल सकता है।"</string>
+    <string name="da_reneg_fix">"डिवाइस या उसकी TLS लाइब्रेरी अपडेट करें।"</string>
 </resources>

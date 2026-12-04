@@ -4001,4 +4001,19 @@ Una avalancha es un flujo de tramas de emparejamiento falsas que hace aparecer u
     <string name="da_oldtls_title">"Versiones antiguas de TLS"</string>
     <string name="da_oldtls_detail">"El servicio aún acepta %1$s, abandonado por los navegadores desde 2020."</string>
     <string name="da_oldtls_fix">"Permita solo TLS 1.2 y 1.3, o actualice el dispositivo."</string>
+    <string name="da_attacks_note">"La auditoría prueba lo que haría un intruso y se detiene en cuanto tiene la respuesta: la prueba EternalBlue en el uso compartido de archivos de Windows, como máximo 3 contraseñas de fábrica por servicio (Telnet, FTP, páginas web), las comunidades SNMP, los cifrados export y la renegociación en TLS. Nada de lo encontrado se usa nunca. Un dispositivo que limita los intentos de acceso puede bloquearse un rato."</string>
+    <string name="da_eternalblue_title">"EternalBlue (MS17-010)"</string>
+    <string name="da_eternalblue_detail">"El uso compartido de archivos responde a la prueba del fallo que usaron WannaCry y NotPetya: cualquiera en la red puede tomar el control de esta máquina sin contraseña."</string>
+    <string name="da_eternalblue_fix">"Instale las actualizaciones de Windows (marzo de 2017 o posteriores) y desactive SMB 1; sustituya un sistema que ya no recibe actualizaciones."</string>
+    <string name="da_default_login_title">"Contraseña de fábrica aceptada"</string>
+    <string name="da_default_login_detail">"%1$s acepta el usuario «%2$s» con la contraseña «%3$s»: cualquiera que conozca las contraseñas de fábrica puede tomar el control."</string>
+    <string name="da_default_login_fix">"Cambie esta contraseña ya en los ajustes del dispositivo, por una larga que no use en ningún otro sitio."</string>
+    <string name="da_snmp_private_title">"Comunidad SNMP «private»"</string>
+    <string name="da_snmp_private_detail">"El dispositivo responde a la comunidad que suele permitir cambiar sus ajustes: cualquiera en la red probablemente puede reconfigurarlo."</string>
+    <string name="da_export_title">"Cifrados export aceptados (FREAK, Logjam)"</string>
+    <string name="da_export_detail">"El servicio acepta los cifrados «export» debilitados de los años 90: un atacante intermedio puede romper el cifrado."</string>
+    <string name="da_export_fix">"Quite los cifrados EXPORT de los ajustes del servicio, o actualice el dispositivo."</string>
+    <string name="da_reneg_title">"Renegociación TLS insegura"</string>
+    <string name="da_reneg_detail">"El servicio no protege la renegociación (RFC 5746): un atacante intermedio puede inyectar datos al inicio de una conexión."</string>
+    <string name="da_reneg_fix">"Actualice el dispositivo o su biblioteca TLS."</string>
 </resources>

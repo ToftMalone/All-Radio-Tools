@@ -4001,4 +4001,19 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
     <string name="da_oldtls_title">"Versiuni vechi de TLS"</string>
     <string name="da_oldtls_detail">"Serviciul acceptă încă %1$s, abandonat de browsere din 2020."</string>
     <string name="da_oldtls_fix">"Permiteți doar TLS 1.2 și 1.3 sau actualizați dispozitivul."</string>
+    <string name="da_attacks_note">"Auditul încearcă ce ar face un intrus și se oprește imediat ce are răspunsul: testul EternalBlue pe partajarea de fișiere Windows, cel mult 3 parole din fabrică pe serviciu (Telnet, FTP, pagini web), comunitățile SNMP, cifrurile export și renegocierea în TLS. Nimic din ce se găsește nu este folosit vreodată. Un dispozitiv care limitează încercările de autentificare se poate bloca un timp."</string>
+    <string name="da_eternalblue_title">"EternalBlue (MS17-010)"</string>
+    <string name="da_eternalblue_detail">"Partajarea de fișiere răspunde la testul vulnerabilității folosite de WannaCry și NotPetya: oricine din rețea poate prelua această mașină fără parolă."</string>
+    <string name="da_eternalblue_fix">"Instalați actualizările Windows (martie 2017 sau mai noi) și dezactivați SMB 1; înlocuiți un sistem care nu mai primește actualizări."</string>
+    <string name="da_default_login_title">"Parolă din fabrică acceptată"</string>
+    <string name="da_default_login_detail">"%1$s acceptă utilizatorul „%2$s” cu parola „%3$s”: oricine cunoaște parolele din fabrică poate prelua controlul."</string>
+    <string name="da_default_login_fix">"Schimbați imediat această parolă în setările dispozitivului, cu una lungă pe care nu o folosiți în altă parte."</string>
+    <string name="da_snmp_private_title">"Comunitatea SNMP „private”"</string>
+    <string name="da_snmp_private_detail">"Dispozitivul răspunde comunității care de obicei poate schimba setările: oricine din rețea îl poate probabil reconfigura."</string>
+    <string name="da_export_title">"Cifruri export acceptate (FREAK, Logjam)"</string>
+    <string name="da_export_detail">"Serviciul acceptă cifrurile „export” slăbite din anii \'90: un atacator la mijloc poate sparge criptarea."</string>
+    <string name="da_export_fix">"Eliminați cifrurile EXPORT din setările serviciului sau actualizați dispozitivul."</string>
+    <string name="da_reneg_title">"Renegociere TLS nesigură"</string>
+    <string name="da_reneg_detail">"Serviciul nu protejează renegocierea (RFC 5746): un atacator la mijloc poate injecta date la începutul unei conexiuni."</string>
+    <string name="da_reneg_fix">"Actualizați dispozitivul sau biblioteca sa TLS."</string>
 </resources>

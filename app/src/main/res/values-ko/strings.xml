@@ -3688,4 +3688,19 @@
     <string name="da_oldtls_title">"오래된 TLS 버전"</string>
     <string name="da_oldtls_detail">"서비스가 아직 %1$s을(를) 허용합니다. 브라우저는 2020년부터 지원을 중단했습니다."</string>
     <string name="da_oldtls_fix">"TLS 1.2와 1.3만 허용하거나 기기를 업데이트하세요."</string>
+    <string name="da_attacks_note">"점검은 침입자가 할 만한 것을 시도하고 답을 얻는 즉시 멈춥니다. Windows 파일 공유에 대한 EternalBlue 테스트, 서비스마다 최대 3개의 출고 시 비밀번호(Telnet, FTP, 웹 페이지), SNMP 커뮤니티, TLS의 수출용 암호와 재협상입니다. 찾은 것은 절대 사용하지 않습니다. 로그인 시도를 제한하는 기기는 잠시 잠길 수 있습니다."</string>
+    <string name="da_eternalblue_title">"EternalBlue(MS17-010)"</string>
+    <string name="da_eternalblue_detail">"파일 공유가 WannaCry와 NotPetya가 쓴 취약점 테스트에 반응했습니다. 네트워크의 누구나 비밀번호 없이 이 기기를 장악할 수 있습니다."</string>
+    <string name="da_eternalblue_fix">"Windows 업데이트(2017년 3월 이후)를 설치하고 SMB 1을 끄세요. 업데이트를 더 받지 못하는 시스템은 교체하세요."</string>
+    <string name="da_default_login_title">"출고 시 비밀번호 허용"</string>
+    <string name="da_default_login_detail">"%1$s이(가) 사용자 \"%2$s\"과(와) 비밀번호 \"%3$s\"을(를) 허용합니다. 출고 시 비밀번호를 아는 누구나 제어할 수 있습니다."</string>
+    <string name="da_default_login_fix">"기기 설정에서 이 비밀번호를 지금 바로 다른 곳에 쓰지 않는 긴 비밀번호로 바꾸세요."</string>
+    <string name="da_snmp_private_title">"SNMP 커뮤니티 \"private\""</string>
+    <string name="da_snmp_private_detail">"기기가 보통 설정 변경이 허용되는 커뮤니티에 응답합니다. 네트워크의 누구나 설정을 바꿀 수 있을 가능성이 큽니다."</string>
+    <string name="da_export_title">"수출용 암호 허용(FREAK, Logjam)"</string>
+    <string name="da_export_detail">"서비스가 1990년대의 약화된 \"수출용\" 암호를 허용합니다. 중간자 공격자가 암호화를 깰 수 있습니다."</string>
+    <string name="da_export_fix">"서비스 설정에서 EXPORT 암호를 빼거나 기기를 업데이트하세요."</string>
+    <string name="da_reneg_title">"안전하지 않은 TLS 재협상"</string>
+    <string name="da_reneg_detail">"서비스가 재협상을 보호하지 않습니다(RFC 5746). 중간자 공격자가 연결 초반에 데이터를 끼워 넣을 수 있습니다."</string>
+    <string name="da_reneg_fix">"기기나 그 TLS 라이브러리를 업데이트하세요."</string>
 </resources>
