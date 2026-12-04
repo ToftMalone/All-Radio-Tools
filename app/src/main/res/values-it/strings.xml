@@ -520,10 +520,7 @@
     <string name="find_hub_google">"Trova il mio dispositivo (Google)"</string>
     <string name="google_network_tag">"Tag della rete Google"</string>
     <string name="google_find_hub_tag">"Tag Trova il mio dispositivo di Google"</string>
-    <string name="following_you">"Ti segue"</string>
-    <string name="watch_2">"Da osservare"</string>
     <string name="nearby">"Vicino"</string>
-    <string name="with_its_owner">"Con il proprietario"</string>
     <string name="connected_to_the_owner_s_phone">"Connesso al telefono del proprietario"</string>
     <string name="disconnected_from_the_owner_for_less">"Disconnesso dal proprietario da meno di 15 min"</string>
     <string name="disconnected_from_the_owner_for_15">"Disconnesso dal proprietario da 15 min o più"</string>
@@ -779,7 +776,6 @@
     <string name="ble_device">"Dispositivo BLE"</string>
     <string name="paired_device">"Dispositivo associato"</string>
     <string name="hot_cold">"Caldo/Freddo"</string>
-    <string name="unknown_trackers">"Tracker sconosciuti"</string>
     <string name="tracker_2">"Tracker"</string>
     <string name="beacons">"Beacon"</string>
     <string name="earbuds_battery">"Batteria auricolari"</string>
@@ -934,7 +930,6 @@
     <string name="devices">"Dispositivi"</string>
     <string name="find_a_device">"Trova un dispositivo"</string>
     <string name="airpods_and_beats_left_right_case">"AirPods e Beats: sinistro, destro, custodia"</string>
-    <string name="airtag_smarttag_tile_following_you">"AirTag, SmartTag, Tile che ti seguono"</string>
     <string name="nr_and_lte_cells_seen_by">"Celle NR e LTE viste dal modem"</string>
     <string name="cell_changes_on_the_move_csv">"Cambi di cella in movimento, esportazione CSV"</string>
     <string name="gnss_network_and_fused">"GNSS, rete e fusa"</string>
@@ -1140,30 +1135,19 @@
     <string name="manufacturer_3">", produttore “%1$s”"</string>
     <string name="services">", %1$s servizi"</string>
     <string name="airtag_service_present">", servizio AirTag presente"</string>
-    <string name="to_watch_scanning_since_travelled">"%1$s %2$s · %3$s da osservare · scansione dalle %4$s, %5$s percorsi"</string>
-    <string name="screen_kept_on">"Schermo sempre acceso"</string>
     <string name="no_tracker_nearby">"Nessun tracker nelle vicinanze"</string>
-    <string name="the_tool_listens_for_airtags_smarttags">"Lo strumento ascolta AirTag, SmartTag, Tile e i tag delle reti Dov'è di Apple e Google. Tienilo aperto mentre ti sposti: "</string>
-    <string name="a_tracker_that_stays_with_you">"viene segnalato un tracker che resta con te per più di 10 minuti su più di 300 m."</string>
     <string name="no_device_of_this_kind_yet">"Ancora nessun dispositivo di questo tipo."</string>
     <string name="an_airtag_a_google_tag_or">"Un AirTag, un tag Google o un Galaxy SmartTag lontano dal proprietario lo indica nei suoi frame: è lo stato “separato” mostrato qui. "</string>
-    <string name="a_separated_tag_that_stays_with">"Un tag separato che resta con te nel tempo e nella distanza è sospetto. Tile non indica se è separato. "</string>
     <string name="make_it_ring_uses_the_public">"“Fallo suonare” usa i protocolli pubblici DULT (IETF) e Dov'è di Apple; un tag suona per un estraneo solo se è separato dal proprietario. "</string>
     <string name="android_also_offers_in_settings_safety">"Android offre anche, in Impostazioni › Sicurezza ed emergenza, avvisi sui tracker sconosciuti che funzionano in background."</string>
-    <string name="seen_at">" · visto alle %1$s"</string>
     <string name="tracker_not_found">"Tracker non trovato"</string>
-    <string name="it_has_not_been_heard_since">"Non è più stato sentito dal riavvio della scansione."</string>
     <string name="separated_from_its_owner">"Separato dal proprietario"</string>
     <string name="owner_nearby">"Proprietario vicino"</string>
     <string name="state_not_advertised">"Stato non annunciato"</string>
-    <string name="with_you">"con te"</string>
     <string name="successive_addresses">" · %1$s indirizzi successivi"</string>
-    <string name="heard_s_ago">" · sentito %1$s s fa"</string>
     <string name="ringing_requested_through_the">"Suono richiesto tramite il %1$s."</string>
     <string name="find_my_status_byte">"Byte di stato Dov'è: "</string>
     <string name="not_connected_to_the_tag_yet">"Non ancora connesso al tag."</string>
-    <string name="one_reading_every_15_s_while">"Una lettura ogni 15 s mentre il tag è sentito."</string>
-    <string name="the_curve_appears_from_the_second">"La curva compare dalla seconda lettura (una ogni 15 s)."</string>
     <string name="carrier">"Operatore"</string>
     <string name="data_calls">"Dati + chiamate"</string>
     <string name="data">"Dati"</string>
@@ -1934,25 +1918,10 @@
         <item quantity="other">"sottoscritte"</item>
         <item quantity="many">"sottoscritte"</item>
     </plurals>
-    <plurals name="p_trackers_are_following_you">
-        <item quantity="one">"tracker ti segue"</item>
-        <item quantity="other">"tracker ti seguono"</item>
-        <item quantity="many">"tracker ti seguono"</item>
-    </plurals>
     <plurals name="p_trackers_detected">
         <item quantity="one">"tracker rilevato"</item>
         <item quantity="other">"tracker rilevati"</item>
         <item quantity="many">"tracker rilevati"</item>
-    </plurals>
-    <plurals name="p_places">
-        <item quantity="one">"luogo"</item>
-        <item quantity="other">"luoghi"</item>
-        <item quantity="many">"luoghi"</item>
-    </plurals>
-    <plurals name="p_readings">
-        <item quantity="one">"lettura"</item>
-        <item quantity="other">"letture"</item>
-        <item quantity="many">"letture"</item>
     </plurals>
     <plurals name="p_cell_changes">
         <item quantity="one">"cambio di cella"</item>
@@ -2109,13 +2078,6 @@
         <item quantity="other">"%1$d epoche"</item>
         <item quantity="many">"%1$d epoche"</item>
     </plurals>
-    <string name="tracker_guard">"Guardia in background"</string>
-    <string name="tracker_guard_on">"Sorveglia con l'app chiusa: avvisa se un tracker ti segue"</string>
-    <string name="tracker_guard_off">"Spenta: solo con questa schermata aperta"</string>
-    <string name="tracker_guard_running">"Guardia anti-tracker attiva"</string>
-    <string name="tracker_alerts">"Avvisi tracker"</string>
-    <string name="tracker_following_title">"Forse un tracker ti sta seguendo"</string>
-    <string name="tracker_following_text">"%1$s, con te da %2$d min"</string>
     <string name="fake_cell_detector">"Rilevatore di antenne false"</string>
     <string name="fake_cell_subtitle">"IMSI catcher: 2G forzato, celle strane"</string>
     <string name="fake_cell_watch_running">"Sorveglianza antenne attiva"</string>
@@ -2816,42 +2778,6 @@
     <string name="gain">"Guadagno"</string>
     <string name="listen_tap_hint">"Tocca o trascina sullo spettro per sintonizzare. La finestra è larga 2 MHz."</string>
     <string name="listen_how_it_works">"In alto sono mostrati i 2 MHz attorno alla frequenza. Il canale scelto viene demodulato sul telefono e riprodotto: WFM per la radio FM, NFM per walkie-talkie e radio nautica, AM per l\'aviazione e le onde corte, USB e LSB per i radioamatori. Spostarsi nella finestra non risintonizza la radio. Ascolta solo ciò che la legge del tuo paese consente: le conversazioni private sono corrispondenza e alcuni servizi non possono essere ascoltati né divulgati. I segnali a banda laterale suonano naturali quando il tono è giusto: sintonizza a passi di 500 Hz."</string>
-    <string name="blespam_title">"Rilevatore di spam BLE"</string>
-    <string name="blespam_subtitle">"Raffiche di pop-up e Flipper Zero nelle vicinanze"</string>
-    <string name="blespam_under_attack">"Spam BLE intorno a te"</string>
-    <string name="blespam_quiet">"Nessuno spam"</string>
-    <string name="blespam_quiet_body">"Nulla inonda i pop-up Bluetooth di telefoni e computer intorno a te."</string>
-    <string name="blespam_spam_now">"Spam in corso"</string>
-    <string name="blespam_flipper_nearby">"Flipper Zero: %1$d"</string>
-    <string name="blespam_flippers">"Flipper Zero a portata"</string>
-    <string name="blespam_flipper_white">"scocca bianca"</string>
-    <string name="blespam_flipper_black">"scocca nera"</string>
-    <string name="blespam_flipper_transparent">"scocca trasparente"</string>
-    <string name="blespam_flipper_by_name">"dal nome"</string>
-    <string name="blespam_now">"Annunci pop-up ora"</string>
-    <string name="blespam_none">"Nessun annuncio pop-up"</string>
-    <string name="blespam_none_body">"Qui compaiono i pop-up di abbinamento (AirPods, Fast Pair, Swift Pair, Galaxy) sentiti negli ultimi 10 secondi."</string>
-    <string name="blespam_history">"Cronologia"</string>
-    <string name="blespam_kind_line">"Bersaglio %1$s · nuovi indirizzi in 10 s: %2$d su %3$d"</string>
-    <string name="blespam_probably_real">"probabilmente un dispositivo reale"</string>
-    <string name="blespam_ongoing">"in corso"</string>
-    <string name="blespam_how_it_works">"Individua le raffiche di pop-up di abbinamento (AirPods, Fast Pair, Swift Pair, Galaxy) inviate da un Flipper Zero o da un\'app, le distingue dagli accessori reali ed elenca i Flipper Zero a portata. Si limita ad ascoltare.
-
-Una raffica è un flusso di finte trame di abbinamento che fa apparire un pop-up su ogni telefono vicino (la finestra «nuovi AirPods» su iPhone, Fast Pair su Android, Swift Pair su Windows, la configurazione Galaxy su Samsung), ogni volta da un indirizzo nuovo; una di esse faceva bloccare iOS 17. Un Flipper Zero, un ESP32 o un\'app per telefono possono farlo. Vedere una trama di pop-up non è un attacco: anche gli AirPods veri ne inviano una. Lo diventa quando 6 nuovi indirizzi portano lo stesso tipo entro 10 secondi (3 per i pop-up di azione dell\'iPhone), quando un indirizzo passa per più trame, quando 4 nuovi indirizzi arrivano con lo stesso livello di segnale (una sola radio dietro) o quando si sente la trama che bloccava iOS 17. Un Flipper Zero si riconosce dal servizio del colore della scocca, dal nome o dal blocco di indirizzi, ma mentre fa spam cambia indirizzo e non è più riconoscibile. Firme: Bluetooth-LE-Spam (Simon Dankelmann) e Wall of Flippers (K3YOMI); idee di rilevamento di Melvin Olivet. Per fermare i pop-up sul tuo telefono: spegni il Bluetooth per un po\' o allontanati dalla sorgente (il segnale più forte è il più vicino)."</string>
-    <string name="blespam_flipper_by_address">"dall\'indirizzo"</string>
-    <string name="blespam_reason_crafted">"trama che nessun prodotto invia"</string>
-    <string name="blespam_reason_flood">"raffica di nuovi indirizzi"</string>
-    <string name="blespam_reason_cycling">"un indirizzo che scorre un elenco"</string>
-    <string name="blespam_reason_one_radio">"una sola radio dietro più indirizzi"</string>
-    <string name="blespam_guard">"Motore in background"</string>
-    <string name="blespam_guard_on">"Sorveglia ad app chiusa: avviso in caso di spam o di un Flipper Zero"</string>
-    <string name="blespam_guard_off">"Spento: sorveglia solo mentre questa pagina è aperta"</string>
-    <string name="blespam_guard_running">"Motore spam BLE attivo"</string>
-    <string name="blespam_alerts">"Avvisi spam BLE"</string>
-    <string name="blespam_alert_title">"Spam BLE nelle vicinanze"</string>
-    <string name="blespam_alert_text">"Pop-up %1$s inondano i %2$s intorno a te"</string>
-    <string name="blespam_flipper_alert_title">"Flipper Zero nelle vicinanze"</string>
-    <string name="blespam_flipper_alert_text">"%1$s · %2$d dBm"</string>
     <string name="sdr_gain_of">"Guadagno %1$s"</string>
     <string name="sdr_bias_tee">"Alimentazione d\'antenna (bias tee)"</string>
     <string name="sdr_bias_tee_chip">"Bias tee attivo"</string>
@@ -3327,21 +3253,6 @@ Una raffica è un flusso di finte trame di abbinamento che fa apparire un pop-up
     <string name="sensors_none_body">"I sensori inviano le loro letture ogni pochi secondi. Avvicina il telefono a pochi metri."</string>
     <string name="sensors_subtitle">"Termometri e sensori meteo che diffondono le loro letture, lette senza connettersi."</string>
     <string name="sensors_title">"Sensori BLE"</string>
-    <string name="skimmer_entry">"Moduli Bluetooth nascosti in pompe di benzina e bancomat"</string>
-    <string name="skimmer_high_chip">"Probabile modulo skimmer nelle vicinanze"</string>
-    <string name="skimmer_info">"Gli skimmer di carte inviano i dati rubati tramite economici moduli seriali Bluetooth (HC-05, HC-06, RN-42…) che mantengono il nome di fabbrica. Questi moduli si trovano anche in apparecchi hobbistici e industriali: è uno vicino a una pompa o a un bancomat che deve preoccuparti. Nel dubbio, paga altrove e avvisa il personale."</string>
-    <string name="skimmer_no_name">"Senza nome"</string>
-    <string name="skimmer_none">"Nessun modulo sospetto"</string>
-    <string name="skimmer_none_body">"Nessun modulo seriale Bluetooth nei paraggi. Resta vicino alla pompa o al bancomat per 30 secondi."</string>
-    <string name="skimmer_reason_ble">"modulo seriale BLE"</string>
-    <string name="skimmer_reason_class">"nessun tipo di dispositivo"</string>
-    <string name="skimmer_reason_maker">"indirizzo di un produttore di moduli"</string>
-    <string name="skimmer_reason_name">"nome di modulo seriale"</string>
-    <string name="skimmer_risk_high">"Alto"</string>
-    <string name="skimmer_risk_low">"Basso"</string>
-    <string name="skimmer_risk_medium">"Medio"</string>
-    <string name="skimmer_searching">"Ricerca di dispositivi Classic e BLE"</string>
-    <string name="skimmer_title">"Rilevatore di skimmer"</string>
     <string name="transport_anonymous">"Anonima"</string>
     <string name="transport_book">"Carnet"</string>
     <string name="transport_bus">"Autobus"</string>
@@ -3420,11 +3331,6 @@ Una raffica è un flusso di finte trame di abbinamento che fa apparire un pop-up
         <item quantity="other">"sensori"</item>
         <item quantity="many">"sensori"</item>
     </plurals>
-    <plurals name="p_skimmer_suspects">
-        <item quantity="one">"sospetto"</item>
-        <item quantity="other">"sospetti"</item>
-        <item quantity="many">"sospetti"</item>
-    </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d corsa rimasta"</item>
         <item quantity="other">"%1$d corse rimaste"</item>
@@ -3470,16 +3376,6 @@ Una raffica è un flusso di finte trame di abbinamento che fa apparire un pop-up
     <string name="label_flags">"Flag"</string>
     <string name="label_observations">"Osservazioni"</string>
     <string name="internet">"Internet"</string>
-    <plurals name="p_trackers_around">
-        <item quantity="one">"%1$d tracker intorno"</item>
-        <item quantity="other">"%1$d tracker intorno"</item>
-        <item quantity="many">"%1$d tracker intorno"</item>
-    </plurals>
-    <plurals name="p_trackers_following">
-        <item quantity="one">"%1$d ti segue"</item>
-        <item quantity="other">"%1$d ti seguono"</item>
-        <item quantity="many">"%1$d ti seguono"</item>
-    </plurals>
     <plurals name="p_fake_cell_signs">
         <item quantity="one">"%1$d segnale rilevato"</item>
         <item quantity="other">"%1$d segnali rilevati"</item>
@@ -3690,11 +3586,6 @@ Una raffica è un flusso di finte trame di abbinamento che fa apparire un pop-up
         <item quantity="other">"%1$d dispositivi Bluetooth"</item>
         <item quantity="many">"%1$d dispositivi Bluetooth"</item>
     </plurals>
-    <plurals name="p_blespam_peak">
-        <item quantity="one">"fino a %1$d indirizzo / 10 s"</item>
-        <item quantity="other">"fino a %1$d indirizzi / 10 s"</item>
-        <item quantity="many">"fino a %1$d indirizzi / 10 s"</item>
-    </plurals>
     <plurals name="p_glasses_nearby">
         <item quantity="one">"%1$d paio di occhiali con fotocamera nelle vicinanze"</item>
         <item quantity="other">"%1$d paia di occhiali con fotocamera nelle vicinanze"</item>
@@ -3760,11 +3651,6 @@ Una raffica è un flusso di finte trame di abbinamento che fa apparire un pop-up
         <item quantity="other">"Digita parte del nome di uno strumento, cosa fa o la sua radio: %1$d strumenti."</item>
         <item quantity="many">"Digita parte del nome di uno strumento, cosa fa o la sua radio: %1$d strumenti."</item>
     </plurals>
-    <plurals name="p_skimmer_checked">
-        <item quantity="one">"%1$d dispositivo Bluetooth controllato intorno a te"</item>
-        <item quantity="other">"%1$d dispositivi Bluetooth controllati intorno a te"</item>
-        <item quantity="many">"%1$d dispositivi Bluetooth controllati intorno a te"</item>
-    </plurals>
     <plurals name="p_lan_target_count">
         <item quantity="one">"%1$d indirizzo da analizzare"</item>
         <item quantity="other">"%1$d indirizzi da analizzare"</item>
@@ -3785,6 +3671,14 @@ Una raffica è un flusso di finte trame di abbinamento che fa apparire un pop-up
         <item quantity="other">"altre %1$d reti"</item>
         <item quantity="many">"altre %1$d reti"</item>
     </plurals>
+    <string name="trackers_title">"Tracker nelle vicinanze"</string>
+    <string name="trackers_entry">"AirTag, SmartTag, Tile e tag Google intorno a te, in diretta"</string>
+    <string name="trackers_empty_body">"Lo strumento elenca gli AirTag, SmartTag, Tile e tag Trova di Google sentiti in questo momento, con la loro distanza. Toccane uno per farlo suonare o ritrovarlo."</string>
+    <string name="tracker_gone_body">"Non si sente da un po\': si è allontanato o ha preso un nuovo indirizzo."</string>
+    <string name="tracker_heard_now">"ora"</string>
+    <string name="tracker_last_heard">"ultimo segnale"</string>
+    <string name="tracker_signal_note">"Gli ultimi due minuti, una misura al secondo: il segnale sale avvicinandoti."</string>
+    <string name="tracker_signal_wait">"La curva compare dopo qualche secondo."</string>
     <string name="wa_title">"Audit della rete Wi-Fi"</string>
     <string name="wa_entry">"Crittografia, falsi access point, man in the middle, router"</string>
     <string name="wa_running">"Verifica di crittografia, access point vicini, percorso, DNS, HTTPS e router…"</string>
@@ -3849,7 +3743,7 @@ Una raffica è un flusso di finte trame di abbinamento che fa apparire un pop-up
     <string name="da_entry">"Porte aperte, servizi e vulnerabilità note"</string>
     <string name="da_device">"Dispositivo verificato"</string>
     <string name="da_intro_title">"Verifica i dispositivi della tua rete"</string>
-    <string name="da_intro_body">"L\'app trova i dispositivi di %1$s, controlla tutte le 65.535 porte di ciascuno, riconosce il software dietro quelle aperte e cerca le sue vulnerabilità note. Prova accessi anonimi su FTP, Redis, MQTT, Memcached e SNMP, come farebbe un intruso, senza cambiare nulla. Verifica solo una rete tua o che hai il permesso di testare."</string>
+    <string name="da_intro_body">"L\'app trova i dispositivi di %1$s, controlla circa 120 porte su ciascuno, riconosce il software dietro quelle aperte e cerca le sue vulnerabilità note. Prova accessi anonimi su FTP, Redis, MQTT, Memcached e SNMP, come farebbe un intruso, senza cambiare nulla. Verifica solo una rete tua o che hai il permesso di testare."</string>
     <string name="da_start">"Avvia l\'audit"</string>
     <string name="da_restart">"Rifai l\'audit"</string>
     <string name="da_phase_discover">"Ricerca dei dispositivi"</string>
@@ -4081,4 +3975,9 @@ Una raffica è un flusso di finte trame di abbinamento che fa apparire un pop-up
     <string name="vpn_dns_ok_title">"Nessuna perdita DNS"</string>
     <string name="vpn_dns_ok_detail">"DNS risolto da %1$s."</string>
     <string name="vpn_note">"Il test chiede a Cloudflare l\'indirizzo e il paese che vede, ad Akamai il server DNS che lo interroga, e ai server whois chi gestisce questi indirizzi. Non viene inviato altro e nulla viene conservato."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d separato"</item>
+        <item quantity="other">"%1$d separati"</item>
+        <item quantity="many">"%1$d separati"</item>
+    </plurals>
 </resources>

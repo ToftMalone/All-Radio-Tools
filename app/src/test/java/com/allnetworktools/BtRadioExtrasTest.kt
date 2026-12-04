@@ -3,9 +3,6 @@ package com.allnetworktools
 import com.allnetworktools.data.Ad
 import com.allnetworktools.data.Auracast
 import com.allnetworktools.data.BleSensors
-import com.allnetworktools.data.SkimmerReason
-import com.allnetworktools.data.SkimmerRisk
-import com.allnetworktools.data.Skimmers
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -87,26 +84,6 @@ class BtRadioExtrasTest {
         assertNull(BleSensors.parse(ads("1AFF4C000215" + "00".repeat(21))))
         assertNull(BleSensors.parse(ads("0809" + "50686F6E65")))
         assertNull(BleSensors.parse(ads("0316" + "1A18")))
-    }
-
-    // ---- Skimmers ----
-
-    @Test fun skimmerVerdicts() {
-        // HC-05 with an HC address block and no class: high.
-        val hc = Skimmers.assess("HC-05", "98:D3:31:F5:2A:10", 0x1F00, ble = false)!!
-        assertEquals(SkimmerRisk.High, hc.risk)
-        assertTrue(SkimmerReason.ModuleName in hc.reasons && SkimmerReason.ModuleMaker in hc.reasons)
-        // RN-42 name alone, with an uncategorised class: high; with a real class (a phone): medium.
-        assertEquals(SkimmerRisk.High, Skimmers.assess("RNBT-4F2A", "11:22:33:44:55:66", 0, ble = false)!!.risk)
-        assertEquals(SkimmerRisk.Medium, Skimmers.assess("HC-06", "11:22:33:44:55:66", 0x5A020C, ble = false)!!.risk)
-        // Only the maker's block, no name: medium without class, low with a class.
-        assertEquals(SkimmerRisk.Medium, Skimmers.assess(null, "98:D3:32:00:11:22", null, ble = false)!!.risk)
-        // BLE module (HM-10).
-        assertEquals(SkimmerRisk.Medium, Skimmers.assess("HMSoft", "AA:BB:CC:DD:EE:FF", null, ble = true)!!.risk)
-        // A phone, headphones: nothing.
-        assertNull(Skimmers.assess("Pixel 9", "11:22:33:44:55:66", 0x5A020C, ble = false))
-        assertNull(Skimmers.assess("JBL Flip 6", "11:22:33:44:55:66", 0x240414, ble = false))
-        assertNull(Skimmers.assess("HC-05", "11:22:33:44:55:66", null, ble = true))
     }
 
     // ---- Auracast ----

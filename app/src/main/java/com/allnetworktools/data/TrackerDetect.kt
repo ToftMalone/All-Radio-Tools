@@ -63,32 +63,10 @@ data class TrackerSignal(
     },
 )
 
-data class Sighting(val timeMs: Long, val lat: Double?, val lon: Double?, val rssi: Int)
-
-enum class FollowLevel(val label: String) {
-    Following(S(R.string.following_you)),
-    Watch(S(R.string.watch_2)),
-    Nearby(S(R.string.nearby)),
-    WithOwner(S(R.string.with_its_owner)),
-}
-
-data class FollowAssessment(
-    val level: FollowLevel,
-    val durationMs: Long,
-    /** Largest distance between two places the tag was seen, in metres; null without positions. */
-    val spreadM: Double?,
-    val places: Int,
-    val sightings: Int,
-)
+/** One reading of a tag's signal. */
+data class Sighting(val timeMs: Long, val rssi: Int)
 
 object TrackerDetect {
-    /** Minimum time with you before a separated tag is reported as following. */
-    const val FollowMs = 10 * 60_000L
-    const val FollowSpreadM = 300.0
-    const val WatchMs = 5 * 60_000L
-    const val WatchSpreadM = 100.0
-    const val PlaceRadiusM = 150.0
-
     fun classify(ads: List<AdStructure>, address: String? = null): TrackerSignal? {
         Ad.manufacturer(ads)[0x004C]?.let { d ->
             // Continuity TLV: type 0x12 is Find My. A 25-byte payload carries the full rotating key, which
@@ -206,27 +184,5 @@ object TrackerDetect {
         val dl = Math.toRadians(lon2 - lon1)
         val a = sin(dp / 2) * sin(dp / 2) + cos(p1) * cos(p2) * sin(dl / 2) * sin(dl / 2)
         return 2 * 6_371_008.8 * asin(sqrt(a))
-    }
-
-    fun assess(signal: TrackerSignal, s: List<Sighting>): FollowAssessment {
-        val duration = if (s.isEmpty()) 0L else s.maxOf { it.timeMs } - s.minOf { it.timeMs }
-        val located = s.filter { it.lat != null && it.lon != null }
-        var spread: Double? = null
-        val places = mutableListOf<Pair<Double, Double>>()
-        if (located.isNotEmpty()) {
-            val first = located.first()
-            spread = located.maxOf { distanceM(first.lat!!, first.lon!!, it.lat!!, it.lon!!) }
-            located.forEach { p ->
-                if (places.none { distanceM(it.first, it.second, p.lat!!, p.lon!!) < PlaceRadiusM }) places += p.lat!! to p.lon!!
-            }
-        }
-        val level = when {
-            signal.separated == false -> FollowLevel.WithOwner
-            spread != null && duration >= FollowMs && (spread >= FollowSpreadM || places.size >= 3) -> FollowLevel.Following
-            spread == null && duration >= 2 * FollowMs -> FollowLevel.Watch
-            duration >= WatchMs || (spread ?: 0.0) >= WatchSpreadM -> FollowLevel.Watch
-            else -> FollowLevel.Nearby
-        }
-        return FollowAssessment(level, duration, spread, places.size, s.size)
     }
 }

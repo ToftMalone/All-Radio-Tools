@@ -520,10 +520,7 @@
     <string name="find_hub_google">"Знайти пристрій (Google)"</string>
     <string name="google_network_tag">"Мітка мережі Google"</string>
     <string name="google_find_hub_tag">"Мітка Google «Знайти пристрій»"</string>
-    <string name="following_you">"Стежить за вами"</string>
-    <string name="watch_2">"Під наглядом"</string>
     <string name="nearby">"Поруч"</string>
-    <string name="with_its_owner">"З власником"</string>
     <string name="connected_to_the_owner_s_phone">"Під'єднана до телефона власника"</string>
     <string name="disconnected_from_the_owner_for_less">"Відокремлена від власника менш ніж 15 хв"</string>
     <string name="disconnected_from_the_owner_for_15">"Відокремлена від власника 15 хв або довше"</string>
@@ -779,7 +776,6 @@
     <string name="ble_device">"Пристрій BLE"</string>
     <string name="paired_device">"Сполучений пристрій"</string>
     <string name="hot_cold">"Гаряче/Холодно"</string>
-    <string name="unknown_trackers">"Невідомі трекери"</string>
     <string name="tracker_2">"Трекер"</string>
     <string name="beacons">"Маячки"</string>
     <string name="earbuds_battery">"Заряд навушників"</string>
@@ -934,7 +930,6 @@
     <string name="devices">"Пристрої"</string>
     <string name="find_a_device">"Знайти пристрій"</string>
     <string name="airpods_and_beats_left_right_case">"AirPods і Beats: лівий, правий, футляр"</string>
-    <string name="airtag_smarttag_tile_following_you">"AirTag, SmartTag, Tile, що стежать за вами"</string>
     <string name="nr_and_lte_cells_seen_by">"Соти NR і LTE, які бачить модем"</string>
     <string name="cell_changes_on_the_move_csv">"Зміни сот у дорозі, експорт CSV"</string>
     <string name="gnss_network_and_fused">"GNSS, мережа й об'єднана"</string>
@@ -1140,30 +1135,19 @@
     <string name="manufacturer_3">", виробник «%1$s»"</string>
     <string name="services">", служб: %1$s"</string>
     <string name="airtag_service_present">", є служба AirTag"</string>
-    <string name="to_watch_scanning_since_travelled">"%1$s %2$s · під наглядом: %3$s · сканування з %4$s, пройдено %5$s"</string>
-    <string name="screen_kept_on">"Екран не згасає"</string>
     <string name="no_tracker_nearby">"Поблизу немає трекерів"</string>
-    <string name="the_tool_listens_for_airtags_smarttags">"Інструмент слухає AirTag, SmartTag, Tile і мітки мереж «Локатор» Apple і Google. Тримайте його відкритим під час переміщення: "</string>
-    <string name="a_tracker_that_stays_with_you">"повідомляється про трекер, що перебуває з вами понад 10 хвилин на відстані понад 300 м."</string>
     <string name="no_device_of_this_kind_yet">"Пристроїв цього типу поки немає."</string>
     <string name="an_airtag_a_google_tag_or">"AirTag, мітка Google або Galaxy SmartTag далеко від власника повідомляє про це у своїх кадрах: це показаний тут стан «відокремлено». "</string>
-    <string name="a_separated_tag_that_stays_with">"Відокремлена мітка, яка лишається з вами з часом і на відстані, підозріла. Tile не повідомляє, чи він відокремлений. "</string>
     <string name="make_it_ring_uses_the_public">"«Подзвонити» використовує відкриті протоколи DULT (IETF) і «Локатор» Apple; мітка дзвонить для стороннього, лише якщо відокремлена від власника. "</string>
     <string name="android_also_offers_in_settings_safety">"Android також пропонує в Налаштування › Безпека й екстрені ситуації сповіщення про невідомі трекери, що працюють у фоні."</string>
-    <string name="seen_at">" · помічено о %1$s"</string>
     <string name="tracker_not_found">"Трекер не знайдено"</string>
-    <string name="it_has_not_been_heard_since">"Його не чути відтоді, як сканування скинуто."</string>
     <string name="separated_from_its_owner">"Відокремлено від власника"</string>
     <string name="owner_nearby">"Власник поруч"</string>
     <string name="state_not_advertised">"Стан не оголошено"</string>
-    <string name="with_you">"з вами"</string>
     <string name="successive_addresses">" · %1$s послідовних адрес"</string>
-    <string name="heard_s_ago">" · чути %1$s с тому"</string>
     <string name="ringing_requested_through_the">"Дзвінок запитано через %1$s."</string>
     <string name="find_my_status_byte">"Байт стану «Локатора»: "</string>
     <string name="not_connected_to_the_tag_yet">"До мітки ще не підключено."</string>
-    <string name="one_reading_every_15_s_while">"Одне вимірювання кожні 15 с, поки мітку чути."</string>
-    <string name="the_curve_appears_from_the_second">"Крива з'явиться з другого вимірювання (одне кожні 15 с)."</string>
     <string name="carrier">"Оператор"</string>
     <string name="data_calls">"Дані + дзвінки"</string>
     <string name="data">"Дані"</string>
@@ -1949,29 +1933,11 @@
         <item quantity="many">"підписок"</item>
         <item quantity="other">"підписки"</item>
     </plurals>
-    <plurals name="p_trackers_are_following_you">
-        <item quantity="one">"трекер стежить за вами"</item>
-        <item quantity="few">"трекери стежать за вами"</item>
-        <item quantity="many">"трекерів стежать за вами"</item>
-        <item quantity="other">"трекера стежать за вами"</item>
-    </plurals>
     <plurals name="p_trackers_detected">
         <item quantity="one">"трекер виявлено"</item>
         <item quantity="few">"трекери виявлено"</item>
         <item quantity="many">"трекерів виявлено"</item>
         <item quantity="other">"трекера виявлено"</item>
-    </plurals>
-    <plurals name="p_places">
-        <item quantity="one">"місце"</item>
-        <item quantity="few">"місця"</item>
-        <item quantity="many">"місць"</item>
-        <item quantity="other">"місця"</item>
-    </plurals>
-    <plurals name="p_readings">
-        <item quantity="one">"вимірювання"</item>
-        <item quantity="few">"вимірювання"</item>
-        <item quantity="many">"вимірювань"</item>
-        <item quantity="other">"вимірювання"</item>
     </plurals>
     <plurals name="p_cell_changes">
         <item quantity="one">"зміна соти"</item>
@@ -2159,13 +2125,6 @@
         <item quantity="many">"%1$d епох"</item>
         <item quantity="other">"%1$d епохи"</item>
     </plurals>
-    <string name="tracker_guard">"Фонова охорона"</string>
-    <string name="tracker_guard_on">"Стежить за закритого застосунку: сповістить, якщо за вами йде трекер"</string>
-    <string name="tracker_guard_off">"Вимкнено: лише поки відкрито цей екран"</string>
-    <string name="tracker_guard_running">"Захист від трекерів увімкнено"</string>
-    <string name="tracker_alerts">"Сповіщення про трекери"</string>
-    <string name="tracker_following_title">"Можливо, за вами стежить трекер"</string>
-    <string name="tracker_following_text">"%1$s, з вами вже %2$d хв"</string>
     <string name="fake_cell_detector">"Детектор фальшивих базових станцій"</string>
     <string name="fake_cell_subtitle">"IMSI-пастки: примусовий 2G, дивні соти"</string>
     <string name="fake_cell_watch_running">"Стеження за сотами увімкнено"</string>
@@ -2882,42 +2841,6 @@
     <string name="gain">"Підсилення"</string>
     <string name="listen_tap_hint">"Торкніться або проведіть по спектру, щоб налаштуватися. Вікно завширшки 2 МГц."</string>
     <string name="listen_how_it_works">"Вище показано 2 МГц навколо частоти. Вибраний канал демодулюється в телефоні й відтворюється: WFM для FM-радіо, NFM для рацій і морського зв\'язку, AM для авіації та коротких хвиль, USB і LSB для радіоаматорів. Переміщення всередині вікна не перелаштовує приймач. Слухайте лише те, що дозволяє закон вашої країни: приватні розмови — це листування, а деякі служби не можна прослуховувати чи розголошувати. Сигнали з бічною смугою звучать природно за правильної висоти тону: налаштовуйтеся кроками по 500 Гц."</string>
-    <string name="blespam_title">"Детектор BLE-спаму"</string>
-    <string name="blespam_subtitle">"Лавини спливних вікон і Flipper Zero поруч"</string>
-    <string name="blespam_under_attack">"BLE-спам навколо вас"</string>
-    <string name="blespam_quiet">"Спаму немає"</string>
-    <string name="blespam_quiet_body">"Ніщо не засипає спливними вікнами Bluetooth телефони й комп\'ютери навколо вас."</string>
-    <string name="blespam_spam_now">"Триває спам"</string>
-    <string name="blespam_flipper_nearby">"Flipper Zero: %1$d"</string>
-    <string name="blespam_flippers">"Flipper Zero в зоні дії"</string>
-    <string name="blespam_flipper_white">"білий корпус"</string>
-    <string name="blespam_flipper_black">"чорний корпус"</string>
-    <string name="blespam_flipper_transparent">"прозорий корпус"</string>
-    <string name="blespam_flipper_by_name">"за ім\'ям"</string>
-    <string name="blespam_now">"Спливні оголошення зараз"</string>
-    <string name="blespam_none">"Немає спливних оголошень"</string>
-    <string name="blespam_none_body">"Тут з\'являються вікна сполучення (AirPods, Fast Pair, Swift Pair, Galaxy), почуті за останні 10 секунд."</string>
-    <string name="blespam_history">"Історія"</string>
-    <string name="blespam_kind_line">"Ціль %1$s · нових адрес за 10 с: %2$d з %3$d"</string>
-    <string name="blespam_probably_real">"імовірно, справжній пристрій"</string>
-    <string name="blespam_ongoing">"триває"</string>
-    <string name="blespam_how_it_works">"Виявляє лавини вікон сполучення (AirPods, Fast Pair, Swift Pair, Galaxy), які надсилає Flipper Zero або застосунок, відрізняє їх від справжніх аксесуарів і показує Flipper Zero в зоні дії. Лише слухає.
-
-Лавина — це потік підроблених кадрів сполучення, що викликає спливне вікно на кожному телефоні поблизу (вікно «нові AirPods» на iPhone, Fast Pair на Android, Swift Pair у Windows, налаштування Galaxy на Samsung), щоразу з нової адреси; один із них спричиняв збій iOS 17. Це вміють Flipper Zero, ESP32 або застосунок для телефона. Кадр спливного вікна — ще не атака: справжні AirPods теж його надсилають. Атакою це стає, коли 6 нових адрес несуть той самий тип за 10 секунд (3 для вікон дій iPhone), коли одна адреса перебирає кілька кадрів, коли 4 нові адреси приходять з однаковим рівнем сигналу (за ними одне радіо) або коли чутно кадр, що валив iOS 17. Flipper Zero впізнається за службою кольору корпусу, ім\'ям або блоком адрес, але під час спаму він змінює адресу й перестає впізнаватися. Сигнатури: Bluetooth-LE-Spam (Simon Dankelmann) і Wall of Flippers (K3YOMI); ідеї виявлення від Melvin Olivet. Щоб зупинити вікна на телефоні: тимчасово вимкніть Bluetooth або відійдіть від джерела (найсильніший сигнал — найближчий)."</string>
-    <string name="blespam_flipper_by_address">"за адресою"</string>
-    <string name="blespam_reason_crafted">"кадр, якого не надсилає жоден продукт"</string>
-    <string name="blespam_reason_flood">"лавина нових адрес"</string>
-    <string name="blespam_reason_cycling">"одна адреса перебирає список"</string>
-    <string name="blespam_reason_one_radio">"одне радіо за кількома адресами"</string>
-    <string name="blespam_guard">"Фоновий режим"</string>
-    <string name="blespam_guard_on">"Стежить при закритому застосунку: сповіщення про спам або Flipper Zero"</string>
-    <string name="blespam_guard_off">"Вимк.: стежить, лише поки відкрита ця сторінка"</string>
-    <string name="blespam_guard_running">"Детектор BLE-спаму працює"</string>
-    <string name="blespam_alerts">"Сповіщення про BLE-спам"</string>
-    <string name="blespam_alert_title">"BLE-спам поруч"</string>
-    <string name="blespam_alert_text">"Вікна %1$s засипають %2$s навколо вас"</string>
-    <string name="blespam_flipper_alert_title">"Flipper Zero поруч"</string>
-    <string name="blespam_flipper_alert_text">"%1$s · %2$d дБм"</string>
     <string name="sdr_gain_of">"Підсилення %1$s"</string>
     <string name="sdr_bias_tee">"Живлення антени (bias tee)"</string>
     <string name="sdr_bias_tee_chip">"Bias tee увімк."</string>
@@ -3401,21 +3324,6 @@
     <string name="sensors_none_body">"Датчики надсилають показники кожні кілька секунд. Піднесіть телефон на відстань кількох метрів."</string>
     <string name="sensors_subtitle">"Термометри й метеодатчики, що транслюють показники, читаються без підключення."</string>
     <string name="sensors_title">"Датчики BLE"</string>
-    <string name="skimmer_entry">"Bluetooth-модулі, сховані в колонках АЗС і банкоматах"</string>
-    <string name="skimmer_high_chip">"Поруч імовірний модуль скімера"</string>
-    <string name="skimmer_info">"Скімери передають викрадені дані карток через дешеві послідовні Bluetooth-модулі (HC-05, HC-06, RN-42…), що зберігають заводську назву. Такі модулі є й в аматорській та промисловій техніці: насторожувати має модуль біля колонки чи банкомата. Якщо сумніваєтеся, заплатіть деінде й попередьте персонал."</string>
-    <string name="skimmer_no_name">"Без назви"</string>
-    <string name="skimmer_none">"Підозрілих модулів немає"</string>
-    <string name="skimmer_none_body">"Поруч немає послідовних Bluetooth-модулів. Постійте біля колонки чи банкомата 30 секунд."</string>
-    <string name="skimmer_reason_ble">"послідовний модуль BLE"</string>
-    <string name="skimmer_reason_class">"немає типу пристрою"</string>
-    <string name="skimmer_reason_maker">"адреса виробника модулів"</string>
-    <string name="skimmer_reason_name">"назва послідовного модуля"</string>
-    <string name="skimmer_risk_high">"Високий"</string>
-    <string name="skimmer_risk_low">"Низький"</string>
-    <string name="skimmer_risk_medium">"Середній"</string>
-    <string name="skimmer_searching">"Пошук пристроїв Classic і BLE"</string>
-    <string name="skimmer_title">"Детектор скімерів"</string>
     <string name="transport_anonymous">"Анонімна"</string>
     <string name="transport_book">"Пакет поїздок"</string>
     <string name="transport_bus">"Автобус"</string>
@@ -3501,12 +3409,6 @@
         <item quantity="many">"датчиків"</item>
         <item quantity="other">"датчика"</item>
     </plurals>
-    <plurals name="p_skimmer_suspects">
-        <item quantity="one">"підозрілий"</item>
-        <item quantity="few">"підозрілі"</item>
-        <item quantity="many">"підозрілих"</item>
-        <item quantity="other">"підозрілого"</item>
-    </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"залишилася %1$d поїздка"</item>
         <item quantity="few">"залишилося %1$d поїздки"</item>
@@ -3555,18 +3457,6 @@
     <string name="label_flags">"Прапорці"</string>
     <string name="label_observations">"Спостереження"</string>
     <string name="internet">"Інтернет"</string>
-    <plurals name="p_trackers_around">
-        <item quantity="one">"%1$d трекер поруч"</item>
-        <item quantity="few">"%1$d трекери поруч"</item>
-        <item quantity="many">"%1$d трекерів поруч"</item>
-        <item quantity="other">"%1$d трекера поруч"</item>
-    </plurals>
-    <plurals name="p_trackers_following">
-        <item quantity="one">"%1$d стежить за вами"</item>
-        <item quantity="few">"%1$d стежать за вами"</item>
-        <item quantity="many">"%1$d стежать за вами"</item>
-        <item quantity="other">"%1$d стежать за вами"</item>
-    </plurals>
     <plurals name="p_fake_cell_signs">
         <item quantity="one">"помічено %1$d ознаку"</item>
         <item quantity="few">"помічено %1$d ознаки"</item>
@@ -3819,12 +3709,6 @@
         <item quantity="many">"пристрої Bluetooth: %1$d"</item>
         <item quantity="other">"пристрої Bluetooth: %1$d"</item>
     </plurals>
-    <plurals name="p_blespam_peak">
-        <item quantity="one">"до %1$d адреси / 10 с"</item>
-        <item quantity="few">"до %1$d адрес / 10 с"</item>
-        <item quantity="many">"до %1$d адрес / 10 с"</item>
-        <item quantity="other">"до %1$d адреси / 10 с"</item>
-    </plurals>
     <plurals name="p_glasses_nearby">
         <item quantity="one">"Окулярів з камерою поруч: %1$d"</item>
         <item quantity="few">"Окулярів з камерою поруч: %1$d"</item>
@@ -3903,12 +3787,6 @@
         <item quantity="many">"Введіть частину назви інструмента, його призначення або радіо: %1$d інструментів."</item>
         <item quantity="other">"Введіть частину назви інструмента, його призначення або радіо: %1$d інструмента."</item>
     </plurals>
-    <plurals name="p_skimmer_checked">
-        <item quantity="one">"Перевірено Bluetooth-пристроїв навколо: %1$d"</item>
-        <item quantity="few">"Перевірено Bluetooth-пристроїв навколо: %1$d"</item>
-        <item quantity="many">"Перевірено Bluetooth-пристроїв навколо: %1$d"</item>
-        <item quantity="other">"Перевірено Bluetooth-пристроїв навколо: %1$d"</item>
-    </plurals>
     <plurals name="p_lan_target_count">
         <item quantity="one">"Адрес для сканування: %1$d"</item>
         <item quantity="few">"Адрес для сканування: %1$d"</item>
@@ -3933,6 +3811,14 @@
         <item quantity="many">"%1$d іншими мережами"</item>
         <item quantity="other">"%1$d іншими мережами"</item>
     </plurals>
+    <string name="trackers_title">"Трекери поблизу"</string>
+    <string name="trackers_entry">"AirTag, SmartTag, Tile і мітки Google довкола вас, у реальному часі"</string>
+    <string name="trackers_empty_body">"Інструмент показує AirTag, SmartTag, мітки Tile і Google «Знайти пристрій», які чути просто зараз, і відстань до них. Торкніться мітки, щоб вона задзвонила, або щоб знайти її."</string>
+    <string name="tracker_gone_body">"Її давно не чути: вона віддалилася або змінила адресу."</string>
+    <string name="tracker_heard_now">"щойно"</string>
+    <string name="tracker_last_heard">"останній сигнал"</string>
+    <string name="tracker_signal_note">"Останні дві хвилини, одне вимірювання на секунду: сигнал зростає, коли ви наближаєтеся."</string>
+    <string name="tracker_signal_wait">"Графік з\'явиться за кілька секунд."</string>
     <string name="wa_title">"Аудит мережі Wi-Fi"</string>
     <string name="wa_entry">"Шифрування, підробні точки доступу, посередник, роутер"</string>
     <string name="wa_running">"Перевірка шифрування, точок доступу поруч, маршруту, DNS, HTTPS і роутера…"</string>
@@ -3998,7 +3884,7 @@
     <string name="da_entry">"Відкриті порти, служби та відомі вразливості"</string>
     <string name="da_device">"Перевірений пристрій"</string>
     <string name="da_intro_title">"Перевірити пристрої у вашій мережі"</string>
-    <string name="da_intro_body">"Застосунок знаходить пристрої в %1$s, перевіряє всі 65 535 портів на кожному, розпізнає програми за відкритими портами й шукає їхні відомі вразливості. Він пробує анонімний вхід у FTP, Redis, MQTT, Memcached і SNMP, як зробив би зловмисник, нічого не змінюючи. Перевіряйте лише свою мережу або ту, яку вам дозволено тестувати."</string>
+    <string name="da_intro_body">"Застосунок знаходить пристрої в %1$s, перевіряє близько 120 портів на кожному, розпізнає програми за відкритими портами й шукає їхні відомі вразливості. Він пробує анонімний вхід у FTP, Redis, MQTT, Memcached і SNMP, як зробив би зловмисник, нічого не змінюючи. Перевіряйте лише свою мережу або ту, яку вам дозволено тестувати."</string>
     <string name="da_start">"Почати аудит"</string>
     <string name="da_restart">"Перевірити знову"</string>
     <string name="da_phase_discover">"Пошук пристроїв"</string>
@@ -4240,4 +4126,10 @@
     <string name="vpn_dns_ok_title">"Витоку DNS немає"</string>
     <string name="vpn_dns_ok_detail">"DNS обслуговує %1$s."</string>
     <string name="vpn_note">"Перевірка питає в Cloudflare видимі адресу й країну, в Akamai — DNS-сервер, що до нього звертається, і в серверів whois — хто володіє цими адресами. Більше нічого не надсилається й не зберігається."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d відокремлений"</item>
+        <item quantity="few">"%1$d відокремлені"</item>
+        <item quantity="many">"%1$d відокремлених"</item>
+        <item quantity="other">"%1$d відокремлені"</item>
+    </plurals>
 </resources>

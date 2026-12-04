@@ -520,10 +520,7 @@
     <string name="find_hub_google">"Cihazımı Bul (Google)"</string>
     <string name="google_network_tag">"Google ağı etiketi"</string>
     <string name="google_find_hub_tag">"Google Cihazımı Bul etiketi"</string>
-    <string name="following_you">"Sizi takip ediyor"</string>
-    <string name="watch_2">"İzlenmeli"</string>
     <string name="nearby">"Yakında"</string>
-    <string name="with_its_owner">"Sahibiyle"</string>
     <string name="connected_to_the_owner_s_phone">"Sahibinin telefonuna bağlı"</string>
     <string name="disconnected_from_the_owner_for_less">"15 dakikadan kısa süredir sahibinden ayrı"</string>
     <string name="disconnected_from_the_owner_for_15">"15 dakika veya daha uzun süredir sahibinden ayrı"</string>
@@ -779,7 +776,6 @@
     <string name="ble_device">"BLE cihazı"</string>
     <string name="paired_device">"Eşlenmiş cihaz"</string>
     <string name="hot_cold">"Sıcak/Soğuk"</string>
-    <string name="unknown_trackers">"Bilinmeyen takip cihazları"</string>
     <string name="tracker_2">"Takip cihazı"</string>
     <string name="beacons">"İşaretçiler"</string>
     <string name="earbuds_battery">"Kulaklık pili"</string>
@@ -934,7 +930,6 @@
     <string name="devices">"Cihazlar"</string>
     <string name="find_a_device">"Cihaz bul"</string>
     <string name="airpods_and_beats_left_right_case">"AirPods ve Beats: sol, sağ, kutu"</string>
-    <string name="airtag_smarttag_tile_following_you">"Sizi takip eden AirTag, SmartTag, Tile"</string>
     <string name="nr_and_lte_cells_seen_by">"Modemin gördüğü NR ve LTE hücreleri"</string>
     <string name="cell_changes_on_the_move_csv">"Yolculukta hücre değişimleri, CSV dışa aktarma"</string>
     <string name="gnss_network_and_fused">"GNSS, ağ ve birleşik"</string>
@@ -1140,30 +1135,19 @@
     <string name="manufacturer_3">", üretici “%1$s”"</string>
     <string name="services">", %1$s hizmet"</string>
     <string name="airtag_service_present">", AirTag hizmeti mevcut"</string>
-    <string name="to_watch_scanning_since_travelled">"%1$s %2$s · izlenecek: %3$s · %4$s'ten beri tarama, %5$s yol"</string>
-    <string name="screen_kept_on">"Ekran açık tutuluyor"</string>
     <string name="no_tracker_nearby">"Yakında takip cihazı yok"</string>
-    <string name="the_tool_listens_for_airtags_smarttags">"Araç AirTag, SmartTag, Tile ve Apple ile Google'ın Bul ağlarındaki etiketleri dinler. Seyahat ederken açık tutun: "</string>
-    <string name="a_tracker_that_stays_with_you">"300 m'den fazla mesafede 10 dakikadan uzun süre yanınızda kalan bir takip cihazı bildirilir."</string>
     <string name="no_device_of_this_kind_yet">"Henüz bu türde cihaz yok."</string>
     <string name="an_airtag_a_google_tag_or">"Sahibinden uzaktaki bir AirTag, Google etiketi veya Galaxy SmartTag bunu çerçevelerinde belirtir: burada gösterilen “ayrılmış” durumu budur. "</string>
-    <string name="a_separated_tag_that_stays_with">"Zaman ve mesafe boyunca yanınızda kalan ayrılmış bir etiket şüphelidir. Tile ayrılıp ayrılmadığını belirtmez. "</string>
     <string name="make_it_ring_uses_the_public">"“Çaldır”, herkese açık DULT (IETF) ve Apple Bul protokollerini kullanır; bir etiket yabancı için yalnızca sahibinden ayrıysa çalar. "</string>
     <string name="android_also_offers_in_settings_safety">"Android ayrıca Ayarlar › Güvenlik ve acil durum bölümünde arka planda çalışan bilinmeyen takip cihazı uyarıları sunar."</string>
-    <string name="seen_at">" · %1$s'te görüldü"</string>
     <string name="tracker_not_found">"Takip cihazı bulunamadı"</string>
-    <string name="it_has_not_been_heard_since">"Tarama sıfırlandığından beri duyulmadı."</string>
     <string name="separated_from_its_owner">"Sahibinden ayrılmış"</string>
     <string name="owner_nearby">"Sahibi yakında"</string>
     <string name="state_not_advertised">"Durum bildirilmedi"</string>
-    <string name="with_you">"sizinle"</string>
     <string name="successive_addresses">" · %1$s ardışık adres"</string>
-    <string name="heard_s_ago">" · %1$s sn önce duyuldu"</string>
     <string name="ringing_requested_through_the">"Çaldırma %1$s üzerinden istendi."</string>
     <string name="find_my_status_byte">"Bul durum baytı: "</string>
     <string name="not_connected_to_the_tag_yet">"Henüz etikete bağlanılmadı."</string>
-    <string name="one_reading_every_15_s_while">"Etiket duyulduğu sürece 15 sn'de bir okuma."</string>
-    <string name="the_curve_appears_from_the_second">"Eğri ikinci okumadan itibaren görünür (15 sn'de bir)."</string>
     <string name="carrier">"Operatör"</string>
     <string name="data_calls">"Veri + aramalar"</string>
     <string name="data">"Veri"</string>
@@ -1919,21 +1903,9 @@
         <item quantity="one">"abone"</item>
         <item quantity="other">"abone"</item>
     </plurals>
-    <plurals name="p_trackers_are_following_you">
-        <item quantity="one">"takip cihazı sizi izliyor"</item>
-        <item quantity="other">"takip cihazı sizi izliyor"</item>
-    </plurals>
     <plurals name="p_trackers_detected">
         <item quantity="one">"takip cihazı algılandı"</item>
         <item quantity="other">"takip cihazı algılandı"</item>
-    </plurals>
-    <plurals name="p_places">
-        <item quantity="one">"yer"</item>
-        <item quantity="other">"yer"</item>
-    </plurals>
-    <plurals name="p_readings">
-        <item quantity="one">"okuma"</item>
-        <item quantity="other">"okuma"</item>
     </plurals>
     <plurals name="p_cell_changes">
         <item quantity="one">"hücre değişimi"</item>
@@ -2059,13 +2031,6 @@
         <item quantity="one">"%1$d dönem"</item>
         <item quantity="other">"%1$d dönem"</item>
     </plurals>
-    <string name="tracker_guard">"Arka plan koruması"</string>
-    <string name="tracker_guard_on">"Uygulama kapalıyken izler: bir takip cihazı sizi izlerse uyarır"</string>
-    <string name="tracker_guard_off">"Kapalı: yalnızca bu ekran açıkken"</string>
-    <string name="tracker_guard_running">"Takip cihazı koruması etkin"</string>
-    <string name="tracker_alerts">"Takip cihazı uyarıları"</string>
-    <string name="tracker_following_title">"Bir takip cihazı sizi izliyor olabilir"</string>
-    <string name="tracker_following_text">"%1$s, %2$d dakikadır sizinle"</string>
     <string name="fake_cell_detector">"Sahte baz istasyonu dedektörü"</string>
     <string name="fake_cell_subtitle">"IMSI yakalayıcılar: zorunlu 2G, tuhaf hücreler"</string>
     <string name="fake_cell_watch_running">"Baz istasyonu izleme etkin"</string>
@@ -2750,42 +2715,6 @@
     <string name="gain">"Kazanç"</string>
     <string name="listen_tap_hint">"Ayarlamak için spektruma dokunun veya sürükleyin. Pencere 2 MHz genişliğindedir."</string>
     <string name="listen_how_it_works">"Frekansın etrafındaki 2 MHz yukarıda gösterilir. Seçtiğiniz kanal telefonda çözülür ve çalınır: FM yayınları için WFM, telsizler ve denizcilik telsizi için NFM, havacılık ve kısa dalga için AM, amatör telsizciler için USB ve LSB. Pencere içinde gezinmek radyoyu yeniden ayarlamaz. Yalnızca ülkenizin yasalarının izin verdiğini dinleyin: özel konuşmalar haberleşmedir ve bazı hizmetler dinlenemez veya aktarılamaz. Yan bant sinyalleri perde doğru olduğunda doğal duyulur: 500 Hz adımlarla ayarlayın."</string>
-    <string name="blespam_title">"BLE spam dedektörü"</string>
-    <string name="blespam_subtitle">"Açılır pencere selleri ve yakındaki Flipper Zero"</string>
-    <string name="blespam_under_attack">"Çevrenizde BLE spam"</string>
-    <string name="blespam_quiet">"Spam yok"</string>
-    <string name="blespam_quiet_body">"Çevrenizdeki telefonların ve bilgisayarların Bluetooth açılır pencerelerini hiçbir şey doldurmuyor."</string>
-    <string name="blespam_spam_now">"Spam sürüyor"</string>
-    <string name="blespam_flipper_nearby">"Flipper Zero: %1$d"</string>
-    <string name="blespam_flippers">"Menzildeki Flipper Zero"</string>
-    <string name="blespam_flipper_white">"beyaz gövde"</string>
-    <string name="blespam_flipper_black">"siyah gövde"</string>
-    <string name="blespam_flipper_transparent">"şeffaf gövde"</string>
-    <string name="blespam_flipper_by_name">"adından"</string>
-    <string name="blespam_now">"Şu anki açılır pencere duyuruları"</string>
-    <string name="blespam_none">"Açılır pencere duyurusu yok"</string>
-    <string name="blespam_none_body">"Son 10 saniyede duyulan eşleştirme açılır pencereleri (AirPods, Fast Pair, Swift Pair, Galaxy) burada görünür."</string>
-    <string name="blespam_history">"Geçmiş"</string>
-    <string name="blespam_kind_line">"Hedef %1$s · 10 sn\'de yeni adres: %2$d / %3$d"</string>
-    <string name="blespam_probably_real">"muhtemelen gerçek bir cihaz"</string>
-    <string name="blespam_ongoing">"sürüyor"</string>
-    <string name="blespam_how_it_works">"Bir Flipper Zero veya bir uygulamanın gönderdiği eşleştirme açılır pencere sellerini (AirPods, Fast Pair, Swift Pair, Galaxy) tespit eder, onları gerçek aksesuarlardan ayırır ve menzildeki Flipper Zero\'ları listeler. Yalnızca dinler.
-
-Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme çerçeveleri akışıdır (iPhone\'da “yeni AirPods” penceresi, Android\'de Fast Pair, Windows\'ta Swift Pair, Samsung\'da Galaxy kurulumu), her seferinde yeni bir adresten; bunlardan biri iOS 17\'yi çökertiyordu. Bir Flipper Zero, bir ESP32 veya bir telefon uygulaması bunu yapabilir. Bir açılır pencere çerçevesi görmek saldırı değildir: gerçek AirPods de bir tane gönderir. 6 yeni adres 10 saniye içinde aynı türü taşıdığında (iPhone eylem pencereleri için 3), bir adres birden çok çerçeveyi dolaştığında, 4 yeni adres aynı sinyal seviyesiyle geldiğinde (arkalarında tek bir telsiz) veya iOS 17\'yi çökerten çerçeve duyulduğunda saldırıya dönüşür. Bir Flipper Zero gövde renginin hizmetinden, adından veya adres bloğundan tanınır, ama spam yaparken adresini değiştirir ve artık tanınmaz. İmzalar: Bluetooth-LE-Spam (Simon Dankelmann) ve Wall of Flippers (K3YOMI); tespit fikirleri Melvin Olivet\'ten. Telefonunuzdaki açılır pencereleri durdurmak için: Bluetooth\'u bir süre kapatın veya kaynaktan uzaklaşın (en güçlü sinyal en yakındır)."</string>
-    <string name="blespam_flipper_by_address">"adresinden"</string>
-    <string name="blespam_reason_crafted">"hiçbir ürünün göndermediği çerçeve"</string>
-    <string name="blespam_reason_flood">"yeni adres seli"</string>
-    <string name="blespam_reason_cycling">"bir listeyi dolaşan tek adres"</string>
-    <string name="blespam_reason_one_radio">"birkaç adresin arkasında tek telsiz"</string>
-    <string name="blespam_guard">"Arka plan motoru"</string>
-    <string name="blespam_guard_on">"Uygulama kapalıyken de izler: spam veya Flipper Zero\'da uyarı"</string>
-    <string name="blespam_guard_off">"Kapalı: yalnızca bu sayfa açıkken izler"</string>
-    <string name="blespam_guard_running">"BLE spam motoru çalışıyor"</string>
-    <string name="blespam_alerts">"BLE spam uyarıları"</string>
-    <string name="blespam_alert_title">"Yakında BLE spam"</string>
-    <string name="blespam_alert_text">"%1$s açılır pencereleri çevrenizdeki %2$s cihazlarını dolduruyor"</string>
-    <string name="blespam_flipper_alert_title">"Yakında Flipper Zero"</string>
-    <string name="blespam_flipper_alert_text">"%1$s · %2$d dBm"</string>
     <string name="sdr_gain_of">"%1$s kazancı"</string>
     <string name="sdr_bias_tee">"Anten beslemesi (bias tee)"</string>
     <string name="sdr_bias_tee_chip">"Bias tee açık"</string>
@@ -3253,21 +3182,6 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="sensors_none_body">"Sensörler ölçümlerini birkaç saniyede bir gönderir. Telefonu birkaç metre yakına getirin."</string>
     <string name="sensors_subtitle">"Ölçümlerini yayınlayan termometreler ve hava sensörleri, bağlanmadan okunur."</string>
     <string name="sensors_title">"BLE sensörleri"</string>
-    <string name="skimmer_entry">"Akaryakıt pompalarına ve ATM\'lere gizlenmiş Bluetooth modülleri"</string>
-    <string name="skimmer_high_chip">"Yakında muhtemel kopyalama modülü"</string>
-    <string name="skimmer_info">"Kart kopyalayıcılar çalınan kart verilerini fabrika adlarını koruyan ucuz Bluetooth seri modülleriyle (HC-05, HC-06, RN-42…) gönderir. Bu modüller hobi ve endüstri cihazlarında da bulunur: sizi asıl endişelendirmesi gereken, bir pompanın veya ATM\'nin yanındaki modüldür. Şüphe durumunda başka yerde ödeyin ve personele haber verin."</string>
-    <string name="skimmer_no_name">"Adsız"</string>
-    <string name="skimmer_none">"Şüpheli modül yok"</string>
-    <string name="skimmer_none_body">"Yakında Bluetooth seri modülü yok. 30 saniye pompaya veya ATM\'ye yakın durun."</string>
-    <string name="skimmer_reason_ble">"BLE seri modülü"</string>
-    <string name="skimmer_reason_class">"cihaz türü yok"</string>
-    <string name="skimmer_reason_maker">"modül üreticisi adresi"</string>
-    <string name="skimmer_reason_name">"seri modül adı"</string>
-    <string name="skimmer_risk_high">"Yüksek"</string>
-    <string name="skimmer_risk_low">"Düşük"</string>
-    <string name="skimmer_risk_medium">"Orta"</string>
-    <string name="skimmer_searching">"Classic ve BLE cihazları aranıyor"</string>
-    <string name="skimmer_title">"Kopyalama cihazı dedektörü"</string>
     <string name="transport_anonymous">"Anonim"</string>
     <string name="transport_book">"Bilet karnesi"</string>
     <string name="transport_bus">"Otobüs"</string>
@@ -3339,10 +3253,6 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
         <item quantity="one">"sensör"</item>
         <item quantity="other">"sensör"</item>
     </plurals>
-    <plurals name="p_skimmer_suspects">
-        <item quantity="one">"şüpheli"</item>
-        <item quantity="other">"şüpheli"</item>
-    </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d yolculuk kaldı"</item>
         <item quantity="other">"%1$d yolculuk kaldı"</item>
@@ -3385,14 +3295,6 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="label_flags">"Bayraklar"</string>
     <string name="label_observations">"Gözlemler"</string>
     <string name="internet">"İnternet"</string>
-    <plurals name="p_trackers_around">
-        <item quantity="one">"Çevrede %1$d takip cihazı"</item>
-        <item quantity="other">"Çevrede %1$d takip cihazı"</item>
-    </plurals>
-    <plurals name="p_trackers_following">
-        <item quantity="one">"%1$d sizi izliyor"</item>
-        <item quantity="other">"%1$d sizi izliyor"</item>
-    </plurals>
     <plurals name="p_fake_cell_signs">
         <item quantity="one">"%1$d işaret fark edildi"</item>
         <item quantity="other">"%1$d işaret fark edildi"</item>
@@ -3561,10 +3463,6 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
         <item quantity="one">"%1$d Bluetooth cihazı"</item>
         <item quantity="other">"%1$d Bluetooth cihazı"</item>
     </plurals>
-    <plurals name="p_blespam_peak">
-        <item quantity="one">"en fazla %1$d adres / 10 sn"</item>
-        <item quantity="other">"en fazla %1$d adres / 10 sn"</item>
-    </plurals>
     <plurals name="p_glasses_nearby">
         <item quantity="one">"Yakında %1$d kameralı gözlük"</item>
         <item quantity="other">"Yakında %1$d kameralı gözlük"</item>
@@ -3617,10 +3515,6 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
         <item quantity="one">"Bir aracın adının, işlevinin veya radyosunun bir kısmını yazın: %1$d araç."</item>
         <item quantity="other">"Bir aracın adının, işlevinin veya radyosunun bir kısmını yazın: %1$d araç."</item>
     </plurals>
-    <plurals name="p_skimmer_checked">
-        <item quantity="one">"Çevrenizdeki %1$d Bluetooth cihazı kontrol edildi"</item>
-        <item quantity="other">"Çevrenizdeki %1$d Bluetooth cihazı kontrol edildi"</item>
-    </plurals>
     <plurals name="p_lan_target_count">
         <item quantity="one">"Taranacak adres: %1$d"</item>
         <item quantity="other">"Taranacak adres: %1$d"</item>
@@ -3637,6 +3531,14 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
         <item quantity="one">"%1$d başka ağla"</item>
         <item quantity="other">"%1$d başka ağla"</item>
     </plurals>
+    <string name="trackers_title">"Yakındaki takip cihazları"</string>
+    <string name="trackers_entry">"Çevrenizdeki AirTag, SmartTag, Tile ve Google etiketleri, canlı"</string>
+    <string name="trackers_empty_body">"Araç şu anda duyulan AirTag, SmartTag, Tile ve Google Cihazımı Bul etiketlerini uzaklıklarıyla listeler. Çaldırmak veya bulmak için birine dokunun."</string>
+    <string name="tracker_gone_body">"Bir süredir duyulmuyor: uzaklaştı ya da yeni bir adres aldı."</string>
+    <string name="tracker_heard_now">"şimdi"</string>
+    <string name="tracker_last_heard">"son sinyal"</string>
+    <string name="tracker_signal_note">"Son iki dakika, saniyede bir ölçüm: yaklaştıkça sinyal yükselir."</string>
+    <string name="tracker_signal_wait">"Eğri birkaç saniye sonra görünür."</string>
     <string name="wa_title">"Wi-Fi ağı denetimi"</string>
     <string name="wa_entry">"Şifreleme, sahte erişim noktaları, ortadaki adam, modem"</string>
     <string name="wa_running">"Şifreleme, yakındaki erişim noktaları, yol, DNS, HTTPS ve modem kontrol ediliyor…"</string>
@@ -3700,7 +3602,7 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="da_entry">"Açık portlar, hizmetler ve bilinen güvenlik açıkları"</string>
     <string name="da_device">"Denetlenen cihaz"</string>
     <string name="da_intro_title">"Ağınızdaki cihazları denetleyin"</string>
-    <string name="da_intro_body">"Uygulama %1$s ağındaki cihazları bulur, her birinde 65.535 portun tamamını kontrol eder, açık olanların arkasındaki yazılımı tanır ve bilinen güvenlik açıklarını arar. Bir saldırganın yapacağı gibi FTP, Redis, MQTT, Memcached ve SNMP\'de anonim giriş dener, hiçbir şeyi değiştirmeden. Yalnızca size ait ya da test etme izniniz olan bir ağı denetleyin."</string>
+    <string name="da_intro_body">"Uygulama %1$s ağındaki cihazları bulur, her birinde yaklaşık 120 portu kontrol eder, açık olanların arkasındaki yazılımı tanır ve bilinen güvenlik açıklarını arar. Bir saldırganın yapacağı gibi FTP, Redis, MQTT, Memcached ve SNMP\'de anonim giriş dener, hiçbir şeyi değiştirmeden. Yalnızca size ait ya da test etme izniniz olan bir ağı denetleyin."</string>
     <string name="da_start">"Denetimi başlat"</string>
     <string name="da_restart">"Yeniden denetle"</string>
     <string name="da_phase_discover">"Cihazlar aranıyor"</string>
@@ -3922,4 +3824,8 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="vpn_dns_ok_title">"DNS sızıntısı yok"</string>
     <string name="vpn_dns_ok_detail">"DNS\'i %1$s yanıtlıyor."</string>
     <string name="vpn_note">"Test, Cloudflare\'e gördüğü adresi ve ülkeyi, Akamai\'ye onu sorgulayan DNS sunucusunu, whois sunucularına da bu adresleri kimin yönettiğini sorar. Başka hiçbir şey gönderilmez ve saklanmaz."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d ayrılmış"</item>
+        <item quantity="other">"%1$d ayrılmış"</item>
+    </plurals>
 </resources>

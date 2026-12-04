@@ -521,10 +521,7 @@
     <string name="find_hub_google">"Find Hub (Google)"</string>
     <string name="google_network_tag">"Google network tag"</string>
     <string name="google_find_hub_tag">"Google Find Hub tag"</string>
-    <string name="following_you">"Following you"</string>
-    <string name="watch_2">"Watch"</string>
     <string name="nearby">"Nearby"</string>
-    <string name="with_its_owner">"With its owner"</string>
     <string name="connected_to_the_owner_s_phone">"Connected to the owner's phone"</string>
     <string name="disconnected_from_the_owner_for_less">"Disconnected from the owner for less than 15 min"</string>
     <string name="disconnected_from_the_owner_for_15">"Disconnected from the owner for 15 min or more"</string>
@@ -780,7 +777,6 @@
     <string name="ble_device">"BLE device"</string>
     <string name="paired_device">"Paired device"</string>
     <string name="hot_cold">"Hot/Cold"</string>
-    <string name="unknown_trackers">"Unknown trackers"</string>
     <string name="tracker_2">"Tracker"</string>
     <string name="beacons">"Beacons"</string>
     <string name="earbuds_battery">"Earbuds battery"</string>
@@ -935,7 +931,6 @@
     <string name="devices">"Devices"</string>
     <string name="find_a_device">"Find a device"</string>
     <string name="airpods_and_beats_left_right_case">"AirPods and Beats: left, right, case"</string>
-    <string name="airtag_smarttag_tile_following_you">"AirTag, SmartTag, Tile following you"</string>
     <string name="nr_and_lte_cells_seen_by">"NR and LTE cells seen by the modem"</string>
     <string name="cell_changes_on_the_move_csv">"Cell changes on the move, CSV export"</string>
     <string name="gnss_network_and_fused">"GNSS, network and fused"</string>
@@ -1141,30 +1136,19 @@
     <string name="manufacturer_3">", manufacturer “%1$s”"</string>
     <string name="services">", %1$s services"</string>
     <string name="airtag_service_present">", AirTag service present"</string>
-    <string name="to_watch_scanning_since_travelled">"%1$s %2$s · %3$s to watch · scanning since %4$s, %5$s travelled"</string>
-    <string name="screen_kept_on">"Screen kept on"</string>
     <string name="no_tracker_nearby">"No tracker nearby"</string>
-    <string name="the_tool_listens_for_airtags_smarttags">"The tool listens for AirTags, SmartTags, Tiles and tags of Apple's and Google's Find My networks. Keep it open while you travel: "</string>
-    <string name="a_tracker_that_stays_with_you">"a tracker that stays with you for more than 10 minutes over more than 300 m is reported."</string>
     <string name="no_device_of_this_kind_yet">"No device of this kind yet."</string>
     <string name="an_airtag_a_google_tag_or">"An AirTag, a Google tag or a Galaxy SmartTag away from its owner says so in its frames: that is the “separated” state shown here. "</string>
-    <string name="a_separated_tag_that_stays_with">"A separated tag that stays with you over time and distance is suspicious. Tile does not say whether it is separated. "</string>
     <string name="make_it_ring_uses_the_public">"“Make it ring” uses the public DULT (IETF) and Apple Find My protocols; a tag only rings for a stranger if it is separated from its owner. "</string>
     <string name="android_also_offers_in_settings_safety">"Android also offers, in Settings › Safety &amp; emergency, unknown tracker alerts that work in the background."</string>
-    <string name="seen_at">" · seen at %1$s"</string>
     <string name="tracker_not_found">"Tracker not found"</string>
-    <string name="it_has_not_been_heard_since">"It has not been heard since the scan was reset."</string>
     <string name="separated_from_its_owner">"Separated from its owner"</string>
     <string name="owner_nearby">"Owner nearby"</string>
     <string name="state_not_advertised">"State not advertised"</string>
-    <string name="with_you">"with you"</string>
     <string name="successive_addresses">" · %1$s successive addresses"</string>
-    <string name="heard_s_ago">" · heard %1$s s ago"</string>
     <string name="ringing_requested_through_the">"Ringing requested through the %1$s."</string>
     <string name="find_my_status_byte">"Find My status byte: "</string>
     <string name="not_connected_to_the_tag_yet">"Not connected to the tag yet."</string>
-    <string name="one_reading_every_15_s_while">"One reading every 15 s while the tag is heard."</string>
-    <string name="the_curve_appears_from_the_second">"The curve appears from the second reading (one every 15 s)."</string>
     <string name="carrier">"Carrier"</string>
     <string name="data_calls">"Data + calls"</string>
     <string name="data">"Data"</string>
@@ -1920,21 +1904,9 @@
         <item quantity="one">"subscribed"</item>
         <item quantity="other">"subscribed"</item>
     </plurals>
-    <plurals name="p_trackers_are_following_you">
-        <item quantity="one">"tracker is following you"</item>
-        <item quantity="other">"trackers are following you"</item>
-    </plurals>
     <plurals name="p_trackers_detected">
         <item quantity="one">"tracker detected"</item>
         <item quantity="other">"trackers detected"</item>
-    </plurals>
-    <plurals name="p_places">
-        <item quantity="one">"place"</item>
-        <item quantity="other">"places"</item>
-    </plurals>
-    <plurals name="p_readings">
-        <item quantity="one">"reading"</item>
-        <item quantity="other">"readings"</item>
     </plurals>
     <plurals name="p_cell_changes">
         <item quantity="one">"cell change"</item>
@@ -2060,13 +2032,6 @@
         <item quantity="one">"%1$d epoch"</item>
         <item quantity="other">"%1$d epochs"</item>
     </plurals>
-    <string name="tracker_guard">"Background guard"</string>
-    <string name="tracker_guard_on">"Watching with the app closed: alerts if a tracker follows you"</string>
-    <string name="tracker_guard_off">"Off: only while this screen is open"</string>
-    <string name="tracker_guard_running">"Tracker guard active"</string>
-    <string name="tracker_alerts">"Tracker alerts"</string>
-    <string name="tracker_following_title">"A tracker may be following you"</string>
-    <string name="tracker_following_text">"%1$s, with you for %2$d min"</string>
     <string name="fake_cell_detector">"Fake cell detector"</string>
     <string name="fake_cell_subtitle">"IMSI catchers: forced 2G, odd cells"</string>
     <string name="fake_cell_watch_running">"Fake cell watch active"</string>
@@ -2716,40 +2681,6 @@
     <string name="gain">"Gain"</string>
     <string name="listen_tap_hint">"Tap or drag on the spectrum to tune. The window is 2 MHz wide."</string>
     <string name="listen_how_it_works">"The 2 MHz around the frequency are shown above. The channel you pick is demodulated on the phone and played: WFM for broadcast FM, NFM for walkie-talkies and marine radio, AM for aviation and shortwave, USB and LSB for radio amateurs. Moving inside the window does not retune the radio. Listen only to what the law of your country allows: private conversations are correspondence, and some services may not be listened to or passed on. Sideband signals sound natural when the pitch is right: tune in 500 Hz steps."</string>
-    <string name="blespam_title">"BLE spam detector"</string>
-    <string name="blespam_subtitle">"Pop-up floods and Flipper Zero nearby"</string>
-    <string name="blespam_under_attack">"BLE spam around you"</string>
-    <string name="blespam_quiet">"No spam"</string>
-    <string name="blespam_quiet_body">"Nothing floods the Bluetooth pop-ups of phones and computers around you."</string>
-    <string name="blespam_spam_now">"Spam in progress"</string>
-    <string name="blespam_flipper_nearby">"Flipper Zero: %1$d"</string>
-    <string name="blespam_flippers">"Flipper Zero in range"</string>
-    <string name="blespam_flipper_white">"white body"</string>
-    <string name="blespam_flipper_black">"black body"</string>
-    <string name="blespam_flipper_transparent">"transparent body"</string>
-    <string name="blespam_flipper_by_name">"by its name"</string>
-    <string name="blespam_now">"Pop-up advertisements now"</string>
-    <string name="blespam_none">"No pop-up advertisement"</string>
-    <string name="blespam_none_body">"Pairing pop-ups (AirPods, Fast Pair, Swift Pair, Galaxy) heard in the last 10 seconds show up here."</string>
-    <string name="blespam_history">"History"</string>
-    <string name="blespam_kind_line">"Targets %1$s · new addresses in 10 s: %2$d of %3$d"</string>
-    <string name="blespam_probably_real">"probably a real device"</string>
-    <string name="blespam_ongoing">"ongoing"</string>
-    <string name="blespam_how_it_works">"Spots pairing pop-up floods (AirPods, Fast Pair, Swift Pair, Galaxy) sent by a Flipper Zero or an app, tells them from real accessories, and lists the Flipper Zeros in range. It only listens.\n\nA flood is a stream of fake pairing frames that makes a pop-up appear on every phone nearby (the “new AirPods” sheet on iPhone, Fast Pair on Android, Swift Pair on Windows, Galaxy setup on Samsung), from a new address each time; one of them used to crash iOS 17. A Flipper Zero, an ESP32 or a phone app can do it. Seeing a pop-up frame is not an attack: real AirPods send one. It becomes one when 6 new addresses carry the same kind within 10 seconds (3 for the iPhone action pop-ups), when one address walks through several frames, when 4 new addresses arrive at the same signal level (one radio behind them), or when the iOS 17 crash frame is heard. A Flipper Zero is recognised by the service of its body colour, its name or its address block, but while it spams it changes its address and is no longer recognisable. Signatures: Bluetooth-LE-Spam (Simon Dankelmann) and Wall of Flippers (K3YOMI); detection ideas contributed by Melvin Olivet. To stop the pop-ups on your phone: turn Bluetooth off for a while, or move away from the source (the strongest signal is the nearest)."</string>
-    <string name="blespam_flipper_by_address">"by its address"</string>
-    <string name="blespam_reason_crafted">"frame no product sends"</string>
-    <string name="blespam_reason_flood">"flood of new addresses"</string>
-    <string name="blespam_reason_cycling">"one address walking a list"</string>
-    <string name="blespam_reason_one_radio">"one radio behind several addresses"</string>
-    <string name="blespam_guard">"Background engine"</string>
-    <string name="blespam_guard_on">"Watching with the app closed: an alert on spam or a Flipper Zero"</string>
-    <string name="blespam_guard_off">"Off: watching only while this page is open"</string>
-    <string name="blespam_guard_running">"BLE spam engine running"</string>
-    <string name="blespam_alerts">"BLE spam alerts"</string>
-    <string name="blespam_alert_title">"BLE spam nearby"</string>
-    <string name="blespam_alert_text">"%1$s pop-ups flood the %2$s around you"</string>
-    <string name="blespam_flipper_alert_title">"Flipper Zero nearby"</string>
-    <string name="blespam_flipper_alert_text">"%1$s · %2$d dBm"</string>
     <string name="sdr_gain_of">"%1$s gain"</string>
     <string name="sdr_bias_tee">"Antenna power (bias tee)"</string>
     <string name="sdr_bias_tee_chip">"Bias tee on"</string>
@@ -3214,21 +3145,6 @@
     <string name="sensors_battery">"battery %1$d %%"</string>
     <string name="sensors_encrypted">"Encrypted readings: the sensor\'s key is needed to read them."</string>
     <string name="sensors_info">"Formats read: pvvx and ATC firmware on Xiaomi thermometers, BTHome, Xiaomi MiBeacon (unencrypted), RuuviTag, Govee, SwitchBot, Qingping and Inkbird."</string>
-    <string name="skimmer_title">"Skimmer detector"</string>
-    <string name="skimmer_entry">"Bluetooth modules hidden in pumps and cash machines"</string>
-    <string name="skimmer_high_chip">"Likely skimmer module nearby"</string>
-    <string name="skimmer_searching">"Searching Classic and BLE devices"</string>
-    <string name="skimmer_none">"No suspect module"</string>
-    <string name="skimmer_none_body">"No Bluetooth serial module around. Stand close to the pump or cash machine for 30 seconds."</string>
-    <string name="skimmer_no_name">"No name"</string>
-    <string name="skimmer_reason_name">"serial module name"</string>
-    <string name="skimmer_reason_maker">"module maker\'s address"</string>
-    <string name="skimmer_reason_class">"no device type"</string>
-    <string name="skimmer_reason_ble">"BLE serial module"</string>
-    <string name="skimmer_risk_high">"High"</string>
-    <string name="skimmer_risk_medium">"Medium"</string>
-    <string name="skimmer_risk_low">"Low"</string>
-    <string name="skimmer_info">"Card skimmers send stolen card data through cheap Bluetooth serial modules (HC-05, HC-06, RN-42…) that keep their factory name. These modules are also in hobby and industrial gear: one near a pump or a cash machine is what should worry you. If in doubt, pay elsewhere and tell the staff."</string>
     <string name="auracast_entry">"Bluetooth audio broadcasts nearby"</string>
     <string name="auracast_subtitle">"LE Audio broadcasts: TVs, airports, gyms, conference rooms."</string>
     <string name="auracast_none">"No broadcast yet"</string>
@@ -3242,10 +3158,6 @@
     <plurals name="p_sensors_heard">
         <item quantity="one">"sensor"</item>
         <item quantity="other">"sensors"</item>
-    </plurals>
-    <plurals name="p_skimmer_suspects">
-        <item quantity="one">"suspect"</item>
-        <item quantity="other">"suspects"</item>
     </plurals>
     <plurals name="p_auracast_heard">
         <item quantity="one">"broadcast"</item>
@@ -3405,14 +3317,6 @@
     <string name="label_flags">"Flags"</string>
     <string name="label_observations">"Observations"</string>
     <string name="internet">"Internet"</string>
-    <plurals name="p_trackers_around">
-        <item quantity="one">"%1$d tracker around"</item>
-        <item quantity="other">"%1$d trackers around"</item>
-    </plurals>
-    <plurals name="p_trackers_following">
-        <item quantity="one">"%1$d following you"</item>
-        <item quantity="other">"%1$d following you"</item>
-    </plurals>
     <plurals name="p_fake_cell_signs">
         <item quantity="one">"%1$d sign noticed"</item>
         <item quantity="other">"%1$d signs noticed"</item>
@@ -3581,10 +3485,6 @@
         <item quantity="one">"%1$d Bluetooth device"</item>
         <item quantity="other">"%1$d Bluetooth devices"</item>
     </plurals>
-    <plurals name="p_blespam_peak">
-        <item quantity="one">"up to %1$d address / 10 s"</item>
-        <item quantity="other">"up to %1$d addresses / 10 s"</item>
-    </plurals>
     <plurals name="p_glasses_nearby">
         <item quantity="one">"%1$d pair of camera glasses nearby"</item>
         <item quantity="other">"%1$d pairs of camera glasses nearby"</item>
@@ -3637,10 +3537,6 @@
         <item quantity="one">"Type part of a tool\'s name, what it does or its radio: %1$d tool to search."</item>
         <item quantity="other">"Type part of a tool\'s name, what it does or its radio: %1$d tools to search."</item>
     </plurals>
-    <plurals name="p_skimmer_checked">
-        <item quantity="one">"%1$d Bluetooth device checked around you"</item>
-        <item quantity="other">"%1$d Bluetooth devices checked around you"</item>
-    </plurals>
     <plurals name="p_lan_target_count">
         <item quantity="one">"%1$d address to scan"</item>
         <item quantity="other">"%1$d addresses to scan"</item>
@@ -3657,6 +3553,14 @@
         <item quantity="one">"%1$d other network"</item>
         <item quantity="other">"%1$d other networks"</item>
     </plurals>
+    <string name="trackers_title">"Nearby trackers"</string>
+    <string name="trackers_entry">"AirTag, SmartTag, Tile and Google tags around you, live"</string>
+    <string name="trackers_empty_body">"The tool lists the AirTags, SmartTags, Tile tags and Find Hub tags heard right now, with how close they are. Tap one to make it ring or to find it."</string>
+    <string name="tracker_gone_body">"It has not been heard for a while: it moved away, or took a new address."</string>
+    <string name="tracker_heard_now">"now"</string>
+    <string name="tracker_last_heard">"last heard"</string>
+    <string name="tracker_signal_note">"The last two minutes, one reading a second: the signal rises as you get closer."</string>
+    <string name="tracker_signal_wait">"The curve appears after a few seconds."</string>
     <string name="wa_title">"Wi-Fi network audit"</string>
     <string name="wa_entry">"Encryption, fake access points, man in the middle, router"</string>
     <string name="wa_running">"Checking the encryption, the access points around, the path, DNS, HTTPS and the router…"</string>
@@ -3720,7 +3624,7 @@
     <string name="da_entry">"Open ports, services and known vulnerabilities"</string>
     <string name="da_device">"Audited device"</string>
     <string name="da_intro_title">"Audit the devices on your network"</string>
-    <string name="da_intro_body">"The app finds the devices on %1$s, checks all 65,535 ports of each, recognises the software behind the open ones and looks up its known vulnerabilities. It tries anonymous logins on FTP, Redis, MQTT, Memcached and SNMP, as an intruder would, without changing anything. Only audit a network that is yours or that you are allowed to test."</string>
+    <string name="da_intro_body">"The app finds the devices on %1$s, checks about 120 ports on each, recognises the software behind the open ones and looks up its known vulnerabilities. It tries anonymous logins on FTP, Redis, MQTT, Memcached and SNMP, as an intruder would, without changing anything. Only audit a network that is yours or that you are allowed to test."</string>
     <string name="da_start">"Start the audit"</string>
     <string name="da_restart">"Audit again"</string>
     <string name="da_phase_discover">"Finding devices"</string>
@@ -3942,4 +3846,8 @@
     <string name="vpn_dns_ok_title">"No DNS leak"</string>
     <string name="vpn_dns_ok_detail">"DNS answered by %1$s."</string>
     <string name="vpn_note">"The test asks Cloudflare for the address and country it sees, Akamai for the DNS server that reaches it, and whois servers who runs those addresses. Nothing else is sent, and nothing is kept."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d separated"</item>
+        <item quantity="other">"%1$d separated"</item>
+    </plurals>
 </resources>

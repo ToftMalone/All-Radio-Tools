@@ -3,9 +3,7 @@ package com.allnetworktools
 import android.net.wifi.ScanResult
 import com.allnetworktools.data.Ad
 import com.allnetworktools.data.EvilTwin
-import com.allnetworktools.data.FollowLevel
 import com.allnetworktools.data.FrOperator
-import com.allnetworktools.data.Sighting
 import com.allnetworktools.data.TowerQuery
 import com.allnetworktools.data.TowerRepository
 import com.allnetworktools.data.TrackerDetect
@@ -117,18 +115,31 @@ class NewToolsTest {
         assertNull(TrackerDetect.classify(Ad.parseHex("0303AAFE0E16AAFE10E7036578616D706C6507")))
     }
 
-    @Test fun separatedTagThatTravelsWithYouIsFollowing() {
-        val sig = TrackerDetect.classify(Ad.parseHex("1EFF4C00121910" + "5A".repeat(22) + "0201"))!!
-        val walk = (0..12).map { Sighting(it * 60_000L, 48.85 + it * 0.001, 2.35, -60) }
-        val a = TrackerDetect.assess(sig, walk)
-        assertEquals(FollowLevel.Following, a.level)
-        assertTrue(a.spreadM!! > 1000)
-        // Same tag, but staying in one place for 12 minutes (a neighbour's keys): only worth watching.
-        val still = (0..12).map { Sighting(it * 60_000L, 48.85, 2.35, -60) }
-        assertEquals(FollowLevel.Watch, TrackerDetect.assess(sig, still).level)
-        // A tag announcing its owner is nearby.
-        val near = TrackerDetect.classify(Ad.parseHex("07FF4C0012022400"))!!
-        assertEquals(FollowLevel.WithOwner, TrackerDetect.assess(near, walk).level)
+    @Test fun findMyTagSaysWhetherItIsSeparated() {
+        // Full rotating key: offline finding, away from its owner.
+        assertEquals(true, TrackerDetect.classify(Ad.parseHex("1EFF4C00121910" + "5A".repeat(22) + "0201"))!!.separated)
+        // Short frame: its owner's devices are nearby.
+        assertEquals(false, TrackerDetect.classify(Ad.parseHex("07FF4C0012022400"))!!.separated)
+    }
+
+    /** Live list: only the tags heard in the last 30 s, in the order they were first heard; long gone ones forgotten. */
+    @Test fun trackersListShowsOnlyWhatIsHeardNow() {
+        val c = com.allnetworktools.ui.pages.bt.UnknownTrackersController(null, null)
+        fun dev(address: String, hex: String, rssi: Int, t: Long) = com.allnetworktools.data.BleDevice.from(address, null, rssi, null, false, t, Ad.parseHex(hex))
+        val airTag = "1EFF4C00121910" + "5A".repeat(22) + "0201"
+        c.feed(listOf(dev("F2:6B:91:0C:3A:58", airTag, -60, 0)), now = 0)
+        c.feed(listOf(dev("CF:33:10:8B:21:E6", "0303EDFE", -80, 5_000)), now = 5_000)
+        assertEquals(listOf("F2:6B:91:0C:3A:58", "CF:33:10:8B:21:E6"), c.nearby(now = 10_000).map { it.address })
+        // The AirTag is not heard any more: off the list after 30 s, still remembered.
+        c.feed(listOf(dev("CF:33:10:8B:21:E6", "0303EDFE", -80, 40_000)), now = 40_000)
+        assertEquals(listOf("CF:33:10:8B:21:E6"), c.nearby(now = 40_000).map { it.address })
+        assertEquals(2, c.candidates.size)
+        // Forty minutes on: forgotten.
+        c.feed(listOf(dev("CF:33:10:8B:21:E6", "0303EDFE", -80, 2_500_000)), now = 2_500_000)
+        assertEquals(1, c.candidates.size)
+        // One reading a second, two minutes at most.
+        repeat(200) { i -> c.feed(listOf(dev("CF:33:10:8B:21:E6", "0303EDFE", -70, 2_501_000L + i * 1000)), now = 2_501_000L + i * 1000) }
+        assertEquals(120, c.candidates.values.single().sightings.size)
     }
 
     // ---- Operators and ANFR data -------------------------------------------------------------------
@@ -182,7 +193,6 @@ class NewToolsTest {
         assertEquals(true, TrackerDetect.classify(smartTagFrame("13"))!!.separated)
         val home = TrackerDetect.classify(smartTagFrame("15"))!!
         assertEquals(false, home.separated)
-        assertEquals(FollowLevel.WithOwner, TrackerDetect.assess(home, listOf(Sighting(0, null, null, -50))).level)
     }
 
     /** Every state with bit 2 set means the tag is connected to its owner: never a tracker following you. */
@@ -190,8 +200,6 @@ class NewToolsTest {
         listOf("14", "16", "17", "34", "35", "10").forEach { s ->
             val sig = TrackerDetect.classify(smartTagFrame(s))!!
             assertEquals(s, false, sig.separated)
-            val walk = (0 until 60).map { Sighting(it * 60_000L, 48.85 + it * 0.001, 2.35, -60) }
-            assertEquals(s, FollowLevel.WithOwner, TrackerDetect.assess(sig, walk).level)
         }
     }
 
@@ -211,22 +219,20 @@ class NewToolsTest {
         fun frame(aging: String, id: String) = Ad.parseHex("02010403025AFD17165AFD12${aging}${id}000000ED90DFA7")
         val c = com.allnetworktools.ui.pages.bt.UnknownTrackersController(null, null)
         fun dev(addr: String, f: List<com.allnetworktools.data.AdStructure>) = com.allnetworktools.data.BleDevice.from(addr, null, -60, null, false, 0, f)
-        val pos = com.allnetworktools.data.PositionSet()
-        c.feed(listOf(dev("4E:00:00:00:00:01", frame("C24A03", "7F21348D05197CC6BE"))), pos, 0)
-        c.feed(listOf(dev("4E:00:00:00:00:02", frame("C34A03", "1122334455667788BE"))), pos, 15 * 60_000L)
+        c.feed(listOf(dev("4E:00:00:00:00:01", frame("C24A03", "7F21348D05197CC6BE"))), 0)
+        c.feed(listOf(dev("4E:00:00:00:00:02", frame("C34A03", "1122334455667788BE"))), 15 * 60_000L)
         assertEquals(1, c.candidates.size)
         // A different properties byte is another tag.
-        c.feed(listOf(dev("4E:00:00:00:00:03", frame("C44A03", "99AABBCCDDEEFF00BF"))), pos, 30 * 60_000L)
+        c.feed(listOf(dev("4E:00:00:00:00:03", frame("C44A03", "99AABBCCDDEEFF00BF"))), 30 * 60_000L)
         assertEquals(2, c.candidates.size)
     }
 
     @Test fun followsASmartTagAcrossAddressRotations() {
         val c = com.allnetworktools.ui.pages.bt.UnknownTrackersController(null, null)
         fun dev(addr: String, status: String) = com.allnetworktools.data.BleDevice.from(addr, null, -60, null, false, 0, smartTagFrame(status))
-        val pos = com.allnetworktools.data.PositionSet()
-        c.feed(listOf(dev("4E:D0:11:22:33:44", "11")), pos, 0)
+        c.feed(listOf(dev("4E:D0:11:22:33:44", "11")), 0)
         // A state change forces a new private address, within the same epoch.
-        c.feed(listOf(dev("79:39:55:66:77:88", "12")), pos, 60_000)
+        c.feed(listOf(dev("79:39:55:66:77:88", "12")), 60_000)
         assertEquals(1, c.candidates.size)
         val t = c.candidates.values.single()
         assertEquals(2, t.addresses.size)

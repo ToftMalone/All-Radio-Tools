@@ -518,10 +518,7 @@
     <string name="find_hub_google">"Find Hub (Google)"</string>
     <string name="google_network_tag">"Thẻ mạng Google"</string>
     <string name="google_find_hub_tag">"Thẻ Google Find Hub"</string>
-    <string name="following_you">"Đang theo bạn"</string>
-    <string name="watch_2">"Cần theo dõi"</string>
     <string name="nearby">"Gần đây"</string>
-    <string name="with_its_owner">"Đi cùng chủ"</string>
     <string name="connected_to_the_owner_s_phone">"Đang kết nối với điện thoại của chủ"</string>
     <string name="disconnected_from_the_owner_for_less">"Ngắt khỏi chủ dưới 15 phút"</string>
     <string name="disconnected_from_the_owner_for_15">"Ngắt khỏi chủ từ 15 phút trở lên"</string>
@@ -777,7 +774,6 @@
     <string name="ble_device">"Thiết bị BLE"</string>
     <string name="paired_device">"Thiết bị đã ghép nối"</string>
     <string name="hot_cold">"Nóng/Lạnh"</string>
-    <string name="unknown_trackers">"Thiết bị theo dõi lạ"</string>
     <string name="tracker_2">"Thiết bị theo dõi"</string>
     <string name="beacons">"Beacon"</string>
     <string name="earbuds_battery">"Pin tai nghe"</string>
@@ -932,7 +928,6 @@
     <string name="devices">"Thiết bị"</string>
     <string name="find_a_device">"Tìm thiết bị"</string>
     <string name="airpods_and_beats_left_right_case">"AirPods và Beats: trái, phải, hộp sạc"</string>
-    <string name="airtag_smarttag_tile_following_you">"AirTag, SmartTag, Tile đang theo bạn"</string>
     <string name="nr_and_lte_cells_seen_by">"Ô NR và LTE mà modem thấy"</string>
     <string name="cell_changes_on_the_move_csv">"Đổi ô khi di chuyển, xuất CSV"</string>
     <string name="gnss_network_and_fused">"GNSS, mạng và hợp nhất"</string>
@@ -1138,30 +1133,19 @@
     <string name="manufacturer_3">", nhà sản xuất “%1$s”"</string>
     <string name="services">", %1$s dịch vụ"</string>
     <string name="airtag_service_present">", có dịch vụ AirTag"</string>
-    <string name="to_watch_scanning_since_travelled">"%1$s %2$s · %3$s cần theo dõi · quét từ %4$s, đã đi %5$s"</string>
-    <string name="screen_kept_on">"Giữ màn hình sáng"</string>
     <string name="no_tracker_nearby">"Không có thiết bị theo dõi nào gần"</string>
-    <string name="the_tool_listens_for_airtags_smarttags">"Công cụ nghe AirTag, SmartTag, Tile và thẻ của mạng Tìm của Apple và Google. Hãy mở trong khi di chuyển: "</string>
-    <string name="a_tracker_that_stays_with_you">"thiết bị theo dõi đi cùng bạn quá 10 phút trên quãng đường quá 300 m sẽ được báo cáo."</string>
     <string name="no_device_of_this_kind_yet">"Chưa có thiết bị loại này."</string>
     <string name="an_airtag_a_google_tag_or">"AirTag, thẻ Google hoặc Galaxy SmartTag ở xa chủ sẽ cho biết điều đó trong khung của nó: đó là trạng thái “tách rời” hiển thị ở đây. "</string>
-    <string name="a_separated_tag_that_stays_with">"Thẻ tách rời đi cùng bạn qua thời gian và quãng đường là đáng ngờ. Tile không cho biết nó có tách rời hay không. "</string>
     <string name="make_it_ring_uses_the_public">"“Làm nó đổ chuông” dùng giao thức công khai DULT (IETF) và Tìm của Apple; thẻ chỉ đổ chuông cho người lạ nếu đã tách khỏi chủ. "</string>
     <string name="android_also_offers_in_settings_safety">"Android cũng cung cấp, trong Cài đặt › An toàn và khẩn cấp, cảnh báo thiết bị theo dõi lạ chạy nền."</string>
-    <string name="seen_at">" · thấy lúc %1$s"</string>
     <string name="tracker_not_found">"Không tìm thấy thiết bị theo dõi"</string>
-    <string name="it_has_not_been_heard_since">"Không nghe thấy kể từ khi đặt lại quét."</string>
     <string name="separated_from_its_owner">"Đã tách khỏi chủ"</string>
     <string name="owner_nearby">"Chủ ở gần"</string>
     <string name="state_not_advertised">"Không công bố trạng thái"</string>
-    <string name="with_you">"đi cùng bạn"</string>
     <string name="successive_addresses">" · %1$s địa chỉ liên tiếp"</string>
-    <string name="heard_s_ago">" · nghe thấy %1$s giây trước"</string>
     <string name="ringing_requested_through_the">"Đã yêu cầu đổ chuông qua %1$s."</string>
     <string name="find_my_status_byte">"Byte trạng thái Tìm: "</string>
     <string name="not_connected_to_the_tag_yet">"Chưa kết nối với thẻ."</string>
-    <string name="one_reading_every_15_s_while">"Mỗi 15 giây đọc một lần khi còn nghe thấy thẻ."</string>
-    <string name="the_curve_appears_from_the_second">"Đường cong xuất hiện từ lần đọc thứ hai (mỗi 15 giây một lần)."</string>
     <string name="carrier">"Nhà mạng"</string>
     <string name="data_calls">"Dữ liệu + cuộc gọi"</string>
     <string name="data">"Dữ liệu"</string>
@@ -1904,17 +1888,8 @@
     <plurals name="p_subscribed">
         <item quantity="other">"đã đăng ký"</item>
     </plurals>
-    <plurals name="p_trackers_are_following_you">
-        <item quantity="other">"thiết bị theo dõi đang theo bạn"</item>
-    </plurals>
     <plurals name="p_trackers_detected">
         <item quantity="other">"thiết bị theo dõi được phát hiện"</item>
-    </plurals>
-    <plurals name="p_places">
-        <item quantity="other">"địa điểm"</item>
-    </plurals>
-    <plurals name="p_readings">
-        <item quantity="other">"lần đọc"</item>
     </plurals>
     <plurals name="p_cell_changes">
         <item quantity="other">"lần đổi ô"</item>
@@ -2009,13 +1984,6 @@
     <plurals name="p_epochs">
         <item quantity="other">"%1$d epoch"</item>
     </plurals>
-    <string name="tracker_guard">"Bảo vệ chạy nền"</string>
-    <string name="tracker_guard_on">"Giám sát khi đóng ứng dụng: cảnh báo nếu thiết bị theo dõi bám theo bạn"</string>
-    <string name="tracker_guard_off">"Tắt: chỉ khi màn hình này đang mở"</string>
-    <string name="tracker_guard_running">"Bảo vệ chống thiết bị theo dõi đang bật"</string>
-    <string name="tracker_alerts">"Cảnh báo thiết bị theo dõi"</string>
-    <string name="tracker_following_title">"Có thể có thiết bị đang bám theo bạn"</string>
-    <string name="tracker_following_text">"%1$s, đi cùng bạn %2$d phút"</string>
     <string name="fake_cell_detector">"Bộ phát hiện trạm giả"</string>
     <string name="fake_cell_subtitle">"IMSI catcher: ép 2G, cell bất thường"</string>
     <string name="fake_cell_watch_running">"Đang giám sát trạm"</string>
@@ -2684,42 +2652,6 @@
     <string name="gain">"Độ lợi"</string>
     <string name="listen_tap_hint">"Chạm hoặc kéo trên phổ để dò. Cửa sổ rộng 2 MHz."</string>
     <string name="listen_how_it_works">"2 MHz quanh tần số được hiển thị ở trên. Kênh bạn chọn được giải điều chế trên điện thoại và phát ra: WFM cho đài FM, NFM cho bộ đàm và vô tuyến hàng hải, AM cho hàng không và sóng ngắn, USB và LSB cho vô tuyến nghiệp dư. Di chuyển trong cửa sổ không dò lại máy thu. Chỉ nghe những gì luật nước bạn cho phép: cuộc trò chuyện riêng là thư tín, và một số dịch vụ không được nghe lén hay truyền lại. Tín hiệu biên tần nghe tự nhiên khi cao độ đúng: hãy dò theo bước 500 Hz."</string>
-    <string name="blespam_title">"Phát hiện spam BLE"</string>
-    <string name="blespam_subtitle">"Lũ cửa sổ bật lên và Flipper Zero ở gần"</string>
-    <string name="blespam_under_attack">"Spam BLE quanh bạn"</string>
-    <string name="blespam_quiet">"Không có spam"</string>
-    <string name="blespam_quiet_body">"Không có gì làm tràn ngập cửa sổ Bluetooth của điện thoại và máy tính quanh bạn."</string>
-    <string name="blespam_spam_now">"Đang có spam"</string>
-    <string name="blespam_flipper_nearby">"Flipper Zero: %1$d"</string>
-    <string name="blespam_flippers">"Flipper Zero trong tầm"</string>
-    <string name="blespam_flipper_white">"thân màu trắng"</string>
-    <string name="blespam_flipper_black">"thân màu đen"</string>
-    <string name="blespam_flipper_transparent">"thân trong suốt"</string>
-    <string name="blespam_flipper_by_name">"qua tên"</string>
-    <string name="blespam_now">"Quảng bá bật lên hiện tại"</string>
-    <string name="blespam_none">"Không có quảng bá bật lên"</string>
-    <string name="blespam_none_body">"Các cửa sổ ghép đôi (AirPods, Fast Pair, Swift Pair, Galaxy) nghe thấy trong 10 giây qua sẽ hiện ở đây."</string>
-    <string name="blespam_history">"Lịch sử"</string>
-    <string name="blespam_kind_line">"Nhắm vào %1$s · địa chỉ mới trong 10 giây: %2$d trên %3$d"</string>
-    <string name="blespam_probably_real">"có lẽ là thiết bị thật"</string>
-    <string name="blespam_ongoing">"đang diễn ra"</string>
-    <string name="blespam_how_it_works">"Phát hiện lũ cửa sổ ghép đôi (AirPods, Fast Pair, Swift Pair, Galaxy) do Flipper Zero hoặc một ứng dụng gửi, phân biệt chúng với phụ kiện thật và liệt kê các Flipper Zero trong tầm. Chỉ lắng nghe.
-
-Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên mọi điện thoại gần đó (bảng “AirPods mới” trên iPhone, Fast Pair trên Android, Swift Pair trên Windows, thiết lập Galaxy trên Samsung), mỗi lần từ một địa chỉ mới; một trong số đó từng làm iOS 17 bị treo. Flipper Zero, ESP32 hoặc một ứng dụng điện thoại đều làm được. Thấy một khung bật lên chưa phải là tấn công: AirPods thật cũng gửi. Nó thành tấn công khi 6 địa chỉ mới mang cùng loại trong 10 giây (3 với các cửa sổ hành động của iPhone), khi một địa chỉ đi qua nhiều khung, khi 4 địa chỉ mới đến với cùng mức tín hiệu (một máy phát đằng sau) hoặc khi nghe thấy khung làm treo iOS 17. Flipper Zero được nhận ra qua dịch vụ màu thân, tên hoặc khối địa chỉ, nhưng khi spam nó đổi địa chỉ và không còn nhận ra được. Chữ ký: Bluetooth-LE-Spam (Simon Dankelmann) và Wall of Flippers (K3YOMI); ý tưởng phát hiện từ Melvin Olivet. Để dừng cửa sổ trên điện thoại: tắt Bluetooth một lúc hoặc tránh xa nguồn (tín hiệu mạnh nhất là gần nhất)."</string>
-    <string name="blespam_flipper_by_address">"qua địa chỉ"</string>
-    <string name="blespam_reason_crafted">"khung mà không sản phẩm nào gửi"</string>
-    <string name="blespam_reason_flood">"lũ địa chỉ mới"</string>
-    <string name="blespam_reason_cycling">"một địa chỉ duyệt qua danh sách"</string>
-    <string name="blespam_reason_one_radio">"một máy phát sau nhiều địa chỉ"</string>
-    <string name="blespam_guard">"Chạy nền"</string>
-    <string name="blespam_guard_on">"Canh chừng cả khi đóng ứng dụng: cảnh báo khi có spam hoặc Flipper Zero"</string>
-    <string name="blespam_guard_off">"Tắt: chỉ canh chừng khi trang này mở"</string>
-    <string name="blespam_guard_running">"Đang chạy dò spam BLE"</string>
-    <string name="blespam_alerts">"Cảnh báo spam BLE"</string>
-    <string name="blespam_alert_title">"Spam BLE ở gần"</string>
-    <string name="blespam_alert_text">"Cửa sổ %1$s làm tràn ngập %2$s quanh bạn"</string>
-    <string name="blespam_flipper_alert_title">"Flipper Zero ở gần"</string>
-    <string name="blespam_flipper_alert_text">"%1$s · %2$d dBm"</string>
     <string name="sdr_gain_of">"Độ lợi %1$s"</string>
     <string name="sdr_bias_tee">"Cấp nguồn ăng-ten (bias tee)"</string>
     <string name="sdr_bias_tee_chip">"Bias tee bật"</string>
@@ -3180,21 +3112,6 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="sensors_none_body">"Cảm biến gửi số đo vài giây một lần. Hãy đưa điện thoại lại gần trong vài mét."</string>
     <string name="sensors_subtitle">"Nhiệt kế và cảm biến thời tiết phát số đo, đọc mà không cần kết nối."</string>
     <string name="sensors_title">"Cảm biến BLE"</string>
-    <string name="skimmer_entry">"Mô-đun Bluetooth giấu trong cây xăng và máy ATM"</string>
-    <string name="skimmer_high_chip">"Có thể có mô-đun skimmer gần đây"</string>
-    <string name="skimmer_info">"Thiết bị skimmer gửi dữ liệu thẻ bị đánh cắp qua các mô-đun Bluetooth nối tiếp giá rẻ (HC-05, HC-06, RN-42…) vẫn giữ tên xuất xưởng. Các mô-đun này cũng có trong thiết bị nghiệp dư và công nghiệp: điều đáng lo là một mô-đun gần cây xăng hoặc ATM. Nếu nghi ngờ, hãy thanh toán chỗ khác và báo cho nhân viên."</string>
-    <string name="skimmer_no_name">"Không tên"</string>
-    <string name="skimmer_none">"Không có mô-đun đáng ngờ"</string>
-    <string name="skimmer_none_body">"Không có mô-đun Bluetooth nối tiếp nào quanh đây. Hãy đứng gần cây xăng hoặc ATM trong 30 giây."</string>
-    <string name="skimmer_reason_ble">"mô-đun nối tiếp BLE"</string>
-    <string name="skimmer_reason_class">"không có loại thiết bị"</string>
-    <string name="skimmer_reason_maker">"địa chỉ của nhà sản xuất mô-đun"</string>
-    <string name="skimmer_reason_name">"tên mô-đun nối tiếp"</string>
-    <string name="skimmer_risk_high">"Cao"</string>
-    <string name="skimmer_risk_low">"Thấp"</string>
-    <string name="skimmer_risk_medium">"Trung bình"</string>
-    <string name="skimmer_searching">"Đang tìm thiết bị Classic và BLE"</string>
-    <string name="skimmer_title">"Phát hiện skimmer"</string>
     <string name="transport_anonymous">"Vô danh"</string>
     <string name="transport_book">"Tập vé"</string>
     <string name="transport_bus">"Xe buýt"</string>
@@ -3259,9 +3176,6 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <plurals name="p_sensors_heard">
         <item quantity="other">"cảm biến"</item>
     </plurals>
-    <plurals name="p_skimmer_suspects">
-        <item quantity="other">"đáng ngờ"</item>
-    </plurals>
     <plurals name="p_transport_trips">
         <item quantity="other">"còn %1$d lượt"</item>
     </plurals>
@@ -3301,12 +3215,6 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="label_flags">"Cờ"</string>
     <string name="label_observations">"Quan sát"</string>
     <string name="internet">"Internet"</string>
-    <plurals name="p_trackers_around">
-        <item quantity="other">"%1$d thiết bị quanh đây"</item>
-    </plurals>
-    <plurals name="p_trackers_following">
-        <item quantity="other">"%1$d đang bám theo"</item>
-    </plurals>
     <plurals name="p_fake_cell_signs">
         <item quantity="other">"Phát hiện %1$d dấu hiệu"</item>
     </plurals>
@@ -3433,9 +3341,6 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <plurals name="p_bt_devices">
         <item quantity="other">"%1$d thiết bị Bluetooth"</item>
     </plurals>
-    <plurals name="p_blespam_peak">
-        <item quantity="other">"tới %1$d địa chỉ / 10 giây"</item>
-    </plurals>
     <plurals name="p_glasses_nearby">
         <item quantity="other">"%1$d kính có camera ở gần"</item>
     </plurals>
@@ -3475,9 +3380,6 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <plurals name="p_search_tools_hint">
         <item quantity="other">"Nhập một phần tên công cụ, chức năng hoặc sóng của nó: %1$d công cụ."</item>
     </plurals>
-    <plurals name="p_skimmer_checked">
-        <item quantity="other">"Đã kiểm tra %1$d thiết bị Bluetooth quanh bạn"</item>
-    </plurals>
     <plurals name="p_lan_target_count">
         <item quantity="other">"%1$d địa chỉ cần quét"</item>
     </plurals>
@@ -3490,6 +3392,14 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <plurals name="p_other_networks">
         <item quantity="other">"%1$d mạng khác"</item>
     </plurals>
+    <string name="trackers_title">"Thiết bị theo dõi gần đây"</string>
+    <string name="trackers_entry">"AirTag, SmartTag, Tile và thẻ Google quanh bạn, trực tiếp"</string>
+    <string name="trackers_empty_body">"Công cụ liệt kê AirTag, SmartTag, Tile và thẻ Tìm thiết bị của Google đang nghe thấy lúc này, kèm khoảng cách. Chạm vào một thẻ để làm nó đổ chuông hoặc tìm nó."</string>
+    <string name="tracker_gone_body">"Đã một lúc không nghe thấy: nó đã đi xa hoặc đổi sang địa chỉ mới."</string>
+    <string name="tracker_heard_now">"vừa xong"</string>
+    <string name="tracker_last_heard">"tín hiệu cuối"</string>
+    <string name="tracker_signal_note">"Hai phút gần nhất, mỗi giây một lần đo: tín hiệu tăng khi bạn lại gần."</string>
+    <string name="tracker_signal_wait">"Đường cong xuất hiện sau vài giây."</string>
     <string name="wa_title">"Kiểm tra mạng Wi-Fi"</string>
     <string name="wa_entry">"Mã hóa, điểm truy cập giả, kẻ đứng giữa, bộ định tuyến"</string>
     <string name="wa_running">"Đang kiểm tra mã hóa, điểm truy cập gần đó, đường đi, DNS, HTTPS và bộ định tuyến…"</string>
@@ -3552,7 +3462,7 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="da_entry">"Cổng mở, dịch vụ và lỗ hổng đã biết"</string>
     <string name="da_device">"Thiết bị đã kiểm tra"</string>
     <string name="da_intro_title">"Kiểm tra thiết bị trong mạng của bạn"</string>
-    <string name="da_intro_body">"Ứng dụng tìm các thiết bị trên %1$s, kiểm tra toàn bộ 65.535 cổng trên mỗi thiết bị, nhận diện phần mềm sau các cổng mở và tra cứu lỗ hổng đã biết của chúng. Ứng dụng thử đăng nhập ẩn danh vào FTP, Redis, MQTT, Memcached và SNMP như một kẻ xâm nhập sẽ làm, mà không thay đổi gì. Chỉ kiểm tra mạng của bạn hoặc mạng bạn được phép thử."</string>
+    <string name="da_intro_body">"Ứng dụng tìm các thiết bị trên %1$s, kiểm tra khoảng 120 cổng trên mỗi thiết bị, nhận diện phần mềm sau các cổng mở và tra cứu lỗ hổng đã biết của chúng. Ứng dụng thử đăng nhập ẩn danh vào FTP, Redis, MQTT, Memcached và SNMP như một kẻ xâm nhập sẽ làm, mà không thay đổi gì. Chỉ kiểm tra mạng của bạn hoặc mạng bạn được phép thử."</string>
     <string name="da_start">"Bắt đầu kiểm tra"</string>
     <string name="da_restart">"Kiểm tra lại"</string>
     <string name="da_phase_discover">"Đang tìm thiết bị"</string>
@@ -3764,4 +3674,7 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="vpn_dns_ok_title">"Không rò rỉ DNS"</string>
     <string name="vpn_dns_ok_detail">"DNS được %1$s trả lời."</string>
     <string name="vpn_note">"Bài kiểm tra hỏi Cloudflare địa chỉ và quốc gia mà nó thấy, hỏi Akamai máy chủ DNS truy vấn nó, và hỏi máy chủ whois ai quản lý các địa chỉ đó. Không gửi gì khác và không lưu gì."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="other">"%1$d bị tách"</item>
+    </plurals>
 </resources>

@@ -520,10 +520,7 @@
     <string name="find_hub_google">"Găsește-mi dispozitivul (Google)"</string>
     <string name="google_network_tag">"Etichetă din rețeaua Google"</string>
     <string name="google_find_hub_tag">"Etichetă Găsește-mi dispozitivul de la Google"</string>
-    <string name="following_you">"Te urmărește"</string>
-    <string name="watch_2">"De urmărit"</string>
     <string name="nearby">"În apropiere"</string>
-    <string name="with_its_owner">"Cu proprietarul"</string>
     <string name="connected_to_the_owner_s_phone">"Conectat la telefonul proprietarului"</string>
     <string name="disconnected_from_the_owner_for_less">"Deconectat de proprietar de mai puțin de 15 min"</string>
     <string name="disconnected_from_the_owner_for_15">"Deconectat de proprietar de 15 min sau mai mult"</string>
@@ -779,7 +776,6 @@
     <string name="ble_device">"Dispozitiv BLE"</string>
     <string name="paired_device">"Dispozitiv asociat"</string>
     <string name="hot_cold">"Cald/Rece"</string>
-    <string name="unknown_trackers">"Trackere necunoscute"</string>
     <string name="tracker_2">"Tracker"</string>
     <string name="beacons">"Balize"</string>
     <string name="earbuds_battery">"Bateria căștilor"</string>
@@ -934,7 +930,6 @@
     <string name="devices">"Dispozitive"</string>
     <string name="find_a_device">"Găsește un dispozitiv"</string>
     <string name="airpods_and_beats_left_right_case">"AirPods și Beats: stânga, dreapta, carcasă"</string>
-    <string name="airtag_smarttag_tile_following_you">"AirTag, SmartTag, Tile care te urmăresc"</string>
     <string name="nr_and_lte_cells_seen_by">"Celule NR și LTE văzute de modem"</string>
     <string name="cell_changes_on_the_move_csv">"Schimbări de celulă pe drum, export CSV"</string>
     <string name="gnss_network_and_fused">"GNSS, rețea și combinată"</string>
@@ -1140,30 +1135,19 @@
     <string name="manufacturer_3">", producător „%1$s”"</string>
     <string name="services">", %1$s servicii"</string>
     <string name="airtag_service_present">", serviciu AirTag prezent"</string>
-    <string name="to_watch_scanning_since_travelled">"%1$s %2$s · %3$s de urmărit · scanare din %4$s, %5$s parcurși"</string>
-    <string name="screen_kept_on">"Ecran menținut pornit"</string>
     <string name="no_tracker_nearby">"Niciun tracker în apropiere"</string>
-    <string name="the_tool_listens_for_airtags_smarttags">"Instrumentul ascultă AirTag-uri, SmartTag-uri, Tile-uri și etichete din rețelele Găsire ale Apple și Google. Ține-l deschis cât te deplasezi: "</string>
-    <string name="a_tracker_that_stays_with_you">"un tracker care rămâne cu tine mai mult de 10 minute pe mai mult de 300 m este semnalat."</string>
     <string name="no_device_of_this_kind_yet">"Încă niciun dispozitiv de acest tip."</string>
     <string name="an_airtag_a_google_tag_or">"Un AirTag, o etichetă Google sau un Galaxy SmartTag departe de proprietar indică asta în cadrele sale: este starea „separat” afișată aici. "</string>
-    <string name="a_separated_tag_that_stays_with">"O etichetă separată care rămâne cu tine în timp și pe distanță este suspectă. Tile nu indică dacă este separat. "</string>
     <string name="make_it_ring_uses_the_public">"„Fă-l să sune” folosește protocoalele publice DULT (IETF) și Găsire de la Apple; o etichetă sună pentru un străin doar dacă este separată de proprietar. "</string>
     <string name="android_also_offers_in_settings_safety">"Android oferă și, în Setări › Siguranță și urgențe, alerte pentru trackere necunoscute care funcționează în fundal."</string>
-    <string name="seen_at">" · văzut la %1$s"</string>
     <string name="tracker_not_found">"Tracker negăsit"</string>
-    <string name="it_has_not_been_heard_since">"Nu a mai fost auzit de la resetarea scanării."</string>
     <string name="separated_from_its_owner">"Separat de proprietar"</string>
     <string name="owner_nearby">"Proprietarul este aproape"</string>
     <string name="state_not_advertised">"Stare neanunțată"</string>
-    <string name="with_you">"cu tine"</string>
     <string name="successive_addresses">" · %1$s adrese succesive"</string>
-    <string name="heard_s_ago">" · auzit acum %1$s s"</string>
     <string name="ringing_requested_through_the">"Sunare cerută prin %1$s."</string>
     <string name="find_my_status_byte">"Octet de stare Găsire: "</string>
     <string name="not_connected_to_the_tag_yet">"Încă neconectat la etichetă."</string>
-    <string name="one_reading_every_15_s_while">"O citire la fiecare 15 s cât timp eticheta este auzită."</string>
-    <string name="the_curve_appears_from_the_second">"Curba apare de la a doua citire (una la fiecare 15 s)."</string>
     <string name="carrier">"Operator"</string>
     <string name="data_calls">"Date + apeluri"</string>
     <string name="data">"Date"</string>
@@ -1934,25 +1918,10 @@
         <item quantity="few">"abonate"</item>
         <item quantity="other">"abonate"</item>
     </plurals>
-    <plurals name="p_trackers_are_following_you">
-        <item quantity="one">"tracker te urmărește"</item>
-        <item quantity="few">"trackere te urmăresc"</item>
-        <item quantity="other">"de trackere te urmăresc"</item>
-    </plurals>
     <plurals name="p_trackers_detected">
         <item quantity="one">"tracker detectat"</item>
         <item quantity="few">"trackere detectate"</item>
         <item quantity="other">"de trackere detectate"</item>
-    </plurals>
-    <plurals name="p_places">
-        <item quantity="one">"loc"</item>
-        <item quantity="few">"locuri"</item>
-        <item quantity="other">"de locuri"</item>
-    </plurals>
-    <plurals name="p_readings">
-        <item quantity="one">"citire"</item>
-        <item quantity="few">"citiri"</item>
-        <item quantity="other">"de citiri"</item>
     </plurals>
     <plurals name="p_cell_changes">
         <item quantity="one">"schimbare de celulă"</item>
@@ -2109,13 +2078,6 @@
         <item quantity="few">"%1$d epoci"</item>
         <item quantity="other">"%1$d de epoci"</item>
     </plurals>
-    <string name="tracker_guard">"Pază în fundal"</string>
-    <string name="tracker_guard_on">"Supraveghează cu aplicația închisă: alertă dacă te urmărește un tracker"</string>
-    <string name="tracker_guard_off">"Oprită: doar cât timp acest ecran este deschis"</string>
-    <string name="tracker_guard_running">"Paza anti-tracker activă"</string>
-    <string name="tracker_alerts">"Alerte trackere"</string>
-    <string name="tracker_following_title">"Poate te urmărește un tracker"</string>
-    <string name="tracker_following_text">"%1$s, cu tine de %2$d min"</string>
     <string name="fake_cell_detector">"Detector de antene false"</string>
     <string name="fake_cell_subtitle">"IMSI catchers: 2G forțat, celule ciudate"</string>
     <string name="fake_cell_watch_running">"Supravegherea antenelor activă"</string>
@@ -2816,42 +2778,6 @@
     <string name="gain">"Amplificare"</string>
     <string name="listen_tap_hint">"Atinge sau trage pe spectru ca să acordezi. Fereastra are 2 MHz."</string>
     <string name="listen_how_it_works">"Cei 2 MHz din jurul frecvenței sunt afișați mai sus. Canalul ales este demodulat pe telefon și redat: WFM pentru radio FM, NFM pentru stații walkie-talkie și radio maritim, AM pentru aviație și unde scurte, USB și LSB pentru radioamatori. Deplasarea în fereastră nu reacordează radioul. Ascultă doar ce permite legea țării tale: conversațiile private sunt corespondență, iar unele servicii nu pot fi ascultate sau divulgate. Semnalele în bandă laterală sună natural când tonul e corect: acordează în pași de 500 Hz."</string>
-    <string name="blespam_title">"Detector de spam BLE"</string>
-    <string name="blespam_subtitle">"Valuri de pop-up-uri și Flipper Zero în apropiere"</string>
-    <string name="blespam_under_attack">"Spam BLE în jurul tău"</string>
-    <string name="blespam_quiet">"Fără spam"</string>
-    <string name="blespam_quiet_body">"Nimic nu inundă pop-up-urile Bluetooth ale telefoanelor și computerelor din jurul tău."</string>
-    <string name="blespam_spam_now">"Spam în desfășurare"</string>
-    <string name="blespam_flipper_nearby">"Flipper Zero: %1$d"</string>
-    <string name="blespam_flippers">"Flipper Zero în raza de acțiune"</string>
-    <string name="blespam_flipper_white">"carcasă albă"</string>
-    <string name="blespam_flipper_black">"carcasă neagră"</string>
-    <string name="blespam_flipper_transparent">"carcasă transparentă"</string>
-    <string name="blespam_flipper_by_name">"după nume"</string>
-    <string name="blespam_now">"Anunțuri pop-up acum"</string>
-    <string name="blespam_none">"Niciun anunț pop-up"</string>
-    <string name="blespam_none_body">"Aici apar pop-up-urile de asociere (AirPods, Fast Pair, Swift Pair, Galaxy) auzite în ultimele 10 secunde."</string>
-    <string name="blespam_history">"Istoric"</string>
-    <string name="blespam_kind_line">"Țintește %1$s · adrese noi în 10 s: %2$d din %3$d"</string>
-    <string name="blespam_probably_real">"probabil un dispozitiv real"</string>
-    <string name="blespam_ongoing">"în desfășurare"</string>
-    <string name="blespam_how_it_works">"Detectează valurile de pop-up-uri de asociere (AirPods, Fast Pair, Swift Pair, Galaxy) trimise de un Flipper Zero sau o aplicație, le deosebește de accesoriile reale și listează Flipper Zero din raza de acțiune. Doar ascultă.
-
-Un val este un flux de cadre de asociere false care face să apară un pop-up pe fiecare telefon din apropiere (fereastra „AirPods noi” pe iPhone, Fast Pair pe Android, Swift Pair pe Windows, configurarea Galaxy pe Samsung), de fiecare dată de la o adresă nouă; unul dintre ele bloca iOS 17. Un Flipper Zero, un ESP32 sau o aplicație de telefon pot face asta. A vedea un cadru pop-up nu e un atac: și AirPods reale trimit unul. Devine atac când 6 adrese noi poartă același tip în 10 secunde (3 pentru pop-up-urile de acțiune ale iPhone), când o adresă trece prin mai multe cadre, când 4 adrese noi sosesc cu același nivel de semnal (un singur radio în spate) sau când se aude cadrul care bloca iOS 17. Un Flipper Zero se recunoaște după serviciul culorii carcasei, nume sau blocul de adrese, dar cât trimite spam își schimbă adresa și nu mai poate fi recunoscut. Semnături: Bluetooth-LE-Spam (Simon Dankelmann) și Wall of Flippers (K3YOMI); idei de detectare de la Melvin Olivet. Ca să oprești pop-up-urile pe telefon: oprește Bluetooth un timp sau îndepărtează-te de sursă (cel mai puternic semnal e cel mai apropiat)."</string>
-    <string name="blespam_flipper_by_address">"după adresă"</string>
-    <string name="blespam_reason_crafted">"cadru pe care niciun produs nu-l trimite"</string>
-    <string name="blespam_reason_flood">"val de adrese noi"</string>
-    <string name="blespam_reason_cycling">"o adresă care parcurge o listă"</string>
-    <string name="blespam_reason_one_radio">"un singur radio în spatele mai multor adrese"</string>
-    <string name="blespam_guard">"Motor în fundal"</string>
-    <string name="blespam_guard_on">"Veghează cu aplicația închisă: alertă la spam sau la un Flipper Zero"</string>
-    <string name="blespam_guard_off">"Oprit: veghează doar cât această pagină e deschisă"</string>
-    <string name="blespam_guard_running">"Motorul de spam BLE rulează"</string>
-    <string name="blespam_alerts">"Alerte spam BLE"</string>
-    <string name="blespam_alert_title">"Spam BLE în apropiere"</string>
-    <string name="blespam_alert_text">"Pop-up-uri %1$s inundă %2$s din jurul tău"</string>
-    <string name="blespam_flipper_alert_title">"Flipper Zero în apropiere"</string>
-    <string name="blespam_flipper_alert_text">"%1$s · %2$d dBm"</string>
     <string name="sdr_gain_of">"Amplificare %1$s"</string>
     <string name="sdr_bias_tee">"Alimentare antenă (bias tee)"</string>
     <string name="sdr_bias_tee_chip">"Bias tee pornit"</string>
@@ -3327,21 +3253,6 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
     <string name="sensors_none_body">"Senzorii își trimit valorile la câteva secunde. Apropie telefonul la câțiva metri."</string>
     <string name="sensors_subtitle">"Termometre și senzori meteo care își difuzează valorile, citite fără conectare."</string>
     <string name="sensors_title">"Senzori BLE"</string>
-    <string name="skimmer_entry">"Module Bluetooth ascunse în pompe și bancomate"</string>
-    <string name="skimmer_high_chip">"Probabil modul skimmer în apropiere"</string>
-    <string name="skimmer_info">"Skimmerele de carduri trimit datele furate prin module seriale Bluetooth ieftine (HC-05, HC-06, RN-42…) care își păstrează numele din fabrică. Aceste module se găsesc și în echipamente de hobby și industriale: unul lângă o pompă sau un bancomat ar trebui să te îngrijoreze. Dacă ai dubii, plătește în altă parte și anunță personalul."</string>
-    <string name="skimmer_no_name">"Fără nume"</string>
-    <string name="skimmer_none">"Niciun modul suspect"</string>
-    <string name="skimmer_none_body">"Niciun modul serial Bluetooth în jur. Stai lângă pompă sau bancomat 30 de secunde."</string>
-    <string name="skimmer_reason_ble">"modul serial BLE"</string>
-    <string name="skimmer_reason_class">"fără tip de dispozitiv"</string>
-    <string name="skimmer_reason_maker">"adresa unui producător de module"</string>
-    <string name="skimmer_reason_name">"nume de modul serial"</string>
-    <string name="skimmer_risk_high">"Ridicat"</string>
-    <string name="skimmer_risk_low">"Scăzut"</string>
-    <string name="skimmer_risk_medium">"Mediu"</string>
-    <string name="skimmer_searching">"Caut dispozitive Classic și BLE"</string>
-    <string name="skimmer_title">"Detector de skimmere"</string>
     <string name="transport_anonymous">"Anonim"</string>
     <string name="transport_book">"Carnet de bilete"</string>
     <string name="transport_bus">"Autobuz"</string>
@@ -3420,11 +3331,6 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
         <item quantity="few">"senzori"</item>
         <item quantity="other">"de senzori"</item>
     </plurals>
-    <plurals name="p_skimmer_suspects">
-        <item quantity="one">"suspect"</item>
-        <item quantity="few">"suspecte"</item>
-        <item quantity="other">"de suspecte"</item>
-    </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d călătorie rămasă"</item>
         <item quantity="few">"%1$d călătorii rămase"</item>
@@ -3470,16 +3376,6 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
     <string name="label_flags">"Indicatori"</string>
     <string name="label_observations">"Observații"</string>
     <string name="internet">"Internet"</string>
-    <plurals name="p_trackers_around">
-        <item quantity="one">"%1$d tracker în jur"</item>
-        <item quantity="few">"%1$d trackere în jur"</item>
-        <item quantity="other">"%1$d de trackere în jur"</item>
-    </plurals>
-    <plurals name="p_trackers_following">
-        <item quantity="one">"%1$d te urmărește"</item>
-        <item quantity="few">"%1$d te urmăresc"</item>
-        <item quantity="other">"%1$d te urmăresc"</item>
-    </plurals>
     <plurals name="p_fake_cell_signs">
         <item quantity="one">"%1$d semn observat"</item>
         <item quantity="few">"%1$d semne observate"</item>
@@ -3690,11 +3586,6 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
         <item quantity="few">"%1$d dispozitive Bluetooth"</item>
         <item quantity="other">"%1$d de dispozitive Bluetooth"</item>
     </plurals>
-    <plurals name="p_blespam_peak">
-        <item quantity="one">"până la %1$d adresă / 10 s"</item>
-        <item quantity="few">"până la %1$d adrese / 10 s"</item>
-        <item quantity="other">"până la %1$d de adrese / 10 s"</item>
-    </plurals>
     <plurals name="p_glasses_nearby">
         <item quantity="one">"Ochelari cu cameră în apropiere: %1$d"</item>
         <item quantity="few">"Ochelari cu cameră în apropiere: %1$d"</item>
@@ -3760,11 +3651,6 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
         <item quantity="few">"Scrie o parte din numele unui instrument, ce face sau radioul lui: %1$d instrumente."</item>
         <item quantity="other">"Scrie o parte din numele unui instrument, ce face sau radioul lui: %1$d de instrumente."</item>
     </plurals>
-    <plurals name="p_skimmer_checked">
-        <item quantity="one">"%1$d dispozitiv Bluetooth verificat în jurul tău"</item>
-        <item quantity="few">"%1$d dispozitive Bluetooth verificate în jurul tău"</item>
-        <item quantity="other">"%1$d de dispozitive Bluetooth verificate în jurul tău"</item>
-    </plurals>
     <plurals name="p_lan_target_count">
         <item quantity="one">"Adrese de scanat: %1$d"</item>
         <item quantity="few">"Adrese de scanat: %1$d"</item>
@@ -3785,6 +3671,14 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
         <item quantity="few">"alte %1$d rețele"</item>
         <item quantity="other">"alte %1$d de rețele"</item>
     </plurals>
+    <string name="trackers_title">"Trackere în apropiere"</string>
+    <string name="trackers_entry">"AirTag, SmartTag, Tile și etichete Google în jurul tău, în direct"</string>
+    <string name="trackers_empty_body">"Instrumentul listează AirTag-urile, SmartTag-urile, etichetele Tile și Google Găsește-mi dispozitivul auzite acum, cu distanța lor. Atinge una pentru a o face să sune sau pentru a o găsi."</string>
+    <string name="tracker_gone_body">"Nu a mai fost auzit de o vreme: s-a îndepărtat sau și-a luat o adresă nouă."</string>
+    <string name="tracker_heard_now">"acum"</string>
+    <string name="tracker_last_heard">"ultimul semnal"</string>
+    <string name="tracker_signal_note">"Ultimele două minute, o măsurătoare pe secundă: semnalul crește pe măsură ce te apropii."</string>
+    <string name="tracker_signal_wait">"Curba apare după câteva secunde."</string>
     <string name="wa_title">"Audit al rețelei Wi-Fi"</string>
     <string name="wa_entry">"Criptare, puncte de acces false, om la mijloc, router"</string>
     <string name="wa_running">"Se verifică criptarea, punctele de acces din jur, ruta, DNS, HTTPS și routerul…"</string>
@@ -3849,7 +3743,7 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
     <string name="da_entry">"Porturi deschise, servicii și vulnerabilități cunoscute"</string>
     <string name="da_device">"Dispozitiv auditat"</string>
     <string name="da_intro_title">"Auditați dispozitivele din rețea"</string>
-    <string name="da_intro_body">"Aplicația găsește dispozitivele din %1$s, verifică toate cele 65.535 de porturi ale fiecăruia, recunoaște software-ul din spatele celor deschise și caută vulnerabilitățile cunoscute ale acestuia. Încearcă autentificări anonime pe FTP, Redis, MQTT, Memcached și SNMP, cum ar face un intrus, fără să schimbe nimic. Auditați doar o rețea care e a dvs. sau pe care aveți voie s-o testați."</string>
+    <string name="da_intro_body">"Aplicația găsește dispozitivele din %1$s, verifică circa 120 de porturi pe fiecare, recunoaște software-ul din spatele celor deschise și caută vulnerabilitățile cunoscute ale acestuia. Încearcă autentificări anonime pe FTP, Redis, MQTT, Memcached și SNMP, cum ar face un intrus, fără să schimbe nimic. Auditați doar o rețea care e a dvs. sau pe care aveți voie s-o testați."</string>
     <string name="da_start">"Pornește auditul"</string>
     <string name="da_restart">"Reia auditul"</string>
     <string name="da_phase_discover">"Căutare dispozitive"</string>
@@ -4081,4 +3975,9 @@ Un val este un flux de cadre de asociere false care face să apară un pop-up pe
     <string name="vpn_dns_ok_title">"Fără scurgere DNS"</string>
     <string name="vpn_dns_ok_detail">"DNS rezolvat de %1$s."</string>
     <string name="vpn_note">"Testul întreabă Cloudflare ce adresă și țară vede, Akamai ce server DNS îl interoghează și serverele whois cine administrează aceste adrese. Nu se trimite nimic altceva și nu se păstrează nimic."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d separat"</item>
+        <item quantity="few">"%1$d separate"</item>
+        <item quantity="other">"%1$d separate"</item>
+    </plurals>
 </resources>

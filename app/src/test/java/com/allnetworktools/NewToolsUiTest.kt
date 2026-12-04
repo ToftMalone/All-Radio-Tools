@@ -210,34 +210,4 @@ class NewToolsUiTest {
         compose.onNodeWithText("Salle Pleyel").assertIsDisplayed()
         compose.onNodeWithText("français", substring = true).assertIsDisplayed()
     }
-
-    /** #6: Classic discovery starts with the tool, a module Android finds shows up flagged, and leaving stops it. */
-    @Test fun skimmerClassicDiscoveryEndToEnd() {
-        val vm = open(NavState(Network.Bluetooth, Page.ToolPage(Tool.Skimmers)))
-        val adapter = (app.getSystemService(android.content.Context.BLUETOOTH_SERVICE) as android.bluetooth.BluetoothManager).adapter
-        assertTrue("discovery started", adapter.isDiscovering)
-        val dev = adapter.getRemoteDevice("98:D3:32:11:22:33")
-        org.robolectric.Shadows.shadowOf(dev).setName("HC-05")
-        org.robolectric.Shadows.shadowOf(dev).setType(android.bluetooth.BluetoothDevice.DEVICE_TYPE_CLASSIC)
-        app.sendBroadcast(
-            android.content.Intent(android.bluetooth.BluetoothDevice.ACTION_FOUND)
-                .putExtra(android.bluetooth.BluetoothDevice.EXTRA_DEVICE, dev)
-                .putExtra(android.bluetooth.BluetoothDevice.EXTRA_RSSI, (-58).toShort())
-                .putExtra(android.bluetooth.BluetoothDevice.EXTRA_NAME, "HC-05"),
-        )
-        tick(10)
-        assertEquals(listOf("98:D3:32:11:22:33"), vm.tools.skimmers.devices.map { it.address })
-        compose.onNodeWithText("HC-05").assertIsDisplayed()
-        compose.onNodeWithText("Élevé").assertExists()
-        // Back to the tools list: the discovery is cancelled.
-        compose.runOnIdle { vm.navigate { it.copy(page = Page.Tools) } }
-        tick(10)
-        assertFalse("discovery stopped", adapter.isDiscovering)
-    }
-
-    @Test fun skimmerFlagsTheModule() {
-        Scenario.bleExtras = true
-        open(NavState(Network.Bluetooth, Page.ToolPage(Tool.Skimmers)))
-        compose.onNodeWithText("HMSoft").assertIsDisplayed()
-    }
 }

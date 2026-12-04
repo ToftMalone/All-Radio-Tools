@@ -17,6 +17,10 @@ open class AntApplication : Application() {
         com.allnetworktools.util.Res.context = this
         com.allnetworktools.util.DebugLog.init(this)
         com.allnetworktools.data.sdr.TxSettings.init(this)
+        // The background tracker guard and BLE spam guard are gone: their notification channels go with them.
+        getSystemService(android.app.NotificationManager::class.java)?.let { nm ->
+            listOf("tracker_guard", "tracker_alerts", "ble_spam_guard", "ble_spam_alerts").forEach { runCatching { nm.deleteNotificationChannel(it) } }
+        }
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             private fun log(a: android.app.Activity, what: String) = com.allnetworktools.util.DebugLog.d("Lifecycle", "${a.javaClass.simpleName} $what")
             override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) = log(a, "created" + if (b != null) " (restored)" else "")

@@ -518,10 +518,7 @@
     <string name="find_hub_google">"Find Hub (Google)"</string>
     <string name="google_network_tag">"Google नेटवर्क टैग"</string>
     <string name="google_find_hub_tag">"Google Find Hub टैग"</string>
-    <string name="following_you">"आपका पीछा कर रहा है"</string>
-    <string name="watch_2">"नज़र रखें"</string>
     <string name="nearby">"पास में"</string>
-    <string name="with_its_owner">"अपने मालिक के साथ"</string>
     <string name="connected_to_the_owner_s_phone">"मालिक के फ़ोन से जुड़ा"</string>
     <string name="disconnected_from_the_owner_for_less">"मालिक से 15 मिनट से कम समय से अलग"</string>
     <string name="disconnected_from_the_owner_for_15">"मालिक से 15 मिनट या अधिक समय से अलग"</string>
@@ -777,7 +774,6 @@
     <string name="ble_device">"BLE डिवाइस"</string>
     <string name="paired_device">"पेयर किया डिवाइस"</string>
     <string name="hot_cold">"गर्म/ठंडा"</string>
-    <string name="unknown_trackers">"अज्ञात ट्रैकर"</string>
     <string name="tracker_2">"ट्रैकर"</string>
     <string name="beacons">"बीकन"</string>
     <string name="earbuds_battery">"ईयरबड बैटरी"</string>
@@ -932,7 +928,6 @@
     <string name="devices">"डिवाइस"</string>
     <string name="find_a_device">"डिवाइस खोजें"</string>
     <string name="airpods_and_beats_left_right_case">"AirPods और Beats: बायाँ, दायाँ, केस"</string>
-    <string name="airtag_smarttag_tile_following_you">"आपका पीछा करने वाले AirTag, SmartTag, Tile"</string>
     <string name="nr_and_lte_cells_seen_by">"मॉडेम द्वारा देखे गए NR और LTE सेल"</string>
     <string name="cell_changes_on_the_move_csv">"चलते समय सेल परिवर्तन, CSV निर्यात"</string>
     <string name="gnss_network_and_fused">"GNSS, नेटवर्क और फ़्यूज़्ड"</string>
@@ -1138,30 +1133,19 @@
     <string name="manufacturer_3">", निर्माता “%1$s”"</string>
     <string name="services">", %1$s सेवाएँ"</string>
     <string name="airtag_service_present">", AirTag सेवा मौजूद"</string>
-    <string name="to_watch_scanning_since_travelled">"%1$s %2$s · नज़र रखने योग्य %3$s · %4$s से स्कैन, %5$s तय की"</string>
-    <string name="screen_kept_on">"स्क्रीन चालू रखी गई"</string>
     <string name="no_tracker_nearby">"पास में कोई ट्रैकर नहीं"</string>
-    <string name="the_tool_listens_for_airtags_smarttags">"यह टूल AirTag, SmartTag, Tile और Apple व Google के Find My नेटवर्क के टैग सुनता है। यात्रा के दौरान इसे खुला रखें: "</string>
-    <string name="a_tracker_that_stays_with_you">"जो ट्रैकर 300 मी से अधिक दूरी तक 10 मिनट से ज़्यादा आपके साथ रहे, उसकी रिपोर्ट की जाती है।"</string>
     <string name="no_device_of_this_kind_yet">"अभी तक इस तरह का कोई डिवाइस नहीं।"</string>
     <string name="an_airtag_a_google_tag_or">"अपने मालिक से दूर AirTag, Google टैग या Galaxy SmartTag यह बात अपने फ़्रेम में बताता है: यहाँ दिखाई गई “अलग” स्थिति यही है। "</string>
-    <string name="a_separated_tag_that_stays_with">"समय और दूरी में आपके साथ रहने वाला अलग हुआ टैग संदिग्ध है। Tile यह नहीं बताता कि वह अलग है या नहीं। "</string>
     <string name="make_it_ring_uses_the_public">"“बजाएँ” सार्वजनिक DULT (IETF) और Apple Find My प्रोटोकॉल का उपयोग करता है; टैग किसी अजनबी के लिए तभी बजता है जब वह मालिक से अलग हो। "</string>
     <string name="android_also_offers_in_settings_safety">"Android भी सेटिंग्स › सुरक्षा और आपातकाल में पृष्ठभूमि में काम करने वाली अज्ञात ट्रैकर चेतावनियाँ देता है।"</string>
-    <string name="seen_at">" · %1$s पर देखा गया"</string>
     <string name="tracker_not_found">"ट्रैकर नहीं मिला"</string>
-    <string name="it_has_not_been_heard_since">"स्कैन रीसेट होने के बाद से नहीं सुना गया।"</string>
     <string name="separated_from_its_owner">"मालिक से अलग"</string>
     <string name="owner_nearby">"मालिक पास में"</string>
     <string name="state_not_advertised">"स्थिति घोषित नहीं"</string>
-    <string name="with_you">"आपके साथ"</string>
     <string name="successive_addresses">" · %1$s लगातार पते"</string>
-    <string name="heard_s_ago">" · %1$s सेकंड पहले सुना"</string>
     <string name="ringing_requested_through_the">"%1$s के माध्यम से बजाने का अनुरोध किया।"</string>
     <string name="find_my_status_byte">"Find My स्थिति बाइट: "</string>
     <string name="not_connected_to_the_tag_yet">"अभी तक टैग से कनेक्ट नहीं हुआ।"</string>
-    <string name="one_reading_every_15_s_while">"टैग सुनाई देने तक हर 15 सेकंड में एक रीडिंग।"</string>
-    <string name="the_curve_appears_from_the_second">"वक्र दूसरी रीडिंग से दिखता है (हर 15 सेकंड में एक)।"</string>
     <string name="carrier">"ऑपरेटर"</string>
     <string name="data_calls">"डेटा + कॉल"</string>
     <string name="data">"डेटा"</string>
@@ -1919,21 +1903,9 @@
         <item quantity="one">"सदस्यता ली"</item>
         <item quantity="other">"सदस्यता ली"</item>
     </plurals>
-    <plurals name="p_trackers_are_following_you">
-        <item quantity="one">"ट्रैकर आपका पीछा कर रहा है"</item>
-        <item quantity="other">"ट्रैकर आपका पीछा कर रहे हैं"</item>
-    </plurals>
     <plurals name="p_trackers_detected">
         <item quantity="one">"ट्रैकर मिला"</item>
         <item quantity="other">"ट्रैकर मिले"</item>
-    </plurals>
-    <plurals name="p_places">
-        <item quantity="one">"स्थान"</item>
-        <item quantity="other">"स्थान"</item>
-    </plurals>
-    <plurals name="p_readings">
-        <item quantity="one">"रीडिंग"</item>
-        <item quantity="other">"रीडिंग"</item>
     </plurals>
     <plurals name="p_cell_changes">
         <item quantity="one">"सेल परिवर्तन"</item>
@@ -2059,13 +2031,6 @@
         <item quantity="one">"%1$d युग"</item>
         <item quantity="other">"%1$d युग"</item>
     </plurals>
-    <string name="tracker_guard">"बैकग्राउंड सुरक्षा"</string>
-    <string name="tracker_guard_on">"ऐप बंद होने पर भी निगरानी: कोई ट्रैकर पीछा करे तो अलर्ट"</string>
-    <string name="tracker_guard_off">"बंद: केवल यह स्क्रीन खुली रहने पर"</string>
-    <string name="tracker_guard_running">"ट्रैकर सुरक्षा सक्रिय"</string>
-    <string name="tracker_alerts">"ट्रैकर अलर्ट"</string>
-    <string name="tracker_following_title">"शायद कोई ट्रैकर आपका पीछा कर रहा है"</string>
-    <string name="tracker_following_text">"%1$s, %2$d मिनट से आपके साथ"</string>
     <string name="fake_cell_detector">"नकली टावर डिटेक्टर"</string>
     <string name="fake_cell_subtitle">"IMSI कैचर: ज़बरदस्ती 2G, अजीब सेल"</string>
     <string name="fake_cell_watch_running">"टावर निगरानी सक्रिय"</string>
@@ -2750,42 +2715,6 @@
     <string name="gain">"गेन"</string>
     <string name="listen_tap_hint">"ट्यून करने के लिए स्पेक्ट्रम पर टैप या ड्रैग करें। विंडो 2 MHz चौड़ी है।"</string>
     <string name="listen_how_it_works">"ऊपर आवृत्ति के आसपास 2 MHz दिखाया गया है। चुना गया चैनल फ़ोन में डिमॉड्यूलेट होकर चलाया जाता है: FM रेडियो के लिए WFM, वॉकी-टॉकी और समुद्री के लिए NFM, विमानन और शॉर्टवेव के लिए AM, रेडियो शौकीनों के लिए USB और LSB। विंडो के भीतर घूमने से रिसीवर फिर से ट्यून नहीं होता। केवल वही सुनें जिसकी आपके देश का कानून अनुमति देता है: निजी बातचीत पत्राचार है, और कुछ सेवाओं को सुनना या उजागर करना मना है। साइडबैंड सिग्नल सही पिच पर स्वाभाविक सुनाई देते हैं: 500 Hz के चरणों में ट्यून करें।"</string>
-    <string name="blespam_title">"BLE स्पैम डिटेक्टर"</string>
-    <string name="blespam_subtitle">"पॉप-अप की बाढ़ और पास के Flipper Zero"</string>
-    <string name="blespam_under_attack">"आपके आसपास BLE स्पैम"</string>
-    <string name="blespam_quiet">"कोई स्पैम नहीं"</string>
-    <string name="blespam_quiet_body">"आपके आसपास के फ़ोन और कंप्यूटर पर कुछ भी Bluetooth पॉप-अप की बाढ़ नहीं ला रहा।"</string>
-    <string name="blespam_spam_now">"स्पैम जारी"</string>
-    <string name="blespam_flipper_nearby">"Flipper Zero: %1$d"</string>
-    <string name="blespam_flippers">"रेंज में Flipper Zero"</string>
-    <string name="blespam_flipper_white">"सफ़ेद बॉडी"</string>
-    <string name="blespam_flipper_black">"काली बॉडी"</string>
-    <string name="blespam_flipper_transparent">"पारदर्शी बॉडी"</string>
-    <string name="blespam_flipper_by_name">"नाम से"</string>
-    <string name="blespam_now">"अभी पॉप-अप विज्ञापन"</string>
-    <string name="blespam_none">"कोई पॉप-अप विज्ञापन नहीं"</string>
-    <string name="blespam_none_body">"पिछले 10 सेकंड में सुनी गई पेयरिंग विंडो (AirPods, Fast Pair, Swift Pair, Galaxy) यहाँ दिखती हैं।"</string>
-    <string name="blespam_history">"इतिहास"</string>
-    <string name="blespam_kind_line">"लक्ष्य %1$s · 10 से. में नए पते: %2$d / %3$d"</string>
-    <string name="blespam_probably_real">"शायद असली डिवाइस"</string>
-    <string name="blespam_ongoing">"जारी"</string>
-    <string name="blespam_how_it_works">"Flipper Zero या किसी ऐप द्वारा भेजी गई पेयरिंग पॉप-अप की बाढ़ (AirPods, Fast Pair, Swift Pair, Galaxy) पहचानता है, उन्हें असली एक्सेसरी से अलग करता है, और रेंज में Flipper Zero दिखाता है। केवल सुनता है।
-
-बाढ़ नकली पेयरिंग फ़्रेम की धारा है जो पास के हर फ़ोन पर पॉप-अप लाती है (iPhone पर «नए AirPods» विंडो, Android पर Fast Pair, Windows पर Swift Pair, Samsung पर Galaxy सेटअप), हर बार नए पते से; इनमें से एक iOS 17 को क्रैश करता था। Flipper Zero, ESP32 या फ़ोन ऐप ऐसा कर सकते हैं। अकेला पॉप-अप फ़्रेम हमला नहीं है: असली AirPods भी इसे भेजते हैं। यह हमला तब बनता है जब 10 सेकंड में 6 नए पते एक ही प्रकार लाते हैं (iPhone एक्शन विंडो के लिए 3), जब एक पता कई फ़्रेम में घूमता है, जब 4 नए पते एक ही सिग्नल स्तर से आते हैं (पीछे एक ही रेडियो), या जब iOS 17 को क्रैश करने वाला फ़्रेम सुना जाता है। Flipper Zero अपनी बॉडी-रंग सेवा, नाम या पता ब्लॉक से पहचाना जाता है, लेकिन स्पैम के दौरान वह पता बदल लेता है और पहचाना नहीं जाता। सिग्नेचर: Bluetooth-LE-Spam (Simon Dankelmann) और Wall of Flippers (K3YOMI); पहचान के विचार Melvin Olivet से। फ़ोन पर पॉप-अप रोकने के लिए: थोड़ी देर Bluetooth बंद करें या स्रोत से दूर जाएँ (सबसे तेज़ सिग्नल सबसे पास है)।"</string>
-    <string name="blespam_flipper_by_address">"पते से"</string>
-    <string name="blespam_reason_crafted">"ऐसा फ़्रेम जो कोई उत्पाद नहीं भेजता"</string>
-    <string name="blespam_reason_flood">"नए पतों की बाढ़"</string>
-    <string name="blespam_reason_cycling">"एक पता सूची में घूम रहा है"</string>
-    <string name="blespam_reason_one_radio">"कई पतों के पीछे एक रेडियो"</string>
-    <string name="blespam_guard">"बैकग्राउंड मोड"</string>
-    <string name="blespam_guard_on">"ऐप बंद होने पर भी निगरानी: स्पैम या Flipper Zero पर अलर्ट"</string>
-    <string name="blespam_guard_off">"बंद: केवल यह पेज खुला रहने तक निगरानी"</string>
-    <string name="blespam_guard_running">"BLE स्पैम डिटेक्टर चल रहा है"</string>
-    <string name="blespam_alerts">"BLE स्पैम अलर्ट"</string>
-    <string name="blespam_alert_title">"पास में BLE स्पैम"</string>
-    <string name="blespam_alert_text">"%1$s पॉप-अप आपके आसपास %2$s पर बाढ़ ला रहे हैं"</string>
-    <string name="blespam_flipper_alert_title">"पास में Flipper Zero"</string>
-    <string name="blespam_flipper_alert_text">"%1$s · %2$d dBm"</string>
     <string name="sdr_gain_of">"%1$s का गेन"</string>
     <string name="sdr_bias_tee">"एंटीना पावर (bias tee)"</string>
     <string name="sdr_bias_tee_chip">"Bias tee चालू"</string>
@@ -3253,21 +3182,6 @@
     <string name="sensors_none_body">"सेंसर हर कुछ सेकंड में रीडिंग भेजते हैं। फ़ोन को कुछ मीटर के भीतर लाएँ।"</string>
     <string name="sensors_subtitle">"अपनी रीडिंग प्रसारित करने वाले थर्मामीटर और मौसम सेंसर, बिना जुड़े पढ़े जाते हैं।"</string>
     <string name="sensors_title">"BLE सेंसर"</string>
-    <string name="skimmer_entry">"पेट्रोल पंप और ATM में छिपे ब्लूटूथ मॉड्यूल"</string>
-    <string name="skimmer_high_chip">"पास में संभावित स्किमर मॉड्यूल"</string>
-    <string name="skimmer_info">"कार्ड स्किमर चुराए गए कार्ड डेटा को सस्ते ब्लूटूथ सीरियल मॉड्यूल (HC-05, HC-06, RN-42…) से भेजते हैं, जो अपना फ़ैक्टरी नाम रखते हैं। ये मॉड्यूल शौकिया और औद्योगिक उपकरणों में भी होते हैं: चिंता की बात पंप या ATM के पास वाला मॉड्यूल है। संदेह हो तो कहीं और भुगतान करें और कर्मचारियों को बताएँ।"</string>
-    <string name="skimmer_no_name">"बिना नाम"</string>
-    <string name="skimmer_none">"कोई संदिग्ध मॉड्यूल नहीं"</string>
-    <string name="skimmer_none_body">"आस-पास कोई ब्लूटूथ सीरियल मॉड्यूल नहीं। पंप या ATM के पास 30 सेकंड खड़े रहें।"</string>
-    <string name="skimmer_reason_ble">"BLE सीरियल मॉड्यूल"</string>
-    <string name="skimmer_reason_class">"डिवाइस प्रकार नहीं"</string>
-    <string name="skimmer_reason_maker">"मॉड्यूल निर्माता का पता"</string>
-    <string name="skimmer_reason_name">"सीरियल मॉड्यूल का नाम"</string>
-    <string name="skimmer_risk_high">"ऊँचा"</string>
-    <string name="skimmer_risk_low">"कम"</string>
-    <string name="skimmer_risk_medium">"मध्यम"</string>
-    <string name="skimmer_searching">"Classic और BLE डिवाइस खोज रहा है"</string>
-    <string name="skimmer_title">"स्किमर डिटेक्टर"</string>
     <string name="transport_anonymous">"गुमनाम"</string>
     <string name="transport_book">"टिकट बुक"</string>
     <string name="transport_bus">"बस"</string>
@@ -3339,10 +3253,6 @@
         <item quantity="one">"सेंसर"</item>
         <item quantity="other">"सेंसर"</item>
     </plurals>
-    <plurals name="p_skimmer_suspects">
-        <item quantity="one">"संदिग्ध"</item>
-        <item quantity="other">"संदिग्ध"</item>
-    </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d यात्रा बची"</item>
         <item quantity="other">"%1$d यात्राएँ बचीं"</item>
@@ -3385,14 +3295,6 @@
     <string name="label_flags">"फ़्लैग"</string>
     <string name="label_observations">"प्रेक्षण"</string>
     <string name="internet">"इंटरनेट"</string>
-    <plurals name="p_trackers_around">
-        <item quantity="one">"आसपास %1$d ट्रैकर"</item>
-        <item quantity="other">"आसपास %1$d ट्रैकर"</item>
-    </plurals>
-    <plurals name="p_trackers_following">
-        <item quantity="one">"%1$d आपका पीछा कर रहा है"</item>
-        <item quantity="other">"%1$d आपका पीछा कर रहे हैं"</item>
-    </plurals>
     <plurals name="p_fake_cell_signs">
         <item quantity="one">"%1$d संकेत मिला"</item>
         <item quantity="other">"%1$d संकेत मिले"</item>
@@ -3561,10 +3463,6 @@
         <item quantity="one">"%1$d ब्लूटूथ डिवाइस"</item>
         <item quantity="other">"%1$d ब्लूटूथ डिवाइस"</item>
     </plurals>
-    <plurals name="p_blespam_peak">
-        <item quantity="one">"%1$d पता / 10 से. तक"</item>
-        <item quantity="other">"%1$d पते / 10 से. तक"</item>
-    </plurals>
     <plurals name="p_glasses_nearby">
         <item quantity="one">"पास में कैमरा चश्मे: %1$d"</item>
         <item quantity="other">"पास में कैमरा चश्मे: %1$d"</item>
@@ -3617,10 +3515,6 @@
         <item quantity="one">"टूल के नाम, काम या रेडियो का कुछ हिस्सा लिखें: %1$d टूल।"</item>
         <item quantity="other">"टूल के नाम, काम या रेडियो का कुछ हिस्सा लिखें: %1$d टूल।"</item>
     </plurals>
-    <plurals name="p_skimmer_checked">
-        <item quantity="one">"आपके आस-पास %1$d ब्लूटूथ डिवाइस जाँचा गया"</item>
-        <item quantity="other">"आपके आस-पास %1$d ब्लूटूथ डिवाइस जाँचे गए"</item>
-    </plurals>
     <plurals name="p_lan_target_count">
         <item quantity="one">"स्कैन करने के लिए %1$d पता"</item>
         <item quantity="other">"स्कैन करने के लिए %1$d पते"</item>
@@ -3637,6 +3531,14 @@
         <item quantity="one">"%1$d अन्य नेटवर्क"</item>
         <item quantity="other">"%1$d अन्य नेटवर्क"</item>
     </plurals>
+    <string name="trackers_title">"आस-पास के ट्रैकर"</string>
+    <string name="trackers_entry">"आपके आस-पास AirTag, SmartTag, Tile और Google टैग, लाइव"</string>
+    <string name="trackers_empty_body">"यह टूल अभी सुनाई दे रहे AirTag, SmartTag, Tile और Google Find Hub टैग उनकी दूरी के साथ दिखाता है। किसी को बजाने या ढूँढने के लिए उस पर टैप करें।"</string>
+    <string name="tracker_gone_body">"यह कुछ देर से सुनाई नहीं दिया: यह दूर चला गया, या इसने नया पता ले लिया।"</string>
+    <string name="tracker_heard_now">"अभी"</string>
+    <string name="tracker_last_heard">"आख़िरी सिग्नल"</string>
+    <string name="tracker_signal_note">"पिछले दो मिनट, हर सेकंड एक माप: पास जाने पर सिग्नल बढ़ता है।"</string>
+    <string name="tracker_signal_wait">"वक्र कुछ सेकंड बाद दिखता है।"</string>
     <string name="wa_title">"वाई-फ़ाई नेटवर्क ऑडिट"</string>
     <string name="wa_entry">"एन्क्रिप्शन, नकली एक्सेस पॉइंट, बीच का हमलावर, राउटर"</string>
     <string name="wa_running">"एन्क्रिप्शन, आस-पास के एक्सेस पॉइंट, रास्ता, DNS, HTTPS और राउटर जाँचे जा रहे हैं…"</string>
@@ -3700,7 +3602,7 @@
     <string name="da_entry">"खुले पोर्ट, सेवाएँ और ज्ञात कमज़ोरियाँ"</string>
     <string name="da_device">"ऑडिट किया गया डिवाइस"</string>
     <string name="da_intro_title">"अपने नेटवर्क के डिवाइस का ऑडिट करें"</string>
-    <string name="da_intro_body">"ऐप %1$s पर डिवाइस खोजता है, हर एक के सभी 65,535 पोर्ट जाँचता है, खुले पोर्ट के पीछे का सॉफ़्टवेयर पहचानता है और उसकी ज्ञात कमज़ोरियाँ खोजता है। यह FTP, Redis, MQTT, Memcached और SNMP पर गुमनाम लॉगिन आज़माता है, जैसे कोई घुसपैठिया करता, बिना कुछ बदले। केवल अपने नेटवर्क का या जिसकी जाँच की अनुमति हो उसका ऑडिट करें।"</string>
+    <string name="da_intro_body">"ऐप %1$s पर डिवाइस खोजता है, हर एक पर लगभग 120 पोर्ट जाँचता है, खुले पोर्ट के पीछे का सॉफ़्टवेयर पहचानता है और उसकी ज्ञात कमज़ोरियाँ खोजता है। यह FTP, Redis, MQTT, Memcached और SNMP पर गुमनाम लॉगिन आज़माता है, जैसे कोई घुसपैठिया करता, बिना कुछ बदले। केवल अपने नेटवर्क का या जिसकी जाँच की अनुमति हो उसका ऑडिट करें।"</string>
     <string name="da_start">"ऑडिट शुरू करें"</string>
     <string name="da_restart">"फिर से ऑडिट करें"</string>
     <string name="da_phase_discover">"डिवाइस खोजे जा रहे हैं"</string>
@@ -3922,4 +3824,8 @@
     <string name="vpn_dns_ok_title">"कोई DNS लीक नहीं"</string>
     <string name="vpn_dns_ok_detail">"DNS का जवाब %1$s देता है।"</string>
     <string name="vpn_note">"परीक्षण Cloudflare से उसे दिखने वाला पता और देश, Akamai से उससे पूछने वाला DNS सर्वर, और whois सर्वरों से इन पतों का प्रबंधक पूछता है। और कुछ नहीं भेजा जाता, कुछ भी रखा नहीं जाता।"</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d अलग"</item>
+        <item quantity="other">"%1$d अलग"</item>
+    </plurals>
 </resources>

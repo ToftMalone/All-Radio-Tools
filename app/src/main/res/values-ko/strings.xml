@@ -518,10 +518,7 @@
     <string name="find_hub_google">"Find Hub (Google)"</string>
     <string name="google_network_tag">"Google 네트워크 태그"</string>
     <string name="google_find_hub_tag">"Google Find Hub 태그"</string>
-    <string name="following_you">"당신을 따라다님"</string>
-    <string name="watch_2">"주의"</string>
     <string name="nearby">"근처"</string>
-    <string name="with_its_owner">"소유자와 함께"</string>
     <string name="connected_to_the_owner_s_phone">"소유자의 휴대폰에 연결됨"</string>
     <string name="disconnected_from_the_owner_for_less">"소유자와 연결 끊긴 지 15분 미만"</string>
     <string name="disconnected_from_the_owner_for_15">"소유자와 연결 끊긴 지 15분 이상"</string>
@@ -777,7 +774,6 @@
     <string name="ble_device">"BLE 기기"</string>
     <string name="paired_device">"페어링된 기기"</string>
     <string name="hot_cold">"핫/콜드"</string>
-    <string name="unknown_trackers">"알 수 없는 트래커"</string>
     <string name="tracker_2">"트래커"</string>
     <string name="beacons">"비콘"</string>
     <string name="earbuds_battery">"이어폰 배터리"</string>
@@ -932,7 +928,6 @@
     <string name="devices">"기기"</string>
     <string name="find_a_device">"기기 찾기"</string>
     <string name="airpods_and_beats_left_right_case">"AirPods 및 Beats: 왼쪽, 오른쪽, 케이스"</string>
-    <string name="airtag_smarttag_tile_following_you">"당신을 따라다니는 AirTag, SmartTag, Tile"</string>
     <string name="nr_and_lte_cells_seen_by">"모뎀이 보는 NR 및 LTE 셀"</string>
     <string name="cell_changes_on_the_move_csv">"이동 중 셀 변경, CSV 내보내기"</string>
     <string name="gnss_network_and_fused">"GNSS, 네트워크, 융합"</string>
@@ -1138,30 +1133,19 @@
     <string name="manufacturer_3">", 제조사 “%1$s”"</string>
     <string name="services">", 서비스 %1$s개"</string>
     <string name="airtag_service_present">", AirTag 서비스 있음"</string>
-    <string name="to_watch_scanning_since_travelled">"%1$s %2$s · 주의 %3$s · %4$s부터 스캔 중, 이동 거리 %5$s"</string>
-    <string name="screen_kept_on">"화면 켜짐 유지"</string>
     <string name="no_tracker_nearby">"근처에 트래커 없음"</string>
-    <string name="the_tool_listens_for_airtags_smarttags">"이 도구는 AirTag, SmartTag, Tile과 Apple 및 Google 찾기 네트워크의 태그를 감지합니다. 이동하는 동안 열어 두세요: "</string>
-    <string name="a_tracker_that_stays_with_you">"10분 넘게 300 m 이상 당신과 함께 이동하는 트래커가 보고됩니다."</string>
     <string name="no_device_of_this_kind_yet">"아직 이 종류의 기기가 없습니다."</string>
     <string name="an_airtag_a_google_tag_or">"소유자와 떨어진 AirTag, Google 태그 또는 Galaxy SmartTag는 프레임에서 그 사실을 알립니다: 여기 표시되는 “분리됨” 상태입니다. "</string>
-    <string name="a_separated_tag_that_stays_with">"시간과 거리를 넘어 당신과 함께하는 분리된 태그는 의심스럽습니다. Tile은 분리 여부를 알리지 않습니다. "</string>
     <string name="make_it_ring_uses_the_public">"“울리기”는 공개된 DULT(IETF)와 Apple 나의 찾기 프로토콜을 사용합니다. 태그는 소유자와 분리된 경우에만 타인을 위해 울립니다. "</string>
     <string name="android_also_offers_in_settings_safety">"Android도 설정 › 안전 및 긴급 상황에서 백그라운드로 동작하는 알 수 없는 트래커 알림을 제공합니다."</string>
-    <string name="seen_at">" · %1$s에 확인"</string>
     <string name="tracker_not_found">"트래커를 찾을 수 없음"</string>
-    <string name="it_has_not_been_heard_since">"스캔 초기화 이후 수신되지 않았습니다."</string>
     <string name="separated_from_its_owner">"소유자와 분리됨"</string>
     <string name="owner_nearby">"소유자가 근처에 있음"</string>
     <string name="state_not_advertised">"상태 광고 안 됨"</string>
-    <string name="with_you">"당신과 함께"</string>
     <string name="successive_addresses">" · 연속 주소 %1$s개"</string>
-    <string name="heard_s_ago">" · %1$s초 전 수신"</string>
     <string name="ringing_requested_through_the">"%1$s을(를) 통해 울림을 요청했습니다."</string>
     <string name="find_my_status_byte">"나의 찾기 상태 바이트: "</string>
     <string name="not_connected_to_the_tag_yet">"아직 태그에 연결되지 않았습니다."</string>
-    <string name="one_reading_every_15_s_while">"태그가 수신되는 동안 15초마다 한 번 읽습니다."</string>
-    <string name="the_curve_appears_from_the_second">"곡선은 두 번째 읽기부터 표시됩니다(15초마다)."</string>
     <string name="carrier">"통신사"</string>
     <string name="data_calls">"데이터 + 통화"</string>
     <string name="data">"데이터"</string>
@@ -1904,17 +1888,8 @@
     <plurals name="p_subscribed">
         <item quantity="other">"구독됨"</item>
     </plurals>
-    <plurals name="p_trackers_are_following_you">
-        <item quantity="other">"개 트래커가 당신을 따라다님"</item>
-    </plurals>
     <plurals name="p_trackers_detected">
         <item quantity="other">"개 트래커 감지됨"</item>
-    </plurals>
-    <plurals name="p_places">
-        <item quantity="other">"곳"</item>
-    </plurals>
-    <plurals name="p_readings">
-        <item quantity="other">"회 읽기"</item>
     </plurals>
     <plurals name="p_cell_changes">
         <item quantity="other">"회 셀 변경"</item>
@@ -2009,13 +1984,6 @@
     <plurals name="p_epochs">
         <item quantity="other">"%1$d 에포크"</item>
     </plurals>
-    <string name="tracker_guard">"백그라운드 감시"</string>
-    <string name="tracker_guard_on">"앱을 닫아도 감시: 추적기가 따라오면 알림"</string>
-    <string name="tracker_guard_off">"꺼짐: 이 화면이 열려 있을 때만"</string>
-    <string name="tracker_guard_running">"추적기 감시 활성"</string>
-    <string name="tracker_alerts">"추적기 알림"</string>
-    <string name="tracker_following_title">"추적기가 따라오고 있을 수 있습니다"</string>
-    <string name="tracker_following_text">"%1$s, %2$d분째 함께 있음"</string>
     <string name="fake_cell_detector">"가짜 기지국 탐지기"</string>
     <string name="fake_cell_subtitle">"IMSI 캐처: 강제 2G, 이상한 셀"</string>
     <string name="fake_cell_watch_running">"기지국 감시 활성"</string>
@@ -2684,42 +2652,6 @@
     <string name="gain">"이득"</string>
     <string name="listen_tap_hint">"스펙트럼을 탭하거나 드래그해 동조하세요. 창 폭은 2 MHz입니다."</string>
     <string name="listen_how_it_works">"위에 주파수 주변 2 MHz가 표시됩니다. 선택한 채널을 휴대폰에서 복조해 재생합니다: FM 라디오는 WFM, 무전기와 해상은 NFM, 항공과 단파는 AM, 아마추어 무선은 USB와 LSB. 창 안에서 이동해도 수신기를 다시 동조하지 않습니다. 거주 국가의 법이 허용하는 것만 들으세요: 사적인 대화는 통신이며, 일부 서비스는 청취나 누설이 금지되어 있습니다. 측파대 신호는 올바른 음높이에서 자연스럽게 들립니다: 500 Hz 단위로 동조하세요."</string>
-    <string name="blespam_title">"BLE 스팸 탐지기"</string>
-    <string name="blespam_subtitle">"팝업 폭주와 근처 Flipper Zero"</string>
-    <string name="blespam_under_attack">"주변에 BLE 스팸"</string>
-    <string name="blespam_quiet">"스팸 없음"</string>
-    <string name="blespam_quiet_body">"주변 휴대폰과 컴퓨터에 Bluetooth 팝업을 퍼붓는 것이 없습니다."</string>
-    <string name="blespam_spam_now">"스팸 진행 중"</string>
-    <string name="blespam_flipper_nearby">"Flipper Zero: %1$d"</string>
-    <string name="blespam_flippers">"범위 내 Flipper Zero"</string>
-    <string name="blespam_flipper_white">"흰색 본체"</string>
-    <string name="blespam_flipper_black">"검은색 본체"</string>
-    <string name="blespam_flipper_transparent">"투명 본체"</string>
-    <string name="blespam_flipper_by_name">"이름으로"</string>
-    <string name="blespam_now">"현재 팝업 광고"</string>
-    <string name="blespam_none">"팝업 광고 없음"</string>
-    <string name="blespam_none_body">"최근 10초 동안 들린 페어링 창(AirPods, Fast Pair, Swift Pair, Galaxy)이 여기에 표시됩니다."</string>
-    <string name="blespam_history">"기록"</string>
-    <string name="blespam_kind_line">"대상 %1$s · 10초간 새 주소: %2$d / %3$d"</string>
-    <string name="blespam_probably_real">"아마도 실제 기기"</string>
-    <string name="blespam_ongoing">"진행 중"</string>
-    <string name="blespam_how_it_works">"Flipper Zero나 앱이 보내는 페어링 팝업 폭주(AirPods, Fast Pair, Swift Pair, Galaxy)를 탐지하고, 실제 액세서리와 구별하며, 범위 내 Flipper Zero를 보여 줍니다. 수신만 합니다.
-
-폭주란 근처 모든 휴대폰에 팝업을 띄우는 가짜 페어링 프레임의 연속입니다(iPhone의 「새 AirPods」 창, Android의 Fast Pair, Windows의 Swift Pair, Samsung의 Galaxy 설정). 매번 새 주소에서 오며, 그중 하나는 iOS 17을 멈추게 했습니다. Flipper Zero, ESP32, 휴대폰 앱으로 가능합니다. 팝업 프레임 하나만으로는 공격이 아닙니다: 실제 AirPods도 보냅니다. 10초 안에 새 주소 6개가 같은 유형을 실어 올 때(iPhone 동작 창은 3개), 한 주소가 여러 프레임을 순환할 때, 새 주소 4개가 같은 신호 세기로 올 때(뒤에 무전기 하나), 또는 iOS 17을 멈추게 한 프레임이 들릴 때 공격이 됩니다. Flipper Zero는 본체 색상 서비스, 이름, 주소 블록으로 식별되지만, 스팸 중에는 주소를 바꿔 더 이상 식별되지 않습니다. 시그니처: Bluetooth-LE-Spam(Simon Dankelmann)과 Wall of Flippers(K3YOMI). 탐지 아이디어는 Melvin Olivet. 휴대폰의 팝업을 멈추려면 Bluetooth를 잠시 끄거나 발신원에서 멀어지세요(가장 강한 신호가 가장 가깝습니다)."</string>
-    <string name="blespam_flipper_by_address">"주소로"</string>
-    <string name="blespam_reason_crafted">"어떤 제품도 보내지 않는 프레임"</string>
-    <string name="blespam_reason_flood">"새 주소 폭주"</string>
-    <string name="blespam_reason_cycling">"한 주소가 목록을 순환"</string>
-    <string name="blespam_reason_one_radio">"여러 주소 뒤에 무전기 하나"</string>
-    <string name="blespam_guard">"백그라운드"</string>
-    <string name="blespam_guard_on">"앱을 닫아도 감시: 스팸이나 Flipper Zero 발견 시 알림"</string>
-    <string name="blespam_guard_off">"끔: 이 페이지가 열려 있는 동안만 감시"</string>
-    <string name="blespam_guard_running">"BLE 스팸 탐지기 실행 중"</string>
-    <string name="blespam_alerts">"BLE 스팸 알림"</string>
-    <string name="blespam_alert_title">"근처 BLE 스팸"</string>
-    <string name="blespam_alert_text">"%1$s 팝업이 주변 %2$s에 쏟아지고 있습니다"</string>
-    <string name="blespam_flipper_alert_title">"근처 Flipper Zero"</string>
-    <string name="blespam_flipper_alert_text">"%1$s · %2$d dBm"</string>
     <string name="sdr_gain_of">"%1$s 이득"</string>
     <string name="sdr_bias_tee">"안테나 전원 (bias tee)"</string>
     <string name="sdr_bias_tee_chip">"Bias tee 켜짐"</string>
@@ -3180,21 +3112,6 @@
     <string name="sensors_none_body">"센서는 몇 초마다 측정값을 보냅니다. 휴대전화를 몇 미터 안으로 가져가세요."</string>
     <string name="sensors_subtitle">"측정값을 방송하는 온도계와 기상 센서를 연결 없이 읽습니다."</string>
     <string name="sensors_title">"BLE 센서"</string>
-    <string name="skimmer_entry">"주유기와 ATM에 숨겨진 블루투스 모듈"</string>
-    <string name="skimmer_high_chip">"근처에 스키머 모듈 가능성 높음"</string>
-    <string name="skimmer_info">"카드 스키머는 공장 출하 이름을 그대로 둔 저렴한 블루투스 시리얼 모듈(HC-05, HC-06, RN-42…)로 훔친 카드 정보를 보냅니다. 이런 모듈은 취미용·산업용 장비에도 쓰이므로, 주유기나 ATM 근처에 있는 것이 걱정해야 할 대상입니다. 의심되면 다른 곳에서 결제하고 직원에게 알리세요."</string>
-    <string name="skimmer_no_name">"이름 없음"</string>
-    <string name="skimmer_none">"의심 모듈 없음"</string>
-    <string name="skimmer_none_body">"근처에 블루투스 시리얼 모듈이 없습니다. 주유기나 ATM 옆에 30초간 머물러 보세요."</string>
-    <string name="skimmer_reason_ble">"BLE 시리얼 모듈"</string>
-    <string name="skimmer_reason_class">"기기 유형 없음"</string>
-    <string name="skimmer_reason_maker">"모듈 제조사 주소"</string>
-    <string name="skimmer_reason_name">"시리얼 모듈 이름"</string>
-    <string name="skimmer_risk_high">"높음"</string>
-    <string name="skimmer_risk_low">"낮음"</string>
-    <string name="skimmer_risk_medium">"중간"</string>
-    <string name="skimmer_searching">"Classic 및 BLE 기기 검색 중"</string>
-    <string name="skimmer_title">"스키머 탐지"</string>
     <string name="transport_anonymous">"무기명"</string>
     <string name="transport_book">"회수권"</string>
     <string name="transport_bus">"버스"</string>
@@ -3259,9 +3176,6 @@
     <plurals name="p_sensors_heard">
         <item quantity="other">"개 센서"</item>
     </plurals>
-    <plurals name="p_skimmer_suspects">
-        <item quantity="other">"개 의심"</item>
-    </plurals>
     <plurals name="p_transport_trips">
         <item quantity="other">"%1$d회 남음"</item>
     </plurals>
@@ -3301,12 +3215,6 @@
     <string name="label_flags">"플래그"</string>
     <string name="label_observations">"관측"</string>
     <string name="internet">"인터넷"</string>
-    <plurals name="p_trackers_around">
-        <item quantity="other">"주변 추적기 %1$d"</item>
-    </plurals>
-    <plurals name="p_trackers_following">
-        <item quantity="other">"따라오는 추적기 %1$d"</item>
-    </plurals>
     <plurals name="p_fake_cell_signs">
         <item quantity="other">"징후 %1$d건"</item>
     </plurals>
@@ -3433,9 +3341,6 @@
     <plurals name="p_bt_devices">
         <item quantity="other">"블루투스 기기 %1$d"</item>
     </plurals>
-    <plurals name="p_blespam_peak">
-        <item quantity="other">"최대 %1$d 주소 / 10초"</item>
-    </plurals>
     <plurals name="p_glasses_nearby">
         <item quantity="other">"근처 카메라 안경: %1$d"</item>
     </plurals>
@@ -3475,9 +3380,6 @@
     <plurals name="p_search_tools_hint">
         <item quantity="other">"도구 이름, 기능 또는 무선의 일부를 입력하세요: 도구 %1$d개"</item>
     </plurals>
-    <plurals name="p_skimmer_checked">
-        <item quantity="other">"주변 블루투스 기기 %1$d대 확인"</item>
-    </plurals>
     <plurals name="p_lan_target_count">
         <item quantity="other">"스캔할 주소 %1$d개"</item>
     </plurals>
@@ -3490,6 +3392,14 @@
     <plurals name="p_other_networks">
         <item quantity="other">"다른 네트워크 %1$d개"</item>
     </plurals>
+    <string name="trackers_title">"주변 추적기"</string>
+    <string name="trackers_entry">"주변의 AirTag, SmartTag, Tile, Google 태그를 실시간으로"</string>
+    <string name="trackers_empty_body">"지금 들리는 AirTag, SmartTag, Tile, Google 내 기기 찾기 태그를 거리와 함께 보여 줍니다. 하나를 탭하면 소리를 울리거나 찾을 수 있습니다."</string>
+    <string name="tracker_gone_body">"한동안 들리지 않았습니다. 멀어졌거나 새 주소로 바뀌었습니다."</string>
+    <string name="tracker_heard_now">"방금"</string>
+    <string name="tracker_last_heard">"마지막 신호"</string>
+    <string name="tracker_signal_note">"최근 2분, 초마다 한 번 측정: 가까이 갈수록 신호가 강해집니다."</string>
+    <string name="tracker_signal_wait">"몇 초 후 그래프가 나타납니다."</string>
     <string name="wa_title">"Wi-Fi 네트워크 점검"</string>
     <string name="wa_entry">"암호화, 가짜 액세스 포인트, 중간자, 공유기"</string>
     <string name="wa_running">"암호화, 주변 액세스 포인트, 경로, DNS, HTTPS, 공유기를 확인하는 중…"</string>
@@ -3552,7 +3462,7 @@
     <string name="da_entry">"열린 포트, 서비스, 알려진 취약점"</string>
     <string name="da_device">"점검한 기기"</string>
     <string name="da_intro_title">"네트워크의 기기 점검"</string>
-    <string name="da_intro_body">"앱이 %1$s의 기기를 찾아 각 기기의 포트 65,535개를 모두 확인하고, 열린 포트 뒤의 소프트웨어를 식별해 알려진 취약점을 조회합니다. FTP, Redis, MQTT, Memcached, SNMP에는 침입자처럼 익명 로그인을 시도하지만 아무것도 바꾸지 않습니다. 내 네트워크나 테스트가 허락된 네트워크만 점검하세요."</string>
+    <string name="da_intro_body">"앱이 %1$s의 기기를 찾아 각 기기에서 약 120개 포트를 확인하고, 열린 포트 뒤의 소프트웨어를 식별해 알려진 취약점을 조회합니다. FTP, Redis, MQTT, Memcached, SNMP에는 침입자처럼 익명 로그인을 시도하지만 아무것도 바꾸지 않습니다. 내 네트워크나 테스트가 허락된 네트워크만 점검하세요."</string>
     <string name="da_start">"점검 시작"</string>
     <string name="da_restart">"다시 점검"</string>
     <string name="da_phase_discover">"기기 찾는 중"</string>
@@ -3764,4 +3674,7 @@
     <string name="vpn_dns_ok_title">"DNS 유출 없음"</string>
     <string name="vpn_dns_ok_detail">"DNS 응답: %1$s."</string>
     <string name="vpn_note">"테스트는 Cloudflare에 보이는 주소와 국가를, Akamai에 조회해 온 DNS 서버를, whois 서버에 그 주소의 관리자를 묻습니다. 그 밖에는 아무것도 보내지 않고 저장하지 않습니다."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="other">"분리됨 %1$d"</item>
+    </plurals>
 </resources>

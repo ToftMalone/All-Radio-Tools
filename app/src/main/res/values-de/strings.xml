@@ -520,10 +520,7 @@
     <string name="find_hub_google">"Mein Gerät finden (Google)"</string>
     <string name="google_network_tag">"Tag im Google-Netzwerk"</string>
     <string name="google_find_hub_tag">"Google-„Mein Gerät finden“-Tag"</string>
-    <string name="following_you">"Folgt dir"</string>
-    <string name="watch_2">"Beobachten"</string>
     <string name="nearby">"In der Nähe"</string>
-    <string name="with_its_owner">"Beim Besitzer"</string>
     <string name="connected_to_the_owner_s_phone">"Mit dem Telefon des Besitzers verbunden"</string>
     <string name="disconnected_from_the_owner_for_less">"Seit weniger als 15 min vom Besitzer getrennt"</string>
     <string name="disconnected_from_the_owner_for_15">"Seit 15 min oder länger vom Besitzer getrennt"</string>
@@ -779,7 +776,6 @@
     <string name="ble_device">"BLE-Gerät"</string>
     <string name="paired_device">"Gekoppeltes Gerät"</string>
     <string name="hot_cold">"Heiß/Kalt"</string>
-    <string name="unknown_trackers">"Unbekannte Tracker"</string>
     <string name="tracker_2">"Tracker"</string>
     <string name="beacons">"Beacons"</string>
     <string name="earbuds_battery">"Ohrhörer-Akku"</string>
@@ -934,7 +930,6 @@
     <string name="devices">"Geräte"</string>
     <string name="find_a_device">"Ein Gerät finden"</string>
     <string name="airpods_and_beats_left_right_case">"AirPods und Beats: links, rechts, Etui"</string>
-    <string name="airtag_smarttag_tile_following_you">"AirTag, SmartTag, Tile, die dir folgen"</string>
     <string name="nr_and_lte_cells_seen_by">"Vom Modem gesehene NR- und LTE-Zellen"</string>
     <string name="cell_changes_on_the_move_csv">"Zellwechsel unterwegs, CSV-Export"</string>
     <string name="gnss_network_and_fused">"GNSS, Netzwerk und fusioniert"</string>
@@ -1140,30 +1135,19 @@
     <string name="manufacturer_3">", Hersteller „%1$s“"</string>
     <string name="services">", %1$s Dienste"</string>
     <string name="airtag_service_present">", AirTag-Dienst vorhanden"</string>
-    <string name="to_watch_scanning_since_travelled">"%1$s %2$s · %3$s zu beobachten · Scan seit %4$s, %5$s zurückgelegt"</string>
-    <string name="screen_kept_on">"Bildschirm bleibt an"</string>
     <string name="no_tracker_nearby">"Kein Tracker in der Nähe"</string>
-    <string name="the_tool_listens_for_airtags_smarttags">"Das Werkzeug lauscht nach AirTags, SmartTags, Tiles und Tags der „Wo ist?“-Netzwerke von Apple und Google. Lass es unterwegs offen: "</string>
-    <string name="a_tracker_that_stays_with_you">"Ein Tracker, der länger als 10 Minuten über mehr als 300 m bei dir bleibt, wird gemeldet."</string>
     <string name="no_device_of_this_kind_yet">"Noch kein Gerät dieser Art."</string>
     <string name="an_airtag_a_google_tag_or">"Ein AirTag, ein Google-Tag oder ein Galaxy SmartTag fern von seinem Besitzer zeigt das in seinen Frames an: Das ist der hier angezeigte Zustand „getrennt“. "</string>
-    <string name="a_separated_tag_that_stays_with">"Ein getrenntes Tag, das über Zeit und Strecke bei dir bleibt, ist verdächtig. Tile gibt nicht an, ob es getrennt ist. "</string>
     <string name="make_it_ring_uses_the_public">"„Klingeln lassen“ nutzt die öffentlichen Protokolle DULT (IETF) und Apple „Wo ist?“; ein Tag klingelt für Fremde nur, wenn es von seinem Besitzer getrennt ist. "</string>
     <string name="android_also_offers_in_settings_safety">"Android bietet außerdem unter Einstellungen › Sicherheit und Notfall Warnungen vor unbekannten Trackern, die im Hintergrund funktionieren."</string>
-    <string name="seen_at">" · gesehen um %1$s"</string>
     <string name="tracker_not_found">"Tracker nicht gefunden"</string>
-    <string name="it_has_not_been_heard_since">"Er wurde seit dem Zurücksetzen des Scans nicht mehr empfangen."</string>
     <string name="separated_from_its_owner">"Von seinem Besitzer getrennt"</string>
     <string name="owner_nearby">"Besitzer in der Nähe"</string>
     <string name="state_not_advertised">"Zustand nicht angegeben"</string>
-    <string name="with_you">"bei dir"</string>
     <string name="successive_addresses">" · %1$s aufeinanderfolgende Adressen"</string>
-    <string name="heard_s_ago">" · vor %1$s s empfangen"</string>
     <string name="ringing_requested_through_the">"Klingeln über das %1$s angefordert."</string>
     <string name="find_my_status_byte">"„Wo ist?“-Statusbyte: "</string>
     <string name="not_connected_to_the_tag_yet">"Noch nicht mit dem Tag verbunden."</string>
-    <string name="one_reading_every_15_s_while">"Eine Messung alle 15 s, solange das Tag empfangen wird."</string>
-    <string name="the_curve_appears_from_the_second">"Die Kurve erscheint ab der zweiten Messung (eine alle 15 s)."</string>
     <string name="carrier">"Netzbetreiber"</string>
     <string name="data_calls">"Daten + Anrufe"</string>
     <string name="data">"Daten"</string>
@@ -1919,21 +1903,9 @@
         <item quantity="one">"abonniert"</item>
         <item quantity="other">"abonniert"</item>
     </plurals>
-    <plurals name="p_trackers_are_following_you">
-        <item quantity="one">"Tracker folgt dir"</item>
-        <item quantity="other">"Tracker folgen dir"</item>
-    </plurals>
     <plurals name="p_trackers_detected">
         <item quantity="one">"Tracker erkannt"</item>
         <item quantity="other">"Tracker erkannt"</item>
-    </plurals>
-    <plurals name="p_places">
-        <item quantity="one">"Ort"</item>
-        <item quantity="other">"Orte"</item>
-    </plurals>
-    <plurals name="p_readings">
-        <item quantity="one">"Messung"</item>
-        <item quantity="other">"Messungen"</item>
     </plurals>
     <plurals name="p_cell_changes">
         <item quantity="one">"Zellwechsel"</item>
@@ -2059,13 +2031,6 @@
         <item quantity="one">"%1$d Epoche"</item>
         <item quantity="other">"%1$d Epochen"</item>
     </plurals>
-    <string name="tracker_guard">"Hintergrundwache"</string>
-    <string name="tracker_guard_on">"Wacht bei geschlossener App: Warnung, wenn dir ein Tracker folgt"</string>
-    <string name="tracker_guard_off">"Aus: nur solange dieser Bildschirm offen ist"</string>
-    <string name="tracker_guard_running">"Tracker-Wache aktiv"</string>
-    <string name="tracker_alerts">"Tracker-Warnungen"</string>
-    <string name="tracker_following_title">"Möglicherweise folgt dir ein Tracker"</string>
-    <string name="tracker_following_text">"%1$s, seit %2$d min bei dir"</string>
     <string name="fake_cell_detector">"Detektor für falsche Funkzellen"</string>
     <string name="fake_cell_subtitle">"IMSI-Catcher: erzwungenes 2G, seltsame Zellen"</string>
     <string name="fake_cell_watch_running">"Funkzellen-Überwachung aktiv"</string>
@@ -2750,42 +2715,6 @@
     <string name="gain">"Verstärkung"</string>
     <string name="listen_tap_hint">"Tippe oder ziehe auf dem Spektrum zum Abstimmen. Das Fenster ist 2 MHz breit."</string>
     <string name="listen_how_it_works">"Die 2 MHz um die Frequenz werden oben gezeigt. Der gewählte Kanal wird auf dem Telefon demoduliert und abgespielt: WFM für UKW-Rundfunk, NFM für Funkgeräte und Seefunk, AM für Flugfunk und Kurzwelle, USB und LSB für Funkamateure. Das Bewegen im Fenster stimmt das Radio nicht neu ab. Höre nur, was das Gesetz deines Landes erlaubt: Private Gespräche sind Korrespondenz, und manche Dienste dürfen nicht abgehört oder weitergegeben werden. Seitenbandsignale klingen natürlich, wenn die Tonhöhe stimmt: in 500-Hz-Schritten abstimmen."</string>
-    <string name="blespam_title">"BLE-Spam-Detektor"</string>
-    <string name="blespam_subtitle">"Pop-up-Fluten und Flipper Zero in der Nähe"</string>
-    <string name="blespam_under_attack">"BLE-Spam um dich herum"</string>
-    <string name="blespam_quiet">"Kein Spam"</string>
-    <string name="blespam_quiet_body">"Nichts überflutet die Bluetooth-Pop-ups der Telefone und Computer um dich herum."</string>
-    <string name="blespam_spam_now">"Spam läuft"</string>
-    <string name="blespam_flipper_nearby">"Flipper Zero: %1$d"</string>
-    <string name="blespam_flippers">"Flipper Zero in Reichweite"</string>
-    <string name="blespam_flipper_white">"weißes Gehäuse"</string>
-    <string name="blespam_flipper_black">"schwarzes Gehäuse"</string>
-    <string name="blespam_flipper_transparent">"transparentes Gehäuse"</string>
-    <string name="blespam_flipper_by_name">"an seinem Namen"</string>
-    <string name="blespam_now">"Pop-up-Werbung jetzt"</string>
-    <string name="blespam_none">"Keine Pop-up-Werbung"</string>
-    <string name="blespam_none_body">"Kopplungs-Pop-ups (AirPods, Fast Pair, Swift Pair, Galaxy), die in den letzten 10 Sekunden gehört wurden, erscheinen hier."</string>
-    <string name="blespam_history">"Verlauf"</string>
-    <string name="blespam_kind_line">"Zielt auf %1$s · neue Adressen in 10 s: %2$d von %3$d"</string>
-    <string name="blespam_probably_real">"wahrscheinlich ein echtes Gerät"</string>
-    <string name="blespam_ongoing">"läuft"</string>
-    <string name="blespam_how_it_works">"Erkennt Fluten von Kopplungs-Pop-ups (AirPods, Fast Pair, Swift Pair, Galaxy) durch einen Flipper Zero oder eine App, unterscheidet sie von echtem Zubehör und listet die Flipper Zero in Reichweite. Er hört nur zu.
-
-Eine Flut ist ein Strom gefälschter Kopplungs-Frames, der auf jedem Telefon in der Nähe ein Pop-up erscheinen lässt (das Fenster „neue AirPods“ auf dem iPhone, Fast Pair auf Android, Swift Pair unter Windows, Galaxy-Einrichtung bei Samsung), jedes Mal von einer neuen Adresse; einer davon brachte iOS 17 zum Absturz. Ein Flipper Zero, ein ESP32 oder eine Telefon-App kann das. Ein Pop-up-Frame ist noch kein Angriff: Echte AirPods senden auch einen. Es wird einer, wenn 6 neue Adressen innerhalb von 10 Sekunden dieselbe Art tragen (3 bei den iPhone-Aktions-Pop-ups), wenn eine Adresse mehrere Frames durchläuft, wenn 4 neue Adressen mit derselben Signalstärke ankommen (ein Sender dahinter) oder wenn der iOS-17-Absturz-Frame gehört wird. Ein Flipper Zero wird am Dienst seiner Gehäusefarbe, an seinem Namen oder seinem Adressblock erkannt, doch während er spammt, wechselt er die Adresse und ist nicht mehr erkennbar. Signaturen: Bluetooth-LE-Spam (Simon Dankelmann) und Wall of Flippers (K3YOMI); Erkennungsideen von Melvin Olivet. Um die Pop-ups auf deinem Telefon zu stoppen: Bluetooth eine Weile ausschalten oder sich von der Quelle entfernen (das stärkste Signal ist das nächste)."</string>
-    <string name="blespam_flipper_by_address">"an seiner Adresse"</string>
-    <string name="blespam_reason_crafted">"Frame, den kein Produkt sendet"</string>
-    <string name="blespam_reason_flood">"Flut neuer Adressen"</string>
-    <string name="blespam_reason_cycling">"eine Adresse, die eine Liste durchläuft"</string>
-    <string name="blespam_reason_one_radio">"ein Sender hinter mehreren Adressen"</string>
-    <string name="blespam_guard">"Hintergrunddienst"</string>
-    <string name="blespam_guard_on">"Überwacht auch bei geschlossener App: Alarm bei Spam oder einem Flipper Zero"</string>
-    <string name="blespam_guard_off">"Aus: überwacht nur, solange diese Seite offen ist"</string>
-    <string name="blespam_guard_running">"BLE-Spam-Dienst läuft"</string>
-    <string name="blespam_alerts">"BLE-Spam-Alarme"</string>
-    <string name="blespam_alert_title">"BLE-Spam in der Nähe"</string>
-    <string name="blespam_alert_text">"%1$s-Pop-ups überfluten die %2$s um dich herum"</string>
-    <string name="blespam_flipper_alert_title">"Flipper Zero in der Nähe"</string>
-    <string name="blespam_flipper_alert_text">"%1$s · %2$d dBm"</string>
     <string name="sdr_gain_of">"%1$s-Verstärkung"</string>
     <string name="sdr_bias_tee">"Antennenspeisung (Bias-Tee)"</string>
     <string name="sdr_bias_tee_chip">"Bias-Tee an"</string>
@@ -3253,21 +3182,6 @@ Eine Flut ist ein Strom gefälschter Kopplungs-Frames, der auf jedem Telefon in 
     <string name="sensors_none_body">"Sensoren senden ihre Messwerte alle paar Sekunden. Bring das Telefon auf wenige Meter heran."</string>
     <string name="sensors_subtitle">"Thermometer und Wettersensoren, die ihre Messwerte aussenden, ohne Verbindung gelesen."</string>
     <string name="sensors_title">"BLE-Sensoren"</string>
-    <string name="skimmer_entry">"In Zapfsäulen und Geldautomaten versteckte Bluetooth-Module"</string>
-    <string name="skimmer_high_chip">"Wahrscheinlich Skimmer-Modul in der Nähe"</string>
-    <string name="skimmer_info">"Karten-Skimmer senden gestohlene Kartendaten über billige serielle Bluetooth-Module (HC-05, HC-06, RN-42…), die ihren Werksnamen behalten. Diese Module stecken auch in Hobby- und Industriegeräten: eines in der Nähe einer Zapfsäule oder eines Geldautomaten sollte dich beunruhigen. Im Zweifel woanders bezahlen und dem Personal Bescheid geben."</string>
-    <string name="skimmer_no_name">"Ohne Namen"</string>
-    <string name="skimmer_none">"Kein verdächtiges Modul"</string>
-    <string name="skimmer_none_body">"Kein serielles Bluetooth-Modul in der Nähe. Bleib 30 Sekunden nah an der Zapfsäule oder am Geldautomaten."</string>
-    <string name="skimmer_reason_ble">"serielles BLE-Modul"</string>
-    <string name="skimmer_reason_class">"kein Gerätetyp"</string>
-    <string name="skimmer_reason_maker">"Adresse eines Modulherstellers"</string>
-    <string name="skimmer_reason_name">"Name eines seriellen Moduls"</string>
-    <string name="skimmer_risk_high">"Hoch"</string>
-    <string name="skimmer_risk_low">"Niedrig"</string>
-    <string name="skimmer_risk_medium">"Mittel"</string>
-    <string name="skimmer_searching">"Suche Classic- und BLE-Geräte"</string>
-    <string name="skimmer_title">"Skimmer-Detektor"</string>
     <string name="transport_anonymous">"Anonym"</string>
     <string name="transport_book">"Fahrscheinheft"</string>
     <string name="transport_bus">"Bus"</string>
@@ -3351,10 +3265,6 @@ Eine Flut ist ein Strom gefälschter Kopplungs-Frames, der auf jedem Telefon in 
         <item quantity="one">"Sensor"</item>
         <item quantity="other">"Sensoren"</item>
     </plurals>
-    <plurals name="p_skimmer_suspects">
-        <item quantity="one">"Verdächtiger"</item>
-        <item quantity="other">"Verdächtige"</item>
-    </plurals>
     <string name="spectrum_marker_fine">"Marker: feine Schritte, je %1$s"</string>
     <string name="spectrum_marker_coarse">"Marker: grobe Schritte, je %1$s"</string>
     <string name="spectrum_marker_switch">"Zwischen groben und feinen Markerschritten wechseln"</string>
@@ -3385,14 +3295,6 @@ Eine Flut ist ein Strom gefälschter Kopplungs-Frames, der auf jedem Telefon in 
     <string name="label_flags">"Flags"</string>
     <string name="label_observations">"Beobachtungen"</string>
     <string name="internet">"Internet"</string>
-    <plurals name="p_trackers_around">
-        <item quantity="one">"%1$d Tracker in der Nähe"</item>
-        <item quantity="other">"%1$d Tracker in der Nähe"</item>
-    </plurals>
-    <plurals name="p_trackers_following">
-        <item quantity="one">"%1$d folgt dir"</item>
-        <item quantity="other">"%1$d folgen dir"</item>
-    </plurals>
     <plurals name="p_fake_cell_signs">
         <item quantity="one">"%1$d Anzeichen bemerkt"</item>
         <item quantity="other">"%1$d Anzeichen bemerkt"</item>
@@ -3561,10 +3463,6 @@ Eine Flut ist ein Strom gefälschter Kopplungs-Frames, der auf jedem Telefon in 
         <item quantity="one">"%1$d Bluetooth-Gerät"</item>
         <item quantity="other">"%1$d Bluetooth-Geräte"</item>
     </plurals>
-    <plurals name="p_blespam_peak">
-        <item quantity="one">"bis zu %1$d Adresse / 10 s"</item>
-        <item quantity="other">"bis zu %1$d Adressen / 10 s"</item>
-    </plurals>
     <plurals name="p_glasses_nearby">
         <item quantity="one">"%1$d Kamerabrille in der Nähe"</item>
         <item quantity="other">"%1$d Kamerabrillen in der Nähe"</item>
@@ -3617,10 +3515,6 @@ Eine Flut ist ein Strom gefälschter Kopplungs-Frames, der auf jedem Telefon in 
         <item quantity="one">"Gib einen Teil des Namens, der Funktion oder des Funks eines Werkzeugs ein: %1$d Werkzeug durchsuchbar."</item>
         <item quantity="other">"Gib einen Teil des Namens, der Funktion oder des Funks eines Werkzeugs ein: %1$d Werkzeuge durchsuchbar."</item>
     </plurals>
-    <plurals name="p_skimmer_checked">
-        <item quantity="one">"%1$d Bluetooth-Gerät in deiner Nähe geprüft"</item>
-        <item quantity="other">"%1$d Bluetooth-Geräte in deiner Nähe geprüft"</item>
-    </plurals>
     <plurals name="p_lan_target_count">
         <item quantity="one">"%1$d Adresse zu scannen"</item>
         <item quantity="other">"%1$d Adressen zu scannen"</item>
@@ -3637,6 +3531,14 @@ Eine Flut ist ein Strom gefälschter Kopplungs-Frames, der auf jedem Telefon in 
         <item quantity="one">"%1$d anderen Netz"</item>
         <item quantity="other">"%1$d anderen Netzen"</item>
     </plurals>
+    <string name="trackers_title">"Tracker in der Nähe"</string>
+    <string name="trackers_entry">"AirTag, SmartTag, Tile und Google-Tags um Sie herum, live"</string>
+    <string name="trackers_empty_body">"Das Tool listet die gerade empfangenen AirTags, SmartTags, Tile- und Google-„Mein Gerät finden“-Tags mit ihrer Entfernung. Tippen Sie auf einen, um ihn klingeln zu lassen oder zu finden."</string>
+    <string name="tracker_gone_body">"Er wurde eine Weile nicht mehr empfangen: Er hat sich entfernt oder eine neue Adresse genommen."</string>
+    <string name="tracker_heard_now">"gerade eben"</string>
+    <string name="tracker_last_heard">"zuletzt empfangen"</string>
+    <string name="tracker_signal_note">"Die letzten zwei Minuten, ein Messwert pro Sekunde: Das Signal steigt, wenn Sie näher kommen."</string>
+    <string name="tracker_signal_wait">"Die Kurve erscheint nach ein paar Sekunden."</string>
     <string name="wa_title">"WLAN-Netzwerk-Audit"</string>
     <string name="wa_entry">"Verschlüsselung, falsche Zugangspunkte, Man-in-the-Middle, Router"</string>
     <string name="wa_running">"Verschlüsselung, Zugangspunkte in der Nähe, Pfad, DNS, HTTPS und Router werden geprüft…"</string>
@@ -3700,7 +3602,7 @@ Eine Flut ist ein Strom gefälschter Kopplungs-Frames, der auf jedem Telefon in 
     <string name="da_entry">"Offene Ports, Dienste und bekannte Schwachstellen"</string>
     <string name="da_device">"Geprüftes Gerät"</string>
     <string name="da_intro_title">"Die Geräte Ihres Netzes prüfen"</string>
-    <string name="da_intro_body">"Die App findet die Geräte in %1$s, prüft auf jedem alle 65.535 Ports, erkennt die Software hinter den offenen und sucht deren bekannte Schwachstellen. Sie versucht anonyme Anmeldungen bei FTP, Redis, MQTT, Memcached und SNMP, wie es ein Eindringling täte, ohne etwas zu ändern. Prüfen Sie nur ein Netz, das Ihnen gehört oder das Sie testen dürfen."</string>
+    <string name="da_intro_body">"Die App findet die Geräte in %1$s, prüft auf jedem rund 120 Ports, erkennt die Software hinter den offenen und sucht deren bekannte Schwachstellen. Sie versucht anonyme Anmeldungen bei FTP, Redis, MQTT, Memcached und SNMP, wie es ein Eindringling täte, ohne etwas zu ändern. Prüfen Sie nur ein Netz, das Ihnen gehört oder das Sie testen dürfen."</string>
     <string name="da_start">"Audit starten"</string>
     <string name="da_restart">"Erneut prüfen"</string>
     <string name="da_phase_discover">"Geräte suchen"</string>
@@ -3922,4 +3824,8 @@ Eine Flut ist ein Strom gefälschter Kopplungs-Frames, der auf jedem Telefon in 
     <string name="vpn_dns_ok_title">"Kein DNS-Leck"</string>
     <string name="vpn_dns_ok_detail">"DNS beantwortet von %1$s."</string>
     <string name="vpn_note">"Der Test fragt Cloudflare nach der gesehenen Adresse und dem Land, Akamai nach dem anfragenden DNS-Server und Whois-Server, wer diese Adressen betreibt. Sonst wird nichts gesendet und nichts gespeichert."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d getrennt"</item>
+        <item quantity="other">"%1$d getrennt"</item>
+    </plurals>
 </resources>

@@ -54,10 +54,8 @@ Les outils Internet (test de débit, ping, traceroute, DNS, whois, test de censu
 | Scanner BLE | Appareils à proximité avec filtres et identification (fabricant, modèle, services) |
 | Appareil BLE | Exploration GATT d'un appareil |
 | Chaud/Froid | Retrouver un appareil au signal |
-| Traqueurs inconnus | Les traqueurs qui pourraient vous suivre (AirTag, accessoires Localiser, AirPods, tags Google, Galaxy SmartTag, Tile, Chipolo, Pebblebee), chacun avec son **dessin fidèle à l'objet**, triés par date de détection, avec « faire sonner ». Une **garde en arrière-plan** continue de surveiller app fermée et vous alerte quand un traqueur vous suit ; les balises connectées à leur propriétaire sont ignorées, comme dans AirGuard |
-| Détecteur de spam BLE | Rafales de pop-ups d'appairage (AirPods et Nearby Action d'Apple, la trame de crash iOS 17, Fast Pair de Google, Swift Pair de Microsoft, Easy Setup de Samsung, Lovespouse) distinguées des vrais accessoires : rafale de nouvelles adresses, une adresse qui fait défiler une liste, une seule radio derrière plusieurs adresses, ou une trame qu'aucun produit n'envoie. Chaque alerte dit pourquoi, un historique les garde, et les Flipper Zero à portée sont listés (couleur de coque, nom ou bloc d'adresses). Signatures issues de [Bluetooth-LE-Spam](https://github.com/simondankelmann/Bluetooth-LE-Spam) et [Wall of Flippers](https://github.com/K3YOMI/Wall-of-Flippers) ; idées de détection de Melvin Olivet |
+| Traqueurs à proximité | Les traqueurs entendus en ce moment (AirTag, accessoires Localiser, AirPods, tags Google, Galaxy SmartTag, Tile, Chipolo, Pebblebee), en direct, chacun avec son **dessin fidèle à l'objet**, sa distance approximative et s'il est loin de son propriétaire, avec « faire sonner » et Chaud/Froid pour le retrouver |
 | Lunettes connectées | Les lunettes à caméra à proximité : Ray-Ban Meta et Oakley Meta (Luxottica 0x0D53), Snap Spectacles (0x03C2, service 0xFE45), lunettes Meta ou casques Quest (0x058E, 0x01AB, services 0xFD5F, 0xFEB7, 0xFEB8), lunettes à base HeyCyan (Nilox…), Vuzix, et les lunettes à simple affichage (Even Realities) mises à part. Chaque détection montre ses indices, une confiance et une distance approximative ; une distance d'alerte (proche, pièce, loin) et une **veille en arrière-plan** qui alerte app fermée |
-| Détecteur de skimmers | Les modules série Bluetooth (HC-05, HC-06, RN-42…) que les skimmers de cartes cachent dans les pompes à essence et les distributeurs, en Classic et BLE, avec un niveau de risque et pourquoi |
 | Balises | iBeacon, Eddystone, AltBeacon |
 | Capteurs BLE | Thermomètres et capteurs météo lus sans connexion : firmwares pvvx et ATC des thermomètres Xiaomi, BTHome, Xiaomi MiBeacon (non chiffré), RuuviTag, Govee, SwitchBot, Qingping et Inkbird |
 | Auracast | Diffusions LE Audio à proximité (TV, aéroports, salles de sport, salles de réunion) : nom, qualité, ouverte ou avec mot de passe |
@@ -176,7 +174,7 @@ Le journal de debug reste sur le téléphone tant que vous ne le partagez ou ne 
 | Téléphone | Opérateur, cellules, double SIM |
 | Caméra | Carte de couverture en réalité augmentée (demandée seulement à son lancement) |
 | NFC | Lecture et écriture des badges et des cartes (sans demande : Android demande seulement d'activer le NFC) |
-| Notifications | Alertes de la garde anti-traqueurs et du détecteur de fausses antennes, qui tournent en arrière-plan |
+| Notifications | Alertes des veilles en arrière-plan (lunettes connectées, fausses antennes, drones) |
 | Réseau local (Android 17) | Scan du LAN, ping, scan de ports |
 | Installer des applications | Mise à jour intégrée |
 
@@ -187,13 +185,12 @@ Aucun compte, aucune publicité, aucun traceur. Internet sert aux mises à jour,
 ## ⚖️ Usage responsable
 
 - Le wardriving enregistre où se trouvent les réseaux ; une fois envoyés à WiGLE.net, ils sont publics. Excluez les adresses que vous ne voulez pas y voir.
-- Le détecteur de spam BLE ne fait qu'écouter : il sert à voir une attaque, jamais à en envoyer.
 - Le SDR est utilisé **en réception seulement**. Respectez la législation de votre pays sur l'écoute des fréquences.
 - Les outils de sécurité Wi-Fi (audit du réseau, audit des appareils, scan de ports) sont faits pour **vos propres réseaux** ou ceux que vous avez l'autorisation de tester : l'audit des appareils tente des connexions anonymes, comme le ferait un intrus.
 - Les messages de pagers (POCSAG) et les conversations de talkies-walkies (PMR446) sont des **correspondances privées** : dans de nombreux pays, dont la France, il est interdit de divulguer ou d'utiliser ce que vous entendez.
 - Le lecteur de carte bancaire NFC n'affiche que ce que lit n'importe quel terminal sans le code, jamais le numéro complet, et ne garde rien. Lire, écrire ou copier une carte qui n'est pas la vôtre, ou un badge que vous n'avez pas le droit de copier, n'est pas son but.
 - Verrouiller un badge est **définitif** : plus aucun téléphone ne pourra y écrire.
-- « Traqueurs inconnus » et « Brouillage et leurrage » servent à **vous protéger**, pas à pister ou gêner les autres.
+- « Traqueurs à proximité » et « Brouillage et leurrage » servent à **vous protéger**, pas à pister ou gêner les autres.
 
 ---
 

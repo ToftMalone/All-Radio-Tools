@@ -518,10 +518,7 @@
     <string name="find_hub_google">"Find Hub (Google)"</string>
     <string name="google_network_tag">"แท็กเครือข่าย Google"</string>
     <string name="google_find_hub_tag">"แท็ก Google Find Hub"</string>
-    <string name="following_you">"กำลังติดตามคุณ"</string>
-    <string name="watch_2">"เฝ้าดู"</string>
     <string name="nearby">"อยู่ใกล้"</string>
-    <string name="with_its_owner">"อยู่กับเจ้าของ"</string>
     <string name="connected_to_the_owner_s_phone">"เชื่อมต่อกับโทรศัพท์ของเจ้าของ"</string>
     <string name="disconnected_from_the_owner_for_less">"ขาดการเชื่อมต่อจากเจ้าของไม่ถึง 15 นาที"</string>
     <string name="disconnected_from_the_owner_for_15">"ขาดการเชื่อมต่อจากเจ้าของ 15 นาทีขึ้นไป"</string>
@@ -777,7 +774,6 @@
     <string name="ble_device">"อุปกรณ์ BLE"</string>
     <string name="paired_device">"อุปกรณ์ที่จับคู่"</string>
     <string name="hot_cold">"ร้อน/เย็น"</string>
-    <string name="unknown_trackers">"ตัวติดตามที่ไม่รู้จัก"</string>
     <string name="tracker_2">"ตัวติดตาม"</string>
     <string name="beacons">"บีคอน"</string>
     <string name="earbuds_battery">"แบตเตอรี่หูฟัง"</string>
@@ -932,7 +928,6 @@
     <string name="devices">"อุปกรณ์"</string>
     <string name="find_a_device">"ค้นหาอุปกรณ์"</string>
     <string name="airpods_and_beats_left_right_case">"AirPods และ Beats: ซ้าย ขวา กล่อง"</string>
-    <string name="airtag_smarttag_tile_following_you">"AirTag, SmartTag, Tile ที่ติดตามคุณ"</string>
     <string name="nr_and_lte_cells_seen_by">"เซลล์ NR และ LTE ที่โมเด็มเห็น"</string>
     <string name="cell_changes_on_the_move_csv">"การเปลี่ยนเซลล์ระหว่างเดินทาง ส่งออก CSV"</string>
     <string name="gnss_network_and_fused">"GNSS เครือข่าย และแบบรวม"</string>
@@ -1138,30 +1133,19 @@
     <string name="manufacturer_3">", ผู้ผลิต “%1$s”"</string>
     <string name="services">", %1$s บริการ"</string>
     <string name="airtag_service_present">", มีบริการ AirTag"</string>
-    <string name="to_watch_scanning_since_travelled">"%1$s %2$s · ต้องเฝ้าดู %3$s · สแกนตั้งแต่ %4$s เดินทางไป %5$s"</string>
-    <string name="screen_kept_on">"เปิดหน้าจอค้างไว้"</string>
     <string name="no_tracker_nearby">"ไม่มีตัวติดตามอยู่ใกล้"</string>
-    <string name="the_tool_listens_for_airtags_smarttags">"เครื่องมือนี้ฟัง AirTag, SmartTag, Tile และแท็กของเครือข่าย ค้นหาของฉัน ของ Apple และ Google เปิดไว้ระหว่างเดินทาง: "</string>
-    <string name="a_tracker_that_stays_with_you">"ตัวติดตามที่อยู่กับคุณนานกว่า 10 นาทีในระยะทางมากกว่า 300 ม. จะถูกรายงาน"</string>
     <string name="no_device_of_this_kind_yet">"ยังไม่มีอุปกรณ์ประเภทนี้"</string>
     <string name="an_airtag_a_google_tag_or">"AirTag แท็ก Google หรือ Galaxy SmartTag ที่อยู่ห่างจากเจ้าของจะบอกไว้ในเฟรม: นั่นคือสถานะ “แยกจากเจ้าของ” ที่แสดงที่นี่ "</string>
-    <string name="a_separated_tag_that_stays_with">"แท็กที่แยกจากเจ้าของแต่อยู่กับคุณตลอดเวลาและระยะทางถือว่าน่าสงสัย Tile ไม่บอกว่าแยกจากเจ้าของหรือไม่ "</string>
     <string name="make_it_ring_uses_the_public">"“ทำให้ส่งเสียง” ใช้โปรโตคอลสาธารณะ DULT (IETF) และ ค้นหาของฉัน ของ Apple แท็กจะส่งเสียงให้คนแปลกหน้าก็ต่อเมื่อแยกจากเจ้าของ "</string>
     <string name="android_also_offers_in_settings_safety">"Android ยังมีการเตือนตัวติดตามที่ไม่รู้จักซึ่งทำงานเบื้องหลังใน การตั้งค่า › ความปลอดภัยและเหตุฉุกเฉิน"</string>
-    <string name="seen_at">" · เห็นเมื่อ %1$s"</string>
     <string name="tracker_not_found">"ไม่พบตัวติดตาม"</string>
-    <string name="it_has_not_been_heard_since">"ไม่ได้ยินตั้งแต่รีเซ็ตการสแกน"</string>
     <string name="separated_from_its_owner">"แยกจากเจ้าของ"</string>
     <string name="owner_nearby">"เจ้าของอยู่ใกล้"</string>
     <string name="state_not_advertised">"ไม่ได้ประกาศสถานะ"</string>
-    <string name="with_you">"อยู่กับคุณ"</string>
     <string name="successive_addresses">" · %1$s ที่อยู่ต่อเนื่อง"</string>
-    <string name="heard_s_ago">" · ได้ยินเมื่อ %1$s วินาทีที่แล้ว"</string>
     <string name="ringing_requested_through_the">"ขอให้ส่งเสียงผ่าน %1$s แล้ว"</string>
     <string name="find_my_status_byte">"ไบต์สถานะ ค้นหาของฉัน: "</string>
     <string name="not_connected_to_the_tag_yet">"ยังไม่ได้เชื่อมต่อกับแท็ก"</string>
-    <string name="one_reading_every_15_s_while">"อ่านค่าทุก 15 วินาทีขณะที่ยังได้ยินแท็ก"</string>
-    <string name="the_curve_appears_from_the_second">"เส้นกราฟจะปรากฏตั้งแต่การอ่านครั้งที่สอง (ทุก 15 วินาที)"</string>
     <string name="carrier">"ผู้ให้บริการ"</string>
     <string name="data_calls">"ข้อมูล + โทร"</string>
     <string name="data">"ข้อมูล"</string>
@@ -1904,17 +1888,8 @@
     <plurals name="p_subscribed">
         <item quantity="other">"สมัครรับแล้ว"</item>
     </plurals>
-    <plurals name="p_trackers_are_following_you">
-        <item quantity="other">"ตัวติดตามกำลังติดตามคุณ"</item>
-    </plurals>
     <plurals name="p_trackers_detected">
         <item quantity="other">"ตัวติดตามที่ตรวจพบ"</item>
-    </plurals>
-    <plurals name="p_places">
-        <item quantity="other">"สถานที่"</item>
-    </plurals>
-    <plurals name="p_readings">
-        <item quantity="other">"ครั้งที่อ่าน"</item>
     </plurals>
     <plurals name="p_cell_changes">
         <item quantity="other">"ครั้งที่เปลี่ยนเซลล์"</item>
@@ -2009,13 +1984,6 @@
     <plurals name="p_epochs">
         <item quantity="other">"%1$d อีพ็อก"</item>
     </plurals>
-    <string name="tracker_guard">"การป้องกันเบื้องหลัง"</string>
-    <string name="tracker_guard_on">"เฝ้าระวังแม้ปิดแอป: แจ้งเตือนหากมีอุปกรณ์ติดตามตามคุณ"</string>
-    <string name="tracker_guard_off">"ปิดอยู่: ทำงานเฉพาะเมื่อเปิดหน้านี้"</string>
-    <string name="tracker_guard_running">"การป้องกันอุปกรณ์ติดตามทำงานอยู่"</string>
-    <string name="tracker_alerts">"การแจ้งเตือนอุปกรณ์ติดตาม"</string>
-    <string name="tracker_following_title">"อาจมีอุปกรณ์ติดตามตามคุณอยู่"</string>
-    <string name="tracker_following_text">"%1$s อยู่กับคุณมา %2$d นาที"</string>
     <string name="fake_cell_detector">"ตัวตรวจจับเสาสัญญาณปลอม"</string>
     <string name="fake_cell_subtitle">"IMSI catcher: บังคับ 2G, เซลล์แปลก"</string>
     <string name="fake_cell_watch_running">"กำลังเฝ้าระวังเสาสัญญาณ"</string>
@@ -2684,42 +2652,6 @@
     <string name="gain">"เกน"</string>
     <string name="listen_tap_hint">"แตะหรือลากบนสเปกตรัมเพื่อจูน หน้าต่างกว้าง 2 MHz"</string>
     <string name="listen_how_it_works">"ด้านบนแสดง 2 MHz รอบความถี่ ช่องที่เลือกจะถูกดีมอดูเลตในโทรศัพท์และเล่นเสียง: WFM สำหรับวิทยุ FM, NFM สำหรับวิทยุสื่อสารและทางทะเล, AM สำหรับการบินและคลื่นสั้น, USB และ LSB สำหรับนักวิทยุสมัครเล่น การเลื่อนภายในหน้าต่างไม่จูนเครื่องรับใหม่ ฟังเฉพาะสิ่งที่กฎหมายในประเทศของคุณอนุญาต: การสนทนาส่วนตัวเป็นการสื่อสารส่วนบุคคล และบางบริการห้ามดักฟังหรือเปิดเผย สัญญาณไซด์แบนด์จะฟังเป็นธรรมชาติเมื่อระดับเสียงถูกต้อง: จูนทีละ 500 Hz"</string>
-    <string name="blespam_title">"ตัวตรวจจับสแปม BLE"</string>
-    <string name="blespam_subtitle">"ป๊อปอัปถล่มและ Flipper Zero ใกล้เคียง"</string>
-    <string name="blespam_under_attack">"มีสแปม BLE รอบตัวคุณ"</string>
-    <string name="blespam_quiet">"ไม่มีสแปม"</string>
-    <string name="blespam_quiet_body">"ไม่มีสิ่งใดกำลังถล่มโทรศัพท์และคอมพิวเตอร์รอบตัวคุณด้วยป๊อปอัป Bluetooth"</string>
-    <string name="blespam_spam_now">"กำลังสแปม"</string>
-    <string name="blespam_flipper_nearby">"Flipper Zero: %1$d"</string>
-    <string name="blespam_flippers">"Flipper Zero ในระยะ"</string>
-    <string name="blespam_flipper_white">"ตัวเครื่องสีขาว"</string>
-    <string name="blespam_flipper_black">"ตัวเครื่องสีดำ"</string>
-    <string name="blespam_flipper_transparent">"ตัวเครื่องใส"</string>
-    <string name="blespam_flipper_by_name">"จากชื่อ"</string>
-    <string name="blespam_now">"โฆษณาป๊อปอัปตอนนี้"</string>
-    <string name="blespam_none">"ไม่มีโฆษณาป๊อปอัป"</string>
-    <string name="blespam_none_body">"หน้าต่างจับคู่ (AirPods, Fast Pair, Swift Pair, Galaxy) ที่ได้ยินใน 10 วินาทีล่าสุดจะแสดงที่นี่"</string>
-    <string name="blespam_history">"ประวัติ"</string>
-    <string name="blespam_kind_line">"เป้าหมาย %1$s · ที่อยู่ใหม่ใน 10 วิ: %2$d จาก %3$d"</string>
-    <string name="blespam_probably_real">"น่าจะเป็นอุปกรณ์จริง"</string>
-    <string name="blespam_ongoing">"กำลังเกิดขึ้น"</string>
-    <string name="blespam_how_it_works">"ตรวจจับการถล่มป๊อปอัปจับคู่ (AirPods, Fast Pair, Swift Pair, Galaxy) ที่ส่งโดย Flipper Zero หรือแอป แยกออกจากอุปกรณ์เสริมจริง และแสดง Flipper Zero ในระยะ รับฟังอย่างเดียว
-
-การถล่มคือกระแสเฟรมจับคู่ปลอมที่ทำให้ป๊อปอัปขึ้นบนทุกโทรศัพท์ใกล้เคียง (หน้าต่าง «AirPods ใหม่» บน iPhone, Fast Pair บน Android, Swift Pair บน Windows, การตั้งค่า Galaxy บน Samsung) แต่ละครั้งจากที่อยู่ใหม่ หนึ่งในนั้นเคยทำให้ iOS 17 ค้าง Flipper Zero, ESP32 หรือแอปโทรศัพท์ทำได้ เฟรมป๊อปอัปเดียวไม่ใช่การโจมตี: AirPods จริงก็ส่งเช่นกัน จะเป็นการโจมตีเมื่อที่อยู่ใหม่ 6 รายการส่งประเภทเดียวกันภายใน 10 วินาที (3 รายการสำหรับหน้าต่างการทำงานของ iPhone) เมื่อที่อยู่เดียววนหลายเฟรม เมื่อที่อยู่ใหม่ 4 รายการมาด้วยระดับสัญญาณเดียวกัน (วิทยุตัวเดียวอยู่เบื้องหลัง) หรือเมื่อได้ยินเฟรมที่เคยทำให้ iOS 17 ค้าง Flipper Zero ถูกจดจำจากบริการสีตัวเครื่อง ชื่อ หรือบล็อกที่อยู่ แต่ระหว่างสแปมจะเปลี่ยนที่อยู่และจดจำไม่ได้อีก ลายเซ็น: Bluetooth-LE-Spam (Simon Dankelmann) และ Wall of Flippers (K3YOMI) แนวคิดการตรวจจับจาก Melvin Olivet หากต้องการหยุดป๊อปอัปบนโทรศัพท์: ปิด Bluetooth ชั่วคราวหรือออกห่างจากต้นทาง (สัญญาณแรงที่สุดคือใกล้ที่สุด)"</string>
-    <string name="blespam_flipper_by_address">"จากที่อยู่"</string>
-    <string name="blespam_reason_crafted">"เฟรมที่ไม่มีผลิตภัณฑ์ใดส่ง"</string>
-    <string name="blespam_reason_flood">"ที่อยู่ใหม่จำนวนมาก"</string>
-    <string name="blespam_reason_cycling">"ที่อยู่เดียววนรายการ"</string>
-    <string name="blespam_reason_one_radio">"วิทยุตัวเดียวอยู่เบื้องหลังหลายที่อยู่"</string>
-    <string name="blespam_guard">"โหมดเบื้องหลัง"</string>
-    <string name="blespam_guard_on">"เฝ้าดูแม้ปิดแอป: แจ้งเตือนเมื่อพบสแปมหรือ Flipper Zero"</string>
-    <string name="blespam_guard_off">"ปิด: เฝ้าดูเฉพาะขณะเปิดหน้านี้"</string>
-    <string name="blespam_guard_running">"ตัวตรวจจับสแปม BLE กำลังทำงาน"</string>
-    <string name="blespam_alerts">"การแจ้งเตือนสแปม BLE"</string>
-    <string name="blespam_alert_title">"มีสแปม BLE ใกล้ ๆ"</string>
-    <string name="blespam_alert_text">"ป๊อปอัป %1$s กำลังถล่ม %2$s รอบตัวคุณ"</string>
-    <string name="blespam_flipper_alert_title">"มี Flipper Zero ใกล้ ๆ"</string>
-    <string name="blespam_flipper_alert_text">"%1$s · %2$d dBm"</string>
     <string name="sdr_gain_of">"เกนของ %1$s"</string>
     <string name="sdr_bias_tee">"จ่ายไฟเสาอากาศ (bias tee)"</string>
     <string name="sdr_bias_tee_chip">"Bias tee เปิด"</string>
@@ -3180,21 +3112,6 @@
     <string name="sensors_none_body">"เซ็นเซอร์ส่งค่าทุกไม่กี่วินาที นำโทรศัพท์เข้าใกล้ในระยะไม่กี่เมตร"</string>
     <string name="sensors_subtitle">"เทอร์โมมิเตอร์และเซ็นเซอร์สภาพอากาศที่กระจายค่าที่วัดได้ อ่านโดยไม่ต้องเชื่อมต่อ"</string>
     <string name="sensors_title">"เซ็นเซอร์ BLE"</string>
-    <string name="skimmer_entry">"โมดูล Bluetooth ที่ซ่อนในตู้จ่ายน้ำมันและตู้ ATM"</string>
-    <string name="skimmer_high_chip">"อาจมีโมดูลสกิมเมอร์อยู่ใกล้ๆ"</string>
-    <string name="skimmer_info">"สกิมเมอร์บัตรส่งข้อมูลบัตรที่ขโมยผ่านโมดูลอนุกรม Bluetooth ราคาถูก (HC-05, HC-06, RN-42…) ที่ยังคงชื่อจากโรงงาน โมดูลเหล่านี้มีในอุปกรณ์งานอดิเรกและอุตสาหกรรมด้วย: ที่น่ากังวลคือโมดูลใกล้ตู้จ่ายน้ำมันหรือตู้ ATM หากไม่แน่ใจ ให้จ่ายที่อื่นและแจ้งพนักงาน"</string>
-    <string name="skimmer_no_name">"ไม่มีชื่อ"</string>
-    <string name="skimmer_none">"ไม่มีโมดูลน่าสงสัย"</string>
-    <string name="skimmer_none_body">"ไม่มีโมดูลอนุกรม Bluetooth ใกล้เคียง ยืนใกล้ตู้จ่ายน้ำมันหรือตู้ ATM 30 วินาที"</string>
-    <string name="skimmer_reason_ble">"โมดูลอนุกรม BLE"</string>
-    <string name="skimmer_reason_class">"ไม่มีประเภทอุปกรณ์"</string>
-    <string name="skimmer_reason_maker">"ที่อยู่ของผู้ผลิตโมดูล"</string>
-    <string name="skimmer_reason_name">"ชื่อโมดูลอนุกรม"</string>
-    <string name="skimmer_risk_high">"สูง"</string>
-    <string name="skimmer_risk_low">"ต่ำ"</string>
-    <string name="skimmer_risk_medium">"ปานกลาง"</string>
-    <string name="skimmer_searching">"กำลังค้นหาอุปกรณ์ Classic และ BLE"</string>
-    <string name="skimmer_title">"ตัวตรวจจับสกิมเมอร์"</string>
     <string name="transport_anonymous">"ไม่ระบุชื่อ"</string>
     <string name="transport_book">"ชุดตั๋ว"</string>
     <string name="transport_bus">"รถเมล์"</string>
@@ -3259,9 +3176,6 @@
     <plurals name="p_sensors_heard">
         <item quantity="other">"เซ็นเซอร์"</item>
     </plurals>
-    <plurals name="p_skimmer_suspects">
-        <item quantity="other">"น่าสงสัย"</item>
-    </plurals>
     <plurals name="p_transport_trips">
         <item quantity="other">"เหลือ %1$d เที่ยว"</item>
     </plurals>
@@ -3301,12 +3215,6 @@
     <string name="label_flags">"แฟล็ก"</string>
     <string name="label_observations">"การสังเกต"</string>
     <string name="internet">"อินเทอร์เน็ต"</string>
-    <plurals name="p_trackers_around">
-        <item quantity="other">"รอบตัว %1$d"</item>
-    </plurals>
-    <plurals name="p_trackers_following">
-        <item quantity="other">"ติดตามคุณ %1$d"</item>
-    </plurals>
     <plurals name="p_fake_cell_signs">
         <item quantity="other">"พบสัญญาณ %1$d รายการ"</item>
     </plurals>
@@ -3433,9 +3341,6 @@
     <plurals name="p_bt_devices">
         <item quantity="other">"อุปกรณ์บลูทูธ %1$d"</item>
     </plurals>
-    <plurals name="p_blespam_peak">
-        <item quantity="other">"สูงสุด %1$d ที่อยู่ / 10 วิ"</item>
-    </plurals>
     <plurals name="p_glasses_nearby">
         <item quantity="other">"แว่นมีกล้องใกล้ ๆ: %1$d"</item>
     </plurals>
@@ -3475,9 +3380,6 @@
     <plurals name="p_search_tools_hint">
         <item quantity="other">"พิมพ์ส่วนหนึ่งของชื่อเครื่องมือ สิ่งที่ทำ หรือวิทยุ: %1$d เครื่องมือ"</item>
     </plurals>
-    <plurals name="p_skimmer_checked">
-        <item quantity="other">"ตรวจสอบอุปกรณ์ Bluetooth รอบตัวแล้ว %1$d เครื่อง"</item>
-    </plurals>
     <plurals name="p_lan_target_count">
         <item quantity="other">"ที่อยู่ที่จะสแกน %1$d รายการ"</item>
     </plurals>
@@ -3490,6 +3392,14 @@
     <plurals name="p_other_networks">
         <item quantity="other">"อีก %1$d เครือข่าย"</item>
     </plurals>
+    <string name="trackers_title">"อุปกรณ์ติดตามใกล้ตัว"</string>
+    <string name="trackers_entry">"AirTag, SmartTag, Tile และแท็ก Google รอบตัวคุณ แบบเรียลไทม์"</string>
+    <string name="trackers_empty_body">"เครื่องมือนี้แสดง AirTag, SmartTag, Tile และแท็ก ค้นหาอุปกรณ์ของฉัน ของ Google ที่ได้ยินอยู่ตอนนี้ พร้อมระยะห่าง แตะเพื่อให้ส่งเสียงหรือเพื่อค้นหา"</string>
+    <string name="tracker_gone_body">"ไม่ได้ยินมาสักพักแล้ว: อาจอยู่ไกลออกไป หรือเปลี่ยนที่อยู่ใหม่"</string>
+    <string name="tracker_heard_now">"เมื่อครู่"</string>
+    <string name="tracker_last_heard">"สัญญาณล่าสุด"</string>
+    <string name="tracker_signal_note">"สองนาทีล่าสุด วัดทุกวินาที: สัญญาณจะแรงขึ้นเมื่อคุณเข้าใกล้"</string>
+    <string name="tracker_signal_wait">"กราฟจะแสดงหลังจากไม่กี่วินาที"</string>
     <string name="wa_title">"ตรวจสอบเครือข่าย Wi-Fi"</string>
     <string name="wa_entry">"การเข้ารหัส จุดเข้าใช้งานปลอม คนกลาง เราเตอร์"</string>
     <string name="wa_running">"กำลังตรวจการเข้ารหัส จุดเข้าใช้งานรอบตัว เส้นทาง DNS HTTPS และเราเตอร์…"</string>
@@ -3552,7 +3462,7 @@
     <string name="da_entry">"พอร์ตที่เปิด บริการ และช่องโหว่ที่รู้จัก"</string>
     <string name="da_device">"อุปกรณ์ที่ตรวจแล้ว"</string>
     <string name="da_intro_title">"ตรวจสอบอุปกรณ์ในเครือข่ายของคุณ"</string>
-    <string name="da_intro_body">"แอปจะค้นหาอุปกรณ์ใน %1$s ตรวจพอร์ตทั้ง 65,535 พอร์ตในแต่ละเครื่อง ระบุซอฟต์แวร์หลังพอร์ตที่เปิด และค้นหาช่องโหว่ที่รู้จัก แอปจะลองล็อกอินแบบไม่ระบุตัวตนบน FTP, Redis, MQTT, Memcached และ SNMP แบบที่ผู้บุกรุกจะทำ โดยไม่เปลี่ยนแปลงอะไร ตรวจสอบเฉพาะเครือข่ายของคุณหรือที่คุณได้รับอนุญาตให้ทดสอบ"</string>
+    <string name="da_intro_body">"แอปจะค้นหาอุปกรณ์ใน %1$s ตรวจพอร์ตราว 120 พอร์ตในแต่ละเครื่อง ระบุซอฟต์แวร์หลังพอร์ตที่เปิด และค้นหาช่องโหว่ที่รู้จัก แอปจะลองล็อกอินแบบไม่ระบุตัวตนบน FTP, Redis, MQTT, Memcached และ SNMP แบบที่ผู้บุกรุกจะทำ โดยไม่เปลี่ยนแปลงอะไร ตรวจสอบเฉพาะเครือข่ายของคุณหรือที่คุณได้รับอนุญาตให้ทดสอบ"</string>
     <string name="da_start">"เริ่มตรวจสอบ"</string>
     <string name="da_restart">"ตรวจสอบอีกครั้ง"</string>
     <string name="da_phase_discover">"กำลังค้นหาอุปกรณ์"</string>
@@ -3764,4 +3674,7 @@
     <string name="vpn_dns_ok_title">"DNS ไม่รั่ว"</string>
     <string name="vpn_dns_ok_detail">"DNS ตอบโดย %1$s"</string>
     <string name="vpn_note">"การทดสอบถาม Cloudflare ถึงที่อยู่และประเทศที่เห็น ถาม Akamai ถึงเซิร์ฟเวอร์ DNS ที่ติดต่อมา และถามเซิร์ฟเวอร์ whois ว่าใครดูแลที่อยู่เหล่านั้น ไม่มีการส่งหรือเก็บสิ่งอื่น"</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="other">"แยกจากเจ้าของ %1$d"</item>
+    </plurals>
 </resources>

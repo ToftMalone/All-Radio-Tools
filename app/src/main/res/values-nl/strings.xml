@@ -520,10 +520,7 @@
     <string name="find_hub_google">"Find Hub (Google)"</string>
     <string name="google_network_tag">"Tag van het Google-netwerk"</string>
     <string name="google_find_hub_tag">"Google Find Hub-tag"</string>
-    <string name="following_you">"Volgt je"</string>
-    <string name="watch_2">"In de gaten houden"</string>
     <string name="nearby">"In de buurt"</string>
-    <string name="with_its_owner">"Bij de eigenaar"</string>
     <string name="connected_to_the_owner_s_phone">"Verbonden met de telefoon van de eigenaar"</string>
     <string name="disconnected_from_the_owner_for_less">"Minder dan 15 min los van de eigenaar"</string>
     <string name="disconnected_from_the_owner_for_15">"15 min of langer los van de eigenaar"</string>
@@ -779,7 +776,6 @@
     <string name="ble_device">"BLE-apparaat"</string>
     <string name="paired_device">"Gekoppeld apparaat"</string>
     <string name="hot_cold">"Warm/Koud"</string>
-    <string name="unknown_trackers">"Onbekende trackers"</string>
     <string name="tracker_2">"Tracker"</string>
     <string name="beacons">"Bakens"</string>
     <string name="earbuds_battery">"Batterij oordopjes"</string>
@@ -934,7 +930,6 @@
     <string name="devices">"Apparaten"</string>
     <string name="find_a_device">"Een apparaat vinden"</string>
     <string name="airpods_and_beats_left_right_case">"AirPods en Beats: links, rechts, hoesje"</string>
-    <string name="airtag_smarttag_tile_following_you">"AirTag, SmartTag, Tile die je volgen"</string>
     <string name="nr_and_lte_cells_seen_by">"NR- en LTE-cellen gezien door de modem"</string>
     <string name="cell_changes_on_the_move_csv">"Celwissels onderweg, CSV-export"</string>
     <string name="gnss_network_and_fused">"GNSS, netwerk en gecombineerd"</string>
@@ -1140,30 +1135,19 @@
     <string name="manufacturer_3">", fabrikant ‘%1$s’"</string>
     <string name="services">", %1$s services"</string>
     <string name="airtag_service_present">", AirTag-service aanwezig"</string>
-    <string name="to_watch_scanning_since_travelled">"%1$s %2$s · %3$s in de gaten houden · scan sinds %4$s, %5$s afgelegd"</string>
-    <string name="screen_kept_on">"Scherm blijft aan"</string>
     <string name="no_tracker_nearby">"Geen tracker in de buurt"</string>
-    <string name="the_tool_listens_for_airtags_smarttags">"De tool luistert naar AirTags, SmartTags, Tiles en tags van de Zoek mijn-netwerken van Apple en Google. Laat hem open tijdens je verplaatsingen: "</string>
-    <string name="a_tracker_that_stays_with_you">"een tracker die meer dan 10 minuten over meer dan 300 m bij je blijft, wordt gemeld."</string>
     <string name="no_device_of_this_kind_yet">"Nog geen apparaat van dit type."</string>
     <string name="an_airtag_a_google_tag_or">"Een AirTag, een Google-tag of een Galaxy SmartTag ver van zijn eigenaar meldt dat in zijn frames: dat is de status ‘gescheiden’ die hier wordt getoond. "</string>
-    <string name="a_separated_tag_that_stays_with">"Een gescheiden tag die in tijd en afstand bij je blijft, is verdacht. Tile meldt niet of hij gescheiden is. "</string>
     <string name="make_it_ring_uses_the_public">"‘Laten rinkelen’ gebruikt de openbare protocollen DULT (IETF) en Apple Zoek mijn; een tag rinkelt voor een vreemde alleen als hij van zijn eigenaar gescheiden is. "</string>
     <string name="android_also_offers_in_settings_safety">"Android biedt ook, in Instellingen › Veiligheid en noodgevallen, meldingen voor onbekende trackers die op de achtergrond werken."</string>
-    <string name="seen_at">" · gezien om %1$s"</string>
     <string name="tracker_not_found">"Tracker niet gevonden"</string>
-    <string name="it_has_not_been_heard_since">"Hij is niet meer gehoord sinds de scan opnieuw is gestart."</string>
     <string name="separated_from_its_owner">"Gescheiden van de eigenaar"</string>
     <string name="owner_nearby">"Eigenaar in de buurt"</string>
     <string name="state_not_advertised">"Status niet aangekondigd"</string>
-    <string name="with_you">"bij je"</string>
     <string name="successive_addresses">" · %1$s opeenvolgende adressen"</string>
-    <string name="heard_s_ago">" · %1$s s geleden gehoord"</string>
     <string name="ringing_requested_through_the">"Rinkelen aangevraagd via het %1$s."</string>
     <string name="find_my_status_byte">"Zoek mijn-statusbyte: "</string>
     <string name="not_connected_to_the_tag_yet">"Nog niet verbonden met de tag."</string>
-    <string name="one_reading_every_15_s_while">"Eén meting elke 15 s zolang de tag wordt gehoord."</string>
-    <string name="the_curve_appears_from_the_second">"De curve verschijnt vanaf de tweede meting (één elke 15 s)."</string>
     <string name="carrier">"Provider"</string>
     <string name="data_calls">"Data + gesprekken"</string>
     <string name="data">"Data"</string>
@@ -1919,21 +1903,9 @@
         <item quantity="one">"geabonneerd"</item>
         <item quantity="other">"geabonneerd"</item>
     </plurals>
-    <plurals name="p_trackers_are_following_you">
-        <item quantity="one">"tracker volgt je"</item>
-        <item quantity="other">"trackers volgen je"</item>
-    </plurals>
     <plurals name="p_trackers_detected">
         <item quantity="one">"tracker gedetecteerd"</item>
         <item quantity="other">"trackers gedetecteerd"</item>
-    </plurals>
-    <plurals name="p_places">
-        <item quantity="one">"plaats"</item>
-        <item quantity="other">"plaatsen"</item>
-    </plurals>
-    <plurals name="p_readings">
-        <item quantity="one">"meting"</item>
-        <item quantity="other">"metingen"</item>
     </plurals>
     <plurals name="p_cell_changes">
         <item quantity="one">"celwissel"</item>
@@ -2059,13 +2031,6 @@
         <item quantity="one">"%1$d epoch"</item>
         <item quantity="other">"%1$d epochs"</item>
     </plurals>
-    <string name="tracker_guard">"Achtergrondbewaking"</string>
-    <string name="tracker_guard_on">"Bewaakt met de app gesloten: waarschuwt als een tracker je volgt"</string>
-    <string name="tracker_guard_off">"Uit: alleen als dit scherm open is"</string>
-    <string name="tracker_guard_running">"Trackerbewaking actief"</string>
-    <string name="tracker_alerts">"Trackerwaarschuwingen"</string>
-    <string name="tracker_following_title">"Mogelijk volgt een tracker je"</string>
-    <string name="tracker_following_text">"%1$s, al %2$d min bij je"</string>
     <string name="fake_cell_detector">"Detector voor nepzendmasten"</string>
     <string name="fake_cell_subtitle">"IMSI-catchers: gedwongen 2G, vreemde cellen"</string>
     <string name="fake_cell_watch_running">"Zendmastbewaking actief"</string>
@@ -2750,42 +2715,6 @@
     <string name="gain">"Versterking"</string>
     <string name="listen_tap_hint">"Tik of sleep op het spectrum om af te stemmen. Het venster is 2 MHz breed."</string>
     <string name="listen_how_it_works">"De 2 MHz rond de frequentie worden hierboven getoond. Het gekozen kanaal wordt op de telefoon gedemoduleerd en afgespeeld: WFM voor FM-radio, NFM voor portofoons en marifoon, AM voor luchtvaart en korte golf, USB en LSB voor zendamateurs. Bewegen binnen het venster stemt de radio niet opnieuw af. Luister alleen naar wat de wet van je land toestaat: privégesprekken zijn correspondentie, en sommige diensten mogen niet worden afgeluisterd of doorgegeven. Zijbandsignalen klinken natuurlijk als de toonhoogte klopt: stem af in stappen van 500 Hz."</string>
-    <string name="blespam_title">"BLE-spamdetector"</string>
-    <string name="blespam_subtitle">"Pop-upvloeden en Flipper Zero in de buurt"</string>
-    <string name="blespam_under_attack">"BLE-spam om je heen"</string>
-    <string name="blespam_quiet">"Geen spam"</string>
-    <string name="blespam_quiet_body">"Niets overspoelt de Bluetooth-pop-ups van de telefoons en computers om je heen."</string>
-    <string name="blespam_spam_now">"Spam bezig"</string>
-    <string name="blespam_flipper_nearby">"Flipper Zero: %1$d"</string>
-    <string name="blespam_flippers">"Flipper Zero binnen bereik"</string>
-    <string name="blespam_flipper_white">"witte behuizing"</string>
-    <string name="blespam_flipper_black">"zwarte behuizing"</string>
-    <string name="blespam_flipper_transparent">"transparante behuizing"</string>
-    <string name="blespam_flipper_by_name">"aan zijn naam"</string>
-    <string name="blespam_now">"Pop-upaankondigingen nu"</string>
-    <string name="blespam_none">"Geen pop-upaankondiging"</string>
-    <string name="blespam_none_body">"Koppel-pop-ups (AirPods, Fast Pair, Swift Pair, Galaxy) die in de laatste 10 seconden zijn gehoord, verschijnen hier."</string>
-    <string name="blespam_history">"Geschiedenis"</string>
-    <string name="blespam_kind_line">"Richt zich op %1$s · nieuwe adressen in 10 s: %2$d van %3$d"</string>
-    <string name="blespam_probably_real">"waarschijnlijk een echt apparaat"</string>
-    <string name="blespam_ongoing">"bezig"</string>
-    <string name="blespam_how_it_works">"Herkent vloeden van koppel-pop-ups (AirPods, Fast Pair, Swift Pair, Galaxy) verstuurd door een Flipper Zero of een app, onderscheidt ze van echte accessoires en toont de Flipper Zero\'s binnen bereik. Hij luistert alleen.
-
-Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een pop-up laat verschijnen (het venster „nieuwe AirPods” op iPhone, Fast Pair op Android, Swift Pair op Windows, Galaxy-installatie op Samsung), telkens vanaf een nieuw adres; een daarvan liet iOS 17 vastlopen. Een Flipper Zero, een ESP32 of een telefoon-app kan het. Een pop-upframe zien is geen aanval: echte AirPods sturen er ook een. Het wordt er een als 6 nieuwe adressen binnen 10 seconden hetzelfde soort dragen (3 voor de actie-pop-ups van de iPhone), als één adres meerdere frames doorloopt, als 4 nieuwe adressen met hetzelfde signaalniveau binnenkomen (één radio erachter) of als het crashframe van iOS 17 wordt gehoord. Een Flipper Zero wordt herkend aan de dienst van zijn behuizingskleur, zijn naam of zijn adresblok, maar tijdens het spammen wisselt hij van adres en is hij niet meer herkenbaar. Handtekeningen: Bluetooth-LE-Spam (Simon Dankelmann) en Wall of Flippers (K3YOMI); detectie-ideeën van Melvin Olivet. Om de pop-ups op je telefoon te stoppen: zet Bluetooth een tijdje uit of loop weg van de bron (het sterkste signaal is het dichtstbijzijnde)."</string>
-    <string name="blespam_flipper_by_address">"aan zijn adres"</string>
-    <string name="blespam_reason_crafted">"frame dat geen product verstuurt"</string>
-    <string name="blespam_reason_flood">"vloed van nieuwe adressen"</string>
-    <string name="blespam_reason_cycling">"één adres dat een lijst doorloopt"</string>
-    <string name="blespam_reason_one_radio">"één radio achter meerdere adressen"</string>
-    <string name="blespam_guard">"Achtergronddienst"</string>
-    <string name="blespam_guard_on">"Waakt met de app gesloten: een melding bij spam of een Flipper Zero"</string>
-    <string name="blespam_guard_off">"Uit: waakt alleen zolang deze pagina open is"</string>
-    <string name="blespam_guard_running">"BLE-spamdienst actief"</string>
-    <string name="blespam_alerts">"BLE-spammeldingen"</string>
-    <string name="blespam_alert_title">"BLE-spam in de buurt"</string>
-    <string name="blespam_alert_text">"%1$s-pop-ups overspoelen de %2$s om je heen"</string>
-    <string name="blespam_flipper_alert_title">"Flipper Zero in de buurt"</string>
-    <string name="blespam_flipper_alert_text">"%1$s · %2$d dBm"</string>
     <string name="sdr_gain_of">"%1$s-versterking"</string>
     <string name="sdr_bias_tee">"Antennevoeding (bias tee)"</string>
     <string name="sdr_bias_tee_chip">"Bias tee aan"</string>
@@ -3253,21 +3182,6 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="sensors_none_body">"Sensoren sturen hun metingen om de paar seconden. Breng de telefoon binnen enkele meters."</string>
     <string name="sensors_subtitle">"Thermometers en weersensoren die hun metingen uitzenden, gelezen zonder verbinding."</string>
     <string name="sensors_title">"BLE-sensoren"</string>
-    <string name="skimmer_entry">"Bluetooth-modules verstopt in pompen en geldautomaten"</string>
-    <string name="skimmer_high_chip">"Waarschijnlijk skimmermodule in de buurt"</string>
-    <string name="skimmer_info">"Kaartskimmers versturen gestolen kaartgegevens via goedkope seriële Bluetooth-modules (HC-05, HC-06, RN-42…) die hun fabrieksnaam houden. Zulke modules zitten ook in hobby- en industriële apparatuur: één bij een pomp of geldautomaat is wat je zorgen moet baren. Betaal bij twijfel ergens anders en waarschuw het personeel."</string>
-    <string name="skimmer_no_name">"Geen naam"</string>
-    <string name="skimmer_none">"Geen verdachte module"</string>
-    <string name="skimmer_none_body">"Geen seriële Bluetooth-module in de buurt. Blijf 30 seconden dicht bij de pomp of geldautomaat staan."</string>
-    <string name="skimmer_reason_ble">"seriële BLE-module"</string>
-    <string name="skimmer_reason_class">"geen apparaattype"</string>
-    <string name="skimmer_reason_maker">"adres van een modulefabrikant"</string>
-    <string name="skimmer_reason_name">"naam van een seriële module"</string>
-    <string name="skimmer_risk_high">"Hoog"</string>
-    <string name="skimmer_risk_low">"Laag"</string>
-    <string name="skimmer_risk_medium">"Gemiddeld"</string>
-    <string name="skimmer_searching">"Zoekt Classic- en BLE-apparaten"</string>
-    <string name="skimmer_title">"Skimmerdetector"</string>
     <string name="transport_anonymous">"Anoniem"</string>
     <string name="transport_book">"Rittenkaart"</string>
     <string name="transport_bus">"Bus"</string>
@@ -3339,10 +3253,6 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
         <item quantity="one">"sensor"</item>
         <item quantity="other">"sensoren"</item>
     </plurals>
-    <plurals name="p_skimmer_suspects">
-        <item quantity="one">"verdachte"</item>
-        <item quantity="other">"verdachten"</item>
-    </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d rit over"</item>
         <item quantity="other">"%1$d ritten over"</item>
@@ -3385,14 +3295,6 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="label_flags">"Vlaggen"</string>
     <string name="label_observations">"Waarnemingen"</string>
     <string name="internet">"Internet"</string>
-    <plurals name="p_trackers_around">
-        <item quantity="one">"%1$d tracker in de buurt"</item>
-        <item quantity="other">"%1$d trackers in de buurt"</item>
-    </plurals>
-    <plurals name="p_trackers_following">
-        <item quantity="one">"%1$d volgt je"</item>
-        <item quantity="other">"%1$d volgen je"</item>
-    </plurals>
     <plurals name="p_fake_cell_signs">
         <item quantity="one">"%1$d signaal opgemerkt"</item>
         <item quantity="other">"%1$d signalen opgemerkt"</item>
@@ -3561,10 +3463,6 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
         <item quantity="one">"%1$d Bluetooth-apparaat"</item>
         <item quantity="other">"%1$d Bluetooth-apparaten"</item>
     </plurals>
-    <plurals name="p_blespam_peak">
-        <item quantity="one">"tot %1$d adres / 10 s"</item>
-        <item quantity="other">"tot %1$d adressen / 10 s"</item>
-    </plurals>
     <plurals name="p_glasses_nearby">
         <item quantity="one">"%1$d camerabril in de buurt"</item>
         <item quantity="other">"%1$d camerabrillen in de buurt"</item>
@@ -3617,10 +3515,6 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
         <item quantity="one">"Typ een deel van de naam van een tool, wat hij doet of zijn radio: %1$d tool."</item>
         <item quantity="other">"Typ een deel van de naam van een tool, wat hij doet of zijn radio: %1$d tools."</item>
     </plurals>
-    <plurals name="p_skimmer_checked">
-        <item quantity="one">"%1$d Bluetooth-apparaat om je heen gecontroleerd"</item>
-        <item quantity="other">"%1$d Bluetooth-apparaten om je heen gecontroleerd"</item>
-    </plurals>
     <plurals name="p_lan_target_count">
         <item quantity="one">"%1$d adres te scannen"</item>
         <item quantity="other">"%1$d adressen te scannen"</item>
@@ -3637,6 +3531,14 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
         <item quantity="one">"%1$d ander netwerk"</item>
         <item quantity="other">"%1$d andere netwerken"</item>
     </plurals>
+    <string name="trackers_title">"Trackers in de buurt"</string>
+    <string name="trackers_entry">"AirTag, SmartTag, Tile en Google-tags om je heen, live"</string>
+    <string name="trackers_empty_body">"De tool toont de AirTags, SmartTags, Tile-tags en Google Vind mijn apparaat-tags die nu te horen zijn, met hun afstand. Tik op een tag om hem te laten rinkelen of te vinden."</string>
+    <string name="tracker_gone_body">"Hij is al een tijdje niet gehoord: hij is weggegaan of heeft een nieuw adres genomen."</string>
+    <string name="tracker_heard_now">"zojuist"</string>
+    <string name="tracker_last_heard">"laatst gehoord"</string>
+    <string name="tracker_signal_note">"De laatste twee minuten, één meting per seconde: het signaal stijgt als je dichterbij komt."</string>
+    <string name="tracker_signal_wait">"De curve verschijnt na een paar seconden."</string>
     <string name="wa_title">"Audit van het wifi-netwerk"</string>
     <string name="wa_entry">"Versleuteling, nep-toegangspunten, man-in-the-middle, router"</string>
     <string name="wa_running">"Versleuteling, toegangspunten in de buurt, route, DNS, HTTPS en router worden gecontroleerd…"</string>
@@ -3700,7 +3602,7 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="da_entry">"Open poorten, diensten en bekende kwetsbaarheden"</string>
     <string name="da_device">"Gecontroleerd apparaat"</string>
     <string name="da_intro_title">"De apparaten op je netwerk controleren"</string>
-    <string name="da_intro_body">"De app vindt de apparaten op %1$s, controleert op elk alle 65.535 poorten, herkent de software achter de open poorten en zoekt de bekende kwetsbaarheden ervan op. Hij probeert anoniem in te loggen bij FTP, Redis, MQTT, Memcached en SNMP, zoals een indringer zou doen, zonder iets te wijzigen. Controleer alleen een netwerk dat van jou is of dat je mag testen."</string>
+    <string name="da_intro_body">"De app vindt de apparaten op %1$s, controleert op elk zo\'n 120 poorten, herkent de software achter de open poorten en zoekt de bekende kwetsbaarheden ervan op. Hij probeert anoniem in te loggen bij FTP, Redis, MQTT, Memcached en SNMP, zoals een indringer zou doen, zonder iets te wijzigen. Controleer alleen een netwerk dat van jou is of dat je mag testen."</string>
     <string name="da_start">"Audit starten"</string>
     <string name="da_restart">"Opnieuw controleren"</string>
     <string name="da_phase_discover">"Apparaten zoeken"</string>
@@ -3922,4 +3824,8 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="vpn_dns_ok_title">"Geen DNS-lek"</string>
     <string name="vpn_dns_ok_detail">"DNS beantwoord door %1$s."</string>
     <string name="vpn_note">"De test vraagt Cloudflare welk adres en land het ziet, Akamai welke DNS-server het bevraagt en whois-servers wie die adressen beheert. Verder wordt niets verstuurd en niets bewaard."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d gescheiden"</item>
+        <item quantity="other">"%1$d gescheiden"</item>
+    </plurals>
 </resources>

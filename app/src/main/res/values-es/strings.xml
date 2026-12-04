@@ -520,10 +520,7 @@
     <string name="find_hub_google">"Encontrar (Google)"</string>
     <string name="google_network_tag">"Etiqueta de la red de Google"</string>
     <string name="google_find_hub_tag">"Etiqueta Google Encontrar"</string>
-    <string name="following_you">"Te sigue"</string>
-    <string name="watch_2">"Vigilar"</string>
     <string name="nearby">"Cerca"</string>
-    <string name="with_its_owner">"Con su propietario"</string>
     <string name="connected_to_the_owner_s_phone">"Conectado al teléfono del propietario"</string>
     <string name="disconnected_from_the_owner_for_less">"Desconectado del propietario desde hace menos de 15 min"</string>
     <string name="disconnected_from_the_owner_for_15">"Desconectado del propietario desde hace 15 min o más"</string>
@@ -779,7 +776,6 @@
     <string name="ble_device">"Dispositivo BLE"</string>
     <string name="paired_device">"Dispositivo emparejado"</string>
     <string name="hot_cold">"Frío/Caliente"</string>
-    <string name="unknown_trackers">"Rastreadores desconocidos"</string>
     <string name="tracker_2">"Rastreador"</string>
     <string name="beacons">"Balizas"</string>
     <string name="earbuds_battery">"Batería de auriculares"</string>
@@ -934,7 +930,6 @@
     <string name="devices">"Dispositivos"</string>
     <string name="find_a_device">"Encontrar un dispositivo"</string>
     <string name="airpods_and_beats_left_right_case">"AirPods y Beats: izquierdo, derecho, estuche"</string>
-    <string name="airtag_smarttag_tile_following_you">"AirTag, SmartTag, Tile que te siguen"</string>
     <string name="nr_and_lte_cells_seen_by">"Celdas NR y LTE vistas por el módem"</string>
     <string name="cell_changes_on_the_move_csv">"Cambios de celda en movimiento, exportación CSV"</string>
     <string name="gnss_network_and_fused">"GNSS, red y fusionada"</string>
@@ -1140,30 +1135,19 @@
     <string name="manufacturer_3">", fabricante “%1$s”"</string>
     <string name="services">", %1$s servicios"</string>
     <string name="airtag_service_present">", servicio AirTag presente"</string>
-    <string name="to_watch_scanning_since_travelled">"%1$s %2$s · %3$s a vigilar · escaneando desde %4$s, %5$s recorridos"</string>
-    <string name="screen_kept_on">"Pantalla siempre encendida"</string>
     <string name="no_tracker_nearby">"Ningún rastreador cerca"</string>
-    <string name="the_tool_listens_for_airtags_smarttags">"La herramienta escucha AirTags, SmartTags, Tiles y etiquetas de las redes Buscar de Apple y Google. Mantenla abierta mientras te desplazas: "</string>
-    <string name="a_tracker_that_stays_with_you">"se avisa de un rastreador que te acompañe más de 10 minutos a lo largo de más de 300 m."</string>
     <string name="no_device_of_this_kind_yet">"Aún no hay ningún dispositivo de este tipo."</string>
     <string name="an_airtag_a_google_tag_or">"Un AirTag, una etiqueta de Google o un Galaxy SmartTag lejos de su propietario lo indica en sus tramas: es el estado “separado” que se muestra aquí. "</string>
-    <string name="a_separated_tag_that_stays_with">"Una etiqueta separada que te acompaña en el tiempo y la distancia es sospechosa. Tile no indica si está separado. "</string>
     <string name="make_it_ring_uses_the_public">"“Hacerlo sonar” usa los protocolos públicos DULT (IETF) y Buscar de Apple; una etiqueta solo suena para un desconocido si está separada de su propietario. "</string>
     <string name="android_also_offers_in_settings_safety">"Android también ofrece, en Ajustes › Seguridad y emergencias, alertas de rastreadores desconocidos que funcionan en segundo plano."</string>
-    <string name="seen_at">" · visto a las %1$s"</string>
     <string name="tracker_not_found">"Rastreador no encontrado"</string>
-    <string name="it_has_not_been_heard_since">"No se ha detectado desde que se reinició el escaneo."</string>
     <string name="separated_from_its_owner">"Separado de su propietario"</string>
     <string name="owner_nearby">"Propietario cerca"</string>
     <string name="state_not_advertised">"Estado no anunciado"</string>
-    <string name="with_you">"contigo"</string>
     <string name="successive_addresses">" · %1$s direcciones sucesivas"</string>
-    <string name="heard_s_ago">" · detectado hace %1$s s"</string>
     <string name="ringing_requested_through_the">"Sonido solicitado mediante el %1$s."</string>
     <string name="find_my_status_byte">"Byte de estado de Buscar: "</string>
     <string name="not_connected_to_the_tag_yet">"Aún no conectado a la etiqueta."</string>
-    <string name="one_reading_every_15_s_while">"Una lectura cada 15 s mientras se detecte la etiqueta."</string>
-    <string name="the_curve_appears_from_the_second">"La curva aparece a partir de la segunda lectura (una cada 15 s)."</string>
     <string name="carrier">"Operador"</string>
     <string name="data_calls">"Datos + llamadas"</string>
     <string name="data">"Datos"</string>
@@ -1934,25 +1918,10 @@
         <item quantity="other">"suscritas"</item>
         <item quantity="many">"suscritas"</item>
     </plurals>
-    <plurals name="p_trackers_are_following_you">
-        <item quantity="one">"rastreador te sigue"</item>
-        <item quantity="other">"rastreadores te siguen"</item>
-        <item quantity="many">"rastreadores te siguen"</item>
-    </plurals>
     <plurals name="p_trackers_detected">
         <item quantity="one">"rastreador detectado"</item>
         <item quantity="other">"rastreadores detectados"</item>
         <item quantity="many">"rastreadores detectados"</item>
-    </plurals>
-    <plurals name="p_places">
-        <item quantity="one">"lugar"</item>
-        <item quantity="other">"lugares"</item>
-        <item quantity="many">"lugares"</item>
-    </plurals>
-    <plurals name="p_readings">
-        <item quantity="one">"lectura"</item>
-        <item quantity="other">"lecturas"</item>
-        <item quantity="many">"lecturas"</item>
     </plurals>
     <plurals name="p_cell_changes">
         <item quantity="one">"cambio de celda"</item>
@@ -2109,13 +2078,6 @@
         <item quantity="other">"%1$d épocas"</item>
         <item quantity="many">"%1$d épocas"</item>
     </plurals>
-    <string name="tracker_guard">"Guardia en segundo plano"</string>
-    <string name="tracker_guard_on">"Vigila con la app cerrada: avisa si un rastreador te sigue"</string>
-    <string name="tracker_guard_off">"Apagada: solo con esta pantalla abierta"</string>
-    <string name="tracker_guard_running">"Guardia antirrastreador activa"</string>
-    <string name="tracker_alerts">"Alertas de rastreadores"</string>
-    <string name="tracker_following_title">"Puede que un rastreador te siga"</string>
-    <string name="tracker_following_text">"%1$s, contigo desde hace %2$d min"</string>
     <string name="fake_cell_detector">"Detector de antenas falsas"</string>
     <string name="fake_cell_subtitle">"IMSI catchers: 2G forzado, celdas extrañas"</string>
     <string name="fake_cell_watch_running">"Vigilancia de antenas activa"</string>
@@ -2816,42 +2778,6 @@
     <string name="gain">"Ganancia"</string>
     <string name="listen_tap_hint">"Toca o arrastra en el espectro para sintonizar. La ventana mide 2 MHz."</string>
     <string name="listen_how_it_works">"Arriba se muestran los 2 MHz en torno a la frecuencia. El canal elegido se demodula en el teléfono y se reproduce: WFM para la radio FM comercial, NFM para walkie-talkies y radio marina, AM para la aviación y la onda corta, USB y LSB para los radioaficionados. Moverse dentro de la ventana no resintoniza la radio. Escucha solo lo que permita la ley de tu país: las conversaciones privadas son correspondencia y algunos servicios no pueden escucharse ni divulgarse. Las señales de banda lateral suenan naturales cuando el tono es correcto: sintoniza en pasos de 500 Hz."</string>
-    <string name="blespam_title">"Detector de spam BLE"</string>
-    <string name="blespam_subtitle">"Avalanchas de pop-ups y Flipper Zero cerca"</string>
-    <string name="blespam_under_attack">"Spam BLE a tu alrededor"</string>
-    <string name="blespam_quiet">"Sin spam"</string>
-    <string name="blespam_quiet_body">"Nada inunda los pop-ups Bluetooth de los teléfonos y ordenadores de tu alrededor."</string>
-    <string name="blespam_spam_now">"Spam en curso"</string>
-    <string name="blespam_flipper_nearby">"Flipper Zero: %1$d"</string>
-    <string name="blespam_flippers">"Flipper Zero al alcance"</string>
-    <string name="blespam_flipper_white">"carcasa blanca"</string>
-    <string name="blespam_flipper_black">"carcasa negra"</string>
-    <string name="blespam_flipper_transparent">"carcasa transparente"</string>
-    <string name="blespam_flipper_by_name">"por su nombre"</string>
-    <string name="blespam_now">"Anuncios de pop-up ahora"</string>
-    <string name="blespam_none">"Ningún anuncio de pop-up"</string>
-    <string name="blespam_none_body">"Aquí aparecen los pop-ups de emparejamiento (AirPods, Fast Pair, Swift Pair, Galaxy) oídos en los últimos 10 segundos."</string>
-    <string name="blespam_history">"Historial"</string>
-    <string name="blespam_kind_line">"Apunta a %1$s · direcciones nuevas en 10 s: %2$d de %3$d"</string>
-    <string name="blespam_probably_real">"probablemente un dispositivo real"</string>
-    <string name="blespam_ongoing">"en curso"</string>
-    <string name="blespam_how_it_works">"Detecta avalanchas de pop-ups de emparejamiento (AirPods, Fast Pair, Swift Pair, Galaxy) enviadas por un Flipper Zero o una app, las distingue de los accesorios reales y lista los Flipper Zero al alcance. Solo escucha.
-
-Una avalancha es un flujo de tramas de emparejamiento falsas que hace aparecer un pop-up en todos los teléfonos cercanos (la ventana «nuevos AirPods» en iPhone, Fast Pair en Android, Swift Pair en Windows, la configuración Galaxy en Samsung), cada vez desde una dirección nueva; una de ellas llegó a bloquear iOS 17. Un Flipper Zero, un ESP32 o una app de teléfono pueden hacerlo. Ver una trama de pop-up no es un ataque: los AirPods reales también la envían. Se convierte en ataque cuando 6 direcciones nuevas llevan el mismo tipo en 10 segundos (3 para los pop-ups de acción del iPhone), cuando una dirección recorre varias tramas, cuando 4 direcciones nuevas llegan con el mismo nivel de señal (una sola radio detrás) o cuando se oye la trama que bloqueaba iOS 17. Un Flipper Zero se reconoce por el servicio de su color de carcasa, su nombre o su bloque de direcciones, pero mientras hace spam cambia de dirección y deja de ser reconocible. Firmas: Bluetooth-LE-Spam (Simon Dankelmann) y Wall of Flippers (K3YOMI); ideas de detección aportadas por Melvin Olivet. Para detener los pop-ups en tu teléfono: desactiva el Bluetooth un rato o aléjate de la fuente (la señal más fuerte es la más cercana)."</string>
-    <string name="blespam_flipper_by_address">"por su dirección"</string>
-    <string name="blespam_reason_crafted">"trama que ningún producto envía"</string>
-    <string name="blespam_reason_flood">"avalancha de direcciones nuevas"</string>
-    <string name="blespam_reason_cycling">"una dirección que recorre una lista"</string>
-    <string name="blespam_reason_one_radio">"una sola radio tras varias direcciones"</string>
-    <string name="blespam_guard">"Motor en segundo plano"</string>
-    <string name="blespam_guard_on">"Vigila con la app cerrada: alerta ante spam o un Flipper Zero"</string>
-    <string name="blespam_guard_off">"Desactivado: vigila solo mientras esta página está abierta"</string>
-    <string name="blespam_guard_running">"Motor de spam BLE en marcha"</string>
-    <string name="blespam_alerts">"Alertas de spam BLE"</string>
-    <string name="blespam_alert_title">"Spam BLE cerca"</string>
-    <string name="blespam_alert_text">"Pop-ups %1$s inundan los %2$s de tu alrededor"</string>
-    <string name="blespam_flipper_alert_title">"Flipper Zero cerca"</string>
-    <string name="blespam_flipper_alert_text">"%1$s · %2$d dBm"</string>
     <string name="sdr_gain_of">"Ganancia %1$s"</string>
     <string name="sdr_bias_tee">"Alimentación de antena (bias tee)"</string>
     <string name="sdr_bias_tee_chip">"Bias tee activado"</string>
@@ -3327,21 +3253,6 @@ Una avalancha es un flujo de tramas de emparejamiento falsas que hace aparecer u
     <string name="sensors_none_body">"Los sensores envían sus lecturas cada pocos segundos. Acerca el teléfono a unos metros."</string>
     <string name="sensors_subtitle">"Termómetros y sensores meteorológicos que difunden sus lecturas, leídos sin conectarse."</string>
     <string name="sensors_title">"Sensores BLE"</string>
-    <string name="skimmer_entry">"Módulos Bluetooth ocultos en surtidores y cajeros"</string>
-    <string name="skimmer_high_chip">"Probable módulo de skimmer cerca"</string>
-    <string name="skimmer_info">"Los skimmers de tarjetas envían los datos robados mediante módulos serie Bluetooth baratos (HC-05, HC-06, RN-42…) que conservan su nombre de fábrica. Estos módulos también están en aparatos de aficionados e industriales: uno cerca de un surtidor o de un cajero es lo que debe preocuparte. En caso de duda, paga en otro sitio y avisa al personal."</string>
-    <string name="skimmer_no_name">"Sin nombre"</string>
-    <string name="skimmer_none">"Ningún módulo sospechoso"</string>
-    <string name="skimmer_none_body">"No hay ningún módulo serie Bluetooth cerca. Quédate junto al surtidor o al cajero 30 segundos."</string>
-    <string name="skimmer_reason_ble">"módulo serie BLE"</string>
-    <string name="skimmer_reason_class">"sin tipo de dispositivo"</string>
-    <string name="skimmer_reason_maker">"dirección de un fabricante de módulos"</string>
-    <string name="skimmer_reason_name">"nombre de módulo serie"</string>
-    <string name="skimmer_risk_high">"Alto"</string>
-    <string name="skimmer_risk_low">"Bajo"</string>
-    <string name="skimmer_risk_medium">"Medio"</string>
-    <string name="skimmer_searching">"Buscando dispositivos Classic y BLE"</string>
-    <string name="skimmer_title">"Detector de skimmers"</string>
     <string name="transport_anonymous">"Anónima"</string>
     <string name="transport_book">"Bonobús"</string>
     <string name="transport_bus">"Autobús"</string>
@@ -3420,11 +3331,6 @@ Una avalancha es un flujo de tramas de emparejamiento falsas que hace aparecer u
         <item quantity="other">"sensores"</item>
         <item quantity="many">"sensores"</item>
     </plurals>
-    <plurals name="p_skimmer_suspects">
-        <item quantity="one">"sospechoso"</item>
-        <item quantity="other">"sospechosos"</item>
-        <item quantity="many">"sospechosos"</item>
-    </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d viaje restante"</item>
         <item quantity="other">"%1$d viajes restantes"</item>
@@ -3470,16 +3376,6 @@ Una avalancha es un flujo de tramas de emparejamiento falsas que hace aparecer u
     <string name="label_flags">"Indicadores"</string>
     <string name="label_observations">"Observaciones"</string>
     <string name="internet">"Internet"</string>
-    <plurals name="p_trackers_around">
-        <item quantity="one">"%1$d rastreador cerca"</item>
-        <item quantity="other">"%1$d rastreadores cerca"</item>
-        <item quantity="many">"%1$d rastreadores cerca"</item>
-    </plurals>
-    <plurals name="p_trackers_following">
-        <item quantity="one">"%1$d te sigue"</item>
-        <item quantity="other">"%1$d te siguen"</item>
-        <item quantity="many">"%1$d te siguen"</item>
-    </plurals>
     <plurals name="p_fake_cell_signs">
         <item quantity="one">"%1$d señal detectada"</item>
         <item quantity="other">"%1$d señales detectadas"</item>
@@ -3690,11 +3586,6 @@ Una avalancha es un flujo de tramas de emparejamiento falsas que hace aparecer u
         <item quantity="other">"%1$d dispositivos Bluetooth"</item>
         <item quantity="many">"%1$d dispositivos Bluetooth"</item>
     </plurals>
-    <plurals name="p_blespam_peak">
-        <item quantity="one">"hasta %1$d dirección / 10 s"</item>
-        <item quantity="other">"hasta %1$d direcciones / 10 s"</item>
-        <item quantity="many">"hasta %1$d direcciones / 10 s"</item>
-    </plurals>
     <plurals name="p_glasses_nearby">
         <item quantity="one">"%1$d par de gafas con cámara cerca"</item>
         <item quantity="other">"%1$d pares de gafas con cámara cerca"</item>
@@ -3760,11 +3651,6 @@ Una avalancha es un flujo de tramas de emparejamiento falsas que hace aparecer u
         <item quantity="other">"Escribe parte del nombre de una herramienta, lo que hace o su radio: %1$d herramientas."</item>
         <item quantity="many">"Escribe parte del nombre de una herramienta, lo que hace o su radio: %1$d herramientas."</item>
     </plurals>
-    <plurals name="p_skimmer_checked">
-        <item quantity="one">"%1$d dispositivo Bluetooth revisado a tu alrededor"</item>
-        <item quantity="other">"%1$d dispositivos Bluetooth revisados a tu alrededor"</item>
-        <item quantity="many">"%1$d dispositivos Bluetooth revisados a tu alrededor"</item>
-    </plurals>
     <plurals name="p_lan_target_count">
         <item quantity="one">"%1$d dirección a analizar"</item>
         <item quantity="other">"%1$d direcciones a analizar"</item>
@@ -3785,6 +3671,14 @@ Una avalancha es un flujo de tramas de emparejamiento falsas que hace aparecer u
         <item quantity="other">"%1$d redes más"</item>
         <item quantity="many">"%1$d redes más"</item>
     </plurals>
+    <string name="trackers_title">"Rastreadores cercanos"</string>
+    <string name="trackers_entry">"AirTag, SmartTag, Tile y etiquetas de Google a tu alrededor, en directo"</string>
+    <string name="trackers_empty_body">"La herramienta lista los AirTag, SmartTag, Tile y etiquetas de Encontrar de Google que se oyen ahora mismo, con su distancia. Toca uno para hacerlo sonar o encontrarlo."</string>
+    <string name="tracker_gone_body">"Hace un rato que no se oye: se ha alejado o ha tomado una nueva dirección."</string>
+    <string name="tracker_heard_now">"ahora"</string>
+    <string name="tracker_last_heard">"última señal"</string>
+    <string name="tracker_signal_note">"Los dos últimos minutos, una medida por segundo: la señal sube al acercarte."</string>
+    <string name="tracker_signal_wait">"La curva aparece tras unos segundos."</string>
     <string name="wa_title">"Auditoría de la red Wi-Fi"</string>
     <string name="wa_entry">"Cifrado, puntos de acceso falsos, intermediario, router"</string>
     <string name="wa_running">"Comprobando el cifrado, los puntos de acceso cercanos, la ruta, el DNS, el HTTPS y el router…"</string>
@@ -3849,7 +3743,7 @@ Una avalancha es un flujo de tramas de emparejamiento falsas que hace aparecer u
     <string name="da_entry">"Puertos abiertos, servicios y vulnerabilidades conocidas"</string>
     <string name="da_device">"Dispositivo auditado"</string>
     <string name="da_intro_title">"Auditar los dispositivos de su red"</string>
-    <string name="da_intro_body">"La app encuentra los dispositivos de %1$s, comprueba los 65.535 puertos de cada uno, reconoce el software detrás de los abiertos y busca sus vulnerabilidades conocidas. Prueba accesos anónimos en FTP, Redis, MQTT, Memcached y SNMP, como haría un intruso, sin cambiar nada. Audite solo una red que sea suya o que tenga permiso para probar."</string>
+    <string name="da_intro_body">"La app encuentra los dispositivos de %1$s, comprueba unos 120 puertos en cada uno, reconoce el software detrás de los abiertos y busca sus vulnerabilidades conocidas. Prueba accesos anónimos en FTP, Redis, MQTT, Memcached y SNMP, como haría un intruso, sin cambiar nada. Audite solo una red que sea suya o que tenga permiso para probar."</string>
     <string name="da_start">"Iniciar la auditoría"</string>
     <string name="da_restart">"Volver a auditar"</string>
     <string name="da_phase_discover">"Buscando dispositivos"</string>
@@ -4081,4 +3975,9 @@ Una avalancha es un flujo de tramas de emparejamiento falsas que hace aparecer u
     <string name="vpn_dns_ok_title">"Sin fuga DNS"</string>
     <string name="vpn_dns_ok_detail">"DNS respondido por %1$s."</string>
     <string name="vpn_note">"La prueba pide a Cloudflare la dirección y el país que ve, a Akamai el servidor DNS que lo consulta, y a servidores whois quién gestiona esas direcciones. No se envía nada más ni se guarda nada."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d separado"</item>
+        <item quantity="other">"%1$d separados"</item>
+        <item quantity="many">"%1$d separados"</item>
+    </plurals>
 </resources>

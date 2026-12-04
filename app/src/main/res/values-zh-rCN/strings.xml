@@ -518,10 +518,7 @@
     <string name="find_hub_google">"Find Hub（Google）"</string>
     <string name="google_network_tag">"Google 网络标签"</string>
     <string name="google_find_hub_tag">"Google Find Hub 标签"</string>
-    <string name="following_you">"正在跟随您"</string>
-    <string name="watch_2">"关注"</string>
     <string name="nearby">"附近"</string>
-    <string name="with_its_owner">"与主人在一起"</string>
     <string name="connected_to_the_owner_s_phone">"已连接到主人的手机"</string>
     <string name="disconnected_from_the_owner_for_less">"与主人断开不到 15 分钟"</string>
     <string name="disconnected_from_the_owner_for_15">"与主人断开 15 分钟或更久"</string>
@@ -777,7 +774,6 @@
     <string name="ble_device">"BLE 设备"</string>
     <string name="paired_device">"已配对设备"</string>
     <string name="hot_cold">"冷热"</string>
-    <string name="unknown_trackers">"未知追踪器"</string>
     <string name="tracker_2">"追踪器"</string>
     <string name="beacons">"信标"</string>
     <string name="earbuds_battery">"耳机电量"</string>
@@ -932,7 +928,6 @@
     <string name="devices">"设备"</string>
     <string name="find_a_device">"查找设备"</string>
     <string name="airpods_and_beats_left_right_case">"AirPods 和 Beats：左、右、充电盒"</string>
-    <string name="airtag_smarttag_tile_following_you">"跟随您的 AirTag、SmartTag、Tile"</string>
     <string name="nr_and_lte_cells_seen_by">"调制解调器看到的 NR 和 LTE 小区"</string>
     <string name="cell_changes_on_the_move_csv">"移动中的小区切换，CSV 导出"</string>
     <string name="gnss_network_and_fused">"GNSS、网络和融合"</string>
@@ -1138,30 +1133,19 @@
     <string name="manufacturer_3">"，制造商“%1$s”"</string>
     <string name="services">"，%1$s 个服务"</string>
     <string name="airtag_service_present">"，存在 AirTag 服务"</string>
-    <string name="to_watch_scanning_since_travelled">"%1$s %2$s · 需关注 %3$s · 自 %4$s 起扫描，已行进 %5$s"</string>
-    <string name="screen_kept_on">"屏幕保持常亮"</string>
     <string name="no_tracker_nearby">"附近无追踪器"</string>
-    <string name="the_tool_listens_for_airtags_smarttags">"该工具监听 AirTag、SmartTag、Tile 以及 Apple 和 Google“查找”网络的标签。出行时请保持开启： "</string>
-    <string name="a_tracker_that_stays_with_you">"在超过 300 米的距离上跟随您超过 10 分钟的追踪器将被报告。"</string>
     <string name="no_device_of_this_kind_yet">"尚无此类设备。"</string>
     <string name="an_airtag_a_google_tag_or">"离开主人的 AirTag、Google 标签或 Galaxy SmartTag 会在其帧中注明：这就是此处显示的“已分离”状态。 "</string>
-    <string name="a_separated_tag_that_stays_with">"随时间和距离一直跟随您的已分离标签是可疑的。Tile 不会说明是否已分离。 "</string>
     <string name="make_it_ring_uses_the_public">"“让它响铃”使用公开的 DULT（IETF）和 Apple“查找”协议；标签只有在与主人分离时才会为陌生人响铃。 "</string>
     <string name="android_also_offers_in_settings_safety">"Android 也在“设置 › 安全与紧急情况”中提供在后台运行的未知追踪器提醒。"</string>
-    <string name="seen_at">" · 于 %1$s 发现"</string>
     <string name="tracker_not_found">"未找到追踪器"</string>
-    <string name="it_has_not_been_heard_since">"自扫描重置以来未再收到。"</string>
     <string name="separated_from_its_owner">"已与主人分离"</string>
     <string name="owner_nearby">"主人在附近"</string>
     <string name="state_not_advertised">"未广播状态"</string>
-    <string name="with_you">"与您同行"</string>
     <string name="successive_addresses">" · %1$s 个连续地址"</string>
-    <string name="heard_s_ago">" · %1$s 秒前收到"</string>
     <string name="ringing_requested_through_the">"已通过 %1$s 请求响铃。"</string>
     <string name="find_my_status_byte">"“查找”状态字节： "</string>
     <string name="not_connected_to_the_tag_yet">"尚未连接到标签。"</string>
-    <string name="one_reading_every_15_s_while">"收到标签期间每 15 秒读取一次。"</string>
-    <string name="the_curve_appears_from_the_second">"曲线从第二次读取开始显示（每 15 秒一次）。"</string>
     <string name="carrier">"运营商"</string>
     <string name="data_calls">"数据 + 通话"</string>
     <string name="data">"数据"</string>
@@ -1904,17 +1888,8 @@
     <plurals name="p_subscribed">
         <item quantity="other">"已订阅"</item>
     </plurals>
-    <plurals name="p_trackers_are_following_you">
-        <item quantity="other">"个追踪器正在跟随您"</item>
-    </plurals>
     <plurals name="p_trackers_detected">
         <item quantity="other">"个追踪器已检测到"</item>
-    </plurals>
-    <plurals name="p_places">
-        <item quantity="other">"个地点"</item>
-    </plurals>
-    <plurals name="p_readings">
-        <item quantity="other">"次读数"</item>
     </plurals>
     <plurals name="p_cell_changes">
         <item quantity="other">"次小区切换"</item>
@@ -2009,13 +1984,6 @@
     <plurals name="p_epochs">
         <item quantity="other">"%1$d 个历元"</item>
     </plurals>
-    <string name="tracker_guard">"后台守护"</string>
-    <string name="tracker_guard_on">"关闭应用也在监视：有追踪器跟随你时提醒"</string>
-    <string name="tracker_guard_off">"已关闭：仅在打开此页面时"</string>
-    <string name="tracker_guard_running">"防追踪守护已开启"</string>
-    <string name="tracker_alerts">"追踪器提醒"</string>
-    <string name="tracker_following_title">"可能有追踪器在跟随你"</string>
-    <string name="tracker_following_text">"%1$s，已跟随你 %2$d 分钟"</string>
     <string name="fake_cell_detector">"伪基站探测器"</string>
     <string name="fake_cell_subtitle">"IMSI 捕获器：强制 2G、可疑小区"</string>
     <string name="fake_cell_watch_running">"基站监视已开启"</string>
@@ -2684,42 +2652,6 @@
     <string name="gain">"增益"</string>
     <string name="listen_tap_hint">"点按或拖动频谱进行调谐。窗口宽 2 MHz。"</string>
     <string name="listen_how_it_works">"上方显示频率周围 2 MHz。所选信道在手机中解调并播放:FM 广播用 WFM,对讲机和海事用 NFM,航空和短波用 AM,业余无线电用 USB 和 LSB。在窗口内移动不会重新调谐接收机。只收听你所在国家法律允许的内容:私人通话属于通信秘密,有些业务禁止收听或泄露。边带信号在正确音调下听起来自然:请以 500 Hz 步进调谐。"</string>
-    <string name="blespam_title">"BLE 垃圾广播检测"</string>
-    <string name="blespam_subtitle">"弹窗轰炸与附近的 Flipper Zero"</string>
-    <string name="blespam_under_attack">"周围有 BLE 垃圾广播"</string>
-    <string name="blespam_quiet">"无垃圾广播"</string>
-    <string name="blespam_quiet_body">"周围没有任何东西在用蓝牙弹窗轰炸手机和电脑。"</string>
-    <string name="blespam_spam_now">"正在轰炸"</string>
-    <string name="blespam_flipper_nearby">"Flipper Zero:%1$d"</string>
-    <string name="blespam_flippers">"范围内的 Flipper Zero"</string>
-    <string name="blespam_flipper_white">"白色机身"</string>
-    <string name="blespam_flipper_black">"黑色机身"</string>
-    <string name="blespam_flipper_transparent">"透明机身"</string>
-    <string name="blespam_flipper_by_name">"按名称"</string>
-    <string name="blespam_now">"当前弹窗广播"</string>
-    <string name="blespam_none">"无弹窗广播"</string>
-    <string name="blespam_none_body">"最近 10 秒内收到的配对窗口(AirPods、Fast Pair、Swift Pair、Galaxy)会显示在这里。"</string>
-    <string name="blespam_history">"历史"</string>
-    <string name="blespam_kind_line">"目标 %1$s · 10 秒内新地址:%2$d / %3$d"</string>
-    <string name="blespam_probably_real">"可能是真实设备"</string>
-    <string name="blespam_ongoing">"进行中"</string>
-    <string name="blespam_how_it_works">"检测 Flipper Zero 或应用发送的配对弹窗轰炸(AirPods、Fast Pair、Swift Pair、Galaxy),将其与真实配件区分,并显示范围内的 Flipper Zero。仅监听。
-
-轰炸是一连串伪造的配对帧,会让附近每部手机弹出窗口(iPhone 上的「新 AirPods」窗口、Android 上的 Fast Pair、Windows 上的 Swift Pair、三星上的 Galaxy 设置),每次都来自新地址;其中一种曾导致 iOS 17 崩溃。Flipper Zero、ESP32 或手机应用都能做到。单个弹窗帧并不是攻击:真正的 AirPods 也会发送。当 10 秒内有 6 个新地址携带同一类型(iPhone 操作窗口为 3 个)、一个地址轮换多种帧、4 个新地址以相同信号强度到达(背后是同一台电台),或收到曾导致 iOS 17 崩溃的帧时,才算攻击。Flipper Zero 可通过机身颜色服务、名称或地址段识别,但轰炸时它会更换地址而无法识别。特征库:Bluetooth-LE-Spam(Simon Dankelmann)和 Wall of Flippers(K3YOMI);检测思路来自 Melvin Olivet。要停止手机上的弹窗:暂时关闭蓝牙,或远离来源(信号最强的最近)。"</string>
-    <string name="blespam_flipper_by_address">"按地址"</string>
-    <string name="blespam_reason_crafted">"任何产品都不会发送的帧"</string>
-    <string name="blespam_reason_flood">"大量新地址"</string>
-    <string name="blespam_reason_cycling">"一个地址轮换列表"</string>
-    <string name="blespam_reason_one_radio">"多个地址背后是同一台电台"</string>
-    <string name="blespam_guard">"后台模式"</string>
-    <string name="blespam_guard_on">"应用关闭时仍监视:发现垃圾广播或 Flipper Zero 时提醒"</string>
-    <string name="blespam_guard_off">"关:仅在此页面打开时监视"</string>
-    <string name="blespam_guard_running">"BLE 垃圾广播检测运行中"</string>
-    <string name="blespam_alerts">"BLE 垃圾广播提醒"</string>
-    <string name="blespam_alert_title">"附近有 BLE 垃圾广播"</string>
-    <string name="blespam_alert_text">"%1$s 弹窗正在轰炸你周围的 %2$s"</string>
-    <string name="blespam_flipper_alert_title">"附近有 Flipper Zero"</string>
-    <string name="blespam_flipper_alert_text">"%1$s · %2$d dBm"</string>
     <string name="sdr_gain_of">"%1$s 增益"</string>
     <string name="sdr_bias_tee">"天线供电 (bias tee)"</string>
     <string name="sdr_bias_tee_chip">"Bias tee 开"</string>
@@ -3180,21 +3112,6 @@
     <string name="sensors_none_body">"传感器每隔几秒发送一次读数。请把手机靠近到几米以内。"</string>
     <string name="sensors_subtitle">"广播读数的温度计和气象传感器，无需连接即可读取。"</string>
     <string name="sensors_title">"BLE 传感器"</string>
-    <string name="skimmer_entry">"藏在加油机和 ATM 中的蓝牙模块"</string>
-    <string name="skimmer_high_chip">"附近可能有盗刷模块"</string>
-    <string name="skimmer_info">"盗刷器通过保留出厂名称的廉价蓝牙串口模块（HC-05、HC-06、RN-42…）发送被盗的卡数据。这类模块也用于爱好和工业设备：需要警惕的是加油机或 ATM 旁边的模块。如有疑问，请换个地方付款并告知工作人员。"</string>
-    <string name="skimmer_no_name">"无名称"</string>
-    <string name="skimmer_none">"没有可疑模块"</string>
-    <string name="skimmer_none_body">"附近没有蓝牙串口模块。请在加油机或 ATM 旁停留 30 秒。"</string>
-    <string name="skimmer_reason_ble">"BLE 串口模块"</string>
-    <string name="skimmer_reason_class">"无设备类型"</string>
-    <string name="skimmer_reason_maker">"模块厂商地址"</string>
-    <string name="skimmer_reason_name">"串口模块名称"</string>
-    <string name="skimmer_risk_high">"高"</string>
-    <string name="skimmer_risk_low">"低"</string>
-    <string name="skimmer_risk_medium">"中"</string>
-    <string name="skimmer_searching">"正在搜索经典蓝牙和 BLE 设备"</string>
-    <string name="skimmer_title">"盗刷器检测"</string>
     <string name="transport_anonymous">"不记名"</string>
     <string name="transport_book">"次票"</string>
     <string name="transport_bus">"公交"</string>
@@ -3259,9 +3176,6 @@
     <plurals name="p_sensors_heard">
         <item quantity="other">"个传感器"</item>
     </plurals>
-    <plurals name="p_skimmer_suspects">
-        <item quantity="other">"个可疑"</item>
-    </plurals>
     <plurals name="p_transport_trips">
         <item quantity="other">"剩余 %1$d 次"</item>
     </plurals>
@@ -3301,12 +3215,6 @@
     <string name="label_flags">"标志"</string>
     <string name="label_observations">"观测"</string>
     <string name="internet">"互联网"</string>
-    <plurals name="p_trackers_around">
-        <item quantity="other">"周围 %1$d 个追踪器"</item>
-    </plurals>
-    <plurals name="p_trackers_following">
-        <item quantity="other">"%1$d 个在跟随你"</item>
-    </plurals>
     <plurals name="p_fake_cell_signs">
         <item quantity="other">"发现 %1$d 个迹象"</item>
     </plurals>
@@ -3433,9 +3341,6 @@
     <plurals name="p_bt_devices">
         <item quantity="other">"蓝牙设备 %1$d"</item>
     </plurals>
-    <plurals name="p_blespam_peak">
-        <item quantity="other">"最多 %1$d 个地址 / 10 秒"</item>
-    </plurals>
     <plurals name="p_glasses_nearby">
         <item quantity="other">"附近摄像头眼镜:%1$d"</item>
     </plurals>
@@ -3475,9 +3380,6 @@
     <plurals name="p_search_tools_hint">
         <item quantity="other">"输入工具名称、功能或无线电的一部分：共 %1$d 个工具。"</item>
     </plurals>
-    <plurals name="p_skimmer_checked">
-        <item quantity="other">"已检查周围 %1$d 台蓝牙设备"</item>
-    </plurals>
     <plurals name="p_lan_target_count">
         <item quantity="other">"要扫描的地址：%1$d 个"</item>
     </plurals>
@@ -3490,6 +3392,14 @@
     <plurals name="p_other_networks">
         <item quantity="other">"另外 %1$d 个网络"</item>
     </plurals>
+    <string name="trackers_title">"附近的追踪器"</string>
+    <string name="trackers_entry">"实时显示你周围的 AirTag、SmartTag、Tile 和 Google 标签"</string>
+    <string name="trackers_empty_body">"此工具列出此刻听到的 AirTag、SmartTag、Tile 和 Google“查找我的设备”标签及其距离。点按一个即可让它响铃或找到它。"</string>
+    <string name="tracker_gone_body">"已有一段时间没听到它:它已走远,或换了新地址。"</string>
+    <string name="tracker_heard_now">"刚刚"</string>
+    <string name="tracker_last_heard">"最后信号"</string>
+    <string name="tracker_signal_note">"最近两分钟,每秒一次测量:越靠近信号越强。"</string>
+    <string name="tracker_signal_wait">"几秒后显示曲线。"</string>
     <string name="wa_title">"Wi-Fi 网络审计"</string>
     <string name="wa_entry">"加密、伪造接入点、中间人、路由器"</string>
     <string name="wa_running">"正在检查加密、周边接入点、路径、DNS、HTTPS 和路由器…"</string>
@@ -3552,7 +3462,7 @@
     <string name="da_entry">"开放端口、服务和已知漏洞"</string>
     <string name="da_device">"已审计设备"</string>
     <string name="da_intro_title">"审计您网络中的设备"</string>
-    <string name="da_intro_body">"应用会找到 %1$s 上的设备,检查每台设备的全部 65535 个端口,识别开放端口背后的软件并查询其已知漏洞。它会像入侵者那样尝试匿名登录 FTP、Redis、MQTT、Memcached 和 SNMP,但不做任何更改。请只审计属于您或您获准测试的网络。"</string>
+    <string name="da_intro_body">"应用会找到 %1$s 上的设备,检查每台设备约 120 个端口,识别开放端口背后的软件并查询其已知漏洞。它会像入侵者那样尝试匿名登录 FTP、Redis、MQTT、Memcached 和 SNMP,但不做任何更改。请只审计属于您或您获准测试的网络。"</string>
     <string name="da_start">"开始审计"</string>
     <string name="da_restart">"再次审计"</string>
     <string name="da_phase_discover">"正在查找设备"</string>
@@ -3764,4 +3674,7 @@
     <string name="vpn_dns_ok_title">"无 DNS 泄漏"</string>
     <string name="vpn_dns_ok_detail">"DNS 由 %1$s 解答。"</string>
     <string name="vpn_note">"测试会向 Cloudflare 询问它看到的地址和国家,向 Akamai 询问查询它的 DNS 服务器,并向 whois 服务器询问这些地址的管理者。不会发送其他内容,也不保存任何内容。"</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="other">"%1$d 个已分离"</item>
+    </plurals>
 </resources>

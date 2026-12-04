@@ -520,10 +520,7 @@
     <string name="find_hub_google">"Hitta min enhet (Google)"</string>
     <string name="google_network_tag">"Tagg i Googles nätverk"</string>
     <string name="google_find_hub_tag">"Google Hitta min enhet-tagg"</string>
-    <string name="following_you">"Följer dig"</string>
-    <string name="watch_2">"Bevaka"</string>
     <string name="nearby">"I närheten"</string>
-    <string name="with_its_owner">"Hos ägaren"</string>
     <string name="connected_to_the_owner_s_phone">"Ansluten till ägarens telefon"</string>
     <string name="disconnected_from_the_owner_for_less">"Skild från ägaren i mindre än 15 min"</string>
     <string name="disconnected_from_the_owner_for_15">"Skild från ägaren i 15 min eller mer"</string>
@@ -779,7 +776,6 @@
     <string name="ble_device">"BLE-enhet"</string>
     <string name="paired_device">"Parkopplad enhet"</string>
     <string name="hot_cold">"Varmt/Kallt"</string>
-    <string name="unknown_trackers">"Okända spårare"</string>
     <string name="tracker_2">"Spårare"</string>
     <string name="beacons">"Fyrar"</string>
     <string name="earbuds_battery">"Hörlursbatteri"</string>
@@ -934,7 +930,6 @@
     <string name="devices">"Enheter"</string>
     <string name="find_a_device">"Hitta en enhet"</string>
     <string name="airpods_and_beats_left_right_case">"AirPods och Beats: vänster, höger, fodral"</string>
-    <string name="airtag_smarttag_tile_following_you">"AirTag, SmartTag, Tile som följer dig"</string>
     <string name="nr_and_lte_cells_seen_by">"NR- och LTE-celler som modemet ser"</string>
     <string name="cell_changes_on_the_move_csv">"Cellbyten på resan, CSV-export"</string>
     <string name="gnss_network_and_fused">"GNSS, nätverk och sammanvägd"</string>
@@ -1140,30 +1135,19 @@
     <string name="manufacturer_3">", tillverkare ”%1$s”"</string>
     <string name="services">", %1$s tjänster"</string>
     <string name="airtag_service_present">", AirTag-tjänst finns"</string>
-    <string name="to_watch_scanning_since_travelled">"%1$s %2$s · %3$s att bevaka · skannar sedan %4$s, %5$s tillryggalagt"</string>
-    <string name="screen_kept_on">"Skärmen hålls på"</string>
     <string name="no_tracker_nearby">"Ingen spårare i närheten"</string>
-    <string name="the_tool_listens_for_airtags_smarttags">"Verktyget lyssnar efter AirTags, SmartTags, Tiles och taggar i Apples och Googles Hitta-nätverk. Låt det vara öppet medan du förflyttar dig: "</string>
-    <string name="a_tracker_that_stays_with_you">"en spårare som följer med dig i mer än 10 minuter över mer än 300 m rapporteras."</string>
     <string name="no_device_of_this_kind_yet">"Ingen enhet av det här slaget ännu."</string>
     <string name="an_airtag_a_google_tag_or">"En AirTag, en Google-tagg eller en Galaxy SmartTag långt från sin ägare anger det i sina ramar: det är tillståndet ”skild” som visas här. "</string>
-    <string name="a_separated_tag_that_stays_with">"En skild tagg som följer med dig över tid och avstånd är misstänkt. Tile anger inte om den är skild. "</string>
     <string name="make_it_ring_uses_the_public">"”Få den att ringa” använder de offentliga protokollen DULT (IETF) och Apples Hitta; en tagg ringer bara för en främling om den är skild från sin ägare. "</string>
     <string name="android_also_offers_in_settings_safety">"Android erbjuder också, under Inställningar › Säkerhet och nödsituationer, varningar om okända spårare som fungerar i bakgrunden."</string>
-    <string name="seen_at">" · sedd kl. %1$s"</string>
     <string name="tracker_not_found">"Spåraren hittades inte"</string>
-    <string name="it_has_not_been_heard_since">"Den har inte hörts sedan skanningen återställdes."</string>
     <string name="separated_from_its_owner">"Skild från sin ägare"</string>
     <string name="owner_nearby">"Ägaren i närheten"</string>
     <string name="state_not_advertised">"Tillstånd inte annonserat"</string>
-    <string name="with_you">"med dig"</string>
     <string name="successive_addresses">" · %1$s adresser i följd"</string>
-    <string name="heard_s_ago">" · hörd för %1$s s sedan"</string>
     <string name="ringing_requested_through_the">"Ringning begärd via %1$s."</string>
     <string name="find_my_status_byte">"Statusbyte för Hitta: "</string>
     <string name="not_connected_to_the_tag_yet">"Ännu inte ansluten till taggen."</string>
-    <string name="one_reading_every_15_s_while">"En avläsning var 15:e s medan taggen hörs."</string>
-    <string name="the_curve_appears_from_the_second">"Kurvan visas från den andra avläsningen (en var 15:e s)."</string>
     <string name="carrier">"Operatör"</string>
     <string name="data_calls">"Data + samtal"</string>
     <string name="data">"Data"</string>
@@ -1919,21 +1903,9 @@
         <item quantity="one">"prenumererad"</item>
         <item quantity="other">"prenumererade"</item>
     </plurals>
-    <plurals name="p_trackers_are_following_you">
-        <item quantity="one">"spårare följer dig"</item>
-        <item quantity="other">"spårare följer dig"</item>
-    </plurals>
     <plurals name="p_trackers_detected">
         <item quantity="one">"spårare upptäckt"</item>
         <item quantity="other">"spårare upptäckta"</item>
-    </plurals>
-    <plurals name="p_places">
-        <item quantity="one">"plats"</item>
-        <item quantity="other">"platser"</item>
-    </plurals>
-    <plurals name="p_readings">
-        <item quantity="one">"avläsning"</item>
-        <item quantity="other">"avläsningar"</item>
     </plurals>
     <plurals name="p_cell_changes">
         <item quantity="one">"cellbyte"</item>
@@ -2059,13 +2031,6 @@
         <item quantity="one">"%1$d epok"</item>
         <item quantity="other">"%1$d epoker"</item>
     </plurals>
-    <string name="tracker_guard">"Bakgrundsvakt"</string>
-    <string name="tracker_guard_on">"Vakar med appen stängd: varnar om en spårare följer dig"</string>
-    <string name="tracker_guard_off">"Av: bara när den här skärmen är öppen"</string>
-    <string name="tracker_guard_running">"Spårarvakt aktiv"</string>
-    <string name="tracker_alerts">"Spårarvarningar"</string>
-    <string name="tracker_following_title">"En spårare kanske följer dig"</string>
-    <string name="tracker_following_text">"%1$s, med dig i %2$d min"</string>
     <string name="fake_cell_detector">"Detektor för falska basstationer"</string>
     <string name="fake_cell_subtitle">"IMSI-catchers: tvingad 2G, konstiga celler"</string>
     <string name="fake_cell_watch_running">"Basstationsövervakning aktiv"</string>
@@ -2750,42 +2715,6 @@
     <string name="gain">"Förstärkning"</string>
     <string name="listen_tap_hint">"Tryck eller dra på spektrumet för att ställa in. Fönstret är 2 MHz brett."</string>
     <string name="listen_how_it_works">"De 2 MHz runt frekvensen visas ovan. Kanalen du väljer demoduleras på telefonen och spelas upp: WFM för FM-radio, NFM för walkie-talkies och marinradio, AM för flyg och kortvåg, USB och LSB för sändaramatörer. Att röra sig i fönstret ställer inte om radion. Lyssna bara på det ditt lands lag tillåter: privata samtal är korrespondens, och vissa tjänster får inte avlyssnas eller föras vidare. Sidbandssignaler låter naturliga när tonhöjden stämmer: ställ in i steg om 500 Hz."</string>
-    <string name="blespam_title">"BLE-spamdetektor"</string>
-    <string name="blespam_subtitle">"Popup-flöden och Flipper Zero i närheten"</string>
-    <string name="blespam_under_attack">"BLE-spam omkring dig"</string>
-    <string name="blespam_quiet">"Ingen spam"</string>
-    <string name="blespam_quiet_body">"Inget översvämmar Bluetooth-popuperna på telefoner och datorer omkring dig."</string>
-    <string name="blespam_spam_now">"Spam pågår"</string>
-    <string name="blespam_flipper_nearby">"Flipper Zero: %1$d"</string>
-    <string name="blespam_flippers">"Flipper Zero inom räckhåll"</string>
-    <string name="blespam_flipper_white">"vitt hölje"</string>
-    <string name="blespam_flipper_black">"svart hölje"</string>
-    <string name="blespam_flipper_transparent">"genomskinligt hölje"</string>
-    <string name="blespam_flipper_by_name">"på sitt namn"</string>
-    <string name="blespam_now">"Popup-annonser nu"</string>
-    <string name="blespam_none">"Ingen popup-annons"</string>
-    <string name="blespam_none_body">"Parkopplingspopuper (AirPods, Fast Pair, Swift Pair, Galaxy) som hörts de senaste 10 sekunderna visas här."</string>
-    <string name="blespam_history">"Historik"</string>
-    <string name="blespam_kind_line">"Riktar sig mot %1$s · nya adresser på 10 s: %2$d av %3$d"</string>
-    <string name="blespam_probably_real">"troligen en riktig enhet"</string>
-    <string name="blespam_ongoing">"pågår"</string>
-    <string name="blespam_how_it_works">"Upptäcker flöden av parkopplingspopuper (AirPods, Fast Pair, Swift Pair, Galaxy) som skickas av en Flipper Zero eller en app, skiljer dem från riktiga tillbehör och listar Flipper Zero inom räckhåll. Den lyssnar bara.
-
-Ett flöde är en ström av falska parkopplingsramar som får en popup att visas på varje telefon i närheten (rutan ”nya AirPods” på iPhone, Fast Pair på Android, Swift Pair på Windows, Galaxy-konfiguration på Samsung), varje gång från en ny adress; en av dem fick iOS 17 att krascha. En Flipper Zero, en ESP32 eller en telefonapp kan göra det. Att se en popupram är ingen attack: riktiga AirPods skickar också en. Det blir en när 6 nya adresser bär samma sort inom 10 sekunder (3 för iPhones åtgärdspopuper), när en adress går igenom flera ramar, när 4 nya adresser kommer med samma signalnivå (en radio bakom dem) eller när kraschramen för iOS 17 hörs. En Flipper Zero känns igen på tjänsten för sin höljesfärg, sitt namn eller sitt adressblock, men medan den spammar byter den adress och går inte längre att känna igen. Signaturer: Bluetooth-LE-Spam (Simon Dankelmann) och Wall of Flippers (K3YOMI); detektionsidéer från Melvin Olivet. För att stoppa popuperna på din telefon: stäng av Bluetooth en stund eller gå bort från källan (den starkaste signalen är den närmaste)."</string>
-    <string name="blespam_flipper_by_address">"på sin adress"</string>
-    <string name="blespam_reason_crafted">"ram som ingen produkt skickar"</string>
-    <string name="blespam_reason_flood">"flöde av nya adresser"</string>
-    <string name="blespam_reason_cycling">"en adress som går igenom en lista"</string>
-    <string name="blespam_reason_one_radio">"en radio bakom flera adresser"</string>
-    <string name="blespam_guard">"Bakgrundstjänst"</string>
-    <string name="blespam_guard_on">"Vakar med appen stängd: en varning vid spam eller en Flipper Zero"</string>
-    <string name="blespam_guard_off">"Av: vakar bara medan den här sidan är öppen"</string>
-    <string name="blespam_guard_running">"BLE-spamtjänst igång"</string>
-    <string name="blespam_alerts">"BLE-spamvarningar"</string>
-    <string name="blespam_alert_title">"BLE-spam i närheten"</string>
-    <string name="blespam_alert_text">"%1$s-popuper översvämmar %2$s omkring dig"</string>
-    <string name="blespam_flipper_alert_title">"Flipper Zero i närheten"</string>
-    <string name="blespam_flipper_alert_text">"%1$s · %2$d dBm"</string>
     <string name="sdr_gain_of">"%1$s-förstärkning"</string>
     <string name="sdr_bias_tee">"Antennmatning (bias tee)"</string>
     <string name="sdr_bias_tee_chip">"Bias tee på"</string>
@@ -3253,21 +3182,6 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="sensors_none_body">"Sensorer skickar sina mätvärden med några sekunders mellanrum. För telefonen inom några meter."</string>
     <string name="sensors_subtitle">"Termometrar och vädersensorer som sänder ut sina mätvärden, lästa utan anslutning."</string>
     <string name="sensors_title">"BLE-sensorer"</string>
-    <string name="skimmer_entry">"Bluetooth-moduler gömda i bensinpumpar och uttagsautomater"</string>
-    <string name="skimmer_high_chip">"Trolig skimmermodul i närheten"</string>
-    <string name="skimmer_info">"Kortskimmers skickar stulna kortuppgifter via billiga seriella Bluetooth-moduler (HC-05, HC-06, RN-42…) som behåller sitt fabriksnamn. Sådana moduler finns också i hobby- och industriutrustning: en nära en pump eller uttagsautomat är vad som bör oroa dig. Om du är osäker, betala någon annanstans och säg till personalen."</string>
-    <string name="skimmer_no_name">"Inget namn"</string>
-    <string name="skimmer_none">"Ingen misstänkt modul"</string>
-    <string name="skimmer_none_body">"Ingen seriell Bluetooth-modul i närheten. Stå nära pumpen eller uttagsautomaten i 30 sekunder."</string>
-    <string name="skimmer_reason_ble">"seriell BLE-modul"</string>
-    <string name="skimmer_reason_class">"ingen enhetstyp"</string>
-    <string name="skimmer_reason_maker">"adress från en modultillverkare"</string>
-    <string name="skimmer_reason_name">"namn på seriell modul"</string>
-    <string name="skimmer_risk_high">"Hög"</string>
-    <string name="skimmer_risk_low">"Låg"</string>
-    <string name="skimmer_risk_medium">"Medel"</string>
-    <string name="skimmer_searching">"Söker Classic- och BLE-enheter"</string>
-    <string name="skimmer_title">"Skimmerdetektor"</string>
     <string name="transport_anonymous">"Anonymt"</string>
     <string name="transport_book">"Biljetthäfte"</string>
     <string name="transport_bus">"Buss"</string>
@@ -3339,10 +3253,6 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
         <item quantity="one">"sensor"</item>
         <item quantity="other">"sensorer"</item>
     </plurals>
-    <plurals name="p_skimmer_suspects">
-        <item quantity="one">"misstänkt"</item>
-        <item quantity="other">"misstänkta"</item>
-    </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d resa kvar"</item>
         <item quantity="other">"%1$d resor kvar"</item>
@@ -3385,14 +3295,6 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="label_flags">"Flaggor"</string>
     <string name="label_observations">"Observationer"</string>
     <string name="internet">"Internet"</string>
-    <plurals name="p_trackers_around">
-        <item quantity="one">"%1$d spårare i närheten"</item>
-        <item quantity="other">"%1$d spårare i närheten"</item>
-    </plurals>
-    <plurals name="p_trackers_following">
-        <item quantity="one">"%1$d följer dig"</item>
-        <item quantity="other">"%1$d följer dig"</item>
-    </plurals>
     <plurals name="p_fake_cell_signs">
         <item quantity="one">"%1$d tecken noterat"</item>
         <item quantity="other">"%1$d tecken noterade"</item>
@@ -3561,10 +3463,6 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
         <item quantity="one">"%1$d Bluetooth-enhet"</item>
         <item quantity="other">"%1$d Bluetooth-enheter"</item>
     </plurals>
-    <plurals name="p_blespam_peak">
-        <item quantity="one">"upp till %1$d adress / 10 s"</item>
-        <item quantity="other">"upp till %1$d adresser / 10 s"</item>
-    </plurals>
     <plurals name="p_glasses_nearby">
         <item quantity="one">"%1$d par kameraglasögon i närheten"</item>
         <item quantity="other">"%1$d par kameraglasögon i närheten"</item>
@@ -3617,10 +3515,6 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
         <item quantity="one">"Skriv en del av ett verktygs namn, vad det gör eller dess radio: %1$d verktyg."</item>
         <item quantity="other">"Skriv en del av ett verktygs namn, vad det gör eller dess radio: %1$d verktyg."</item>
     </plurals>
-    <plurals name="p_skimmer_checked">
-        <item quantity="one">"%1$d Bluetooth-enhet kontrollerad omkring dig"</item>
-        <item quantity="other">"%1$d Bluetooth-enheter kontrollerade omkring dig"</item>
-    </plurals>
     <plurals name="p_lan_target_count">
         <item quantity="one">"%1$d adress att skanna"</item>
         <item quantity="other">"%1$d adresser att skanna"</item>
@@ -3637,6 +3531,14 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
         <item quantity="one">"%1$d annat nätverk"</item>
         <item quantity="other">"%1$d andra nätverk"</item>
     </plurals>
+    <string name="trackers_title">"Spårare i närheten"</string>
+    <string name="trackers_entry">"AirTag, SmartTag, Tile och Google-taggar runt dig, live"</string>
+    <string name="trackers_empty_body">"Verktyget listar de AirTag, SmartTag, Tile- och Google Hitta min enhet-taggar som hörs just nu, med avstånd. Tryck på en för att få den att ringa eller hitta den."</string>
+    <string name="tracker_gone_body">"Den har inte hörts på ett tag: den har flyttat sig eller tagit en ny adress."</string>
+    <string name="tracker_heard_now">"nyss"</string>
+    <string name="tracker_last_heard">"senast hörd"</string>
+    <string name="tracker_signal_note">"De två senaste minuterna, en mätning per sekund: signalen stiger när du kommer närmare."</string>
+    <string name="tracker_signal_wait">"Kurvan visas efter några sekunder."</string>
     <string name="wa_title">"Granskning av wifi-nätverket"</string>
     <string name="wa_entry">"Kryptering, falska åtkomstpunkter, mellanhand, router"</string>
     <string name="wa_running">"Kontrollerar kryptering, åtkomstpunkter i närheten, vägen, DNS, HTTPS och routern…"</string>
@@ -3700,7 +3602,7 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="da_entry">"Öppna portar, tjänster och kända sårbarheter"</string>
     <string name="da_device">"Granskad enhet"</string>
     <string name="da_intro_title">"Granska enheterna på ditt nätverk"</string>
-    <string name="da_intro_body">"Appen hittar enheterna på %1$s, kontrollerar alla 65 535 portar på var och en, känner igen programvaran bakom de öppna och slår upp dess kända sårbarheter. Den provar anonyma inloggningar på FTP, Redis, MQTT, Memcached och SNMP, som en inkräktare skulle, utan att ändra något. Granska bara ett nätverk som är ditt eller som du får testa."</string>
+    <string name="da_intro_body">"Appen hittar enheterna på %1$s, kontrollerar ett 120-tal portar på var och en, känner igen programvaran bakom de öppna och slår upp dess kända sårbarheter. Den provar anonyma inloggningar på FTP, Redis, MQTT, Memcached och SNMP, som en inkräktare skulle, utan att ändra något. Granska bara ett nätverk som är ditt eller som du får testa."</string>
     <string name="da_start">"Starta granskningen"</string>
     <string name="da_restart">"Granska igen"</string>
     <string name="da_phase_discover">"Söker enheter"</string>
@@ -3922,4 +3824,8 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="vpn_dns_ok_title">"Ingen DNS-läcka"</string>
     <string name="vpn_dns_ok_detail">"DNS besvaras av %1$s."</string>
     <string name="vpn_note">"Testet frågar Cloudflare vilken adress och vilket land det ser, Akamai vilken DNS-server som frågar och whois-servrar vem som har adresserna. Inget annat skickas och inget sparas."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d separerad"</item>
+        <item quantity="other">"%1$d separerade"</item>
+    </plurals>
 </resources>

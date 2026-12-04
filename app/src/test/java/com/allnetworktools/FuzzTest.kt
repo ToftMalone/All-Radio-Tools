@@ -6,7 +6,6 @@ import com.allnetworktools.data.Beacons
 import com.allnetworktools.data.BleDevice
 import com.allnetworktools.data.BleIdentify
 import com.allnetworktools.data.BleKind
-import com.allnetworktools.data.BleSpam
 import com.allnetworktools.data.Earbuds
 import com.allnetworktools.data.Glasses
 import com.allnetworktools.data.TrackerDetect
@@ -78,13 +77,11 @@ class FuzzTest {
             probe("BleIdentify.identify", { raw }) { BleIdentify.identify(name, a, "C4:7C:8D:1E:2B:3F") }
             probe("Beacons.parse", { raw }) { Beacons.parse(a); Beacons.telemetry(a) }
             probe("Earbuds.parse", { raw }) { Earbuds.parse(a) }
-            probe("BleSpam.classify", { raw }) { BleSpam.classify(a); BleSpam.flipper(a, name, "80:E1:26:00:11:22") }
             probe("TrackerDetect.classify", { raw }) { TrackerDetect.classify(a, "C4:7C:8D:1E:2B:3F") }
             probe("Glasses.match", { raw }) { Glasses.match(BleDevice("C4:7C:8D:1E:2B:3F", name, -60, null, BleKind.Unknown, null, true, 0L, raw = raw)) }
             probe("RemoteId.ble", { raw }) { a.forEach { RemoteId.parseServiceData(it.data); RemoteId.parseMessage(it.data) } }
             probe("BleSensors.parse", { raw }) { com.allnetworktools.data.BleSensors.parse(a, name) }
             probe("Auracast.parse", { raw }) { com.allnetworktools.data.Auracast.parse(a) }
-            probe("Skimmers.assess", { raw }) { com.allnetworktools.data.Skimmers.assess(name, "98:D3:32:11:22:33", if (rnd.nextBoolean()) rnd.nextInt(1 shl 24) else null, rnd.nextBoolean()) }
         }
         report()
     }

@@ -27,9 +27,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.allnetworktools.data.BleDevice
-import com.allnetworktools.data.FollowAssessment
-import com.allnetworktools.data.FollowLevel
-import com.allnetworktools.data.PositionSet
 import com.allnetworktools.data.Sighting
 import com.allnetworktools.data.TrackerDetect
 import com.allnetworktools.data.TrackerKind
@@ -41,7 +38,6 @@ import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.TechChip
 import com.allnetworktools.ui.pages.PageColumn
-import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -51,7 +47,6 @@ import com.allnetworktools.ui.tools.HeroCard
 import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.ToolEmpty
 import com.allnetworktools.util.fmt
-import com.allnetworktools.util.plural
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.allnetworktools.R
@@ -82,13 +77,9 @@ class TrackerCandidate(val address: String, signal: TrackerSignal) {
     /** True once a connection read what the tag tells about itself. */
     var probed = false
     val title: String get() = device?.name ?: gattName ?: kind.label
-    var assessment by mutableStateOf(FollowAssessment(FollowLevel.Nearby, 0, null, 0, 0))
 }
 
-/**
- * Records every tracker tag heard while the tool is open, with the phone's position, and flags the
- * ones that stay with you over time and distance.
- */
+/** Where a request to ring a tag stands. */
 sealed interface SoundUi {
     data object Idle : SoundUi
     data object Connecting : SoundUi
@@ -96,6 +87,10 @@ sealed interface SoundUi {
     data class Message(val text: String, val error: Boolean) : SoundUi
 }
 
+/**
+ * The tracker tags heard right now: AirTags and Find My accessories, Find Hub tags, SmartTags, Tile, Chipolo, Pebblebee.
+ * A tag drops off the list once it has not been heard for [FreshMs]; nothing is kept once the tool is left.
+ */
 class UnknownTrackersController(private val context: android.content.Context?, private val scope: kotlinx.coroutines.CoroutineScope?) {
     private val sound by lazy { context?.let { com.allnetworktools.data.TagSound(it) } }
 
@@ -130,37 +125,14 @@ class UnknownTrackersController(private val context: android.content.Context?, p
 
     /** Kind of device the list is limited to, or null for all of them. */
     var kindFilter by mutableStateOf<TrackerKind?>(null)
-    var sessionStart by mutableStateOf(System.currentTimeMillis())
-        private set
-    var travelledM by mutableStateOf(0.0)
-        private set
-    private var lastFix: Pair<Double, Double>? = null
 
-    fun reset() {
-        scope?.launch { sound?.stop() }
-        candidates.clear()
-        sessionStart = System.currentTimeMillis()
-        travelledM = 0.0
-        lastFix = null
-    }
+    /** The tags heard within the last [FreshMs], in the order they were first heard. */
+    fun nearby(now: Long = System.currentTimeMillis()): List<TrackerCandidate> =
+        candidates.values.filter { now - it.lastHeardMs <= FreshMs }.sortedWith(compareBy<TrackerCandidate>({ it.firstHeardMs }, { it.address }))
 
-    fun feed(devices: List<BleDevice>, pos: PositionSet, now: Long = System.currentTimeMillis()) {
-        val loc = pos.fused ?: pos.gnss ?: pos.network
-        val lat = loc?.latitude
-        val lon = loc?.longitude
-        if (lat != null && lon != null) {
-            val prev = lastFix
-            if (prev == null) {
-                lastFix = lat to lon
-            } else {
-                // Ignore the jitter of a still phone.
-                val d = TrackerDetect.distanceM(prev.first, prev.second, lat, lon)
-                if (d > 20) {
-                    travelledM += d
-                    lastFix = lat to lon
-                }
-            }
-        }
+    fun feed(devices: List<BleDevice>, now: Long = System.currentTimeMillis()) {
+        // Long gone tags are forgotten; a tag heard a little while ago is kept to follow its next address.
+        candidates.filterValues { now - it.lastHeardMs > ForgetMs && it.sound == SoundUi.Idle }.keys.forEach { candidates.remove(it) }
         devices.forEach { d ->
             val sig = TrackerDetect.classify(d.ads, d.address) ?: return@forEach
             val c = candidates.values.firstOrNull { d.address in it.addresses }
@@ -180,12 +152,11 @@ class UnknownTrackersController(private val context: android.content.Context?, p
             sig.linkKey?.let { c.lastLinkKey = it }
             c.lastHeardMs = now
             val last = c.sightings.lastOrNull()
-            // One sighting every 15 s is plenty to follow a walk and keeps memory bounded.
-            if (last == null || now - last.timeMs >= 15_000L) {
-                c.sightings += Sighting(now, lat, lon, d.rssi)
-                if (c.sightings.size > 2000) c.sightings.removeAt(0)
+            // One reading a second, the last two minutes: the curve on the details page.
+            if (last == null || now - last.timeMs >= 1_000L) {
+                c.sightings += Sighting(now, d.rssi)
+                if (c.sightings.size > 120) c.sightings.removeAt(0)
             }
-            c.assessment = TrackerDetect.assess(sig, c.sightings)
             // A rotating identifier changes with the epoch while the address stays: remember both.
             if (sig.linkKey != null) c.lastLinkKey = sig.linkKey
         }
@@ -238,93 +209,60 @@ class UnknownTrackersController(private val context: android.content.Context?, p
         }
     }
 
-    internal fun setForTest(list: List<TrackerCandidate>, start: Long, travelled: Double) {
+    internal fun setForTest(list: List<TrackerCandidate>) {
         candidates.clear()
-        list.forEach { if (it.firstHeardMs == 0L) it.firstHeardMs = it.sightings.firstOrNull()?.timeMs ?: start; candidates[it.address] = it }
-        sessionStart = start
-        travelledM = travelled
+        list.forEach { if (it.firstHeardMs == 0L) it.firstHeardMs = it.sightings.firstOrNull()?.timeMs ?: 0L; candidates[it.address] = it }
+    }
+
+    companion object {
+        /** Not heard for this long: off the list. */
+        const val FreshMs = 30_000L
+        /** Not heard for this long: forgotten, its addresses too. Past the 15 min a SmartTag keeps one identity, to link the next. */
+        const val ForgetMs = 40 * 60_000L
     }
 }
 
+/** Separated from its owner (orange), with its owner (green), or not saying (neutral). */
 @Composable
-private fun levelColor(l: FollowLevel): Color = when (l) {
-    FollowLevel.Following -> cs.error
-    FollowLevel.Watch -> AntTheme.net.fair
-    FollowLevel.Nearby -> AntTheme.accent.accent
-    FollowLevel.WithOwner -> AntTheme.net.good
+private fun stateColor(t: TrackerCandidate): Color = when (t.signal.separated) {
+    true -> AntTheme.net.fair
+    false -> AntTheme.net.good
+    null -> cs.onSurfaceVariant
 }
 
-private fun minutes(ms: Long): String {
-    val m = ms / 60_000
-    return if (m >= 60) "${m / 60} h ${"%02d".format(m % 60)}" else if (m >= 1) "$m min" else "< 1 min"
+private fun stateText(t: TrackerCandidate): String = t.signal.state ?: when (t.signal.separated) {
+    true -> S(R.string.separated_from_its_owner)
+    false -> S(R.string.owner_nearby)
+    null -> S(R.string.state_not_advertised)
 }
 
-private fun dist(m: Double) = if (m >= 1000) "${fmt(m / 1000, 1)} km" else "${fmt(m)} m"
+/** "≈ 3 m" from the signal, as the BLE scanner estimates it. */
+private fun approx(d: BleDevice?): String? = d?.distanceM?.let { m -> "≈ " + if (m < 10) "${fmt(m, 1)} m" else "${fmt(m)} m" }
 
 @Composable
 fun UnknownTrackersTool(
     c: UnknownTrackersController,
     devices: List<BleDevice>,
-    positions: PositionSet,
     onOpen: (String) -> Unit,
-    guardRunning: Boolean = false,
-    onGuard: (Boolean) -> Unit = {},
 ) {
-    LaunchedEffect(devices) { c.feed(devices, positions) }
-    androidx.compose.runtime.DisposableEffect(Unit) {
-        com.allnetworktools.data.TrackerGuard.watching = true
-        onDispose { com.allnetworktools.data.TrackerGuard.watching = false }
-    }
-    TopBarAction(Sym.RestartAlt) { c.reset() }
-    // Detection only runs while the tool is open; the app keeps the screen on when "Écran toujours allumé" is set.
-    val awake = AntTheme.settings.keepAwake
+    LaunchedEffect(devices) { c.feed(devices) }
     var now by androidx.compose.runtime.remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
-    // In the order they were first heard: a new tag goes to the end and the others stay where they are.
-    val list = c.candidates.values.sortedWith(compareBy<TrackerCandidate>({ it.firstHeardMs }, { it.address }))
-    val following = list.count { it.assessment.level == FollowLevel.Following }
-    val watch = list.count { it.assessment.level == FollowLevel.Watch }
+    val list = c.nearby(now)
+    val separated = list.count { it.signal.separated == true }
     PageColumn {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                com.allnetworktools.ui.components.RollingText(following.toString(), style = gs(56, 60, 500, -1.5f, tnum = true))
-                Text(P(R.plurals.p_trackers_are_following_you, following), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
+                com.allnetworktools.ui.components.RollingText(list.size.toString(), style = gs(56, 60, 500, -1.5f, tnum = true))
+                Text(P(R.plurals.p_trackers_detected, list.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
             }
-            Text(
-                S(R.string.to_watch_scanning_since_travelled, list.size, P(R.plurals.p_trackers_detected, list.size), watch, minutes(now - c.sessionStart), dist(c.travelledM)),
-                style = rf(14, 20),
-            )
             Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 HeroChip(S(R.string.bluetooth_listening_in_progress), AntTheme.net.good, blink = true)
-                if (awake && !guardRunning) HeroChip(S(R.string.screen_kept_on), AntTheme.accent.accent)
-            }
-            // The guard keeps this session going with the app closed and alerts when a tag follows you.
-            Row(
-                Modifier.padding(top = 14.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(cs.surface.copy(alpha = 0.7f))
-                    .clickable { onGuard(!guardRunning) }.padding(start = 14.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Symbol(Sym.Shield, size = 22.dp, filled = guardRunning, tint = if (guardRunning) AntTheme.net.good else cs.onSurfaceVariant)
-                Column(Modifier.weight(1f)) {
-                    Text(S(R.string.tracker_guard), style = rf(15, 20, 600))
-                    Text(if (guardRunning) S(R.string.tracker_guard_on) else S(R.string.tracker_guard_off), style = rf(12, 16), color = cs.onSurfaceVariant)
-                }
-                androidx.compose.material3.Switch(
-                    checked = guardRunning, onCheckedChange = onGuard,
-                    thumbContent = if (guardRunning) ({ Symbol(Sym.Check, size = 16.dp, tint = cs.primary) }) else null,
-                    colors = androidx.compose.material3.SwitchDefaults.colors(checkedTrackColor = cs.primary, checkedThumbColor = cs.onPrimary),
-                )
+                if (separated > 0) HeroChip(P(R.plurals.p_trackers_separated, separated, separated), AntTheme.net.fair)
             }
         }
-        if (list.isEmpty()) {
-            ToolEmpty(
-                Sym.GppMaybe, S(R.string.no_tracker_nearby),
-                S(R.string.the_tool_listens_for_airtags_smarttags) +
-                    S(R.string.a_tracker_that_stays_with_you),
-                null,
-            )
-        }
-        // Filter by type of device: only the kinds heard so far, with how many of each.
+        if (list.isEmpty()) ToolEmpty(Sym.GppMaybe, S(R.string.no_tracker_nearby), S(R.string.trackers_empty_body), null)
+        // Filter by type of device: only the kinds heard now, with how many of each.
         val counts = list.groupingBy { it.kind }.eachCount()
         val kinds = TrackerKind.entries.filter { it in counts }
         val filter = c.kindFilter
@@ -339,7 +277,6 @@ fun UnknownTrackersTool(
             }
         }
         val shown = if (filter == null) list else list.filter { it.kind == filter }
-        // Just the tags: name and status. Everything else is one tap away.
         if (list.isNotEmpty() && shown.isEmpty()) {
             SectionCard { Text(S(R.string.no_device_of_this_kind_yet), style = rf(14, 20), color = cs.onSurfaceVariant) }
         }
@@ -355,10 +292,7 @@ fun UnknownTrackersTool(
             Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
                 Text(
-                    S(R.string.an_airtag_a_google_tag_or) +
-                        S(R.string.a_separated_tag_that_stays_with) +
-                        S(R.string.make_it_ring_uses_the_public) +
-                        S(R.string.android_also_offers_in_settings_safety),
+                    S(R.string.an_airtag_a_google_tag_or) + S(R.string.make_it_ring_uses_the_public) + S(R.string.android_also_offers_in_settings_safety),
                     style = rf(13, 18), color = cs.onSurfaceVariant,
                 )
             }
@@ -366,12 +300,8 @@ fun UnknownTrackersTool(
     }
 }
 
-
-private val clock = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
-
 @Composable
 private fun TrackerRow(t: TrackerCandidate, onClick: () -> Unit) {
-    val col = levelColor(t.assessment.level)
     val acc = AntTheme.accent
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 12.dp),
@@ -379,10 +309,10 @@ private fun TrackerRow(t: TrackerCandidate, onClick: () -> Unit) {
     ) {
         TrackerBadge(t.kind, acc.container, 44.dp, RoundedCornerShape(14.dp), 36.dp)
         Column(Modifier.weight(1f)) {
-            Text(t.title, style = rf(16, 22, 600), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(t.title, style = rf(16, 22, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                t.assessment.level.label + (if (t.firstHeardMs > 0) S(R.string.seen_at, clock.format(java.util.Date(t.firstHeardMs))) else ""),
-                style = rf(13, 18, 500), color = col, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                listOfNotNull(stateText(t), approx(t.device)).joinToString(" · "),
+                style = rf(13, 18, 500), color = stateColor(t), maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
         SignalBars(t.device?.rssi)
@@ -419,17 +349,16 @@ fun TrackerDetailTool(
     c: UnknownTrackersController,
     key: String?,
     devices: List<BleDevice>,
-    positions: PositionSet,
     onLocate: (BleDevice) -> Unit,
 ) {
     // Keep following the tags while the details are open.
-    LaunchedEffect(devices) { c.feed(devices, positions) }
+    LaunchedEffect(devices) { c.feed(devices) }
     var now by androidx.compose.runtime.remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
     val t = key?.let { k -> c.candidates[k] ?: c.candidates.values.firstOrNull { k in it.addresses } }
     PageColumn {
         if (t == null) {
-            ToolEmpty(Sym.GppMaybe, S(R.string.tracker_not_found), S(R.string.it_has_not_been_heard_since), null)
+            ToolEmpty(Sym.GppMaybe, S(R.string.tracker_not_found), S(R.string.tracker_gone_body), null)
             return@PageColumn
         }
         TrackerHero(t, now, onLocate, c::ring, c::stopSound)
@@ -443,9 +372,10 @@ fun TrackerDetailTool(
 
 @Composable
 private fun TrackerHero(t: TrackerCandidate, now: Long, onLocate: (BleDevice) -> Unit, onRing: (TrackerCandidate) -> Unit, onStopSound: (TrackerCandidate) -> Unit) {
-    val a = t.assessment
-    val col = levelColor(a.level)
+    val col = stateColor(t)
     val acc = AntTheme.accent
+    val heardAgo = ((now - t.lastHeardMs) / 1000).coerceAtLeast(0)
+    val gone = now - t.lastHeardMs > UnknownTrackersController.FreshMs
     HeroCard {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             TrackerBadge(t.kind, col, 56.dp, RoundedCornerShape(20.dp), 46.dp)
@@ -461,15 +391,7 @@ private fun TrackerHero(t: TrackerCandidate, now: Long, onLocate: (BleDevice) ->
             }
         }
         Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            HeroChip(a.level.label, col, blink = a.level == FollowLevel.Following)
-            HeroChip(
-                t.signal.state ?: when (t.signal.separated) {
-                    true -> S(R.string.separated_from_its_owner)
-                    false -> S(R.string.owner_nearby)
-                    null -> S(R.string.state_not_advertised)
-                },
-                cs.outline,
-            )
+            HeroChip(stateText(t), col, blink = t.signal.separated == true && !gone)
         }
         Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             @Composable
@@ -477,15 +399,11 @@ private fun TrackerHero(t: TrackerCandidate, now: Long, onLocate: (BleDevice) ->
                 Text(v, style = rf(15, 20, 600, tnum = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(k, style = rf(11, 14), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            stat(minutes(a.durationMs), S(R.string.with_you), Modifier.weight(1f))
-            stat(a.spreadM?.let { dist(it) } ?: "—", "distance", Modifier.weight(1f))
-            stat("${a.places}", P(R.plurals.p_places, a.places), Modifier.weight(1f))
-            stat("${a.sightings}", P(R.plurals.p_readings, a.sightings), Modifier.weight(1f))
+            stat(approx(t.device)?.takeUnless { gone } ?: "—", "distance", Modifier.weight(1f))
+            stat(if (heardAgo < 2) S(R.string.tracker_heard_now) else "$heardAgo s", S(R.string.tracker_last_heard), Modifier.weight(1f))
         }
-        val lastSeen = t.sightings.lastOrNull()?.timeMs
         Text(
-            (t.device?.address ?: t.address) + (if (t.addresses.size > 1) S(R.string.successive_addresses, t.addresses.size) else "") +
-                (lastSeen?.let { S(R.string.heard_s_ago, ((now - it) / 1000).coerceAtLeast(0)) } ?: ""),
+            (t.device?.address ?: t.address) + (if (t.addresses.size > 1) S(R.string.successive_addresses, t.addresses.size) else ""),
             Modifier.padding(top = 10.dp), style = rf(12, 16, tnum = true),
         )
         val snd = t.sound
@@ -533,10 +451,10 @@ private fun ProbeCard(t: TrackerCandidate, onIdentify: () -> Unit) {
     }
 }
 
-/** RSSI over the session: a tag whose signal stays steady while you move is one you carry. */
+/** The signal over the last two minutes: it rises as you walk towards the tag. */
 @Composable
 private fun SignalCard(t: TrackerCandidate) {
-    val pts = t.sightings.takeLast(60).map { it.rssi.toFloat() }
+    val pts = t.sightings.map { it.rssi.toFloat() }
     SectionCard {
         Row(verticalAlignment = Alignment.Bottom) {
             Text(S(R.string.signal), Modifier.weight(1f), style = rf(14, 20, 600), color = AntTheme.accent.accent)
@@ -544,12 +462,12 @@ private fun SignalCard(t: TrackerCandidate) {
         }
         if (pts.size >= 2) {
             com.allnetworktools.ui.components.Sparkline(
-                pts, -100f, -30f, levelColor(t.assessment.level),
+                pts, -100f, -30f, stateColor(t),
                 Modifier.fillMaxWidth().padding(top = 10.dp).height(72.dp),
             )
-            Text(S(R.string.one_reading_every_15_s_while), Modifier.padding(top = 6.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
+            Text(S(R.string.tracker_signal_note), Modifier.padding(top = 6.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
         } else {
-            Text(S(R.string.the_curve_appears_from_the_second), Modifier.padding(top = 8.dp), style = rf(13, 18), color = cs.onSurfaceVariant)
+            Text(S(R.string.tracker_signal_wait), Modifier.padding(top = 8.dp), style = rf(13, 18), color = cs.onSurfaceVariant)
         }
     }
 }

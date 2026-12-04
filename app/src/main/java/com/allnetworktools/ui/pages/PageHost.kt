@@ -394,7 +394,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
                     onLocate = { actions.request(PermGroup.Location) },
                 )
             }
-            Tool.Gatt, Tool.Paired, Tool.Tracker, Tool.UnknownTrackers, Tool.TrackerDetail, Tool.Beacons, Tool.Earbuds, Tool.BleSpam, Tool.Glasses, Tool.BleSensors, Tool.Skimmers, Tool.Auracast -> BtToolRoute(vm, page)
+            Tool.Gatt, Tool.Paired, Tool.Tracker, Tool.UnknownTrackers, Tool.TrackerDetail, Tool.Beacons, Tool.Earbuds, Tool.Glasses, Tool.BleSensors, Tool.Auracast -> BtToolRoute(vm, page)
             Tool.CellDetail -> CellDetailTool(vm.cell.collectAsStateWithLifecycle().value.state, page.arg) {
                 vm.navigate { it.copy(page = Page.ToolPage(Tool.Neighbors)) }
             }
@@ -499,41 +499,13 @@ private fun BtToolRoute(vm: MainViewModel, page: Page.ToolPage) {
             }
             TrackerTool(vm.tools.tracker, ble)
         }
-        Tool.UnknownTrackers -> {
-            val positions by vm.positions.collectAsStateWithLifecycle()
-            val guard by com.allnetworktools.data.TrackerGuard.running.collectAsStateWithLifecycle()
-            val perms by vm.permissions.collectAsStateWithLifecycle()
-            val actions = LocalActions.current
-            val context = androidx.compose.ui.platform.LocalContext.current
-            com.allnetworktools.ui.pages.bt.UnknownTrackersTool(
-                vm.tools.unknownTrackers, ble, positions,
-                onOpen = { key -> vm.navigate { it.copy(page = Page.ToolPage(Tool.TrackerDetail, key)) } },
-                guardRunning = guard,
-                onGuard = { on ->
-                    if (!on) com.allnetworktools.data.TrackerGuard.stop(context) else {
-                        if (PermGroup.Notifications !in perms) actions.request(PermGroup.Notifications)
-                        else if (!perms.location) actions.request(PermGroup.Location)
-                        com.allnetworktools.data.TrackerGuard.start(context)
-                    }
-                },
-            )
-        }
+        Tool.UnknownTrackers -> com.allnetworktools.ui.pages.bt.UnknownTrackersTool(
+            vm.tools.unknownTrackers, ble,
+            onOpen = { key -> vm.navigate { it.copy(page = Page.ToolPage(Tool.TrackerDetail, key)) } },
+        )
         Tool.Beacons -> com.allnetworktools.ui.pages.bt.BeaconsTool(ble)
         Tool.BleSensors -> com.allnetworktools.ui.pages.bt.SensorsTool(ble)
-        Tool.Skimmers -> com.allnetworktools.ui.pages.bt.SkimmerTool(vm.tools.skimmers, ble)
         Tool.Auracast -> com.allnetworktools.ui.pages.bt.AuracastTool(ble)
-        Tool.BleSpam -> {
-            val guard by com.allnetworktools.data.BleSpamGuard.running.collectAsStateWithLifecycle()
-            val perms by vm.permissions.collectAsStateWithLifecycle()
-            val actions = LocalActions.current
-            val context = androidx.compose.ui.platform.LocalContext.current
-            com.allnetworktools.ui.pages.bt.BleSpamTool(vm.tools.bleSpam, ble, guardRunning = guard) { on ->
-                if (!on) com.allnetworktools.data.BleSpamGuard.stop(context) else {
-                    if (PermGroup.Notifications !in perms) actions.request(PermGroup.Notifications)
-                    com.allnetworktools.data.BleSpamGuard.start(context)
-                }
-            }
-        }
         Tool.Glasses -> {
             val guard by com.allnetworktools.data.GlassesGuard.running.collectAsStateWithLifecycle()
             val perms by vm.permissions.collectAsStateWithLifecycle()
@@ -547,13 +519,10 @@ private fun BtToolRoute(vm: MainViewModel, page: Page.ToolPage) {
             }
         }
         Tool.Earbuds -> com.allnetworktools.ui.pages.bt.EarbudsTool(ble)
-        Tool.TrackerDetail -> {
-            val positions by vm.positions.collectAsStateWithLifecycle()
-            com.allnetworktools.ui.pages.bt.TrackerDetailTool(
-                vm.tools.unknownTrackers, page.arg, ble, positions,
-                onLocate = { d -> vm.tools.tracker.follow(d); vm.navigate { it.copy(page = Page.ToolPage(Tool.Tracker)) } },
-            )
-        }
+        Tool.TrackerDetail -> com.allnetworktools.ui.pages.bt.TrackerDetailTool(
+            vm.tools.unknownTrackers, page.arg, ble,
+            onLocate = { d -> vm.tools.tracker.follow(d); vm.navigate { it.copy(page = Page.ToolPage(Tool.Tracker)) } },
+        )
         else -> Unit
     }
 }

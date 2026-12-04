@@ -518,10 +518,7 @@
     <string name="find_hub_google">"Find Hub ‏(Google)"</string>
     <string name="google_network_tag">"علامة شبكة Google"</string>
     <string name="google_find_hub_tag">"علامة Google Find Hub"</string>
-    <string name="following_you">"يتبعك"</string>
-    <string name="watch_2">"للمراقبة"</string>
     <string name="nearby">"قريب"</string>
-    <string name="with_its_owner">"مع مالكه"</string>
     <string name="connected_to_the_owner_s_phone">"متصل بهاتف المالك"</string>
     <string name="disconnected_from_the_owner_for_less">"منفصل عن المالك منذ أقل من 15 دقيقة"</string>
     <string name="disconnected_from_the_owner_for_15">"منفصل عن المالك منذ 15 دقيقة أو أكثر"</string>
@@ -777,7 +774,6 @@
     <string name="ble_device">"جهاز BLE"</string>
     <string name="paired_device">"جهاز مقترن"</string>
     <string name="hot_cold">"ساخن/بارد"</string>
-    <string name="unknown_trackers">"متتبّعات مجهولة"</string>
     <string name="tracker_2">"متتبّع"</string>
     <string name="beacons">"المنارات"</string>
     <string name="earbuds_battery">"بطارية السماعات"</string>
@@ -932,7 +928,6 @@
     <string name="devices">"الأجهزة"</string>
     <string name="find_a_device">"العثور على جهاز"</string>
     <string name="airpods_and_beats_left_right_case">"AirPods وBeats: يسار، يمين، علبة"</string>
-    <string name="airtag_smarttag_tile_following_you">"AirTag وSmartTag وTile التي تتبعك"</string>
     <string name="nr_and_lte_cells_seen_by">"خلايا NR وLTE التي يراها المودم"</string>
     <string name="cell_changes_on_the_move_csv">"تغييرات الخلايا أثناء التنقل، تصدير CSV"</string>
     <string name="gnss_network_and_fused">"GNSS، الشبكة والمدمج"</string>
@@ -1138,30 +1133,19 @@
     <string name="manufacturer_3">"، الشركة المصنّعة «%1$s»"</string>
     <string name="services">"، %1$s خدمات"</string>
     <string name="airtag_service_present">"، خدمة AirTag موجودة"</string>
-    <string name="to_watch_scanning_since_travelled">"%1$s %2$s · للمراقبة %3$s · الفحص منذ %4$s، قُطعت %5$s"</string>
-    <string name="screen_kept_on">"الشاشة تبقى مضاءة"</string>
     <string name="no_tracker_nearby">"لا متتبّع قريب"</string>
-    <string name="the_tool_listens_for_airtags_smarttags">"تستمع الأداة إلى AirTag وSmartTag وTile وعلامات شبكتي «تحديد الموقع» لدى Apple وGoogle. أبقها مفتوحة أثناء تنقلك: "</string>
-    <string name="a_tracker_that_stays_with_you">"يُبلَّغ عن أي متتبّع يبقى معك أكثر من 10 دقائق لمسافة تتجاوز 300 م."</string>
     <string name="no_device_of_this_kind_yet">"لا جهاز من هذا النوع بعد."</string>
     <string name="an_airtag_a_google_tag_or">"تُعلن AirTag أو علامة Google أو Galaxy SmartTag البعيدة عن مالكها ذلك في إطاراتها: هذه هي حالة «منفصل» المعروضة هنا. "</string>
-    <string name="a_separated_tag_that_stays_with">"العلامة المنفصلة التي تبقى معك عبر الزمن والمسافة مشبوهة. لا تذكر Tile ما إذا كانت منفصلة. "</string>
     <string name="make_it_ring_uses_the_public">"يستخدم «جعله يرن» بروتوكولي DULT ‏(IETF) وApple «تحديد الموقع» العامين؛ لا ترن العلامة لغريب إلا إذا كانت منفصلة عن مالكها. "</string>
     <string name="android_also_offers_in_settings_safety">"يوفر Android أيضًا، في الإعدادات ‹ الأمان والطوارئ، تنبيهات المتتبّعات المجهولة التي تعمل في الخلفية."</string>
-    <string name="seen_at">" · شوهد عند %1$s"</string>
     <string name="tracker_not_found">"لم يُعثر على المتتبّع"</string>
-    <string name="it_has_not_been_heard_since">"لم يُسمع منذ إعادة تعيين الفحص."</string>
     <string name="separated_from_its_owner">"منفصل عن مالكه"</string>
     <string name="owner_nearby">"المالك قريب"</string>
     <string name="state_not_advertised">"الحالة غير معلنة"</string>
-    <string name="with_you">"معك"</string>
     <string name="successive_addresses">" · %1$s عناوين متتالية"</string>
-    <string name="heard_s_ago">" · سُمع قبل %1$s ث"</string>
     <string name="ringing_requested_through_the">"طُلب الرنين عبر %1$s."</string>
     <string name="find_my_status_byte">"بايت حالة «تحديد الموقع»: "</string>
     <string name="not_connected_to_the_tag_yet">"لم يتم الاتصال بالعلامة بعد."</string>
-    <string name="one_reading_every_15_s_while">"قراءة واحدة كل 15 ث ما دامت العلامة مسموعة."</string>
-    <string name="the_curve_appears_from_the_second">"يظهر المنحنى من القراءة الثانية (واحدة كل 15 ث)."</string>
     <string name="carrier">"المشغّل"</string>
     <string name="data_calls">"بيانات + مكالمات"</string>
     <string name="data">"بيانات"</string>
@@ -1979,14 +1963,6 @@
         <item quantity="many">"مشتركًا"</item>
         <item quantity="other">"مشترك"</item>
     </plurals>
-    <plurals name="p_trackers_are_following_you">
-        <item quantity="zero">"متتبّع يتبعك"</item>
-        <item quantity="one">"متتبّع يتبعك"</item>
-        <item quantity="two">"متتبّعان يتبعانك"</item>
-        <item quantity="few">"متتبّعات تتبعك"</item>
-        <item quantity="many">"متتبّعًا يتبعك"</item>
-        <item quantity="other">"متتبّع يتبعك"</item>
-    </plurals>
     <plurals name="p_trackers_detected">
         <item quantity="zero">"متتبّع مكتشف"</item>
         <item quantity="one">"متتبّع مكتشف"</item>
@@ -1994,22 +1970,6 @@
         <item quantity="few">"متتبّعات مكتشفة"</item>
         <item quantity="many">"متتبّعًا مكتشفًا"</item>
         <item quantity="other">"متتبّع مكتشف"</item>
-    </plurals>
-    <plurals name="p_places">
-        <item quantity="zero">"مكان"</item>
-        <item quantity="one">"مكان"</item>
-        <item quantity="two">"مكانان"</item>
-        <item quantity="few">"أماكن"</item>
-        <item quantity="many">"مكانًا"</item>
-        <item quantity="other">"مكان"</item>
-    </plurals>
-    <plurals name="p_readings">
-        <item quantity="zero">"قراءة"</item>
-        <item quantity="one">"قراءة"</item>
-        <item quantity="two">"قراءتان"</item>
-        <item quantity="few">"قراءات"</item>
-        <item quantity="many">"قراءة"</item>
-        <item quantity="other">"قراءة"</item>
     </plurals>
     <plurals name="p_cell_changes">
         <item quantity="zero">"تغيير خلية"</item>
@@ -2259,13 +2219,6 @@
         <item quantity="many">"%1$d حقبة"</item>
         <item quantity="other">"%1$d حقبة"</item>
     </plurals>
-    <string name="tracker_guard">"الحماية في الخلفية"</string>
-    <string name="tracker_guard_on">"تراقب والتطبيق مغلق: تنبيه إذا كان متعقّب يلاحقك"</string>
-    <string name="tracker_guard_off">"متوقفة: فقط عندما تكون هذه الشاشة مفتوحة"</string>
-    <string name="tracker_guard_running">"الحماية من المتعقّبات نشطة"</string>
-    <string name="tracker_alerts">"تنبيهات المتعقّبات"</string>
-    <string name="tracker_following_title">"قد يكون متعقّب يلاحقك"</string>
-    <string name="tracker_following_text">"%1$s، معك منذ %2$d دقيقة"</string>
     <string name="fake_cell_detector">"كاشف المحطات المزيفة"</string>
     <string name="fake_cell_subtitle">"ملتقطات IMSI: فرض الجيل الثاني وخلايا غريبة"</string>
     <string name="fake_cell_watch_running">"مراقبة المحطات نشطة"</string>
@@ -3014,42 +2967,6 @@
     <string name="gain">"الكسب"</string>
     <string name="listen_tap_hint">"المس الطيف أو اسحب عليه للضبط. النافذة بعرض 2 ميغاهرتز."</string>
     <string name="listen_how_it_works">"يُعرض أعلاه 2 ميغاهرتز حول التردد. تُزال تعديلات القناة المختارة في الهاتف وتُشغَّل: WFM لراديو FM، وNFM لأجهزة اللاسلكي والبحرية، وAM للطيران والموجات القصيرة، وUSB وLSB لهواة الراديو. التنقل داخل النافذة لا يعيد ضبط المستقبل. لا تستمع إلا إلى ما يسمح به قانون بلدك: المحادثات الخاصة مراسلات، وبعض الخدمات لا يجوز التنصت عليها أو إفشاؤها. تبدو إشارات النطاق الجانبي طبيعية عند الطبقة الصحيحة: اضبط بخطوات 500 هرتز."</string>
-    <string name="blespam_title">"كاشف إغراق BLE"</string>
-    <string name="blespam_subtitle">"سيول النوافذ المنبثقة وأجهزة Flipper Zero القريبة"</string>
-    <string name="blespam_under_attack">"إغراق BLE حولك"</string>
-    <string name="blespam_quiet">"لا يوجد إغراق"</string>
-    <string name="blespam_quiet_body">"لا شيء يغرق الهواتف والحواسيب حولك بنوافذ Bluetooth المنبثقة."</string>
-    <string name="blespam_spam_now">"إغراق جارٍ"</string>
-    <string name="blespam_flipper_nearby">"Flipper Zero: %1$d"</string>
-    <string name="blespam_flippers">"أجهزة Flipper Zero في النطاق"</string>
-    <string name="blespam_flipper_white">"هيكل أبيض"</string>
-    <string name="blespam_flipper_black">"هيكل أسود"</string>
-    <string name="blespam_flipper_transparent">"هيكل شفاف"</string>
-    <string name="blespam_flipper_by_name">"بالاسم"</string>
-    <string name="blespam_now">"الإعلانات المنبثقة الآن"</string>
-    <string name="blespam_none">"لا توجد إعلانات منبثقة"</string>
-    <string name="blespam_none_body">"تظهر هنا نوافذ الإقران (AirPods وFast Pair وSwift Pair وGalaxy) المسموعة في آخر 10 ثوانٍ."</string>
-    <string name="blespam_history">"السجل"</string>
-    <string name="blespam_kind_line">"الهدف %1$s · عناوين جديدة خلال 10 ث: %2$d من %3$d"</string>
-    <string name="blespam_probably_real">"على الأرجح جهاز حقيقي"</string>
-    <string name="blespam_ongoing">"جارٍ"</string>
-    <string name="blespam_how_it_works">"يكتشف سيول نوافذ الإقران (AirPods وFast Pair وSwift Pair وGalaxy) التي يرسلها Flipper Zero أو تطبيق، ويميزها عن الملحقات الحقيقية، ويُظهر أجهزة Flipper Zero في النطاق. يستمع فقط.
-
-السيل تدفق من إطارات إقران مزيفة تُظهر نافذة منبثقة على كل هاتف قريب (نافذة «AirPods جديدة» على iPhone، وFast Pair على Android، وSwift Pair على Windows، وإعداد Galaxy على Samsung)، كل مرة من عنوان جديد؛ وأحدها كان يُسقط iOS 17. يستطيع ذلك Flipper Zero أو ESP32 أو تطبيق هاتف. إطار منبثق وحده ليس هجومًا: فسماعات AirPods الحقيقية ترسله أيضًا. يصبح هجومًا عندما تحمل 6 عناوين جديدة النوع نفسه خلال 10 ثوانٍ (3 لنوافذ إجراءات iPhone)، أو عندما يمر عنوان واحد على عدة إطارات، أو عندما تصل 4 عناوين جديدة بقوة الإشارة نفسها (راديو واحد خلفها)، أو عند سماع الإطار الذي كان يُسقط iOS 17. يُعرف Flipper Zero بخدمة لون الهيكل أو اسمه أو كتلة عناوينه، لكنه يغيّر عنوانه أثناء الإغراق فلا يعود يُعرف. البصمات: Bluetooth-LE-Spam (Simon Dankelmann) وWall of Flippers (K3YOMI)؛ أفكار الكشف من Melvin Olivet. لإيقاف النوافذ على هاتف: أوقف Bluetooth مؤقتًا أو ابتعد عن المصدر (أقوى إشارة هي الأقرب)."</string>
-    <string name="blespam_flipper_by_address">"بالعنوان"</string>
-    <string name="blespam_reason_crafted">"إطار لا يرسله أي منتج"</string>
-    <string name="blespam_reason_flood">"سيل من العناوين الجديدة"</string>
-    <string name="blespam_reason_cycling">"عنوان واحد يمر على قائمة"</string>
-    <string name="blespam_reason_one_radio">"راديو واحد خلف عدة عناوين"</string>
-    <string name="blespam_guard">"وضع الخلفية"</string>
-    <string name="blespam_guard_on">"يراقب والتطبيق مغلق: تنبيه عند الإغراق أو وجود Flipper Zero"</string>
-    <string name="blespam_guard_off">"متوقف: يراقب فقط ما دامت هذه الصفحة مفتوحة"</string>
-    <string name="blespam_guard_running">"كاشف إغراق BLE يعمل"</string>
-    <string name="blespam_alerts">"تنبيهات إغراق BLE"</string>
-    <string name="blespam_alert_title">"إغراق BLE قريب"</string>
-    <string name="blespam_alert_text">"نوافذ %1$s تغرق %2$s حولك"</string>
-    <string name="blespam_flipper_alert_title">"Flipper Zero قريب"</string>
-    <string name="blespam_flipper_alert_text">"%1$s · %2$d ديسيبل ميلي واط"</string>
     <string name="sdr_gain_of">"كسب %1$s"</string>
     <string name="sdr_bias_tee">"تغذية الهوائي (bias tee)"</string>
     <string name="sdr_bias_tee_chip">"Bias tee مفعّل"</string>
@@ -3549,21 +3466,6 @@
     <string name="sensors_none_body">"ترسل المستشعرات قراءاتها كل بضع ثوانٍ. قرّب الهاتف لمسافة بضعة أمتار."</string>
     <string name="sensors_subtitle">"موازين حرارة ومستشعرات طقس تبث قراءاتها، تُقرأ دون اتصال."</string>
     <string name="sensors_title">"مستشعرات BLE"</string>
-    <string name="skimmer_entry">"وحدات بلوتوث مخبأة في مضخات الوقود وأجهزة الصراف"</string>
-    <string name="skimmer_high_chip">"وحدة سرقة بطاقات محتملة بالقرب منك"</string>
-    <string name="skimmer_info">"ترسل أجهزة سرقة البطاقات البيانات المسروقة عبر وحدات بلوتوث تسلسلية رخيصة (HC-05 وHC-06 وRN-42…) تحتفظ باسم المصنع. توجد هذه الوحدات أيضًا في معدات الهواة والصناعة: ما يجب أن يقلقك هو وحدة قرب مضخة أو جهاز صراف. إن شككت، ادفع في مكان آخر وأبلغ الموظفين."</string>
-    <string name="skimmer_no_name">"بلا اسم"</string>
-    <string name="skimmer_none">"لا وحدة مشبوهة"</string>
-    <string name="skimmer_none_body">"لا توجد وحدة بلوتوث تسلسلية قريبة. قف قرب المضخة أو جهاز الصراف 30 ثانية."</string>
-    <string name="skimmer_reason_ble">"وحدة BLE تسلسلية"</string>
-    <string name="skimmer_reason_class">"بلا نوع جهاز"</string>
-    <string name="skimmer_reason_maker">"عنوان مصنّع وحدات"</string>
-    <string name="skimmer_reason_name">"اسم وحدة تسلسلية"</string>
-    <string name="skimmer_risk_high">"مرتفع"</string>
-    <string name="skimmer_risk_low">"منخفض"</string>
-    <string name="skimmer_risk_medium">"متوسط"</string>
-    <string name="skimmer_searching">"البحث عن أجهزة Classic وBLE"</string>
-    <string name="skimmer_title">"كاشف أجهزة سرقة البطاقات"</string>
     <string name="transport_anonymous">"مجهولة الهوية"</string>
     <string name="transport_book">"دفتر تذاكر"</string>
     <string name="transport_bus">"حافلة"</string>
@@ -3663,14 +3565,6 @@
         <item quantity="many">"مستشعرًا"</item>
         <item quantity="other">"مستشعر"</item>
     </plurals>
-    <plurals name="p_skimmer_suspects">
-        <item quantity="zero">"مشبوه"</item>
-        <item quantity="one">"مشبوه"</item>
-        <item quantity="two">"مشبوهان"</item>
-        <item quantity="few">"مشبوهة"</item>
-        <item quantity="many">"مشبوهًا"</item>
-        <item quantity="other">"مشبوه"</item>
-    </plurals>
     <plurals name="p_transport_trips">
         <item quantity="zero">"تبقّى %1$d رحلة"</item>
         <item quantity="one">"تبقّت %1$d رحلة"</item>
@@ -3725,22 +3619,6 @@
     <string name="label_flags">"العلامات"</string>
     <string name="label_observations">"الأرصاد"</string>
     <string name="internet">"الإنترنت"</string>
-    <plurals name="p_trackers_around">
-        <item quantity="zero">"أجهزة تتبّع حولك: %1$d"</item>
-        <item quantity="one">"أجهزة تتبّع حولك: %1$d"</item>
-        <item quantity="two">"أجهزة تتبّع حولك: %1$d"</item>
-        <item quantity="few">"أجهزة تتبّع حولك: %1$d"</item>
-        <item quantity="many">"أجهزة تتبّع حولك: %1$d"</item>
-        <item quantity="other">"أجهزة تتبّع حولك: %1$d"</item>
-    </plurals>
-    <plurals name="p_trackers_following">
-        <item quantity="zero">"تلاحقك: %1$d"</item>
-        <item quantity="one">"تلاحقك: %1$d"</item>
-        <item quantity="two">"تلاحقك: %1$d"</item>
-        <item quantity="few">"تلاحقك: %1$d"</item>
-        <item quantity="many">"تلاحقك: %1$d"</item>
-        <item quantity="other">"تلاحقك: %1$d"</item>
-    </plurals>
     <plurals name="p_fake_cell_signs">
         <item quantity="zero">"علامات مرصودة: %1$d"</item>
         <item quantity="one">"علامات مرصودة: %1$d"</item>
@@ -4077,14 +3955,6 @@
         <item quantity="many">"أجهزة بلوتوث: %1$d"</item>
         <item quantity="other">"أجهزة بلوتوث: %1$d"</item>
     </plurals>
-    <plurals name="p_blespam_peak">
-        <item quantity="zero">"أقصى عدد للعناوين / 10 ث: %1$d"</item>
-        <item quantity="one">"أقصى عدد للعناوين / 10 ث: %1$d"</item>
-        <item quantity="two">"أقصى عدد للعناوين / 10 ث: %1$d"</item>
-        <item quantity="few">"أقصى عدد للعناوين / 10 ث: %1$d"</item>
-        <item quantity="many">"أقصى عدد للعناوين / 10 ث: %1$d"</item>
-        <item quantity="other">"أقصى عدد للعناوين / 10 ث: %1$d"</item>
-    </plurals>
     <plurals name="p_glasses_nearby">
         <item quantity="zero">"نظارات بكاميرا قريبة: %1$d"</item>
         <item quantity="one">"نظارات بكاميرا قريبة: %1$d"</item>
@@ -4189,14 +4059,6 @@
         <item quantity="many">"اكتب جزءًا من اسم الأداة أو وظيفتها أو الراديو. عدد الأدوات: %1$d."</item>
         <item quantity="other">"اكتب جزءًا من اسم الأداة أو وظيفتها أو الراديو. عدد الأدوات: %1$d."</item>
     </plurals>
-    <plurals name="p_skimmer_checked">
-        <item quantity="zero">"أجهزة بلوتوث تم فحصها حولك: %1$d"</item>
-        <item quantity="one">"أجهزة بلوتوث تم فحصها حولك: %1$d"</item>
-        <item quantity="two">"أجهزة بلوتوث تم فحصها حولك: %1$d"</item>
-        <item quantity="few">"أجهزة بلوتوث تم فحصها حولك: %1$d"</item>
-        <item quantity="many">"أجهزة بلوتوث تم فحصها حولك: %1$d"</item>
-        <item quantity="other">"أجهزة بلوتوث تم فحصها حولك: %1$d"</item>
-    </plurals>
     <plurals name="p_lan_target_count">
         <item quantity="zero">"عدد العناوين المراد فحصها: %1$d"</item>
         <item quantity="one">"عدد العناوين المراد فحصها: %1$d"</item>
@@ -4229,6 +4091,14 @@
         <item quantity="many">"%1$d شبكة أخرى"</item>
         <item quantity="other">"%1$d شبكة أخرى"</item>
     </plurals>
+    <string name="trackers_title">"أجهزة التتبع القريبة"</string>
+    <string name="trackers_entry">"AirTag وSmartTag وTile وعلامات Google من حولك، مباشرة"</string>
+    <string name="trackers_empty_body">"تعرض الأداة أجهزة AirTag وSmartTag وTile وعلامات «العثور على جهازي» من Google المسموعة الآن، مع مدى قربها. المس واحدة لجعلها ترن أو للعثور عليها."</string>
+    <string name="tracker_gone_body">"لم تُسمع منذ مدة: ابتعدت أو أخذت عنوانًا جديدًا."</string>
+    <string name="tracker_heard_now">"الآن"</string>
+    <string name="tracker_last_heard">"آخر إشارة"</string>
+    <string name="tracker_signal_note">"آخر دقيقتين، قراءة كل ثانية: ترتفع الإشارة كلما اقتربت."</string>
+    <string name="tracker_signal_wait">"يظهر المنحنى بعد بضع ثوانٍ."</string>
     <string name="wa_title">"تدقيق شبكة Wi-Fi"</string>
     <string name="wa_entry">"التشفير، نقاط الوصول المزيفة، الوسيط، الراوتر"</string>
     <string name="wa_running">"جارٍ فحص التشفير ونقاط الوصول القريبة والمسار وDNS وHTTPS والراوتر…"</string>
@@ -4296,7 +4166,7 @@
     <string name="da_entry">"المنافذ المفتوحة والخدمات والثغرات المعروفة"</string>
     <string name="da_device">"الجهاز المدقَّق"</string>
     <string name="da_intro_title">"دقّق أجهزة شبكتك"</string>
-    <string name="da_intro_body">"يجد التطبيق الأجهزة على %1$s، ويفحص كل المنافذ الـ 65535 في كل منها، ويتعرّف على البرامج خلف المنافذ المفتوحة ويبحث عن ثغراتها المعروفة. ويجرّب تسجيل الدخول المجهول على FTP وRedis وMQTT وMemcached وSNMP كما يفعل المتسلل، دون تغيير أي شيء. لا تدقّق إلا شبكة تملكها أو مسموحًا لك باختبارها."</string>
+    <string name="da_intro_body">"يجد التطبيق الأجهزة على %1$s، ويفحص نحو 120 منفذًا في كل منها، ويتعرّف على البرامج خلف المنافذ المفتوحة ويبحث عن ثغراتها المعروفة. ويجرّب تسجيل الدخول المجهول على FTP وRedis وMQTT وMemcached وSNMP كما يفعل المتسلل، دون تغيير أي شيء. لا تدقّق إلا شبكة تملكها أو مسموحًا لك باختبارها."</string>
     <string name="da_start">"بدء التدقيق"</string>
     <string name="da_restart">"إعادة التدقيق"</string>
     <string name="da_phase_discover">"البحث عن الأجهزة"</string>
@@ -4558,4 +4428,12 @@
     <string name="vpn_dns_ok_title">"لا تسرّب DNS"</string>
     <string name="vpn_dns_ok_detail">"يجيب على DNS %1$s."</string>
     <string name="vpn_note">"يسأل الاختبار Cloudflare عن العنوان والبلد اللذين يراهما، وAkamai عن خادم DNS الذي يستعلم منه، وخوادم whois عمن يدير هذه العناوين. لا يُرسل شيء آخر ولا يُحفظ شيء."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="zero">"منفصلة: %1$d"</item>
+        <item quantity="one">"منفصلة: %1$d"</item>
+        <item quantity="two">"منفصلة: %1$d"</item>
+        <item quantity="few">"منفصلة: %1$d"</item>
+        <item quantity="many">"منفصلة: %1$d"</item>
+        <item quantity="other">"منفصلة: %1$d"</item>
+    </plurals>
 </resources>

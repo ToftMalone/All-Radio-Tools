@@ -39,7 +39,6 @@ class ToolsHub(private val app: AntApplication, private val scope: CoroutineScop
     val whois by lazy { com.allnetworktools.ui.pages.wifi.WhoisController(scope) }
     val bleFilter = com.allnetworktools.ui.pages.bt.BleFilterState()
     val gatt by lazy { GattController(app, scope, app.bluetooth.identities) }
-    val skimmers by lazy { com.allnetworktools.ui.pages.bt.SkimmerController(app) }
     val bleIdentify by lazy { com.allnetworktools.ui.pages.bt.BleIdentifyController(scope, app.bluetooth) }
     val tracker by lazy { TrackerController(app, scope) }
     val positionCompare = com.allnetworktools.ui.pages.gnss.PositionCompareController()
@@ -52,9 +51,7 @@ class ToolsHub(private val app: AntApplication, private val scope: CoroutineScop
     val wifiAudit by lazy { com.allnetworktools.ui.pages.wifi.WifiAuditController(probes, links, scope) }
     val vpnLeak by lazy { com.allnetworktools.ui.pages.wifi.VpnLeakController(app, scope) }
     val deviceAudit by lazy { com.allnetworktools.ui.pages.wifi.DeviceAuditController(scope, lanScanner) }
-    // Shared with the background guard, which keeps feeding it with the app closed.
-    val bleSpam get() = com.allnetworktools.data.BleSpamGuard.watch
-    val unknownTrackers get() = com.allnetworktools.data.TrackerGuard.controller(app)
+    val unknownTrackers by lazy { com.allnetworktools.ui.pages.bt.UnknownTrackersController(app, scope) }
     // One HackRF, one tool at a time: starting one stops the other.
     val spectrum: com.allnetworktools.ui.pages.sdr.SpectrumController by lazy {
         com.allnetworktools.ui.pages.sdr.SpectrumController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Spectrum"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop() }

@@ -520,10 +520,7 @@
     <string name="find_hub_google">"Encontre Meu Dispositivo (Google)"</string>
     <string name="google_network_tag">"Etiqueta da rede Google"</string>
     <string name="google_find_hub_tag">"Etiqueta Encontre Meu Dispositivo do Google"</string>
-    <string name="following_you">"Seguindo você"</string>
-    <string name="watch_2">"Observar"</string>
     <string name="nearby">"Por perto"</string>
-    <string name="with_its_owner">"Com o dono"</string>
     <string name="connected_to_the_owner_s_phone">"Conectado ao telefone do dono"</string>
     <string name="disconnected_from_the_owner_for_less">"Desconectado do dono há menos de 15 min"</string>
     <string name="disconnected_from_the_owner_for_15">"Desconectado do dono há 15 min ou mais"</string>
@@ -779,7 +776,6 @@
     <string name="ble_device">"Dispositivo BLE"</string>
     <string name="paired_device">"Dispositivo pareado"</string>
     <string name="hot_cold">"Quente/Frio"</string>
-    <string name="unknown_trackers">"Rastreadores desconhecidos"</string>
     <string name="tracker_2">"Rastreador"</string>
     <string name="beacons">"Beacons"</string>
     <string name="earbuds_battery">"Bateria dos fones"</string>
@@ -934,7 +930,6 @@
     <string name="devices">"Dispositivos"</string>
     <string name="find_a_device">"Encontrar um dispositivo"</string>
     <string name="airpods_and_beats_left_right_case">"AirPods e Beats: esquerdo, direito, estojo"</string>
-    <string name="airtag_smarttag_tile_following_you">"AirTag, SmartTag, Tile seguindo você"</string>
     <string name="nr_and_lte_cells_seen_by">"Células NR e LTE vistas pelo modem"</string>
     <string name="cell_changes_on_the_move_csv">"Trocas de célula em movimento, exportação CSV"</string>
     <string name="gnss_network_and_fused">"GNSS, rede e combinada"</string>
@@ -1140,30 +1135,19 @@
     <string name="manufacturer_3">", fabricante “%1$s”"</string>
     <string name="services">", %1$s serviços"</string>
     <string name="airtag_service_present">", serviço AirTag presente"</string>
-    <string name="to_watch_scanning_since_travelled">"%1$s %2$s · %3$s a observar · varrendo desde %4$s, %5$s percorridos"</string>
-    <string name="screen_kept_on">"Tela sempre ligada"</string>
     <string name="no_tracker_nearby">"Nenhum rastreador por perto"</string>
-    <string name="the_tool_listens_for_airtags_smarttags">"A ferramenta escuta AirTags, SmartTags, Tiles e etiquetas das redes Buscar da Apple e do Google. Deixe-a aberta enquanto se desloca: "</string>
-    <string name="a_tracker_that_stays_with_you">"um rastreador que fica com você por mais de 10 minutos ao longo de mais de 300 m é sinalizado."</string>
     <string name="no_device_of_this_kind_yet">"Nenhum dispositivo deste tipo ainda."</string>
     <string name="an_airtag_a_google_tag_or">"Um AirTag, uma etiqueta do Google ou um Galaxy SmartTag longe do dono informa isso em seus quadros: é o estado “separado” mostrado aqui. "</string>
-    <string name="a_separated_tag_that_stays_with">"Uma etiqueta separada que fica com você ao longo do tempo e da distância é suspeita. A Tile não informa se está separada. "</string>
     <string name="make_it_ring_uses_the_public">"“Fazer tocar” usa os protocolos públicos DULT (IETF) e Buscar da Apple; uma etiqueta só toca para um estranho se estiver separada do dono. "</string>
     <string name="android_also_offers_in_settings_safety">"O Android também oferece, em Configurações › Segurança e emergência, alertas de rastreadores desconhecidos que funcionam em segundo plano."</string>
-    <string name="seen_at">" · visto às %1$s"</string>
     <string name="tracker_not_found">"Rastreador não encontrado"</string>
-    <string name="it_has_not_been_heard_since">"Ele não foi mais ouvido desde que a varredura foi reiniciada."</string>
     <string name="separated_from_its_owner">"Separado do dono"</string>
     <string name="owner_nearby">"Dono por perto"</string>
     <string name="state_not_advertised">"Estado não anunciado"</string>
-    <string name="with_you">"com você"</string>
     <string name="successive_addresses">" · %1$s endereços sucessivos"</string>
-    <string name="heard_s_ago">" · ouvido há %1$s s"</string>
     <string name="ringing_requested_through_the">"Toque solicitado pelo %1$s."</string>
     <string name="find_my_status_byte">"Byte de estado do Buscar: "</string>
     <string name="not_connected_to_the_tag_yet">"Ainda não conectado à etiqueta."</string>
-    <string name="one_reading_every_15_s_while">"Uma leitura a cada 15 s enquanto a etiqueta é ouvida."</string>
-    <string name="the_curve_appears_from_the_second">"A curva aparece a partir da segunda leitura (uma a cada 15 s)."</string>
     <string name="carrier">"Operadora"</string>
     <string name="data_calls">"Dados + chamadas"</string>
     <string name="data">"Dados"</string>
@@ -1934,25 +1918,10 @@
         <item quantity="other">"inscritas"</item>
         <item quantity="many">"inscritas"</item>
     </plurals>
-    <plurals name="p_trackers_are_following_you">
-        <item quantity="one">"rastreador está seguindo você"</item>
-        <item quantity="other">"rastreadores estão seguindo você"</item>
-        <item quantity="many">"rastreadores estão seguindo você"</item>
-    </plurals>
     <plurals name="p_trackers_detected">
         <item quantity="one">"rastreador detectado"</item>
         <item quantity="other">"rastreadores detectados"</item>
         <item quantity="many">"rastreadores detectados"</item>
-    </plurals>
-    <plurals name="p_places">
-        <item quantity="one">"local"</item>
-        <item quantity="other">"locais"</item>
-        <item quantity="many">"locais"</item>
-    </plurals>
-    <plurals name="p_readings">
-        <item quantity="one">"leitura"</item>
-        <item quantity="other">"leituras"</item>
-        <item quantity="many">"leituras"</item>
     </plurals>
     <plurals name="p_cell_changes">
         <item quantity="one">"troca de célula"</item>
@@ -2109,13 +2078,6 @@
         <item quantity="other">"%1$d épocas"</item>
         <item quantity="many">"%1$d épocas"</item>
     </plurals>
-    <string name="tracker_guard">"Guarda em segundo plano"</string>
-    <string name="tracker_guard_on">"Vigia com a app fechada: avisa se um rastreador o seguir"</string>
-    <string name="tracker_guard_off">"Desligada: só com este ecrã aberto"</string>
-    <string name="tracker_guard_running">"Guarda anti-rastreador ativa"</string>
-    <string name="tracker_alerts">"Alertas de rastreadores"</string>
-    <string name="tracker_following_title">"Talvez um rastreador o esteja a seguir"</string>
-    <string name="tracker_following_text">"%1$s, consigo há %2$d min"</string>
     <string name="fake_cell_detector">"Detetor de antenas falsas"</string>
     <string name="fake_cell_subtitle">"IMSI catchers: 2G forçado, células estranhas"</string>
     <string name="fake_cell_watch_running">"Vigilância de antenas ativa"</string>
@@ -2816,42 +2778,6 @@
     <string name="gain">"Ganho"</string>
     <string name="listen_tap_hint">"Toque ou arraste no espectro para sintonizar. A janela tem 2 MHz de largura."</string>
     <string name="listen_how_it_works">"Os 2 MHz em torno da frequência aparecem acima. O canal escolhido é demodulado no celular e tocado: WFM para rádio FM, NFM para walkie-talkies e rádio marítimo, AM para aviação e ondas curtas, USB e LSB para radioamadores. Mover-se dentro da janela não ressintoniza o rádio. Ouça só o que a lei do seu país permite: conversas privadas são correspondência, e alguns serviços não podem ser ouvidos nem divulgados. Sinais de banda lateral soam naturais quando o tom está certo: sintonize em passos de 500 Hz."</string>
-    <string name="blespam_title">"Detector de spam BLE"</string>
-    <string name="blespam_subtitle">"Enxurradas de pop-ups e Flipper Zero por perto"</string>
-    <string name="blespam_under_attack">"Spam BLE ao seu redor"</string>
-    <string name="blespam_quiet">"Sem spam"</string>
-    <string name="blespam_quiet_body">"Nada está inundando os pop-ups Bluetooth dos celulares e computadores ao seu redor."</string>
-    <string name="blespam_spam_now">"Spam em andamento"</string>
-    <string name="blespam_flipper_nearby">"Flipper Zero: %1$d"</string>
-    <string name="blespam_flippers">"Flipper Zero ao alcance"</string>
-    <string name="blespam_flipper_white">"carcaça branca"</string>
-    <string name="blespam_flipper_black">"carcaça preta"</string>
-    <string name="blespam_flipper_transparent">"carcaça transparente"</string>
-    <string name="blespam_flipper_by_name">"pelo nome"</string>
-    <string name="blespam_now">"Anúncios de pop-up agora"</string>
-    <string name="blespam_none">"Nenhum anúncio de pop-up"</string>
-    <string name="blespam_none_body">"Os pop-ups de pareamento (AirPods, Fast Pair, Swift Pair, Galaxy) ouvidos nos últimos 10 segundos aparecem aqui."</string>
-    <string name="blespam_history">"Histórico"</string>
-    <string name="blespam_kind_line">"Alvo %1$s · endereços novos em 10 s: %2$d de %3$d"</string>
-    <string name="blespam_probably_real">"provavelmente um dispositivo real"</string>
-    <string name="blespam_ongoing">"em andamento"</string>
-    <string name="blespam_how_it_works">"Detecta enxurradas de pop-ups de pareamento (AirPods, Fast Pair, Swift Pair, Galaxy) enviadas por um Flipper Zero ou um app, distingue-as de acessórios reais e lista os Flipper Zero ao alcance. Só escuta.
-
-Uma enxurrada é um fluxo de quadros de pareamento falsos que faz aparecer um pop-up em todo celular por perto (a janela “novos AirPods” no iPhone, Fast Pair no Android, Swift Pair no Windows, a configuração Galaxy na Samsung), cada vez de um endereço novo; um deles chegou a travar o iOS 17. Um Flipper Zero, um ESP32 ou um app de celular conseguem fazer isso. Ver um quadro de pop-up não é um ataque: AirPods de verdade enviam um. Vira ataque quando 6 endereços novos trazem o mesmo tipo em 10 segundos (3 para os pop-ups de ação do iPhone), quando um endereço passa por vários quadros, quando 4 endereços novos chegam com o mesmo nível de sinal (um só rádio por trás) ou quando se ouve o quadro que travava o iOS 17. Um Flipper Zero é reconhecido pelo serviço da cor da carcaça, pelo nome ou pelo bloco de endereços, mas enquanto faz spam ele troca de endereço e deixa de ser reconhecível. Assinaturas: Bluetooth-LE-Spam (Simon Dankelmann) e Wall of Flippers (K3YOMI); ideias de detecção de Melvin Olivet. Para parar os pop-ups no seu celular: desligue o Bluetooth por um tempo ou afaste-se da fonte (o sinal mais forte é o mais próximo)."</string>
-    <string name="blespam_flipper_by_address">"pelo endereço"</string>
-    <string name="blespam_reason_crafted">"quadro que nenhum produto envia"</string>
-    <string name="blespam_reason_flood">"enxurrada de endereços novos"</string>
-    <string name="blespam_reason_cycling">"um endereço percorrendo uma lista"</string>
-    <string name="blespam_reason_one_radio">"um só rádio por trás de vários endereços"</string>
-    <string name="blespam_guard">"Motor em segundo plano"</string>
-    <string name="blespam_guard_on">"Vigia com o app fechado: alerta de spam ou de um Flipper Zero"</string>
-    <string name="blespam_guard_off">"Desligado: vigia só enquanto esta página está aberta"</string>
-    <string name="blespam_guard_running">"Motor de spam BLE ativo"</string>
-    <string name="blespam_alerts">"Alertas de spam BLE"</string>
-    <string name="blespam_alert_title">"Spam BLE por perto"</string>
-    <string name="blespam_alert_text">"Pop-ups %1$s inundam os %2$s ao seu redor"</string>
-    <string name="blespam_flipper_alert_title">"Flipper Zero por perto"</string>
-    <string name="blespam_flipper_alert_text">"%1$s · %2$d dBm"</string>
     <string name="sdr_gain_of">"Ganho %1$s"</string>
     <string name="sdr_bias_tee">"Alimentação da antena (bias tee)"</string>
     <string name="sdr_bias_tee_chip">"Bias tee ligado"</string>
@@ -3327,21 +3253,6 @@ Uma enxurrada é um fluxo de quadros de pareamento falsos que faz aparecer um po
     <string name="sensors_none_body">"Os sensores enviam suas leituras a cada poucos segundos. Aproxime o telefone a poucos metros."</string>
     <string name="sensors_subtitle">"Termômetros e sensores meteorológicos que transmitem suas leituras, lidos sem conectar."</string>
     <string name="sensors_title">"Sensores BLE"</string>
-    <string name="skimmer_entry">"Módulos Bluetooth escondidos em bombas de combustível e caixas eletrônicos"</string>
-    <string name="skimmer_high_chip">"Provável módulo de skimmer por perto"</string>
-    <string name="skimmer_info">"Os skimmers de cartão enviam os dados roubados por módulos seriais Bluetooth baratos (HC-05, HC-06, RN-42…) que mantêm o nome de fábrica. Esses módulos também estão em equipamentos amadores e industriais: um perto de uma bomba ou de um caixa eletrônico é o que deve preocupar você. Na dúvida, pague em outro lugar e avise os funcionários."</string>
-    <string name="skimmer_no_name">"Sem nome"</string>
-    <string name="skimmer_none">"Nenhum módulo suspeito"</string>
-    <string name="skimmer_none_body">"Nenhum módulo serial Bluetooth por perto. Fique perto da bomba ou do caixa eletrônico por 30 segundos."</string>
-    <string name="skimmer_reason_ble">"módulo serial BLE"</string>
-    <string name="skimmer_reason_class">"sem tipo de dispositivo"</string>
-    <string name="skimmer_reason_maker">"endereço de um fabricante de módulos"</string>
-    <string name="skimmer_reason_name">"nome de módulo serial"</string>
-    <string name="skimmer_risk_high">"Alto"</string>
-    <string name="skimmer_risk_low">"Baixo"</string>
-    <string name="skimmer_risk_medium">"Médio"</string>
-    <string name="skimmer_searching">"Procurando dispositivos Classic e BLE"</string>
-    <string name="skimmer_title">"Detector de skimmers"</string>
     <string name="transport_anonymous">"Anônimo"</string>
     <string name="transport_book">"Carnê de passagens"</string>
     <string name="transport_bus">"Ônibus"</string>
@@ -3420,11 +3331,6 @@ Uma enxurrada é um fluxo de quadros de pareamento falsos que faz aparecer um po
         <item quantity="other">"sensores"</item>
         <item quantity="many">"sensores"</item>
     </plurals>
-    <plurals name="p_skimmer_suspects">
-        <item quantity="one">"suspeito"</item>
-        <item quantity="other">"suspeitos"</item>
-        <item quantity="many">"suspeitos"</item>
-    </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d viagem restante"</item>
         <item quantity="other">"%1$d viagens restantes"</item>
@@ -3470,16 +3376,6 @@ Uma enxurrada é um fluxo de quadros de pareamento falsos que faz aparecer um po
     <string name="label_flags">"Indicadores"</string>
     <string name="label_observations">"Observações"</string>
     <string name="internet">"Internet"</string>
-    <plurals name="p_trackers_around">
-        <item quantity="one">"%1$d rastreador perto"</item>
-        <item quantity="other">"%1$d rastreadores perto"</item>
-        <item quantity="many">"%1$d rastreadores perto"</item>
-    </plurals>
-    <plurals name="p_trackers_following">
-        <item quantity="one">"%1$d segue-o"</item>
-        <item quantity="other">"%1$d seguem-no"</item>
-        <item quantity="many">"%1$d seguem-no"</item>
-    </plurals>
     <plurals name="p_fake_cell_signs">
         <item quantity="one">"%1$d sinal detetado"</item>
         <item quantity="other">"%1$d sinais detetados"</item>
@@ -3690,11 +3586,6 @@ Uma enxurrada é um fluxo de quadros de pareamento falsos que faz aparecer um po
         <item quantity="other">"%1$d dispositivos Bluetooth"</item>
         <item quantity="many">"%1$d dispositivos Bluetooth"</item>
     </plurals>
-    <plurals name="p_blespam_peak">
-        <item quantity="one">"até %1$d endereço / 10 s"</item>
-        <item quantity="other">"até %1$d endereços / 10 s"</item>
-        <item quantity="many">"até %1$d endereços / 10 s"</item>
-    </plurals>
     <plurals name="p_glasses_nearby">
         <item quantity="one">"%1$d par de óculos com câmera por perto"</item>
         <item quantity="other">"%1$d pares de óculos com câmera por perto"</item>
@@ -3760,11 +3651,6 @@ Uma enxurrada é um fluxo de quadros de pareamento falsos que faz aparecer um po
         <item quantity="other">"Escreva parte do nome de uma ferramenta, o que faz ou o seu rádio: %1$d ferramentas."</item>
         <item quantity="many">"Escreva parte do nome de uma ferramenta, o que faz ou o seu rádio: %1$d ferramentas."</item>
     </plurals>
-    <plurals name="p_skimmer_checked">
-        <item quantity="one">"%1$d dispositivo Bluetooth verificado ao seu redor"</item>
-        <item quantity="other">"%1$d dispositivos Bluetooth verificados ao seu redor"</item>
-        <item quantity="many">"%1$d dispositivos Bluetooth verificados ao seu redor"</item>
-    </plurals>
     <plurals name="p_lan_target_count">
         <item quantity="one">"%1$d endereço a analisar"</item>
         <item quantity="other">"%1$d endereços a analisar"</item>
@@ -3785,6 +3671,14 @@ Uma enxurrada é um fluxo de quadros de pareamento falsos que faz aparecer um po
         <item quantity="other">"%1$d outras redes"</item>
         <item quantity="many">"%1$d outras redes"</item>
     </plurals>
+    <string name="trackers_title">"Rastreadores por perto"</string>
+    <string name="trackers_entry">"AirTag, SmartTag, Tile e tags do Google ao seu redor, ao vivo"</string>
+    <string name="trackers_empty_body">"A ferramenta lista os AirTag, SmartTag, Tile e tags do Encontre Meu Dispositivo do Google ouvidos agora, com a distância. Toque em um para fazê-lo tocar ou encontrá-lo."</string>
+    <string name="tracker_gone_body">"Não é ouvido há algum tempo: afastou-se ou pegou um novo endereço."</string>
+    <string name="tracker_heard_now">"agora"</string>
+    <string name="tracker_last_heard">"último sinal"</string>
+    <string name="tracker_signal_note">"Os últimos dois minutos, uma medida por segundo: o sinal sobe quando você se aproxima."</string>
+    <string name="tracker_signal_wait">"A curva aparece após alguns segundos."</string>
     <string name="wa_title">"Auditoria da rede Wi-Fi"</string>
     <string name="wa_entry">"Criptografia, pontos de acesso falsos, intermediário, roteador"</string>
     <string name="wa_running">"Verificando a criptografia, os pontos de acesso próximos, o caminho, o DNS, o HTTPS e o roteador…"</string>
@@ -3849,7 +3743,7 @@ Uma enxurrada é um fluxo de quadros de pareamento falsos que faz aparecer um po
     <string name="da_entry">"Portas abertas, serviços e vulnerabilidades conhecidas"</string>
     <string name="da_device">"Dispositivo auditado"</string>
     <string name="da_intro_title">"Auditar os dispositivos da sua rede"</string>
-    <string name="da_intro_body">"O app encontra os dispositivos de %1$s, verifica as 65.535 portas de cada um, reconhece o software por trás das abertas e procura suas vulnerabilidades conhecidas. Ele tenta logins anônimos em FTP, Redis, MQTT, Memcached e SNMP, como faria um invasor, sem alterar nada. Audite apenas uma rede que seja sua ou que você tenha permissão para testar."</string>
+    <string name="da_intro_body">"O app encontra os dispositivos de %1$s, verifica cerca de 120 portas em cada um, reconhece o software por trás das abertas e procura suas vulnerabilidades conhecidas. Ele tenta logins anônimos em FTP, Redis, MQTT, Memcached e SNMP, como faria um invasor, sem alterar nada. Audite apenas uma rede que seja sua ou que você tenha permissão para testar."</string>
     <string name="da_start">"Iniciar a auditoria"</string>
     <string name="da_restart">"Auditar de novo"</string>
     <string name="da_phase_discover">"Procurando dispositivos"</string>
@@ -4081,4 +3975,9 @@ Uma enxurrada é um fluxo de quadros de pareamento falsos que faz aparecer um po
     <string name="vpn_dns_ok_title">"Sem vazamento DNS"</string>
     <string name="vpn_dns_ok_detail">"DNS respondido por %1$s."</string>
     <string name="vpn_note">"O teste pergunta à Cloudflare o endereço e o país que ela vê, à Akamai o servidor DNS que a consulta, e a servidores whois quem administra esses endereços. Nada mais é enviado nem guardado."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d separado"</item>
+        <item quantity="other">"%1$d separados"</item>
+        <item quantity="many">"%1$d separados"</item>
+    </plurals>
 </resources>

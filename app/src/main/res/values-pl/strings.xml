@@ -520,10 +520,7 @@
     <string name="find_hub_google">"Znajdź moje urządzenie (Google)"</string>
     <string name="google_network_tag">"Tag sieci Google"</string>
     <string name="google_find_hub_tag">"Tag Google Znajdź moje urządzenie"</string>
-    <string name="following_you">"Śledzi cię"</string>
-    <string name="watch_2">"Do obserwacji"</string>
     <string name="nearby">"W pobliżu"</string>
-    <string name="with_its_owner">"Przy właścicielu"</string>
     <string name="connected_to_the_owner_s_phone">"Połączony z telefonem właściciela"</string>
     <string name="disconnected_from_the_owner_for_less">"Odłączony od właściciela od mniej niż 15 min"</string>
     <string name="disconnected_from_the_owner_for_15">"Odłączony od właściciela od 15 min lub dłużej"</string>
@@ -779,7 +776,6 @@
     <string name="ble_device">"Urządzenie BLE"</string>
     <string name="paired_device">"Sparowane urządzenie"</string>
     <string name="hot_cold">"Ciepło/Zimno"</string>
-    <string name="unknown_trackers">"Nieznane lokalizatory"</string>
     <string name="tracker_2">"Lokalizator"</string>
     <string name="beacons">"Beacony"</string>
     <string name="earbuds_battery">"Bateria słuchawek"</string>
@@ -934,7 +930,6 @@
     <string name="devices">"Urządzenia"</string>
     <string name="find_a_device">"Znajdź urządzenie"</string>
     <string name="airpods_and_beats_left_right_case">"AirPods i Beats: lewa, prawa, etui"</string>
-    <string name="airtag_smarttag_tile_following_you">"AirTag, SmartTag, Tile śledzące cię"</string>
     <string name="nr_and_lte_cells_seen_by">"Komórki NR i LTE widziane przez modem"</string>
     <string name="cell_changes_on_the_move_csv">"Zmiany komórek w trasie, eksport CSV"</string>
     <string name="gnss_network_and_fused">"GNSS, sieć i połączona"</string>
@@ -1140,30 +1135,19 @@
     <string name="manufacturer_3">", producent „%1$s”"</string>
     <string name="services">", usługi: %1$s"</string>
     <string name="airtag_service_present">", obecna usługa AirTag"</string>
-    <string name="to_watch_scanning_since_travelled">"%1$s %2$s · %3$s do obserwacji · skanowanie od %4$s, przebyto %5$s"</string>
-    <string name="screen_kept_on">"Ekran pozostaje włączony"</string>
     <string name="no_tracker_nearby">"Brak lokalizatorów w pobliżu"</string>
-    <string name="the_tool_listens_for_airtags_smarttags">"Narzędzie nasłuchuje AirTagów, SmartTagów, Tile i tagów sieci Znajdź Apple i Google. Zostaw je otwarte podczas przemieszczania się: "</string>
-    <string name="a_tracker_that_stays_with_you">"zgłaszany jest lokalizator, który towarzyszy ci dłużej niż 10 minut na odcinku ponad 300 m."</string>
     <string name="no_device_of_this_kind_yet">"Brak jeszcze urządzeń tego rodzaju."</string>
     <string name="an_airtag_a_google_tag_or">"AirTag, tag Google lub Galaxy SmartTag oddalony od właściciela informuje o tym w ramkach: to stan „odłączony” pokazany tutaj. "</string>
-    <string name="a_separated_tag_that_stays_with">"Odłączony tag, który towarzyszy ci w czasie i na odległość, jest podejrzany. Tile nie informuje, czy jest odłączony. "</string>
     <string name="make_it_ring_uses_the_public">"„Uruchom dźwięk” korzysta z publicznych protokołów DULT (IETF) i Znajdź od Apple; tag dzwoni dla obcej osoby tylko wtedy, gdy jest odłączony od właściciela. "</string>
     <string name="android_also_offers_in_settings_safety">"Android oferuje też w Ustawieniach › Bezpieczeństwo i alarmy alerty o nieznanych lokalizatorach działające w tle."</string>
-    <string name="seen_at">" · widziany o %1$s"</string>
     <string name="tracker_not_found">"Nie znaleziono lokalizatora"</string>
-    <string name="it_has_not_been_heard_since">"Nie był słyszany od zresetowania skanowania."</string>
     <string name="separated_from_its_owner">"Odłączony od właściciela"</string>
     <string name="owner_nearby">"Właściciel w pobliżu"</string>
     <string name="state_not_advertised">"Stan nieogłaszany"</string>
-    <string name="with_you">"z tobą"</string>
     <string name="successive_addresses">" · %1$s kolejnych adresów"</string>
-    <string name="heard_s_ago">" · słyszany %1$s s temu"</string>
     <string name="ringing_requested_through_the">"Dźwięk zażądany przez %1$s."</string>
     <string name="find_my_status_byte">"Bajt stanu Znajdź: "</string>
     <string name="not_connected_to_the_tag_yet">"Jeszcze nie połączono z tagiem."</string>
-    <string name="one_reading_every_15_s_while">"Jeden odczyt co 15 s, gdy tag jest słyszalny."</string>
-    <string name="the_curve_appears_from_the_second">"Krzywa pojawia się od drugiego odczytu (jeden co 15 s)."</string>
     <string name="carrier">"Operator"</string>
     <string name="data_calls">"Dane + połączenia"</string>
     <string name="data">"Dane"</string>
@@ -1949,29 +1933,11 @@
         <item quantity="many">"subskrybowanych"</item>
         <item quantity="other">"subskrybowanej"</item>
     </plurals>
-    <plurals name="p_trackers_are_following_you">
-        <item quantity="one">"lokalizator cię śledzi"</item>
-        <item quantity="few">"lokalizatory cię śledzą"</item>
-        <item quantity="many">"lokalizatorów cię śledzi"</item>
-        <item quantity="other">"lokalizatora cię śledzi"</item>
-    </plurals>
     <plurals name="p_trackers_detected">
         <item quantity="one">"wykryty lokalizator"</item>
         <item quantity="few">"wykryte lokalizatory"</item>
         <item quantity="many">"wykrytych lokalizatorów"</item>
         <item quantity="other">"wykrytego lokalizatora"</item>
-    </plurals>
-    <plurals name="p_places">
-        <item quantity="one">"miejsce"</item>
-        <item quantity="few">"miejsca"</item>
-        <item quantity="many">"miejsc"</item>
-        <item quantity="other">"miejsca"</item>
-    </plurals>
-    <plurals name="p_readings">
-        <item quantity="one">"odczyt"</item>
-        <item quantity="few">"odczyty"</item>
-        <item quantity="many">"odczytów"</item>
-        <item quantity="other">"odczytu"</item>
     </plurals>
     <plurals name="p_cell_changes">
         <item quantity="one">"zmiana komórki"</item>
@@ -2159,13 +2125,6 @@
         <item quantity="many">"%1$d epok"</item>
         <item quantity="other">"%1$d epoki"</item>
     </plurals>
-    <string name="tracker_guard">"Ochrona w tle"</string>
-    <string name="tracker_guard_on">"Czuwa przy zamkniętej aplikacji: alarm, gdy śledzi Cię lokalizator"</string>
-    <string name="tracker_guard_off">"Wyłączona: tylko gdy ten ekran jest otwarty"</string>
-    <string name="tracker_guard_running">"Ochrona przed lokalizatorami aktywna"</string>
-    <string name="tracker_alerts">"Alerty o lokalizatorach"</string>
-    <string name="tracker_following_title">"Być może śledzi Cię lokalizator"</string>
-    <string name="tracker_following_text">"%1$s, z Tobą od %2$d min"</string>
     <string name="fake_cell_detector">"Wykrywacz fałszywych stacji"</string>
     <string name="fake_cell_subtitle">"IMSI catchery: wymuszone 2G, dziwne komórki"</string>
     <string name="fake_cell_watch_running">"Nadzór stacji bazowych aktywny"</string>
@@ -2882,42 +2841,6 @@
     <string name="gain">"Wzmocnienie"</string>
     <string name="listen_tap_hint">"Stuknij lub przeciągnij po widmie, aby dostroić. Okno ma 2 MHz szerokości."</string>
     <string name="listen_how_it_works">"Powyżej widać 2 MHz wokół częstotliwości. Wybrany kanał jest demodulowany w telefonie i odtwarzany: WFM dla radia FM, NFM dla krótkofalówek i radia morskiego, AM dla lotnictwa i fal krótkich, USB i LSB dla krótkofalowców. Przesuwanie w obrębie okna nie przestraja radia. Słuchaj tylko tego, na co pozwala prawo twojego kraju: prywatne rozmowy są korespondencją, a niektórych służb nie wolno podsłuchiwać ani rozpowszechniać. Sygnały wstęgi bocznej brzmią naturalnie, gdy wysokość tonu jest właściwa: strój w krokach co 500 Hz."</string>
-    <string name="blespam_title">"Detektor spamu BLE"</string>
-    <string name="blespam_subtitle">"Zalewy wyskakujących okien i Flipper Zero w pobliżu"</string>
-    <string name="blespam_under_attack">"Spam BLE wokół ciebie"</string>
-    <string name="blespam_quiet">"Brak spamu"</string>
-    <string name="blespam_quiet_body">"Nic nie zalewa wyskakujących okien Bluetooth telefonów i komputerów wokół ciebie."</string>
-    <string name="blespam_spam_now">"Trwa spam"</string>
-    <string name="blespam_flipper_nearby">"Flipper Zero: %1$d"</string>
-    <string name="blespam_flippers">"Flipper Zero w zasięgu"</string>
-    <string name="blespam_flipper_white">"biała obudowa"</string>
-    <string name="blespam_flipper_black">"czarna obudowa"</string>
-    <string name="blespam_flipper_transparent">"przezroczysta obudowa"</string>
-    <string name="blespam_flipper_by_name">"po nazwie"</string>
-    <string name="blespam_now">"Ogłoszenia wyskakujące teraz"</string>
-    <string name="blespam_none">"Brak ogłoszeń wyskakujących"</string>
-    <string name="blespam_none_body">"Tutaj pojawiają się okna parowania (AirPods, Fast Pair, Swift Pair, Galaxy) usłyszane w ostatnich 10 sekundach."</string>
-    <string name="blespam_history">"Historia"</string>
-    <string name="blespam_kind_line">"Celuje w %1$s · nowe adresy w 10 s: %2$d z %3$d"</string>
-    <string name="blespam_probably_real">"prawdopodobnie prawdziwe urządzenie"</string>
-    <string name="blespam_ongoing">"trwa"</string>
-    <string name="blespam_how_it_works">"Wykrywa zalewy okien parowania (AirPods, Fast Pair, Swift Pair, Galaxy) wysyłane przez Flipper Zero lub aplikację, odróżnia je od prawdziwych akcesoriów i wyświetla Flipper Zero w zasięgu. Tylko nasłuchuje.
-
-Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące okno na każdym pobliskim telefonie (okno „nowe AirPods” na iPhonie, Fast Pair na Androidzie, Swift Pair w Windows, konfiguracja Galaxy na Samsungu), za każdym razem z nowego adresu; jedna z nich zawieszała iOS 17. Potrafi to Flipper Zero, ESP32 lub aplikacja na telefon. Ramka okna to jeszcze nie atak: prawdziwe AirPods też ją wysyłają. Staje się nim, gdy 6 nowych adresów niesie ten sam rodzaj w ciągu 10 sekund (3 dla okien akcji iPhone\'a), gdy jeden adres przechodzi przez kilka ramek, gdy 4 nowe adresy przychodzą z tym samym poziomem sygnału (jedno radio za nimi) lub gdy słychać ramkę zawieszającą iOS 17. Flipper Zero rozpoznaje się po usłudze koloru obudowy, nazwie lub bloku adresów, ale podczas spamowania zmienia adres i przestaje być rozpoznawalny. Sygnatury: Bluetooth-LE-Spam (Simon Dankelmann) i Wall of Flippers (K3YOMI); pomysły na wykrywanie od Melvina Olivet. Aby zatrzymać okna na telefonie: wyłącz Bluetooth na chwilę lub oddal się od źródła (najsilniejszy sygnał jest najbliżej)."</string>
-    <string name="blespam_flipper_by_address">"po adresie"</string>
-    <string name="blespam_reason_crafted">"ramka, której nie wysyła żaden produkt"</string>
-    <string name="blespam_reason_flood">"zalew nowych adresów"</string>
-    <string name="blespam_reason_cycling">"jeden adres przechodzący przez listę"</string>
-    <string name="blespam_reason_one_radio">"jedno radio za kilkoma adresami"</string>
-    <string name="blespam_guard">"Silnik w tle"</string>
-    <string name="blespam_guard_on">"Czuwa przy zamkniętej aplikacji: alert przy spamie lub Flipper Zero"</string>
-    <string name="blespam_guard_off">"Wył.: czuwa tylko, gdy ta strona jest otwarta"</string>
-    <string name="blespam_guard_running">"Silnik spamu BLE działa"</string>
-    <string name="blespam_alerts">"Alerty spamu BLE"</string>
-    <string name="blespam_alert_title">"Spam BLE w pobliżu"</string>
-    <string name="blespam_alert_text">"Okna %1$s zalewają %2$s wokół ciebie"</string>
-    <string name="blespam_flipper_alert_title">"Flipper Zero w pobliżu"</string>
-    <string name="blespam_flipper_alert_text">"%1$s · %2$d dBm"</string>
     <string name="sdr_gain_of">"Wzmocnienie %1$s"</string>
     <string name="sdr_bias_tee">"Zasilanie anteny (bias tee)"</string>
     <string name="sdr_bias_tee_chip">"Bias tee wł."</string>
@@ -3401,21 +3324,6 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
     <string name="sensors_none_body">"Czujniki wysyłają odczyty co kilka sekund. Zbliż telefon na kilka metrów."</string>
     <string name="sensors_subtitle">"Termometry i czujniki pogodowe nadające swoje odczyty, czytane bez łączenia."</string>
     <string name="sensors_title">"Czujniki BLE"</string>
-    <string name="skimmer_entry">"Moduły Bluetooth ukryte w dystrybutorach i bankomatach"</string>
-    <string name="skimmer_high_chip">"Prawdopodobny moduł skimmera w pobliżu"</string>
-    <string name="skimmer_info">"Skimmery wysyłają skradzione dane kart przez tanie szeregowe moduły Bluetooth (HC-05, HC-06, RN-42…), które zachowują fabryczną nazwę. Takie moduły są też w sprzęcie hobbystycznym i przemysłowym: niepokoić powinien moduł przy dystrybutorze lub bankomacie. W razie wątpliwości zapłać gdzie indziej i powiadom obsługę."</string>
-    <string name="skimmer_no_name">"Bez nazwy"</string>
-    <string name="skimmer_none">"Brak podejrzanych modułów"</string>
-    <string name="skimmer_none_body">"W pobliżu nie ma szeregowego modułu Bluetooth. Postój przy dystrybutorze lub bankomacie 30 sekund."</string>
-    <string name="skimmer_reason_ble">"szeregowy moduł BLE"</string>
-    <string name="skimmer_reason_class">"brak typu urządzenia"</string>
-    <string name="skimmer_reason_maker">"adres producenta modułów"</string>
-    <string name="skimmer_reason_name">"nazwa modułu szeregowego"</string>
-    <string name="skimmer_risk_high">"Wysokie"</string>
-    <string name="skimmer_risk_low">"Niskie"</string>
-    <string name="skimmer_risk_medium">"Średnie"</string>
-    <string name="skimmer_searching">"Szukanie urządzeń Classic i BLE"</string>
-    <string name="skimmer_title">"Wykrywacz skimmerów"</string>
     <string name="transport_anonymous">"Anonimowa"</string>
     <string name="transport_book">"Karnet"</string>
     <string name="transport_bus">"Autobus"</string>
@@ -3501,12 +3409,6 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
         <item quantity="many">"czujników"</item>
         <item quantity="other">"czujnika"</item>
     </plurals>
-    <plurals name="p_skimmer_suspects">
-        <item quantity="one">"podejrzany"</item>
-        <item quantity="few">"podejrzane"</item>
-        <item quantity="many">"podejrzanych"</item>
-        <item quantity="other">"podejrzanego"</item>
-    </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"został %1$d przejazd"</item>
         <item quantity="few">"zostały %1$d przejazdy"</item>
@@ -3555,18 +3457,6 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
     <string name="label_flags">"Flagi"</string>
     <string name="label_observations">"Obserwacje"</string>
     <string name="internet">"Internet"</string>
-    <plurals name="p_trackers_around">
-        <item quantity="one">"%1$d lokalizator wokół"</item>
-        <item quantity="few">"%1$d lokalizatory wokół"</item>
-        <item quantity="many">"%1$d lokalizatorów wokół"</item>
-        <item quantity="other">"%1$d lokalizatora wokół"</item>
-    </plurals>
-    <plurals name="p_trackers_following">
-        <item quantity="one">"%1$d Cię śledzi"</item>
-        <item quantity="few">"%1$d Cię śledzą"</item>
-        <item quantity="many">"%1$d Cię śledzi"</item>
-        <item quantity="other">"%1$d Cię śledzi"</item>
-    </plurals>
     <plurals name="p_fake_cell_signs">
         <item quantity="one">"%1$d zauważona oznaka"</item>
         <item quantity="few">"%1$d zauważone oznaki"</item>
@@ -3819,12 +3709,6 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
         <item quantity="many">"urządzenia Bluetooth: %1$d"</item>
         <item quantity="other">"urządzenia Bluetooth: %1$d"</item>
     </plurals>
-    <plurals name="p_blespam_peak">
-        <item quantity="one">"do %1$d adresu / 10 s"</item>
-        <item quantity="few">"do %1$d adresów / 10 s"</item>
-        <item quantity="many">"do %1$d adresów / 10 s"</item>
-        <item quantity="other">"do %1$d adresu / 10 s"</item>
-    </plurals>
     <plurals name="p_glasses_nearby">
         <item quantity="one">"Okulary z kamerą w pobliżu: %1$d"</item>
         <item quantity="few">"Okulary z kamerą w pobliżu: %1$d"</item>
@@ -3903,12 +3787,6 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
         <item quantity="many">"Wpisz część nazwy narzędzia, jego funkcji lub radia: %1$d narzędzi."</item>
         <item quantity="other">"Wpisz część nazwy narzędzia, jego funkcji lub radia: %1$d narzędzia."</item>
     </plurals>
-    <plurals name="p_skimmer_checked">
-        <item quantity="one">"Sprawdzone urządzenia Bluetooth wokół ciebie: %1$d"</item>
-        <item quantity="few">"Sprawdzone urządzenia Bluetooth wokół ciebie: %1$d"</item>
-        <item quantity="many">"Sprawdzone urządzenia Bluetooth wokół ciebie: %1$d"</item>
-        <item quantity="other">"Sprawdzone urządzenia Bluetooth wokół ciebie: %1$d"</item>
-    </plurals>
     <plurals name="p_lan_target_count">
         <item quantity="one">"Adresy do skanowania: %1$d"</item>
         <item quantity="few">"Adresy do skanowania: %1$d"</item>
@@ -3933,6 +3811,14 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
         <item quantity="many">"%1$d innymi sieciami"</item>
         <item quantity="other">"%1$d innymi sieciami"</item>
     </plurals>
+    <string name="trackers_title">"Lokalizatory w pobliżu"</string>
+    <string name="trackers_entry">"AirTag, SmartTag, Tile i tagi Google wokół ciebie, na żywo"</string>
+    <string name="trackers_empty_body">"Narzędzie pokazuje AirTagi, SmartTagi, tagi Tile i Google Znajdź moje urządzenie słyszane w tej chwili, wraz z odległością. Dotknij jednego, aby zadzwonił lub aby go znaleźć."</string>
+    <string name="tracker_gone_body">"Od jakiegoś czasu go nie słychać: oddalił się lub zmienił adres."</string>
+    <string name="tracker_heard_now">"przed chwilą"</string>
+    <string name="tracker_last_heard">"ostatni sygnał"</string>
+    <string name="tracker_signal_note">"Ostatnie dwie minuty, jeden pomiar na sekundę: sygnał rośnie, gdy się zbliżasz."</string>
+    <string name="tracker_signal_wait">"Wykres pojawi się po kilku sekundach."</string>
     <string name="wa_title">"Audyt sieci Wi-Fi"</string>
     <string name="wa_entry">"Szyfrowanie, fałszywe punkty dostępu, man in the middle, router"</string>
     <string name="wa_running">"Sprawdzanie szyfrowania, pobliskich punktów dostępu, trasy, DNS, HTTPS i routera…"</string>
@@ -3998,7 +3884,7 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
     <string name="da_entry">"Otwarte porty, usługi i znane podatności"</string>
     <string name="da_device">"Sprawdzone urządzenie"</string>
     <string name="da_intro_title">"Sprawdź urządzenia w swojej sieci"</string>
-    <string name="da_intro_body">"Aplikacja znajduje urządzenia w %1$s, sprawdza na każdym wszystkie 65 535 portów, rozpoznaje oprogramowanie za otwartymi portami i wyszukuje jego znane podatności. Próbuje anonimowego logowania do FTP, Redis, MQTT, Memcached i SNMP, jak zrobiłby intruz, niczego nie zmieniając. Sprawdzaj tylko sieć, która jest twoja lub którą wolno ci testować."</string>
+    <string name="da_intro_body">"Aplikacja znajduje urządzenia w %1$s, sprawdza na każdym około 120 portów, rozpoznaje oprogramowanie za otwartymi portami i wyszukuje jego znane podatności. Próbuje anonimowego logowania do FTP, Redis, MQTT, Memcached i SNMP, jak zrobiłby intruz, niczego nie zmieniając. Sprawdzaj tylko sieć, która jest twoja lub którą wolno ci testować."</string>
     <string name="da_start">"Rozpocznij audyt"</string>
     <string name="da_restart">"Sprawdź ponownie"</string>
     <string name="da_phase_discover">"Szukanie urządzeń"</string>
@@ -4240,4 +4126,10 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
     <string name="vpn_dns_ok_title">"Brak wycieku DNS"</string>
     <string name="vpn_dns_ok_detail">"DNS obsługuje %1$s."</string>
     <string name="vpn_note">"Test pyta Cloudflare, jaki adres i kraj widzi, Akamai, jaki serwer DNS się z nim łączy, a serwery whois, kto zarządza tymi adresami. Nic więcej nie jest wysyłane ani przechowywane."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d oddzielony"</item>
+        <item quantity="few">"%1$d oddzielone"</item>
+        <item quantity="many">"%1$d oddzielonych"</item>
+        <item quantity="other">"%1$d oddzielone"</item>
+    </plurals>
 </resources>

@@ -518,10 +518,7 @@
     <string name="find_hub_google">"Find Hub (Google)"</string>
     <string name="google_network_tag">"Tag jaringan Google"</string>
     <string name="google_find_hub_tag">"Tag Google Find Hub"</string>
-    <string name="following_you">"Mengikuti Anda"</string>
-    <string name="watch_2">"Pantau"</string>
     <string name="nearby">"Di dekat"</string>
-    <string name="with_its_owner">"Bersama pemiliknya"</string>
     <string name="connected_to_the_owner_s_phone">"Terhubung ke ponsel pemilik"</string>
     <string name="disconnected_from_the_owner_for_less">"Terputus dari pemilik kurang dari 15 menit"</string>
     <string name="disconnected_from_the_owner_for_15">"Terputus dari pemilik 15 menit atau lebih"</string>
@@ -777,7 +774,6 @@
     <string name="ble_device">"Perangkat BLE"</string>
     <string name="paired_device">"Perangkat tersambung"</string>
     <string name="hot_cold">"Panas/Dingin"</string>
-    <string name="unknown_trackers">"Pelacak tidak dikenal"</string>
     <string name="tracker_2">"Pelacak"</string>
     <string name="beacons">"Beacon"</string>
     <string name="earbuds_battery">"Baterai earbud"</string>
@@ -932,7 +928,6 @@
     <string name="devices">"Perangkat"</string>
     <string name="find_a_device">"Temukan perangkat"</string>
     <string name="airpods_and_beats_left_right_case">"AirPods dan Beats: kiri, kanan, casing"</string>
-    <string name="airtag_smarttag_tile_following_you">"AirTag, SmartTag, Tile yang mengikuti Anda"</string>
     <string name="nr_and_lte_cells_seen_by">"Sel NR dan LTE yang dilihat modem"</string>
     <string name="cell_changes_on_the_move_csv">"Perubahan sel saat bepergian, ekspor CSV"</string>
     <string name="gnss_network_and_fused">"GNSS, jaringan, dan gabungan"</string>
@@ -1138,30 +1133,19 @@
     <string name="manufacturer_3">", produsen “%1$s”"</string>
     <string name="services">", %1$s layanan"</string>
     <string name="airtag_service_present">", layanan AirTag ada"</string>
-    <string name="to_watch_scanning_since_travelled">"%1$s %2$s · %3$s perlu dipantau · memindai sejak %4$s, %5$s ditempuh"</string>
-    <string name="screen_kept_on">"Layar tetap menyala"</string>
     <string name="no_tracker_nearby">"Tidak ada pelacak di dekat"</string>
-    <string name="the_tool_listens_for_airtags_smarttags">"Alat ini mendengarkan AirTag, SmartTag, Tile, dan tag jaringan Lacak milik Apple dan Google. Biarkan terbuka saat bepergian: "</string>
-    <string name="a_tracker_that_stays_with_you">"pelacak yang ikut bersama Anda lebih dari 10 menit sejauh lebih dari 300 m akan dilaporkan."</string>
     <string name="no_device_of_this_kind_yet">"Belum ada perangkat jenis ini."</string>
     <string name="an_airtag_a_google_tag_or">"AirTag, tag Google, atau Galaxy SmartTag yang jauh dari pemiliknya menyatakannya dalam frame-nya: itulah status “terpisah” yang ditampilkan di sini. "</string>
-    <string name="a_separated_tag_that_stays_with">"Tag terpisah yang tetap bersama Anda dalam waktu dan jarak tertentu patut dicurigai. Tile tidak menyatakan apakah ia terpisah. "</string>
     <string name="make_it_ring_uses_the_public">"“Buat berdering” memakai protokol publik DULT (IETF) dan Apple Lacak; tag hanya berdering untuk orang asing jika terpisah dari pemiliknya. "</string>
     <string name="android_also_offers_in_settings_safety">"Android juga menyediakan, di Setelan › Keselamatan &amp; darurat, peringatan pelacak tidak dikenal yang bekerja di latar belakang."</string>
-    <string name="seen_at">" · terlihat pukul %1$s"</string>
     <string name="tracker_not_found">"Pelacak tidak ditemukan"</string>
-    <string name="it_has_not_been_heard_since">"Tidak terdengar sejak pemindaian diatur ulang."</string>
     <string name="separated_from_its_owner">"Terpisah dari pemiliknya"</string>
     <string name="owner_nearby">"Pemilik di dekat"</string>
     <string name="state_not_advertised">"Status tidak diumumkan"</string>
-    <string name="with_you">"bersama Anda"</string>
     <string name="successive_addresses">" · %1$s alamat berturut-turut"</string>
-    <string name="heard_s_ago">" · terdengar %1$s dtk lalu"</string>
     <string name="ringing_requested_through_the">"Dering diminta melalui %1$s."</string>
     <string name="find_my_status_byte">"Byte status Lacak: "</string>
     <string name="not_connected_to_the_tag_yet">"Belum terhubung ke tag."</string>
-    <string name="one_reading_every_15_s_while">"Satu pembacaan setiap 15 dtk selama tag terdengar."</string>
-    <string name="the_curve_appears_from_the_second">"Kurva muncul mulai pembacaan kedua (setiap 15 dtk)."</string>
     <string name="carrier">"Operator"</string>
     <string name="data_calls">"Data + panggilan"</string>
     <string name="data">"Data"</string>
@@ -1904,17 +1888,8 @@
     <plurals name="p_subscribed">
         <item quantity="other">"berlangganan"</item>
     </plurals>
-    <plurals name="p_trackers_are_following_you">
-        <item quantity="other">"pelacak mengikuti Anda"</item>
-    </plurals>
     <plurals name="p_trackers_detected">
         <item quantity="other">"pelacak terdeteksi"</item>
-    </plurals>
-    <plurals name="p_places">
-        <item quantity="other">"tempat"</item>
-    </plurals>
-    <plurals name="p_readings">
-        <item quantity="other">"pembacaan"</item>
     </plurals>
     <plurals name="p_cell_changes">
         <item quantity="other">"perubahan sel"</item>
@@ -2009,13 +1984,6 @@
     <plurals name="p_epochs">
         <item quantity="other">"%1$d epoch"</item>
     </plurals>
-    <string name="tracker_guard">"Penjaga latar belakang"</string>
-    <string name="tracker_guard_on">"Mengawasi saat aplikasi ditutup: peringatan jika pelacak mengikuti Anda"</string>
-    <string name="tracker_guard_off">"Mati: hanya saat layar ini terbuka"</string>
-    <string name="tracker_guard_running">"Penjaga pelacak aktif"</string>
-    <string name="tracker_alerts">"Peringatan pelacak"</string>
-    <string name="tracker_following_title">"Mungkin ada pelacak yang mengikuti Anda"</string>
-    <string name="tracker_following_text">"%1$s, bersama Anda selama %2$d mnt"</string>
     <string name="fake_cell_detector">"Detektor BTS palsu"</string>
     <string name="fake_cell_subtitle">"IMSI catcher: 2G paksa, sel aneh"</string>
     <string name="fake_cell_watch_running">"Pengawasan BTS aktif"</string>
@@ -2684,42 +2652,6 @@
     <string name="gain">"Penguatan"</string>
     <string name="listen_tap_hint">"Ketuk atau seret di spektrum untuk menala. Jendelanya selebar 2 MHz."</string>
     <string name="listen_how_it_works">"2 MHz di sekitar frekuensi ditampilkan di atas. Kanal yang Anda pilih didemodulasi di ponsel dan diputar: WFM untuk radio FM, NFM untuk HT dan radio maritim, AM untuk penerbangan dan gelombang pendek, USB dan LSB untuk amatir radio. Bergerak di dalam jendela tidak menala ulang radio. Dengarkan hanya yang diizinkan hukum negara Anda: percakapan pribadi adalah korespondensi, dan beberapa layanan tidak boleh disadap atau disebarkan. Sinyal sideband terdengar alami bila nadanya tepat: tala dengan langkah 500 Hz."</string>
-    <string name="blespam_title">"Detektor spam BLE"</string>
-    <string name="blespam_subtitle">"Banjir pop-up dan Flipper Zero di sekitar"</string>
-    <string name="blespam_under_attack">"Spam BLE di sekitar Anda"</string>
-    <string name="blespam_quiet">"Tidak ada spam"</string>
-    <string name="blespam_quiet_body">"Tidak ada yang membanjiri pop-up Bluetooth ponsel dan komputer di sekitar Anda."</string>
-    <string name="blespam_spam_now">"Spam berlangsung"</string>
-    <string name="blespam_flipper_nearby">"Flipper Zero: %1$d"</string>
-    <string name="blespam_flippers">"Flipper Zero dalam jangkauan"</string>
-    <string name="blespam_flipper_white">"bodi putih"</string>
-    <string name="blespam_flipper_black">"bodi hitam"</string>
-    <string name="blespam_flipper_transparent">"bodi transparan"</string>
-    <string name="blespam_flipper_by_name">"dari namanya"</string>
-    <string name="blespam_now">"Iklan pop-up sekarang"</string>
-    <string name="blespam_none">"Tidak ada iklan pop-up"</string>
-    <string name="blespam_none_body">"Pop-up pemasangan (AirPods, Fast Pair, Swift Pair, Galaxy) yang terdengar dalam 10 detik terakhir muncul di sini."</string>
-    <string name="blespam_history">"Riwayat"</string>
-    <string name="blespam_kind_line">"Menyasar %1$s · alamat baru dalam 10 dtk: %2$d dari %3$d"</string>
-    <string name="blespam_probably_real">"mungkin perangkat asli"</string>
-    <string name="blespam_ongoing">"berlangsung"</string>
-    <string name="blespam_how_it_works">"Mendeteksi banjir pop-up pemasangan (AirPods, Fast Pair, Swift Pair, Galaxy) yang dikirim Flipper Zero atau aplikasi, membedakannya dari aksesori asli, dan mencantumkan Flipper Zero dalam jangkauan. Hanya mendengarkan.
-
-Banjir adalah aliran frame pemasangan palsu yang memunculkan pop-up di setiap ponsel di sekitar (lembar “AirPods baru” di iPhone, Fast Pair di Android, Swift Pair di Windows, penyiapan Galaxy di Samsung), setiap kali dari alamat baru; salah satunya dulu membuat iOS 17 crash. Flipper Zero, ESP32, atau aplikasi ponsel bisa melakukannya. Melihat frame pop-up bukan serangan: AirPods asli juga mengirimnya. Itu menjadi serangan ketika 6 alamat baru membawa jenis yang sama dalam 10 detik (3 untuk pop-up aksi iPhone), ketika satu alamat melewati beberapa frame, ketika 4 alamat baru datang dengan tingkat sinyal yang sama (satu radio di baliknya), atau ketika frame crash iOS 17 terdengar. Flipper Zero dikenali dari layanan warna bodinya, namanya, atau blok alamatnya, tetapi saat melakukan spam ia mengganti alamat dan tak lagi bisa dikenali. Tanda tangan: Bluetooth-LE-Spam (Simon Dankelmann) dan Wall of Flippers (K3YOMI); ide deteksi dari Melvin Olivet. Untuk menghentikan pop-up di ponsel Anda: matikan Bluetooth sebentar atau menjauh dari sumbernya (sinyal terkuat adalah yang terdekat)."</string>
-    <string name="blespam_flipper_by_address">"dari alamatnya"</string>
-    <string name="blespam_reason_crafted">"frame yang tidak dikirim produk mana pun"</string>
-    <string name="blespam_reason_flood">"banjir alamat baru"</string>
-    <string name="blespam_reason_cycling">"satu alamat menyusuri daftar"</string>
-    <string name="blespam_reason_one_radio">"satu radio di balik beberapa alamat"</string>
-    <string name="blespam_guard">"Mesin latar belakang"</string>
-    <string name="blespam_guard_on">"Mengawasi saat aplikasi tertutup: peringatan saat ada spam atau Flipper Zero"</string>
-    <string name="blespam_guard_off">"Mati: hanya mengawasi saat halaman ini terbuka"</string>
-    <string name="blespam_guard_running">"Mesin spam BLE berjalan"</string>
-    <string name="blespam_alerts">"Peringatan spam BLE"</string>
-    <string name="blespam_alert_title">"Spam BLE di sekitar"</string>
-    <string name="blespam_alert_text">"Pop-up %1$s membanjiri %2$s di sekitar Anda"</string>
-    <string name="blespam_flipper_alert_title">"Flipper Zero di sekitar"</string>
-    <string name="blespam_flipper_alert_text">"%1$s · %2$d dBm"</string>
     <string name="sdr_gain_of">"Penguatan %1$s"</string>
     <string name="sdr_bias_tee">"Daya antena (bias tee)"</string>
     <string name="sdr_bias_tee_chip">"Bias tee nyala"</string>
@@ -3180,21 +3112,6 @@ Banjir adalah aliran frame pemasangan palsu yang memunculkan pop-up di setiap po
     <string name="sensors_none_body">"Sensor mengirim pembacaannya setiap beberapa detik. Dekatkan ponsel dalam beberapa meter."</string>
     <string name="sensors_subtitle">"Termometer dan sensor cuaca yang menyiarkan pembacaannya, dibaca tanpa tersambung."</string>
     <string name="sensors_title">"Sensor BLE"</string>
-    <string name="skimmer_entry">"Modul Bluetooth yang disembunyikan di pompa bensin dan ATM"</string>
-    <string name="skimmer_high_chip">"Kemungkinan modul skimmer di dekat sini"</string>
-    <string name="skimmer_info">"Skimmer kartu mengirim data kartu curian lewat modul serial Bluetooth murah (HC-05, HC-06, RN-42…) yang mempertahankan nama pabriknya. Modul ini juga ada di perangkat hobi dan industri: yang patut dikhawatirkan adalah modul di dekat pompa atau ATM. Jika ragu, bayar di tempat lain dan beri tahu petugas."</string>
-    <string name="skimmer_no_name">"Tanpa nama"</string>
-    <string name="skimmer_none">"Tidak ada modul mencurigakan"</string>
-    <string name="skimmer_none_body">"Tidak ada modul serial Bluetooth di sekitar. Berdirilah dekat pompa atau ATM selama 30 detik."</string>
-    <string name="skimmer_reason_ble">"modul serial BLE"</string>
-    <string name="skimmer_reason_class">"tanpa jenis perangkat"</string>
-    <string name="skimmer_reason_maker">"alamat pembuat modul"</string>
-    <string name="skimmer_reason_name">"nama modul serial"</string>
-    <string name="skimmer_risk_high">"Tinggi"</string>
-    <string name="skimmer_risk_low">"Rendah"</string>
-    <string name="skimmer_risk_medium">"Sedang"</string>
-    <string name="skimmer_searching">"Mencari perangkat Classic dan BLE"</string>
-    <string name="skimmer_title">"Detektor skimmer"</string>
     <string name="transport_anonymous">"Anonim"</string>
     <string name="transport_book">"Paket tiket"</string>
     <string name="transport_bus">"Bus"</string>
@@ -3259,9 +3176,6 @@ Banjir adalah aliran frame pemasangan palsu yang memunculkan pop-up di setiap po
     <plurals name="p_sensors_heard">
         <item quantity="other">"sensor"</item>
     </plurals>
-    <plurals name="p_skimmer_suspects">
-        <item quantity="other">"mencurigakan"</item>
-    </plurals>
     <plurals name="p_transport_trips">
         <item quantity="other">"sisa %1$d perjalanan"</item>
     </plurals>
@@ -3301,12 +3215,6 @@ Banjir adalah aliran frame pemasangan palsu yang memunculkan pop-up di setiap po
     <string name="label_flags">"Flag"</string>
     <string name="label_observations">"Observasi"</string>
     <string name="internet">"Internet"</string>
-    <plurals name="p_trackers_around">
-        <item quantity="other">"%1$d pelacak di sekitar"</item>
-    </plurals>
-    <plurals name="p_trackers_following">
-        <item quantity="other">"%1$d mengikuti Anda"</item>
-    </plurals>
     <plurals name="p_fake_cell_signs">
         <item quantity="other">"%1$d tanda terdeteksi"</item>
     </plurals>
@@ -3433,9 +3341,6 @@ Banjir adalah aliran frame pemasangan palsu yang memunculkan pop-up di setiap po
     <plurals name="p_bt_devices">
         <item quantity="other">"%1$d perangkat Bluetooth"</item>
     </plurals>
-    <plurals name="p_blespam_peak">
-        <item quantity="other">"hingga %1$d alamat / 10 dtk"</item>
-    </plurals>
     <plurals name="p_glasses_nearby">
         <item quantity="other">"%1$d kacamata berkamera di sekitar"</item>
     </plurals>
@@ -3475,9 +3380,6 @@ Banjir adalah aliran frame pemasangan palsu yang memunculkan pop-up di setiap po
     <plurals name="p_search_tools_hint">
         <item quantity="other">"Ketik sebagian nama alat, fungsinya, atau radionya: %1$d alat."</item>
     </plurals>
-    <plurals name="p_skimmer_checked">
-        <item quantity="other">"%1$d perangkat Bluetooth di sekitar Anda diperiksa"</item>
-    </plurals>
     <plurals name="p_lan_target_count">
         <item quantity="other">"%1$d alamat untuk dipindai"</item>
     </plurals>
@@ -3490,6 +3392,14 @@ Banjir adalah aliran frame pemasangan palsu yang memunculkan pop-up di setiap po
     <plurals name="p_other_networks">
         <item quantity="other">"%1$d jaringan lain"</item>
     </plurals>
+    <string name="trackers_title">"Pelacak di sekitar"</string>
+    <string name="trackers_entry">"AirTag, SmartTag, Tile, dan tag Google di sekitar Anda, langsung"</string>
+    <string name="trackers_empty_body">"Alat ini menampilkan AirTag, SmartTag, Tile, dan tag Temukan Perangkat Saya Google yang terdengar saat ini, beserta jaraknya. Ketuk salah satunya untuk membunyikan atau menemukannya."</string>
+    <string name="tracker_gone_body">"Sudah beberapa saat tidak terdengar: ia menjauh atau memakai alamat baru."</string>
+    <string name="tracker_heard_now">"baru saja"</string>
+    <string name="tracker_last_heard">"sinyal terakhir"</string>
+    <string name="tracker_signal_note">"Dua menit terakhir, satu pengukuran per detik: sinyal naik saat Anda mendekat."</string>
+    <string name="tracker_signal_wait">"Kurva muncul setelah beberapa detik."</string>
     <string name="wa_title">"Audit jaringan Wi-Fi"</string>
     <string name="wa_entry">"Enkripsi, titik akses palsu, man in the middle, router"</string>
     <string name="wa_running">"Memeriksa enkripsi, titik akses sekitar, jalur, DNS, HTTPS, dan router…"</string>
@@ -3552,7 +3462,7 @@ Banjir adalah aliran frame pemasangan palsu yang memunculkan pop-up di setiap po
     <string name="da_entry">"Port terbuka, layanan, dan kerentanan yang diketahui"</string>
     <string name="da_device">"Perangkat yang diaudit"</string>
     <string name="da_intro_title">"Audit perangkat di jaringan Anda"</string>
-    <string name="da_intro_body">"Aplikasi menemukan perangkat di %1$s, memeriksa seluruh 65.535 port di masing-masing, mengenali perangkat lunak di balik port terbuka, dan mencari kerentanan yang diketahui. Aplikasi mencoba masuk anonim ke FTP, Redis, MQTT, Memcached, dan SNMP, seperti yang dilakukan penyusup, tanpa mengubah apa pun. Audit hanya jaringan milik Anda atau yang boleh Anda uji."</string>
+    <string name="da_intro_body">"Aplikasi menemukan perangkat di %1$s, memeriksa sekitar 120 port di masing-masing, mengenali perangkat lunak di balik port terbuka, dan mencari kerentanan yang diketahui. Aplikasi mencoba masuk anonim ke FTP, Redis, MQTT, Memcached, dan SNMP, seperti yang dilakukan penyusup, tanpa mengubah apa pun. Audit hanya jaringan milik Anda atau yang boleh Anda uji."</string>
     <string name="da_start">"Mulai audit"</string>
     <string name="da_restart">"Audit lagi"</string>
     <string name="da_phase_discover">"Mencari perangkat"</string>
@@ -3764,4 +3674,7 @@ Banjir adalah aliran frame pemasangan palsu yang memunculkan pop-up di setiap po
     <string name="vpn_dns_ok_title">"Tidak ada kebocoran DNS"</string>
     <string name="vpn_dns_ok_detail">"DNS dijawab oleh %1$s."</string>
     <string name="vpn_note">"Uji ini menanyakan ke Cloudflare alamat dan negara yang terlihat, ke Akamai server DNS yang menghubunginya, dan ke server whois siapa pengelola alamat tersebut. Tidak ada yang lain dikirim, dan tidak ada yang disimpan."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="other">"%1$d terpisah"</item>
+    </plurals>
 </resources>

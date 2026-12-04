@@ -520,10 +520,7 @@
     <string name="find_hub_google">"Najdi moje zařízení (Google)"</string>
     <string name="google_network_tag">"Štítek sítě Google"</string>
     <string name="google_find_hub_tag">"Štítek Google Najdi moje zařízení"</string>
-    <string name="following_you">"Sleduje vás"</string>
-    <string name="watch_2">"Sledovat"</string>
     <string name="nearby">"Poblíž"</string>
-    <string name="with_its_owner">"U majitele"</string>
     <string name="connected_to_the_owner_s_phone">"Připojeno k telefonu majitele"</string>
     <string name="disconnected_from_the_owner_for_less">"Odpojeno od majitele méně než 15 min"</string>
     <string name="disconnected_from_the_owner_for_15">"Odpojeno od majitele 15 min nebo déle"</string>
@@ -779,7 +776,6 @@
     <string name="ble_device">"Zařízení BLE"</string>
     <string name="paired_device">"Spárované zařízení"</string>
     <string name="hot_cold">"Přihořívá/Mrzne"</string>
-    <string name="unknown_trackers">"Neznámé lokátory"</string>
     <string name="tracker_2">"Lokátor"</string>
     <string name="beacons">"Majáky"</string>
     <string name="earbuds_battery">"Baterie sluchátek"</string>
@@ -934,7 +930,6 @@
     <string name="devices">"Zařízení"</string>
     <string name="find_a_device">"Najít zařízení"</string>
     <string name="airpods_and_beats_left_right_case">"AirPods a Beats: levé, pravé, pouzdro"</string>
-    <string name="airtag_smarttag_tile_following_you">"AirTag, SmartTag, Tile, které vás sledují"</string>
     <string name="nr_and_lte_cells_seen_by">"Buňky NR a LTE viděné modemem"</string>
     <string name="cell_changes_on_the_move_csv">"Změny buněk na cestě, export CSV"</string>
     <string name="gnss_network_and_fused">"GNSS, síť a kombinovaná"</string>
@@ -1140,30 +1135,19 @@
     <string name="manufacturer_3">", výrobce „%1$s“"</string>
     <string name="services">", služby: %1$s"</string>
     <string name="airtag_service_present">", přítomna služba AirTag"</string>
-    <string name="to_watch_scanning_since_travelled">"%1$s %2$s · %3$s ke sledování · skenování od %4$s, ujeto %5$s"</string>
-    <string name="screen_kept_on">"Obrazovka zůstává zapnutá"</string>
     <string name="no_tracker_nearby">"Žádný lokátor poblíž"</string>
-    <string name="the_tool_listens_for_airtags_smarttags">"Nástroj naslouchá AirTagům, SmartTagům, Tile a štítkům sítí Najít od Applu a Googlu. Nechte ho otevřený, když se pohybujete: "</string>
-    <string name="a_tracker_that_stays_with_you">"ohlášen je lokátor, který s vámi zůstává déle než 10 minut na více než 300 m."</string>
     <string name="no_device_of_this_kind_yet">"Zatím žádné zařízení tohoto druhu."</string>
     <string name="an_airtag_a_google_tag_or">"AirTag, štítek Google nebo Galaxy SmartTag vzdálený od majitele to uvádí ve svých rámcích: to je zde zobrazený stav „oddělen“. "</string>
-    <string name="a_separated_tag_that_stays_with">"Oddělený štítek, který s vámi zůstává v čase i na vzdálenost, je podezřelý. Tile neuvádí, zda je oddělen. "</string>
     <string name="make_it_ring_uses_the_public">"„Rozezvonit“ využívá veřejné protokoly DULT (IETF) a Najít od Applu; štítek zazvoní cizí osobě, jen když je oddělen od majitele. "</string>
     <string name="android_also_offers_in_settings_safety">"Android také v Nastavení › Bezpečnost a nouzové situace nabízí upozornění na neznámé lokátory, která fungují na pozadí."</string>
-    <string name="seen_at">" · viděno v %1$s"</string>
     <string name="tracker_not_found">"Lokátor nenalezen"</string>
-    <string name="it_has_not_been_heard_since">"Od restartu skenování už nebyl zachycen."</string>
     <string name="separated_from_its_owner">"Oddělen od majitele"</string>
     <string name="owner_nearby">"Majitel poblíž"</string>
     <string name="state_not_advertised">"Stav neohlašován"</string>
-    <string name="with_you">"s vámi"</string>
     <string name="successive_addresses">" · %1$s po sobě jdoucích adres"</string>
-    <string name="heard_s_ago">" · zachyceno před %1$s s"</string>
     <string name="ringing_requested_through_the">"Zvonění vyžádáno přes %1$s."</string>
     <string name="find_my_status_byte">"Stavový bajt Najít: "</string>
     <string name="not_connected_to_the_tag_yet">"Ke štítku zatím nepřipojeno."</string>
-    <string name="one_reading_every_15_s_while">"Jedno měření každých 15 s, dokud je štítek zachycen."</string>
-    <string name="the_curve_appears_from_the_second">"Křivka se objeví od druhého měření (jedno každých 15 s)."</string>
     <string name="carrier">"Operátor"</string>
     <string name="data_calls">"Data + hovory"</string>
     <string name="data">"Data"</string>
@@ -1949,29 +1933,11 @@
         <item quantity="many">"odebírané"</item>
         <item quantity="other">"odebíraných"</item>
     </plurals>
-    <plurals name="p_trackers_are_following_you">
-        <item quantity="one">"lokátor vás sleduje"</item>
-        <item quantity="few">"lokátory vás sledují"</item>
-        <item quantity="many">"lokátoru vás sleduje"</item>
-        <item quantity="other">"lokátorů vás sleduje"</item>
-    </plurals>
     <plurals name="p_trackers_detected">
         <item quantity="one">"lokátor detekován"</item>
         <item quantity="few">"lokátory detekovány"</item>
         <item quantity="many">"lokátoru detekováno"</item>
         <item quantity="other">"lokátorů detekováno"</item>
-    </plurals>
-    <plurals name="p_places">
-        <item quantity="one">"místo"</item>
-        <item quantity="few">"místa"</item>
-        <item quantity="many">"místa"</item>
-        <item quantity="other">"míst"</item>
-    </plurals>
-    <plurals name="p_readings">
-        <item quantity="one">"měření"</item>
-        <item quantity="few">"měření"</item>
-        <item quantity="many">"měření"</item>
-        <item quantity="other">"měření"</item>
     </plurals>
     <plurals name="p_cell_changes">
         <item quantity="one">"změna buňky"</item>
@@ -2159,13 +2125,6 @@
         <item quantity="many">"%1$d epochy"</item>
         <item quantity="other">"%1$d epoch"</item>
     </plurals>
-    <string name="tracker_guard">"Hlídání na pozadí"</string>
-    <string name="tracker_guard_on">"Hlídá i při zavřené aplikaci: upozorní, když vás sleduje lokátor"</string>
-    <string name="tracker_guard_off">"Vypnuto: jen když je tato obrazovka otevřená"</string>
-    <string name="tracker_guard_running">"Hlídání lokátorů aktivní"</string>
-    <string name="tracker_alerts">"Upozornění na lokátory"</string>
-    <string name="tracker_following_title">"Možná vás sleduje lokátor"</string>
-    <string name="tracker_following_text">"%1$s, s vámi %2$d min"</string>
     <string name="fake_cell_detector">"Detektor falešných vysílačů"</string>
     <string name="fake_cell_subtitle">"IMSI catchery: vynucené 2G, podivné buňky"</string>
     <string name="fake_cell_watch_running">"Hlídání vysílačů aktivní"</string>
@@ -2882,42 +2841,6 @@
     <string name="gain">"Zisk"</string>
     <string name="listen_tap_hint">"Klepněte nebo táhněte po spektru pro naladění. Okno je široké 2 MHz."</string>
     <string name="listen_how_it_works">"Nahoře jsou zobrazeny 2 MHz kolem frekvence. Zvolený kanál se demoduluje v telefonu a přehrává: WFM pro rozhlas FM, NFM pro vysílačky a námořní rádio, AM pro letectví a krátké vlny, USB a LSB pro radioamatéry. Pohyb v okně rádio nepřelaďuje. Poslouchejte jen to, co dovoluje zákon vaší země: soukromé hovory jsou korespondence a některé služby se nesmí odposlouchávat ani šířit. Signály s postranním pásmem zní přirozeně, když je výška tónu správná: laďte po krocích 500 Hz."</string>
-    <string name="blespam_title">"Detektor spamu BLE"</string>
-    <string name="blespam_subtitle">"Záplavy vyskakovacích oken a Flipper Zero poblíž"</string>
-    <string name="blespam_under_attack">"Spam BLE kolem vás"</string>
-    <string name="blespam_quiet">"Žádný spam"</string>
-    <string name="blespam_quiet_body">"Nic nezaplavuje vyskakovací okna Bluetooth telefonů a počítačů kolem vás."</string>
-    <string name="blespam_spam_now">"Probíhá spam"</string>
-    <string name="blespam_flipper_nearby">"Flipper Zero: %1$d"</string>
-    <string name="blespam_flippers">"Flipper Zero v dosahu"</string>
-    <string name="blespam_flipper_white">"bílé tělo"</string>
-    <string name="blespam_flipper_black">"černé tělo"</string>
-    <string name="blespam_flipper_transparent">"průhledné tělo"</string>
-    <string name="blespam_flipper_by_name">"podle jména"</string>
-    <string name="blespam_now">"Vyskakovací oznámení nyní"</string>
-    <string name="blespam_none">"Žádné vyskakovací oznámení"</string>
-    <string name="blespam_none_body">"Zde se zobrazí okna párování (AirPods, Fast Pair, Swift Pair, Galaxy) slyšená v posledních 10 sekundách."</string>
-    <string name="blespam_history">"Historie"</string>
-    <string name="blespam_kind_line">"Cílí na %1$s · nové adresy za 10 s: %2$d z %3$d"</string>
-    <string name="blespam_probably_real">"pravděpodobně skutečné zařízení"</string>
-    <string name="blespam_ongoing">"probíhá"</string>
-    <string name="blespam_how_it_works">"Odhaluje záplavy oken párování (AirPods, Fast Pair, Swift Pair, Galaxy) posílané zařízením Flipper Zero nebo aplikací, rozlišuje je od skutečného příslušenství a vypisuje Flipper Zero v dosahu. Jen poslouchá.
-
-Záplava je proud falešných rámců párování, který vyvolá vyskakovací okno na každém telefonu poblíž (okno „nové AirPods“ na iPhonu, Fast Pair na Androidu, Swift Pair ve Windows, nastavení Galaxy na Samsungu), pokaždé z nové adresy; jeden z nich shazoval iOS 17. Dokáže to Flipper Zero, ESP32 nebo aplikace v telefonu. Rámec okna ještě není útok: skutečná AirPods ho posílají také. Útokem se stává, když 6 nových adres nese stejný druh do 10 sekund (3 u akčních oken iPhonu), když jedna adresa prochází více rámci, když 4 nové adresy přijdou se stejnou úrovní signálu (jedno rádio za nimi) nebo když je slyšet rámec, který shazoval iOS 17. Flipper Zero se pozná podle služby barvy těla, jména nebo bloku adres, ale při spamování mění adresu a přestává být rozpoznatelný. Signatury: Bluetooth-LE-Spam (Simon Dankelmann) a Wall of Flippers (K3YOMI); nápady na detekci od Melvina Oliveta. Jak zastavit okna v telefonu: na chvíli vypněte Bluetooth nebo se vzdalte od zdroje (nejsilnější signál je nejblíž)."</string>
-    <string name="blespam_flipper_by_address">"podle adresy"</string>
-    <string name="blespam_reason_crafted">"rámec, který žádný produkt neposílá"</string>
-    <string name="blespam_reason_flood">"záplava nových adres"</string>
-    <string name="blespam_reason_cycling">"jedna adresa procházející seznam"</string>
-    <string name="blespam_reason_one_radio">"jedno rádio za více adresami"</string>
-    <string name="blespam_guard">"Služba na pozadí"</string>
-    <string name="blespam_guard_on">"Hlídá i při zavřené aplikaci: upozornění na spam nebo Flipper Zero"</string>
-    <string name="blespam_guard_off">"Vypnuto: hlídá jen, když je tato stránka otevřená"</string>
-    <string name="blespam_guard_running">"Služba spamu BLE běží"</string>
-    <string name="blespam_alerts">"Upozornění na spam BLE"</string>
-    <string name="blespam_alert_title">"Spam BLE poblíž"</string>
-    <string name="blespam_alert_text">"Okna %1$s zaplavují %2$s kolem vás"</string>
-    <string name="blespam_flipper_alert_title">"Flipper Zero poblíž"</string>
-    <string name="blespam_flipper_alert_text">"%1$s · %2$d dBm"</string>
     <string name="sdr_gain_of">"Zisk %1$s"</string>
     <string name="sdr_bias_tee">"Napájení antény (bias tee)"</string>
     <string name="sdr_bias_tee_chip">"Bias tee zapnut"</string>
@@ -3401,21 +3324,6 @@ Záplava je proud falešných rámců párování, který vyvolá vyskakovací o
     <string name="sensors_none_body">"Čidla vysílají hodnoty každých pár sekund. Přibližte telefon na pár metrů."</string>
     <string name="sensors_subtitle">"Teploměry a meteočidla, která vysílají své hodnoty, čtené bez připojení."</string>
     <string name="sensors_title">"Čidla BLE"</string>
-    <string name="skimmer_entry">"Moduly Bluetooth ukryté ve stojanech a bankomatech"</string>
-    <string name="skimmer_high_chip">"Pravděpodobný modul skimmeru v okolí"</string>
-    <string name="skimmer_info">"Skimmery karet posílají ukradená data přes levné sériové moduly Bluetooth (HC-05, HC-06, RN-42…), které si ponechávají tovární název. Takové moduly jsou i v hobby a průmyslových zařízeních: znepokojovat by vás měl ten u stojanu nebo bankomatu. Při pochybnostech plaťte jinde a upozorněte obsluhu."</string>
-    <string name="skimmer_no_name">"Bez názvu"</string>
-    <string name="skimmer_none">"Žádný podezřelý modul"</string>
-    <string name="skimmer_none_body">"V okolí není žádný sériový modul Bluetooth. Postůjte 30 sekund u stojanu nebo bankomatu."</string>
-    <string name="skimmer_reason_ble">"sériový modul BLE"</string>
-    <string name="skimmer_reason_class">"bez typu zařízení"</string>
-    <string name="skimmer_reason_maker">"adresa výrobce modulů"</string>
-    <string name="skimmer_reason_name">"název sériového modulu"</string>
-    <string name="skimmer_risk_high">"Vysoké"</string>
-    <string name="skimmer_risk_low">"Nízké"</string>
-    <string name="skimmer_risk_medium">"Střední"</string>
-    <string name="skimmer_searching">"Hledání zařízení Classic a BLE"</string>
-    <string name="skimmer_title">"Detektor skimmerů"</string>
     <string name="transport_anonymous">"Anonymní"</string>
     <string name="transport_book">"Sada jízdenek"</string>
     <string name="transport_bus">"Autobus"</string>
@@ -3501,12 +3409,6 @@ Záplava je proud falešných rámců párování, který vyvolá vyskakovací o
         <item quantity="many">"čidla"</item>
         <item quantity="other">"čidel"</item>
     </plurals>
-    <plurals name="p_skimmer_suspects">
-        <item quantity="one">"podezřelý"</item>
-        <item quantity="few">"podezřelé"</item>
-        <item quantity="many">"podezřelého"</item>
-        <item quantity="other">"podezřelých"</item>
-    </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"zbývá %1$d jízda"</item>
         <item quantity="few">"zbývají %1$d jízdy"</item>
@@ -3555,18 +3457,6 @@ Záplava je proud falešných rámců párování, který vyvolá vyskakovací o
     <string name="label_flags">"Příznaky"</string>
     <string name="label_observations">"Pozorování"</string>
     <string name="internet">"Internet"</string>
-    <plurals name="p_trackers_around">
-        <item quantity="one">"%1$d lokátor okolo"</item>
-        <item quantity="few">"%1$d lokátory okolo"</item>
-        <item quantity="many">"%1$d lokátorů okolo"</item>
-        <item quantity="other">"%1$d lokátorů okolo"</item>
-    </plurals>
-    <plurals name="p_trackers_following">
-        <item quantity="one">"%1$d vás sleduje"</item>
-        <item quantity="few">"%1$d vás sledují"</item>
-        <item quantity="many">"%1$d vás sleduje"</item>
-        <item quantity="other">"%1$d vás sleduje"</item>
-    </plurals>
     <plurals name="p_fake_cell_signs">
         <item quantity="one">"%1$d zjištěná známka"</item>
         <item quantity="few">"%1$d zjištěné známky"</item>
@@ -3819,12 +3709,6 @@ Záplava je proud falešných rámců párování, který vyvolá vyskakovací o
         <item quantity="many">"zařízení Bluetooth: %1$d"</item>
         <item quantity="other">"zařízení Bluetooth: %1$d"</item>
     </plurals>
-    <plurals name="p_blespam_peak">
-        <item quantity="one">"až %1$d adresa / 10 s"</item>
-        <item quantity="few">"až %1$d adresy / 10 s"</item>
-        <item quantity="many">"až %1$d adres / 10 s"</item>
-        <item quantity="other">"až %1$d adres / 10 s"</item>
-    </plurals>
     <plurals name="p_glasses_nearby">
         <item quantity="one">"Brýle s kamerou poblíž: %1$d"</item>
         <item quantity="few">"Brýle s kamerou poblíž: %1$d"</item>
@@ -3903,12 +3787,6 @@ Záplava je proud falešných rámců párování, který vyvolá vyskakovací o
         <item quantity="many">"Napište část názvu nástroje, co dělá nebo jeho rádio: %1$d nástrojů."</item>
         <item quantity="other">"Napište část názvu nástroje, co dělá nebo jeho rádio: %1$d nástrojů."</item>
     </plurals>
-    <plurals name="p_skimmer_checked">
-        <item quantity="one">"Zkontrolovaná zařízení Bluetooth kolem vás: %1$d"</item>
-        <item quantity="few">"Zkontrolovaná zařízení Bluetooth kolem vás: %1$d"</item>
-        <item quantity="many">"Zkontrolovaná zařízení Bluetooth kolem vás: %1$d"</item>
-        <item quantity="other">"Zkontrolovaná zařízení Bluetooth kolem vás: %1$d"</item>
-    </plurals>
     <plurals name="p_lan_target_count">
         <item quantity="one">"Adresy ke skenování: %1$d"</item>
         <item quantity="few">"Adresy ke skenování: %1$d"</item>
@@ -3933,6 +3811,14 @@ Záplava je proud falešných rámců párování, který vyvolá vyskakovací o
         <item quantity="many">"%1$d dalšími sítěmi"</item>
         <item quantity="other">"%1$d dalšími sítěmi"</item>
     </plurals>
+    <string name="trackers_title">"Lokátory v okolí"</string>
+    <string name="trackers_entry">"AirTag, SmartTag, Tile a štítky Google kolem vás, živě"</string>
+    <string name="trackers_empty_body">"Nástroj zobrazuje AirTagy, SmartTagy, štítky Tile a Google Najdi moje zařízení slyšené právě teď, s jejich vzdáleností. Klepnutím na jeden ho rozezvučíte nebo najdete."</string>
+    <string name="tracker_gone_body">"Už nějakou dobu není slyšet: vzdálil se, nebo si vzal novou adresu."</string>
+    <string name="tracker_heard_now">"právě teď"</string>
+    <string name="tracker_last_heard">"poslední signál"</string>
+    <string name="tracker_signal_note">"Poslední dvě minuty, jedno měření za sekundu: signál roste, jak se přibližujete."</string>
+    <string name="tracker_signal_wait">"Křivka se objeví po několika sekundách."</string>
     <string name="wa_title">"Audit sítě Wi-Fi"</string>
     <string name="wa_entry">"Šifrování, falešné přístupové body, útočník uprostřed, router"</string>
     <string name="wa_running">"Kontrola šifrování, okolních přístupových bodů, trasy, DNS, HTTPS a routeru…"</string>
@@ -3998,7 +3884,7 @@ Záplava je proud falešných rámců párování, který vyvolá vyskakovací o
     <string name="da_entry">"Otevřené porty, služby a známé zranitelnosti"</string>
     <string name="da_device">"Prověřené zařízení"</string>
     <string name="da_intro_title">"Prověřte zařízení ve své síti"</string>
-    <string name="da_intro_body">"Aplikace najde zařízení v %1$s, na každém zkontroluje všech 65 535 portů, rozpozná software za otevřenými porty a vyhledá jeho známé zranitelnosti. Zkouší anonymní přihlášení k FTP, Redis, MQTT, Memcached a SNMP, jako by to udělal vetřelec, aniž by cokoli měnila. Prověřujte jen síť, která je vaše nebo kterou smíte testovat."</string>
+    <string name="da_intro_body">"Aplikace najde zařízení v %1$s, na každém zkontroluje asi 120 portů, rozpozná software za otevřenými porty a vyhledá jeho známé zranitelnosti. Zkouší anonymní přihlášení k FTP, Redis, MQTT, Memcached a SNMP, jako by to udělal vetřelec, aniž by cokoli měnila. Prověřujte jen síť, která je vaše nebo kterou smíte testovat."</string>
     <string name="da_start">"Spustit audit"</string>
     <string name="da_restart">"Prověřit znovu"</string>
     <string name="da_phase_discover">"Hledání zařízení"</string>
@@ -4240,4 +4126,10 @@ Záplava je proud falešných rámců párování, který vyvolá vyskakovací o
     <string name="vpn_dns_ok_title">"Žádný únik DNS"</string>
     <string name="vpn_dns_ok_detail">"DNS vyřizuje %1$s."</string>
     <string name="vpn_note">"Test se ptá Cloudflare na viditelnou adresu a zemi, Akamai na DNS server, který se ho ptá, a serverů whois, kdo tyto adresy spravuje. Nic dalšího se neposílá ani neukládá."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d oddělený"</item>
+        <item quantity="few">"%1$d oddělené"</item>
+        <item quantity="many">"%1$d oddělených"</item>
+        <item quantity="other">"%1$d oddělených"</item>
+    </plurals>
 </resources>

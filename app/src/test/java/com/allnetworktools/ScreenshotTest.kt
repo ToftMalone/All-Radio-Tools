@@ -160,7 +160,6 @@ class ScreenshotTest {
         }
         vm.tools.listen.setForTest(db, -28f)
     }
-    @Test fun bleSpam() = shot("B9_ble_spam", nav = NavState(Network.Bluetooth, Page.ToolPage(Tool.BleSpam)))
     @Test fun spectrumRtl() {
         com.allnetworktools.data.sdr.SdrSettings.kind = com.allnetworktools.data.sdr.SdrKind.RtlSdr
         Scenario.sdrDevice.value = com.allnetworktools.data.sdr.SdrDevice("Blog V4", null, com.allnetworktools.data.sdr.SdrKind.RtlSdr)
@@ -410,15 +409,6 @@ class ScreenshotTest {
     }
     private fun bt(t: Tool) = NavState(Network.Bluetooth, Page.ToolPage(t))
     @Test fun bleSensors() { Scenario.bleExtras = true; shot("X1_ble_sensors", nav = bt(Tool.BleSensors)) }
-    @Test fun skimmers() {
-        Scenario.bleExtras = true
-        shot("X2_skimmers", nav = bt(Tool.Skimmers)) { vm ->
-            vm.tools.skimmers.setForTest(listOf(
-                com.allnetworktools.ui.pages.bt.ClassicDevice("98:D3:32:10:4E:7A", "HC-05", 0x1F00, -57, 0),
-                com.allnetworktools.ui.pages.bt.ClassicDevice("40:4E:36:12:9A:01", "Galaxy S24", 0x5A020C, -64, 0),
-            ))
-        }
-    }
     @Test fun auracast() { Scenario.bleExtras = true; shot("X3_auracast", dark = true, nav = bt(Tool.Auracast)) }
     @Test fun dnsSlowAdvice() = shot("70b_dns_slow_advice", nav = tool(Tool.Dns)) { vm ->
         val c = vm.tools.dns
@@ -656,38 +646,34 @@ class ScreenshotTest {
     @Test fun btTools() = shot("D0_bt_tools", nav = NavState(Network.Bluetooth, Page.Tools))
     @Test fun cellTools() = shot("D1_cell_tools", nav = NavState(Network.Cellular, Page.Tools))
 
-    private fun tag(address: String, hex: String, minutesAgo: Int, path: List<Pair<Double, Double>>, rssi: Int): com.allnetworktools.ui.pages.bt.TrackerCandidate {
+    /** A tag heard [secondsAgo] seconds ago, its signal over the last [readings] seconds around [rssi]. */
+    private fun tag(address: String, hex: String, rssi: Int, readings: Int = 60, secondsAgo: Int = 0): com.allnetworktools.ui.pages.bt.TrackerCandidate {
         val ads = com.allnetworktools.data.Ad.parseHex(hex)
         val sig = com.allnetworktools.data.TrackerDetect.classify(ads)!!
-        val now = System.currentTimeMillis()
+        val now = System.currentTimeMillis() - secondsAgo * 1000L
         return com.allnetworktools.ui.pages.bt.TrackerCandidate(address, sig).apply {
             device = BleDevice.from(address, null, rssi, null, false, now, ads)
-            path.forEachIndexed { i, (la, lo) ->
-                sightings += com.allnetworktools.data.Sighting(now - minutesAgo * 60_000L + i * (minutesAgo * 60_000L / path.size.coerceAtLeast(1)), la, lo, rssi)
-            }
-            assessment = com.allnetworktools.data.TrackerDetect.assess(sig, sightings)
+            lastHeardMs = now
+            firstHeardMs = now - readings * 1000L
+            repeat(readings) { i -> sightings += com.allnetworktools.data.Sighting(firstHeardMs + i * 1000L, rssi - 14 + (i * 14 / readings) + (i % 3)) }
         }
     }
 
     @Test fun unknownTrackers() = shot("D4_unknown_trackers", nav = bt(Tool.UnknownTrackers)) { vm ->
-        val walk = (0 until 12).map { 48.8566 + it * 0.0017 to 2.3522 + it * 0.0009 }
         vm.tools.unknownTrackers.setForTest(
             listOf(
-                tag("F2:6B:91:0C:3A:58", "1EFF4C00121910" + "5A".repeat(22) + "0201", 38, walk, -61),
-                tag("C4:07:3B:E2:19:A0", "02010403025AFD17165AFD12C24A037F21348D05197CC6BE000000ED90DFA7", 7, walk.take(3), -79),
-                tag("E8:12:77:40:BC:03", "07FF4C0012022400", 21, walk.take(2), -70),
-                tag("D1:5E:02:9A:44:7C", "07FF4C0012020000", 3, walk.take(1), -88),
-                tag("CF:33:10:8B:21:E6", "0303EDFE", 2, walk.take(1), -93),
+                tag("F2:6B:91:0C:3A:58", "1EFF4C00121910" + "5A".repeat(22) + "0201", -61, 90),
+                tag("C4:07:3B:E2:19:A0", "02010403025AFD17165AFD12C24A037F21348D05197CC6BE000000ED90DFA7", -79, 70),
+                tag("E8:12:77:40:BC:03", "07FF4C0012022400", -70, 50),
+                tag("D1:5E:02:9A:44:7C", "07FF4C0012020000", -88, 30),
+                tag("CF:33:10:8B:21:E6", "0303EDFE", -93, 10),
+                // Gone for a minute: not listed any more.
+                tag("DA:00:11:22:33:44", "07FF4C0012020000", -80, 10, secondsAgo = 60),
             ),
-            System.currentTimeMillis() - 41 * 60_000L, 2380.0,
         )
     }
     @Test fun trackerDetail() = shot("D4b_tracker_detail", nav = NavState(Network.Bluetooth, Page.ToolPage(Tool.TrackerDetail, "F2:6B:91:0C:3A:58"))) { vm ->
-        val walk = (0 until 12).map { 48.8566 + it * 0.0017 to 2.3522 + it * 0.0009 }
-        vm.tools.unknownTrackers.setForTest(
-            listOf(tag("F2:6B:91:0C:3A:58", "1EFF4C00121910" + "5A".repeat(22) + "0201", 38, walk, -61)),
-            System.currentTimeMillis() - 41 * 60_000L, 2380.0,
-        )
+        vm.tools.unknownTrackers.setForTest(listOf(tag("F2:6B:91:0C:3A:58", "1EFF4C00121910" + "5A".repeat(22) + "0201", -61, 90)))
     }
     /** Every tag drawing, large on light and dark tiles and at list size, to check them by eye. */
     @Test fun trackerArtGallery() {
@@ -714,7 +700,7 @@ class ScreenshotTest {
     }
     @Test fun unknownTrackersEmpty() = shot("D5_unknown_trackers_empty", dark = true, nav = bt(Tool.UnknownTrackers)) { vm ->
         Scenario.bleEmpty = true
-        vm.tools.unknownTrackers.reset()
+        vm.tools.unknownTrackers.setForTest(emptyList())
     }
     private val auditConn = com.allnetworktools.data.WifiConnection("Freebox-7A2C", "a4:3e:51:7c:2a:9f", -54, 5180, null, null, 6, "WPA3-Personnel (SAE)", "192.168.1.42", 24, "192.168.1.254", emptyList(), null, null)
 
