@@ -396,7 +396,7 @@ private fun reasonText(r: Reason) = when (r) {
 }
 
 @Composable
-private fun ProductCard(v: ProductVulns?, p: com.allnetworktools.data.net.Product, facts: DeviceFacts, running: Boolean) {
+internal fun ProductCard(v: ProductVulns?, p: com.allnetworktools.data.net.Product, facts: DeviceFacts, running: Boolean) {
     val actions = LocalActions.current
     var all by remember { mutableStateOf(false) }
     var showIgnored by remember { mutableStateOf(false) }

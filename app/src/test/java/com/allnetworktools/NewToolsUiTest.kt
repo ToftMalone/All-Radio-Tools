@@ -42,6 +42,7 @@ class NewToolsUiTest {
     fun reset() {
         Scenario.sdrDevice.value = com.allnetworktools.data.sdr.SdrDevice("HackRF One", null)
         Scenario.bleExtras = false
+        Scenario.bleLeaks = false
     }
 
     private fun open(nav: NavState, setup: (MainViewModel) -> Unit = {}): MainViewModel {

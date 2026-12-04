@@ -55,6 +55,8 @@ The Internet tools (speed test, ping, traceroute, DNS lookup, whois, censorship 
 | BLE device | GATT exploration of a device |
 | Hot/Cold | Find a device by its signal |
 | Nearby trackers | The trackers heard right now (AirTag, Find My accessories, AirPods, Google tags, Galaxy SmartTag, Tile, Chipolo, Pebblebee), live, each with a **drawing faithful to the real object**, its rough distance and whether it is away from its owner, with "play sound" and Hot/Cold to find it |
+| Bluetooth devices audit | Connects to the devices you pick and shows what a stranger in range can do without pairing: values read, settings accepted (tried by sending back the value already there, so nothing changes), firmware update services (Nordic DFU, TI OAD, Silicon Labs, Telink, Realtek, Dialog, mcumgr) and serial bridges open to anyone, health data, serial numbers, keyboards answering before pairing, fixed addresses, chips with published flaws (SweynTooth) and firmware flaws from the NVD, each **confirmed** or **to check**, with what to do. Exports as a PDF report |
+| Identity leaks | What Bluetooth gives away about people, read without connecting: first names in device names ("AirPods de Thomas", "Thomas's iPhone"), fixed addresses and serial pieces that let a device be followed, what an iPhone says about its user (screen, call, driving), the phone number and e-mail hashes sent by AirDrop and Wi-Fi password sharing, readings broadcast in the clear; this phone's own name and its paired devices too, with how to fix each |
 | Smart glasses | Camera glasses nearby: Ray-Ban Meta and Oakley Meta (Luxottica 0x0D53), Snap Spectacles (0x03C2, service 0xFE45), Meta glasses or Quest headsets (0x058E, 0x01AB, services 0xFD5F, 0xFEB7, 0xFEB8), HeyCyan-based glasses (Nilox…), Vuzix, and display-only glasses (Even Realities) told apart. Each match shows its evidence, a confidence and a rough distance; an alert distance (close, room, far) and a **background watch** that alerts with the app closed. Identifiers checked against the Bluetooth SIG's assigned numbers; findings of [Nearby Glasses](https://github.com/yjeanrenaud/yj_nearbyglasses), [NoPeek](https://github.com/getnopeek/nopeek-android) and ZuckOff |
 | Beacons | iBeacon, Eddystone, AltBeacon |
 | BLE sensors | Thermometers and weather sensors read without connecting: pvvx and ATC firmware on Xiaomi thermometers, BTHome, Xiaomi MiBeacon (unencrypted), RuuviTag, Govee, SwitchBot, Qingping and Inkbird |
@@ -189,7 +191,7 @@ The debug log stays on the phone until you share or save it.
 | Local network (Android 17) | LAN scan, ping, port scan |
 | Install apps | Built-in updates |
 
-No account, no ads, no trackers. Internet is used for updates, the speed test (Speedtest.net servers by Ookla: your IP address is shared with Ookla and the server's operator), the censorship test, the vulnerability lookups of the devices audit (NVD, product names and versions only), the VPN leak test (Cloudflare, Akamai and whois servers), satellite elements (CelesTrak) and cell tower data. Augmented reality uses "Google Play Services for AR" if installed; otherwise the step counter takes over.
+No account, no ads, no trackers. Internet is used for updates, the speed test (Speedtest.net servers by Ookla: your IP address is shared with Ookla and the server's operator), the censorship test, the vulnerability lookups of the devices audit (NVD, product names and versions only), the VPN leak test (Cloudflare, Akamai and whois servers), the firmware lookups of the Bluetooth devices audit (NVD, maker and model only), satellite elements (CelesTrak) and cell tower data. Augmented reality uses "Google Play Services for AR" if installed; otherwise the step counter takes over.
 
 ---
 
@@ -197,7 +199,7 @@ No account, no ads, no trackers. Internet is used for updates, the speed test (S
 
 - The SDR transmits **only from the four transmit features above**, on the amateur bands with your call sign and licence, or on the licence-free mesh band. You answer for what you transmit: follow your country's band plan, power and time-on-air limits, and use a suitable antenna or filter, as the HackRF also emits harmonics. Jamming, spoofing (GPS, ADS-B, AIS), distress beacons, broadcast and replaying other people's remotes are not offered and never will be.
 - Follow your country's laws on listening to radio frequencies.
-- The Wi-Fi security tools (network audit, devices audit, port scan) are meant for **your own networks** or those you are allowed to test: the devices audit tries anonymous logins, as an intruder would.
+- The Wi-Fi security tools (network audit, devices audit, port scan) are meant for **your own networks** or those you are allowed to test: the devices audit tries anonymous logins, as an intruder would. The same goes for the Bluetooth devices audit, which connects to the devices you pick.
 - Pager messages (POCSAG) and walkie-talkie conversations (PMR446) are **private correspondence**: in many countries, France included, you may not pass on or use what you hear.
 - The NFC bank card reader shows only what any terminal reads without the PIN, never the full number, and keeps nothing. Reading, writing or copying a card you do not own, or a badge you are not allowed to copy, is not what it is for.
 - Locking a tag is **permanent**: no phone can write to it again.

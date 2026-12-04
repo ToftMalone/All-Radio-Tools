@@ -394,7 +394,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
                     onLocate = { actions.request(PermGroup.Location) },
                 )
             }
-            Tool.Gatt, Tool.Paired, Tool.Tracker, Tool.UnknownTrackers, Tool.TrackerDetail, Tool.Beacons, Tool.Earbuds, Tool.Glasses, Tool.BleSensors, Tool.Auracast -> BtToolRoute(vm, page)
+            Tool.Gatt, Tool.Paired, Tool.Tracker, Tool.UnknownTrackers, Tool.TrackerDetail, Tool.Beacons, Tool.Earbuds, Tool.Glasses, Tool.BleSensors, Tool.Auracast, Tool.BleAudit, Tool.BleAuditDetail, Tool.BleLeaks, Tool.BleLeakDetail -> BtToolRoute(vm, page)
             Tool.CellDetail -> CellDetailTool(vm.cell.collectAsStateWithLifecycle().value.state, page.arg) {
                 vm.navigate { it.copy(page = Page.ToolPage(Tool.Neighbors)) }
             }
@@ -519,6 +519,14 @@ private fun BtToolRoute(vm: MainViewModel, page: Page.ToolPage) {
             }
         }
         Tool.Earbuds -> com.allnetworktools.ui.pages.bt.EarbudsTool(ble)
+        Tool.BleAudit -> com.allnetworktools.ui.pages.bt.BleAuditTool(vm.tools.bleAudit, ble, bt) { a -> vm.navigate { it.copy(page = Page.ToolPage(Tool.BleAuditDetail, a)) } }
+        Tool.BleAuditDetail -> com.allnetworktools.ui.pages.bt.BleAuditDetail(vm.tools.bleAudit, page.arg)
+        Tool.BleLeaks -> {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val (name, visible) = androidx.compose.runtime.remember(bt) { com.allnetworktools.ui.pages.bt.phoneVisibility(context) }
+            com.allnetworktools.ui.pages.bt.BleLeaksTool(ble, bt, name, visible) { a -> vm.navigate { it.copy(page = Page.ToolPage(Tool.BleLeakDetail, a)) } }
+        }
+        Tool.BleLeakDetail -> com.allnetworktools.ui.pages.bt.BleLeakDetail(ble, page.arg)
         Tool.TrackerDetail -> com.allnetworktools.ui.pages.bt.TrackerDetailTool(
             vm.tools.unknownTrackers, page.arg, ble,
             onLocate = { d -> vm.tools.tracker.follow(d); vm.navigate { it.copy(page = Page.ToolPage(Tool.Tracker)) } },

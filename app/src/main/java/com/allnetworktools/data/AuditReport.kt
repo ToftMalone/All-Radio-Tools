@@ -101,6 +101,30 @@ object AuditReport {
         add(ReportBlock.Text(S(R.string.da_note)))
     }
 
+    fun bluetooth(reports: List<BleAuditReport>, vulns: Map<String, ProductVulns>, now: Long = System.currentTimeMillis()): List<ReportBlock> = buildList {
+        add(ReportBlock.Title(S(R.string.bta_title)))
+        add(ReportBlock.Meta(listOf(stamp(now), "All Radio Tools").joinToString(" · ")))
+        val risky = reports.count { it.worst == CheckLevel.Bad }
+        add(ReportBlock.Text(listOf(P(R.plurals.p_bta_audited, reports.size, reports.size), P(R.plurals.p_da_risky_devices, risky, risky)).joinToString(" · ")))
+        reports.sortedBy { it.worst.ordinal }.forEach { r ->
+            add(ReportBlock.Section("${r.info.name ?: r.title} — ${r.address}"))
+            add(ReportBlock.Meta(listOfNotNull(r.info.manufacturer ?: r.ouiVendor, r.info.model, r.info.firmware, if (r.connected) r.worst.label else S(R.string.bta_unreachable)).distinct().joinToString(" · ")))
+            r.findings.forEach { add(ReportBlock.Item(it.level, it.title, it.detail, it.fix)) }
+            r.products.filter { it.lookable }.forEach { p ->
+                val v = vulns[p.key] ?: return@forEach
+                val list = Applicability.counted(v, com.allnetworktools.data.net.DeviceFacts())
+                if (list.isEmpty()) return@forEach
+                add(ReportBlock.Sub(p.display))
+                list.take(20).forEach { (cve, _) ->
+                    val head = listOfNotNull(cve.id, cve.score?.let { "%.1f".format(java.util.Locale.ROOT, it) }, S(R.string.da_v_to_check), if (cve.kev) S(R.string.da_kev) else null).joinToString(" · ")
+                    add(ReportBlock.Item(CheckLevel.Warn, head, cve.summary.take(400), null))
+                }
+            }
+        }
+        add(ReportBlock.Section(S(R.string.pdf_about)))
+        add(ReportBlock.Text(S(R.string.bta_note)))
+    }
+
     /**
      * A5 pages (148 × 210 mm), 28 pt margins: a PDF cannot reflow, so the page is narrow enough to read on a phone screen
      * fitted to its width without zooming, and still a normal page on a computer or printed. Each block is laid out with

@@ -108,7 +108,14 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
                 ToolEntry(Tool.Auracast, "Auracast", S(R.string.auracast_entry)),
             ),
         ),
-        ToolGroup(S(R.string.security_2), listOf(ToolEntry(Tool.Glasses, S(R.string.glasses_title), S(R.string.glasses_subtitle)))),
+        ToolGroup(
+            S(R.string.security_2),
+            listOf(
+                ToolEntry(Tool.BleAudit, S(R.string.bta_title), S(R.string.bta_entry)),
+                ToolEntry(Tool.BleLeaks, S(R.string.leak_title), S(R.string.leak_entry)),
+                ToolEntry(Tool.Glasses, S(R.string.glasses_title), S(R.string.glasses_subtitle)),
+            ),
+        ),
     )
     Network.Cellular -> listOf(
         ToolGroup(

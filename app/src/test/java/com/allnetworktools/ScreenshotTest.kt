@@ -73,6 +73,7 @@ class ScreenshotTest {
         Scenario.throttled = false
         Scenario.bleEmpty = false
         Scenario.bleExtras = false
+        Scenario.bleLeaks = false
         Scenario.evilTwin = false
         Scenario.onWifi = true
         Scenario.wifiStarted = false
@@ -697,6 +698,62 @@ class ScreenshotTest {
         val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
         val dir = File(System.getProperty("screenshots.dir") ?: "build/screenshots").apply { mkdirs() }
         File(dir, "D6_tracker_art.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+    private fun bleAuditSample(): List<com.allnetworktools.data.BleAuditReport> {
+        val R_ = android.bluetooth.BluetoothGattCharacteristic.PROPERTY_READ
+        val W = android.bluetooth.BluetoothGattCharacteristic.PROPERTY_WRITE
+        val N = android.bluetooth.BluetoothGattCharacteristic.PROPERTY_NOTIFY
+        val u = { s: String -> java.util.UUID.fromString(s) }
+        val g = com.allnetworktools.data.GattNames::uuid
+        val lampService = u("0000ffe5-0000-1000-8000-00805f9b34fb")
+        val lamp = com.allnetworktools.data.BleAuditReport(
+            "C3:7A:19:E1:C2:05", "LED Strip", -58, com.allnetworktools.data.BleAddrKind.Static, null, 0x0211, connected = true,
+            services = listOf(g(0x1800), g(0x180A), lampService, u("00010203-0405-0607-0809-0a0b0c0d1912")),
+            chars = listOf(
+                com.allnetworktools.data.GattChar(g(0x1800), g(0x2A00), R_ or W, com.allnetworktools.data.GattAccess.Open, "LED Strip".toByteArray(), com.allnetworktools.data.GattAccess.Open),
+                com.allnetworktools.data.GattChar(g(0x180A), g(0x2A29), R_, com.allnetworktools.data.GattAccess.Open, "Telink".toByteArray()),
+                com.allnetworktools.data.GattChar(g(0x180A), g(0x2A26), R_, com.allnetworktools.data.GattAccess.Open, "V1.0.3".toByteArray()),
+                com.allnetworktools.data.GattChar(lampService, u("0000ffe9-0000-1000-8000-00805f9b34fb"), R_ or W, com.allnetworktools.data.GattAccess.Open, byteArrayOf(0x56, 0xFF.toByte(), 0x40, 0x10, 0x00, 0xF0.toByte(), 0xAA.toByte()), com.allnetworktools.data.GattAccess.Open),
+                com.allnetworktools.data.GattChar(u("00010203-0405-0607-0809-0a0b0c0d1912"), u("00010203-0405-0607-0809-0a0b0c0d2b12"), R_ or W, com.allnetworktools.data.GattAccess.Open, byteArrayOf(0)),
+            ),
+            info = com.allnetworktools.data.GattDeviceInfo(name = "LED Strip", manufacturer = "Telink", firmware = "V1.0.3"),
+        )
+        val band = com.allnetworktools.data.BleAuditReport(
+            "D2:5F:88:31:AA:06", "Mi Smart Band 8", -79, com.allnetworktools.data.BleAddrKind.Static, null, null, connected = true,
+            services = listOf(g(0x180D), g(0x180A), g(0xFEE0)),
+            chars = listOf(
+                com.allnetworktools.data.GattChar(g(0x180D), g(0x2A38), R_, com.allnetworktools.data.GattAccess.Open, byteArrayOf(2)),
+                com.allnetworktools.data.GattChar(g(0x180D), g(0x2A37), N),
+                com.allnetworktools.data.GattChar(g(0x180A), g(0x2A25), R_, com.allnetworktools.data.GattAccess.Open, "38412/00283771".toByteArray()),
+                com.allnetworktools.data.GattChar(g(0xFEE0), g(0xFF0F), R_, com.allnetworktools.data.GattAccess.Protected),
+            ),
+            info = com.allnetworktools.data.GattDeviceInfo(manufacturer = "Xiaomi", model = "M2239B1", serial = "38412/00283771", firmware = "2.1.0.18"),
+        )
+        val buds = com.allnetworktools.data.BleAuditReport(
+            "F4:0E:11:A2:3C:9B", "Pixel Buds Pro 2", -48, com.allnetworktools.data.BleAddrKind.Resolvable, null, null, connected = true, bonded = true,
+            services = listOf(g(0x1800), g(0xFE2C)),
+            chars = listOf(
+                com.allnetworktools.data.GattChar(g(0x1800), g(0x2A00), R_, com.allnetworktools.data.GattAccess.Open, "Pixel Buds Pro 2".toByteArray()),
+                com.allnetworktools.data.GattChar(g(0xFE2C), u("fe2c1234-8366-4814-8eb0-01de32100bea"), R_ or W, com.allnetworktools.data.GattAccess.Protected),
+            ),
+        )
+        val speaker = com.allnetworktools.data.BleAuditReport("70:99:1C:5B:E2:40", "JBL Flip 6", -71, com.allnetworktools.data.BleAddrKind.Public, "Harman International", null, connected = false, error = "Erreur GATT 133")
+        return listOf(lamp, band, buds, speaker)
+    }
+
+    @Test fun bleAudit() = shot("B10_ble_audit", nav = bt(Tool.BleAudit)) { vm ->
+        vm.tools.bleAudit.setForTest(bleAuditSample())
+        vm.tools.bleAudit.selected.add("E4:2B:34:7A:11:C0")
+    }
+    @Test fun bleAuditDetail() = shot("B11_ble_audit_detail", nav = bt(Tool.BleAuditDetail, "C3:7A:19:E1:C2:05")) { vm -> vm.tools.bleAudit.setForTest(bleAuditSample()) }
+    @Test fun bleAuditDetailBand() = shot("B12_ble_audit_band", dark = true, nav = bt(Tool.BleAuditDetail, "D2:5F:88:31:AA:06")) { vm -> vm.tools.bleAudit.setForTest(bleAuditSample()) }
+    @Test fun bleLeaks() { Scenario.bleLeaks = true; shot("B13_ble_leaks", nav = bt(Tool.BleLeaks)) }
+    @Test fun bleLeakDetail() { Scenario.bleLeaks = true; shot("B14_ble_leak_detail", nav = bt(Tool.BleLeakDetail, "6C:5D:0E:91:42:A8")) }
+    @Test fun bleAuditPdf() {
+        val dir = java.io.File("build/screenshots").apply { mkdirs() }
+        com.allnetworktools.data.AuditReport.pages(com.allnetworktools.data.AuditReport.bluetooth(bleAuditSample(), emptyMap(), 1_764_000_000_000)).forEachIndexed { i, bmp ->
+            java.io.File(dir, "R3_bluetooth_report_${i + 1}.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        }
     }
     @Test fun unknownTrackersEmpty() = shot("D5_unknown_trackers_empty", dark = true, nav = bt(Tool.UnknownTrackers)) { vm ->
         Scenario.bleEmpty = true
