@@ -85,7 +85,7 @@ object HiddenCam {
         val names = listOfNotNull(d.mdnsName, d.hostname)
         val reasons = buildSet {
             if (ports.isNotEmpty()) add(CamReason.Ports)
-            if (names.any(::isCameraName) || d.services.any { it.startsWith("_rtsp") }) add(CamReason.Name)
+            if (names.any(::isCameraName) || d.services.any { it.startsWith("_rtsp") || it.startsWith("_onvif") }) add(CamReason.Name)
         }
         if (reasons.isEmpty()) return null
         // ONVIF or the Hikvision port alone: many routers and NAS answer there too.

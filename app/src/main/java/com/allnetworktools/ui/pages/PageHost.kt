@@ -523,7 +523,7 @@ private fun BtToolRoute(vm: MainViewModel, page: Page.ToolPage) {
         Tool.BleLeaks -> {
             val context = androidx.compose.ui.platform.LocalContext.current
             val (name, visible) = androidx.compose.runtime.remember(bt) { com.allnetworktools.ui.pages.bt.phoneVisibility(context) }
-            com.allnetworktools.ui.pages.bt.BleLeaksTool(ble, bt, name, visible) { a -> vm.navigate { it.copy(page = Page.ToolPage(Tool.BleLeakDetail, a)) } }
+            com.allnetworktools.ui.pages.bt.BleLeaksTool(ble, bt, name, visible, vm.tools.bleLeaks) { a -> vm.navigate { it.copy(page = Page.ToolPage(Tool.BleLeakDetail, a)) } }
         }
         Tool.BleLeakDetail -> com.allnetworktools.ui.pages.bt.BleLeakDetail(ble, page.arg)
         Tool.TrackerDetail -> com.allnetworktools.ui.pages.bt.TrackerDetailTool(

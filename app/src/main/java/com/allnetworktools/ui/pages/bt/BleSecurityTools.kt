@@ -92,12 +92,29 @@ private fun addrKindLabel(k: BleAddrKind) = S(
     },
 )
 
+/** When each device was first heard: a list kept in that order stays put instead of jumping as signals change. */
+class FirstHeard {
+    private val at = HashMap<String, Long>()
+
+    fun <T> order(items: List<T>, key: (T) -> String): List<T> {
+        val now = System.currentTimeMillis()
+        // Only what is listed now is remembered: tags that change address every few minutes (or a spammer that makes
+        // thousands up) would otherwise fill this map for as long as the app runs.
+        val keys = items.mapTo(HashSet()) { key(it) }
+        at.keys.retainAll(keys)
+        items.forEach { at.getOrPut(key(it)) { now } }
+        return items.sortedWith(compareBy<T>({ at[key(it)] }, { key(it) }))
+    }
+}
+
 // ---- Bluetooth devices audit ------------------------------------------------------------------------
 
 /** Audits the devices the user picks, one at a time (Android runs one GATT connection at a time well), then asks the NVD. */
 class BleAuditController(private val context: Context?, private val scope: CoroutineScope) {
     val selected = mutableStateListOf<String>()
     val reports = mutableStateMapOf<String, BleAuditReport>()
+    /** Rows keep the order devices were first heard in, so a checkbox does not move under the finger. */
+    val order = FirstHeard()
     val vulns = mutableStateMapOf<String, ProductVulns>()
     var running by mutableStateOf(false)
         private set
@@ -158,10 +175,14 @@ class BleAuditController(private val context: Context?, private val scope: Corou
 @Composable
 fun BleAuditTool(c: BleAuditController, devices: List<BleDevice>, bt: BluetoothSnapshot, onOpen: (String) -> Unit) {
     val bonded = bt.bonded.map { it.address }.toSet()
-    // The devices that take connections, closest first; those already audited stay listed.
-    val nearby = devices.filter { it.connectable }.sortedByDescending { it.rssi }.take(40)
+    // The devices that take connections, in the order they were first heard; those already audited stay listed, in
+    // their place.
+    val connectable = devices.filter { it.connectable }
+    val listed = c.order.order((c.reports.keys + connectable.map { it.address }).distinct()) { it }
+    val fresh = listed.filter { it !in c.reports }.take(60).toSet()
+    val rows = listed.filter { it in c.reports || it in fresh }
+    val nearby = connectable.filter { it.address in fresh }
     val audited = c.reports.values.sortedBy { it.worst.ordinal }
-    val rows = audited.map { it.address } + nearby.map { it.address }.filter { it !in c.reports }
     val risky = audited.count { it.worst == CheckLevel.Bad }
     PageColumn {
         HeroCard {
@@ -370,13 +391,14 @@ fun leakingDevices(context: Context?, devices: List<BleDevice>, bt: BluetoothSna
             d, BleLeaks.device(d, vendor), d.address in bt.bonded.map { it.address } || d.name?.lowercase() in bondedNames,
             trackable = fixed || BleLeaks.nameIdentifier(d.name) != null,
         )
-    }.filter { it.worst != CheckLevel.Good }.sortedWith(compareBy<LeakingDevice>({ !it.mine }, { it.worst.ordinal }, { -it.device.rssi }))
+    }.filter { it.worst != CheckLevel.Good }
 }
 
+/** [order]: the devices keep the order they were first heard in (kept while the app runs). */
 @Composable
-fun BleLeaksTool(devices: List<BleDevice>, bt: BluetoothSnapshot, phoneName: String?, visible: Boolean, onOpen: (String) -> Unit) {
+fun BleLeaksTool(devices: List<BleDevice>, bt: BluetoothSnapshot, phoneName: String?, visible: Boolean, order: FirstHeard, onOpen: (String) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val list = androidx.compose.runtime.remember(devices, bt) { leakingDevices(context, devices, bt) }
+    val list = order.order(androidx.compose.runtime.remember(devices, bt) { leakingDevices(context, devices, bt) }) { it.device.address }
     val phone = BleLeaks.phone(phoneName, visible, bt.bonded)
     // The first names given away, each counted once: this phone's, its paired devices', and those heard nearby.
     val names = (listOf(phoneName) + bt.bonded.map { it.name } + list.map { it.device.name }).mapNotNull { BleLeaks.ownerName(it)?.name?.lowercase() }.distinct().size

@@ -45,22 +45,12 @@ import com.allnetworktools.R
 import com.allnetworktools.util.S
 import com.allnetworktools.util.P
 
-/** Keeps the order devices were first listed in, so rows do not move while their signal changes. */
-private class FirstSeen {
-    private val at = HashMap<String, Long>()
-    fun <T> order(items: List<T>, key: (T) -> String): List<T> {
-        val now = System.currentTimeMillis()
-        items.forEach { at.getOrPut(key(it)) { now } }
-        return items.sortedWith(compareBy<T>({ at[key(it)] }, { key(it) }))
-    }
-}
-
 // ---- Beacons ---------------------------------------------------------------------------------------
 
 @Composable
 fun BeaconsTool(devices: List<BleDevice>) {
     val actions = LocalActions.current
-    val seen = remember { FirstSeen() }
+    val seen = remember { FirstHeard() }
     val found = seen.order(devices.mapNotNull { d -> Beacons.parse(d.ads)?.let { d to it } }) { it.first.address }
     PageColumn {
         HeroCard {
@@ -133,7 +123,7 @@ private fun BeaconCard(d: BleDevice, b: Beacon, onUrl: (String) -> Unit) {
 
 @Composable
 fun EarbudsTool(devices: List<BleDevice>) {
-    val seen = remember { FirstSeen() }
+    val seen = remember { FirstHeard() }
     val found = seen.order(devices.mapNotNull { d -> Earbuds.parse(d.ads)?.let { d to it } }) { it.first.address }
     PageColumn {
         HeroCard {

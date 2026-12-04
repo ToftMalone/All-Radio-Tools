@@ -3,13 +3,15 @@ package com.allnetworktools.data.net
 import android.content.Context
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
+import android.net.wifi.WifiManager
 import com.allnetworktools.ui.theme.Sym
 import java.net.Inet4Address
 import java.net.InetAddress
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.channels.awaitClose
@@ -18,12 +20,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import com.allnetworktools.R
@@ -62,14 +63,16 @@ data class LanDevice(
     val kind: Triple<String, String, LanCategory> get() = when {
         isGateway -> Triple(Sym.Router, S(R.string.gateway), LanCategory.Network)
         isSelf -> Triple(Sym.Smartphone, S(R.string.this_device), LanCategory.Computers)
-        has("_googlecast") -> Triple(Sym.Cast, S(R.string.media_player), LanCategory.Media)
+        has("_googlecast", "_upnp-media", "_amzn-wplay", "_androidtvremote") -> Triple(Sym.Cast, S(R.string.media_player), LanCategory.Media)
+        // A Mac is an AirPlay receiver too: its name tells it apart.
+        listOf("macbook", "imac", "mac mini", "mac-mini", "mac studio", "mac-studio", "mac pro", "mac-pro").any { it in host } -> Triple(Sym.Laptop, S(R.string.computer), LanCategory.Computers)
         has("_airplay", "_raop") || "tv" in host -> Triple(Sym.Tv, S(R.string.tv_airplay), LanCategory.Media)
         has("_spotify-connect", "_sonos") -> Triple(Sym.Speaker, S(R.string.speaker), LanCategory.Media)
-        has("_ipp", "_printer", "_pdl-datastream") || 9100 in openPorts || 631 in openPorts -> Triple(Sym.Print, S(R.string.printer), LanCategory.Computers)
+        has("_ipp", "_printer", "_pdl-datastream", "_scanner", "_uscan", "_privet") || 9100 in openPorts || 631 in openPorts -> Triple(Sym.Print, S(R.string.printer), LanCategory.Computers)
         has("_hap", "_hue", "_matter", "_home-assistant", "_esphomelib") || 8123 in openPorts || 1883 in openPorts -> Triple(Sym.Lightbulb, S(R.string.home_automation), LanCategory.Home)
         listOf("ps4", "ps5", "xbox", "switch", "playstation").any { it in host } -> Triple(Sym.Gamepad, "Console", LanCategory.Media)
         has("_smb", "_afpovertcp", "_nfs") && (5000 in openPorts || 5001 in openPorts || "nas" in host || "synology" in host) -> Triple(Sym.Storage, S(R.string.network_storage), LanCategory.Computers)
-        62078 in openPorts || listOf("iphone", "ipad", "android", "galaxy", "pixel", "redmi", "oneplus").any { it in host } -> Triple(Sym.Smartphone, S(R.string.phone_tablet), LanCategory.Computers)
+        62078 in openPorts || has("_apple-mobdev2") || listOf("iphone", "ipad", "android", "galaxy", "pixel", "redmi", "oneplus").any { it in host } -> Triple(Sym.Smartphone, S(R.string.phone_tablet), LanCategory.Computers)
         has("_companion-link", "_workstation", "_ssh", "_sftp") || 3389 in openPorts || 22 in openPorts ||
             listOf("macbook", "imac", "laptop", "desktop", "pc-").any { it in host } -> Triple(Sym.Laptop, S(R.string.computer), LanCategory.Computers)
         445 in openPorts || 139 in openPorts -> Triple(Sym.Laptop, S(R.string.computer_smb), LanCategory.Computers)
@@ -137,6 +140,9 @@ data class LanTarget(val network: Int, val prefix: Int) {
             return inNet("10.0.0.0", 8) || inNet("172.16.0.0", 12) || inNet("192.168.0.0", 16) || inNet("100.64.0.0", 10) || inNet("169.254.0.0", 16)
         }
 
+        /** A private address other than a link-local one: a device of a local network. */
+        fun isLan(ip: String): Boolean = intOf(ip)?.let { isPrivate(it) && it ushr 16 != 0xA9FE } == true
+
         private fun maskOf(p: Int) = if (p == 0) 0 else -1 shl (32 - p)
         private fun ipOf(v: Int) = "${(v ushr 24) and 255}.${(v ushr 16) and 255}.${(v ushr 8) and 255}.${v and 255}"
         private fun intOf(ip: String): Int? {
@@ -196,170 +202,117 @@ class LanScanner(private val context: Context) {
         }
     }
 
+    /** Lets the Wi-Fi hand multicast packets (mDNS, SSDP, WS-Discovery) to the app while the sweep listens. */
+    private fun multicastLock(): WifiManager.MulticastLock? = runCatching {
+        context.applicationContext.getSystemService(WifiManager::class.java)?.createMulticastLock("AllRadioTools:lan")?.apply {
+            setReferenceCounted(false)
+            acquire()
+        }
+    }.getOrNull()
+
     /**
-     * Sweeps [hosts] with ICMP/TCP probes while listening to mDNS, then resolves hostnames. [typed]: a network typed by
-     * the user rather than the Wi-Fi's own.
+     * Finds the devices of [hosts] ([LanSweep]: only what answers counts), then their names: reverse DNS, else what
+     * mDNS or NetBIOS gave. [typed]: a network typed by the user rather than the Wi-Fi's own. [arp]: also report the
+     * addresses that only answered ARP ([LanDevice.silent]), when empty addresses do fail here.
      */
-    fun scan(hosts: List<String>, selfIp: String, gateway: String?, typed: Boolean = false, arp: Boolean = true): Flow<LanProgress> = callbackFlow {
+    fun scan(hosts: List<String>, selfIp: String, gateway: String?, typed: Boolean = false, arp: Boolean = true): Flow<LanProgress> = channelFlow {
         val found = ConcurrentHashMap<String, LanDevice>()
-        val mdnsInfo = ConcurrentHashMap<String, Pair<String, MutableSet<String>>>()
-        var scanned = 0
-        // mDNS answers come from the Wi-Fi's own network: on a typed network (double NAT…) only those inside it are
-        // kept, so it does not fill up with the Wi-Fi's devices. On the Wi-Fi's own they all are, even outside the
-        // /24 swept on a bigger network, as before.
+        val lock = Any()
+        val ranks = HashMap<String, Int>()
+        val vias = HashMap<String, MutableSet<LanVia>>()
+        val netbios = HashMap<String, String>()
+        val progress = AtomicInteger(0)
+        val dirty = AtomicBoolean(true)
+        // An address a device gives (an mDNS record) counts inside the swept range only; one something came from also
+        // beyond it on the Wi-Fi's own network (bigger than the /20 swept). A typed network (double NAT…) keeps to itself.
         val inScope = hosts.toHashSet()
-        fun keep(ip: String) = !typed || ip in inScope
-        fun snapshot(done: Boolean) = LanProgress(scanned, hosts.size, found.values.sortedBy { it.order }, done)
+        fun claimed(ip: String) = ip in inScope
+        fun heard(ip: String) = ip in inScope || (!typed && LanTarget.isLan(ip))
+        fun snapshot(done: Boolean) = LanProgress(if (done) hosts.size else progress.get().coerceAtMost(hosts.size), hosts.size, found.values.sortedBy { it.order }, done)
+        fun add(s: LanSighting) = synchronized(lock) {
+            vias.getOrPut(s.ip) { HashSet() } += s.via
+            if (s.via == LanVia.NetBios && s.name != null) netbios.putIfAbsent(s.ip, s.name)
+            val prev = found[s.ip]
+            var d = prev ?: LanDevice(s.ip, isGateway = s.ip == gateway)
+            if (s.ms != null) d = d.copy(ms = d.ms?.let { minOf(it, s.ms) } ?: s.ms)
+            if (s.port != null && s.port !in d.openPorts) d = d.copy(openPorts = d.openPorts + s.port)
+            if (s.service != null && s.service !in d.services) d = d.copy(services = d.services + s.service)
+            if (s.via != LanVia.NetBios && s.name != null && s.rank > (ranks[s.ip] ?: 0)) {
+                ranks[s.ip] = s.rank
+                d = d.copy(mdnsName = s.name)
+            }
+            if (d != prev) {
+                found[s.ip] = d
+                dirty.set(true)
+            }
+        }
 
-        val mdnsJob = launch {
+        if (!typed || selfIp in inScope) found[selfIp] = LanDevice(selfIp, isSelf = true)
+        // The system's own mDNS browsing, besides the sweep's questions.
+        val nsdJob = launch {
             mdns().collect { (ip, info) ->
-                if (!keep(ip)) return@collect
-                val (name, type) = info
-                val entry = mdnsInfo.getOrPut(ip) { name to mutableSetOf() }
-                entry.second += type
-                val prev = found[ip] ?: LanDevice(ip, isSelf = ip == selfIp, isGateway = ip == gateway)
-                found[ip] = prev.copy(mdnsName = prev.mdnsName ?: name, services = entry.second.toSet())
-                trySend(snapshot(false))
+                if (ip != selfIp && claimed(ip)) add(LanSighting(ip, LanVia.Mdns, name = info.first, rank = NameRank.Instance, service = info.second))
             }
         }
-        if (keep(selfIp)) found[selfIp] = LanDevice(selfIp, isSelf = true)
-        // UPnP devices (TVs, boxes, consoles, cameras) answer a multicast search even when every port is closed to us.
-        val ssdpJob = launch {
-            runCatching { Ssdp.search(listOf(Ssdp.ALL), 4000) }.getOrNull().orEmpty().map { it.ip }.distinct().forEach { ip ->
-                if (ip in inScope && ip != selfIp && found[ip] == null) {
-                    found[ip] = LanDevice(ip, isGateway = ip == gateway)
-                    trySend(snapshot(false))
-                }
+        val ticker = launch {
+            while (true) {
+                if (dirty.getAndSet(false)) send(snapshot(false))
+                delay(250)
             }
         }
-        val netbios = ConcurrentHashMap<String, String>()
-        val sem = Semaphore(48)
+        val multicast = if (typed) null else multicastLock()
+        val result = try {
+            val iface = if (typed) null else withContext(Dispatchers.IO) { LanSweep.interfaceOf(selfIp) }
+            runInterruptible(Dispatchers.IO) {
+                LanSweep(
+                    hosts, selfIp, ::claimed, ::heard, listen = !typed, reverse = !typed, iface = iface,
+                    onSighting = ::add, onProgress = { progress.set(it.toInt()) },
+                ).run()
+            }
+        } finally {
+            runCatching { multicast?.release() }
+        }
+        synchronized(lock) {
+            // Something answering for every address (a router standing in for an isolated Wi-Fi's devices): no devices.
+            val tcpOnly = found.keys.filter { ip -> vias[ip] == setOf(LanVia.Tcp) && ip != gateway }
+            if (tcpOnly.size > maxOf(16, hosts.size * 6 / 10)) tcpOnly.forEach { found.remove(it) }
+            // Addresses that only answered ARP: a device keeping quiet, or nobody (a router answering ARP for others).
+            // Only on the Wi-Fi's own network (a typed one lies behind a router), and only when empty addresses do
+            // fail here (not behind a VPN, for instance).
+            if (!typed && arp && result.silent.isNotEmpty() && arpTrusted(result.tried, result.unreachable, result.silent.size)) {
+                result.silent.forEach { ip -> found.putIfAbsent(ip, LanDevice(ip, isGateway = ip == gateway, silent = true)) }
+            }
+        }
+        send(snapshot(false))
+        // Reverse DNS for everything found, else the name a Windows computer gave over NetBIOS.
         coroutineScope {
-            hosts.filter { it != selfIp }.map { ip ->
-                async {
-                    sem.withPermit {
-                        val probe = probeHost(ip)
-                        if (probe != null) {
-                            probe.name?.let { netbios[ip] = it }
-                            val prev = found[ip] ?: LanDevice(ip, isGateway = ip == gateway)
-                            found[ip] = prev.copy(ms = probe.ms, openPorts = prev.openPorts + probe.ports)
-                        }
-                        synchronized(this@callbackFlow) { scanned++ }
-                        trySend(snapshot(false))
-                    }
-                }
-            }.awaitAll()
-        }
-        // Devices that answer nothing at all (a phone asleep, a computer behind its firewall) still answer the Wi-Fi's
-        // ARP: a connection to an empty address fails with "no route to host" once ARP gives up, one to a silent
-        // device just waits. Only trusted when empty addresses do fail that way here (not behind a VPN, for instance).
-        // Only on the Wi-Fi's own network: a typed one lies behind a router, out of reach of our ARP.
-        val silent = if (typed || !arp) emptyList() else hosts.filter { it != selfIp && found[it] == null }
-        if (silent.isNotEmpty()) {
-            // Each wait blocks a thread for up to 5 s: its own pool, so the 64 shared I/O threads do not hold it back.
-            val verdicts = coroutineScope {
-                silent.map { ip -> async(arpIo) { ip to arpPresent(ip) } }.awaitAll()
-            }
-            val unreachable = verdicts.count { !it.second }
-            val present = verdicts.filter { it.second }.map { it.first }
-            if (arpTrusted(verdicts.size, unreachable, present.size)) {
-                present.forEach { ip -> if (found[ip] == null) found[ip] = LanDevice(ip, isGateway = ip == gateway, silent = true) }
-                trySend(snapshot(false))
-            }
-        }
-        ssdpJob.join()
-        // Reverse DNS for everything that answered, else the name a Windows computer gave over NetBIOS.
-        coroutineScope {
-            found.values.map { d ->
-                async {
-                    val name = Net.reverse(InetAddress.getByName(d.ip), 1500)?.takeIf { it != d.ip } ?: netbios[d.ip]
-                    if (name != null) found[d.ip] = found.getValue(d.ip).copy(hostname = name)
+            found.values.filter { !it.isSelf }.map { d ->
+                async(Dispatchers.IO) {
+                    val name = Net.reverse(InetAddress.getByName(d.ip), 1500)?.takeIf { it != d.ip } ?: synchronized(lock) { netbios[d.ip] }
+                    if (name != null) synchronized(lock) { found[d.ip]?.let { found[d.ip] = it.copy(hostname = name) } }
                 }
             }.awaitAll()
         }
-        delay(1500)
-        mdnsJob.cancel()
-        trySend(snapshot(true))
-        close()
-        awaitClose { mdnsJob.cancel() }
+        nsdJob.cancel()
+        ticker.cancel()
+        send(snapshot(true))
     }
-
-    /** A quick look: the ports most devices open or refuse at once. The ARP pass then finds those that answer none. */
-    private val aliveProbePorts = listOf(80, 443, 22, 445, 139, 62078, 8080, 8008, 7000, 9100)
-
-    @OptIn(ExperimentalCoroutinesApi::class)
-    private val arpIo = Dispatchers.IO.limitedParallelism(128)
-
-    /** False when the address is empty ("no route to host" once ARP gave up), true when something holds it. */
-    private fun arpPresent(ip: String): Boolean = runCatching {
-        java.net.Socket().use { it.connect(java.net.InetSocketAddress(InetAddress.getByName(ip), 80), ARP_WAIT_MS) }
-        true
-    }.getOrElse { e ->
-        when (e) {
-            is java.net.SocketTimeoutException -> true
-            is java.net.NoRouteToHostException -> false
-            is java.net.ConnectException -> e.message?.contains("ECONNREFUSED") == true
-            else -> false
-        }
-    }
-
-    /** What answered: the latency, the open ports, and its NetBIOS name. */
-    data class HostProbe(val ms: Float, val ports: Set<Int>, val name: String?)
-
-    /** Whatever answers: a ping, a TCP port open or refused, or NetBIOS (which also gives a Windows computer's name). */
-    private suspend fun probeHost(ip: String): HostProbe? = withContext(Dispatchers.IO) {
-        val addr = InetAddress.getByName(ip)
-        coroutineScope {
-            val nb = async { runInterruptible { netbios(addr) } }
-            val t0 = System.nanoTime()
-            val reachable = withTimeoutOrNull(900) { runInterruptible { addr.isReachable(700) } } == true
-            val icmpMs = (System.nanoTime() - t0) / 1e6f
-            val results = aliveProbePorts.map { p -> async { p to Net.tcp(addr, p, 450) } }.awaitAll()
-            val open = results.filter { it.second.state == Net.Tcp.Open }.map { it.first }.toSet()
-            val answered = results.filter { it.second.state == Net.Tcp.Open || it.second.state == Net.Tcp.Closed }
-            val (nbMs, nbName) = nb.await()
-            when {
-                reachable -> HostProbe(icmpMs, open, nbName)
-                answered.isNotEmpty() -> HostProbe(answered.minOf { it.second.ms }, open, nbName)
-                nbMs != null -> HostProbe(nbMs, open, nbName)
-                else -> null
-            }
-        }
-    }
-
-    suspend fun isAlive(ip: String): Float? = probeHost(ip)?.ms
 
     /**
-     * A NetBIOS node status query: a name back, or a refusal of the port, both mean someone is there. Returns the time
-     * it took (null when nothing answered) and the name.
+     * Whether [ip] answers, and the time its first answer took: pings, connections and its mDNS name, waiting long
+     * enough for a device asleep on Wi-Fi. Null when nothing answered.
      */
-    private fun netbios(addr: InetAddress): Pair<Float?, String?> {
+    suspend fun isAlive(ip: String): Float? = runInterruptible(Dispatchers.IO) {
         val t0 = System.nanoTime()
-        fun ms() = (System.nanoTime() - t0) / 1e6f
-        return runCatching { netbiosQuery(addr, ::ms) }.getOrElse { e -> (if (e is java.net.PortUnreachableException) ms() else null) to null }
+        var first: Float? = null
+        LanSweep(
+            listOf(ip), null, { it == ip }, { it == ip }, listen = false, reverse = true, iface = null, untilFound = true,
+            onSighting = { s -> if (first == null) first = s.ms ?: ((System.nanoTime() - t0) / 1e6f) },
+        ).run()
+        first
     }
-
-    private fun netbiosQuery(addr: InetAddress, ms: () -> Float): Pair<Float?, String?> =
-        java.net.DatagramSocket().use { s ->
-            s.soTimeout = 700
-            s.connect(addr, 137)
-            s.send(java.net.DatagramPacket(NbStat, NbStat.size))
-            val buf = ByteArray(1024)
-            val p = java.net.DatagramPacket(buf, buf.size)
-            try {
-                s.receive(p)
-                ms() to nbName(buf.copyOf(p.length))
-            } catch (_: java.net.PortUnreachableException) {
-                ms() to null
-            } catch (_: java.net.SocketTimeoutException) {
-                null to null
-            }
-        }
 
     companion object {
-        /** Long enough for ARP to give up on an empty address (3 tries a second apart), short of a TCP retry's end. */
-        const val ARP_WAIT_MS = 5000
-
         /**
          * Whether the ARP pass can be believed: empty addresses must have failed as such. On a network where nothing
          * reports "no route to host" (a VPN, a stack that only times out), every address would look taken.

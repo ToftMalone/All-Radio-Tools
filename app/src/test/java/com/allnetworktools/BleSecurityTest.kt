@@ -175,4 +175,19 @@ class BleSecurityTest {
         assertEquals("cpe:2.3:o:tp-link:tapo_p100_firmware", r.products.single().cpes.single().prefix)
         assertTrue(com.allnetworktools.data.AuditReport.text(com.allnetworktools.data.AuditReport.bluetooth(listOf(r), emptyMap(), 0)).contains("Lampe"))
     }
+
+    // ---- lists -----------------------------------------------------------------------------------
+
+    /** The audit and leak lists keep the order devices were first heard in, whatever their signal does. */
+    @Test fun listsKeepTheOrderDevicesWereFirstHeardIn() {
+        val o = com.allnetworktools.ui.pages.bt.FirstHeard()
+        assertEquals(listOf("m", "n"), o.order(listOf("n", "m")) { it })
+        Thread.sleep(5)
+        // A newcomer goes last, however loud; the others keep their place whatever order the scan gives.
+        assertEquals(listOf("m", "n", "a"), o.order(listOf("a", "n", "m")) { it })
+        // Gone, then back: it is heard anew, at the end.
+        o.order(listOf("a", "n")) { it }
+        Thread.sleep(5)
+        assertEquals(listOf("n", "a", "m"), o.order(listOf("m", "a", "n")) { it })
+    }
 }

@@ -168,8 +168,8 @@ fun LanTool(c: LanController, conn: WifiConnection?, onDevice: (String) -> Unit)
                     Text(S(R.string.scan_finished_in_s_icmp_tcp, fmt(c.durationMs / 1000f, 1)), Modifier.graphicsLayer { alpha = 0.85f }, style = rf(13, 18))
                 }
                 else -> {
-                    FlowRow(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf("ICMP", "TCP", "mDNS", S(R.string.reverse_dns)).forEach {
+                    FlowRow(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("ICMP", "TCP", "mDNS", "SSDP", "WS-Discovery", "NetBIOS", S(R.string.reverse_dns)).forEach {
                             Box(Modifier.height(28.dp).clip(RoundedCornerShape(8.dp)).background(cs.surface).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
                                 Text(it, style = rf(12, 16, 500), color = cs.onSurface)
                             }
