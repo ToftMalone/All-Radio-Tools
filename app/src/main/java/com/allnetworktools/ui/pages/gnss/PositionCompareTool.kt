@@ -110,7 +110,8 @@ fun PositionCompareTool(vm: MainViewModel) {
     val c = vm.tools.positionCompare
     val net = AntTheme.net
     LaunchedEffect(set) { c.feed(set) }
-    val colors = mapOf(Source.Gnss to net.gnss.accent, Source.Network to net.wifi.accent, Source.Fused to net.bt.accent)
+    // Amber, blue and green: three hues far apart, which stay apart once tinted toward the wallpaper's colours.
+    val colors = mapOf(Source.Gnss to net.gnss.accent, Source.Network to net.wifi.accent, Source.Fused to net.cell.accent)
     val gn = dist(set.gnss, set.network)
     PageColumn {
         val acc = AntTheme.accent
