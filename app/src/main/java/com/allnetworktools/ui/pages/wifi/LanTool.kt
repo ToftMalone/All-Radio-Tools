@@ -260,7 +260,7 @@ private fun LanItem(d: LanDevice, riseIndex: Int, index: Int, count: Int, onClic
                     }
                 }
             }
-            Text("${d.ip} · $type", style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(listOf(d.ip, if (d.silent) S(R.string.lan_silent) else type).joinToString(" · "), style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Column(horizontalAlignment = Alignment.End) {
             Text(if (d.isSelf || d.ms == null) "—" else fmt(d.ms), style = gs(16, 20, 500, tnum = true))

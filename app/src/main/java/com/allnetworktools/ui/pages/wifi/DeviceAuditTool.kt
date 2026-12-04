@@ -125,7 +125,8 @@ class DeviceAuditController(private val scope: CoroutineScope, private val scann
             coroutineScope {
                 val ssdp = async { Ssdp.search(listOf(Ssdp.ALL), 3500) }
                 var found = emptyList<com.allnetworktools.data.net.LanDevice>()
-                scanner.scan(hosts, ip, conn.gateway).collect { p ->
+                // Only devices that answer: one seen through ARP alone may not exist (a router answering ARP for others).
+                scanner.scan(hosts, ip, conn.gateway, arp = false).collect { p ->
                     scanned = p.scanned
                     found = p.devices.filter { !it.isSelf }
                     val known = reports.map { it.ip }.toSet()

@@ -3101,17 +3101,6 @@
     <string name="hunt_title">"发射机搜寻"</string>
     <string name="hunt_vhf_uhf">"30 MHz – 1 GHz"</string>
     <string name="hunt_wifi">"2.4 GHz"</string>
-    <string name="sensors_acceleration">"运动"</string>
-    <string name="sensors_battery">"电量 %1$d %%"</string>
-    <string name="sensors_dew">"露点"</string>
-    <string name="sensors_encrypted">"读数已加密：需要传感器的密钥才能读取。"</string>
-    <string name="sensors_entry">"小米、Ruuvi、Govee、SwitchBot 温度计"</string>
-    <string name="sensors_info">"支持的格式：小米温度计的 pvvx 和 ATC 固件、BTHome、小米 MiBeacon（未加密）、RuuviTag、Govee、SwitchBot、青萍和 Inkbird。"</string>
-    <string name="sensors_moisture">"土壤湿度"</string>
-    <string name="sensors_none">"暂无传感器"</string>
-    <string name="sensors_none_body">"传感器每隔几秒发送一次读数。请把手机靠近到几米以内。"</string>
-    <string name="sensors_subtitle">"广播读数的温度计和气象传感器，无需连接即可读取。"</string>
-    <string name="sensors_title">"BLE 传感器"</string>
     <string name="transport_anonymous">"不记名"</string>
     <string name="transport_book">"次票"</string>
     <string name="transport_bus">"公交"</string>
@@ -3172,9 +3161,6 @@
     </plurals>
     <plurals name="p_hunt_sweeps">
         <item quantity="other">"%1$d 次扫描"</item>
-    </plurals>
-    <plurals name="p_sensors_heard">
-        <item quantity="other">"个传感器"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="other">"剩余 %1$d 次"</item>
@@ -3400,6 +3386,9 @@
     <string name="tracker_last_heard">"最后信号"</string>
     <string name="tracker_signal_note">"最近两分钟,每秒一次测量:越靠近信号越强。"</string>
     <string name="tracker_signal_wait">"几秒后显示曲线。"</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="other">"%1$d 个已分离"</item>
+    </plurals>
     <string name="wa_title">"Wi-Fi 网络审计"</string>
     <string name="wa_entry">"加密、伪造接入点、中间人、路由器"</string>
     <string name="wa_running">"正在检查加密、周边接入点、路径、DNS、HTTPS 和路由器…"</string>
@@ -3674,9 +3663,8 @@
     <string name="vpn_dns_ok_title">"无 DNS 泄漏"</string>
     <string name="vpn_dns_ok_detail">"DNS 由 %1$s 解答。"</string>
     <string name="vpn_note">"测试会向 Cloudflare 询问它看到的地址和国家,向 Akamai 询问查询它的 DNS 服务器,并向 whois 服务器询问这些地址的管理者。不会发送其他内容,也不保存任何内容。"</string>
-    <plurals name="p_trackers_separated">
-        <item quantity="other">"%1$d 个已分离"</item>
-    </plurals>
+    <string name="lan_silent">"无响应,经 ARP 发现"</string>
+    <string name="tracker_ring_owner_only">"只有主人的应用能让这个追踪器响铃:SmartTag、Tile 等不响应陌生人使用的公开请求。"</string>
     <string name="bta_title">"蓝牙设备审计"</string>
     <string name="bta_entry">"附近陌生人能读取或控制的内容"</string>
     <string name="bta_device">"已审计设备"</string>

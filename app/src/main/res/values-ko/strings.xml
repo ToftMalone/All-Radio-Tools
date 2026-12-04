@@ -3101,17 +3101,6 @@
     <string name="hunt_title">"송신기 탐색"</string>
     <string name="hunt_vhf_uhf">"30 MHz – 1 GHz"</string>
     <string name="hunt_wifi">"2.4 GHz"</string>
-    <string name="sensors_acceleration">"움직임"</string>
-    <string name="sensors_battery">"배터리 %1$d %%"</string>
-    <string name="sensors_dew">"이슬점"</string>
-    <string name="sensors_encrypted">"측정값이 암호화되어 있습니다. 읽으려면 센서의 키가 필요합니다."</string>
-    <string name="sensors_entry">"Xiaomi, Ruuvi, Govee, SwitchBot 온도계"</string>
-    <string name="sensors_info">"지원 형식: Xiaomi 온도계의 pvvx·ATC 펌웨어, BTHome, Xiaomi MiBeacon(암호화 없음), RuuviTag, Govee, SwitchBot, Qingping, Inkbird."</string>
-    <string name="sensors_moisture">"토양 수분"</string>
-    <string name="sensors_none">"아직 센서가 없습니다"</string>
-    <string name="sensors_none_body">"센서는 몇 초마다 측정값을 보냅니다. 휴대전화를 몇 미터 안으로 가져가세요."</string>
-    <string name="sensors_subtitle">"측정값을 방송하는 온도계와 기상 센서를 연결 없이 읽습니다."</string>
-    <string name="sensors_title">"BLE 센서"</string>
     <string name="transport_anonymous">"무기명"</string>
     <string name="transport_book">"회수권"</string>
     <string name="transport_bus">"버스"</string>
@@ -3172,9 +3161,6 @@
     </plurals>
     <plurals name="p_hunt_sweeps">
         <item quantity="other">"스윕 %1$d회"</item>
-    </plurals>
-    <plurals name="p_sensors_heard">
-        <item quantity="other">"개 센서"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="other">"%1$d회 남음"</item>
@@ -3400,6 +3386,9 @@
     <string name="tracker_last_heard">"마지막 신호"</string>
     <string name="tracker_signal_note">"최근 2분, 초마다 한 번 측정: 가까이 갈수록 신호가 강해집니다."</string>
     <string name="tracker_signal_wait">"몇 초 후 그래프가 나타납니다."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="other">"분리됨 %1$d"</item>
+    </plurals>
     <string name="wa_title">"Wi-Fi 네트워크 점검"</string>
     <string name="wa_entry">"암호화, 가짜 액세스 포인트, 중간자, 공유기"</string>
     <string name="wa_running">"암호화, 주변 액세스 포인트, 경로, DNS, HTTPS, 공유기를 확인하는 중…"</string>
@@ -3674,9 +3663,8 @@
     <string name="vpn_dns_ok_title">"DNS 유출 없음"</string>
     <string name="vpn_dns_ok_detail">"DNS 응답: %1$s."</string>
     <string name="vpn_note">"테스트는 Cloudflare에 보이는 주소와 국가를, Akamai에 조회해 온 DNS 서버를, whois 서버에 그 주소의 관리자를 묻습니다. 그 밖에는 아무것도 보내지 않고 저장하지 않습니다."</string>
-    <plurals name="p_trackers_separated">
-        <item quantity="other">"분리됨 %1$d"</item>
-    </plurals>
+    <string name="lan_silent">"응답 없음, ARP로 확인"</string>
+    <string name="tracker_ring_owner_only">"이 추적기는 주인의 앱만 울릴 수 있습니다. SmartTag, Tile 등은 낯선 사람이 쓰는 공개 요청에 응답하지 않습니다."</string>
     <string name="bta_title">"블루투스 기기 감사"</string>
     <string name="bta_entry">"근처의 낯선 사람이 읽거나 조작할 수 있는 것"</string>
     <string name="bta_device">"감사한 기기"</string>

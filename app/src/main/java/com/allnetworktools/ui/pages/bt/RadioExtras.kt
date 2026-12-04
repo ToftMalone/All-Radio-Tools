@@ -30,8 +30,6 @@ import com.allnetworktools.R
 import com.allnetworktools.data.Auracast
 import com.allnetworktools.data.AuracastBroadcast
 import com.allnetworktools.data.BleDevice
-import com.allnetworktools.data.BleSensors
-import com.allnetworktools.data.SensorReading
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.SectionCard
@@ -72,66 +70,6 @@ private fun InfoCard(text: String) {
             Text(text, style = rf(13, 18), color = cs.onSurfaceVariant)
         }
     }
-}
-
-// ---- #5 BLE sensors -------------------------------------------------------------------------------------------
-
-@Composable
-fun SensorsTool(devices: List<BleDevice>) {
-    val order = remember { FirstHeard() }
-    val found = order.order(devices.mapNotNull { d -> BleSensors.parse(d.ads, d.name)?.let { d to it } }) { it.first.address }
-    PageColumn {
-        HeroCard {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                com.allnetworktools.ui.components.RollingText(found.size.toString(), style = gs(56, 60, 500, -1.5f, tnum = true))
-                Text(P(R.plurals.p_sensors_heard, found.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
-            }
-            Text(S(R.string.sensors_subtitle), style = rf(14, 20))
-            Row(Modifier.padding(top = 12.dp)) { HeroChip(S(R.string.bluetooth_listening_in_progress), AntTheme.net.good, blink = true) }
-        }
-        if (found.isEmpty()) ToolEmpty(Sym.Thermostat, S(R.string.sensors_none), S(R.string.sensors_none_body), null)
-        else SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-            com.allnetworktools.ui.components.LiveRows("ble-sensors", found, { it.first.address }) { i, (d, r) ->
-                if (i > 0) Hairline()
-                SensorRow(d, r)
-            }
-        }
-        InfoCard(S(R.string.sensors_info))
-    }
-}
-
-@Composable
-private fun SensorRow(d: BleDevice, r: SensorReading) {
-    val acc = AntTheme.accent
-    Row(Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        LeadingIcon(if (r.encrypted) Sym.Lock else Sym.Thermostat, acc.container, acc.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
-        Column(Modifier.weight(1f)) {
-            Text(r.model, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(
-                listOfNotNull(
-                    d.name?.takeIf { it.isNotBlank() && it != r.model },
-                    r.batteryPct?.let { S(R.string.sensors_battery, it) } ?: r.batteryMv?.let { "%.2f V".format(Locale.getDefault(), it / 1000.0) },
-                    "${d.rssi} dBm",
-                ).joinToString(" · "),
-                style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            )
-            if (r.encrypted) Text(S(R.string.sensors_encrypted), style = rf(12, 16), color = cs.onSurfaceVariant)
-            val more = listOfNotNull(r.pressureHpa?.let { "%.1f hPa".format(Locale.getDefault(), it) }) + r.extra.map { (k, v) -> "${measureName(k)} $v" }
-            if (more.isNotEmpty()) Text(more.joinToString(" · "), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
-        }
-        Column(horizontalAlignment = Alignment.End) {
-            r.tempC?.let { Text("%.1f °C".format(Locale.getDefault(), it), style = gs(20, 24, 500, tnum = true)) }
-            r.humidity?.let { Text("%.0f %%".format(Locale.getDefault(), it), style = rf(13, 18, 600, tnum = true), color = cs.onSurfaceVariant) }
-        }
-    }
-}
-
-/** The parser's measure ids in words; CO₂, PM2.5, UV and lux read the same everywhere. */
-private fun measureName(id: String) = when (id) {
-    "dew" -> S(R.string.sensors_dew)
-    "moisture" -> S(R.string.sensors_moisture)
-    "acc" -> S(R.string.sensors_acceleration)
-    else -> id
 }
 
 // ---- #7 Auracast ----------------------------------------------------------------------------------------------

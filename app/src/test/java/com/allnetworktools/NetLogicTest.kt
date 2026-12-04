@@ -83,6 +83,9 @@ class NetLogicTest {
         val trusted = { t: Int, u: Int, p: Int -> com.allnetworktools.data.net.LanScanner.arpTrusted(t, u, p) }
         assertTrue(trusted(240, 236, 4))
         assertTrue(trusted(240, 240, 0))
+        // A router answering ARP for part of the range: too many silent ones to be real devices.
+        assertFalse(trusted(240, 170, 70))
+        assertFalse(trusted(240, 2, 3))
         // Nothing ever reported unreachable (a VPN, a stack that only times out): every address would look taken.
         assertFalse(trusted(240, 0, 240))
         assertFalse(trusted(240, 20, 220))

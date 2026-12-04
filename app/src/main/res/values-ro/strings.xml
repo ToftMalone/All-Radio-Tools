@@ -3242,17 +3242,6 @@
     <string name="hunt_title">"Vânătoare de emițătoare"</string>
     <string name="hunt_vhf_uhf">"30 MHz – 1 GHz"</string>
     <string name="hunt_wifi">"2,4 GHz"</string>
-    <string name="sensors_acceleration">"mișcare"</string>
-    <string name="sensors_battery">"baterie %1$d %%"</string>
-    <string name="sensors_dew">"punct de rouă"</string>
-    <string name="sensors_encrypted">"Valori criptate: e nevoie de cheia senzorului pentru a le citi."</string>
-    <string name="sensors_entry">"Termometre Xiaomi, Ruuvi, Govee, SwitchBot"</string>
-    <string name="sensors_info">"Formate citite: firmware pvvx și ATC pe termometrele Xiaomi, BTHome, Xiaomi MiBeacon (necriptat), RuuviTag, Govee, SwitchBot, Qingping și Inkbird."</string>
-    <string name="sensors_moisture">"umiditatea solului"</string>
-    <string name="sensors_none">"Încă niciun senzor"</string>
-    <string name="sensors_none_body">"Senzorii își trimit valorile la câteva secunde. Apropie telefonul la câțiva metri."</string>
-    <string name="sensors_subtitle">"Termometre și senzori meteo care își difuzează valorile, citite fără conectare."</string>
-    <string name="sensors_title">"Senzori BLE"</string>
     <string name="transport_anonymous">"Anonim"</string>
     <string name="transport_book">"Carnet de bilete"</string>
     <string name="transport_bus">"Autobuz"</string>
@@ -3325,11 +3314,6 @@
         <item quantity="one">"%1$d baleiere"</item>
         <item quantity="few">"%1$d baleieri"</item>
         <item quantity="other">"%1$d de baleieri"</item>
-    </plurals>
-    <plurals name="p_sensors_heard">
-        <item quantity="one">"senzor"</item>
-        <item quantity="few">"senzori"</item>
-        <item quantity="other">"de senzori"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d călătorie rămasă"</item>
@@ -3679,6 +3663,11 @@
     <string name="tracker_last_heard">"ultimul semnal"</string>
     <string name="tracker_signal_note">"Ultimele două minute, o măsurătoare pe secundă: semnalul crește pe măsură ce te apropii."</string>
     <string name="tracker_signal_wait">"Curba apare după câteva secunde."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d separat"</item>
+        <item quantity="few">"%1$d separate"</item>
+        <item quantity="other">"%1$d separate"</item>
+    </plurals>
     <string name="wa_title">"Audit al rețelei Wi-Fi"</string>
     <string name="wa_entry">"Criptare, puncte de acces false, om la mijloc, router"</string>
     <string name="wa_running">"Se verifică criptarea, punctele de acces din jur, ruta, DNS, HTTPS și routerul…"</string>
@@ -3975,11 +3964,8 @@
     <string name="vpn_dns_ok_title">"Fără scurgere DNS"</string>
     <string name="vpn_dns_ok_detail">"DNS rezolvat de %1$s."</string>
     <string name="vpn_note">"Testul întreabă Cloudflare ce adresă și țară vede, Akamai ce server DNS îl interoghează și serverele whois cine administrează aceste adrese. Nu se trimite nimic altceva și nu se păstrează nimic."</string>
-    <plurals name="p_trackers_separated">
-        <item quantity="one">"%1$d separat"</item>
-        <item quantity="few">"%1$d separate"</item>
-        <item quantity="other">"%1$d separate"</item>
-    </plurals>
+    <string name="lan_silent">"nu răspunde, văzut prin ARP"</string>
+    <string name="tracker_ring_owner_only">"Doar aplicația proprietarului poate face acest tracker să sune: SmartTag, Tile și altele nu răspund la cererea publică folosită de străini."</string>
     <string name="bta_title">"Audit al dispozitivelor Bluetooth"</string>
     <string name="bta_entry">"Ce poate citi sau controla un străin aflat în raza de acțiune"</string>
     <string name="bta_device">"Dispozitiv auditat"</string>

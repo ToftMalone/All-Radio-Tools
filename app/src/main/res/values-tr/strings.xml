@@ -3171,17 +3171,6 @@
     <string name="hunt_title">"Verici avı"</string>
     <string name="hunt_vhf_uhf">"30 MHz – 1 GHz"</string>
     <string name="hunt_wifi">"2,4 GHz"</string>
-    <string name="sensors_acceleration">"hareket"</string>
-    <string name="sensors_battery">"pil %%%1$d"</string>
-    <string name="sensors_dew">"çiy noktası"</string>
-    <string name="sensors_encrypted">"Şifreli ölçümler: okumak için sensörün anahtarı gerekir."</string>
-    <string name="sensors_entry">"Xiaomi, Ruuvi, Govee, SwitchBot termometreleri"</string>
-    <string name="sensors_info">"Okunan biçimler: Xiaomi termometrelerinde pvvx ve ATC yazılımı, BTHome, Xiaomi MiBeacon (şifresiz), RuuviTag, Govee, SwitchBot, Qingping ve Inkbird."</string>
-    <string name="sensors_moisture">"toprak nemi"</string>
-    <string name="sensors_none">"Henüz sensör yok"</string>
-    <string name="sensors_none_body">"Sensörler ölçümlerini birkaç saniyede bir gönderir. Telefonu birkaç metre yakına getirin."</string>
-    <string name="sensors_subtitle">"Ölçümlerini yayınlayan termometreler ve hava sensörleri, bağlanmadan okunur."</string>
-    <string name="sensors_title">"BLE sensörleri"</string>
     <string name="transport_anonymous">"Anonim"</string>
     <string name="transport_book">"Bilet karnesi"</string>
     <string name="transport_bus">"Otobüs"</string>
@@ -3248,10 +3237,6 @@
     <plurals name="p_hunt_sweeps">
         <item quantity="one">"%1$d tarama"</item>
         <item quantity="other">"%1$d tarama"</item>
-    </plurals>
-    <plurals name="p_sensors_heard">
-        <item quantity="one">"sensör"</item>
-        <item quantity="other">"sensör"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d yolculuk kaldı"</item>
@@ -3539,6 +3524,10 @@
     <string name="tracker_last_heard">"son sinyal"</string>
     <string name="tracker_signal_note">"Son iki dakika, saniyede bir ölçüm: yaklaştıkça sinyal yükselir."</string>
     <string name="tracker_signal_wait">"Eğri birkaç saniye sonra görünür."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d ayrılmış"</item>
+        <item quantity="other">"%1$d ayrılmış"</item>
+    </plurals>
     <string name="wa_title">"Wi-Fi ağı denetimi"</string>
     <string name="wa_entry">"Şifreleme, sahte erişim noktaları, ortadaki adam, modem"</string>
     <string name="wa_running">"Şifreleme, yakındaki erişim noktaları, yol, DNS, HTTPS ve modem kontrol ediliyor…"</string>
@@ -3824,10 +3813,8 @@
     <string name="vpn_dns_ok_title">"DNS sızıntısı yok"</string>
     <string name="vpn_dns_ok_detail">"DNS\'i %1$s yanıtlıyor."</string>
     <string name="vpn_note">"Test, Cloudflare\'e gördüğü adresi ve ülkeyi, Akamai\'ye onu sorgulayan DNS sunucusunu, whois sunucularına da bu adresleri kimin yönettiğini sorar. Başka hiçbir şey gönderilmez ve saklanmaz."</string>
-    <plurals name="p_trackers_separated">
-        <item quantity="one">"%1$d ayrılmış"</item>
-        <item quantity="other">"%1$d ayrılmış"</item>
-    </plurals>
+    <string name="lan_silent">"yanıt yok, ARP ile görüldü"</string>
+    <string name="tracker_ring_owner_only">"Bu takip cihazını yalnızca sahibinin uygulaması çaldırabilir: SmartTag, Tile ve benzerleri yabancıların kullandığı genel isteğe yanıt vermez."</string>
     <string name="bta_title">"Bluetooth cihaz denetimi"</string>
     <string name="bta_entry">"Yakındaki bir yabancının okuyabileceği veya kontrol edebileceği şeyler"</string>
     <string name="bta_device">"Denetlenen cihaz"</string>

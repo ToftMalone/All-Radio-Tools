@@ -76,6 +76,12 @@ class TrackerCandidate(val address: String, signal: TrackerSignal) {
         ?: if (signal.net == TrackerNet.SamsungFind && TrackerDetect.isGalaxyBuds(device?.name)) TrackerKind.GalaxyBuds else signal.kind
     /** True once a connection read what the tag tells about itself. */
     var probed = false
+    /**
+     * Whether a stranger can make it ring: Apple's Find My accessories (AirTags, AirPods) and the tags of Google's Find
+     * Hub network answer the public non-owner sound request (DULT); SmartTags, Tile and the others only ring for their
+     * owner's app.
+     */
+    val canRing: Boolean get() = signal.net == TrackerNet.AppleFindMy || signal.net == TrackerNet.GoogleFindHub
     val title: String get() = device?.name ?: gattName ?: kind.label
 }
 
@@ -98,7 +104,7 @@ class UnknownTrackersController(private val context: android.content.Context?, p
     fun ring(t: TrackerCandidate) {
         val s = sound ?: return
         val address = t.device?.address ?: return
-        if (t.sound == SoundUi.Connecting) return
+        if (t.sound == SoundUi.Connecting || !t.canRing) return
         // One connection at a time: the ring goes first.
         probeJob?.cancel()
         candidates.values.forEach { if (it !== t && it.sound is SoundUi.Playing) it.sound = SoundUi.Idle }
@@ -412,7 +418,7 @@ private fun TrackerHero(t: TrackerCandidate, now: Long, onLocate: (BleDevice) ->
                 S(R.string.hot_cold), { t.device?.let(onLocate) }, Modifier.weight(1f), icon = Sym.MyLocation, height = 48.dp,
                 bg = acc.accent, fg = acc.onAccent, enabled = t.device != null,
             )
-            PillButton(
+            if (t.canRing) PillButton(
                 when (snd) {
                     SoundUi.Connecting -> S(R.string.connecting)
                     is SoundUi.Playing -> S(R.string.stop)
@@ -423,6 +429,7 @@ private fun TrackerHero(t: TrackerCandidate, now: Long, onLocate: (BleDevice) ->
                 enabled = t.device != null && snd != SoundUi.Connecting,
             )
         }
+        if (!t.canRing) Text(S(R.string.tracker_ring_owner_only), Modifier.padding(top = 8.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
         when (snd) {
             is SoundUi.Playing -> Text(S(R.string.ringing_requested_through_the, snd.via), Modifier.padding(top = 8.dp), style = rf(12, 16, 600), color = AntTheme.net.good)
             is SoundUi.Message -> Text(snd.text, Modifier.padding(top = 8.dp), style = rf(12, 16), color = if (snd.error) cs.error else cs.onSurfaceVariant)

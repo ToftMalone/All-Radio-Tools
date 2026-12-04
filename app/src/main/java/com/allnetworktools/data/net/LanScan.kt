@@ -40,6 +40,8 @@ data class LanDevice(
     val ms: Float? = null,
     val isSelf: Boolean = false,
     val isGateway: Boolean = false,
+    /** Only its ARP answer says it is there: it answered nothing else, and a router answering ARP for others looks the same. */
+    val silent: Boolean = false,
 ) {
     val lastOctet: Int get() = ip.substringAfterLast('.').toIntOrNull() ?: 0
     /** Numeric order of the whole address, so a /20 lists 10.0.1.5 after 10.0.0.200. */
@@ -198,7 +200,7 @@ class LanScanner(private val context: Context) {
      * Sweeps [hosts] with ICMP/TCP probes while listening to mDNS, then resolves hostnames. [typed]: a network typed by
      * the user rather than the Wi-Fi's own.
      */
-    fun scan(hosts: List<String>, selfIp: String, gateway: String?, typed: Boolean = false): Flow<LanProgress> = callbackFlow {
+    fun scan(hosts: List<String>, selfIp: String, gateway: String?, typed: Boolean = false, arp: Boolean = true): Flow<LanProgress> = callbackFlow {
         val found = ConcurrentHashMap<String, LanDevice>()
         val mdnsInfo = ConcurrentHashMap<String, Pair<String, MutableSet<String>>>()
         var scanned = 0
@@ -252,7 +254,7 @@ class LanScanner(private val context: Context) {
         // ARP: a connection to an empty address fails with "no route to host" once ARP gives up, one to a silent
         // device just waits. Only trusted when empty addresses do fail that way here (not behind a VPN, for instance).
         // Only on the Wi-Fi's own network: a typed one lies behind a router, out of reach of our ARP.
-        val silent = if (typed) emptyList() else hosts.filter { it != selfIp && found[it] == null }
+        val silent = if (typed || !arp) emptyList() else hosts.filter { it != selfIp && found[it] == null }
         if (silent.isNotEmpty()) {
             // Each wait blocks a thread for up to 5 s: its own pool, so the 64 shared I/O threads do not hold it back.
             val verdicts = coroutineScope {
@@ -261,7 +263,7 @@ class LanScanner(private val context: Context) {
             val unreachable = verdicts.count { !it.second }
             val present = verdicts.filter { it.second }.map { it.first }
             if (arpTrusted(verdicts.size, unreachable, present.size)) {
-                present.forEach { ip -> if (found[ip] == null) found[ip] = LanDevice(ip, isGateway = ip == gateway) }
+                present.forEach { ip -> if (found[ip] == null) found[ip] = LanDevice(ip, isGateway = ip == gateway, silent = true) }
                 trySend(snapshot(false))
             }
         }
@@ -363,7 +365,7 @@ class LanScanner(private val context: Context) {
          * reports "no route to host" (a VPN, a stack that only times out), every address would look taken.
          */
         fun arpTrusted(tried: Int, unreachable: Int, present: Int): Boolean =
-            present == 0 || (unreachable > 0 && (tried < 8 || present <= tried / 2))
+            present == 0 || (unreachable >= 3 && present <= maxOf(2, tried / 4))
 
         /** NetBIOS node status request for "*". */
         val NbStat: ByteArray = byteArrayOf(0x41, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x20) +

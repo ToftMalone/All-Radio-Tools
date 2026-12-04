@@ -3171,17 +3171,6 @@
     <string name="hunt_title">"Sändarjakt"</string>
     <string name="hunt_vhf_uhf">"30 MHz – 1 GHz"</string>
     <string name="hunt_wifi">"2,4 GHz"</string>
-    <string name="sensors_acceleration">"rörelse"</string>
-    <string name="sensors_battery">"batteri %1$d %%"</string>
-    <string name="sensors_dew">"daggpunkt"</string>
-    <string name="sensors_encrypted">"Krypterade mätvärden: sensorns nyckel behövs för att läsa dem."</string>
-    <string name="sensors_entry">"Termometrar från Xiaomi, Ruuvi, Govee, SwitchBot"</string>
-    <string name="sensors_info">"Lästa format: firmware pvvx och ATC på Xiaomi-termometrar, BTHome, Xiaomi MiBeacon (okrypterat), RuuviTag, Govee, SwitchBot, Qingping och Inkbird."</string>
-    <string name="sensors_moisture">"markfuktighet"</string>
-    <string name="sensors_none">"Ingen sensor än"</string>
-    <string name="sensors_none_body">"Sensorer skickar sina mätvärden med några sekunders mellanrum. För telefonen inom några meter."</string>
-    <string name="sensors_subtitle">"Termometrar och vädersensorer som sänder ut sina mätvärden, lästa utan anslutning."</string>
-    <string name="sensors_title">"BLE-sensorer"</string>
     <string name="transport_anonymous">"Anonymt"</string>
     <string name="transport_book">"Biljetthäfte"</string>
     <string name="transport_bus">"Buss"</string>
@@ -3248,10 +3237,6 @@
     <plurals name="p_hunt_sweeps">
         <item quantity="one">"%1$d svep"</item>
         <item quantity="other">"%1$d svep"</item>
-    </plurals>
-    <plurals name="p_sensors_heard">
-        <item quantity="one">"sensor"</item>
-        <item quantity="other">"sensorer"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d resa kvar"</item>
@@ -3539,6 +3524,10 @@
     <string name="tracker_last_heard">"senast hörd"</string>
     <string name="tracker_signal_note">"De två senaste minuterna, en mätning per sekund: signalen stiger när du kommer närmare."</string>
     <string name="tracker_signal_wait">"Kurvan visas efter några sekunder."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d separerad"</item>
+        <item quantity="other">"%1$d separerade"</item>
+    </plurals>
     <string name="wa_title">"Granskning av wifi-nätverket"</string>
     <string name="wa_entry">"Kryptering, falska åtkomstpunkter, mellanhand, router"</string>
     <string name="wa_running">"Kontrollerar kryptering, åtkomstpunkter i närheten, vägen, DNS, HTTPS och routern…"</string>
@@ -3824,10 +3813,8 @@
     <string name="vpn_dns_ok_title">"Ingen DNS-läcka"</string>
     <string name="vpn_dns_ok_detail">"DNS besvaras av %1$s."</string>
     <string name="vpn_note">"Testet frågar Cloudflare vilken adress och vilket land det ser, Akamai vilken DNS-server som frågar och whois-servrar vem som har adresserna. Inget annat skickas och inget sparas."</string>
-    <plurals name="p_trackers_separated">
-        <item quantity="one">"%1$d separerad"</item>
-        <item quantity="other">"%1$d separerade"</item>
-    </plurals>
+    <string name="lan_silent">"svarar inte, sedd via ARP"</string>
+    <string name="tracker_ring_owner_only">"Bara ägarens app kan få den här spåraren att ringa: SmartTag, Tile och liknande svarar inte på den offentliga begäran som främlingar använder."</string>
     <string name="bta_title">"Granskning av Bluetooth-enheter"</string>
     <string name="bta_entry">"Vad en främling inom räckvidd kan läsa eller styra"</string>
     <string name="bta_device">"Granskad enhet"</string>

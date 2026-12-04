@@ -104,8 +104,8 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
                 ToolEntry(Tool.UnknownTrackers, S(R.string.trackers_title), S(R.string.trackers_entry)),
                 ToolEntry(Tool.Earbuds, S(R.string.earbuds_battery), S(R.string.airpods_and_beats_left_right_case)),
                 ToolEntry(Tool.Beacons, S(R.string.beacons), "iBeacon, Eddystone, AltBeacon"),
-                ToolEntry(Tool.BleSensors, S(R.string.sensors_title), S(R.string.sensors_entry)),
                 ToolEntry(Tool.Auracast, "Auracast", S(R.string.auracast_entry)),
+                ToolEntry(Tool.Glasses, S(R.string.glasses_title), S(R.string.glasses_subtitle)),
             ),
         ),
         ToolGroup(
@@ -113,7 +113,6 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
             listOf(
                 ToolEntry(Tool.BleAudit, S(R.string.bta_title), S(R.string.bta_entry)),
                 ToolEntry(Tool.BleLeaks, S(R.string.leak_title), S(R.string.leak_entry)),
-                ToolEntry(Tool.Glasses, S(R.string.glasses_title), S(R.string.glasses_subtitle)),
             ),
         ),
     )

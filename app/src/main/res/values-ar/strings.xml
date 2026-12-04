@@ -3455,17 +3455,6 @@
     <string name="hunt_title">"البحث عن أجهزة الإرسال"</string>
     <string name="hunt_vhf_uhf">"30 ميغاهرتز – 1 غيغاهرتز"</string>
     <string name="hunt_wifi">"2.4 غيغاهرتز"</string>
-    <string name="sensors_acceleration">"حركة"</string>
-    <string name="sensors_battery">"البطارية %1$d %%"</string>
-    <string name="sensors_dew">"نقطة الندى"</string>
-    <string name="sensors_encrypted">"القراءات مشفّرة: يلزم مفتاح المستشعر لقراءتها."</string>
-    <string name="sensors_entry">"موازين حرارة Xiaomi وRuuvi وGovee وSwitchBot"</string>
-    <string name="sensors_info">"الصيغ المقروءة: برامج pvvx وATC على موازين حرارة Xiaomi، وBTHome، وXiaomi MiBeacon (غير مشفّر)، وRuuviTag، وGovee، وSwitchBot، وQingping، وInkbird."</string>
-    <string name="sensors_moisture">"رطوبة التربة"</string>
-    <string name="sensors_none">"لا مستشعر بعد"</string>
-    <string name="sensors_none_body">"ترسل المستشعرات قراءاتها كل بضع ثوانٍ. قرّب الهاتف لمسافة بضعة أمتار."</string>
-    <string name="sensors_subtitle">"موازين حرارة ومستشعرات طقس تبث قراءاتها، تُقرأ دون اتصال."</string>
-    <string name="sensors_title">"مستشعرات BLE"</string>
     <string name="transport_anonymous">"مجهولة الهوية"</string>
     <string name="transport_book">"دفتر تذاكر"</string>
     <string name="transport_bus">"حافلة"</string>
@@ -3556,14 +3545,6 @@
         <item quantity="few">"%1$d مسحات"</item>
         <item quantity="many">"%1$d مسحة"</item>
         <item quantity="other">"%1$d مسحة"</item>
-    </plurals>
-    <plurals name="p_sensors_heard">
-        <item quantity="zero">"مستشعر"</item>
-        <item quantity="one">"مستشعر"</item>
-        <item quantity="two">"مستشعران"</item>
-        <item quantity="few">"مستشعرات"</item>
-        <item quantity="many">"مستشعرًا"</item>
-        <item quantity="other">"مستشعر"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="zero">"تبقّى %1$d رحلة"</item>
@@ -4099,6 +4080,14 @@
     <string name="tracker_last_heard">"آخر إشارة"</string>
     <string name="tracker_signal_note">"آخر دقيقتين، قراءة كل ثانية: ترتفع الإشارة كلما اقتربت."</string>
     <string name="tracker_signal_wait">"يظهر المنحنى بعد بضع ثوانٍ."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="zero">"منفصلة: %1$d"</item>
+        <item quantity="one">"منفصلة: %1$d"</item>
+        <item quantity="two">"منفصلة: %1$d"</item>
+        <item quantity="few">"منفصلة: %1$d"</item>
+        <item quantity="many">"منفصلة: %1$d"</item>
+        <item quantity="other">"منفصلة: %1$d"</item>
+    </plurals>
     <string name="wa_title">"تدقيق شبكة Wi-Fi"</string>
     <string name="wa_entry">"التشفير، نقاط الوصول المزيفة، الوسيط، الراوتر"</string>
     <string name="wa_running">"جارٍ فحص التشفير ونقاط الوصول القريبة والمسار وDNS وHTTPS والراوتر…"</string>
@@ -4428,14 +4417,8 @@
     <string name="vpn_dns_ok_title">"لا تسرّب DNS"</string>
     <string name="vpn_dns_ok_detail">"يجيب على DNS %1$s."</string>
     <string name="vpn_note">"يسأل الاختبار Cloudflare عن العنوان والبلد اللذين يراهما، وAkamai عن خادم DNS الذي يستعلم منه، وخوادم whois عمن يدير هذه العناوين. لا يُرسل شيء آخر ولا يُحفظ شيء."</string>
-    <plurals name="p_trackers_separated">
-        <item quantity="zero">"منفصلة: %1$d"</item>
-        <item quantity="one">"منفصلة: %1$d"</item>
-        <item quantity="two">"منفصلة: %1$d"</item>
-        <item quantity="few">"منفصلة: %1$d"</item>
-        <item quantity="many">"منفصلة: %1$d"</item>
-        <item quantity="other">"منفصلة: %1$d"</item>
-    </plurals>
+    <string name="lan_silent">"لا يجيب، مرئي عبر ARP"</string>
+    <string name="tracker_ring_owner_only">"لا يستطيع جعل هذا المتتبع يرن إلا تطبيق مالكه: لا تستجيب SmartTag وTile وأمثالها للطلب العام الذي يستخدمه الغرباء."</string>
     <string name="bta_title">"تدقيق أجهزة البلوتوث"</string>
     <string name="bta_entry">"ما يمكن لغريب قريب قراءته أو التحكم به"</string>
     <string name="bta_device">"جهاز مدقَّق"</string>

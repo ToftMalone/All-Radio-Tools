@@ -3242,17 +3242,6 @@
     <string name="hunt_title">"Caça a transmissores"</string>
     <string name="hunt_vhf_uhf">"30 MHz – 1 GHz"</string>
     <string name="hunt_wifi">"2,4 GHz"</string>
-    <string name="sensors_acceleration">"movimento"</string>
-    <string name="sensors_battery">"bateria %1$d %%"</string>
-    <string name="sensors_dew">"ponto de orvalho"</string>
-    <string name="sensors_encrypted">"Leituras criptografadas: a chave do sensor é necessária para lê-las."</string>
-    <string name="sensors_entry">"Termômetros Xiaomi, Ruuvi, Govee, SwitchBot"</string>
-    <string name="sensors_info">"Formatos lidos: firmware pvvx e ATC em termômetros Xiaomi, BTHome, Xiaomi MiBeacon (sem criptografia), RuuviTag, Govee, SwitchBot, Qingping e Inkbird."</string>
-    <string name="sensors_moisture">"umidade do solo"</string>
-    <string name="sensors_none">"Ainda nenhum sensor"</string>
-    <string name="sensors_none_body">"Os sensores enviam suas leituras a cada poucos segundos. Aproxime o telefone a poucos metros."</string>
-    <string name="sensors_subtitle">"Termômetros e sensores meteorológicos que transmitem suas leituras, lidos sem conectar."</string>
-    <string name="sensors_title">"Sensores BLE"</string>
     <string name="transport_anonymous">"Anônimo"</string>
     <string name="transport_book">"Carnê de passagens"</string>
     <string name="transport_bus">"Ônibus"</string>
@@ -3325,11 +3314,6 @@
         <item quantity="one">"%1$d varredura"</item>
         <item quantity="other">"%1$d varreduras"</item>
         <item quantity="many">"%1$d varreduras"</item>
-    </plurals>
-    <plurals name="p_sensors_heard">
-        <item quantity="one">"sensor"</item>
-        <item quantity="other">"sensores"</item>
-        <item quantity="many">"sensores"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d viagem restante"</item>
@@ -3679,6 +3663,11 @@
     <string name="tracker_last_heard">"último sinal"</string>
     <string name="tracker_signal_note">"Os últimos dois minutos, uma medida por segundo: o sinal sobe quando você se aproxima."</string>
     <string name="tracker_signal_wait">"A curva aparece após alguns segundos."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d separado"</item>
+        <item quantity="other">"%1$d separados"</item>
+        <item quantity="many">"%1$d separados"</item>
+    </plurals>
     <string name="wa_title">"Auditoria da rede Wi-Fi"</string>
     <string name="wa_entry">"Criptografia, pontos de acesso falsos, intermediário, roteador"</string>
     <string name="wa_running">"Verificando a criptografia, os pontos de acesso próximos, o caminho, o DNS, o HTTPS e o roteador…"</string>
@@ -3975,11 +3964,8 @@
     <string name="vpn_dns_ok_title">"Sem vazamento DNS"</string>
     <string name="vpn_dns_ok_detail">"DNS respondido por %1$s."</string>
     <string name="vpn_note">"O teste pergunta à Cloudflare o endereço e o país que ela vê, à Akamai o servidor DNS que a consulta, e a servidores whois quem administra esses endereços. Nada mais é enviado nem guardado."</string>
-    <plurals name="p_trackers_separated">
-        <item quantity="one">"%1$d separado"</item>
-        <item quantity="other">"%1$d separados"</item>
-        <item quantity="many">"%1$d separados"</item>
-    </plurals>
+    <string name="lan_silent">"não responde, visto pelo ARP"</string>
+    <string name="tracker_ring_owner_only">"Só o app do dono pode fazer este rastreador tocar: SmartTag, Tile e similares não respondem ao pedido público que estranhos usam."</string>
     <string name="bta_title">"Auditoria dos dispositivos Bluetooth"</string>
     <string name="bta_entry">"O que um estranho ao alcance pode ler ou controlar"</string>
     <string name="bta_device">"Dispositivo auditado"</string>

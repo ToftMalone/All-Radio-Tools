@@ -3171,17 +3171,6 @@
     <string name="hunt_title">"ट्रांसमीटर खोज"</string>
     <string name="hunt_vhf_uhf">"30 MHz – 1 GHz"</string>
     <string name="hunt_wifi">"2.4 GHz"</string>
-    <string name="sensors_acceleration">"गति"</string>
-    <string name="sensors_battery">"बैटरी %1$d %%"</string>
-    <string name="sensors_dew">"ओस बिंदु"</string>
-    <string name="sensors_encrypted">"रीडिंग एन्क्रिप्टेड हैं: पढ़ने के लिए सेंसर की कुंजी चाहिए।"</string>
-    <string name="sensors_entry">"Xiaomi, Ruuvi, Govee, SwitchBot थर्मामीटर"</string>
-    <string name="sensors_info">"पढ़े जाने वाले फ़ॉर्मेट: Xiaomi थर्मामीटर पर pvvx और ATC फ़र्मवेयर, BTHome, Xiaomi MiBeacon (बिना एन्क्रिप्शन), RuuviTag, Govee, SwitchBot, Qingping और Inkbird।"</string>
-    <string name="sensors_moisture">"मिट्टी की नमी"</string>
-    <string name="sensors_none">"अभी कोई सेंसर नहीं"</string>
-    <string name="sensors_none_body">"सेंसर हर कुछ सेकंड में रीडिंग भेजते हैं। फ़ोन को कुछ मीटर के भीतर लाएँ।"</string>
-    <string name="sensors_subtitle">"अपनी रीडिंग प्रसारित करने वाले थर्मामीटर और मौसम सेंसर, बिना जुड़े पढ़े जाते हैं।"</string>
-    <string name="sensors_title">"BLE सेंसर"</string>
     <string name="transport_anonymous">"गुमनाम"</string>
     <string name="transport_book">"टिकट बुक"</string>
     <string name="transport_bus">"बस"</string>
@@ -3248,10 +3237,6 @@
     <plurals name="p_hunt_sweeps">
         <item quantity="one">"%1$d स्कैन"</item>
         <item quantity="other">"%1$d स्कैन"</item>
-    </plurals>
-    <plurals name="p_sensors_heard">
-        <item quantity="one">"सेंसर"</item>
-        <item quantity="other">"सेंसर"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d यात्रा बची"</item>
@@ -3539,6 +3524,10 @@
     <string name="tracker_last_heard">"आख़िरी सिग्नल"</string>
     <string name="tracker_signal_note">"पिछले दो मिनट, हर सेकंड एक माप: पास जाने पर सिग्नल बढ़ता है।"</string>
     <string name="tracker_signal_wait">"वक्र कुछ सेकंड बाद दिखता है।"</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d अलग"</item>
+        <item quantity="other">"%1$d अलग"</item>
+    </plurals>
     <string name="wa_title">"वाई-फ़ाई नेटवर्क ऑडिट"</string>
     <string name="wa_entry">"एन्क्रिप्शन, नकली एक्सेस पॉइंट, बीच का हमलावर, राउटर"</string>
     <string name="wa_running">"एन्क्रिप्शन, आस-पास के एक्सेस पॉइंट, रास्ता, DNS, HTTPS और राउटर जाँचे जा रहे हैं…"</string>
@@ -3824,10 +3813,8 @@
     <string name="vpn_dns_ok_title">"कोई DNS लीक नहीं"</string>
     <string name="vpn_dns_ok_detail">"DNS का जवाब %1$s देता है।"</string>
     <string name="vpn_note">"परीक्षण Cloudflare से उसे दिखने वाला पता और देश, Akamai से उससे पूछने वाला DNS सर्वर, और whois सर्वरों से इन पतों का प्रबंधक पूछता है। और कुछ नहीं भेजा जाता, कुछ भी रखा नहीं जाता।"</string>
-    <plurals name="p_trackers_separated">
-        <item quantity="one">"%1$d अलग"</item>
-        <item quantity="other">"%1$d अलग"</item>
-    </plurals>
+    <string name="lan_silent">"जवाब नहीं, ARP से दिखा"</string>
+    <string name="tracker_ring_owner_only">"इस ट्रैकर को केवल इसके मालिक का ऐप बजा सकता है: SmartTag, Tile और ऐसे ट्रैकर अजनबियों के सार्वजनिक अनुरोध का जवाब नहीं देते।"</string>
     <string name="bta_title">"ब्लूटूथ डिवाइस ऑडिट"</string>
     <string name="bta_entry">"पास का कोई अजनबी क्या पढ़ या नियंत्रित कर सकता है"</string>
     <string name="bta_device">"जाँचा गया डिवाइस"</string>

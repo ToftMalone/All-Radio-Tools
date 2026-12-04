@@ -3313,17 +3313,6 @@
     <string name="hunt_title">"Hledání vysílačů"</string>
     <string name="hunt_vhf_uhf">"30 MHz – 1 GHz"</string>
     <string name="hunt_wifi">"2,4 GHz"</string>
-    <string name="sensors_acceleration">"pohyb"</string>
-    <string name="sensors_battery">"baterie %1$d %%"</string>
-    <string name="sensors_dew">"rosný bod"</string>
-    <string name="sensors_encrypted">"Šifrované hodnoty: ke čtení je potřeba klíč čidla."</string>
-    <string name="sensors_entry">"Teploměry Xiaomi, Ruuvi, Govee, SwitchBot"</string>
-    <string name="sensors_info">"Čtené formáty: firmware pvvx a ATC na teploměrech Xiaomi, BTHome, Xiaomi MiBeacon (nešifrovaný), RuuviTag, Govee, SwitchBot, Qingping a Inkbird."</string>
-    <string name="sensors_moisture">"vlhkost půdy"</string>
-    <string name="sensors_none">"Zatím žádné čidlo"</string>
-    <string name="sensors_none_body">"Čidla vysílají hodnoty každých pár sekund. Přibližte telefon na pár metrů."</string>
-    <string name="sensors_subtitle">"Teploměry a meteočidla, která vysílají své hodnoty, čtené bez připojení."</string>
-    <string name="sensors_title">"Čidla BLE"</string>
     <string name="transport_anonymous">"Anonymní"</string>
     <string name="transport_book">"Sada jízdenek"</string>
     <string name="transport_bus">"Autobus"</string>
@@ -3402,12 +3391,6 @@
         <item quantity="few">"%1$d průchody"</item>
         <item quantity="many">"%1$d průchodu"</item>
         <item quantity="other">"%1$d průchodů"</item>
-    </plurals>
-    <plurals name="p_sensors_heard">
-        <item quantity="one">"čidlo"</item>
-        <item quantity="few">"čidla"</item>
-        <item quantity="many">"čidla"</item>
-        <item quantity="other">"čidel"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"zbývá %1$d jízda"</item>
@@ -3819,6 +3802,12 @@
     <string name="tracker_last_heard">"poslední signál"</string>
     <string name="tracker_signal_note">"Poslední dvě minuty, jedno měření za sekundu: signál roste, jak se přibližujete."</string>
     <string name="tracker_signal_wait">"Křivka se objeví po několika sekundách."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d oddělený"</item>
+        <item quantity="few">"%1$d oddělené"</item>
+        <item quantity="many">"%1$d oddělených"</item>
+        <item quantity="other">"%1$d oddělených"</item>
+    </plurals>
     <string name="wa_title">"Audit sítě Wi-Fi"</string>
     <string name="wa_entry">"Šifrování, falešné přístupové body, útočník uprostřed, router"</string>
     <string name="wa_running">"Kontrola šifrování, okolních přístupových bodů, trasy, DNS, HTTPS a routeru…"</string>
@@ -4126,12 +4115,8 @@
     <string name="vpn_dns_ok_title">"Žádný únik DNS"</string>
     <string name="vpn_dns_ok_detail">"DNS vyřizuje %1$s."</string>
     <string name="vpn_note">"Test se ptá Cloudflare na viditelnou adresu a zemi, Akamai na DNS server, který se ho ptá, a serverů whois, kdo tyto adresy spravuje. Nic dalšího se neposílá ani neukládá."</string>
-    <plurals name="p_trackers_separated">
-        <item quantity="one">"%1$d oddělený"</item>
-        <item quantity="few">"%1$d oddělené"</item>
-        <item quantity="many">"%1$d oddělených"</item>
-        <item quantity="other">"%1$d oddělených"</item>
-    </plurals>
+    <string name="lan_silent">"neodpovídá, viděno přes ARP"</string>
+    <string name="tracker_ring_owner_only">"Rozezvučet tento lokátor může jen aplikace majitele: SmartTagy, Tile a podobné neodpovídají na veřejnou žádost, kterou používají cizí."</string>
     <string name="bta_title">"Audit zařízení Bluetooth"</string>
     <string name="bta_entry">"Co cizí člověk v dosahu může přečíst nebo ovládat"</string>
     <string name="bta_device">"Prověřené zařízení"</string>

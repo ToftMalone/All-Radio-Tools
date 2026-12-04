@@ -3137,14 +3137,6 @@
     <string name="spectrum_move_left">"Move left"</string>
     <string name="spectrum_move_right">"Move right"</string>
     <string name="spectrum_move_switch">"Switch between coarse and fine moves"</string>
-    <string name="sensors_title">"BLE sensors"</string>
-    <string name="sensors_entry">"Xiaomi, Ruuvi, Govee, SwitchBot thermometers"</string>
-    <string name="sensors_subtitle">"Thermometers and weather sensors that broadcast their readings, read without connecting."</string>
-    <string name="sensors_none">"No sensor yet"</string>
-    <string name="sensors_none_body">"Sensors send their readings every few seconds. Bring the phone within a few metres."</string>
-    <string name="sensors_battery">"battery %1$d %%"</string>
-    <string name="sensors_encrypted">"Encrypted readings: the sensor\'s key is needed to read them."</string>
-    <string name="sensors_info">"Formats read: pvvx and ATC firmware on Xiaomi thermometers, BTHome, Xiaomi MiBeacon (unencrypted), RuuviTag, Govee, SwitchBot, Qingping and Inkbird."</string>
     <string name="auracast_entry">"Bluetooth audio broadcasts nearby"</string>
     <string name="auracast_subtitle">"LE Audio broadcasts: TVs, airports, gyms, conference rooms."</string>
     <string name="auracast_none">"No broadcast yet"</string>
@@ -3155,17 +3147,10 @@
     <string name="auracast_password">"password"</string>
     <string name="auracast_open">"open"</string>
     <string name="auracast_info">"To listen, pair LE Audio earbuds or hearing aids and pick the broadcast in Android\'s Bluetooth settings (Auracast). A broadcast with a password asks for it then."</string>
-    <plurals name="p_sensors_heard">
-        <item quantity="one">"sensor"</item>
-        <item quantity="other">"sensors"</item>
-    </plurals>
     <plurals name="p_auracast_heard">
         <item quantity="one">"broadcast"</item>
         <item quantity="other">"broadcasts"</item>
     </plurals>
-    <string name="sensors_dew">"dew point"</string>
-    <string name="sensors_moisture">"soil moisture"</string>
-    <string name="sensors_acceleration">"motion"</string>
     <string name="cell_coverage_title">"Mobile coverage map"</string>
     <string name="cell_coverage_entry">"4G and 5G signal, room by room"</string>
     <string name="cell_coverage_csv">"mobile-coverage-%1$s.csv"</string>
@@ -3561,6 +3546,10 @@
     <string name="tracker_last_heard">"last heard"</string>
     <string name="tracker_signal_note">"The last two minutes, one reading a second: the signal rises as you get closer."</string>
     <string name="tracker_signal_wait">"The curve appears after a few seconds."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d separated"</item>
+        <item quantity="other">"%1$d separated"</item>
+    </plurals>
     <string name="wa_title">"Wi-Fi network audit"</string>
     <string name="wa_entry">"Encryption, fake access points, man in the middle, router"</string>
     <string name="wa_running">"Checking the encryption, the access points around, the path, DNS, HTTPS and the router…"</string>
@@ -3846,10 +3835,8 @@
     <string name="vpn_dns_ok_title">"No DNS leak"</string>
     <string name="vpn_dns_ok_detail">"DNS answered by %1$s."</string>
     <string name="vpn_note">"The test asks Cloudflare for the address and country it sees, Akamai for the DNS server that reaches it, and whois servers who runs those addresses. Nothing else is sent, and nothing is kept."</string>
-    <plurals name="p_trackers_separated">
-        <item quantity="one">"%1$d separated"</item>
-        <item quantity="other">"%1$d separated"</item>
-    </plurals>
+    <string name="lan_silent">"no answer, seen through ARP"</string>
+    <string name="tracker_ring_owner_only">"Only its owner\'s app can make this tracker ring: SmartTags, Tile and the like do not answer the public request strangers use."</string>
     <string name="bta_title">"Bluetooth devices audit"</string>
     <string name="bta_entry">"What a stranger in range can read or control"</string>
     <string name="bta_device">"Audited device"</string>

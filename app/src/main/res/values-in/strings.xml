@@ -3101,17 +3101,6 @@
     <string name="hunt_title">"Perburuan pemancar"</string>
     <string name="hunt_vhf_uhf">"30 MHz – 1 GHz"</string>
     <string name="hunt_wifi">"2,4 GHz"</string>
-    <string name="sensors_acceleration">"gerakan"</string>
-    <string name="sensors_battery">"baterai %1$d %%"</string>
-    <string name="sensors_dew">"titik embun"</string>
-    <string name="sensors_encrypted">"Pembacaan terenkripsi: kunci sensor diperlukan untuk membacanya."</string>
-    <string name="sensors_entry">"Termometer Xiaomi, Ruuvi, Govee, SwitchBot"</string>
-    <string name="sensors_info">"Format yang dibaca: firmware pvvx dan ATC pada termometer Xiaomi, BTHome, Xiaomi MiBeacon (tanpa enkripsi), RuuviTag, Govee, SwitchBot, Qingping, dan Inkbird."</string>
-    <string name="sensors_moisture">"kelembapan tanah"</string>
-    <string name="sensors_none">"Belum ada sensor"</string>
-    <string name="sensors_none_body">"Sensor mengirim pembacaannya setiap beberapa detik. Dekatkan ponsel dalam beberapa meter."</string>
-    <string name="sensors_subtitle">"Termometer dan sensor cuaca yang menyiarkan pembacaannya, dibaca tanpa tersambung."</string>
-    <string name="sensors_title">"Sensor BLE"</string>
     <string name="transport_anonymous">"Anonim"</string>
     <string name="transport_book">"Paket tiket"</string>
     <string name="transport_bus">"Bus"</string>
@@ -3172,9 +3161,6 @@
     </plurals>
     <plurals name="p_hunt_sweeps">
         <item quantity="other">"%1$d sapuan"</item>
-    </plurals>
-    <plurals name="p_sensors_heard">
-        <item quantity="other">"sensor"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="other">"sisa %1$d perjalanan"</item>
@@ -3400,6 +3386,9 @@
     <string name="tracker_last_heard">"sinyal terakhir"</string>
     <string name="tracker_signal_note">"Dua menit terakhir, satu pengukuran per detik: sinyal naik saat Anda mendekat."</string>
     <string name="tracker_signal_wait">"Kurva muncul setelah beberapa detik."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="other">"%1$d terpisah"</item>
+    </plurals>
     <string name="wa_title">"Audit jaringan Wi-Fi"</string>
     <string name="wa_entry">"Enkripsi, titik akses palsu, man in the middle, router"</string>
     <string name="wa_running">"Memeriksa enkripsi, titik akses sekitar, jalur, DNS, HTTPS, dan router…"</string>
@@ -3674,9 +3663,8 @@
     <string name="vpn_dns_ok_title">"Tidak ada kebocoran DNS"</string>
     <string name="vpn_dns_ok_detail">"DNS dijawab oleh %1$s."</string>
     <string name="vpn_note">"Uji ini menanyakan ke Cloudflare alamat dan negara yang terlihat, ke Akamai server DNS yang menghubunginya, dan ke server whois siapa pengelola alamat tersebut. Tidak ada yang lain dikirim, dan tidak ada yang disimpan."</string>
-    <plurals name="p_trackers_separated">
-        <item quantity="other">"%1$d terpisah"</item>
-    </plurals>
+    <string name="lan_silent">"tidak menjawab, terlihat lewat ARP"</string>
+    <string name="tracker_ring_owner_only">"Hanya aplikasi pemiliknya yang bisa membunyikan pelacak ini: SmartTag, Tile, dan sejenisnya tidak menjawab permintaan publik yang dipakai orang asing."</string>
     <string name="bta_title">"Audit perangkat Bluetooth"</string>
     <string name="bta_entry">"Apa yang bisa dibaca atau dikendalikan orang asing di dekat Anda"</string>
     <string name="bta_device">"Perangkat yang diaudit"</string>

@@ -198,13 +198,6 @@ class NewToolsUiTest {
         assertEquals(97_200_000L, c.markerHz)
     }
 
-    /** #5, #6, #7: the Bluetooth tools list what the scan hears. */
-    @Test fun bluetoothToolsListWhatIsHeard() {
-        Scenario.bleExtras = true
-        open(NavState(Network.Bluetooth, Page.ToolPage(Tool.BleSensors)))
-        compose.onNodeWithText("Govee H5075").assertIsDisplayed()
-    }
-
     @Test fun auracastListsTheBroadcast() {
         Scenario.bleExtras = true
         open(NavState(Network.Bluetooth, Page.ToolPage(Tool.Auracast)))

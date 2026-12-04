@@ -409,7 +409,6 @@ class ScreenshotTest {
         c.phase = Phase.Results
     }
     private fun bt(t: Tool) = NavState(Network.Bluetooth, Page.ToolPage(t))
-    @Test fun bleSensors() { Scenario.bleExtras = true; shot("X1_ble_sensors", nav = bt(Tool.BleSensors)) }
     @Test fun auracast() { Scenario.bleExtras = true; shot("X3_auracast", dark = true, nav = bt(Tool.Auracast)) }
     @Test fun dnsSlowAdvice() = shot("70b_dns_slow_advice", nav = tool(Tool.Dns)) { vm ->
         val c = vm.tools.dns

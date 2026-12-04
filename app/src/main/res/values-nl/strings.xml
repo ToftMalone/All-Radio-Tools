@@ -3171,17 +3171,6 @@
     <string name="hunt_title">"Zenderjacht"</string>
     <string name="hunt_vhf_uhf">"30 MHz – 1 GHz"</string>
     <string name="hunt_wifi">"2,4 GHz"</string>
-    <string name="sensors_acceleration">"beweging"</string>
-    <string name="sensors_battery">"batterij %1$d %%"</string>
-    <string name="sensors_dew">"dauwpunt"</string>
-    <string name="sensors_encrypted">"Versleutelde metingen: de sleutel van de sensor is nodig om ze te lezen."</string>
-    <string name="sensors_entry">"Thermometers van Xiaomi, Ruuvi, Govee, SwitchBot"</string>
-    <string name="sensors_info">"Gelezen formaten: firmware pvvx en ATC op Xiaomi-thermometers, BTHome, Xiaomi MiBeacon (onversleuteld), RuuviTag, Govee, SwitchBot, Qingping en Inkbird."</string>
-    <string name="sensors_moisture">"bodemvocht"</string>
-    <string name="sensors_none">"Nog geen sensor"</string>
-    <string name="sensors_none_body">"Sensoren sturen hun metingen om de paar seconden. Breng de telefoon binnen enkele meters."</string>
-    <string name="sensors_subtitle">"Thermometers en weersensoren die hun metingen uitzenden, gelezen zonder verbinding."</string>
-    <string name="sensors_title">"BLE-sensoren"</string>
     <string name="transport_anonymous">"Anoniem"</string>
     <string name="transport_book">"Rittenkaart"</string>
     <string name="transport_bus">"Bus"</string>
@@ -3248,10 +3237,6 @@
     <plurals name="p_hunt_sweeps">
         <item quantity="one">"%1$d scan"</item>
         <item quantity="other">"%1$d scans"</item>
-    </plurals>
-    <plurals name="p_sensors_heard">
-        <item quantity="one">"sensor"</item>
-        <item quantity="other">"sensoren"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d rit over"</item>
@@ -3539,6 +3524,10 @@
     <string name="tracker_last_heard">"laatst gehoord"</string>
     <string name="tracker_signal_note">"De laatste twee minuten, één meting per seconde: het signaal stijgt als je dichterbij komt."</string>
     <string name="tracker_signal_wait">"De curve verschijnt na een paar seconden."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d gescheiden"</item>
+        <item quantity="other">"%1$d gescheiden"</item>
+    </plurals>
     <string name="wa_title">"Audit van het wifi-netwerk"</string>
     <string name="wa_entry">"Versleuteling, nep-toegangspunten, man-in-the-middle, router"</string>
     <string name="wa_running">"Versleuteling, toegangspunten in de buurt, route, DNS, HTTPS en router worden gecontroleerd…"</string>
@@ -3824,10 +3813,8 @@
     <string name="vpn_dns_ok_title">"Geen DNS-lek"</string>
     <string name="vpn_dns_ok_detail">"DNS beantwoord door %1$s."</string>
     <string name="vpn_note">"De test vraagt Cloudflare welk adres en land het ziet, Akamai welke DNS-server het bevraagt en whois-servers wie die adressen beheert. Verder wordt niets verstuurd en niets bewaard."</string>
-    <plurals name="p_trackers_separated">
-        <item quantity="one">"%1$d gescheiden"</item>
-        <item quantity="other">"%1$d gescheiden"</item>
-    </plurals>
+    <string name="lan_silent">"geen antwoord, gezien via ARP"</string>
+    <string name="tracker_ring_owner_only">"Alleen de app van de eigenaar kan deze tracker laten rinkelen: SmartTags, Tile en dergelijke reageren niet op het openbare verzoek dat vreemden gebruiken."</string>
     <string name="bta_title">"Audit van Bluetooth-apparaten"</string>
     <string name="bta_entry">"Wat een vreemde binnen bereik kan lezen of bedienen"</string>
     <string name="bta_device">"Gecontroleerd apparaat"</string>

@@ -3101,17 +3101,6 @@
     <string name="hunt_title">"ค้นหาเครื่องส่ง"</string>
     <string name="hunt_vhf_uhf">"30 MHz – 1 GHz"</string>
     <string name="hunt_wifi">"2.4 GHz"</string>
-    <string name="sensors_acceleration">"การเคลื่อนไหว"</string>
-    <string name="sensors_battery">"แบตเตอรี่ %1$d %%"</string>
-    <string name="sensors_dew">"จุดน้ำค้าง"</string>
-    <string name="sensors_encrypted">"ค่าที่อ่านได้ถูกเข้ารหัส: ต้องใช้คีย์ของเซ็นเซอร์เพื่ออ่าน"</string>
-    <string name="sensors_entry">"เทอร์โมมิเตอร์ Xiaomi, Ruuvi, Govee, SwitchBot"</string>
-    <string name="sensors_info">"รูปแบบที่อ่านได้: เฟิร์มแวร์ pvvx และ ATC บนเทอร์โมมิเตอร์ Xiaomi, BTHome, Xiaomi MiBeacon (ไม่เข้ารหัส), RuuviTag, Govee, SwitchBot, Qingping และ Inkbird"</string>
-    <string name="sensors_moisture">"ความชื้นในดิน"</string>
-    <string name="sensors_none">"ยังไม่มีเซ็นเซอร์"</string>
-    <string name="sensors_none_body">"เซ็นเซอร์ส่งค่าทุกไม่กี่วินาที นำโทรศัพท์เข้าใกล้ในระยะไม่กี่เมตร"</string>
-    <string name="sensors_subtitle">"เทอร์โมมิเตอร์และเซ็นเซอร์สภาพอากาศที่กระจายค่าที่วัดได้ อ่านโดยไม่ต้องเชื่อมต่อ"</string>
-    <string name="sensors_title">"เซ็นเซอร์ BLE"</string>
     <string name="transport_anonymous">"ไม่ระบุชื่อ"</string>
     <string name="transport_book">"ชุดตั๋ว"</string>
     <string name="transport_bus">"รถเมล์"</string>
@@ -3172,9 +3161,6 @@
     </plurals>
     <plurals name="p_hunt_sweeps">
         <item quantity="other">"กวาด %1$d รอบ"</item>
-    </plurals>
-    <plurals name="p_sensors_heard">
-        <item quantity="other">"เซ็นเซอร์"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="other">"เหลือ %1$d เที่ยว"</item>
@@ -3400,6 +3386,9 @@
     <string name="tracker_last_heard">"สัญญาณล่าสุด"</string>
     <string name="tracker_signal_note">"สองนาทีล่าสุด วัดทุกวินาที: สัญญาณจะแรงขึ้นเมื่อคุณเข้าใกล้"</string>
     <string name="tracker_signal_wait">"กราฟจะแสดงหลังจากไม่กี่วินาที"</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="other">"แยกจากเจ้าของ %1$d"</item>
+    </plurals>
     <string name="wa_title">"ตรวจสอบเครือข่าย Wi-Fi"</string>
     <string name="wa_entry">"การเข้ารหัส จุดเข้าใช้งานปลอม คนกลาง เราเตอร์"</string>
     <string name="wa_running">"กำลังตรวจการเข้ารหัส จุดเข้าใช้งานรอบตัว เส้นทาง DNS HTTPS และเราเตอร์…"</string>
@@ -3674,9 +3663,8 @@
     <string name="vpn_dns_ok_title">"DNS ไม่รั่ว"</string>
     <string name="vpn_dns_ok_detail">"DNS ตอบโดย %1$s"</string>
     <string name="vpn_note">"การทดสอบถาม Cloudflare ถึงที่อยู่และประเทศที่เห็น ถาม Akamai ถึงเซิร์ฟเวอร์ DNS ที่ติดต่อมา และถามเซิร์ฟเวอร์ whois ว่าใครดูแลที่อยู่เหล่านั้น ไม่มีการส่งหรือเก็บสิ่งอื่น"</string>
-    <plurals name="p_trackers_separated">
-        <item quantity="other">"แยกจากเจ้าของ %1$d"</item>
-    </plurals>
+    <string name="lan_silent">"ไม่ตอบ เห็นผ่าน ARP"</string>
+    <string name="tracker_ring_owner_only">"มีเพียงแอปของเจ้าของที่ทำให้อุปกรณ์ติดตามนี้ส่งเสียงได้: SmartTag, Tile และอื่นๆ ไม่ตอบคำขอสาธารณะที่คนแปลกหน้าใช้"</string>
     <string name="bta_title">"ตรวจสอบอุปกรณ์บลูทูธ"</string>
     <string name="bta_entry">"สิ่งที่คนแปลกหน้าใกล้ๆ อ่านหรือควบคุมได้"</string>
     <string name="bta_device">"อุปกรณ์ที่ตรวจสอบ"</string>

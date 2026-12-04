@@ -3101,17 +3101,6 @@
     <string name="hunt_title">"送信機探索"</string>
     <string name="hunt_vhf_uhf">"30 MHz – 1 GHz"</string>
     <string name="hunt_wifi">"2.4 GHz"</string>
-    <string name="sensors_acceleration">"動き"</string>
-    <string name="sensors_battery">"電池 %1$d %%"</string>
-    <string name="sensors_dew">"露点"</string>
-    <string name="sensors_encrypted">"測定値は暗号化されています。読むにはセンサーの鍵が必要です。"</string>
-    <string name="sensors_entry">"Xiaomi、Ruuvi、Govee、SwitchBot の温度計"</string>
-    <string name="sensors_info">"対応形式：Xiaomi 温度計の pvvx・ATC ファームウェア、BTHome、Xiaomi MiBeacon（暗号化なし）、RuuviTag、Govee、SwitchBot、Qingping、Inkbird。"</string>
-    <string name="sensors_moisture">"土壌水分"</string>
-    <string name="sensors_none">"まだセンサーがありません"</string>
-    <string name="sensors_none_body">"センサーは数秒ごとに測定値を送ります。スマホを数メートル以内に近づけてください。"</string>
-    <string name="sensors_subtitle">"測定値を発信する温度計や気象センサーを、接続せずに読み取ります。"</string>
-    <string name="sensors_title">"BLE センサー"</string>
     <string name="transport_anonymous">"無記名"</string>
     <string name="transport_book">"回数券"</string>
     <string name="transport_bus">"バス"</string>
@@ -3172,9 +3161,6 @@
     </plurals>
     <plurals name="p_hunt_sweeps">
         <item quantity="other">"走査 %1$d 回"</item>
-    </plurals>
-    <plurals name="p_sensors_heard">
-        <item quantity="other">"台のセンサー"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="other">"残り %1$d 回"</item>
@@ -3400,6 +3386,9 @@
     <string name="tracker_last_heard">"最後の信号"</string>
     <string name="tracker_signal_note">"直近 2 分間、1 秒ごとの測定:近づくと信号が強くなります。"</string>
     <string name="tracker_signal_wait">"数秒後にグラフが表示されます。"</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="other">"持ち主から離れた %1$d"</item>
+    </plurals>
     <string name="wa_title">"Wi-Fi ネットワーク監査"</string>
     <string name="wa_entry">"暗号化、偽アクセスポイント、中間者、ルーター"</string>
     <string name="wa_running">"暗号化、周囲のアクセスポイント、経路、DNS、HTTPS、ルーターを確認中…"</string>
@@ -3674,9 +3663,8 @@
     <string name="vpn_dns_ok_title">"DNS 漏れなし"</string>
     <string name="vpn_dns_ok_detail">"DNS の応答元:%1$s。"</string>
     <string name="vpn_note">"テストは Cloudflare に見えているアドレスと国を、Akamai に問い合わせてきた DNS サーバーを、whois サーバーにそれらのアドレスの管理者を尋ねます。ほかには何も送らず、何も保存しません。"</string>
-    <plurals name="p_trackers_separated">
-        <item quantity="other">"持ち主から離れた %1$d"</item>
-    </plurals>
+    <string name="lan_silent">"応答なし・ARP で確認"</string>
+    <string name="tracker_ring_owner_only">"このトラッカーを鳴らせるのは持ち主のアプリだけです。SmartTag や Tile などは、他人が使う公開リクエストに応答しません。"</string>
     <string name="bta_title">"Bluetooth 機器の監査"</string>
     <string name="bta_entry">"近くの他人が読めること、操作できること"</string>
     <string name="bta_device">"監査した機器"</string>

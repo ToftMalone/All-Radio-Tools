@@ -394,7 +394,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
                     onLocate = { actions.request(PermGroup.Location) },
                 )
             }
-            Tool.Gatt, Tool.Paired, Tool.Tracker, Tool.UnknownTrackers, Tool.TrackerDetail, Tool.Beacons, Tool.Earbuds, Tool.Glasses, Tool.BleSensors, Tool.Auracast, Tool.BleAudit, Tool.BleAuditDetail, Tool.BleLeaks, Tool.BleLeakDetail -> BtToolRoute(vm, page)
+            Tool.Gatt, Tool.Paired, Tool.Tracker, Tool.UnknownTrackers, Tool.TrackerDetail, Tool.Beacons, Tool.Earbuds, Tool.Glasses, Tool.Auracast, Tool.BleAudit, Tool.BleAuditDetail, Tool.BleLeaks, Tool.BleLeakDetail -> BtToolRoute(vm, page)
             Tool.CellDetail -> CellDetailTool(vm.cell.collectAsStateWithLifecycle().value.state, page.arg) {
                 vm.navigate { it.copy(page = Page.ToolPage(Tool.Neighbors)) }
             }
@@ -504,7 +504,6 @@ private fun BtToolRoute(vm: MainViewModel, page: Page.ToolPage) {
             onOpen = { key -> vm.navigate { it.copy(page = Page.ToolPage(Tool.TrackerDetail, key)) } },
         )
         Tool.Beacons -> com.allnetworktools.ui.pages.bt.BeaconsTool(ble)
-        Tool.BleSensors -> com.allnetworktools.ui.pages.bt.SensorsTool(ble)
         Tool.Auracast -> com.allnetworktools.ui.pages.bt.AuracastTool(ble)
         Tool.Glasses -> {
             val guard by com.allnetworktools.data.GlassesGuard.running.collectAsStateWithLifecycle()

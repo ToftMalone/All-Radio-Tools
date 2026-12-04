@@ -3313,17 +3313,6 @@
     <string name="hunt_title">"Пошук передавачів"</string>
     <string name="hunt_vhf_uhf">"30 МГц – 1 ГГц"</string>
     <string name="hunt_wifi">"2,4 ГГц"</string>
-    <string name="sensors_acceleration">"рух"</string>
-    <string name="sensors_battery">"батарея %1$d %%"</string>
-    <string name="sensors_dew">"точка роси"</string>
-    <string name="sensors_encrypted">"Показники зашифровано: для читання потрібен ключ датчика."</string>
-    <string name="sensors_entry">"Термометри Xiaomi, Ruuvi, Govee, SwitchBot"</string>
-    <string name="sensors_info">"Підтримувані формати: прошивки pvvx і ATC на термометрах Xiaomi, BTHome, Xiaomi MiBeacon (без шифрування), RuuviTag, Govee, SwitchBot, Qingping та Inkbird."</string>
-    <string name="sensors_moisture">"вологість ґрунту"</string>
-    <string name="sensors_none">"Датчиків поки немає"</string>
-    <string name="sensors_none_body">"Датчики надсилають показники кожні кілька секунд. Піднесіть телефон на відстань кількох метрів."</string>
-    <string name="sensors_subtitle">"Термометри й метеодатчики, що транслюють показники, читаються без підключення."</string>
-    <string name="sensors_title">"Датчики BLE"</string>
     <string name="transport_anonymous">"Анонімна"</string>
     <string name="transport_book">"Пакет поїздок"</string>
     <string name="transport_bus">"Автобус"</string>
@@ -3402,12 +3391,6 @@
         <item quantity="few">"%1$d проходи"</item>
         <item quantity="many">"%1$d проходів"</item>
         <item quantity="other">"%1$d проходу"</item>
-    </plurals>
-    <plurals name="p_sensors_heard">
-        <item quantity="one">"датчик"</item>
-        <item quantity="few">"датчики"</item>
-        <item quantity="many">"датчиків"</item>
-        <item quantity="other">"датчика"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"залишилася %1$d поїздка"</item>
@@ -3819,6 +3802,12 @@
     <string name="tracker_last_heard">"останній сигнал"</string>
     <string name="tracker_signal_note">"Останні дві хвилини, одне вимірювання на секунду: сигнал зростає, коли ви наближаєтеся."</string>
     <string name="tracker_signal_wait">"Графік з\'явиться за кілька секунд."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d відокремлений"</item>
+        <item quantity="few">"%1$d відокремлені"</item>
+        <item quantity="many">"%1$d відокремлених"</item>
+        <item quantity="other">"%1$d відокремлені"</item>
+    </plurals>
     <string name="wa_title">"Аудит мережі Wi-Fi"</string>
     <string name="wa_entry">"Шифрування, підробні точки доступу, посередник, роутер"</string>
     <string name="wa_running">"Перевірка шифрування, точок доступу поруч, маршруту, DNS, HTTPS і роутера…"</string>
@@ -4126,12 +4115,8 @@
     <string name="vpn_dns_ok_title">"Витоку DNS немає"</string>
     <string name="vpn_dns_ok_detail">"DNS обслуговує %1$s."</string>
     <string name="vpn_note">"Перевірка питає в Cloudflare видимі адресу й країну, в Akamai — DNS-сервер, що до нього звертається, і в серверів whois — хто володіє цими адресами. Більше нічого не надсилається й не зберігається."</string>
-    <plurals name="p_trackers_separated">
-        <item quantity="one">"%1$d відокремлений"</item>
-        <item quantity="few">"%1$d відокремлені"</item>
-        <item quantity="many">"%1$d відокремлених"</item>
-        <item quantity="other">"%1$d відокремлені"</item>
-    </plurals>
+    <string name="lan_silent">"не відповідає, видно через ARP"</string>
+    <string name="tracker_ring_owner_only">"Змусити цей трекер дзвонити може лише застосунок власника: SmartTag, Tile й подібні не відповідають на загальнодоступний запит, яким користуються сторонні."</string>
     <string name="bta_title">"Аудит Bluetooth-пристроїв"</string>
     <string name="bta_entry">"Що сторонній поблизу може прочитати або контролювати"</string>
     <string name="bta_device">"Перевірений пристрій"</string>

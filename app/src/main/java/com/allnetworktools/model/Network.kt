@@ -90,7 +90,6 @@ enum class Tool(
     TrackerDetail(Network.Bluetooth, { S(R.string.tracker_2) }, Sym.Sell, parent = ToolParent.Other(UnknownTrackers)),
     Beacons(Network.Bluetooth, { S(R.string.beacons) }, Sym.Sensors),
     Earbuds(Network.Bluetooth, { S(R.string.earbuds_battery) }, Sym.Headphones),
-    BleSensors(Network.Bluetooth, { S(R.string.sensors_title) }, Sym.Thermostat),
     Auracast(Network.Bluetooth, { "Auracast" }, Sym.Podcasts),
 
     CellDetail(Network.Cellular, { S(R.string.serving_cell) }, Sym.CellTower, Sym.ContentCopy, implemented = true),

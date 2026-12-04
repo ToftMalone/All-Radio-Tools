@@ -3101,17 +3101,6 @@
     <string name="hunt_title">"Dò tìm máy phát"</string>
     <string name="hunt_vhf_uhf">"30 MHz – 1 GHz"</string>
     <string name="hunt_wifi">"2,4 GHz"</string>
-    <string name="sensors_acceleration">"chuyển động"</string>
-    <string name="sensors_battery">"pin %1$d %%"</string>
-    <string name="sensors_dew">"điểm sương"</string>
-    <string name="sensors_encrypted">"Số đo được mã hóa: cần khóa của cảm biến để đọc."</string>
-    <string name="sensors_entry">"Nhiệt kế Xiaomi, Ruuvi, Govee, SwitchBot"</string>
-    <string name="sensors_info">"Định dạng đọc được: firmware pvvx và ATC trên nhiệt kế Xiaomi, BTHome, Xiaomi MiBeacon (không mã hóa), RuuviTag, Govee, SwitchBot, Qingping và Inkbird."</string>
-    <string name="sensors_moisture">"độ ẩm đất"</string>
-    <string name="sensors_none">"Chưa có cảm biến"</string>
-    <string name="sensors_none_body">"Cảm biến gửi số đo vài giây một lần. Hãy đưa điện thoại lại gần trong vài mét."</string>
-    <string name="sensors_subtitle">"Nhiệt kế và cảm biến thời tiết phát số đo, đọc mà không cần kết nối."</string>
-    <string name="sensors_title">"Cảm biến BLE"</string>
     <string name="transport_anonymous">"Vô danh"</string>
     <string name="transport_book">"Tập vé"</string>
     <string name="transport_bus">"Xe buýt"</string>
@@ -3172,9 +3161,6 @@
     </plurals>
     <plurals name="p_hunt_sweeps">
         <item quantity="other">"%1$d lần quét"</item>
-    </plurals>
-    <plurals name="p_sensors_heard">
-        <item quantity="other">"cảm biến"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="other">"còn %1$d lượt"</item>
@@ -3400,6 +3386,9 @@
     <string name="tracker_last_heard">"tín hiệu cuối"</string>
     <string name="tracker_signal_note">"Hai phút gần nhất, mỗi giây một lần đo: tín hiệu tăng khi bạn lại gần."</string>
     <string name="tracker_signal_wait">"Đường cong xuất hiện sau vài giây."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="other">"%1$d bị tách"</item>
+    </plurals>
     <string name="wa_title">"Kiểm tra mạng Wi-Fi"</string>
     <string name="wa_entry">"Mã hóa, điểm truy cập giả, kẻ đứng giữa, bộ định tuyến"</string>
     <string name="wa_running">"Đang kiểm tra mã hóa, điểm truy cập gần đó, đường đi, DNS, HTTPS và bộ định tuyến…"</string>
@@ -3674,9 +3663,8 @@
     <string name="vpn_dns_ok_title">"Không rò rỉ DNS"</string>
     <string name="vpn_dns_ok_detail">"DNS được %1$s trả lời."</string>
     <string name="vpn_note">"Bài kiểm tra hỏi Cloudflare địa chỉ và quốc gia mà nó thấy, hỏi Akamai máy chủ DNS truy vấn nó, và hỏi máy chủ whois ai quản lý các địa chỉ đó. Không gửi gì khác và không lưu gì."</string>
-    <plurals name="p_trackers_separated">
-        <item quantity="other">"%1$d bị tách"</item>
-    </plurals>
+    <string name="lan_silent">"không trả lời, thấy qua ARP"</string>
+    <string name="tracker_ring_owner_only">"Chỉ ứng dụng của chủ mới làm thiết bị này đổ chuông được: SmartTag, Tile và tương tự không đáp lại yêu cầu công khai mà người lạ dùng."</string>
     <string name="bta_title">"Kiểm tra thiết bị Bluetooth"</string>
     <string name="bta_entry">"Những gì người lạ ở gần có thể đọc hoặc điều khiển"</string>
     <string name="bta_device">"Thiết bị đã kiểm tra"</string>

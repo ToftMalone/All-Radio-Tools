@@ -3186,14 +3186,6 @@
     <string name="spectrum_move_left">"Aller à gauche"</string>
     <string name="spectrum_move_right">"Aller à droite"</string>
     <string name="spectrum_move_switch">"Basculer entre déplacement grossier et fin"</string>
-    <string name="sensors_title">"Capteurs BLE"</string>
-    <string name="sensors_entry">"Thermomètres Xiaomi, Ruuvi, Govee, SwitchBot"</string>
-    <string name="sensors_subtitle">"Thermomètres et capteurs météo qui diffusent leurs mesures, lus sans connexion."</string>
-    <string name="sensors_none">"Aucun capteur pour l\'instant"</string>
-    <string name="sensors_none_body">"Les capteurs envoient leurs mesures toutes les quelques secondes. Rapprochez le téléphone à quelques mètres."</string>
-    <string name="sensors_battery">"batterie %1$d %%"</string>
-    <string name="sensors_encrypted">"Mesures chiffrées : la clé du capteur est nécessaire pour les lire."</string>
-    <string name="sensors_info">"Formats lus : firmwares pvvx et ATC des thermomètres Xiaomi, BTHome, Xiaomi MiBeacon (non chiffré), RuuviTag, Govee, SwitchBot, Qingping et Inkbird."</string>
     <string name="auracast_entry">"Diffusions audio Bluetooth à proximité"</string>
     <string name="auracast_subtitle">"Diffusions LE Audio : TV, aéroports, salles de sport, salles de conférence."</string>
     <string name="auracast_none">"Aucune diffusion pour l\'instant"</string>
@@ -3204,19 +3196,11 @@
     <string name="auracast_password">"mot de passe"</string>
     <string name="auracast_open">"ouverte"</string>
     <string name="auracast_info">"Pour écouter, associez des écouteurs ou appareils auditifs LE Audio et choisissez la diffusion dans les réglages Bluetooth d\'Android (Auracast). Une diffusion protégée demande alors son mot de passe."</string>
-    <plurals name="p_sensors_heard">
-        <item quantity="one">"capteur"</item>
-        <item quantity="other">"capteurs"</item>
-        <item quantity="many">"capteurs"</item>
-    </plurals>
     <plurals name="p_auracast_heard">
         <item quantity="one">"diffusion"</item>
         <item quantity="other">"diffusions"</item>
         <item quantity="many">"diffusions"</item>
     </plurals>
-    <string name="sensors_dew">"point de rosée"</string>
-    <string name="sensors_moisture">"humidité du sol"</string>
-    <string name="sensors_acceleration">"mouvement"</string>
     <string name="cell_coverage_title">"Carte de couverture mobile"</string>
     <string name="cell_coverage_entry">"Le signal 4G et 5G, pièce par pièce"</string>
     <string name="cell_coverage_csv">"couverture-mobile-%1$s.csv"</string>
@@ -3679,6 +3663,11 @@
     <string name="tracker_last_heard">"dernier signal"</string>
     <string name="tracker_signal_note">"Les deux dernières minutes, un relevé par seconde : le signal monte quand vous vous rapprochez."</string>
     <string name="tracker_signal_wait">"La courbe apparaît au bout de quelques secondes."</string>
+    <plurals name="p_trackers_separated">
+        <item quantity="one">"%1$d séparé"</item>
+        <item quantity="other">"%1$d séparés"</item>
+        <item quantity="many">"%1$d séparés"</item>
+    </plurals>
     <string name="wa_title">"Audit du réseau Wi-Fi"</string>
     <string name="wa_entry">"Chiffrement, faux points d\'accès, homme du milieu, box"</string>
     <string name="wa_running">"Vérification du chiffrement, des points d\'accès alentour, du chemin, du DNS, du HTTPS et de la box…"</string>
@@ -3975,11 +3964,8 @@
     <string name="vpn_dns_ok_title">"Pas de fuite DNS"</string>
     <string name="vpn_dns_ok_detail">"DNS résolu par %1$s."</string>
     <string name="vpn_note">"Le test demande à Cloudflare l\'adresse et le pays qu\'il voit, à Akamai le serveur DNS qui l\'interroge, et aux serveurs whois qui gère ces adresses. Rien d\'autre n\'est envoyé, et rien n\'est gardé."</string>
-    <plurals name="p_trackers_separated">
-        <item quantity="one">"%1$d séparé"</item>
-        <item quantity="other">"%1$d séparés"</item>
-        <item quantity="many">"%1$d séparés"</item>
-    </plurals>
+    <string name="lan_silent">"ne répond pas, vu par l\'ARP"</string>
+    <string name="tracker_ring_owner_only">"Seule l\'app de son propriétaire peut faire sonner ce traqueur : les SmartTag, Tile et autres ne répondent pas à la demande publique qu\'utilisent les inconnus."</string>
     <string name="bta_title">"Audit des appareils Bluetooth"</string>
     <string name="bta_entry">"Ce qu\'un inconnu à portée peut lire ou piloter"</string>
     <string name="bta_device">"Appareil audité"</string>
