@@ -31,7 +31,7 @@ data class DeviceReport(
             forwards.filter { it.enabled }.takeIf { it.isNotEmpty() }?.let { f ->
                 SecCheck(
                     CheckLevel.Warn, com.allnetworktools.util.P(com.allnetworktools.R.plurals.p_da_upnp_forwards, f.size, f.size),
-                    f.joinToString("\n") { it.label }, com.allnetworktools.util.S(com.allnetworktools.R.string.da_upnp_forwards_fix),
+                    f.take(12).joinToString("\n") { it.label } + if (f.size > 12) "\n…" else "", com.allnetworktools.util.S(com.allnetworktools.R.string.da_upnp_forwards_fix),
                 )
             },
         )

@@ -210,6 +210,14 @@ object IntruderChecks {
             session.setPassword(p)
             session.setConfig("StrictHostKeyChecking", "no")
             session.setConfig("PreferredAuthentications", "password,keyboard-interactive")
+            // Old routers and cameras only offer what JSch turns off by default: allowed here, as only a login is tried.
+            fun more(key: String, extra: String) = session.setConfig(key, com.jcraft.jsch.JSch.getConfig(key) + "," + extra)
+            more("server_host_key", "ssh-rsa,ssh-dss")
+            more("kex", "diffie-hellman-group14-sha1,diffie-hellman-group-exchange-sha1,diffie-hellman-group1-sha1")
+            more("cipher.s2c", "aes128-cbc,aes256-cbc,3des-cbc")
+            more("cipher.c2s", "aes128-cbc,aes256-cbc,3des-cbc")
+            more("mac.s2c", "hmac-sha1,hmac-md5")
+            more("mac.c2s", "hmac-sha1,hmac-md5")
             session.userInfo = object : com.jcraft.jsch.UserInfo, com.jcraft.jsch.UIKeyboardInteractive {
                 override fun getPassphrase(): String? = null
                 override fun getPassword(): String = p

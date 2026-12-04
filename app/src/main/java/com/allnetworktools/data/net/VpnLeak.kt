@@ -113,9 +113,15 @@ object VpnLeak {
             add(SecCheck(CheckLevel.Info, S(R.string.vpn_exit_title), listOfNotNull(ip, r.exitOrg, r.exitCountry?.takeIf { it.isNotBlank() }).joinToString(" · ")))
         }
         if (!r.vpnActive) return@buildList
-        // The VPN does not carry this traffic at all: the Internet sees the provider's address.
+        // Nothing reached Cloudflare: no leak can be ruled out, so none is claimed either.
+        if (r.exitIp == null) {
+            add(SecCheck(CheckLevel.Info, S(R.string.wa_noinet_title), S(R.string.wa_noinet_detail)))
+            return@buildList
+        }
+        // The VPN does not carry this traffic: the Internet sees the provider's address. A local VPN app (ad blocker,
+        // firewall) does this on purpose, so it is something to know rather than a leak.
         if (r.bypassIp != null && r.bypassIp == r.exitIp) {
-            add(SecCheck(CheckLevel.Bad, S(R.string.vpn_notunnel_title), S(R.string.vpn_notunnel_detail, r.exitIp), S(R.string.vpn_bypass_fix)))
+            add(SecCheck(CheckLevel.Warn, S(R.string.vpn_notunnel_title), S(R.string.vpn_notunnel_detail, r.exitIp), S(R.string.vpn_bypass_fix)))
         } else if (r.bypassIp != null) {
             add(SecCheck(CheckLevel.Warn, S(R.string.vpn_bypass_title), S(R.string.vpn_bypass_detail, listOfNotNull(r.bypassIp, r.bypassOrg).joinToString(" · ")), S(R.string.vpn_bypass_fix)))
         }
@@ -131,7 +137,7 @@ object VpnLeak {
             val who = listOfNotNull(res, r.resolverOrg).joinToString(" · ")
             val ro = r.resolverOrg?.lowercase()
             when {
-                ro != null && r.bypassOrg != null && ro == r.bypassOrg.lowercase() && r.bypassOrg != r.exitOrg ->
+                ro != null && r.bypassOrg != null && ro == r.bypassOrg.lowercase() && !r.bypassOrg.equals(r.exitOrg, ignoreCase = true) ->
                     add(SecCheck(CheckLevel.Bad, S(R.string.vpn_dns_leak_title), S(R.string.vpn_dns_leak_detail, who), S(R.string.vpn_dns_fix)))
                 ro != null && r.exitOrg != null && ro != r.exitOrg.lowercase() && publicResolvers.none { it in ro } ->
                     add(SecCheck(CheckLevel.Warn, S(R.string.vpn_dns_maybe_title), S(R.string.vpn_dns_maybe_detail, who, r.exitOrg), S(R.string.vpn_dns_fix)))

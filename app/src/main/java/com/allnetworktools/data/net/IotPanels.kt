@@ -48,7 +48,7 @@ object IotPanels {
                 if (code == 200 && ("\"auth\":false" in b.replace(" ", "") || "\"auth_en\":false" in b.replace(" ", ""))) add(open("Shelly"))
             }
         }
-        if (port == 1880 || "node-red" in body) {
+        if ("node-red" in body) {
             // With adminAuth set, /auth/login names its login method; an empty answer means the editor is open.
             get(ip, port, tls, "/auth/login")?.let { (code, b) -> if (code == 200 && "\"type\"" !in b && b.trim().startsWith("{")) add(open("Node-RED")) }
         }

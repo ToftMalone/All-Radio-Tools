@@ -354,6 +354,8 @@ class AuditTest {
         assertEquals("cpe:2.3:o:dlink:dir-842_firmware", com.allnetworktools.data.net.FirmwareCpe.from("D-Link Corporation", "DIR-842")!!.cpes.single().prefix)
         assertNull(com.allnetworktools.data.net.FirmwareCpe.from("TP-Link", "Wireless Router"))
         assertNull(com.allnetworktools.data.net.FirmwareCpe.from("Free", "Freebox Server v7"))
+        assertNull(com.allnetworktools.data.net.FirmwareCpe.from("Aztech", "DSL5018EN"))
+        assertEquals("cpe:2.3:o:zte:f680_firmware", com.allnetworktools.data.net.FirmwareCpe.from("ZTE Corporation", "F680")!!.cpes.single().prefix)
         val a = com.allnetworktools.data.net.Applicability.assess(cve("CVE-9", "A stack overflow in the httpd of TP-Link Archer C7 allows remote attackers to run code."), tp, com.allnetworktools.data.net.DeviceFacts())
         assertEquals(com.allnetworktools.data.net.CveVerdict.ToCheck, a.verdict)
         assertEquals(com.allnetworktools.data.net.Reason.Firmware, a.reason)
@@ -399,7 +401,13 @@ class AuditTest {
         assertTrue(S(R.string.vpn_v6_leak_title) in titles(vpn(v6 = "2a01:e0a:1:2::99", real = listOf("2a01:e0a:1:2::5"))))
         assertFalse(S(R.string.vpn_v6_leak_title) in titles(vpn(v6 = "2a07:b944::2:1", real = listOf("2a01:e0a:1:2::5"))))
         assertTrue(S(R.string.vpn_dns_leak_title) in titles(vpn(res = "212.27.40.240", resOrg = "Free SAS", bypass = "82.64.1.2", bypassOrg = "Free SAS")))
-        assertTrue(S(R.string.vpn_notunnel_title) in titles(vpn(bypass = "185.65.134.10", bypassOrg = "Mullvad")))
+        // Same address with and without the VPN: a local VPN app (ad blocker) does this on purpose, so it is not called a leak.
+        val notunnel = com.allnetworktools.data.net.VpnLeak.checks(vpn(bypass = "185.65.134.10", bypassOrg = "Mullvad")).first { it.title == S(R.string.vpn_notunnel_title) }
+        assertEquals(CheckLevel.Warn, notunnel.level)
+        // Nothing reached the Internet: no "no leak" verdict is given.
+        val offline = com.allnetworktools.data.net.VpnLeak.checks(vpn().copy(exitIp = null, ipv6Exit = null, resolverIp = null))
+        assertEquals(listOf(CheckLevel.Good, CheckLevel.Info), offline.map { it.level })
+        assertEquals(S(R.string.wa_noinet_title), offline.last().title)
         val maybe = com.allnetworktools.data.net.VpnLeak.checks(vpn(res = "80.10.246.1", resOrg = "Orange")).first { it.title == S(R.string.vpn_dns_maybe_title) }
         assertEquals(CheckLevel.Warn, maybe.level)
     }

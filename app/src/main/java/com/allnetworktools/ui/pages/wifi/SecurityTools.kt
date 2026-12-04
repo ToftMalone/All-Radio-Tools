@@ -153,23 +153,30 @@ class WifiAuditController(private val probes: NetProbes, private val links: Link
         if (running || frozen) return
         running = true
         scope.launch {
-            val link = links?.read()
-            val gw = conn.gateway ?: link?.gateway
-            coroutineScope {
-                val ports = async { gw?.let { g -> listOf(23, 80, 443).filter { probes.tcpOpen(g, it) }.toSet() } }
-                val hop = async { probes.firstHop() }
-                val dns = async { probes.dnsVerdict() }
-                val tls = async { probes.tlsVerdict() }
-                val igd = async { gw?.let { probes.upnpIgd(it) } }
-                val forwards = async { gw?.let { probes.upnpMappings(it) } }
-                val now = System.currentTimeMillis()
-                groups = WifiAudit.groups(
-                    WifiAuditInput(conn, scan, link, ports.await(), hop.await(), dns.await(), tls.await(), igd.await(), firstSeen.toMap(), ssidFirstSeen.toMap(), now, forwards.await()),
-                )
+            try {
+                audit(conn, scan)
+            } finally {
+                running = false
             }
-            auditedSsid = conn.ssid
-            running = false
         }
+    }
+
+    private suspend fun audit(conn: WifiConnection, scan: List<WifiAp>?) {
+        val link = links?.read()
+        val gw = conn.gateway ?: link?.gateway
+        coroutineScope {
+            val ports = async { gw?.let { g -> listOf(23, 80, 443).filter { probes.tcpOpen(g, it) }.toSet() } }
+            val hop = async { probes.firstHop() }
+            val dns = async { probes.dnsVerdict() }
+            val tls = async { probes.tlsVerdict() }
+            val igd = async { gw?.let { probes.upnpIgd(it) } }
+            val forwards = async { gw?.let { probes.upnpMappings(it) } }
+            val now = System.currentTimeMillis()
+            groups = WifiAudit.groups(
+                WifiAuditInput(conn, scan, link, ports.await(), hop.await(), dns.await(), tls.await(), igd.await(), firstSeen.toMap(), ssidFirstSeen.toMap(), now, forwards.await()),
+            )
+        }
+        auditedSsid = conn.ssid
     }
 
     /** Keeps an eye on the path every 15 s while the page is open. */

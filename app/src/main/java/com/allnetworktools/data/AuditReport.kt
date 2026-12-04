@@ -121,10 +121,25 @@ object AuditReport {
         }
         fun draw(text: String, p: TextPaint, indent: Float = 0f, before: Float = 0f) {
             val layout = StaticLayout.Builder.obtain(text, 0, text.length, p, (width - indent).toInt()).setAlignment(Layout.Alignment.ALIGN_NORMAL).build()
-            if (page == null || y + before + layout.height > h - margin) newPage() else y += before
-            val c = page!!.canvas
-            c.save(); c.translate(margin + indent, y); layout.draw(c); c.restore()
-            y += layout.height
+            val bottom = h - margin
+            // A block is kept on one page when it fits on one; a longer one goes on over the next pages, line by line.
+            if (page == null || (y + before + layout.height > bottom && layout.height <= bottom - margin)) newPage() else y += before
+            var from = 0
+            while (from < layout.lineCount) {
+                val top = layout.getLineTop(from)
+                var to = from
+                while (to < layout.lineCount && y + layout.getLineBottom(to) - top <= bottom) to++
+                if (to == from) {
+                    if (y > margin) { newPage(); continue }
+                    to = from + 1
+                }
+                val sliceH = (layout.getLineBottom(to - 1) - top).toFloat()
+                val c = page!!.canvas
+                c.save(); c.clipRect(margin + indent, y, w.toFloat(), y + sliceH); c.translate(margin + indent, y - top); layout.draw(c); c.restore()
+                y += sliceH
+                from = to
+                if (from < layout.lineCount) newPage()
+            }
         }
         fun levelColor(l: CheckLevel) = when (l) {
             CheckLevel.Bad -> Color.rgb(0xBA, 0x1A, 0x1A)

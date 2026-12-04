@@ -90,12 +90,19 @@ object UpnpMappings {
                 c.setRequestProperty("SOAPAction", "\"$type#GetGenericPortMappingEntry\"")
                 try {
                     c.outputStream.use { it.write(envelope(type, i).toByteArray()) }
-                    if (c.responseCode == 200) c.inputStream.use { it.readAtMost(16_384) }.toString(Charsets.UTF_8) else null
+                    val code = c.responseCode
+                    code to ((if (code == 200) c.inputStream else c.errorStream)?.use { it.readAtMost(16_384) }?.toString(Charsets.UTF_8).orEmpty())
                 } finally {
                     c.disconnect()
                 }
-            }.getOrNull() ?: break
-            out += parse(answer) ?: break
+            }.getOrNull()
+            val m = answer?.takeIf { it.first == 200 }?.let { parse(it.second) }
+            if (m == null) {
+                // Past the last entry the router answers fault 713; anything else at the first one means it would not say.
+                val end = answer != null && ("713" in answer.second || "SpecifiedArrayIndexInvalid" in answer.second)
+                return if (i == 0 && !end) null else out
+            }
+            out += m
         }
         return out
     }

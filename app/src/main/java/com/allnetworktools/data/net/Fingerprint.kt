@@ -197,7 +197,8 @@ object FirmwareCpe {
 
     fun from(manufacturer: String?, model: String?): Product? {
         val maker = manufacturer?.lowercase()?.trim() ?: return null
-        val vendor = vendors.firstOrNull { maker.startsWith(it.first) || maker.contains(it.first) }?.second ?: return null
+        // Whole words only: "Aztech" is not ZTE, "Maxis" is not Axis.
+        val vendor = vendors.firstOrNull { (k, _) -> Regex("(?<![a-z0-9])" + Regex.escape(k) + "(?![a-z0-9])").containsMatchIn(maker) }?.second ?: return null
         val m = model?.trim()?.takeIf { it.any(Char::isDigit) && it.length in 2..40 } ?: return null
         val product = m.lowercase().replace(' ', '_').filter { it.isLetterOrDigit() || it == '_' || it == '-' || it == '.' }.trim('_', '-', '.')
         if (product.isEmpty()) return null

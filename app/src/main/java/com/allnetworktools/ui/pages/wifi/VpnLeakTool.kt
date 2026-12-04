@@ -41,8 +41,11 @@ class VpnLeakController(private val context: Context, private val scope: Corouti
         if (running || frozen) return
         running = true
         scope.launch {
-            result = VpnLeak.run(context)
-            running = false
+            try {
+                result = VpnLeak.run(context)
+            } finally {
+                running = false
+            }
         }
     }
 
@@ -66,6 +69,7 @@ fun VpnLeakTool(c: VpnLeakController) {
                 when {
                     r == null -> S(R.string.vpn_running)
                     !r.vpnActive -> S(R.string.vpn_hero_novpn)
+                    r.exitIp == null -> S(R.string.wa_noinet_title)
                     bad > 0 -> S(R.string.vpn_hero_leak)
                     else -> S(R.string.vpn_hero_ok)
                 },
