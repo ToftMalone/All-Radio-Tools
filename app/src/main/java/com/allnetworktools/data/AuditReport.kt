@@ -101,29 +101,61 @@ object AuditReport {
         add(ReportBlock.Text(S(R.string.da_note)))
     }
 
-    /** A4 pages, 40 pt margins; each block laid out with Android's own text layout (wrapping, right-to-left, CJK). */
+    /**
+     * A5 pages (148 × 210 mm), 28 pt margins: a PDF cannot reflow, so the page is narrow enough to read on a phone screen
+     * fitted to its width without zooming, and still a normal page on a computer or printed. Each block is laid out with
+     * Android's own text layout (wrapping, right-to-left, CJK).
+     */
     fun pdf(blocks: List<ReportBlock>): ByteArray {
-        val w = 595; val h = 842; val margin = 40f; val width = (w - 2 * margin).toInt()
         val doc = PdfDocument()
-        var pageNo = 0
         var page: PdfDocument.Page? = null
+        render(
+            blocks,
+            start = { n -> doc.startPage(PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, n).create()).also { page = it }.canvas },
+            finish = { page?.let { doc.finishPage(it) }; page = null },
+        )
+        return ByteArrayOutputStream().also { doc.writeTo(it); doc.close() }.toByteArray()
+    }
+
+    const val PAGE_W = 420
+    const val PAGE_H = 595
+
+    /** The pages as images, [scale] pixels per point: to look at a report without a PDF reader (tests). */
+    fun pages(blocks: List<ReportBlock>, scale: Float = 2f): List<android.graphics.Bitmap> {
+        val out = mutableListOf<android.graphics.Bitmap>()
+        render(blocks, start = { _ ->
+            val b = android.graphics.Bitmap.createBitmap((PAGE_W * scale).toInt(), (PAGE_H * scale).toInt(), android.graphics.Bitmap.Config.ARGB_8888)
+            out += b
+            android.graphics.Canvas(b).apply { drawColor(Color.WHITE); scale(scale, scale) }
+        }, finish = {})
+        return out
+    }
+
+    /** Lays [blocks] out on pages that [start] opens (page number → canvas) and [finish] closes. */
+    private fun render(blocks: List<ReportBlock>, start: (Int) -> android.graphics.Canvas, finish: () -> Unit) {
+        val w = PAGE_W; val h = PAGE_H; val margin = 28f; val width = (w - 2 * margin).toInt()
+        var pageNo = 0
+        var canvas: android.graphics.Canvas? = null
         var y = 0f
         fun newPage() {
-            page?.let { doc.finishPage(it) }
+            if (canvas != null) finish()
             pageNo++
-            page = doc.startPage(PdfDocument.PageInfo.Builder(w, h, pageNo).create())
+            canvas = start(pageNo)
             y = margin
-            val foot = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 8f; color = Color.GRAY }
-            page!!.canvas.drawText("All Radio Tools · $pageNo", margin, h - 20f, foot)
+            val foot = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 8.5f; color = Color.GRAY }
+            canvas!!.drawText("All Radio Tools · $pageNo", margin, h - 14f, foot)
         }
         fun paint(size: Float, bold: Boolean = false, color: Int = Color.BLACK) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = size; this.color = color; isFakeBoldText = bold
         }
-        fun draw(text: String, p: TextPaint, indent: Float = 0f, before: Float = 0f) {
-            val layout = StaticLayout.Builder.obtain(text, 0, text.length, p, (width - indent).toInt()).setAlignment(Layout.Alignment.ALIGN_NORMAL).build()
+        fun layout(text: String, p: TextPaint, indent: Float) =
+            StaticLayout.Builder.obtain(text, 0, text.length, p, (width - indent).toInt()).setAlignment(Layout.Alignment.ALIGN_NORMAL).build()
+        fun draw(text: String, p: TextPaint, indent: Float = 0f, before: Float = 0f, keep: Float = 0f) {
+            val layout = layout(text, p, indent)
             val bottom = h - margin
-            // A block is kept on one page when it fits on one; a longer one goes on over the next pages, line by line.
-            if (page == null || (y + before + layout.height > bottom && layout.height <= bottom - margin)) newPage() else y += before
+            // A block is kept on one page when it fits on one, with [keep] points of what follows (a heading is never
+            // left alone at the bottom); a longer one goes on over the next pages, line by line.
+            if (canvas == null || (y + before + layout.height + keep > bottom && layout.height + keep <= bottom - margin)) newPage() else y += before
             var from = 0
             while (from < layout.lineCount) {
                 val top = layout.getLineTop(from)
@@ -134,7 +166,7 @@ object AuditReport {
                     to = from + 1
                 }
                 val sliceH = (layout.getLineBottom(to - 1) - top).toFloat()
-                val c = page!!.canvas
+                val c = canvas!!
                 c.save(); c.clipRect(margin + indent, y, w.toFloat(), y + sliceH); c.translate(margin + indent, y - top); layout.draw(c); c.restore()
                 y += sliceH
                 from = to
@@ -150,20 +182,22 @@ object AuditReport {
         newPage()
         blocks.forEach { b ->
             when (b) {
-                is ReportBlock.Title -> draw(b.text, paint(20f, bold = true))
-                is ReportBlock.Meta -> draw(b.text, paint(9f, color = Color.DKGRAY), before = 2f)
-                is ReportBlock.Section -> draw(b.text, paint(14f, bold = true, color = Color.rgb(0x34, 0x5C, 0xA8)), before = 14f)
-                is ReportBlock.Sub -> draw(b.text, paint(11.5f, bold = true), before = 8f)
-                is ReportBlock.Text -> draw(b.text, paint(10f), before = 4f)
+                is ReportBlock.Title -> draw(b.text, paint(21f, bold = true))
+                is ReportBlock.Meta -> draw(b.text, paint(10.5f, color = Color.DKGRAY), before = 3f)
+                is ReportBlock.Section -> draw(b.text, paint(15.5f, bold = true, color = Color.rgb(0x34, 0x5C, 0xA8)), before = 16f, keep = 60f)
+                is ReportBlock.Sub -> draw(b.text, paint(13f, bold = true), before = 10f, keep = 40f)
+                is ReportBlock.Text -> draw(b.text, paint(12f), before = 5f)
                 is ReportBlock.Item -> {
-                    draw("● " + b.title, paint(10.5f, bold = true, color = levelColor(b.level)), before = 6f)
-                    if (b.detail.isNotBlank()) draw(b.detail, paint(9.5f, color = Color.DKGRAY), indent = 12f, before = 1f)
-                    b.fix?.let { draw("→ $it", paint(9.5f, color = Color.rgb(0x34, 0x5C, 0xA8)), indent = 12f, before = 1f) }
+                    // The title stays with its whole description (or the first lines of a very long one).
+                    val detailPaint = paint(11.5f, color = Color.DKGRAY)
+                    val keep = if (b.detail.isBlank()) 0f else minOf(layout(b.detail, detailPaint, 12f).height + 2f, 80f)
+                    draw("● " + b.title, paint(12.5f, bold = true, color = levelColor(b.level)), before = 8f, keep = keep)
+                    if (b.detail.isNotBlank()) draw(b.detail, detailPaint, indent = 12f, before = 2f)
+                    b.fix?.let { draw("→ $it", paint(11.5f, color = Color.rgb(0x34, 0x5C, 0xA8)), indent = 12f, before = 2f) }
                 }
             }
         }
-        page?.let { doc.finishPage(it) }
-        return ByteArrayOutputStream().also { doc.writeTo(it); doc.close() }.toByteArray()
+        if (canvas != null) finish()
     }
 
     /** The plain text of a report, for tests and for sharing as text. */

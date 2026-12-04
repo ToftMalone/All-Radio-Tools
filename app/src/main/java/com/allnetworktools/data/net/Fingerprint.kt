@@ -85,10 +85,10 @@ object Fingerprint {
 
     private fun make(k: Known, raw: String): Product = product(k.label, raw, k.ids, k.embedded)
 
-    /** Trims build suffixes ("2.4.41-ubuntu", "9.4.31.v20200723") down to the version the NVD knows. */
+    /** Trims build suffixes ("2.4.41-ubuntu", "9.4.31.v20200723") down to the version the NVD knows ("1.0.2k", "0.94.14rc21" kept). */
     fun cleanVersion(raw: String): String {
         val v = raw.trim().trimEnd('.', '-', '_')
-        val m = Regex("""^\d+(?:\.\d+)*(?:[a-z]\d*)?""").find(v)
+        val m = Regex("""^\d+(?:\.\d+)*(?:rc\d+|[a-z]\d*(?![a-z]))?""").find(v)
         return m?.value ?: v
     }
 

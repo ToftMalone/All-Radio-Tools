@@ -828,6 +828,20 @@ class ScreenshotTest {
         val (r, v) = deviceAuditSample()
         vm.tools.deviceAudit.setForTest(r, v, "192.168.1.0/24")
     }
+    /** The exported reports' pages, as the PDF lays them out: build/screenshots/R*_report_N.png. */
+    @Test fun pdfReports() {
+        val (r, v) = deviceAuditSample()
+        val dir = java.io.File("build/screenshots").apply { mkdirs() }
+        val reports = mapOf(
+            "R1_devices_report" to com.allnetworktools.data.AuditReport.devices(r, v, "192.168.1.0/24", 1_764_000_000_000),
+            "R2_wifi_report" to com.allnetworktools.data.AuditReport.wifi(wifiAuditGroups(), "Freebox-7A2C", emptyList(), 1_764_000_000_000),
+        )
+        reports.forEach { (name, blocks) ->
+            com.allnetworktools.data.AuditReport.pages(blocks).forEachIndexed { i, bmp ->
+                java.io.File(dir, "${name}_${i + 1}.png").outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            }
+        }
+    }
     @Test fun deviceAuditIntro() = shot("E3_device_audit_intro", dark = true, nav = tool(Tool.DeviceAudit))
     @Test fun deviceAuditDetail() = shot("E4_device_audit_detail", nav = NavState(Network.Wifi, Page.ToolPage(Tool.DeviceAuditDetail, "192.168.1.40"))) { vm ->
         val (r, v) = deviceAuditSample()
