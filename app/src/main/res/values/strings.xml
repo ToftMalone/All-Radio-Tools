@@ -4007,4 +4007,62 @@
     <string name="leak_paired_id_title">"« %1$s » carries an identifier"</string>
     <string name="leak_paired_id_detail">"%1$s in its name recognises it even when its address changes."</string>
     <string name="lan_watching">"Listening for devices asleep"</string>
+    <string name="pa_title">"Paired devices\' access"</string>
+    <string name="pa_entry">"What your paired devices can read or do: contacts, texts, typing…"</string>
+    <string name="pa_note">"Android does not tell apps which access you granted: it is inferred from each device\'s type and the services it announced when paired."</string>
+    <string name="pa_none_title">"No paired device"</string>
+    <string name="pa_none_body">"Devices paired with this phone will show here, with what they can read or do."</string>
+    <string name="pa_access">"Access"</string>
+    <string name="pa_right_contacts">"Contacts"</string>
+    <string name="pa_right_messages">"Texts"</string>
+    <string name="pa_right_notifications">"Notifications"</string>
+    <string name="pa_right_input">"Typing"</string>
+    <string name="pa_right_calls">"Calls"</string>
+    <string name="pa_right_files">"Files"</string>
+    <string name="pa_right_internet">"Internet"</string>
+    <string name="pa_right_audio">"Sound"</string>
+    <string name="pa_contacts_title">"Contacts and call log"</string>
+    <string name="pa_contacts_car_detail">"When paired, a car kit asks for your contacts and call log, then copies them at every connection. A rental car, or a friend\'s, keeps them after you leave."</string>
+    <string name="pa_contacts_detail">"It can read a phonebook over Bluetooth: if you allowed it, it copies your contacts and call log."</string>
+    <string name="pa_messages_title">"Messages (texts)"</string>
+    <string name="pa_messages_car_detail">"It can also read your texts, even aloud, while connected, if you allowed it when pairing."</string>
+    <string name="pa_messages_detail">"It can read messages over Bluetooth: if you allowed it, it sees your texts."</string>
+    <string name="pa_car_fix">"If it is not your car (rental, borrowed), forget it. Otherwise, choose what it can read in Settings › Bluetooth › the car."</string>
+    <string name="pa_forget_fix">"If you no longer use it, forget it. Otherwise, set its access in Settings › Bluetooth › the device."</string>
+    <string name="pa_notif_title">"Notifications"</string>
+    <string name="pa_notif_detail">"A watch or band gets your notifications, message text included, and shows them to whoever wears it."</string>
+    <string name="pa_notif_fix">"Forget a watch you no longer wear, and reset it before giving it away or selling it."</string>
+    <string name="pa_input_title">"Keyboard and mouse"</string>
+    <string name="pa_input_detail">"It can type and click on this phone while connected. A device posing as a paired keyboard left in a drawer could take advantage of it."</string>
+    <string name="pa_input_fix">"Forget the keyboards, mice and gamepads you no longer use."</string>
+    <string name="pa_calls_title">"Calls"</string>
+    <string name="pa_calls_detail">"It sees who calls you, answers, makes calls and can start the voice assistant."</string>
+    <string name="pa_files_title">"Files"</string>
+    <string name="pa_files_detail">"It can send you files; you accept each one."</string>
+    <string name="pa_internet_title">"Internet sharing"</string>
+    <string name="pa_internet_detail">"It can use your internet connection when Bluetooth tethering is on."</string>
+    <string name="pa_audio_title">"Sound only"</string>
+    <string name="pa_audio_detail">"It only gets sound and playback controls: none of your data."</string>
+    <string name="pa_unknown_title">"Unknown access"</string>
+    <string name="pa_unknown_detail">"Neither its class nor its services tell what it does. If you do not recognise it, forget it."</string>
+    <plurals name="p_pa_paired">
+        <item quantity="one">"paired device"</item>
+        <item quantity="other">"paired devices"</item>
+    </plurals>
+    <plurals name="p_pa_contacts">
+        <item quantity="one">"%1$d can read your contacts or texts"</item>
+        <item quantity="other">"%1$d can read your contacts or texts"</item>
+    </plurals>
+    <plurals name="p_pa_input">
+        <item quantity="one">"%1$d keyboard or mouse"</item>
+        <item quantity="other">"%1$d keyboards or mice"</item>
+    </plurals>
+    <string name="leak_classic_visible_title">"Visible to everyone"</string>
+    <string name="leak_classic_visible_detail">"It answers any Bluetooth search: anyone in range sees its name, type and address."</string>
+    <string name="leak_classic_visible_fix">"Make it invisible: on a phone or computer, close the Bluetooth settings; on a car or speaker, stop pairing mode (see its manual)."</string>
+    <plurals name="p_leak_visible">
+        <item quantity="one">"%1$d visible to everyone"</item>
+        <item quantity="other">"%1$d visible to everyone"</item>
+    </plurals>
+    <string name="leak_addr_fixed_detail">"It always keeps the same address, %1$s: it can be recognised wherever it goes."</string>
 </resources>

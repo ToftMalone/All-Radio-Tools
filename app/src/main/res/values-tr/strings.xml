@@ -3985,4 +3985,62 @@
     <string name="leak_paired_id_title">"\"%1$s\" bir tanımlayıcı taşıyor"</string>
     <string name="leak_paired_id_detail">"Adındaki %1$s, adres değişse bile onu tanıtır."</string>
     <string name="lan_watching">"Uykudaki cihazlar dinleniyor"</string>
+    <string name="pa_title">"Eşlenen cihazların erişimi"</string>
+    <string name="pa_entry">"Eşlenen cihazlarınızın okuyabildikleri veya yapabildikleri: kişiler, SMS, yazma…"</string>
+    <string name="pa_note">"Android, verdiğiniz erişimleri uygulamalara söylemez: her cihazın türünden ve eşlenirken bildirdiği hizmetlerden çıkarılır."</string>
+    <string name="pa_none_title">"Eşlenmiş cihaz yok"</string>
+    <string name="pa_none_body">"Bu telefonla eşlenen cihazlar, neleri okuyup yapabildikleriyle birlikte burada görünür."</string>
+    <string name="pa_access">"Erişim"</string>
+    <string name="pa_right_contacts">"Kişiler"</string>
+    <string name="pa_right_messages">"SMS"</string>
+    <string name="pa_right_notifications">"Bildirimler"</string>
+    <string name="pa_right_input">"Yazma"</string>
+    <string name="pa_right_calls">"Aramalar"</string>
+    <string name="pa_right_files">"Dosyalar"</string>
+    <string name="pa_right_internet">"Bağlantı"</string>
+    <string name="pa_right_audio">"Ses"</string>
+    <string name="pa_contacts_title">"Kişiler ve arama kaydı"</string>
+    <string name="pa_contacts_car_detail">"Eşlenirken araç kiti kişilerinizi ve arama kaydınızı ister, sonra her bağlantıda kopyalar. Kiralık bir araç ya da bir arkadaşın aracı, siz gittikten sonra da onları saklar."</string>
+    <string name="pa_contacts_detail">"Bluetooth ile rehber okuyabilir: izin verdiyseniz kişilerinizi ve arama kaydınızı kopyalar."</string>
+    <string name="pa_messages_title">"Mesajlar (SMS)"</string>
+    <string name="pa_messages_car_detail">"Eşlerken izin verdiyseniz, bağlıyken SMS\'lerinizi de okuyabilir, hatta sesli okuyabilir."</string>
+    <string name="pa_messages_detail">"Bluetooth ile mesaj okuyabilir: izin verdiyseniz SMS\'lerinizi görür."</string>
+    <string name="pa_car_fix">"Sizin aracınız değilse (kiralık, ödünç), unutun. Sizinse ne okuyabileceğini Ayarlar › Bluetooth › araç bölümünden seçin."</string>
+    <string name="pa_forget_fix">"Artık kullanmıyorsanız unutun. Kullanıyorsanız erişimini Ayarlar › Bluetooth › cihaz bölümünden ayarlayın."</string>
+    <string name="pa_notif_title">"Bildirimler"</string>
+    <string name="pa_notif_detail">"Bir saat ya da bileklik, mesaj metni dahil bildirimlerinizi alır ve takan kişiye gösterir."</string>
+    <string name="pa_notif_fix">"Artık takmadığınız saati unutun; vermeden ya da satmadan önce sıfırlayın."</string>
+    <string name="pa_input_title">"Klavye ve fare"</string>
+    <string name="pa_input_detail">"Bağlıyken bu telefonda yazabilir ve tıklayabilir. Çekmecede unutulmuş eşlenmiş bir klavye kılığına giren bir cihaz bundan yararlanabilir."</string>
+    <string name="pa_input_fix">"Artık kullanmadığınız klavye, fare ve oyun kumandalarını unutun."</string>
+    <string name="pa_calls_title">"Aramalar"</string>
+    <string name="pa_calls_detail">"Kimin aradığını görür, yanıtlar, arama yapar ve sesli asistanı başlatabilir."</string>
+    <string name="pa_files_title">"Dosyalar"</string>
+    <string name="pa_files_detail">"Size dosya gönderebilir; her gönderimi siz kabul edersiniz."</string>
+    <string name="pa_internet_title">"Bağlantı paylaşımı"</string>
+    <string name="pa_internet_detail">"Bluetooth paylaşımı açıkken internet bağlantınızı kullanabilir."</string>
+    <string name="pa_audio_title">"Yalnızca ses"</string>
+    <string name="pa_audio_detail">"Yalnızca sesi ve oynatma kontrollerini alır: verilerinizden hiçbirini değil."</string>
+    <string name="pa_unknown_title">"Bilinmeyen erişim"</string>
+    <string name="pa_unknown_detail">"Ne sınıfı ne de hizmetleri ne yaptığını söylüyor. Tanımıyorsanız unutun."</string>
+    <plurals name="p_pa_paired">
+        <item quantity="one">"eşlenmiş cihaz"</item>
+        <item quantity="other">"eşlenmiş cihaz"</item>
+    </plurals>
+    <plurals name="p_pa_contacts">
+        <item quantity="one">"%1$d kişileri veya SMS\'leri okuyabilir"</item>
+        <item quantity="other">"%1$d kişileri veya SMS\'leri okuyabilir"</item>
+    </plurals>
+    <plurals name="p_pa_input">
+        <item quantity="one">"%1$d klavye veya fare"</item>
+        <item quantity="other">"%1$d klavye veya fare"</item>
+    </plurals>
+    <string name="leak_classic_visible_title">"Herkese görünür"</string>
+    <string name="leak_classic_visible_detail">"Her Bluetooth aramasına yanıt verir: menzildeki herkes adını, türünü ve adresini görür."</string>
+    <string name="leak_classic_visible_fix">"Görünmez yapın: telefonda veya bilgisayarda Bluetooth ayarlarını kapatın; araçta veya hoparlörde eşleme modunu durdurun (kılavuza bakın)."</string>
+    <plurals name="p_leak_visible">
+        <item quantity="one">"%1$d herkese görünür"</item>
+        <item quantity="other">"%1$d herkese görünür"</item>
+    </plurals>
+    <string name="leak_addr_fixed_detail">"Hep aynı adresi kullanıyor, %1$s: gittiği her yerde tanınabilir."</string>
 </resources>

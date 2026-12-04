@@ -3985,4 +3985,62 @@
     <string name="leak_paired_id_title">"„%1$s“ draagt een kenmerk"</string>
     <string name="leak_paired_id_detail">"%1$s in de naam herkent het ook als het adres wisselt."</string>
     <string name="lan_watching">"Luistert naar apparaten in slaapstand"</string>
+    <string name="pa_title">"Toegang van gekoppelde apparaten"</string>
+    <string name="pa_entry">"Wat je gekoppelde apparaten kunnen lezen of doen: contacten, sms, typen…"</string>
+    <string name="pa_note">"Android vertelt apps niet welke toegang je gaf: die wordt afgeleid uit het type van elk apparaat en de diensten die het bij het koppelen meldde."</string>
+    <string name="pa_none_title">"Geen gekoppeld apparaat"</string>
+    <string name="pa_none_body">"Apparaten die met deze telefoon zijn gekoppeld verschijnen hier, met wat ze kunnen lezen of doen."</string>
+    <string name="pa_access">"Toegang"</string>
+    <string name="pa_right_contacts">"Contacten"</string>
+    <string name="pa_right_messages">"Sms"</string>
+    <string name="pa_right_notifications">"Meldingen"</string>
+    <string name="pa_right_input">"Typen"</string>
+    <string name="pa_right_calls">"Bellen"</string>
+    <string name="pa_right_files">"Bestanden"</string>
+    <string name="pa_right_internet">"Internet"</string>
+    <string name="pa_right_audio">"Geluid"</string>
+    <string name="pa_contacts_title">"Contacten en oproeplijst"</string>
+    <string name="pa_contacts_car_detail">"Bij het koppelen vraagt een carkit om je contacten en oproeplijst en kopieert ze bij elke verbinding. Een huurauto, of die van een vriend, houdt ze nadat je weg bent."</string>
+    <string name="pa_contacts_detail">"Het kan een telefoonboek lezen via Bluetooth: als je het toestond, kopieert het je contacten en oproeplijst."</string>
+    <string name="pa_messages_title">"Berichten (sms)"</string>
+    <string name="pa_messages_car_detail">"Het kan ook je sms\'jes lezen, zelfs hardop, zolang het verbonden is, als je dat bij het koppelen toestond."</string>
+    <string name="pa_messages_detail">"Het kan berichten lezen via Bluetooth: als je het toestond, ziet het je sms\'jes."</string>
+    <string name="pa_car_fix">"Is het niet jouw auto (huur, geleend), vergeet hem dan. Anders kies je in Instellingen › Bluetooth › de auto wat hij mag lezen."</string>
+    <string name="pa_forget_fix">"Gebruik je het niet meer, vergeet het dan. Anders stel je de toegang in via Instellingen › Bluetooth › het apparaat."</string>
+    <string name="pa_notif_title">"Meldingen"</string>
+    <string name="pa_notif_detail">"Een horloge of band krijgt je meldingen, met de tekst van berichten, en toont ze aan wie hem draagt."</string>
+    <string name="pa_notif_fix">"Vergeet een horloge dat je niet meer draagt en zet het terug voordat je het weggeeft of verkoopt."</string>
+    <string name="pa_input_title">"Toetsenbord en muis"</string>
+    <string name="pa_input_detail">"Het kan typen en klikken op deze telefoon zolang het verbonden is. Een apparaat dat zich voordoet als een gekoppeld toetsenbord dat in een la ligt, kan daar misbruik van maken."</string>
+    <string name="pa_input_fix">"Vergeet toetsenborden, muizen en controllers die je niet meer gebruikt."</string>
+    <string name="pa_calls_title">"Bellen"</string>
+    <string name="pa_calls_detail">"Het ziet wie belt, neemt op, belt zelf en kan de spraakassistent starten."</string>
+    <string name="pa_files_title">"Bestanden"</string>
+    <string name="pa_files_detail">"Het kan je bestanden sturen; je accepteert elke verzending."</string>
+    <string name="pa_internet_title">"Internet delen"</string>
+    <string name="pa_internet_detail">"Het kan je internetverbinding gebruiken als Bluetooth-tethering aanstaat."</string>
+    <string name="pa_audio_title">"Alleen geluid"</string>
+    <string name="pa_audio_detail">"Het krijgt alleen geluid en afspeelknoppen: niets van je gegevens."</string>
+    <string name="pa_unknown_title">"Onbekende toegang"</string>
+    <string name="pa_unknown_detail">"Klasse noch diensten vertellen wat het doet. Herken je het niet, vergeet het dan."</string>
+    <plurals name="p_pa_paired">
+        <item quantity="one">"gekoppeld apparaat"</item>
+        <item quantity="other">"gekoppelde apparaten"</item>
+    </plurals>
+    <plurals name="p_pa_contacts">
+        <item quantity="one">"%1$d kan contacten of sms lezen"</item>
+        <item quantity="other">"%1$d kunnen contacten of sms lezen"</item>
+    </plurals>
+    <plurals name="p_pa_input">
+        <item quantity="one">"%1$d toetsenbord of muis"</item>
+        <item quantity="other">"%1$d toetsenborden of muizen"</item>
+    </plurals>
+    <string name="leak_classic_visible_title">"Zichtbaar voor iedereen"</string>
+    <string name="leak_classic_visible_detail">"Het antwoordt op elke Bluetooth-zoekopdracht: iedereen binnen bereik ziet naam, type en adres."</string>
+    <string name="leak_classic_visible_fix">"Maak het onzichtbaar: sluit op een telefoon of computer de Bluetooth-instellingen; zet op een auto of speaker de koppelmodus uit (zie de handleiding)."</string>
+    <plurals name="p_leak_visible">
+        <item quantity="one">"%1$d zichtbaar voor iedereen"</item>
+        <item quantity="other">"%1$d zichtbaar voor iedereen"</item>
+    </plurals>
+    <string name="leak_addr_fixed_detail">"Het houdt altijd hetzelfde adres, %1$s: het is overal te herkennen."</string>
 </resources>

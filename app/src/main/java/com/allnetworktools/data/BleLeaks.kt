@@ -23,6 +23,11 @@ object BleLeaks {
         "suunto", "whoop", "oura", "ring", "tile", "airtag", "smarttag", "keyboard", "mouse", "trackpad", "pencil", "controller",
         "xbox", "playstation", "dualsense", "switch", "joy-con", "car", "carplay", "android", "auto", "tab", "book", "matebook", "thinkpad",
         "dell", "hp", "lenovo", "asus", "acer", "msi", "razer", "logitech", "mx", "pebble", "fossil", "withings", "scale", "toothbrush",
+        // Car makes and models, for car kits ("Clio de Marc"); not those that are also first names (Mercedes, Zoe, Mégane).
+        "peugeot", "renault", "citroen", "citroën", "ds", "dacia", "tesla", "bmw", "audi", "benz", "toyota", "ford", "opel", "fiat", "kia",
+        "hyundai", "nissan", "volvo", "skoda", "škoda", "mazda", "honda", "volkswagen", "vw", "seat", "cupra", "jeep", "lexus", "suzuki",
+        "mitsubishi", "porsche", "clio", "golf", "polo", "yaris", "corsa", "sandero", "twingo", "captur", "kangoo", "qashqai", "tiguan",
+        "uconnect", "parrot",
     )
 
     /** Words around a device name that are not first names. */
@@ -173,7 +178,7 @@ object BleLeaks {
             )
         }
         when (d.addressKind(ouiVendor != null)) {
-            BleAddrKind.Public -> add(SecCheck(CheckLevel.Warn, S(R.string.leak_addr_title), S(R.string.leak_addr_public_detail, d.address, ouiVendor ?: "—"), S(R.string.leak_addr_fix)))
+            BleAddrKind.Public -> add(SecCheck(CheckLevel.Warn, S(R.string.leak_addr_title), fixedAddress(d.address, ouiVendor), S(R.string.leak_addr_fix)))
             BleAddrKind.Static -> add(SecCheck(CheckLevel.Warn, S(R.string.leak_addr_title), S(R.string.leak_addr_static_detail, d.address), S(R.string.leak_addr_fix)))
             BleAddrKind.Resolvable -> if (nameIdentifier(name) == null && ownerName(name) == null) add(SecCheck(CheckLevel.Good, S(R.string.leak_addr_private_title), S(R.string.leak_addr_private_detail)))
             else -> Unit
@@ -194,6 +199,29 @@ object BleLeaks {
             add(SecCheck(CheckLevel.Info, S(R.string.leak_readings_title), S(R.string.leak_readings_detail)))
         }
     }.sortedBy { it.level.ordinal }
+
+    /**
+     * The leaks of a Bluetooth classic device a search found: it answers anyone's search, and its address, public and
+     * fixed, follows it everywhere.
+     */
+    fun classic(d: ClassicDevice, ouiVendor: String?): List<SecCheck> = buildList {
+        val name = d.name
+        val hide = S(R.string.leak_classic_visible_fix)
+        ownerName(name)?.let { o ->
+            add(
+                if (o.sure) SecCheck(CheckLevel.Bad, S(R.string.leak_name_title, o.name), S(R.string.leak_name_detail, name!!), RenameFix)
+                else SecCheck(CheckLevel.Warn, S(R.string.leak_name_maybe_title, o.name), S(R.string.leak_name_detail, name!!), RenameFix),
+            )
+        }
+        add(SecCheck(CheckLevel.Warn, S(R.string.leak_classic_visible_title), S(R.string.leak_classic_visible_detail), hide))
+        // Making it invisible is the only way not to give its address: told once, on the check above.
+        add(SecCheck(CheckLevel.Warn, S(R.string.leak_addr_title), fixedAddress(d.address, ouiVendor)))
+        nameIdentifier(name)?.let { id -> add(SecCheck(CheckLevel.Warn, S(R.string.leak_id_title, id), S(R.string.leak_id_detail, name!!), RenameFix)) }
+    }.sortedBy { it.level.ordinal }
+
+    /** A public address, with its maker when known. */
+    private fun fixedAddress(address: String, vendor: String?) =
+        if (vendor != null) S(R.string.leak_addr_public_detail, address, vendor) else S(R.string.leak_addr_fixed_detail, address)
 
     /** What this phone and its paired devices give away. */
     fun phone(adapterName: String?, discoverable: Boolean, bonded: List<BondedDevice>): List<SecCheck> = buildList {

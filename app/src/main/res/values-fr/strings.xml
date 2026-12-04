@@ -4144,4 +4144,66 @@
     <string name="leak_paired_id_title">"« %1$s » porte un identifiant"</string>
     <string name="leak_paired_id_detail">"%1$s dans son nom le reconnaît même quand son adresse change."</string>
     <string name="lan_watching">"À l\'écoute des appareils en veille"</string>
+    <string name="pa_title">"Accès des appareils appairés"</string>
+    <string name="pa_entry">"Ce que vos appareils appairés peuvent lire ou faire : contacts, SMS, saisie…"</string>
+    <string name="pa_note">"Android ne dit pas aux applications quels accès vous avez accordés : ils sont déduits du type de chaque appareil et des services qu\'il a annoncés à l\'appairage."</string>
+    <string name="pa_none_title">"Aucun appareil appairé"</string>
+    <string name="pa_none_body">"Les appareils appairés à ce téléphone apparaîtront ici, avec ce qu\'ils peuvent lire ou faire."</string>
+    <string name="pa_access">"Accès"</string>
+    <string name="pa_right_contacts">"Contacts"</string>
+    <string name="pa_right_messages">"SMS"</string>
+    <string name="pa_right_notifications">"Notifications"</string>
+    <string name="pa_right_input">"Saisie"</string>
+    <string name="pa_right_calls">"Appels"</string>
+    <string name="pa_right_files">"Fichiers"</string>
+    <string name="pa_right_internet">"Connexion"</string>
+    <string name="pa_right_audio">"Son"</string>
+    <string name="pa_contacts_title">"Contacts et journal d\'appels"</string>
+    <string name="pa_contacts_car_detail">"À l\'appairage, un kit voiture demande vos contacts et votre journal d\'appels, puis les recopie à chaque connexion. Une voiture de location, ou celle d\'un ami, les garde après votre départ."</string>
+    <string name="pa_contacts_detail">"Il sait lire un répertoire par Bluetooth : si vous l\'avez autorisé, il copie vos contacts et votre journal d\'appels."</string>
+    <string name="pa_messages_title">"Messages (SMS)"</string>
+    <string name="pa_messages_car_detail">"Il peut aussi lire vos SMS, et même les dire à voix haute, quand il est connecté, si vous l\'avez autorisé à l\'appairage."</string>
+    <string name="pa_messages_detail">"Il sait lire des messages par Bluetooth : si vous l\'avez autorisé, il voit vos SMS."</string>
+    <string name="pa_car_fix">"Si ce n\'est pas votre voiture (location, prêt), oubliez-la. Sinon, choisissez ce qu\'elle peut lire dans Réglages › Bluetooth › la voiture."</string>
+    <string name="pa_forget_fix">"Si vous ne l\'utilisez plus, oubliez-le. Sinon, réglez ses accès dans Réglages › Bluetooth › l\'appareil."</string>
+    <string name="pa_notif_title">"Notifications"</string>
+    <string name="pa_notif_detail">"Une montre ou un bracelet reçoit vos notifications, texte des messages compris, et les montre à qui le porte."</string>
+    <string name="pa_notif_fix">"Oubliez une montre que vous ne portez plus, et réinitialisez-la avant de la donner ou de la vendre."</string>
+    <string name="pa_input_title">"Clavier et souris"</string>
+    <string name="pa_input_detail">"Il peut taper et cliquer sur ce téléphone quand il est connecté. Un appareil qui se fait passer pour un clavier appairé, oublié dans un tiroir, peut en profiter."</string>
+    <string name="pa_input_fix">"Oubliez les claviers, souris et manettes que vous n\'utilisez plus."</string>
+    <string name="pa_calls_title">"Appels"</string>
+    <string name="pa_calls_detail">"Il voit qui vous appelle, répond, passe des appels et peut lancer l\'assistant vocal."</string>
+    <string name="pa_files_title">"Fichiers"</string>
+    <string name="pa_files_detail">"Il peut vous envoyer des fichiers ; vous acceptez chaque envoi."</string>
+    <string name="pa_internet_title">"Partage de connexion"</string>
+    <string name="pa_internet_detail">"Il peut utiliser votre connexion internet quand le partage Bluetooth est activé."</string>
+    <string name="pa_audio_title">"Son seulement"</string>
+    <string name="pa_audio_detail">"Il ne reçoit que le son et les commandes de lecture : rien de vos données."</string>
+    <string name="pa_unknown_title">"Accès inconnu"</string>
+    <string name="pa_unknown_detail">"Ni sa classe ni ses services ne disent ce qu\'il fait. Si vous ne le reconnaissez pas, oubliez-le."</string>
+    <plurals name="p_pa_paired">
+        <item quantity="one">"appareil appairé"</item>
+        <item quantity="other">"appareils appairés"</item>
+        <item quantity="many">"appareils appairés"</item>
+    </plurals>
+    <plurals name="p_pa_contacts">
+        <item quantity="one">"%1$d peut lire vos contacts ou SMS"</item>
+        <item quantity="other">"%1$d peuvent lire vos contacts ou SMS"</item>
+        <item quantity="many">"%1$d peuvent lire vos contacts ou SMS"</item>
+    </plurals>
+    <plurals name="p_pa_input">
+        <item quantity="one">"%1$d clavier ou souris"</item>
+        <item quantity="other">"%1$d claviers ou souris"</item>
+        <item quantity="many">"%1$d claviers ou souris"</item>
+    </plurals>
+    <string name="leak_classic_visible_title">"Visible par tous"</string>
+    <string name="leak_classic_visible_detail">"Il répond à toute recherche Bluetooth : n\'importe qui à portée voit son nom, son type et son adresse."</string>
+    <string name="leak_classic_visible_fix">"Rendez-le invisible : sur un téléphone ou un ordinateur, fermez les réglages Bluetooth ; sur une voiture ou une enceinte, arrêtez le mode appairage (voir son manuel)."</string>
+    <plurals name="p_leak_visible">
+        <item quantity="one">"%1$d visible par tous"</item>
+        <item quantity="other">"%1$d visibles par tous"</item>
+        <item quantity="many">"%1$d visibles par tous"</item>
+    </plurals>
+    <string name="leak_addr_fixed_detail">"Il garde toujours la même adresse, %1$s : on peut le reconnaître partout où il passe."</string>
 </resources>

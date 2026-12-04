@@ -87,6 +87,7 @@ enum class Tool(
     BleAuditDetail(Network.Bluetooth, { S(R.string.bta_device) }, Sym.Bluetooth, parent = ToolParent.Other(BleAudit)),
     BleLeaks(Network.Bluetooth, { S(R.string.leak_title) }, Sym.PersonSearch),
     BleLeakDetail(Network.Bluetooth, { S(R.string.leak_device) }, Sym.PersonPin, parent = ToolParent.Other(BleLeaks)),
+    PairedAccess(Network.Bluetooth, { S(R.string.pa_title) }, Sym.Key),
     TrackerDetail(Network.Bluetooth, { S(R.string.tracker_2) }, Sym.Sell, parent = ToolParent.Other(UnknownTrackers)),
     Beacons(Network.Bluetooth, { S(R.string.beacons) }, Sym.Sensors),
     Earbuds(Network.Bluetooth, { S(R.string.earbuds_battery) }, Sym.Headphones),

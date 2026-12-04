@@ -3985,4 +3985,62 @@
     <string name="leak_paired_id_title">"”%1$s” bär en identifierare"</string>
     <string name="leak_paired_id_detail">"%1$s i namnet känner igen den även när adressen byts."</string>
     <string name="lan_watching">"Lyssnar efter enheter i viloläge"</string>
+    <string name="pa_title">"Åtkomst för parkopplade enheter"</string>
+    <string name="pa_entry">"Vad dina parkopplade enheter kan läsa eller göra: kontakter, sms, inmatning…"</string>
+    <string name="pa_note">"Android talar inte om för appar vilken åtkomst du gett: den härleds ur varje enhets typ och de tjänster den angav vid parkopplingen."</string>
+    <string name="pa_none_title">"Ingen parkopplad enhet"</string>
+    <string name="pa_none_body">"Enheter som är parkopplade med telefonen visas här, med vad de kan läsa eller göra."</string>
+    <string name="pa_access">"Åtkomst"</string>
+    <string name="pa_right_contacts">"Kontakter"</string>
+    <string name="pa_right_messages">"Sms"</string>
+    <string name="pa_right_notifications">"Aviseringar"</string>
+    <string name="pa_right_input">"Inmatning"</string>
+    <string name="pa_right_calls">"Samtal"</string>
+    <string name="pa_right_files">"Filer"</string>
+    <string name="pa_right_internet">"Internet"</string>
+    <string name="pa_right_audio">"Ljud"</string>
+    <string name="pa_contacts_title">"Kontakter och samtalslogg"</string>
+    <string name="pa_contacts_car_detail">"Vid parkoppling ber ett bilsystem om dina kontakter och din samtalslogg och kopierar dem vid varje anslutning. En hyrbil, eller en väns bil, behåller dem efter att du åkt."</string>
+    <string name="pa_contacts_detail">"Den kan läsa en telefonbok via Bluetooth: om du tillät det kopierar den dina kontakter och din samtalslogg."</string>
+    <string name="pa_messages_title">"Meddelanden (sms)"</string>
+    <string name="pa_messages_car_detail">"Den kan också läsa dina sms, till och med högt, när den är ansluten, om du tillät det vid parkopplingen."</string>
+    <string name="pa_messages_detail">"Den kan läsa meddelanden via Bluetooth: om du tillät det ser den dina sms."</string>
+    <string name="pa_car_fix">"Om det inte är din bil (hyrd, lånad), glöm den. Annars väljer du vad den får läsa i Inställningar › Bluetooth › bilen."</string>
+    <string name="pa_forget_fix">"Om du inte använder den längre, glöm den. Annars ställer du in åtkomsten i Inställningar › Bluetooth › enheten."</string>
+    <string name="pa_notif_title">"Aviseringar"</string>
+    <string name="pa_notif_detail">"En klocka eller ett armband får dina aviseringar, med meddelandetext, och visar dem för den som bär den."</string>
+    <string name="pa_notif_fix">"Glöm en klocka du inte längre bär och återställ den innan du ger bort eller säljer den."</string>
+    <string name="pa_input_title">"Tangentbord och mus"</string>
+    <string name="pa_input_detail">"Den kan skriva och klicka på telefonen när den är ansluten. En enhet som utger sig för att vara ett parkopplat tangentbord som ligger i en låda kan utnyttja det."</string>
+    <string name="pa_input_fix">"Glöm tangentbord, möss och handkontroller du inte längre använder."</string>
+    <string name="pa_calls_title">"Samtal"</string>
+    <string name="pa_calls_detail">"Den ser vem som ringer, svarar, ringer samtal och kan starta röstassistenten."</string>
+    <string name="pa_files_title">"Filer"</string>
+    <string name="pa_files_detail">"Den kan skicka filer till dig; du godkänner varje sändning."</string>
+    <string name="pa_internet_title">"Internetdelning"</string>
+    <string name="pa_internet_detail">"Den kan använda din internetanslutning när Bluetooth-delning är på."</string>
+    <string name="pa_audio_title">"Bara ljud"</string>
+    <string name="pa_audio_detail">"Den får bara ljud och uppspelningskontroller: inget av dina data."</string>
+    <string name="pa_unknown_title">"Okänd åtkomst"</string>
+    <string name="pa_unknown_detail">"Varken dess klass eller tjänster säger vad den gör. Känner du inte igen den, glöm den."</string>
+    <plurals name="p_pa_paired">
+        <item quantity="one">"parkopplad enhet"</item>
+        <item quantity="other">"parkopplade enheter"</item>
+    </plurals>
+    <plurals name="p_pa_contacts">
+        <item quantity="one">"%1$d kan läsa kontakter eller sms"</item>
+        <item quantity="other">"%1$d kan läsa kontakter eller sms"</item>
+    </plurals>
+    <plurals name="p_pa_input">
+        <item quantity="one">"%1$d tangentbord eller mus"</item>
+        <item quantity="other">"%1$d tangentbord eller möss"</item>
+    </plurals>
+    <string name="leak_classic_visible_title">"Synlig för alla"</string>
+    <string name="leak_classic_visible_detail">"Den svarar på alla Bluetooth-sökningar: vem som helst inom räckhåll ser namn, typ och adress."</string>
+    <string name="leak_classic_visible_fix">"Gör den osynlig: stäng Bluetooth-inställningarna på en telefon eller dator; avsluta parkopplingsläget på en bil eller högtalare (se manualen)."</string>
+    <plurals name="p_leak_visible">
+        <item quantity="one">"%1$d synlig för alla"</item>
+        <item quantity="other">"%1$d synliga för alla"</item>
+    </plurals>
+    <string name="leak_addr_fixed_detail">"Den behåller alltid samma adress, %1$s: den känns igen var den än är."</string>
 </resources>

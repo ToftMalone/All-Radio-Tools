@@ -3827,4 +3827,58 @@
     <string name="leak_paired_id_title">"“%1$s”带有标识"</string>
     <string name="leak_paired_id_detail">"名称中的 %1$s 让它在地址更换后仍能被认出。"</string>
     <string name="lan_watching">"正在等待休眠中的设备"</string>
+    <string name="pa_title">"已配对设备的访问权限"</string>
+    <string name="pa_entry">"已配对设备能读取或执行的内容：联系人、短信、输入……"</string>
+    <string name="pa_note">"Android 不会告诉应用你授予了哪些权限：这里根据每台设备的类型及其配对时声明的服务推断得出。"</string>
+    <string name="pa_none_title">"没有已配对的设备"</string>
+    <string name="pa_none_body">"与此手机配对的设备会显示在这里，并列出它们能读取或执行的内容。"</string>
+    <string name="pa_access">"访问权限"</string>
+    <string name="pa_right_contacts">"联系人"</string>
+    <string name="pa_right_messages">"短信"</string>
+    <string name="pa_right_notifications">"通知"</string>
+    <string name="pa_right_input">"输入"</string>
+    <string name="pa_right_calls">"通话"</string>
+    <string name="pa_right_files">"文件"</string>
+    <string name="pa_right_internet">"网络"</string>
+    <string name="pa_right_audio">"声音"</string>
+    <string name="pa_contacts_title">"联系人和通话记录"</string>
+    <string name="pa_contacts_car_detail">"车载设备在配对时会请求你的联系人和通话记录，并在每次连接时复制。租来的车或朋友的车在你离开后仍会保留。"</string>
+    <string name="pa_contacts_detail">"它能通过蓝牙读取通讯录：如果你允许过，它会复制你的联系人和通话记录。"</string>
+    <string name="pa_messages_title">"消息（短信）"</string>
+    <string name="pa_messages_car_detail">"如果你在配对时允许过，连接期间它还能读取你的短信，甚至朗读出来。"</string>
+    <string name="pa_messages_detail">"它能通过蓝牙读取消息：如果你允许过，它能看到你的短信。"</string>
+    <string name="pa_car_fix">"如果不是你的车（租来的、借来的），请取消配对。否则在 设置 › 蓝牙 › 该车辆 中选择它能读取的内容。"</string>
+    <string name="pa_forget_fix">"如果不再使用，请取消配对。否则在 设置 › 蓝牙 › 该设备 中调整它的权限。"</string>
+    <string name="pa_notif_title">"通知"</string>
+    <string name="pa_notif_detail">"手表或手环会收到你的通知（包括消息内容），并显示给佩戴者。"</string>
+    <string name="pa_notif_fix">"取消配对不再佩戴的手表，并在送人或出售前将其重置。"</string>
+    <string name="pa_input_title">"键盘和鼠标"</string>
+    <string name="pa_input_detail">"连接时它能在这部手机上打字和点击。冒充抽屉里被遗忘的已配对键盘的设备可能借此作恶。"</string>
+    <string name="pa_input_fix">"取消配对不再使用的键盘、鼠标和手柄。"</string>
+    <string name="pa_calls_title">"通话"</string>
+    <string name="pa_calls_detail">"它能看到来电者、接听和拨打电话，并能启动语音助手。"</string>
+    <string name="pa_files_title">"文件"</string>
+    <string name="pa_files_detail">"它能向你发送文件；每次接收都由你确认。"</string>
+    <string name="pa_internet_title">"网络共享"</string>
+    <string name="pa_internet_detail">"开启蓝牙共享网络时，它能使用你的网络连接。"</string>
+    <string name="pa_audio_title">"仅声音"</string>
+    <string name="pa_audio_detail">"它只接收声音和播放控制：不涉及你的任何数据。"</string>
+    <string name="pa_unknown_title">"访问权限未知"</string>
+    <string name="pa_unknown_detail">"它的类别和服务都无法说明它的用途。如果你不认识它，请取消配对。"</string>
+    <plurals name="p_pa_paired">
+        <item quantity="other">"台已配对设备"</item>
+    </plurals>
+    <plurals name="p_pa_contacts">
+        <item quantity="other">"%1$d 台可读取联系人或短信"</item>
+    </plurals>
+    <plurals name="p_pa_input">
+        <item quantity="other">"%1$d 个键盘或鼠标"</item>
+    </plurals>
+    <string name="leak_classic_visible_title">"所有人可见"</string>
+    <string name="leak_classic_visible_detail">"它会回应任何蓝牙搜索：范围内的任何人都能看到它的名称、类型和地址。"</string>
+    <string name="leak_classic_visible_fix">"让它不可见：在手机或电脑上关闭蓝牙设置；在汽车或音箱上退出配对模式（参见说明书）。"</string>
+    <plurals name="p_leak_visible">
+        <item quantity="other">"%1$d 台所有人可见"</item>
+    </plurals>
+    <string name="leak_addr_fixed_detail">"它始终使用同一个地址 %1$s:无论走到哪里都能被认出。"</string>
 </resources>

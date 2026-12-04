@@ -168,14 +168,24 @@ private fun Context.fakeBluetooth() = object : BluetoothRepository(this@fakeBlue
         BluetoothSnapshot(
             AdapterInfo("Pixel 9 Pro", listOf("Bluetooth 5", "LE Audio", "Auracast")),
             listOf(
-                BondedDevice("F4:0E:11:A2:3C:9B", "Pixel Buds Pro 2", Sym.Headphones, "Audio", true, listOf("LE Audio", "A2DP", "HFP"), "Double mode", 80),
-                BondedDevice("C8:2A:DD:14:07:E1", "Pixel Watch 3", Sym.Watch, "Montre", true, listOf("GATT")),
-                BondedDevice("aa", "MX Keys", Sym.Keyboard, "Clavier", false, emptyList()),
-                BondedDevice("bb", "JBL Flip 6", Sym.Speaker, "Enceinte", false, emptyList()),
-                BondedDevice("cc", "Peugeot 208", Sym.DirectionsCar, "Voiture", false, emptyList()),
-                BondedDevice("dd", "MX Master 3S", Sym.Mouse, "Souris", false, emptyList()),
+                BondedDevice("F4:0E:11:A2:3C:9B", "Pixel Buds Pro 2", Sym.Headphones, "Audio", true, listOf("LE Audio", "A2DP", "HFP"), "Double mode", 80, deviceClass = 0x0404, uuids = listOf(0x110B, 0x110E, 0x111E, 0x184E)),
+                BondedDevice("C8:2A:DD:14:07:E1", "Pixel Watch 3", Sym.Watch, "Montre", true, listOf("GATT"), deviceClass = 0x0704),
+                BondedDevice("aa", "MX Keys", Sym.Keyboard, "Clavier", false, emptyList(), deviceClass = 0x0540, uuids = listOf(0x1812)),
+                BondedDevice("bb", "JBL Flip 6", Sym.Speaker, "Enceinte", false, emptyList(), deviceClass = 0x0414, uuids = listOf(0x110B, 0x110E)),
+                BondedDevice("cc", "Peugeot 208", Sym.DirectionsCar, "Voiture", false, emptyList(), deviceClass = 0x0420, uuids = listOf(0x110B, 0x111E, 0x112E, 0x1133)),
+                BondedDevice("dd", "MX Master 3S", Sym.Mouse, "Souris", false, emptyList(), deviceClass = 0x0580, uuids = listOf(0x1812)),
             ),
         ),
+    )
+
+    override fun classicScan(): Flow<List<com.allnetworktools.data.ClassicDevice>> = flowOf(
+        if (!Scenario.bleLeaks) emptyList() else android.os.SystemClock.elapsedRealtime().let { now ->
+            listOf(
+                com.allnetworktools.data.ClassicDevice("00:1E:AE:4D:21:9C", "Clio de Marc", -71, 0x0420, now, now),
+                com.allnetworktools.data.ClassicDevice("A8:9C:ED:12:5F:30", "Galaxy A54 de Chloé", -63, 0x020C, now, now),
+                com.allnetworktools.data.ClassicDevice("F8:DF:15:7A:0B:44", "JBL Charge 5", -77, 0x0414, now, now),
+            )
+        },
     )
 
     override fun bleScan(lowPower: Boolean, staleMs: Long, filters: List<android.bluetooth.le.ScanFilter>?): Flow<List<BleDevice>> =

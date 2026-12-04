@@ -3827,4 +3827,58 @@
     <string name="leak_paired_id_title">"\"%1$s\" membawa pengenal"</string>
     <string name="leak_paired_id_detail">"%1$s di namanya mengenalinya meski alamatnya berganti."</string>
     <string name="lan_watching">"Mendengarkan perangkat dalam mode tidur"</string>
+    <string name="pa_title">"Akses perangkat yang disambungkan"</string>
+    <string name="pa_entry">"Apa yang bisa dibaca atau dilakukan perangkat yang disambungkan: kontak, SMS, ketikan…"</string>
+    <string name="pa_note">"Android tidak memberi tahu aplikasi akses apa yang Anda berikan: akses disimpulkan dari jenis tiap perangkat dan layanan yang diumumkannya saat disambungkan."</string>
+    <string name="pa_none_title">"Tidak ada perangkat yang disambungkan"</string>
+    <string name="pa_none_body">"Perangkat yang disambungkan dengan ponsel ini akan muncul di sini, beserta apa yang bisa dibaca atau dilakukannya."</string>
+    <string name="pa_access">"Akses"</string>
+    <string name="pa_right_contacts">"Kontak"</string>
+    <string name="pa_right_messages">"SMS"</string>
+    <string name="pa_right_notifications">"Notifikasi"</string>
+    <string name="pa_right_input">"Ketikan"</string>
+    <string name="pa_right_calls">"Panggilan"</string>
+    <string name="pa_right_files">"File"</string>
+    <string name="pa_right_internet">"Koneksi"</string>
+    <string name="pa_right_audio">"Suara"</string>
+    <string name="pa_contacts_title">"Kontak dan log panggilan"</string>
+    <string name="pa_contacts_car_detail">"Saat disambungkan, kit mobil meminta kontak dan log panggilan Anda, lalu menyalinnya setiap kali terhubung. Mobil sewaan atau milik teman tetap menyimpannya setelah Anda pergi."</string>
+    <string name="pa_contacts_detail">"Perangkat ini bisa membaca buku telepon lewat Bluetooth: jika Anda mengizinkan, ia menyalin kontak dan log panggilan Anda."</string>
+    <string name="pa_messages_title">"Pesan (SMS)"</string>
+    <string name="pa_messages_car_detail">"Ia juga bisa membaca SMS Anda, bahkan dengan suara keras, saat terhubung, jika Anda mengizinkannya saat menyambungkan."</string>
+    <string name="pa_messages_detail">"Perangkat ini bisa membaca pesan lewat Bluetooth: jika Anda mengizinkan, ia melihat SMS Anda."</string>
+    <string name="pa_car_fix">"Jika bukan mobil Anda (sewaan, pinjaman), lupakan. Jika milik Anda, pilih apa yang boleh dibacanya di Setelan › Bluetooth › mobil."</string>
+    <string name="pa_forget_fix">"Jika tidak dipakai lagi, lupakan. Jika masih dipakai, atur aksesnya di Setelan › Bluetooth › perangkat."</string>
+    <string name="pa_notif_title">"Notifikasi"</string>
+    <string name="pa_notif_detail">"Jam atau gelang menerima notifikasi Anda, termasuk isi pesan, dan menampilkannya kepada siapa pun yang memakainya."</string>
+    <string name="pa_notif_fix">"Lupakan jam yang tidak Anda pakai lagi, dan reset sebelum memberikan atau menjualnya."</string>
+    <string name="pa_input_title">"Keyboard dan mouse"</string>
+    <string name="pa_input_detail">"Ia bisa mengetik dan mengklik di ponsel ini saat terhubung. Perangkat yang menyamar sebagai keyboard tersambung yang terlupa di laci bisa memanfaatkannya."</string>
+    <string name="pa_input_fix">"Lupakan keyboard, mouse, dan gamepad yang tidak lagi Anda pakai."</string>
+    <string name="pa_calls_title">"Panggilan"</string>
+    <string name="pa_calls_detail">"Ia melihat siapa yang menelepon, menjawab, menelepon, dan bisa memulai asisten suara."</string>
+    <string name="pa_files_title">"File"</string>
+    <string name="pa_files_detail">"Ia bisa mengirimi Anda file; Anda menerima setiap kiriman."</string>
+    <string name="pa_internet_title">"Berbagi koneksi"</string>
+    <string name="pa_internet_detail">"Ia bisa memakai koneksi internet Anda saat tethering Bluetooth aktif."</string>
+    <string name="pa_audio_title">"Hanya suara"</string>
+    <string name="pa_audio_detail">"Ia hanya menerima suara dan kontrol pemutaran: tidak ada data Anda."</string>
+    <string name="pa_unknown_title">"Akses tidak diketahui"</string>
+    <string name="pa_unknown_detail">"Baik kelas maupun layanannya tidak menyebut apa fungsinya. Jika tidak mengenalinya, lupakan."</string>
+    <plurals name="p_pa_paired">
+        <item quantity="other">"perangkat tersambung"</item>
+    </plurals>
+    <plurals name="p_pa_contacts">
+        <item quantity="other">"%1$d bisa membaca kontak atau SMS"</item>
+    </plurals>
+    <plurals name="p_pa_input">
+        <item quantity="other">"%1$d keyboard atau mouse"</item>
+    </plurals>
+    <string name="leak_classic_visible_title">"Terlihat oleh semua"</string>
+    <string name="leak_classic_visible_detail">"Ia menjawab setiap pencarian Bluetooth: siapa pun dalam jangkauan melihat nama, jenis, dan alamatnya."</string>
+    <string name="leak_classic_visible_fix">"Buat tidak terlihat: di ponsel atau komputer, tutup setelan Bluetooth; di mobil atau speaker, hentikan mode penyambungan (lihat manualnya)."</string>
+    <plurals name="p_leak_visible">
+        <item quantity="other">"%1$d terlihat oleh semua"</item>
+    </plurals>
+    <string name="leak_addr_fixed_detail">"Ia selalu memakai alamat yang sama, %1$s: bisa dikenali ke mana pun ia pergi."</string>
 </resources>

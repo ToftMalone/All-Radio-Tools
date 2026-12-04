@@ -38,7 +38,30 @@ data class BondedDevice(
     val transport: String = S(R.string.classic),
     /** Battery reported over HFP/BAS, when the system exposes it. */
     val battery: Int? = null,
+    /** Its class of device (major and minor bits); null when it gave none. */
+    val deviceClass: Int? = null,
+    /** The service bits of its class ([BtClass.Service]). */
+    val serviceClass: Int = 0,
+    /** The 16-bit service UUIDs Android kept from pairing (SDP records, GATT services). */
+    val uuids: List<Int> = emptyList(),
 )
+
+/**
+ * A device a Bluetooth classic search found: it answers anyone's search right now, with its name and its address
+ * (public and fixed in Bluetooth classic).
+ */
+data class ClassicDevice(
+    val address: String,
+    val name: String?,
+    val rssi: Int?,
+    /** Its class of device (major and minor bits); null when the search did not give it. */
+    val deviceClass: Int?,
+    val firstSeen: Long,
+    val lastSeen: Long,
+) {
+    val icon: String get() = BtClass.describe(deviceClass).first
+    val kind: String get() = BtClass.describe(deviceClass).second
+}
 
 data class BluetoothSnapshot(
     val adapter: AdapterInfo,
@@ -92,7 +115,8 @@ open class BluetoothRepository(private val context: Context) {
             val list = bonded.map { d ->
                 val profiles = profilesByDevice[d.address].orEmpty()
                 val isConnected = profiles.isNotEmpty() || d.address in gatt || isAclConnected(d)
-                val (icon, kind) = describeClass(d)
+                val cls = runCatching { d.bluetoothClass }.getOrNull()
+                val (icon, kind) = BtClass.describe(cls?.deviceClass)
                 BondedDevice(
                     address = d.address,
                     name = runCatching { d.alias ?: d.name }.getOrNull() ?: d.address,
@@ -106,6 +130,9 @@ open class BluetoothRepository(private val context: Context) {
                         else -> S(R.string.classic_br_edr)
                     },
                     battery = if (isConnected) batteryLevel(d) else null,
+                    deviceClass = cls?.deviceClass,
+                    serviceClass = cls?.let { c -> BtClass.Service.all.filter { c.hasService(it) }.fold(0) { acc, bit -> acc or bit } } ?: 0,
+                    uuids = runCatching { d.uuids }.getOrNull().orEmpty().mapNotNull { BtClass.uuid16(it.uuid) }.distinct(),
                 )
             }.sortedWith(compareByDescending<BondedDevice> { it.connected }.thenBy { it.name.lowercase() })
             trySend(BluetoothSnapshot(adapterInfo(), list))
@@ -151,28 +178,6 @@ open class BluetoothRepository(private val context: Context) {
     private fun isAclConnected(d: BluetoothDevice): Boolean =
         runCatching { d.javaClass.getMethod("isConnected").invoke(d) as Boolean }.getOrDefault(false)
 
-    private fun describeClass(d: BluetoothDevice): Pair<String, String> {
-        val cls = runCatching { d.bluetoothClass }.getOrNull() ?: return Sym.Bluetooth to S(R.string.device_2)
-        return when (cls.majorDeviceClass) {
-            BluetoothClass.Device.Major.AUDIO_VIDEO -> when (cls.deviceClass) {
-                BluetoothClass.Device.AUDIO_VIDEO_LOUDSPEAKER, BluetoothClass.Device.AUDIO_VIDEO_PORTABLE_AUDIO, BluetoothClass.Device.AUDIO_VIDEO_HIFI_AUDIO -> Sym.Speaker to S(R.string.speaker)
-                BluetoothClass.Device.AUDIO_VIDEO_CAR_AUDIO, BluetoothClass.Device.AUDIO_VIDEO_HANDSFREE -> Sym.DirectionsCar to S(R.string.car)
-                BluetoothClass.Device.AUDIO_VIDEO_VIDEO_DISPLAY_AND_LOUDSPEAKER, BluetoothClass.Device.AUDIO_VIDEO_VIDEO_MONITOR -> Sym.Tv to S(R.string.display)
-                else -> Sym.Headphones to "Audio"
-            }
-            BluetoothClass.Device.Major.WEARABLE, BluetoothClass.Device.Major.HEALTH -> Sym.Watch to S(R.string.watch)
-            BluetoothClass.Device.Major.PERIPHERAL -> when {
-                cls.deviceClass and 0x40 != 0 -> Sym.Keyboard to S(R.string.keyboard)
-                cls.deviceClass and 0x80 != 0 -> Sym.Mouse to S(R.string.mouse)
-                else -> Sym.Gamepad to S(R.string.peripheral)
-            }
-            BluetoothClass.Device.Major.COMPUTER -> Sym.Laptop to S(R.string.computer)
-            BluetoothClass.Device.Major.PHONE -> Sym.Smartphone to S(R.string.phone)
-            BluetoothClass.Device.Major.IMAGING -> Sym.Print to S(R.string.printer)
-            else -> Sym.Bluetooth to S(R.string.device_2)
-        }
-    }
-
     /** Identities learned by connecting (Generic Access + Device Information), shared with the scanner. */
     open val identities = BleIdentityStore(context)
 
@@ -183,6 +188,10 @@ open class BluetoothRepository(private val context: Context) {
         /** The range an HCI controller can report; anything else (127) means "no level". */
         const val MIN_RSSI = -127
         const val MAX_RSSI = 20
+        /** A classic search every 20 s (it lasts about 12). */
+        const val CLASSIC_EVERY_MS = 20_000L
+        /** A classic device that stopped answering searches is dropped after this. */
+        const val CLASSIC_STALE_MS = 60_000L
     }
 
     private class Entry {
@@ -202,6 +211,69 @@ open class BluetoothRepository(private val context: Context) {
         var dirty = true
         /** Android 15+: true public, false random, null unknown. */
         var publicAddress: Boolean? = null
+    }
+
+    /**
+     * The Bluetooth classic devices visible right now, while collected: a search (inquiry, about 12 s) every 20 s, the
+     * pauses left to the BLE scan. Devices only heard over BLE are left to [bleScan]; one is dropped a minute after
+     * its last answer.
+     */
+    open fun classicScan(): Flow<List<ClassicDevice>> = callbackFlow {
+        val a = adapter
+        if (a == null || !runCatching { a.isEnabled }.getOrDefault(false)) {
+            trySend(emptyList()); awaitClose { }; return@callbackFlow
+        }
+        val found = LinkedHashMap<String, ClassicDevice>()
+        fun emit() {
+            val now = SystemClock.elapsedRealtime()
+            found.values.removeAll { now - it.lastSeen > CLASSIC_STALE_MS }
+            trySend(found.values.toList())
+        }
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(c: Context, i: android.content.Intent) {
+                val d = if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
+                else @Suppress("DEPRECATION") i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+                if (d == null || runCatching { d.type }.getOrDefault(0) == BluetoothDevice.DEVICE_TYPE_LE) return
+                val now = SystemClock.elapsedRealtime()
+                val prev = found[d.address]
+                val name = i.getStringExtra(BluetoothDevice.EXTRA_NAME)
+                when (i.action) {
+                    BluetoothDevice.ACTION_FOUND -> {
+                        val rssi = i.getShortExtra(BluetoothDevice.EXTRA_RSSI, Short.MIN_VALUE).toInt().takeIf { it in MIN_RSSI..MAX_RSSI }
+                        val cls = if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(BluetoothDevice.EXTRA_CLASS, BluetoothClass::class.java)
+                        else @Suppress("DEPRECATION") i.getParcelableExtra(BluetoothDevice.EXTRA_CLASS)
+                        found[d.address] = ClassicDevice(
+                            d.address, name ?: runCatching { d.name }.getOrNull() ?: prev?.name, rssi ?: prev?.rssi,
+                            cls?.deviceClass ?: prev?.deviceClass, prev?.firstSeen ?: now, now,
+                        )
+                    }
+                    // The name comes a little after the device, once asked for.
+                    BluetoothDevice.ACTION_NAME_CHANGED -> if (prev != null && name != null) found[d.address] = prev.copy(name = name)
+                }
+                emit()
+            }
+        }
+        val filter = android.content.IntentFilter().apply {
+            addAction(BluetoothDevice.ACTION_FOUND)
+            addAction(BluetoothDevice.ACTION_NAME_CHANGED)
+        }
+        androidx.core.content.ContextCompat.registerReceiver(context, receiver, filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
+        val loop = launch {
+            var started = 0L
+            while (true) {
+                val now = SystemClock.elapsedRealtime()
+                if (!runCatching { a.isDiscovering }.getOrDefault(true) && now - started >= CLASSIC_EVERY_MS) {
+                    if (runCatching { a.startDiscovery() }.getOrDefault(false)) started = now
+                }
+                emit()
+                delay(2000)
+            }
+        }
+        awaitClose {
+            loop.cancel()
+            runCatching { a.cancelDiscovery() }
+            runCatching { context.unregisterReceiver(receiver) }
+        }
     }
 
     /**

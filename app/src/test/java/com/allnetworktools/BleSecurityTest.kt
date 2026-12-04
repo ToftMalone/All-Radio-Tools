@@ -49,6 +49,8 @@ class BleSecurityTest {
         assertFalse(owner("Galaxy Buds2 (Julie)")!!.sure)
         assertEquals("Thomas", owner("Thomas iPhone")!!.name)
         assertEquals("Marie", owner("Marie - AirPods")!!.name)
+        assertEquals("Marc", owner("Clio de Marc")!!.name)
+        assertEquals("Julie", owner("Peugeot 208 de Julie")!!.name)
         // Products, rooms and codes are not names.
         listOf("MX Keys", "MX Master 3S", "Peugeot 208", "AirPods de rechange", "iPhone de travail", "JBL Flip 6", "Pixel Buds Pro 2", "WH-1000XM4", "LE-Bose QC45", "Living Room TV", "Pixel 8 Pro", "Bureau - HP", "AirPods Max", "Mi Smart Band 8", "Galaxy Watch (Pro)").forEach {
             assertNull(it, owner(it))

@@ -35,6 +35,7 @@ import com.allnetworktools.data.BleAuditReport
 import com.allnetworktools.data.BleDevice
 import com.allnetworktools.data.BleLeaks
 import com.allnetworktools.data.BluetoothSnapshot
+import com.allnetworktools.data.ClassicDevice
 import com.allnetworktools.data.CheckLevel
 import com.allnetworktools.data.GattAccess
 import com.allnetworktools.data.GattChar
@@ -377,32 +378,85 @@ fun phoneVisibility(context: Context): Pair<String?, Boolean> {
     return name to visible
 }
 
-/** A device heard nearby, with what it gives away. */
-data class LeakingDevice(val device: BleDevice, val leaks: List<SecCheck>, val mine: Boolean, val trackable: Boolean) {
+/**
+ * What the identity leaks tool keeps while the app runs: the order devices were first heard in, and the Bluetooth
+ * classic devices its searches found (searches run while the tool or one of its devices is on screen).
+ */
+class BleLeaksController(private val bluetooth: com.allnetworktools.data.BluetoothRepository?) {
+    val order = FirstHeard()
+    var classic by mutableStateOf(emptyList<ClassicDevice>())
+        private set
+
+    /** Searches for Bluetooth classic devices until cancelled; those found stay a minute after their last answer. */
+    suspend fun watch() {
+        val repo = bluetooth ?: return
+        repo.classicScan().collect { list ->
+            val now = android.os.SystemClock.elapsedRealtime()
+            val merged = LinkedHashMap<String, ClassicDevice>()
+            classic.forEach { merged[it.address] = it }
+            list.forEach { d -> merged[d.address] = d.copy(firstSeen = merged[d.address]?.firstSeen ?: d.firstSeen) }
+            classic = merged.values.filter { now - it.lastSeen <= ClassicKeepMs }
+        }
+    }
+
+    internal fun setForTest(list: List<ClassicDevice>) {
+        classic = list
+    }
+
+    private companion object {
+        const val ClassicKeepMs = 60_000L
+    }
+}
+
+/** A device heard nearby, over BLE or Bluetooth classic, with what it gives away. */
+data class LeakingDevice(
+    val address: String,
+    val title: String,
+    val icon: String,
+    val name: String?,
+    val rssi: Int?,
+    /** Found by a Bluetooth classic search rather than heard over BLE. */
+    val classic: Boolean,
+    val leaks: List<SecCheck>,
+    val mine: Boolean,
+    val trackable: Boolean,
+) {
     val worst: CheckLevel get() = leaks.filter { it.level != CheckLevel.Good }.minOfOrNull { it.level.ordinal }?.let { CheckLevel.entries[it] } ?: CheckLevel.Good
 }
 
-fun leakingDevices(context: Context?, devices: List<BleDevice>, bt: BluetoothSnapshot): List<LeakingDevice> {
+fun leakingDevices(context: Context?, devices: List<BleDevice>, classic: List<ClassicDevice>, bt: BluetoothSnapshot): List<LeakingDevice> {
+    val bondedAddresses = bt.bonded.map { it.address }.toSet()
     val bondedNames = bt.bonded.map { it.name.lowercase() }.toSet()
-    return devices.map { d ->
+    fun mine(address: String, name: String?) = address in bondedAddresses || name?.lowercase() in bondedNames
+    val ble = devices.map { d ->
         val vendor = context?.let { Oui.vendor(it, d.address) }
         val fixed = d.addressKind(vendor != null) in setOf(BleAddrKind.Public, BleAddrKind.Static)
         LeakingDevice(
-            d, BleLeaks.device(d, vendor), d.address in bt.bonded.map { it.address } || d.name?.lowercase() in bondedNames,
+            d.address, d.title, d.icon, d.name, d.rssi, classic = false, BleLeaks.device(d, vendor), mine(d.address, d.name),
             trackable = fixed || BleLeaks.nameIdentifier(d.name) != null,
         )
-    }.filter { it.worst != CheckLevel.Good }
+    }
+    // A device in both lists (dual mode, same address) is shown once, as heard over BLE.
+    val heard = devices.map { it.address }.toSet()
+    val searched = classic.filter { it.address !in heard }.map { c ->
+        val vendor = context?.let { Oui.vendor(it, c.address) }
+        LeakingDevice(c.address, c.name ?: c.kind, c.icon, c.name, c.rssi, classic = true, BleLeaks.classic(c, vendor), mine(c.address, c.name), trackable = true)
+    }
+    return (ble + searched).filter { it.worst != CheckLevel.Good }
 }
 
-/** [order]: the devices keep the order they were first heard in (kept while the app runs). */
+/** [c] keeps the order devices were first heard in and the Bluetooth classic devices found, while the app runs. */
 @Composable
-fun BleLeaksTool(devices: List<BleDevice>, bt: BluetoothSnapshot, phoneName: String?, visible: Boolean, order: FirstHeard, onOpen: (String) -> Unit) {
+fun BleLeaksTool(devices: List<BleDevice>, bt: BluetoothSnapshot, phoneName: String?, visible: Boolean, c: BleLeaksController, onOpen: (String) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val list = order.order(androidx.compose.runtime.remember(devices, bt) { leakingDevices(context, devices, bt) }) { it.device.address }
+    androidx.compose.runtime.LaunchedEffect(Unit) { c.watch() }
+    val classic = c.classic
+    val list = c.order.order(androidx.compose.runtime.remember(devices, classic, bt) { leakingDevices(context, devices, classic, bt) }) { it.address }
     val phone = BleLeaks.phone(phoneName, visible, bt.bonded)
     // The first names given away, each counted once: this phone's, its paired devices', and those heard nearby.
-    val names = (listOf(phoneName) + bt.bonded.map { it.name } + list.map { it.device.name }).mapNotNull { BleLeaks.ownerName(it)?.name?.lowercase() }.distinct().size
+    val names = (listOf(phoneName) + bt.bonded.map { it.name } + list.map { it.name }).mapNotNull { BleLeaks.ownerName(it)?.name?.lowercase() }.distinct().size
     val trackable = list.count { it.trackable }
+    val shown = list.count { it.classic }
     PageColumn {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -412,6 +466,7 @@ fun BleLeaksTool(devices: List<BleDevice>, bt: BluetoothSnapshot, phoneName: Str
             androidx.compose.foundation.layout.FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 HeroChip(S(R.string.bluetooth_listening_in_progress), AntTheme.net.good, blink = true)
                 if (names > 0) HeroChip(P(R.plurals.p_leak_names, names, names), cs.error)
+                if (shown > 0) HeroChip(P(R.plurals.p_leak_visible, shown, shown), AntTheme.net.fair)
                 if (trackable > 0) HeroChip(P(R.plurals.p_leak_trackable, trackable, trackable), AntTheme.net.fair)
             }
         }
@@ -430,18 +485,19 @@ private fun LeakSection(title: String, list: List<LeakingDevice>, onOpen: (Strin
     SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
         Text(title, Modifier.padding(bottom = 4.dp), style = rf(14, 20, 600), color = AntTheme.accent.accent)
         list.forEach { l ->
-            key(l.device.address) {
+            key(l.address) {
                 Hairline()
                 val top = l.leaks.first()
+                val more = l.leaks.count { it.level != CheckLevel.Good } - 1
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onOpen(l.device.address) }.padding(vertical = 10.dp),
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onOpen(l.address) }.padding(vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    LeadingIcon(l.device.icon, AntTheme.accent.container, AntTheme.accent.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
+                    LeadingIcon(l.icon, AntTheme.accent.container, AntTheme.accent.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
                     Column(Modifier.weight(1f)) {
-                        Text(l.device.title, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(l.title, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
-                            top.title + if (l.leaks.count { it.level != CheckLevel.Good } > 1) " · +${l.leaks.count { it.level != CheckLevel.Good } - 1}" else "",
+                            listOfNotNull(if (l.classic) S(R.string.classic) else null, top.title + if (more > 0) " · +$more" else "").joinToString(" · "),
                             style = rf(12, 16, 600), color = levelColor(top.level), maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                     }
@@ -452,34 +508,50 @@ private fun LeakSection(title: String, list: List<LeakingDevice>, onOpen: (Strin
     }
 }
 
+/** One device of the leaks list: heard over BLE, or found by a Bluetooth classic search. */
 @Composable
-fun BleLeakDetail(devices: List<BleDevice>, address: String?) {
+fun BleLeakDetail(devices: List<BleDevice>, c: BleLeaksController, address: String?) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val d = devices.firstOrNull { it.address == address }
+    // The classic search only for a device it found: a BLE one needs none.
+    androidx.compose.runtime.LaunchedEffect(d == null) { if (d == null) c.watch() }
+    val classic = if (d == null) c.classic.firstOrNull { it.address == address } else null
     PageColumn {
-        if (d == null) {
+        if (d == null && classic == null) {
             ToolEmpty(Sym.PersonSearch, S(R.string.tracker_not_found), S(R.string.tracker_gone_body), null)
             return@PageColumn
         }
-        val vendor = androidx.compose.runtime.remember(d.address) { Oui.vendor(context, d.address) }
-        val leaks = BleLeaks.device(d, vendor)
+        val vendor = androidx.compose.runtime.remember(address) { address?.let { Oui.vendor(context, it) } }
+        val leaks = if (d != null) BleLeaks.device(d, vendor) else BleLeaks.classic(classic!!, vendor)
+        val title = d?.title ?: classic!!.let { it.name ?: it.kind }
+        val icon = d?.icon ?: classic!!.icon
+        val rssi = d?.rssi ?: classic?.rssi
         HeroCard {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                LeadingIcon(d.icon, cs.surface, AntTheme.accent.accent, 56.dp, RoundedCornerShape(20.dp), 30.dp)
+                LeadingIcon(icon, cs.surface, AntTheme.accent.accent, 56.dp, RoundedCornerShape(20.dp), 30.dp)
                 Column(Modifier.weight(1f)) {
-                    Text(d.title, style = gs(22, 28, 500), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text("${d.address} · ${d.rssi} dBm", style = rf(13, 18, tnum = true))
+                    Text(title, style = gs(22, 28, 500), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(listOfNotNull(address, rssi?.let { "$it dBm" }).joinToString(" · "), style = rf(13, 18, tnum = true))
                 }
             }
         }
         SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
             Text(S(R.string.identity), Modifier.padding(bottom = 4.dp), style = rf(14, 20, 600), color = AntTheme.accent.accent)
-            listOfNotNull(
-                d.name?.let { S(R.string.leak_advertised_name) to it },
-                S(R.string.address) to "${d.address} · ${addrKindLabel(d.addressKind(vendor != null))}",
-                vendor?.let { S(R.string.bta_address_maker) to it },
-                d.model?.takeIf { d.confidence >= 50 }?.let { S(R.string.model) to it },
-            ).forEach { (k, v) -> InfoRow(k, v) }
+            if (d != null) {
+                listOfNotNull(
+                    d.name?.let { S(R.string.leak_advertised_name) to it },
+                    S(R.string.address) to "${d.address} · ${addrKindLabel(d.addressKind(vendor != null))}",
+                    vendor?.let { S(R.string.bta_address_maker) to it },
+                    d.model?.takeIf { d.confidence >= 50 }?.let { S(R.string.model) to it },
+                ).forEach { (k, v) -> InfoRow(k, v) }
+            } else if (classic != null) {
+                listOfNotNull(
+                    classic.name?.let { S(R.string.leak_advertised_name) to it },
+                    S(R.string.address) to "${classic.address} · ${addrKindLabel(BleAddrKind.Public)}",
+                    vendor?.let { S(R.string.bta_address_maker) to it },
+                    S(R.string.type) to "${classic.kind} · ${S(R.string.classic_br_edr)}",
+                ).forEach { (k, v) -> InfoRow(k, v) }
+            }
         }
         CheckList(S(R.string.leak_found), leaks)
         Note(S(R.string.leak_note))

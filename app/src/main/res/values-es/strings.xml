@@ -4144,4 +4144,66 @@
     <string name="leak_paired_id_title">"«%1$s» lleva un identificador"</string>
     <string name="leak_paired_id_detail">"%1$s en su nombre lo reconoce aunque cambie su dirección."</string>
     <string name="lan_watching">"Escuchando dispositivos en reposo"</string>
+    <string name="pa_title">"Acceso de los dispositivos vinculados"</string>
+    <string name="pa_entry">"Lo que tus dispositivos vinculados pueden leer o hacer: contactos, SMS, escritura…"</string>
+    <string name="pa_note">"Android no dice a las apps qué accesos concediste: se deducen del tipo de cada dispositivo y de los servicios que anunció al vincularse."</string>
+    <string name="pa_none_title">"Ningún dispositivo vinculado"</string>
+    <string name="pa_none_body">"Los dispositivos vinculados a este teléfono aparecerán aquí, con lo que pueden leer o hacer."</string>
+    <string name="pa_access">"Acceso"</string>
+    <string name="pa_right_contacts">"Contactos"</string>
+    <string name="pa_right_messages">"SMS"</string>
+    <string name="pa_right_notifications">"Notificaciones"</string>
+    <string name="pa_right_input">"Escritura"</string>
+    <string name="pa_right_calls">"Llamadas"</string>
+    <string name="pa_right_files">"Archivos"</string>
+    <string name="pa_right_internet">"Conexión"</string>
+    <string name="pa_right_audio">"Sonido"</string>
+    <string name="pa_contacts_title">"Contactos y registro de llamadas"</string>
+    <string name="pa_contacts_car_detail">"Al vincularse, un kit de coche pide tus contactos y tu registro de llamadas, y los copia en cada conexión. Un coche de alquiler, o el de un amigo, los guarda cuando te vas."</string>
+    <string name="pa_contacts_detail">"Sabe leer una agenda por Bluetooth: si se lo permitiste, copia tus contactos y tu registro de llamadas."</string>
+    <string name="pa_messages_title">"Mensajes (SMS)"</string>
+    <string name="pa_messages_car_detail">"También puede leer tus SMS, e incluso en voz alta, mientras está conectado, si se lo permitiste al vincularlo."</string>
+    <string name="pa_messages_detail">"Sabe leer mensajes por Bluetooth: si se lo permitiste, ve tus SMS."</string>
+    <string name="pa_car_fix">"Si no es tu coche (alquiler, préstamo), olvídalo. Si lo es, elige qué puede leer en Ajustes › Bluetooth › el coche."</string>
+    <string name="pa_forget_fix">"Si ya no lo usas, olvídalo. Si no, ajusta sus accesos en Ajustes › Bluetooth › el dispositivo."</string>
+    <string name="pa_notif_title">"Notificaciones"</string>
+    <string name="pa_notif_detail">"Un reloj o una pulsera recibe tus notificaciones, con el texto de los mensajes, y las muestra a quien lo lleve."</string>
+    <string name="pa_notif_fix">"Olvida un reloj que ya no llevas y restablécelo antes de regalarlo o venderlo."</string>
+    <string name="pa_input_title">"Teclado y ratón"</string>
+    <string name="pa_input_detail">"Puede escribir y hacer clic en este teléfono mientras está conectado. Un dispositivo que se haga pasar por un teclado vinculado olvidado en un cajón podría aprovecharlo."</string>
+    <string name="pa_input_fix">"Olvida los teclados, ratones y mandos que ya no usas."</string>
+    <string name="pa_calls_title">"Llamadas"</string>
+    <string name="pa_calls_detail">"Ve quién te llama, contesta, hace llamadas y puede abrir el asistente de voz."</string>
+    <string name="pa_files_title">"Archivos"</string>
+    <string name="pa_files_detail">"Puede enviarte archivos; aceptas cada envío."</string>
+    <string name="pa_internet_title">"Compartir conexión"</string>
+    <string name="pa_internet_detail">"Puede usar tu conexión a internet cuando el anclaje por Bluetooth está activado."</string>
+    <string name="pa_audio_title">"Solo sonido"</string>
+    <string name="pa_audio_detail">"Solo recibe el sonido y los controles de reproducción: nada de tus datos."</string>
+    <string name="pa_unknown_title">"Acceso desconocido"</string>
+    <string name="pa_unknown_detail">"Ni su clase ni sus servicios dicen lo que hace. Si no lo reconoces, olvídalo."</string>
+    <plurals name="p_pa_paired">
+        <item quantity="one">"dispositivo vinculado"</item>
+        <item quantity="other">"dispositivos vinculados"</item>
+        <item quantity="many">"dispositivos vinculados"</item>
+    </plurals>
+    <plurals name="p_pa_contacts">
+        <item quantity="one">"%1$d puede leer tus contactos o SMS"</item>
+        <item quantity="other">"%1$d pueden leer tus contactos o SMS"</item>
+        <item quantity="many">"%1$d pueden leer tus contactos o SMS"</item>
+    </plurals>
+    <plurals name="p_pa_input">
+        <item quantity="one">"%1$d teclado o ratón"</item>
+        <item quantity="other">"%1$d teclados o ratones"</item>
+        <item quantity="many">"%1$d teclados o ratones"</item>
+    </plurals>
+    <string name="leak_classic_visible_title">"Visible para todos"</string>
+    <string name="leak_classic_visible_detail">"Responde a cualquier búsqueda Bluetooth: cualquiera al alcance ve su nombre, su tipo y su dirección."</string>
+    <string name="leak_classic_visible_fix">"Hazlo invisible: en un teléfono u ordenador, cierra los ajustes de Bluetooth; en un coche o un altavoz, sal del modo de vinculación (ver su manual)."</string>
+    <plurals name="p_leak_visible">
+        <item quantity="one">"%1$d visible para todos"</item>
+        <item quantity="other">"%1$d visibles para todos"</item>
+        <item quantity="many">"%1$d visibles para todos"</item>
+    </plurals>
+    <string name="leak_addr_fixed_detail">"Siempre mantiene la misma dirección, %1$s: se le reconoce allá donde vaya."</string>
 </resources>

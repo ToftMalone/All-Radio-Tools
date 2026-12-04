@@ -3827,4 +3827,58 @@
     <string name="leak_paired_id_title">"「%1$s」に識別子"</string>
     <string name="leak_paired_id_detail">"名前の %1$s により、アドレスが変わっても識別できます。"</string>
     <string name="lan_watching">"スリープ中の機器を待ち受け中"</string>
+    <string name="pa_title">"ペアリング済み機器のアクセス"</string>
+    <string name="pa_entry">"ペアリング済み機器が読めること・できること：連絡先、SMS、入力…"</string>
+    <string name="pa_note">"Android は許可したアクセスをアプリに教えません。各機器の種類と、ペアリング時に通知したサービスから推定しています。"</string>
+    <string name="pa_none_title">"ペアリング済みの機器はありません"</string>
+    <string name="pa_none_body">"このスマートフォンとペアリングした機器が、読めること・できることと一緒にここに表示されます。"</string>
+    <string name="pa_access">"アクセス"</string>
+    <string name="pa_right_contacts">"連絡先"</string>
+    <string name="pa_right_messages">"SMS"</string>
+    <string name="pa_right_notifications">"通知"</string>
+    <string name="pa_right_input">"入力"</string>
+    <string name="pa_right_calls">"通話"</string>
+    <string name="pa_right_files">"ファイル"</string>
+    <string name="pa_right_internet">"接続"</string>
+    <string name="pa_right_audio">"音声"</string>
+    <string name="pa_contacts_title">"連絡先と通話履歴"</string>
+    <string name="pa_contacts_car_detail">"車載機はペアリング時に連絡先と通話履歴を求め、接続のたびにコピーします。レンタカーや友人の車は、あなたが降りた後も保持します。"</string>
+    <string name="pa_contacts_detail">"Bluetooth で電話帳を読めます。許可していれば、連絡先と通話履歴をコピーします。"</string>
+    <string name="pa_messages_title">"メッセージ（SMS）"</string>
+    <string name="pa_messages_car_detail">"ペアリング時に許可していれば、接続中は SMS を読むこともでき、読み上げもします。"</string>
+    <string name="pa_messages_detail">"Bluetooth でメッセージを読めます。許可していれば、SMS を見られます。"</string>
+    <string name="pa_car_fix">"自分の車でなければ（レンタル、借りた車）登録を解除しましょう。自分の車なら、設定 › Bluetooth › 車 で読める内容を選びます。"</string>
+    <string name="pa_forget_fix">"もう使っていなければ登録を解除しましょう。使っているなら、設定 › Bluetooth › 機器 でアクセスを設定します。"</string>
+    <string name="pa_notif_title">"通知"</string>
+    <string name="pa_notif_detail">"時計やバンドはメッセージ本文を含む通知を受け取り、身につけている人に表示します。"</string>
+    <string name="pa_notif_fix">"もう着けていない時計は登録を解除し、譲ったり売ったりする前にリセットしましょう。"</string>
+    <string name="pa_input_title">"キーボードとマウス"</string>
+    <string name="pa_input_detail">"接続中はこのスマートフォンで入力やクリックができます。引き出しにしまったペアリング済みキーボードになりすます機器に悪用されるおそれがあります。"</string>
+    <string name="pa_input_fix">"もう使っていないキーボード、マウス、コントローラーは登録を解除しましょう。"</string>
+    <string name="pa_calls_title">"通話"</string>
+    <string name="pa_calls_detail">"着信相手を表示し、応答や発信ができ、音声アシスタントを起動できます。"</string>
+    <string name="pa_files_title">"ファイル"</string>
+    <string name="pa_files_detail">"ファイルを送ってくることがあります。受け取りは毎回あなたが承認します。"</string>
+    <string name="pa_internet_title">"接続の共有"</string>
+    <string name="pa_internet_detail">"Bluetooth テザリングがオンのとき、インターネット接続を使えます。"</string>
+    <string name="pa_audio_title">"音声のみ"</string>
+    <string name="pa_audio_detail">"受け取るのは音声と再生操作だけで、あなたのデータは含みません。"</string>
+    <string name="pa_unknown_title">"アクセス不明"</string>
+    <string name="pa_unknown_detail">"クラスからもサービスからも何をする機器か分かりません。心当たりがなければ登録を解除しましょう。"</string>
+    <plurals name="p_pa_paired">
+        <item quantity="other">"台のペアリング済み機器"</item>
+    </plurals>
+    <plurals name="p_pa_contacts">
+        <item quantity="other">"%1$d 台が連絡先や SMS を読めます"</item>
+    </plurals>
+    <plurals name="p_pa_input">
+        <item quantity="other">"キーボード・マウス %1$d 台"</item>
+    </plurals>
+    <string name="leak_classic_visible_title">"誰からも見える"</string>
+    <string name="leak_classic_visible_detail">"あらゆる Bluetooth 検索に応答します。範囲内の誰でも名前、種類、アドレスを見られます。"</string>
+    <string name="leak_classic_visible_fix">"見えないようにしましょう。スマートフォンやパソコンでは Bluetooth 設定を閉じ、車やスピーカーではペアリングモードを止めます（取扱説明書を参照）。"</string>
+    <plurals name="p_leak_visible">
+        <item quantity="other">"誰からも見える機器 %1$d 台"</item>
+    </plurals>
+    <string name="leak_addr_fixed_detail">"常に同じアドレス %1$s を使います。どこへ行っても識別できます。"</string>
 </resources>

@@ -4144,4 +4144,66 @@
     <string name="leak_paired_id_title">"„%1$s” poartă un identificator"</string>
     <string name="leak_paired_id_detail">"%1$s din nume îl recunoaște chiar dacă adresa se schimbă."</string>
     <string name="lan_watching">"Ascultă dispozitivele în repaus"</string>
+    <string name="pa_title">"Accesul dispozitivelor asociate"</string>
+    <string name="pa_entry">"Ce pot citi sau face dispozitivele asociate: contacte, SMS, tastare…"</string>
+    <string name="pa_note">"Android nu le spune aplicațiilor ce acces ați acordat: este dedus din tipul fiecărui dispozitiv și din serviciile anunțate la asociere."</string>
+    <string name="pa_none_title">"Niciun dispozitiv asociat"</string>
+    <string name="pa_none_body">"Dispozitivele asociate cu acest telefon vor apărea aici, cu ce pot citi sau face."</string>
+    <string name="pa_access">"Acces"</string>
+    <string name="pa_right_contacts">"Contacte"</string>
+    <string name="pa_right_messages">"SMS"</string>
+    <string name="pa_right_notifications">"Notificări"</string>
+    <string name="pa_right_input">"Tastare"</string>
+    <string name="pa_right_calls">"Apeluri"</string>
+    <string name="pa_right_files">"Fișiere"</string>
+    <string name="pa_right_internet">"Conexiune"</string>
+    <string name="pa_right_audio">"Sunet"</string>
+    <string name="pa_contacts_title">"Contacte și jurnal de apeluri"</string>
+    <string name="pa_contacts_car_detail">"La asociere, un kit auto cere contactele și jurnalul de apeluri, apoi le copiază la fiecare conectare. O mașină închiriată sau a unui prieten le păstrează după ce plecați."</string>
+    <string name="pa_contacts_detail">"Poate citi o agendă prin Bluetooth: dacă ați permis, copiază contactele și jurnalul de apeluri."</string>
+    <string name="pa_messages_title">"Mesaje (SMS)"</string>
+    <string name="pa_messages_car_detail">"Poate citi și SMS-urile, chiar cu voce tare, cât timp e conectat, dacă ați permis la asociere."</string>
+    <string name="pa_messages_detail">"Poate citi mesaje prin Bluetooth: dacă ați permis, vede SMS-urile."</string>
+    <string name="pa_car_fix">"Dacă nu e mașina dvs. (închiriată, împrumutată), uitați-o. Altfel, alegeți ce poate citi în Setări › Bluetooth › mașina."</string>
+    <string name="pa_forget_fix">"Dacă nu-l mai folosiți, uitați-l. Altfel, setați-i accesul în Setări › Bluetooth › dispozitivul."</string>
+    <string name="pa_notif_title">"Notificări"</string>
+    <string name="pa_notif_detail">"Un ceas sau o brățară primește notificările, cu textul mesajelor, și le arată celui care o poartă."</string>
+    <string name="pa_notif_fix">"Uitați un ceas pe care nu-l mai purtați și resetați-l înainte să-l dați sau să-l vindeți."</string>
+    <string name="pa_input_title">"Tastatură și mouse"</string>
+    <string name="pa_input_detail">"Poate tasta și da clic pe acest telefon cât e conectat. Un dispozitiv care se dă drept o tastatură asociată, uitată într-un sertar, ar putea profita."</string>
+    <string name="pa_input_fix">"Uitați tastaturile, mouse-urile și controlerele pe care nu le mai folosiți."</string>
+    <string name="pa_calls_title">"Apeluri"</string>
+    <string name="pa_calls_detail">"Vede cine sună, răspunde, face apeluri și poate porni asistentul vocal."</string>
+    <string name="pa_files_title">"Fișiere"</string>
+    <string name="pa_files_detail">"Vă poate trimite fișiere; acceptați fiecare trimitere."</string>
+    <string name="pa_internet_title">"Partajarea conexiunii"</string>
+    <string name="pa_internet_detail">"Poate folosi conexiunea dvs. la internet când tethering-ul Bluetooth e pornit."</string>
+    <string name="pa_audio_title">"Doar sunet"</string>
+    <string name="pa_audio_detail">"Primește doar sunetul și comenzile de redare: nimic din datele dvs."</string>
+    <string name="pa_unknown_title">"Acces necunoscut"</string>
+    <string name="pa_unknown_detail">"Nici clasa, nici serviciile sale nu spun ce face. Dacă nu-l recunoașteți, uitați-l."</string>
+    <plurals name="p_pa_paired">
+        <item quantity="one">"dispozitiv asociat"</item>
+        <item quantity="few">"dispozitive asociate"</item>
+        <item quantity="other">"de dispozitive asociate"</item>
+    </plurals>
+    <plurals name="p_pa_contacts">
+        <item quantity="one">"%1$d poate citi contacte sau SMS"</item>
+        <item quantity="few">"%1$d pot citi contacte sau SMS"</item>
+        <item quantity="other">"%1$d pot citi contacte sau SMS"</item>
+    </plurals>
+    <plurals name="p_pa_input">
+        <item quantity="one">"%1$d tastatură sau mouse"</item>
+        <item quantity="few">"%1$d tastaturi sau mouse-uri"</item>
+        <item quantity="other">"%1$d de tastaturi sau mouse-uri"</item>
+    </plurals>
+    <string name="leak_classic_visible_title">"Vizibil pentru toți"</string>
+    <string name="leak_classic_visible_detail">"Răspunde la orice căutare Bluetooth: oricine din raza de acțiune îi vede numele, tipul și adresa."</string>
+    <string name="leak_classic_visible_fix">"Faceți-l invizibil: pe un telefon sau computer, închideți setările Bluetooth; pe o mașină sau o boxă, opriți modul de asociere (vezi manualul)."</string>
+    <plurals name="p_leak_visible">
+        <item quantity="one">"%1$d vizibil pentru toți"</item>
+        <item quantity="few">"%1$d vizibile pentru toți"</item>
+        <item quantity="other">"%1$d vizibile pentru toți"</item>
+    </plurals>
+    <string name="leak_addr_fixed_detail">"Își păstrează mereu aceeași adresă, %1$s: poate fi recunoscut oriunde merge."</string>
 </resources>

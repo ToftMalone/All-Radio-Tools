@@ -3827,4 +3827,58 @@
     <string name="leak_paired_id_title">"\"%1$s\" มีรหัสระบุ"</string>
     <string name="leak_paired_id_detail">"%1$s ในชื่อทำให้จำได้แม้ที่อยู่เปลี่ยน"</string>
     <string name="lan_watching">"กำลังรอฟังอุปกรณ์ที่อยู่ในโหมดพัก"</string>
+    <string name="pa_title">"สิทธิ์ของอุปกรณ์ที่จับคู่"</string>
+    <string name="pa_entry">"สิ่งที่อุปกรณ์ที่จับคู่อ่านหรือทำได้: รายชื่อ, SMS, การพิมพ์…"</string>
+    <string name="pa_note">"Android ไม่บอกแอปว่าคุณให้สิทธิ์อะไร: สิทธิ์ถูกอนุมานจากประเภทของอุปกรณ์แต่ละเครื่องและบริการที่ประกาศตอนจับคู่"</string>
+    <string name="pa_none_title">"ไม่มีอุปกรณ์ที่จับคู่"</string>
+    <string name="pa_none_body">"อุปกรณ์ที่จับคู่กับโทรศัพท์นี้จะแสดงที่นี่ พร้อมสิ่งที่อ่านหรือทำได้"</string>
+    <string name="pa_access">"สิทธิ์"</string>
+    <string name="pa_right_contacts">"รายชื่อ"</string>
+    <string name="pa_right_messages">"SMS"</string>
+    <string name="pa_right_notifications">"การแจ้งเตือน"</string>
+    <string name="pa_right_input">"การพิมพ์"</string>
+    <string name="pa_right_calls">"การโทร"</string>
+    <string name="pa_right_files">"ไฟล์"</string>
+    <string name="pa_right_internet">"การเชื่อมต่อ"</string>
+    <string name="pa_right_audio">"เสียง"</string>
+    <string name="pa_contacts_title">"รายชื่อและประวัติการโทร"</string>
+    <string name="pa_contacts_car_detail">"ตอนจับคู่ ระบบในรถจะขอรายชื่อและประวัติการโทรของคุณ แล้วคัดลอกทุกครั้งที่เชื่อมต่อ รถเช่าหรือรถของเพื่อนจะเก็บไว้แม้คุณจากไปแล้ว"</string>
+    <string name="pa_contacts_detail">"อุปกรณ์นี้อ่านสมุดโทรศัพท์ผ่าน Bluetooth ได้: ถ้าคุณอนุญาต มันจะคัดลอกรายชื่อและประวัติการโทรของคุณ"</string>
+    <string name="pa_messages_title">"ข้อความ (SMS)"</string>
+    <string name="pa_messages_car_detail">"มันยังอ่าน SMS ของคุณได้ แม้แต่อ่านออกเสียง ขณะเชื่อมต่อ ถ้าคุณอนุญาตตอนจับคู่"</string>
+    <string name="pa_messages_detail">"อุปกรณ์นี้อ่านข้อความผ่าน Bluetooth ได้: ถ้าคุณอนุญาต มันจะเห็น SMS ของคุณ"</string>
+    <string name="pa_car_fix">"ถ้าไม่ใช่รถของคุณ (รถเช่า รถยืม) ให้เลิกจับคู่ ถ้าใช่ ให้เลือกสิ่งที่รถอ่านได้ใน การตั้งค่า › Bluetooth › รถ"</string>
+    <string name="pa_forget_fix">"ถ้าไม่ใช้แล้ว ให้เลิกจับคู่ ถ้ายังใช้ ให้ตั้งสิทธิ์ใน การตั้งค่า › Bluetooth › อุปกรณ์"</string>
+    <string name="pa_notif_title">"การแจ้งเตือน"</string>
+    <string name="pa_notif_detail">"นาฬิกาหรือสายรัดข้อมือได้รับการแจ้งเตือนของคุณ รวมถึงข้อความ และแสดงให้ผู้สวมใส่เห็น"</string>
+    <string name="pa_notif_fix">"เลิกจับคู่นาฬิกาที่ไม่ได้ใส่แล้ว และรีเซ็ตก่อนให้หรือขาย"</string>
+    <string name="pa_input_title">"แป้นพิมพ์และเมาส์"</string>
+    <string name="pa_input_detail">"มันพิมพ์และคลิกบนโทรศัพท์นี้ได้ขณะเชื่อมต่อ อุปกรณ์ที่แอบอ้างเป็นแป้นพิมพ์ที่จับคู่ไว้ซึ่งถูกลืมในลิ้นชักอาจใช้ประโยชน์จากสิ่งนี้"</string>
+    <string name="pa_input_fix">"เลิกจับคู่แป้นพิมพ์ เมาส์ และจอยที่ไม่ได้ใช้แล้ว"</string>
+    <string name="pa_calls_title">"การโทร"</string>
+    <string name="pa_calls_detail">"มันเห็นว่าใครโทรมา รับสาย โทรออก และเปิดผู้ช่วยเสียงได้"</string>
+    <string name="pa_files_title">"ไฟล์"</string>
+    <string name="pa_files_detail">"มันส่งไฟล์มาให้คุณได้ โดยคุณยอมรับทีละครั้ง"</string>
+    <string name="pa_internet_title">"การแชร์การเชื่อมต่อ"</string>
+    <string name="pa_internet_detail">"มันใช้อินเทอร์เน็ตของคุณได้เมื่อเปิดการแชร์ผ่าน Bluetooth"</string>
+    <string name="pa_audio_title">"เสียงเท่านั้น"</string>
+    <string name="pa_audio_detail">"มันได้รับแค่เสียงและการควบคุมการเล่น: ไม่มีข้อมูลของคุณ"</string>
+    <string name="pa_unknown_title">"ไม่ทราบสิทธิ์"</string>
+    <string name="pa_unknown_detail">"ทั้งคลาสและบริการไม่บอกว่ามันทำอะไร ถ้าคุณจำไม่ได้ ให้เลิกจับคู่"</string>
+    <plurals name="p_pa_paired">
+        <item quantity="other">"อุปกรณ์ที่จับคู่"</item>
+    </plurals>
+    <plurals name="p_pa_contacts">
+        <item quantity="other">"%1$d เครื่องอ่านรายชื่อหรือ SMS ได้"</item>
+    </plurals>
+    <plurals name="p_pa_input">
+        <item quantity="other">"แป้นพิมพ์หรือเมาส์ %1$d เครื่อง"</item>
+    </plurals>
+    <string name="leak_classic_visible_title">"ทุกคนมองเห็น"</string>
+    <string name="leak_classic_visible_detail">"มันตอบทุกการค้นหา Bluetooth: ใครก็ได้ในระยะเห็นชื่อ ประเภท และที่อยู่ของมัน"</string>
+    <string name="leak_classic_visible_fix">"ทำให้มองไม่เห็น: บนโทรศัพท์หรือคอมพิวเตอร์ ให้ปิดการตั้งค่า Bluetooth; บนรถหรือลำโพง ให้หยุดโหมดจับคู่ (ดูคู่มือ)"</string>
+    <plurals name="p_leak_visible">
+        <item quantity="other">"%1$d เครื่องที่ทุกคนมองเห็น"</item>
+    </plurals>
+    <string name="leak_addr_fixed_detail">"มันใช้ที่อยู่ %1$s เดิมเสมอ: จำได้ทุกที่ที่ไป"</string>
 </resources>

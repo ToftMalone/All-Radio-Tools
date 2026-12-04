@@ -3827,4 +3827,58 @@
     <string name="leak_paired_id_title">"\"%1$s\" mang mã định danh"</string>
     <string name="leak_paired_id_detail">"%1$s trong tên giúp nhận ra nó kể cả khi địa chỉ đổi."</string>
     <string name="lan_watching">"Đang lắng nghe thiết bị ở chế độ ngủ"</string>
+    <string name="pa_title">"Quyền truy cập của thiết bị đã ghép nối"</string>
+    <string name="pa_entry">"Những gì thiết bị đã ghép nối có thể đọc hoặc làm: danh bạ, SMS, gõ phím…"</string>
+    <string name="pa_note">"Android không cho ứng dụng biết bạn đã cấp quyền gì: quyền được suy ra từ loại thiết bị và các dịch vụ nó khai báo khi ghép nối."</string>
+    <string name="pa_none_title">"Không có thiết bị đã ghép nối"</string>
+    <string name="pa_none_body">"Các thiết bị ghép nối với điện thoại này sẽ hiện ở đây, cùng những gì chúng có thể đọc hoặc làm."</string>
+    <string name="pa_access">"Quyền truy cập"</string>
+    <string name="pa_right_contacts">"Danh bạ"</string>
+    <string name="pa_right_messages">"SMS"</string>
+    <string name="pa_right_notifications">"Thông báo"</string>
+    <string name="pa_right_input">"Gõ phím"</string>
+    <string name="pa_right_calls">"Cuộc gọi"</string>
+    <string name="pa_right_files">"Tệp"</string>
+    <string name="pa_right_internet">"Kết nối"</string>
+    <string name="pa_right_audio">"Âm thanh"</string>
+    <string name="pa_contacts_title">"Danh bạ và nhật ký cuộc gọi"</string>
+    <string name="pa_contacts_car_detail">"Khi ghép nối, bộ thiết bị trên xe xin danh bạ và nhật ký cuộc gọi của bạn, rồi sao chép chúng mỗi lần kết nối. Xe thuê hoặc xe của bạn bè vẫn giữ chúng sau khi bạn rời đi."</string>
+    <string name="pa_contacts_detail">"Thiết bị này đọc được danh bạ qua Bluetooth: nếu bạn đã cho phép, nó sao chép danh bạ và nhật ký cuộc gọi của bạn."</string>
+    <string name="pa_messages_title">"Tin nhắn (SMS)"</string>
+    <string name="pa_messages_car_detail">"Nó cũng có thể đọc SMS của bạn, kể cả đọc to, khi đang kết nối, nếu bạn đã cho phép lúc ghép nối."</string>
+    <string name="pa_messages_detail">"Thiết bị này đọc được tin nhắn qua Bluetooth: nếu bạn đã cho phép, nó thấy SMS của bạn."</string>
+    <string name="pa_car_fix">"Nếu không phải xe của bạn (xe thuê, xe mượn), hãy bỏ ghép nối. Nếu là xe của bạn, chọn những gì nó được đọc trong Cài đặt › Bluetooth › xe."</string>
+    <string name="pa_forget_fix">"Nếu không dùng nữa, hãy bỏ ghép nối. Nếu còn dùng, chỉnh quyền của nó trong Cài đặt › Bluetooth › thiết bị."</string>
+    <string name="pa_notif_title">"Thông báo"</string>
+    <string name="pa_notif_detail">"Đồng hồ hoặc vòng đeo nhận thông báo của bạn, kể cả nội dung tin nhắn, và hiển thị cho người đeo."</string>
+    <string name="pa_notif_fix">"Bỏ ghép nối đồng hồ bạn không còn đeo, và đặt lại trước khi cho hoặc bán."</string>
+    <string name="pa_input_title">"Bàn phím và chuột"</string>
+    <string name="pa_input_detail">"Nó có thể gõ và nhấp trên điện thoại này khi đang kết nối. Một thiết bị giả làm bàn phím đã ghép nối bị bỏ quên trong ngăn kéo có thể lợi dụng điều này."</string>
+    <string name="pa_input_fix">"Bỏ ghép nối bàn phím, chuột và tay cầm bạn không còn dùng."</string>
+    <string name="pa_calls_title">"Cuộc gọi"</string>
+    <string name="pa_calls_detail">"Nó thấy ai đang gọi, nghe máy, gọi đi và có thể mở trợ lý giọng nói."</string>
+    <string name="pa_files_title">"Tệp"</string>
+    <string name="pa_files_detail">"Nó có thể gửi tệp cho bạn; bạn chấp nhận từng lần gửi."</string>
+    <string name="pa_internet_title">"Chia sẻ kết nối"</string>
+    <string name="pa_internet_detail">"Nó có thể dùng kết nối internet của bạn khi chia sẻ qua Bluetooth được bật."</string>
+    <string name="pa_audio_title">"Chỉ âm thanh"</string>
+    <string name="pa_audio_detail">"Nó chỉ nhận âm thanh và điều khiển phát: không có dữ liệu nào của bạn."</string>
+    <string name="pa_unknown_title">"Quyền không rõ"</string>
+    <string name="pa_unknown_detail">"Cả loại lẫn dịch vụ của nó đều không cho biết nó làm gì. Nếu bạn không nhận ra, hãy bỏ ghép nối."</string>
+    <plurals name="p_pa_paired">
+        <item quantity="other">"thiết bị đã ghép nối"</item>
+    </plurals>
+    <plurals name="p_pa_contacts">
+        <item quantity="other">"%1$d có thể đọc danh bạ hoặc SMS"</item>
+    </plurals>
+    <plurals name="p_pa_input">
+        <item quantity="other">"%1$d bàn phím hoặc chuột"</item>
+    </plurals>
+    <string name="leak_classic_visible_title">"Ai cũng thấy"</string>
+    <string name="leak_classic_visible_detail">"Nó trả lời mọi lượt tìm kiếm Bluetooth: bất kỳ ai trong tầm đều thấy tên, loại và địa chỉ của nó."</string>
+    <string name="leak_classic_visible_fix">"Làm cho nó ẩn: trên điện thoại hoặc máy tính, đóng cài đặt Bluetooth; trên xe hoặc loa, tắt chế độ ghép nối (xem hướng dẫn)."</string>
+    <plurals name="p_leak_visible">
+        <item quantity="other">"%1$d ai cũng thấy"</item>
+    </plurals>
+    <string name="leak_addr_fixed_detail">"Nó luôn giữ cùng một địa chỉ, %1$s: đi đâu cũng bị nhận ra."</string>
 </resources>

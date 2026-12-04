@@ -142,6 +142,7 @@ fun PairedTool(device: BondedDevice?, rssi: Int?, onForget: () -> Boolean, onExp
                 com.allnetworktools.ui.components.TextAction(S(R.string.open_2), { actions.openBluetoothSettings() })
             }
         }
+        PairedAccessSection(com.allnetworktools.data.PairedAccess.audit(device))
         InfoList(S(R.string.information_2)) {
             InfoRow(S(R.string.address), device.address) { actions.copy(S(R.string.address), device.address) }
             InfoRow(S(R.string.type), device.transport)
