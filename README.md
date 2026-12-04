@@ -41,9 +41,8 @@ The Tools page sorts them in four groups: Analysis, Local network, Internet and 
 | Ping, Traceroute, DNS | The network diagnostic classics |
 | Whois | Who owns a domain or an IP address |
 | Censorship test | Like OONI Probe: whether websites, messaging apps, Tor and VPNs are blocked on the current network, and where (DNS, IP address, TLS/SNI, interception); the OONI list of a country can be added. Nothing is sent to OONI |
-| Network audit | Encryption, WPS, PMF, router |
-| Rogue access points | "Evil twins" of the connected network |
-| Man in the middle | ARP spoofing and rogue DHCP |
+| Wi-Fi network audit | A score out of 100 and, for each risk, what to do about it. **Encryption**: open, WEP, WPA1, TKIP, WPA2/WPA3 transition, WPS, protected management frames, factory network name, hidden network, old hardware. **Fake access points**: the same name broadcast open or less protected, by another maker or with a software address. **Man in the middle**: first router on the path, rogue DHCP, extra IPv6 routers, DNS answers rewritten (a name that cannot exist, known addresses), HTTPS intercepted, encrypted DNS; watched again every 15 s while the page is open. **Router**: Telnet, administration over HTTP, UPnP, captive portal |
+| Connected devices audit | Finds the devices of the network, checks about 120 ports on each, and recognises the software and version behind the open ones (SSH, FTP, SMTP and web banners, MySQL, dnsmasq, SNMP, UPnP descriptions). Flags what is risky (Telnet, SMB 1, VNC without password, Android debugging, Docker API…) and **tries the anonymous login an intruder would** on FTP, Redis, MQTT, Memcached and SNMP, without changing anything. Known vulnerabilities come from the **NVD** (NIST), with their severity, whether they are exploited in the wild (CISA) and the version that fixes them; only product names and versions are sent |
 
 The Internet tools (speed test, ping, traceroute, DNS lookup, whois, censorship test) and the port scan are **available over Wi-Fi only**: when the phone is not connected to Wi-Fi, they are greyed out and say so.
 
@@ -191,7 +190,7 @@ The debug log stays on the phone until you share or save it.
 | Local network (Android 17) | LAN scan, ping, port scan |
 | Install apps | Built-in updates |
 
-No account, no ads, no trackers. Internet is used for updates, the speed test (Speedtest.net servers by Ookla: your IP address is shared with Ookla and the server's operator), the censorship test, satellite elements (CelesTrak) and cell tower data. Augmented reality uses "Google Play Services for AR" if installed; otherwise the step counter takes over.
+No account, no ads, no trackers. Internet is used for updates, the speed test (Speedtest.net servers by Ookla: your IP address is shared with Ookla and the server's operator), the censorship test, the vulnerability lookups of the devices audit (NVD, product names and versions only), satellite elements (CelesTrak) and cell tower data. Augmented reality uses "Google Play Services for AR" if installed; otherwise the step counter takes over.
 
 ---
 
@@ -199,7 +198,7 @@ No account, no ads, no trackers. Internet is used for updates, the speed test (S
 
 - The SDR transmits **only from the four transmit features above**, on the amateur bands with your call sign and licence, or on the licence-free mesh band. You answer for what you transmit: follow your country's band plan, power and time-on-air limits, and use a suitable antenna or filter, as the HackRF also emits harmonics. Jamming, spoofing (GPS, ADS-B, AIS), distress beacons, broadcast and replaying other people's remotes are not offered and never will be.
 - Follow your country's laws on listening to radio frequencies.
-- The Wi-Fi security tools (audit, rogue access points, man in the middle, port scan) are meant for **your own networks** or those you are allowed to test.
+- The Wi-Fi security tools (network audit, devices audit, port scan) are meant for **your own networks** or those you are allowed to test: the devices audit tries anonymous logins, as an intruder would.
 - Pager messages (POCSAG) and walkie-talkie conversations (PMR446) are **private correspondence**: in many countries, France included, you may not pass on or use what you hear.
 - The NFC bank card reader shows only what any terminal reads without the PIN, never the full number, and keeps nothing. Reading, writing or copying a card you do not own, or a badge you are not allowed to copy, is not what it is for.
 - Locking a tag is **permanent**: no phone can write to it again.
@@ -244,6 +243,7 @@ All Radio Tools is free software released under the [GNU General Public License 
 ## 🙏 Thanks
 
 - [OONI](https://ooni.org) for the censorship test's method and its per-country test lists.
+- The [NVD](https://nvd.nist.gov) (NIST) and the CISA [Known Exploited Vulnerabilities](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) catalogue for the devices audit.
 - [AirGuard](https://github.com/seemoo-lab/AirGuard) (SEEMOO, TU Darmstadt) for tracker detection and the rules that tell a tag near its owner from one following you.
 - [rs1729/RS](https://github.com/rs1729/RS) for the radiosonde formats.
 - [rtl_433](https://github.com/merbanan/rtl_433) for the tyre pressure and ISM sensor formats.
@@ -257,3 +257,15 @@ All Radio Tools is free software released under the [GNU General Public License 
 - [WiGLE](https://wigle.net) for the wardriving file format and the upload API.
 - Google [GNSS Measurement Tools](https://github.com/google/gps-measurement-tools) for the pseudorange computation.
 - Roboto Flex, Google Sans Flex and Material Symbols for the interface.
+
+---
+
+## ⭐ Star History
+
+<a href="https://www.star-history.com/?repos=toftmalone%2Fall-radio-tools&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=toftmalone/all-radio-tools&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=toftmalone/all-radio-tools&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=toftmalone/all-radio-tools&type=date&legend=top-left" />
+ </picture>
+</a>

@@ -1,0 +1,82 @@
+package com.allnetworktools.data.net
+
+import com.allnetworktools.data.CheckLevel
+import com.allnetworktools.data.SecCheck
+import java.net.InetAddress
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
+
+/** Everything the audit learnt about one device. [done] is false while its ports are still being checked. */
+data class DeviceReport(
+    val device: LanDevice,
+    val services: List<ServiceResult> = emptyList(),
+    val upnp: UpnpInfo? = null,
+    /** Software named in its UPnP SERVER header (MiniUPnPd, libupnp…). */
+    val upnpProducts: List<Product> = emptyList(),
+    val done: Boolean = false,
+) {
+    val ip: String get() = device.ip
+
+    val products: List<Product> get() = (services.flatMap { it.products } + upnpProducts).distinctBy { it.key }
+
+    val findings: List<SecCheck> get() = services.flatMap { it.findings }.sortedBy { it.level.ordinal }
+
+    val openPorts: List<ServiceResult> get() = services.filter { it.port != 161 || it.findings.isNotEmpty() }.sortedBy { it.port }
+
+    val maker: String? get() = upnp?.manufacturer
+
+    val model: String? get() = upnp?.let { u -> listOfNotNull(u.modelName, u.modelNumber?.takeIf { n -> u.modelName?.contains(n) != true }).joinToString(" ").ifEmpty { null } }
+        ?: services.firstNotNullOfOrNull { it.title }
+
+    val system: String? get() = services.firstNotNullOfOrNull { it.system }
+
+    val name: String get() = upnp?.friendlyName?.takeIf { device.mdnsName == null && device.hostname == null && !device.isGateway } ?: device.name
+
+    /** The worst of what was found: risky services, and the most severe known flaw of its software. */
+    fun risk(vulns: Map<String, ProductVulns>): CheckLevel {
+        val sev = products.mapNotNull { vulns[it.key] }.minOfOrNull { it.worst.ordinal }?.let { Severity.entries[it] }
+        val fromCves = when (sev) {
+            Severity.Critical, Severity.High -> CheckLevel.Bad
+            Severity.Medium -> CheckLevel.Warn
+            Severity.Low -> CheckLevel.Info
+            else -> CheckLevel.Good
+        }
+        val fromFindings = findings.filter { it.level != CheckLevel.Good }.minOfOrNull { it.level.ordinal }?.let { CheckLevel.entries[it] } ?: CheckLevel.Good
+        return CheckLevel.entries[minOf(fromCves.ordinal, fromFindings.ordinal)]
+    }
+
+    fun cveCount(vulns: Map<String, ProductVulns>): Int = products.sumOf { vulns[it.key]?.cves?.size ?: 0 }
+}
+
+/** Checks the ports of a device, then every open one, its SNMP, its DNS server and its UPnP description. */
+object DeviceAuditor {
+    private val portGate = Semaphore(64)
+
+    suspend fun openPorts(ip: String, ports: List<Int> = ServiceProbes.AuditPorts): Set<Int> = coroutineScope {
+        val addr = withContext(Dispatchers.IO) { InetAddress.getByName(ip) }
+        ports.map { p -> async { portGate.withPermit { if (Net.tcp(addr, p, 700).state == Net.Tcp.Open) p else null } } }.awaitAll().filterNotNull().toSet()
+    }
+
+    suspend fun audit(device: LanDevice, ssdp: List<SsdpReply>): DeviceReport = coroutineScope {
+        val ports = openPorts(device.ip) + device.openPorts
+        val probeGate = Semaphore(6)
+        val tcp = ports.sorted().map { p -> async { probeGate.withPermit { ServiceProbes.probe(device.ip, p) } } }
+        val snmp = async(Dispatchers.IO) { ServiceProbes.snmp(device.ip) }
+        val dns = async(Dispatchers.IO) { if (53 in ports || device.isGateway) ServiceProbes.dnsVersion(device.ip) else null }
+        val mine = ssdp.filter { it.ip == device.ip }
+        val upnp = async(Dispatchers.IO) { mine.firstNotNullOfOrNull { r -> r.location?.let { ServiceProbes.upnp(device.ip, it) } } }
+        val services = tcp.awaitAll().toMutableList()
+        snmp.await()?.let { services += it }
+        dns.await()?.let { d ->
+            val i = services.indexOfFirst { it.port == 53 }
+            if (i >= 0) services[i] = services[i].copy(banner = d.banner, products = d.products) else services += d
+        }
+        val upnpProducts = mine.flatMap { Fingerprint.web(it.server) }.distinctBy { it.key }
+        DeviceReport(device, services.sortedBy { it.port }, upnp.await(), upnpProducts, done = true)
+    }
+}

@@ -11,6 +11,8 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
 import com.allnetworktools.data.ThemeMode
 import com.allnetworktools.model.Network
@@ -79,7 +81,7 @@ class ScreenshotTest {
         Scenario.gnssStarted = false
     }
 
-    private fun shot(name: String, dark: Boolean = false, onboarding: Boolean = false, nav: NavState = NavState(), setup: (MainViewModel) -> Unit = {}) {
+    private fun shot(name: String, dark: Boolean = false, onboarding: Boolean = false, nav: NavState = NavState(), scrollTo: Int = 0, setup: (MainViewModel) -> Unit = {}) {
         runBlocking {
             app.settings.setTheme(if (dark) ThemeMode.Dark else ThemeMode.Light)
             app.settings.setOnboardingDone(!onboarding)
@@ -92,6 +94,14 @@ class ScreenshotTest {
         repeat(30) {
             compose.mainClock.advanceTimeBy(100)
             org.robolectric.shadows.ShadowLooper.idleMainLooper(100, java.util.concurrent.TimeUnit.MILLISECONDS)
+        }
+        if (scrollTo > 0) {
+            compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange)).onFirst()
+                .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.ScrollBy) { it(0f, scrollTo.toFloat()) }
+            repeat(10) {
+                compose.mainClock.advanceTimeBy(100)
+                org.robolectric.shadows.ShadowLooper.idleMainLooper(100, java.util.concurrent.TimeUnit.MILLISECONDS)
+            }
         }
         val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
         val dir = File(System.getProperty("screenshots.dir") ?: "build/screenshots").apply { mkdirs() }
@@ -645,11 +655,6 @@ class ScreenshotTest {
 
     @Test fun btTools() = shot("D0_bt_tools", nav = NavState(Network.Bluetooth, Page.Tools))
     @Test fun cellTools() = shot("D1_cell_tools", nav = NavState(Network.Cellular, Page.Tools))
-    @Test fun evilTwin() {
-        Scenario.evilTwin = true
-        shot("D2_evil_twin", nav = tool(Tool.EvilTwin))
-    }
-    @Test fun evilTwinClean() = shot("D3_evil_twin_clean", dark = true, nav = tool(Tool.EvilTwin))
 
     private fun tag(address: String, hex: String, minutesAgo: Int, path: List<Pair<Double, Double>>, rssi: Int): com.allnetworktools.ui.pages.bt.TrackerCandidate {
         val ads = com.allnetworktools.data.Ad.parseHex(hex)
@@ -711,18 +716,107 @@ class ScreenshotTest {
         Scenario.bleEmpty = true
         vm.tools.unknownTrackers.reset()
     }
-    @Test fun audit() = shot("E0_wifi_audit", nav = tool(Tool.Audit)) { vm ->
-        val conn = com.allnetworktools.data.WifiConnection("Freebox-7A2C", "a4:3e:51:7c:2a:9f", -54, 5180, null, null, 6, "WPA3-Personnel (SAE)", "192.168.1.42", 24, "192.168.1.254", emptyList(), null, null)
-        val link = com.allnetworktools.data.LinkSnapshot(true, "192.168.1.254", emptyList(), listOf("192.168.1.254"), "192.168.1.254", false, null, true, false)
-        vm.tools.audit.setForTest(com.allnetworktools.data.NetworkAudit.checks(conn, "[RSN-SAE+PSK-CCMP][MFPC][WPS][ESS]", link, setOf(80, 443)), "Freebox-7A2C")
-    }
-    @Test fun mitm() = shot("E2_mitm", nav = tool(Tool.Mitm)) { vm ->
-        val now = System.currentTimeMillis()
-        vm.tools.mitm.setForTest(
-            com.allnetworktools.data.GatewaySnapshot(now, "192.168.1.254", "192.168.1.254", listOf("192.168.1.254"), listOf("fe80::8e97:eaff:fe12:3456"), "192.168.1.37", "a4:3e:51:7c:2a:9f"),
-            listOf(com.allnetworktools.data.MitmEvent(now - 95_000, com.allnetworktools.data.CheckLevel.Bad, "Le premier routeur a changé : 192.168.1.254 → 192.168.1.37")),
-            23, now - 6 * 60_000L,
+    private val auditConn = com.allnetworktools.data.WifiConnection("Freebox-7A2C", "a4:3e:51:7c:2a:9f", -54, 5180, null, null, 6, "WPA3-Personnel (SAE)", "192.168.1.42", 24, "192.168.1.254", emptyList(), null, null)
+
+    private fun wifiAuditGroups(): List<com.allnetworktools.data.AuditGroup> {
+        val link = com.allnetworktools.data.LinkSnapshot(true, "192.168.1.254", listOf("fe80::1", "fe80::8e97:eaff:fe12:3456"), listOf("192.168.1.254"), "192.168.1.254", false, null, true, false)
+        val scan = listOf(
+            com.allnetworktools.data.WifiAp("Freebox-7A2C", "a4:3e:51:7c:2a:9f", -54, 5180, 80, "WPA2/3", 6, 5210, "[RSN-SAE+PSK-CCMP][MFPC][WPS][ESS]"),
+            com.allnetworktools.data.WifiAp("Freebox-7A2C", "02:1a:11:f0:33:01", -41, 2437, 20, "Ouvert", 4, 2437, "[ESS]"),
         )
+        return com.allnetworktools.data.WifiAudit.groups(
+            com.allnetworktools.data.WifiAuditInput(
+                auditConn, scan, link, setOf(80, 443), "192.168.1.254",
+                com.allnetworktools.data.DnsVerdict(null, emptyList()), com.allnetworktools.data.TlsVerdict(null), true,
+            ),
+        )
+    }
+
+    @Test fun wifiAudit() = shot("E0_wifi_audit", nav = tool(Tool.WifiAudit)) { vm ->
+        vm.tools.wifiAudit.setForTest(wifiAuditGroups(), "Freebox-7A2C")
+    }
+    @Test fun wifiAuditDark() = shot("E1_wifi_audit_dark", dark = true, nav = tool(Tool.WifiAudit), scrollTo = 1400) { vm ->
+        vm.tools.wifiAudit.setForTest(
+            wifiAuditGroups(), "Freebox-7A2C",
+            listOf(com.allnetworktools.data.MitmEvent(System.currentTimeMillis() - 95_000, com.allnetworktools.data.CheckLevel.Bad, "Le premier routeur a changé : 192.168.1.254 → 192.168.1.37")),
+        )
+    }
+
+    private fun deviceAuditSample(): Pair<List<com.allnetworktools.data.net.DeviceReport>, Map<String, com.allnetworktools.data.net.ProductVulns>> {
+        val box = com.allnetworktools.data.net.LanDevice("192.168.1.254", hostname = "freebox.lan", isGateway = true, openPorts = setOf(53, 80, 443))
+        val nas = com.allnetworktools.data.net.LanDevice("192.168.1.20", mdnsName = "NAS-Salon", services = setOf("_smb._tcp"), openPorts = setOf(22, 445, 5000))
+        val cam = com.allnetworktools.data.net.LanDevice("192.168.1.31", hostname = "ipcam-entree", openPorts = setOf(80, 554))
+        val pi = com.allnetworktools.data.net.LanDevice("192.168.1.40", mdnsName = "raspberrypi", openPorts = setOf(22, 1883))
+        val ssh = com.allnetworktools.data.net.Fingerprint.ssh("SSH-2.0-OpenSSH_8.2p1 Ubuntu-4ubuntu0.5")!!
+        val dnsmasq = com.allnetworktools.data.net.Fingerprint.dns("dnsmasq-2.80")!!
+        val boa = com.allnetworktools.data.net.Fingerprint.web("Boa/0.94.14rc21").first()
+        val bad = com.allnetworktools.data.CheckLevel.Bad
+        fun f(level: com.allnetworktools.data.CheckLevel, t: Int, d: Int, fix: Int) = com.allnetworktools.data.SecCheck(level, com.allnetworktools.util.S(t), com.allnetworktools.util.S(d), com.allnetworktools.util.S(fix))
+        val reports = listOf(
+            com.allnetworktools.data.net.DeviceReport(
+                box, listOf(
+                    com.allnetworktools.data.net.ServiceResult(53, "domain", "dnsmasq-2.80", listOf(dnsmasq)),
+                    com.allnetworktools.data.net.ServiceResult(80, "http", "HTTP 200 OK", title = "Freebox OS"),
+                    com.allnetworktools.data.net.ServiceResult(443, "https", "HTTP 200 OK", title = "Freebox OS"),
+                ),
+                com.allnetworktools.data.net.UpnpInfo("Freebox Server", "Free", "Freebox Server", "v7"), done = true,
+            ),
+            com.allnetworktools.data.net.DeviceReport(
+                cam, listOf(
+                    com.allnetworktools.data.net.ServiceResult(80, "http", "Boa/0.94.14rc21 · HTTP 401 Unauthorized", listOf(boa), title = "IPCAM"),
+                    com.allnetworktools.data.net.ServiceResult(554, "rtsp", "Hipcam RealServer/V1.0", findings = listOf(f(com.allnetworktools.data.CheckLevel.Info, R.string.da_rtsp_title, R.string.da_rtsp_detail, R.string.da_rtsp_fix))),
+                ),
+                done = true,
+            ),
+            com.allnetworktools.data.net.DeviceReport(
+                nas, listOf(
+                    com.allnetworktools.data.net.ServiceResult(22, "ssh", "SSH-2.0-OpenSSH_8.2p1 Ubuntu-4ubuntu0.5", listOf(ssh), system = "Ubuntu"),
+                    com.allnetworktools.data.net.ServiceResult(445, "smb", "SMB 1, 2, 3", findings = listOf(f(bad, R.string.da_smb1_title, R.string.da_smb1_detail, R.string.da_smb1_fix))),
+                    com.allnetworktools.data.net.ServiceResult(5000, "http", "nginx · HTTP 200 OK", title = "Synology DiskStation"),
+                ),
+                done = true,
+            ),
+            com.allnetworktools.data.net.DeviceReport(
+                pi, listOf(
+                    com.allnetworktools.data.net.ServiceResult(22, "ssh", "SSH-2.0-OpenSSH_8.2p1 Ubuntu-4ubuntu0.5", listOf(ssh), system = "Raspberry Pi OS"),
+                    com.allnetworktools.data.net.ServiceResult(1883, "mqtt", findings = listOf(f(bad, R.string.da_mqtt_open_title, R.string.da_mqtt_open_detail, R.string.da_mqtt_open_fix))),
+                ),
+                done = true,
+            ),
+        )
+        fun cve(id: String, score: Double, sev: com.allnetworktools.data.net.Severity, kev: Boolean, fixed: String?, text: String) =
+            com.allnetworktools.data.net.Cve(id, score, sev, kev, text, fixed)
+        val vulns = mapOf(
+            ssh.key to com.allnetworktools.data.net.ProductVulns(ssh, listOf(
+                cve("CVE-2026-123158", 8.1, com.allnetworktools.data.net.Severity.High, true, "10.6p2", "sshd in OpenSSH before 10.6p2 on Linux, when musl libc is used, allows remote code execution through a race in the signal handler."),
+                cve("CVE-2023-38408", 9.8, com.allnetworktools.data.net.Severity.Critical, false, "9.3p2", "The PKCS#11 feature in ssh-agent in OpenSSH before 9.3p2 has an insufficiently trustworthy search path, leading to remote code execution if an agent is forwarded to an attacker-controlled system."),
+                cve("CVE-2021-41617", 7.0, com.allnetworktools.data.net.Severity.High, false, "8.8", "sshd in OpenSSH 6.2 through 8.x before 8.8, when certain non-default configurations are used, allows privilege escalation."),
+                cve("CVE-2023-48795", 5.9, com.allnetworktools.data.net.Severity.Medium, false, "9.6", "The SSH transport protocol with certain OpenSSH extensions allows remote attackers to bypass integrity checks (Terrapin)."),
+                cve("CVE-2021-36368", 3.7, com.allnetworktools.data.net.Severity.Low, false, "8.9", "An issue was discovered in OpenSSH before 8.9. If a client is using public-key authentication with agent forwarding but without -oLogLevel=verbose…"),
+            )),
+            dnsmasq.key to com.allnetworktools.data.net.ProductVulns(dnsmasq, listOf(
+                cve("CVE-2020-25681", 8.1, com.allnetworktools.data.net.Severity.High, false, "2.83", "A flaw was found in dnsmasq before version 2.83. A heap-based buffer overflow was discovered in the way RRSets are sorted before validating with DNSSEC data (DNSpooq)."),
+                cve("CVE-2020-25686", 3.7, com.allnetworktools.data.net.Severity.Low, false, "2.83", "A flaw was found in dnsmasq before version 2.83. When receiving a query, dnsmasq does not check for an existing pending request for the same name (DNSpooq)."),
+            )),
+            boa.key to com.allnetworktools.data.net.ProductVulns(boa, listOf(
+                cve("CVE-2017-9833", 7.5, com.allnetworktools.data.net.Severity.High, true, null, "/cgi-bin/wapopen in Boa 0.94.14rc21 allows the injection of \"../..\" using the FILECAMERA variable, allowing reading of arbitrary files."),
+            )),
+        )
+        return reports to vulns
+    }
+
+    @Test fun deviceAudit() = shot("E2_device_audit", nav = tool(Tool.DeviceAudit)) { vm ->
+        val (r, v) = deviceAuditSample()
+        vm.tools.deviceAudit.setForTest(r, v, "192.168.1.0/24")
+    }
+    @Test fun deviceAuditIntro() = shot("E3_device_audit_intro", dark = true, nav = tool(Tool.DeviceAudit))
+    @Test fun deviceAuditDetail() = shot("E4_device_audit_detail", nav = NavState(Network.Wifi, Page.ToolPage(Tool.DeviceAuditDetail, "192.168.1.40"))) { vm ->
+        val (r, v) = deviceAuditSample()
+        vm.tools.deviceAudit.setForTest(r, v, "192.168.1.0/24")
+    }
+    @Test fun deviceAuditDetailCves() = shot("E5_device_audit_cves", dark = true, nav = NavState(Network.Wifi, Page.ToolPage(Tool.DeviceAuditDetail, "192.168.1.40")), scrollTo = 1500) { vm ->
+        val (r, v) = deviceAuditSample()
+        vm.tools.deviceAudit.setForTest(r, v, "192.168.1.0/24")
     }
 
 

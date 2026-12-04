@@ -90,9 +90,8 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
         ToolGroup(
             S(R.string.security_2),
             listOf(
-                ToolEntry(Tool.Audit, S(R.string.network_audit), S(R.string.encryption_wps_pmf_router)),
-                ToolEntry(Tool.EvilTwin, S(R.string.fake_access_points), S(R.string.duplicate_ssids_evil_twin)),
-                ToolEntry(Tool.Mitm, S(R.string.man_in_the_middle), S(R.string.arp_spoofing_rogue_dhcp)),
+                ToolEntry(Tool.WifiAudit, S(R.string.wa_title), S(R.string.wa_entry)),
+                ToolEntry(Tool.DeviceAudit, S(R.string.da_title), S(R.string.da_entry)),
             ),
         ),
     )

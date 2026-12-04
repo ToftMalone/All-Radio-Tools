@@ -41,9 +41,8 @@ La page Outils les range en quatre groupes : Analyse, Réseau local, Internet et
 | Ping, Traceroute, DNS | Les classiques du diagnostic réseau |
 | Whois | Propriétaire d'un domaine ou d'une adresse IP |
 | Test de censure | Comme OONI Probe : les sites, messageries, Tor et VPN sont-ils bloqués sur le réseau actuel, et où (DNS, adresse IP, TLS/SNI, interception) ; la liste OONI d'un pays peut être ajoutée. Rien n'est envoyé à OONI |
-| Audit du réseau | Chiffrement, WPS, PMF, box |
-| Faux points d'accès | « Evil twin » du réseau connecté |
-| Homme du milieu | ARP spoofing et DHCP pirate |
+| Audit du réseau Wi-Fi | Une note sur 100 et, pour chaque risque, ce qu'il faut faire. **Chiffrement** : ouvert, WEP, WPA1, TKIP, transition WPA2/WPA3, WPS, trames de gestion protégées, nom de réseau d'usine, réseau masqué, matériel ancien. **Faux points d'accès** : le même nom diffusé ouvert ou moins protégé, par un autre fabricant ou avec une adresse logicielle. **Homme du milieu** : premier routeur sur le chemin, DHCP pirate, routeurs IPv6 en trop, réponses DNS réécrites (un nom qui ne peut pas exister, des adresses connues), HTTPS intercepté, DNS chiffré ; surveillé de nouveau toutes les 15 s tant que la page est ouverte. **Box** : Telnet, administration en HTTP, UPnP, portail captif |
+| Audit des appareils connectés | Trouve les appareils du réseau, vérifie environ 120 ports sur chacun et reconnaît le logiciel et la version derrière les ports ouverts (bannières SSH, FTP, SMTP et web, MySQL, dnsmasq, SNMP, descriptions UPnP). Signale ce qui est risqué (Telnet, SMB 1, VNC sans mot de passe, débogage Android, API Docker…) et **tente la connexion anonyme qu'essaierait un intrus** sur FTP, Redis, MQTT, Memcached et SNMP, sans rien modifier. Les vulnérabilités connues viennent de la **NVD** (NIST), avec leur gravité, leur exploitation active (CISA) et la version qui les corrige ; seuls les noms et versions des logiciels sont envoyés |
 
 Les outils Internet (test de débit, ping, traceroute, DNS, whois, test de censure) et le scan de ports sont **disponibles uniquement en Wi-Fi** : quand le téléphone n'est pas connecté au Wi-Fi, ils sont grisés et le disent.
 
@@ -180,7 +179,7 @@ Le journal de debug reste sur le téléphone tant que vous ne le partagez ou ne 
 | Réseau local (Android 17) | Scan du LAN, ping, scan de ports |
 | Installer des applications | Mise à jour intégrée |
 
-Aucun compte, aucune publicité, aucun traceur. Internet sert aux mises à jour, au test de débit (serveurs Speedtest.net d'Ookla : votre adresse IP est partagée avec Ookla et l'opérateur du serveur), au test de censure, aux éléments de satellites (CelesTrak) et aux données d'antennes. La réalité augmentée utilise « Services Google Play pour la RA » s'il est installé ; sinon le podomètre prend le relais.
+Aucun compte, aucune publicité, aucun traceur. Internet sert aux mises à jour, au test de débit (serveurs Speedtest.net d'Ookla : votre adresse IP est partagée avec Ookla et l'opérateur du serveur), au test de censure, aux recherches de vulnérabilités de l'audit des appareils (NVD, noms et versions des logiciels uniquement), aux éléments de satellites (CelesTrak) et aux données d'antennes. La réalité augmentée utilise « Services Google Play pour la RA » s'il est installé ; sinon le podomètre prend le relais.
 
 ---
 
@@ -189,7 +188,7 @@ Aucun compte, aucune publicité, aucun traceur. Internet sert aux mises à jour,
 - Le wardriving enregistre où se trouvent les réseaux ; une fois envoyés à WiGLE.net, ils sont publics. Excluez les adresses que vous ne voulez pas y voir.
 - Le détecteur de spam BLE ne fait qu'écouter : il sert à voir une attaque, jamais à en envoyer.
 - Le SDR est utilisé **en réception seulement**. Respectez la législation de votre pays sur l'écoute des fréquences.
-- Les outils de sécurité Wi-Fi (audit, faux points d'accès, homme du milieu, scan de ports) sont faits pour **vos propres réseaux** ou ceux que vous avez l'autorisation de tester.
+- Les outils de sécurité Wi-Fi (audit du réseau, audit des appareils, scan de ports) sont faits pour **vos propres réseaux** ou ceux que vous avez l'autorisation de tester : l'audit des appareils tente des connexions anonymes, comme le ferait un intrus.
 - Les messages de pagers (POCSAG) et les conversations de talkies-walkies (PMR446) sont des **correspondances privées** : dans de nombreux pays, dont la France, il est interdit de divulguer ou d'utiliser ce que vous entendez.
 - Le lecteur de carte bancaire NFC n'affiche que ce que lit n'importe quel terminal sans le code, jamais le numéro complet, et ne garde rien. Lire, écrire ou copier une carte qui n'est pas la vôtre, ou un badge que vous n'avez pas le droit de copier, n'est pas son but.
 - Verrouiller un badge est **définitif** : plus aucun téléphone ne pourra y écrire.
@@ -227,6 +226,7 @@ All Radio Tools est un logiciel libre publié sous la [licence publique généra
 ## 🙏 Remerciements
 
 - [OONI](https://ooni.org) pour la méthode du test de censure et ses listes de tests par pays.
+- La [NVD](https://nvd.nist.gov) (NIST) et le catalogue [Known Exploited Vulnerabilities](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) de la CISA pour l'audit des appareils.
 - [AirGuard](https://github.com/seemoo-lab/AirGuard) (SEEMOO, TU Darmstadt) pour la détection des traqueurs et les règles qui distinguent une balise près de son propriétaire d'une balise qui vous suit.
 - [rs1729/RS](https://github.com/rs1729/RS) pour les formats de sondes.
 - [rtl_433](https://github.com/merbanan/rtl_433) pour les formats des capteurs de pression des pneus et des capteurs ISM.
@@ -240,3 +240,15 @@ All Radio Tools est un logiciel libre publié sous la [licence publique généra
 - [WiGLE](https://wigle.net) pour le format de fichier du wardriving et l'API d'envoi.
 - Google [GNSS Measurement Tools](https://github.com/google/gps-measurement-tools) pour le calcul des pseudodistances.
 - Roboto Flex, Google Sans Flex et Material Symbols pour l'interface.
+
+---
+
+## ⭐ Historique des étoiles
+
+<a href="https://www.star-history.com/?repos=toftmalone%2Fall-radio-tools&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=toftmalone/all-radio-tools&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=toftmalone/all-radio-tools&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=toftmalone/all-radio-tools&type=date&legend=top-left" />
+ </picture>
+</a>

@@ -1,0 +1,429 @@
+package com.allnetworktools.ui.pages.wifi
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.allnetworktools.R
+import com.allnetworktools.data.CheckLevel
+import com.allnetworktools.data.WifiConnection
+import com.allnetworktools.data.net.Cve
+import com.allnetworktools.data.net.DeviceAuditor
+import com.allnetworktools.data.net.DeviceReport
+import com.allnetworktools.data.net.LanScanner
+import com.allnetworktools.data.net.Nvd
+import com.allnetworktools.data.net.ProductVulns
+import com.allnetworktools.data.net.Severity
+import com.allnetworktools.data.net.Ssdp
+import com.allnetworktools.data.net.SsdpReply
+import com.allnetworktools.data.net.subnetHosts
+import com.allnetworktools.ui.LocalActions
+import com.allnetworktools.ui.components.Hairline
+import com.allnetworktools.ui.components.InfoRow
+import com.allnetworktools.ui.components.LeadingIcon
+import com.allnetworktools.ui.components.SectionCard
+import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.theme.AntTheme
+import com.allnetworktools.ui.theme.Sym
+import com.allnetworktools.ui.theme.cs
+import com.allnetworktools.ui.theme.gs
+import com.allnetworktools.ui.theme.rf
+import com.allnetworktools.ui.tools.BtnKind
+import com.allnetworktools.ui.tools.HeroCard
+import com.allnetworktools.ui.tools.HeroChip
+import com.allnetworktools.ui.tools.ProgressBar
+import com.allnetworktools.ui.tools.ToolButton
+import com.allnetworktools.ui.tools.ToolButtons
+import com.allnetworktools.ui.tools.ToolEmpty
+import com.allnetworktools.ui.tools.mono
+import com.allnetworktools.util.P
+import com.allnetworktools.util.S
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+
+class DeviceAuditController(private val scope: CoroutineScope, private val scanner: LanScanner) {
+    enum class Phase { Idle, Discover, Probe, Cves, Done, NoWifi }
+
+    var phase by mutableStateOf(Phase.Idle)
+        private set
+    var scanned by mutableIntStateOf(0)
+        private set
+    var total by mutableIntStateOf(0)
+        private set
+    var cvesDone by mutableIntStateOf(0)
+        private set
+    var cvesTotal by mutableIntStateOf(0)
+        private set
+    /** The NVD could not be reached for at least one product. */
+    var nvdFailed by mutableStateOf(false)
+        private set
+    var subnet by mutableStateOf("")
+        private set
+    var durationMs by mutableLongStateOf(0L)
+        private set
+    val reports = mutableStateListOf<DeviceReport>()
+    /** The NVD's answer per product and version ([com.allnetworktools.data.net.Product.key]). */
+    val vulns = mutableStateMapOf<String, ProductVulns>()
+    private var job: Job? = null
+
+    val running: Boolean get() = phase == Phase.Discover || phase == Phase.Probe || phase == Phase.Cves
+
+    fun report(ip: String?) = reports.firstOrNull { it.ip == ip }
+
+    fun start(conn: WifiConnection?) {
+        job?.cancel()
+        val ip = conn?.ipv4
+        if (ip == null) {
+            phase = Phase.NoWifi; return
+        }
+        val prefix = conn.prefix ?: 24
+        val hosts = subnetHosts(ip, prefix)
+        subnet = "${hosts.first().substringBeforeLast('.')}.0/${prefix.coerceIn(24, 30)}"
+        reports.clear(); vulns.clear()
+        scanned = 0; total = hosts.size; cvesDone = 0; cvesTotal = 0; nvdFailed = false
+        phase = Phase.Discover
+        val t0 = System.currentTimeMillis()
+        job = scope.launch {
+            coroutineScope {
+                val ssdp = async { Ssdp.search(listOf(Ssdp.ALL), 3500) }
+                var found = emptyList<com.allnetworktools.data.net.LanDevice>()
+                scanner.scan(hosts, ip, conn.gateway).collect { p ->
+                    scanned = p.scanned
+                    found = p.devices.filter { !it.isSelf }
+                    val known = reports.map { it.ip }.toSet()
+                    found.filter { it.ip !in known }.forEach { reports.add(DeviceReport(it)) }
+                }
+                // Names resolved at the end of the sweep replace the first sightings.
+                found.forEach { d -> val i = reports.indexOfFirst { it.ip == d.ip }; if (i >= 0) reports[i] = reports[i].copy(device = d) }
+                phase = Phase.Probe
+                val replies: List<SsdpReply> = ssdp.await()
+                val gate = Semaphore(4)
+                found.map { d ->
+                    async {
+                        gate.withPermit {
+                            val r = DeviceAuditor.audit(d, replies)
+                            val i = reports.indexOfFirst { it.ip == d.ip }
+                            if (i >= 0) reports[i] = r else reports.add(r)
+                        }
+                    }
+                }.awaitAll()
+            }
+            phase = Phase.Cves
+            val products = reports.flatMap { it.products }.filter { it.cpes.isNotEmpty() && it.version != null }.distinctBy { it.key }
+            cvesTotal = products.size
+            for (p in products) {
+                val list = Nvd.lookup(p)
+                vulns[p.key] = ProductVulns(p, list.orEmpty(), failed = list == null)
+                if (list == null) nvdFailed = true
+                cvesDone++
+            }
+            durationMs = System.currentTimeMillis() - t0
+            phase = Phase.Done
+        }
+    }
+
+    fun stop() {
+        job?.cancel()
+        job = null
+        phase = if (reports.isEmpty()) Phase.Idle else Phase.Done
+    }
+
+    internal fun setForTest(r: List<DeviceReport>, v: Map<String, ProductVulns>, net: String) {
+        reports.clear(); reports.addAll(r)
+        vulns.clear(); vulns.putAll(v)
+        subnet = net
+        durationMs = 94_000
+        phase = Phase.Done
+    }
+}
+
+@Composable
+internal fun severityColor(s: Severity): Color = when (s) {
+    Severity.Critical -> cs.error
+    Severity.High -> AntTheme.net.poor
+    Severity.Medium -> AntTheme.net.fair
+    Severity.Low -> AntTheme.accent.accent
+    Severity.Unknown -> cs.onSurfaceVariant
+}
+
+private fun severityLabel(s: Severity) = when (s) {
+    Severity.Critical -> S(R.string.da_sev_critical)
+    Severity.High -> S(R.string.da_sev_high)
+    Severity.Medium -> S(R.string.da_sev_medium)
+    Severity.Low -> S(R.string.da_sev_low)
+    Severity.Unknown -> "—"
+}
+
+@Composable
+fun DeviceAuditTool(c: DeviceAuditController, conn: WifiConnection?, onDevice: (String) -> Unit) {
+    val haptics = AntTheme.haptics
+    val start = { haptics.confirm(); c.start(conn) }
+    val flaws = c.vulns.values.sumOf { it.cves.size }
+    val exploited = c.vulns.values.sumOf { it.exploited }
+    val risky = c.reports.count { it.done && it.risk(c.vulns) == CheckLevel.Bad }
+    val ports = c.reports.sumOf { it.openPorts.size }
+    PageColumn {
+        if (c.phase == DeviceAuditController.Phase.NoWifi || (conn == null && !c.running && c.reports.isEmpty())) {
+            ToolEmpty(Sym.WifiOff, S(R.string.no_wi_fi), S(R.string.connect_to_a_wi_fi_network_2), null)
+            return@PageColumn
+        }
+        HeroCard {
+            if (c.phase == DeviceAuditController.Phase.Idle) {
+                Text(S(R.string.da_intro_title), style = gs(24, 30, 500))
+                Text(S(R.string.da_intro_body, conn?.ssid ?: S(R.string.your_network_3)), Modifier.padding(top = 6.dp), style = rf(14, 20))
+            } else {
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    com.allnetworktools.ui.components.RollingText("$flaws", style = gs(56, 60, 500, -1.5f, tnum = true), color = if (flaws > 0) AntTheme.net.poor else cs.onSurface)
+                    Text(P(R.plurals.p_da_known_flaws, flaws), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
+                }
+                Text(
+                    listOf(P(R.plurals.p_n_devices, c.reports.size, c.reports.size), P(R.plurals.p_da_open_ports, ports, ports), c.subnet).joinToString(" · "),
+                    style = rf(14, 20),
+                )
+                if (c.running) {
+                    val (done, all, text) = when (c.phase) {
+                        DeviceAuditController.Phase.Discover -> Triple(c.scanned, c.total, S(R.string.da_phase_discover))
+                        DeviceAuditController.Phase.Probe -> c.reports.count { it.done }.let { Triple(it, c.reports.size, S(R.string.da_phase_probe)) }
+                        else -> Triple(c.cvesDone, c.cvesTotal, S(R.string.da_phase_cves))
+                    }
+                    ProgressBar(done / all.toFloat().coerceAtLeast(1f), Modifier.padding(top = 14.dp), track = cs.surface)
+                    Text("$text · $done / $all", Modifier.padding(top = 8.dp), style = mono(12, 16))
+                }
+                Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (exploited > 0) HeroChip(P(R.plurals.p_da_exploited, exploited, exploited), cs.error)
+                    if (c.phase == DeviceAuditController.Phase.Done) HeroChip(if (risky == 0) S(R.string.no_risk) else P(R.plurals.p_da_risky_devices, risky, risky), if (risky == 0) AntTheme.net.good else cs.error)
+                }
+            }
+            val b = when {
+                c.running -> ToolButton(S(R.string.stop), Sym.Stop, BtnKind.Outline) { c.stop() }
+                c.phase == DeviceAuditController.Phase.Idle -> ToolButton(S(R.string.da_start), Sym.PlayArrow, BtnKind.Big, start)
+                else -> ToolButton(S(R.string.da_restart), Sym.Refresh, BtnKind.Outline, start)
+            }
+            ToolButtons(b, modifier = Modifier.padding(top = 16.dp))
+        }
+        if (c.nvdFailed) Note(S(R.string.da_nvd_failed))
+        if (c.reports.isNotEmpty()) {
+            val list = c.reports.sortedWith(compareBy<DeviceReport>({ !it.done }, { it.risk(c.vulns).ordinal }, { -it.cveCount(c.vulns) }, { it.device.order }))
+            SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+                list.forEachIndexed { i, r ->
+                    key(r.ip) {
+                        if (i > 0) Hairline()
+                        DeviceRow(r, c) { onDevice(r.ip) }
+                    }
+                }
+            }
+        } else if (c.phase == DeviceAuditController.Phase.Done) {
+            ToolEmpty(Sym.DevicesOther, S(R.string.no_other_device), S(R.string.only_this_device_answers_the_network), S(R.string.da_restart), start)
+        }
+        Note(S(R.string.da_note))
+    }
+}
+
+@Composable
+private fun DeviceRow(r: DeviceReport, c: DeviceAuditController, onClick: () -> Unit) {
+    val (icon, type, _) = r.device.kind
+    val risk = r.risk(c.vulns)
+    val n = r.cveCount(c.vulns)
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(enabled = r.done, onClick = onClick).padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        LeadingIcon(icon, AntTheme.accent.container, AntTheme.accent.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
+        Column(Modifier.weight(1f)) {
+            Text(r.name, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(listOfNotNull(r.ip, r.model ?: type).joinToString(" · "), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (r.done) {
+                Text(
+                    listOfNotNull(
+                        P(R.plurals.p_da_open_ports, r.openPorts.size, r.openPorts.size),
+                        if (n > 0) P(R.plurals.p_da_flaws_short, n, n) else null,
+                    ).joinToString(" · "),
+                    style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
+                )
+            }
+        }
+        if (!r.done) {
+            Text(S(R.string.da_checking), style = rf(12, 16, 600), color = AntTheme.net.fair)
+        } else {
+            val col = levelColor(risk)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(col))
+                Text(risk.label, style = rf(13, 18, 600), color = col)
+            }
+        }
+    }
+}
+
+@Composable
+fun DeviceAuditDetail(c: DeviceAuditController, ip: String?) {
+    val r = c.report(ip)
+    PageColumn {
+        if (r == null) {
+            ToolEmpty(Sym.DevicesOther, S(R.string.da_title), S(R.string.da_detail_gone), null)
+            return@PageColumn
+        }
+        val (icon, type, _) = r.device.kind
+        HeroCard {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                LeadingIcon(icon, cs.surface, AntTheme.accent.accent, 48.dp, RoundedCornerShape(14.dp), 26.dp)
+                Column(Modifier.weight(1f)) {
+                    Text(r.name, style = gs(24, 30, 500), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(r.ip, style = rf(14, 20, tnum = true))
+                }
+            }
+            val risk = r.risk(c.vulns)
+            Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                HeroChip(risk.label, levelColor(risk))
+                val n = r.cveCount(c.vulns)
+                if (n > 0) HeroChip(P(R.plurals.p_da_flaws_short, n, n), AntTheme.net.poor)
+            }
+        }
+        SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
+            Text(S(R.string.identity), Modifier.padding(bottom = 4.dp), style = rf(14, 20, 600), color = AntTheme.accent.accent)
+            listOfNotNull(
+                S(R.string.type) to type,
+                r.maker?.let { S(R.string.manufacturer) to it },
+                r.model?.let { S(R.string.model) to it },
+                r.system?.let { S(R.string.system) to it },
+                (r.device.mdnsName ?: r.device.hostname)?.let { S(R.string.da_hostname) to it },
+                "IP" to r.ip,
+            ).forEach { (k, v) -> InfoRow(k, v) }
+        }
+        val findings = r.findings
+        if (findings.isNotEmpty()) CheckList(S(R.string.da_findings), findings)
+        if (r.openPorts.isNotEmpty()) {
+            SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)) {
+                Text(S(R.string.open_ports), Modifier.padding(bottom = 4.dp), style = rf(14, 20, 600), color = AntTheme.accent.accent)
+                r.openPorts.forEachIndexed { i, s ->
+                    if (i > 0) Hairline()
+                    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("${s.port}", Modifier.padding(top = 1.dp), style = mono(13, 18, 600), color = AntTheme.accent.accent)
+                        Column(Modifier.weight(1f)) {
+                            Text(s.products.joinToString(", ") { it.display }.ifEmpty { s.service }, style = rf(14, 20, 600))
+                            s.banner?.let { Text(it, style = mono(11, 15), color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                        }
+                    }
+                }
+            }
+        }
+        r.products.filter { it.version != null && it.cpes.isNotEmpty() }.forEach { p ->
+            key(p.key) { ProductCard(c.vulns[p.key], p, c.running) }
+        }
+        if (r.products.none { it.cpes.isNotEmpty() && it.version != null } && r.services.isNotEmpty()) Note(S(R.string.da_no_version))
+        Note(S(R.string.da_note))
+    }
+}
+
+@Composable
+private fun ProductCard(v: ProductVulns?, p: com.allnetworktools.data.net.Product, running: Boolean) {
+    val actions = LocalActions.current
+    var all by remember { mutableStateOf(false) }
+    SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(p.display, Modifier.weight(1f), style = rf(15, 20, 600), color = AntTheme.accent.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (v != null && v.cves.isNotEmpty()) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(severityColor(v.worst)))
+                Text(severityLabel(v.worst), style = rf(13, 18, 600), color = severityColor(v.worst))
+            }
+        }
+        when {
+            v == null -> Text(if (running) S(R.string.da_cve_pending) else S(R.string.da_cve_failed), Modifier.padding(vertical = 8.dp), style = rf(13, 18), color = cs.onSurfaceVariant)
+            v.failed -> Text(S(R.string.da_cve_failed), Modifier.padding(vertical = 8.dp), style = rf(13, 18), color = cs.onSurfaceVariant)
+            v.cves.isEmpty() -> Text(S(R.string.da_no_cve), Modifier.padding(vertical = 8.dp), style = rf(13, 18), color = AntTheme.net.good)
+            else -> {
+                val bySev = Severity.entries.filter { s -> v.cves.any { it.severity == s } && s != Severity.Unknown }
+                    .joinToString(" · ") { s -> "${v.cves.count { it.severity == s }} ${severityLabel(s).lowercase()}" }
+                Text(
+                    listOfNotNull(P(R.plurals.p_da_flaws_short, v.cves.size, v.cves.size), bySev.ifEmpty { null }, if (v.exploited > 0) P(R.plurals.p_da_exploited, v.exploited, v.exploited) else null).joinToString(" · "),
+                    Modifier.padding(top = 2.dp), style = rf(13, 18), color = cs.onSurfaceVariant,
+                )
+                val fixed = v.fixedIn
+                val after = fixed?.startsWith("> ") == true
+                val ver = fixed?.removePrefix("> ")
+                val fix = when {
+                    p.embedded -> S(R.string.da_fix_firmware, p.label) + (ver?.let { " " + S(if (after) R.string.da_fixed_after else R.string.da_fixed_from, it) } ?: "")
+                    ver != null -> S(if (after) R.string.da_fix_update_after else R.string.da_fix_update, p.label, ver)
+                    else -> S(R.string.da_fix_latest, p.label)
+                }
+                Row(Modifier.padding(top = 8.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    com.allnetworktools.ui.components.Symbol(Sym.Handyman, size = 16.dp, tint = AntTheme.accent.accent)
+                    Text(fix, style = rf(13, 18, 500), color = AntTheme.accent.accent)
+                }
+                val shown = if (all) v.cves else v.cves.take(8)
+                shown.forEach { cve ->
+                    key(cve.id) {
+                        Hairline()
+                        CveRow(cve) { actions.openUrl(cve.url) }
+                    }
+                }
+                if (v.cves.size > 8 && !all) {
+                    Hairline()
+                    Text(
+                        S(R.string.da_show_all, v.cves.size),
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { all = true }.padding(vertical = 12.dp),
+                        style = rf(14, 20, 600), color = AntTheme.accent.accent,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CveRow(cve: Cve, onOpen: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val col = severityColor(cve.severity)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { open = !open }.padding(vertical = 10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(cve.id, style = mono(13, 18, 600))
+            Box(Modifier.clip(RoundedCornerShape(6.dp)).background(col.copy(alpha = 0.16f)).padding(horizontal = 6.dp, vertical = 1.dp)) {
+                Text(listOfNotNull(cve.score?.let { "%.1f".format(java.util.Locale.ROOT, it) }, severityLabel(cve.severity)).joinToString(" "), style = rf(11, 16, 600, tnum = true), color = col)
+            }
+            if (cve.kev) {
+                Box(Modifier.clip(RoundedCornerShape(6.dp)).background(cs.error.copy(alpha = 0.16f)).padding(horizontal = 6.dp, vertical = 1.dp)) {
+                    Text(S(R.string.da_kev), style = rf(11, 16, 600), color = cs.error)
+                }
+            }
+        }
+        Text(cve.summary, Modifier.padding(top = 4.dp), style = rf(13, 18), color = cs.onSurfaceVariant, maxLines = if (open) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis)
+        if (open) {
+            cve.fixedIn?.let { f -> Text(if (f.startsWith("> ")) S(R.string.da_cve_fixed_after, f.removePrefix("> ")) else S(R.string.da_cve_fixed, f), Modifier.padding(top = 4.dp), style = rf(12, 16, 600), color = AntTheme.net.good) }
+            Text(
+                S(R.string.da_open_nvd),
+                Modifier.padding(top = 6.dp).clip(RoundedCornerShape(6.dp)).clickable(onClick = onOpen).padding(vertical = 4.dp),
+                style = rf(13, 18, 600), color = AntTheme.accent.accent,
+            )
+        }
+    }
+}

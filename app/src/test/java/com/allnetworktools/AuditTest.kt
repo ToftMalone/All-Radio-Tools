@@ -1,0 +1,229 @@
+package com.allnetworktools
+
+import com.allnetworktools.data.AuditGroup
+import com.allnetworktools.data.CheckLevel
+import com.allnetworktools.data.DefaultSsid
+import com.allnetworktools.data.DnsVerdict
+import com.allnetworktools.data.LinkSnapshot
+import com.allnetworktools.data.TlsVerdict
+import com.allnetworktools.data.WifiAp
+import com.allnetworktools.data.WifiAudit
+import com.allnetworktools.data.WifiAuditInput
+import com.allnetworktools.data.WifiConnection
+import com.allnetworktools.data.net.Cpe
+import com.allnetworktools.data.net.DeviceReport
+import com.allnetworktools.data.net.Fingerprint
+import com.allnetworktools.data.net.LanDevice
+import com.allnetworktools.data.net.Nvd
+import com.allnetworktools.data.net.ProductVulns
+import com.allnetworktools.data.net.ServiceProbes
+import com.allnetworktools.data.net.ServiceResult
+import com.allnetworktools.data.net.Severity
+import com.allnetworktools.data.net.Ssdp
+import com.allnetworktools.R
+import com.allnetworktools.util.S
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], qualifiers = "fr")
+class AuditTest {
+    // ---- Wi-Fi network audit ------------------------------------------------------------------------
+
+    private val conn = WifiConnection("Maison", "a4:3e:51:00:00:01", -50, 5180, null, null, 6, "WPA3-Personnel (SAE)", "192.168.1.2", 24, "192.168.1.254", emptyList(), null, null)
+    private val link = LinkSnapshot(true, "192.168.1.254", emptyList(), listOf("192.168.1.254"), "192.168.1.254", true, "dns.google", true, false)
+    private fun ap(ssid: String, bssid: String, rssi: Int, sec: String, caps: String) = WifiAp(ssid, bssid, rssi, 5180, 80, sec, 6, 5210, caps)
+
+    private fun input(
+        scan: List<WifiAp>? = listOf(ap("Maison", "a4:3e:51:00:00:01", -50, "WPA3", "[RSN-SAE-CCMP][MFPR][ESS]")),
+        hop: String? = "192.168.1.254",
+        dns: DnsVerdict? = DnsVerdict(null, emptyList()),
+        tls: TlsVerdict? = TlsVerdict(null),
+        igd: Boolean? = false,
+        c: WifiConnection = conn,
+    ) = WifiAuditInput(c, scan, link, setOf(443), hop, dns, tls, igd)
+
+    private fun titles(g: List<AuditGroup>, k: AuditGroup.Kind) = g.first { it.kind == k }.checks.map { it.title }
+
+    @Test fun aCleanNetworkScoresFull() {
+        val g = WifiAudit.groups(input())
+        assertEquals(listOf(AuditGroup.Kind.Encryption, AuditGroup.Kind.Rogue, AuditGroup.Kind.Mitm, AuditGroup.Kind.Router), g.map { it.kind })
+        assertEquals(100, WifiAudit.score(g))
+        assertTrue(S(R.string.wa_rogue_ok_title) in titles(g, AuditGroup.Kind.Rogue))
+        assertTrue(S(R.string.wa_dns_ok_title) in titles(g, AuditGroup.Kind.Mitm))
+        assertTrue(S(R.string.wa_upnp_off_title) in titles(g, AuditGroup.Kind.Router))
+    }
+
+    @Test fun flagsTheAttacksAndSaysWhatToDo() {
+        val scan = listOf(
+            ap("Maison", "a4:3e:51:00:00:01", -60, "WPA3", "[RSN-SAE-CCMP][MFPR][ESS]"),
+            ap("Maison", "02:11:22:33:44:55", -40, "Ouvert", "[ESS]"),
+        )
+        val g = WifiAudit.groups(
+            input(
+                scan = scan, hop = "192.168.1.37", igd = true,
+                dns = DnsVerdict(null, listOf(Triple("dns.google", "8.8.8.8, 8.8.4.4", "192.168.1.37"))),
+                tls = TlsVerdict("www.google.com"),
+            ),
+        )
+        val all = g.flatMap { it.checks }
+        val bad = all.filter { it.level == CheckLevel.Bad }.map { it.title }
+        assertTrue(S(R.string.same_name_no_password) in bad)
+        assertTrue(S(R.string.a_device_is_in_the_middle) in bad)
+        assertTrue(S(R.string.wa_dns_fake_title) in bad)
+        assertTrue(S(R.string.wa_tls_bad_title) in bad)
+        assertTrue(all.first { it.title == S(R.string.wa_upnp_title) }.level == CheckLevel.Warn)
+        // Every risk says what to do about it.
+        all.filter { it.level == CheckLevel.Bad }.forEach { assertTrue(it.title, it.fix != null) }
+        assertTrue(WifiAudit.score(g) < 20)
+    }
+
+    @Test fun withoutAScanTheAccessPointsAreNotCompared() {
+        val g = WifiAudit.groups(input(scan = null))
+        assertEquals(listOf(S(R.string.wa_rogue_noscan_title)), titles(g, AuditGroup.Kind.Rogue))
+    }
+
+    @Test fun seesAHiddenNetworkAndWpa1() {
+        val g = WifiAudit.groups(input(scan = listOf(ap("", "a4:3e:51:00:00:01", -50, "WPA", "[WPA-PSK-TKIP][ESS]")), c = conn.copy(security = "WPA2-Personnel (PSK)")))
+        val t = titles(g, AuditGroup.Kind.Encryption)
+        assertTrue(S(R.string.wa_hidden_title) in t)
+        assertTrue(S(R.string.wa_wpa1_title) in t)
+        assertTrue(S(R.string.tkip_encryption) in t)
+    }
+
+    @Test fun recognisesFactoryNetworkNames() {
+        listOf("TP-Link_3A7F", "Livebox-1C2D", "NETGEAR42", "Freebox-7A2C", "FRITZ!Box 7590 XY", "SFR_A2B8", "Bbox-12AB34CD", "dlink-5G", "Vodafone-ABCD").forEach {
+            assertTrue(it, DefaultSsid.model(it) != null)
+        }
+        listOf("Maison", "Chez Paul", "Livebox de Marie", "TP-Link de la cuisine", "Freebox du salon").forEach {
+            assertNull(it, DefaultSsid.model(it))
+        }
+    }
+
+    // ---- software and versions ------------------------------------------------------------------------
+
+    @Test fun readsSshBanners() {
+        val o = Fingerprint.ssh("SSH-2.0-OpenSSH_8.2p1 Ubuntu-4ubuntu0.5")!!
+        assertEquals("OpenSSH 8.2p1", o.display)
+        assertEquals("cpe:2.3:a:openbsd:openssh:8.2:p1:*:*:*:*:*:*", o.cpes.single().name)
+        assertEquals("Ubuntu", Fingerprint.sshSystem("SSH-2.0-OpenSSH_8.2p1 Ubuntu-4ubuntu0.5"))
+        assertEquals("cpe:2.3:a:openbsd:openssh:9.6:*:*:*:*:*:*:*", Fingerprint.ssh("SSH-2.0-OpenSSH_9.6")!!.cpes.single().name)
+        val d = Fingerprint.ssh("SSH-2.0-dropbear_2019.78")!!
+        assertTrue(d.embedded)
+        assertEquals("dropbear_ssh_project", d.cpes.single().vendor)
+    }
+
+    @Test fun readsWebServerHeaders() {
+        val p = Fingerprint.web("Apache/2.4.41 (Ubuntu) OpenSSL/1.1.1f PHP/7.4.3")
+        assertEquals(listOf("Apache httpd 2.4.41", "OpenSSL 1.1.1f", "PHP 7.4.3"), p.map { it.display })
+        assertEquals(2, Fingerprint.web("nginx/1.18.0").single().cpes.size)
+        assertEquals("MiniUPnPd 2.1", Fingerprint.web("Linux/3.4 UPnP/1.0 MiniUPnPd/2.1").single().display)
+        assertEquals("libupnp 1.6.6", Fingerprint.web("Linux/2.6 UPnP/1.0 Portable SDK for UPnP devices/1.6.6").single().display)
+        assertEquals("Jetty 9.4.31", Fingerprint.web("Jetty(9.4.31.v20200723)").single().display)
+        assertEquals("RomPager 4.07", Fingerprint.web("Allegro-Software-RomPager/4.07").single().display)
+        assertEquals("Boa", Fingerprint.web("Boa").single().label)
+        assertTrue(Fingerprint.web("Microsoft-HTTPAPI/2.0").isEmpty())
+    }
+
+    @Test fun readsOtherGreetings() {
+        assertEquals("ProFTPD 1.3.5e", Fingerprint.ftp("220 ProFTPD 1.3.5e Server (Debian)")!!.display)
+        assertEquals("e", Fingerprint.ftp("220 ProFTPD 1.3.5e Server")!!.cpes.single().update)
+        assertEquals("vsftpd 3.0.3", Fingerprint.ftp("220 (vsFTPd 3.0.3)")!!.display)
+        assertEquals("MariaDB 10.5.12", Fingerprint.mysql("5.5.5-10.5.12-MariaDB-1:10.5.12+maria~focal")!!.display)
+        assertEquals("MySQL 5.7.33", Fingerprint.mysql("5.7.33-0ubuntu0.18.04.1")!!.display)
+        assertEquals("dnsmasq 2.80", Fingerprint.dns("dnsmasq-2.80")!!.display)
+        assertEquals("Exim 4.92", Fingerprint.smtp("220 mail.example.com ESMTP Exim 4.92 Mon, 1 Jan")!!.display)
+    }
+
+    @Test fun ordersVersionsLikeTheirMakers() {
+        assertTrue(Fingerprint.compareVersions("8.2p1", "8.9") < 0)
+        assertTrue(Fingerprint.compareVersions("9.3p2", "9.3") > 0)
+        assertTrue(Fingerprint.compareVersions("1.3.5", "1.3.5e") < 0)
+        assertTrue(Fingerprint.compareVersions("2.80", "2.83") < 0)
+        assertTrue(Fingerprint.compareVersions("10.6p2", "9.9") > 0)
+        assertEquals(0, Fingerprint.compareVersions("2.4.41", "2.4.41"))
+    }
+
+    // ---- the NVD's answers ------------------------------------------------------------------------------
+
+    private val nvdJson = """
+        {"resultsPerPage":3,"vulnerabilities":[
+         {"cve":{"id":"CVE-2023-38408","vulnStatus":"Modified","descriptions":[{"lang":"es","value":"x"},{"lang":"en","value":"ssh-agent before 9.3p2"}],
+          "metrics":{"cvssMetricV31":[{"cvssData":{"baseScore":9.8,"baseSeverity":"CRITICAL"}}]},
+          "configurations":[{"nodes":[{"cpeMatch":[
+            {"vulnerable":true,"criteria":"cpe:2.3:a:openbsd:openssh:*:*:*:*:*:*:*:*","versionEndExcluding":"9.3"},
+            {"vulnerable":true,"criteria":"cpe:2.3:a:openbsd:openssh:9.3:p1:*:*:*:*:*:*"}]}]}]}},
+         {"cve":{"id":"CVE-2026-123158","cisaExploitAdd":"2026-11-09","descriptions":[{"lang":"en","value":"musl race"}],
+          "metrics":{"cvssMetricV40":[{"cvssData":{"baseScore":8.1,"baseSeverity":"HIGH"}}],"cvssMetricV31":[{"cvssData":{"baseScore":7.0,"baseSeverity":"HIGH"}}]},
+          "configurations":[{"nodes":[{"cpeMatch":[{"vulnerable":true,"criteria":"cpe:2.3:a:openbsd:openssh:*:*:*:*:*:*:*:*","versionEndIncluding":"10.6p1"}]}]}]}},
+         {"cve":{"id":"CVE-2007-2768","descriptions":[{"lang":"en","value":"OPIE"}],"metrics":{"cvssMetricV2":[{"cvssData":{"baseScore":4.3},"baseSeverity":"MEDIUM"}]}}}
+        ]}
+    """.trimIndent()
+
+    @Test fun readsTheNvdAnswer() {
+        val list = Nvd.parse(nvdJson, Cpe("openbsd", "openssh", "8.2", "p1"))
+        assertEquals(3, list.size)
+        val (a, b, c) = list
+        assertEquals(Severity.Critical, a.severity); assertEquals(9.8, a.score!!, 0.01); assertFalse(a.kev)
+        assertEquals("ssh-agent before 9.3p2", a.summary)
+        assertEquals("9.3", a.fixedIn)
+        assertTrue(b.kev); assertEquals(8.1, b.score!!, 0.01)
+        assertEquals("> 10.6p1", b.fixedIn)
+        assertEquals(Severity.Medium, c.severity); assertNull(c.fixedIn)
+        val v = ProductVulns(Fingerprint.ssh("SSH-2.0-OpenSSH_8.2p1")!!, list)
+        assertEquals(Severity.Critical, v.worst)
+        assertEquals(1, v.exploited)
+        assertEquals("> 10.6p1", v.fixedIn)
+        assertEquals("https://nvd.nist.gov/vuln/detail/CVE-2023-38408", a.url)
+    }
+
+    // ---- protocol handshakes ------------------------------------------------------------------------------
+
+    @Test fun buildsAndReadsTheHandshakes() {
+        assertEquals(4 + 47, ServiceProbes.Smb1Negotiate.size)
+        val smb1 = ByteArray(4) + byteArrayOf(0xFF.toByte(), 0x53, 0x4D, 0x42, 0x72, 0, 0, 0, 0) + ByteArray(23) + byteArrayOf(17, 0, 0) + ByteArray(40)
+        assertTrue(ServiceProbes.acceptsSmb1(smb1))
+        val refused = ByteArray(4) + byteArrayOf(0xFF.toByte(), 0x53, 0x4D, 0x42, 0x72, 0, 0, 0, 0) + ByteArray(23) + byteArrayOf(1, 0xFF.toByte(), 0xFF.toByte()) + ByteArray(4)
+        assertFalse(ServiceProbes.acceptsSmb1(refused))
+        assertFalse(ServiceProbes.acceptsSmb1(ByteArray(4) + byteArrayOf(0xFE.toByte(), 0x53, 0x4D, 0x42) + ByteArray(60)))
+        assertEquals(23, ServiceProbes.MqttConnect.size)
+        assertEquals(43, ServiceProbes.SnmpGetSysDescr.size)
+
+        // A GetResponse carrying sysDescr.0 = "RouterOS RB750".
+        val text = "RouterOS RB750".toByteArray()
+        val oid = byteArrayOf(0x06, 0x08, 0x2B, 0x06, 0x01, 0x02, 0x01, 0x01, 0x01, 0x00)
+        val resp = byteArrayOf(0x30, 0x30, 0x02, 0x01, 0x00, 0x04, 0x06) + "public".toByteArray() + byteArrayOf(0xA2.toByte(), 0x20, 0x30, 0x1E, 0x30, 0x1C) + oid + byteArrayOf(0x04, text.size.toByte()) + text
+        assertEquals("RouterOS RB750", ServiceProbes.snmpSysDescr(resp))
+        assertNull(ServiceProbes.snmpSysDescr(byteArrayOf(0x30, 0x02, 0x00, 0x00)))
+
+        // version.bind: header with one answer, the question, then a TXT record pointing back at it.
+        val q = ServiceProbes.VersionBind.copyOf()
+        q[2] = 0x85.toByte(); q[3] = 0x80.toByte(); q[7] = 1
+        val txt = "dnsmasq-2.80".toByteArray()
+        val answer = q + byteArrayOf(0xC0.toByte(), 0x0C, 0x00, 0x10, 0x00, 0x03, 0, 0, 0, 0, 0x00, (txt.size + 1).toByte(), txt.size.toByte()) + txt
+        assertEquals("dnsmasq-2.80", ServiceProbes.txtAnswer(answer))
+    }
+
+    @Test fun readsUpnpAnswers() {
+        val r = Ssdp.parse("192.168.1.254", "HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=120\r\nST: urn:schemas-upnp-org:device:InternetGatewayDevice:1\r\nLOCATION: http://192.168.1.254:5000/rootDesc.xml\r\nSERVER: Linux/3.4 UPnP/1.0 MiniUPnPd/2.1\r\n\r\n")!!
+        assertEquals("http://192.168.1.254:5000/rootDesc.xml", r.location)
+        assertEquals("Linux/3.4 UPnP/1.0 MiniUPnPd/2.1", r.server)
+        assertNull(Ssdp.parse("192.168.1.254", "NOTIFY * HTTP/1.1\r\n\r\n"))
+    }
+
+    @Test fun ranksADeviceByItsWorstFinding() {
+        val ssh = Fingerprint.ssh("SSH-2.0-OpenSSH_8.2p1")!!
+        val r = DeviceReport(LanDevice("192.168.1.9"), listOf(ServiceResult(22, "ssh", products = listOf(ssh))), done = true)
+        assertEquals(CheckLevel.Good, r.risk(emptyMap()))
+        val medium = Nvd.parse(nvdJson, ssh.cpes.single()).filter { it.severity == Severity.Medium }
+        assertEquals(CheckLevel.Warn, r.risk(mapOf(ssh.key to ProductVulns(ssh, medium))))
+        assertEquals(CheckLevel.Bad, r.risk(mapOf(ssh.key to ProductVulns(ssh, Nvd.parse(nvdJson, ssh.cpes.single())))))
+        assertEquals(3, r.cveCount(mapOf(ssh.key to ProductVulns(ssh, Nvd.parse(nvdJson, ssh.cpes.single())))))
+    }
+}

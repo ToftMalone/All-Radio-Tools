@@ -19,7 +19,8 @@ import com.allnetworktools.util.S
 
 enum class CheckLevel(val label: String) { Bad(S(R.string.risk)), Warn(S(R.string.to_improve)), Info("Info"), Good("OK") }
 
-data class SecCheck(val level: CheckLevel, val title: String, val detail: String)
+/** One point of an audit: what was seen, and [fix], what to do about it when it is a risk. */
+data class SecCheck(val level: CheckLevel, val title: String, val detail: String, val fix: String? = null)
 
 /** Addresses and state of the active network, read from Android's link properties. */
 data class LinkSnapshot(
@@ -42,7 +43,11 @@ object NetworkAudit {
      * connected AP in the last scan ("[RSN-SAE+PSK-CCMP][MFPC][WPS][ESS]"), [openPorts] the admin
      * ports found open on the gateway.
      */
-    fun checks(conn: WifiConnection, caps: String?, link: LinkSnapshot?, openPorts: Set<Int>?): List<SecCheck> = buildList {
+    fun checks(conn: WifiConnection, caps: String?, link: LinkSnapshot?, openPorts: Set<Int>?): List<SecCheck> =
+        encryption(conn, caps) + listOfNotNull(link?.let(::dnsPrivacy)) + openPorts?.let(::router).orEmpty()
+
+    /** How the link is encrypted and protected, from Android's description of it and the access point's scan capabilities. */
+    fun encryption(conn: WifiConnection, caps: String?): List<SecCheck> = buildList {
         val sec = conn.security.orEmpty()
         val c = caps.orEmpty()
         add(
@@ -72,15 +77,17 @@ object NetworkAudit {
             caps != null -> add(SecCheck(CheckLevel.Warn, S(R.string.unprotected_management_frames), S(R.string.the_access_point_does_not_advertise)))
         }
         if (conn.standard in 1..4) {
-            add(SecCheck(CheckLevel.Info, S(R.string.old_hardware_wi_fi_4_or), S(R.string.old_access_points_often_no_longer)))
+            add(SecCheck(CheckLevel.Info, S(R.string.old_hardware_wi_fi_4_or), S(R.string.old_access_points_often_no_longer), S(R.string.wa_fix_old_hardware)))
         }
-        if (link != null) {
-            add(
-                if (link.privateDns) SecCheck(CheckLevel.Good, S(R.string.encrypted_dns), S(R.string.your_dns_queries_are_encrypted) + (link.privateDnsServer?.let { S(R.string.to, it) } ?: "") + S(R.string.the_network_cannot_see_the_names))
-                else SecCheck(CheckLevel.Warn, S(R.string.plain_text_dns), S(R.string.the_network_can_see_and_change)),
-            )
-        }
-        if (openPorts != null) {
+    }
+
+    fun dnsPrivacy(link: LinkSnapshot): SecCheck =
+        if (link.privateDns) SecCheck(CheckLevel.Good, S(R.string.encrypted_dns), S(R.string.your_dns_queries_are_encrypted) + (link.privateDnsServer?.let { S(R.string.to, it) } ?: "") + S(R.string.the_network_cannot_see_the_names))
+        else SecCheck(CheckLevel.Warn, S(R.string.plain_text_dns), S(R.string.the_network_can_see_and_change), S(R.string.wa_fix_private_dns))
+
+    /** The router's administration ports found open: Telnet (23), HTTP (80), HTTPS (443). */
+    fun router(openPorts: Set<Int>): List<SecCheck> = buildList {
+        run {
             if (23 in openPorts) add(SecCheck(CheckLevel.Bad, S(R.string.telnet_open_on_the_router), S(R.string.the_gateway_s_port_23_accepts)))
             if (80 in openPorts && 443 !in openPorts) add(SecCheck(CheckLevel.Warn, S(R.string.router_administration_over_http), S(R.string.the_router_s_interface_is_only)))
             else if (443 in openPorts) add(SecCheck(CheckLevel.Good, S(R.string.router_administration_over_https), S(R.string.the_router_s_interface_is_reachable)))
@@ -105,6 +112,15 @@ interface NetProbes {
     suspend fun firstHop(): String?
 
     suspend fun tcpOpen(host: String, port: Int): Boolean
+
+    /** Known names checked against their real addresses, and a name that cannot exist; null when the resolver could not be reached. */
+    suspend fun dnsVerdict(): DnsVerdict? = null
+
+    /** Whether well-known HTTPS sites show their genuine certificates; null when none could be reached. */
+    suspend fun tlsVerdict(): TlsVerdict? = null
+
+    /** Whether [gateway] answers a UPnP search for an Internet gateway device. */
+    suspend fun upnpIgd(gateway: String): Boolean? = null
 }
 
 class RealProbes : NetProbes {
@@ -126,6 +142,41 @@ class RealProbes : NetProbes {
 
     override suspend fun tcpOpen(host: String, port: Int): Boolean =
         runCatching { Net.tcp(InetAddress.getByName(host), port, 1200).state == Net.Tcp.Open }.getOrDefault(false)
+
+    override suspend fun dnsVerdict(): DnsVerdict? {
+        // example.com has no wildcard: any address for a random name under it was made up by the network.
+        val nx = systemResolve("art-${java.util.UUID.randomUUID().toString().take(12)}.example.com") ?: return null
+        val wrong = KnownAddresses.mapNotNull { (name, real) ->
+            val got = systemResolve(name).orEmpty()
+            if (got.isNotEmpty() && got.any { it !in real }) Triple(name, real.joinToString(", "), got.joinToString(", ")) else null
+        }
+        return DnsVerdict(nx.firstOrNull(), wrong)
+    }
+
+    override suspend fun tlsVerdict(): TlsVerdict? = withContext(Dispatchers.IO) {
+        var reached = false
+        for (host in listOf("www.google.com", "one.one.one.one", "www.wikipedia.org")) {
+            val r = runCatching {
+                val c = java.net.URL("https://$host/").openConnection() as javax.net.ssl.HttpsURLConnection
+                c.connectTimeout = 4000; c.readTimeout = 4000; c.requestMethod = "HEAD"; c.instanceFollowRedirects = false
+                try { c.responseCode } finally { c.disconnect() }
+            }
+            val e = r.exceptionOrNull()
+            when {
+                e == null -> reached = true
+                e is javax.net.ssl.SSLHandshakeException || e is javax.net.ssl.SSLPeerUnverifiedException -> return@withContext TlsVerdict(host)
+            }
+        }
+        if (reached) TlsVerdict(null) else null
+    }
+
+    override suspend fun upnpIgd(gateway: String): Boolean? =
+        com.allnetworktools.data.net.Ssdp.search(com.allnetworktools.data.net.Ssdp.Igd).any { it.ip == gateway }
+
+    companion object {
+        /** Names whose addresses never change: any other answer was rewritten on the way. */
+        val KnownAddresses = listOf("one.one.one.one" to setOf("1.1.1.1", "1.0.0.1"), "dns.google" to setOf("8.8.8.8", "8.8.4.4"))
+    }
 }
 
 // ---- 3. Man-in-the-middle watch ------------------------------------------------------------------

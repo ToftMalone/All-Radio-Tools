@@ -49,9 +49,8 @@ class ToolsHub(private val app: AntApplication, private val scope: CoroutineScop
     val skyMask = com.allnetworktools.ui.pages.gnss.SkyMaskController()
     private val probes by lazy { com.allnetworktools.data.RealProbes() }
     private val links by lazy { com.allnetworktools.data.LinkReader(app) }
-    val audit by lazy { com.allnetworktools.ui.pages.wifi.AuditController(probes, links, scope) }
-    val mitm by lazy { com.allnetworktools.ui.pages.wifi.MitmController(probes, links, scope) }
-    val evilTwin = com.allnetworktools.ui.pages.wifi.EvilTwinController()
+    val wifiAudit by lazy { com.allnetworktools.ui.pages.wifi.WifiAuditController(probes, links, scope) }
+    val deviceAudit by lazy { com.allnetworktools.ui.pages.wifi.DeviceAuditController(scope, lanScanner) }
     // Shared with the background guard, which keeps feeding it with the app closed.
     val bleSpam get() = com.allnetworktools.data.BleSpamGuard.watch
     val unknownTrackers get() = com.allnetworktools.data.TrackerGuard.controller(app)

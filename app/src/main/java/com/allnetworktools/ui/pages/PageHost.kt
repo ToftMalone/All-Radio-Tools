@@ -400,7 +400,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
             }
             Tool.CellSpeed, Tool.CellPing, Tool.CellTrace, Tool.CellDns, Tool.CellWhois, Tool.CellCensor -> MobileInternetRoute(vm, page)
             Tool.Lan, Tool.LanDevice, Tool.Ping, Tool.Trace, Tool.Ports, Tool.Dns, Tool.Speed,
-            Tool.Whois, Tool.EvilTwin, Tool.Audit, Tool.Mitm, Tool.Coverage, Tool.Censor -> WifiToolRoute(vm, page)
+            Tool.Whois, Tool.WifiAudit, Tool.DeviceAudit, Tool.DeviceAuditDetail, Tool.Coverage, Tool.Censor -> WifiToolRoute(vm, page)
             else -> ComingSoon(page.tool)
         }
         else -> Unit
@@ -458,12 +458,9 @@ private fun WifiToolRoute(vm: MainViewModel, page: Page.ToolPage) {
         Tool.Dns -> DnsTool(tools.dns, conn?.dns?.firstOrNull { '.' in it })
         Tool.Whois -> com.allnetworktools.ui.pages.wifi.WhoisTool(tools.whois)
         Tool.Censor -> com.allnetworktools.ui.pages.wifi.CensorTool(tools.censor, conn?.ssid?.takeIf { it.isNotBlank() } ?: "Wi-Fi", Sym.Wifi)
-        Tool.Audit -> com.allnetworktools.ui.pages.wifi.AuditTool(tools.audit, conn, vm.wifiScan.collectAsStateWithLifecycle().value)
-        Tool.Mitm -> com.allnetworktools.ui.pages.wifi.MitmTool(tools.mitm, conn)
-        Tool.EvilTwin -> com.allnetworktools.ui.pages.wifi.EvilTwinTool(
-            tools.evilTwin, conn, vm.wifiScan, vm::startWifiScan, perms.location && locationOn,
-            onFixLocation = { if (!perms.location) actions.request(PermGroup.Location) else actions.openLocationSettings() },
-        )
+        Tool.WifiAudit -> com.allnetworktools.ui.pages.wifi.WifiAuditTool(tools.wifiAudit, conn, vm.wifiScan, vm::startWifiScan)
+        Tool.DeviceAudit -> com.allnetworktools.ui.pages.wifi.DeviceAuditTool(tools.deviceAudit, conn) { ip -> open(Tool.DeviceAuditDetail, ip) }
+        Tool.DeviceAuditDetail -> com.allnetworktools.ui.pages.wifi.DeviceAuditDetail(tools.deviceAudit, page.arg)
         Tool.Speed -> {
             val cell = if (conn == null) vm.cell.collectAsStateWithLifecycle().value.state else null
             val (label, icon) = when {

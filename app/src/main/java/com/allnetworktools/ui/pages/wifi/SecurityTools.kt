@@ -16,6 +16,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -23,14 +26,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.allnetworktools.data.AuditGroup
 import com.allnetworktools.data.CheckLevel
+import com.allnetworktools.data.EvilTwin
+import com.allnetworktools.data.WifiAudit
+import com.allnetworktools.data.WifiAuditInput
 import com.allnetworktools.data.GatewaySnapshot
 import com.allnetworktools.data.LinkReader
 import com.allnetworktools.data.LinkSnapshot
 import com.allnetworktools.data.MitmEvent
 import com.allnetworktools.data.MitmWatch
 import com.allnetworktools.data.NetProbes
-import com.allnetworktools.data.NetworkAudit
 import com.allnetworktools.data.SecCheck
 import com.allnetworktools.data.WifiAp
 import com.allnetworktools.data.WifiConnection
@@ -52,11 +58,16 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import com.allnetworktools.R
+import com.allnetworktools.util.P
 import com.allnetworktools.util.S
 
 @Composable
@@ -89,6 +100,12 @@ internal fun CheckList(title: String, checks: List<SecCheck>) {
                 Column(Modifier.weight(1f)) {
                     Text(c.title, style = rf(15, 20, 600))
                     Text(c.detail, Modifier.padding(top = 2.dp), style = rf(13, 18), color = cs.onSurfaceVariant)
+                    c.fix?.let { fix ->
+                        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Symbol(Sym.Handyman, size = 16.dp, tint = AntTheme.accent.accent)
+                            Text(fix, style = rf(13, 18, 500), color = AntTheme.accent.accent)
+                        }
+                    }
                 }
             }
         }
@@ -96,7 +113,7 @@ internal fun CheckList(title: String, checks: List<SecCheck>) {
 }
 
 @Composable
-private fun Note(text: String) {
+internal fun Note(text: String) {
     SectionCard {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
@@ -105,188 +122,159 @@ private fun Note(text: String) {
     }
 }
 
-private fun summary(checks: List<SecCheck>): Pair<Int, Int> = checks.count { it.level == CheckLevel.Bad } to checks.count { it.level == CheckLevel.Warn }
+internal fun summary(checks: List<SecCheck>): Pair<Int, Int> = checks.count { it.level == CheckLevel.Bad } to checks.count { it.level == CheckLevel.Warn }
 
-// ---- 1. Network audit -----------------------------------------------------------------------------
+// ---- Wi-Fi network audit --------------------------------------------------------------------------
 
-class AuditController(private val probes: NetProbes, private val links: LinkReader?, private val scope: CoroutineScope) {
-    var checks by mutableStateOf<List<SecCheck>?>(null)
+class WifiAuditController(private val probes: NetProbes, private val links: LinkReader?, private val scope: CoroutineScope) {
+    var groups by mutableStateOf<List<AuditGroup>?>(null)
         private set
     var running by mutableStateOf(false)
         private set
     var auditedSsid by mutableStateOf<String?>(null)
         private set
+    /** Changes seen while the page stays open: gateway, DHCP, DNS, first router, access point. */
+    val events = mutableStateListOf<MitmEvent>()
+    /** When each access point and each network name was first seen this session, for those that appear later. */
+    val firstSeen = mutableStateMapOf<String, Long>()
+    val ssidFirstSeen = mutableStateMapOf<String, Long>()
+    private var last: GatewaySnapshot? = null
+    private var watchJob: Job? = null
+    private var frozen = false
+
+    fun feed(scan: List<WifiAp>, now: Long = System.currentTimeMillis()) {
+        scan.forEach { ap ->
+            if (ap.bssid !in firstSeen) firstSeen[ap.bssid] = now
+            if (ap.ssid.isNotBlank() && ap.ssid !in ssidFirstSeen) ssidFirstSeen[ap.ssid] = now
+        }
+    }
 
     fun run(conn: WifiConnection, scan: List<WifiAp>?) {
-        if (running) return
+        if (running || frozen) return
         running = true
         scope.launch {
             val link = links?.read()
-            val ports = conn.gateway?.let { gw -> listOf(23, 80, 443).filter { probes.tcpOpen(gw, it) }.toSet() }
-            val caps = scan?.firstOrNull { it.bssid.equals(conn.bssid, true) }?.caps
-            checks = NetworkAudit.checks(conn, caps, link, ports)
+            val gw = conn.gateway ?: link?.gateway
+            coroutineScope {
+                val ports = async { gw?.let { g -> listOf(23, 80, 443).filter { probes.tcpOpen(g, it) }.toSet() } }
+                val hop = async { probes.firstHop() }
+                val dns = async { probes.dnsVerdict() }
+                val tls = async { probes.tlsVerdict() }
+                val igd = async { gw?.let { probes.upnpIgd(it) } }
+                val now = System.currentTimeMillis()
+                groups = WifiAudit.groups(
+                    WifiAuditInput(conn, scan, link, ports.await(), hop.await(), dns.await(), tls.await(), igd.await(), firstSeen.toMap(), ssidFirstSeen.toMap(), now),
+                )
+            }
             auditedSsid = conn.ssid
             running = false
         }
     }
 
-    internal fun setForTest(c: List<SecCheck>, ssid: String) {
-        checks = c
-        auditedSsid = ssid
-    }
-}
-
-@Composable
-fun AuditTool(c: AuditController, conn: WifiConnection?, scan: List<WifiAp>?) {
-    LaunchedEffect(conn?.bssid) { if (conn != null && c.checks == null) c.run(conn, scan) }
-    if (conn != null) TopBarAction(Sym.Refresh) { c.run(conn, scan) }
-    PageColumn {
-        if (conn == null) {
-            ToolEmpty(Sym.WifiOff, S(R.string.no_wi_fi), S(R.string.connect_to_a_wi_fi_network_3), null)
-            return@PageColumn
-        }
-        val checks = c.checks
-        HeroCard {
-            if (checks == null) {
-                Text(S(R.string.audit_of, conn.ssid ?: S(R.string.your_network_3)), style = gs(24, 30, 500))
-                Text(S(R.string.analysing_the_encryption_the_access_point), Modifier.padding(top = 4.dp), style = rf(14, 20))
-                IndeterminateBar(Modifier.padding(top = 16.dp))
-            } else {
-                val score = NetworkAudit.score(checks)
-                val (bad, warn) = summary(checks)
-                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    com.allnetworktools.ui.components.RollingText("$score", style = gs(64, 68, 500, tnum = true))
-                    Column(Modifier.padding(bottom = 10.dp)) {
-                        Text("/ 100", style = rf(18, 24, 600, tnum = true))
-                        Text(c.auditedSsid ?: "", style = rf(14, 20))
-                    }
-                }
-                Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    HeroChip(if (bad == 0) S(R.string.no_risk) else "$bad ${if (bad > 1) "risques" else "risque"}", if (bad == 0) AntTheme.net.good else cs.error)
-                    if (warn > 0) HeroChip(S(R.string.to_improve_2, warn), AntTheme.net.fair)
-                    if (c.running) HeroChip(S(R.string.analysing_again), AntTheme.net.fair, blink = true)
-                }
-            }
-        }
-        if (checks != null) CheckList(S(R.string.points_checked), checks)
-        Note(
-            S(R.string.encryption_comes_from_android_wps_pmf) +
-                S(R.string.to_fix_them_open_your_router, conn.gateway ?: "192.168.1.1"),
-        )
-    }
-}
-
-// ---- 2. Man in the middle -----------------------------------------------------------------------
-
-class MitmController(private val probes: NetProbes, private val links: LinkReader?, private val scope: CoroutineScope) {
-    var current by mutableStateOf<GatewaySnapshot?>(null)
-        private set
-    val events = mutableStateListOf<MitmEvent>()
-    var rounds by mutableStateOf(0)
-        private set
-    var startedAt by mutableStateOf(0L)
-        private set
-    private var job: Job? = null
-
-    private var frozen = false
-
-    fun start(bssid: () -> String?) {
-        if (frozen || job?.isActive == true) return
-        if (startedAt == 0L) startedAt = System.currentTimeMillis()
-        job = scope.launch {
+    /** Keeps an eye on the path every 15 s while the page is open. */
+    fun watch(bssid: () -> String?) {
+        if (frozen || watchJob?.isActive == true) return
+        watchJob = scope.launch {
             while (isActive) {
                 val l: LinkSnapshot? = links?.read()
                 val s = GatewaySnapshot(System.currentTimeMillis(), l?.gateway, l?.dhcpServer, l?.dns.orEmpty(), l?.ipv6Routers.orEmpty(), probes.firstHop(), bssid())
-                current?.let { prev -> events.addAll(0, MitmWatch.changes(prev, s)) }
-                current = s
-                rounds++
+                last?.let { prev ->
+                    events.addAll(0, MitmWatch.changes(prev, s))
+                    val a = prev.bssid; val b = s.bssid
+                    if (a != null && b != null && !a.equals(b, true) && EvilTwin.makerKey(a) != EvilTwin.makerKey(b)) {
+                        events.add(0, MitmEvent(s.timeMs, CheckLevel.Warn, S(R.string.wa_roam_other_maker, b, a)))
+                    }
+                }
+                last = s
                 delay(15_000)
             }
         }
     }
 
-    fun stop() {
-        job?.cancel()
-        job = null
+    fun stopWatch() {
+        watchJob?.cancel()
+        watchJob = null
     }
 
-    fun reset() {
-        events.clear()
-        rounds = 0
-        startedAt = System.currentTimeMillis()
-    }
-
-    internal fun setForTest(s: GatewaySnapshot, e: List<MitmEvent>, r: Int, start: Long) {
+    internal fun setForTest(g: List<AuditGroup>, ssid: String, e: List<MitmEvent> = emptyList()) {
         frozen = true
-        current = s
+        groups = g
+        auditedSsid = ssid
         events.clear(); events.addAll(e)
-        rounds = r
-        startedAt = start
     }
+}
+
+private fun groupTitle(k: AuditGroup.Kind) = when (k) {
+    AuditGroup.Kind.Encryption -> S(R.string.wa_group_encryption)
+    AuditGroup.Kind.Rogue -> S(R.string.fake_access_points)
+    AuditGroup.Kind.Mitm -> S(R.string.man_in_the_middle)
+    AuditGroup.Kind.Router -> S(R.string.wa_group_router)
 }
 
 private val hms = DateTimeFormatter.ofPattern("HH:mm:ss")
 
 @Composable
-fun MitmTool(c: MitmController, conn: WifiConnection?) {
+fun WifiAuditTool(c: WifiAuditController, conn: WifiConnection?, results: StateFlow<List<WifiAp>?>, startScan: () -> Boolean) {
+    val scan by results.collectAsStateWithLifecycle()
     val bssid by androidx.compose.runtime.rememberUpdatedState(conn?.bssid)
+    LaunchedEffect(Unit) { startScan() }
+    LaunchedEffect(scan) { scan?.let { c.feed(it) } }
     DisposableEffect(Unit) {
-        c.start { bssid }
-        onDispose { c.stop() }
+        c.watch { bssid }
+        onDispose { c.stopWatch() }
     }
-    TopBarAction(Sym.RestartAlt) { c.reset() }
+    val latestScan by androidx.compose.runtime.rememberUpdatedState(scan)
+    LaunchedEffect(conn?.bssid) {
+        if (conn != null && (c.groups == null || c.auditedSsid != conn.ssid)) {
+            // Give the first scan a moment: the access points broadcasting the same name come from it.
+            withTimeoutOrNull(5000) { while (latestScan == null) delay(200) }
+            c.run(conn, latestScan)
+        }
+    }
+    if (conn != null && !c.running) TopBarAction(Sym.Refresh) { startScan(); c.run(conn, scan) }
     PageColumn {
-        val s = c.current
-        val checks = s?.let(MitmWatch::checks).orEmpty()
-        val bad = checks.count { it.level == CheckLevel.Bad } + c.events.count { it.level == CheckLevel.Bad }
+        if (conn == null) {
+            ToolEmpty(Sym.WifiOff, S(R.string.no_wi_fi), S(R.string.connect_to_a_wi_fi_network_3), null)
+            return@PageColumn
+        }
+        val groups = c.groups
+        val all = groups.orEmpty().flatMap { it.checks }
         HeroCard {
-            Text(
-                when {
-                    s == null -> S(R.string.analysing_the_network_path)
-                    bad > 0 -> S(R.string.interception_possible)
-                    else -> S(R.string.no_intermediary_detected)
-                },
-                style = gs(28, 34, 500),
-            )
-            Text(
-                (conn?.ssid?.let { S(R.string.network_2, it) } ?: "") + S(R.string.check_every_15_s, c.rounds, if (c.rounds > 1) S(R.string.checks) else S(R.string.check)),
-                Modifier.padding(top = 4.dp), style = rf(14, 20),
-            )
-            Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HeroChip(S(R.string.monitoring), AntTheme.net.good, blink = true)
-                if (c.events.isNotEmpty()) HeroChip("${c.events.size} ${if (c.events.size > 1) "changements" else "changement"}", AntTheme.net.fair)
-            }
-            if (s == null) IndeterminateBar(Modifier.padding(top = 16.dp))
-        }
-        if (s != null) {
-            CheckList(S(R.string.current_state), checks)
-            SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
-                Text(S(R.string.observed_path), Modifier.padding(bottom = 4.dp), style = rf(14, 20, 600), color = AntTheme.accent.accent)
-                listOf(
-                    S(R.string.gateway) to (s.gateway ?: "—"),
-                    S(R.string.first_router) to (s.firstHop ?: S(R.string.no_answer_2)),
-                    S(R.string.dhcp_server) to (s.dhcpServer ?: "—"),
-                    "DNS" to s.dns.joinToString().ifEmpty { "—" },
-                    S(R.string.ipv6_routers) to s.ipv6Routers.joinToString().ifEmpty { S(R.string.none) },
-                ).forEach { (k, v) -> com.allnetworktools.ui.components.InfoRow(k, v) }
-            }
-        }
-        SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
-            Text(S(R.string.changes_during_monitoring), Modifier.padding(bottom = 4.dp), style = rf(14, 20, 600), color = AntTheme.accent.accent)
-            if (c.events.isEmpty()) Text(S(R.string.no_change_since_monitoring_began), Modifier.padding(vertical = 10.dp), style = rf(13, 18), color = cs.onSurfaceVariant)
-            c.events.take(30).forEach { e ->
-                Hairline()
-                Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Box(Modifier.size(10.dp).clip(CircleShape).background(levelColor(e.level)))
-                    Text(e.text, Modifier.weight(1f), style = rf(13, 18))
-                    Text(Instant.ofEpochMilli(e.timeMs).atZone(ZoneId.systemDefault()).format(hms), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
+            if (groups == null) {
+                Text(S(R.string.audit_of, conn.ssid ?: S(R.string.your_network_3)), style = gs(24, 30, 500))
+                Text(S(R.string.wa_running), Modifier.padding(top = 4.dp), style = rf(14, 20))
+                IndeterminateBar(Modifier.padding(top = 16.dp))
+            } else {
+                val score = WifiAudit.score(groups)
+                val (bad, warn) = summary(all)
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    com.allnetworktools.ui.components.RollingText("$score", style = gs(64, 68, 500, tnum = true))
+                    Column(Modifier.padding(bottom = 10.dp)) {
+                        Text("/ 100", style = rf(18, 24, 600, tnum = true))
+                        Text(c.auditedSsid ?: "", style = rf(14, 20), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HeroChip(if (bad == 0) S(R.string.no_risk) else P(R.plurals.p_wa_risks, bad, bad), if (bad == 0) AntTheme.net.good else cs.error)
+                    if (warn > 0) HeroChip(S(R.string.to_improve_2, warn), AntTheme.net.fair)
+                    if (c.running) HeroChip(S(R.string.analysing_again), AntTheme.net.fair, blink = true)
                 }
             }
         }
-        Note(
-            S(R.string.an_attacker_spoofing_the_router_arp) +
-                S(R.string.the_tool_also_watches_the_dhcp) +
-                S(R.string.a_spoof_that_does_not_relay),
-        )
+        groups?.forEach { g -> androidx.compose.runtime.key(g.kind) { CheckList(groupTitle(g.kind), g.checks) } }
+        if (c.events.isNotEmpty()) {
+            SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
+                Text(S(R.string.changes_during_monitoring), Modifier.padding(bottom = 4.dp), style = rf(14, 20, 600), color = AntTheme.accent.accent)
+                c.events.take(30).forEach { e ->
+                    Hairline()
+                    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(Modifier.size(10.dp).clip(CircleShape).background(levelColor(e.level)))
+                        Text(e.text, Modifier.weight(1f), style = rf(13, 18))
+                        Text(Instant.ofEpochMilli(e.timeMs).atZone(ZoneId.systemDefault()).format(hms), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+        Note(S(R.string.wa_note, conn.gateway ?: "192.168.1.1"))
     }
 }
