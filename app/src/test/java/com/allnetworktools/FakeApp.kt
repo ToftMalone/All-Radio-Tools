@@ -259,6 +259,7 @@ private fun Context.fakeGnss() = object : GnssRepository(this@fakeGnss) {
     }
 
     override fun raw(): Flow<com.allnetworktools.data.RawEpoch> = flowOf(GnssFake.epoch(sats))
+    override fun navigationMessages(): Flow<com.allnetworktools.data.NavPage> = kotlinx.coroutines.flow.emptyFlow()
     override fun capabilities() = com.allnetworktools.data.GnssCaps(true, true, false, true, true, true, true, false, true)
 
     override fun positions(refreshMs: Long): Flow<com.allnetworktools.data.PositionSet> = flowOf(

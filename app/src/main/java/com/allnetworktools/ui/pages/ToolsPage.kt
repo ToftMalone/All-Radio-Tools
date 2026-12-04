@@ -150,17 +150,20 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
         ToolGroup(
             S(R.string.tools),
             listOf(
+                ToolEntry(Tool.Altitude, S(R.string.altitude), S(R.string.alt_entry)),
                 ToolEntry(Tool.PositionCompare, S(R.string.compare_positions), S(R.string.gnss_network_and_fused)),
                 ToolEntry(Tool.GnssClock, S(R.string.atomic_clock), S(R.string.satellite_utc_time_phone_offset)),
                 ToolEntry(Tool.CompassCheck, S(R.string.compass_and_gnss_course), S(R.string.check_the_compass_while_walking)),
                 ToolEntry(Tool.SkyMask, S(R.string.sky_mask), S(R.string.where_obstacles_hide_the_sky)),
-                ToolEntry(Tool.GnssRaw, S(R.string.raw_measurements), S(R.string.dual_frequency_l1_l5_rinex_export)),
             ),
         ),
         // Jamming and spoofing protect the position, like the security tools of the other radios.
         ToolGroup(
             S(R.string.security_2),
-            listOf(ToolEntry(Tool.GnssIntegrity, S(R.string.jamming_and_spoofing), S(R.string.detect_a_jammer_or_fake_signals))),
+            listOf(
+                ToolEntry(Tool.GalileoAuth, S(R.string.osnma_title), S(R.string.osnma_entry)),
+                ToolEntry(Tool.GnssIntegrity, S(R.string.jamming_and_spoofing), S(R.string.detect_a_jammer_or_fake_signals)),
+            ),
         ),
     )
     Network.Sdr -> listOf(

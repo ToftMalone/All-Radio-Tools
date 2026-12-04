@@ -336,6 +336,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun gnssCapabilities() = g.gnss.capabilities()
 
+    /** Navigation message pages, only while the Galileo authentication is open. */
+    val gnssNav: Flow<com.allnetworktools.data.NavPage> =
+        whenAvailable<com.allnetworktools.data.NavPage?>(Network.Gnss, null) { g.gnss.navigationMessages() }.filterNotNull()
+
     val wifiDirect get() = g.wifiDirect
 
     fun operatorPlmns() = g.cell.plmns()

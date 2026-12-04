@@ -782,7 +782,6 @@
     <string name="gnss_sky">"ท้องฟ้า GNSS"</string>
     <string name="compare_positions">"เปรียบเทียบตำแหน่ง"</string>
     <string name="jamming_and_spoofing">"การรบกวนและการปลอมแปลง"</string>
-    <string name="raw_measurements">"ค่าวัดดิบ"</string>
     <string name="compass_and_gnss_course">"เข็มทิศและทิศทาง GNSS"</string>
     <string name="atomic_clock">"นาฬิกาอะตอม"</string>
     <string name="sky_mask">"หน้ากากท้องฟ้า"</string>
@@ -935,7 +934,6 @@
     <string name="check_the_compass_while_walking">"ตรวจเข็มทิศขณะเดิน"</string>
     <string name="where_obstacles_hide_the_sky">"จุดที่สิ่งกีดขวางบังท้องฟ้า"</string>
     <string name="detect_a_jammer_or_fake_signals">"ตรวจจับเครื่องรบกวนหรือสัญญาณปลอม"</string>
-    <string name="dual_frequency_l1_l5_rinex_export">"ความถี่คู่ L1/L5 ส่งออก RINEX"</string>
     <string name="map_of_aircraft_on_1090_mhz">"แผนที่เครื่องบินบน 1090 MHz"</string>
     <string name="rs41_m10_and_m20_sondes_around">"ซอนด์ RS41, M10 และ M20 ราว 403 MHz"</string>
     <string name="map_of_ships_on_162_mhz">"แผนที่เรือบน 162 MHz"</string>
@@ -1213,26 +1211,6 @@
     <string name="jamming_a_transmitter_drowns_the_satellites">"การรบกวน: เครื่องส่งกลบสัญญาณดาวเทียม สัญญาณทั้งหมดลดลงพร้อมกันและอัตราขยายอินพุตลดลง "</string>
     <string name="spoofing_fake_signals_fake_another_position">"การปลอมแปลง: สัญญาณปลอมแสร้งเป็นตำแหน่งหรือเวลาอื่น จะถูกจับได้จากความแรงที่เท่ากันเกินไป "</string>
     <string name="an_impossible_jump_or_a_disagreement">"การกระโดดที่เป็นไปไม่ได้ หรือความไม่สอดคล้องกับตำแหน่งเครือข่าย เบาะแสสามข้อแรกเกี่ยวกับการรบกวน ที่เหลือเกี่ยวกับการปลอมแปลง"</string>
-    <string name="no_raw_measurements">"ไม่มีค่าวัดดิบ"</string>
-    <string name="waiting_for_measurements">"กำลังรอค่าวัด…"</string>
-    <string name="dual_frequency">"ความถี่คู่"</string>
-    <string name="single_frequency">"ความถี่เดียว"</string>
-    <string name="this_phone_does_not_give_raw">"โทรศัพท์นี้ไม่ให้ค่าวัดดิบแก่ Android หรือ GNSS ปิดอยู่"</string>
-    <string name="go_outside_the_chip_publishes_its">"ออกไปข้างนอก: ชิปจะเผยแพร่ค่าวัดทุกวินาที"</string>
-    <string name="chip_capabilities">"ความสามารถของชิป"</string>
-    <string name="navigation_messages">"ข้อความนำทาง"</string>
-    <string name="multi_band_tracking">"การติดตามหลายย่านความถี่"</string>
-    <string name="measurement_corrections">"การแก้ไขค่าวัด"</string>
-    <string name="antenna_info_phase_centre">"ข้อมูลเสาอากาศ (ศูนย์กลางเฟส)"</string>
-    <string name="satellite_position_pvt">"ตำแหน่งดาวเทียม (PVT)"</string>
-    <string name="carrier_phase_adr">"เฟสคลื่นพาหะ (ADR)"</string>
-    <string name="rinex_recording">"การบันทึก RINEX"</string>
-    <string name="epochs_in_memory_min_s">"%1$s epoch ในหน่วยความจำ (%2$s นาที %3$s วินาที)"</string>
-    <string name="pseudoranges_phase_doppler_and_c_n0">"ระยะเทียม เฟส ดอปเพลอร์ และ C/N0 ในรูปแบบ RINEX 3.04 สำหรับ RTKLIB, CSRS-PPP หรือ Emlid Studio อยู่นิ่งๆ กลางแจ้ง วางโทรศัพท์ราบ"</string>
-    <string name="record">"บันทึก"</string>
-    <string name="export_epochs">"ส่งออก (%1$s epoch)"</string>
-    <string name="signals_per_satellite">"สัญญาณต่อดาวเทียม"</string>
-    <string name="time_not_decoded">"ยังไม่ได้ถอดรหัสเวลา"</string>
     <string name="walk_straight_ahead">"เดินตรงไปข้างหน้า"</string>
     <string name="compass_reliable">"เข็มทิศเชื่อถือได้"</string>
     <string name="compass_fair">"เข็มทิศพอใช้"</string>
@@ -1306,14 +1284,12 @@
     <string name="cell_3">"เซลล์ %1$s"</string>
     <string name="computed_from_wi_fi_and_cell">"คำนวณจาก Wi-Fi และเสาสัญญาณ"</string>
     <string name="world_map">"แผนที่โลก"</string>
-    <string name="classic_sky">"ท้องฟ้าแบบคลาสสิก"</string>
     <string name="satellites_used_visible_constellations">"ดาวเทียมที่ใช้ / มองเห็น · %1$s กลุ่มดาวเทียม"</string>
     <string name="searching_for_satellites">"กำลังค้นหาดาวเทียม…"</string>
     <string name="go_outside_under_an_open_sky">"ออกไปข้างนอกใต้ท้องฟ้าโล่ง ดาวเทียมดวงแรกจะปรากฏในไม่กี่วินาที"</string>
     <string name="centre_zenith_edge_horizon_filled_satellites">"กลาง: จุดเหนือศีรษะ · ขอบ: ขอบฟ้า ดาวเทียมที่ทึบถูกใช้คำนวณตำแหน่ง"</string>
     <string name="unknown_position">"ไม่ทราบตำแหน่ง"</string>
     <string name="the_map_needs_your_position_to">"แผนที่ต้องใช้ตำแหน่งของคุณเพื่อวางดาวเทียม รอการระบุตำแหน่งครั้งแรก"</string>
-    <string name="point_below_each_satellite_computed_from">"จุดใต้ดาวเทียมแต่ละดวง คำนวณจากทิศทางและวงโคจร · แผนที่พื้นหลัง OpenStreetMap"</string>
     <string name="above">"เหนือ…"</string>
     <string name="elevation">"มุมเงย"</string>
     <string name="usb_access_to_the_hackrf_refused">"ถูกปฏิเสธการเข้าถึง USB ของวิทยุ"</string>
@@ -1819,8 +1795,6 @@
     <string name="yes">"ใช่"</string>
     <string name="no">"ไม่"</string>
     <string name="connectable">"เชื่อมต่อได้"</string>
-    <string name="l1_l5_received">"รับ L1 + L5"</string>
-    <string name="l1_only">"L1 เท่านั้น"</string>
     <string name="north">"ทิศเหนือ"</string>
     <string name="east">"ทิศตะวันออก"</string>
     <string name="south">"ทิศใต้"</string>
@@ -1980,9 +1954,6 @@
     </plurals>
     <plurals name="p_brief_connection">
         <item quantity="other">"เชื่อมต่อแบบอ่านอย่างเดียวสั้นๆ กับอุปกรณ์ใกล้เคียง %1$d เครื่องเพื่ออ่านชื่อ รุ่น และผู้ผลิต"</item>
-    </plurals>
-    <plurals name="p_epochs">
-        <item quantity="other">"%1$d อีพ็อก"</item>
     </plurals>
     <string name="fake_cell_detector">"ตัวตรวจจับเสาสัญญาณปลอม"</string>
     <string name="fake_cell_watch_running">"กำลังเฝ้าระวังเสาสัญญาณ"</string>
@@ -3952,4 +3923,106 @@
     <string name="ca_ip_shared_detail">"%1$s ใช้ร่วมกับผู้ใช้รายอื่น (NAT ของผู้ให้บริการ): อินเทอร์เน็ตเข้าถึงโทรศัพท์ของคุณโดยตรงไม่ได้"</string>
     <string name="ca_ip_public_detail">"%1$s เป็นของโทรศัพท์คุณเอง: ขึ้นกับผู้ให้บริการ อาจเข้าถึงได้โดยตรงจากอินเทอร์เน็ต"</string>
     <string name="cell_watch_how_it_works">"สถานีฐานปลอม (IMSI catcher) แอบอ้างเป็นเสาของผู้ให้บริการเพื่อระบุโทรศัพท์รอบข้าง และบางครั้งเพื่อดักฟัง มักบังคับให้โทรศัพท์ลดลงไปใช้ 2G ซึ่งเข้ารหัสอ่อน เครื่องมือนี้เฝ้าดูเซลล์ที่โทรศัพท์ใช้และบันทึกสัญญาณที่มองเห็นได้: การบังคับ 2G รหัสเครือข่ายทดสอบ เซลล์ที่รหัสพื้นที่เปลี่ยน เซลล์ที่ไม่มีเซลล์ใกล้เคียง เซลล์ใหม่ที่แรงผิดปกติ หรือไม่มีเสาของผู้ให้บริการใกล้เคียงตามข้อมูล ANFR Android ไม่บอกว่าการโทรเข้ารหัสหรือไม่ จึงเป็นเพียงข้อบ่งชี้ 2G ในชนบทหรือเสาใหม่ก็อาจทำให้เกิดได้ เครื่องมือนี้ยังเตือนเมื่อเครือข่ายปฏิเสธซิมหรือตัดสายทั้งที่เครือข่ายยังอยู่ (SIM swap) เมื่อซิมเปลี่ยน เมื่อสัญญาณรบกวนวิทยุพุ่งขึ้นแบบเครื่องรบกวน และแสดงเฟมโตเซลล์ (กล่องทวนสัญญาณ)"</string>
+    <string name="globe_note">"โลกเมื่อมองจากอวกาศเหนือตัวคุณ แต่ละจุดคือตำแหน่งที่ดาวเทียมกำลังบินผ่าน: ที่ความสูง 20,000 กม. จากตรงนี้จะเห็นดาวเทียมที่อยู่เหนือพื้นโลกมากกว่าหนึ่งในสาม ไกลถึงราว 8,500 กม. (จากฝรั่งเศส: เท็กซัสหรืออินเดีย) นอกวงประจะมองไม่เห็นดวงใดเลย ลากเพื่อหมุนลูกโลก"</string>
+    <string name="km_away">"ห่าง %1$s กม."</string>
+    <string name="alt_entry">"เปรียบเทียบดาวเทียมกับบารอมิเตอร์"</string>
+    <string name="alt_gnss_only">"ดาวเทียมเท่านั้น: โทรศัพท์เครื่องนี้ไม่มีบารอมิเตอร์"</string>
+    <string name="alt_baro_pinned">"ปรับบารอมิเตอร์ตามดาวเทียมแล้ว"</string>
+    <string name="alt_baro_waiting">"บารอมิเตอร์กำลังรอตำแหน่งจากดาวเทียมเพื่อปรับตั้ง"</string>
+    <string name="alt_gnss_accuracy">"ความสูง GNSS ±%1$s ม."</string>
+    <string name="alt_last_minutes">"10 นาทีล่าสุด"</string>
+    <string name="alt_baro">"บารอมิเตอร์"</string>
+    <string name="alt_gap">"GNSS − บารอมิเตอร์"</string>
+    <string name="alt_noise">"การกระจายของ GNSS"</string>
+    <string name="alt_sea_level_pressure">"ความกดอากาศที่ระดับน้ำทะเล"</string>
+    <string name="alt_ascent">"ขึ้น"</string>
+    <string name="alt_descent">"ลง"</string>
+    <string name="alt_vertical_accuracy">"ความแม่นยำแนวดิ่ง"</string>
+    <string name="alt_reference">"ระบบอ้างอิงความสูง"</string>
+    <string name="alt_ellipsoid">"เหนือทรงรี WGS 84"</string>
+    <string name="alt_geoid">"ระดับน้ำทะเลเหนือทรงรี ณ ที่นี่"</string>
+    <string name="alt_source">"ระดับน้ำทะเลตาม"</string>
+    <string name="alt_source_chip">"ชิป GNSS"</string>
+    <string name="alt_source_android">"แบบจำลองจีออยด์ของ Android"</string>
+    <string name="alt_source_none">"ไม่ทราบ: แสดงความสูงเหนือทรงรี"</string>
+    <string name="alt_standard">"ความสูงความกดอากาศ (1013.25 hPa)"</string>
+    <string name="alt_note">"ความสูงคือจุดอ่อนของ GNSS: ดาวเทียมทุกดวงอยู่เหนือคุณ ไม่มีดวงใดอยู่ข้างล่าง ความสูงจึงแกว่งหลายเมตรในแต่ละวินาที บารอมิเตอร์จับการขึ้นที่สูงเพียงไม่กี่สิบเซนติเมตรได้ แต่สภาพอากาศทำให้มันเลื่อน: ความกดอากาศลดลง 1 hPa ค่าจะสูงขึ้น 8 ม. จึงต้องปรับตั้งตามค่าเฉลี่ยความสูงจาก GNSS ใน 10 นาทีล่าสุด ความกดอากาศที่ระดับน้ำทะเลที่ได้สามารถเทียบกับพยากรณ์อากาศได้"</string>
+    <string name="alt_note_no_baro">"ความสูงคือจุดอ่อนของ GNSS: ดาวเทียมทุกดวงอยู่เหนือคุณ ไม่มีดวงใดอยู่ข้างล่าง ความสูงจึงแกว่งหลายเมตรในแต่ละวินาที โทรศัพท์ที่มีบารอมิเตอร์ (เซนเซอร์ความกดอากาศ) จับการขึ้นได้ละเอียดถึงไม่กี่สิบเซนติเมตร"</string>
+    <string name="osnma_title">"การยืนยันตัวตน Galileo"</string>
+    <string name="osnma_entry">"ตรวจว่าสัญญาณมาจาก Galileo จริง (OSNMA)"</string>
+    <string name="osnma_unsupported_title">"ไม่มีข้อความนำทาง"</string>
+    <string name="osnma_unsupported_body">"โทรศัพท์เครื่องนี้ไม่ส่งข้อความนำทางจากดาวเทียมให้แอป จึงตรวจการยืนยันตัวตน Galileo ที่นี่ไม่ได้"</string>
+    <string name="osnma_waiting">"กำลังรอข้อความ Galileo…"</string>
+    <string name="osnma_waiting_detail">"อยู่กลางแจ้ง: ต้องรับสัญญาณต่อเนื่องสักสองสามนาทีเพื่อตรวจกุญแจประจำวัน แล้วจึงตรวจดาวเทียม"</string>
+    <string name="osnma_quiet_detail">"ไม่มีข้อความ Galileo มาหนึ่งนาทีแล้ว อยู่กลางแจ้งต่อไป โทรศัพท์บางรุ่นไม่ส่งข้อความเหล่านี้ให้แอป"</string>
+    <string name="osnma_collecting">"กำลังรับกุญแจประจำวัน…"</string>
+    <string name="osnma_collecting_detail">"ชิ้นส่วนของกุญแจมาจากดาวเทียม Galileo ทุกดวงที่มองเห็น ดวงละหนึ่งชิ้นทุก 30 วินาที"</string>
+    <string name="osnma_key_ok">"ตรวจกุญแจประจำวันแล้ว"</string>
+    <string name="osnma_key_ok_detail">"ดาวเทียมชุดแรกจะได้รับการตรวจภายใน 30 ถึง 60 วินาที…"</string>
+    <string name="osnma_authentic">"สัญญาณ Galileo เป็นของจริง"</string>
+    <plurals name="p_osnma_authentic_detail">
+        <item quantity="other">"ดาวเทียม %1$d ดวงได้รับการรับรองจากลายเซ็นของ Galileo"</item>
+    </plurals>
+    <string name="osnma_suspect">"สัญญาณ Galileo น่าสงสัย"</string>
+    <plurals name="p_osnma_suspect_detail">
+        <item quantity="other">"การตรวจล้มเหลว %1$d ครั้ง: ข้อมูลนี้ไม่ได้มาจาก Galileo (การปลอมสัญญาณหรือรับสัญญาณผิดพลาด)"</item>
+    </plurals>
+    <string name="osnma_alert">"Galileo ขอให้ไม่พึ่งพา OSNMA"</string>
+    <string name="osnma_alert_detail">"ระบบแจ้งเหตุขัดข้อง (กุญแจถูกเพิกถอนหรือข้อความเตือน): การตรวจถูกระงับจนกว่าทุกอย่างจะกลับเป็นปกติ"</string>
+    <string name="osnma_clock">"ความต่างกับนาฬิกาโทรศัพท์"</string>
+    <string name="osnma_clock_bad">"นาฬิกาโทรศัพท์ต่างจากเวลา Galileo %1$s หากเกิน 15 วินาที OSNMA จะตัดความเป็นไปได้ที่สัญญาณจริงถูกเล่นซ้ำภายหลังไม่ได้ โปรดเปิดเวลาอัตโนมัติ"</string>
+    <string name="osnma_chain_title">"ห่วงโซ่ความเชื่อถือ"</string>
+    <string name="osnma_step_pages">"ข้อความ Galileo"</string>
+    <plurals name="p_osnma_pages">
+        <item quantity="other">"%1$d หน้า"</item>
+    </plurals>
+    <plurals name="p_osnma_sats">
+        <item quantity="other">"ดาวเทียม %1$d ดวง"</item>
+    </plurals>
+    <string name="osnma_step_pk">"กุญแจสาธารณะของ Galileo"</string>
+    <string name="osnma_step_pk_builtin">"หมายเลข %1$d ตรวจด้วยต้นไม้ Merkle ของ Galileo แล้ว"</string>
+    <string name="osnma_step_pk_signal">"หมายเลข %1$d ส่งมาจากดาวเทียมและตรวจด้วยต้นไม้ Merkle ของ Galileo แล้ว"</string>
+    <string name="osnma_step_pk_missing">"ไม่รู้จักกุญแจหมายเลข %1$d: แอปอาจต้องอัปเดต"</string>
+    <string name="osnma_step_kroot">"กุญแจรากประจำวัน (TESLA)"</string>
+    <string name="osnma_step_kroot_ok">"ตรวจลายเซ็น ECDSA แล้ว"</string>
+    <string name="osnma_step_kroot_bad">"ลายเซ็นไม่ถูกต้อง: ปฏิเสธกุญแจราก"</string>
+    <string name="osnma_step_kroot_blocks">"ได้รับ %1$d จาก %2$s ชิ้น"</string>
+    <string name="osnma_step_keys">"กุญแจที่เปิดเผยทุก 30 วินาที"</string>
+    <plurals name="p_osnma_keys_ok">
+        <item quantity="other">"ตรวจกุญแจแล้ว %1$d ดอก"</item>
+    </plurals>
+    <plurals name="p_osnma_keys_failed">
+        <item quantity="other">"ปฏิเสธกุญแจ %1$d ดอก"</item>
+    </plurals>
+    <string name="osnma_step_tags">"ข้อมูลดาวเทียม"</string>
+    <plurals name="p_osnma_tags_ok">
+        <item quantity="other">"ตรวจผ่าน %1$d ครั้ง"</item>
+    </plurals>
+    <plurals name="p_osnma_fails">
+        <item quantity="other">"ล้มเหลว %1$d ครั้ง"</item>
+    </plurals>
+    <string name="osnma_satellites">"ดาวเทียม Galileo"</string>
+    <string name="osnma_sat_nav">"วงโคจรและนาฬิกา"</string>
+    <string name="osnma_sat_time">"เวลา"</string>
+    <string name="osnma_sat_none">"ไม่ส่ง OSNMA"</string>
+    <string name="osnma_sat_vouched">"รับรองโดย %1$s"</string>
+    <string name="osnma_sat_pending">"กำลังตรวจ"</string>
+    <string name="osnma_details">"รายละเอียด"</string>
+    <string name="osnma_status_operational">"ใช้งานจริง"</string>
+    <string name="osnma_status_test">"ทดสอบ"</string>
+    <string name="osnma_status_dont_use">"ห้ามใช้"</string>
+    <string name="osnma_chain">"ห่วงโซ่กุญแจ"</string>
+    <string name="osnma_chain_value">"หมายเลข %1$d · %2$s"</string>
+    <string name="osnma_cpks_nominal">"ปกติ"</string>
+    <string name="osnma_cpks_eoc">"ใกล้สิ้นสุด ห่วงโซ่ถัดไปกำลังมา"</string>
+    <string name="osnma_cpks_crev">"ถูกเพิกถอน"</string>
+    <string name="osnma_cpks_npk">"ประกาศกุญแจสาธารณะใหม่"</string>
+    <string name="osnma_cpks_pkrev">"กุญแจสาธารณะถูกเพิกถอน"</string>
+    <string name="osnma_cpks_nmt">"ประกาศต้นไม้ Merkle ใหม่"</string>
+    <string name="osnma_cpks_am">"ข้อความเตือน"</string>
+    <string name="osnma_sizes">"กุญแจ / แท็ก"</string>
+    <string name="osnma_maclt">"ตาราง MAC"</string>
+    <string name="osnma_gst">"เวลา Galileo (GST)"</string>
+    <string name="osnma_gst_value">"สัปดาห์ %1$d · %2$s"</string>
+    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo ลงลายเซ็นข้อความของตน กุญแจสาธารณะที่รู้ล่วงหน้าใช้ตรวจลายเซ็นของกุญแจราก ซึ่งต่อยอดเป็นห่วงโซ่กุญแจ กุญแจแต่ละดอกจะเปิดเผยหลังรหัส (แท็ก) ที่มันตรวจ 30 วินาที ผู้ปลอมสัญญาณจึงสร้างข้อความปลอมที่ผ่านการตรวจไม่ได้ สิ่งที่ยืนยันคือข้อมูล (วงโคจร นาฬิกา เวลา) ไม่ใช่ระยะทางถึงดาวเทียม การเล่นซ้ำสัญญาณจริงภายหลังยังเป็นไปได้ จึงต้องตรวจนาฬิกาโทรศัพท์ด้วย"</string>
 </resources>

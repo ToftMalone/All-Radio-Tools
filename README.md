@@ -81,13 +81,14 @@ The Internet tools (speed test, ping, traceroute, DNS lookup, whois, censorship 
 
 | Tool | What it does |
 | --- | --- |
-| GNSS sky | Sky plot and world map of the satellites, pass prediction |
+| GNSS sky | Sky plot, and a globe centred on you: the point of the Earth each satellite flies over (20,000 km up, those over Texas or India can be seen from France) and the circle beyond which none can be seen; pass prediction |
+| Altitude | GNSS altitude against the barometer: the barometer pinned to the satellites, how far GNSS strays, sea-level pressure, climb and descent, height above the ellipsoid and the geoid |
 | Compare positions | GNSS, network and fused position |
 | Atomic clock | Satellite UTC time to the millisecond, how far ahead or behind the phone is, GPS week, leap seconds, crystal drift |
 | Compass and GNSS heading | Compares the compass (corrected for declination) with the satellite heading while you walk |
 | Sky mask | Where buildings or trees hide the sky, from satellites that are present but silent |
+| Galileo authentication | Checks with **OSNMA** that the satellites' data really comes from Galileo: the public key checked against Galileo's Merkle tree, the ECDSA signature of the day's root key, the TESLA chain of keys disclosed every 30 s, then the tags over each satellite's orbit, clock and time; warns when data fails (spoofer) and when the phone's clock is too far off |
 | Jamming and spoofing | 8 indicators watched continuously (signal strength, AGC, lost satellites, signals too alike, jumps, agreement with the network, time, mock location) |
-| Raw measurements | Bands received (dual frequency L1/L5, E1/E5a, B1C/B2a…), pseudoranges, carrier phase, multipath, **RINEX 3.04** export for RTKLIB or CSRS-PPP |
 
 ### 📲 NFC
 
@@ -169,7 +170,6 @@ The decoders work with the **radio alone**: neither the phone's Wi-Fi nor its Bl
 Only when you ask, to the location you choose:
 - **CSV**: speed test, coverage maps, drive test, censorship test, aircraft, radiosondes, ships, APRS, ACARS, VDL Mode 2, POCSAG, TPMS, ISM sensors, meters, DSC calls, LoRaWAN / Sigfox, Meshtastic and MeshCore packets, LoRa APRS, 406 MHz beacons, Z-Wave, Zigbee, ANT+, handover log, wardriving (WiGLE format);
 - **KML**: drive test;
-- **RINEX**: GNSS raw measurements;
 - **PNG**: Meteor-M and SSTV images;
 - **Debug log** (Settings, App): a detailed journal of the app, at most 50 MB, to share or save when reporting a bug, or to clear.
 
@@ -257,7 +257,8 @@ All Radio Tools is free software released under the [GNU General Public License 
 - [mbelib](https://github.com/szechyjs/mbelib) (ISC) for the AMBE+2 voice decoder. AMBE+2 is covered by patents in some countries: the code is provided for research and education.
 - [librtlsdr](https://github.com/osmocom/rtl-sdr) (osmocom, GPL-2.0-or-later) and [libairspy](https://github.com/airspy/airspyone_host) (BSD-3-Clause) for the RTL-SDR and Airspy drivers, and [libiio](https://github.com/analogdevicesinc/libiio) (LGPL-2.1-or-later) for the PlutoSDR one.
 - [WiGLE](https://wigle.net) for the wardriving file format and the upload API.
-- Google [GNSS Measurement Tools](https://github.com/google/gps-measurement-tools) for the pseudorange computation.
+- Google [GNSS Measurement Tools](https://github.com/google/gps-measurement-tools) for reading the time from the raw GNSS clock.
+- The European GNSS Service Centre for the Galileo OSNMA public keys and Merkle tree, the [OSNMA Receiver Guidelines](https://www.euspa.europa.eu/sites/default/files/2024-03/Galileo_OSNMA_Receiver_Guidelines_v1.3.pdf), and [OSNMAlib](https://github.com/Algafix/OSNMA) (EUPL-1.2) with the official OSNMA test vectors, against which the Galileo authentication was checked.
 - Roboto Flex, Google Sans Flex and Material Symbols for the interface.
 
 ---

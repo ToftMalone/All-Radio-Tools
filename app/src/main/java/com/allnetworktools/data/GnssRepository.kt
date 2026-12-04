@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.location.GnssMeasurementRequest
 import android.location.GnssMeasurementsEvent
+import android.location.GnssNavigationMessage
 import android.location.GnssStatus
 import android.os.Build
 import android.os.SystemClock
@@ -55,11 +56,19 @@ data class GnssState(
     val fix: FixType = FixType.None,
     val hdop: Float? = null,
     val ttffMs: Int? = null,
+    /** Height of the geoid (sea level) above the WGS 84 ellipsoid here, from the chip's GGA sentences, m. */
+    val geoidSeparation: Float? = null,
 ) {
     val visible get() = satellites.filter { it.elevation > 0f || it.cn0 > 0f }
     val used get() = satellites.filter { it.used }
     val constellationCount get() = visible.map { it.constellation }.filter { it != Constellation.Other }.distinct().size
 }
+
+/**
+ * A navigation message page as a satellite broadcast it (Galileo I/NAV, GPS L1 C/A…), with when it came: [atMs] on
+ * the steady clock, [utcMs] on the phone's clock.
+ */
+class NavPage(val type: Int, val svid: Int, val data: ByteArray, val atMs: Long, val utcMs: Long)
 
 /** The three positions Android can give at once: satellites, network (Wi-Fi + cell towers) and fused. */
 data class PositionSet(val gnss: Location? = null, val network: Location? = null, val fused: Location? = null)
@@ -106,7 +115,9 @@ open class GnssRepository(private val context: Context) {
                 s.copy(location = loc, fix = fix)
             }
         }
-        val nmea = OnNmeaMessageListener { msg, _ -> parseNmea(msg)?.let { (fix, hdop) -> update { s -> s.copy(fix = fix ?: s.fix, hdop = hdop ?: s.hdop) } } }
+        val nmea = OnNmeaMessageListener { msg, _ ->
+            parseNmea(msg)?.let { n -> update { s -> s.copy(fix = n.fix ?: s.fix, hdop = n.hdop ?: s.hdop, geoidSeparation = n.geoidSeparation ?: s.geoidSeparation) } }
+        }
         runCatching {
             mgr.registerGnssStatusCallback(context.mainExecutor, statusCb)
             mgr.addNmeaListener(context.mainExecutor, nmea)
@@ -182,6 +193,28 @@ open class GnssRepository(private val context: Context) {
         }
     }
 
+    /**
+     * The navigation message pages the chip decodes, while listened to. The GPS provider is kept running meanwhile:
+     * the chip only tracks satellites while a location request is active.
+     */
+    open fun navigationMessages(): Flow<NavPage> = callbackFlow {
+        val mgr = lm ?: run { awaitClose { }; return@callbackFlow }
+        val cb = object : GnssNavigationMessage.Callback() {
+            override fun onGnssNavigationMessageReceived(m: GnssNavigationMessage) {
+                trySend(NavPage(m.type, m.svid, m.data.copyOf(), SystemClock.elapsedRealtime(), System.currentTimeMillis()))
+            }
+        }
+        val keepAlive = LocationListener { }
+        runCatching {
+            mgr.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, keepAlive, context.mainLooper)
+            mgr.registerGnssNavigationMessageCallback(context.mainExecutor, cb)
+        }
+        awaitClose {
+            mgr.unregisterGnssNavigationMessageCallback(cb)
+            mgr.removeUpdates(keepAlive)
+        }
+    }
+
     @Suppress("DEPRECATION")
     private fun epochOf(e: GnssMeasurementsEvent): RawEpoch {
         val c = e.clock
@@ -222,19 +255,21 @@ open class GnssRepository(private val context: Context) {
         return RawEpoch(clock, ms, agc, System.currentTimeMillis(), SystemClock.elapsedRealtimeNanos())
     }
 
-    /** Fix type from GSA and HDOP from GGA/GSA. */
-    private fun parseNmea(msg: String): Pair<FixType?, Float?>? {
+    private class Nmea(val fix: FixType?, val hdop: Float?, val geoidSeparation: Float? = null)
+
+    /** Fix type from GSA, HDOP from GGA/GSA and the geoid height from GGA. */
+    private fun parseNmea(msg: String): Nmea? {
         val body = msg.trim().substringBefore('*')
         val f = body.split(',')
         if (f.isEmpty() || f[0].length < 6) return null
         return when (f[0].substring(3)) {
             "GSA" -> {
                 val fix = when (f.getOrNull(2)) { "3" -> FixType.Fix3D; "2" -> FixType.Fix2D; "1" -> FixType.None; else -> null }
-                fix to f.getOrNull(16)?.toFloatOrNull()
+                Nmea(fix, f.getOrNull(16)?.toFloatOrNull())
             }
             "GGA" -> {
                 val quality = f.getOrNull(6)?.toIntOrNull()
-                (if (quality == 0) FixType.None else null) to f.getOrNull(8)?.toFloatOrNull()
+                Nmea(if (quality == 0) FixType.None else null, f.getOrNull(8)?.toFloatOrNull(), f.getOrNull(11)?.toFloatOrNull()?.takeIf { quality != 0 })
             }
             else -> null
         }

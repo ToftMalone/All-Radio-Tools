@@ -782,7 +782,6 @@
     <string name="gnss_sky">"GNSS 하늘"</string>
     <string name="compare_positions">"위치 비교"</string>
     <string name="jamming_and_spoofing">"재밍 및 스푸핑"</string>
-    <string name="raw_measurements">"원시 측정값"</string>
     <string name="compass_and_gnss_course">"나침반과 GNSS 진행 방향"</string>
     <string name="atomic_clock">"원자 시계"</string>
     <string name="sky_mask">"하늘 마스크"</string>
@@ -935,7 +934,6 @@
     <string name="check_the_compass_while_walking">"걸으면서 나침반 확인"</string>
     <string name="where_obstacles_hide_the_sky">"장애물이 하늘을 가리는 곳"</string>
     <string name="detect_a_jammer_or_fake_signals">"재머나 가짜 신호 감지"</string>
-    <string name="dual_frequency_l1_l5_rinex_export">"이중 주파수 L1/L5, RINEX 내보내기"</string>
     <string name="map_of_aircraft_on_1090_mhz">"1090 MHz 항공기 지도"</string>
     <string name="rs41_m10_and_m20_sondes_around">"403 MHz 부근 RS41, M10, M20 존데"</string>
     <string name="map_of_ships_on_162_mhz">"162 MHz 선박 지도"</string>
@@ -1213,26 +1211,6 @@
     <string name="jamming_a_transmitter_drowns_the_satellites">"재밍: 송신기가 위성 신호를 덮어 모든 신호가 함께 떨어지고 입력 이득이 감소합니다. "</string>
     <string name="spoofing_fake_signals_fake_another_position">"스푸핑: 가짜 신호가 다른 위치나 시간을 흉내 냅니다. 세기가 지나치게 고르거나, "</string>
     <string name="an_impossible_jump_or_a_disagreement">"불가능한 점프, 또는 네트워크 위치와의 불일치로 드러납니다. 처음 세 단서는 재밍, 나머지는 스푸핑에 관한 것입니다."</string>
-    <string name="no_raw_measurements">"원시 측정값 없음"</string>
-    <string name="waiting_for_measurements">"측정값 대기 중…"</string>
-    <string name="dual_frequency">"이중 주파수"</string>
-    <string name="single_frequency">"단일 주파수"</string>
-    <string name="this_phone_does_not_give_raw">"이 휴대폰은 Android에 원시 측정값을 제공하지 않거나 GNSS가 꺼져 있습니다."</string>
-    <string name="go_outside_the_chip_publishes_its">"야외로 나가세요: 칩이 초당 한 번 측정값을 게시합니다."</string>
-    <string name="chip_capabilities">"칩 기능"</string>
-    <string name="navigation_messages">"항법 메시지"</string>
-    <string name="multi_band_tracking">"다중 대역 추적"</string>
-    <string name="measurement_corrections">"측정 보정"</string>
-    <string name="antenna_info_phase_centre">"안테나 정보 (위상 중심)"</string>
-    <string name="satellite_position_pvt">"위성 위치 (PVT)"</string>
-    <string name="carrier_phase_adr">"반송파 위상 (ADR)"</string>
-    <string name="rinex_recording">"RINEX 기록"</string>
-    <string name="epochs_in_memory_min_s">"메모리에 %1$s 에포크 (%2$s분 %3$s초)"</string>
-    <string name="pseudoranges_phase_doppler_and_c_n0">"RTKLIB, CSRS-PPP 또는 Emlid Studio용 RINEX 3.04 형식의 의사거리, 위상, 도플러, C/N0. 야외에서 정지하고 휴대폰을 수평으로."</string>
-    <string name="record">"기록"</string>
-    <string name="export_epochs">"내보내기 (%1$s 에포크)"</string>
-    <string name="signals_per_satellite">"위성별 신호"</string>
-    <string name="time_not_decoded">"시간 미해독"</string>
     <string name="walk_straight_ahead">"똑바로 걸으세요"</string>
     <string name="compass_reliable">"나침반 신뢰 가능"</string>
     <string name="compass_fair">"나침반 보통"</string>
@@ -1306,14 +1284,12 @@
     <string name="cell_3">"셀 %1$s"</string>
     <string name="computed_from_wi_fi_and_cell">"Wi-Fi와 기지국으로 계산"</string>
     <string name="world_map">"세계 지도"</string>
-    <string name="classic_sky">"클래식 하늘"</string>
     <string name="satellites_used_visible_constellations">"사용 / 보이는 위성 · 위성군 %1$s개"</string>
     <string name="searching_for_satellites">"위성 검색 중…"</string>
     <string name="go_outside_under_an_open_sky">"하늘이 트인 야외로 나가세요. 첫 위성은 몇 초 안에 나타납니다."</string>
     <string name="centre_zenith_edge_horizon_filled_satellites">"중심: 천정 · 가장자리: 지평선. 채워진 위성이 위치 계산에 사용됩니다."</string>
     <string name="unknown_position">"알 수 없는 위치"</string>
     <string name="the_map_needs_your_position_to">"위성을 배치하려면 지도에 위치가 필요합니다. 첫 측위를 기다리세요."</string>
-    <string name="point_below_each_satellite_computed_from">"각 위성 바로 아래 지점, 방향과 궤도로 계산 · OpenStreetMap 배경 지도."</string>
     <string name="above">"위쪽…"</string>
     <string name="elevation">"고도각"</string>
     <string name="usb_access_to_the_hackrf_refused">"라디오에 대한 USB 접근이 거부되었습니다"</string>
@@ -1819,8 +1795,6 @@
     <string name="yes">"예"</string>
     <string name="no">"아니요"</string>
     <string name="connectable">"연결 가능"</string>
-    <string name="l1_l5_received">"L1 + L5 수신"</string>
-    <string name="l1_only">"L1만"</string>
     <string name="north">"북쪽"</string>
     <string name="east">"동쪽"</string>
     <string name="south">"남쪽"</string>
@@ -1980,9 +1954,6 @@
     </plurals>
     <plurals name="p_brief_connection">
         <item quantity="other">"이름, 모델, 제조사를 읽기 위해 근처 기기 %1$d대에 짧은 읽기 전용 연결을 합니다."</item>
-    </plurals>
-    <plurals name="p_epochs">
-        <item quantity="other">"%1$d 에포크"</item>
     </plurals>
     <string name="fake_cell_detector">"가짜 기지국 탐지기"</string>
     <string name="fake_cell_watch_running">"기지국 감시 활성"</string>
@@ -3952,4 +3923,106 @@
     <string name="ca_ip_shared_detail">"%1$s, 다른 가입자와 공유됨(통신사 NAT): 인터넷에서 휴대전화로 직접 접근할 수 없습니다."</string>
     <string name="ca_ip_public_detail">"%1$s, 이 휴대전화 전용: 통신사에 따라 인터넷에서 직접 접근할 수 있습니다."</string>
     <string name="cell_watch_how_it_works">"가짜 기지국(IMSI 캐처)은 통신사 기지국으로 위장해 주변 휴대폰을 식별하고 때로는 도청합니다. 흔히 암호화가 약한 2G로 전환을 강제합니다. 이 도구는 휴대폰이 사용하는 셀을 감시하고 보이는 징후를 기록합니다: 강제 2G, 테스트망 코드, 지역 코드가 바뀌는 셀, 인접 셀이 없는 셀, 비정상적으로 강한 새 셀, 또는 ANFR 기준 주변에 해당 통신사 기지국이 없음. Android는 통화 암호화 여부를 알려 주지 않으므로 이는 징후일 뿐이며, 시골의 2G나 새 기지국으로도 일부가 나타날 수 있습니다. 또한 네트워크가 SIM을 거부하거나 신호가 있는데도 회선을 끊을 때(SIM 스와핑), SIM이 바뀔 때, 전파 방해기처럼 전파 잡음이 치솟을 때 경고하고, 펨토셀(중계기)도 표시합니다."</string>
+    <string name="globe_note">"내 머리 위 우주에서 본 지구입니다. 각 점은 위성이 지나가는 지점입니다. 고도 2만 km에 있어서 여기서는 지구의 3분의 1이 넘는 지역 위, 약 8,500km 떨어진 곳(프랑스에서는 텍사스나 인도)까지의 위성이 보입니다. 점선 원 밖의 위성은 보이지 않습니다. 끌어서 지구본을 돌리세요."</string>
+    <string name="km_away">"%1$s km 거리"</string>
+    <string name="alt_entry">"위성과 기압계 비교"</string>
+    <string name="alt_gnss_only">"위성만 사용: 이 휴대폰에는 기압계가 없습니다"</string>
+    <string name="alt_baro_pinned">"위성에 맞춰 보정된 기압계"</string>
+    <string name="alt_baro_waiting">"기압계가 보정을 위해 위성 측위를 기다리는 중입니다"</string>
+    <string name="alt_gnss_accuracy">"GNSS 고도 ±%1$s m"</string>
+    <string name="alt_last_minutes">"최근 10분"</string>
+    <string name="alt_baro">"기압계"</string>
+    <string name="alt_gap">"GNSS − 기압계"</string>
+    <string name="alt_noise">"GNSS 흩어짐"</string>
+    <string name="alt_sea_level_pressure">"해면 기압"</string>
+    <string name="alt_ascent">"오르막"</string>
+    <string name="alt_descent">"내리막"</string>
+    <string name="alt_vertical_accuracy">"수직 정확도"</string>
+    <string name="alt_reference">"높이 기준"</string>
+    <string name="alt_ellipsoid">"WGS 84 타원체 기준"</string>
+    <string name="alt_geoid">"이곳의 타원체 대비 해수면 높이"</string>
+    <string name="alt_source">"해수면 기준"</string>
+    <string name="alt_source_chip">"GNSS 칩"</string>
+    <string name="alt_source_android">"Android 지오이드 모델"</string>
+    <string name="alt_source_none">"알 수 없음: 타원체 기준 높이를 표시"</string>
+    <string name="alt_standard">"기압 고도(1013.25 hPa)"</string>
+    <string name="alt_note">"높이는 GNSS의 약점입니다. 위성이 모두 머리 위에 있고 아래에는 하나도 없어서 고도가 1초마다 몇 미터씩 흔들립니다. 기압계는 수십 센티미터의 오르막도 잡아내지만 날씨에 따라 어긋납니다. 기압이 1 hPa 낮아지면 8 m 더 높게 나옵니다. 그래서 최근 10분간 GNSS 고도의 평균에 맞춰 보정하며, 여기서 나온 해면 기압은 일기예보와 비교할 수 있습니다."</string>
+    <string name="alt_note_no_baro">"높이는 GNSS의 약점입니다. 위성이 모두 머리 위에 있고 아래에는 하나도 없어서 고도가 1초마다 몇 미터씩 흔들립니다. 기압계(압력 센서)가 있는 휴대폰은 수십 센티미터 정확도로 오르막을 따라갑니다."</string>
+    <string name="osnma_title">"Galileo 인증"</string>
+    <string name="osnma_entry">"신호가 정말 Galileo에서 오는지 확인 (OSNMA)"</string>
+    <string name="osnma_unsupported_title">"항법 메시지를 사용할 수 없음"</string>
+    <string name="osnma_unsupported_body">"이 휴대폰은 위성의 항법 메시지를 앱에 전달하지 않아 여기서는 Galileo 인증을 확인할 수 없습니다."</string>
+    <string name="osnma_waiting">"Galileo 메시지를 기다리는 중…"</string>
+    <string name="osnma_waiting_detail">"하늘이 트인 곳에 계세요. 오늘의 키와 이어서 위성을 확인하려면 몇 분간 끊김 없이 수신해야 합니다."</string>
+    <string name="osnma_quiet_detail">"1분 동안 Galileo 메시지가 없습니다. 하늘이 트인 곳에 계세요. 일부 휴대폰은 이 메시지를 앱에 전달하지 않습니다."</string>
+    <string name="osnma_collecting">"오늘의 키를 받는 중…"</string>
+    <string name="osnma_collecting_detail">"키 조각은 보이는 모든 Galileo 위성에서 위성마다 30초에 하나씩 옵니다."</string>
+    <string name="osnma_key_ok">"오늘의 키 확인됨"</string>
+    <string name="osnma_key_ok_detail">"첫 위성들은 30~60초 안에 확인됩니다…"</string>
+    <string name="osnma_authentic">"Galileo 신호가 진짜입니다"</string>
+    <plurals name="p_osnma_authentic_detail">
+        <item quantity="other">"Galileo 서명으로 보증된 위성 %1$d개"</item>
+    </plurals>
+    <string name="osnma_suspect">"의심스러운 Galileo 신호"</string>
+    <plurals name="p_osnma_suspect_detail">
+        <item quantity="other">"확인 %1$d건 실패: 이 데이터는 Galileo에서 온 것이 아닙니다(스푸핑 또는 수신 불량)."</item>
+    </plurals>
+    <string name="osnma_alert">"Galileo가 OSNMA를 신뢰하지 말라고 합니다"</string>
+    <string name="osnma_alert_detail">"시스템이 사고를 알리고 있습니다(폐기된 키 또는 경보 메시지). 정상으로 돌아올 때까지 확인이 중단됩니다."</string>
+    <string name="osnma_clock">"휴대폰 시계와의 차이"</string>
+    <string name="osnma_clock_bad">"휴대폰 시계가 Galileo 시각과 %1$s 차이 납니다. 15초를 넘으면 OSNMA는 나중에 재전송된 진짜 신호를 배제할 수 없습니다. 자동 시간을 켜세요."</string>
+    <string name="osnma_chain_title">"신뢰 사슬"</string>
+    <string name="osnma_step_pages">"Galileo 메시지"</string>
+    <plurals name="p_osnma_pages">
+        <item quantity="other">"%1$d페이지"</item>
+    </plurals>
+    <plurals name="p_osnma_sats">
+        <item quantity="other">"위성 %1$d개"</item>
+    </plurals>
+    <string name="osnma_step_pk">"Galileo 공개 키"</string>
+    <string name="osnma_step_pk_builtin">"%1$d번, Galileo 머클 트리로 확인됨"</string>
+    <string name="osnma_step_pk_signal">"%1$d번, 위성이 보냈고 Galileo 머클 트리로 확인됨"</string>
+    <string name="osnma_step_pk_missing">"%1$d번 키를 알 수 없음: 앱 업데이트가 필요할 수 있습니다"</string>
+    <string name="osnma_step_kroot">"오늘의 루트 키 (TESLA)"</string>
+    <string name="osnma_step_kroot_ok">"ECDSA 서명 확인됨"</string>
+    <string name="osnma_step_kroot_bad">"잘못된 서명: 루트 키 거부됨"</string>
+    <string name="osnma_step_kroot_blocks">"조각 %2$s개 중 %1$d개 수신"</string>
+    <string name="osnma_step_keys">"30초마다 공개되는 키"</string>
+    <plurals name="p_osnma_keys_ok">
+        <item quantity="other">"키 %1$d개 확인됨"</item>
+    </plurals>
+    <plurals name="p_osnma_keys_failed">
+        <item quantity="other">"키 %1$d개 거부됨"</item>
+    </plurals>
+    <string name="osnma_step_tags">"위성 데이터"</string>
+    <plurals name="p_osnma_tags_ok">
+        <item quantity="other">"확인 %1$d건 통과"</item>
+    </plurals>
+    <plurals name="p_osnma_fails">
+        <item quantity="other">"실패 %1$d건"</item>
+    </plurals>
+    <string name="osnma_satellites">"Galileo 위성"</string>
+    <string name="osnma_sat_nav">"궤도와 시계"</string>
+    <string name="osnma_sat_time">"시각"</string>
+    <string name="osnma_sat_none">"OSNMA를 보내지 않음"</string>
+    <string name="osnma_sat_vouched">"%1$s이(가) 보증"</string>
+    <string name="osnma_sat_pending">"확인 중"</string>
+    <string name="osnma_details">"세부 정보"</string>
+    <string name="osnma_status_operational">"운영 중"</string>
+    <string name="osnma_status_test">"테스트"</string>
+    <string name="osnma_status_dont_use">"사용 금지"</string>
+    <string name="osnma_chain">"키 사슬"</string>
+    <string name="osnma_chain_value">"%1$d번 · %2$s"</string>
+    <string name="osnma_cpks_nominal">"정상"</string>
+    <string name="osnma_cpks_eoc">"곧 종료, 다음 사슬이 오는 중"</string>
+    <string name="osnma_cpks_crev">"폐기됨"</string>
+    <string name="osnma_cpks_npk">"새 공개 키 예고"</string>
+    <string name="osnma_cpks_pkrev">"공개 키 폐기"</string>
+    <string name="osnma_cpks_nmt">"새 머클 트리 예고"</string>
+    <string name="osnma_cpks_am">"경보 메시지"</string>
+    <string name="osnma_sizes">"키 / 태그"</string>
+    <string name="osnma_maclt">"MAC 표"</string>
+    <string name="osnma_gst">"Galileo 시각 (GST)"</string>
+    <string name="osnma_gst_value">"%1$d주 · %2$s"</string>
+    <string name="osnma_note">"OSNMA(Open Service Navigation Message Authentication): Galileo는 메시지에 서명합니다. 미리 알려진 공개 키가 루트 키의 서명을 확인하고, 그로부터 키 사슬이 이어집니다. 각 키는 자신이 확인하는 코드(태그)보다 30초 뒤에야 공개되므로, 스푸퍼는 확인을 통과하는 가짜 메시지를 만들 수 없습니다. 인증되는 것은 데이터(궤도, 시계, 시각)이지 위성까지의 거리가 아닙니다. 진짜 신호를 나중에 재전송하는 일은 여전히 가능하므로 휴대폰 시계도 확인합니다."</string>
 </resources>

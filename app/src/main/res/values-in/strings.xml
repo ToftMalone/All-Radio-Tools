@@ -782,7 +782,6 @@
     <string name="gnss_sky">"Langit GNSS"</string>
     <string name="compare_positions">"Bandingkan posisi"</string>
     <string name="jamming_and_spoofing">"Jamming dan spoofing"</string>
-    <string name="raw_measurements">"Pengukuran mentah"</string>
     <string name="compass_and_gnss_course">"Kompas dan arah GNSS"</string>
     <string name="atomic_clock">"Jam atom"</string>
     <string name="sky_mask">"Masker langit"</string>
@@ -935,7 +934,6 @@
     <string name="check_the_compass_while_walking">"Periksa kompas sambil berjalan"</string>
     <string name="where_obstacles_hide_the_sky">"Tempat penghalang menutupi langit"</string>
     <string name="detect_a_jammer_or_fake_signals">"Deteksi jammer atau sinyal palsu"</string>
-    <string name="dual_frequency_l1_l5_rinex_export">"Frekuensi ganda L1/L5, ekspor RINEX"</string>
     <string name="map_of_aircraft_on_1090_mhz">"Peta pesawat di 1090 MHz"</string>
     <string name="rs41_m10_and_m20_sondes_around">"Sonde RS41, M10, dan M20 sekitar 403 MHz"</string>
     <string name="map_of_ships_on_162_mhz">"Peta kapal di 162 MHz"</string>
@@ -1213,26 +1211,6 @@
     <string name="jamming_a_transmitter_drowns_the_satellites">"Jamming: pemancar menenggelamkan satelit, semua sinyal turun bersamaan dan penguatan input menurun. "</string>
     <string name="spoofing_fake_signals_fake_another_position">"Spoofing: sinyal palsu meniru posisi atau waktu lain; terlihat dari kekuatan yang terlalu seragam, "</string>
     <string name="an_impossible_jump_or_a_disagreement">"lompatan mustahil, atau ketidaksesuaian dengan posisi jaringan. Tiga petunjuk pertama tentang jamming, sisanya tentang spoofing."</string>
-    <string name="no_raw_measurements">"Tidak ada pengukuran mentah"</string>
-    <string name="waiting_for_measurements">"Menunggu pengukuran…"</string>
-    <string name="dual_frequency">"Frekuensi ganda"</string>
-    <string name="single_frequency">"Frekuensi tunggal"</string>
-    <string name="this_phone_does_not_give_raw">"Ponsel ini tidak memberikan pengukuran mentah ke Android, atau GNSS mati."</string>
-    <string name="go_outside_the_chip_publishes_its">"Pergilah ke luar: chip memublikasikan pengukurannya sekali per detik."</string>
-    <string name="chip_capabilities">"Kemampuan chip"</string>
-    <string name="navigation_messages">"Pesan navigasi"</string>
-    <string name="multi_band_tracking">"Pelacakan multi-pita"</string>
-    <string name="measurement_corrections">"Koreksi pengukuran"</string>
-    <string name="antenna_info_phase_centre">"Info antena (pusat fase)"</string>
-    <string name="satellite_position_pvt">"Posisi satelit (PVT)"</string>
-    <string name="carrier_phase_adr">"Fase pembawa (ADR)"</string>
-    <string name="rinex_recording">"Perekaman RINEX"</string>
-    <string name="epochs_in_memory_min_s">"%1$s epoch di memori (%2$s mnt %3$s dtk)"</string>
-    <string name="pseudoranges_phase_doppler_and_c_n0">"Pseudorange, fase, Doppler, dan C/N0 dalam format RINEX 3.04, untuk RTKLIB, CSRS-PPP, atau Emlid Studio. Diam, di luar ruangan, ponsel mendatar."</string>
-    <string name="record">"Rekam"</string>
-    <string name="export_epochs">"Ekspor (%1$s epoch)"</string>
-    <string name="signals_per_satellite">"Sinyal per satelit"</string>
-    <string name="time_not_decoded">"waktu belum didekode"</string>
     <string name="walk_straight_ahead">"Berjalanlah lurus"</string>
     <string name="compass_reliable">"Kompas andal"</string>
     <string name="compass_fair">"Kompas cukup"</string>
@@ -1306,14 +1284,12 @@
     <string name="cell_3">"sel %1$s"</string>
     <string name="computed_from_wi_fi_and_cell">"Dihitung dari Wi-Fi dan menara seluler"</string>
     <string name="world_map">"Peta dunia"</string>
-    <string name="classic_sky">"Langit klasik"</string>
     <string name="satellites_used_visible_constellations">"satelit dipakai / terlihat · %1$s konstelasi"</string>
     <string name="searching_for_satellites">"Mencari satelit…"</string>
     <string name="go_outside_under_an_open_sky">"Pergilah ke luar, di bawah langit terbuka. Satelit pertama muncul dalam hitungan detik."</string>
     <string name="centre_zenith_edge_horizon_filled_satellites">"Tengah: zenit · tepi: cakrawala. Satelit terisi dipakai untuk posisi."</string>
     <string name="unknown_position">"Posisi tidak diketahui"</string>
     <string name="the_map_needs_your_position_to">"Peta memerlukan posisi Anda untuk menempatkan satelit. Tunggu fix pertama."</string>
-    <string name="point_below_each_satellite_computed_from">"Titik di bawah setiap satelit, dihitung dari arah dan orbitnya · peta dasar OpenStreetMap."</string>
     <string name="above">"Di atas…"</string>
     <string name="elevation">"elevasi"</string>
     <string name="usb_access_to_the_hackrf_refused">"Akses USB ke radio ditolak"</string>
@@ -1819,8 +1795,6 @@
     <string name="yes">"Ya"</string>
     <string name="no">"Tidak"</string>
     <string name="connectable">"Dapat dihubungkan"</string>
-    <string name="l1_l5_received">"L1 + L5 diterima"</string>
-    <string name="l1_only">"Hanya L1"</string>
     <string name="north">"utara"</string>
     <string name="east">"timur"</string>
     <string name="south">"selatan"</string>
@@ -1980,9 +1954,6 @@
     </plurals>
     <plurals name="p_brief_connection">
         <item quantity="other">"Koneksi singkat hanya-baca ke %1$d perangkat di sekitar untuk membaca nama, model, dan produsen."</item>
-    </plurals>
-    <plurals name="p_epochs">
-        <item quantity="other">"%1$d epoch"</item>
     </plurals>
     <string name="fake_cell_detector">"Detektor BTS palsu"</string>
     <string name="fake_cell_watch_running">"Pengawasan BTS aktif"</string>
@@ -3952,4 +3923,106 @@
     <string name="ca_ip_shared_detail">"%1$s, dipakai bersama pelanggan lain (NAT operator): internet tidak bisa menjangkau ponsel Anda secara langsung."</string>
     <string name="ca_ip_public_detail">"%1$s, milik ponsel Anda sendiri: tergantung operator, ponsel bisa dijangkau langsung dari internet."</string>
     <string name="cell_watch_how_it_works">"BTS palsu (IMSI catcher) menyamar sebagai menara operator untuk mengidentifikasi ponsel di sekitar, terkadang untuk menyadapnya. Sering kali ia memaksa ponsel turun ke 2G yang enkripsinya lemah. Alat ini mengawasi sel yang digunakan ponsel dan mencatat tanda yang terlihat: 2G paksa, kode jaringan uji, sel yang kode areanya berubah, sel tanpa tetangga, sel baru yang sangat kuat, atau tidak ada menara operator di dekatnya menurut ANFR. Android tidak memberi tahu apakah panggilan terenkripsi, jadi ini hanya petunjuk: 2G di pedesaan atau menara baru dapat memicu beberapa. Alat ini juga memperingatkan saat jaringan menolak SIM Anda atau memutus saluran padahal jaringan ada (SIM swap), saat SIM berganti, saat derau radio melonjak seperti karena jammer, dan mencatat femtocell (kotak relai)."</string>
+    <string name="globe_note">"Bumi dilihat dari angkasa di atas Anda. Setiap titik adalah tempat yang dilintasi satelit: di ketinggian 20.000 km, dari sini terlihat satelit di atas lebih dari sepertiga bola bumi, hingga sekitar 8.500 km (dari Prancis: Texas atau India). Di luar lingkaran putus-putus, tidak ada yang terlihat. Geser untuk memutar globe."</string>
+    <string name="km_away">"%1$s km jauhnya"</string>
+    <string name="alt_entry">"Perbandingan satelit dan barometer"</string>
+    <string name="alt_gnss_only">"Hanya satelit: ponsel ini tidak punya barometer"</string>
+    <string name="alt_baro_pinned">"Barometer dikalibrasi ke satelit"</string>
+    <string name="alt_baro_waiting">"Barometer menunggu posisi satelit untuk mengkalibrasi diri"</string>
+    <string name="alt_gnss_accuracy">"Ketinggian GNSS ±%1$s m"</string>
+    <string name="alt_last_minutes">"10 menit terakhir"</string>
+    <string name="alt_baro">"Barometer"</string>
+    <string name="alt_gap">"GNSS − barometer"</string>
+    <string name="alt_noise">"Sebaran GNSS"</string>
+    <string name="alt_sea_level_pressure">"Tekanan di permukaan laut"</string>
+    <string name="alt_ascent">"Tanjakan"</string>
+    <string name="alt_descent">"Turunan"</string>
+    <string name="alt_vertical_accuracy">"Akurasi vertikal"</string>
+    <string name="alt_reference">"Acuan ketinggian"</string>
+    <string name="alt_ellipsoid">"Di atas elipsoid WGS 84"</string>
+    <string name="alt_geoid">"Permukaan laut di atas elipsoid di sini"</string>
+    <string name="alt_source">"Permukaan laut menurut"</string>
+    <string name="alt_source_chip">"Chip GNSS"</string>
+    <string name="alt_source_android">"Model geoid Android"</string>
+    <string name="alt_source_none">"Tidak diketahui: ketinggian di atas elipsoid ditampilkan"</string>
+    <string name="alt_standard">"Ketinggian tekanan (1013,25 hPa)"</string>
+    <string name="alt_note">"Ketinggian adalah titik lemah GNSS: semua satelit ada di atas Anda, tidak ada yang di bawah, sehingga ketinggiannya bergeser beberapa meter dari detik ke detik. Barometer bisa mengikuti tanjakan beberapa puluh sentimeter, tetapi cuaca menggesernya: tekanan 1 hPa lebih rendah membuatnya menunjukkan 8 m lebih tinggi. Karena itu barometer dikalibrasi ke rata-rata ketinggian GNSS selama 10 menit terakhir; tekanan permukaan laut yang dihasilkan bisa dibandingkan dengan prakiraan cuaca."</string>
+    <string name="alt_note_no_baro">"Ketinggian adalah titik lemah GNSS: semua satelit ada di atas Anda, tidak ada yang di bawah, sehingga ketinggiannya bergeser beberapa meter dari detik ke detik. Ponsel yang punya barometer (sensor tekanan) bisa mengikuti tanjakan hingga ketelitian beberapa puluh sentimeter."</string>
+    <string name="osnma_title">"Autentikasi Galileo"</string>
+    <string name="osnma_entry">"Memeriksa bahwa sinyal benar-benar berasal dari Galileo (OSNMA)"</string>
+    <string name="osnma_unsupported_title">"Pesan navigasi tidak tersedia"</string>
+    <string name="osnma_unsupported_body">"Ponsel ini tidak meneruskan pesan navigasi satelit ke aplikasi, jadi autentikasi Galileo tidak bisa diperiksa di sini."</string>
+    <string name="osnma_waiting">"Menunggu pesan Galileo…"</string>
+    <string name="osnma_waiting_detail">"Tetaplah di bawah langit terbuka: perlu beberapa menit penerimaan tanpa putus untuk memeriksa kunci hari ini, lalu satelitnya."</string>
+    <string name="osnma_quiet_detail">"Tidak ada pesan Galileo selama satu menit. Tetaplah di bawah langit terbuka; beberapa ponsel tidak meneruskan pesan ini ke aplikasi."</string>
+    <string name="osnma_collecting">"Menerima kunci hari ini…"</string>
+    <string name="osnma_collecting_detail">"Potongannya datang dari setiap satelit Galileo yang terlihat, satu per satelit setiap 30 detik."</string>
+    <string name="osnma_key_ok">"Kunci hari ini terverifikasi"</string>
+    <string name="osnma_key_ok_detail">"Satelit pertama diperiksa dalam 30 sampai 60 detik…"</string>
+    <string name="osnma_authentic">"Sinyal Galileo asli"</string>
+    <plurals name="p_osnma_authentic_detail">
+        <item quantity="other">"%1$d satelit dijamin oleh tanda tangan Galileo"</item>
+    </plurals>
+    <string name="osnma_suspect">"Sinyal Galileo mencurigakan"</string>
+    <plurals name="p_osnma_suspect_detail">
+        <item quantity="other">"%1$d pemeriksaan gagal: data ini tidak berasal dari Galileo (pemalsuan atau penerimaan yang buruk)."</item>
+    </plurals>
+    <string name="osnma_alert">"Galileo meminta agar OSNMA tidak diandalkan"</string>
+    <string name="osnma_alert_detail">"Sistem melaporkan insiden (kunci dicabut atau pesan peringatan): pemeriksaan ditangguhkan sampai keadaan kembali normal."</string>
+    <string name="osnma_clock">"Selisih dengan jam ponsel"</string>
+    <string name="osnma_clock_bad">"Jam ponsel berselisih %1$s dari waktu Galileo. Di atas 15 detik, OSNMA tidak bisa menyingkirkan sinyal asli yang diputar ulang belakangan: aktifkan waktu otomatis."</string>
+    <string name="osnma_chain_title">"Rantai kepercayaan"</string>
+    <string name="osnma_step_pages">"Pesan Galileo"</string>
+    <plurals name="p_osnma_pages">
+        <item quantity="other">"%1$d halaman"</item>
+    </plurals>
+    <plurals name="p_osnma_sats">
+        <item quantity="other">"%1$d satelit"</item>
+    </plurals>
+    <string name="osnma_step_pk">"Kunci publik Galileo"</string>
+    <string name="osnma_step_pk_builtin">"No. %1$d, diverifikasi dengan pohon Merkle Galileo"</string>
+    <string name="osnma_step_pk_signal">"No. %1$d, dikirim oleh satelit dan diverifikasi dengan pohon Merkle Galileo"</string>
+    <string name="osnma_step_pk_missing">"Kunci no. %1$d tidak dikenal: aplikasi mungkin perlu diperbarui"</string>
+    <string name="osnma_step_kroot">"Kunci akar hari ini (TESLA)"</string>
+    <string name="osnma_step_kroot_ok">"Tanda tangan ECDSA terverifikasi"</string>
+    <string name="osnma_step_kroot_bad">"Tanda tangan tidak valid: kunci akar ditolak"</string>
+    <string name="osnma_step_kroot_blocks">"%1$d dari %2$s potongan diterima"</string>
+    <string name="osnma_step_keys">"Kunci yang dibuka setiap 30 detik"</string>
+    <plurals name="p_osnma_keys_ok">
+        <item quantity="other">"%1$d kunci terverifikasi"</item>
+    </plurals>
+    <plurals name="p_osnma_keys_failed">
+        <item quantity="other">"%1$d kunci ditolak"</item>
+    </plurals>
+    <string name="osnma_step_tags">"Data satelit"</string>
+    <plurals name="p_osnma_tags_ok">
+        <item quantity="other">"%1$d pemeriksaan lolos"</item>
+    </plurals>
+    <plurals name="p_osnma_fails">
+        <item quantity="other">"%1$d kegagalan"</item>
+    </plurals>
+    <string name="osnma_satellites">"Satelit Galileo"</string>
+    <string name="osnma_sat_nav">"Orbit dan jam"</string>
+    <string name="osnma_sat_time">"Waktu"</string>
+    <string name="osnma_sat_none">"Tidak memancarkan OSNMA"</string>
+    <string name="osnma_sat_vouched">"Dijamin oleh %1$s"</string>
+    <string name="osnma_sat_pending">"Sedang diperiksa"</string>
+    <string name="osnma_details">"Detail"</string>
+    <string name="osnma_status_operational">"Operasional"</string>
+    <string name="osnma_status_test">"Uji coba"</string>
+    <string name="osnma_status_dont_use">"Jangan digunakan"</string>
+    <string name="osnma_chain">"Rantai kunci"</string>
+    <string name="osnma_chain_value">"No. %1$d · %2$s"</string>
+    <string name="osnma_cpks_nominal">"Normal"</string>
+    <string name="osnma_cpks_eoc">"Akan berakhir, berikutnya segera datang"</string>
+    <string name="osnma_cpks_crev">"Dicabut"</string>
+    <string name="osnma_cpks_npk">"Kunci publik baru diumumkan"</string>
+    <string name="osnma_cpks_pkrev">"Kunci publik dicabut"</string>
+    <string name="osnma_cpks_nmt">"Pohon Merkle baru diumumkan"</string>
+    <string name="osnma_cpks_am">"Pesan peringatan"</string>
+    <string name="osnma_sizes">"Kunci / tag"</string>
+    <string name="osnma_maclt">"Tabel MAC"</string>
+    <string name="osnma_gst">"Waktu Galileo (GST)"</string>
+    <string name="osnma_gst_value">"Minggu %1$d · %2$s"</string>
+    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo menandatangani pesannya. Kunci publik yang diketahui sebelumnya memeriksa tanda tangan kunci akar, yang menurunkan rantai kunci; setiap kunci baru dibuka 30 detik setelah kode (tag) yang diperiksanya, sehingga pemalsu tidak bisa membuat pesan palsu yang lolos. Yang diautentikasi adalah datanya (orbit, jam, waktu), bukan jarak ke satelit: sinyal asli yang diputar ulang belakangan masih mungkin, karena itu jam ponsel ikut diperiksa."</string>
 </resources>

@@ -43,9 +43,10 @@ class ToolsHub(private val app: AntApplication, private val scope: CoroutineScop
     val tracker by lazy { TrackerController(app, scope) }
     val positionCompare = com.allnetworktools.ui.pages.gnss.PositionCompareController()
     val integrity = com.allnetworktools.ui.pages.gnss.IntegrityController()
-    val raw = com.allnetworktools.ui.pages.gnss.RawController()
     val compassCheck = com.allnetworktools.ui.pages.gnss.CompassController()
     val skyMask = com.allnetworktools.ui.pages.gnss.SkyMaskController()
+    val altitude = com.allnetworktools.ui.pages.gnss.AltitudeController()
+    val osnma = com.allnetworktools.ui.pages.gnss.OsnmaController()
     private val probes by lazy { com.allnetworktools.data.RealProbes() }
     private val links by lazy { com.allnetworktools.data.LinkReader(app) }
     val wifiAudit by lazy { com.allnetworktools.ui.pages.wifi.WifiAuditController(probes, links, scope) }

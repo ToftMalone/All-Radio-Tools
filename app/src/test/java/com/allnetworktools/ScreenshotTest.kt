@@ -492,7 +492,6 @@ class ScreenshotTest {
         c.samples.addAll(walk)
     }
     @Test fun gnssIntegrity() = shot("75_gnss_integrity", nav = NavState(Network.Gnss, Page.ToolPage(Tool.GnssIntegrity)))
-    @Test fun gnssRaw() = shot("76_gnss_raw", nav = NavState(Network.Gnss, Page.ToolPage(Tool.GnssRaw)))
     @Test fun gnssCompass() = shot("77_gnss_compass", nav = NavState(Network.Gnss, Page.ToolPage(Tool.CompassCheck)))
     @Test fun gnssClock() = shot("78_gnss_clock", nav = NavState(Network.Gnss, Page.ToolPage(Tool.GnssClock)))
     @Test fun gnssSkyMask() = shot("79_gnss_sky_mask", nav = NavState(Network.Gnss, Page.ToolPage(Tool.SkyMask))) { vm ->
@@ -508,6 +507,49 @@ class ScreenshotTest {
         fake.forEach { vm.tools.skyMask.mask.feed(it) }
         vm.tools.skyMask.version++
     }
+    /** Ten minutes up a hill: GNSS altitude wanders around the barometer pinned to it. */
+    @Test fun gnssAltitude() = shot("79b_gnss_altitude", nav = NavState(Network.Gnss, Page.ToolPage(Tool.Altitude))) { vm -> altitudeWalk(vm) }
+    @Test fun gnssAltitudeDark() = shot("79c_gnss_altitude_dark", dark = true, nav = NavState(Network.Gnss, Page.ToolPage(Tool.Altitude))) { vm -> altitudeWalk(vm) }
+    private fun altitudeWalk(vm: MainViewModel) {
+        org.robolectric.Shadows.shadowOf(app.getSystemService(android.hardware.SensorManager::class.java))
+            .addSensor(org.robolectric.shadows.ShadowSensor.newInstance(android.hardware.Sensor.TYPE_PRESSURE))
+        val c = vm.tools.altitude
+        val rnd = java.util.Random(3)
+        var gnss = 0.0
+        for (i in 0..600) {
+            val t = 1_000_000L + i * 1000L
+            val h = 148.0 + 22.0 * (1 - kotlin.math.cos(Math.PI * i / 600)) / 2
+            c.check.pressure(t, 1016.4 * Math.pow(1 - h / 44_330.0, 5.255) + rnd.nextGaussian() * 0.01)
+            gnss = h + 3.5 * rnd.nextGaussian() + 3 * kotlin.math.sin(i / 45.0)
+            c.check.fix(t, gnss, 6.0)
+        }
+        c.seaLevelM = gnss
+        c.ellipsoidM = gnss + 47.6
+        c.source = com.allnetworktools.ui.pages.gnss.SeaLevelSource.Android
+        c.verticalAccuracyM = 6.0
+        c.version++
+    }
+
+    /** Galileo OSNMA after a few minutes outdoors: every link of the chain checked, satellites vouched for. */
+    @Test fun gnssOsnma() = shot("79d_gnss_osnma", nav = NavState(Network.Gnss, Page.ToolPage(Tool.GalileoAuth))) { vm -> vm.tools.osnma.report = osnmaReport(false) }
+    /** The same with a spoofer moving E11: its tags fail. */
+    @Test fun gnssOsnmaSpoofed() = shot("79e_gnss_osnma_spoofed", dark = true, nav = NavState(Network.Gnss, Page.ToolPage(Tool.GalileoAuth))) { vm -> vm.tools.osnma.report = osnmaReport(true) }
+    private fun osnmaReport(spoofed: Boolean): com.allnetworktools.data.osnma.OsnmaReport {
+        val gst = com.allnetworktools.data.osnma.Gst(1395, 4 * 86_400 + 10 * 3600 + 23 * 60 + 30)
+        fun sat(id: Int, osnma: Boolean, nav: Int, time: Int, fails: Int, by: Set<Int>) =
+            com.allnetworktools.data.osnma.OsnmaSat(id, osnma, nav, time, fails, if (nav + time > 0) gst else null, by)
+        return com.allnetworktools.data.osnma.OsnmaReport(
+            pages = 1843, gst = gst + 11, clockOffsetS = 0.4, nmaStatus = com.allnetworktools.data.osnma.NmaStatus.Operational, chainId = 1,
+            chainStatus = com.allnetworktools.data.osnma.ChainStatus.Nominal, publicKeyId = 2, krootBlocks = 8, krootTotal = 8, krootVerified = true,
+            keySize = 128, tagSize = 40, maclt = 34, keysOk = 214, lastKey = gst, tagsOk = 1032, tagsFailed = if (spoofed) 17 else 0,
+            satellites = listOf(
+                sat(2, true, 41, 6, 0, setOf(2, 7, 30)), sat(7, true, 38, 5, 0, setOf(7, 2)),
+                if (spoofed) sat(11, true, 0, 4, 17, emptySet()) else sat(11, true, 36, 5, 0, setOf(11, 30)),
+                sat(19, false, 12, 0, 0, setOf(2, 30)), sat(30, true, 40, 6, 0, setOf(30, 7, 11)), sat(36, true, 0, 0, 0, emptySet()),
+            ),
+        )
+    }
+
     @Test fun speedEmpty() = shot("71_speed_empty", nav = tool(Tool.Speed)) { vm ->
         vm.tools.speed.client = SpeedFake.client
     }

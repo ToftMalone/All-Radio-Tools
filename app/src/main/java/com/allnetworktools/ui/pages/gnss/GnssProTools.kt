@@ -1,6 +1,5 @@
 package com.allnetworktools.ui.pages.gnss
 
-import com.allnetworktools.util.P
 import android.hardware.GeomagneticField
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,17 +53,14 @@ import com.allnetworktools.data.GnssRaw
 import com.allnetworktools.data.IntegrityReport
 import com.allnetworktools.data.IntegritySample
 import com.allnetworktools.data.RawEpoch
-import com.allnetworktools.data.Rinex
 import com.allnetworktools.data.Satellite
 import com.allnetworktools.data.SkyMask
 import com.allnetworktools.data.Verdict
-import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.InfoList
 import com.allnetworktools.ui.components.InfoRow
 import com.allnetworktools.ui.components.LiveChart
 import com.allnetworktools.ui.components.MetricTile
 import com.allnetworktools.ui.components.SectionCard
-import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.TileGrid
 import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
@@ -74,11 +69,8 @@ import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
 import com.allnetworktools.ui.theme.gs
 import com.allnetworktools.ui.theme.rf
-import com.allnetworktools.ui.tools.BtnKind
 import com.allnetworktools.ui.tools.HeroCard
 import com.allnetworktools.ui.tools.HeroChip
-import com.allnetworktools.ui.tools.ToolButton
-import com.allnetworktools.ui.tools.ToolButtons
 import com.allnetworktools.util.fmt
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -191,132 +183,6 @@ fun IntegrityTool(vm: MainViewModel) {
 }
 
 private fun label(v: Verdict) = when (v) { Verdict.Ok -> "non"; Verdict.Warn -> "suspect"; Verdict.Alert -> "probable"; Verdict.Unknown -> "—" }
-
-// ---- 3. Raw measurements and dual frequency --------------------------------------------------------
-
-class RawController {
-    var last by mutableStateOf<RawEpoch?>(null)
-    var epochs by mutableIntStateOf(0)
-    var recording by mutableStateOf(false)
-    val recorded = ArrayList<RawEpoch>()
-    var recordedCount by mutableIntStateOf(0)
-
-    fun feed(e: RawEpoch) {
-        last = e
-        epochs++
-        if (recording && recorded.size < 7200) { recorded += e; recordedCount = recorded.size }
-    }
-
-    fun start() { recorded.clear(); recordedCount = 0; recording = true }
-    fun stop() { recording = false }
-}
-
-@Composable
-fun RawTool(vm: MainViewModel) {
-    val c = vm.tools.raw
-    val actions = LocalActions.current
-    val caps = remember { vm.gnssCapabilities() }
-    LaunchedEffect(Unit) { vm.gnssRaw.collect { c.feed(it) } }
-    var waited by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) { while (waited < 10) { kotlinx.coroutines.delay(1000); waited++ } }
-    val e = c.last
-    val bands = e?.measurements?.groupBy { GnssRaw.band(it.constellation, it.carrierHz) }.orEmpty()
-    val dual = bands.keys.any { it.isLower }
-    PageColumn {
-        HeroCard {
-            Text(
-                when {
-                    e == null && waited >= 10 -> S(R.string.no_raw_measurements)
-                    e == null -> S(R.string.waiting_for_measurements)
-                    dual -> S(R.string.dual_frequency)
-                    else -> S(R.string.single_frequency)
-                },
-                style = gs(30, 36, 500),
-            )
-            Text(
-                when {
-                    e == null && waited >= 10 -> S(R.string.this_phone_does_not_give_raw)
-                    e == null -> S(R.string.go_outside_the_chip_publishes_its)
-                    else -> bands.keys.sortedBy { it.ordinal }.joinToString(" + ") { it.label } + " · ${e.measurements.distinctBy { it.constellation to it.svid }.size} satellites"
-                },
-                Modifier.padding(top = 4.dp), style = rf(14, 20),
-            )
-            if (e != null) {
-                Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    HeroChip(if (dual) S(R.string.l1_l5_received) else S(R.string.l1_only), if (dual) AntTheme.net.good else AntTheme.net.fair)
-                    HeroChip(com.allnetworktools.util.P(R.plurals.p_epochs, c.epochs, c.epochs), AntTheme.accent.accent)
-                }
-            }
-        }
-        if (bands.isNotEmpty()) {
-            TileGrid(bands.entries.sortedBy { it.key.ordinal }.map { it }) { (b, ms), mod ->
-                MetricTile(b.label, ms.size.toString(), "sat.", if (b.isLower) Sym.Bolt else Sym.SatelliteAlt, mod)
-            }
-        }
-        if (e != null) SignalTable(e)
-        InfoList(S(R.string.chip_capabilities)) {
-            fun yes(v: Boolean?) = when (v) { true -> S(R.string.yes); false -> S(R.string.no); null -> S(R.string.unknown) }
-            InfoRow(S(R.string.raw_measurements), yes(caps?.measurements ?: (e != null)))
-            InfoRow(S(R.string.navigation_messages), yes(caps?.navigationMessages))
-            InfoRow(S(R.string.multi_band_tracking), yes(caps?.multibandTracking))
-            InfoRow(S(R.string.measurement_corrections), yes(caps?.measurementCorrections))
-            InfoRow(S(R.string.antenna_info_phase_centre), yes(caps?.antennaInfo))
-            InfoRow(S(R.string.satellite_position_pvt), yes(caps?.satellitePvt))
-            InfoRow(S(R.string.carrier_phase_adr), if (e == null) "—" else yes(e.measurements.any { it.adrState and GnssRaw.ADR_STATE_VALID != 0 }))
-        }
-        SectionCard {
-            Text(S(R.string.rinex_recording), style = rf(14, 20, 600), color = AntTheme.accent.accent)
-            Text(
-                if (c.recording) S(R.string.epochs_in_memory_min_s, c.recordedCount, c.recordedCount / 60, c.recordedCount % 60)
-                else S(R.string.pseudoranges_phase_doppler_and_c_n0),
-                Modifier.padding(top = 4.dp, bottom = 10.dp), style = rf(13, 18), color = cs.onSurfaceVariant,
-            )
-            if (c.recording) {
-                ToolButtons(ToolButton(S(R.string.stop), Sym.Stop, BtnKind.Fill) { c.stop() })
-            } else {
-                ToolButtons(ToolButton(S(R.string.record), Sym.PlayArrow, BtnKind.Outline) { c.start() })
-            }
-            if (!c.recording && c.recordedCount > 0) {
-                ToolButtons(
-                    ToolButton(S(R.string.export_epochs, c.recordedCount), Sym.Download, BtnKind.Fill) {
-                        val epochs = c.recorded.toList()
-                        val stamp = SimpleDateFormat("yyyyMMdd_HHmm", Locale.ROOT).format(Date())
-                        actions.saveFile("android_$stamp.obs", "text/plain") { Rinex.format(epochs).toByteArray() }
-                    },
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun SignalTable(e: RawEpoch) {
-    val bySat = e.measurements.groupBy { it.constellation to it.svid }.entries.sortedWith(compareBy({ it.key.first.ordinal }, { it.key.second }))
-    InfoList(S(R.string.signals_per_satellite)) {
-        bySat.forEach { (key, ms) ->
-            HorizontalDivider(color = cs.outlineVariant, thickness = 1.dp)
-            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(key.first.prefix + key.second.toString().padStart(2, '0'), Modifier.size(width = 44.dp, height = 20.dp), style = rf(13, 18, 700, tnum = true))
-                Column(Modifier.weight(1f)) {
-                    ms.sortedBy { GnssRaw.band(it.constellation, it.carrierHz).ordinal }.forEach { m ->
-                        val b = GnssRaw.band(m.constellation, m.carrierHz)
-                        val flags = listOfNotNull(
-                            if (GnssRaw.timeKnown(m)) null else S(R.string.time_not_decoded),
-                            if (m.multipath == 1) "multitrajet" else null,
-                            if (m.adrState and GnssRaw.ADR_STATE_VALID != 0) "phase" else null,
-                        )
-                        Text(
-                            "${b.label} · ${fmt(m.cn0.toFloat(), 0)} dB-Hz" + (GnssRaw.pseudorangeM(e.clock, m)?.let { " · ${fmt((it / 1000).toFloat(), 0)} km" } ?: "") +
-                                if (flags.isEmpty()) "" else " · " + flags.joinToString(", "),
-                            style = rf(12, 16, tnum = true), color = if (b.isLower) AntTheme.accent.accent else cs.onSurface,
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
 
 // ---- 4. Compass against GNSS course ----------------------------------------------------------------
 

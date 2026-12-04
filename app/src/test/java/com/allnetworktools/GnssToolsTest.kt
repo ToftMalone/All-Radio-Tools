@@ -1,8 +1,8 @@
 package com.allnetworktools
 
+import com.allnetworktools.data.AltitudeCheck
 import com.allnetworktools.data.CompassCheck
 import com.allnetworktools.data.Constellation
-import com.allnetworktools.data.GnssBand
 import com.allnetworktools.data.GnssIntegrity
 import com.allnetworktools.data.GnssRaw
 import com.allnetworktools.data.IntegritySample
@@ -10,14 +10,21 @@ import com.allnetworktools.data.RawAgc
 import com.allnetworktools.data.RawClock
 import com.allnetworktools.data.RawEpoch
 import com.allnetworktools.data.RawMeasurement
-import com.allnetworktools.data.Rinex
+import com.allnetworktools.data.SatGeo
 import com.allnetworktools.data.Satellite
 import com.allnetworktools.data.SkyMask
 import com.allnetworktools.data.Verdict
+import com.allnetworktools.ui.pages.gnss.GlobeProjection
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.pow
+import kotlin.math.sin
 
 /** Raw epochs built backwards from known ranges, for tests and screenshots. */
 object GnssFake {
@@ -52,41 +59,84 @@ object GnssFake {
 }
 
 class GnssToolsTest {
-    @Test fun bandsByFrequency() {
-        assertEquals(GnssBand.L1, GnssRaw.band(Constellation.GPS, 1575.42e6))
-        assertEquals(GnssBand.L5, GnssRaw.band(Constellation.GPS, 1176.45e6))
-        assertEquals(GnssBand.E5a, GnssRaw.band(Constellation.Galileo, 1176.45e6))
-        assertEquals(GnssBand.B1I, GnssRaw.band(Constellation.BeiDou, 1561.098e6))
-        assertEquals(GnssBand.G1, GnssRaw.band(Constellation.Glonass, 1602.5625e6))
-        assertTrue(GnssBand.L5.isLower)
+    @Test fun utcFromTheGnssClock() {
+        assertEquals(1_792_491_312_000.0, GnssRaw.utcMillis(GnssFake.clock())!!, 0.001)
     }
 
-    @Test fun pseudorangesInEverySystemTime() {
-        val clock = GnssFake.clock()
-        listOf(Constellation.GPS, Constellation.Galileo, Constellation.BeiDou, Constellation.Glonass, Constellation.QZSS).forEach { c ->
-            val pr = GnssRaw.pseudorangeM(clock, GnssFake.meas(c, 7, 21_345_678.0))
-            assertEquals("$c", 21_345_678.0, pr!!, 0.5)
+    @Test fun satellitesSeenFromFranceFlyOverTheFaceOfTheEarthTurnedToIt() {
+        // 20,000 km up, a GPS satellite clears the horizon up to ~76° of arc (~8,460 km) away, a GEO one up to ~81°.
+        assertEquals(76.1, SatGeo.horizonAngle(20_180.0), 0.1)
+        assertEquals(81.3, SatGeo.horizonAngle(35_786.0), 0.1)
+        // On the horizon due west of Paris, a GPS satellite flies over the far shore of the Atlantic.
+        val (lat, lon) = SatGeo.subPoint(48.85, 2.35, 270.0, 0.0, 20_180.0)
+        assertEquals(8_464.0, SatGeo.distanceKm(48.85, 2.35, lat, lon), 20.0)
+        assertTrue(lat in 5.0..15.0 && lon in -85.0..-70.0)
+        // Australia is out of reach: no satellite above it can be seen from France.
+        assertTrue(SatGeo.distanceKm(48.85, 2.35, -33.87, 151.21) > 16_000)
+
+        // The globe above Paris: the observer in the middle, north up, east right, the antipode hidden.
+        val globe = GlobeProjection(48.85, 2.35)
+        val xy = FloatArray(2)
+        assertTrue(globe.project(48.85, 2.35, xy))
+        assertEquals(0f, xy[0], 1e-6f)
+        assertEquals(0f, xy[1], 1e-6f)
+        assertTrue(globe.project(60.0, 2.35, xy) && xy[1] > 0 && abs(xy[0]) < 1e-6f)
+        assertTrue(globe.project(48.85, 20.0, xy) && xy[0] > 0)
+        assertFalse(globe.project(-48.85, -177.65, xy))
+        // The edge of the visible zone is a circle around the observer: sin(76.1°) from the centre whichever way.
+        for (az in 0 until 360 step 45) {
+            val (la, lo) = SatGeo.destination(48.85, 2.35, az.toDouble(), 76.1)
+            assertTrue(globe.project(la, lo, xy))
+            assertEquals(sin(Math.toRadians(76.1)).toFloat(), hypot(xy[0], xy[1]), 1e-4f)
         }
-        // Transmit time not decoded: no pseudorange.
-        assertNull(GnssRaw.pseudorangeM(clock, GnssFake.meas(Constellation.GPS, 7, 2.1e7).copy(state = GnssRaw.STATE_CODE_LOCK)))
-        // UTC from the GNSS clock.
-        assertEquals(1_792_491_312_000.0, GnssRaw.utcMillis(clock)!!, 0.001)
     }
 
-    @Test fun rinexObservationFile() {
-        val e = RawEpoch(GnssFake.clock(), listOf(GnssFake.meas(Constellation.GPS, 5, 2.2e7), GnssFake.meas(Constellation.GPS, 5, 2.2e7 + 1, 1176.45e6), GnssFake.meas(Constellation.Galileo, 11, 2.4e7)), emptyList(), 0, 0)
-        val text = Rinex.format(listOf(e), nowMs = 1_792_491_312_000L)
-        val lines = text.lines()
-        assertTrue(lines[0].endsWith("RINEX VERSION / TYPE") && lines[0].startsWith("     3.04"))
-        assertTrue(lines.any { it.startsWith("G    8 C1C L1C D1C S1C C5Q L5Q D5Q S5Q") && it.endsWith("SYS / # / OBS TYPES") })
-        assertTrue(lines.any { it.startsWith("E    4 C1C L1C D1C S1C") })
-        assertTrue(lines.all { !it.contains("END OF HEADER") || it.length == 73 })
-        val epoch = lines.first { it.startsWith(">") }
-        assertEquals("> 2026 10 20 10 15 30.0000000  0  2", epoch)
-        val g05 = lines.first { it.startsWith("G05") }
-        assertEquals(22_000_000.0, g05.substring(3, 17).trim().toDouble(), 0.5)
-        // Second signal (L5) starts after the four L1 observables.
-        assertEquals(22_000_001.0, g05.substring(3 + 64, 17 + 64).trim().toDouble(), 0.5)
+    @Test fun barometricFormula() {
+        assertEquals(0.0, AltitudeCheck.altitude(1013.25, 1013.25), 1e-9)
+        // Standard atmosphere: 898.75 hPa at 1,000 m.
+        assertEquals(1000.0, AltitudeCheck.altitude(1013.25, 898.75), 1.0)
+        assertEquals(540.0, AltitudeCheck.altitude(AltitudeCheck.seaLevel(950.0, 540.0), 950.0), 1e-6)
+    }
+
+    @Test fun barometerPinnedToTheSatellites() {
+        // Ten minutes walking up 30 m on a stormy day (1,000 hPa at sea level); GNSS wanders ±5 m around the truth.
+        val seaLevel = 1000.0
+        val k = AltitudeCheck()
+        for (i in 0..600) {
+            val t = 50_000L + i * 1000L
+            val h = 150.0 + 30.0 * i / 600
+            k.pressure(t, seaLevel * (1 - h / 44_330.0).pow(5.255))
+            k.fix(t, h + 5 * sin(i * 1.7) + 2 * cos(i * 0.37), 6.0)
+        }
+        assertEquals(seaLevel, k.seaLevelHpa!!, 0.3)
+        assertEquals(180.0, k.baroAltitude()!!, 2.5)
+        // The standard 1,013.25 hPa would put the walker 110 m too high.
+        assertEquals(290.0, AltitudeCheck.altitude(AltitudeCheck.StandardHpa, k.pressureHpa!!), 5.0)
+        assertEquals(30.0, k.ascentM, AltitudeCheck.StepM)
+        assertEquals(0.0, k.descentM, 1e-9)
+        val (_, spread) = k.gap()!!
+        assertTrue("GNSS spread $spread", spread in 3.0..5.0)
+        // An older fix arriving late changes nothing.
+        val n = k.history.size
+        k.fix(10_000L, 0.0, 1.0)
+        assertEquals(n, k.history.size)
+        k.reset()
+        assertNull(k.seaLevelHpa)
+        assertEquals(0.0, k.ascentM, 0.0)
+    }
+
+    @Test fun vagueFixesOrNoBarometerLeaveTheBarometerUnset() {
+        val k = AltitudeCheck()
+        k.pressure(0, 990.0)
+        repeat(10) { k.fix(1000L + it * 1000, 200.0, 60.0) }
+        assertNull(k.seaLevelHpa)
+        assertNull(k.baroAltitude())
+        assertNull(k.gap())
+        val noBaro = AltitudeCheck()
+        repeat(10) { noBaro.fix(1000L + it * 1000, 200.0 + it, 5.0) }
+        assertNull(noBaro.pressureHpa)
+        assertNull(noBaro.gap())
+        assertEquals(10, noBaro.history.size)
     }
 
     private fun sky(cn0: (Int, Float) -> Float) = (0 until 10).map { i ->

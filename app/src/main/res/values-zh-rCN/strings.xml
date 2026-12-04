@@ -782,7 +782,6 @@
     <string name="gnss_sky">"GNSS 天空"</string>
     <string name="compare_positions">"比较位置"</string>
     <string name="jamming_and_spoofing">"干扰与欺骗"</string>
-    <string name="raw_measurements">"原始测量值"</string>
     <string name="compass_and_gnss_course">"指南针与 GNSS 航向"</string>
     <string name="atomic_clock">"原子钟"</string>
     <string name="sky_mask">"天空遮挡图"</string>
@@ -935,7 +934,6 @@
     <string name="check_the_compass_while_walking">"边走边检查指南针"</string>
     <string name="where_obstacles_hide_the_sky">"障碍物遮挡天空的地方"</string>
     <string name="detect_a_jammer_or_fake_signals">"检测干扰器或伪造信号"</string>
-    <string name="dual_frequency_l1_l5_rinex_export">"双频 L1/L5，RINEX 导出"</string>
     <string name="map_of_aircraft_on_1090_mhz">"1090 MHz 飞机地图"</string>
     <string name="rs41_m10_and_m20_sondes_around">"403 MHz 附近的 RS41、M10 和 M20 探空仪"</string>
     <string name="map_of_ships_on_162_mhz">"162 MHz 船舶地图"</string>
@@ -1213,26 +1211,6 @@
     <string name="jamming_a_transmitter_drowns_the_satellites">"干扰：发射机淹没卫星信号，所有信号一起下降，输入增益降低。 "</string>
     <string name="spoofing_fake_signals_fake_another_position">"欺骗：伪造信号假冒另一个位置或时间；它们会因强度过于一致、 "</string>
     <string name="an_impossible_jump_or_a_disagreement">"不可能的跳变或与网络位置不符而暴露。前三条线索与干扰有关，其余与欺骗有关。"</string>
-    <string name="no_raw_measurements">"无原始测量值"</string>
-    <string name="waiting_for_measurements">"等待测量值…"</string>
-    <string name="dual_frequency">"双频"</string>
-    <string name="single_frequency">"单频"</string>
-    <string name="this_phone_does_not_give_raw">"此手机未向 Android 提供原始测量值，或 GNSS 已关闭。"</string>
-    <string name="go_outside_the_chip_publishes_its">"请到室外：芯片每秒发布一次测量值。"</string>
-    <string name="chip_capabilities">"芯片能力"</string>
-    <string name="navigation_messages">"导航电文"</string>
-    <string name="multi_band_tracking">"多频跟踪"</string>
-    <string name="measurement_corrections">"测量校正"</string>
-    <string name="antenna_info_phase_centre">"天线信息（相位中心）"</string>
-    <string name="satellite_position_pvt">"卫星位置（PVT）"</string>
-    <string name="carrier_phase_adr">"载波相位（ADR）"</string>
-    <string name="rinex_recording">"RINEX 记录"</string>
-    <string name="epochs_in_memory_min_s">"内存中 %1$s 个历元（%2$s 分 %3$s 秒）"</string>
-    <string name="pseudoranges_phase_doppler_and_c_n0">"RINEX 3.04 格式的伪距、相位、多普勒和 C/N0，适用于 RTKLIB、CSRS-PPP 或 Emlid Studio。在室外保持静止，手机平放。"</string>
-    <string name="record">"记录"</string>
-    <string name="export_epochs">"导出（%1$s 个历元）"</string>
-    <string name="signals_per_satellite">"每颗卫星的信号"</string>
-    <string name="time_not_decoded">"时间未解码"</string>
     <string name="walk_straight_ahead">"请直线行走"</string>
     <string name="compass_reliable">"指南针可靠"</string>
     <string name="compass_fair">"指南针一般"</string>
@@ -1306,14 +1284,12 @@
     <string name="cell_3">"小区 %1$s"</string>
     <string name="computed_from_wi_fi_and_cell">"根据 Wi-Fi 和基站计算"</string>
     <string name="world_map">"世界地图"</string>
-    <string name="classic_sky">"经典天空图"</string>
     <string name="satellites_used_visible_constellations">"已用 / 可见卫星 · %1$s 个星座"</string>
     <string name="searching_for_satellites">"正在搜索卫星…"</string>
     <string name="go_outside_under_an_open_sky">"请到室外开阔天空下。首批卫星几秒内出现。"</string>
     <string name="centre_zenith_edge_horizon_filled_satellites">"中心：天顶 · 边缘：地平线。实心卫星用于定位。"</string>
     <string name="unknown_position">"位置未知"</string>
     <string name="the_map_needs_your_position_to">"地图需要您的位置来放置卫星。请等待首次定位。"</string>
-    <string name="point_below_each_satellite_computed_from">"每颗卫星下方的星下点，由其方向和轨道计算 · OpenStreetMap 底图。"</string>
     <string name="above">"上空…"</string>
     <string name="elevation">"仰角"</string>
     <string name="usb_access_to_the_hackrf_refused">"USB 访问无线电被拒绝"</string>
@@ -1819,8 +1795,6 @@
     <string name="yes">"是"</string>
     <string name="no">"否"</string>
     <string name="connectable">"可连接"</string>
-    <string name="l1_l5_received">"接收 L1 + L5"</string>
-    <string name="l1_only">"仅 L1"</string>
     <string name="north">"北"</string>
     <string name="east">"东"</string>
     <string name="south">"南"</string>
@@ -1980,9 +1954,6 @@
     </plurals>
     <plurals name="p_brief_connection">
         <item quantity="other">"短暂只读连接附近 %1$d 台设备，以读取名称、型号和制造商。"</item>
-    </plurals>
-    <plurals name="p_epochs">
-        <item quantity="other">"%1$d 个历元"</item>
     </plurals>
     <string name="fake_cell_detector">"伪基站探测器"</string>
     <string name="fake_cell_watch_running">"基站监视已开启"</string>
@@ -3952,4 +3923,106 @@
     <string name="ca_ip_shared_detail">"%1$s，与其他用户共享（运营商 NAT）：互联网无法直接访问你的手机。"</string>
     <string name="ca_ip_public_detail">"%1$s，为你的手机独有：视运营商而定，可能可以从互联网直接访问。"</string>
     <string name="cell_watch_how_it_works">"伪基站（IMSI 捕获器）冒充运营商基站，用来识别周围的手机，有时还会监听。它常强制手机切换到加密较弱的 2G。此工具监视手机使用的小区并记录可见的迹象：强制 2G、测试网络代码、区域码变化的小区、没有邻区的小区、异常强的新小区，或根据 ANFR 附近没有该运营商的基站。Android 不会显示通话是否加密，因此这些只是迹象：乡村的 2G 或新建基站也可能触发其中一些。它还会在网络拒绝你的 SIM 卡或在有信号时切断线路（SIM 卡劫持）、SIM 卡更换、无线电噪声像遇到干扰器那样猛增时发出警告，并列出毫微微小区（中继盒）。"</string>
+    <string name="globe_note">"从你头顶的太空看到的地球。每个点都是卫星正在飞越的地方：卫星位于 2 万公里高空，从这里能看到三分之一以上地球上空、远至约 8500 公里的卫星（从法国看：得克萨斯或印度）。虚线圆之外的卫星都看不到。拖动可旋转地球仪。"</string>
+    <string name="km_away">"距离 %1$s 公里"</string>
+    <string name="alt_entry">"卫星与气压计对比"</string>
+    <string name="alt_gnss_only">"仅卫星：这部手机没有气压计"</string>
+    <string name="alt_baro_pinned">"气压计已按卫星校准"</string>
+    <string name="alt_baro_waiting">"气压计正在等待卫星定位以完成校准"</string>
+    <string name="alt_gnss_accuracy">"GNSS 高度 ±%1$s 米"</string>
+    <string name="alt_last_minutes">"最近 10 分钟"</string>
+    <string name="alt_baro">"气压计"</string>
+    <string name="alt_gap">"GNSS − 气压计"</string>
+    <string name="alt_noise">"GNSS 离散度"</string>
+    <string name="alt_sea_level_pressure">"海平面气压"</string>
+    <string name="alt_ascent">"爬升"</string>
+    <string name="alt_descent">"下降"</string>
+    <string name="alt_vertical_accuracy">"垂直精度"</string>
+    <string name="alt_reference">"高度基准"</string>
+    <string name="alt_ellipsoid">"WGS 84 椭球面以上"</string>
+    <string name="alt_geoid">"此处海平面高出椭球面"</string>
+    <string name="alt_source">"海平面依据"</string>
+    <string name="alt_source_chip">"GNSS 芯片"</string>
+    <string name="alt_source_android">"Android 的大地水准面模型"</string>
+    <string name="alt_source_none">"未知：显示的是椭球面以上的高度"</string>
+    <string name="alt_standard">"气压高度（1013.25 hPa）"</string>
+    <string name="alt_note">"高度是 GNSS 的弱项：所有卫星都在你上方，下方一颗也没有，所以高度每秒都会跳动好几米。气压计能察觉几十厘米的爬升，但天气会让它偏移：气压低 1 hPa，读数就高 8 米。因此它按最近 10 分钟 GNSS 高度的平均值校准；由此得出的海平面气压可以和天气预报对照。"</string>
+    <string name="alt_note_no_baro">"高度是 GNSS 的弱项：所有卫星都在你上方，下方一颗也没有，所以高度每秒都会跳动好几米。带气压计（压力传感器）的手机能以几十厘米的精度跟踪爬升。"</string>
+    <string name="osnma_title">"Galileo 认证"</string>
+    <string name="osnma_entry">"检查信号是否真的来自 Galileo（OSNMA）"</string>
+    <string name="osnma_unsupported_title">"无法获取导航电文"</string>
+    <string name="osnma_unsupported_body">"这部手机不会把卫星的导航电文交给应用，因此这里无法检查 Galileo 认证。"</string>
+    <string name="osnma_waiting">"正在等待 Galileo 电文…"</string>
+    <string name="osnma_waiting_detail">"请待在开阔天空下：需要几分钟的连续接收来验证当天的密钥，然后验证卫星。"</string>
+    <string name="osnma_quiet_detail">"一分钟内没有收到 Galileo 电文。请待在开阔天空下；有些手机不会把这些电文交给应用。"</string>
+    <string name="osnma_collecting">"正在接收当天的密钥…"</string>
+    <string name="osnma_collecting_detail">"密钥的分片来自每颗可见的 Galileo 卫星，每颗卫星每 30 秒发送一片。"</string>
+    <string name="osnma_key_ok">"当天的密钥已验证"</string>
+    <string name="osnma_key_ok_detail">"第一批卫星会在 30 到 60 秒内完成验证…"</string>
+    <string name="osnma_authentic">"Galileo 信号是真实的"</string>
+    <plurals name="p_osnma_authentic_detail">
+        <item quantity="other">"%1$d 颗卫星经 Galileo 签名担保"</item>
+    </plurals>
+    <string name="osnma_suspect">"可疑的 Galileo 信号"</string>
+    <plurals name="p_osnma_suspect_detail">
+        <item quantity="other">"%1$d 次验证失败：这些数据并非来自 Galileo（欺骗或接收故障）。"</item>
+    </plurals>
+    <string name="osnma_alert">"Galileo 要求不要依赖 OSNMA"</string>
+    <string name="osnma_alert_detail">"系统报告了一起事件（密钥被吊销或警报电文）：验证暂停，直到恢复正常。"</string>
+    <string name="osnma_clock">"与手机时钟的偏差"</string>
+    <string name="osnma_clock_bad">"手机时钟与 Galileo 时间相差 %1$s。超过 15 秒时，OSNMA 无法排除稍后重放的真实信号：请开启自动时间。"</string>
+    <string name="osnma_chain_title">"信任链"</string>
+    <string name="osnma_step_pages">"Galileo 电文"</string>
+    <plurals name="p_osnma_pages">
+        <item quantity="other">"%1$d 页"</item>
+    </plurals>
+    <plurals name="p_osnma_sats">
+        <item quantity="other">"%1$d 颗卫星"</item>
+    </plurals>
+    <string name="osnma_step_pk">"Galileo 公钥"</string>
+    <string name="osnma_step_pk_builtin">"第 %1$d 号，已用 Galileo 的 Merkle 树验证"</string>
+    <string name="osnma_step_pk_signal">"第 %1$d 号，由卫星发送并已用 Galileo 的 Merkle 树验证"</string>
+    <string name="osnma_step_pk_missing">"未知的第 %1$d 号密钥：应用可能需要更新"</string>
+    <string name="osnma_step_kroot">"当天的根密钥（TESLA）"</string>
+    <string name="osnma_step_kroot_ok">"ECDSA 签名已验证"</string>
+    <string name="osnma_step_kroot_bad">"签名无效：根密钥被拒绝"</string>
+    <string name="osnma_step_kroot_blocks">"已收到 %1$d/%2$s 个分片"</string>
+    <string name="osnma_step_keys">"每 30 秒公开的密钥"</string>
+    <plurals name="p_osnma_keys_ok">
+        <item quantity="other">"已验证 %1$d 个密钥"</item>
+    </plurals>
+    <plurals name="p_osnma_keys_failed">
+        <item quantity="other">"已拒绝 %1$d 个密钥"</item>
+    </plurals>
+    <string name="osnma_step_tags">"卫星数据"</string>
+    <plurals name="p_osnma_tags_ok">
+        <item quantity="other">"%1$d 次验证通过"</item>
+    </plurals>
+    <plurals name="p_osnma_fails">
+        <item quantity="other">"%1$d 次失败"</item>
+    </plurals>
+    <string name="osnma_satellites">"Galileo 卫星"</string>
+    <string name="osnma_sat_nav">"轨道与时钟"</string>
+    <string name="osnma_sat_time">"时间"</string>
+    <string name="osnma_sat_none">"不发送 OSNMA"</string>
+    <string name="osnma_sat_vouched">"由 %1$s 担保"</string>
+    <string name="osnma_sat_pending">"正在验证"</string>
+    <string name="osnma_details">"详细信息"</string>
+    <string name="osnma_status_operational">"运行中"</string>
+    <string name="osnma_status_test">"测试"</string>
+    <string name="osnma_status_dont_use">"请勿使用"</string>
+    <string name="osnma_chain">"密钥链"</string>
+    <string name="osnma_chain_value">"第 %1$d 号 · %2$s"</string>
+    <string name="osnma_cpks_nominal">"正常"</string>
+    <string name="osnma_cpks_eoc">"即将结束，下一条正在到来"</string>
+    <string name="osnma_cpks_crev">"已吊销"</string>
+    <string name="osnma_cpks_npk">"已预告新公钥"</string>
+    <string name="osnma_cpks_pkrev">"公钥已吊销"</string>
+    <string name="osnma_cpks_nmt">"已预告新的 Merkle 树"</string>
+    <string name="osnma_cpks_am">"警报电文"</string>
+    <string name="osnma_sizes">"密钥 / 标签"</string>
+    <string name="osnma_maclt">"MAC 查找表"</string>
+    <string name="osnma_gst">"Galileo 时间（GST）"</string>
+    <string name="osnma_gst_value">"第 %1$d 周 · %2$s"</string>
+    <string name="osnma_note">"OSNMA（Open Service Navigation Message Authentication）：Galileo 会为自己的电文签名。一把事先已知的公钥验证根密钥的签名，由根密钥派生出一条密钥链；每把密钥要在它所验证的代码（标签）发出 30 秒后才会公开，因此欺骗者无法制造能通过验证的伪造电文。被认证的是数据（轨道、时钟、时间），而不是到卫星的距离：真实信号被稍后重放仍有可能，所以还要检查手机时钟。"</string>
 </resources>

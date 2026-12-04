@@ -81,13 +81,14 @@ Les outils Internet (test de débit, ping, traceroute, DNS, whois, test de censu
 
 | Outil | À quoi ça sert |
 | --- | --- |
-| Ciel GNSS | Sky plot et carte du monde des satellites, prédiction des passages |
+| Ciel GNSS | Sky plot, et un globe centré sur vous : le point de la Terre que survole chaque satellite (à 20 000 km d'altitude, ceux au-dessus du Texas ou de l'Inde sont visibles depuis la France) et le cercle au-delà duquel aucun n'est visible ; prédiction des passages |
+| Altitude | Altitude GNSS face au baromètre : baromètre calé sur les satellites, dispersion du GNSS, pression au niveau de la mer, montée et descente (D+ / D−), hauteur au-dessus de l'ellipsoïde et du géoïde |
 | Comparer les positions | GNSS, réseau et position fusionnée |
 | Horloge atomique | Heure UTC des satellites à la milliseconde, avance ou retard du téléphone, semaine GPS, secondes intercalaires, dérive du quartz |
 | Boussole et cap GNSS | Compare la boussole (corrigée de la déclinaison) au cap des satellites en marchant |
 | Masque du ciel | Où le ciel est caché par les immeubles ou les arbres, d'après les satellites présents mais muets |
+| Authentification Galileo | Vérifie avec **OSNMA** que les données des satellites viennent bien de Galileo : clé publique vérifiée par l'arbre de Merkle de Galileo, signature ECDSA de la clé racine du jour, chaîne de clés TESLA dévoilées toutes les 30 s, puis tags sur l'orbite, l'horloge et l'heure de chaque satellite ; prévient quand des données échouent (leurre) et quand l'horloge du téléphone est trop décalée |
 | Brouillage et leurrage | 8 indices surveillés en continu (force des signaux, AGC, satellites perdus, signaux trop semblables, sauts, accord avec le réseau, heure, position simulée) |
-| Mesures brutes | Bandes captées (bi-fréquence L1/L5, E1/E5a, B1C/B2a…), pseudodistances, phase, multitrajet, export **RINEX 3.04** pour RTKLIB ou CSRS-PPP |
 
 ### 📲 NFC
 
@@ -158,7 +159,6 @@ Les décodeurs fonctionnent avec la **radio seule** : ni le Wi-Fi ni le Bluetoot
 Uniquement quand vous le demandez, à l'emplacement que vous choisissez :
 - **CSV** : test de débit, cartes de couverture, drive test, test de censure, avions, ballons-sondes, navires, APRS, ACARS, VDL Mode 2, POCSAG, TPMS, capteurs ISM, compteurs, appels ASN, LoRaWAN / Sigfox, paquets Meshtastic et MeshCore, LoRa APRS, balises 406 MHz, Z-Wave, Zigbee, ANT+, journal de handover, wardriving (format WiGLE) ;
 - **KML** : drive test ;
-- **RINEX** : mesures brutes GNSS ;
 - **PNG** : images Meteor-M et SSTV ;
 - **Journal de debug** (Réglages, Application) : un journal détaillé de l'app, 50 Mo au plus, à partager ou enregistrer pour signaler un bug, ou à vider.
 
@@ -240,7 +240,8 @@ All Radio Tools est un logiciel libre publié sous la [licence publique généra
 - [mbelib](https://github.com/szechyjs/mbelib) (ISC) pour le décodeur vocal AMBE+2. L'AMBE+2 est couvert par des brevets dans certains pays : ce code est fourni à des fins de recherche et d'enseignement.
 - [librtlsdr](https://github.com/osmocom/rtl-sdr) (osmocom, GPL-2.0-or-later) et [libairspy](https://github.com/airspy/airspyone_host) (BSD-3-Clause) pour les pilotes RTL-SDR et Airspy, et [libiio](https://github.com/analogdevicesinc/libiio) (LGPL-2.1-or-later) pour celui du PlutoSDR.
 - [WiGLE](https://wigle.net) pour le format de fichier du wardriving et l'API d'envoi.
-- Google [GNSS Measurement Tools](https://github.com/google/gps-measurement-tools) pour le calcul des pseudodistances.
+- Google [GNSS Measurement Tools](https://github.com/google/gps-measurement-tools) pour la lecture de l'heure depuis l'horloge GNSS brute.
+- Le Centre de services GNSS européen pour les clés publiques et l'arbre de Merkle d'OSNMA, les [OSNMA Receiver Guidelines](https://www.euspa.europa.eu/sites/default/files/2024-03/Galileo_OSNMA_Receiver_Guidelines_v1.3.pdf), et [OSNMAlib](https://github.com/Algafix/OSNMA) (EUPL-1.2) avec les vecteurs de test officiels d'OSNMA, contre lesquels l'authentification Galileo a été vérifiée.
 - Roboto Flex, Google Sans Flex et Material Symbols pour l'interface.
 
 ---

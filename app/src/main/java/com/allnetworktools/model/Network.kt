@@ -111,10 +111,11 @@ enum class Tool(
     Sky(Network.Gnss, { S(R.string.gnss_sky) }, Sym.SatelliteAlt, implemented = true),
     PositionCompare(Network.Gnss, { S(R.string.compare_positions) }, Sym.ShareLocation, Sym.Refresh),
     GnssIntegrity(Network.Gnss, { S(R.string.jamming_and_spoofing) }, Sym.Shield, Sym.RestartAlt),
-    GnssRaw(Network.Gnss, { S(R.string.raw_measurements) }, Sym.Monitoring),
     CompassCheck(Network.Gnss, { S(R.string.compass_and_gnss_course) }, Sym.Explore, Sym.RestartAlt),
     GnssClock(Network.Gnss, { S(R.string.atomic_clock) }, Sym.Schedule),
     SkyMask(Network.Gnss, { S(R.string.sky_mask) }, Sym.Radar, Sym.RestartAlt),
+    Altitude(Network.Gnss, { S(R.string.altitude) }, Sym.Height, Sym.RestartAlt),
+    GalileoAuth(Network.Gnss, { S(R.string.osnma_title) }, Sym.Verified, Sym.RestartAlt),
 
     NfcRead(Network.Nfc, { S(R.string.nfc_reader) }, Sym.Nfc, implemented = true),
     NfcWrite(Network.Nfc, { S(R.string.nfc_write) }, Sym.Edit),

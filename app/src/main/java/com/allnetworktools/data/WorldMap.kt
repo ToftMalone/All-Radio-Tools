@@ -110,12 +110,30 @@ object SatGeo {
     fun subPoint(latDeg: Double, lonDeg: Double, azDeg: Double, elDeg: Double, altKm: Double): Pair<Double, Double> {
         val el = Math.toRadians(elDeg.coerceIn(0.0, 90.0))
         val psi = PI / 2 - el - asin(EarthKm * cos(el) / (EarthKm + altKm))
+        return destination(latDeg, lonDeg, azDeg, Math.toDegrees(psi))
+    }
+
+    /** The point [angleDeg] of arc away from (lat, lon) towards [azDeg] (great circle), in degrees. */
+    fun destination(latDeg: Double, lonDeg: Double, azDeg: Double, angleDeg: Double): Pair<Double, Double> {
+        val psi = Math.toRadians(angleDeg)
         val lat1 = Math.toRadians(latDeg)
         val az = Math.toRadians(azDeg)
         val lat2 = asin(sin(lat1) * cos(psi) + cos(lat1) * sin(psi) * cos(az))
         val lon2 = Math.toRadians(lonDeg) + atan2(sin(az) * sin(psi) * cos(lat1), cos(psi) - sin(lat1) * sin(lat2))
         val lon = (Math.toDegrees(lon2) + 540) % 360 - 180
         return Math.toDegrees(lat2) to lon
+    }
+
+    /** How far from the observer (degrees of arc) a satellite at [altKm] still clears the horizon. */
+    fun horizonAngle(altKm: Double): Double = Math.toDegrees(PI / 2 - asin(EarthKm / (EarthKm + altKm)))
+
+    /** Great-circle distance between two points, km. */
+    fun distanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+        val p1 = Math.toRadians(lat1)
+        val p2 = Math.toRadians(lat2)
+        val dl = Math.toRadians(lon2 - lon1)
+        val a = sin((p2 - p1) / 2).let { it * it } + cos(p1) * cos(p2) * sin(dl / 2).let { it * it }
+        return 2 * EarthKm * asin(kotlin.math.sqrt(a).coerceAtMost(1.0))
     }
 
     fun subPoint(latDeg: Double, lonDeg: Double, s: Satellite) =
