@@ -149,8 +149,11 @@ class CellWatchTest {
         assertTrue(w.observe(s, here, 6_000, simIds = setOf(1)).isEmpty())
         w.observe(s, here, 9_000, simIds = emptySet())
         assertEquals(CellAnomalyKind.SimRemoved, w.observe(s, here, 20_000, simIds = emptySet()).single().kind)
-        w.observe(s, here, 30_000, simIds = setOf(4))
-        assertEquals(CellAnomalyKind.SimAdded, w.observe(s, here, 40_000, simIds = setOf(4)).single().kind)
+        // The same SIM put back is not new; another one is.
+        w.observe(s, here, 30_000, simIds = setOf(1))
+        assertTrue(w.observe(s, here, 40_000, simIds = setOf(1)).isEmpty())
+        w.observe(s, here, 50_000, simIds = setOf(1, 4))
+        assertEquals(CellAnomalyKind.SimAdded, w.observe(s, here, 60_000, simIds = setOf(1, 4)).single().kind)
     }
 
     // ---- Jammers and femtocells ----------------------------------------------------------------------

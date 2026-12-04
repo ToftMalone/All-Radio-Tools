@@ -60,6 +60,8 @@ class CellWatch {
     private var lineCutRaised = false
     private var rejectRaised = false
     private var sims: Set<Int>? = null
+    /** Every SIM seen while watching: one taken out and put back is not new. */
+    private val seenSims = HashSet<Int>()
     private var pendingSims: Set<Int>? = null
     private var pendingSince = 0L
 
@@ -80,7 +82,7 @@ class CellWatch {
         tacOf.clear(); known.clear(); lastRaised.clear()
         lastTech = null; lastTac = null; lastTacPos = null; neighboursSeen = false
         everInService = false; atHome = false; lostSince = null; lineCutRaised = false; rejectRaised = false
-        sims = null; pendingSims = null
+        sims = null; pendingSims = null; seenSims.clear()
         samples.clear(); sampleKey = null; satellites.clear(); femtocells.clear()
     }
 
@@ -157,7 +159,7 @@ class CellWatch {
         if (ids == null) return
         val before = sims
         if (before == null) {
-            if (ids.isNotEmpty()) sims = ids
+            if (ids.isNotEmpty()) { sims = ids; seenSims += ids }
             return
         }
         if (ids == before) { pendingSims = null; return }
@@ -165,7 +167,8 @@ class CellWatch {
         if (now - pendingSince < SimSettleMs) return
         val detail = "${before.size} → ${ids.size}"
         if ((before - ids).isNotEmpty()) raise(CellAnomalyKind.SimRemoved, detail)
-        if ((ids - before).isNotEmpty()) raise(CellAnomalyKind.SimAdded, detail)
+        if ((ids - before).any { it !in seenSims }) raise(CellAnomalyKind.SimAdded, detail)
+        seenSims += ids
         sims = ids; pendingSims = null
     }
 
