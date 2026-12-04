@@ -3650,4 +3650,42 @@
     <string name="da_print_title">"直接印刷が開いています"</string>
     <string name="da_print_detail">"ネットワーク上の誰でも印刷でき、プリンターの設定に届くこともあります。"</string>
     <string name="da_print_fix">"自宅なら問題ありません。共有ネットワークではプリンターの設定で印刷を制限してください。"</string>
+    <string name="da_v_confirmed">"確認済み"</string>
+    <string name="da_v_to_check">"要確認"</string>
+    <string name="da_v_not_applicable">"該当なし"</string>
+    <string name="da_r_checked_vulnerable">"機器で確認済み:この脆弱性に必要なものを受け入れています。"</string>
+    <string name="da_r_checked_safe">"機器で確認済み:この脆弱性に必要なものを拒否しています。"</string>
+    <string name="da_r_version">"バージョンは該当しますが、攻撃しなければ証明できません。"</string>
+    <string name="da_r_distro">"Linux ディストリビューションのパッケージ:バージョン番号を変えずに修正済みの可能性があります。"</string>
+    <string name="da_r_config">"既定ではない設定の場合のみ。"</string>
+    <string name="da_r_local">"ネットワークだけでなく、機器へのローカルアクセスが必要です。"</string>
+    <string name="da_r_client">"ネットワークで開いているサービスではなく、クライアントツール(scp、ssh-agent…)の問題です。"</string>
+    <plurals name="p_da_confirmed">
+        <item quantity="other">"確認済み %1$d 件"</item>
+    </plurals>
+    <plurals name="p_da_to_check">
+        <item quantity="other">"要確認 %1$d 件"</item>
+    </plurals>
+    <plurals name="p_da_not_applicable">
+        <item quantity="other">"該当なし %1$d 件"</item>
+    </plurals>
+    <string name="da_verify_note">"脆弱性はそれぞれ分類されます。「確認済み」:無害なハンドシェイクで機器上に確認できたもの(SSH のアルゴリズム、TLS のバージョンと暗号)。「要確認」:バージョンは該当するが、攻撃しなければ証明できないもの。ローカルアクセスが必要なもの、クライアントツールのもの、除外されたものは別にしてあります。攻撃は一切送りません。"</string>
+    <string name="da_terrapin_title">"Terrapin(CVE-2023-48795)"</string>
+    <string name="da_terrapin_detail">"SSH サーバーが厳格な鍵交換なしで ChaCha20-Poly1305 または encrypt-then-MAC を提供しています。中間者は接続開始時のセキュリティメッセージを削除できます。"</string>
+    <string name="da_terrapin_fix">"SSH サーバーを更新するか(OpenSSH 9.6 以降)、設定から chacha20-poly1305 と -etm の MAC を外してください。"</string>
+    <string name="da_ssh_weak_title">"古い SSH アルゴリズム"</string>
+    <string name="da_ssh_weak_detail">"SSH サーバーはまだ次を提供しています:%1$s。"</string>
+    <string name="da_ssh_weak_fix">"サーバーの設定(Ciphers、KexAlgorithms、MACs、HostKeyAlgorithms)から外すか、機器を更新してください。"</string>
+    <string name="da_sslv3_title">"SSL 3.0 を受け入れ(POODLE)"</string>
+    <string name="da_sslv3_detail">"サービスはまだ SSL 3.0 を受け入れています。その暗号は破られる可能性があります(POODLE)。"</string>
+    <string name="da_sslv3_fix">"サービスの設定で SSL 3.0 をオフにするか、機器のファームウェアを更新してください。"</string>
+    <string name="da_rc4_title">"RC4 を受け入れ"</string>
+    <string name="da_rc4_detail">"サービスは何年も前に破られた RC4 暗号を受け入れています。"</string>
+    <string name="da_rc4_fix">"受け入れる暗号から RC4 を外すか、機器を更新してください。"</string>
+    <string name="da_3des_title">"3DES を受け入れ(Sweet32)"</string>
+    <string name="da_3des_detail">"サービスは 3DES を受け入れています。64 ビットのブロックのため、長い接続は復号される恐れがあります(Sweet32)。"</string>
+    <string name="da_3des_fix">"受け入れる暗号から 3DES を外すか、機器を更新してください。"</string>
+    <string name="da_oldtls_title">"古い TLS バージョン"</string>
+    <string name="da_oldtls_detail">"サービスはまだ %1$s を受け入れています。ブラウザーは 2020 年に廃止しました。"</string>
+    <string name="da_oldtls_fix">"TLS 1.2 と 1.3 のみを許可するか、機器を更新してください。"</string>
 </resources>

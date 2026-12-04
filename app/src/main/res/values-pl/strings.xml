@@ -4111,4 +4111,51 @@ Zalew to strumień fałszywych ramek parowania, który wywołuje wyskakujące ok
     <string name="da_print_title">"Bezpośrednie drukowanie otwarte"</string>
     <string name="da_print_detail">"Każdy w sieci może drukować, a czasem dostać się do ustawień drukarki."</string>
     <string name="da_print_fix">"W domu bez problemu; w sieci współdzielonej ogranicz drukowanie w ustawieniach drukarki."</string>
+    <string name="da_v_confirmed">"Potwierdzona"</string>
+    <string name="da_v_to_check">"Do sprawdzenia"</string>
+    <string name="da_v_not_applicable">"Nie dotyczy"</string>
+    <string name="da_r_checked_vulnerable">"Sprawdzono na urządzeniu: akceptuje to, czego potrzebuje ta luka."</string>
+    <string name="da_r_checked_safe">"Sprawdzono na urządzeniu: odrzuca to, czego potrzebuje ta luka."</string>
+    <string name="da_r_version">"Wersja jest podatna; udowodnić to mógłby tylko atak."</string>
+    <string name="da_r_distro">"Pakiet dystrybucji Linuksa: może już zawierać poprawkę bez zmiany numeru wersji."</string>
+    <string name="da_r_config">"Tylko przy ustawieniach innych niż domyślne."</string>
+    <string name="da_r_local">"Wymaga dostępu lokalnego do urządzenia, nie tylko sieci."</string>
+    <string name="da_r_client">"Dotyczy narzędzia klienckiego (scp, ssh-agent…), nie usługi otwartej w sieci."</string>
+    <plurals name="p_da_confirmed">
+        <item quantity="one">"%1$d potwierdzona"</item>
+        <item quantity="few">"%1$d potwierdzone"</item>
+        <item quantity="many">"%1$d potwierdzonych"</item>
+        <item quantity="other">"%1$d potwierdzonej"</item>
+    </plurals>
+    <plurals name="p_da_to_check">
+        <item quantity="one">"%1$d do sprawdzenia"</item>
+        <item quantity="few">"%1$d do sprawdzenia"</item>
+        <item quantity="many">"%1$d do sprawdzenia"</item>
+        <item quantity="other">"%1$d do sprawdzenia"</item>
+    </plurals>
+    <plurals name="p_da_not_applicable">
+        <item quantity="one">"%1$d nie dotyczy"</item>
+        <item quantity="few">"%1$d nie dotyczą"</item>
+        <item quantity="many">"%1$d nie dotyczy"</item>
+        <item quantity="other">"%1$d nie dotyczy"</item>
+    </plurals>
+    <string name="da_verify_note">"Każda podatność jest klasyfikowana. „Potwierdzona”: nieszkodliwy handshake pokazał ją na urządzeniu (algorytmy SSH, wersje i szyfry TLS). „Do sprawdzenia”: wersja jest podatna, ale udowodnić to mógłby tylko atak. Te wymagające dostępu lokalnego, te dotyczące narzędzi klienckich i wykluczone są odkładane. Żaden atak nie jest wysyłany."</string>
+    <string name="da_terrapin_title">"Terrapin (CVE-2023-48795)"</string>
+    <string name="da_terrapin_detail">"Serwer SSH oferuje ChaCha20-Poly1305 lub encrypt-then-MAC bez ścisłej wymiany kluczy: napastnik pośrodku może usunąć komunikaty bezpieczeństwa na początku połączenia."</string>
+    <string name="da_terrapin_fix">"Zaktualizuj serwer SSH (OpenSSH 9.6 lub nowszy) albo usuń chacha20-poly1305 i MAC-i -etm z jego ustawień."</string>
+    <string name="da_ssh_weak_title">"Stare algorytmy SSH"</string>
+    <string name="da_ssh_weak_detail">"Serwer SSH nadal oferuje: %1$s."</string>
+    <string name="da_ssh_weak_fix">"Usuń je z ustawień serwera (Ciphers, KexAlgorithms, MACs, HostKeyAlgorithms) albo zaktualizuj urządzenie."</string>
+    <string name="da_sslv3_title">"Akceptowany SSL 3.0 (POODLE)"</string>
+    <string name="da_sslv3_detail">"Usługa nadal akceptuje SSL 3.0, którego szyfrowanie można złamać (POODLE)."</string>
+    <string name="da_sslv3_fix">"Wyłącz SSL 3.0 w ustawieniach usługi albo zaktualizuj oprogramowanie urządzenia."</string>
+    <string name="da_rc4_title">"Akceptowany RC4"</string>
+    <string name="da_rc4_detail">"Usługa akceptuje szyfr RC4, złamany od lat."</string>
+    <string name="da_rc4_fix">"Usuń RC4 z akceptowanych szyfrów albo zaktualizuj urządzenie."</string>
+    <string name="da_3des_title">"Akceptowany 3DES (Sweet32)"</string>
+    <string name="da_3des_detail">"Usługa akceptuje 3DES, którego 64-bitowe bloki pozwalają odszyfrować długie połączenie (Sweet32)."</string>
+    <string name="da_3des_fix">"Usuń 3DES z akceptowanych szyfrów albo zaktualizuj urządzenie."</string>
+    <string name="da_oldtls_title">"Stare wersje TLS"</string>
+    <string name="da_oldtls_detail">"Usługa nadal akceptuje %1$s, porzucone przez przeglądarki w 2020 roku."</string>
+    <string name="da_oldtls_fix">"Zezwól tylko na TLS 1.2 i 1.3 albo zaktualizuj urządzenie."</string>
 </resources>

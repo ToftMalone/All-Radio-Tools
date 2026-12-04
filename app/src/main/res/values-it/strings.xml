@@ -3957,4 +3957,48 @@ Una raffica è un flusso di finte trame di abbinamento che fa apparire un pop-up
     <string name="da_print_title">"Stampa diretta aperta"</string>
     <string name="da_print_detail">"Chiunque in rete può stampare, e a volte raggiungere le impostazioni della stampante."</string>
     <string name="da_print_fix">"Nessun problema a casa; su una rete condivisa, limita la stampa nelle impostazioni della stampante."</string>
+    <string name="da_v_confirmed">"Confermata"</string>
+    <string name="da_v_to_check">"Da verificare"</string>
+    <string name="da_v_not_applicable">"Non pertinente"</string>
+    <string name="da_r_checked_vulnerable">"Verificato sul dispositivo: accetta ciò di cui la falla ha bisogno."</string>
+    <string name="da_r_checked_safe">"Verificato sul dispositivo: rifiuta ciò di cui la falla ha bisogno."</string>
+    <string name="da_r_version">"La sua versione è interessata; solo un attacco potrebbe dimostrarlo."</string>
+    <string name="da_r_distro">"Pacchetto di una distribuzione Linux: potrebbe già contenere la correzione senza cambiare numero di versione."</string>
+    <string name="da_r_config">"Solo con impostazioni diverse da quelle predefinite."</string>
+    <string name="da_r_local">"Richiede accesso locale al dispositivo, non solo la rete."</string>
+    <string name="da_r_client">"Riguarda uno strumento client (scp, ssh-agent…), non il servizio aperto in rete."</string>
+    <plurals name="p_da_confirmed">
+        <item quantity="one">"%1$d confermata"</item>
+        <item quantity="other">"%1$d confermate"</item>
+        <item quantity="many">"%1$d confermate"</item>
+    </plurals>
+    <plurals name="p_da_to_check">
+        <item quantity="one">"%1$d da verificare"</item>
+        <item quantity="other">"%1$d da verificare"</item>
+        <item quantity="many">"%1$d da verificare"</item>
+    </plurals>
+    <plurals name="p_da_not_applicable">
+        <item quantity="one">"%1$d non pertinente"</item>
+        <item quantity="other">"%1$d non pertinenti"</item>
+        <item quantity="many">"%1$d non pertinenti"</item>
+    </plurals>
+    <string name="da_verify_note">"Ogni vulnerabilità viene classificata. «Confermata»: un handshake innocuo l\'ha mostrata sul dispositivo (algoritmi SSH, versioni e cifrari TLS). «Da verificare»: la versione è interessata, ma solo un attacco potrebbe dimostrarlo. Quelle che richiedono accesso locale, quelle degli strumenti client e quelle escluse sono messe da parte. Non viene mai inviato alcun attacco."</string>
+    <string name="da_terrapin_title">"Terrapin (CVE-2023-48795)"</string>
+    <string name="da_terrapin_detail">"Il server SSH offre ChaCha20-Poly1305 o encrypt-then-MAC senza scambio di chiavi rigoroso: un attaccante nel mezzo può togliere messaggi di sicurezza all\'inizio della connessione."</string>
+    <string name="da_terrapin_fix">"Aggiorna il server SSH (OpenSSH 9.6 o successivo), oppure rimuovi chacha20-poly1305 e i MAC -etm dalle sue impostazioni."</string>
+    <string name="da_ssh_weak_title">"Vecchi algoritmi SSH"</string>
+    <string name="da_ssh_weak_detail">"Il server SSH offre ancora: %1$s."</string>
+    <string name="da_ssh_weak_fix">"Rimuovili dalle impostazioni del server (Ciphers, KexAlgorithms, MACs, HostKeyAlgorithms), o aggiorna il dispositivo."</string>
+    <string name="da_sslv3_title">"SSL 3.0 accettato (POODLE)"</string>
+    <string name="da_sslv3_detail">"Il servizio accetta ancora SSL 3.0, la cui crittografia può essere violata (POODLE)."</string>
+    <string name="da_sslv3_fix">"Disattiva SSL 3.0 nelle impostazioni del servizio, o aggiorna il firmware del dispositivo."</string>
+    <string name="da_rc4_title">"RC4 accettato"</string>
+    <string name="da_rc4_detail">"Il servizio accetta il cifrario RC4, violato da anni."</string>
+    <string name="da_rc4_fix">"Rimuovi RC4 dai cifrari accettati, o aggiorna il dispositivo."</string>
+    <string name="da_3des_title">"3DES accettato (Sweet32)"</string>
+    <string name="da_3des_detail">"Il servizio accetta 3DES, i cui blocchi a 64 bit permettono di decifrare una connessione lunga (Sweet32)."</string>
+    <string name="da_3des_fix">"Rimuovi 3DES dai cifrari accettati, o aggiorna il dispositivo."</string>
+    <string name="da_oldtls_title">"Vecchie versioni di TLS"</string>
+    <string name="da_oldtls_detail">"Il servizio accetta ancora %1$s, abbandonato dai browser dal 2020."</string>
+    <string name="da_oldtls_fix">"Consenti solo TLS 1.2 e 1.3, o aggiorna il dispositivo."</string>
 </resources>

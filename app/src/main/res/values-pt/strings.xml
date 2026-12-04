@@ -3957,4 +3957,48 @@ Uma enxurrada é um fluxo de quadros de pareamento falsos que faz aparecer um po
     <string name="da_print_title">"Impressão direta aberta"</string>
     <string name="da_print_detail">"Qualquer pessoa na rede pode imprimir e às vezes acessar as configurações da impressora."</string>
     <string name="da_print_fix">"Sem problema em casa; numa rede compartilhada, limite a impressão nas configurações da impressora."</string>
+    <string name="da_v_confirmed">"Confirmada"</string>
+    <string name="da_v_to_check">"A verificar"</string>
+    <string name="da_v_not_applicable">"Não se aplica"</string>
+    <string name="da_r_checked_vulnerable">"Verificado no dispositivo: ele aceita o que esta falha precisa."</string>
+    <string name="da_r_checked_safe">"Verificado no dispositivo: ele recusa o que esta falha precisa."</string>
+    <string name="da_r_version">"A versão é afetada; só um ataque poderia prová-lo."</string>
+    <string name="da_r_distro">"Pacote de uma distribuição Linux: talvez já traga a correção sem mudar o número da versão."</string>
+    <string name="da_r_config">"Só com configurações que não são as padrão."</string>
+    <string name="da_r_local">"Exige acesso local ao dispositivo, não apenas a rede."</string>
+    <string name="da_r_client">"Afeta uma ferramenta cliente (scp, ssh-agent…), não o serviço aberto na rede."</string>
+    <plurals name="p_da_confirmed">
+        <item quantity="one">"%1$d confirmada"</item>
+        <item quantity="other">"%1$d confirmadas"</item>
+        <item quantity="many">"%1$d confirmadas"</item>
+    </plurals>
+    <plurals name="p_da_to_check">
+        <item quantity="one">"%1$d a verificar"</item>
+        <item quantity="other">"%1$d a verificar"</item>
+        <item quantity="many">"%1$d a verificar"</item>
+    </plurals>
+    <plurals name="p_da_not_applicable">
+        <item quantity="one">"%1$d não se aplica"</item>
+        <item quantity="other">"%1$d não se aplicam"</item>
+        <item quantity="many">"%1$d não se aplicam"</item>
+    </plurals>
+    <string name="da_verify_note">"Cada vulnerabilidade é classificada. «Confirmada»: um handshake inofensivo a mostrou no dispositivo (algoritmos SSH, versões e cifras TLS). «A verificar»: a versão é afetada, mas só um ataque poderia prová-lo. As que exigem acesso local, as de ferramentas cliente e as descartadas ficam à parte. Nenhum ataque é enviado."</string>
+    <string name="da_terrapin_title">"Terrapin (CVE-2023-48795)"</string>
+    <string name="da_terrapin_detail">"O servidor SSH oferece ChaCha20-Poly1305 ou encrypt-then-MAC sem troca de chaves estrita: um atacante intermediário pode remover mensagens de segurança no início da conexão."</string>
+    <string name="da_terrapin_fix">"Atualize o servidor SSH (OpenSSH 9.6 ou mais recente), ou remova chacha20-poly1305 e os MACs -etm das configurações."</string>
+    <string name="da_ssh_weak_title">"Algoritmos SSH antigos"</string>
+    <string name="da_ssh_weak_detail">"O servidor SSH ainda oferece: %1$s."</string>
+    <string name="da_ssh_weak_fix">"Remova-os das configurações do servidor (Ciphers, KexAlgorithms, MACs, HostKeyAlgorithms), ou atualize o dispositivo."</string>
+    <string name="da_sslv3_title">"SSL 3.0 aceito (POODLE)"</string>
+    <string name="da_sslv3_detail">"O serviço ainda aceita SSL 3.0, cuja criptografia pode ser quebrada (POODLE)."</string>
+    <string name="da_sslv3_fix">"Desative o SSL 3.0 nas configurações do serviço, ou atualize o firmware do dispositivo."</string>
+    <string name="da_rc4_title">"RC4 aceito"</string>
+    <string name="da_rc4_detail">"O serviço aceita a cifra RC4, quebrada há anos."</string>
+    <string name="da_rc4_fix">"Remova o RC4 das cifras aceitas, ou atualize o dispositivo."</string>
+    <string name="da_3des_title">"3DES aceito (Sweet32)"</string>
+    <string name="da_3des_detail">"O serviço aceita 3DES, cujos blocos de 64 bits permitem decifrar uma conexão longa (Sweet32)."</string>
+    <string name="da_3des_fix">"Remova o 3DES das cifras aceitas, ou atualize o dispositivo."</string>
+    <string name="da_oldtls_title">"Versões antigas de TLS"</string>
+    <string name="da_oldtls_detail">"O serviço ainda aceita %1$s, abandonado pelos navegadores desde 2020."</string>
+    <string name="da_oldtls_fix">"Permita apenas TLS 1.2 e 1.3, ou atualize o dispositivo."</string>
 </resources>

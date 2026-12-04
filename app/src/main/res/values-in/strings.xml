@@ -3650,4 +3650,42 @@ Banjir adalah aliran frame pemasangan palsu yang memunculkan pop-up di setiap po
     <string name="da_print_title">"Cetak langsung terbuka"</string>
     <string name="da_print_detail">"Siapa pun di jaringan bisa mencetak, dan kadang menjangkau setelan printer."</string>
     <string name="da_print_fix">"Tidak masalah di rumah; di jaringan bersama, batasi pencetakan di setelan printer."</string>
+    <string name="da_v_confirmed">"Terkonfirmasi"</string>
+    <string name="da_v_to_check">"Perlu dicek"</string>
+    <string name="da_v_not_applicable">"Tidak berlaku"</string>
+    <string name="da_r_checked_vulnerable">"Dicek di perangkat: perangkat menerima apa yang dibutuhkan celah ini."</string>
+    <string name="da_r_checked_safe">"Dicek di perangkat: perangkat menolak apa yang dibutuhkan celah ini."</string>
+    <string name="da_r_version">"Versinya terdampak; hanya serangan yang bisa membuktikannya."</string>
+    <string name="da_r_distro">"Paket distribusi Linux: mungkin sudah membawa perbaikan tanpa nomor versi baru."</string>
+    <string name="da_r_config">"Hanya dengan setelan yang bukan bawaan."</string>
+    <string name="da_r_local">"Memerlukan akses lokal ke perangkat, bukan hanya jaringan."</string>
+    <string name="da_r_client">"Menyangkut alat klien (scp, ssh-agent…), bukan layanan yang terbuka di jaringan."</string>
+    <plurals name="p_da_confirmed">
+        <item quantity="other">"%1$d terkonfirmasi"</item>
+    </plurals>
+    <plurals name="p_da_to_check">
+        <item quantity="other">"%1$d perlu dicek"</item>
+    </plurals>
+    <plurals name="p_da_not_applicable">
+        <item quantity="other">"%1$d tidak berlaku"</item>
+    </plurals>
+    <string name="da_verify_note">"Setiap kerentanan dipilah. \"Terkonfirmasi\": jabat tangan yang tidak berbahaya memperlihatkannya di perangkat (algoritme SSH, versi dan cipher TLS). \"Perlu dicek\": versinya terdampak, tetapi hanya serangan yang bisa membuktikannya. Yang memerlukan akses lokal, yang ada di alat klien, dan yang dikesampingkan dipisahkan. Tidak pernah ada serangan yang dikirim."</string>
+    <string name="da_terrapin_title">"Terrapin (CVE-2023-48795)"</string>
+    <string name="da_terrapin_detail">"Server SSH menawarkan ChaCha20-Poly1305 atau encrypt-then-MAC tanpa pertukaran kunci ketat: penyerang di tengah dapat menghapus pesan keamanan di awal koneksi."</string>
+    <string name="da_terrapin_fix">"Perbarui server SSH (OpenSSH 9.6 atau lebih baru), atau hapus chacha20-poly1305 dan MAC -etm dari setelannya."</string>
+    <string name="da_ssh_weak_title">"Algoritme SSH lama"</string>
+    <string name="da_ssh_weak_detail">"Server SSH masih menawarkan: %1$s."</string>
+    <string name="da_ssh_weak_fix">"Hapus dari setelan server (Ciphers, KexAlgorithms, MACs, HostKeyAlgorithms), atau perbarui perangkat."</string>
+    <string name="da_sslv3_title">"SSL 3.0 diterima (POODLE)"</string>
+    <string name="da_sslv3_detail">"Layanan masih menerima SSL 3.0, yang enkripsinya dapat dibobol (POODLE)."</string>
+    <string name="da_sslv3_fix">"Matikan SSL 3.0 di setelan layanan, atau perbarui firmware perangkat."</string>
+    <string name="da_rc4_title">"RC4 diterima"</string>
+    <string name="da_rc4_detail">"Layanan menerima cipher RC4, yang sudah dibobol bertahun-tahun."</string>
+    <string name="da_rc4_fix">"Hapus RC4 dari cipher yang diterima, atau perbarui perangkat."</string>
+    <string name="da_3des_title">"3DES diterima (Sweet32)"</string>
+    <string name="da_3des_detail">"Layanan menerima 3DES, yang blok 64-bitnya memungkinkan koneksi panjang didekripsi (Sweet32)."</string>
+    <string name="da_3des_fix">"Hapus 3DES dari cipher yang diterima, atau perbarui perangkat."</string>
+    <string name="da_oldtls_title">"Versi TLS lama"</string>
+    <string name="da_oldtls_detail">"Layanan masih menerima %1$s, yang ditinggalkan browser sejak 2020."</string>
+    <string name="da_oldtls_fix">"Izinkan hanya TLS 1.2 dan 1.3, atau perbarui perangkat."</string>
 </resources>

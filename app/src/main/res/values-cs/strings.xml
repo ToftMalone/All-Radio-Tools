@@ -4111,4 +4111,51 @@ Záplava je proud falešných rámců párování, který vyvolá vyskakovací o
     <string name="da_print_title">"Přímý tisk otevřený"</string>
     <string name="da_print_detail">"Kdokoli v síti může tisknout a někdy se dostat k nastavení tiskárny."</string>
     <string name="da_print_fix">"Doma v pořádku; ve sdílené síti omezte tisk v nastavení tiskárny."</string>
+    <string name="da_v_confirmed">"Potvrzená"</string>
+    <string name="da_v_to_check">"K ověření"</string>
+    <string name="da_v_not_applicable">"Netýká se"</string>
+    <string name="da_r_checked_vulnerable">"Ověřeno na zařízení: přijímá to, co tato chyba potřebuje."</string>
+    <string name="da_r_checked_safe">"Ověřeno na zařízení: odmítá to, co tato chyba potřebuje."</string>
+    <string name="da_r_version">"Verze je zasažena; prokázat to by mohl jen útok."</string>
+    <string name="da_r_distro">"Balíček linuxové distribuce: opravu už může obsahovat bez nového čísla verze."</string>
+    <string name="da_r_config">"Jen s nastavením, které není výchozí."</string>
+    <string name="da_r_local">"Vyžaduje místní přístup k zařízení, nejen síť."</string>
+    <string name="da_r_client">"Týká se klientského nástroje (scp, ssh-agent…), ne služby otevřené v síti."</string>
+    <plurals name="p_da_confirmed">
+        <item quantity="one">"%1$d potvrzená"</item>
+        <item quantity="few">"%1$d potvrzené"</item>
+        <item quantity="many">"%1$d potvrzené"</item>
+        <item quantity="other">"%1$d potvrzených"</item>
+    </plurals>
+    <plurals name="p_da_to_check">
+        <item quantity="one">"%1$d k ověření"</item>
+        <item quantity="few">"%1$d k ověření"</item>
+        <item quantity="many">"%1$d k ověření"</item>
+        <item quantity="other">"%1$d k ověření"</item>
+    </plurals>
+    <plurals name="p_da_not_applicable">
+        <item quantity="one">"%1$d se netýká"</item>
+        <item quantity="few">"%1$d se netýkají"</item>
+        <item quantity="many">"%1$d se netýká"</item>
+        <item quantity="other">"%1$d se netýká"</item>
+    </plurals>
+    <string name="da_verify_note">"Každá zranitelnost je zařazena. „Potvrzená“: neškodný handshake ji ukázal na zařízení (algoritmy SSH, verze a šifry TLS). „K ověření“: verze je zasažena, ale prokázat to by mohl jen útok. Ty, které vyžadují místní přístup, ty z klientských nástrojů a vyloučené jsou odloženy stranou. Žádný útok se nikdy neposílá."</string>
+    <string name="da_terrapin_title">"Terrapin (CVE-2023-48795)"</string>
+    <string name="da_terrapin_detail">"Server SSH nabízí ChaCha20-Poly1305 nebo encrypt-then-MAC bez striktní výměny klíčů: útočník uprostřed může odstranit bezpečnostní zprávy na začátku spojení."</string>
+    <string name="da_terrapin_fix">"Aktualizujte server SSH (OpenSSH 9.6 nebo novější), nebo odeberte chacha20-poly1305 a MAC -etm z jeho nastavení."</string>
+    <string name="da_ssh_weak_title">"Staré algoritmy SSH"</string>
+    <string name="da_ssh_weak_detail">"Server SSH stále nabízí: %1$s."</string>
+    <string name="da_ssh_weak_fix">"Odeberte je z nastavení serveru (Ciphers, KexAlgorithms, MACs, HostKeyAlgorithms), nebo zařízení aktualizujte."</string>
+    <string name="da_sslv3_title">"Přijímá SSL 3.0 (POODLE)"</string>
+    <string name="da_sslv3_detail">"Služba stále přijímá SSL 3.0, jehož šifrování lze prolomit (POODLE)."</string>
+    <string name="da_sslv3_fix">"Vypněte SSL 3.0 v nastavení služby, nebo aktualizujte firmware zařízení."</string>
+    <string name="da_rc4_title">"Přijímá RC4"</string>
+    <string name="da_rc4_detail">"Služba přijímá šifru RC4, prolomenou už léta."</string>
+    <string name="da_rc4_fix">"Odeberte RC4 z přijímaných šifer, nebo zařízení aktualizujte."</string>
+    <string name="da_3des_title">"Přijímá 3DES (Sweet32)"</string>
+    <string name="da_3des_detail">"Služba přijímá 3DES, jehož 64bitové bloky umožňují dešifrovat dlouhé spojení (Sweet32)."</string>
+    <string name="da_3des_fix">"Odeberte 3DES z přijímaných šifer, nebo zařízení aktualizujte."</string>
+    <string name="da_oldtls_title">"Staré verze TLS"</string>
+    <string name="da_oldtls_detail">"Služba stále přijímá %1$s, které prohlížeče opustily v roce 2020."</string>
+    <string name="da_oldtls_fix">"Povolte jen TLS 1.2 a 1.3, nebo zařízení aktualizujte."</string>
 </resources>

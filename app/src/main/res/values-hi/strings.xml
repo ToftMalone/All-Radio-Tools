@@ -3803,4 +3803,45 @@
     <string name="da_print_title">"सीधी प्रिंटिंग खुली"</string>
     <string name="da_print_detail">"नेटवर्क पर कोई भी प्रिंट कर सकता है, और कभी-कभी प्रिंटर की सेटिंग तक पहुँच सकता है।"</string>
     <string name="da_print_fix">"घर पर ठीक है; साझा नेटवर्क पर प्रिंटर की सेटिंग में प्रिंटिंग सीमित करें।"</string>
+    <string name="da_v_confirmed">"पुष्ट"</string>
+    <string name="da_v_to_check">"जाँचना है"</string>
+    <string name="da_v_not_applicable">"लागू नहीं"</string>
+    <string name="da_r_checked_vulnerable">"डिवाइस पर जाँचा गया: यह वह स्वीकार करता है जिसकी इस खामी को ज़रूरत है।"</string>
+    <string name="da_r_checked_safe">"डिवाइस पर जाँचा गया: यह वह अस्वीकार करता है जिसकी इस खामी को ज़रूरत है।"</string>
+    <string name="da_r_version">"इसका संस्करण प्रभावित है; केवल हमला ही इसे साबित कर सकता है।"</string>
+    <string name="da_r_distro">"Linux वितरण का पैकेज: इसमें संस्करण संख्या बदले बिना सुधार पहले से हो सकता है।"</string>
+    <string name="da_r_config">"केवल ऐसी सेटिंग के साथ जो डिफ़ॉल्ट नहीं हैं।"</string>
+    <string name="da_r_local">"केवल नेटवर्क नहीं, डिवाइस तक स्थानीय पहुँच चाहिए।"</string>
+    <string name="da_r_client">"यह किसी क्लाइंट टूल (scp, ssh-agent…) से जुड़ी है, नेटवर्क पर खुली सेवा से नहीं।"</string>
+    <plurals name="p_da_confirmed">
+        <item quantity="one">"%1$d पुष्ट"</item>
+        <item quantity="other">"%1$d पुष्ट"</item>
+    </plurals>
+    <plurals name="p_da_to_check">
+        <item quantity="one">"%1$d जाँचनी हैं"</item>
+        <item quantity="other">"%1$d जाँचनी हैं"</item>
+    </plurals>
+    <plurals name="p_da_not_applicable">
+        <item quantity="one">"%1$d लागू नहीं"</item>
+        <item quantity="other">"%1$d लागू नहीं"</item>
+    </plurals>
+    <string name="da_verify_note">"हर कमज़ोरी को छाँटा जाता है। \"पुष्ट\": एक हानिरहित हैंडशेक ने इसे डिवाइस पर दिखाया (SSH एल्गोरिदम, TLS संस्करण और सिफ़र)। \"जाँचना है\": संस्करण प्रभावित है, लेकिन केवल हमला ही इसे साबित कर सकता है। स्थानीय पहुँच वाली, क्लाइंट टूल की और खारिज की गई कमज़ोरियाँ अलग रखी जाती हैं। कभी कोई हमला नहीं भेजा जाता।"</string>
+    <string name="da_terrapin_title">"Terrapin (CVE-2023-48795)"</string>
+    <string name="da_terrapin_detail">"SSH सर्वर सख्त कुंजी विनिमय के बिना ChaCha20-Poly1305 या encrypt-then-MAC देता है: बीच का हमलावर कनेक्शन की शुरुआत से सुरक्षा संदेश हटा सकता है।"</string>
+    <string name="da_terrapin_fix">"SSH सर्वर अपडेट करें (OpenSSH 9.6 या नया), या उसकी सेटिंग से chacha20-poly1305 और -etm MAC हटाएँ।"</string>
+    <string name="da_ssh_weak_title">"पुराने SSH एल्गोरिदम"</string>
+    <string name="da_ssh_weak_detail">"SSH सर्वर अब भी देता है: %1$s।"</string>
+    <string name="da_ssh_weak_fix">"इन्हें सर्वर की सेटिंग (Ciphers, KexAlgorithms, MACs, HostKeyAlgorithms) से हटाएँ, या डिवाइस अपडेट करें।"</string>
+    <string name="da_sslv3_title">"SSL 3.0 स्वीकार (POODLE)"</string>
+    <string name="da_sslv3_detail">"सेवा अब भी SSL 3.0 स्वीकार करती है, जिसका एन्क्रिप्शन तोड़ा जा सकता है (POODLE)।"</string>
+    <string name="da_sslv3_fix">"सेवा की सेटिंग में SSL 3.0 बंद करें, या डिवाइस का फ़र्मवेयर अपडेट करें।"</string>
+    <string name="da_rc4_title">"RC4 स्वीकार"</string>
+    <string name="da_rc4_detail">"सेवा RC4 सिफ़र स्वीकार करती है, जो सालों से टूटा है।"</string>
+    <string name="da_rc4_fix">"स्वीकृत सिफ़र से RC4 हटाएँ, या डिवाइस अपडेट करें।"</string>
+    <string name="da_3des_title">"3DES स्वीकार (Sweet32)"</string>
+    <string name="da_3des_detail">"सेवा 3DES स्वीकार करती है, जिसके 64-बिट ब्लॉक लंबे कनेक्शन को डिक्रिप्ट करने देते हैं (Sweet32)।"</string>
+    <string name="da_3des_fix">"स्वीकृत सिफ़र से 3DES हटाएँ, या डिवाइस अपडेट करें।"</string>
+    <string name="da_oldtls_title">"पुराने TLS संस्करण"</string>
+    <string name="da_oldtls_detail">"सेवा अब भी %1$s स्वीकार करती है, जिसे ब्राउज़र 2020 से छोड़ चुके हैं।"</string>
+    <string name="da_oldtls_fix">"केवल TLS 1.2 और 1.3 की अनुमति दें, या डिवाइस अपडेट करें।"</string>
 </resources>

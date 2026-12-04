@@ -3650,4 +3650,42 @@ Một đợt lũ là dòng khung ghép đôi giả làm bật cửa sổ trên m
     <string name="da_print_title">"In trực tiếp đang mở"</string>
     <string name="da_print_detail">"Ai trong mạng cũng có thể in, và đôi khi vào được cài đặt máy in."</string>
     <string name="da_print_fix">"Ở nhà thì không sao; trên mạng dùng chung, hãy giới hạn in trong cài đặt máy in."</string>
+    <string name="da_v_confirmed">"Đã xác nhận"</string>
+    <string name="da_v_to_check">"Cần kiểm tra"</string>
+    <string name="da_v_not_applicable">"Không liên quan"</string>
+    <string name="da_r_checked_vulnerable">"Đã kiểm tra trên thiết bị: thiết bị chấp nhận điều lỗ hổng này cần."</string>
+    <string name="da_r_checked_safe">"Đã kiểm tra trên thiết bị: thiết bị từ chối điều lỗ hổng này cần."</string>
+    <string name="da_r_version">"Phiên bản bị ảnh hưởng; chỉ một cuộc tấn công mới chứng minh được."</string>
+    <string name="da_r_distro">"Gói của một bản phân phối Linux: có thể đã có bản vá mà không đổi số phiên bản."</string>
+    <string name="da_r_config">"Chỉ với cài đặt không phải mặc định."</string>
+    <string name="da_r_local">"Cần truy cập cục bộ vào thiết bị, không chỉ mạng."</string>
+    <string name="da_r_client">"Liên quan đến công cụ client (scp, ssh-agent…), không phải dịch vụ mở trên mạng."</string>
+    <plurals name="p_da_confirmed">
+        <item quantity="other">"%1$d đã xác nhận"</item>
+    </plurals>
+    <plurals name="p_da_to_check">
+        <item quantity="other">"%1$d cần kiểm tra"</item>
+    </plurals>
+    <plurals name="p_da_not_applicable">
+        <item quantity="other">"%1$d không liên quan"</item>
+    </plurals>
+    <string name="da_verify_note">"Mỗi lỗ hổng được phân loại. \"Đã xác nhận\": một bắt tay vô hại đã cho thấy nó trên thiết bị (thuật toán SSH, phiên bản và bộ mã TLS). \"Cần kiểm tra\": phiên bản bị ảnh hưởng, nhưng chỉ một cuộc tấn công mới chứng minh được. Những lỗ hổng cần truy cập cục bộ, của công cụ client và đã bị loại được để riêng. Không bao giờ gửi tấn công nào."</string>
+    <string name="da_terrapin_title">"Terrapin (CVE-2023-48795)"</string>
+    <string name="da_terrapin_detail">"Máy chủ SSH cung cấp ChaCha20-Poly1305 hoặc encrypt-then-MAC mà không trao đổi khóa nghiêm ngặt: kẻ tấn công ở giữa có thể xóa thông điệp bảo mật ở đầu kết nối."</string>
+    <string name="da_terrapin_fix">"Cập nhật máy chủ SSH (OpenSSH 9.6 trở lên), hoặc bỏ chacha20-poly1305 và các MAC -etm khỏi cài đặt."</string>
+    <string name="da_ssh_weak_title">"Thuật toán SSH cũ"</string>
+    <string name="da_ssh_weak_detail">"Máy chủ SSH vẫn cung cấp: %1$s."</string>
+    <string name="da_ssh_weak_fix">"Bỏ chúng khỏi cài đặt máy chủ (Ciphers, KexAlgorithms, MACs, HostKeyAlgorithms), hoặc cập nhật thiết bị."</string>
+    <string name="da_sslv3_title">"Chấp nhận SSL 3.0 (POODLE)"</string>
+    <string name="da_sslv3_detail">"Dịch vụ vẫn chấp nhận SSL 3.0, có mã hóa có thể bị phá (POODLE)."</string>
+    <string name="da_sslv3_fix">"Tắt SSL 3.0 trong cài đặt dịch vụ, hoặc cập nhật firmware thiết bị."</string>
+    <string name="da_rc4_title">"Chấp nhận RC4"</string>
+    <string name="da_rc4_detail">"Dịch vụ chấp nhận bộ mã RC4, đã bị phá từ nhiều năm."</string>
+    <string name="da_rc4_fix">"Bỏ RC4 khỏi các bộ mã được chấp nhận, hoặc cập nhật thiết bị."</string>
+    <string name="da_3des_title">"Chấp nhận 3DES (Sweet32)"</string>
+    <string name="da_3des_detail">"Dịch vụ chấp nhận 3DES, có khối 64 bit cho phép giải mã một kết nối dài (Sweet32)."</string>
+    <string name="da_3des_fix">"Bỏ 3DES khỏi các bộ mã được chấp nhận, hoặc cập nhật thiết bị."</string>
+    <string name="da_oldtls_title">"Phiên bản TLS cũ"</string>
+    <string name="da_oldtls_detail">"Dịch vụ vẫn chấp nhận %1$s, đã bị các trình duyệt bỏ từ năm 2020."</string>
+    <string name="da_oldtls_fix">"Chỉ cho phép TLS 1.2 và 1.3, hoặc cập nhật thiết bị."</string>
 </resources>

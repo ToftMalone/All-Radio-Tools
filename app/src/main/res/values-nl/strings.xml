@@ -3803,4 +3803,45 @@ Een vloed is een stroom nep-koppelframes die op elke telefoon in de buurt een po
     <string name="da_print_title">"Rechtstreeks afdrukken open"</string>
     <string name="da_print_detail">"Iedereen op het netwerk kan afdrukken en soms de instellingen van de printer bereiken."</string>
     <string name="da_print_fix">"Thuis geen probleem; beperk op een gedeeld netwerk het afdrukken in de printerinstellingen."</string>
+    <string name="da_v_confirmed">"Bevestigd"</string>
+    <string name="da_v_to_check">"Te controleren"</string>
+    <string name="da_v_not_applicable">"Niet van toepassing"</string>
+    <string name="da_r_checked_vulnerable">"Gecontroleerd op het apparaat: het accepteert wat dit lek nodig heeft."</string>
+    <string name="da_r_checked_safe">"Gecontroleerd op het apparaat: het weigert wat dit lek nodig heeft."</string>
+    <string name="da_r_version">"De versie is getroffen; alleen een aanval kan het bewijzen."</string>
+    <string name="da_r_distro">"Pakket van een Linux-distributie: het bevat de oplossing misschien al zonder nieuw versienummer."</string>
+    <string name="da_r_config">"Alleen met instellingen die niet de standaard zijn."</string>
+    <string name="da_r_local">"Vereist lokale toegang tot het apparaat, niet alleen het netwerk."</string>
+    <string name="da_r_client">"Betreft een clienthulpmiddel (scp, ssh-agent…), niet de dienst die open staat op het netwerk."</string>
+    <plurals name="p_da_confirmed">
+        <item quantity="one">"%1$d bevestigd"</item>
+        <item quantity="other">"%1$d bevestigd"</item>
+    </plurals>
+    <plurals name="p_da_to_check">
+        <item quantity="one">"%1$d te controleren"</item>
+        <item quantity="other">"%1$d te controleren"</item>
+    </plurals>
+    <plurals name="p_da_not_applicable">
+        <item quantity="one">"%1$d niet van toepassing"</item>
+        <item quantity="other">"%1$d niet van toepassing"</item>
+    </plurals>
+    <string name="da_verify_note">"Elke kwetsbaarheid wordt ingedeeld. „Bevestigd”: een onschuldige handshake toonde haar op het apparaat (SSH-algoritmen, TLS-versies en -ciphers). „Te controleren”: de versie is getroffen, maar alleen een aanval kan het bewijzen. Die met lokale toegang, die van clienthulpmiddelen en de uitgesloten worden apart gezet. Er wordt nooit een aanval verstuurd."</string>
+    <string name="da_terrapin_title">"Terrapin (CVE-2023-48795)"</string>
+    <string name="da_terrapin_detail">"De SSH-server biedt ChaCha20-Poly1305 of encrypt-then-MAC zonder strikte sleuteluitwisseling: een aanvaller in het midden kan beveiligingsberichten aan het begin van de verbinding weghalen."</string>
+    <string name="da_terrapin_fix">"Werk de SSH-server bij (OpenSSH 9.6 of nieuwer), of verwijder chacha20-poly1305 en de -etm-MAC\'s uit de instellingen."</string>
+    <string name="da_ssh_weak_title">"Oude SSH-algoritmen"</string>
+    <string name="da_ssh_weak_detail">"De SSH-server biedt nog: %1$s."</string>
+    <string name="da_ssh_weak_fix">"Verwijder ze uit de instellingen van de server (Ciphers, KexAlgorithms, MACs, HostKeyAlgorithms), of werk het apparaat bij."</string>
+    <string name="da_sslv3_title">"SSL 3.0 geaccepteerd (POODLE)"</string>
+    <string name="da_sslv3_detail">"De dienst accepteert nog SSL 3.0, waarvan de versleuteling te kraken is (POODLE)."</string>
+    <string name="da_sslv3_fix">"Zet SSL 3.0 uit in de instellingen van de dienst, of werk de firmware van het apparaat bij."</string>
+    <string name="da_rc4_title">"RC4 geaccepteerd"</string>
+    <string name="da_rc4_detail">"De dienst accepteert de RC4-cipher, al jaren gekraakt."</string>
+    <string name="da_rc4_fix">"Verwijder RC4 uit de geaccepteerde ciphers, of werk het apparaat bij."</string>
+    <string name="da_3des_title">"3DES geaccepteerd (Sweet32)"</string>
+    <string name="da_3des_detail">"De dienst accepteert 3DES, waarvan de 64-bitsblokken een lange verbinding laten ontsleutelen (Sweet32)."</string>
+    <string name="da_3des_fix">"Verwijder 3DES uit de geaccepteerde ciphers, of werk het apparaat bij."</string>
+    <string name="da_oldtls_title">"Oude TLS-versies"</string>
+    <string name="da_oldtls_detail">"De dienst accepteert nog %1$s, sinds 2020 door browsers opgegeven."</string>
+    <string name="da_oldtls_fix">"Sta alleen TLS 1.2 en 1.3 toe, of werk het apparaat bij."</string>
 </resources>

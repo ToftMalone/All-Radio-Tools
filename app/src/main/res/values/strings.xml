@@ -3823,4 +3823,45 @@
     <string name="da_print_title">"Raw printing open"</string>
     <string name="da_print_detail">"Anyone on the network can print, and sometimes reach the printer\'s settings."</string>
     <string name="da_print_fix">"Fine at home; on a shared network, restrict printing in the printer\'s settings."</string>
+    <string name="da_v_confirmed">"Confirmed"</string>
+    <string name="da_v_to_check">"To check"</string>
+    <string name="da_v_not_applicable">"Not applicable"</string>
+    <string name="da_r_checked_vulnerable">"Checked on the device: it accepts what this flaw needs."</string>
+    <string name="da_r_checked_safe">"Checked on the device: it refuses what this flaw needs."</string>
+    <string name="da_r_version">"Its version is affected; only an attack could prove it."</string>
+    <string name="da_r_distro">"A Linux distribution package: it may already carry the fix without a new version number."</string>
+    <string name="da_r_config">"Only with settings that are not the default ones."</string>
+    <string name="da_r_local">"Needs local access to the device, not just the network."</string>
+    <string name="da_r_client">"Concerns a client tool (scp, ssh-agent…), not the service open on the network."</string>
+    <plurals name="p_da_confirmed">
+        <item quantity="one">"%1$d confirmed"</item>
+        <item quantity="other">"%1$d confirmed"</item>
+    </plurals>
+    <plurals name="p_da_to_check">
+        <item quantity="one">"%1$d to check"</item>
+        <item quantity="other">"%1$d to check"</item>
+    </plurals>
+    <plurals name="p_da_not_applicable">
+        <item quantity="one">"%1$d not applicable"</item>
+        <item quantity="other">"%1$d not applicable"</item>
+    </plurals>
+    <string name="da_verify_note">"Each vulnerability is sorted. “Confirmed”: a harmless handshake showed it on the device (SSH algorithms, TLS versions and ciphers). “To check”: the version is affected, but only an attack could prove it. Those needing local access, those of client tools and those ruled out are set aside. No attack is ever sent."</string>
+    <string name="da_terrapin_title">"Terrapin (CVE-2023-48795)"</string>
+    <string name="da_terrapin_detail">"The SSH server offers ChaCha20-Poly1305 or encrypt-then-MAC without strict key exchange: an attacker in the middle can strip security messages from the start of the connection."</string>
+    <string name="da_terrapin_fix">"Update the SSH server (OpenSSH 9.6 or later), or remove chacha20-poly1305 and the -etm MACs from its settings."</string>
+    <string name="da_ssh_weak_title">"Old SSH algorithms"</string>
+    <string name="da_ssh_weak_detail">"The SSH server still offers: %1$s."</string>
+    <string name="da_ssh_weak_fix">"Remove them from the server\'s settings (Ciphers, KexAlgorithms, MACs, HostKeyAlgorithms), or update the device."</string>
+    <string name="da_sslv3_title">"SSL 3.0 accepted (POODLE)"</string>
+    <string name="da_sslv3_detail">"The service still accepts SSL 3.0, whose encryption can be broken (POODLE)."</string>
+    <string name="da_sslv3_fix">"Turn SSL 3.0 off in the service\'s settings, or update the device\'s firmware."</string>
+    <string name="da_rc4_title">"RC4 accepted"</string>
+    <string name="da_rc4_detail">"The service accepts the RC4 cipher, broken for years."</string>
+    <string name="da_rc4_fix">"Remove RC4 from the accepted ciphers, or update the device."</string>
+    <string name="da_3des_title">"3DES accepted (Sweet32)"</string>
+    <string name="da_3des_detail">"The service accepts 3DES, whose 64-bit blocks let a long connection be decrypted (Sweet32)."</string>
+    <string name="da_3des_fix">"Remove 3DES from the accepted ciphers, or update the device."</string>
+    <string name="da_oldtls_title">"Old TLS versions"</string>
+    <string name="da_oldtls_detail">"The service still accepts %1$s, abandoned by browsers since 2020."</string>
+    <string name="da_oldtls_fix">"Allow TLS 1.2 and 1.3 only, or update the device."</string>
 </resources>

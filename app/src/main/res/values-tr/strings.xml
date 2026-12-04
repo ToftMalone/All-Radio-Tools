@@ -3803,4 +3803,45 @@ Sel, yakındaki her telefonda bir açılır pencere çıkaran sahte eşleştirme
     <string name="da_print_title">"Doğrudan yazdırma açık"</string>
     <string name="da_print_detail">"Ağdaki herkes yazdırabilir, bazen de yazıcının ayarlarına ulaşabilir."</string>
     <string name="da_print_fix">"Evde sorun değil; paylaşılan bir ağda yazdırmayı yazıcının ayarlarından kısıtlayın."</string>
+    <string name="da_v_confirmed">"Doğrulandı"</string>
+    <string name="da_v_to_check">"Kontrol edilmeli"</string>
+    <string name="da_v_not_applicable">"İlgili değil"</string>
+    <string name="da_r_checked_vulnerable">"Cihazda kontrol edildi: bu açığın ihtiyaç duyduğunu kabul ediyor."</string>
+    <string name="da_r_checked_safe">"Cihazda kontrol edildi: bu açığın ihtiyaç duyduğunu reddediyor."</string>
+    <string name="da_r_version">"Sürümü etkileniyor; bunu yalnızca bir saldırı kanıtlayabilir."</string>
+    <string name="da_r_distro">"Bir Linux dağıtımı paketi: düzeltmeyi sürüm numarasını değiştirmeden zaten içeriyor olabilir."</string>
+    <string name="da_r_config">"Yalnızca varsayılan olmayan ayarlarla."</string>
+    <string name="da_r_local">"Yalnızca ağ değil, cihaza yerel erişim gerektirir."</string>
+    <string name="da_r_client">"Ağda açık hizmeti değil, bir istemci aracını (scp, ssh-agent…) ilgilendirir."</string>
+    <plurals name="p_da_confirmed">
+        <item quantity="one">"%1$d doğrulandı"</item>
+        <item quantity="other">"%1$d doğrulandı"</item>
+    </plurals>
+    <plurals name="p_da_to_check">
+        <item quantity="one">"%1$d kontrol edilmeli"</item>
+        <item quantity="other">"%1$d kontrol edilmeli"</item>
+    </plurals>
+    <plurals name="p_da_not_applicable">
+        <item quantity="one">"%1$d ilgili değil"</item>
+        <item quantity="other">"%1$d ilgili değil"</item>
+    </plurals>
+    <string name="da_verify_note">"Her güvenlik açığı sınıflandırılır. \"Doğrulandı\": zararsız bir el sıkışma onu cihazda gösterdi (SSH algoritmaları, TLS sürümleri ve şifreleri). \"Kontrol edilmeli\": sürüm etkileniyor, ama bunu yalnızca bir saldırı kanıtlayabilir. Yerel erişim gerektirenler, istemci araçlarına ait olanlar ve elenenler bir kenara ayrılır. Hiçbir saldırı gönderilmez."</string>
+    <string name="da_terrapin_title">"Terrapin (CVE-2023-48795)"</string>
+    <string name="da_terrapin_detail">"SSH sunucusu sıkı anahtar değişimi olmadan ChaCha20-Poly1305 veya encrypt-then-MAC sunuyor: ortadaki bir saldırgan bağlantının başındaki güvenlik mesajlarını silebilir."</string>
+    <string name="da_terrapin_fix">"SSH sunucusunu güncelleyin (OpenSSH 9.6 veya üstü) ya da ayarlarından chacha20-poly1305 ve -etm MAC\'leri kaldırın."</string>
+    <string name="da_ssh_weak_title">"Eski SSH algoritmaları"</string>
+    <string name="da_ssh_weak_detail">"SSH sunucusu hâlâ şunları sunuyor: %1$s."</string>
+    <string name="da_ssh_weak_fix">"Bunları sunucu ayarlarından (Ciphers, KexAlgorithms, MACs, HostKeyAlgorithms) kaldırın ya da cihazı güncelleyin."</string>
+    <string name="da_sslv3_title">"SSL 3.0 kabul ediliyor (POODLE)"</string>
+    <string name="da_sslv3_detail">"Hizmet, şifrelemesi kırılabilen SSL 3.0\'ı hâlâ kabul ediyor (POODLE)."</string>
+    <string name="da_sslv3_fix">"Hizmetin ayarlarında SSL 3.0\'ı kapatın ya da cihazın bellenimini güncelleyin."</string>
+    <string name="da_rc4_title">"RC4 kabul ediliyor"</string>
+    <string name="da_rc4_detail">"Hizmet, yıllardır kırık olan RC4 şifresini kabul ediyor."</string>
+    <string name="da_rc4_fix">"RC4\'ü kabul edilen şifrelerden kaldırın ya da cihazı güncelleyin."</string>
+    <string name="da_3des_title">"3DES kabul ediliyor (Sweet32)"</string>
+    <string name="da_3des_detail">"Hizmet, 64 bitlik blokları uzun bir bağlantının çözülmesine izin veren 3DES\'i kabul ediyor (Sweet32)."</string>
+    <string name="da_3des_fix">"3DES\'i kabul edilen şifrelerden kaldırın ya da cihazı güncelleyin."</string>
+    <string name="da_oldtls_title">"Eski TLS sürümleri"</string>
+    <string name="da_oldtls_detail">"Hizmet, tarayıcıların 2020\'den beri bıraktığı %1$s sürümünü hâlâ kabul ediyor."</string>
+    <string name="da_oldtls_fix">"Yalnızca TLS 1.2 ve 1.3\'e izin verin ya da cihazı güncelleyin."</string>
 </resources>

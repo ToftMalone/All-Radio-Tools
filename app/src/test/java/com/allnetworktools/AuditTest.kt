@@ -221,9 +221,76 @@ class AuditTest {
         val ssh = Fingerprint.ssh("SSH-2.0-OpenSSH_8.2p1")!!
         val r = DeviceReport(LanDevice("192.168.1.9"), listOf(ServiceResult(22, "ssh", products = listOf(ssh))), done = true)
         assertEquals(CheckLevel.Good, r.risk(emptyMap()))
-        val medium = Nvd.parse(nvdJson, ssh.cpes.single()).filter { it.severity == Severity.Medium }
-        assertEquals(CheckLevel.Warn, r.risk(mapOf(ssh.key to ProductVulns(ssh, medium))))
-        assertEquals(CheckLevel.Bad, r.risk(mapOf(ssh.key to ProductVulns(ssh, Nvd.parse(nvdJson, ssh.cpes.single())))))
-        assertEquals(3, r.cveCount(mapOf(ssh.key to ProductVulns(ssh, Nvd.parse(nvdJson, ssh.cpes.single())))))
+        val all = mapOf(ssh.key to ProductVulns(ssh, Nvd.parse(nvdJson, ssh.cpes.single())))
+        // ssh-agent's flaw is a client tool's: set aside. The two others can only be checked by attacking: "to check",
+        // which never makes a device more than "to improve".
+        assertEquals(2, r.cveCount(all))
+        assertEquals(CheckLevel.Warn, r.risk(all))
+    }
+
+    // ---- confirmed, to check, not applicable ------------------------------------------------------------
+
+    private fun cve(id: String, summary: String, vector: com.allnetworktools.data.net.Vector = com.allnetworktools.data.net.Vector.Network, sev: Severity = Severity.High) =
+        com.allnetworktools.data.net.Cve(id, 7.5, sev, false, summary, null, vector)
+
+    private val openssh = Fingerprint.ssh("SSH-2.0-OpenSSH_8.2p1")!!
+    private val vulnerableSsh = com.allnetworktools.data.net.SshAlgos(listOf("curve25519-sha256", "diffie-hellman-group1-sha1"), listOf("ssh-ed25519", "ssh-dss"), listOf("chacha20-poly1305@openssh.com", "aes128-cbc"), listOf("hmac-sha2-256-etm@openssh.com", "hmac-md5"))
+    private val fixedSsh = vulnerableSsh.copy(kex = vulnerableSsh.kex + "kex-strict-s-v00@openssh.com")
+
+    @Test fun sortsEachVulnerability() {
+        fun v(c: com.allnetworktools.data.net.Cve, f: com.allnetworktools.data.net.DeviceFacts = com.allnetworktools.data.net.DeviceFacts()) =
+            com.allnetworktools.data.net.Applicability.assess(c, openssh, f)
+
+        val terrapin = cve("CVE-2023-48795", "The SSH transport protocol with certain OpenSSH extensions…")
+        assertEquals(com.allnetworktools.data.net.CveVerdict.Confirmed, v(terrapin, com.allnetworktools.data.net.DeviceFacts(ssh = vulnerableSsh)).verdict)
+        assertEquals(com.allnetworktools.data.net.CveVerdict.NotApplicable, v(terrapin, com.allnetworktools.data.net.DeviceFacts(ssh = fixedSsh)).verdict)
+        // Without a handshake, the version alone: to check.
+        assertEquals(com.allnetworktools.data.net.CveVerdict.ToCheck, v(terrapin).verdict)
+        assertEquals(com.allnetworktools.data.net.CveVerdict.NotApplicable, v(cve("CVE-1", "sshd allows privilege escalation", com.allnetworktools.data.net.Vector.Local)).verdict)
+        assertEquals(com.allnetworktools.data.net.CveVerdict.NotApplicable, v(cve("CVE-2", "scp in OpenSSH through 8.3p1 allows command injection in the scp.c toremote function")).verdict)
+        assertEquals(com.allnetworktools.data.net.CveVerdict.ToCheck, v(cve("CVE-3", "sshd in OpenSSH 6.2 through 8.x, when certain non-default configurations are used, allows privilege escalation")).verdict)
+        assertEquals(com.allnetworktools.data.net.Reason.Configuration, v(cve("CVE-3", "when certain non-default configurations are used")).reason)
+        assertEquals(com.allnetworktools.data.net.Reason.Distro, v(cve("CVE-4", "sshd in OpenSSH before 9.8 allows remote attackers to run code"), com.allnetworktools.data.net.DeviceFacts(distro = true)).reason)
+        assertEquals(com.allnetworktools.data.net.CveVerdict.ToCheck, v(cve("CVE-5", "sshd in OpenSSH before 9.8 allows remote attackers to run code")).verdict)
+        val tls = com.allnetworktools.data.net.TlsSupport(ssl3 = true, tls10 = true, tls11 = false, tripleDes = false, rc4 = false)
+        assertEquals(com.allnetworktools.data.net.CveVerdict.Confirmed, v(cve("CVE-2014-3566", "SSL 3.0 POODLE"), com.allnetworktools.data.net.DeviceFacts(tls = tls)).verdict)
+        assertEquals(com.allnetworktools.data.net.CveVerdict.NotApplicable, v(cve("CVE-2016-2183", "3DES Sweet32"), com.allnetworktools.data.net.DeviceFacts(tls = tls)).verdict)
+    }
+
+    @Test fun aConfirmedFlawPutsTheDeviceAtRisk() {
+        val algos = ServiceResult(22, "ssh", products = listOf(openssh), ssh = vulnerableSsh)
+        val r = DeviceReport(LanDevice("192.168.1.9"), listOf(algos), done = true)
+        val v = mapOf(openssh.key to ProductVulns(openssh, listOf(cve("CVE-2023-48795", "Terrapin", sev = Severity.High))))
+        assertEquals(CheckLevel.Bad, r.risk(v))
+        val safe = DeviceReport(LanDevice("192.168.1.9"), listOf(algos.copy(ssh = fixedSsh)), done = true)
+        assertEquals(CheckLevel.Good, safe.risk(v))
+        assertEquals(0, safe.cveCount(v))
+    }
+
+    @Test fun readsTheSshOfferAndBuildsTlsHellos() {
+        fun list(vararg names: String): ByteArray = names.joinToString(",").toByteArray().let { b -> byteArrayOf(0, 0, (b.size shr 8).toByte(), b.size.toByte()) + b }
+        val packet = byteArrayOf(4, 20) + ByteArray(16) +
+            list("curve25519-sha256", "kex-strict-s-v00@openssh.com") + list("ssh-ed25519") +
+            list("chacha20-poly1305@openssh.com", "aes256-ctr") + list("chacha20-poly1305@openssh.com", "aes256-ctr") +
+            list("hmac-sha2-256-etm@openssh.com") + list("hmac-sha2-256-etm@openssh.com") + list("none") + list("none") + list() + list() + byteArrayOf(0, 0, 0, 0, 0) + ByteArray(4)
+        val a = com.allnetworktools.data.net.Handshakes.parseKexinit(packet)!!
+        assertTrue(a.strictKex)
+        assertFalse(a.terrapin)
+        assertEquals(listOf("chacha20-poly1305@openssh.com", "aes256-ctr"), a.ciphers)
+        assertTrue(vulnerableSsh.terrapin)
+        assertEquals(listOf("diffie-hellman-group1-sha1", "hmac-md5", "ssh-dss"), vulnerableSsh.weak)
+        assertEquals(listOf("aes128-cbc"), vulnerableSsh.cbc)
+        assertNull(com.allnetworktools.data.net.Handshakes.parseKexinit(byteArrayOf(4, 21) + ByteArray(40)))
+
+        val hello = com.allnetworktools.data.net.Handshakes.clientHello(0x0303, listOf(0xC013))
+        assertEquals(0x16, hello[0].toInt())
+        assertEquals(hello.size - 5, ((hello[3].toInt() and 0xFF) shl 8) or (hello[4].toInt() and 0xFF))
+        assertEquals(1, hello[5].toInt())
+        assertEquals(0x0303, ((hello[9].toInt() and 0xFF) shl 8) or (hello[10].toInt() and 0xFF))
+        val ssl3 = com.allnetworktools.data.net.Handshakes.clientHello(0x0300, listOf(0x000A))
+        assertEquals(0x03, ssl3[1].toInt()); assertEquals(0x00, ssl3[2].toInt())
+        val serverHello = byteArrayOf(0x16, 3, 1, 0, 50, 0x02, 0, 0, 46, 3, 1) + ByteArray(40)
+        assertEquals(0x0301, com.allnetworktools.data.net.Handshakes.serverHelloVersion(serverHello))
+        assertNull(com.allnetworktools.data.net.Handshakes.serverHelloVersion(byteArrayOf(0x15, 3, 1, 0, 2, 2, 40, 0, 0, 0, 0)))
     }
 }

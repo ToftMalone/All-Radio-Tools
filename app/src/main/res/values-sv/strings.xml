@@ -3803,4 +3803,45 @@ Ett flöde är en ström av falska parkopplingsramar som får en popup att visas
     <string name="da_print_title">"Direktutskrift öppen"</string>
     <string name="da_print_detail">"Vem som helst på nätverket kan skriva ut, och ibland nå skrivarens inställningar."</string>
     <string name="da_print_fix">"Inga problem hemma; begränsa utskrift i skrivarens inställningar på ett delat nätverk."</string>
+    <string name="da_v_confirmed">"Bekräftad"</string>
+    <string name="da_v_to_check">"Att kontrollera"</string>
+    <string name="da_v_not_applicable">"Gäller inte"</string>
+    <string name="da_r_checked_vulnerable">"Kontrollerat på enheten: den accepterar det som bristen behöver."</string>
+    <string name="da_r_checked_safe">"Kontrollerat på enheten: den vägrar det som bristen behöver."</string>
+    <string name="da_r_version">"Versionen är drabbad; bara en attack skulle kunna bevisa det."</string>
+    <string name="da_r_distro">"Paket från en Linuxdistribution: det kan redan innehålla rättelsen utan nytt versionsnummer."</string>
+    <string name="da_r_config">"Bara med inställningar som inte är standard."</string>
+    <string name="da_r_local">"Kräver lokal åtkomst till enheten, inte bara nätverket."</string>
+    <string name="da_r_client">"Gäller ett klientverktyg (scp, ssh-agent…), inte tjänsten som är öppen på nätverket."</string>
+    <plurals name="p_da_confirmed">
+        <item quantity="one">"%1$d bekräftad"</item>
+        <item quantity="other">"%1$d bekräftade"</item>
+    </plurals>
+    <plurals name="p_da_to_check">
+        <item quantity="one">"%1$d att kontrollera"</item>
+        <item quantity="other">"%1$d att kontrollera"</item>
+    </plurals>
+    <plurals name="p_da_not_applicable">
+        <item quantity="one">"%1$d gäller inte"</item>
+        <item quantity="other">"%1$d gäller inte"</item>
+    </plurals>
+    <string name="da_verify_note">"Varje sårbarhet sorteras. ”Bekräftad”: ett ofarligt handslag visade den på enheten (SSH-algoritmer, TLS-versioner och chiffer). ”Att kontrollera”: versionen är drabbad, men bara en attack skulle kunna bevisa det. De som kräver lokal åtkomst, de i klientverktyg och de uteslutna läggs åt sidan. Ingen attack skickas någonsin."</string>
+    <string name="da_terrapin_title">"Terrapin (CVE-2023-48795)"</string>
+    <string name="da_terrapin_detail">"SSH-servern erbjuder ChaCha20-Poly1305 eller encrypt-then-MAC utan strikt nyckelutbyte: en angripare i mitten kan ta bort säkerhetsmeddelanden i början av anslutningen."</string>
+    <string name="da_terrapin_fix">"Uppdatera SSH-servern (OpenSSH 9.6 eller senare), eller ta bort chacha20-poly1305 och -etm-MAC:arna från inställningarna."</string>
+    <string name="da_ssh_weak_title">"Gamla SSH-algoritmer"</string>
+    <string name="da_ssh_weak_detail">"SSH-servern erbjuder fortfarande: %1$s."</string>
+    <string name="da_ssh_weak_fix">"Ta bort dem från serverns inställningar (Ciphers, KexAlgorithms, MACs, HostKeyAlgorithms), eller uppdatera enheten."</string>
+    <string name="da_sslv3_title">"SSL 3.0 accepteras (POODLE)"</string>
+    <string name="da_sslv3_detail">"Tjänsten accepterar fortfarande SSL 3.0, vars kryptering kan knäckas (POODLE)."</string>
+    <string name="da_sslv3_fix">"Stäng av SSL 3.0 i tjänstens inställningar, eller uppdatera enhetens firmware."</string>
+    <string name="da_rc4_title">"RC4 accepteras"</string>
+    <string name="da_rc4_detail">"Tjänsten accepterar chiffret RC4, knäckt sedan länge."</string>
+    <string name="da_rc4_fix">"Ta bort RC4 från de accepterade chiffren, eller uppdatera enheten."</string>
+    <string name="da_3des_title">"3DES accepteras (Sweet32)"</string>
+    <string name="da_3des_detail">"Tjänsten accepterar 3DES, vars 64-bitarsblock gör att en lång anslutning kan dekrypteras (Sweet32)."</string>
+    <string name="da_3des_fix">"Ta bort 3DES från de accepterade chiffren, eller uppdatera enheten."</string>
+    <string name="da_oldtls_title">"Gamla TLS-versioner"</string>
+    <string name="da_oldtls_detail">"Tjänsten accepterar fortfarande %1$s, som webbläsarna övergav 2020."</string>
+    <string name="da_oldtls_fix">"Tillåt bara TLS 1.2 och 1.3, eller uppdatera enheten."</string>
 </resources>

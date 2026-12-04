@@ -3650,4 +3650,42 @@
     <string name="da_print_title">"การพิมพ์โดยตรงเปิดอยู่"</string>
     <string name="da_print_detail">"ใครก็ได้ในเครือข่ายสั่งพิมพ์ได้ และบางครั้งเข้าถึงการตั้งค่าเครื่องพิมพ์ได้"</string>
     <string name="da_print_fix">"ที่บ้านไม่เป็นไร บนเครือข่ายที่ใช้ร่วมกันให้จำกัดการพิมพ์ในการตั้งค่าเครื่องพิมพ์"</string>
+    <string name="da_v_confirmed">"ยืนยันแล้ว"</string>
+    <string name="da_v_to_check">"ต้องตรวจสอบ"</string>
+    <string name="da_v_not_applicable">"ไม่เกี่ยวข้อง"</string>
+    <string name="da_r_checked_vulnerable">"ตรวจบนอุปกรณ์แล้ว: อุปกรณ์ยอมรับสิ่งที่ช่องโหว่นี้ต้องการ"</string>
+    <string name="da_r_checked_safe">"ตรวจบนอุปกรณ์แล้ว: อุปกรณ์ปฏิเสธสิ่งที่ช่องโหว่นี้ต้องการ"</string>
+    <string name="da_r_version">"เวอร์ชันได้รับผลกระทบ แต่พิสูจน์ได้ด้วยการโจมตีเท่านั้น"</string>
+    <string name="da_r_distro">"แพ็กเกจของดิสทริบิวชัน Linux: อาจมีการแก้ไขแล้วโดยไม่เปลี่ยนหมายเลขเวอร์ชัน"</string>
+    <string name="da_r_config">"เฉพาะเมื่อใช้การตั้งค่าที่ไม่ใช่ค่าเริ่มต้น"</string>
+    <string name="da_r_local">"ต้องเข้าถึงอุปกรณ์โดยตรง ไม่ใช่แค่ผ่านเครือข่าย"</string>
+    <string name="da_r_client">"เกี่ยวกับเครื่องมือฝั่งไคลเอนต์ (scp, ssh-agent…) ไม่ใช่บริการที่เปิดบนเครือข่าย"</string>
+    <plurals name="p_da_confirmed">
+        <item quantity="other">"ยืนยันแล้ว %1$d รายการ"</item>
+    </plurals>
+    <plurals name="p_da_to_check">
+        <item quantity="other">"ต้องตรวจสอบ %1$d รายการ"</item>
+    </plurals>
+    <plurals name="p_da_not_applicable">
+        <item quantity="other">"ไม่เกี่ยวข้อง %1$d รายการ"</item>
+    </plurals>
+    <string name="da_verify_note">"ช่องโหว่แต่ละรายการถูกจัดกลุ่ม \"ยืนยันแล้ว\": การแฮนด์เชกที่ไม่เป็นอันตรายแสดงให้เห็นบนอุปกรณ์ (อัลกอริทึม SSH เวอร์ชันและชุดรหัส TLS) \"ต้องตรวจสอบ\": เวอร์ชันได้รับผลกระทบ แต่พิสูจน์ได้ด้วยการโจมตีเท่านั้น รายการที่ต้องเข้าถึงโดยตรง ของเครื่องมือไคลเอนต์ และที่ถูกตัดออกจะถูกแยกไว้ ไม่มีการส่งการโจมตีใดๆ"</string>
+    <string name="da_terrapin_title">"Terrapin (CVE-2023-48795)"</string>
+    <string name="da_terrapin_detail">"เซิร์ฟเวอร์ SSH เสนอ ChaCha20-Poly1305 หรือ encrypt-then-MAC โดยไม่มีการแลกเปลี่ยนคีย์แบบเข้มงวด: ผู้โจมตีตรงกลางสามารถลบข้อความความปลอดภัยตอนเริ่มการเชื่อมต่อได้"</string>
+    <string name="da_terrapin_fix">"อัปเดตเซิร์ฟเวอร์ SSH (OpenSSH 9.6 หรือใหม่กว่า) หรือเอา chacha20-poly1305 และ MAC แบบ -etm ออกจากการตั้งค่า"</string>
+    <string name="da_ssh_weak_title">"อัลกอริทึม SSH เก่า"</string>
+    <string name="da_ssh_weak_detail">"เซิร์ฟเวอร์ SSH ยังเสนอ: %1$s"</string>
+    <string name="da_ssh_weak_fix">"เอาออกจากการตั้งค่าเซิร์ฟเวอร์ (Ciphers, KexAlgorithms, MACs, HostKeyAlgorithms) หรืออัปเดตอุปกรณ์"</string>
+    <string name="da_sslv3_title">"ยอมรับ SSL 3.0 (POODLE)"</string>
+    <string name="da_sslv3_detail">"บริการยังยอมรับ SSL 3.0 ซึ่งการเข้ารหัสถูกเจาะได้ (POODLE)"</string>
+    <string name="da_sslv3_fix">"ปิด SSL 3.0 ในการตั้งค่าบริการ หรืออัปเดตเฟิร์มแวร์ของอุปกรณ์"</string>
+    <string name="da_rc4_title">"ยอมรับ RC4"</string>
+    <string name="da_rc4_detail">"บริการยอมรับชุดรหัส RC4 ที่ถูกเจาะมาหลายปีแล้ว"</string>
+    <string name="da_rc4_fix">"เอา RC4 ออกจากชุดรหัสที่ยอมรับ หรืออัปเดตอุปกรณ์"</string>
+    <string name="da_3des_title">"ยอมรับ 3DES (Sweet32)"</string>
+    <string name="da_3des_detail">"บริการยอมรับ 3DES ซึ่งบล็อก 64 บิตทำให้ถอดรหัสการเชื่อมต่อที่ยาวได้ (Sweet32)"</string>
+    <string name="da_3des_fix">"เอา 3DES ออกจากชุดรหัสที่ยอมรับ หรืออัปเดตอุปกรณ์"</string>
+    <string name="da_oldtls_title">"TLS เวอร์ชันเก่า"</string>
+    <string name="da_oldtls_detail">"บริการยังยอมรับ %1$s ซึ่งเบราว์เซอร์เลิกใช้ตั้งแต่ปี 2020"</string>
+    <string name="da_oldtls_fix">"อนุญาตเฉพาะ TLS 1.2 และ 1.3 หรืออัปเดตอุปกรณ์"</string>
 </resources>

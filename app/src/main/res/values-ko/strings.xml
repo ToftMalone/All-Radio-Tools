@@ -3650,4 +3650,42 @@
     <string name="da_print_title">"직접 인쇄 열림"</string>
     <string name="da_print_detail">"네트워크의 누구나 인쇄할 수 있고, 때로는 프린터 설정에도 접근할 수 있습니다."</string>
     <string name="da_print_fix">"집에서는 괜찮습니다. 공유 네트워크에서는 프린터 설정에서 인쇄를 제한하세요."</string>
+    <string name="da_v_confirmed">"확인됨"</string>
+    <string name="da_v_to_check">"확인 필요"</string>
+    <string name="da_v_not_applicable">"해당 없음"</string>
+    <string name="da_r_checked_vulnerable">"기기에서 확인함: 이 취약점에 필요한 것을 허용합니다."</string>
+    <string name="da_r_checked_safe">"기기에서 확인함: 이 취약점에 필요한 것을 거부합니다."</string>
+    <string name="da_r_version">"버전은 해당되지만, 공격해야만 증명할 수 있습니다."</string>
+    <string name="da_r_distro">"Linux 배포판 패키지: 버전 번호를 바꾸지 않고 이미 수정되었을 수 있습니다."</string>
+    <string name="da_r_config">"기본값이 아닌 설정에서만 해당됩니다."</string>
+    <string name="da_r_local">"네트워크만이 아니라 기기에 대한 로컬 접근이 필요합니다."</string>
+    <string name="da_r_client">"네트워크에 열린 서비스가 아니라 클라이언트 도구(scp, ssh-agent…)에 관한 것입니다."</string>
+    <plurals name="p_da_confirmed">
+        <item quantity="other">"확인됨 %1$d개"</item>
+    </plurals>
+    <plurals name="p_da_to_check">
+        <item quantity="other">"확인 필요 %1$d개"</item>
+    </plurals>
+    <plurals name="p_da_not_applicable">
+        <item quantity="other">"해당 없음 %1$d개"</item>
+    </plurals>
+    <string name="da_verify_note">"취약점은 하나씩 분류됩니다. \"확인됨\": 무해한 핸드셰이크로 기기에서 드러난 것(SSH 알고리즘, TLS 버전과 암호). \"확인 필요\": 버전은 해당되지만 공격해야만 증명할 수 있는 것. 로컬 접근이 필요한 것, 클라이언트 도구의 것, 제외된 것은 따로 둡니다. 공격은 절대 보내지 않습니다."</string>
+    <string name="da_terrapin_title">"Terrapin(CVE-2023-48795)"</string>
+    <string name="da_terrapin_detail">"SSH 서버가 엄격한 키 교환 없이 ChaCha20-Poly1305 또는 encrypt-then-MAC을 제공합니다. 중간자 공격자가 연결 초반의 보안 메시지를 제거할 수 있습니다."</string>
+    <string name="da_terrapin_fix">"SSH 서버를 업데이트하거나(OpenSSH 9.6 이상) 설정에서 chacha20-poly1305와 -etm MAC을 빼세요."</string>
+    <string name="da_ssh_weak_title">"오래된 SSH 알고리즘"</string>
+    <string name="da_ssh_weak_detail">"SSH 서버가 아직 다음을 제공합니다: %1$s."</string>
+    <string name="da_ssh_weak_fix">"서버 설정(Ciphers, KexAlgorithms, MACs, HostKeyAlgorithms)에서 빼거나 기기를 업데이트하세요."</string>
+    <string name="da_sslv3_title">"SSL 3.0 허용(POODLE)"</string>
+    <string name="da_sslv3_detail">"서비스가 아직 SSL 3.0을 허용합니다. 그 암호화는 깨질 수 있습니다(POODLE)."</string>
+    <string name="da_sslv3_fix">"서비스 설정에서 SSL 3.0을 끄거나 기기 펌웨어를 업데이트하세요."</string>
+    <string name="da_rc4_title">"RC4 허용"</string>
+    <string name="da_rc4_detail">"서비스가 수년 전에 깨진 RC4 암호를 허용합니다."</string>
+    <string name="da_rc4_fix">"허용하는 암호에서 RC4를 빼거나 기기를 업데이트하세요."</string>
+    <string name="da_3des_title">"3DES 허용(Sweet32)"</string>
+    <string name="da_3des_detail">"서비스가 3DES를 허용합니다. 64비트 블록 때문에 긴 연결이 복호화될 수 있습니다(Sweet32)."</string>
+    <string name="da_3des_fix">"허용하는 암호에서 3DES를 빼거나 기기를 업데이트하세요."</string>
+    <string name="da_oldtls_title">"오래된 TLS 버전"</string>
+    <string name="da_oldtls_detail">"서비스가 아직 %1$s을(를) 허용합니다. 브라우저는 2020년부터 지원을 중단했습니다."</string>
+    <string name="da_oldtls_fix">"TLS 1.2와 1.3만 허용하거나 기기를 업데이트하세요."</string>
 </resources>

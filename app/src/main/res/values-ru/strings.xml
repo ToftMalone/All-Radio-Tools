@@ -4111,4 +4111,51 @@
     <string name="da_print_title">"Прямая печать открыта"</string>
     <string name="da_print_detail">"Любой в сети может печатать, а иногда и попасть в настройки принтера."</string>
     <string name="da_print_fix">"Дома это нормально; в общей сети ограничьте печать в настройках принтера."</string>
+    <string name="da_v_confirmed">"Подтверждена"</string>
+    <string name="da_v_to_check">"Проверить"</string>
+    <string name="da_v_not_applicable">"Не относится"</string>
+    <string name="da_r_checked_vulnerable">"Проверено на устройстве: оно принимает то, что нужно для этой уязвимости."</string>
+    <string name="da_r_checked_safe">"Проверено на устройстве: оно отвергает то, что нужно для этой уязвимости."</string>
+    <string name="da_r_version">"Версия уязвима; доказать это можно только атакой."</string>
+    <string name="da_r_distro">"Пакет дистрибутива Linux: исправление может уже быть внутри без смены номера версии."</string>
+    <string name="da_r_config">"Только при настройках, отличных от стандартных."</string>
+    <string name="da_r_local">"Требуется локальный доступ к устройству, а не только сеть."</string>
+    <string name="da_r_client">"Касается клиентской утилиты (scp, ssh-agent…), а не службы, открытой в сети."</string>
+    <plurals name="p_da_confirmed">
+        <item quantity="one">"%1$d подтверждена"</item>
+        <item quantity="few">"%1$d подтверждены"</item>
+        <item quantity="many">"%1$d подтверждено"</item>
+        <item quantity="other">"%1$d подтверждено"</item>
+    </plurals>
+    <plurals name="p_da_to_check">
+        <item quantity="one">"%1$d проверить"</item>
+        <item quantity="few">"%1$d проверить"</item>
+        <item quantity="many">"%1$d проверить"</item>
+        <item quantity="other">"%1$d проверить"</item>
+    </plurals>
+    <plurals name="p_da_not_applicable">
+        <item quantity="one">"%1$d не относится"</item>
+        <item quantity="few">"%1$d не относятся"</item>
+        <item quantity="many">"%1$d не относятся"</item>
+        <item quantity="other">"%1$d не относится"</item>
+    </plurals>
+    <string name="da_verify_note">"Каждая уязвимость сортируется. «Подтверждена»: безвредное рукопожатие показало её на устройстве (алгоритмы SSH, версии и шифры TLS). «Проверить»: версия уязвима, но доказать это можно только атакой. Требующие локального доступа, относящиеся к клиентским утилитам и исключённые откладываются. Никакие атаки не отправляются."</string>
+    <string name="da_terrapin_title">"Terrapin (CVE-2023-48795)"</string>
+    <string name="da_terrapin_detail">"SSH-сервер предлагает ChaCha20-Poly1305 или encrypt-then-MAC без строгого обмена ключами: злоумышленник посередине может удалить служебные сообщения безопасности в начале соединения."</string>
+    <string name="da_terrapin_fix">"Обновите SSH-сервер (OpenSSH 9.6 или новее) или уберите chacha20-poly1305 и MAC -etm из его настроек."</string>
+    <string name="da_ssh_weak_title">"Устаревшие алгоритмы SSH"</string>
+    <string name="da_ssh_weak_detail">"SSH-сервер всё ещё предлагает: %1$s."</string>
+    <string name="da_ssh_weak_fix">"Уберите их из настроек сервера (Ciphers, KexAlgorithms, MACs, HostKeyAlgorithms) или обновите устройство."</string>
+    <string name="da_sslv3_title">"Принимается SSL 3.0 (POODLE)"</string>
+    <string name="da_sslv3_detail">"Служба всё ещё принимает SSL 3.0, шифрование которого можно взломать (POODLE)."</string>
+    <string name="da_sslv3_fix">"Отключите SSL 3.0 в настройках службы или обновите прошивку устройства."</string>
+    <string name="da_rc4_title">"Принимается RC4"</string>
+    <string name="da_rc4_detail">"Служба принимает шифр RC4, взломанный много лет назад."</string>
+    <string name="da_rc4_fix">"Уберите RC4 из принимаемых шифров или обновите устройство."</string>
+    <string name="da_3des_title">"Принимается 3DES (Sweet32)"</string>
+    <string name="da_3des_detail">"Служба принимает 3DES, чьи 64-битные блоки позволяют расшифровать долгое соединение (Sweet32)."</string>
+    <string name="da_3des_fix">"Уберите 3DES из принимаемых шифров или обновите устройство."</string>
+    <string name="da_oldtls_title">"Устаревшие версии TLS"</string>
+    <string name="da_oldtls_detail">"Служба всё ещё принимает %1$s, от которых браузеры отказались в 2020 году."</string>
+    <string name="da_oldtls_fix">"Разрешите только TLS 1.2 и 1.3 или обновите устройство."</string>
 </resources>

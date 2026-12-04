@@ -13,6 +13,9 @@ import org.json.JSONObject
 
 enum class Severity { Critical, High, Medium, Low, Unknown }
 
+/** Where an attacker must be (CVSS attack vector): anywhere on the network, the same link, logged in, or holding the device. */
+enum class Vector { Network, Adjacent, Local, Physical, Unknown }
+
 /**
  * A known vulnerability: [score] and [severity] from CVSS (the newest version the NVD gives), [kev] when the CISA lists
  * it as exploited in the wild, and [fixedIn], the first version without it, when the NVD says so.
@@ -24,6 +27,7 @@ data class Cve(
     val kev: Boolean,
     val summary: String,
     val fixedIn: String?,
+    val vector: Vector = Vector.Unknown,
 ) {
     val url: String get() = "https://nvd.nist.gov/vuln/detail/$id"
 }
@@ -107,12 +111,20 @@ object Nvd {
             val metrics = c.optJSONObject("metrics")
             var score: Double? = null
             var sev = Severity.Unknown
+            var vector = Vector.Unknown
             for (k in listOf("cvssMetricV40", "cvssMetricV31", "cvssMetricV30", "cvssMetricV2")) {
                 val arr = metrics?.optJSONArray(k) ?: continue
                 if (arr.length() == 0) continue
                 val m = arr.getJSONObject(0)
                 val data = m.optJSONObject("cvssData")
                 score = data?.optDouble("baseScore")?.takeIf { !it.isNaN() }
+                vector = when (data?.optString("attackVector").orEmpty().ifEmpty { data?.optString("accessVector").orEmpty() }.uppercase()) {
+                    "NETWORK" -> Vector.Network
+                    "ADJACENT_NETWORK", "ADJACENT" -> Vector.Adjacent
+                    "LOCAL" -> Vector.Local
+                    "PHYSICAL" -> Vector.Physical
+                    else -> Vector.Unknown
+                }
                 val s = data?.optString("baseSeverity").orEmpty().ifEmpty { m.optString("baseSeverity") }
                 sev = when (s.uppercase()) {
                     "CRITICAL" -> Severity.Critical
@@ -126,7 +138,7 @@ object Nvd {
             val descs = c.optJSONArray("descriptions")
             val summary = (0 until (descs?.length() ?: 0)).map { descs!!.getJSONObject(it) }
                 .firstOrNull { it.optString("lang") == "en" }?.optString("value").orEmpty()
-            Cve(c.optString("id"), score, sev, c.has("cisaExploitAdd"), summary, fixedIn(c, cpe))
+            Cve(c.optString("id"), score, sev, c.has("cisaExploitAdd"), summary, fixedIn(c, cpe), vector)
         }
     }
 

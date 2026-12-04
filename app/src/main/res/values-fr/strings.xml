@@ -3955,4 +3955,48 @@
     <string name="da_print_title">"Impression brute ouverte"</string>
     <string name="da_print_detail">"N\'importe qui sur le réseau peut imprimer, et parfois atteindre les réglages de l\'imprimante."</string>
     <string name="da_print_fix">"Sans souci à la maison ; sur un réseau partagé, limitez l\'impression dans les réglages de l\'imprimante."</string>
+    <string name="da_v_confirmed">"Confirmée"</string>
+    <string name="da_v_to_check">"À vérifier"</string>
+    <string name="da_v_not_applicable">"Non concernée"</string>
+    <string name="da_r_checked_vulnerable">"Vérifié sur l\'appareil : il accepte ce dont la faille a besoin."</string>
+    <string name="da_r_checked_safe">"Vérifié sur l\'appareil : il refuse ce dont la faille a besoin."</string>
+    <string name="da_r_version">"Sa version est concernée ; seule une attaque pourrait le prouver."</string>
+    <string name="da_r_distro">"Paquet d\'une distribution Linux : il contient peut-être déjà le correctif sans changer de numéro de version."</string>
+    <string name="da_r_config">"Seulement avec des réglages qui ne sont pas ceux par défaut."</string>
+    <string name="da_r_local">"Demande un accès local à l\'appareil, pas seulement le réseau."</string>
+    <string name="da_r_client">"Concerne un outil client (scp, ssh-agent…), pas le service ouvert sur le réseau."</string>
+    <plurals name="p_da_confirmed">
+        <item quantity="one">"%1$d confirmée"</item>
+        <item quantity="other">"%1$d confirmées"</item>
+        <item quantity="many">"%1$d confirmées"</item>
+    </plurals>
+    <plurals name="p_da_to_check">
+        <item quantity="one">"%1$d à vérifier"</item>
+        <item quantity="other">"%1$d à vérifier"</item>
+        <item quantity="many">"%1$d à vérifier"</item>
+    </plurals>
+    <plurals name="p_da_not_applicable">
+        <item quantity="one">"%1$d non concernée"</item>
+        <item quantity="other">"%1$d non concernées"</item>
+        <item quantity="many">"%1$d non concernées"</item>
+    </plurals>
+    <string name="da_verify_note">"Chaque vulnérabilité est triée. « Confirmée » : une poignée de main sans danger l\'a montrée sur l\'appareil (algorithmes SSH, versions et chiffrements TLS). « À vérifier » : la version est concernée, mais seule une attaque pourrait le prouver. Celles qui demandent un accès local, celles des outils clients et celles écartées sont mises de côté. Aucune attaque n\'est jamais envoyée."</string>
+    <string name="da_terrapin_title">"Terrapin (CVE-2023-48795)"</string>
+    <string name="da_terrapin_detail">"Le serveur SSH propose ChaCha20-Poly1305 ou l\'encrypt-then-MAC sans échange de clés strict : un attaquant au milieu peut retirer des messages de sécurité au début de la connexion."</string>
+    <string name="da_terrapin_fix">"Mettez à jour le serveur SSH (OpenSSH 9.6 ou plus récent), ou retirez chacha20-poly1305 et les MAC -etm de ses réglages."</string>
+    <string name="da_ssh_weak_title">"Vieux algorithmes SSH"</string>
+    <string name="da_ssh_weak_detail">"Le serveur SSH propose encore : %1$s."</string>
+    <string name="da_ssh_weak_fix">"Retirez-les des réglages du serveur (Ciphers, KexAlgorithms, MACs, HostKeyAlgorithms), ou mettez l\'appareil à jour."</string>
+    <string name="da_sslv3_title">"SSL 3.0 accepté (POODLE)"</string>
+    <string name="da_sslv3_detail">"Le service accepte encore SSL 3.0, dont le chiffrement peut être cassé (POODLE)."</string>
+    <string name="da_sslv3_fix">"Désactivez SSL 3.0 dans les réglages du service, ou mettez à jour le firmware de l\'appareil."</string>
+    <string name="da_rc4_title">"RC4 accepté"</string>
+    <string name="da_rc4_detail">"Le service accepte le chiffrement RC4, cassé depuis des années."</string>
+    <string name="da_rc4_fix">"Retirez RC4 des chiffrements acceptés, ou mettez l\'appareil à jour."</string>
+    <string name="da_3des_title">"3DES accepté (Sweet32)"</string>
+    <string name="da_3des_detail">"Le service accepte le 3DES, dont les blocs de 64 bits permettent de déchiffrer une longue connexion (Sweet32)."</string>
+    <string name="da_3des_fix">"Retirez le 3DES des chiffrements acceptés, ou mettez l\'appareil à jour."</string>
+    <string name="da_oldtls_title">"Vieilles versions de TLS"</string>
+    <string name="da_oldtls_detail">"Le service accepte encore %1$s, abandonné par les navigateurs depuis 2020."</string>
+    <string name="da_oldtls_fix">"N\'autorisez que TLS 1.2 et 1.3, ou mettez l\'appareil à jour."</string>
 </resources>

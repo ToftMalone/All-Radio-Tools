@@ -778,7 +778,12 @@ class ScreenshotTest {
             ),
             com.allnetworktools.data.net.DeviceReport(
                 pi, listOf(
-                    com.allnetworktools.data.net.ServiceResult(22, "ssh", "SSH-2.0-OpenSSH_8.2p1 Ubuntu-4ubuntu0.5", listOf(ssh), system = "Raspberry Pi OS"),
+                    com.allnetworktools.data.net.ServiceResult(
+                        22, "ssh", "SSH-2.0-OpenSSH_8.2p1 Raspbian-10+deb11u1", listOf(ssh),
+                        listOf(f(com.allnetworktools.data.CheckLevel.Warn, R.string.da_terrapin_title, R.string.da_terrapin_detail, R.string.da_terrapin_fix)),
+                        system = "Raspberry Pi OS",
+                        ssh = com.allnetworktools.data.net.SshAlgos(listOf("curve25519-sha256"), listOf("ssh-ed25519"), listOf("chacha20-poly1305@openssh.com", "aes128-ctr"), listOf("hmac-sha2-256-etm@openssh.com")),
+                    ),
                     com.allnetworktools.data.net.ServiceResult(1883, "mqtt", findings = listOf(f(bad, R.string.da_mqtt_open_title, R.string.da_mqtt_open_detail, R.string.da_mqtt_open_fix))),
                 ),
                 done = true,
@@ -789,9 +794,9 @@ class ScreenshotTest {
         val vulns = mapOf(
             ssh.key to com.allnetworktools.data.net.ProductVulns(ssh, listOf(
                 cve("CVE-2026-123158", 8.1, com.allnetworktools.data.net.Severity.High, true, "10.6p2", "sshd in OpenSSH before 10.6p2 on Linux, when musl libc is used, allows remote code execution through a race in the signal handler."),
+                cve("CVE-2023-48795", 5.9, com.allnetworktools.data.net.Severity.Medium, false, "9.6", "The SSH transport protocol with certain OpenSSH extensions, found in OpenSSH before 9.6, allows remote attackers to bypass integrity checks such that some packets are omitted from the extension negotiation message (Terrapin)."),
                 cve("CVE-2023-38408", 9.8, com.allnetworktools.data.net.Severity.Critical, false, "9.3p2", "The PKCS#11 feature in ssh-agent in OpenSSH before 9.3p2 has an insufficiently trustworthy search path, leading to remote code execution if an agent is forwarded to an attacker-controlled system."),
                 cve("CVE-2021-41617", 7.0, com.allnetworktools.data.net.Severity.High, false, "8.8", "sshd in OpenSSH 6.2 through 8.x before 8.8, when certain non-default configurations are used, allows privilege escalation."),
-                cve("CVE-2023-48795", 5.9, com.allnetworktools.data.net.Severity.Medium, false, "9.6", "The SSH transport protocol with certain OpenSSH extensions allows remote attackers to bypass integrity checks (Terrapin)."),
                 cve("CVE-2021-36368", 3.7, com.allnetworktools.data.net.Severity.Low, false, "8.9", "An issue was discovered in OpenSSH before 8.9. If a client is using public-key authentication with agent forwarding but without -oLogLevel=verbose…"),
             )),
             dnsmasq.key to com.allnetworktools.data.net.ProductVulns(dnsmasq, listOf(

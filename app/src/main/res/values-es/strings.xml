@@ -3957,4 +3957,48 @@ Una avalancha es un flujo de tramas de emparejamiento falsas que hace aparecer u
     <string name="da_print_title">"Impresión directa abierta"</string>
     <string name="da_print_detail">"Cualquiera en la red puede imprimir, y a veces llegar a los ajustes de la impresora."</string>
     <string name="da_print_fix">"Sin problema en casa; en una red compartida, limite la impresión en los ajustes de la impresora."</string>
+    <string name="da_v_confirmed">"Confirmada"</string>
+    <string name="da_v_to_check">"Por verificar"</string>
+    <string name="da_v_not_applicable">"No aplica"</string>
+    <string name="da_r_checked_vulnerable">"Comprobado en el dispositivo: acepta lo que este fallo necesita."</string>
+    <string name="da_r_checked_safe">"Comprobado en el dispositivo: rechaza lo que este fallo necesita."</string>
+    <string name="da_r_version">"Su versión está afectada; solo un ataque podría demostrarlo."</string>
+    <string name="da_r_distro">"Paquete de una distribución Linux: puede que ya lleve la corrección sin cambiar el número de versión."</string>
+    <string name="da_r_config">"Solo con ajustes que no son los predeterminados."</string>
+    <string name="da_r_local">"Requiere acceso local al dispositivo, no solo la red."</string>
+    <string name="da_r_client">"Afecta a una herramienta cliente (scp, ssh-agent…), no al servicio abierto en la red."</string>
+    <plurals name="p_da_confirmed">
+        <item quantity="one">"%1$d confirmada"</item>
+        <item quantity="other">"%1$d confirmadas"</item>
+        <item quantity="many">"%1$d confirmadas"</item>
+    </plurals>
+    <plurals name="p_da_to_check">
+        <item quantity="one">"%1$d por verificar"</item>
+        <item quantity="other">"%1$d por verificar"</item>
+        <item quantity="many">"%1$d por verificar"</item>
+    </plurals>
+    <plurals name="p_da_not_applicable">
+        <item quantity="one">"%1$d no aplica"</item>
+        <item quantity="other">"%1$d no aplican"</item>
+        <item quantity="many">"%1$d no aplican"</item>
+    </plurals>
+    <string name="da_verify_note">"Cada vulnerabilidad se clasifica. «Confirmada»: un saludo inofensivo la mostró en el dispositivo (algoritmos SSH, versiones y cifrados TLS). «Por verificar»: la versión está afectada, pero solo un ataque podría demostrarlo. Las que requieren acceso local, las de herramientas cliente y las descartadas se dejan aparte. Nunca se envía ningún ataque."</string>
+    <string name="da_terrapin_title">"Terrapin (CVE-2023-48795)"</string>
+    <string name="da_terrapin_detail">"El servidor SSH ofrece ChaCha20-Poly1305 o encrypt-then-MAC sin intercambio de claves estricto: un atacante intermedio puede quitar mensajes de seguridad al inicio de la conexión."</string>
+    <string name="da_terrapin_fix">"Actualice el servidor SSH (OpenSSH 9.6 o posterior), o quite chacha20-poly1305 y los MAC -etm de sus ajustes."</string>
+    <string name="da_ssh_weak_title">"Algoritmos SSH antiguos"</string>
+    <string name="da_ssh_weak_detail">"El servidor SSH aún ofrece: %1$s."</string>
+    <string name="da_ssh_weak_fix">"Quítelos de los ajustes del servidor (Ciphers, KexAlgorithms, MACs, HostKeyAlgorithms), o actualice el dispositivo."</string>
+    <string name="da_sslv3_title">"SSL 3.0 aceptado (POODLE)"</string>
+    <string name="da_sslv3_detail">"El servicio aún acepta SSL 3.0, cuyo cifrado puede romperse (POODLE)."</string>
+    <string name="da_sslv3_fix">"Desactive SSL 3.0 en los ajustes del servicio, o actualice el firmware del dispositivo."</string>
+    <string name="da_rc4_title">"RC4 aceptado"</string>
+    <string name="da_rc4_detail">"El servicio acepta el cifrado RC4, roto desde hace años."</string>
+    <string name="da_rc4_fix">"Quite RC4 de los cifrados aceptados, o actualice el dispositivo."</string>
+    <string name="da_3des_title">"3DES aceptado (Sweet32)"</string>
+    <string name="da_3des_detail">"El servicio acepta 3DES, cuyos bloques de 64 bits permiten descifrar una conexión larga (Sweet32)."</string>
+    <string name="da_3des_fix">"Quite 3DES de los cifrados aceptados, o actualice el dispositivo."</string>
+    <string name="da_oldtls_title">"Versiones antiguas de TLS"</string>
+    <string name="da_oldtls_detail">"El servicio aún acepta %1$s, abandonado por los navegadores desde 2020."</string>
+    <string name="da_oldtls_fix">"Permita solo TLS 1.2 y 1.3, o actualice el dispositivo."</string>
 </resources>

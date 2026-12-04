@@ -3650,4 +3650,42 @@
     <string name="da_print_title">"直接打印已开放"</string>
     <string name="da_print_detail">"网络上的任何人都能打印,有时还能进入打印机设置。"</string>
     <string name="da_print_fix">"在家里没问题;在共享网络中,请在打印机设置里限制打印。"</string>
+    <string name="da_v_confirmed">"已确认"</string>
+    <string name="da_v_to_check">"待核实"</string>
+    <string name="da_v_not_applicable">"不适用"</string>
+    <string name="da_r_checked_vulnerable">"已在设备上检查:它接受该漏洞所需的条件。"</string>
+    <string name="da_r_checked_safe">"已在设备上检查:它拒绝该漏洞所需的条件。"</string>
+    <string name="da_r_version">"其版本受影响;只有攻击才能证明。"</string>
+    <string name="da_r_distro">"Linux 发行版的软件包:可能已在不改版本号的情况下包含修复。"</string>
+    <string name="da_r_config">"仅在非默认设置下存在。"</string>
+    <string name="da_r_local">"需要对设备的本地访问,不仅是网络。"</string>
+    <string name="da_r_client">"涉及客户端工具(scp、ssh-agent…),而不是网络上开放的服务。"</string>
+    <plurals name="p_da_confirmed">
+        <item quantity="other">"%1$d 个已确认"</item>
+    </plurals>
+    <plurals name="p_da_to_check">
+        <item quantity="other">"%1$d 个待核实"</item>
+    </plurals>
+    <plurals name="p_da_not_applicable">
+        <item quantity="other">"%1$d 个不适用"</item>
+    </plurals>
+    <string name="da_verify_note">"每个漏洞都会被分类。\"已确认\":一次无害的握手在设备上证实了它(SSH 算法、TLS 版本和密码套件)。\"待核实\":版本受影响,但只有攻击才能证明。需要本地访问的、属于客户端工具的以及已排除的漏洞会单独列出。绝不会发送任何攻击。"</string>
+    <string name="da_terrapin_title">"Terrapin(CVE-2023-48795)"</string>
+    <string name="da_terrapin_detail">"SSH 服务器在没有严格密钥交换的情况下提供 ChaCha20-Poly1305 或 encrypt-then-MAC:中间人可以删除连接开始时的安全消息。"</string>
+    <string name="da_terrapin_fix">"更新 SSH 服务器(OpenSSH 9.6 或更高版本),或从其设置中移除 chacha20-poly1305 和 -etm MAC。"</string>
+    <string name="da_ssh_weak_title">"旧的 SSH 算法"</string>
+    <string name="da_ssh_weak_detail">"SSH 服务器仍提供:%1$s。"</string>
+    <string name="da_ssh_weak_fix">"从服务器设置(Ciphers、KexAlgorithms、MACs、HostKeyAlgorithms)中移除它们,或更新设备。"</string>
+    <string name="da_sslv3_title">"接受 SSL 3.0(POODLE)"</string>
+    <string name="da_sslv3_detail">"该服务仍接受 SSL 3.0,其加密可被破解(POODLE)。"</string>
+    <string name="da_sslv3_fix">"在服务设置中关闭 SSL 3.0,或更新设备固件。"</string>
+    <string name="da_rc4_title">"接受 RC4"</string>
+    <string name="da_rc4_detail">"该服务接受多年前就已被破解的 RC4 密码。"</string>
+    <string name="da_rc4_fix">"从接受的密码中移除 RC4,或更新设备。"</string>
+    <string name="da_3des_title">"接受 3DES(Sweet32)"</string>
+    <string name="da_3des_detail">"该服务接受 3DES,其 64 位分组使长连接可被解密(Sweet32)。"</string>
+    <string name="da_3des_fix">"从接受的密码中移除 3DES,或更新设备。"</string>
+    <string name="da_oldtls_title">"旧版 TLS"</string>
+    <string name="da_oldtls_detail">"该服务仍接受 %1$s,浏览器自 2020 年起已弃用。"</string>
+    <string name="da_oldtls_fix">"只允许 TLS 1.2 和 1.3,或更新设备。"</string>
 </resources>

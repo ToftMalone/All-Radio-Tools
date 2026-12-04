@@ -33,6 +33,9 @@ data class ServiceResult(
     val findings: List<SecCheck> = emptyList(),
     val title: String? = null,
     val system: String? = null,
+    /** What the SSH server offers before any login, and what a TLS service accepts: read to confirm or rule out flaws. */
+    val ssh: SshAlgos? = null,
+    val tls: TlsSupport? = null,
 )
 
 /** A device's UPnP description: who made it and what it is. */
@@ -74,7 +77,7 @@ object ServiceProbes {
         9100 -> ServiceResult(port, Services.name(port), findings = listOf(SecCheck(CheckLevel.Info, S(R.string.da_print_title), S(R.string.da_print_detail), S(R.string.da_print_fix))))
         11211 -> memcached(ip, port)
         27017 -> ServiceResult(port, Services.name(port), findings = listOf(SecCheck(CheckLevel.Warn, S(R.string.da_db_title), S(R.string.database_reachable_without_authentication), S(R.string.da_db_fix))))
-        in TlsPorts -> http(ip, port, tls = true) ?: ServiceResult(port, Services.name(port))
+        in TlsPorts -> http(ip, port, tls = true)?.let { withTls(ip, it) } ?: ServiceResult(port, Services.name(port))
         in HttpPorts -> http(ip, port, tls = false) ?: ServiceResult(port, Services.name(port))
         else -> generic(ip, port)
     }
@@ -137,13 +140,32 @@ object ServiceProbes {
     }
 
     private fun ssh(ip: String, port: Int, known: String? = null): ServiceResult {
-        val b = known ?: passive(ip, port)
+        val hs = Handshakes.ssh(ip, port)
+        val b = hs?.first ?: known ?: passive(ip, port)
+        val algos = hs?.second
         val findings = buildList {
             if (b != null && (b.startsWith("SSH-1.") && !b.startsWith("SSH-1.99"))) {
                 add(SecCheck(CheckLevel.Bad, S(R.string.da_ssh1_title), S(R.string.da_ssh1_detail), S(R.string.da_ssh1_fix)))
             }
+            if (algos != null) {
+                if (algos.terrapin) add(SecCheck(CheckLevel.Warn, S(R.string.da_terrapin_title), S(R.string.da_terrapin_detail), S(R.string.da_terrapin_fix)))
+                val weak = (algos.weak + algos.cbc).distinct()
+                if (weak.isNotEmpty()) add(SecCheck(CheckLevel.Warn, S(R.string.da_ssh_weak_title), S(R.string.da_ssh_weak_detail, weak.joinToString(", ")), S(R.string.da_ssh_weak_fix)))
+            }
         }
-        return ServiceResult(port, "ssh", b, listOfNotNull(Fingerprint.ssh(b)), findings, system = Fingerprint.sshSystem(b))
+        return ServiceResult(port, "ssh", b, listOfNotNull(Fingerprint.ssh(b)), findings, system = Fingerprint.sshSystem(b), ssh = algos)
+    }
+
+    /** The TLS versions and ciphers of a service that answered over HTTPS, each with its own ClientHello. */
+    private fun withTls(ip: String, r: ServiceResult): ServiceResult {
+        val t = Handshakes.tls(ip, r.port)
+        val findings = buildList {
+            if (t.ssl3) add(SecCheck(CheckLevel.Bad, S(R.string.da_sslv3_title), S(R.string.da_sslv3_detail), S(R.string.da_sslv3_fix)))
+            if (t.rc4) add(SecCheck(CheckLevel.Bad, S(R.string.da_rc4_title), S(R.string.da_rc4_detail), S(R.string.da_rc4_fix)))
+            if (t.tripleDes) add(SecCheck(CheckLevel.Warn, S(R.string.da_3des_title), S(R.string.da_3des_detail), S(R.string.da_3des_fix)))
+            if (t.old.isNotEmpty()) add(SecCheck(CheckLevel.Warn, S(R.string.da_oldtls_title), S(R.string.da_oldtls_detail, t.old.joinToString(", ")), S(R.string.da_oldtls_fix)))
+        }
+        return r.copy(tls = t, findings = r.findings + findings)
     }
 
     private fun ftp(ip: String, port: Int): ServiceResult = connect(ip, port).use { s ->

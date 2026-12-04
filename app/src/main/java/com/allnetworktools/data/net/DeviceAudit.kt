@@ -35,22 +35,38 @@ data class DeviceReport(
 
     val system: String? get() = services.firstNotNullOfOrNull { it.system }
 
+    /** What the handshakes learnt here, to sort the known vulnerabilities of its software. */
+    val facts: DeviceFacts get() = DeviceFacts(
+        ssh = services.firstNotNullOfOrNull { it.ssh },
+        tls = services.mapNotNull { it.tls }.reduceOrNull { a, b -> TlsSupport(a.ssl3 || b.ssl3, a.tls10 || b.tls10, a.tls11 || b.tls11, a.tripleDes || b.tripleDes, a.rc4 || b.rc4) },
+        distro = system in setOf("Ubuntu", "Debian", "Raspberry Pi OS"),
+    )
+
+    /** The known vulnerabilities that count on this device, per product. */
+    fun counted(vulns: Map<String, ProductVulns>): List<Pair<Cve, Assessment>> {
+        val f = facts
+        return products.mapNotNull { vulns[it.key] }.flatMap { Applicability.counted(it, f) }
+    }
+
     val name: String get() = upnp?.friendlyName?.takeIf { device.mdnsName == null && device.hostname == null && !device.isGateway } ?: device.name
 
     /** The worst of what was found: risky services, and the most severe known flaw of its software. */
     fun risk(vulns: Map<String, ProductVulns>): CheckLevel {
-        val sev = products.mapNotNull { vulns[it.key] }.minOfOrNull { it.worst.ordinal }?.let { Severity.entries[it] }
-        val fromCves = when (sev) {
-            Severity.Critical, Severity.High -> CheckLevel.Bad
-            Severity.Medium -> CheckLevel.Warn
-            Severity.Low -> CheckLevel.Info
-            else -> CheckLevel.Good
-        }
+        // Only a confirmed flaw makes the device "at risk"; one to check counts at most as "to improve".
+        val fromCves = counted(vulns).minOfOrNull { (cve, a) ->
+            val level = when (cve.severity) {
+                Severity.Critical, Severity.High -> CheckLevel.Bad
+                Severity.Medium -> CheckLevel.Warn
+                Severity.Low, Severity.Unknown -> CheckLevel.Info
+            }
+            val capped = if (a.verdict == CveVerdict.ToCheck) maxOf(level, CheckLevel.Warn) else level
+            capped.ordinal
+        }?.let { CheckLevel.entries[it] } ?: CheckLevel.Good
         val fromFindings = findings.filter { it.level != CheckLevel.Good }.minOfOrNull { it.level.ordinal }?.let { CheckLevel.entries[it] } ?: CheckLevel.Good
         return CheckLevel.entries[minOf(fromCves.ordinal, fromFindings.ordinal)]
     }
 
-    fun cveCount(vulns: Map<String, ProductVulns>): Int = products.sumOf { vulns[it.key]?.cves?.size ?: 0 }
+    fun cveCount(vulns: Map<String, ProductVulns>): Int = counted(vulns).size
 }
 
 /** Checks the ports of a device, then every open one, its SNMP, its DNS server and its UPnP description. */

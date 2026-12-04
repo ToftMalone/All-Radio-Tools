@@ -32,7 +32,12 @@ import androidx.compose.ui.unit.dp
 import com.allnetworktools.R
 import com.allnetworktools.data.CheckLevel
 import com.allnetworktools.data.WifiConnection
+import com.allnetworktools.data.net.Applicability
+import com.allnetworktools.data.net.Assessment
 import com.allnetworktools.data.net.Cve
+import com.allnetworktools.data.net.DeviceFacts
+import com.allnetworktools.data.net.Reason
+import com.allnetworktools.data.net.CveVerdict
 import com.allnetworktools.data.net.DeviceAuditor
 import com.allnetworktools.data.net.DeviceReport
 import com.allnetworktools.data.net.LanScanner
@@ -185,12 +190,15 @@ private fun severityLabel(s: Severity) = when (s) {
     Severity.Unknown -> "—"
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun DeviceAuditTool(c: DeviceAuditController, conn: WifiConnection?, onDevice: (String) -> Unit) {
     val haptics = AntTheme.haptics
     val start = { haptics.confirm(); c.start(conn) }
-    val flaws = c.vulns.values.sumOf { it.cves.size }
-    val exploited = c.vulns.values.sumOf { it.exploited }
+    val counted = c.reports.flatMap { it.counted(c.vulns) }
+    val flaws = counted.size
+    val confirmed = counted.count { it.second.verdict == CveVerdict.Confirmed }
+    val exploited = counted.count { it.first.kev }
     val risky = c.reports.count { it.done && it.risk(c.vulns) == CheckLevel.Bad }
     val ports = c.reports.sumOf { it.openPorts.size }
     PageColumn {
@@ -220,7 +228,8 @@ fun DeviceAuditTool(c: DeviceAuditController, conn: WifiConnection?, onDevice: (
                     ProgressBar(done / all.toFloat().coerceAtLeast(1f), Modifier.padding(top = 14.dp), track = cs.surface)
                     Text("$text · $done / $all", Modifier.padding(top = 8.dp), style = mono(12, 16))
                 }
-                Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.layout.FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (confirmed > 0) HeroChip(P(R.plurals.p_da_confirmed, confirmed, confirmed), cs.error)
                     if (exploited > 0) HeroChip(P(R.plurals.p_da_exploited, exploited, exploited), cs.error)
                     if (c.phase == DeviceAuditController.Phase.Done) HeroChip(if (risky == 0) S(R.string.no_risk) else P(R.plurals.p_da_risky_devices, risky, risky), if (risky == 0) AntTheme.net.good else cs.error)
                 }
@@ -246,6 +255,7 @@ fun DeviceAuditTool(c: DeviceAuditController, conn: WifiConnection?, onDevice: (
         } else if (c.phase == DeviceAuditController.Phase.Done) {
             ToolEmpty(Sym.DevicesOther, S(R.string.no_other_device), S(R.string.only_this_device_answers_the_network), S(R.string.da_restart), start)
         }
+        Note(S(R.string.da_verify_note))
         Note(S(R.string.da_note))
     }
 }
@@ -338,7 +348,7 @@ fun DeviceAuditDetail(c: DeviceAuditController, ip: String?) {
             }
         }
         r.products.filter { it.version != null && it.cpes.isNotEmpty() }.forEach { p ->
-            key(p.key) { ProductCard(c.vulns[p.key], p, c.running) }
+            key(p.key) { ProductCard(c.vulns[p.key], p, r.facts, c.running) }
         }
         if (r.products.none { it.cpes.isNotEmpty() && it.version != null } && r.services.isNotEmpty()) Note(S(R.string.da_no_version))
         Note(S(R.string.da_note))
@@ -346,29 +356,61 @@ fun DeviceAuditDetail(c: DeviceAuditController, ip: String?) {
 }
 
 @Composable
-private fun ProductCard(v: ProductVulns?, p: com.allnetworktools.data.net.Product, running: Boolean) {
+private fun verdictColor(v: CveVerdict): Color = when (v) {
+    CveVerdict.Confirmed -> cs.error
+    CveVerdict.ToCheck -> AntTheme.net.fair
+    CveVerdict.NotApplicable -> AntTheme.net.good
+}
+
+private fun verdictLabel(v: CveVerdict) = when (v) {
+    CveVerdict.Confirmed -> S(R.string.da_v_confirmed)
+    CveVerdict.ToCheck -> S(R.string.da_v_to_check)
+    CveVerdict.NotApplicable -> S(R.string.da_v_not_applicable)
+}
+
+private fun reasonText(r: Reason) = when (r) {
+    Reason.CheckedVulnerable -> S(R.string.da_r_checked_vulnerable)
+    Reason.CheckedSafe -> S(R.string.da_r_checked_safe)
+    Reason.Version -> S(R.string.da_r_version)
+    Reason.Distro -> S(R.string.da_r_distro)
+    Reason.Configuration -> S(R.string.da_r_config)
+    Reason.Local -> S(R.string.da_r_local)
+    Reason.Client -> S(R.string.da_r_client)
+}
+
+@Composable
+private fun ProductCard(v: ProductVulns?, p: com.allnetworktools.data.net.Product, facts: DeviceFacts, running: Boolean) {
     val actions = LocalActions.current
     var all by remember { mutableStateOf(false) }
+    var showIgnored by remember { mutableStateOf(false) }
+    val counted = v?.let { Applicability.counted(it, facts) }.orEmpty()
+    val ignored = v?.let { Applicability.ignored(it, facts) }.orEmpty()
     SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(p.display, Modifier.weight(1f), style = rf(15, 20, 600), color = AntTheme.accent.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (v != null && v.cves.isNotEmpty()) {
-                Box(Modifier.size(8.dp).clip(CircleShape).background(severityColor(v.worst)))
-                Text(severityLabel(v.worst), style = rf(13, 18, 600), color = severityColor(v.worst))
+            if (counted.isNotEmpty()) {
+                val worst = counted.minOf { it.first.severity.ordinal }.let { Severity.entries[it] }
+                Box(Modifier.size(8.dp).clip(CircleShape).background(severityColor(worst)))
+                Text(severityLabel(worst), style = rf(13, 18, 600), color = severityColor(worst))
             }
         }
         when {
             v == null -> Text(if (running) S(R.string.da_cve_pending) else S(R.string.da_cve_failed), Modifier.padding(vertical = 8.dp), style = rf(13, 18), color = cs.onSurfaceVariant)
             v.failed -> Text(S(R.string.da_cve_failed), Modifier.padding(vertical = 8.dp), style = rf(13, 18), color = cs.onSurfaceVariant)
-            v.cves.isEmpty() -> Text(S(R.string.da_no_cve), Modifier.padding(vertical = 8.dp), style = rf(13, 18), color = AntTheme.net.good)
+            counted.isEmpty() -> Text(S(R.string.da_no_cve), Modifier.padding(vertical = 8.dp), style = rf(13, 18), color = AntTheme.net.good)
             else -> {
-                val bySev = Severity.entries.filter { s -> v.cves.any { it.severity == s } && s != Severity.Unknown }
-                    .joinToString(" · ") { s -> "${v.cves.count { it.severity == s }} ${severityLabel(s).lowercase()}" }
+                val confirmed = counted.count { it.second.verdict == CveVerdict.Confirmed }
+                val toCheck = counted.size - confirmed
+                val exploited = counted.count { it.first.kev }
                 Text(
-                    listOfNotNull(P(R.plurals.p_da_flaws_short, v.cves.size, v.cves.size), bySev.ifEmpty { null }, if (v.exploited > 0) P(R.plurals.p_da_exploited, v.exploited, v.exploited) else null).joinToString(" · "),
+                    listOfNotNull(
+                        if (confirmed > 0) P(R.plurals.p_da_confirmed, confirmed, confirmed) else null,
+                        if (toCheck > 0) P(R.plurals.p_da_to_check, toCheck, toCheck) else null,
+                        if (exploited > 0) P(R.plurals.p_da_exploited, exploited, exploited) else null,
+                    ).joinToString(" · "),
                     Modifier.padding(top = 2.dp), style = rf(13, 18), color = cs.onSurfaceVariant,
                 )
-                val fixed = v.fixedIn
+                val fixed = Applicability.fixedIn(counted.map { it.first })
                 val after = fixed?.startsWith("> ") == true
                 val ver = fixed?.removePrefix("> ")
                 val fix = when {
@@ -380,33 +422,52 @@ private fun ProductCard(v: ProductVulns?, p: com.allnetworktools.data.net.Produc
                     com.allnetworktools.ui.components.Symbol(Sym.Handyman, size = 16.dp, tint = AntTheme.accent.accent)
                     Text(fix, style = rf(13, 18, 500), color = AntTheme.accent.accent)
                 }
-                val shown = if (all) v.cves else v.cves.take(8)
-                shown.forEach { cve ->
+                val shown = if (all) counted else counted.take(8)
+                shown.forEach { (cve, a) ->
                     key(cve.id) {
                         Hairline()
-                        CveRow(cve) { actions.openUrl(cve.url) }
+                        CveRow(cve, a) { actions.openUrl(cve.url) }
                     }
                 }
-                if (v.cves.size > 8 && !all) {
+                if (counted.size > 8 && !all) {
                     Hairline()
                     Text(
-                        S(R.string.da_show_all, v.cves.size),
+                        S(R.string.da_show_all, counted.size),
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { all = true }.padding(vertical = 12.dp),
                         style = rf(14, 20, 600), color = AntTheme.accent.accent,
                     )
                 }
             }
         }
+        if (ignored.isNotEmpty()) {
+            Hairline()
+            Text(
+                P(R.plurals.p_da_not_applicable, ignored.size, ignored.size) + if (showIgnored) "  ▴" else "  ▾",
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { showIgnored = !showIgnored }.padding(vertical = 12.dp),
+                style = rf(13, 18, 600), color = cs.onSurfaceVariant,
+            )
+            if (showIgnored) ignored.forEach { (cve, a) ->
+                key("n" + cve.id) {
+                    Hairline()
+                    CveRow(cve, a) { actions.openUrl(cve.url) }
+                }
+            }
+        }
     }
 }
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun CveRow(cve: Cve, onOpen: () -> Unit) {
+private fun CveRow(cve: Cve, a: Assessment, onOpen: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val col = severityColor(cve.severity)
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { open = !open }.padding(vertical = 10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(cve.id, style = mono(13, 18, 600))
+            val vc = verdictColor(a.verdict)
+            Box(Modifier.clip(RoundedCornerShape(6.dp)).background(vc.copy(alpha = 0.16f)).padding(horizontal = 6.dp, vertical = 1.dp)) {
+                Text(verdictLabel(a.verdict), style = rf(11, 16, 600), color = vc)
+            }
             Box(Modifier.clip(RoundedCornerShape(6.dp)).background(col.copy(alpha = 0.16f)).padding(horizontal = 6.dp, vertical = 1.dp)) {
                 Text(listOfNotNull(cve.score?.let { "%.1f".format(java.util.Locale.ROOT, it) }, severityLabel(cve.severity)).joinToString(" "), style = rf(11, 16, 600, tnum = true), color = col)
             }
@@ -416,7 +477,8 @@ private fun CveRow(cve: Cve, onOpen: () -> Unit) {
                 }
             }
         }
-        Text(cve.summary, Modifier.padding(top = 4.dp), style = rf(13, 18), color = cs.onSurfaceVariant, maxLines = if (open) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis)
+        Text(reasonText(a.reason), Modifier.padding(top = 4.dp), style = rf(12, 16, 500), color = verdictColor(a.verdict))
+        Text(cve.summary, Modifier.padding(top = 2.dp), style = rf(13, 18), color = cs.onSurfaceVariant, maxLines = if (open) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis)
         if (open) {
             cve.fixedIn?.let { f -> Text(if (f.startsWith("> ")) S(R.string.da_cve_fixed_after, f.removePrefix("> ")) else S(R.string.da_cve_fixed, f), Modifier.padding(top = 4.dp), style = rf(12, 16, 600), color = AntTheme.net.good) }
             Text(

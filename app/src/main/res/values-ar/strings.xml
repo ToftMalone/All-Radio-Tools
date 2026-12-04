@@ -4419,4 +4419,57 @@
     <string name="da_print_title">"الطباعة المباشرة مفتوحة"</string>
     <string name="da_print_detail">"يمكن لأي شخص على الشبكة الطباعة، وأحيانًا الوصول إلى إعدادات الطابعة."</string>
     <string name="da_print_fix">"لا بأس في المنزل؛ أما على شبكة مشتركة فقيّد الطباعة في إعدادات الطابعة."</string>
+    <string name="da_v_confirmed">"مؤكدة"</string>
+    <string name="da_v_to_check">"للتحقق"</string>
+    <string name="da_v_not_applicable">"غير معنية"</string>
+    <string name="da_r_checked_vulnerable">"تم التحقق على الجهاز: يقبل ما تحتاجه هذه الثغرة."</string>
+    <string name="da_r_checked_safe">"تم التحقق على الجهاز: يرفض ما تحتاجه هذه الثغرة."</string>
+    <string name="da_r_version">"الإصدار متأثر؛ ولا يمكن إثبات ذلك إلا بهجوم."</string>
+    <string name="da_r_distro">"حزمة من توزيعة Linux: قد تتضمن الإصلاح بالفعل دون رقم إصدار جديد."</string>
+    <string name="da_r_config">"فقط مع إعدادات غير الإعدادات الافتراضية."</string>
+    <string name="da_r_local">"تتطلب وصولًا محليًا إلى الجهاز، لا الشبكة وحدها."</string>
+    <string name="da_r_client">"تخص أداة عميل (scp وssh-agent…)، لا الخدمة المفتوحة على الشبكة."</string>
+    <plurals name="p_da_confirmed">
+        <item quantity="zero">"المؤكدة: %1$d"</item>
+        <item quantity="one">"المؤكدة: %1$d"</item>
+        <item quantity="two">"المؤكدة: %1$d"</item>
+        <item quantity="few">"المؤكدة: %1$d"</item>
+        <item quantity="many">"المؤكدة: %1$d"</item>
+        <item quantity="other">"المؤكدة: %1$d"</item>
+    </plurals>
+    <plurals name="p_da_to_check">
+        <item quantity="zero">"للتحقق: %1$d"</item>
+        <item quantity="one">"للتحقق: %1$d"</item>
+        <item quantity="two">"للتحقق: %1$d"</item>
+        <item quantity="few">"للتحقق: %1$d"</item>
+        <item quantity="many">"للتحقق: %1$d"</item>
+        <item quantity="other">"للتحقق: %1$d"</item>
+    </plurals>
+    <plurals name="p_da_not_applicable">
+        <item quantity="zero">"غير المعنية: %1$d"</item>
+        <item quantity="one">"غير المعنية: %1$d"</item>
+        <item quantity="two">"غير المعنية: %1$d"</item>
+        <item quantity="few">"غير المعنية: %1$d"</item>
+        <item quantity="many">"غير المعنية: %1$d"</item>
+        <item quantity="other">"غير المعنية: %1$d"</item>
+    </plurals>
+    <string name="da_verify_note">"تُصنَّف كل ثغرة. «مؤكدة»: أظهرها تبادل مصافحة غير ضار على الجهاز (خوارزميات SSH وإصدارات TLS وتشفيراته). «للتحقق»: الإصدار متأثر، لكن لا يمكن إثبات ذلك إلا بهجوم. أما التي تتطلب وصولًا محليًا والخاصة بأدوات العميل والمستبعدة فتُوضع جانبًا. لا يُرسل أي هجوم أبدًا."</string>
+    <string name="da_terrapin_title">"Terrapin (CVE-2023-48795)"</string>
+    <string name="da_terrapin_detail">"يعرض خادم SSH خوارزمية ChaCha20-Poly1305 أو encrypt-then-MAC دون تبادل مفاتيح صارم: يمكن لمهاجم في المنتصف حذف رسائل أمان من بداية الاتصال."</string>
+    <string name="da_terrapin_fix">"حدّث خادم SSH (OpenSSH 9.6 أو أحدث)، أو أزِل chacha20-poly1305 وخوارزميات MAC من نوع -etm من إعداداته."</string>
+    <string name="da_ssh_weak_title">"خوارزميات SSH قديمة"</string>
+    <string name="da_ssh_weak_detail">"لا يزال خادم SSH يعرض: %1$s."</string>
+    <string name="da_ssh_weak_fix">"أزِلها من إعدادات الخادم (Ciphers وKexAlgorithms وMACs وHostKeyAlgorithms)، أو حدّث الجهاز."</string>
+    <string name="da_sslv3_title">"SSL 3.0 مقبول (POODLE)"</string>
+    <string name="da_sslv3_detail">"لا تزال الخدمة تقبل SSL 3.0 الذي يمكن كسر تشفيره (POODLE)."</string>
+    <string name="da_sslv3_fix">"عطّل SSL 3.0 في إعدادات الخدمة، أو حدّث البرنامج الثابت للجهاز."</string>
+    <string name="da_rc4_title">"RC4 مقبول"</string>
+    <string name="da_rc4_detail">"تقبل الخدمة تشفير RC4 المكسور منذ سنوات."</string>
+    <string name="da_rc4_fix">"أزِل RC4 من التشفيرات المقبولة، أو حدّث الجهاز."</string>
+    <string name="da_3des_title">"3DES مقبول (Sweet32)"</string>
+    <string name="da_3des_detail">"تقبل الخدمة 3DES الذي تسمح كتله ذات 64 بت بفك تشفير اتصال طويل (Sweet32)."</string>
+    <string name="da_3des_fix">"أزِل 3DES من التشفيرات المقبولة، أو حدّث الجهاز."</string>
+    <string name="da_oldtls_title">"إصدارات TLS قديمة"</string>
+    <string name="da_oldtls_detail">"لا تزال الخدمة تقبل %1$s، الذي تخلّت عنه المتصفحات منذ 2020."</string>
+    <string name="da_oldtls_fix">"لا تسمح إلا بـ TLS 1.2 و1.3، أو حدّث الجهاز."</string>
 </resources>

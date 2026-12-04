@@ -3803,4 +3803,45 @@ Eine Flut ist ein Strom gefälschter Kopplungs-Frames, der auf jedem Telefon in 
     <string name="da_print_title">"Rohdruck offen"</string>
     <string name="da_print_detail">"Jeder im Netz kann drucken und manchmal die Einstellungen des Druckers erreichen."</string>
     <string name="da_print_fix">"Zu Hause unbedenklich; in einem geteilten Netz das Drucken in den Druckereinstellungen einschränken."</string>
+    <string name="da_v_confirmed">"Bestätigt"</string>
+    <string name="da_v_to_check">"Zu prüfen"</string>
+    <string name="da_v_not_applicable">"Nicht betroffen"</string>
+    <string name="da_r_checked_vulnerable">"Am Gerät geprüft: Es akzeptiert, was diese Lücke braucht."</string>
+    <string name="da_r_checked_safe">"Am Gerät geprüft: Es lehnt ab, was diese Lücke braucht."</string>
+    <string name="da_r_version">"Die Version ist betroffen; nur ein Angriff könnte es beweisen."</string>
+    <string name="da_r_distro">"Paket einer Linux-Distribution: Es enthält die Korrektur vielleicht schon, ohne neue Versionsnummer."</string>
+    <string name="da_r_config">"Nur mit Einstellungen, die nicht die Standardeinstellungen sind."</string>
+    <string name="da_r_local">"Erfordert lokalen Zugriff auf das Gerät, nicht nur das Netz."</string>
+    <string name="da_r_client">"Betrifft ein Client-Werkzeug (scp, ssh-agent…), nicht den im Netz offenen Dienst."</string>
+    <plurals name="p_da_confirmed">
+        <item quantity="one">"%1$d bestätigt"</item>
+        <item quantity="other">"%1$d bestätigt"</item>
+    </plurals>
+    <plurals name="p_da_to_check">
+        <item quantity="one">"%1$d zu prüfen"</item>
+        <item quantity="other">"%1$d zu prüfen"</item>
+    </plurals>
+    <plurals name="p_da_not_applicable">
+        <item quantity="one">"%1$d nicht betroffen"</item>
+        <item quantity="other">"%1$d nicht betroffen"</item>
+    </plurals>
+    <string name="da_verify_note">"Jede Schwachstelle wird eingeordnet. „Bestätigt“: Ein harmloser Handshake hat sie am Gerät gezeigt (SSH-Algorithmen, TLS-Versionen und -Chiffren). „Zu prüfen“: Die Version ist betroffen, aber nur ein Angriff könnte es beweisen. Solche, die lokalen Zugriff brauchen, solche von Client-Werkzeugen und ausgeschlossene werden beiseitegelegt. Es wird nie ein Angriff gesendet."</string>
+    <string name="da_terrapin_title">"Terrapin (CVE-2023-48795)"</string>
+    <string name="da_terrapin_detail">"Der SSH-Server bietet ChaCha20-Poly1305 oder Encrypt-then-MAC ohne strikten Schlüsseltausch an: Ein Angreifer in der Mitte kann Sicherheitsnachrichten am Anfang der Verbindung entfernen."</string>
+    <string name="da_terrapin_fix">"Aktualisieren Sie den SSH-Server (OpenSSH 9.6 oder neuer) oder entfernen Sie chacha20-poly1305 und die -etm-MACs aus seinen Einstellungen."</string>
+    <string name="da_ssh_weak_title">"Alte SSH-Algorithmen"</string>
+    <string name="da_ssh_weak_detail">"Der SSH-Server bietet noch an: %1$s."</string>
+    <string name="da_ssh_weak_fix">"Entfernen Sie sie aus den Einstellungen des Servers (Ciphers, KexAlgorithms, MACs, HostKeyAlgorithms) oder aktualisieren Sie das Gerät."</string>
+    <string name="da_sslv3_title">"SSL 3.0 akzeptiert (POODLE)"</string>
+    <string name="da_sslv3_detail">"Der Dienst akzeptiert noch SSL 3.0, dessen Verschlüsselung gebrochen werden kann (POODLE)."</string>
+    <string name="da_sslv3_fix">"Schalten Sie SSL 3.0 in den Einstellungen des Dienstes ab oder aktualisieren Sie die Firmware des Geräts."</string>
+    <string name="da_rc4_title">"RC4 akzeptiert"</string>
+    <string name="da_rc4_detail">"Der Dienst akzeptiert die Chiffre RC4, die seit Jahren gebrochen ist."</string>
+    <string name="da_rc4_fix">"Entfernen Sie RC4 aus den akzeptierten Chiffren oder aktualisieren Sie das Gerät."</string>
+    <string name="da_3des_title">"3DES akzeptiert (Sweet32)"</string>
+    <string name="da_3des_detail">"Der Dienst akzeptiert 3DES, dessen 64-Bit-Blöcke das Entschlüsseln einer langen Verbindung erlauben (Sweet32)."</string>
+    <string name="da_3des_fix">"Entfernen Sie 3DES aus den akzeptierten Chiffren oder aktualisieren Sie das Gerät."</string>
+    <string name="da_oldtls_title">"Alte TLS-Versionen"</string>
+    <string name="da_oldtls_detail">"Der Dienst akzeptiert noch %1$s, von Browsern seit 2020 aufgegeben."</string>
+    <string name="da_oldtls_fix">"Erlauben Sie nur TLS 1.2 und 1.3 oder aktualisieren Sie das Gerät."</string>
 </resources>
