@@ -13,7 +13,7 @@ enum class CveVerdict {
     val counts: Boolean get() = this != NotApplicable
 }
 
-enum class Reason { CheckedVulnerable, CheckedSafe, Version, Distro, Local, Client, Configuration }
+enum class Reason { CheckedVulnerable, CheckedSafe, Version, Distro, Local, Client, Configuration, Firmware }
 
 data class Assessment(val verdict: CveVerdict, val reason: Reason)
 
@@ -54,6 +54,7 @@ object Applicability {
         val text = cve.summary.lowercase()
         if (clientTools.any { it in text } && serverSide.none { it in text }) return Assessment(CveVerdict.NotApplicable, Reason.Client)
         if (configuration.containsMatchIn(text)) return Assessment(CveVerdict.ToCheck, Reason.Configuration)
+        if (product.firmware && product.version == null) return Assessment(CveVerdict.ToCheck, Reason.Firmware)
         if (facts.distro && !product.embedded) return Assessment(CveVerdict.ToCheck, Reason.Distro)
         return Assessment(CveVerdict.ToCheck, Reason.Version)
     }

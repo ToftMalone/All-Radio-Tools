@@ -133,11 +133,12 @@ class DeviceAuditController(private val scope: CoroutineScope, private val scann
                 found.forEach { d -> val i = reports.indexOfFirst { it.ip == d.ip }; if (i >= 0) reports[i] = reports[i].copy(device = d) }
                 phase = Phase.Probe
                 val replies: List<SsdpReply> = ssdp.await()
+                val forwards = conn.gateway?.let { gw -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.allnetworktools.data.net.UpnpMappings.list(gw, replies) } }.orEmpty()
                 val gate = Semaphore(4)
                 found.map { d ->
                     async {
                         gate.withPermit {
-                            val r = DeviceAuditor.audit(d, replies)
+                            val r = DeviceAuditor.audit(d, replies, forwards)
                             val i = reports.indexOfFirst { it.ip == d.ip }
                             if (i >= 0) reports[i] = r else reports.add(r)
                         }
@@ -145,7 +146,7 @@ class DeviceAuditController(private val scope: CoroutineScope, private val scann
                 }.awaitAll()
             }
             phase = Phase.Cves
-            val products = reports.flatMap { it.products }.filter { it.cpes.isNotEmpty() && it.version != null }.distinctBy { it.key }
+            val products = reports.flatMap { it.products }.filter { it.lookable }.distinctBy { it.key }
             cvesTotal = products.size
             for (p in products) {
                 val list = Nvd.lookup(p)
@@ -243,6 +244,15 @@ fun DeviceAuditTool(c: DeviceAuditController, conn: WifiConnection?, onDevice: (
         }
         if (c.phase == DeviceAuditController.Phase.Idle) Note(S(R.string.da_attacks_note))
         if (c.nvdFailed) Note(S(R.string.da_nvd_failed))
+        if (c.phase == DeviceAuditController.Phase.Done && c.reports.isNotEmpty()) {
+            val actions = LocalActions.current
+            ToolButtons(
+                ToolButton(S(R.string.pdf_export), Sym.Description, BtnKind.Outline) {
+                    val blocks = com.allnetworktools.data.AuditReport.devices(c.reports.toList(), c.vulns.toMap(), c.subnet)
+                    actions.saveFile("devices-audit-${com.allnetworktools.util.Export.stamp(System.currentTimeMillis())}.pdf", "application/pdf") { com.allnetworktools.data.AuditReport.pdf(blocks) }
+                },
+            )
+        }
         if (c.reports.isNotEmpty()) {
             val list = c.reports.sortedWith(compareBy<DeviceReport>({ !it.done }, { it.risk(c.vulns).ordinal }, { -it.cveCount(c.vulns) }, { it.device.order }))
             SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
@@ -348,10 +358,10 @@ fun DeviceAuditDetail(c: DeviceAuditController, ip: String?) {
                 }
             }
         }
-        r.products.filter { it.version != null && it.cpes.isNotEmpty() }.forEach { p ->
+        r.products.filter { it.lookable }.forEach { p ->
             key(p.key) { ProductCard(c.vulns[p.key], p, r.facts, c.running) }
         }
-        if (r.products.none { it.cpes.isNotEmpty() && it.version != null } && r.services.isNotEmpty()) Note(S(R.string.da_no_version))
+        if (r.products.none { it.lookable } && r.services.isNotEmpty()) Note(S(R.string.da_no_version))
         Note(S(R.string.da_note))
     }
 }
@@ -377,6 +387,7 @@ private fun reasonText(r: Reason) = when (r) {
     Reason.Configuration -> S(R.string.da_r_config)
     Reason.Local -> S(R.string.da_r_local)
     Reason.Client -> S(R.string.da_r_client)
+    Reason.Firmware -> S(R.string.da_r_firmware)
 }
 
 @Composable
@@ -415,6 +426,7 @@ private fun ProductCard(v: ProductVulns?, p: com.allnetworktools.data.net.Produc
                 val after = fixed?.startsWith("> ") == true
                 val ver = fixed?.removePrefix("> ")
                 val fix = when {
+                    p.firmware -> S(R.string.da_fix_device_firmware, p.label) + (ver?.let { " " + S(if (after) R.string.da_fixed_after else R.string.da_fixed_from, it) } ?: "")
                     p.embedded -> S(R.string.da_fix_firmware, p.label) + (ver?.let { " " + S(if (after) R.string.da_fixed_after else R.string.da_fixed_from, it) } ?: "")
                     ver != null -> S(if (after) R.string.da_fix_update_after else R.string.da_fix_update, p.label, ver)
                     else -> S(R.string.da_fix_latest, p.label)

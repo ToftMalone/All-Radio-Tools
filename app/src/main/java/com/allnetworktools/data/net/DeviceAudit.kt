@@ -19,12 +19,23 @@ data class DeviceReport(
     /** Software named in its UPnP SERVER header (MiniUPnPd, libupnp…). */
     val upnpProducts: List<Product> = emptyList(),
     val done: Boolean = false,
+    /** The router's UPnP forwards that lead here from the Internet. */
+    val forwards: List<PortMapping> = emptyList(),
 ) {
     val ip: String get() = device.ip
 
-    val products: List<Product> get() = (services.flatMap { it.products } + upnpProducts).distinctBy { it.key }
+    val products: List<Product> get() = (services.flatMap { it.products } + upnpProducts + listOfNotNull(FirmwareCpe.from(upnp?.manufacturer, upnp?.modelName))).distinctBy { it.key }
 
-    val findings: List<SecCheck> get() = services.flatMap { it.findings }.sortedBy { it.level.ordinal }
+    val findings: List<SecCheck> get() = (
+        services.flatMap { it.findings } + listOfNotNull(
+            forwards.filter { it.enabled }.takeIf { it.isNotEmpty() }?.let { f ->
+                SecCheck(
+                    CheckLevel.Warn, com.allnetworktools.util.P(com.allnetworktools.R.plurals.p_da_upnp_forwards, f.size, f.size),
+                    f.joinToString("\n") { it.label }, com.allnetworktools.util.S(com.allnetworktools.R.string.da_upnp_forwards_fix),
+                )
+            },
+        )
+        ).sortedBy { it.level.ordinal }
 
     val openPorts: List<ServiceResult> get() = services.filter { it.port != 161 || it.findings.isNotEmpty() }.sortedBy { it.port }
 
@@ -78,7 +89,7 @@ object DeviceAuditor {
         ports.map { p -> async { portGate.withPermit { if (Net.tcp(addr, p, 700).state == Net.Tcp.Open) p else null } } }.awaitAll().filterNotNull().toSet()
     }
 
-    suspend fun audit(device: LanDevice, ssdp: List<SsdpReply>): DeviceReport = coroutineScope {
+    suspend fun audit(device: LanDevice, ssdp: List<SsdpReply>, forwards: List<PortMapping> = emptyList()): DeviceReport = coroutineScope {
         val ports = openPorts(device.ip) + device.openPorts
         val probeGate = Semaphore(6)
         val tcp = ports.sorted().map { p -> async { probeGate.withPermit { ServiceProbes.probe(device.ip, p) } } }
@@ -93,6 +104,6 @@ object DeviceAuditor {
             if (i >= 0) services[i] = services[i].copy(banner = d.banner, products = d.products) else services += d
         }
         val upnpProducts = mine.flatMap { Fingerprint.web(it.server) }.distinctBy { it.key }
-        DeviceReport(device, services.sortedBy { it.port }, upnp.await(), upnpProducts, done = true)
+        DeviceReport(device, services.sortedBy { it.port }, upnp.await(), upnpProducts, done = true, forwards = forwards.filter { it.internalClient == device.ip })
     }
 }

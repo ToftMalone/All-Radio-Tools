@@ -1,8 +1,11 @@
 package com.allnetworktools.data.net
 
 /** A CPE 2.3 name for an application, as the NVD files it: vendor, product, version and its "update" part (OpenSSH's "p1"). */
-data class Cpe(val vendor: String, val product: String, val version: String, val update: String = "*") {
-    val name: String get() = "cpe:2.3:a:$vendor:$product:$version:$update:*:*:*:*:*:*"
+data class Cpe(val vendor: String, val product: String, val version: String, val update: String = "*", val part: String = "a") {
+    val name: String get() = "cpe:2.3:$part:$vendor:$product:$version:$update:*:*:*:*:*:*"
+    /** Every version of the product, for a firmware whose version cannot be read. */
+    val anyVersion: Boolean get() = version == "*"
+    val prefix: String get() = "cpe:2.3:$part:$vendor:$product"
 }
 
 /**
@@ -10,7 +13,17 @@ data class Cpe(val vendor: String, val product: String, val version: String, val
  * and [embedded] for the parts that come with a device's firmware (dnsmasq, Dropbear, MiniUPnPd…), which the owner can
  * only update through the maker's firmware.
  */
-data class Product(val label: String, val version: String?, val cpes: List<Cpe> = emptyList(), val embedded: Boolean = false) {
+data class Product(
+    val label: String,
+    val version: String?,
+    val cpes: List<Cpe> = emptyList(),
+    val embedded: Boolean = false,
+    /** The device's own firmware, found from its maker and model; its version is usually unknown. */
+    val firmware: Boolean = false,
+) {
+    /** Whether the NVD can be asked about it: a version, or a firmware looked up for all its versions. */
+    val lookable: Boolean get() = cpes.isNotEmpty() && (version != null || firmware)
+
     val display: String get() = listOfNotNull(label, version).joinToString(" ")
     /** One key per product and version, to ask the NVD once for all the devices running it. */
     val key: String get() = cpes.firstOrNull()?.let { "${it.vendor}:${it.product}:${it.version}:${it.update}" } ?: display
@@ -168,5 +181,29 @@ object Fingerprint {
             if (c != 0) return c
         }
         return 0
+    }
+}
+
+/** The NVD's name for a device's firmware, from the maker and model its UPnP description gives ("TP-Link", "Archer C7"). */
+object FirmwareCpe {
+    private val vendors = listOf(
+        "tp-link" to "tp-link", "tplink" to "tp-link", "netgear" to "netgear", "d-link" to "dlink", "dlink" to "dlink", "asus" to "asus",
+        "linksys" to "linksys", "zyxel" to "zyxel", "tenda" to "tenda", "totolink" to "totolink", "huawei" to "huawei", "zte" to "zte",
+        "hikvision" to "hikvision", "dahua" to "dahuasecurity", "ubiquiti" to "ui", "xiaomi" to "mi", "belkin" to "belkin",
+        "edimax" to "edimax", "trendnet" to "trendnet", "buffalo" to "buffalo", "sagemcom" to "sagemcom", "technicolor" to "technicolor",
+        "arris" to "arris", "draytek" to "draytek", "reolink" to "reolink", "foscam" to "foscam", "wavlink" to "wavlink",
+        "mercusys" to "mercusys", "cudy" to "cudy", "tp link" to "tp-link", "western digital" to "western_digital", "axis" to "axis",
+    )
+
+    fun from(manufacturer: String?, model: String?): Product? {
+        val maker = manufacturer?.lowercase()?.trim() ?: return null
+        val vendor = vendors.firstOrNull { maker.startsWith(it.first) || maker.contains(it.first) }?.second ?: return null
+        val m = model?.trim()?.takeIf { it.any(Char::isDigit) && it.length in 2..40 } ?: return null
+        val product = m.lowercase().replace(' ', '_').filter { it.isLetterOrDigit() || it == '_' || it == '-' || it == '.' }.trim('_', '-', '.')
+        if (product.isEmpty()) return null
+        return Product(
+            "${manufacturer.trim()} $m", null, listOf(Cpe(vendor, "${product}_firmware", "*", part = "o")),
+            embedded = true, firmware = true,
+        )
     }
 }

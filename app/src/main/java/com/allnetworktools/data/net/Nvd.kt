@@ -77,7 +77,9 @@ object Nvd {
             lastRequest = System.currentTimeMillis()
             val (code, body) = withContext(Dispatchers.IO) {
                 runCatching {
-                    val c = URL("$API?cpeName=${URLEncoder.encode(cpe.name, "UTF-8")}&noRejected").openConnection() as HttpURLConnection
+                    // A firmware of unknown version: every flaw filed for the product, any version.
+                    val query = if (cpe.anyVersion) "virtualMatchString=${URLEncoder.encode(cpe.prefix, "UTF-8")}" else "cpeName=${URLEncoder.encode(cpe.name, "UTF-8")}"
+                    val c = URL("$API?$query&noRejected").openConnection() as HttpURLConnection
                     c.connectTimeout = 15_000; c.readTimeout = 45_000
                     c.setRequestProperty("Accept", "application/json")
                     c.setRequestProperty("User-Agent", "AllRadioTools")
@@ -155,7 +157,7 @@ object Nvd {
      * range ends on an included version; null when the NVD only lists exact versions.
      */
     private fun fixedIn(c: JSONObject, cpe: Cpe): String? {
-        val prefix = "cpe:2.3:a:${cpe.vendor}:${cpe.product}:"
+        val prefix = cpe.prefix + ":"
         val mine = cpe.version + if (cpe.update != "*") cpe.update else ""
         var best: String? = null
         val configs = c.optJSONArray("configurations") ?: return null

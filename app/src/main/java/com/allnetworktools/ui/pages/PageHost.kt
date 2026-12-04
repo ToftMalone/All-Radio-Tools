@@ -400,7 +400,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
             }
             Tool.CellSpeed, Tool.CellPing, Tool.CellTrace, Tool.CellDns, Tool.CellWhois, Tool.CellCensor -> MobileInternetRoute(vm, page)
             Tool.Lan, Tool.LanDevice, Tool.Ping, Tool.Trace, Tool.Ports, Tool.Dns, Tool.Speed,
-            Tool.Whois, Tool.WifiAudit, Tool.DeviceAudit, Tool.DeviceAuditDetail, Tool.Coverage, Tool.Censor -> WifiToolRoute(vm, page)
+            Tool.Whois, Tool.WifiAudit, Tool.DeviceAudit, Tool.DeviceAuditDetail, Tool.VpnLeak, Tool.Coverage, Tool.Censor -> WifiToolRoute(vm, page)
             else -> ComingSoon(page.tool)
         }
         else -> Unit
@@ -461,6 +461,7 @@ private fun WifiToolRoute(vm: MainViewModel, page: Page.ToolPage) {
         Tool.WifiAudit -> com.allnetworktools.ui.pages.wifi.WifiAuditTool(tools.wifiAudit, conn, vm.wifiScan, vm::startWifiScan)
         Tool.DeviceAudit -> com.allnetworktools.ui.pages.wifi.DeviceAuditTool(tools.deviceAudit, conn) { ip -> open(Tool.DeviceAuditDetail, ip) }
         Tool.DeviceAuditDetail -> com.allnetworktools.ui.pages.wifi.DeviceAuditDetail(tools.deviceAudit, page.arg)
+        Tool.VpnLeak -> com.allnetworktools.ui.pages.wifi.VpnLeakTool(tools.vpnLeak)
         Tool.Speed -> {
             val cell = if (conn == null) vm.cell.collectAsStateWithLifecycle().value.state else null
             val (label, icon) = when {

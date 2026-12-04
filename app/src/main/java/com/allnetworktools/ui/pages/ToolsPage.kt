@@ -92,6 +92,7 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
             listOf(
                 ToolEntry(Tool.WifiAudit, S(R.string.wa_title), S(R.string.wa_entry)),
                 ToolEntry(Tool.DeviceAudit, S(R.string.da_title), S(R.string.da_entry)),
+                ToolEntry(Tool.VpnLeak, S(R.string.vpn_title), S(R.string.vpn_entry)),
             ),
         ),
     )

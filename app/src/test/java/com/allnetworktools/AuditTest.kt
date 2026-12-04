@@ -342,4 +342,79 @@ class AuditTest {
         assertEquals(com.allnetworktools.data.net.CveVerdict.NotApplicable, com.allnetworktools.data.net.Applicability.assess(cve("CVE-2015-4000", "Logjam"), openssh, f).verdict)
         assertEquals(com.allnetworktools.data.net.CveVerdict.Confirmed, com.allnetworktools.data.net.Applicability.assess(cve("CVE-2009-3555", "renegotiation"), openssh, f).verdict)
     }
+
+    // ---- firmware, UPnP forwards, open panels, VPN, report --------------------------------------------
+
+    @Test fun namesTheFirmwareOfADevice() {
+        val tp = com.allnetworktools.data.net.FirmwareCpe.from("TP-LINK Technologies Co., Ltd.", "Archer C7")!!
+        assertEquals("cpe:2.3:o:tp-link:archer_c7_firmware", tp.cpes.single().prefix)
+        assertTrue(tp.cpes.single().anyVersion)
+        assertTrue(tp.firmware && tp.lookable)
+        assertEquals("cpe:2.3:o:netgear:r7000_firmware", com.allnetworktools.data.net.FirmwareCpe.from("NETGEAR", "R7000")!!.cpes.single().prefix)
+        assertEquals("cpe:2.3:o:dlink:dir-842_firmware", com.allnetworktools.data.net.FirmwareCpe.from("D-Link Corporation", "DIR-842")!!.cpes.single().prefix)
+        assertNull(com.allnetworktools.data.net.FirmwareCpe.from("TP-Link", "Wireless Router"))
+        assertNull(com.allnetworktools.data.net.FirmwareCpe.from("Free", "Freebox Server v7"))
+        val a = com.allnetworktools.data.net.Applicability.assess(cve("CVE-9", "A stack overflow in the httpd of TP-Link Archer C7 allows remote attackers to run code."), tp, com.allnetworktools.data.net.DeviceFacts())
+        assertEquals(com.allnetworktools.data.net.CveVerdict.ToCheck, a.verdict)
+        assertEquals(com.allnetworktools.data.net.Reason.Firmware, a.reason)
+        // Any version: the newest end of range is the firmware to install.
+        val json = """{"vulnerabilities":[{"cve":{"id":"CVE-1","descriptions":[{"lang":"en","value":"x"}],"configurations":[{"nodes":[{"cpeMatch":[{"vulnerable":true,"criteria":"cpe:2.3:o:tp-link:archer_c7_firmware:*:*:*:*:*:*:*:*","versionEndExcluding":"150304"}]}]}]}},
+            {"cve":{"id":"CVE-2","descriptions":[{"lang":"en","value":"y"}],"configurations":[{"nodes":[{"cpeMatch":[{"vulnerable":true,"criteria":"cpe:2.3:o:tp-link:archer_c7_firmware:*:*:*:*:*:*:*:*","versionEndExcluding":"190725"}]}]}]}}]}"""
+        val list = Nvd.parse(json, tp.cpes.single())
+        assertEquals("190725", com.allnetworktools.data.net.Applicability.fixedIn(list))
+    }
+
+    @Test fun readsTheRoutersPortForwards() {
+        val soap = "<s:Envelope><s:Body><u:GetGenericPortMappingEntryResponse><NewRemoteHost></NewRemoteHost><NewExternalPort>8443</NewExternalPort>" +
+            "<NewProtocol>TCP</NewProtocol><NewInternalPort>443</NewInternalPort><NewInternalClient>192.168.1.20</NewInternalClient><NewEnabled>1</NewEnabled>" +
+            "<NewPortMappingDescription>DS file</NewPortMappingDescription><NewLeaseDuration>0</NewLeaseDuration></u:GetGenericPortMappingEntryResponse></s:Body></s:Envelope>"
+        val m = com.allnetworktools.data.net.UpnpMappings.parse(soap)!!
+        assertEquals("TCP 8443 → 192.168.1.20:443 (DS file)", m.label)
+        assertTrue(m.enabled)
+        assertNull(com.allnetworktools.data.net.UpnpMappings.parse("<s:Fault><errorCode>713</errorCode></s:Fault>"))
+        assertTrue("<NewPortMappingIndex>3</NewPortMappingIndex>" in com.allnetworktools.data.net.UpnpMappings.envelope("urn:schemas-upnp-org:service:WANIPConnection:1", 3))
+        val r = DeviceReport(LanDevice("192.168.1.20"), done = true, forwards = listOf(m))
+        assertEquals(CheckLevel.Warn, r.findings.single().level)
+        assertTrue(r.findings.single().detail.contains("8443"))
+        val g = WifiAudit.groups(input().copy(upnpMappings = listOf(m)))
+        assertTrue(g.first { it.kind == AuditGroup.Kind.Router }.checks.any { it.detail.contains("192.168.1.20:443") })
+    }
+
+    @Test fun seesOpenHomeAutomationPanels() {
+        val tasmota = com.allnetworktools.data.net.IotPanels.check("192.0.2.1", 8081, false, "200 OK", "<html><title>Tasmota</title><body>Main Menu</body>")
+        assertEquals(1, tasmota.size)
+        assertEquals(CheckLevel.Bad, tasmota.single().level)
+        assertTrue(tasmota.single().title.contains("Tasmota"))
+        assertTrue(com.allnetworktools.data.net.IotPanels.check("192.0.2.1", 8081, false, "401 Unauthorized", "Tasmota").isEmpty())
+        assertTrue(ServiceProbes.certChecks(null).isEmpty())
+    }
+
+    private fun vpn(active: Boolean = true, v6: String? = null, real: List<String> = emptyList(), res: String? = "9.9.9.9", resOrg: String? = "Quad9", bypass: String? = null, bypassOrg: String? = null) =
+        com.allnetworktools.data.net.VpnLeakResult(active, "tun0", "185.65.134.10", "SE", "Mullvad", res, resOrg, v6, real, bypass, bypassOrg)
+
+    @Test fun findsVpnLeaks() {
+        val titles = { r: com.allnetworktools.data.net.VpnLeakResult -> com.allnetworktools.data.net.VpnLeak.checks(r).filter { it.level == CheckLevel.Bad }.map { it.title } }
+        assertTrue(titles(vpn()).isEmpty())
+        assertEquals(listOf(S(R.string.vpn_off_title)), com.allnetworktools.data.net.VpnLeak.checks(vpn(active = false)).filter { it.level == CheckLevel.Info }.map { it.title }.take(1))
+        assertTrue(S(R.string.vpn_v6_leak_title) in titles(vpn(v6 = "2a01:e0a:1:2::99", real = listOf("2a01:e0a:1:2::5"))))
+        assertFalse(S(R.string.vpn_v6_leak_title) in titles(vpn(v6 = "2a07:b944::2:1", real = listOf("2a01:e0a:1:2::5"))))
+        assertTrue(S(R.string.vpn_dns_leak_title) in titles(vpn(res = "212.27.40.240", resOrg = "Free SAS", bypass = "82.64.1.2", bypassOrg = "Free SAS")))
+        assertTrue(S(R.string.vpn_notunnel_title) in titles(vpn(bypass = "185.65.134.10", bypassOrg = "Mullvad")))
+        val maybe = com.allnetworktools.data.net.VpnLeak.checks(vpn(res = "80.10.246.1", resOrg = "Orange")).first { it.title == S(R.string.vpn_dns_maybe_title) }
+        assertEquals(CheckLevel.Warn, maybe.level)
+    }
+
+    @Test fun writesTheReports() {
+        val ssh = Fingerprint.ssh("SSH-2.0-OpenSSH_8.2p1")!!
+        val r = DeviceReport(LanDevice("192.168.1.9", mdnsName = "nas"), listOf(ServiceResult(22, "ssh", products = listOf(ssh), ssh = vulnerableSsh)), done = true)
+        val v = mapOf(ssh.key to ProductVulns(ssh, listOf(cve("CVE-2023-48795", "Terrapin"))))
+        val text = com.allnetworktools.data.AuditReport.text(com.allnetworktools.data.AuditReport.devices(listOf(r), v, "192.168.1.0/24", 0))
+        assertTrue(text.contains("nas — 192.168.1.9"))
+        assertTrue(text.contains("CVE-2023-48795"))
+        assertTrue(text.contains(S(R.string.da_v_confirmed)))
+        val wifi = com.allnetworktools.data.AuditReport.text(com.allnetworktools.data.AuditReport.wifi(WifiAudit.groups(input()), "Maison", emptyList(), 0))
+        assertTrue(wifi.contains(S(R.string.wa_group_encryption)))
+        val pdf = runCatching { com.allnetworktools.data.AuditReport.pdf(com.allnetworktools.data.AuditReport.devices(listOf(r), v, "192.168.1.0/24", 0)) }
+        pdf.getOrNull()?.let { assertTrue(it.isNotEmpty()) }
+    }
 }

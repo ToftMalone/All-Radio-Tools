@@ -199,4 +199,33 @@ object IntruderChecks {
             }
         }.getOrDefault(false)
     }
+
+    /** The pairs tried on SSH: Raspberry Pi OS's old default replaces the empty password, which SSH servers refuse. */
+    val SshPairs = listOf("root" to "root", "admin" to "admin", "pi" to "raspberry")
+
+    /** The pair an SSH server accepts, or null; the session is closed as soon as it opens, nothing is run. */
+    fun ssh(ip: String, port: Int): Pair<String, String>? = SshPairs.firstOrNull { (u, p) ->
+        runCatching {
+            val session = com.jcraft.jsch.JSch().getSession(u, ip, port)
+            session.setPassword(p)
+            session.setConfig("StrictHostKeyChecking", "no")
+            session.setConfig("PreferredAuthentications", "password,keyboard-interactive")
+            session.userInfo = object : com.jcraft.jsch.UserInfo, com.jcraft.jsch.UIKeyboardInteractive {
+                override fun getPassphrase(): String? = null
+                override fun getPassword(): String = p
+                override fun promptPassword(message: String?) = true
+                override fun promptPassphrase(message: String?) = false
+                override fun promptYesNo(message: String?) = true
+                override fun showMessage(message: String?) = Unit
+                override fun promptKeyboardInteractive(destination: String?, name: String?, instruction: String?, prompt: Array<out String>?, echo: BooleanArray?): Array<String> =
+                    Array(prompt?.size ?: 0) { p }
+            }
+            try {
+                session.connect(6000)
+                session.isConnected
+            } finally {
+                session.disconnect()
+            }
+        }.getOrDefault(false)
+    }
 }

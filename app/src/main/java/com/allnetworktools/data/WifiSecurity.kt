@@ -121,6 +121,9 @@ interface NetProbes {
 
     /** Whether [gateway] answers a UPnP search for an Internet gateway device. */
     suspend fun upnpIgd(gateway: String): Boolean? = null
+
+    /** The ports the router forwards from the Internet by UPnP; null when it cannot be asked. */
+    suspend fun upnpMappings(gateway: String): List<com.allnetworktools.data.net.PortMapping>? = null
 }
 
 class RealProbes : NetProbes {
@@ -168,6 +171,10 @@ class RealProbes : NetProbes {
             }
         }
         if (reached) TlsVerdict(null) else null
+    }
+
+    override suspend fun upnpMappings(gateway: String): List<com.allnetworktools.data.net.PortMapping>? = withContext(Dispatchers.IO) {
+        com.allnetworktools.data.net.UpnpMappings.list(gateway, com.allnetworktools.data.net.Ssdp.search(com.allnetworktools.data.net.Ssdp.Igd))
     }
 
     override suspend fun upnpIgd(gateway: String): Boolean? =

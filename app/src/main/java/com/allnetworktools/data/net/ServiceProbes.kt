@@ -51,10 +51,10 @@ object ServiceProbes {
     private const val READ_MS = 1500
 
     val TlsPorts = setOf(443, 4443, 5001, 8443, 9443, 10443)
-    private val HttpPorts = Net.HttpPorts + setOf(1400, 2869, 5357, 7547, 8001, 8123, 49152, 49153, 49154, 49155, 49156, 49157) - TlsPorts
+    private val HttpPorts = Net.HttpPorts + setOf(1400, 1880, 2869, 5357, 7547, 8001, 8123, 49152, 49153, 49154, 49155, 49156, 49157) - TlsPorts
 
     /** The ports checked on each device: nmap's most common ones, and those of home automation, databases and debugging. */
-    val AuditPorts: List<Int> = (Services.Top100 + listOf(1400, 1883, 2375, 4443, 5001, 5555, 5901, 5902, 6379, 7547, 8001, 8123, 8883, 9000, 9443, 10443, 11211, 27017)).distinct().sorted()
+    val AuditPorts: List<Int> = (Services.Top100 + listOf(1400, 1880, 1883, 2375, 4443, 5001, 5555, 5901, 5902, 6379, 7547, 8001, 8123, 8883, 9000, 9443, 10443, 11211, 27017)).distinct().sorted()
 
     suspend fun probe(ip: String, port: Int): ServiceResult = runInterruptible(Dispatchers.IO) {
         runCatching { probeBlocking(ip, port) }.getOrElse { ServiceResult(port, Services.name(port)) }
@@ -153,6 +153,7 @@ object ServiceProbes {
             if (b != null && (b.startsWith("SSH-1.") && !b.startsWith("SSH-1.99"))) {
                 add(SecCheck(CheckLevel.Bad, S(R.string.da_ssh1_title), S(R.string.da_ssh1_detail), S(R.string.da_ssh1_fix)))
             }
+            if (b != null && b.startsWith("SSH-")) IntruderChecks.ssh(ip, port)?.let { add(0, defaultLogin("SSH", it)) }
             if (algos != null) {
                 if (algos.terrapin) add(SecCheck(CheckLevel.Warn, S(R.string.da_terrapin_title), S(R.string.da_terrapin_detail), S(R.string.da_terrapin_fix)))
                 val weak = (algos.weak + algos.cbc).distinct()
@@ -160,6 +161,20 @@ object ServiceProbes {
             }
         }
         return ServiceResult(port, "ssh", b, listOfNotNull(Fingerprint.ssh(b)), findings, system = Fingerprint.sshSystem(b), ssh = algos)
+    }
+
+    /** An expired certificate, a short RSA key, or a SHA-1 / MD5 signature. */
+    fun certChecks(c: X509Certificate?, now: Long = System.currentTimeMillis()): List<SecCheck> {
+        if (c == null) return emptyList()
+        return buildList {
+            if (c.notAfter.time < now) {
+                add(SecCheck(CheckLevel.Warn, S(R.string.da_cert_expired_title), S(R.string.da_cert_expired_detail, java.text.DateFormat.getDateInstance().format(c.notAfter)), S(R.string.da_cert_fix)))
+            }
+            val rsa = (c.publicKey as? java.security.interfaces.RSAPublicKey)?.modulus?.bitLength()
+            if (rsa != null && rsa < 2048) add(SecCheck(CheckLevel.Warn, S(R.string.da_cert_key_title), S(R.string.da_cert_key_detail, rsa), S(R.string.da_cert_fix)))
+            val alg = c.sigAlgName.orEmpty().uppercase()
+            if ("MD5" in alg || "SHA1" in alg || "SHA-1" in alg) add(SecCheck(CheckLevel.Warn, S(R.string.da_cert_sig_title), S(R.string.da_cert_sig_detail, c.sigAlgName), S(R.string.da_cert_fix)))
+        }
     }
 
     /** A factory password that worked: the session was closed right away. */
@@ -219,11 +234,13 @@ object ServiceProbes {
     fun http(ip: String, port: Int, tls: Boolean): ServiceResult? {
         val raw = connect(ip, port)
         var certOrg: String? = null
+        var cert: X509Certificate? = null
         val text = try {
             val s = if (tls) (trustAll.createSocket(raw, ip, port, true) as SSLSocket).also { ss ->
                 ss.soTimeout = READ_MS
                 ss.startHandshake()
-                (ss.session.peerCertificates.firstOrNull() as? X509Certificate)?.subjectX500Principal?.name?.let { dn ->
+                cert = ss.session.peerCertificates.firstOrNull() as? X509Certificate
+                cert?.subjectX500Principal?.name?.let { dn ->
                     certOrg = Regex("""(?:^|,)O=([^,]+)""").find(dn)?.groupValues?.get(1) ?: Regex("""(?:^|,)CN=([^,]+)""").find(dn)?.groupValues?.get(1)
                 }
             } else raw
@@ -248,7 +265,7 @@ object ServiceProbes {
         val banner = listOfNotNull(server, powered, "HTTP $status").joinToString(" · ")
         return ServiceResult(
             port, if (tls) "https" else "http", banner, products,
-            findings = listOfNotNull(login?.let { defaultLogin(if (tls) "HTTPS" else "HTTP", it) }),
+            findings = listOfNotNull(login?.let { defaultLogin(if (tls) "HTTPS" else "HTTP", it) }) + IotPanels.check(ip, port, tls, status, text) + certChecks(cert),
             title = realm ?: title?.takeIf { it.isNotBlank() } ?: certOrg,
         )
     }
@@ -271,6 +288,19 @@ object ServiceProbes {
 
     private fun unescape(s: String) = s.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&#39;", "'").trim()
 
+    /** Stream paths of the common camera makers, tried without a password: only the answer's status is read, never the video. */
+    val RtspPaths = listOf(
+        "/", "/live", "/stream1", "/h264", "/live/ch00_0", "/11", "/Streaming/Channels/101",
+        "/cam/realmonitor?channel=1&subtype=0", "/onvif1", "/videoMain", "/live.sdp", "/av0_0",
+    )
+
+    private fun rtspStatus(ip: String, port: Int, path: String): Int? = runCatching {
+        connect(ip, port).use { s ->
+            s.send("DESCRIBE rtsp://$ip:$port$path RTSP/1.0\r\nCSeq: 2\r\nAccept: application/sdp\r\nUser-Agent: AllRadioTools\r\n\r\n")
+            ascii(s.readSome(2048)).lineSequence().firstOrNull()?.let { Regex("RTSP/1\\.0 (\\d{3})").find(it)?.groupValues?.get(1)?.toIntOrNull() }
+        }
+    }.getOrNull()
+
     private fun rtsp(ip: String, port: Int): ServiceResult {
         val server = runCatching {
             connect(ip, port).use { s ->
@@ -278,7 +308,16 @@ object ServiceProbes {
                 ascii(s.readSome()).lineSequence().firstOrNull { it.startsWith("Server:", true) }?.substringAfter(':')?.trim()
             }
         }.getOrNull()
-        return ServiceResult(port, "rtsp", server, findings = listOf(SecCheck(CheckLevel.Info, S(R.string.da_rtsp_title), S(R.string.da_rtsp_detail), S(R.string.da_rtsp_fix))), title = server)
+        // The first path that answers anything but "not found" tells whether a password is asked.
+        var open: String? = null
+        for (path in RtspPaths) {
+            val code = rtspStatus(ip, port, path) ?: break
+            if (code == 200) { open = path; break }
+            if (code == 401 || code == 403) break
+        }
+        val finding = if (open != null) SecCheck(CheckLevel.Bad, S(R.string.da_rtsp_open_title), S(R.string.da_rtsp_open_detail, "rtsp://$ip:$port$open"), S(R.string.da_rtsp_open_fix))
+        else SecCheck(CheckLevel.Info, S(R.string.da_rtsp_title), S(R.string.da_rtsp_detail), S(R.string.da_rtsp_fix))
+        return ServiceResult(port, "rtsp", server, findings = listOf(finding), title = server)
     }
 
     private fun docker(ip: String, port: Int): ServiceResult {

@@ -24,6 +24,8 @@ data class WifiAuditInput(
     val firstSeen: Map<String, Long> = emptyMap(),
     val ssidFirstSeen: Map<String, Long> = emptyMap(),
     val now: Long = 0L,
+    /** The router's UPnP port forwards to the Internet. */
+    val upnpMappings: List<com.allnetworktools.data.net.PortMapping>? = null,
 )
 
 data class AuditGroup(val kind: Kind, val checks: List<SecCheck>) {
@@ -132,6 +134,15 @@ object WifiAudit {
                     },
                 )
             }
+        }
+        i.upnpMappings?.filter { it.enabled }?.takeIf { it.isNotEmpty() }?.let { m ->
+            add(
+                SecCheck(
+                    CheckLevel.Warn, com.allnetworktools.util.P(R.plurals.p_wa_upnp_open, m.size, m.size),
+                    m.take(12).joinToString("\n") { it.label } + if (m.size > 12) "\n…" else "",
+                    S(R.string.wa_upnp_open_fix),
+                ),
+            )
         }
         when (i.upnpIgd) {
             true -> add(SecCheck(CheckLevel.Warn, S(R.string.wa_upnp_title), S(R.string.wa_upnp_detail), S(R.string.wa_upnp_fix)))

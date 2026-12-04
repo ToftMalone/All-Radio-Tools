@@ -764,9 +764,14 @@ class ScreenshotTest {
             com.allnetworktools.data.net.DeviceReport(
                 cam, listOf(
                     com.allnetworktools.data.net.ServiceResult(80, "http", "Boa/0.94.14rc21 · HTTP 401 Unauthorized", listOf(boa), title = "IPCAM"),
-                    com.allnetworktools.data.net.ServiceResult(554, "rtsp", "Hipcam RealServer/V1.0", findings = listOf(f(com.allnetworktools.data.CheckLevel.Info, R.string.da_rtsp_title, R.string.da_rtsp_detail, R.string.da_rtsp_fix))),
+                    com.allnetworktools.data.net.ServiceResult(
+                        554, "rtsp", "Hipcam RealServer/V1.0",
+                        findings = listOf(com.allnetworktools.data.SecCheck(bad, com.allnetworktools.util.S(R.string.da_rtsp_open_title), com.allnetworktools.util.S(R.string.da_rtsp_open_detail, "rtsp://192.168.1.31:554/11"), com.allnetworktools.util.S(R.string.da_rtsp_open_fix))),
+                    ),
                 ),
+                com.allnetworktools.data.net.UpnpInfo("IPCAM", "TP-Link", "Tapo C200", "2.0"),
                 done = true,
+                forwards = listOf(com.allnetworktools.data.net.PortMapping("TCP", 8554, "192.168.1.31", 554, "IPCam RTSP", true, 0)),
             ),
             com.allnetworktools.data.net.DeviceReport(
                 nas, listOf(
@@ -808,6 +813,15 @@ class ScreenshotTest {
             )),
         )
         return reports to vulns
+    }
+
+    @Test fun vpnLeak() = shot("E6_vpn_leak", nav = tool(Tool.VpnLeak)) { vm ->
+        vm.tools.vpnLeak.setForTest(
+            com.allnetworktools.data.net.VpnLeakResult(
+                true, "tun0", "185.65.134.10", "SE", "Mullvad VPN AB", "212.27.40.240", "Free SAS",
+                "2a01:e0a:1f2:3b40::99", listOf("2a01:e0a:1f2:3b40::5"), null, null,
+            ),
+        )
     }
 
     @Test fun deviceAudit() = shot("E2_device_audit", nav = tool(Tool.DeviceAudit)) { vm ->

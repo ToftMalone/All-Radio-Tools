@@ -69,6 +69,7 @@ enum class Tool(
     Whois(Network.Wifi, { "Whois" }, Sym.TravelExplore, Sym.IosShare),
     WifiAudit(Network.Wifi, { S(R.string.wa_title) }, Sym.Shield, Sym.Refresh),
     DeviceAudit(Network.Wifi, { S(R.string.da_short) }, Sym.GppMaybe),
+    VpnLeak(Network.Wifi, { S(R.string.vpn_title) }, Sym.Lock, Sym.Refresh),
     DeviceAuditDetail(Network.Wifi, { S(R.string.da_device) }, Sym.DevicesOther, parent = ToolParent.Other(DeviceAudit)),
     WifiDirect(Network.Wifi, { "Wi-Fi Direct" }, Sym.WifiTethering),
     WifiAware(Network.Wifi, { "Wi-Fi Aware" }, Sym.Smartphone),

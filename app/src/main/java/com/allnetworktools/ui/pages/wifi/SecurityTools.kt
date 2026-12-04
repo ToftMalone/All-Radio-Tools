@@ -161,9 +161,10 @@ class WifiAuditController(private val probes: NetProbes, private val links: Link
                 val dns = async { probes.dnsVerdict() }
                 val tls = async { probes.tlsVerdict() }
                 val igd = async { gw?.let { probes.upnpIgd(it) } }
+                val forwards = async { gw?.let { probes.upnpMappings(it) } }
                 val now = System.currentTimeMillis()
                 groups = WifiAudit.groups(
-                    WifiAuditInput(conn, scan, link, ports.await(), hop.await(), dns.await(), tls.await(), igd.await(), firstSeen.toMap(), ssidFirstSeen.toMap(), now),
+                    WifiAuditInput(conn, scan, link, ports.await(), hop.await(), dns.await(), tls.await(), igd.await(), firstSeen.toMap(), ssidFirstSeen.toMap(), now, forwards.await()),
                 )
             }
             auditedSsid = conn.ssid
@@ -274,6 +275,15 @@ fun WifiAuditTool(c: WifiAuditController, conn: WifiConnection?, results: StateF
                     }
                 }
             }
+        }
+        if (groups != null && !c.running) {
+            val actions = com.allnetworktools.ui.LocalActions.current
+            com.allnetworktools.ui.tools.ToolButtons(
+                com.allnetworktools.ui.tools.ToolButton(S(R.string.pdf_export), Sym.Description, com.allnetworktools.ui.tools.BtnKind.Outline) {
+                    val blocks = com.allnetworktools.data.AuditReport.wifi(groups, c.auditedSsid, c.events.toList())
+                    actions.saveFile("wifi-audit-${com.allnetworktools.util.Export.stamp(System.currentTimeMillis())}.pdf", "application/pdf") { com.allnetworktools.data.AuditReport.pdf(blocks) }
+                },
+            )
         }
         Note(S(R.string.wa_note, conn.gateway ?: "192.168.1.1"))
     }
