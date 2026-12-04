@@ -53,6 +53,7 @@ import com.allnetworktools.ui.theme.gs
 import com.allnetworktools.ui.theme.rf
 import com.allnetworktools.ui.tools.BtnKind
 import com.allnetworktools.ui.tools.HeroCard
+import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.HeroMetric
 import com.allnetworktools.ui.tools.Phase
 import com.allnetworktools.ui.tools.ProgressBar
@@ -69,6 +70,9 @@ import kotlinx.coroutines.launch
 import com.allnetworktools.R
 import com.allnetworktools.util.S
 
+/** How long the network is still watched after a scan, for the devices that wake up (a phone asleep). */
+private const val WatchMs = 3 * 60_000L
+
 class LanController(private val scope: CoroutineScope, private val scanner: LanScanner) {
     var phase by mutableStateOf(Phase.Idle)
     var scanned by mutableIntStateOf(0)
@@ -79,6 +83,8 @@ class LanController(private val scope: CoroutineScope, private val scanner: LanS
     var target by mutableStateOf<LanTarget?>(null)
     var startedAt by mutableLongStateOf(0L)
     var durationMs by mutableLongStateOf(0L)
+    /** Still watching, after the scan, for devices that wake up. */
+    var watching by mutableStateOf(false)
     val devices = mutableStateListOf<LanDevice>()
     private var job: Job? = null
 
@@ -100,19 +106,30 @@ class LanController(private val scope: CoroutineScope, private val scanner: LanS
         phase = Phase.Running
         startedAt = System.currentTimeMillis()
         job = scope.launch {
-            scanner.scan(hosts, ip, gateway, typed = t != null).collect { p ->
-                scanned = p.scanned
-                devices.clear(); devices.addAll(p.devices)
-                if (p.done) {
-                    durationMs = System.currentTimeMillis() - startedAt
-                    phase = if (devices.count { !it.isSelf } == 0) Phase.Empty else Phase.Results
+            try {
+                scanner.scan(hosts, ip, gateway, typed = t != null, watchMs = WatchMs).collect { p ->
+                    scanned = p.scanned
+                    devices.clear(); devices.addAll(p.devices)
+                    watching = p.watching
+                    val others = devices.count { !it.isSelf }
+                    if (p.done && phase == Phase.Running) {
+                        durationMs = System.currentTimeMillis() - startedAt
+                        phase = if (others == 0) Phase.Empty else Phase.Results
+                    } else if (phase == Phase.Empty && others > 0) {
+                        // A device woke up after the scan.
+                        phase = Phase.Results
+                    }
                 }
+            } finally {
+                watching = false
             }
         }
     }
 
     fun stop() {
         job?.cancel()
+        watching = false
+        if (phase != Phase.Running) return
         durationMs = System.currentTimeMillis() - startedAt
         phase = if (devices.isEmpty()) Phase.Idle else Phase.Results
     }
@@ -164,8 +181,9 @@ fun LanTool(c: LanController, conn: WifiConnection?, onDevice: (String) -> Unit)
                     Text(S(R.string.icmp_tcp_probes_mdns_listening), Modifier.padding(top = 8.dp).graphicsLayer { alpha = 0.85f }, style = mono(12, 16))
                 }
                 Phase.Results -> {
-                    HeroMetric(c.devices.size.toString(), "appareils", 52, Modifier.padding(top = 18.dp))
+                    HeroMetric(c.devices.size.toString(), P(R.plurals.p_devices, c.devices.size), 52, Modifier.padding(top = 18.dp))
                     Text(S(R.string.scan_finished_in_s_icmp_tcp, fmt(c.durationMs / 1000f, 1)), Modifier.graphicsLayer { alpha = 0.85f }, style = rf(13, 18))
+                    if (c.watching) Row(Modifier.padding(top = 12.dp)) { HeroChip(S(R.string.lan_watching), AntTheme.net.good, blink = true) }
                 }
                 else -> {
                     FlowRow(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

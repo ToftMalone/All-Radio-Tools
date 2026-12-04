@@ -3826,4 +3826,5 @@
     <string name="leak_paired_detail">"这台已配对设备向周围所有人广播名字 %1$s。"</string>
     <string name="leak_paired_id_title">"“%1$s”带有标识"</string>
     <string name="leak_paired_id_detail">"名称中的 %1$s 让它在地址更换后仍能被认出。"</string>
+    <string name="lan_watching">"正在等待休眠中的设备"</string>
 </resources>

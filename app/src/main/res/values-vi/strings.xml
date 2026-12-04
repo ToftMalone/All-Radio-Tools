@@ -3826,4 +3826,5 @@
     <string name="leak_paired_detail">"Thiết bị đã ghép đôi này phát tên %1$s cho mọi người xung quanh."</string>
     <string name="leak_paired_id_title">"\"%1$s\" mang mã định danh"</string>
     <string name="leak_paired_id_detail">"%1$s trong tên giúp nhận ra nó kể cả khi địa chỉ đổi."</string>
+    <string name="lan_watching">"Đang lắng nghe thiết bị ở chế độ ngủ"</string>
 </resources>

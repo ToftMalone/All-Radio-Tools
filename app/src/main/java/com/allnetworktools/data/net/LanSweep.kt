@@ -42,6 +42,8 @@ class LanSweep(
     private val reverse: Boolean,
     private val iface: NetworkInterface?,
     private val untilFound: Boolean = false,
+    /** Up to two more ARP rounds, at 11 and 18 s, for a phone asleep that missed the first ones (1,024 addresses at most). */
+    patient: Boolean = true,
     private val onSighting: (LanSighting) -> Unit,
     private val onProgress: (Float) -> Unit = {},
 ) {
@@ -56,23 +58,24 @@ class LanSweep(
         var found = false
         var done = false
         var pings = 0
-        val pingAt = LongArray(PingAtMs.size)
+        val pingAt = LongArray(PingAtMs.size + LateAtMs.size)
         var nb = 0
         var asked = 0
         /** Connections queued or waiting for an answer. */
         var inFlight = 0
         /** First connections not ended yet; -1 before they are made. */
         var firstLeft = -1
-        /** When the second chance is due, in ms after the start; 0 for none. */
+        /** When the next chance is due, in ms after the start; 0 for none. */
         var retryAt = 0L
-        var retried = false
+        /** Chances given so far. */
+        var retries = 0
         var deep = false
         /** A connection waited out its time: ARP answered, the device did not. */
         var waited = false
         var last: Outcome? = null
     }
 
-    private class Conn(val t: Target, val port: Int, val timeoutMs: Long, val first: Boolean = false, val info: Boolean = false) {
+    private class Conn(val t: Target, val port: Int, val timeoutMs: Long, val first: Boolean = false, val info: Boolean = false, val retry: Boolean = false) {
         var started = 0L
         var deadline = 0L
     }
@@ -90,6 +93,10 @@ class LanSweep(
     }
     private val byIp = this.targets.associateBy { it.ip }
     private val window = if (this.targets.size <= 256) 256 else 384
+    /** When each new chance is given to an address nobody answered ARP for, in ms after its start. */
+    private val chancesAtMs = if (patient && this.targets.size <= 1024) longArrayOf(RetryAtMs) + LateAtMs else longArrayOf(RetryAtMs)
+    /** How long an address may take, for the progress shown. */
+    private val planMs = if (chancesAtMs.size > 1) chancesAtMs.last() + RetryWaitMs else TargetMs
 
     private val queue = ArrayDeque<Conn>()
     private val infoQueue = ArrayDeque<Conn>()
@@ -258,9 +265,9 @@ class LanSweep(
     /**
      * One address's schedule: pings at 0, 2.5, 5 and 7.5 s; two connections at once that wait 5 s; NetBIOS and its
      * mDNS name at once and after 5 s. A connection that waits out its time had an ARP answer: the ports a firewall
-     * usually lets through are tried too. When both fail with "no route to host", nothing answered ARP: one more try
-     * at 4 s, for a sleeping phone that missed the requests, and the address is empty if it fails the same way. Done
-     * after 10 s, or at the first answer.
+     * usually lets through are tried too. When both fail with "no route to host", nothing answered ARP: more tries at
+     * 4 s, then 11 and 18 s when [patient], for a sleeping phone that missed the requests; the address is empty when
+     * the last fails the same way. Done after 10 s (22 s for an empty address when patient), or at the first answer.
      */
     private fun step(t: Target, now: Long, pinger: Pinger?, nbCh: DatagramChannel?) {
         if (t.found) { t.done = true; return }
@@ -284,12 +291,19 @@ class LanSweep(
                 reverseAsk += t.ip
             }
         }
-        if (t.retryAt > 0 && !t.retried && ms >= t.retryAt) {
-            t.retried = true
-            enqueue(Conn(t, FirstPorts.first(), RetryWaitMs))
+        if (t.retryAt > 0 && ms >= t.retryAt) {
+            t.retryAt = 0
+            t.retries++
+            enqueue(Conn(t, FirstPorts.first(), RetryWaitMs, retry = true))
+            // The late chances ping too, with an echo of their own.
+            if (t.retries > 1) {
+                val seq = PingAtMs.size + t.retries - 1
+                t.pingAt[seq - 1] = now
+                pinger?.send(t.addr, seq)
+            }
         }
-        val empty = t.retried && !t.waited && t.last == Outcome.Unreachable
-        if (t.inFlight == 0 && (ms >= TargetMs || empty)) t.done = true
+        val empty = t.retries >= chancesAtMs.size && !t.waited && t.last == Outcome.Unreachable
+        if (t.inFlight == 0 && t.retryAt == 0L && (ms >= TargetMs || empty)) t.done = true
     }
 
     private fun enqueue(c: Conn) {
@@ -374,7 +388,11 @@ class LanSweep(
                 DeepPorts.forEach { p -> enqueue(Conn(t, p, RetryWaitMs)) }
             }
         }
-        if (c.first && t.firstLeft == 0 && !t.waited && t.last == Outcome.Unreachable && t.retryAt == 0L) t.retryAt = RetryAtMs
+        // No ARP answer in that round: maybe a sleeping phone missed the requests. Another chance a little later.
+        val roundOver = (c.first && t.firstLeft == 0) || c.retry
+        if (roundOver && !t.waited && t.last == Outcome.Unreachable && t.retryAt == 0L && t.retries < chancesAtMs.size) {
+            t.retryAt = chancesAtMs[t.retries]
+        }
     }
 
     /** Refused or reset: the device answered. No route: nothing answered ARP. */
@@ -455,7 +473,7 @@ class LanSweep(
         var sum = 0.0
         for (t in targets) sum += when {
             t.done -> 1.0
-            t.admitted -> minOf(0.95, (now - t.start) / 1e6 / TargetMs)
+            t.admitted -> minOf(0.95, (now - t.start) / 1e6 / planMs)
             else -> 0.0
         }
         return sum.toFloat()
@@ -506,6 +524,8 @@ class LanSweep(
         const val TargetMs = 10_000L
         const val AdmitEveryNs = 10_000_000L
         const val RetryAtMs = 4000L
+        /** The late chances: two more ARP rounds, as a phone asleep may only listen every second or so. */
+        val LateAtMs = longArrayOf(11_000, 18_000)
         const val FirstWaitMs = 5000L
         const val RetryWaitMs = 4000L
         const val InfoWaitMs = 1500L

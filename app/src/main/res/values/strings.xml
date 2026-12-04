@@ -4006,4 +4006,5 @@
     <string name="leak_paired_detail">"This paired device broadcasts the first name %1$s to everyone around."</string>
     <string name="leak_paired_id_title">"« %1$s » carries an identifier"</string>
     <string name="leak_paired_id_detail">"%1$s in its name recognises it even when its address changes."</string>
+    <string name="lan_watching">"Listening for devices asleep"</string>
 </resources>

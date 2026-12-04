@@ -3984,4 +3984,5 @@
     <string name="leak_paired_detail">"Den här parkopplade enheten sänder förnamnet %1$s till alla i närheten."</string>
     <string name="leak_paired_id_title">"”%1$s” bär en identifierare"</string>
     <string name="leak_paired_id_detail">"%1$s i namnet känner igen den även när adressen byts."</string>
+    <string name="lan_watching">"Lyssnar efter enheter i viloläge"</string>
 </resources>

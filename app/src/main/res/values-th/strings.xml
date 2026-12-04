@@ -3826,4 +3826,5 @@
     <string name="leak_paired_detail">"อุปกรณ์ที่จับคู่นี้ประกาศชื่อ %1$s ให้ทุกคนรอบๆ"</string>
     <string name="leak_paired_id_title">"\"%1$s\" มีรหัสระบุ"</string>
     <string name="leak_paired_id_detail">"%1$s ในชื่อทำให้จำได้แม้ที่อยู่เปลี่ยน"</string>
+    <string name="lan_watching">"กำลังรอฟังอุปกรณ์ที่อยู่ในโหมดพัก"</string>
 </resources>

@@ -4620,4 +4620,5 @@
     <string name="leak_paired_detail">"يبث هذا الجهاز المقترن الاسم %1$s لكل من حوله."</string>
     <string name="leak_paired_id_title">"«%1$s» يحمل معرّفًا"</string>
     <string name="leak_paired_id_detail">"%1$s في اسمه يتعرف عليه حتى عند تغيّر عنوانه."</string>
+    <string name="lan_watching">"الاستماع إلى الأجهزة في وضع السكون"</string>
 </resources>

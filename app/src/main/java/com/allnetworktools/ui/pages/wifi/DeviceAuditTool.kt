@@ -68,14 +68,20 @@ import com.allnetworktools.ui.tools.ToolEmpty
 import com.allnetworktools.ui.tools.mono
 import com.allnetworktools.util.P
 import com.allnetworktools.util.S
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
+
+/** The network is watched for devices waking up while ports are checked: a minute at least, a quarter of an hour at most. */
+private const val MinWatchMs = 60_000L
+private const val MaxWatchMs = 15 * 60_000L
 
 class DeviceAuditController(private val scope: CoroutineScope, private val scanner: LanScanner) {
     enum class Phase { Idle, Discover, Probe, Cves, Done, NoWifi }
@@ -124,29 +130,48 @@ class DeviceAuditController(private val scope: CoroutineScope, private val scann
         job = scope.launch {
             coroutineScope {
                 val ssdp = async { Ssdp.search(listOf(Ssdp.ALL), 3500) }
-                var found = emptyList<com.allnetworktools.data.net.LanDevice>()
-                // Only devices that answer: one seen through ARP alone may not exist (a router answering ARP for others).
-                scanner.scan(hosts, ip, conn.gateway, arp = false).collect { p ->
-                    scanned = p.scanned
-                    found = p.devices.filter { !it.isSelf }
-                    val known = reports.map { it.ip }.toSet()
-                    found.filter { it.ip !in known }.forEach { reports.add(DeviceReport(it)) }
+                val queue = Channel<com.allnetworktools.data.net.LanDevice>(Channel.UNLIMITED)
+                val queued = HashSet<String>()
+                val pending = AtomicInteger(0)
+                val swept = CompletableDeferred<Unit>()
+                // Discovery goes on while the ports are checked: a device that wakes up meanwhile (a phone asleep) is
+                // audited too. One only seen through ARP is audited as well, marked as such.
+                val discovery = launch {
+                    scanner.scan(hosts, ip, conn.gateway, watchMs = MaxWatchMs).collect { p ->
+                        scanned = p.scanned
+                        val devices = p.devices.filter { !it.isSelf }
+                        devices.forEach { d ->
+                            // Names come at the end of the sweep: the newest sighting replaces the first.
+                            val i = reports.indexOfFirst { it.ip == d.ip }
+                            if (i < 0) reports.add(DeviceReport(d)) else if (reports[i].device != d) reports[i] = reports[i].copy(device = d)
+                        }
+                        if (p.done) {
+                            swept.complete(Unit)
+                            devices.filter { queued.add(it.ip) }.forEach { pending.incrementAndGet(); queue.send(it) }
+                        }
+                    }
                 }
-                // Names resolved at the end of the sweep replace the first sightings.
-                found.forEach { d -> val i = reports.indexOfFirst { it.ip == d.ip }; if (i >= 0) reports[i] = reports[i].copy(device = d) }
+                swept.await()
                 phase = Phase.Probe
                 val replies: List<SsdpReply> = ssdp.await()
                 val forwards = conn.gateway?.let { gw -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.allnetworktools.data.net.UpnpMappings.list(gw, replies) } }.orEmpty()
-                val gate = Semaphore(4)
-                found.map { d ->
-                    async {
-                        gate.withPermit {
-                            val r = DeviceAuditor.audit(d, replies, forwards) { f -> scope.launch { portProgress[d.ip] = f } }
+                val workers = List(4) {
+                    launch {
+                        for (d in queue) {
+                            val latest = reports.firstOrNull { it.ip == d.ip }?.device ?: d
+                            val r = DeviceAuditor.audit(latest, replies, forwards) { f -> scope.launch { portProgress[d.ip] = f } }
                             val i = reports.indexOfFirst { it.ip == d.ip }
-                            if (i >= 0) reports[i] = r else reports.add(r)
+                            if (i >= 0) reports[i] = r.copy(device = reports[i].device) else reports.add(r)
+                            pending.decrementAndGet()
                         }
                     }
-                }.awaitAll()
+                }
+                // Watched while devices are being checked, a minute at least; then the last checks end.
+                val probing = System.currentTimeMillis()
+                while (discovery.isActive && (pending.get() > 0 || System.currentTimeMillis() - probing < MinWatchMs)) delay(500)
+                discovery.cancel()
+                queue.close()
+                workers.joinAll()
             }
             phase = Phase.Cves
             val products = reports.flatMap { it.products }.filter { it.lookable }.distinctBy { it.key }
@@ -288,7 +313,7 @@ private fun DeviceRow(r: DeviceReport, c: DeviceAuditController, onClick: () -> 
         LeadingIcon(icon, AntTheme.accent.container, AntTheme.accent.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
         Column(Modifier.weight(1f)) {
             Text(r.name, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(listOfNotNull(r.ip, r.model ?: type).joinToString(" · "), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(listOfNotNull(r.ip, if (r.device.silent) S(R.string.lan_silent) else r.model ?: type).joinToString(" · "), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (r.done) {
                 Text(
                     listOfNotNull(

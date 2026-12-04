@@ -3984,4 +3984,5 @@
     <string name="leak_paired_detail">"Dieses gekoppelte Gerät sendet den Vornamen %1$s an alle in der Nähe."</string>
     <string name="leak_paired_id_title">"„%1$s“ trägt eine Kennung"</string>
     <string name="leak_paired_id_detail">"%1$s im Namen erkennt es auch bei wechselnder Adresse."</string>
+    <string name="lan_watching">"Lauscht nach Geräten im Ruhezustand"</string>
 </resources>

@@ -4302,4 +4302,5 @@
     <string name="leak_paired_detail">"Это сопряжённое устройство транслирует имя %1$s всем вокруг."</string>
     <string name="leak_paired_id_title">"«%1$s» содержит идентификатор"</string>
     <string name="leak_paired_id_detail">"%1$s в названии позволяет узнать его, даже когда адрес меняется."</string>
+    <string name="lan_watching">"Поиск спящих устройств продолжается"</string>
 </resources>

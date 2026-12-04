@@ -4143,4 +4143,5 @@
     <string name="leak_paired_detail">"Este dispositivo pareado transmite o nome %1$s a todos ao redor."</string>
     <string name="leak_paired_id_title">"«%1$s» traz um identificador"</string>
     <string name="leak_paired_id_detail">"%1$s no nome o reconhece mesmo quando o endereço muda."</string>
+    <string name="lan_watching">"Ouvindo dispositivos em repouso"</string>
 </resources>

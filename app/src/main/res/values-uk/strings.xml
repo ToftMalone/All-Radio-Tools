@@ -4302,4 +4302,5 @@
     <string name="leak_paired_detail">"Цей спарений пристрій транслює ім\'я %1$s усім довкола."</string>
     <string name="leak_paired_id_title">"«%1$s» містить ідентифікатор"</string>
     <string name="leak_paired_id_detail">"%1$s у назві дає змогу впізнати його, навіть коли адреса змінюється."</string>
+    <string name="lan_watching">"Пошук сплячих пристроїв триває"</string>
 </resources>

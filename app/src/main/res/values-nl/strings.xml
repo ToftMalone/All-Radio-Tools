@@ -3984,4 +3984,5 @@
     <string name="leak_paired_detail">"Dit gekoppelde apparaat zendt de voornaam %1$s uit naar iedereen in de buurt."</string>
     <string name="leak_paired_id_title">"„%1$s“ draagt een kenmerk"</string>
     <string name="leak_paired_id_detail">"%1$s in de naam herkent het ook als het adres wisselt."</string>
+    <string name="lan_watching">"Luistert naar apparaten in slaapstand"</string>
 </resources>

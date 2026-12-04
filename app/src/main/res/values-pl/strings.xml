@@ -4302,4 +4302,5 @@
     <string name="leak_paired_detail">"To sparowane urządzenie nadaje imię %1$s wszystkim wokół."</string>
     <string name="leak_paired_id_title">"„%1$s” nosi identyfikator"</string>
     <string name="leak_paired_id_detail">"%1$s w nazwie rozpoznaje je nawet przy zmianie adresu."</string>
+    <string name="lan_watching">"Nasłuchiwanie uśpionych urządzeń"</string>
 </resources>

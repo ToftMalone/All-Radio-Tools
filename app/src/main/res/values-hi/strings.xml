@@ -3984,4 +3984,5 @@
     <string name="leak_paired_detail">"यह पेयर किया डिवाइस आस-पास सबको नाम %1$s प्रसारित करता है।"</string>
     <string name="leak_paired_id_title">"\"%1$s\" में पहचानकर्ता है"</string>
     <string name="leak_paired_id_detail">"इसके नाम में %1$s पता बदलने पर भी इसे पहचान लेता है।"</string>
+    <string name="lan_watching">"सोए हुए डिवाइस की तलाश जारी"</string>
 </resources>

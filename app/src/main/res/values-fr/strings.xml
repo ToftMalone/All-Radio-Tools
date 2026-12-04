@@ -4143,4 +4143,5 @@
     <string name="leak_paired_detail">"Cet appareil appairé diffuse le prénom %1$s à tous autour."</string>
     <string name="leak_paired_id_title">"« %1$s » porte un identifiant"</string>
     <string name="leak_paired_id_detail">"%1$s dans son nom le reconnaît même quand son adresse change."</string>
+    <string name="lan_watching">"À l\'écoute des appareils en veille"</string>
 </resources>

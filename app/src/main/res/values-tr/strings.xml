@@ -3984,4 +3984,5 @@
     <string name="leak_paired_detail">"Bu eşleşmiş cihaz %1$s adını çevredeki herkese yayınlıyor."</string>
     <string name="leak_paired_id_title">"\"%1$s\" bir tanımlayıcı taşıyor"</string>
     <string name="leak_paired_id_detail">"Adındaki %1$s, adres değişse bile onu tanıtır."</string>
+    <string name="lan_watching">"Uykudaki cihazlar dinleniyor"</string>
 </resources>

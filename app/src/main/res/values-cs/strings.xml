@@ -4302,4 +4302,5 @@
     <string name="leak_paired_detail">"Toto spárované zařízení vysílá jméno %1$s všem kolem."</string>
     <string name="leak_paired_id_title">"„%1$s“ nese identifikátor"</string>
     <string name="leak_paired_id_detail">"%1$s v názvu ho pozná, i když se adresa změní."</string>
+    <string name="lan_watching">"Hledání uspaných zařízení pokračuje"</string>
 </resources>

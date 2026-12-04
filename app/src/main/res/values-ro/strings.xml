@@ -4143,4 +4143,5 @@
     <string name="leak_paired_detail">"Acest dispozitiv asociat difuzează prenumele %1$s tuturor din jur."</string>
     <string name="leak_paired_id_title">"„%1$s” poartă un identificator"</string>
     <string name="leak_paired_id_detail">"%1$s din nume îl recunoaște chiar dacă adresa se schimbă."</string>
+    <string name="lan_watching">"Ascultă dispozitivele în repaus"</string>
 </resources>

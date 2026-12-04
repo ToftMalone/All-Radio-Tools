@@ -81,7 +81,8 @@ data class LanDevice(
     }
 }
 
-data class LanProgress(val scanned: Int, val total: Int, val devices: List<LanDevice>, val done: Boolean)
+/** [done]: the sweep is over and the names are in; [watching]: the network is still watched for devices waking up. */
+data class LanProgress(val scanned: Int, val total: Int, val devices: List<LanDevice>, val done: Boolean, val watching: Boolean = false)
 
 /** The prefix actually swept on the Wi-Fi's own network: a bigger one is cut to the /20 around this device (4,094 addresses). */
 fun sweptPrefix(prefix: Int?): Int = (prefix ?: 24).coerceIn(LanTarget.MIN_PREFIX, 30)
@@ -213,9 +214,11 @@ class LanScanner(private val context: Context) {
     /**
      * Finds the devices of [hosts] ([LanSweep]: only what answers counts), then their names: reverse DNS, else what
      * mDNS or NetBIOS gave. [typed]: a network typed by the user rather than the Wi-Fi's own. [arp]: also report the
-     * addresses that only answered ARP ([LanDevice.silent]), when empty addresses do fail here.
+     * addresses that only answered ARP ([LanDevice.silent]), when empty addresses do fail here. [watchMs]: once done,
+     * keep sweeping the addresses that did not answer and listening to the network for that long, for the devices
+     * that wake up (a phone asleep answers again at its next wake-up); each one is sent as it comes.
      */
-    fun scan(hosts: List<String>, selfIp: String, gateway: String?, typed: Boolean = false, arp: Boolean = true): Flow<LanProgress> = channelFlow {
+    fun scan(hosts: List<String>, selfIp: String, gateway: String?, typed: Boolean = false, arp: Boolean = true, watchMs: Long = 0): Flow<LanProgress> = channelFlow {
         val found = ConcurrentHashMap<String, LanDevice>()
         val lock = Any()
         val ranks = HashMap<String, Int>()
@@ -223,17 +226,23 @@ class LanScanner(private val context: Context) {
         val netbios = HashMap<String, String>()
         val progress = AtomicInteger(0)
         val dirty = AtomicBoolean(true)
+        val finished = AtomicBoolean(false)
+        val watching = AtomicBoolean(false)
         // An address a device gives (an mDNS record) counts inside the swept range only; one something came from also
         // beyond it on the Wi-Fi's own network (bigger than the /20 swept). A typed network (double NAT…) keeps to itself.
         val inScope = hosts.toHashSet()
         fun claimed(ip: String) = ip in inScope
         fun heard(ip: String) = ip in inScope || (!typed && LanTarget.isLan(ip))
-        fun snapshot(done: Boolean) = LanProgress(if (done) hosts.size else progress.get().coerceAtMost(hosts.size), hosts.size, found.values.sortedBy { it.order }, done)
+        fun snapshot(): LanProgress {
+            val done = finished.get()
+            return LanProgress(if (done) hosts.size else progress.get().coerceAtMost(hosts.size), hosts.size, found.values.sortedBy { it.order }, done, watching.get())
+        }
         fun add(s: LanSighting) = synchronized(lock) {
             vias.getOrPut(s.ip) { HashSet() } += s.via
             if (s.via == LanVia.NetBios && s.name != null) netbios.putIfAbsent(s.ip, s.name)
             val prev = found[s.ip]
-            var d = prev ?: LanDevice(s.ip, isGateway = s.ip == gateway)
+            // An answer at last from one only seen through ARP: it is there for sure.
+            var d = prev?.copy(silent = false) ?: LanDevice(s.ip, isGateway = s.ip == gateway)
             if (s.ms != null) d = d.copy(ms = d.ms?.let { minOf(it, s.ms) } ?: s.ms)
             if (s.port != null && s.port !in d.openPorts) d = d.copy(openPorts = d.openPorts + s.port)
             if (s.service != null && s.service !in d.services) d = d.copy(services = d.services + s.service)
@@ -246,6 +255,16 @@ class LanScanner(private val context: Context) {
                 dirty.set(true)
             }
         }
+        /** Reverse DNS for [ips], else the name a Windows computer gave over NetBIOS. */
+        suspend fun name(ips: Collection<String>) = coroutineScope {
+            ips.filter { it != selfIp }.map { ip ->
+                async(Dispatchers.IO) {
+                    val name = Net.reverse(InetAddress.getByName(ip), 1500)?.takeIf { it != ip } ?: synchronized(lock) { netbios[ip] }
+                    if (name != null) synchronized(lock) { found[ip]?.let { found[ip] = it.copy(hostname = name) } }
+                }
+            }.awaitAll()
+            dirty.set(true)
+        }
 
         if (!typed || selfIp in inScope) found[selfIp] = LanDevice(selfIp, isSelf = true)
         // The system's own mDNS browsing, besides the sweep's questions.
@@ -256,46 +275,56 @@ class LanScanner(private val context: Context) {
         }
         val ticker = launch {
             while (true) {
-                if (dirty.getAndSet(false)) send(snapshot(false))
+                if (dirty.getAndSet(false)) send(snapshot())
                 delay(250)
             }
         }
         val multicast = if (typed) null else multicastLock()
-        val result = try {
+        try {
             val iface = if (typed) null else withContext(Dispatchers.IO) { LanSweep.interfaceOf(selfIp) }
-            runInterruptible(Dispatchers.IO) {
+            val result = runInterruptible(Dispatchers.IO) {
                 LanSweep(
                     hosts, selfIp, ::claimed, ::heard, listen = !typed, reverse = !typed, iface = iface,
                     onSighting = ::add, onProgress = { progress.set(it.toInt()) },
                 ).run()
             }
+            synchronized(lock) {
+                // Something answering for every address (a router standing in for an isolated Wi-Fi's devices): no devices.
+                val tcpOnly = found.keys.filter { ip -> vias[ip] == setOf(LanVia.Tcp) && ip != gateway }
+                if (tcpOnly.size > maxOf(16, hosts.size * 6 / 10)) tcpOnly.forEach { found.remove(it) }
+                // Addresses that only answered ARP: a device keeping quiet, or nobody (a router answering ARP for
+                // others). Only on the Wi-Fi's own network (a typed one lies behind a router), and only when empty
+                // addresses do fail here (not behind a VPN, for instance).
+                if (!typed && arp && result.silent.isNotEmpty() && arpTrusted(result.tried, result.unreachable, result.silent.size)) {
+                    result.silent.forEach { ip -> found.putIfAbsent(ip, LanDevice(ip, isGateway = ip == gateway, silent = true)) }
+                }
+                dirty.set(true)
+            }
+            name(found.keys.toList())
+            finished.set(true)
+            watching.set(watchMs > 0)
+            send(snapshot())
+            // A phone asleep may not have answered even ARP: it does again at its next wake-up (a notification, a sync).
+            val until = System.nanoTime() + watchMs * 1_000_000
+            while (watchMs > 0 && System.nanoTime() < until) {
+                val missing = hosts.filter { ip -> ip != selfIp && found[ip].let { it == null || it.silent } }
+                if (missing.isEmpty() && typed) break
+                val before = found.keys.toSet()
+                // Cut at the end of the watch, even in the middle of a sweep.
+                withTimeoutOrNull(((until - System.nanoTime()) / 1_000_000).coerceAtLeast(1)) {
+                    runInterruptible(Dispatchers.IO) {
+                        LanSweep(missing, selfIp, ::claimed, ::heard, listen = !typed, reverse = !typed, iface = iface, onSighting = ::add).run()
+                    }
+                }
+                name(found.keys - before)
+            }
         } finally {
             runCatching { multicast?.release() }
         }
-        synchronized(lock) {
-            // Something answering for every address (a router standing in for an isolated Wi-Fi's devices): no devices.
-            val tcpOnly = found.keys.filter { ip -> vias[ip] == setOf(LanVia.Tcp) && ip != gateway }
-            if (tcpOnly.size > maxOf(16, hosts.size * 6 / 10)) tcpOnly.forEach { found.remove(it) }
-            // Addresses that only answered ARP: a device keeping quiet, or nobody (a router answering ARP for others).
-            // Only on the Wi-Fi's own network (a typed one lies behind a router), and only when empty addresses do
-            // fail here (not behind a VPN, for instance).
-            if (!typed && arp && result.silent.isNotEmpty() && arpTrusted(result.tried, result.unreachable, result.silent.size)) {
-                result.silent.forEach { ip -> found.putIfAbsent(ip, LanDevice(ip, isGateway = ip == gateway, silent = true)) }
-            }
-        }
-        send(snapshot(false))
-        // Reverse DNS for everything found, else the name a Windows computer gave over NetBIOS.
-        coroutineScope {
-            found.values.filter { !it.isSelf }.map { d ->
-                async(Dispatchers.IO) {
-                    val name = Net.reverse(InetAddress.getByName(d.ip), 1500)?.takeIf { it != d.ip } ?: synchronized(lock) { netbios[d.ip] }
-                    if (name != null) synchronized(lock) { found[d.ip]?.let { found[d.ip] = it.copy(hostname = name) } }
-                }
-            }.awaitAll()
-        }
         nsdJob.cancel()
         ticker.cancel()
-        send(snapshot(true))
+        watching.set(false)
+        send(snapshot())
     }
 
     /**
@@ -306,7 +335,7 @@ class LanScanner(private val context: Context) {
         val t0 = System.nanoTime()
         var first: Float? = null
         LanSweep(
-            listOf(ip), null, { it == ip }, { it == ip }, listen = false, reverse = true, iface = null, untilFound = true,
+            listOf(ip), null, { it == ip }, { it == ip }, listen = false, reverse = true, iface = null, untilFound = true, patient = false,
             onSighting = { s -> if (first == null) first = s.ms ?: ((System.nanoTime() - t0) / 1e6f) },
         ).run()
         first

@@ -3826,4 +3826,5 @@
     <string name="leak_paired_detail">"このペアリング済み機器は、名前 %1$s を周囲の全員に送信しています。"</string>
     <string name="leak_paired_id_title">"「%1$s」に識別子"</string>
     <string name="leak_paired_id_detail">"名前の %1$s により、アドレスが変わっても識別できます。"</string>
+    <string name="lan_watching">"スリープ中の機器を待ち受け中"</string>
 </resources>

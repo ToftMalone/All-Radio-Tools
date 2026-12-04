@@ -3826,4 +3826,5 @@
     <string name="leak_paired_detail">"Perangkat yang disandingkan ini menyiarkan nama %1$s ke semua orang di sekitar."</string>
     <string name="leak_paired_id_title">"\"%1$s\" membawa pengenal"</string>
     <string name="leak_paired_id_detail">"%1$s di namanya mengenalinya meski alamatnya berganti."</string>
+    <string name="lan_watching">"Mendengarkan perangkat dalam mode tidur"</string>
 </resources>
