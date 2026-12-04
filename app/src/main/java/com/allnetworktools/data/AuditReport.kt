@@ -56,6 +56,17 @@ object AuditReport {
         if (all.isEmpty()) add(ReportBlock.Text("—"))
     }
 
+    fun cell(groups: List<CellAuditGroup>, label: String?, now: Long = System.currentTimeMillis()): List<ReportBlock> = buildList {
+        add(ReportBlock.Title(S(R.string.ca_title)))
+        add(ReportBlock.Meta(listOfNotNull(label, stamp(now), "All Radio Tools").joinToString(" · ")))
+        add(ReportBlock.Text(S(R.string.pdf_score, CellAudit.score(groups))))
+        groups.forEach { g ->
+            add(ReportBlock.Section(CellAudit.title(g.kind)))
+            g.checks.sortedBy { it.level.ordinal }.forEach { add(ReportBlock.Item(it.level, it.title, it.detail, it.fix)) }
+        }
+        if (groups.isEmpty()) add(ReportBlock.Text("—"))
+    }
+
     fun devices(reports: List<DeviceReport>, vulns: Map<String, ProductVulns>, subnet: String, now: Long = System.currentTimeMillis()): List<ReportBlock> = buildList {
         add(ReportBlock.Title(S(R.string.da_title)))
         add(ReportBlock.Meta(listOf(subnet, stamp(now), "All Radio Tools").joinToString(" · ")))

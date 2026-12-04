@@ -74,7 +74,8 @@ Les outils Internet (test de débit, ping, traceroute, DNS, whois, test de censu
 | Carte de couverture mobile | Le signal 4G et 5G pièce par pièce, comme la carte de couverture Wi-Fi, et les cellules traversées |
 | Carte des antennes | Antennes de votre opérateur, d'après les données ouvertes de l'ANFR |
 | Test de débit, Ping, Traceroute, DNS, Whois, Test de censure | Les mêmes outils qu'en Wi-Fi, **disponibles uniquement avec les données mobiles** : tant que le Wi-Fi est connecté, ou que les données mobiles sont coupées, ils sont grisés et le disent |
-| Détecteur de fausses antennes | Surveille le réseau, même app fermée, pour repérer les signes d'un IMSI-catcher : 2G forcée, codes de réseau de test, codes de zone incohérents, cellules sans voisines, nouvelles cellules anormalement fortes, aucune antenne ANFR correspondante à proximité |
+| Audit du réseau mobile | Une note sur 100 et, pour chaque risque, quoi faire. **Connexion** : ce que protège la technologie actuelle (de la 2G, où le réseau ne prouve même pas qui il est, à la 5G autonome, qui cache votre identité), retours en 2G, itinérance, femtocellules. **Surveillance** : active ou non, et ce qu'elle a vu. **Opérateur indiscret**, par les données mobiles même en Wi-Fi : votre numéro ajouté aux requêtes web (enrichissement d'en-têtes), proxys, images recompressées, réponses DNS réécrites, HTTPS intercepté, DNS privé, adresse partagée. Export en rapport PDF |
+| Détecteur de fausses antennes | Surveille le réseau, même app fermée, pour repérer les signes d'un IMSI-catcher : 2G forcée, codes de réseau de test, codes de zone incohérents, cellules sans voisines, nouvelles cellules anormalement fortes, aucune antenne ANFR correspondante à proximité. Prévient aussi d'un **SIM swap** (le réseau refuse la SIM, ou la ligne est coupée alors que les antennes autour sont bien reçues), d'une SIM retirée ou changée et d'un **brouilleur** (le bruit radio bondit alors que la cellule garde son niveau, GNSS compris), et relève les femtocellules |
 
 ### 🛰️ GNSS
 
@@ -176,11 +177,12 @@ Le journal de debug reste sur le téléphone tant que vous ne le partagez ou ne 
 | Téléphone | Opérateur, cellules, double SIM |
 | Caméra | Carte de couverture en réalité augmentée (demandée seulement à son lancement) |
 | NFC | Lecture et écriture des badges et des cartes (sans demande : Android demande seulement d'activer le NFC) |
-| Notifications | Alertes des veilles en arrière-plan (lunettes connectées, fausses antennes, drones) |
+| Notifications | Alertes des veilles en arrière-plan (lunettes connectées, fausses antennes et SIM swap, drones) |
 | Réseau local (Android 17) | Scan du LAN, ping, scan de ports |
+| Contrôle du réseau | Activer les données mobiles pour les tests de l'opérateur pendant que le Wi-Fi reste connecté (sans demande) |
 | Installer des applications | Mise à jour intégrée |
 
-Aucun compte, aucune publicité, aucun traceur. Internet sert aux mises à jour, au test de débit (serveurs Speedtest.net d'Ookla : votre adresse IP est partagée avec Ookla et l'opérateur du serveur), au test de censure, aux recherches de vulnérabilités de l'audit des appareils (NVD, noms et versions des logiciels uniquement), au test de fuites VPN (Cloudflare, Akamai et serveurs whois), aux recherches de failles de firmware de l'audit Bluetooth (NVD, fabricant et modèle uniquement), aux éléments de satellites (CelesTrak) et aux données d'antennes. La réalité augmentée utilise « Services Google Play pour la RA » s'il est installé ; sinon le podomètre prend le relais.
+Aucun compte, aucune publicité, aucun traceur. Internet sert aux mises à jour, au test de débit (serveurs Speedtest.net d'Ookla : votre adresse IP est partagée avec Ookla et l'opérateur du serveur), au test de censure, aux recherches de vulnérabilités de l'audit des appareils (NVD, noms et versions des logiciels uniquement), au test de fuites VPN (Cloudflare, Akamai et serveurs whois), aux tests de l'opérateur de l'audit du réseau mobile (httpbin.org et Cloudflare, par les données mobiles : si votre opérateur ajoute votre numéro aux requêtes web, httpbin.org le voit, comme tout site ouvert en HTTP simple), aux recherches de failles de firmware de l'audit Bluetooth (NVD, fabricant et modèle uniquement), aux éléments de satellites (CelesTrak) et aux données d'antennes. La réalité augmentée utilise « Services Google Play pour la RA » s'il est installé ; sinon le podomètre prend le relais.
 
 ---
 

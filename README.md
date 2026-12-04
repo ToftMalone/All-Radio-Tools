@@ -74,7 +74,8 @@ The Internet tools (speed test, ping, traceroute, DNS lookup, whois, censorship 
 | Mobile coverage map | The 4G and 5G signal room by room, like the Wi-Fi coverage map, and the cells crossed |
 | Cell tower map | Your carrier's towers, from ANFR open data (France) |
 | Speed test, Ping, Traceroute, DNS lookup, Whois, Censorship test | The same tools as in Wi-Fi, **available over mobile data only**: while Wi-Fi is connected, or mobile data is off, they are greyed out and say so |
-| Fake cell detector | Watches the network, even with the app closed, for the signs of an IMSI catcher: forced 2G, test network codes, inconsistent area codes, cells without neighbours, unusually strong new cells, no matching ANFR mast nearby |
+| Mobile network audit | A score out of 100 and, for each risk, what to do about it. **Connection**: how well the current technology protects you (2G, where the network does not even prove who it is, up to standalone 5G, which hides your identity), falls back to 2G, roaming, femtocells. **Watch**: whether it is on and what it saw. **Nosy carrier**, over mobile data even while Wi-Fi is on: your phone number added to web requests (header enrichment), proxies, pictures recompressed, DNS answers rewritten, HTTPS intercepted, private DNS, shared address. Exports as a PDF report |
+| Fake cell detector | Watches the network, even with the app closed, for the signs of an IMSI catcher: forced 2G, test network codes, inconsistent area codes, cells without neighbours, unusually strong new cells, no matching ANFR mast nearby. Also warns of a **SIM swap** (the network refuses the SIM, or the line is cut while the cells around are received well), a SIM taken out or changed, and a **jammer** (the radio noise jumps while the cell keeps its level, GNSS included), and lists femtocells |
 
 ### 🛰️ GNSS
 
@@ -187,11 +188,12 @@ The debug log stays on the phone until you share or save it.
 | Phone | Carrier, cells, dual SIM |
 | Camera | Augmented reality coverage map (asked only when it starts) |
 | NFC | Reading and writing tags and cards (no prompt: Android only asks you to turn NFC on) |
-| Notifications | Alerts from the background watches (smart glasses, fake cells, drones) |
+| Notifications | Alerts from the background watches (smart glasses, fake cells and SIM swap, drones) |
 | Local network (Android 17) | LAN scan, ping, port scan |
+| Network control | Bringing mobile data up for the carrier tests while Wi-Fi stays on (no prompt) |
 | Install apps | Built-in updates |
 
-No account, no ads, no trackers. Internet is used for updates, the speed test (Speedtest.net servers by Ookla: your IP address is shared with Ookla and the server's operator), the censorship test, the vulnerability lookups of the devices audit (NVD, product names and versions only), the VPN leak test (Cloudflare, Akamai and whois servers), the firmware lookups of the Bluetooth devices audit (NVD, maker and model only), satellite elements (CelesTrak) and cell tower data. Augmented reality uses "Google Play Services for AR" if installed; otherwise the step counter takes over.
+No account, no ads, no trackers. Internet is used for updates, the speed test (Speedtest.net servers by Ookla: your IP address is shared with Ookla and the server's operator), the censorship test, the vulnerability lookups of the devices audit (NVD, product names and versions only), the VPN leak test (Cloudflare, Akamai and whois servers), the carrier tests of the mobile network audit (httpbin.org and Cloudflare, over mobile data: if your carrier adds your phone number to web requests, httpbin.org sees it, as any site opened in plain HTTP would), the firmware lookups of the Bluetooth devices audit (NVD, maker and model only), satellite elements (CelesTrak) and cell tower data. Augmented reality uses "Google Play Services for AR" if installed; otherwise the step counter takes over.
 
 ---
 

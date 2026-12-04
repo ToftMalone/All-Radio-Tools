@@ -50,6 +50,7 @@ class ToolsHub(private val app: AntApplication, private val scope: CoroutineScop
     private val links by lazy { com.allnetworktools.data.LinkReader(app) }
     val wifiAudit by lazy { com.allnetworktools.ui.pages.wifi.WifiAuditController(probes, links, scope) }
     val vpnLeak by lazy { com.allnetworktools.ui.pages.wifi.VpnLeakController(app, scope) }
+    val cellAudit by lazy { com.allnetworktools.ui.pages.cell.CellAuditController(scope) }
     val deviceAudit by lazy { com.allnetworktools.ui.pages.wifi.DeviceAuditController(scope, lanScanner) }
     val unknownTrackers by lazy { com.allnetworktools.ui.pages.bt.UnknownTrackersController(app, scope) }
     val bleAudit by lazy { com.allnetworktools.ui.pages.bt.BleAuditController(app, scope) }

@@ -138,7 +138,13 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
                 ToolEntry(Tool.CellCensor, S(R.string.cen_title), S(R.string.cen_subtitle)),
             ),
         ),
-        ToolGroup(S(R.string.security_2), listOf(ToolEntry(Tool.FakeCells, S(R.string.fake_cell_detector), S(R.string.fake_cell_subtitle)))),
+        ToolGroup(
+            S(R.string.security_2),
+            listOf(
+                ToolEntry(Tool.CellAudit, S(R.string.ca_title), S(R.string.ca_entry)),
+                ToolEntry(Tool.FakeCells, S(R.string.fake_cell_detector), S(R.string.fake_cell_subtitle)),
+            ),
+        ),
     )
     Network.Gnss -> listOf(
         ToolGroup(

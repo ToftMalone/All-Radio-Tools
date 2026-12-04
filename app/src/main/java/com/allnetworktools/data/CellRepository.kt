@@ -52,6 +52,10 @@ data class CellMeasure(
     val downlinkMhz: Double?,
     /** True when [rssi] is computed from RSRP and RSRQ because the modem does not report it (5G NR). */
     val rssiEstimated: Boolean = false,
+    /** Closed subscriber group the cell announces: a femtocell (home relay box); null for a public cell. */
+    val csg: Int? = null,
+    /** The name a femtocell gives itself (home NodeB name), when it gives one. */
+    val csgName: String? = null,
 ) {
     /** Key identifying the same physical cell across updates. */
     val key: String get() = "${tech.name}-$arfcn-$pci"
@@ -84,6 +88,14 @@ data class CellState(
     val servingBandwidthsKhz: List<Int>,
     val signalLevel: Int,
     val hasService: Boolean,
+    /** The radio is off (airplane mode): no service is expected. */
+    val radioOff: Boolean = false,
+    /** Why the network refused to register the SIM (3GPP cause, Android 15+); null when it did not refuse. */
+    val rejectCause: Int? = null,
+    /** A SIM is inserted and unlocked. */
+    val simReady: Boolean = true,
+    /** The network calls go over ([android.telephony.TelephonyManager] network type); null when unknown. */
+    val voiceNetworkType: Int? = null,
 )
 
 /** RSSI (dBm) from SS-RSRP and SS-RSRQ, or null when either is missing. */
@@ -141,6 +153,8 @@ private fun measure(info: CellInfo): CellMeasure? = when (info) {
             rssi = ss.rssi.validOr(), cqi = ss.cqi.validOr(), timingAdvance = ss.timingAdvance.validOr(),
             bandwidthKhz = id.bandwidth.validOr(),
             downlinkMhz = null,
+            csg = id.closedSubscriberGroupInfo?.csgIdentity,
+            csgName = id.closedSubscriberGroupInfo?.homeNodebName?.takeIf { it.isNotBlank() },
         )
     }
     is CellInfoWcdma -> {
@@ -152,6 +166,8 @@ private fun measure(info: CellInfo): CellMeasure? = when (info) {
             cellId = id.cid.validOr()?.toLong(), nodeId = id.cid.validOr()?.toLong()?.shr(16), sector = null,
             mcc = id.mccString, mnc = id.mncString, rsrp = null, rsrq = ss.ecNo.validOr(),
             sinr = null, rssi = ss.dbm.validOr(), cqi = null, timingAdvance = null, bandwidthKhz = null, downlinkMhz = null,
+            csg = id.closedSubscriberGroupInfo?.csgIdentity,
+            csgName = id.closedSubscriberGroupInfo?.homeNodebName?.takeIf { it.isNotBlank() },
         )
     }
     is CellInfoGsm -> {
@@ -299,7 +315,27 @@ open class CellRepository(private val context: Context) {
             servingBandwidthsKhz = bandwidths,
             signalLevel = strength?.level ?: 0,
             hasService = inService,
+            radioOff = service?.state == ServiceState.STATE_POWER_OFF,
+            rejectCause = service?.let(::rejectCause),
+            simReady = runCatching { tm.simState == TelephonyManager.SIM_STATE_READY }.getOrDefault(true),
+            voiceNetworkType = runCatching { tm.voiceNetworkType }.getOrNull()?.takeIf { it != TelephonyManager.NETWORK_TYPE_UNKNOWN },
         )
+    }
+
+    /** The cause the mobile network gave for refusing the SIM (Android 15+ only): 0 and unknown are not refusals. */
+    private fun rejectCause(service: ServiceState): Int? {
+        if (Build.VERSION.SDK_INT < 35) return null
+        return runCatching {
+            service.networkRegistrationInfoList
+                .filter { it.transportType == android.telephony.AccessNetworkConstants.TRANSPORT_TYPE_WWAN }
+                .firstNotNullOfOrNull { it.rejectCause.takeIf { c -> c > 0 } }
+        }.getOrNull()
+    }
+
+    /** The subscriptions in use (one per SIM or eSIM profile): a new id is a new card. Null when they cannot be read. */
+    open fun simIds(): Set<Int>? {
+        val sm = subs ?: return null
+        return runCatching { sm.activeSubscriptionInfoList.orEmpty().map { it.subscriptionId }.toSet() }.getOrNull()
     }
 
     open fun sims(): List<SimInfo> {

@@ -87,6 +87,11 @@ class CellWatchService : Service() {
     private val anfrCache = HashMap<String, List<TowerSite>>()
 
     @Volatile
+    private var satellites: Pair<Long, Double>? = null
+    private var sims: Set<Int>? = null
+    private var simsReadAt = 0L
+
+    @Volatile
     private var closing = false
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -109,11 +114,20 @@ class CellWatchService : Service() {
             val sc = CoroutineScope(SupervisorJob() + Dispatchers.Default)
             scope = sc
             CellWatchHub.setRunning(true)
+            // The satellites' strength, to tell a jammer that hits GNSS as well.
+            sc.launch {
+                app.gnss.status(15_000).collect { g ->
+                    val strongest = g.satellites.map { it.cn0.toDouble() }.filter { it > 0 }.sortedDescending().take(4)
+                    satellites = System.currentTimeMillis() to (if (strongest.isEmpty()) 0.0 else strongest.average())
+                }
+            }
             sc.launch {
                 combine(app.cell.cells(3_000), app.gnss.positions(15_000)) { c, p -> c to p }.collect { (cell, p) ->
                     val loc = p.fused ?: p.gnss ?: p.network
                     val pos = loc?.let { it.latitude to it.longitude }
-                    val found = CellWatchHub.watch.observe(cell, pos, System.currentTimeMillis())
+                    val now = System.currentTimeMillis()
+                    if (now - simsReadAt >= 5_000) { sims = app.cell.simIds(); simsReadAt = now }
+                    val found = CellWatchHub.watch.observe(cell, pos, now, satellites, sims)
                     CellWatchHub.update(cell, found)
                     found.forEach(::alert)
                     CellWatchHub.watch.newCell?.let { n -> sc.launch { checkAnfr(app, n) } }
@@ -177,10 +191,18 @@ class CellWatchService : Service() {
         if (closing || a.kind.severity < 2 || CellWatchHub.watching) return
         val nm = getSystemService(NotificationManager::class.java) ?: return
         nm.createNotificationChannel(NotificationChannel(ALERT_CHANNEL, S(R.string.fake_cell_alerts), NotificationManager.IMPORTANCE_HIGH))
+        val body = anomalyBody(a.kind)
+        // A SIM swap or a jammer is named in the title; what to do shows when the alert is expanded.
+        val (title, text) = when {
+            a.kind == CellAnomalyKind.SimRejected || a.kind == CellAnomalyKind.LineCut -> S(R.string.cw_sim_swap_alert) to anomalyTitle(a.kind)
+            a.kind.aboutSim || a.kind == CellAnomalyKind.Jamming -> anomalyTitle(a.kind) to body
+            else -> S(R.string.suspicious_cell) to anomalyTitle(a.kind) + " · " + a.cell
+        }
         val n = Notification.Builder(this, ALERT_CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(S(R.string.suspicious_cell))
-            .setContentText(anomalyTitle(a.kind) + " · " + a.cell)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(if (text == body) body else "$text\n$body"))
             .setAutoCancel(true)
             .setContentIntent(openIntent())
             .build()
@@ -205,6 +227,12 @@ fun anomalyTitle(k: CellAnomalyKind): String = when (k) {
     CellAnomalyKind.NoNeighbours -> S(R.string.anomaly_no_neighbours)
     CellAnomalyKind.StrongNewCell -> S(R.string.anomaly_strong_new_cell)
     CellAnomalyKind.UnknownOperator -> S(R.string.anomaly_unknown_operator)
+    CellAnomalyKind.SimRejected -> S(R.string.anomaly_sim_rejected)
+    CellAnomalyKind.LineCut -> S(R.string.anomaly_line_cut)
+    CellAnomalyKind.SimRemoved -> S(R.string.anomaly_sim_removed)
+    CellAnomalyKind.SimAdded -> S(R.string.anomaly_sim_added)
+    CellAnomalyKind.Jamming -> S(R.string.anomaly_jamming)
+    CellAnomalyKind.Femtocell -> S(R.string.anomaly_femtocell)
 }
 
 fun anomalyBody(k: CellAnomalyKind): String = when (k) {
@@ -216,4 +244,10 @@ fun anomalyBody(k: CellAnomalyKind): String = when (k) {
     CellAnomalyKind.NoNeighbours -> S(R.string.anomaly_no_neighbours_body)
     CellAnomalyKind.StrongNewCell -> S(R.string.anomaly_strong_new_cell_body)
     CellAnomalyKind.UnknownOperator -> S(R.string.anomaly_unknown_operator_body)
+    CellAnomalyKind.SimRejected -> S(R.string.anomaly_sim_rejected_body)
+    CellAnomalyKind.LineCut -> S(R.string.anomaly_line_cut_body)
+    CellAnomalyKind.SimRemoved -> S(R.string.anomaly_sim_removed_body)
+    CellAnomalyKind.SimAdded -> S(R.string.anomaly_sim_added_body)
+    CellAnomalyKind.Jamming -> S(R.string.anomaly_jamming_body)
+    CellAnomalyKind.Femtocell -> S(R.string.anomaly_femtocell_body)
 }

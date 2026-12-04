@@ -99,6 +99,7 @@ enum class Tool(
     DriveTest(Network.Cellular, { S(R.string.drive_title) }, Sym.Route),
     CellCoverage(Network.Cellular, { S(R.string.cell_coverage_title) }, Sym.GridOn),
     FakeCells(Network.Cellular, { S(R.string.fake_cell_detector) }, Sym.Shield),
+    CellAudit(Network.Cellular, { S(R.string.ca_title) }, Sym.VerifiedUser),
     // The Wi-Fi Internet tools again, for mobile data.
     CellSpeed(Network.Cellular, { S(R.string.speed_test) }, Sym.Speed, Sym.History),
     CellPing(Network.Cellular, { "Ping" }, Sym.NetworkPing, Sym.IosShare),

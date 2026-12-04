@@ -63,6 +63,8 @@ fun FakeCellsTool(permitted: Boolean, onGrant: () -> Unit, onNotifications: () -
     }
     if (state.anomalies.isNotEmpty()) TopBarAction(Sym.Delete) { CellWatchHub.clear() }
     val strong = state.anomalies.count { it.kind.severity >= 2 }
+    // The most serious sign, newest first: a SIM swap or a jammer is named, the others are a suspicious cell.
+    val top = state.anomalies.filter { it.kind.severity >= 2 }.maxByOrNull { it.kind.severity }?.kind
 
     fun toggle(on: Boolean) {
         when {
@@ -93,7 +95,10 @@ fun FakeCellsTool(permitted: Boolean, onGrant: () -> Unit, onNotifications: () -
             Row(Modifier.padding(top = 12.dp)) {
                 when {
                     !state.running -> HeroChip(S(R.string.watch_stopped), AntTheme.net.poor)
-                    strong > 0 -> HeroChip(S(R.string.suspicious_cell), cs.error, blink = true)
+                    strong > 0 -> HeroChip(
+                        if (top != null && (top.aboutSim || top == com.allnetworktools.data.CellAnomalyKind.Jamming)) anomalyTitle(top) else S(R.string.suspicious_cell),
+                        cs.error, blink = true,
+                    )
                     else -> HeroChip(S(R.string.nothing_suspicious), AntTheme.net.good, blink = true)
                 }
             }

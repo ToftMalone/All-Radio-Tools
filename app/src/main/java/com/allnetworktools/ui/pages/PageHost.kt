@@ -289,6 +289,14 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
                     onGrant = { actions.request(if (!perms.location) PermGroup.Location else PermGroup.Phone) },
                 )
             }
+            Tool.CellAudit -> {
+                val perms by vm.permissions.collectAsStateWithLifecycle()
+                val actions = LocalActions.current
+                com.allnetworktools.ui.pages.cell.CellAuditTool(
+                    vm.tools.cellAudit, vm.cell.collectAsStateWithLifecycle().value.state, permitted = perms.location && perms.phone,
+                    onGrant = { actions.request(if (!perms.location) PermGroup.Location else PermGroup.Phone) },
+                )
+            }
             Tool.FakeCells -> {
                 val perms by vm.permissions.collectAsStateWithLifecycle()
                 val actions = LocalActions.current

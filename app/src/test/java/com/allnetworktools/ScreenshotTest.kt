@@ -594,6 +594,37 @@ class ScreenshotTest {
     private fun gnssTool(t: Tool) = NavState(Network.Gnss, Page.ToolPage(t))
 
     @Test fun cellDetail() = shot("96_cell_detail", nav = cellTool(Tool.CellDetail, "serving"))
+
+    /** A carrier that adds the phone number to web requests, goes through a proxy and rewrites unknown names. */
+    private val nosyCarrier = com.allnetworktools.data.net.CarrierResult(
+        true, listOf("X-MSISDN" to "33612345678", "Via" to "1.1 wap.orange.fr"), proxy = listOf("Via: 1.1 wap.orange.fr"),
+        contentChanged = false, dns = com.allnetworktools.data.DnsVerdict("92.242.132.24", emptyList()), tls = com.allnetworktools.data.TlsVerdict(null),
+        privateDns = false, localIp = "10.164.22.7", exitIp = "92.184.105.31",
+    )
+
+    @Test fun cellAudit() = shot("M1_cell_audit", nav = cellTool(Tool.CellAudit)) { vm -> vm.tools.cellAudit.setForTest(nosyCarrier) }
+    @Test fun cellAuditCarrier() = shot("M2_cell_audit_carrier", nav = cellTool(Tool.CellAudit), scrollTo = 1500) { vm -> vm.tools.cellAudit.setForTest(nosyCarrier) }
+    @Test fun fakeCellsSimSwap() {
+        val hub = com.allnetworktools.data.CellWatchHub
+        try {
+            shot("M3_fake_cells_sim_swap", nav = cellTool(Tool.FakeCells)) {
+                val now = System.currentTimeMillis()
+                val cell = "LTE · 208-01 · TAC 36104 · ID 2351872017"
+                hub.clear()
+                hub.update(
+                    null,
+                    listOf(
+                        com.allnetworktools.data.CellAnomaly(com.allnetworktools.data.CellAnomalyKind.Femtocell, now - 3_600_000, "LTE · 208-01 · TAC 36104 · ID 81920", "CSG 4242"),
+                        com.allnetworktools.data.CellAnomaly(com.allnetworktools.data.CellAnomalyKind.Jamming, now - 1_200_000, cell, "RSRQ -10 → -19 dB · SINR 14 → -3 dB · GNSS"),
+                        com.allnetworktools.data.CellAnomaly(com.allnetworktools.data.CellAnomalyKind.LineCut, now - 60_000, cell, "-92 dBm · 3 min"),
+                    ),
+                )
+            }
+        } finally {
+            hub.clear()
+            hub.setRunning(false)
+        }
+    }
     @Test fun positionCompare() = shot("97_position_compare", nav = gnssTool(Tool.PositionCompare))
     @Test fun positionCompareDark() = shot("98_position_compare_dark", dark = true, nav = gnssTool(Tool.PositionCompare))
     @Test fun sky() = shot("A0_gnss_sky", nav = gnssTool(Tool.Sky))
