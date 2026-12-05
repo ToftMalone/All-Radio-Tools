@@ -14,7 +14,9 @@ import com.allnetworktools.data.SatGeo
 import com.allnetworktools.data.Satellite
 import com.allnetworktools.data.SkyMask
 import com.allnetworktools.data.Verdict
+import com.allnetworktools.ui.pages.gnss.GlobeCamera
 import com.allnetworktools.ui.pages.gnss.GlobeProjection
+import com.allnetworktools.ui.pages.gnss.wrapLon
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -89,6 +91,78 @@ class GnssToolsTest {
             assertTrue(globe.project(la, lo, xy))
             assertEquals(sin(Math.toRadians(76.1)).toFloat(), hypot(xy[0], xy[1]), 1e-4f)
         }
+    }
+
+    @Test fun zoomingKeepsThePlaceUnderTheFingers() {
+        // Back from the screen to the Earth: the place seen at a point of the globe is the one drawn there.
+        val globe = GlobeProjection(48.85, 2.35)
+        val xy = FloatArray(2)
+        for ((lat, lon) in listOf(48.85 to 2.35, 31.0 to -100.0, 10.0 to 70.0, 80.0 to 120.0, -20.0 to 15.0)) {
+            assertTrue(globe.project(lat, lon, xy))
+            val (la, lo) = globe.unproject(xy[0].toDouble(), xy[1].toDouble())!!
+            assertEquals(lat, la, 1e-4)
+            assertEquals(0.0, wrapLon(lo - lon), 1e-4)
+        }
+        assertNull("off the globe", globe.unproject(0.8, 0.7))
+        assertEquals(-170.0, wrapLon(190.0), 1e-9)
+        assertEquals(170.0, wrapLon(-550.0), 1e-9)
+
+        // Pinching on Moscow, on the globe above Paris: Moscow stays under the fingers all the way in.
+        val cam = GlobeCamera(48.85 to 2.35)
+        assertTrue(globe.project(55.75, 37.62, xy))
+        val qx = xy[0].toDouble()
+        val qy = xy[1].toDouble()
+        repeat(40) { cam.zoomAt(qx, qy, 1.06f) }
+        assertEquals(GlobeCamera.MaxZoom, cam.zoom, 1e-6f)
+        assertTrue(cam.moved)
+        assertTrue(GlobeProjection(cam.center.first, cam.center.second).project(55.75, 37.62, xy))
+        assertEquals(qx, xy[0] * cam.zoom.toDouble(), 1e-4)
+        assertEquals(qy, xy[1] * cam.zoom.toDouble(), 1e-4)
+        // So does Angola, far down towards the edge.
+        val south = GlobeCamera(48.85 to 2.35)
+        assertTrue(globe.project(-10.0, 20.0, xy))
+        val sx = xy[0].toDouble()
+        val sy = xy[1].toDouble()
+        repeat(40) { south.zoomAt(sx, sy, 1.06f) }
+        assertTrue(GlobeProjection(south.center.first, south.center.second).project(-10.0, 20.0, xy))
+        assertEquals(sx, xy[0] * south.zoom.toDouble(), 1e-4)
+        assertEquals(sy, xy[1] * south.zoom.toDouble(), 1e-4)
+        // Closer in, a drag turns the globe less: the map follows the finger.
+        val before = cam.center
+        cam.turn(100f, 0f, 400f * cam.zoom)
+        assertEquals(-100.0 / 400 / cam.zoom * 180 / Math.PI / cos(Math.toRadians(before.first)), wrapLon(cam.center.second - before.second), 1e-6)
+        // Nothing past the closest zoom, nor below the whole globe.
+        cam.zoomAt(0.0, 0.0, 3f)
+        assertEquals(GlobeCamera.MaxZoom, cam.zoom, 1e-6f)
+        repeat(60) { cam.zoomAt(0.1, 0.2, 0.9f) }
+        assertEquals(1f, cam.zoom, 1e-6f)
+
+        // Texas, right at the edge: north up, it cannot stay under the fingers, but the globe slides towards it
+        // without ever swinging round.
+        fun arc(a: Pair<Double, Double>, b: Pair<Double, Double>) = SatGeo.distanceKm(a.first, a.second, b.first, b.second)
+        val west = GlobeCamera(48.85 to 2.35)
+        assertTrue(globe.project(31.0, -100.0, xy))
+        repeat(40) {
+            val from = west.center
+            west.zoomAt(xy[0].toDouble(), xy[1].toDouble(), 1.06f)
+            assertTrue("turned ${Math.toDegrees(GlobeProjection.viewTurn(from, west.center))}°", GlobeProjection.viewTurn(from, west.center) < Math.toRadians(8.0))
+        }
+        assertTrue(arc(west.center, 31.0 to -100.0) < arc(48.85 to 2.35, 31.0 to -100.0) / 2)
+
+        // A place seen over the North Pole: zooming on it brings the pole up, the globe never swinging round.
+        val polar = GlobeCamera(80.0 to 0.0)
+        assertTrue(GlobeProjection(80.0, 0.0).project(80.0, 180.0, xy))
+        var lat = polar.center.first
+        repeat(40) {
+            polar.zoomAt(xy[0].toDouble(), xy[1].toDouble(), 1.06f)
+            assertEquals(0.0, polar.center.second, 1e-6)
+            assertTrue(polar.center.first >= lat && polar.center.first <= GlobeCamera.MaxLat)
+            lat = polar.center.first
+        }
+        assertEquals(GlobeCamera.MaxLat, lat, 1e-9)
+        // The turn between two views: about the poles' axis, or along a meridian.
+        assertEquals(Math.toRadians(30.0), GlobeProjection.viewTurn(60.0 to 20.0, 60.0 to 50.0), 1e-9)
+        assertEquals(Math.toRadians(25.0), GlobeProjection.viewTurn(10.0 to 20.0, 35.0 to 20.0), 1e-9)
     }
 
     @Test fun barometricFormula() {

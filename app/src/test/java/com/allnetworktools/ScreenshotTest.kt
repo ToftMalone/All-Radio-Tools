@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performClick
 import org.junit.Assert.assertEquals
@@ -674,6 +675,20 @@ class ScreenshotTest {
     @Test fun sky() = shot("A0_gnss_sky", nav = gnssTool(Tool.Sky))
     @Test fun skyMap() = shot("A1_gnss_sky_map", nav = gnssTool(Tool.Sky)) { it.tools.skyView.value = com.allnetworktools.ui.pages.gnss.SkyView.Map }
     @Test fun skyMapDark() = shot("A2_gnss_sky_map_dark", dark = true, nav = gnssTool(Tool.Sky)) { it.tools.skyView.value = com.allnetworktools.ui.pages.gnss.SkyView.Map }
+    /** The globe after two double taps: four times closer, the button to bring the whole globe back in the corner. */
+    @Test fun skyMapZoomed() {
+        shot("A3_gnss_sky_map_zoom", nav = gnssTool(Tool.Sky)) { it.tools.skyView.value = com.allnetworktools.ui.pages.gnss.SkyView.Map }
+        repeat(2) {
+            compose.onNode(androidx.compose.ui.test.hasTestTag("globe")).performTouchInput { doubleClick(center) }
+            repeat(10) {
+                compose.mainClock.advanceTimeBy(100)
+                org.robolectric.shadows.ShadowLooper.idleMainLooper(100, java.util.concurrent.TimeUnit.MILLISECONDS)
+            }
+        }
+        val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+        val dir = File(System.getProperty("screenshots.dir") ?: "build/screenshots").apply { mkdirs() }
+        File(dir, "A3_gnss_sky_map_zoom.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
 
     @Test fun bleFiltered() = shot("B0_ble_filtered", nav = bt(Tool.BleScan)) { vm ->
         vm.tools.bleFilter.exclude = setOf(com.allnetworktools.data.BleVendor.Apple)

@@ -8,6 +8,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
+import androidx.compose.ui.test.doubleClick
 import androidx.test.core.app.ApplicationProvider
 import com.allnetworktools.data.sdr.HfMode
 import com.allnetworktools.data.sdr.HuntEmitter
@@ -99,6 +102,28 @@ class NewToolsUiTest {
         tick()
         assertEquals(before + 1, Scenario.updateChecks)
         compose.onNodeWithText("Version installée", substring = true).assertExists()
+    }
+
+    /** GNSS sky ▸ globe: two fingers zoom in, the button brings the whole globe back above you, a double tap zooms too. */
+    @Test fun skyGlobeZooms() {
+        open(NavState(Network.Gnss, Page.ToolPage(Tool.Sky))) { it.tools.skyView.value = com.allnetworktools.ui.pages.gnss.SkyView.Map }
+        val back = compose.onNodeWithContentDescription("Ma position")
+        back.assertDoesNotExist()
+        val globe = compose.onNode(androidx.compose.ui.test.hasTestTag("globe"))
+        val top = globe.fetchSemanticsNode().boundsInRoot.top
+        globe.performTouchInput {
+            val d = androidx.compose.ui.geometry.Offset(1f, 0f)
+            pinch(center - d * 30f, center - d * 220f, center + d * 30f, center + d * 220f, 400)
+        }
+        tick(5)
+        back.assertExists()
+        assertEquals("the page did not scroll", top, globe.fetchSemanticsNode().boundsInRoot.top, 0.5f)
+        back.performClick()
+        tick(10)
+        back.assertDoesNotExist()
+        globe.performTouchInput { doubleClick(center) }
+        tick(10)
+        back.assertExists()
     }
 
     /** #8: a whole walk from the phone's sensors: accelerometer shakes are steps, steps draw the map with the cell's RSRP. */

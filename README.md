@@ -81,7 +81,7 @@ The Internet tools (speed test, ping, traceroute, DNS lookup, whois, censorship 
 
 | Tool | What it does |
 | --- | --- |
-| GNSS sky | Sky plot, and a globe centred on you: the point of the Earth each satellite flies over (20,000 km up, those over Texas or India can be seen from France) and the circle beyond which none can be seen; pass prediction |
+| GNSS sky | Sky plot, and a globe centred on you: the point of the Earth each satellite flies over (20,000 km up, those over Texas or India can be seen from France) and the circle beyond which none can be seen, zoomed in with two fingers or a double tap; pass prediction |
 | Altitude | GNSS altitude against the barometer: the barometer pinned to the satellites, how far GNSS strays, sea-level pressure, climb and descent, height above the ellipsoid and the geoid |
 | Compare positions | GNSS, network and fused position |
 | Atomic clock | Satellite UTC time to the millisecond, how far ahead or behind the phone is, GPS week, leap seconds, crystal drift |

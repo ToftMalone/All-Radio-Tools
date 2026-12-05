@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -74,10 +75,7 @@ fun SkyTool(vm: MainViewModel) {
     var fullSky by remember { mutableStateOf(false) }
     if (fullMap && observer != null) {
         com.allnetworktools.ui.components.FullscreenDialog({ fullMap = false }) {
-            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
-                val side = minOf(maxWidth, maxHeight)
-                SatelliteGlobe(observer, overhead, countries, Modifier.size(side), freeDrag = true)
-            }
+            SatelliteGlobe(observer, overhead, countries, Modifier.fillMaxSize(), fullscreen = true)
         }
     }
     if (fullSky) {
@@ -122,7 +120,7 @@ fun SkyTool(vm: MainViewModel) {
                 }
                 SectionCard(shape = RoundedCornerShape(32.dp)) {
                     Box {
-                        SatelliteGlobe(observer, overhead, countries, Modifier.fillMaxWidth())
+                        SatelliteGlobe(observer, overhead, countries, Modifier.fillMaxWidth().aspectRatio(1f))
                         IconCircleButton(Sym.Fullscreen, { fullMap = true }, Modifier.align(Alignment.TopEnd), size = 36.dp, bg = cs.surfaceContainerHigh, tint = cs.onSurface)
                     }
                     ConstellationChips(g.visible, g.used)

@@ -81,7 +81,7 @@ Les outils Internet (test de débit, ping, traceroute, DNS, whois, test de censu
 
 | Outil | À quoi ça sert |
 | --- | --- |
-| Ciel GNSS | Sky plot, et un globe centré sur vous : le point de la Terre que survole chaque satellite (à 20 000 km d'altitude, ceux au-dessus du Texas ou de l'Inde sont visibles depuis la France) et le cercle au-delà duquel aucun n'est visible ; prédiction des passages |
+| Ciel GNSS | Sky plot, et un globe centré sur vous : le point de la Terre que survole chaque satellite (à 20 000 km d'altitude, ceux au-dessus du Texas ou de l'Inde sont visibles depuis la France) et le cercle au-delà duquel aucun n'est visible, à zoomer à deux doigts ou d'un double appui ; prédiction des passages |
 | Altitude | Altitude GNSS face au baromètre : baromètre calé sur les satellites, dispersion du GNSS, pression au niveau de la mer, montée et descente (D+ / D−), hauteur au-dessus de l'ellipsoïde et du géoïde |
 | Comparer les positions | GNSS, réseau et position fusionnée |
 | Horloge atomique | Heure UTC des satellites à la milliseconde, avance ou retard du téléphone, semaine GPS, secondes intercalaires, dérive du quartz |
