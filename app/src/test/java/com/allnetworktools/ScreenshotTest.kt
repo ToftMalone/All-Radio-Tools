@@ -289,6 +289,8 @@ class ScreenshotTest {
         shot("42_gnss_denied", nav = NavState(Network.Gnss, Page.Dashboard))
     }
     @Test fun settings() = shot("50_settings", nav = NavState(page = Page.Settings))
+    /** The bottom of the settings: the update row and its arrow that checks again. */
+    @Test fun settingsUpdate() = shot("50b_settings_update", nav = NavState(page = Page.Settings), scrollTo = 6000)
     @Test fun changelog() = shot("52_changelog", nav = NavState(page = Page.Changelog))
     @Test fun settingsDark() = shot("51_settings_dark", dark = true, nav = NavState(page = Page.Settings))
     @Test fun cellDashboardDark() = shot("32_cell_dashboard_dark", dark = true, nav = NavState(Network.Cellular, Page.Dashboard))

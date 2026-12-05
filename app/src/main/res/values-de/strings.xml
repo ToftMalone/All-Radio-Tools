@@ -4195,4 +4195,7 @@
     <string name="osnma_gst">"Galileo-Zeit (GST)"</string>
     <string name="osnma_gst_value">"Woche %1$d · %2$s"</string>
     <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo signiert seine Nachrichten. Ein vorab bekannter öffentlicher Schlüssel prüft die Signatur eines Wurzelschlüssels, aus dem eine Schlüsselkette folgt; jeder Schlüssel wird erst 30 s nach den Codes (Tags) offengelegt, die er prüft, sodass ein Spoofer keine gefälschten Nachrichten erzeugen kann, die durchgehen. Authentifiziert werden die Daten (Bahnen, Uhren, Zeit), nicht die Entfernung zu den Satelliten: Echte, später wiederholte Signale bleiben möglich, daher die Prüfung der Telefonuhr."</string>
+    <string name="update_checking">"Suche nach Updates…"</string>
+    <string name="update_up_to_date">"Aktuell (Version %1$s)"</string>
+    <string name="update_check_again">"Nach Updates suchen"</string>
 </resources>

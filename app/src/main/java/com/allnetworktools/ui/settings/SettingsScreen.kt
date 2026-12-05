@@ -30,7 +30,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
@@ -128,15 +130,22 @@ fun SettingsScreen(vm: MainViewModel) {
             Section(S(R.string.app)) {
                 val us by vm.updater.state.collectAsStateWithLifecycle()
                 val latest by vm.updater.latest.collectAsStateWithLifecycle()
-                // Checked at every launch: this only says what was found.
+                // Checked at every launch; the arrow checks again now (a newer release opens its window, as at launch).
                 Item(
                     0, 4, Sym.SystemUpdate, S(R.string.updated_2),
                     when (val u = us) {
+                        is com.allnetworktools.update.UpdateState.Checking -> S(R.string.update_checking)
                         is com.allnetworktools.update.UpdateState.Downloading -> S(R.string.downloading_version, u.info.version)
                         is com.allnetworktools.update.UpdateState.Installing -> S(R.string.installing)
+                        is com.allnetworktools.update.UpdateState.UpToDate -> S(R.string.update_up_to_date, BuildConfig.VERSION_NAME)
+                        is com.allnetworktools.update.UpdateState.Failed -> if (u.info == null) u.message else S(R.string.version_available, u.info.version)
                         else -> latest?.let { S(R.string.version_available, it.version) } ?: S(R.string.installed_version, BuildConfig.VERSION_NAME)
                     },
-                    trailing = latest?.let { { LinkIcon(Sym.ChevronRight) } },
+                    trailing = {
+                        CheckAgainButton(us is com.allnetworktools.update.UpdateState.Checking) {
+                            scope.launch { vm.updater.check(autoInstall = false, force = true) }
+                        }
+                    },
                     onClick = latest?.let { { vm.updater.reoffer() } },
                 )
                 Item(
@@ -206,6 +215,24 @@ fun SettingsScreen(vm: MainViewModel) {
                 S(R.string.tools_or_main_tool_the_dock),
         ) { dialog = null }
     }
+}
+
+/** The circular arrow that checks for updates again; it turns while the check runs. */
+@Composable
+private fun CheckAgainButton(checking: Boolean, onClick: () -> Unit) {
+    val angle = if (checking) {
+        val spin by androidx.compose.animation.core.rememberInfiniteTransition(label = "check").animateFloat(
+            0f, 360f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.LinearEasing)), label = "spin",
+        )
+        spin
+    } else {
+        0f
+    }
+    val haptics = com.allnetworktools.ui.theme.AntTheme.haptics
+    com.allnetworktools.ui.components.IconCircleButton(
+        Sym.Refresh, { if (!checking) { haptics.tick(); onClick() } },
+        Modifier.graphicsLayer { rotationZ = angle }, bg = cs.surfaceContainerHigh, tint = cs.primary, size = 40.dp, label = S(R.string.update_check_again),
+    )
 }
 
 @Composable

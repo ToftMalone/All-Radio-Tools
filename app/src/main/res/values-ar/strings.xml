@@ -4879,4 +4879,7 @@
     <string name="osnma_gst">"وقت Galileo ‏(GST)"</string>
     <string name="osnma_gst_value">"الأسبوع %1$d · %2$s"</string>
     <string name="osnma_note">"‏OSNMA ‏(Open Service Navigation Message Authentication): يوقّع Galileo رسائله. مفتاح عام معروف مسبقًا يتحقق من توقيع مفتاح جذر تنبثق منه سلسلة مفاتيح؛ ولا يُكشف كل مفتاح إلا بعد 30 ثانية من الرموز (الوسوم) التي يتحقق منها، فلا يستطيع المنتحل صنع رسائل مزيفة تجتاز التحقق. هذا يصادق على البيانات (المدارات والساعات والوقت) لا على المسافة إلى الأقمار: تبقى إعادة بثّ إشارات أصلية لاحقًا ممكنة، ومن هنا التحقق من ساعة الهاتف."</string>
+    <string name="update_checking">"جارٍ البحث عن تحديثات…"</string>
+    <string name="update_up_to_date">"محدَّث (الإصدار %1$s)"</string>
+    <string name="update_check_again">"البحث عن تحديثات"</string>
 </resources>

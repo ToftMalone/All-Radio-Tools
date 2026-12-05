@@ -4195,4 +4195,7 @@
     <string name="osnma_gst">"Galileo zamanı (GST)"</string>
     <string name="osnma_gst_value">"Hafta %1$d · %2$s"</string>
     <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo mesajlarını imzalar. Önceden bilinen bir açık anahtar, bir kök anahtarın imzasını doğrular ve bu kökten bir anahtar zinciri türer; her anahtar, doğruladığı kodlardan (etiketlerden) ancak 30 saniye sonra açıklanır, böylece sahte yayın yapan biri geçerli sayılacak sahte mesajlar üretemez. Doğrulanan şey verilerdir (yörüngeler, saatler, zaman), uydulara olan mesafe değil: gerçek sinyallerin daha sonra yeniden yayınlanması hâlâ mümkündür, telefon saatinin kontrol edilmesi bu yüzdendir."</string>
+    <string name="update_checking">"Güncellemeler aranıyor…"</string>
+    <string name="update_up_to_date">"Güncel (sürüm %1$s)"</string>
+    <string name="update_check_again">"Güncellemeleri denetle"</string>
 </resources>

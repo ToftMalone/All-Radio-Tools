@@ -4195,4 +4195,7 @@
     <string name="osnma_gst">"Galileo समय (GST)"</string>
     <string name="osnma_gst_value">"सप्ताह %1$d · %2$s"</string>
     <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo अपने संदेशों पर हस्ताक्षर करता है। पहले से ज्ञात एक सार्वजनिक कुंजी एक मूल कुंजी के हस्ताक्षर की जाँच करती है, जिससे कुंजियों की एक श्रृंखला बनती है; हर कुंजी उन कोड (टैग) के 30 सेकंड बाद ही खोली जाती है जिनकी वह जाँच करती है, इसलिए स्पूफ़र नकली संदेश नहीं बना सकता जो जाँच में पास हों। इससे डेटा (कक्षाएँ, घड़ियाँ, समय) प्रमाणित होता है, उपग्रहों तक की दूरी नहीं: बाद में दोहराए गए असली संकेत अब भी संभव हैं, इसीलिए फ़ोन की घड़ी की जाँच होती है।"</string>
+    <string name="update_checking">"अपडेट खोजे जा रहे हैं…"</string>
+    <string name="update_up_to_date">"अप-टू-डेट (वर्शन %1$s)"</string>
+    <string name="update_check_again">"अपडेट खोजें"</string>
 </resources>

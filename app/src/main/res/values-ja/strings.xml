@@ -4025,4 +4025,7 @@
     <string name="osnma_gst">"Galileo 時刻（GST）"</string>
     <string name="osnma_gst_value">"第 %1$d 週 · %2$s"</string>
     <string name="osnma_note">"OSNMA（Open Service Navigation Message Authentication）：Galileo は自身のメッセージに署名します。事前に知られた公開鍵がルート鍵の署名を確認し、そこから鍵の連鎖が続きます。各鍵は、それが確認するコード（タグ）の30秒後にしか公開されないため、なりすましは検証を通る偽メッセージを作れません。認証されるのはデータ（軌道、時計、時刻）であり、衛星までの距離ではありません。本物の信号を後から再送することは依然として可能なので、端末の時計も確認します。"</string>
+    <string name="update_checking">"アップデートを確認中…"</string>
+    <string name="update_up_to_date">"最新です（バージョン %1$s）"</string>
+    <string name="update_check_again">"アップデートを確認"</string>
 </resources>

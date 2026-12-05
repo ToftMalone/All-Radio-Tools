@@ -51,6 +51,8 @@ object Scenario {
     var evilTwin = false
     /** Connected to Wi-Fi: the Internet tools of the Wi-Fi network are usable. */
     var onWifi = true
+    /** How many times the app asked GitHub for a newer release. */
+    var updateChecks = 0
 
     /** Set when a measurement flow starts being collected: the home screen must not start any. */
     var wifiStarted = false
@@ -299,7 +301,7 @@ class FakeApp : AntApplication() {
     }
     override val updater by lazy {
         object : com.allnetworktools.update.AppUpdater(this@FakeApp, "0.1") {
-            override suspend fun check(autoInstall: Boolean, force: Boolean) = Unit
+            override suspend fun check(autoInstall: Boolean, force: Boolean) { Scenario.updateChecks++ }
             override suspend fun releases() = listOf(
                 com.allnetworktools.update.ReleaseNote("v0.9.3", "2026-10-04T11:43:26Z", "- GNSS : la Manche, la mer du Nord et la Baltique sont nommées sous les satellites\n- Bluetooth : une page complète par traqueur, avec Chaud/Froid et Faire sonner"),
                 com.allnetworktools.update.ReleaseNote("v0.9.2", "2026-10-04T10:54:03Z", "- Wi-Fi : jauge de signal redessinée\n- Bluetooth : radar selon la distance estimée\n- Réseau mobile : carte des antennes retirée"),

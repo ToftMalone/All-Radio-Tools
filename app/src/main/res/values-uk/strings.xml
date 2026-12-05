@@ -4537,4 +4537,7 @@
     <string name="osnma_gst">"Час Galileo (GST)"</string>
     <string name="osnma_gst_value">"Тиждень %1$d · %2$s"</string>
     <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo підписує свої повідомлення. Заздалегідь відомий відкритий ключ перевіряє підпис кореневого ключа, з якого виводиться ланцюжок ключів; кожен ключ розкривається лише через 30 с після кодів (тегів), які він перевіряє, тож підробка не може створити фальшиві повідомлення, що пройдуть перевірку. Автентифікуються дані (орбіти, годинники, час), а не відстань до супутників: справжні сигнали, відтворені пізніше, усе ще можливі — звідси перевірка годинника телефона."</string>
+    <string name="update_checking">"Пошук оновлень…"</string>
+    <string name="update_up_to_date">"Актуальна версія (%1$s)"</string>
+    <string name="update_check_again">"Перевірити оновлення"</string>
 </resources>

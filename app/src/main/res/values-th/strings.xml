@@ -4025,4 +4025,7 @@
     <string name="osnma_gst">"เวลา Galileo (GST)"</string>
     <string name="osnma_gst_value">"สัปดาห์ %1$d · %2$s"</string>
     <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo ลงลายเซ็นข้อความของตน กุญแจสาธารณะที่รู้ล่วงหน้าใช้ตรวจลายเซ็นของกุญแจราก ซึ่งต่อยอดเป็นห่วงโซ่กุญแจ กุญแจแต่ละดอกจะเปิดเผยหลังรหัส (แท็ก) ที่มันตรวจ 30 วินาที ผู้ปลอมสัญญาณจึงสร้างข้อความปลอมที่ผ่านการตรวจไม่ได้ สิ่งที่ยืนยันคือข้อมูล (วงโคจร นาฬิกา เวลา) ไม่ใช่ระยะทางถึงดาวเทียม การเล่นซ้ำสัญญาณจริงภายหลังยังเป็นไปได้ จึงต้องตรวจนาฬิกาโทรศัพท์ด้วย"</string>
+    <string name="update_checking">"กำลังค้นหาการอัปเดต…"</string>
+    <string name="update_up_to_date">"เป็นเวอร์ชันล่าสุด (%1$s)"</string>
+    <string name="update_check_again">"ค้นหาการอัปเดต"</string>
 </resources>

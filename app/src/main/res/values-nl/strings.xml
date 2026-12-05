@@ -4195,4 +4195,7 @@
     <string name="osnma_gst">"Galileo-tijd (GST)"</string>
     <string name="osnma_gst_value">"Week %1$d · %2$s"</string>
     <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo ondertekent zijn berichten. Een vooraf bekende openbare sleutel controleert de handtekening van een hoofdsleutel, waaruit een sleutelketen volgt; elke sleutel wordt pas 30 s na de codes (tags) die hij controleert onthuld, zodat een spoofer geen valse berichten kan maken die erdoor komen. Zo worden de gegevens (banen, klokken, tijd) geauthenticeerd, niet de afstand tot de satellieten: echte, later afgespeelde signalen blijven mogelijk, vandaar de controle van de klok van de telefoon."</string>
+    <string name="update_checking">"Zoeken naar updates…"</string>
+    <string name="update_up_to_date">"Up-to-date (versie %1$s)"</string>
+    <string name="update_check_again">"Zoeken naar updates"</string>
 </resources>

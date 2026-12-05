@@ -4025,4 +4025,7 @@
     <string name="osnma_gst">"Galileo 时间（GST）"</string>
     <string name="osnma_gst_value">"第 %1$d 周 · %2$s"</string>
     <string name="osnma_note">"OSNMA（Open Service Navigation Message Authentication）：Galileo 会为自己的电文签名。一把事先已知的公钥验证根密钥的签名，由根密钥派生出一条密钥链；每把密钥要在它所验证的代码（标签）发出 30 秒后才会公开，因此欺骗者无法制造能通过验证的伪造电文。被认证的是数据（轨道、时钟、时间），而不是到卫星的距离：真实信号被稍后重放仍有可能，所以还要检查手机时钟。"</string>
+    <string name="update_checking">"正在检查更新…"</string>
+    <string name="update_up_to_date">"已是最新（版本 %1$s）"</string>
+    <string name="update_check_again">"检查更新"</string>
 </resources>

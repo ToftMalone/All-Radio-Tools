@@ -91,6 +91,16 @@ class NewToolsUiTest {
         compose.onNodeWithText("Nouvelle carte").assertExists()
     }
 
+    /** Settings ▸ Update: the arrow checks for a newer release again, on top of the check made at launch. */
+    @Test fun settingsArrowChecksForUpdatesAgain() {
+        open(NavState(page = com.allnetworktools.Page.Settings))
+        val before = Scenario.updateChecks
+        compose.onNodeWithContentDescription("Rechercher une mise à jour").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        tick()
+        assertEquals(before + 1, Scenario.updateChecks)
+        compose.onNodeWithText("Version installée", substring = true).assertExists()
+    }
+
     /** #8: a whole walk from the phone's sensors: accelerometer shakes are steps, steps draw the map with the cell's RSRP. */
     @Test fun mobileCoverageWalkFromTheSensors() {
         val sm = app.getSystemService(android.hardware.SensorManager::class.java)

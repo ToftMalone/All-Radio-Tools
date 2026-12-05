@@ -4025,4 +4025,7 @@
     <string name="osnma_gst">"Galileo 시각 (GST)"</string>
     <string name="osnma_gst_value">"%1$d주 · %2$s"</string>
     <string name="osnma_note">"OSNMA(Open Service Navigation Message Authentication): Galileo는 메시지에 서명합니다. 미리 알려진 공개 키가 루트 키의 서명을 확인하고, 그로부터 키 사슬이 이어집니다. 각 키는 자신이 확인하는 코드(태그)보다 30초 뒤에야 공개되므로, 스푸퍼는 확인을 통과하는 가짜 메시지를 만들 수 없습니다. 인증되는 것은 데이터(궤도, 시계, 시각)이지 위성까지의 거리가 아닙니다. 진짜 신호를 나중에 재전송하는 일은 여전히 가능하므로 휴대폰 시계도 확인합니다."</string>
+    <string name="update_checking">"업데이트 확인 중…"</string>
+    <string name="update_up_to_date">"최신 버전 (%1$s)"</string>
+    <string name="update_check_again">"업데이트 확인"</string>
 </resources>

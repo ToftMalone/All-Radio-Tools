@@ -4025,4 +4025,7 @@
     <string name="osnma_gst">"Waktu Galileo (GST)"</string>
     <string name="osnma_gst_value">"Minggu %1$d · %2$s"</string>
     <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo menandatangani pesannya. Kunci publik yang diketahui sebelumnya memeriksa tanda tangan kunci akar, yang menurunkan rantai kunci; setiap kunci baru dibuka 30 detik setelah kode (tag) yang diperiksanya, sehingga pemalsu tidak bisa membuat pesan palsu yang lolos. Yang diautentikasi adalah datanya (orbit, jam, waktu), bukan jarak ke satelit: sinyal asli yang diputar ulang belakangan masih mungkin, karena itu jam ponsel ikut diperiksa."</string>
+    <string name="update_checking">"Mencari pembaruan…"</string>
+    <string name="update_up_to_date">"Terbaru (versi %1$s)"</string>
+    <string name="update_check_again">"Cari pembaruan"</string>
 </resources>

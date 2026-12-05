@@ -4366,4 +4366,7 @@
     <string name="osnma_gst">"Hora Galileo (GST)"</string>
     <string name="osnma_gst_value">"Semana %1$d · %2$s"</string>
     <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): o Galileo assina as suas mensagens. Uma chave pública conhecida de antemão verifica a assinatura de uma chave raiz, da qual decorre uma cadeia de chaves; cada chave só é revelada 30 s depois dos códigos (tags) que verifica, de modo que uma falsificação não consegue criar mensagens falsas aceitas. São autenticados os dados (órbitas, relógios, hora), não a distância aos satélites: sinais autênticos reproduzidos depois continuam possíveis, daí a verificação do relógio do telefone."</string>
+    <string name="update_checking">"Procurando atualizações…"</string>
+    <string name="update_up_to_date">"Atualizado (versão %1$s)"</string>
+    <string name="update_check_again">"Procurar atualizações"</string>
 </resources>
