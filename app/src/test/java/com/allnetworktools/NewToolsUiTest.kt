@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.doubleClick
@@ -102,6 +103,23 @@ class NewToolsUiTest {
         tick()
         assertEquals(before + 1, Scenario.updateChecks)
         compose.onNodeWithText("Version installée", substring = true).assertExists()
+    }
+
+    /** The dock, from the dashboard to the tools: frame by frame, the closing tab's label slides away, never cut to "…". */
+    @Test fun dockSwitchCutsNoLabel() {
+        val vm = open(NavState(Network.Wifi, Page.Dashboard))
+        vm.navigate { it.copy(page = Page.Tools) }
+        var seen = 0
+        repeat(15) {
+            compose.mainClock.advanceTimeBy(16)
+            org.robolectric.shadows.ShadowLooper.idleMainLooper(16, TimeUnit.MILLISECONDS)
+            compose.onAllNodesWithText("Tableau de bord", useUnmergedTree = true).fetchSemanticsNodes().forEach { node ->
+                val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                node.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+                layouts.forEach { assertFalse("cut at ${it.size.width} px", it.isLineEllipsized(0)); seen++ }
+            }
+        }
+        assertTrue("the label was there while the tab closed", seen > 0)
     }
 
     /** GNSS sky ▸ globe: two fingers zoom in, the button brings the whole globe back above you, a double tap zooms too. */

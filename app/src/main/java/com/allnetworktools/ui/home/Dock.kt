@@ -1,17 +1,11 @@
 package com.allnetworktools.ui.home
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,9 +25,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.allnetworktools.Page
 import com.allnetworktools.model.Network
@@ -108,34 +104,54 @@ fun FloatingDock(
     }
 }
 
+/**
+ * A tab of the dock: its icon alone, or opened into a pill with its label. Opening and closing, the pill's own colour
+ * fades in and out (never through a transparent black, which greyed both tabs halfway), the icon fills, and the icon
+ * and label slide with the pill's width, clipped by it rather than squeezed into an ellipsis.
+ */
 @Composable
 private fun TabButton(icon: String, label: String, active: Boolean, onClick: () -> Unit) {
     val acc = AntTheme.accent
+    val style = rf(14, 20, 600)
     // Open, the tab is as wide as its label needs (longer in some languages), never under 128 dp.
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val density = androidx.compose.ui.platform.LocalDensity.current
-    val labelW = androidx.compose.runtime.remember(label) { with(density) { measurer.measure(label, rf(14, 20, 600)).size.width.toDp() } }
-    val open = maxOf(128.dp, 24.dp + 6.dp + labelW + 32.dp)
-    val width by animateDpAsState(if (active) open else 48.dp, Motion.standard(), label = "tabW")
-    val bg by animateColorAsState(if (active) acc.accent else Color.Transparent, tween(250, easing = Motion.Emphasized), label = "tabBg")
-    val fg by animateColorAsState(if (active) acc.onAccent else acc.onContainer, tween(250, easing = Motion.Emphasized), label = "tabFg")
-    val labelAlpha by animateFloatAsState(if (active) 1f else 0f, tween(200, easing = Motion.Emphasized), label = "tabLabel")
-    Row(
+    val labelW = remember(label) { with(density) { measurer.measure(label, style).size.width.toDp() } }
+    val open = maxOf(128.dp, TabIcon + TabGap + labelW + 32.dp)
+    val width by animateDpAsState(if (active) open else TabClosed, Motion.standard(), label = "tabW")
+    val shown by animateFloatAsState(if (active) 1f else 0f, tween(250, easing = Motion.Emphasized), label = "tabOn")
+    // How far open the pill is: the content (icon, then the label at its full width) stays centred as it grows.
+    val opened = ((width - TabClosed) / (open - TabClosed)).coerceIn(0f, 1f)
+    val fg = lerp(acc.onContainer, acc.onAccent, shown)
+    Box(
         Modifier
             .width(width)
             .height(48.dp)
             .clip(RoundedCornerShape(24.dp))
-            .background(bg)
+            .background(acc.accent.copy(alpha = acc.accent.alpha * shown))
             .clickable(onClick = onClick),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
+        contentAlignment = Alignment.CenterStart,
     ) {
-        Symbol(icon, size = 24.dp, filled = active, tint = fg)
-        if (labelAlpha > 0.01f) {
-            Text(
-                label, Modifier.padding(start = 6.dp).graphicsLayer { alpha = labelAlpha },
-                style = rf(14, 20, 600), color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false,
-            )
+        Row(
+            Modifier
+                .offset { IntOffset(((width - TabIcon - (TabGap + labelW) * opened) / 2).roundToPx(), 0) }
+                .wrapContentWidth(Alignment.Start, unbounded = true),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box {
+                Symbol(icon, Modifier.graphicsLayer { alpha = 1f - shown }, size = TabIcon, tint = fg)
+                Symbol(icon, Modifier.graphicsLayer { alpha = shown }, size = TabIcon, filled = true, tint = fg, description = null)
+            }
+            if (shown > 0.01f) {
+                Text(
+                    label, Modifier.padding(start = TabGap).graphicsLayer { alpha = shown },
+                    style = style, color = fg, maxLines = 1, softWrap = false,
+                )
+            }
         }
     }
 }
+
+private val TabClosed = 48.dp
+private val TabIcon = 24.dp
+private val TabGap = 6.dp
