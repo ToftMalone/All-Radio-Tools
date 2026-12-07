@@ -172,4 +172,96 @@ class IsmMoreTest {
         assertEquals(12.3 * 3.6, field(r, "Wind gust"), 1e-9)
         assertEquals(90.0, field(r, "Wind direction"), 1e-9)
     }
+
+    private fun text(r: IsmReading, name: String) = r.fields.first { it.name == name }.text
+
+    /** KeeLoq HCS200: 12 warm-up pulses and a 4.4 ms gap, then 66 PWM bits LSB first (short 370 µs = 1, long 772 µs = 0). */
+    @Test fun keeloqRemote() {
+        fun frame(hop: Long, serial: Int, button: Int, batteryLow: Int, warm: Boolean = true): IsmTrain {
+            val b = IntArray(66)
+            for (k in 0 until 32) b[k] = ((hop shr k) and 1).toInt()
+            for (j in 0 until 28) b[32 + j] = (serial shr j) and 1
+            b[60] = (button shr 3) and 1; b[61] = button and 1; b[62] = (button shr 1) and 1; b[63] = (button shr 2) and 1
+            b[64] = batteryLow
+            val p = ArrayList<IsmPulse>()
+            if (warm) repeat(12) { p += IsmPulse(370f, if (it == 11) 4400f else 370f) }
+            b.forEachIndexed { i, v -> p += IsmPulse(if (v == 1) 370f else 772f, if (i == 65) 17_500f else 300f) }
+            return IsmTrain(false, p)
+        }
+        val r = Ism.decode(frame(0x1A2B3C4DL, 0x0ABCDEF, 5, 0)).single { it.model == "KeeLoq HCS200" }
+        assertEquals("0ABCDEF", r.id) // the serial number goes out in clear with every press
+        assertEquals("Button 5", text(r, "Button"))
+        assertEquals("1A2B3C4D", text(r, "Hopping code"))
+        assertEquals(true, r.battery)
+        assertEquals(false, Ism.decode(frame(1L, 0x1234567, 1, 1)).single { it.model == "KeeLoq HCS200" }.battery)
+        assertTrue("no warm-up, no frame", Ism.decode(frame(1L, 0x1234567, 1, 0, warm = false)).none { it.model == "KeeLoq HCS200" })
+    }
+
+    /** Security+ 2.0: two Manchester packets of 230 µs chips, built from the layout (order 0010, invert 1001). */
+    @Test fun securityPlus2() {
+        fun half(h: Int, fixed20: Int, d4: IntArray): List<Int> {
+            val b = mutableListOf(0, h, 0, 0)
+            for (i in 7 downTo 0) b += (0x29 shr i) and 1
+            val parts = Array(3) { IntArray(10) }
+            for (j in 0 until 10) { parts[0][j] = (fixed20 shr (19 - j)) and 1; parts[1][j] = (fixed20 shr (9 - j)) and 1 }
+            for (j in 0 until 5) { parts[2][2 * j] = d4[j] shr 1; parts[2][2 * j + 1] = d4[j] and 1 }
+            for (j in 0 until 10) for (k in 0 until 3) b += parts[k][j]
+            return b
+        }
+        fun chips(bits: List<Int>) = bits.flatMap { if (it == 1) listOf(0, 1) else listOf(1, 0) }
+        fun packet(h: Int, fixed20: Int, d4: IntArray) = chips(List(16) { 0 } + List(4) { 1 } + half(h, fixed20, d4))
+        fun burst(d4b: IntArray) = List(60) { 0 } + packet(0, 0x1A234, intArrayOf(0, 1, 2, 0, 1)) + List(33) { 0 } + packet(1, 0x56789, d4b) + List(60) { 0 }
+        val r = Ism.decode(IsmTrain(false, pcm(burst(intArrayOf(2, 1, 0, 2, 1)), 230f))).single { it.model == "Security+ 2.0" }
+        assertEquals("23456789", r.id)
+        assertEquals("Button 26", text(r, "Button"))
+        // The rolling code: the 18 ternary digits of both halves in the reference order, bit-reversed over 28 bits.
+        val r1 = intArrayOf(0, 2, 2, 1, 0, 1, 2, 0, 1)
+        val r2 = intArrayOf(0, 2, 2, 1, 2, 1, 0, 2, 1)
+        var v = 0L
+        for (d in intArrayOf(r2[8], r1[8], r2[4], r2[5], r2[6], r2[7], r1[4], r1[5], r1[6], r1[7], r2[0], r2[1], r2[2], r2[3], r1[0], r1[1], r1[2], r1[3])) v = v * 3 + d
+        var rolling = 0L
+        repeat(28) { rolling = (rolling shl 1) or (v and 1); v = v shr 1 }
+        assertEquals("%07X".format(rolling), text(r, "Rolling code"))
+        assertTrue("3 is not a ternary digit", Ism.decode(IsmTrain(false, pcm(burst(intArrayOf(3, 1, 0, 2, 2)), 230f))).none { it.model == "Security+ 2.0" })
+    }
+
+    /** io-homecontrol: 38.4 kbit/s FSK, a 0x55 preamble, FF 33, then UART bytes and CRC-16/KERMIT. */
+    @Test fun ioHomecontrol() {
+        fun kermit(m: List<Int>): Int { var c = 0; for (x in m) { c = c xor x; repeat(8) { c = if (c and 1 != 0) (c ushr 1) xor 0x8408 else c ushr 1 } }; return c }
+        assertEquals(0x2189, kermit("123456789".map { it.code }))
+        fun train(f: List<Int>, badCrc: Boolean = false): IsmTrain {
+            val c = kermit(f)
+            val all = f + (c and 0xFF) + ((c shr 8) xor (if (badCrc) 1 else 0))
+            val b = mutableListOf(1)
+            repeat(64) { b += it and 1 }
+            b += "01111111110110011001".map { it - '0' }
+            for (x in all) { b += 0; for (i in 0 until 8) b += (x shr i) and 1; b += 1 }
+            b += listOf(0, 0)
+            return IsmTrain(true, pcm(b, 26.04f))
+        }
+        // One-way, 10 bytes after CTRL0: CTRL1, destination 00003F, source A1B2C3, command 01, two bytes of data.
+        val frame = listOf(0x2A, 0x00, 0x00, 0x00, 0x3F, 0xA1, 0xB2, 0xC3, 0x01, 0x43, 0x00)
+        val r = Ism.decode(train(frame)).single { it.model == "io-homecontrol" }
+        assertEquals("A1B2C3", r.id)
+        assertEquals("→ 00003F", text(r, "Destination"))
+        assertEquals("Command 01", text(r, "Command"))
+        assertEquals("One-way", text(r, "Mode"))
+        assertEquals("2 B", text(r, "Data"))
+        assertTrue("bad CRC", Ism.decode(train(frame, badCrc = true)).none { it.model == "io-homecontrol" })
+    }
+
+    /** Davis Vantage Pro2: GFSK 19.2 kbit/s, AA preamble, CB 89, ten bytes LSB first; an outside temperature packet of 72.1 °F. */
+    @Test fun davisVantage() {
+        val b = intArrayOf(0x82, 12, 128, (721 * 16) shr 8, (721 * 16) and 0xFF, 0, 0, 0, 0xFF, 0xFF)
+        val c = Ism.crc16(b, 6, 0x1021, 0)
+        b[6] = c shr 8; b[7] = c and 0xFF
+        fun reversed(x: Int) = (0 until 8).sumOf { ((x shr it) and 1) shl (7 - it) }
+        val bits = bitsOf("AAAAAAAACB89", 48) + b.flatMap { x -> (0 until 8).map { (reversed(x) shr (7 - it)) and 1 } } + 0
+        val r = Ism.decode(IsmTrain(true, pcm(bits, 52.083f))).single { it.model == "Davis Vantage Pro2 / Vue" }
+        assertEquals("3", r.id)
+        assertEquals((72.1 - 32) / 1.8, field(r, "Temperature"), 1e-9)
+        assertEquals(12 * 1.609344, field(r, "Wind speed"), 1e-9)
+        assertEquals(128 * 360.0 / 255, field(r, "Wind direction"), 1e-9)
+        assertEquals(true, r.battery)
+    }
 }

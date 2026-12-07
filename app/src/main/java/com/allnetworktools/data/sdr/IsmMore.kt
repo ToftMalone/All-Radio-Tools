@@ -769,6 +769,194 @@ internal object IsmMore {
 
     // ---------------------------------------------------------------- the table
 
+
+    // ---------------------------------------------------------------- OnAir SDR 4.9: remotes and the Davis station
+    // Ported from OnAir (core/src/ism/ism_dec_keeloq.cpp, ism_dec_secplus.cpp, ism_dec_iohome.cpp, ism_dec_davis.cpp,
+    // GPL-3.0-or-later), whose layouts come from rtl_433's hcs200.c and secplus_v2.c, argilo/secplus, the iown-homecontrol and
+    // home_io_control notes and the DavisRFM69 wiki. Rolling and hopping codes are shown as received: nothing is decrypted.
+
+    // KeeLoq code-hopping remotes (Microchip HCS200 / HCS300, gates and garages, 433.92 / 315 MHz): 12 short warm-up pulses and
+    // a 4.4 ms gap, then 66 bits LSB first: the 32-bit encrypted hopping code, the 28-bit serial number, the buttons (sent S3 S0
+    // S1 S2), battery low and repeat. No check value: a frame is taken by its warm-up and its length.
+    private fun keeloq(bits: IsmBits, out: Out) {
+        for (row in 1 until bits.rows()) {
+            if (bits.n[row] != 66 || bits.n[row - 1] != 12) continue
+            if ((0 until 12).any { bits.bit(row - 1, it) == 0 }) continue
+            fun b(k: Int) = bits.bit(row, k)
+            var hop = 0L
+            var serial = 0
+            for (k in 0 until 32) hop = hop or (b(k).toLong() shl k)
+            for (j in 0 until 28) serial = serial or (b(32 + j) shl j)
+            val button = (b(60) shl 3) or (b(63) shl 2) or (b(62) shl 1) or b(61)
+            val r = Builder("KeeLoq HCS200", "Remote", "%07X".format(serial), "PROTOCOL")
+            r.battery = b(64) == 0
+            r.text("Button", "Button $button")
+            r.text("Hopping code", "%08X".format(hop))
+            out += r.build()
+            return
+        }
+    }
+
+    // Security+ 2.0 garage door remotes (Chamberlain, LiftMaster, Craftsman; 310 / 315 / 390 MHz): chips of 230 µs, each bit
+    // Manchester coded (0 = 10, 1 = 01). Two packets, each a preamble of 16 zeros and 4 ones, a header [0, half] and 40 bits:
+    // packet type, an order and an invert indicator, then 30 payload bits in three interleaved parts. Parts 0 and 1 of both
+    // halves make the 40-bit fixed code (remote ID and button); the rolling code is 18 ternary digits, bit-reversed.
+    private val secplusOrder = arrayOf(
+        intArrayOf(0, 2, 1), intArrayOf(2, 0, 1), intArrayOf(0, 1, 2), null, intArrayOf(1, 2, 0), intArrayOf(1, 0, 2), intArrayOf(2, 1, 0), null,
+        intArrayOf(1, 2, 0), intArrayOf(2, 1, 0), intArrayOf(0, 1, 2), null, null, null, null, null,
+    )
+    private val secplusInvert = arrayOf(
+        intArrayOf(1, 1, 0), intArrayOf(0, 1, 0), intArrayOf(0, 0, 1), null, intArrayOf(1, 1, 1), intArrayOf(1, 0, 1), intArrayOf(0, 1, 1), null,
+        intArrayOf(1, 0, 0), intArrayOf(0, 0, 0), intArrayOf(1, 0, 1), null, null, null, null, null,
+    )
+
+    /** One half's 40 data bits: its 20 fixed bits, the 9 rolling digits into [digits]; null when it is not a standard half. */
+    private fun secplusHalf(c: IntArray, digits: IntArray): Int? {
+        if (c[0] != 0 || c[1] != 0) return null // only packet type 00, 30 payload bits
+        val ord = secplusOrder[(c[2] shl 3) or (c[3] shl 2) or (c[4] shl 1) or c[5]] ?: return null
+        val inv = secplusInvert[(c[6] shl 3) or (c[7] shl 2) or (c[8] shl 1) or c[9]] ?: return null
+        val parts = Array(3) { IntArray(10) }
+        for (k in 0 until 3) for (j in 0 until 10) {
+            val v = c[10 + 3 * j + k]
+            parts[ord[k]][j] = if (inv[k] == 1) v xor 1 else v
+        }
+        for (i in 0 until 4) digits[i] = (c[2 + 2 * i] shl 1) or c[3 + 2 * i]
+        for (j in 0 until 5) digits[4 + j] = (parts[2][2 * j] shl 1) or parts[2][2 * j + 1]
+        if (digits.any { it == 3 }) return null // 3 is not a ternary digit
+        var f = 0
+        for (j in 0 until 10) f = (f shl 1) or parts[0][j]
+        for (j in 0 until 10) f = (f shl 1) or parts[1][j]
+        return f
+    }
+
+    private fun secplusV2(bits: IsmBits, out: Out) {
+        // The preamble as chips: 16 zero bits and 4 one bits, Manchester coded.
+        val pre = IntArray(5)
+        var k = 0
+        fun chip(c: Int) { if (c == 1) pre[k shr 3] = pre[k shr 3] or (0x80 ushr (k and 7)); k++ }
+        for (i in 0 until 20) { val one = i >= 16; chip(if (one) 0 else 1); chip(if (one) 1 else 0) }
+        // The two packets are often in different rows (the gap between them starts one): the halves are gathered over all rows.
+        val fixed = IntArray(2)
+        val digits = Array(2) { IntArray(9) }
+        val got = BooleanArray(2)
+        for (row in 0 until bits.rows()) {
+            var from = 0
+            while (from < bits.n[row]) {
+                val s = bits.search(row, from, pre, 40)
+                if (s >= bits.n[row]) break
+                from = s + 1
+                if (bits.n[row] < s + 40 + 84) break
+                val d = IntArray(42)
+                var ok = true
+                for (i in 0 until 42) {
+                    val a = bits.bit(row, s + 40 + 2 * i)
+                    if (a == bits.bit(row, s + 41 + 2 * i)) { ok = false; break }
+                    d[i] = if (a == 1) 0 else 1
+                }
+                if (!ok || d[0] != 0) continue
+                val h = d[1]
+                if (got[h]) continue
+                fixed[h] = secplusHalf(d.copyOfRange(2, 42), digits[h]) ?: continue
+                got[h] = true
+            }
+        }
+        if (!got[0] || !got[1]) return
+        val r1 = digits[0]
+        val r2 = digits[1]
+        val rd = intArrayOf(r2[8], r1[8], r2[4], r2[5], r2[6], r2[7], r1[4], r1[5], r1[6], r1[7], r2[0], r2[1], r2[2], r2[3], r1[0], r1[1], r1[2], r1[3])
+        var v = 0L
+        for (x in rd) v = v * 3 + x
+        if (v >= (1L shl 28)) return
+        var rolling = 0L
+        repeat(28) { rolling = (rolling shl 1) or (v and 1); v = v shr 1 }
+        val code = (fixed[0].toLong() shl 20) or fixed[1].toLong()
+        val r = Builder("Security+ 2.0", "Remote", "%08X".format(code and 0xFFFFFFFFL), "PROTOCOL")
+        r.text("Button", "Button ${(code shr 32) and 0xFF}")
+        r.text("Rolling code", "%07X".format(rolling))
+        out += r.build()
+    }
+
+    // io-homecontrol (Velux windows, Somfy io blinds and their remotes, 868 MHz, FSK 38.4 kbit/s): after the 0x55 preamble, FF 33,
+    // then each byte as a UART frame (start 0, eight bits LSB first, stop 1): CTRL0 (one-way flag, size), CTRL1, the destination
+    // and source node IDs, the command and its data, then CRC-16/KERMIT. Only the clear header is read; the data is authenticated
+    // and never checked or decrypted here.
+    private fun crcKermit(m: IntArray, n: Int): Int {
+        var c = 0
+        for (i in 0 until n) {
+            c = c xor m[i]
+            repeat(8) { c = if (c and 1 != 0) (c ushr 1) xor 0x8408 else c ushr 1 }
+        }
+        return c
+    }
+
+    private val iohomeMarker = intArrayOf(0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1) // the UART frames of FF and 33
+
+    private fun iohome(bits: IsmBits, out: Out) {
+        for (row in 0 until bits.rows()) {
+            val n = bits.n[row]
+            fun uart(pos: Int): Int? {
+                if (pos + 10 > n || bits.bit(row, pos) != 0 || bits.bit(row, pos + 9) != 1) return null
+                var v = 0
+                for (i in 0 until 8) v = v or (bits.bit(row, pos + 1 + i) shl i)
+                return v
+            }
+            var s = 0
+            while (s + 20 + 10 * 11 <= n) {
+                val at = s++
+                if (iohomeMarker.indices.any { bits.bit(row, at + it) != iohomeMarker[it] }) continue
+                val p0 = at + 20
+                val c0 = uart(p0) ?: continue
+                val total = (c0 and 0x1F) + 3 // CTRL0, the bytes it counts, the CRC
+                if (total < 11 || total > 32) continue
+                val f = IntArray(total)
+                f[0] = c0
+                var ok = true
+                for (k in 1 until total) { val v = uart(p0 + 10 * k); if (v == null) { ok = false; break }; f[k] = v }
+                if (!ok || crcKermit(f, total - 2) != (f[total - 2] or (f[total - 1] shl 8))) continue
+                fun hex3(i: Int) = "%02X%02X%02X".format(f[i], f[i + 1], f[i + 2])
+                val r = Builder("io-homecontrol", "Remote", hex3(5), "CRC")
+                r.text("Destination", "→ ${hex3(2)}")
+                r.text("Command", "Command %02X".format(f[8]))
+                r.text("Mode", if (c0 and 0x20 != 0) "One-way" else "Two-way")
+                if (total > 11) r.text("Data", "${total - 11} B")
+                out += r.build()
+                s = p0 + 10 * total
+            }
+        }
+    }
+
+    // Davis Vantage Pro2 / Vantage Vue sensor suite (868 MHz in Europe, 915 in the US; GFSK 19.2 kbit/s): 0xAA preamble, sync
+    // CB 89, then 10 bytes each sent LSB first; CRC-16/CCITT (0x1021, init 0) over bytes 0-5 in bytes 6-7. Byte 0 holds the
+    // packet type, battery low and the transmitter (1-8); bytes 1-2 the wind; bytes 3-5 the value of the type. The station
+    // hops over 5 channels in Europe: the 868.3 MHz band hears the three in the middle.
+    private fun davis(bits: IsmBits, out: Out) {
+        val pre = pat(0xAA, 0xCB, 0x89)
+        for (row in 0 until bits.rows()) {
+            val s = bits.search(row, 0, pre, 24)
+            if (s >= bits.n[row] || bits.n[row] - s < 24 + 64) continue
+            val raw = bits.extract(row, s + 24, 64)
+            val b = IntArray(8) { davisReflect(raw[it]) }
+            if (Ism.crc16(b, 6, 0x1021, 0) != ((b[6] shl 8) or b[7])) continue
+            val r = Builder("Davis Vantage Pro2 / Vue", "Weather", "${(b[0] and 7) + 1}", "CRC")
+            r.battery = b[0] and 0x08 == 0
+            r.add("Wind speed", b[1] * 1.609344, "km/h", 1)
+            r.add("Wind direction", b[2] * 360.0 / 255.0, "deg", 0)
+            val v16 = (b[3] shl 8) or b[4]
+            when (b[0] shr 4) {
+                0x8 -> r.add("Temperature", ((Ism.s16(v16) shr 4) / 10.0 - 32.0) / 1.8, "C", 1) // tenths of °F, signed 12 bits
+                0xA -> r.add("Humidity", (((b[4] shr 4) shl 8) or b[3]) / 10.0, "%", 0)
+                0x9 -> r.add("Wind gust", b[3] * 1.609344, "km/h", 1)
+                0xE -> r.add("Rain counter", b[3].toDouble(), "", 0) // bucket tips of 0.2 mm, rolling over at 128
+                0x6 -> r.add("Solar radiation", (v16 shr 6) * 1.757936, "W/m2", 0)
+                0x4 -> r.add("UV index", (v16 shr 6) / 50.0, "UV", 1)
+            }
+            out += r.build()
+            return
+        }
+    }
+
+    private fun davisReflect(x: Int): Int { var r = 0; for (i in 0 until 8) r = r or (((x shr i) and 1) shl (7 - i)); return r }
+
     val protos: List<Ism.Proto> = listOf(
         p("Chacon DIO / KlikAanKlikUit / Home Easy / Nexa / Proove", Mod.OokPpm, Timing(280f, 1300f, 3200f, sync = 2650f, tol = 250f), ::kaku),
         p("Somfy RTS (433.42 MHz)", Mod.OokPcm, Timing(604f, 604f, 10000f, 3000f, tol = 120f), ::somfyRts),
@@ -806,5 +994,9 @@ internal object IsmMore {
         p("Itron ERT IDM", Mod.OokMcZero, Timing(30f, 0f, 20000f), ::ertIdm),
         p("Acurite 01185M grill", Mod.OokPwm, Timing(840f, 2070f, 6000f, 3000f, 6600f), ::acurite01185m),
         p("LaCrosse BreezePro", Mod.FskPcm, Timing(107f, 107f, 5900f), ::breezePro),
+        p("KeeLoq remotes: gates, garages (HCS200 / HCS300)", Mod.OokPwm, Timing(370f, 772f, 9000f, 1500f, tol = 152f), ::keeloq),
+        p("Security+ 2.0 garage remotes (Chamberlain, LiftMaster)", Mod.OokPcm, Timing(230f, 230f, 10000f, 7400f, tol = 40f), ::secplusV2),
+        p("io-homecontrol: Velux, Somfy io (868.95 MHz)", Mod.FskPcm, Timing(26.04f, 26.04f, 1000f), ::iohome),
+        p("Davis Vantage Pro2 / Vue (868.3 MHz)", Mod.FskPcm, Timing(52.08f, 52.08f, 1000f), ::davis),
     )
 }
