@@ -449,6 +449,20 @@ class ScreenshotTest {
         ), sweeps = 9, running = true, progress = 0.4f)
     }
     @Test fun txHuntIdle() = shot("X7b_tx_hunt_idle", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.TxHunt)))
+    @Test fun uplink() = shot("X8_uplink", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Uplink))) { vm ->
+        val bands = com.allnetworktools.data.sdr.Uplink.bands.associateBy { it.name }
+        fun st(name: String, rate: Double, duty: Double, over: Float?, hz: Long?, history: List<Float>) =
+            com.allnetworktools.data.sdr.UplinkBandStat(bands.getValue(name), rate, duty, over, hz, history, history.size)
+        val quiet = List(14) { 0f }
+        vm.tools.uplink.setForTest(listOf(
+            st("LTE 700 (B28)", 0.0, 0.0, null, null, quiet),
+            st("LTE 800 (B20)", 38.0, 4.0, 19f, 847_200_000L, List(14) { if (it % 3 == 0) 4f else 0f }),
+            st("GSM / LTE 900", 217.0, 12.0, 34f, 897_400_000L, List(14) { if (it < 6) 0f else 12f }),
+            st("GSM / LTE 1800", 6.0, 1.0, 9f, 1_747_600_000L, List(14) { if (it == 4 || it == 11) 1f else 0f }),
+            st("3G / LTE 2100 (B1)", 0.0, 0.0, null, null, quiet),
+            st("LTE 2600 (B7)", 0.0, 0.0, null, null, quiet),
+        ), "GSM / LTE 900", 897_400_000L)
+    }
     @Test fun hfFt8() = shot("X6_hf_ft8", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Hf))) { vm ->
         val slot = System.currentTimeMillis() / 15_000 * 15_000 - 15_000
         fun l(t: String, snr: Int, f: Float, dt: Float, back: Int = 0) =

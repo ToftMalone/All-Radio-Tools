@@ -226,6 +226,21 @@ class NewToolsUiTest {
         assertEquals(Page.ToolPage(Tool.Listen), vm.nav.value.page)
     }
 
+    /** The emission detector sweeps the bands of the country (no Americas bands in France); a band chip takes one out. */
+    @Test fun uplinkBandsChosen() {
+        val vm = open(NavState(Network.Sdr, Page.ToolPage(Tool.Uplink)))
+        val c = vm.tools.uplink
+        assertEquals(6, c.chosen.size)
+        compose.onNodeWithText("/ 6 bandes actives").assertIsDisplayed()
+        compose.onNodeWithText("GSM / LTE 900").assertIsDisplayed()
+        tap("Réglages")
+        tap("LTE 700 (B28)")
+        assertEquals(5, c.chosen.size)
+        tap("Réception")
+        compose.onNodeWithText("/ 5 bandes actives").assertIsDisplayed()
+        assertEquals(0, compose.onAllNodesWithText("LTE 700 (B28)").fetchSemanticsNodes().size)
+    }
+
     /** Issue #29: the marker's arrows step coarse (1 % of the view), and a long press switches to a tenth of it. */
     @Test fun markerCoarseAndFineSteps() {
         val vm = open(NavState(Network.Sdr, Page.ToolPage(Tool.Spectrum))) {

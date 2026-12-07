@@ -4043,4 +4043,21 @@
     <string name="adsb_radar_replies">"레이더 응답"</string>
     <string name="adsb_comm_b_info">"여객기는 승무원이 설정한 값(선택 고도, QNH, 방위, 자동조종 모드)도 보내고, 레이더가 요청하면 경사각, 진대기속도와 지시대기속도, 마하수, 자기 방위, 때로는 바람과 외기 온도까지 응답합니다. 항공기를 탭하면 볼 수 있습니다."</string>
     <string name="adsb_selected_heading">"방위 %1$d°"</string>
+    <string name="uplink_title">"GSM / 4G 전파"</string>
+    <string name="uplink_subtitle">"근처에서 전파를 내는 휴대전화, SIM 추적기, GSM 도청기"</string>
+    <string name="uplink_bands_busy">"대역 활동 중"</string>
+    <string name="uplink_scanning">"스캔 중 %1$s · %2$s MHz"</string>
+    <string name="uplink_sweeping">"대역 스캔 중"</string>
+    <string name="uplink_airplane">"이 휴대전화도 전파를 냅니다. 측정하는 동안 비행기 모드로 두세요. 그렇지 않으면 도구가 이 휴대전화를 먼저 듣습니다. USB 라디오는 계속 작동합니다."</string>
+    <string name="uplink_airplane_button">"비행기 모드"</string>
+    <string name="uplink_bands">"스캔할 대역"</string>
+    <string name="uplink_out_of_reach">"— 표시가 있는 대역은 이 라디오의 범위 밖입니다. HackRF 또는 PlutoSDR가 필요합니다."</string>
+    <string name="uplink_activity">"%1$s 버스트/초 · 시간의 %2$s %% · +%3$s dB"</string>
+    <string name="uplink_strong">"강함, 아주 가까움"</string>
+    <string name="uplink_medium">"보통"</string>
+    <string name="uplink_weak">"약함, 더 멂"</string>
+    <string name="uplink_quiet">"조용함"</string>
+    <string name="uplink_waiting">"첫 스캔 중…"</string>
+    <string name="uplink_not_yet">"아직 스캔 안 함"</string>
+    <string name="uplink_how">"휴대전화, SIM 카드가 든 추적기, GSM 도청기는 네트워크의 상향 대역으로 통신합니다. 도구는 이 대역을 몇 MHz씩 스캔하며 잡음 바닥을 넘는 버스트를 셉니다(GSM 통화 중인 휴대전화는 초당 217개를 보냅니다). 버스트가 강할수록 송신기가 가깝습니다. 돌아다니며 찾아보세요. 아무것도 복호하지 않습니다. 무언가가 송신한다는 것만 보여 줄 뿐, 누구인지는 모릅니다. 대기 중인 추적기는 몇 분 또는 몇 시간에 한 번만 송신하며, 붐비는 LTE 대역은 가까운 기기를 가릴 수 있습니다. 3.5GHz의 5G는 기지국과 주파수를 공유하므로 감시하지 않습니다."</string>
 </resources>

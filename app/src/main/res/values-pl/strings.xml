@@ -4555,4 +4555,21 @@
     <string name="adsb_radar_replies">"Odpowiedzi radarom"</string>
     <string name="adsb_comm_b_info">"Samoloty pasażerskie wysyłają też to, co ustawiła załoga (wybraną wysokość, QNH, kurs, tryby autopilota), a na żądanie radaru swój przechył, prędkość rzeczywistą i przyrządową, liczbę Macha, kurs magnetyczny, czasem wiatr i temperaturę na zewnątrz: dotknij samolotu, aby je zobaczyć."</string>
     <string name="adsb_selected_heading">"Kurs %1$d°"</string>
+    <string name="uplink_title">"Emisje GSM / 4G"</string>
+    <string name="uplink_subtitle">"Telefony, lokalizatory z kartą SIM i pluskwy GSM nadające w pobliżu"</string>
+    <string name="uplink_bands_busy">"pasm aktywnych"</string>
+    <string name="uplink_scanning">"Przegląd %1$s · %2$s MHz"</string>
+    <string name="uplink_sweeping">"Przegląd pasm"</string>
+    <string name="uplink_airplane">"Ten telefon też nadaje: włącz na czas pomiaru tryb samolotowy, inaczej narzędzie usłyszy najpierw jego. Radio USB nadal działa."</string>
+    <string name="uplink_airplane_button">"Tryb samolotowy"</string>
+    <string name="uplink_bands">"Przeglądane pasma"</string>
+    <string name="uplink_out_of_reach">"Pasma oznaczone — są poza zasięgiem tego radia: potrzebny jest HackRF lub PlutoSDR."</string>
+    <string name="uplink_activity">"%1$s paczek/s · %2$s %% czasu · +%3$s dB"</string>
+    <string name="uplink_strong">"silny, bardzo blisko"</string>
+    <string name="uplink_medium">"średni"</string>
+    <string name="uplink_weak">"słaby, dalej"</string>
+    <string name="uplink_quiet">"Cisza"</string>
+    <string name="uplink_waiting">"Pierwsze przejście…"</string>
+    <string name="uplink_not_yet">"Jeszcze nie przeglądane"</string>
+    <string name="uplink_how">"Telefony, lokalizatory z kartą SIM i pluskwy GSM rozmawiają z siecią w jej pasmach uplink. Narzędzie przegląda je po kilka MHz naraz i liczy paczki, które wybijają się ponad szum tła (telefon w rozmowie GSM wysyła ich 217 na sekundę). Im silniejsze paczki, tym bliżej nadajnik: przemieszczaj się, aby go znaleźć. Nic nie jest dekodowane: widać, że coś nadaje, ale nie kto. Lokalizator w trybie czuwania odzywa się tylko co kilka minut lub godzin, a zatłoczone pasmo LTE może ukryć pobliskie urządzenie. 5G na 3,5 GHz dzieli częstotliwości ze stacjami bazowymi, więc nie jest obserwowane."</string>
 </resources>

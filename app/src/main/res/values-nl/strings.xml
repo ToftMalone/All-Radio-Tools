@@ -4213,4 +4213,21 @@
     <string name="adsb_radar_replies">"Antwoorden aan de radars"</string>
     <string name="adsb_comm_b_info">"Verkeersvliegtuigen sturen ook wat de bemanning instelde (gekozen hoogte, QNH, koers, standen van de automatische piloot) en, als een radar erom vraagt, hun helling, ware en aangewezen luchtsnelheid, Mach-getal, magnetische koers en soms de wind en de buitentemperatuur: tik op een vliegtuig om ze te zien."</string>
     <string name="adsb_selected_heading">"Koers %1$d°"</string>
+    <string name="uplink_title">"GSM-/4G-uitzendingen"</string>
+    <string name="uplink_subtitle">"Telefoons, simtrackers en GSM-afluisterapparatuur die dichtbij uitzenden"</string>
+    <string name="uplink_bands_busy">"banden actief"</string>
+    <string name="uplink_scanning">"Scan %1$s · %2$s MHz"</string>
+    <string name="uplink_sweeping">"De banden worden gescand"</string>
+    <string name="uplink_airplane">"Deze telefoon zendt ook uit: zet hem tijdens de meting in vliegtuigmodus, anders hoort de tool hem als eerste. De USB-radio blijft werken."</string>
+    <string name="uplink_airplane_button">"Vliegtuigmodus"</string>
+    <string name="uplink_bands">"Gescande banden"</string>
+    <string name="uplink_out_of_reach">"De banden met — liggen buiten bereik van deze radio: daarvoor is een HackRF of een PlutoSDR nodig."</string>
+    <string name="uplink_activity">"%1$s bursts/s · %2$s %% van de tijd · +%3$s dB"</string>
+    <string name="uplink_strong">"sterk, heel dichtbij"</string>
+    <string name="uplink_medium">"gemiddeld"</string>
+    <string name="uplink_weak">"zwak, verder weg"</string>
+    <string name="uplink_quiet">"Rustig"</string>
+    <string name="uplink_waiting">"Eerste ronde…"</string>
+    <string name="uplink_not_yet">"Nog niet gescand"</string>
+    <string name="uplink_how">"Telefoons, trackers met een simkaart en GSM-afluisterapparatuur praten met het netwerk op de uplinkbanden. De tool scant ze telkens een paar MHz en telt de bursts die boven de ruisvloer uitkomen (een telefoon in een GSM-gesprek zendt er 217 per seconde). Hoe luider de bursts, hoe dichter de zender: loop rond om hem te vinden. Er wordt niets gedecodeerd: het toont dat iets uitzendt, niet wie. Een tracker in stand-by meldt zich maar om de paar minuten of uren, en een drukke LTE-band kan een apparaat dichtbij verbergen. 5G op 3,5 GHz deelt zijn frequenties met de masten en wordt dus niet gevolgd."</string>
 </resources>

@@ -4043,4 +4043,21 @@
     <string name="adsb_radar_replies">"对雷达的应答"</string>
     <string name="adsb_comm_b_info">"客机还会发送机组设定的内容（选定高度、QNH、航向、自动驾驶模式），在雷达询问时还会应答坡度、真空速和指示空速、马赫数、磁航向，有时还有风和外界温度：点按飞机即可查看。"</string>
     <string name="adsb_selected_heading">"航向 %1$d°"</string>
+    <string name="uplink_title">"GSM / 4G 发射"</string>
+    <string name="uplink_subtitle">"附近正在发射的手机、带 SIM 卡的追踪器和 GSM 窃听器"</string>
+    <string name="uplink_bands_busy">"个频段活跃"</string>
+    <string name="uplink_scanning">"扫描 %1$s · %2$s MHz"</string>
+    <string name="uplink_sweeping">"正在扫描频段"</string>
+    <string name="uplink_airplane">"这部手机也在发射：测量时请打开飞行模式，否则工具首先听到的就是它。USB 无线电仍会正常工作。"</string>
+    <string name="uplink_airplane_button">"飞行模式"</string>
+    <string name="uplink_bands">"扫描的频段"</string>
+    <string name="uplink_out_of_reach">"标有 — 的频段超出此无线电的范围：需要 HackRF 或 PlutoSDR。"</string>
+    <string name="uplink_activity">"%1$s 突发/秒 · %2$s %% 的时间 · +%3$s dB"</string>
+    <string name="uplink_strong">"强，非常近"</string>
+    <string name="uplink_medium">"中等"</string>
+    <string name="uplink_weak">"弱，较远"</string>
+    <string name="uplink_quiet">"安静"</string>
+    <string name="uplink_waiting">"第一轮扫描…"</string>
+    <string name="uplink_not_yet">"尚未扫描"</string>
+    <string name="uplink_how">"手机、带 SIM 卡的追踪器和 GSM 窃听器在网络的上行频段上通信。工具每次扫描几 MHz，并统计高出噪声底的突发（GSM 通话中的手机每秒发送 217 个）。突发越强，发射机越近：走动起来去找它。不解码任何内容：只显示有东西在发射，而不是谁在发射。待机中的追踪器只会每隔几分钟或几小时发射一次，繁忙的 LTE 频段可能会掩盖附近的设备。3.5 GHz 的 5G 与基站共用频率，因此不在监测之列。"</string>
 </resources>

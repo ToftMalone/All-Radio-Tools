@@ -4384,4 +4384,21 @@
     <string name="adsb_radar_replies">"Réponses aux radars"</string>
     <string name="adsb_comm_b_info">"Les avions de ligne envoient aussi ce que l\'équipage a réglé (altitude sélectionnée, QNH, cap, modes du pilote automatique) et, quand un radar le demande, leur inclinaison, leurs vitesses vraie et indiquée, le Mach, le cap magnétique, parfois le vent et la température extérieure : touchez un avion pour les voir."</string>
     <string name="adsb_selected_heading">"Cap %1$d°"</string>
+    <string name="uplink_title">"Émissions GSM / 4G"</string>
+    <string name="uplink_subtitle">"Téléphones, traceurs à carte SIM et micros GSM qui émettent tout près"</string>
+    <string name="uplink_bands_busy">"bandes actives"</string>
+    <string name="uplink_scanning">"Balayage %1$s · %2$s MHz"</string>
+    <string name="uplink_sweeping">"Balayage des bandes"</string>
+    <string name="uplink_airplane">"Ce téléphone émet aussi : mettez-le en mode avion pendant la mesure, sinon c\'est lui que l\'outil entend d\'abord. La radio USB continue de marcher."</string>
+    <string name="uplink_airplane_button">"Mode avion"</string>
+    <string name="uplink_bands">"Bandes balayées"</string>
+    <string name="uplink_out_of_reach">"Les bandes marquées — sont hors de portée de cette radio : il faut un HackRF ou un PlutoSDR."</string>
+    <string name="uplink_activity">"%1$s salves/s · %2$s %% du temps · +%3$s dB"</string>
+    <string name="uplink_strong">"fort, tout près"</string>
+    <string name="uplink_medium">"moyen"</string>
+    <string name="uplink_weak">"faible, plus loin"</string>
+    <string name="uplink_quiet">"Calme"</string>
+    <string name="uplink_waiting">"Premier passage…"</string>
+    <string name="uplink_not_yet">"Pas encore balayée"</string>
+    <string name="uplink_how">"Les téléphones, les traceurs à carte SIM et les micros GSM parlent au réseau sur ses bandes montantes. L\'outil les balaie quelques MHz à la fois et compte les salves qui dépassent le bruit de fond (un téléphone en appel GSM en envoie 217 par seconde). Plus les salves sont fortes, plus l\'émetteur est proche : déplacez-vous pour le trouver. Rien n\'est décodé : l\'outil montre que quelque chose émet, pas qui. Un traceur en veille ne parle que toutes les quelques minutes ou heures, et une bande LTE chargée peut cacher un appareil proche. La 5G à 3,5 GHz partage ses fréquences avec les antennes : elle n\'est pas surveillée."</string>
 </resources>

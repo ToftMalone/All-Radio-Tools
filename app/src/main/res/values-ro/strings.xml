@@ -4384,4 +4384,21 @@
     <string name="adsb_radar_replies">"Răspunsuri către radare"</string>
     <string name="adsb_comm_b_info">"Avioanele de linie trimit și ce a setat echipajul (altitudinea selectată, QNH, capul, modurile pilotului automat) și, când un radar cere, înclinarea, vitezele adevărată și indicată, numărul Mach, capul magnetic, uneori vântul și temperatura de afară: atingeți un avion pentru a le vedea."</string>
     <string name="adsb_selected_heading">"Cap %1$d°"</string>
+    <string name="uplink_title">"Emisii GSM / 4G"</string>
+    <string name="uplink_subtitle">"Telefoane, localizatoare cu SIM și microfoane GSM care emit în apropiere"</string>
+    <string name="uplink_bands_busy">"benzi active"</string>
+    <string name="uplink_scanning">"Baleiaj %1$s · %2$s MHz"</string>
+    <string name="uplink_sweeping">"Se baleiază benzile"</string>
+    <string name="uplink_airplane">"Și acest telefon emite: puneți-l în modul avion în timpul măsurătorii, altfel instrumentul îl aude întâi pe el. Radioul USB funcționează în continuare."</string>
+    <string name="uplink_airplane_button">"Modul avion"</string>
+    <string name="uplink_bands">"Benzi baleiate"</string>
+    <string name="uplink_out_of_reach">"Benzile marcate cu — sunt în afara razei acestui radio: necesită un HackRF sau un PlutoSDR."</string>
+    <string name="uplink_activity">"%1$s rafale/s · %2$s %% din timp · +%3$s dB"</string>
+    <string name="uplink_strong">"puternic, foarte aproape"</string>
+    <string name="uplink_medium">"mediu"</string>
+    <string name="uplink_weak">"slab, mai departe"</string>
+    <string name="uplink_quiet">"Liniște"</string>
+    <string name="uplink_waiting">"Prima trecere…"</string>
+    <string name="uplink_not_yet">"Încă nebaleiată"</string>
+    <string name="uplink_how">"Telefoanele, localizatoarele cu cartelă SIM și microfoanele GSM vorbesc cu rețeaua pe benzile ei de urcare. Instrumentul le baleiază câțiva MHz o dată și numără rafalele care depășesc zgomotul de fond (un telefon într-un apel GSM trimite 217 pe secundă). Cu cât rafalele sunt mai puternice, cu atât emițătorul e mai aproape: deplasați-vă ca să-l găsiți. Nimic nu este decodat: arată că ceva emite, nu cine. Un localizator în așteptare vorbește doar la câteva minute sau ore, iar o bandă LTE aglomerată poate ascunde un aparat apropiat. 5G pe 3,5 GHz își împarte frecvențele cu antenele, deci nu este urmărit."</string>
 </resources>

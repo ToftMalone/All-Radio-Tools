@@ -4384,4 +4384,21 @@
     <string name="adsb_radar_replies">"Respuestas a los radares"</string>
     <string name="adsb_comm_b_info">"Los aviones de línea también envían lo que ajustó la tripulación (altitud seleccionada, QNH, rumbo, modos del piloto automático) y, cuando un radar lo pide, su alabeo, sus velocidades verdadera e indicada, el Mach, el rumbo magnético y a veces el viento y la temperatura exterior: toque un avión para verlos."</string>
     <string name="adsb_selected_heading">"Rumbo %1$d°"</string>
+    <string name="uplink_title">"Emisiones GSM / 4G"</string>
+    <string name="uplink_subtitle">"Teléfonos, localizadores con SIM y micrófonos GSM que emiten cerca"</string>
+    <string name="uplink_bands_busy">"bandas activas"</string>
+    <string name="uplink_scanning">"Barrido %1$s · %2$s MHz"</string>
+    <string name="uplink_sweeping">"Barriendo las bandas"</string>
+    <string name="uplink_airplane">"Este teléfono también emite: póngalo en modo avión durante la medida, o será lo primero que oiga la herramienta. La radio USB sigue funcionando."</string>
+    <string name="uplink_airplane_button">"Modo avión"</string>
+    <string name="uplink_bands">"Bandas barridas"</string>
+    <string name="uplink_out_of_reach">"Las bandas marcadas con — están fuera del alcance de esta radio: necesitan un HackRF o un PlutoSDR."</string>
+    <string name="uplink_activity">"%1$s ráfagas/s · %2$s %% del tiempo · +%3$s dB"</string>
+    <string name="uplink_strong">"fuerte, muy cerca"</string>
+    <string name="uplink_medium">"medio"</string>
+    <string name="uplink_weak">"débil, más lejos"</string>
+    <string name="uplink_quiet">"Tranquila"</string>
+    <string name="uplink_waiting">"Primera pasada…"</string>
+    <string name="uplink_not_yet">"Aún no barrida"</string>
+    <string name="uplink_how">"Los teléfonos, los localizadores con tarjeta SIM y los micrófonos GSM hablan con la red en sus bandas de subida. La herramienta las barre unos MHz cada vez y cuenta las ráfagas que superan el ruido de fondo (un teléfono en una llamada GSM envía 217 por segundo). Cuanto más fuertes son las ráfagas, más cerca está el emisor: muévase para encontrarlo. No se decodifica nada: muestra que algo emite, no quién. Un localizador en reposo solo habla cada pocos minutos u horas, y una banda LTE cargada puede ocultar un aparato cercano. El 5G en 3,5 GHz comparte sus frecuencias con las antenas, así que no se vigila."</string>
 </resources>

@@ -341,6 +341,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
             Tool.Pmr -> com.allnetworktools.ui.pages.sdr.PmrTool(vm)
             Tool.Listen -> com.allnetworktools.ui.pages.sdr.ListenTool(vm)
             Tool.Dect -> com.allnetworktools.ui.pages.sdr.DectTool(vm)
+            Tool.Uplink -> com.allnetworktools.ui.pages.sdr.UplinkTool(vm)
             Tool.Dsc -> com.allnetworktools.ui.pages.sdr.DscTool(vm)
             Tool.Flarm -> com.allnetworktools.ui.pages.sdr.FlarmTool(vm)
             Tool.Ism -> com.allnetworktools.ui.pages.sdr.IsmTool(vm)

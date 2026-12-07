@@ -4384,4 +4384,21 @@
     <string name="adsb_radar_replies">"Risposte ai radar"</string>
     <string name="adsb_comm_b_info">"Gli aerei di linea inviano anche ciò che l\'equipaggio ha impostato (quota selezionata, QNH, prua, modi dell\'autopilota) e, quando un radar lo chiede, l\'inclinazione, le velocità vera e indicata, il Mach, la prua magnetica, a volte il vento e la temperatura esterna: tocca un aereo per vederli."</string>
     <string name="adsb_selected_heading">"Prua %1$d°"</string>
+    <string name="uplink_title">"Emissioni GSM / 4G"</string>
+    <string name="uplink_subtitle">"Telefoni, localizzatori con SIM e microspie GSM che trasmettono vicino"</string>
+    <string name="uplink_bands_busy">"bande attive"</string>
+    <string name="uplink_scanning">"Scansione %1$s · %2$s MHz"</string>
+    <string name="uplink_sweeping">"Scansione delle bande"</string>
+    <string name="uplink_airplane">"Anche questo telefono trasmette: mettilo in modalità aereo durante la misura, altrimenti lo strumento sente prima lui. La radio USB continua a funzionare."</string>
+    <string name="uplink_airplane_button">"Modalità aereo"</string>
+    <string name="uplink_bands">"Bande scansionate"</string>
+    <string name="uplink_out_of_reach">"Le bande segnate con — sono fuori dalla portata di questa radio: serve un HackRF o un PlutoSDR."</string>
+    <string name="uplink_activity">"%1$s raffiche/s · %2$s %% del tempo · +%3$s dB"</string>
+    <string name="uplink_strong">"forte, vicinissimo"</string>
+    <string name="uplink_medium">"medio"</string>
+    <string name="uplink_weak">"debole, più lontano"</string>
+    <string name="uplink_quiet">"Tranquilla"</string>
+    <string name="uplink_waiting">"Primo passaggio…"</string>
+    <string name="uplink_not_yet">"Non ancora scansionata"</string>
+    <string name="uplink_how">"Telefoni, localizzatori con scheda SIM e microspie GSM parlano con la rete sulle sue bande in salita. Lo strumento le scansiona pochi MHz alla volta e conta le raffiche che superano il rumore di fondo (un telefono in una chiamata GSM ne invia 217 al secondo). Più forti sono le raffiche, più vicino è il trasmettitore: spostati per trovarlo. Non viene decodificato nulla: mostra che qualcosa trasmette, non chi. Un localizzatore in attesa parla solo ogni qualche minuto o ora, e una banda LTE affollata può nascondere un dispositivo vicino. Il 5G a 3,5 GHz condivide le sue frequenze con le antenne, quindi non è sorvegliato."</string>
 </resources>

@@ -4235,4 +4235,21 @@
     <string name="adsb_radar_replies">"Answering the radars"</string>
     <string name="adsb_comm_b_info">"Airliners also send what the crew set (selected altitude, QNH, heading, autopilot modes) and, when a radar asks, their bank, true and indicated airspeeds, Mach, magnetic heading, sometimes the wind and the outside temperature: tap an aircraft to see them."</string>
     <string name="adsb_selected_heading">"Heading %1$d°"</string>
+    <string name="uplink_title">"GSM / 4G emissions"</string>
+    <string name="uplink_subtitle">"Phones, SIM trackers and GSM bugs transmitting nearby"</string>
+    <string name="uplink_bands_busy">"bands busy"</string>
+    <string name="uplink_scanning">"Sweeping %1$s · %2$s MHz"</string>
+    <string name="uplink_sweeping">"Sweeping the bands"</string>
+    <string name="uplink_airplane">"This phone transmits too: put it in airplane mode while measuring, or the tool hears it first. The USB radio keeps working."</string>
+    <string name="uplink_airplane_button">"Airplane mode"</string>
+    <string name="uplink_bands">"Bands swept"</string>
+    <string name="uplink_out_of_reach">"The bands marked — are out of this radio\'s reach: they need a HackRF or a PlutoSDR."</string>
+    <string name="uplink_activity">"%1$s bursts/s · %2$s %% of the time · +%3$s dB"</string>
+    <string name="uplink_strong">"strong, very close"</string>
+    <string name="uplink_medium">"medium"</string>
+    <string name="uplink_weak">"weak, further away"</string>
+    <string name="uplink_quiet">"Quiet"</string>
+    <string name="uplink_waiting">"First pass…"</string>
+    <string name="uplink_not_yet">"Not swept yet"</string>
+    <string name="uplink_how">"Phones, trackers with a SIM card and GSM bugs talk to the network on its uplink bands. The tool sweeps them a few MHz at a time and counts the bursts that rise over the quiet floor (a phone in a GSM call sends 217 a second). The louder the bursts, the closer the transmitter: walk around to find it. Nothing is decoded: it shows that something transmits, not who. A tracker on standby only speaks every few minutes or hours, and a busy LTE band can hide a nearby device. 5G on 3.5 GHz shares its frequencies with the masts, so it is not watched."</string>
 </resources>

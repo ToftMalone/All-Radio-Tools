@@ -4043,4 +4043,21 @@
     <string name="adsb_radar_replies">"Jawaban ke radar"</string>
     <string name="adsb_comm_b_info">"Pesawat penumpang juga mengirim apa yang diatur kru (ketinggian terpilih, QNH, haluan, mode autopilot) dan, saat diminta radar, kemiringan, kecepatan udara sejati dan terindikasi, bilangan Mach, haluan magnetik, kadang angin dan suhu di luar: ketuk pesawat untuk melihatnya."</string>
     <string name="adsb_selected_heading">"Haluan %1$d°"</string>
+    <string name="uplink_title">"Emisi GSM / 4G"</string>
+    <string name="uplink_subtitle">"Ponsel, pelacak ber-SIM, dan penyadap GSM yang memancar di dekat Anda"</string>
+    <string name="uplink_bands_busy">"pita aktif"</string>
+    <string name="uplink_scanning">"Memindai %1$s · %2$s MHz"</string>
+    <string name="uplink_sweeping">"Memindai pita"</string>
+    <string name="uplink_airplane">"Ponsel ini juga memancar: aktifkan mode pesawat selama pengukuran, kalau tidak ponsel inilah yang pertama didengar alat. Radio USB tetap berfungsi."</string>
+    <string name="uplink_airplane_button">"Mode pesawat"</string>
+    <string name="uplink_bands">"Pita yang dipindai"</string>
+    <string name="uplink_out_of_reach">"Pita bertanda — di luar jangkauan radio ini: perlu HackRF atau PlutoSDR."</string>
+    <string name="uplink_activity">"%1$s semburan/dtk · %2$s %% waktu · +%3$s dB"</string>
+    <string name="uplink_strong">"kuat, sangat dekat"</string>
+    <string name="uplink_medium">"sedang"</string>
+    <string name="uplink_weak">"lemah, lebih jauh"</string>
+    <string name="uplink_quiet">"Tenang"</string>
+    <string name="uplink_waiting">"Putaran pertama…"</string>
+    <string name="uplink_not_yet">"Belum dipindai"</string>
+    <string name="uplink_how">"Ponsel, pelacak dengan kartu SIM, dan penyadap GSM berbicara dengan jaringan di pita uplink-nya. Alat ini memindainya beberapa MHz sekaligus dan menghitung semburan yang naik di atas lantai derau (ponsel dalam panggilan GSM mengirim 217 per detik). Makin kuat semburannya, makin dekat pemancarnya: berjalanlah untuk menemukannya. Tidak ada yang didekode: alat ini menunjukkan bahwa sesuatu memancar, bukan siapa. Pelacak dalam keadaan siaga hanya bicara setiap beberapa menit atau jam, dan pita LTE yang ramai bisa menyembunyikan perangkat di dekatnya. 5G di 3,5 GHz berbagi frekuensi dengan menara, jadi tidak dipantau."</string>
 </resources>

@@ -4384,4 +4384,21 @@
     <string name="adsb_radar_replies">"Respostas aos radares"</string>
     <string name="adsb_comm_b_info">"Os aviões de linha também enviam o que a tripulação ajustou (altitude selecionada, QNH, proa, modos do piloto automático) e, quando um radar pede, a inclinação, as velocidades verdadeira e indicada, o Mach, a proa magnética e às vezes o vento e a temperatura exterior: toque em um avião para vê-los."</string>
     <string name="adsb_selected_heading">"Proa %1$d°"</string>
+    <string name="uplink_title">"Emissões GSM / 4G"</string>
+    <string name="uplink_subtitle">"Telefones, rastreadores com SIM e escutas GSM transmitindo por perto"</string>
+    <string name="uplink_bands_busy">"bandas ativas"</string>
+    <string name="uplink_scanning">"Varredura %1$s · %2$s MHz"</string>
+    <string name="uplink_sweeping">"Varrendo as bandas"</string>
+    <string name="uplink_airplane">"Este telefone também transmite: coloque-o no modo avião durante a medição, senão é ele que a ferramenta ouve primeiro. O rádio USB continua funcionando."</string>
+    <string name="uplink_airplane_button">"Modo avião"</string>
+    <string name="uplink_bands">"Bandas varridas"</string>
+    <string name="uplink_out_of_reach">"As bandas marcadas com — estão fora do alcance deste rádio: precisam de um HackRF ou de um PlutoSDR."</string>
+    <string name="uplink_activity">"%1$s rajadas/s · %2$s %% do tempo · +%3$s dB"</string>
+    <string name="uplink_strong">"forte, muito perto"</string>
+    <string name="uplink_medium">"médio"</string>
+    <string name="uplink_weak">"fraco, mais longe"</string>
+    <string name="uplink_quiet">"Calma"</string>
+    <string name="uplink_waiting">"Primeira passagem…"</string>
+    <string name="uplink_not_yet">"Ainda não varrida"</string>
+    <string name="uplink_how">"Telefones, rastreadores com cartão SIM e escutas GSM falam com a rede nas suas bandas de subida. A ferramenta as varre alguns MHz de cada vez e conta as rajadas que passam do ruído de fundo (um telefone numa chamada GSM envia 217 por segundo). Quanto mais fortes as rajadas, mais perto está o transmissor: ande para encontrá-lo. Nada é decodificado: mostra que algo transmite, não quem. Um rastreador em espera só fala a cada poucos minutos ou horas, e uma banda LTE movimentada pode esconder um aparelho próximo. O 5G em 3,5 GHz divide suas frequências com as antenas, por isso não é vigiado."</string>
 </resources>

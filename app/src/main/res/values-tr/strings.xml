@@ -4213,4 +4213,21 @@
     <string name="adsb_radar_replies">"Radarlara yanıtlar"</string>
     <string name="adsb_comm_b_info">"Yolcu uçakları mürettebatın ayarladıklarını da gönderir (seçili irtifa, QNH, baş, otopilot modları) ve bir radar istediğinde yatışlarını, gerçek ve gösterge hava hızlarını, Mach sayısını, manyetik başı, bazen de rüzgârı ve dış sıcaklığı: görmek için bir uçağa dokunun."</string>
     <string name="adsb_selected_heading">"Baş %1$d°"</string>
+    <string name="uplink_title">"GSM / 4G yayınları"</string>
+    <string name="uplink_subtitle">"Yakında yayın yapan telefonlar, SIM\'li takip cihazları ve GSM dinleme cihazları"</string>
+    <string name="uplink_bands_busy">"bant etkin"</string>
+    <string name="uplink_scanning">"Tarama %1$s · %2$s MHz"</string>
+    <string name="uplink_sweeping">"Bantlar taranıyor"</string>
+    <string name="uplink_airplane">"Bu telefon da yayın yapar: ölçüm sırasında uçak moduna alın, yoksa aracın ilk duyduğu o olur. USB radyo çalışmaya devam eder."</string>
+    <string name="uplink_airplane_button">"Uçak modu"</string>
+    <string name="uplink_bands">"Taranan bantlar"</string>
+    <string name="uplink_out_of_reach">"— ile işaretli bantlar bu radyonun erişimi dışında: HackRF ya da PlutoSDR gerekir."</string>
+    <string name="uplink_activity">"%1$s patlama/sn · zamanın %%%2$s kadarı · +%3$s dB"</string>
+    <string name="uplink_strong">"güçlü, çok yakın"</string>
+    <string name="uplink_medium">"orta"</string>
+    <string name="uplink_weak">"zayıf, daha uzak"</string>
+    <string name="uplink_quiet">"Sakin"</string>
+    <string name="uplink_waiting">"İlk geçiş…"</string>
+    <string name="uplink_not_yet">"Henüz taranmadı"</string>
+    <string name="uplink_how">"Telefonlar, SIM kartlı takip cihazları ve GSM dinleme cihazları şebekeyle onun yukarı bağlantı bantlarında konuşur. Araç bu bantları birkaç MHz\'lik parçalar halinde tarar ve gürültü tabanının üstüne çıkan patlamaları sayar (GSM görüşmesindeki bir telefon saniyede 217 tane gönderir). Patlamalar ne kadar güçlüyse verici o kadar yakındır: bulmak için dolaşın. Hiçbir şey çözülmez: bir şeyin yayın yaptığını gösterir, kimin yaptığını değil. Bekleme modundaki bir takip cihazı yalnızca birkaç dakikada veya saatte bir konuşur ve yoğun bir LTE bandı yakındaki bir cihazı gizleyebilir. 3,5 GHz\'teki 5G frekanslarını baz istasyonlarıyla paylaşır, bu yüzden izlenmez."</string>
 </resources>

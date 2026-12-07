@@ -4897,4 +4897,21 @@
     <string name="adsb_radar_replies">"الردود على الرادارات"</string>
     <string name="adsb_comm_b_info">"ترسل طائرات الركاب أيضًا ما ضبطه الطاقم (الارتفاع المحدد وQNH والاتجاه وأوضاع الطيار الآلي)، وعندما يطلب رادار ذلك: الميل والسرعتين الحقيقية والمبينة ورقم ماخ والاتجاه المغناطيسي، وأحيانًا الرياح ودرجة الحرارة في الخارج: المس طائرة لرؤيتها."</string>
     <string name="adsb_selected_heading">"الاتجاه %1$d°"</string>
+    <string name="uplink_title">"انبعاثات GSM / 4G"</string>
+    <string name="uplink_subtitle">"هواتف وأجهزة تتبّع بشريحة SIM وأجهزة تنصّت GSM تبث بالقرب منك"</string>
+    <string name="uplink_bands_busy">"نطاقات نشطة"</string>
+    <string name="uplink_scanning">"مسح %1$s · %2$s ميغاهرتز"</string>
+    <string name="uplink_sweeping">"مسح النطاقات"</string>
+    <string name="uplink_airplane">"هذا الهاتف يبث أيضًا: فعّل وضع الطيران أثناء القياس، وإلا فهو أول ما تسمعه الأداة. يظل راديو USB يعمل."</string>
+    <string name="uplink_airplane_button">"وضع الطيران"</string>
+    <string name="uplink_bands">"النطاقات الممسوحة"</string>
+    <string name="uplink_out_of_reach">"النطاقات المعلّمة بـ — خارج مدى هذا الراديو: تحتاج إلى HackRF أو PlutoSDR."</string>
+    <string name="uplink_activity">"%1$s دفعة/ث · %2$s %% من الوقت · +%3$s ديسيبل"</string>
+    <string name="uplink_strong">"قوي، قريب جدًا"</string>
+    <string name="uplink_medium">"متوسط"</string>
+    <string name="uplink_weak">"ضعيف، أبعد"</string>
+    <string name="uplink_quiet">"هادئ"</string>
+    <string name="uplink_waiting">"المرور الأول…"</string>
+    <string name="uplink_not_yet">"لم يُمسح بعد"</string>
+    <string name="uplink_how">"تتحدث الهواتف وأجهزة التتبع ذات بطاقة SIM وأجهزة التنصّت GSM مع الشبكة على نطاقات الإرسال الصاعد. تمسح الأداة هذه النطاقات بضعة ميغاهرتز في كل مرة وتعدّ الدفعات التي ترتفع فوق مستوى الضجيج (يرسل هاتف في مكالمة GSM ‏217 دفعة في الثانية). كلما كانت الدفعات أقوى كان المرسل أقرب: تنقّل للعثور عليه. لا يُفك ترميز أي شيء: تُظهر الأداة أن شيئًا ما يبث، لا من هو. جهاز التتبع في وضع الانتظار لا يبث إلا كل بضع دقائق أو ساعات، وقد يخفي نطاق LTE مزدحم جهازًا قريبًا. الجيل الخامس على 3.5 غيغاهرتز يتقاسم تردداته مع الهوائيات، لذا لا تتم مراقبته."</string>
 </resources>

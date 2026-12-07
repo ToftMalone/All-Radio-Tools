@@ -4213,4 +4213,21 @@
     <string name="adsb_radar_replies">"Svar till radarerna"</string>
     <string name="adsb_comm_b_info">"Trafikflygplan skickar också vad besättningen ställt in (vald höjd, QNH, kurs, autopilotens lägen) och, när en radar frågar, sin bankning, sann och indikerad flyghastighet, machtal, magnetisk kurs och ibland vinden och utetemperaturen: tryck på ett flygplan för att se dem."</string>
     <string name="adsb_selected_heading">"Kurs %1$d°"</string>
+    <string name="uplink_title">"GSM-/4G-sändningar"</string>
+    <string name="uplink_subtitle">"Telefoner, SIM-spårare och GSM-buggar som sänder i närheten"</string>
+    <string name="uplink_bands_busy">"band aktiva"</string>
+    <string name="uplink_scanning">"Svep %1$s · %2$s MHz"</string>
+    <string name="uplink_sweeping">"Banden sveps"</string>
+    <string name="uplink_airplane">"Den här telefonen sänder också: sätt den i flygläge under mätningen, annars är det den verktyget hör först. USB-radion fortsätter att fungera."</string>
+    <string name="uplink_airplane_button">"Flygläge"</string>
+    <string name="uplink_bands">"Svepta band"</string>
+    <string name="uplink_out_of_reach">"Banden märkta — ligger utom räckhåll för den här radion: de kräver en HackRF eller en PlutoSDR."</string>
+    <string name="uplink_activity">"%1$s skurar/s · %2$s %% av tiden · +%3$s dB"</string>
+    <string name="uplink_strong">"stark, mycket nära"</string>
+    <string name="uplink_medium">"medel"</string>
+    <string name="uplink_weak">"svag, längre bort"</string>
+    <string name="uplink_quiet">"Lugnt"</string>
+    <string name="uplink_waiting">"Första svepet…"</string>
+    <string name="uplink_not_yet">"Inte svept än"</string>
+    <string name="uplink_how">"Telefoner, spårare med SIM-kort och GSM-buggar pratar med nätet på dess upplänksband. Verktyget sveper dem några MHz i taget och räknar skurarna som stiger över brusgolvet (en telefon i ett GSM-samtal sänder 217 per sekund). Ju starkare skurar, desto närmare sändaren: gå runt för att hitta den. Inget avkodas: det visar att något sänder, inte vem. En spårare i viloläge hörs bara med några minuters eller timmars mellanrum, och ett upptaget LTE-band kan dölja en enhet i närheten. 5G på 3,5 GHz delar sina frekvenser med masterna och bevakas därför inte."</string>
 </resources>

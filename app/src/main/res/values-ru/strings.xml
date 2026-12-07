@@ -4555,4 +4555,21 @@
     <string name="adsb_radar_replies">"Ответы радарам"</string>
     <string name="adsb_comm_b_info">"Пассажирские самолёты передают и то, что задал экипаж (выбранную высоту, QNH, курс, режимы автопилота), а по запросу радара — крен, истинную и приборную скорость, число Маха, магнитный курс, иногда ветер и наружную температуру: нажмите на самолёт, чтобы их увидеть."</string>
     <string name="adsb_selected_heading">"Курс %1$d°"</string>
+    <string name="uplink_title">"Излучения GSM / 4G"</string>
+    <string name="uplink_subtitle">"Телефоны, трекеры с SIM-картой и GSM-жучки, которые передают поблизости"</string>
+    <string name="uplink_bands_busy">"полос активны"</string>
+    <string name="uplink_scanning">"Обзор %1$s · %2$s МГц"</string>
+    <string name="uplink_sweeping">"Обзор полос"</string>
+    <string name="uplink_airplane">"Этот телефон тоже передаёт: включите на время измерения режим полёта, иначе инструмент услышит прежде всего его. USB-радио продолжит работать."</string>
+    <string name="uplink_airplane_button">"Режим полёта"</string>
+    <string name="uplink_bands">"Просматриваемые полосы"</string>
+    <string name="uplink_out_of_reach">"Полосы, отмеченные —, недоступны этому радио: нужен HackRF или PlutoSDR."</string>
+    <string name="uplink_activity">"%1$s пачек/с · %2$s %% времени · +%3$s дБ"</string>
+    <string name="uplink_strong">"сильный, совсем рядом"</string>
+    <string name="uplink_medium">"средний"</string>
+    <string name="uplink_weak">"слабый, дальше"</string>
+    <string name="uplink_quiet">"Тихо"</string>
+    <string name="uplink_waiting">"Первый проход…"</string>
+    <string name="uplink_not_yet">"Ещё не просмотрена"</string>
+    <string name="uplink_how">"Телефоны, трекеры с SIM-картой и GSM-жучки общаются с сетью в её полосах восходящей связи. Инструмент просматривает их по несколько МГц и считает пачки, поднимающиеся над уровнем шума (телефон в GSM-разговоре передаёт 217 в секунду). Чем сильнее пачки, тем ближе передатчик: перемещайтесь, чтобы его найти. Ничего не декодируется: видно, что что-то передаёт, но не кто. Трекер в режиме ожидания выходит в эфир лишь раз в несколько минут или часов, а загруженная полоса LTE может скрыть близкое устройство. 5G на 3,5 ГГц делит частоты с базовыми станциями, поэтому не отслеживается."</string>
 </resources>

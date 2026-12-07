@@ -4213,4 +4213,21 @@
     <string name="adsb_radar_replies">"रडार को जवाब"</string>
     <string name="adsb_comm_b_info">"यात्री विमान यह भी भेजते हैं कि चालक दल ने क्या सेट किया है (चुनी गई ऊँचाई, QNH, दिशा, ऑटोपायलट मोड) और रडार के पूछने पर अपना झुकाव, वास्तविक और संकेतित वायुगति, मैक संख्या, चुंबकीय दिशा, कभी-कभी हवा और बाहर का तापमान: इन्हें देखने के लिए किसी विमान पर टैप करें।"</string>
     <string name="adsb_selected_heading">"दिशा %1$d°"</string>
+    <string name="uplink_title">"GSM / 4G उत्सर्जन"</string>
+    <string name="uplink_subtitle">"पास में प्रसारण करने वाले फ़ोन, SIM ट्रैकर और GSM बग"</string>
+    <string name="uplink_bands_busy">"बैंड सक्रिय"</string>
+    <string name="uplink_scanning">"स्कैन %1$s · %2$s MHz"</string>
+    <string name="uplink_sweeping">"बैंड स्कैन हो रहे हैं"</string>
+    <string name="uplink_airplane">"यह फ़ोन भी प्रसारण करता है: माप के दौरान इसे एयरप्लेन मोड में रखें, वरना टूल सबसे पहले इसे ही सुनेगा। USB रेडियो काम करता रहेगा।"</string>
+    <string name="uplink_airplane_button">"एयरप्लेन मोड"</string>
+    <string name="uplink_bands">"स्कैन किए जाने वाले बैंड"</string>
+    <string name="uplink_out_of_reach">"— चिह्नित बैंड इस रेडियो की पहुँच से बाहर हैं: इनके लिए HackRF या PlutoSDR चाहिए।"</string>
+    <string name="uplink_activity">"%1$s बर्स्ट/से · %2$s %% समय · +%3$s dB"</string>
+    <string name="uplink_strong">"तेज़, बहुत पास"</string>
+    <string name="uplink_medium">"मध्यम"</string>
+    <string name="uplink_weak">"कमज़ोर, दूर"</string>
+    <string name="uplink_quiet">"शांत"</string>
+    <string name="uplink_waiting">"पहला चक्कर…"</string>
+    <string name="uplink_not_yet">"अभी स्कैन नहीं हुआ"</string>
+    <string name="uplink_how">"फ़ोन, SIM कार्ड वाले ट्रैकर और GSM बग नेटवर्क से उसके अपलिंक बैंड पर बात करते हैं। टूल इन्हें एक बार में कुछ MHz स्कैन करता है और शोर के स्तर से ऊपर उठने वाले बर्स्ट गिनता है (GSM कॉल पर फ़ोन हर सेकंड 217 भेजता है)। बर्स्ट जितने तेज़, ट्रांसमीटर उतना पास: उसे खोजने के लिए इधर-उधर चलें। कुछ भी डिकोड नहीं होता: यह दिखाता है कि कुछ प्रसारण कर रहा है, कौन नहीं। स्टैंडबाय में ट्रैकर कुछ मिनटों या घंटों में ही बोलता है, और व्यस्त LTE बैंड पास के उपकरण को छिपा सकता है। 3.5 GHz पर 5G अपनी आवृत्तियाँ टावरों के साथ साझा करता है, इसलिए उस पर नज़र नहीं रखी जाती।"</string>
 </resources>

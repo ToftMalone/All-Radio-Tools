@@ -31,6 +31,7 @@ private val NEEDS: Map<Tool, SdrNeed> = mapOf(
     Tool.LoraAprs to SdrNeed(2_000_000, 433.0 to 435.0),
     Tool.Pmr to SdrNeed(2_000_000, 446.0 to 446.2),
     Tool.Dect to SdrNeed(4_608_000, 1880.0 to 1900.0),
+    Tool.Uplink to SdrNeed(2_400_000, 703.0 to 748.0, 824.0 to 915.0, 1710.0 to 1785.0, 1850.0 to 1980.0, 2500.0 to 2570.0),
     Tool.Vdl2 to SdrNeed(2_000_000, 136.0 to 137.0),
     Tool.Airband to SdrNeed(2_000_000, 118.0 to 137.0),
     Tool.Dsc to SdrNeed(2_000_000, 156.0 to 157.0),

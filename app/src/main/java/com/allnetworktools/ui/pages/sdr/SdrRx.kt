@@ -174,11 +174,11 @@ abstract class SdrRxController(
         scope.launch(Dispatchers.IO) { r.setLnaGain(lna); r.setVgaGain(vga); r.setAmp(withAmp) }
     }
 
-    /** Retunes while running, for tools that hop between channels. */
-    protected fun retune(hz: Long) {
+    /** Retunes while running, for tools that hop between channels; [done] runs once the radio has taken the frequency. */
+    protected fun retune(hz: Long, done: () -> Unit = {}) {
         tunedHz = hz
         val r = radio ?: return
-        scope.launch(Dispatchers.IO) { r.setFrequency(hz) }
+        scope.launch(Dispatchers.IO) { r.setFrequency(hz); done() }
     }
 
     /** Counts starts and stops: a start still opening the radio when [stop] comes is dropped. */

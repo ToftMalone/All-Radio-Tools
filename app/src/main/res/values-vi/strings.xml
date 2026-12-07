@@ -4043,4 +4043,21 @@
     <string name="adsb_radar_replies">"Trả lời radar"</string>
     <string name="adsb_comm_b_info">"Máy bay chở khách còn gửi những gì tổ bay đã cài đặt (độ cao đã chọn, QNH, hướng, các chế độ lái tự động) và, khi radar yêu cầu, độ nghiêng, tốc độ thực và tốc độ chỉ thị, số Mach, hướng từ, đôi khi cả gió và nhiệt độ bên ngoài: chạm vào một máy bay để xem."</string>
     <string name="adsb_selected_heading">"Hướng %1$d°"</string>
+    <string name="uplink_title">"Phát xạ GSM / 4G"</string>
+    <string name="uplink_subtitle">"Điện thoại, thiết bị định vị gắn SIM và máy nghe lén GSM đang phát gần bạn"</string>
+    <string name="uplink_bands_busy">"băng tần hoạt động"</string>
+    <string name="uplink_scanning">"Quét %1$s · %2$s MHz"</string>
+    <string name="uplink_sweeping">"Đang quét các băng tần"</string>
+    <string name="uplink_airplane">"Điện thoại này cũng phát sóng: hãy bật chế độ máy bay khi đo, nếu không công cụ sẽ nghe thấy chính nó trước. Radio USB vẫn hoạt động."</string>
+    <string name="uplink_airplane_button">"Chế độ máy bay"</string>
+    <string name="uplink_bands">"Các băng tần được quét"</string>
+    <string name="uplink_out_of_reach">"Các băng tần đánh dấu — nằm ngoài tầm của radio này: cần HackRF hoặc PlutoSDR."</string>
+    <string name="uplink_activity">"%1$s chùm/giây · %2$s %% thời gian · +%3$s dB"</string>
+    <string name="uplink_strong">"mạnh, rất gần"</string>
+    <string name="uplink_medium">"trung bình"</string>
+    <string name="uplink_weak">"yếu, xa hơn"</string>
+    <string name="uplink_quiet">"Yên tĩnh"</string>
+    <string name="uplink_waiting">"Lượt đầu tiên…"</string>
+    <string name="uplink_not_yet">"Chưa quét"</string>
+    <string name="uplink_how">"Điện thoại, thiết bị định vị có thẻ SIM và máy nghe lén GSM liên lạc với mạng trên các băng tần đường lên. Công cụ quét chúng vài MHz mỗi lần và đếm các chùm phát vượt trên mức nhiễu nền (một điện thoại đang gọi GSM phát 217 chùm mỗi giây). Chùm càng mạnh, máy phát càng gần: hãy di chuyển để tìm nó. Không có gì được giải mã: công cụ cho thấy có thứ đang phát, không phải ai. Thiết bị định vị ở chế độ chờ chỉ phát vài phút hoặc vài giờ một lần, và một băng LTE bận có thể che khuất thiết bị ở gần. 5G ở 3,5 GHz dùng chung tần số với các trạm phát nên không được theo dõi."</string>
 </resources>

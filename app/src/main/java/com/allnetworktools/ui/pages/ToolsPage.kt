@@ -172,6 +172,7 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
             R.string.sdr_cat_general, Sym.Headphones,
             ToolEntry(Tool.Listen, S(R.string.listen_title), S(R.string.listen_subtitle)),
             ToolEntry(Tool.TxHunt, S(R.string.hunt_title), S(R.string.hunt_entry)),
+            ToolEntry(Tool.Uplink, S(R.string.uplink_title), S(R.string.uplink_subtitle)),
         ),
         sdrGroup(
             R.string.aviation, Sym.Flight,

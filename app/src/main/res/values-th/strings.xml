@@ -4043,4 +4043,21 @@
     <string name="adsb_radar_replies">"คำตอบถึงเรดาร์"</string>
     <string name="adsb_comm_b_info">"เครื่องบินโดยสารยังส่งค่าที่ลูกเรือตั้งไว้ (ความสูงที่เลือก, QNH, ทิศหัวเครื่อง, โหมดระบบบินอัตโนมัติ) และเมื่อเรดาร์ร้องขอ ก็ส่งมุมเอียง ความเร็วจริงและความเร็วที่อ่านได้ เลขมัค ทิศหัวเครื่องแม่เหล็ก บางครั้งรวมถึงลมและอุณหภูมิภายนอก: แตะเครื่องบินเพื่อดู"</string>
     <string name="adsb_selected_heading">"ทิศหัวเครื่อง %1$d°"</string>
+    <string name="uplink_title">"การแพร่คลื่น GSM / 4G"</string>
+    <string name="uplink_subtitle">"โทรศัพท์ อุปกรณ์ติดตามที่ใส่ซิม และเครื่องดักฟัง GSM ที่ส่งสัญญาณใกล้ ๆ"</string>
+    <string name="uplink_bands_busy">"ย่านที่มีการใช้งาน"</string>
+    <string name="uplink_scanning">"กวาด %1$s · %2$s MHz"</string>
+    <string name="uplink_sweeping">"กำลังกวาดย่านความถี่"</string>
+    <string name="uplink_airplane">"โทรศัพท์เครื่องนี้ก็ส่งสัญญาณด้วย: เปิดโหมดเครื่องบินระหว่างวัด มิฉะนั้นเครื่องมือจะได้ยินตัวเครื่องนี้ก่อน วิทยุ USB ยังทำงานได้ตามปกติ"</string>
+    <string name="uplink_airplane_button">"โหมดเครื่องบิน"</string>
+    <string name="uplink_bands">"ย่านที่กวาด"</string>
+    <string name="uplink_out_of_reach">"ย่านที่มีเครื่องหมาย — อยู่นอกช่วงของวิทยุนี้: ต้องใช้ HackRF หรือ PlutoSDR"</string>
+    <string name="uplink_activity">"%1$s ชุด/วินาที · %2$s %% ของเวลา · +%3$s dB"</string>
+    <string name="uplink_strong">"แรง อยู่ใกล้มาก"</string>
+    <string name="uplink_medium">"ปานกลาง"</string>
+    <string name="uplink_weak">"อ่อน อยู่ไกลกว่า"</string>
+    <string name="uplink_quiet">"เงียบ"</string>
+    <string name="uplink_waiting">"รอบแรก…"</string>
+    <string name="uplink_not_yet">"ยังไม่ได้กวาด"</string>
+    <string name="uplink_how">"โทรศัพท์ อุปกรณ์ติดตามที่ใส่ซิม และเครื่องดักฟัง GSM คุยกับเครือข่ายบนย่านความถี่ขาขึ้น เครื่องมือจะกวาดย่านเหล่านี้ทีละไม่กี่ MHz และนับชุดสัญญาณที่สูงกว่าระดับสัญญาณรบกวน (โทรศัพท์ที่โทรผ่าน GSM ส่ง 217 ชุดต่อวินาที) ยิ่งชุดสัญญาณแรง เครื่องส่งยิ่งอยู่ใกล้: ลองเดินไปมาเพื่อหา ไม่มีการถอดรหัสใด ๆ: แสดงเพียงว่ามีบางอย่างกำลังส่ง ไม่ใช่ว่าใคร อุปกรณ์ติดตามที่อยู่ในโหมดสแตนด์บายจะส่งเพียงทุกไม่กี่นาทีหรือชั่วโมง และย่าน LTE ที่หนาแน่นอาจบดบังอุปกรณ์ที่อยู่ใกล้ 5G ที่ 3.5 GHz ใช้ความถี่ร่วมกับเสาสัญญาณ จึงไม่ได้เฝ้าดู"</string>
 </resources>

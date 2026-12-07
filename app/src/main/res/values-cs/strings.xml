@@ -4555,4 +4555,21 @@
     <string name="adsb_radar_replies">"Odpovědi radarům"</string>
     <string name="adsb_comm_b_info">"Dopravní letadla posílají také, co nastavila posádka (zvolenou výšku, QNH, kurz, režimy autopilota), a na dotaz radaru svůj náklon, pravou a indikovanou rychlost, Machovo číslo, magnetický kurz, někdy i vítr a venkovní teplotu: klepněte na letadlo a uvidíte je."</string>
     <string name="adsb_selected_heading">"Kurz %1$d°"</string>
+    <string name="uplink_title">"Vysílání GSM / 4G"</string>
+    <string name="uplink_subtitle">"Telefony, lokátory se SIM a štěnice GSM vysílající poblíž"</string>
+    <string name="uplink_bands_busy">"pásem aktivních"</string>
+    <string name="uplink_scanning">"Procházení %1$s · %2$s MHz"</string>
+    <string name="uplink_sweeping">"Procházení pásem"</string>
+    <string name="uplink_airplane">"Tento telefon také vysílá: během měření ho přepněte do režimu letadla, jinak nástroj uslyší nejdřív jeho. USB rádio funguje dál."</string>
+    <string name="uplink_airplane_button">"Režim letadla"</string>
+    <string name="uplink_bands">"Procházená pásma"</string>
+    <string name="uplink_out_of_reach">"Pásma označená — jsou mimo dosah tohoto rádia: potřebují HackRF nebo PlutoSDR."</string>
+    <string name="uplink_activity">"%1$s impulzů/s · %2$s %% času · +%3$s dB"</string>
+    <string name="uplink_strong">"silný, velmi blízko"</string>
+    <string name="uplink_medium">"střední"</string>
+    <string name="uplink_weak">"slabý, dál"</string>
+    <string name="uplink_quiet">"Klid"</string>
+    <string name="uplink_waiting">"První průchod…"</string>
+    <string name="uplink_not_yet">"Zatím neprocházeno"</string>
+    <string name="uplink_how">"Telefony, lokátory se SIM kartou a štěnice GSM komunikují se sítí v jejích pásmech uplinku. Nástroj je prochází po několika MHz a počítá impulzy, které vystoupí nad šum (telefon při hovoru GSM jich vyšle 217 za sekundu). Čím silnější impulzy, tím blíž je vysílač: pohybujte se, abyste ho našli. Nic se nedekóduje: je vidět, že něco vysílá, ne kdo. Lokátor v pohotovosti se ozve jen jednou za několik minut či hodin a vytížené pásmo LTE může skrýt blízké zařízení. 5G na 3,5 GHz sdílí kmitočty se základnovými stanicemi, proto se nesleduje."</string>
 </resources>

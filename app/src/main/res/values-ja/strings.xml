@@ -4043,4 +4043,21 @@
     <string name="adsb_radar_replies">"レーダーへの応答"</string>
     <string name="adsb_comm_b_info">"旅客機は乗員が設定した値（選択高度、QNH、方位、オートパイロットのモード）も送り、レーダーに問われるとバンク角、真対気速度と指示対気速度、マッハ数、磁方位、ときには風と外気温も答えます。機体をタップすると表示されます。"</string>
     <string name="adsb_selected_heading">"方位 %1$d°"</string>
+    <string name="uplink_title">"GSM / 4G の電波"</string>
+    <string name="uplink_subtitle">"近くで電波を出す携帯電話、SIM 入り追跡装置、GSM 盗聴器"</string>
+    <string name="uplink_bands_busy">"バンドで活動"</string>
+    <string name="uplink_scanning">"スキャン中 %1$s · %2$s MHz"</string>
+    <string name="uplink_sweeping">"バンドをスキャン中"</string>
+    <string name="uplink_airplane">"この携帯電話も電波を出しています。測定中は機内モードにしてください。そうしないとツールがまずこの端末を拾います。USB ラジオは動き続けます。"</string>
+    <string name="uplink_airplane_button">"機内モード"</string>
+    <string name="uplink_bands">"スキャンするバンド"</string>
+    <string name="uplink_out_of_reach">"— の付いたバンドはこのラジオの範囲外です。HackRF か PlutoSDR が必要です。"</string>
+    <string name="uplink_activity">"%1$s バースト/秒 · 時間の %2$s %% · +%3$s dB"</string>
+    <string name="uplink_strong">"強い・すぐ近く"</string>
+    <string name="uplink_medium">"中程度"</string>
+    <string name="uplink_weak">"弱い・遠め"</string>
+    <string name="uplink_quiet">"静か"</string>
+    <string name="uplink_waiting">"1 回目の走査中…"</string>
+    <string name="uplink_not_yet">"まだスキャンしていません"</string>
+    <string name="uplink_how">"携帯電話、SIM カード入りの追跡装置、GSM 盗聴器は、ネットワークの上りバンドで通信します。ツールはそれを数 MHz ずつスキャンし、雑音レベルを超えるバーストを数えます（GSM で通話中の携帯電話は毎秒 217 回送ります）。バーストが強いほど送信機は近くにあります。歩き回って探してください。何も復号しません。何かが送信していることはわかりますが、それが誰かはわかりません。待ち受け中の追跡装置は数分から数時間に一度しか送信せず、混雑した LTE バンドは近くの機器を隠すことがあります。3.5 GHz の 5G は基地局と周波数を共有するため監視しません。"</string>
 </resources>
