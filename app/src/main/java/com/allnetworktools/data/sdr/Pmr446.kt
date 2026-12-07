@@ -801,11 +801,12 @@ class NfmVoice(private val rate: Double, private val squelch: Boolean = true) {
     companion object {
         /**
          * The squelch opens under this noise (rms Hz above 4.5 kHz), and closes over [CLOSE_HZ] after [HANG_S]. Through
-         * the voice path, noise alone gives some 2150 Hz; a carrier 0 dB over the noise of its 12.5 kHz about 1330, 3 dB
-         * about 850, 10 dB about 260: the squelch opens about 1 dB over the noise, where a voice starts to be heard.
+         * the voice path, noise alone gives some 2150 Hz; a carrier 0 dB over the noise of its 12.5 kHz about 1330, 2 dB
+         * about 1010, 3 dB about 850, 10 dB about 260: the squelch opens about 3 dB over the noise, on a voice clear
+         * enough to follow, and closes under about 2 dB.
          */
-        const val OPEN_HZ = 1_250f
-        const val CLOSE_HZ = 1_550f
+        const val OPEN_HZ = 850f
+        const val CLOSE_HZ = 1_050f
         private const val HANG_S = 0.15
         private const val TARGET = 0.3f
         /** Quieter than this (Hz of de-emphasised deviation) is not raised further. */

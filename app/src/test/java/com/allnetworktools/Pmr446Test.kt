@@ -277,9 +277,9 @@ class Pmr446Test {
         assertEquals(88.5, rx.chains[Pmr446.analogueHz(6)]!!.ctcss()!!, 0.01)
     }
 
-    /** Noise alone stays silent; a weak walkie-talkie (2 dB over the noise of its channel) opens the squelch. */
+    /** Noise alone stays silent; a weak walkie-talkie (5 dB over the noise of its channel) opens the squelch. */
     @Test fun squelchOpensOnACarrierOnly() {
-        for ((cnr, wantOpen) in listOf(-99.0 to false, 2.0 to true, 20.0 to true)) {
+        for ((cnr, wantOpen) in listOf(-99.0 to false, 5.0 to true, 20.0 to true)) {
             val rx = Pmr446Receiver { }
             val v = com.allnetworktools.data.sdr.NfmVoice(25_000.0)
             val pcm = FloatArray(4096)
