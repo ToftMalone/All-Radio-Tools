@@ -280,6 +280,47 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val onEve
     var audio: ((FloatArray, Int) -> Unit)? = null
     private val aud = FloatArray(1024)
 
+    // The voice's own path, for listening: centred on the walkie-talkie and narrower (±4.5 kHz) than the channel the
+    // digital decoders need (±6.5 kHz), with its own discriminator. Less noise in, so a weaker voice still reads: 12 dB
+    // SINAD at about 6 dB over the noise of the 12.5 kHz channel, where the wide one needed 7 and 1.22.1 some 14.5.
+    private val hAud = kaiserLowPass(AUD_TAPS, AUDIO_CUT_HZ / 50_000.0)
+    private val audRe = FloatArray(2 * AUD_TAPS)
+    private val audIm = FloatArray(2 * AUD_TAPS)
+    private var audPos = 0
+    private var alr = 1f
+    private var ali = 0f
+    private var half = false
+    private var halfHz = 0f
+    // The voice path's own fine tuning: the walkie-talkie's carrier, followed from the mean of the discriminator.
+    private var afcHz = 0.0
+    private var afcPh = 0.0
+
+    /**
+     * One sample of the voice path, Hz of deviation from the walkie-talkie's carrier. The carrier is followed from the
+     * mean of the discriminator and the signal brought onto it before the narrow filter, so a talkie a few kilohertz off
+     * (or this radio, before its error is learnt from a strong carrier) is not cut on one side.
+     */
+    private fun listenHz(xr0: Float, xi0: Float): Float {
+        afcPh -= 2 * PI * afcHz / 50_000.0
+        if (afcPh < -PI) afcPh += 2 * PI else if (afcPh > PI) afcPh -= 2 * PI
+        val c = cos(afcPh).toFloat()
+        val sn = sin(afcPh).toFloat()
+        val xr = xr0 * c - xi0 * sn
+        val xi = xr0 * sn + xi0 * c
+        audRe[audPos] = xr; audRe[audPos + AUD_TAPS] = xr
+        audIm[audPos] = xi; audIm[audPos + AUD_TAPS] = xi
+        if (++audPos == AUD_TAPS) audPos = 0
+        var yr = 0f
+        var yi = 0f
+        for (k in 0 until AUD_TAPS) { val c = hAud[k]; yr += c * audRe[audPos + k]; yi += c * audIm[audPos + k] }
+        val zr = yr * alr + yi * ali
+        val zi = yi * alr - yr * ali
+        alr = yr; ali = yi
+        val hz = (kotlin.math.atan2(zi, zr) * 50_000.0 / (2 * PI)).toFloat()
+        afcHz = (afcHz + hz * AFC_GAIN).coerceIn(-AFC_MAX_HZ, AFC_MAX_HZ)
+        return hz
+    }
+
     fun feed(re: FloatArray, im: FloatArray, k: Int) {
         var off = 0
         while (off < k) {
@@ -306,7 +347,12 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val onEve
                 pushFm(hz)
                 lowAcc += hz; lowCnt++
                 if (lowCnt == 50) { low[lowN % low.size] = lowAcc / 50; lowN++; lowAcc = 0f; lowCnt = 0 }
-                if (audio != null && i % 2 == 1 && nOut > digitalUntil) { aud[na++] = hz; if (na == aud.size) { audio?.invoke(aud, na); na = 0 } }
+                if (audio != null) {
+                    val a = listenHz(yr, yi)
+                    // To 25 kS/s: each pair averaged, so the noise above 12.5 kHz does not fold into the voice.
+                    if (half) { half = false; if (nOut > digitalUntil) { aud[na++] = (halfHz + a) * 0.5f; if (na == aud.size) { audio?.invoke(aud, na); na = 0 } } }
+                    else { half = true; halfHz = a }
+                }
             }
             if (na > 0) audio?.invoke(aud, na)
             off += m
@@ -485,6 +531,13 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val onEve
 
     private companion object {
         /** Tags of the flywheel's reads: FLYWHEEL + 10 × sync pattern + slot. */
+        /** Taps of the voice path's own filter (50 kS/s): some 3 kHz from pass to stop. */
+        const val AUD_TAPS = 61
+        /** The voice path's filter, ±4.5 kHz: the voice at full deviation keeps 38 dB SINAD through it. */
+        const val AUDIO_CUT_HZ = 4_500.0
+        /** How fast the voice path follows the carrier (per sample, of the discriminator), and how far. */
+        const val AFC_GAIN = 2e-5
+        const val AFC_MAX_HZ = 4_000.0
         const val FLYWHEEL = 1000
         /** How alike the sync field must still be, at the time it is due (the search asks 0.86 anywhere). */
         const val FLYWHEEL_RHO = 0.55
@@ -695,9 +748,10 @@ class Pmr446Receiver(private val onEvent: (PmrEvent) -> Unit) {
  * Analogue walkie-talkie voice from the FM discriminator (Hz of deviation) at [rate], as a receiver's audio stage makes
  * it: a squelch that opens on the quieting of the noise above the voice (no carrier, that band is full of noise), the
  * CTCSS tone (67 to 250 Hz) taken out by a 6th-order high-pass at 330 Hz, the transmitter's pre-emphasis undone
- * (750 µs), the voice band kept below 3 kHz (4th order), and the level evened out between radios.
+ * (750 µs), the voice band kept below 3 kHz (4th order), and the level evened out between radios. With [squelch] false
+ * the audio is never cut (to measure it on noise).
  */
-class NfmVoice(private val rate: Double) {
+class NfmVoice(private val rate: Double, private val squelch: Boolean = true) {
     private val hp = Biquad.butterworth(rate, 330.0, 6, true)
     private val lp = Biquad.butterworth(rate, 3_000.0, 4, false)
     private val noiseHp = Biquad.butterworth(rate, 4_500.0, 4, true)
@@ -728,7 +782,8 @@ class NfmVoice(private val rate: Double) {
             for (f in noiseHp) h = f.filter(h)
             noise += (h * h - noise) * noiseA
             val rms = sqrt(noise)
-            if (open) {
+            if (!squelch) open = true
+            else if (open) {
                 if (rms > CLOSE_HZ) { if (--hang <= 0) open = false } else hang = hangN
             } else if (rms < OPEN_HZ) { open = true; hang = hangN }
             var v = hz
@@ -745,11 +800,12 @@ class NfmVoice(private val rate: Double) {
 
     companion object {
         /**
-         * The squelch opens under this noise (rms Hz above 4.5 kHz), and closes over [CLOSE_HZ] after [HANG_S]. Noise
-         * alone gives some 3800 Hz; a carrier 3 dB over the noise of its 12.5 kHz about 2000, 10 dB about 700.
+         * The squelch opens under this noise (rms Hz above 4.5 kHz), and closes over [CLOSE_HZ] after [HANG_S]. Through
+         * the voice path, noise alone gives some 2150 Hz; a carrier 0 dB over the noise of its 12.5 kHz about 1330, 3 dB
+         * about 850, 10 dB about 260: the squelch opens about 1 dB over the noise, where a voice starts to be heard.
          */
-        const val OPEN_HZ = 2_000f
-        const val CLOSE_HZ = 2_600f
+        const val OPEN_HZ = 1_250f
+        const val CLOSE_HZ = 1_550f
         private const val HANG_S = 0.15
         private const val TARGET = 0.3f
         /** Quieter than this (Hz of de-emphasised deviation) is not raised further. */

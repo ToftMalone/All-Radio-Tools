@@ -277,9 +277,9 @@ class Pmr446Test {
         assertEquals(88.5, rx.chains[Pmr446.analogueHz(6)]!!.ctcss()!!, 0.01)
     }
 
-    /** Noise alone stays silent; a weak walkie-talkie (5 dB over the noise of its channel) opens the squelch. */
+    /** Noise alone stays silent; a weak walkie-talkie (2 dB over the noise of its channel) opens the squelch. */
     @Test fun squelchOpensOnACarrierOnly() {
-        for ((cnr, wantOpen) in listOf(-99.0 to false, 5.0 to true, 20.0 to true)) {
+        for ((cnr, wantOpen) in listOf(-99.0 to false, 2.0 to true, 20.0 to true)) {
             val rx = Pmr446Receiver { }
             val v = com.allnetworktools.data.sdr.NfmVoice(25_000.0)
             val pcm = FloatArray(4096)
@@ -311,5 +311,62 @@ class Pmr446Test {
         val tone = level(88.5)
         assertTrue("voice $voice", voice > 0.1)
         assertTrue("tone $tone against voice $voice", tone < voice / 30)
+    }
+
+    /** A walkie-talkie on channel [ch]: a 1 kHz tone at [devHz] and CTCSS 88.5 Hz at 300 Hz, [cnrDb] over the noise of its 12.5 kHz. */
+    private fun toneTx(ch: Int, cnrDb: Double, devHz: Double, seconds: Double, rnd: java.util.Random, offHz: Double = 0.0): ByteArray {
+        val rate = 2_000_000.0
+        val total = (rate * seconds).toInt()
+        val sigma = 6.0
+        val amp = sigma * kotlin.math.sqrt(2 * 12_500.0 / rate * Math.pow(10.0, cnrDb / 10))
+        val o = Pmr446.analogueHz(ch) - Pmr446.CENTRE_HZ + 500_000.0 + offHz
+        val out = ByteArray(2 * total)
+        var p = 0.0
+        for (i in 0 until total) {
+            val t = i / rate
+            p += 2 * PI * (o + devHz * sin(2 * PI * 1000 * t) + 300 * sin(2 * PI * 88.5 * t)) / rate
+            out[2 * i] = (amp * cos(p) + rnd.nextGaussian() * sigma).roundToInt().coerceIn(-127, 127).toByte()
+            out[2 * i + 1] = (amp * sin(p) + rnd.nextGaussian() * sigma).roundToInt().coerceIn(-127, 127).toByte()
+        }
+        return out
+    }
+
+    /** SINAD of [x] (25 kS/s) for a 1 kHz tone, dB: everything over what is not the tone. */
+    private fun sinadOf(x: FloatArray): Double {
+        var ss = 0.0; var cc = 0.0; var sc = 0.0; var xs = 0.0; var xc = 0.0; var tot = 0.0
+        for (i in x.indices) {
+            val a = sin(2 * PI * 1000 * i / 25_000.0); val b = cos(2 * PI * 1000 * i / 25_000.0)
+            ss += a * a; cc += b * b; sc += a * b; xs += x[i] * a; xc += x[i] * b; tot += x[i].toDouble() * x[i]
+        }
+        val det = ss * cc - sc * sc
+        val ka = (xs * cc - xc * sc) / det; val kb = (xc * ss - xs * sc) / det
+        var res = 0.0
+        for (i in x.indices) { val e = x[i] - ka * sin(2 * PI * 1000 * i / 25_000.0) - kb * cos(2 * PI * 1000 * i / 25_000.0); res += e * e }
+        return 10 * kotlin.math.log10(tot / res.coerceAtLeast(1e-12))
+    }
+
+    /** The audio of channel 4 through the new voice path, squelch held open, the last second. */
+    private fun newAudio(b: ByteArray): FloatArray {
+        val rx = Pmr446Receiver { }
+        val v = com.allnetworktools.data.sdr.NfmVoice(25_000.0, squelch = false)
+        val outs = ArrayList<Float>()
+        val pcm = FloatArray(8192)
+        rx.ensure(Pmr446.analogueHz(4), false).audio = { x, n -> v.process(x, n, pcm); for (i in 0 until n) outs += pcm[i] }
+        var o = 0
+        while (o < b.size) { val k = minOf(131072, b.size - o); rx.feed(b.copyOfRange(o, o + k), k); o += k }
+        return outs.takeLast(25_000).toFloatArray()
+    }
+
+    /**
+     * A distant walkie-talkie: its voice reads (12 dB SINAD) 6.5 dB over the noise of its 12.5 kHz channel, where 1.22.1
+     * needed some 14.5 dB, even 3 kHz off before any error is learnt; and a strong one at full deviation is not distorted.
+     */
+    @Test fun weakVoiceReads() {
+        for (off in listOf(0.0, 3_000.0)) {
+            val sinad = sinadOf(newAudio(toneTx(4, 6.5, 1500.0, 2.0, java.util.Random(4), off)))
+            assertTrue("off $off: SINAD $sinad", sinad >= 12.0)
+        }
+        val strong = sinadOf(newAudio(toneTx(4, 30.0, 2500.0, 2.0, java.util.Random(5))))
+        assertTrue("strong: SINAD $strong", strong > 30.0)
     }
 }
