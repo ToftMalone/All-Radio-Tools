@@ -41,6 +41,7 @@ class SstvEncoder(private val m: Sstv.Mode, private val rgb: IntArray, override 
             0.25 * (pl[y0 * w + 2 * px] + pl[y0 * w + 2 * px + 1] + pl[(y0 + 1) * w + 2 * px] + pl[(y0 + 1) * w + 2 * px + 1])
         }
         Sstv.Kind.Robot72 -> if (s.comp == Sstv.Y) y[line * w + px] else { val pl = if (s.comp == Sstv.RY) ry else by; 0.5 * (pl[line * w + 2 * px] + pl[line * w + 2 * px + 1]) }
+        Sstv.Kind.RobotBW -> y[line * w + px]
         Sstv.Kind.PD -> when (s.comp) {
             Sstv.Y -> y[2 * line * w + px]
             Sstv.Y2 -> y[(2 * line + 1) * w + px]

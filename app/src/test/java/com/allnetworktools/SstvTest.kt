@@ -36,6 +36,7 @@ object SstvTx {
                 0.25 * (pl[y0 * w + 2 * px] + pl[y0 * w + 2 * px + 1] + pl[(y0 + 1) * w + 2 * px] + pl[(y0 + 1) * w + 2 * px + 1])
             }
             Sstv.Kind.Robot72 -> if (s.comp == Sstv.Y) y[line * w + px] else { val pl = if (s.comp == Sstv.RY) ry else by; 0.5 * (pl[line * w + 2 * px] + pl[line * w + 2 * px + 1]) }
+            Sstv.Kind.RobotBW -> y[line * w + px]
             Sstv.Kind.PD -> when (s.comp) {
                 Sstv.Y -> y[2 * line * w + px]
                 Sstv.Y2 -> y[(2 * line + 1) * w + px]
@@ -110,6 +111,30 @@ class SstvTest {
             val err = meanError(pic, img.rgb, m.width, m.height)
             assertTrue("$name: mean error $err", err < 12)
         }
+    }
+
+    /** The small Robot modes: 160 × 120 in colour (Robot 12, 24), and black and white from Robot 8 to Robot 36. */
+    @Test fun decodesTheRobotModes() {
+        for (name in listOf("Robot 12", "Robot 24", "Robot 8 B&W", "Robot 12 B&W", "Robot 24 B&W", "Robot 36 B&W")) {
+            val m = Sstv.modes.first { it.name == name }
+            val pic = SstvTx.picture(m.width, m.height)
+            val got = decode(SstvTx.audio(m, pic, withVis = true, offHz = 35.0, ppm = 150.0))
+            assertEquals(name, 1, got.size)
+            val img = got[0]
+            assertEquals(name, m.name, img.mode)
+            assertTrue(name, img.complete && img.vis)
+            // Black and white: the grey of each pixel is the picture's luma.
+            val want = if (m.kind == Sstv.Kind.RobotBW) IntArray(pic.size) { i ->
+                val g = Sstv.clamp8(0.299 * (pic[i] shr 16 and 255) + 0.587 * (pic[i] shr 8 and 255) + 0.114 * (pic[i] and 255))
+                (g shl 16) or (g shl 8) or g
+            } else pic
+            val err = meanError(want, img.rgb, m.width, m.height)
+            assertTrue("$name: mean error $err", err < 12)
+        }
+        // Without a header, the 100 ms line of Robot 24 B&W is found by its rhythm.
+        val m = Sstv.modes.first { it.name == "Robot 24 B&W" }
+        val got = decode(SstvTx.audio(m, SstvTx.picture(m.width, m.height), withVis = false))
+        assertEquals("Robot 24 B&W", got.single().mode)
     }
 
     @Test fun findsAModeWithoutItsHeader() {

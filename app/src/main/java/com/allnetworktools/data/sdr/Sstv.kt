@@ -10,11 +10,12 @@ import kotlin.math.sqrt
 
 /**
  * SSTV, ported from OnAir (core/src/hfdig/hfdig_sstv*, GPL-3.0-or-later). Mode timings are the published ones (J. L. Barber
- * N7CXI, "Proposal for SSTV Mode Specifications", 2000, cross-checked against MMSSTV and slowrx). Tones: sync 1200 Hz,
- * black 1500 Hz, white 2300 Hz.
+ * N7CXI, "Proposal for SSTV Mode Specifications", 2000, cross-checked against MMSSTV and slowrx; the small Robot modes after
+ * the SSTV Handbook). Tones: sync 1200 Hz, black 1500 Hz, white 2300 Hz.
  */
 object Sstv {
-    enum class Kind { Seq, Robot36, Robot72, PD }
+    /** RobotBW: luminance only, one Y scan per line. */
+    enum class Kind { Seq, Robot36, Robot72, PD, RobotBW }
     const val R = 0; const val G = 1; const val B = 2; const val Y = 3; const val RY = 4; const val BY = 5; const val Y2 = 6
 
     class Scan(val startMs: Double, val lenMs: Double, val px: Int, val comp: Int)
@@ -51,6 +52,19 @@ object Sstv {
         pd(95, "PD120", 640, 496, 121.600)
         pd(97, "PD180", 640, 496, 183.040)
         add(Mode(55, "Wraase SC2-180", 320, 256, 5.5225 + 0.5 + 3 * 235.0, 5.5225, Kind.Seq, 0.0, 256, listOf(Scan(6.0225, 235.0, 320, R), Scan(241.0225, 235.0, 320, G), Scan(476.0225, 235.0, 320, B)), emptyList()))
+        // Robot black and white (SSTV Handbook ch. 5, "Formats of slow-scan TV transmission"; line period = 60000 / lines per
+        // minute): Robot 24 B&W 240 lines of 100 ms (sync 9, porch 3, Y 88), Robot 36 B&W 240 lines of 150 ms (Y 138), Robot 8
+        // B&W 160 × 120 at 900 lpm (sync 10, a 0.667 ms porch, Y 56), Robot 12 B&W 160 × 120 at 600 lpm (sync 7, Y 93).
+        add(Mode(10, "Robot 24 B&W", 320, 240, 100.0, 9.0, Kind.RobotBW, 0.0, 240, listOf(Scan(12.0, 88.0, 320, Y)), emptyList()))
+        add(Mode(14, "Robot 36 B&W", 320, 240, 150.0, 9.0, Kind.RobotBW, 0.0, 240, listOf(Scan(12.0, 138.0, 320, Y)), emptyList()))
+        add(Mode(2, "Robot 8 B&W", 160, 120, 60000.0 / 900, 10.0, Kind.RobotBW, 0.0, 120, listOf(Scan(60000.0 / 900 - 56.0, 56.0, 160, Y)), emptyList()))
+        add(Mode(6, "Robot 12 B&W", 160, 120, 100.0, 7.0, Kind.RobotBW, 0.0, 120, listOf(Scan(7.0, 93.0, 160, Y)), emptyList()))
+        // Robot 12 and Robot 24 colour, 160 × 120: Robot 36 and Robot 72 at half size with the Robot colour tones. Robot 12 (4:2:0):
+        // sync 7, porch 3, Y 56, separator 4.5 (1500 even / 2300 odd), porch 1.5, chroma 28 = 100 ms. Robot 24 (4:2:2): sync 9,
+        // porch 3, Y 88, separator 4.5 (1500), porch 1.5, V 44, separator 4.5 (2300), porch 1.5, U 44 = 200 ms.
+        add(Mode(0, "Robot 12", 160, 120, 100.0, 7.0, Kind.Robot36, 0.0, 120, listOf(Scan(10.0, 56.0, 160, Y), Scan(72.0, 28.0, 80, RY)), listOf(Fixed(66.0, 4.5, -1.0), Fixed(70.5, 1.5, 1900.0))))
+        add(Mode(4, "Robot 24", 160, 120, 200.0, 9.0, Kind.Robot72, 0.0, 120, listOf(Scan(12.0, 88.0, 160, Y), Scan(106.0, 44.0, 80, RY), Scan(156.0, 44.0, 80, BY)),
+            listOf(Fixed(100.0, 4.5, 1500.0), Fixed(104.5, 1.5, 1900.0), Fixed(150.0, 4.5, 2300.0), Fixed(154.5, 1.5, 1900.0))))
     }
 
     fun clamp8(v: Double): Int = if (v < 0) 0 else if (v > 255) 255 else (v + 0.5).toInt()
@@ -335,6 +349,7 @@ class SstvDecoder(private val onUpdate: (SstvImage) -> Unit) {
         when (sp.kind) {
             Sstv.Kind.Seq -> { for (x in 0 until w) rgb[k * w + x] = (comp[Sstv.R]!![x].toInt() shl 16) or (comp[Sstv.G]!![x].toInt() shl 8) or comp[Sstv.B]!![x].toInt(); rows = k + 1 }
             Sstv.Kind.Robot72 -> { for (x in 0 until w) rgb[k * w + x] = Sstv.yuv(comp[Sstv.Y]!![x], comp[Sstv.RY]!![x / 2], comp[Sstv.BY]!![x / 2]); rows = k + 1 }
+            Sstv.Kind.RobotBW -> { for (x in 0 until w) { val g = Sstv.clamp8(comp[Sstv.Y]!![x]); rgb[k * w + x] = (g shl 16) or (g shl 8) or g }; rows = k + 1 }
             Sstv.Kind.Robot36 -> {
                 val f0 = sp.fixed[0]
                 val odd = meanOver(c, r, f0.startMs + 0.5, f0.lenMs - 1.0) - off > centre
