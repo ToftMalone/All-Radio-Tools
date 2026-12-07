@@ -80,7 +80,7 @@ class DfmTest {
             val dec = DfmDecoder { got += it }
             val demod = DfmDemodulator(100_000.0) { dec.frame(it) }
             val rate = 100_000.0
-            val chip = rate / (2 * Dfm.BAUD * 1.002)
+            val chip = rate / (Dfm.BAUD * 1.002)
             val rnd = java.util.Random(4)
             val re = ArrayList<Float>()
             val im = ArrayList<Float>()

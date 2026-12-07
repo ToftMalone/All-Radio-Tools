@@ -226,32 +226,44 @@ class AdsbDemodulator(private val onMessage: (ByteArray, Double) -> Unit) {
         }
     }
 
+    // The mean magnitude of the noise, followed from chunk to chunk (frames take a small share of the time).
+    private var noise = 0f
+
     private fun scan(total: Int) {
         val m = mags
         val last = total - FRAME
+        var sum = 0.0
+        for (k in 0 until total) sum += m[k]
+        val mean = (sum / total).toFloat()
+        noise = if (noise == 0f) mean else noise + (mean - noise) * 0.3f
+        val threshold = DETECT * noise
+        var prev = Float.NEGATIVE_INFINITY
         var p = 0
         while (p < last) {
-            // Pulses at 0, 1, 3.5 and 4.5 µs → samples 0, 2, 7, 9.
-            if (m[p] > m[p + 1] && m[p + 1] < m[p + 2] && m[p + 2] > m[p + 3] && m[p + 3] < m[p] &&
-                m[p + 4] < m[p] && m[p + 5] < m[p] && m[p + 6] < m[p] && m[p + 7] > m[p + 8] && m[p + 8] < m[p + 9] && m[p + 9] > m[p + 6]
-            ) {
-                val high = (m[p] + m[p + 2] + m[p + 7] + m[p + 9]) / 6
-                if (m[p + 4] < high && m[p + 5] < high && m[p + 11] < high && m[p + 12] < high && m[p + 13] < high && m[p + 14] < high) {
-                    // When an edge of the first pulse fell on a sample, the pulse spread over the next one too: the
-                    // bits may then be read one sample later.
-                    var msg = slice(p + 16, false)
-                    if (msg == null && m[p + 1] > high) msg = slice(p + 17, false)
-                    // A frame whose bits fall half way between samples: read it from neighbouring samples averaged.
-                    if (msg == null) msg = slice(p + 16, true)
-                    if (msg != null) {
-                        decoded++
-                        SdrHealth.good()
-                        onMessage(msg, 20 * log10((high * 1.5 / 128.0).coerceAtLeast(1e-6)))
-                        p += FRAME
-                        continue
-                    }
+            // Preamble: pulses at 0, 1, 3.5 and 4.5 µs (samples 0, 2, 7, 9), quiet at 4, 5 and 11 to 14. A pulse that falls
+            // between two samples spills into the next one (1, 3, 8, 10): their sum holds the pulse whatever its phase.
+            val on = m[p] + m[p + 2] + m[p + 7] + m[p + 9]
+            val spill = m[p + 1] + m[p + 3] + m[p + 8] + m[p + 10]
+            val quiet = (m[p + 4] + m[p + 5] + m[p + 11] + m[p + 12] + m[p + 13] + m[p + 14]) / 6
+            val score = (on + spill) / 8 - quiet
+            val next = (m[p + 1] + m[p + 3] + m[p + 8] + m[p + 10] + m[p + 2] + m[p + 4] + m[p + 9] + m[p + 11]) / 8 -
+                (m[p + 5] + m[p + 6] + m[p + 12] + m[p + 13] + m[p + 14] + m[p + 15]) / 6
+            // The best alignment only: a frame is read once, from where its preamble stands out most.
+            if (score > threshold && score >= prev && score > next) {
+                // Where in the sample period the pulses fall (the share that spills into the next sample), and their height.
+                val phase = (spill / (on + spill)).coerceIn(0f, 1f)
+                val amp = ((on + spill) / 4 - quiet).coerceAtLeast(1e-3f)
+                val msg = slice(p + 16, amp, phase)
+                if (msg != null) {
+                    decoded++
+                    SdrHealth.good()
+                    onMessage(msg, 20 * log10(((on + spill) / 4 / 128.0).coerceAtLeast(1e-6)))
+                    prev = Float.NEGATIVE_INFINITY
+                    p += FRAME
+                    continue
                 }
             }
+            prev = score
             p++
         }
         // Keep the tail: a frame may straddle two USB transfers.
@@ -260,19 +272,63 @@ class AdsbDemodulator(private val onMessage: (ByteArray, Double) -> Unit) {
         carry = keep
     }
 
-    private fun slice(start: Int, half: Boolean): ByteArray? {
-        val msg = ByteArray(14)
-        for (bit in 0 until 112) {
-            val x = start + 2 * bit
-            val a = if (half) mags[x] + mags[x + 1] else mags[x]
-            val b = if (half) mags[x + 1] + mags[x + 2] else mags[x + 1]
-            if (a > b) msg[bit / 8] = (msg[bit / 8].toInt() or (0x80 ushr (bit % 8))).toByte()
-            conf[bit] = abs(a - b) / (a + b + 1e-3f)
-            if (bit == 4) {
-                val df = (msg[0].toInt() and 0xFF) shr 3
-                if (df != 17 && df != 18 && df != 20 && df != 21) return null
-            }
+    private val back0 = BooleanArray(112)
+    private val back1 = BooleanArray(112)
+    private val bits = BooleanArray(112)
+
+    /**
+     * The 112 bits from [start], as the most likely sequence of half-bit pulses (a Viterbi search over the previous bit).
+     * At 2 MS/s each sample is half a bit; a pulse of height [amp] spills [phase] of itself into the next sample, so a
+     * sample mixes two halves, and half way between samples (phase 1/2) the two halves of a bit read the same: only the
+     * bit before tells them apart.
+     */
+    private fun slice(start: Int, amp: Float, phase: Float): ByteArray? {
+        val own = amp * (1 - phase)
+        val spill = amp * phase
+        val nz = noise * noise
+        // A sample's expected magnitude: the pulse level over the noise's own.
+        fun level(x: Float) = sqrt(x * x + nz)
+        val l0 = level(0f)
+        val lOwn = level(own)
+        val lSpill = level(spill)
+        val lBoth = level(own + spill)
+        // Path costs by the previous bit; before the first one, the preamble's last samples are quiet (as after a 1).
+        var c0 = 1e30f
+        var c1 = 0f
+        for (k in 0 until 112) {
+            val x = start + 2 * k
+            val s0 = mags[x]
+            val s1 = mags[x + 1]
+            // After a 0 (its second half on) the first sample of this bit also holds that half's spill.
+            fun sq(v: Float) = v * v
+            val oneAfter0 = sq(s0 - lBoth) + sq(s1 - lSpill)
+            val oneAfter1 = sq(s0 - lOwn) + sq(s1 - lSpill)
+            val zeroAfter0 = sq(s0 - lSpill) + sq(s1 - lOwn)
+            val zeroAfter1 = sq(s0 - l0) + sq(s1 - lOwn)
+            val n1a = c0 + oneAfter0
+            val n1b = c1 + oneAfter1
+            val n0a = c0 + zeroAfter0
+            val n0b = c1 + zeroAfter1
+            back1[k] = n1b <= n1a
+            back0[k] = n0b <= n0a
+            val new1 = minOf(n1a, n1b)
+            val new0 = minOf(n0a, n0b)
+            // How much a bit's own samples prefer one value, for the mending of the weakest ones.
+            val alt1 = if (c1 <= c0) oneAfter1 else oneAfter0
+            val alt0 = if (c1 <= c0) zeroAfter1 else zeroAfter0
+            conf[k] = abs(alt0 - alt1) / (alt0 + alt1 + 1e-3f)
+            c1 = new1; c0 = new0
+            if (k % 16 == 15) { val m = minOf(c0, c1); c0 -= m; c1 -= m }
         }
+        var state = c1 <= c0
+        for (k in 111 downTo 0) {
+            bits[k] = state
+            state = if (state) back1[k] else back0[k]
+        }
+        val msg = ByteArray(14)
+        for (bit in 0 until 112) if (bits[bit]) msg[bit / 8] = (msg[bit / 8].toInt() or (0x80 ushr (bit % 8))).toByte()
+        val df = (msg[0].toInt() and 0xFF) shr 3
+        if (df != 17 && df != 18 && df != 20 && df != 21) return null
         // A Comm-B reply (DF20 / DF21) carries its address in the parity: it is kept when that address is an aircraft heard
         // cleanly within the last minute. It is never mended: nothing else would vouch for the flipped bits.
         if (ModeS.df(msg) >= 20) {
@@ -314,6 +370,8 @@ class AdsbDemodulator(private val onMessage: (ByteArray, Double) -> Unit) {
         /** Preamble (16 samples) and 112 bits (224 samples). */
         private const val FRAME = 16 + 224 + 2
         private const val WEAK = 10
+        /** A preamble's pulses must stand this far over the quiet samples, in units of the noise's mean magnitude. */
+        private const val DETECT = 0.9f
         /** A mended message is kept for an aircraft heard cleanly within the last minute. */
         private const val KNOWN = 60L * 2_000_000
     }

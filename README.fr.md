@@ -115,7 +115,7 @@ Rien n'est conservé une fois l'application fermée.
 | ADS-B | Carte des avions sur 1090 MHz, avec les anciennes réponses Mode A/C (squawk, altitude), ce que l'équipage a affiché (altitude et cap sélectionnés, QNH, modes du pilote automatique) et les réponses des avions aux radars (Comm-B : vitesses, Mach, inclinaison, vent et température extérieure quand ils sont envoyés) |
 | AIS | Carte des navires sur 162 MHz |
 | APRS | Balises radioamateurs sur 144,800 MHz |
-| Ballons-sondes | Vaisala RS41 (trames abîmées réparées par leur code Reed-Solomon), Meteomodem M10 / M10+ / M20 et ballons amateurs Horus vers 403 et 434 MHz, avec prédiction d'atterrissage |
+| Ballons-sondes | Vaisala RS41 (trames abîmées réparées par leur code Reed-Solomon), Meteomodem M10 / M10+ / M20, Graw DFM-06 / 09 / 17 et ballons amateurs Horus vers 403 et 434 MHz, avec prédiction d'atterrissage |
 | Capteurs ISM | Stations météo, thermomètres, compteurs d'énergie, détecteurs d'ouverture, télécommandes sur 433, 868, 315, 345 et 915 MHz (environ 45 familles, dont Auriol de Lidl, Oregon Scientific, Hideki, Ecowitt et Davis Vantage), télécommandes de portails et de garages KeeLoq et Security+ 2.0 (bouton et code tournant affichés, jamais rejoués), io-homecontrol (Velux, Somfy io) |
 | CubeSat | Télémesure AX.25 des satellites amateurs et de l'ISS (AFSK 1200, G3RUH 9600), prochains passages et correction Doppler automatique |
 | DECT | Bases de téléphones sans fil (1880–1900 MHz) : identité, porteuses, intervalles ; la voix n'est jamais touchée |
@@ -141,6 +141,8 @@ Rien n'est conservé une fois l'application fermée.
 | Wireless M-Bus | Compteurs d'eau, de chaleur, de gaz et d'électricité sur 868,95 MHz (T1, C1), même quand l'horloge du compteur est un peu décalée ; relevés quand ils ne sont pas chiffrés |
 
 Chaque gain a un **mode automatique**, choisi par défaut, qui règle le LNA et le VGA d'après le niveau du signal ; la valeur utilisée s'affiche dans sa propre couleur.
+
+**Portée** : chaque récepteur a été mesuré sur des signaux en limite de réception, tels qu'ils arrivent à la radio (bruit pour une énergie par bit donnée, erreur de fréquence de la radio, horloge et filtre de l'émetteur). Le canal est centré sur le signal et resserré autour de lui, des détecteurs de tons remplacent le discriminateur FM quand le signal s'y prête (FLARM, Wireless M-Bus, ballons-sondes), les impulsions ADS-B à cheval sur deux échantillons sont lues par un décodeur de Viterbi, et les trames dont le contrôle échoue sont réparées à partir de leurs bits les moins sûrs. Selon le récepteur, un signal 2 à 6 dB plus faible est décodé (jusqu'à deux fois la distance en terrain dégagé), et des tests de portée y tiennent chaque récepteur.
 
 Les décodeurs fonctionnent avec la **radio seule** : ni le Wi-Fi ni le Bluetooth du téléphone ne sont utilisés. La carte SDR reste grisée tant qu'aucune radio prise en charge n'est branchée en USB. Aucun pilote à installer : l'app parle elle-même à la radio grâce à l'USB hôte d'Android (un câble USB-C OTG suffit ; un hub alimenté aide si le téléphone coupe l'alimentation).
 

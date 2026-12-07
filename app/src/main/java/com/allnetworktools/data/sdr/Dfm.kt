@@ -1,18 +1,18 @@
 package com.allnetworktools.data.sdr
 
 import kotlin.math.abs
-import kotlin.math.atan2
 import kotlin.math.roundToInt
 
 /**
- * Graw DFM radiosondes (DFM-06, DFM-09, DFM-17), launched by Germany's DWD, Czechia and others: 2500 bit/s Manchester
- * FSK; a frame is the header 0x45CF and three blocks, a configuration block of 7 nibbles and two data blocks of 13,
+ * Graw DFM radiosondes (DFM-06, DFM-09, DFM-17), launched by Germany's DWD, Czechia and others: Manchester FSK at
+ * 2500 Bd, two symbols a bit (1250 bit/s); a frame is the header 0x45CF and three blocks, a configuration block of 7 nibbles and two data blocks of 13,
  * each nibble in an interleaved Hamming(8,4) code word. The serial number comes in two halves in the configuration
  * blocks, the GPS fix spread over the data blocks 0 to 8.
  *
  * Format from the open-source rs1729/RS "dfm09mod" decoder (GPL-3.0), written afresh here.
  */
 object Dfm {
+    /** The symbol (chip) rate: two a bit. */
     const val BAUD = 2500.0
     const val FRAME_BITS = 280
     /** The header bits 0x45CF. */
@@ -167,33 +167,71 @@ class DfmDecoder(private val onFrame: (SondeFrame) -> Unit) {
 }
 
 /**
- * The DFM bit stream from the FM discriminator at [sampleRate]: the Manchester header (each bit two chips, 1 as "01",
- * 0 as "10") found by correlation at either polarity, then the 280 bits read chip pair by chip pair.
+ * The DFM bit stream from complex baseband at [sampleRate]: brought down to about 50 kS/s, centred on the sonde (this
+ * radio's error and the sonde's drift) and narrowed to ±6 kHz. Each chip (2500 a second, two a bit) is one of two tones,
+ * about ±2.25 kHz, and the energy of each tone's correlation over the last chip is compared (no threshold at low signal,
+ * as an FM discriminator has: some 2 dB further). The Manchester header (1 as "01", 0 as "10") is found by correlation at either polarity,
+ * then the 280 bits are read chip pair by chip pair, the bit clock following the sonde's: each bit changes tone halfway,
+ * which says how early or late it was read. A frame none of whose blocks checks is taken for noise and passed over.
  */
-class DfmDemodulator(private val sampleRate: Double, private val onFrame: (IntArray) -> Unit) {
-    private val chip = sampleRate / (2 * Dfm.BAUD)
+class DfmDemodulator(sampleRate: Double, private val onFrame: (IntArray) -> Unit) {
+    private val decim = maxOf(1, (sampleRate / 50_000.0).roundToInt())
+    private val lp = if (decim > 1) FloatDecimator(decim, 20_000.0 / sampleRate, 48) else null
+    private val rate = sampleRate / decim
+    private val centre = CarrierCentre(rate, 6_000.0, taps = (rate * 1.6e-3).roundToInt() or 1, bursty = false)
+    private var dRe = FloatArray(0)
+    private var dIm = FloatArray(0)
+    private var cRe = FloatArray(0)
+    private var cIm = FloatArray(0)
+    private val chip = rate / Dfm.BAUD
     private val win = chip.roundToInt().coerceAtLeast(1)
     private val headerChips = IntArray(32).also { h -> Dfm.HEADER.forEachIndexed { i, b -> h[2 * i] = if (b == 1) -1 else 1; h[2 * i + 1] = if (b == 1) 1 else -1 } }
     private val headerAt = IntArray(32) { ((it + 0.5) * chip).roundToInt() }
-    private val frameSpan = ((2 * Dfm.FRAME_BITS + 1) * chip).toInt() + 2 * Dfm.FRAME_BITS / 50 + 4
+    // The frame's chips, one more, and room for a sonde clock off by 0.3 %.
+    private val frameSpan = ((2 * Dfm.FRAME_BITS + 2) * chip * 1.003).toInt() + 4
     private val cap = 1 shl 16
     private val s = FloatArray(cap)
     private var count = 0
     private var scanFrom = 0
-    private var pr = 0f
-    private var pi = 0f
-    private val box = FloatArray(win)
-    private var boxSum = 0f
     private var boxIdx = 0
+    private val upRe = FloatArray(win); private val upIm = FloatArray(win)
+    private val dnRe = FloatArray(win); private val dnIm = FloatArray(win)
+    private var sUr = 0f; private var sUi = 0f; private var sDr = 0f; private var sDi = 0f
+    // The tones' oscillator: cos and sin of the phase, turned by one sample's worth each sample.
+    private var nc = 1f
+    private var ns = 0f
+    private val rc = kotlin.math.cos(2 * kotlin.math.PI * TONE_HZ / rate).toFloat()
+    private val rs = kotlin.math.sin(2 * kotlin.math.PI * TONE_HZ / rate).toFloat()
+    private var renorm = 0
 
     fun feed(re: FloatArray, im: FloatArray, n: Int) {
-        for (i in 0 until n) {
-            val f = atan2(im[i] * pr - re[i] * pi, re[i] * pr + im[i] * pi)
-            pr = re[i]; pi = im[i]
-            boxSum += f - box[boxIdx]; box[boxIdx] = f
+        var m = n
+        var xr = re
+        var xi = im
+        if (lp != null) {
+            if (dRe.size < n / decim + 2) { dRe = FloatArray(n / decim + 2); dIm = FloatArray(dRe.size) }
+            m = lp.process(re, im, n, dRe, dIm)
+            xr = dRe; xi = dIm
+        }
+        if (cRe.size < m) { cRe = FloatArray(m); cIm = FloatArray(m) }
+        centre.process(xr, xi, m, cRe, cIm)
+        for (i in 0 until m) {
+            val ar = cRe[i]
+            val ai = cIm[i]
+            // The signal brought down by the upper tone and up by the lower one, each summed over the last chip.
+            val ur = ar * nc + ai * ns; val ui = ai * nc - ar * ns
+            val dr = ar * nc - ai * ns; val di = ai * nc + ar * ns
+            sUr += ur - upRe[boxIdx]; upRe[boxIdx] = ur
+            sUi += ui - upIm[boxIdx]; upIm[boxIdx] = ui
+            sDr += dr - dnRe[boxIdx]; dnRe[boxIdx] = dr
+            sDi += di - dnIm[boxIdx]; dnIm[boxIdx] = di
             if (++boxIdx == win) boxIdx = 0
+            val t = nc * rc - ns * rs
+            ns = ns * rc + nc * rs
+            nc = t
+            if (++renorm == 1024) { renorm = 0; val g = 1f / kotlin.math.sqrt(nc * nc + ns * ns); nc *= g; ns *= g }
             if (count == cap) compact()
-            s[count++] = boxSum / win
+            s[count++] = (sUr * sUr + sUi * sUi) - (sDr * sDr + sDi * sDi)
         }
         scan()
     }
@@ -204,6 +242,8 @@ class DfmDemodulator(private val sampleRate: Double, private val onFrame: (IntAr
         System.arraycopy(s, drop, s, 0, count - drop)
         count -= drop
         scanFrom = 0
+        // The running sums' rounding, cleared now and then.
+        sUr = upRe.sum(); sUi = upIm.sum(); sDr = dnRe.sum(); sDi = dnIm.sum()
     }
 
     /**
@@ -220,12 +260,19 @@ class DfmDemodulator(private val sampleRate: Double, private val onFrame: (IntAr
         return if (e > 0) c / kotlin.math.sqrt(e * headerAt.size) else 0f
     }
 
+    /** The tones' energy difference between samples, at [x]. */
+    private fun y(x: Double): Float {
+        val i = x.toInt()
+        val f = (x - i).toFloat()
+        return s[i] + f * (s[i + 1] - s[i])
+    }
+
     private fun scan() {
         var at = scanFrom
-        while (at + frameSpan < count) {
+        // The frame may start up to three bits after the first match.
+        while (at + 6 * win + frameSpan < count) {
             val r = corr(at)
-            if (abs(r) > 0.8f) {
-                // Refine on the next few samples: the best correlation is the chip centre.
+            if (abs(r) > TRIGGER) {
                 var best = at
                 var bestR = abs(r)
                 // The header looks like itself one bit over: the best of the next three bits is the real start.
@@ -233,32 +280,52 @@ class DfmDemodulator(private val sampleRate: Double, private val onFrame: (IntAr
                     val r2 = abs(corr(at + d))
                     if (r2 > bestR) { bestR = r2; best = at + d }
                 }
-                if (bestR < 0.9f) { at++; continue }
+                if (bestR < MATCH) { at++; continue }
                 val sign = if (corr(best) > 0) 1 else -1
-                // The bit clock follows the sonde: each bit is read where its two chips differ most, within two
-                // samples of where it was expected, so a clock a few per mille off does not slip over 560 chips.
-                var p = best + 0.5 * chip
+                // The size of a chip's level, from the header.
+                var mean = 0f
+                for (o in headerAt) mean += s[best + o]
+                mean /= headerAt.size
+                var amp = 0f
+                for (o in headerAt) amp += abs(s[best + o] - mean)
+                amp /= headerAt.size
+                var x = best + 0.5 * chip
+                var period = chip
                 val bits = IntArray(Dfm.FRAME_BITS) { _ ->
-                    var bestD = 0f
-                    var bestP = p
-                    for (d in -2..2) {
-                        val q = p + d
-                        val a = s[q.roundToInt()]
-                        val b = s[(q + chip).roundToInt()]
-                        if (abs(b - a) > bestD) { bestD = abs(b - a); bestP = q }
+                    val a = y(x)
+                    val b = y(x + period)
+                    // Halfway through the bit's change of tone the energy difference is midway: read late, it is
+                    // already nearer the second chip.
+                    if (amp > 0f) {
+                        val e = ((y(x + period / 2) - (a + b) / 2) * (if (b > a) 1f else -1f) / amp).coerceIn(-1f, 1f)
+                        x -= KP * e * period / 2
+                        period = (period - KI * e * period / 2).coerceIn(chip * 0.997, chip * 1.003)
                     }
-                    p = bestP
-                    val a = s[p.roundToInt()]
-                    val b = s[(p + chip).roundToInt()]
-                    p += 2 * chip
+                    x += 2 * period
                     if ((b - a) * sign > 0) 1 else 0
                 }
+                val (c, d1, d2) = Dfm.blocks(bits)
+                if (c == null && d1 == null && d2 == null) { at = best + 1; continue }
                 onFrame(bits)
-                at = best + frameSpan - win
+                at = best + ((2 * Dfm.FRAME_BITS - 1) * chip).toInt()
                 continue
             }
             at++
         }
         scanFrom = at
+    }
+
+    private companion object {
+        /** Header correlation that starts a closer look, and the one a frame start needs. */
+        const val TRIGGER = 0.6f
+        const val MATCH = 0.7f
+        /**
+         * The tones looked for: ±2.25 kHz, the deviation of rs1729's model (modulation index 1.8, what is left of 2.4 once
+         * the Gaussian filter has rounded the chips off), which beats both 2.6 kHz and a discriminator on such chips.
+         */
+        const val TONE_HZ = 2_250.0
+        /** How much of its timing error each bit corrects, in phase and in rate. */
+        const val KP = 0.05
+        const val KI = 0.001
     }
 }

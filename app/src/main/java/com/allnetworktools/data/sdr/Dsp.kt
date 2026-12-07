@@ -1,6 +1,7 @@
 package com.allnetworktools.data.sdr
 
 import kotlin.math.PI
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -120,5 +121,91 @@ class Decimator(private val decim: Int, cutoff: Double, taps: Int = 64, kaiserDb
             }
         }
         return o - outOff
+    }
+}
+
+/**
+ * A channel brought back onto its carrier and narrowed to the signal, for FM signals heard through a radio whose own
+ * frequency is off by a few ppm (kilohertz at VHF and UHF): the offset is learned from how far the phase turns over two
+ * samples and the channel mixed by it, then low-passed to ±[cutHz] at [rate]. A narrow channel lets less noise into an
+ * FM discriminator or a tone detector; centred, it cuts nothing of the signal. The turn is averaged as each sample
+ * times the conjugate of the one two before, whose angle is taken only then: averaging angles, as noise's are anywhere,
+ * pulls a weak signal's offset towards zero. That estimate, from the wide channel, finds the signal wherever it is, but
+ * noise still pulls it some way towards zero (noise a few samples apart is not quite uncorrelated): what is left is
+ * then trimmed from the narrow channel, whose phase must turn as much one way as the other once it is centred.
+ * For [bursty] signals the offset is only learned while one stands 6 dB over the noise floor, and kept between them; a
+ * continuous one (a radiosonde) is followed all the time, drift included.
+ */
+class CarrierCentre(private val rate: Double, cutHz: Double, taps: Int = 41, private val learn: Double = 2e-4, private val bursty: Boolean = true) {
+    private val h = kaiserLowPass(taps, cutHz / rate)
+    private val n = taps
+    private val hRe = FloatArray(2 * taps)
+    private val hIm = FloatArray(2 * taps)
+    private var pos = 0
+    private val lagRe = FloatArray(LAG)
+    private val lagIm = FloatArray(LAG)
+    private var lagPos = 0
+    private var accR = 0.0
+    private var accI = 0.0
+    private var power = 0f
+    private var floor = 0f
+    private var offset = 0.0
+    private var trim = 0.0
+    private var lastRe = 0f
+    private var lastIm = 0f
+    private var phase = 0.0
+
+    /** The carrier offset learned, Hz. */
+    val offsetHz: Double get() = (offset + trim) * rate / (2 * PI)
+
+    /** [re]/[im] centred and narrowed into [outRe]/[outIm] (one out per sample in). */
+    fun process(re: FloatArray, im: FloatArray, count: Int, outRe: FloatArray, outIm: FloatArray) {
+        for (i in 0 until count) {
+            val xr = re[i]
+            val xi = im[i]
+            val pr = lagRe[lagPos]
+            val pi = lagIm[lagPos]
+            lagRe[lagPos] = xr; lagIm[lagPos] = xi
+            if (++lagPos == LAG) lagPos = 0
+            val a = xr * pr + xi * pi
+            val b = xi * pr - xr * pi
+            val p2 = xr * xr + xi * xi
+            power += (p2 - power) * 0.05f
+            floor = if (floor == 0f || power < floor) power else floor + (power - floor) * 2e-5f
+            val learning = !bursty || power > 4 * floor
+            if (learning) {
+                accR += (a - accR) * learn
+                accI += (b - accI) * learn
+                offset = atan2(accI, accR) / LAG
+            }
+            val c = cos(phase).toFloat()
+            val s = sin(phase).toFloat()
+            phase -= offset + trim
+            if (phase < -PI) phase += 2 * PI else if (phase > PI) phase -= 2 * PI
+            val mr = xr * c - xi * s
+            val mi = xr * s + xi * c
+            hRe[pos] = mr; hRe[pos + n] = mr
+            hIm[pos] = mi; hIm[pos + n] = mi
+            if (++pos == n) pos = 0
+            var yr = 0f
+            var yi = 0f
+            for (k in 0 until n) { val c2 = h[k]; yr += c2 * hRe[pos + k]; yi += c2 * hIm[pos + k] }
+            outRe[i] = yr
+            outIm[i] = yi
+            if (learning) {
+                // The narrow channel's phase turn, as a share of its power: zero on average once centred.
+                val q = yi * lastRe - yr * lastIm
+                val e = yr * yr + yi * yi + lastRe * lastRe + lastIm * lastIm
+                if (e > 0f) trim += TRIM * q / e
+            }
+            lastRe = yr
+            lastIm = yi
+        }
+    }
+
+    private companion object {
+        const val LAG = 2
+        /** How fast the narrow channel trims the offset left. */
+        const val TRIM = 5e-4
     }
 }

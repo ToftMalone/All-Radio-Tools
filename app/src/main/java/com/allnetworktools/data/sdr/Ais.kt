@@ -408,24 +408,49 @@ class Hdlc(
 }
 
 /**
- * GMSK demodulator at 48 kS/s (5 per bit): FM discriminator, DC removal, light smoothing, then NRZI and HDLC decoders
- * running on each of the five sampling phases (the one with the best timing decodes; neighbours decode the same frame,
- * which is dropped as a duplicate).
+ * GMSK demodulator at 48 kS/s (5 per bit), two ways side by side, each with NRZI and HDLC decoders on each of the five
+ * sampling phases (the one with the best timing decodes; a frame found twice is kept once):
+ * - wide: an FM discriminator on the whole channel, a short DC removal and a light smoothing, which takes any carrier
+ *   offset;
+ * - narrow, some 3.5 dB more sensitive: the channel brought back onto its carrier by the offset learned from the signals
+ *   heard (this radio's frequency error, which a narrow filter would otherwise cut into), narrowed to the signal, then the
+ *   phase turned over a whole bit (no 2π clicks) against a long DC estimate.
  */
 class AisDemodulator(private val onMessage: (AisMessage) -> Unit) {
+    private var count = 0L
+    private val recent = HashMap<Int, Long>()
+    private val wide = Array(SPS) { Hdlc { bits, n -> frame(bits, n) } }
+    private val narrow = Array(SPS) { Hdlc { bits, n -> frame(bits, n) } }
+
+    // Wide path.
     private var pr = 0f
     private var pi = 0f
     private var mean = 0f
     private val d = FloatArray(3)
-    private var count = 0L
-    private val phases = Array(SPS) { p -> Hdlc { bits, n -> frame(bits, n) } }
-    private val recent = HashMap<Int, Long>()
+
+    // The carrier offset learned from the signal (radians per sample), only while one stands over the noise.
+    private var power = 0f
+    private var floor = 0f
+    private var offset = 0.0
+    private var ncoPhase = 0.0
+
+    // Narrow path.
+    private val hCh = kaiserLowPass(CH_TAPS, CH_CUT / 48_000.0)
+    private val hRe = FloatArray(2 * CH_TAPS)
+    private val hIm = FloatArray(2 * CH_TAPS)
+    private var hPos = 0
+    private val zRe = FloatArray(SPS)
+    private val zIm = FloatArray(SPS)
+    private var nMean = 0f
+
+    /** The carrier offset learned, Hz. */
+    val offsetHz: Double get() = offset * 48_000 / (2 * PI)
 
     private fun frame(bits: ByteArray, n: Int) {
         var h = n
         for (i in 0 until n) h = h * 31 + bits[i]
         val last = recent[h]
-        if (last != null && count - last < 4800) return // same frame seen on a neighbouring phase
+        if (last != null && count - last < 4800) return // the same frame from a neighbouring phase or the other path
         recent[h] = count
         if (recent.size > 64) recent.entries.removeAll { count - it.value > 48_000 }
         Ais.decode(Ais.fromAir(bits, n), n)?.let(onMessage)
@@ -433,22 +458,54 @@ class AisDemodulator(private val onMessage: (AisMessage) -> Unit) {
 
     fun feed(re: FloatArray, im: FloatArray, len: Int) {
         for (i in 0 until len) {
-            val a = re[i] * pr + im[i] * pi
-            val b = im[i] * pr - re[i] * pi
-            pr = re[i]; pi = im[i]
+            val xr = re[i]
+            val xi = im[i]
+            val slot = (count % SPS).toInt()
+            // Wide: the step of the phase from the last sample, its DC taken out, three samples averaged.
+            val a = xr * pr + xi * pi
+            val b = xi * pr - xr * pi
+            pr = xr; pi = xi
             val f = atan2(b, a)
             mean += (f - mean) / 100f
             d[2] = d[1]; d[1] = d[0]; d[0] = f - mean
-            // Three-sample average centred on the previous sample.
             val v = (d[0] + d[1] + d[2]) / 3f
-            val p = (count % SPS).toInt()
-            phases[p].level(if (v > 0) 1 else 0, abs(v))
+            wide[slot].level(if (v > 0) 1 else 0, abs(v))
+            // The offset: followed slowly while a signal stands 6 dB over the floor, kept between bursts.
+            val p2 = xr * xr + xi * xi
+            power += (p2 - power) * 0.05f
+            floor = if (floor == 0f || power < floor) power else floor + (power - floor) * 2e-5f
+            if (power > 4 * floor) offset += (f - offset) * LEARN
+            // Narrow: back onto the carrier, narrowed, then the phase turned over one bit.
+            val c = cos(ncoPhase).toFloat()
+            val s = sin(ncoPhase).toFloat()
+            ncoPhase -= offset
+            if (ncoPhase < -PI) ncoPhase += 2 * PI else if (ncoPhase > PI) ncoPhase -= 2 * PI
+            val mr = xr * c - xi * s
+            val mi = xr * s + xi * c
+            hRe[hPos] = mr; hRe[hPos + CH_TAPS] = mr
+            hIm[hPos] = mi; hIm[hPos + CH_TAPS] = mi
+            if (++hPos == CH_TAPS) hPos = 0
+            var yr = 0f
+            var yi = 0f
+            for (k in 0 until CH_TAPS) { val h = hCh[k]; yr += h * hRe[hPos + k]; yi += h * hIm[hPos + k] }
+            val qr = zRe[slot]
+            val qi = zIm[slot]
+            zRe[slot] = yr; zIm[slot] = yi
+            val g = atan2(yi * qr - yr * qi, yr * qr + yi * qi)
+            nMean += (g - nMean) / 400f
+            val w = g - nMean
+            narrow[slot].level(if (w > 0) 1 else 0, abs(w))
             count++
         }
     }
 
     companion object {
         const val SPS = 5
+        private const val CH_TAPS = 41
+        /** The narrow channel: the signal is ±4.8 kHz, ships within ±500 Hz of their channel once the radio's error is out. */
+        private const val CH_CUT = 6_500.0
+        /** Per sample over the noise: the offset settles within a few bursts. */
+        private const val LEARN = 2e-4
     }
 }
 

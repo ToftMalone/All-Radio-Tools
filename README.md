@@ -135,7 +135,7 @@ Nothing is kept once the app is closed.
 | Meteor-M | Weather satellite LRPT images on 137.100 and 137.900 MHz, from the older satellites and from the Meteor-M2-x that transmit with offset QPSK, decoded down to about 2.5 dB per symbol and even with a carrier inside the band |
 | PMR446 | The 16 walkie-talkie channels at once: activity, CTCSS tone, listening to analogue channels and to DMR446 / dPMR446 voice (AMBE+2 decoded), their call ids |
 | POCSAG | Pager messages (e*Message France and Germany, BOS, DAPNET or any frequency): every channel of a network at once, 512, 1200 and 2400 bit/s, BCH error correction |
-| Radiosondes | Vaisala RS41 (damaged frames repaired by their Reed-Solomon code), Meteomodem M10 / M10+ / M20 and Horus amateur balloons around 403 and 434 MHz, with landing prediction |
+| Radiosondes | Vaisala RS41 (damaged frames repaired by their Reed-Solomon code), Meteomodem M10 / M10+ / M20, Graw DFM-06 / 09 / 17 and Horus amateur balloons around 403 and 434 MHz, with landing prediction |
 | TPMS | Tyre pressure sensors of nearby cars on 433.92 MHz (or 315 MHz): pressure, temperature, battery, for Renault, PSA, Toyota, Ford, Hyundai/Kia, BMW/Audi, Porsche, Honda (TRW), Schrader (Opel/GM, Subaru/Nissan/Renault Koleos, BMW) and more |
 | VDL Mode 2 | The airliners' digital datalink on 6 channels around 136.9 MHz: ACARS carried digitally, ground stations, link set-ups |
 | Wireless M-Bus | Water, heat, gas and electricity meters on 868.95 MHz (T1, C1), even when the meter's clock is a little off; readings when not encrypted |
@@ -152,6 +152,8 @@ The HackRF can also transmit, only when you ask it to and only where it is allow
 Every transmission is checked against these bands before it starts (and again in the radio driver), never goes out through a converter, and each transmitter was checked in tests by the app's own receivers. Transmit gain and the 14 dB amplifier are set in the transmit settings.
 
 Every gain has an **automatic mode**, chosen by default, modelled on [OnAir](https://github.com/adswill/OnAir)'s auto-gain guide: it moves over the radio's whole range (LNA first for the best noise figure, then the VGA in 2 dB steps) to keep the receiver's noise well above the 8-bit converter's own, cuts at once on clipping and climbs back slowly, with a profile per tool (narrow signals, wide channels, ADS-B pulses, broadcast FM that spares the LNA). It was tuned against a simulated HackRF front end in the tests; the values in use are shown under the gain chips.
+
+**Range**: each receiver was measured on signals at the edge of reception, as they reach the radio (noise for a given energy per bit, the radio's own frequency error, the sender's clock and filter). The channel is centred on the signal and narrowed to it, tone detectors replace the FM discriminator where the signal allows (FLARM, Wireless M-Bus, radiosondes), ADS-B pulses that straddle two samples are read by a Viterbi decoder, and frames that fail their check are mended from their least certain bits. Depending on the receiver, a signal 2 to 6 dB weaker is decoded (up to twice the distance in the open), and range tests hold each receiver to it.
 
 The decoders work with the **radio alone**: neither the phone's Wi-Fi nor its Bluetooth is used. The SDR card stays greyed out until a supported radio is plugged in over USB. No driver to install: the app talks to the radio itself through Android's USB host support (a USB-C OTG cable is enough; a powered hub helps if the phone cuts the power).
 

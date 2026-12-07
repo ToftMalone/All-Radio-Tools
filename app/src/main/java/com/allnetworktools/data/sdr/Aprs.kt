@@ -391,14 +391,19 @@ class AprsReceiver(private val onReport: (AprsReport) -> Unit) {
     private val bRe = FloatArray(4096)
     private val bIm = FloatArray(4096)
     private val afsk = AfskDemodulator { bytes -> Ax25.parse(bytes)?.let(Aprs::decode)?.let(onReport) }
+    private val centre = CarrierCentre(50_000.0, NARROW_HZ)
+    private val cRe = FloatArray(4096)
+    private val cIm = FloatArray(4096)
 
     fun feed(buf: ByteArray, len: Int) {
         val k = d1.process(buf, len, aRe, aIm, 0)
         val m = d2.process(aRe, aIm, k, bRe, bIm)
-        afsk.feed(bRe, bIm, m)
+        centre.process(bRe, bIm, m, cRe, cIm)
+        afsk.feed(cRe, cIm, m)
     }
 
     companion object {
         const val SAMPLE_RATE = 2_000_000
+        private const val NARROW_HZ = 6_500.0
     }
 }

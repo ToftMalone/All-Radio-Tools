@@ -122,9 +122,10 @@ data class SondeInfo(
 )
 
 /**
- * Radiosondes on 400–406 MHz: Vaisala RS41 and the Meteomodem M10 / M20 that Météo-France launches. The HackRF runs at
- * 2 MS/s tuned 500 kHz below the sonde; the channel is brought to baseband at 500 kS/s, then decimated to 50 kS/s for
- * the RS41 (4800 bit/s) and to 100 kS/s for the Meteomodem sondes (9600 bit/s). Both decoders listen at once.
+ * Radiosondes on 400–406 MHz: Vaisala RS41, the Meteomodem M10 / M20 that Météo-France launches, Graw DFM and Horus.
+ * The HackRF runs at 2 MS/s tuned 500 kHz below the sonde; the channel is brought to baseband at 500 kS/s, then
+ * decimated to 50 kS/s for the RS41 (4800 Bd) and the DFM (2500 Bd), and to 100 kS/s for the Meteomodem sondes
+ * (9615 Bd). All the decoders listen at once.
  */
 class SondeController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) {
     var frequencyMhz by mutableStateOf("403.000")
@@ -200,9 +201,9 @@ class SondeController(private val repo: SdrRepository, private val scope: Corout
         val demod = Rs41Demodulator(SAMPLE_RATE / 40.0) { f -> Rs41.parse(f)?.let { tracker.update(it, System.currentTimeMillis()); count++ } }
         val mDemod = MeteomodemDemodulator(SAMPLE_RATE / 20.0) { f -> Meteomodem.parse(f)?.let { tracker.update(it, System.currentTimeMillis()); count++ } }
         val horus = HorusReceiver { f -> tracker.update(f, System.currentTimeMillis()); count++ }
-        // Graw DFM-06/09/17 (2500 bit/s Manchester), on the same 100 kS/s channel as the Meteomodem sondes.
+        // Graw DFM-06/09/17 (Manchester at 2500 Bd), on the same 50 kS/s channel as the RS41.
         val dfmDecoder = com.allnetworktools.data.sdr.DfmDecoder { f -> tracker.update(f, System.currentTimeMillis()); count++ }
-        val dfm = com.allnetworktools.data.sdr.DfmDemodulator(SAMPLE_RATE / 20.0) { dfmDecoder.frame(it) }
+        val dfm = com.allnetworktools.data.sdr.DfmDemodulator(SAMPLE_RATE / 40.0) { dfmDecoder.frame(it) }
         val d3 = FloatDecimator(5, 0.05)
         val cRe = FloatArray(8192)
         val cIm = FloatArray(8192)
@@ -212,6 +213,10 @@ class SondeController(private val repo: SdrRepository, private val scope: Corout
         val aIm = FloatArray(32768)
         val bRe = FloatArray(4096)
         val bIm = FloatArray(4096)
+        // RS41: the channel centred on the sonde (this radio's error and the sonde's drift) and narrowed to it, 2 dB won.
+        val centre = com.allnetworktools.data.sdr.CarrierCentre(50_000.0, 6_000.0, bursty = false)
+        val nRe = FloatArray(4096)
+        val nIm = FloatArray(4096)
         dspRunning = true
         Thread({
             var last = 0L
@@ -221,10 +226,11 @@ class SondeController(private val repo: SdrRepository, private val scope: Corout
                     val k = d1.process(item.first, item.second, aRe, aIm, 0)
                     free.offer(item.first)
                     val m = d2.process(aRe, aIm, k, bRe, bIm)
-                    demod.feed(bRe, bIm, m)
+                    centre.process(bRe, bIm, m, nRe, nIm)
+                    demod.feed(nRe, nIm, m)
+                    dfm.feed(bRe, bIm, m)
                     val q = d3.process(aRe, aIm, k, cRe, cIm)
                     mDemod.feed(cRe, cIm, q)
-                    dfm.feed(cRe, cIm, q)
                     horus.feed(aRe, aIm, k)
                 }
                 val now = System.currentTimeMillis()

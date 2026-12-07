@@ -335,7 +335,7 @@ class Rs41Demodulator(private val sampleRate: Double, private val onFrame: (Byte
         val headerSpan = offsets.last() + 2 * win
         while (scanFrom + headerSpan < count) {
             val (c, _) = corr(scanFrom)
-            if (abs(c) < 0.8f) { scanFrom++; continue }
+            if (abs(c) < HEADER_MIN) { scanFrom++; continue }
             // Refine on the raw correlation: it peaks at bit centres, where the eye is widest.
             var best = scanFrom
             var bestC = -1f
@@ -352,11 +352,18 @@ class Rs41Demodulator(private val sampleRate: Double, private val onFrame: (Byte
                 if (best + samplesFor(Rs41.EXT_LEN) >= count) return
                 frame = bytes(best, mean, pol, Rs41.EXT_LEN)
             }
+            // A header found in noise or in a preamble gives a frame in which nothing checks: the search goes on right
+            // after it, so that a real frame just behind is not skipped.
+            if (Rs41.parse(frame) == null) { scanFrom = maxOf(best, scanFrom) + win; continue }
             frames++
             SdrHealth.good()
             onFrame(frame)
             scanFrom = best + (frame.size * 8 * sps).toInt()
         }
+    }
+
+    companion object {
+        private const val HEADER_MIN = 0.8f
     }
 }
 

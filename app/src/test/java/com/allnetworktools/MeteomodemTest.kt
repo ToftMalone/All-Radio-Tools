@@ -103,7 +103,7 @@ class MeteomodemTest {
         assertEquals(null, Meteomodem.parse(seal(cold))!!.lat)
     }
 
-    /** Over the air: each bit as two half-bit symbols (different for 1), FSK, noise, at 100 kS/s complex baseband. */
+    /** Over the air: each bit as two symbols at the model's rate (different for 1), FSK ±4.3 kHz, noise, at 100 kS/s. */
     private fun air(frames: List<Pair<ByteArray, Double>>, fs: Double, polarity: Int, seed: Long = 3, noise: Double = 0.25): Pair<FloatArray, FloatArray> {
         val rnd = Random(seed)
         val re = ArrayList<Float>()
@@ -111,14 +111,14 @@ class MeteomodemTest {
         var phase = 0.0
         fun emit(sym: Int, symLen: Double, n: Int) {
             repeat(n) {
-                phase += 2 * PI * polarity * sym * 15e3 / fs + 2 * PI * 1.2e3 / fs // ±15 kHz, plus a small tuning error
+                phase += 2 * PI * polarity * sym * 4.3e3 / fs + 2 * PI * 1.2e3 / fs // ±4.3 kHz (h 0.9), plus a small tuning error
                 re += (cos(phase) + rnd.nextGaussian() * noise).toFloat(); im += (sin(phase) + rnd.nextGaussian() * noise).toFloat()
             }
         }
         var t = 0.0
         var level = 1
         for ((f, baud) in frames) {
-            val symLen = fs / (2 * baud)
+            val symLen = fs / baud
             // Preamble of zeros (pairs repeat), then the frame, then some idle.
             val bits = ArrayList<Int>()
             repeat(48) { bits += 0 }

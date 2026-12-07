@@ -90,8 +90,9 @@ class AdsbTest {
             for (p in intArrayOf(0, 2, 7, 9)) env[at + p] = 1.0
             for (bit in 0 until 112) {
                 val one = (msg[bit / 8].toInt() shr (7 - bit % 8)) and 1 == 1
-                // A blurred bit reads the same on both halves, as when a pulse edge falls on a sample.
-                if (k to bit in blurred) { env[at + 16 + 2 * bit] = 0.5; env[at + 17 + 2 * bit] = 0.5; continue }
+                // A blurred bit reads a little more on its wrong half, as when interference falls on it: read wrongly, and
+                // among the least certain of the frame.
+                if (k to bit in blurred) { env[at + 16 + 2 * bit + (if (one) 0 else 1)] = 0.45; env[at + 16 + 2 * bit + (if (one) 1 else 0)] = 0.55; continue }
                 env[at + 16 + 2 * bit + (if (one) 0 else 1)] = 1.0
             }
             at += 700 + rnd.nextInt(80)
@@ -122,7 +123,7 @@ class AdsbTest {
 
     @Test fun uncertainBitsMendedForAKnownAircraftOnly() {
         val klm = m("8D4840D6202CC371C32CE0576098")
-        // Bits 45 and 58 of the second copy are ones that read as uncertain: two bits to mend.
+        // Bits 45 and 58 of the second copy read wrongly and uncertainly: two bits to mend.
         val iq = waveform(listOf(klm, klm), amp = 60.0, noise = 0.0, offsetHz = 0.0, seed = 2, blurred = setOf(1 to 45, 1 to 58))
         val got = ArrayList<String>()
         val d = AdsbDemodulator { msg, _ -> got += ModeS.hex(msg) }

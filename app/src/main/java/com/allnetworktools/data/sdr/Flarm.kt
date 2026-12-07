@@ -403,11 +403,13 @@ class FlarmDemodulator(private val onFrame: (FlarmFrame) -> Unit) {
         val lp = FloatDecimator(1, 85_000.0 / RATE, 33)
         val mr = FloatArray(BLOCK); val mi = FloatArray(BLOCK)
         val yr = FloatArray(BLOCK); val yi = FloatArray(BLOCK)
-        var pr = 1f; var pi = 0f
         var n = 0L
         var rot = 0
-        val dring = FloatArray(SPS)
         var s = 0f
+        // Each tone's correlation over the last chip: the signal brought down by +50 kHz and by -50 kHz, summed.
+        val upRe = FloatArray(SPS); val upIm = FloatArray(SPS)
+        val dnRe = FloatArray(SPS); val dnIm = FloatArray(SPS)
+        var sUr = 0f; var sUi = 0f; var sDr = 0f; var sDi = 0f
         val soft = Array(SPS) { FloatArray(RING) }
         val reg = Array(SPS) { IntArray(2) }
         val pw = FloatArray(RING)
@@ -453,12 +455,8 @@ class FlarmDemodulator(private val onFrame: (FlarmFrame) -> Unit) {
             c.rot = (c.rot + 1) % SPS
         }
         val m = c.lp.process(c.mr, c.mi, len, c.yr, c.yi)
-        val kd = (RATE / (2 * PI) / 50_000.0).toFloat()
         for (i in 0 until m) {
             val sr = c.yr[i]; val si = c.yi[i]
-            // arg(s · conj(prev))
-            val d = kotlin.math.atan2(si * c.pr - sr * c.pi, sr * c.pr + si * c.pi) * kd
-            c.pr = sr; c.pi = si
             val p = (c.n % SPS).toInt()
             val k = c.n / SPS
             val pwr = sr * sr + si * si
@@ -466,8 +464,17 @@ class FlarmDemodulator(private val onFrame: (FlarmFrame) -> Unit) {
             if (p == SPS - 1) c.pw[(k and MASK).toInt()] = c.pwAcc
             c.blkSum += pwr
             if (++c.blkN >= NOISE_BLOCK) blockEnd(c)
-            c.s += d - c.dring[p]
-            c.dring[p] = d
+            // A chip is +50 or -50 kHz for 10 µs: the energy of each tone's correlation over the last chip, the higher one
+            // wins (the best a receiver can do without the carrier's phase, some 5 dB better than a discriminator).
+            val t = (c.n % TONE_PERIOD).toInt()
+            val tc = TONE_COS[t]; val ts = TONE_SIN[t]
+            val ur = sr * tc + si * ts; val ui = si * tc - sr * ts
+            val dr = sr * tc - si * ts; val di = si * tc + sr * ts
+            c.sUr += ur - c.upRe[p]; c.upRe[p] = ur
+            c.sUi += ui - c.upIm[p]; c.upIm[p] = ui
+            c.sDr += dr - c.dnRe[p]; c.dnRe[p] = dr
+            c.sDi += di - c.dnIm[p]; c.dnIm[p] = di
+            c.s = (c.sUr * c.sUr + c.sUi * c.sUi) - (c.sDr * c.sDr + c.sDi * c.sDi)
             c.soft[p][(k and MASK).toInt()] = c.s
             val prev = c.soft[p][((k - 1) and MASK).toInt()]
             val r = (c.reg[p][(k and 1).toInt()] shl 1) or (if (c.s > prev) 1 else 0)
@@ -545,6 +552,10 @@ class FlarmDemodulator(private val onFrame: (FlarmFrame) -> Unit) {
         private const val DATA_CHIPS = Flarm.FRAME * 16
         private const val BLOCK = 8192
         private const val NOISE_BLOCK = 10_000
+        // The +50 kHz tone at 500 kS/s: a tenth of a turn per sample.
+        private const val TONE_PERIOD = 10
+        private val TONE_COS = FloatArray(TONE_PERIOD) { cos(2 * PI * it / TONE_PERIOD).toFloat() }
+        private val TONE_SIN = FloatArray(TONE_PERIOD) { sin(2 * PI * it / TONE_PERIOD).toFloat() }
     }
 }
 

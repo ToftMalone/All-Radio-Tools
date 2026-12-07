@@ -3,6 +3,8 @@ package com.allnetworktools.data.sdr
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.math.log10
 import kotlin.math.pow
 
@@ -351,11 +353,13 @@ class WmbusDemodulator(private val onTelegram: (WmbusTelegram) -> Unit) {
     private val lp = FloatDecimator(1, 110_000.0 / RATE, 33)
     private val yr = FloatArray(BLOCK)
     private val yi = FloatArray(BLOCK)
-    private var pr = 1f
-    private var pi = 0f
     private var n = 0L
-    private val dring = FloatArray(SPS)
     private var s = 0f
+    // Each tone's correlation over the last chip: the signal brought down by +47.5 and -47.5 kHz (between C1's ±45 and
+    // T1's ±50 kHz), summed.
+    private val upRe = FloatArray(SPS); private val upIm = FloatArray(SPS)
+    private val dnRe = FloatArray(SPS); private val dnIm = FloatArray(SPS)
+    private var sUr = 0f; private var sUi = 0f; private var sDr = 0f; private var sDi = 0f
     private val soft = Array(SPS) { FloatArray(RING) }
     private val sum = FloatArray(SPS)
     private val reg = IntArray(SPS)
@@ -388,11 +392,8 @@ class WmbusDemodulator(private val onTelegram: (WmbusTelegram) -> Unit) {
     }
 
     private fun process(m: Int) {
-        val kd = (RATE / (2 * PI) / 50_000.0).toFloat()
         for (i in 0 until m) {
             val sr = yr[i]; val si = yi[i]
-            val d = atan2(si * pr - sr * pi, sr * pr + si * pi) * kd
-            pr = sr; pi = si
             val p = (n % SPS).toInt()
             val k = n / SPS
             val pwr = sr * sr + si * si
@@ -400,8 +401,17 @@ class WmbusDemodulator(private val onTelegram: (WmbusTelegram) -> Unit) {
             if (p == SPS - 1) pw[(k and MASK).toInt()] = pwAcc
             blkSum += pwr
             if (++blkN >= NOISE_BLOCK) blockEnd()
-            s += d - dring[p]
-            dring[p] = d
+            // A chip is one of two tones for 10 µs: the energy of each tone's correlation over the last chip, compared (the
+            // best a receiver can do without the carrier's phase, some 5 dB better than a discriminator).
+            val t = (n % TONE_PERIOD).toInt()
+            val tc = TONE_COS[t]; val ts = TONE_SIN[t]
+            val ur = sr * tc + si * ts; val ui = si * tc - sr * ts
+            val dr = sr * tc - si * ts; val di = si * tc + sr * ts
+            sUr += ur - upRe[p]; upRe[p] = ur
+            sUi += ui - upIm[p]; upIm[p] = ui
+            sDr += dr - dnRe[p]; dnRe[p] = dr
+            sDi += di - dnIm[p]; dnIm[p] = di
+            s = (sUr * sUr + sUi * sUi) - (sDr * sDr + sDi * sDi)
             val kk = (k and MASK).toInt()
             // The mean of the last 32 chips: over the preamble, the carrier.
             sum[p] += s - soft[p][((k - 32) and MASK).toInt()]
@@ -594,6 +604,10 @@ class WmbusDemodulator(private val onTelegram: (WmbusTelegram) -> Unit) {
         /** Chip rates the clock starts from, relative to 100 kchip/s, in the order they are tried. */
         private val START_RATES = doubleArrayOf(1.0, 0.985, 1.015, 0.97, 1.03)
         private const val NOISE_BLOCK = 10_000
+        // The +47.5 kHz tone at 500 kS/s: 19 turns in 200 samples.
+        private const val TONE_PERIOD = 200
+        private val TONE_COS = FloatArray(TONE_PERIOD) { cos(2 * PI * 47_500.0 * it / RATE).toFloat() }
+        private val TONE_SIN = FloatArray(TONE_PERIOD) { sin(2 * PI * 47_500.0 * it / RATE).toFloat() }
     }
 }
 
