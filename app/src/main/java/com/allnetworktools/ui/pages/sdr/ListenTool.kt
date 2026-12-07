@@ -130,6 +130,21 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
     var frameOffsetHz by mutableLongStateOf(0L)
         private set
     var stationBand by mutableStateOf(ListenBand.Broadcast)
+    /** What the FM station sends as RDS (null outside broadcast FM, or before anything has come). */
+    var rds by mutableStateOf<com.allnetworktools.data.sdr.RdsInfo?>(null)
+        private set
+    /** The FM station is heard in stereo. */
+    var stereo by mutableStateOf(false)
+        private set
+    /** Broadcast FM listened to for a while with no RDS heard. */
+    var rdsSilent by mutableStateOf(false)
+        private set
+    /** Broadcast FM in mono whatever the station sends: less hiss on a weak one. */
+    var forceMono by mutableStateOf(false)
+        private set
+    @Volatile private var wantMono = false
+    fun chooseMono(on: Boolean) { forceMono = on; wantMono = on }
+    @Volatile private var wantStation = 100_000_000L
 
     @Volatile private var wantOffset = OFFSET_HZ.toDouble()
     @Volatile private var wantMode = ListenMode.Wfm
@@ -143,6 +158,7 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         // The channel sits 250 kHz off the centre, away from the radio's own DC spike.
         centerHz = frequencyHz - OFFSET_HZ
         wantOffset = OFFSET_HZ.toDouble()
+        wantStation = frequencyHz
         follow(force = true)
         return centerHz
     }
@@ -207,10 +223,11 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
 
     /** Tunes to [hz]: inside the window only the digital tuner moves, outside the radio follows. */
     fun tune(hz: Long) {
-        if (hz != frequencyHz) dvCall = null
+        if (hz != frequencyHz) { dvCall = null; rds = null; stereo = false }
         // Not while transmitting: the radio stays where the transmission was checked.
         if (tx.transmitting) return
         frequencyHz = hz
+        wantStation = hz
         frequencyText = mhz(hz)
         if (!running && !starting) { if (!dragging) viewHz = hz; return }
         val off = hz - centerHz
@@ -280,18 +297,21 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
     override fun newSink(): SdrSink {
         val track = AudioTrack.Builder()
             .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
-            .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(ListenReceiver.AUDIO_RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-            .setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(ListenReceiver.AUDIO_RATE * 4 / 2).build()
+            .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(ListenReceiver.AUDIO_RATE).setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).build())
+            .setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(ListenReceiver.AUDIO_RATE * 8 / 2).build()
         track.play()
         audioOut = track
-        val scaled = FloatArray(4096)
-        val rx = ListenReceiver { b, n ->
+        val scaled = FloatArray(8192)
+        val rx = ListenReceiver { _, _ -> }
+        // Stereo frames in every mode: broadcast FM in stereo, the others the same on both sides.
+        rx.stereoOut = { b, n ->
             val v = wantVolume * wantVolume
-            for (i in 0 until n) scaled[i] = b[i] * v
+            for (i in 0 until 2 * n) scaled[i] = b[i] * v
             // Reception picks up after a transmission: the speaker was cut for it, and comes back with the first sound.
             if (track.playState != AudioTrack.PLAYSTATE_PLAYING) runCatching { track.play() }
-            track.write(scaled, 0, n, AudioTrack.WRITE_NON_BLOCKING)
+            track.write(scaled, 0, 2 * n, AudioTrack.WRITE_NON_BLOCKING)
         }
+        rx.fm.deemphasisUs = if (Locale.getDefault().country in com.allnetworktools.data.sdr.FmMpx.DEEMPHASIS_75) 75.0 else 50.0
         // Digital voice: who talks to whom, and whether the call is encrypted (then it stays silent).
         rx.dvEvent = { e -> dvDescribe(e)?.let { d -> post { dvCall = d } } }
         var analyzer = SpectrumAnalyzer(BINS)
@@ -299,10 +319,14 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         var notchKey: Pair<List<Long>, Long>? = null
         var quietSinceMs = 0L
         var open = false
+        var fmStation = -1L
+        var fmSinceMs = 0L
         return object : SdrSink {
             override fun feed(buf: ByteArray, len: Int) {
                 rx.mode = wantMode
                 rx.offsetHz = wantOffset
+                rx.stationHz = wantStation
+                rx.fm.forceMono = wantMono
                 rx.squelchDb = wantSquelch
                 rx.boostDb = wantBoost
                 // The notches as offsets from the middle of the stream; a new array only when they or the centre moved.
@@ -325,14 +349,20 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
                     if (nowOpen && !open && quietSinceMs != 0L && now - quietSinceMs >= 2_000) com.allnetworktools.util.SoundCues.play(com.allnetworktools.util.Cue.Found)
                     if (!nowOpen && (open || quietSinceMs == 0L)) quietSinceMs = now
                     open = nowOpen
-                    post { if (f != null) { spectrum = f; frameOffsetHz = view }; levelDb = level }
+                    // Stereo and RDS in broadcast FM only; an equal snapshot changes nothing on screen.
+                    val fmOn = wantMode == ListenMode.Wfm
+                    val info = if (fmOn) rx.fm.rds.info.takeIf { it.groups > 0 || it.synced } else null
+                    val st = fmOn && rx.fm.stereo
+                    if (!fmOn || wantStation != fmStation) { fmStation = if (fmOn) wantStation else -1L; fmSinceMs = now }
+                    val silent = fmOn && info == null && now - fmSinceMs > 8_000
+                    post { if (f != null) { spectrum = f; frameOffsetHz = view }; levelDb = level; rds = info; stereo = st; rdsSilent = silent }
                 }
             }
 
             override fun close() {
                 if (audioOut === track) audioOut = null
                 runCatching { track.stop(); track.release() }
-                post { spectrum = null; dvCall = null }
+                post { spectrum = null; dvCall = null; rds = null; stereo = false; rdsSilent = false }
             }
         }
     }
@@ -377,7 +407,9 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
 
     fun releaseTalk() { talkTimer?.cancel(); talkTimer = null; mic?.close(); mic = null }
 
-    internal fun setForTest(db: FloatArray, level: Float) { spectrum = db; levelDb = level; markRunningForTest() }
+    internal fun setForTest(db: FloatArray, level: Float, rdsInfo: com.allnetworktools.data.sdr.RdsInfo? = null, inStereo: Boolean = false) {
+        spectrum = db; levelDb = level; rds = rdsInfo; stereo = inStereo; markRunningForTest()
+    }
 
     companion object {
         const val BINS = 1024
@@ -486,7 +518,13 @@ fun ListenTool(vm: MainViewModel) {
         if (RxTxRow("ListenTool") == RxTx.Tx) { ListenTxPage(c, device); return@PageColumn }
         HeroCard {
             Text("%.4f MHz".format(Locale.getDefault(), c.frequencyHz / 1e6), style = rf(32, 38, 600, tnum = true))
-            Text(c.mode.label, style = rf(14, 20))
+            val fmHeard = c.mode == ListenMode.Wfm && c.running
+            Text(
+                if (fmHeard) c.mode.label + " · " + S(if (c.stereo) R.string.listen_stereo else R.string.listen_mono) else c.mode.label,
+                style = rf(14, 20),
+            )
+            val name = c.rds?.ps?.trim().orEmpty()
+            if (fmHeard && name.isNotEmpty()) Text(name, Modifier.padding(top = 4.dp), style = rf(20, 26, 700))
             if (c.mode == ListenMode.Dv) {
                 val call = c.dvCall
                 Text(
@@ -527,6 +565,7 @@ fun ListenTool(vm: MainViewModel) {
                 }
             }
         }
+        if (tab == ToolTab.Main && c.mode == ListenMode.Wfm && (c.running || c.rds != null)) RdsCard(c)
         if (tab == ToolTab.Main) FrequencyCard(c, transmit = false)
         if (tab == ToolTab.Main) {
             SectionCard {
@@ -578,11 +617,93 @@ fun ListenTool(vm: MainViewModel) {
             SectionCard {
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(S(R.string.listen_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
+                    Text(S(R.string.listen_how_it_works) + " " + S(R.string.listen_fm_how), style = rf(13, 18), color = cs.onSurfaceVariant)
                 }
             }
         }
     }
+}
+
+/** Broadcast FM: stereo or mono, and what the station sends as RDS; its other frequencies tune with a tap. */
+@Composable
+private fun RdsCard(c: ListenController) {
+    val info = c.rds
+    SectionCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(S(R.string.listen_rds_title), Modifier.weight(1f), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                if (c.running) com.allnetworktools.ui.components.StatusChip(
+                    S(if (c.stereo) R.string.listen_stereo else R.string.listen_mono), if (c.stereo) AntTheme.net.good else cs.outline,
+                )
+            }
+            if (info == null) {
+                Text(S(if (c.rdsSilent) R.string.listen_rds_none else R.string.listen_rds_waiting), style = rf(13, 18), color = cs.onSurfaceVariant)
+            } else {
+                val name = info.ps.ifEmpty { info.psPartial }.trim()
+                if (name.isNotEmpty()) Text(name, style = rf(22, 28, 700))
+                if (info.radioText.isNotBlank()) Text(info.radioText.trim(), style = rf(15, 20))
+                val rbds = Locale.getDefault().country in RBDS_COUNTRIES
+                val facts = listOfNotNull(
+                    rdsPtyName(info.pty, rbds),
+                    info.country?.let { Locale("", it).getDisplayCountry(Locale.getDefault()) },
+                    if (rbds) info.callSign else null,
+                    if (info.pi != 0) "PI %04X".format(info.pi) else null,
+                )
+                if (facts.isNotEmpty()) Text(facts.joinToString(" · "), style = rf(13, 18, tnum = true), color = cs.onSurfaceVariant)
+                if (info.tp) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Symbol(Sym.DirectionsCar, size = 18.dp, tint = if (info.ta) AntTheme.net.fair else cs.onSurfaceVariant)
+                    Text(
+                        S(if (info.ta) R.string.listen_rds_traffic_now else R.string.listen_rds_traffic),
+                        style = rf(13, 18, if (info.ta) 600 else 400), color = if (info.ta) cs.onSurface else cs.onSurfaceVariant,
+                    )
+                }
+                if (info.clockUtcSec > 0) {
+                    val t = java.time.Instant.ofEpochMilli(info.clockUtcSec * 1000 + (System.currentTimeMillis() - info.clockAtMs))
+                        .atOffset(java.time.ZoneOffset.ofTotalSeconds(info.clockOffsetMin * 60))
+                    Text(S(R.string.listen_rds_clock, "%02d:%02d".format(t.hour, t.minute)), style = rf(13, 18, tnum = true), color = cs.onSurfaceVariant)
+                }
+                val others = info.afMhz.filter { kotlin.math.abs(it * 1e6 - c.frequencyHz) > 50_000 }
+                if (others.isNotEmpty()) {
+                    Text(S(R.string.listen_rds_also_on), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        others.forEach { mhz ->
+                            AntFilterChip("%.1f MHz".format(Locale.getDefault(), mhz), false, { c.tune(Math.round(mhz * 10) * 100_000L) })
+                        }
+                    }
+                }
+                if (info.synced) Text(S(R.string.listen_rds_quality, "%.0f".format(Locale.getDefault(), info.okPct)), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
+            }
+            AntFilterChip(S(R.string.listen_force_mono), c.forceMono, { c.chooseMono(!c.forceMono) })
+        }
+    }
+}
+
+/** Where stations follow the RBDS (North America): its own programme types, and call letters in the PI. */
+private val RBDS_COUNTRIES = setOf("US", "CA", "MX", "PR")
+
+// NRSC-4-B, the RBDS's programme types: the names of the American formats, as the radios there show them.
+private val RBDS_PTY = listOf(
+    "", "News", "Information", "Sports", "Talk", "Rock", "Classic rock", "Adult hits", "Soft rock", "Top 40", "Country",
+    "Oldies", "Soft", "Nostalgia", "Jazz", "Classical", "Rhythm and blues", "Soft R&B", "Foreign language", "Religious music",
+    "Religious talk", "Personality", "Public", "College", "Spanish talk", "Spanish music", "Hip hop", "", "", "Weather",
+    "Emergency test", "Emergency",
+)
+
+private val RDS_PTY = intArrayOf(
+    0, R.string.rds_pty_1, R.string.rds_pty_2, R.string.rds_pty_3, R.string.rds_pty_4, R.string.rds_pty_5, R.string.rds_pty_6,
+    R.string.rds_pty_7, R.string.rds_pty_8, R.string.rds_pty_9, R.string.rds_pty_10, R.string.rds_pty_11, R.string.rds_pty_12,
+    R.string.rds_pty_13, R.string.rds_pty_14, R.string.rds_pty_15, R.string.rds_pty_16, R.string.rds_pty_17, R.string.rds_pty_18,
+    R.string.rds_pty_19, R.string.rds_pty_20, R.string.rds_pty_21, R.string.rds_pty_22, R.string.rds_pty_23, R.string.rds_pty_24,
+    R.string.rds_pty_25, R.string.rds_pty_26, R.string.rds_pty_27, R.string.rds_pty_28, R.string.rds_pty_29, R.string.rds_pty_30,
+    R.string.rds_pty_31,
+)
+
+/** The programme type's name; null for none. */
+@Composable
+private fun rdsPtyName(pty: Int, rbds: Boolean): String? = when {
+    pty !in 1..31 -> null
+    rbds -> RBDS_PTY[pty].ifEmpty { null }
+    else -> S(RDS_PTY[pty])
 }
 
 @Composable

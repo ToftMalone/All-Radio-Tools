@@ -162,6 +162,18 @@ class ScreenshotTest {
         }
         vm.tools.listen.setForTest(db, -28f)
     }
+    @Test fun listenRds() = shot("L1b_listen_rds", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Listen)), scrollTo = 700) { vm ->
+        val db = FloatArray(1024) { i -> val x = kotlin.math.abs(i - 640); (if (x < 40) -38f - x * 0.6f else -96f) + (if (i % 7 == 0) 3f else 0f) }
+        vm.tools.listen.setForTest(
+            db, -31f,
+            com.allnetworktools.data.sdr.RdsInfo(
+                pi = 0xF212, ps = "ONDES 42", psPartial = "ONDES 42", radioText = "Miles Davis - So What (1959)", radioTextComplete = true,
+                pty = 24, tp = true, afMhz = listOf(88.6, 95.1, 101.4), clockUtcSec = 1_677_332_220L, clockOffsetMin = 60,
+                clockAtMs = System.currentTimeMillis(), ecc = 0xE1, groups = 812, synced = true, okPct = 97f,
+            ),
+            inStereo = true,
+        )
+    }
     @Test fun spectrumRtl() {
         com.allnetworktools.data.sdr.SdrSettings.kind = com.allnetworktools.data.sdr.SdrKind.RtlSdr
         Scenario.sdrDevice.value = com.allnetworktools.data.sdr.SdrDevice("Blog V4", null, com.allnetworktools.data.sdr.SdrKind.RtlSdr)

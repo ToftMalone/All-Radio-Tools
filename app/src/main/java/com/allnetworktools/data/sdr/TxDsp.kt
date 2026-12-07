@@ -219,7 +219,17 @@ class Biquad(private val b0: Double, private val b1: Double, private val b2: Dou
         return y.toFloat()
     }
 
+    fun reset() { x1 = 0.0; x2 = 0.0; y1 = 0.0; y2 = 0.0 }
+
     companion object {
+        /** A band-pass around [f0], about [f0] / [q] wide, with no phase shift at [f0]. */
+        fun bandPass(fs: Double, f0: Double, q: Double): Biquad {
+            val w = 2 * PI * f0 / fs
+            val alpha = sin(w) / (2 * q)
+            val a0 = 1 + alpha
+            return Biquad(alpha / a0, 0.0, -alpha / a0, -2 * cos(w) / a0, (1 - alpha) / a0)
+        }
+
         private fun make(fs: Double, f: Double, high: Boolean): Biquad {
             val w = 2 * PI * f / fs
             val alpha = sin(w) / (2 * 0.7071)

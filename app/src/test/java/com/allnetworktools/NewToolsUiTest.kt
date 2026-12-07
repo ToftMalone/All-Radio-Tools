@@ -1,6 +1,7 @@
 package com.allnetworktools
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -224,6 +225,30 @@ class NewToolsUiTest {
         tap("433,925 MHz")
         assertEquals(433_925_000L, vm.tools.listen.frequencyHz)
         assertEquals(Page.ToolPage(Tool.Listen), vm.nav.value.page)
+    }
+
+    /** Broadcast FM's RDS: the station's name shows, another of its frequencies tunes with a tap, and mono can be forced. */
+    @Test fun listenRdsAlternativeFrequency() {
+        val vm = open(NavState(Network.Sdr, Page.ToolPage(Tool.Listen)))
+        val c = vm.tools.listen
+        compose.runOnIdle {
+            c.setForTest(
+                FloatArray(1024) { -90f }, -30f,
+                com.allnetworktools.data.sdr.RdsInfo(pi = 0xF212, ps = "ONDES 42", radioText = "Bonjour", pty = 1, afMhz = listOf(95.1, 100.0), ecc = 0xE1, groups = 40, synced = true, okPct = 95f),
+                inStereo = true,
+            )
+        }
+        tick()
+        compose.onAllNodesWithText("ONDES 42").onFirst().assertIsDisplayed()
+        compose.onNodeWithText("Actualités · France · PI F212").assertExists()
+        // The frequency listened to is not offered again.
+        assertEquals(0, compose.onAllNodesWithText("100,0 MHz").fetchSemanticsNodes().size)
+        tap("Forcer le mono")
+        assertTrue(c.forceMono)
+        tap("95,1 MHz")
+        assertEquals(95_100_000L, c.frequencyHz)
+        // Another station: what the last one sent is gone.
+        assertEquals(null, c.rds)
     }
 
     /** The emission detector sweeps the bands of the country (no Americas bands in France); a band chip takes one out. */

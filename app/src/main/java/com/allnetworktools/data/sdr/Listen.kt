@@ -3,7 +3,6 @@ package com.allnetworktools.data.sdr
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
-import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.log10
 import kotlin.math.sin
@@ -11,7 +10,7 @@ import kotlin.math.sqrt
 
 /** How a signal is turned into sound. */
 enum class ListenMode(val label: String, val stepHz: Long, val bandwidthHz: Int) {
-    /** Broadcast FM: ±75 kHz of deviation, 200 kHz wide, mono. */
+    /** Broadcast FM: ±75 kHz of deviation, 200 kHz wide, in stereo with its RDS when the station sends them. */
     Wfm("WFM", 100_000, 200_000),
     /** Narrow FM (walkie-talkies, marine, radio amateurs): ±5 kHz of deviation. */
     Nfm("NFM", 12_500, 16_000),
@@ -79,7 +78,10 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
 
     // Stage 1: 2 MS/s down to 250 kS/s, about ±100 kHz wide.
     private val d1 = sampleRate / 250_000
-    private val h1 = lowPass(96, 100_000.0 / sampleRate)
+    private val h1Narrow = lowPass(96, 100_000.0 / sampleRate)
+    // Broadcast FM: flat further out (the stereo subcarrier and RDS ride on the outer part of the deviation).
+    private val h1Wide = kaiserLowPass(96, WFM_CUT_HZ / sampleRate)
+    private var h1 = h1Narrow
     private val hist1Re = FloatArray(2 * h1.size)
     private val hist1Im = FloatArray(2 * h1.size)
     private var pos1 = 0
@@ -93,14 +95,19 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
     private var pos2 = 0
     private var phase2 = 0
 
-    // Broadcast FM keeps the discriminator at 250 kS/s, then filters and decimates its audio.
-    private val hAudio = lowPass(64, 16_000.0 / 250_000)
-    private val histA = FloatArray(2 * 64)
-    private var posA = 0
-    private var phaseA = 0
+    // Broadcast FM keeps the discriminator at 250 kS/s: its multiplex gives the stereo sound and RDS.
+    /** Broadcast FM's stereo and RDS, for the screen. */
+    val fm = FmMpx(250_000)
+    /**
+     * The sound as interleaved left and right frames (called with the number of frames), in every mode, in place of the mono
+     * sound of the constructor: broadcast FM in stereo, the other modes the same on both sides.
+     */
+    @Volatile var stereoOut: ((FloatArray, Int) -> Unit)? = null
+    /** The station listened to: when it changes, FM stereo and RDS start over. */
+    @Volatile var stationHz = 0L
+    private var lastStationHz = 0L
     private var prevRe = 0f
     private var prevIm = 0f
-    private var deEmph = 0f
 
     // Digital voice: a sharp channel filter at 50 kS/s (issue #26, weak signals).
     internal var dvCutHz = DV_CUT
@@ -174,6 +181,10 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
     private var powerN = 0
     private val out = FloatArray(4096)
     private var outN = 0
+    private val outS = FloatArray(4096)
+    private var outSN = 0
+    private var boostKey = 0f
+    private var boostGain = 1f
 
     // Digital voice: the DMR and dPMR decoders of the PMR446 tool, fed with this receiver's discriminator; their 8 kHz
     // voice is brought to the 50 kS/s audio and queued, then played in step with the samples coming in.
@@ -246,6 +257,8 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
     fun feed(buf: ByteArray, len: Int) {
         val m = mode
         if (h2Mode != m) retuneStage2(m)
+        val st = stationHz
+        if (st != lastStationHz) { lastStationHz = st; fm.reset() }
         val nl = notchesHz
         if (nl !== notchKey || offsetHz != notchOff) setNotches(nl, offsetHz)
         val step = -2 * PI * offsetHz / sampleRate
@@ -277,6 +290,7 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
             }
         }
         if (outN > 0) { onAudio(out, outN); outN = 0 }
+        if (outSN > 0) { stereoOut?.invoke(outS, outSN / 2); outSN = 0 }
         if (powerN >= 2500) {
             levelDb = 10 * log10((power / powerN).coerceAtLeast(1e-12))
             power = 0.0; powerN = 0
@@ -285,11 +299,12 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
 
     private fun retuneStage2(m: ListenMode) {
         h2Mode = m
+        h1 = if (m == ListenMode.Wfm) h1Wide else h1Narrow
         h2 = lowPass(64, (if (m == ListenMode.Wfm) 100_000 else m.bandwidthHz.coerceAtLeast(3_200) / 2 + 1_500).toDouble() / 250_000)
         pos2 = 0; phase2 = 0
         hist2Re.fill(0f); hist2Im.fill(0f)
-        histA.fill(0f); posA = 0; phaseA = 0
-        amAvg = 0f; agc = 1f; deEmph = 0f
+        fm.reset()
+        amAvg = 0f; agc = 1f
         // Voice queued in DMR/dPMR mode is not for another mode (nor for a later return to it).
         dvQueued = 0; dvRead = 0; dvWrite = 0
         dvAfcHz = 0.0; dvLockCount = 0
@@ -303,11 +318,32 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         }
     }
 
-    private fun emit(x: Float) {
+    /** The squelch and the boost on one sample. */
+    private fun level(x: Float): Float {
         val sq = squelchDb
+        if (sq != null && levelDb < sq) return 0f
         val b = boostDb
-        out[outN++] = if (sq != null && levelDb < sq) 0f else if (b <= 0f) x else softLimit(x * dbGain(b))
+        if (b <= 0f) return x
+        if (b != boostKey) { boostKey = b; boostGain = dbGain(b) }
+        return softLimit(x * boostGain)
+    }
+
+    private fun emit(x: Float) {
+        val v = level(x)
+        val so = stereoOut
+        if (so != null) {
+            outS[outSN++] = v; outS[outSN++] = v
+            if (outSN == outS.size) { so(outS, outSN / 2); outSN = 0 }
+            return
+        }
+        out[outN++] = v
         if (outN == out.size) { onAudio(out, outN); outN = 0 }
+    }
+
+    private fun emitStereo(l: Float, r: Float) {
+        val so = stereoOut ?: return emit((l + r) * 0.5f)
+        outS[outSN++] = level(l); outS[outSN++] = level(r)
+        if (outSN == outS.size) { so(outS, outSN / 2); outSN = 0 }
     }
 
     private fun stage2(re: Float, im: Float, m: ListenMode) {
@@ -316,17 +352,9 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
             val dr = re * prevRe + im * prevIm
             val di = im * prevRe - re * prevIm
             prevRe = re; prevIm = im
+            // ±75 kHz of deviation to ±1: the multiplex, made into stereo sound and RDS.
             val f = atan2(di, dr) * (250_000f / (2 * PI.toFloat() * 75_000f))
-            // 50 µs de-emphasis (Europe).
-            deEmph += (1f - exp(-1f / (50e-6f * 250_000f))) * (f - deEmph)
-            histA[posA] = deEmph; histA[posA + hAudio.size] = deEmph
-            if (++posA == hAudio.size) posA = 0
-            if (++phaseA == 5) {
-                phaseA = 0
-                var a = 0f
-                for (k in hAudio.indices) a += hAudio[k] * histA[posA + k]
-                emit((a * 0.8f).coerceIn(-1f, 1f))
-            }
+            if (fm.push(f)) emitStereo(fm.left, fm.right)
             return
         }
         hist2Re[pos2] = re; hist2Re[pos2 + h2.size] = re
@@ -412,6 +440,8 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         }
 
         const val SAMPLE_RATE = 2_000_000
+        /** Broadcast FM's channel filter: ±110 kHz keeps the stereo separation near 34 dB; wider, the 250 kS/s fold it back. */
+        private const val WFM_CUT_HZ = 110_000.0
         const val AUDIO_RATE = 50_000
         private const val SSB_TAPS = 255
     }
