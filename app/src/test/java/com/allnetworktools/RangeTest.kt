@@ -452,6 +452,44 @@ class RangeTest {
         return sent.count { it in got }
     }
 
+    /** A POCSAG alphanumeric page as a transmitter sends it: 576 preamble bits, then batches of a sync word and 16 codewords. */
+    private fun pocsagLine(ric: Int, text: String): IntArray {
+        val P = com.allnetworktools.data.sdr.Pocsag
+        val chars = (text + "\u0004").flatMap { c -> (0 until 7).map { (c.code shr it) and 1 } }
+        val payload = chars.chunked(20).map { ch -> var v = 0; for (k in 0 until 20) v = (v shl 1) or (if (k < ch.size) ch[k] else 0); v }
+        val words = ArrayList<Int>()
+        while (words.size % 16 != (ric and 7) * 2) words += P.IDLE
+        words += P.encode((((ric ushr 3) and 0x3FFFF) shl 2) or 3)
+        payload.forEach { words += P.encode((1 shl 20) or it) }
+        words += P.IDLE
+        while (words.size % 16 != 0) words += P.IDLE
+        val bits = ArrayList<Int>()
+        repeat(576) { bits += if (it % 2 == 0) 1 else 0 }
+        fun word(w: Int) { for (k in 31 downTo 0) bits += (w ushr k) and 1 }
+        words.chunked(16).forEach { batch -> word(P.SYNC); batch.forEach(::word) }
+        repeat(64) { bits += if (it % 2 == 0) 1 else 0 }
+        return bits.toIntArray()
+    }
+
+    /**
+     * Pages at [baud] on the first French e*Message channel, one after the other, the radio off by [offHz]: a strong one
+     * first, as a busy channel has, then [count] at [ebN0].
+     */
+    private fun pocsag(ebN0: Double, count: Int = 20, seed: Long = 9, baud: Int = 1200, offHz: Double = 1_500.0): Int {
+        val rnd = Random(seed)
+        val channels = com.allnetworktools.data.sdr.PocsagNetworks.France.channelsHz
+        val got = HashSet<String>()
+        val rx = com.allnetworktools.data.sdr.PocsagReceiver(channels) { got += it.text }
+        val f = (channels[0] - rx.centerHz).toDouble() + offHz
+        fun send(ric: Int, text: String, e: Double) {
+            val iq = Air.fsk(pocsagLine(ric, text), 2_000_000.0, baud.toDouble(), 4_500.0, 0.0, f, e, rnd, lead = 20_000)
+            chunks(iq) { b, n -> rx.feed(b, n) }
+        }
+        send(1_000_000, "Strong page", 30.0)
+        repeat(count) { k -> send(1_234_560 + k, "Page %03d".format(k), ebN0) }
+        return (0 until count).count { "Page %03d".format(it) in got }
+    }
+
     // Each receiver at the edge of its range today, frames decoded out of those sent (what it decoded before this work
     // in brackets, on the same signals).
 
@@ -498,5 +536,11 @@ class RangeTest {
     @Test fun dfmWeakFrames() {
         val n = dfm(10.0, 20, offHz = 3_000.0, dev = 3_000.0)
         assertTrue("DFM at 10 dB: $n of 20", n >= 9)
+    }
+
+    /** POCSAG at 12 dB per bit, 1200 bit/s, the radio 2.5 kHz off (none before: the discriminator needed 18 dB). */
+    @Test fun pocsagWeakPages() {
+        val n = pocsag(12.0, 10, offHz = 2_500.0)
+        assertTrue("POCSAG at 12 dB: $n of 10", n >= 7)
     }
 }

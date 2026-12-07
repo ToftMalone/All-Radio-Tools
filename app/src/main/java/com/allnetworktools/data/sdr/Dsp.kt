@@ -136,14 +136,22 @@ class Decimator(private val decim: Int, cutoff: Double, taps: Int = 64, kaiserDb
  * For [bursty] signals the offset is only learned while one stands 6 dB over the noise floor, and kept between them; a
  * continuous one (a radiosonde) is followed all the time, drift included.
  */
-class CarrierCentre(private val rate: Double, cutHz: Double, taps: Int = 41, private val learn: Double = 2e-4, private val bursty: Boolean = true) {
+class CarrierCentre(
+    private val rate: Double,
+    cutHz: Double,
+    taps: Int = 41,
+    private val learn: Double = 2e-4,
+    private val bursty: Boolean = true,
+    /** Samples over which the phase turn is taken: 2, or 1 where the signal swings past a quarter of [rate] in two. */
+    private val lag: Int = 2,
+) {
     private val h = kaiserLowPass(taps, cutHz / rate)
     private val n = taps
     private val hRe = FloatArray(2 * taps)
     private val hIm = FloatArray(2 * taps)
     private var pos = 0
-    private val lagRe = FloatArray(LAG)
-    private val lagIm = FloatArray(LAG)
+    private val lagRe = FloatArray(lag)
+    private val lagIm = FloatArray(lag)
     private var lagPos = 0
     private var accR = 0.0
     private var accI = 0.0
@@ -166,7 +174,7 @@ class CarrierCentre(private val rate: Double, cutHz: Double, taps: Int = 41, pri
             val pr = lagRe[lagPos]
             val pi = lagIm[lagPos]
             lagRe[lagPos] = xr; lagIm[lagPos] = xi
-            if (++lagPos == LAG) lagPos = 0
+            if (++lagPos == lag) lagPos = 0
             val a = xr * pr + xi * pi
             val b = xi * pr - xr * pi
             val p2 = xr * xr + xi * xi
@@ -176,7 +184,7 @@ class CarrierCentre(private val rate: Double, cutHz: Double, taps: Int = 41, pri
             if (learning) {
                 accR += (a - accR) * learn
                 accI += (b - accI) * learn
-                offset = atan2(accI, accR) / LAG
+                offset = atan2(accI, accR) / lag
             }
             val c = cos(phase).toFloat()
             val s = sin(phase).toFloat()
@@ -204,7 +212,6 @@ class CarrierCentre(private val rate: Double, cutHz: Double, taps: Int = 41, pri
     }
 
     private companion object {
-        const val LAG = 2
         /** How fast the narrow channel trims the offset left. */
         const val TRIM = 5e-4
     }

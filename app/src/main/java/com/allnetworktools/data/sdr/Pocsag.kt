@@ -1,8 +1,8 @@
 package com.allnetworktools.data.sdr
 
 import kotlin.math.PI
-import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /*
@@ -223,8 +223,8 @@ class PocsagFramer(private val baud: Int, private val freqMhz: Double, private v
 }
 
 /**
- * Bits from an FM discriminator at [sampleRate]: the slicer level follows the signal's mean, and a clock nudged at
- * every transition integrates each bit.
+ * Bits from a signed level at [sampleRate] (the tones' energy difference, [PocsagTones], or an FM discriminator): the
+ * slicer level follows the signal's mean, and a clock nudged at every transition integrates each bit.
  */
 class PocsagBitClock(sampleRate: Double, baud: Int, private val onBit: (Boolean) -> Unit) {
     private val step = baud / sampleRate
@@ -261,24 +261,79 @@ class PocsagBitClock(sampleRate: Double, baud: Int, private val onBit: (Boolean)
 }
 
 /**
+ * The two tones of a pager's FSK (±4.5 kHz) compared over the last [window] samples at [sampleRate]: the energy of the
+ * signal brought down by the upper tone, less that brought up by the lower one. An FM discriminator needs the signal
+ * well over the noise of its whole channel, some 15 times the bit rate wide at 1200 bit/s; the tones need it over the
+ * noise of their own narrow band only, so a page several decibels weaker still reads.
+ */
+class PocsagTones(sampleRate: Double, private val window: Int) {
+    private val upRe = FloatArray(window); private val upIm = FloatArray(window)
+    private val dnRe = FloatArray(window); private val dnIm = FloatArray(window)
+    private var sUr = 0f; private var sUi = 0f; private var sDr = 0f; private var sDi = 0f
+    private var idx = 0
+    private var nc = 1f
+    private var ns = 0f
+    private val rc = cos(2 * PI * DEVIATION_HZ / sampleRate).toFloat()
+    private val rs = sin(2 * PI * DEVIATION_HZ / sampleRate).toFloat()
+    private var renorm = 0
+
+    fun process(re: FloatArray, im: FloatArray, n: Int, out: FloatArray) {
+        for (i in 0 until n) {
+            val xr = re[i]
+            val xi = im[i]
+            val ur = xr * nc + xi * ns; val ui = xi * nc - xr * ns
+            val dr = xr * nc - xi * ns; val di = xi * nc + xr * ns
+            sUr += ur - upRe[idx]; upRe[idx] = ur
+            sUi += ui - upIm[idx]; upIm[idx] = ui
+            sDr += dr - dnRe[idx]; dnRe[idx] = dr
+            sDi += di - dnIm[idx]; dnIm[idx] = di
+            if (++idx == window) {
+                idx = 0
+                // The running sums' rounding, cleared once a window.
+                if (++renorm >= 64) {
+                    renorm = 0
+                    sUr = upRe.sum(); sUi = upIm.sum(); sDr = dnRe.sum(); sDi = dnIm.sum()
+                    val g = 1f / kotlin.math.sqrt(nc * nc + ns * ns); nc *= g; ns *= g
+                }
+            }
+            val t = nc * rc - ns * rs
+            ns = ns * rc + nc * rs
+            nc = t
+            out[i] = (sUr * sUr + sUi * sUi) - (sDr * sDr + sDi * sDi)
+        }
+    }
+
+    companion object {
+        const val DEVIATION_HZ = 4_500.0
+    }
+}
+
+/**
  * HackRF bytes at 2 MS/s in, pager messages out, for several channels at once: each is shifted to 0 Hz, filtered down
- * to 25 kS/s, FM-demodulated and read at 512, 1200 and 2400 bit/s together.
+ * to 25 kS/s, centred on its transmitter (this radio's error is kilohertz at 466 MHz; learned while a page is strong,
+ * kept for the weak ones) and narrowed to ±7.5 kHz, its two tones compared ([PocsagTones]) and read at 512, 1200 and
+ * 2400 bit/s together.
  */
 class PocsagReceiver(channelsHz: List<Long>, val centerHz: Long = centre(channelsHz), onMessage: (PocsagMessage) -> Unit) {
     private class Channel(offsetHz: Double, freqMhz: Double, onMessage: (PocsagMessage) -> Unit) {
         val w = -2 * PI * offsetHz / SAMPLE_RATE
         var ph = 0.0
         val d1 = FloatDecimator(10, 0.02, taps = 48)
-        val d2 = FloatDecimator(8, 0.045, taps = 128)
+        // ±11 kHz: room for this radio's error, until the channel is centred.
+        val d2 = FloatDecimator(8, 0.055, taps = 128)
+        val centre = CarrierCentre(SAMPLE_RATE / 80.0, 7_500.0, lag = 1)
+        val cr = FloatArray(2048)
+        val ci = FloatArray(2048)
         val mr = FloatArray(131072)
         val mi = FloatArray(131072)
         val ar = FloatArray(16384)
         val ai = FloatArray(16384)
         val br = FloatArray(2048)
         val bi = FloatArray(2048)
-        val fm = FloatArray(2048)
-        var pr = 0f
-        var pi = 0f
+        val soft = FloatArray(2048)
+        // Each rate compares the tones over about half its bit (no more than 0.5 ms, which still forgives a tone
+        // 1 kHz off), and its clock adds them up over the bit.
+        val tones = BAUDS.map { baud -> PocsagTones(SAMPLE_RATE / 80.0, (SAMPLE_RATE / 80.0 / baud / 2).roundToInt().coerceIn(4, 12)) }
         val clocks = BAUDS.map { baud ->
             val framer = PocsagFramer(baud, freqMhz, onMessage)
             PocsagBitClock(SAMPLE_RATE / 80.0, baud) { framer.bit(it) }
@@ -317,11 +372,11 @@ class PocsagReceiver(channelsHz: List<Long>, val centerHz: Long = centre(channel
             c.ph = (c.ph + c.w * n) % (2 * PI)
             val k = c.d1.process(c.mr, c.mi, n, c.ar, c.ai)
             val m = c.d2.process(c.ar, c.ai, k, c.br, c.bi)
-            for (i in 0 until m) {
-                c.fm[i] = atan2(c.bi[i] * c.pr - c.br[i] * c.pi, c.br[i] * c.pr + c.bi[i] * c.pi)
-                c.pr = c.br[i]; c.pi = c.bi[i]
+            c.centre.process(c.br, c.bi, m, c.cr, c.ci)
+            for (b in c.clocks.indices) {
+                c.tones[b].process(c.cr, c.ci, m, c.soft)
+                c.clocks[b].feed(c.soft, m)
             }
-            for (clock in c.clocks) clock.feed(c.fm, m)
         }
     }
 
