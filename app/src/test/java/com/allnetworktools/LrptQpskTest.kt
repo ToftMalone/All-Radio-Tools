@@ -21,7 +21,7 @@ object QpskTx {
     }
 
     /** Pairs of bits per symbol: bit 1 → +, bit 0 → −, on I then Q; with [oqpsk] Q lags I by half a symbol. */
-    fun waveform(bits: IntArray, sps: Double, offset: Double, ppm: Double, cfoHz: Double, fs: Double, snrDb: Double, seed: Long, lead: Int = 0, oqpsk: Boolean = false): Pair<FloatArray, FloatArray> {
+    fun waveform(bits: IntArray, sps: Double, offset: Double, ppm: Double, cfoHz: Double, fs: Double, snrDb: Double, seed: Long, lead: Int = 0, oqpsk: Boolean = false, driftHzPerS: Double = 0.0, driftFromS: Double = 0.0): Pair<FloatArray, FloatArray> {
         val rnd = Random(seed)
         val ns = bits.size / 2
         val total = ((ns + 20) * sps).toInt() + lead
@@ -45,7 +45,9 @@ object QpskTx {
                     si += pq * (if (bits[2 * k + 1] == 1) 1 else -1) * 0.7071
                 }
             }
-            val ph = 2 * PI * cfoHz * (i / fs)
+            val ts = i / fs
+            val td = (ts - driftFromS).coerceAtLeast(0.0)
+            val ph = 2 * PI * (cfoHz * ts + 0.5 * driftHzPerS * td * td)
             val cr = cos(ph)
             val ci = sin(ph)
             re[i] = ((sr * cr - si * ci) + rnd.nextGaussian() * sigma).toFloat()
@@ -123,6 +125,43 @@ class LrptQpskTest {
     @Test fun toleratesNegativeOffsetClockErrorAndNoise() = check(cfo = -6500.0, offset = 1.6, ppm = 60.0, snr = 12.0, seed = 2)
 
     @Test fun locksAtLowSignalToNoise() = check(cfo = 1500.0, offset = 0.9, ppm = -40.0, snr = 7.0, seed = 3)
+
+    /** The Doppler of a pass, sped up after the lock: the carrier moves by 7.5 kHz and the symbols stay as clean as at the start. */
+    @Test fun followsTheDoppler() {
+        val rnd = Random(21)
+        val bits = IntArray(2 * 288_000) { rnd.nextInt(2) }
+        val (re, im) = QpskTx.waveform(bits, 4.0, 0.4, 10.0, -4_000.0, 288_000.0, 2.0, 22, oqpsk = true, driftHzPerS = 2_500.0, driftFromS = 1.0)
+        val d = QpskDemodulator(offsetQ = true) { _, _ -> }
+        var early = Double.NaN
+        var k = 0
+        while (k < re.size) {
+            val n = minOf(4096, re.size - k)
+            d.feed(re.copyOfRange(k, k + n), im.copyOfRange(k, k + n), n)
+            k += n
+            if (early.isNaN() && d.symbols > 40_000) early = d.snrDb
+        }
+        // 3 s at 2.5 kHz/s after the first: from -4 kHz to +3.5 kHz.
+        assertTrue("cfo ${d.cfoHz}", abs(d.cfoHz - 3_500.0) < 300)
+        assertTrue("snr ${d.snrDb} dB at the end, $early dB early", d.confirmed && d.snrDb > early - 1.0)
+    }
+
+    /** Twenty seconds of noise: the lower thresholds of the averaged search still find nothing in it. */
+    @Test fun longNoiseIsNeverTakenForTheSatellite() {
+        val rnd = Random(77)
+        val d = QpskDemodulator(offsetQ = true) { _, _ -> }
+        val re = FloatArray(28_800)
+        val im = FloatArray(28_800)
+        var starts = 0
+        var was = false
+        repeat(200) {
+            for (i in re.indices) { re[i] = rnd.nextGaussian().toFloat(); im[i] = rnd.nextGaussian().toFloat() }
+            d.feed(re, im, re.size)
+            if (d.tracking && !was) starts++
+            was = d.tracking
+            assertTrue(!d.confirmed)
+        }
+        assertTrue("searches taken for a signal: $starts", starts <= 1)
+    }
 
     @Test fun staysQuietOnNoise() {
         val rnd = Random(7)

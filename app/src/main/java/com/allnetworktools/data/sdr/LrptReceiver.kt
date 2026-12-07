@@ -96,15 +96,18 @@ data class LrptStatus(
 )
 
 /**
- * HackRF bytes at 2.304 MS/s (the channel fs/4 above the tuned frequency) to image strips: decimation to 288 kS/s, QPSK
- * or OQPSK demodulation, Viterbi (then NRZ-M for the M2-x satellites), frame sync, Reed-Solomon, packets, JPEG blocks.
+ * HackRF bytes at 2.304 MS/s (the channel fs/4 above the tuned frequency) to image strips: decimation to 288 kS/s, narrow
+ * carriers in the band taken out, QPSK or OQPSK demodulation, Viterbi (then NRZ-M for the M2-x satellites), frame sync,
+ * Reed-Solomon, packets, JPEG blocks.
  */
 class LrptReceiver(
     /** Meteor-M2-2 and later (all that transmit now): offset QPSK and NRZ-M; false for the original Meteor-M2. */
     val m2x: Boolean = true,
     private val onStrip: (apid: Int, row: Int, strip: ByteArray) -> Unit = { _, _, _ -> },
 ) {
-    private val decimator = Decimator(8, 0.036, taps = 96)
+    // Flat to ±92 kHz, so that a satellite up to 15 kHz off keeps its whole spectrum (±58 kHz) undistorted; what would fold
+    // back onto it is 70 dB down.
+    private val decimator = Decimator(8, 0.0625, taps = 96, kaiserDb = 70.0)
     private val aRe = FloatArray(131072 / 2 / 8 + 16)
     private val aIm = FloatArray(aRe.size)
 
@@ -122,6 +125,12 @@ class LrptReceiver(
     private val apidCounts = HashMap<Int, Int>()
 
     private val link = LrptLink(m2x) { onFrame(it) }
+    // A carrier or spur inside the passband stopped the acquisition: taken out first.
+    private val canceller = ToneCanceller()
+    // What comes while the canceller takes its first look at the spectrum (0.1 s), replayed once it is done.
+    private val earlyRe = FloatArray(ToneCanceller.FIRST_LOOK)
+    private val earlyIm = FloatArray(ToneCanceller.FIRST_LOOK)
+    private var earlyN = 0
     private val qpsk = QpskDemodulator(offsetQ = m2x) { i, q -> link.symbol(i, q) }
     private var wasTracking = false
     private var lastSync = 0L
@@ -133,6 +142,19 @@ class LrptReceiver(
 
     fun feed(buf: ByteArray, len: Int) {
         val n = decimator.process(buf, len, aRe, aIm, 0)
+        canceller.look(aRe, aIm, n)
+        if (!canceller.ready) {
+            val k = minOf(n, earlyRe.size - earlyN)
+            System.arraycopy(aRe, 0, earlyRe, earlyN, k); System.arraycopy(aIm, 0, earlyIm, earlyN, k)
+            earlyN += k
+            return
+        }
+        if (earlyN > 0) {
+            canceller.cancel(earlyRe, earlyIm, earlyN)
+            qpsk.feed(earlyRe, earlyIm, earlyN)
+            earlyN = 0
+        }
+        canceller.cancel(aRe, aIm, n)
         qpsk.feed(aRe, aIm, n)
         if (qpsk.tracking) {
             if (!wasTracking || link.locked || qpsk.symbols < lastSync) lastSync = qpsk.symbols

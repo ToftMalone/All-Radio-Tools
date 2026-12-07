@@ -11,7 +11,7 @@ class LrptReceiverTest {
     private val fs = 2_304_000.0
 
     /** A whole pass fragment as the HackRF would deliver it: [strips] image strips on APID 65, signed 8-bit I/Q. */
-    private fun capture(strips: Int, symbolSnrDb: Double, seed: Long, cfo: Double, ppm: Double, offset: Double, noiseOnly: Boolean = false, m2x: Boolean = false): ByteArray {
+    private fun capture(strips: Int, symbolSnrDb: Double, seed: Long, cfo: Double, ppm: Double, offset: Double, noiseOnly: Boolean = false, m2x: Boolean = false, tone: Double = 0.0): ByteArray {
         val packets = (0 until strips).flatMap { LrptTx.stripPackets(65, 300, it, 85) }
         val frames = LrptTx.dataUnits(packets, 5, 1).map { LrptTx.transmissionFrame(it) }
         var bits = LrptTx.bitStream(frames)
@@ -23,9 +23,12 @@ class LrptReceiverTest {
         val scale = 30f
         val out = ByteArray(2 * re.size)
         val rnd = Random(seed)
+        // A carrier 9 kHz above the satellite, [tone] times the signal's amplitude.
+        val toneAmp = tone * scale / Math.sqrt(32.0)
         for (i in re.indices) {
-            out[2 * i] = Math.round(if (noiseOnly) rnd.nextGaussian() * 30 else (re[i] * scale).toDouble()).toInt().coerceIn(-127, 127).toByte()
-            out[2 * i + 1] = Math.round(if (noiseOnly) rnd.nextGaussian() * 30 else (im[i] * scale).toDouble()).toInt().coerceIn(-127, 127).toByte()
+            val ph = 2 * Math.PI * (fs / 4 + cfo + 9_000.0) * i / fs
+            out[2 * i] = Math.round(if (noiseOnly) rnd.nextGaussian() * 30 else re[i] * scale + toneAmp * Math.cos(ph)).toInt().coerceIn(-127, 127).toByte()
+            out[2 * i + 1] = Math.round(if (noiseOnly) rnd.nextGaussian() * 30 else im[i] * scale + toneAmp * Math.sin(ph)).toInt().coerceIn(-127, 127).toByte()
         }
         return out
     }
@@ -83,6 +86,23 @@ class LrptReceiverTest {
         // The old chain does not read them, nor the new one the old satellite: the receiver must match the satellite.
         val m2 = capture(strips = 4, symbolSnrDb = 12.0, seed = 9, cfo = 1000.0, ppm = 0.0, offset = 1.0)
         assertEquals(0, run(m2, m2x = true).first.status().rsOk)
+    }
+
+    /**
+     * Near the threshold of the code (3 dB per symbol) and 10 kHz off: the search averages blocks, the loops narrow, the
+     * matched filter sees the signal centred (the old chain decoded one frame of the 13 here).
+     */
+    @Test fun decodesAtThreeDecibels() {
+        val iq = capture(strips = 16, symbolSnrDb = 3.0, seed = 13, cfo = -9_800.0, ppm = 8.0, offset = 3.3, m2x = true)
+        val st = run(iq, m2x = true).first.status()
+        assertTrue("rsOk ${st.rsOk} of ${st.frames}", st.rsOk >= 10)
+    }
+
+    /** A carrier inside the passband 15 dB over the satellite (a spur, a pager): taken out, the picture still comes. */
+    @Test fun decodesNextToAStrongCarrier() {
+        val iq = capture(strips = 16, symbolSnrDb = 6.0, seed = 3, cfo = 2_300.0, ppm = 8.0, offset = 3.3, m2x = true, tone = 5.6)
+        val st = run(iq, m2x = true).first.status()
+        assertTrue("rsOk ${st.rsOk} of ${st.frames}", st.rsOk >= 10)
     }
 
     @Test fun noiseAloneProducesNothing() {

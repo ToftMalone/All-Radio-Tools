@@ -53,7 +53,8 @@ class Fft(val n: Int) {
  * away from the tuned frequency. Shifts it down to 0 Hz, low-pass filters and decimates by [decim].
  * Tuning fs/4 away keeps the HackRF's DC spike out of the channel and makes the mixer a sign swap.
  */
-class Decimator(private val decim: Int, cutoff: Double, taps: Int = 64) {
+/** [kaiserDb]: a Kaiser window that far down in the stop band instead of the Blackman one, for a flatter, sharper filter. */
+class Decimator(private val decim: Int, cutoff: Double, taps: Int = 64, kaiserDb: Double? = null) {
     private val h: FloatArray
     private val histRe = FloatArray(taps * 2)
     private val histIm = FloatArray(taps * 2)
@@ -63,15 +64,17 @@ class Decimator(private val decim: Int, cutoff: Double, taps: Int = 64) {
     private var mix = 0
 
     init {
-        // Blackman-windowed sinc, unity gain at DC.
-        val raw = DoubleArray(taps) { i ->
-            val m = i - (taps - 1) / 2.0
-            val sinc = if (m == 0.0) 2 * cutoff else sin(2 * PI * cutoff * m) / (PI * m)
-            val w = 0.42 - 0.5 * cos(2 * PI * i / (taps - 1)) + 0.08 * cos(4 * PI * i / (taps - 1))
-            sinc * w
+        h = if (kaiserDb != null) kaiserLowPass(taps, cutoff, kaiserDb) else {
+            // Blackman-windowed sinc, unity gain at DC.
+            val raw = DoubleArray(taps) { i ->
+                val m = i - (taps - 1) / 2.0
+                val sinc = if (m == 0.0) 2 * cutoff else sin(2 * PI * cutoff * m) / (PI * m)
+                val w = 0.42 - 0.5 * cos(2 * PI * i / (taps - 1)) + 0.08 * cos(4 * PI * i / (taps - 1))
+                sinc * w
+            }
+            val sum = raw.sum()
+            FloatArray(taps) { (raw[it] / sum).toFloat() }
         }
-        val sum = raw.sum()
-        h = FloatArray(taps) { (raw[it] / sum).toFloat() }
     }
 
     /**
