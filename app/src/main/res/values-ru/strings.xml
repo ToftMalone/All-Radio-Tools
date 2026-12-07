@@ -4540,4 +4540,19 @@
     <string name="update_checking">"Поиск обновлений…"</string>
     <string name="update_up_to_date">"Актуальная версия (%1$s)"</string>
     <string name="update_check_again">"Проверить обновления"</string>
+    <string name="adsb_level">"горизонтальный полёт"</string>
+    <string name="adsb_selected_altitude">"Высота %1$s"</string>
+    <string name="adsb_qnh">"QNH %1$s гПа"</string>
+    <string name="adsb_wings_level">"Крылья горизонтально"</string>
+    <string name="adsb_bank_left">"Крен %1$d° влево"</string>
+    <string name="adsb_bank_right">"Крен %1$d° вправо"</string>
+    <string name="adsb_true_airspeed">"Истинная скорость %1$s"</string>
+    <string name="adsb_indicated_airspeed">"Приборная скорость %1$s"</string>
+    <string name="adsb_magnetic_heading">"Магнитный курс %1$d°"</string>
+    <string name="adsb_wind">"Ветер с %1$d°, %2$s"</string>
+    <string name="adsb_outside_air">"Снаружи %1$s °C"</string>
+    <string name="adsb_set_by_the_crew">"Задано экипажем"</string>
+    <string name="adsb_radar_replies">"Ответы радарам"</string>
+    <string name="adsb_comm_b_info">"Пассажирские самолёты передают и то, что задал экипаж (выбранную высоту, QNH, курс, режимы автопилота), а по запросу радара — крен, истинную и приборную скорость, число Маха, магнитный курс, иногда ветер и наружную температуру: нажмите на самолёт, чтобы их увидеть."</string>
+    <string name="adsb_selected_heading">"Курс %1$d°"</string>
 </resources>

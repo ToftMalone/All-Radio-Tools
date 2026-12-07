@@ -4,6 +4,7 @@ import com.allnetworktools.data.sdr.AdsbDecode
 import com.allnetworktools.data.sdr.AdsbDemodulator
 import com.allnetworktools.data.sdr.AdsbInfo
 import com.allnetworktools.data.sdr.AdsbTracker
+import com.allnetworktools.data.sdr.CommBDecode
 import com.allnetworktools.data.sdr.Cpr
 import com.allnetworktools.data.sdr.ModeS
 import java.util.Random
@@ -133,6 +134,81 @@ class AdsbTest {
         val none = ArrayList<ByteArray>()
         AdsbDemodulator { msg, _ -> none += msg }.feed(lone, lone.size)
         assertTrue(none.isEmpty())
+    }
+
+    /** TC 29 target state and status (pyModeS's reference message): what the crew set. */
+    @Test fun targetStateAndStatus() {
+        val msg = m("8DA05629EA21485CBF3F8CADAEEB")
+        assertTrue(ModeS.parityOk(msg))
+        val ts = AdsbDecode.decode(msg) as AdsbInfo.TargetState
+        assertEquals(16_992, ts.selAltFt)
+        assertFalse("MCP / FCU, not FMS", ts.selAltFms)
+        assertEquals(1012.8, ts.qnhHpa!!, 1e-9)
+        assertEquals(66.8, ts.selHeadingDeg!!, 0.05)
+        assertEquals(setOf("AP", "LNAV", "VNAV"), ts.modes)
+        val a = AdsbTracker().update(msg, -20.0, 1_000)
+        assertEquals(16_992, a.selectedAltFt)
+        assertEquals(1_000L, a.crewMs)
+    }
+
+    private fun mb(hex: String) = m(hex).let { b -> IntArray(7) { b[4 + it].toInt() and 0xFF } }
+
+    /** The Riddle's Comm-B replies: each register is told from the others by its own content alone. */
+    @Test fun commBRegistersInferred() {
+        CommBDecode.infer(mb("A000083E202CC371C31DE0AA1CCF"), null)!!.let { assertEquals(0x20, it.bds); assertEquals("KLM1017", it.callsign) }
+        CommBDecode.infer(mb("A8001EBCAEE57730A80106DE1344"), null)!!.let {
+            assertEquals(0x40, it.bds)
+            assertEquals(24_000, it.selAltMcpFt)
+            assertEquals(24_000, it.selAltFmsFt)
+            assertEquals(1013.2, it.baroHpa!!, 0.05)
+        }
+        CommBDecode.infer(mb("A80006ACF9363D3BBF9CE98F1E1D"), null)!!.let {
+            assertEquals(0x50, it.bds)
+            assertEquals(-9.668, it.rollDeg!!, 0.01)
+            assertEquals(140.273, it.trackDeg!!, 0.001)
+            assertEquals(476, it.groundSpeedKt)
+            assertEquals(-0.40625, it.trackRateDps!!, 1e-4)
+            assertEquals(466, it.tasKt)
+        }
+        CommBDecode.infer(mb("A80004AAA74A072BFDEFC1D5CB4F"), null)!!.let {
+            assertEquals(0x60, it.bds)
+            assertEquals(110.391, it.headingDeg!!, 0.001)
+            assertEquals(259, it.iasKt)
+            assertEquals(0.7, it.mach!!, 1e-9)
+            assertEquals(-2144, it.baroRateFpm)
+            assertEquals(-2016, it.inertialRateFpm)
+        }
+        // Random fields are almost never taken for a register (OnAir measures 0.05 %).
+        val rnd = Random(3)
+        var hits = 0
+        repeat(200_000) { if (CommBDecode.infer(IntArray(7) { rnd.nextInt(256) }, 35_000) != null) hits++ }
+        assertTrue("$hits of 200000 random fields", hits < 120)
+    }
+
+    /** A Comm-B reply has no checksum of its own: it is kept only for an address heard cleanly in an extended squitter. */
+    @Test fun commBRepliesFromKnownAircraftOnly() {
+        // An identification squitter from 4008B4, the address of the Riddle's BDS 5,0 reply.
+        val id = m("8D4008B4202CC371C32CE0000000")
+        val pi = ModeS.crc(id, 11)
+        id[11] = (pi shr 16).toByte(); id[12] = (pi shr 8).toByte(); id[13] = pi.toByte()
+        val reply = m("A80006ACF9363D3BBF9CE98F1E1D")
+        assertEquals(0x4008B4, ModeS.apAddress(reply))
+        fun heard(msgs: List<ByteArray>): List<ByteArray> {
+            val iq = waveform(msgs, amp = 60.0, noise = 4.0, offsetHz = 20_000.0, seed = 7)
+            val got = ArrayList<ByteArray>()
+            AdsbDemodulator { msg, _ -> got += msg }.feed(iq, iq.size)
+            return got
+        }
+        val both = heard(listOf(id, reply))
+        assertEquals(listOf(ModeS.hex(id), ModeS.hex(reply)), both.map(ModeS::hex))
+        assertTrue("an unknown address", heard(listOf(reply)).isEmpty())
+        // Through the tracker: the roll and the true airspeed land on the aircraft of the squitter.
+        val t = AdsbTracker()
+        both.forEach { t.update(it, -20.0, 5_000) }
+        val a = t.aircraft.getValue(0x4008B4)
+        assertEquals(-9.668, a.rollDeg!!, 0.01)
+        assertEquals(466, a.tasKt)
+        assertEquals(1, t.aircraft.size)
     }
 
     @Test fun noiseAloneDecodesNothing() {

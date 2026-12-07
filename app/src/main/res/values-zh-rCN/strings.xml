@@ -4028,4 +4028,19 @@
     <string name="update_checking">"正在检查更新…"</string>
     <string name="update_up_to_date">"已是最新（版本 %1$s）"</string>
     <string name="update_check_again">"检查更新"</string>
+    <string name="adsb_level">"平飞"</string>
+    <string name="adsb_selected_altitude">"高度 %1$s"</string>
+    <string name="adsb_qnh">"QNH %1$s hPa"</string>
+    <string name="adsb_wings_level">"机翼水平"</string>
+    <string name="adsb_bank_left">"向左倾斜 %1$d°"</string>
+    <string name="adsb_bank_right">"向右倾斜 %1$d°"</string>
+    <string name="adsb_true_airspeed">"真空速 %1$s"</string>
+    <string name="adsb_indicated_airspeed">"指示空速 %1$s"</string>
+    <string name="adsb_magnetic_heading">"磁航向 %1$d°"</string>
+    <string name="adsb_wind">"风从 %1$d° 吹来，%2$s"</string>
+    <string name="adsb_outside_air">"外界 %1$s °C"</string>
+    <string name="adsb_set_by_the_crew">"机组设定"</string>
+    <string name="adsb_radar_replies">"对雷达的应答"</string>
+    <string name="adsb_comm_b_info">"客机还会发送机组设定的内容（选定高度、QNH、航向、自动驾驶模式），在雷达询问时还会应答坡度、真空速和指示空速、马赫数、磁航向，有时还有风和外界温度：点按飞机即可查看。"</string>
+    <string name="adsb_selected_heading">"航向 %1$d°"</string>
 </resources>

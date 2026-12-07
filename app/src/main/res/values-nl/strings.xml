@@ -4198,4 +4198,19 @@
     <string name="update_checking">"Zoeken naar updates…"</string>
     <string name="update_up_to_date">"Up-to-date (versie %1$s)"</string>
     <string name="update_check_again">"Zoeken naar updates"</string>
+    <string name="adsb_level">"horizontaal"</string>
+    <string name="adsb_selected_altitude">"Hoogte %1$s"</string>
+    <string name="adsb_qnh">"QNH %1$s hPa"</string>
+    <string name="adsb_wings_level">"Vleugels horizontaal"</string>
+    <string name="adsb_bank_left">"%1$d° helling naar links"</string>
+    <string name="adsb_bank_right">"%1$d° helling naar rechts"</string>
+    <string name="adsb_true_airspeed">"Ware luchtsnelheid %1$s"</string>
+    <string name="adsb_indicated_airspeed">"Aangewezen luchtsnelheid %1$s"</string>
+    <string name="adsb_magnetic_heading">"Magnetische koers %1$d°"</string>
+    <string name="adsb_wind">"Wind uit %1$d° met %2$s"</string>
+    <string name="adsb_outside_air">"Buiten %1$s °C"</string>
+    <string name="adsb_set_by_the_crew">"Ingesteld door de bemanning"</string>
+    <string name="adsb_radar_replies">"Antwoorden aan de radars"</string>
+    <string name="adsb_comm_b_info">"Verkeersvliegtuigen sturen ook wat de bemanning instelde (gekozen hoogte, QNH, koers, standen van de automatische piloot) en, als een radar erom vraagt, hun helling, ware en aangewezen luchtsnelheid, Mach-getal, magnetische koers en soms de wind en de buitentemperatuur: tik op een vliegtuig om ze te zien."</string>
+    <string name="adsb_selected_heading">"Koers %1$d°"</string>
 </resources>

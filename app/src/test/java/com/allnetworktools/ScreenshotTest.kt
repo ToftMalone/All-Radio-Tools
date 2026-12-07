@@ -1049,16 +1049,28 @@ class ScreenshotTest {
         // The marker on the strongest station: its bar under the spectrum, the analysis button lit.
         vm.tools.spectrum.markerHz = 97_005_000L
     }
-    @Test fun adsb() = shot("H6_adsb", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Adsb))) { vm ->
+    @Test fun adsb() = adsbShot("H6_adsb")
+    private fun adsbShot(name: String) = shot(name, nav = NavState(Network.Sdr, Page.ToolPage(Tool.Adsb))) { vm ->
         vm.tools.adsb.setForTest(
             listOf(
                 com.allnetworktools.ui.pages.sdr.Plane(0x3944EF, "3944EF", "AFR1234", 36000, 452.0, 128.0, 0, 48.95, 2.70, 0, 412, -18.0),
-                com.allnetworktools.ui.pages.sdr.Plane(0x4CA2B1, "4CA2B1", "RYR8KZ", 11250, 296.0, 265.0, -1408, 48.71, 2.12, 1, 233, -24.0),
+                // Selected: what the crew set and what it answers the radars.
+                com.allnetworktools.ui.pages.sdr.Plane(
+                    0x4CA2B1, "4CA2B1", "RYR8KZ", 11250, 296.0, 265.0, -1408, 48.71, 2.12, 1, 233, -24.0,
+                    selectedAltFt = 7008, qnhHpa = 1018.4, selectedHeadingDeg = 270.0, autopilot = setOf("AP", "LNAV", "VNAV"),
+                    rollDeg = -14.4, tasKt = 312, iasKt = 268, mach = 0.47, magHeadingDeg = 262.0, windKt = 38, windFromDeg = 245.0, satC = -7.25,
+                ),
                 com.allnetworktools.ui.pages.sdr.Plane(0x3C6586, "3C6586", "DLH4AX", 38000, 471.0, 52.0, 64, 49.30, 2.41, 2, 168, -29.0),
                 com.allnetworktools.ui.pages.sdr.Plane(0x39CE80, "39CE80", null, 4500, null, null, null, null, null, 6, 12, -35.0),
             ),
             rate = 87,
         )
+        vm.tools.adsb.selected = 0x4CA2B1
+    }
+    /** The list with the tapped aircraft open: what the crew set, and its answers to the radars. */
+    @Test fun adsbList() {
+        com.allnetworktools.ui.pages.sdr.ToolTabMemory.chosen["AdsbTool0"] = com.allnetworktools.ui.pages.sdr.ToolTab.List
+        try { adsbShot("H6b_adsb_list") } finally { com.allnetworktools.ui.pages.sdr.ToolTabMemory.chosen.remove("AdsbTool0") }
     }
     @Test fun sonde() = shot("H7_sonde", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Sonde))) { vm ->
         val track = (0 until 40).map { 48.77 + it * 0.004 to 2.01 + it * 0.009 + (it % 7) * 0.001 }

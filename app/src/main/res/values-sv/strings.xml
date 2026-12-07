@@ -4198,4 +4198,19 @@
     <string name="update_checking">"Söker efter uppdateringar…"</string>
     <string name="update_up_to_date">"Uppdaterad (version %1$s)"</string>
     <string name="update_check_again">"Sök efter uppdateringar"</string>
+    <string name="adsb_level">"planflykt"</string>
+    <string name="adsb_selected_altitude">"Höjd %1$s"</string>
+    <string name="adsb_qnh">"QNH %1$s hPa"</string>
+    <string name="adsb_wings_level">"Vingarna plana"</string>
+    <string name="adsb_bank_left">"%1$d° bankning åt vänster"</string>
+    <string name="adsb_bank_right">"%1$d° bankning åt höger"</string>
+    <string name="adsb_true_airspeed">"Sann flyghastighet %1$s"</string>
+    <string name="adsb_indicated_airspeed">"Indikerad flyghastighet %1$s"</string>
+    <string name="adsb_magnetic_heading">"Magnetisk kurs %1$d°"</string>
+    <string name="adsb_wind">"Vind från %1$d° med %2$s"</string>
+    <string name="adsb_outside_air">"Ute %1$s °C"</string>
+    <string name="adsb_set_by_the_crew">"Inställt av besättningen"</string>
+    <string name="adsb_radar_replies">"Svar till radarerna"</string>
+    <string name="adsb_comm_b_info">"Trafikflygplan skickar också vad besättningen ställt in (vald höjd, QNH, kurs, autopilotens lägen) och, när en radar frågar, sin bankning, sann och indikerad flyghastighet, machtal, magnetisk kurs och ibland vinden och utetemperaturen: tryck på ett flygplan för att se dem."</string>
+    <string name="adsb_selected_heading">"Kurs %1$d°"</string>
 </resources>

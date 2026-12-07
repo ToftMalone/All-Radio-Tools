@@ -4198,4 +4198,19 @@
     <string name="update_checking">"Güncellemeler aranıyor…"</string>
     <string name="update_up_to_date">"Güncel (sürüm %1$s)"</string>
     <string name="update_check_again">"Güncellemeleri denetle"</string>
+    <string name="adsb_level">"düz uçuş"</string>
+    <string name="adsb_selected_altitude">"İrtifa %1$s"</string>
+    <string name="adsb_qnh">"QNH %1$s hPa"</string>
+    <string name="adsb_wings_level">"Kanatlar düz"</string>
+    <string name="adsb_bank_left">"Sola %1$d° yatış"</string>
+    <string name="adsb_bank_right">"Sağa %1$d° yatış"</string>
+    <string name="adsb_true_airspeed">"Gerçek hava hızı %1$s"</string>
+    <string name="adsb_indicated_airspeed">"Gösterge hava hızı %1$s"</string>
+    <string name="adsb_magnetic_heading">"Manyetik baş %1$d°"</string>
+    <string name="adsb_wind">"%1$d° yönünden rüzgâr, %2$s"</string>
+    <string name="adsb_outside_air">"Dışarısı %1$s °C"</string>
+    <string name="adsb_set_by_the_crew">"Mürettebatın ayarladığı"</string>
+    <string name="adsb_radar_replies">"Radarlara yanıtlar"</string>
+    <string name="adsb_comm_b_info">"Yolcu uçakları mürettebatın ayarladıklarını da gönderir (seçili irtifa, QNH, baş, otopilot modları) ve bir radar istediğinde yatışlarını, gerçek ve gösterge hava hızlarını, Mach sayısını, manyetik başı, bazen de rüzgârı ve dış sıcaklığı: görmek için bir uçağa dokunun."</string>
+    <string name="adsb_selected_heading">"Baş %1$d°"</string>
 </resources>

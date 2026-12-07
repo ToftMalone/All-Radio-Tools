@@ -41,6 +41,9 @@ object ModeS {
 
     fun icao(msg: ByteArray) = ((msg[1].toInt() and 0xFF) shl 16) or ((msg[2].toInt() and 0xFF) shl 8) or (msg[3].toInt() and 0xFF)
 
+    /** DF20 / DF21: the address the parity is overlaid with (the CRC of the first 88 bits XOR the last 24). */
+    fun apAddress(msg: ByteArray) = crc(msg, 11) xor (((msg[11].toInt() and 0xFF) shl 16) or ((msg[12].toInt() and 0xFF) shl 8) or (msg[13].toInt() and 0xFF))
+
     fun hex(msg: ByteArray) = msg.joinToString("") { "%02X".format(it) }
 
     fun fromHex(s: String) = ByteArray(s.length / 2) { s.substring(2 * it, 2 * it + 2).toInt(16).toByte() }
@@ -51,6 +54,11 @@ sealed interface AdsbInfo {
     data class Identification(val callsign: String, val category: Int) : AdsbInfo
     data class Position(val altitudeFt: Int?, val odd: Boolean, val latCpr: Int, val lonCpr: Int) : AdsbInfo
     data class Velocity(val speedKt: Double?, val headingDeg: Double?, val verticalFtMin: Int?, val airspeed: Boolean) : AdsbInfo
+    /**
+     * TC 29 target state and status: what the crew set. [selAltFt] from the MCP / FCU or the FMS ([selAltFms]), the
+     * barometric setting, the selected heading, and the engaged autopilot modes (null when the aircraft does not say).
+     */
+    data class TargetState(val selAltFt: Int?, val selAltFms: Boolean, val qnhHpa: Double?, val selHeadingDeg: Double?, val modes: Set<String>?) : AdsbInfo
     data class Other(val typeCode: Int) : AdsbInfo
 }
 
@@ -77,8 +85,25 @@ object AdsbDecode {
                 AdsbInfo.Position(alt, bits(m, 53, 1) == 1, bits(m, 54, 17), bits(m, 71, 17))
             }
             19 -> velocity(m)
+            29 -> targetState(m)
             else -> AdsbInfo.Other(tc)
         }
+    }
+
+    /** DO-260B target state and status, subtype 1 (the field positions of readsb's decodeESTargetState, as OnAir reads them). */
+    private fun targetState(m: ByteArray): AdsbInfo {
+        if (bits(m, 37, 2) != 1) return AdsbInfo.Other(29)
+        val sa = bits(m, 41, 11)
+        val bp = bits(m, 52, 9)
+        val heading = if (bits(m, 61, 1) == 1) (bits(m, 62, 9) * 180.0 / 256.0) % 360 else null
+        val modes = if (bits(m, 78, 1) == 1) buildSet<String> {
+            if (bits(m, 79, 1) == 1) add("AP")
+            if (bits(m, 85, 1) == 1) add("LNAV")
+            if (bits(m, 80, 1) == 1) add("VNAV")
+            if (bits(m, 81, 1) == 1) add("ALT HOLD")
+            if (bits(m, 83, 1) == 1) add("APP")
+        } else null
+        return AdsbInfo.TargetState(if (sa != 0) (sa - 1) * 32 else null, bits(m, 40, 1) == 1, if (bp != 0) 800 + (bp - 1) * 0.8 else null, heading, modes)
     }
 
     /** 12-bit altitude with the Q bit (25 ft steps); Gillham-coded altitudes (Q = 0) are not decoded. */
@@ -245,8 +270,14 @@ class AdsbDemodulator(private val onMessage: (ByteArray, Double) -> Unit) {
             conf[bit] = abs(a - b) / (a + b + 1e-3f)
             if (bit == 4) {
                 val df = (msg[0].toInt() and 0xFF) shr 3
-                if (df != 17 && df != 18) return null
+                if (df != 17 && df != 18 && df != 20 && df != 21) return null
             }
+        }
+        // A Comm-B reply (DF20 / DF21) carries its address in the parity: it is kept when that address is an aircraft heard
+        // cleanly within the last minute. It is never mended: nothing else would vouch for the flipped bits.
+        if (ModeS.df(msg) >= 20) {
+            val at = clean[ModeS.apAddress(msg)] ?: return null
+            return if (clock - at <= KNOWN) msg else null
         }
         if (ModeS.parityOk(msg)) {
             clean[ModeS.icao(msg)] = clock
@@ -304,7 +335,41 @@ class Aircraft(val icao: Int) {
     internal var even: Triple<Int, Int, Long>? = null
     internal var odd: Triple<Int, Int, Long>? = null
 
+    // What the crew set (TC 29, or the Comm-B register 4,0), and when it was last heard.
+    var selectedAltFt: Int? = null
+    var qnhHpa: Double? = null
+    var selectedHeadingDeg: Double? = null
+    var autopilot: Set<String>? = null
+    var crewMs = 0L
+    // Comm-B, answering the radars: 5,0 track and turn, 6,0 heading and speed, 4,4 weather.
+    var rollDeg: Double? = null
+    var tasKt: Int? = null
+    var turnMs = 0L
+    var iasKt: Int? = null
+    var mach: Double? = null
+    var magHeadingDeg: Double? = null
+    var speedsMs = 0L
+    var windKt: Int? = null
+    var windFromDeg: Double? = null
+    var satC: Double? = null
+    var weatherMs = 0L
+
     val hex: String get() = "%06X".format(icao)
+
+    /** A Comm-B reply's register, heard at [nowMs]. */
+    fun apply(c: CommB, nowMs: Long) {
+        when (c.bds) {
+            0x20 -> if (callsign == null && !c.callsign.isNullOrEmpty()) callsign = c.callsign
+            0x40 -> {
+                (c.selAltMcpFt ?: c.selAltFmsFt)?.let { selectedAltFt = it }
+                c.baroHpa?.let { qnhHpa = it }
+                crewMs = nowMs
+            }
+            0x50 -> { c.rollDeg?.let { rollDeg = it }; c.tasKt?.let { tasKt = it }; turnMs = nowMs }
+            0x60 -> { c.iasKt?.let { iasKt = it }; c.mach?.let { mach = it }; c.headingDeg?.let { magHeadingDeg = it }; speedsMs = nowMs }
+            0x44 -> { windKt = c.windKt; windFromDeg = c.windFromDeg; satC = c.satC; weatherMs = nowMs }
+        }
+    }
 }
 
 /** Builds the aircraft table from decoded messages; a position needs an even and an odd frame less than 10 s apart. */
@@ -312,10 +377,18 @@ class AdsbTracker {
     val aircraft = HashMap<Int, Aircraft>()
 
     fun update(msg: ByteArray, levelDb: Double, nowMs: Long): Aircraft {
-        val a = aircraft.getOrPut(ModeS.icao(msg)) { Aircraft(ModeS.icao(msg)) }
+        val df = ModeS.df(msg)
+        val icao = if (df >= 20) ModeS.apAddress(msg) else ModeS.icao(msg)
+        val a = aircraft.getOrPut(icao) { Aircraft(icao) }
         a.lastSeenMs = nowMs
         a.messages++
         a.levelDb = levelDb
+        if (df >= 20) {
+            // The MB field, and for DF20 the altitude of the reply (the weather registers are only taken with it).
+            val alt = if (df == 20) CommBDecode.altitude13(((msg[2].toInt() and 0x1F) shl 8) or (msg[3].toInt() and 0xFF)) else null
+            CommBDecode.infer(IntArray(7) { msg[4 + it].toInt() and 0xFF }, alt)?.let { a.apply(it, nowMs) }
+            return a
+        }
         when (val info = AdsbDecode.decode(msg)) {
             is AdsbInfo.Identification -> if (info.callsign.isNotEmpty()) a.callsign = info.callsign
             is AdsbInfo.Velocity -> {
@@ -337,6 +410,13 @@ class AdsbTracker {
                         if (ok) { a.lat = lat; a.lon = lon; a.lastPositionMs = nowMs }
                     }
                 }
+            }
+            is AdsbInfo.TargetState -> {
+                info.selAltFt?.let { a.selectedAltFt = it }
+                info.qnhHpa?.let { a.qnhHpa = it }
+                info.selHeadingDeg?.let { a.selectedHeadingDeg = it }
+                info.modes?.let { a.autopilot = it }
+                a.crewMs = nowMs
             }
             is AdsbInfo.Other -> Unit
         }

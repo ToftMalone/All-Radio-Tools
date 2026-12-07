@@ -4369,4 +4369,19 @@
     <string name="update_checking">"Recherche de mises à jour…"</string>
     <string name="update_up_to_date">"À jour (version %1$s)"</string>
     <string name="update_check_again">"Rechercher une mise à jour"</string>
+    <string name="adsb_level">"en palier"</string>
+    <string name="adsb_selected_altitude">"Altitude %1$s"</string>
+    <string name="adsb_qnh">"QNH %1$s hPa"</string>
+    <string name="adsb_wings_level">"Ailes à plat"</string>
+    <string name="adsb_bank_left">"Incliné de %1$d° à gauche"</string>
+    <string name="adsb_bank_right">"Incliné de %1$d° à droite"</string>
+    <string name="adsb_true_airspeed">"Vitesse vraie %1$s"</string>
+    <string name="adsb_indicated_airspeed">"Vitesse indiquée %1$s"</string>
+    <string name="adsb_magnetic_heading">"Cap magnétique %1$d°"</string>
+    <string name="adsb_wind">"Vent du %1$d° à %2$s"</string>
+    <string name="adsb_outside_air">"Dehors %1$s °C"</string>
+    <string name="adsb_set_by_the_crew">"Réglé par l\'équipage"</string>
+    <string name="adsb_radar_replies">"Réponses aux radars"</string>
+    <string name="adsb_comm_b_info">"Les avions de ligne envoient aussi ce que l\'équipage a réglé (altitude sélectionnée, QNH, cap, modes du pilote automatique) et, quand un radar le demande, leur inclinaison, leurs vitesses vraie et indiquée, le Mach, le cap magnétique, parfois le vent et la température extérieure : touchez un avion pour les voir."</string>
+    <string name="adsb_selected_heading">"Cap %1$d°"</string>
 </resources>

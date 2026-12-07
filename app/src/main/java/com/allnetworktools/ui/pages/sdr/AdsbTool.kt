@@ -107,6 +107,19 @@ data class Plane(
     val ageS: Int,
     val messages: Int,
     val levelDb: Double,
+    // What the crew set (TC 29 or Comm-B 4,0) and, answering the radars, Comm-B 5,0, 6,0 and 4,4: each only while fresh.
+    val selectedAltFt: Int? = null,
+    val qnhHpa: Double? = null,
+    val selectedHeadingDeg: Double? = null,
+    val autopilot: Set<String>? = null,
+    val rollDeg: Double? = null,
+    val tasKt: Int? = null,
+    val iasKt: Int? = null,
+    val mach: Double? = null,
+    val magHeadingDeg: Double? = null,
+    val windKt: Int? = null,
+    val windFromDeg: Double? = null,
+    val satC: Double? = null,
 )
 
 /** A Mode A/C code for the UI: what it reads as, and the Mode S aircraft whose altitude it matches, if exactly one. */
@@ -122,6 +135,9 @@ data class ModeAcInfo(
 ) {
     enum class Kind { Squawk, Altitude, Either }
 }
+
+/** How long what the crew set and the radar replies are shown after they were last heard. */
+private const val FRESH_MS = 60_000L
 
 /** ADS-B receiver on 1090 MHz, 2 MS/s, the rate dump1090 was designed around. */
 class AdsbController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) {
@@ -202,9 +218,21 @@ class AdsbController(private val repo: SdrRepository, private val scope: Corouti
                 val now = System.currentTimeMillis()
                 if (now - last >= 1000) {
                     tracker.prune(now)
+                    fun fresh(ms: Long) = now - ms <= FRESH_MS
                     val snapshot = tracker.aircraft.values.map {
-                        Plane(it.icao, it.hex, it.callsign, it.altitudeFt, it.speedKt, it.headingDeg, it.verticalFtMin, it.lat, it.lon,
-                            ((now - it.lastSeenMs) / 1000).toInt(), it.messages, it.levelDb)
+                        val crew = fresh(it.crewMs)
+                        val turn = fresh(it.turnMs)
+                        val speeds = fresh(it.speedsMs)
+                        val weather = fresh(it.weatherMs)
+                        Plane(
+                            it.icao, it.hex, it.callsign, it.altitudeFt, it.speedKt, it.headingDeg, it.verticalFtMin, it.lat, it.lon,
+                            ((now - it.lastSeenMs) / 1000).toInt(), it.messages, it.levelDb,
+                            selectedAltFt = it.selectedAltFt.takeIf { crew }, qnhHpa = it.qnhHpa.takeIf { crew },
+                            selectedHeadingDeg = it.selectedHeadingDeg.takeIf { crew }, autopilot = it.autopilot.takeIf { crew },
+                            rollDeg = it.rollDeg.takeIf { turn }, tasKt = it.tasKt.takeIf { turn },
+                            iasKt = it.iasKt.takeIf { speeds }, mach = it.mach.takeIf { speeds }, magHeadingDeg = it.magHeadingDeg.takeIf { speeds },
+                            windKt = it.windKt.takeIf { weather }, windFromDeg = it.windFromDeg.takeIf { weather }, satC = it.satC.takeIf { weather },
+                        )
                     }.sortedBy { it.ageS }
                     val rate = count - windowCount
                     windowCount = count
@@ -344,6 +372,7 @@ fun AdsbTool(vm: MainViewModel) {
                     Text(
                         S(R.string.aircraft_broadcast_their_identity_altitude_speed) +
                             S(R.string.a_position_needs_two_frames_even) +
+                            S(R.string.adsb_comm_b_info) +
                             S(R.string.mode_ac_info) +
                             S(R.string.receive_only),
                         style = rf(13, 18), color = cs.onSurfaceVariant,
@@ -417,11 +446,44 @@ private fun PlaneRow(p: Plane, me: Pair<Double, Double>?, selected: Boolean, onC
                 listOfNotNull(
                     if (p.callsign != null) "ICAO ${p.hex}" else null,
                     p.headingDeg?.let { S(R.string.heading, it.roundToInt()) },
-                    p.verticalFtMin?.let { if (it > 64) "↑ $it ft/min" else if (it < -64) "↓ ${-it} ft/min" else "palier" },
+                    p.verticalFtMin?.let { if (it > 64) "↑ $it ft/min" else if (it < -64) "↓ ${-it} ft/min" else S(R.string.adsb_level) },
                     if (me != null && p.lat != null && p.lon != null) "%.0f km".format(Locale.getDefault(), AdsbTracker.haversineKm(me.first, me.second, p.lat, p.lon)) else null,
                 ).joinToString(" · "),
                 style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
             )
+            if (selected) PlaneDetails(p)
+        }
+    }
+}
+
+/** What the crew set, and what the aircraft answers the radars (Comm-B): shown for the aircraft tapped in the list. */
+@Composable
+private fun PlaneDetails(p: Plane) {
+    val crew = listOfNotNull(
+        p.selectedAltFt?.let { S(R.string.adsb_selected_altitude, ft(it)) },
+        p.qnhHpa?.let { S(R.string.adsb_qnh, "%.0f".format(Locale.getDefault(), it)) },
+        p.selectedHeadingDeg?.let { S(R.string.adsb_selected_heading, it.roundToInt()) },
+    ) + p.autopilot.orEmpty()
+    val radar = listOfNotNull(
+        p.rollDeg?.let { r ->
+            val d = kotlin.math.abs(r).roundToInt()
+            when { d == 0 -> S(R.string.adsb_wings_level); r < 0 -> S(R.string.adsb_bank_left, d); else -> S(R.string.adsb_bank_right, d) }
+        },
+        p.tasKt?.let { S(R.string.adsb_true_airspeed, kt(it.toDouble())) },
+        p.iasKt?.let { S(R.string.adsb_indicated_airspeed, kt(it.toDouble())) },
+        p.mach?.let { "Mach " + "%.2f".format(Locale.getDefault(), it) },
+        p.magHeadingDeg?.let { S(R.string.adsb_magnetic_heading, it.roundToInt()) },
+        if (p.windKt != null && p.windFromDeg != null) S(R.string.adsb_wind, p.windFromDeg.roundToInt(), kt(p.windKt.toDouble())) else null,
+        p.satC?.let { S(R.string.adsb_outside_air, "%.0f".format(Locale.getDefault(), it)) },
+    )
+    if (crew.isEmpty() && radar.isEmpty()) return
+    Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        listOf(S(R.string.adsb_set_by_the_crew) to crew, S(R.string.adsb_radar_replies) to radar).forEach { (title, items) ->
+            if (items.isEmpty()) return@forEach
+            Column {
+                Text(title, style = rf(12, 16, 600), color = AntTheme.accent.accent)
+                Text(items.joinToString(" · "), style = rf(13, 18, tnum = true))
+            }
         }
     }
 }

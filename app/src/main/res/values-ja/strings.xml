@@ -4028,4 +4028,19 @@
     <string name="update_checking">"アップデートを確認中…"</string>
     <string name="update_up_to_date">"最新です（バージョン %1$s）"</string>
     <string name="update_check_again">"アップデートを確認"</string>
+    <string name="adsb_level">"水平飛行"</string>
+    <string name="adsb_selected_altitude">"高度 %1$s"</string>
+    <string name="adsb_qnh">"QNH %1$s hPa"</string>
+    <string name="adsb_wings_level">"翼は水平"</string>
+    <string name="adsb_bank_left">"左へ %1$d° バンク"</string>
+    <string name="adsb_bank_right">"右へ %1$d° バンク"</string>
+    <string name="adsb_true_airspeed">"真対気速度 %1$s"</string>
+    <string name="adsb_indicated_airspeed">"指示対気速度 %1$s"</string>
+    <string name="adsb_magnetic_heading">"磁方位 %1$d°"</string>
+    <string name="adsb_wind">"%1$d° からの風 %2$s"</string>
+    <string name="adsb_outside_air">"外気 %1$s °C"</string>
+    <string name="adsb_set_by_the_crew">"乗員の設定"</string>
+    <string name="adsb_radar_replies">"レーダーへの応答"</string>
+    <string name="adsb_comm_b_info">"旅客機は乗員が設定した値（選択高度、QNH、方位、オートパイロットのモード）も送り、レーダーに問われるとバンク角、真対気速度と指示対気速度、マッハ数、磁方位、ときには風と外気温も答えます。機体をタップすると表示されます。"</string>
+    <string name="adsb_selected_heading">"方位 %1$d°"</string>
 </resources>

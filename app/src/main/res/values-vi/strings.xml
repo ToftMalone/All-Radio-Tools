@@ -4028,4 +4028,19 @@
     <string name="update_checking">"Đang tìm bản cập nhật…"</string>
     <string name="update_up_to_date">"Đã cập nhật (phiên bản %1$s)"</string>
     <string name="update_check_again">"Tìm bản cập nhật"</string>
+    <string name="adsb_level">"bay bằng"</string>
+    <string name="adsb_selected_altitude">"Độ cao %1$s"</string>
+    <string name="adsb_qnh">"QNH %1$s hPa"</string>
+    <string name="adsb_wings_level">"Cánh thăng bằng"</string>
+    <string name="adsb_bank_left">"Nghiêng %1$d° sang trái"</string>
+    <string name="adsb_bank_right">"Nghiêng %1$d° sang phải"</string>
+    <string name="adsb_true_airspeed">"Tốc độ thực %1$s"</string>
+    <string name="adsb_indicated_airspeed">"Tốc độ chỉ thị %1$s"</string>
+    <string name="adsb_magnetic_heading">"Hướng từ %1$d°"</string>
+    <string name="adsb_wind">"Gió từ %1$d°, %2$s"</string>
+    <string name="adsb_outside_air">"Bên ngoài %1$s °C"</string>
+    <string name="adsb_set_by_the_crew">"Do tổ bay cài đặt"</string>
+    <string name="adsb_radar_replies">"Trả lời radar"</string>
+    <string name="adsb_comm_b_info">"Máy bay chở khách còn gửi những gì tổ bay đã cài đặt (độ cao đã chọn, QNH, hướng, các chế độ lái tự động) và, khi radar yêu cầu, độ nghiêng, tốc độ thực và tốc độ chỉ thị, số Mach, hướng từ, đôi khi cả gió và nhiệt độ bên ngoài: chạm vào một máy bay để xem."</string>
+    <string name="adsb_selected_heading">"Hướng %1$d°"</string>
 </resources>

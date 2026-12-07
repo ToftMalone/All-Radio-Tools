@@ -4198,4 +4198,19 @@
     <string name="update_checking">"Suche nach Updates…"</string>
     <string name="update_up_to_date">"Aktuell (Version %1$s)"</string>
     <string name="update_check_again">"Nach Updates suchen"</string>
+    <string name="adsb_level">"Horizontalflug"</string>
+    <string name="adsb_selected_altitude">"Höhe %1$s"</string>
+    <string name="adsb_qnh">"QNH %1$s hPa"</string>
+    <string name="adsb_wings_level">"Flügel waagerecht"</string>
+    <string name="adsb_bank_left">"%1$d° Querneigung links"</string>
+    <string name="adsb_bank_right">"%1$d° Querneigung rechts"</string>
+    <string name="adsb_true_airspeed">"Wahre Fluggeschwindigkeit %1$s"</string>
+    <string name="adsb_indicated_airspeed">"Angezeigte Fluggeschwindigkeit %1$s"</string>
+    <string name="adsb_magnetic_heading">"Missweisender Steuerkurs %1$d°"</string>
+    <string name="adsb_wind">"Wind aus %1$d° mit %2$s"</string>
+    <string name="adsb_outside_air">"Außen %1$s °C"</string>
+    <string name="adsb_set_by_the_crew">"Von der Besatzung eingestellt"</string>
+    <string name="adsb_radar_replies">"Antworten an die Radare"</string>
+    <string name="adsb_comm_b_info">"Verkehrsflugzeuge senden auch, was die Besatzung eingestellt hat (gewählte Höhe, QNH, Kurs, Autopilot-Modi), und auf Anfrage eines Radars ihre Querneigung, wahre und angezeigte Fluggeschwindigkeit, Machzahl, missweisenden Steuerkurs, manchmal Wind und Außentemperatur: Tippen Sie auf ein Flugzeug, um sie zu sehen."</string>
+    <string name="adsb_selected_heading">"Kurs %1$d°"</string>
 </resources>

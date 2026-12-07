@@ -4369,4 +4369,19 @@
     <string name="update_checking">"Se caută actualizări…"</string>
     <string name="update_up_to_date">"La zi (versiunea %1$s)"</string>
     <string name="update_check_again">"Căutați actualizări"</string>
+    <string name="adsb_level">"în palier"</string>
+    <string name="adsb_selected_altitude">"Altitudine %1$s"</string>
+    <string name="adsb_qnh">"QNH %1$s hPa"</string>
+    <string name="adsb_wings_level">"Aripi orizontale"</string>
+    <string name="adsb_bank_left">"Înclinat %1$d° la stânga"</string>
+    <string name="adsb_bank_right">"Înclinat %1$d° la dreapta"</string>
+    <string name="adsb_true_airspeed">"Viteză adevărată %1$s"</string>
+    <string name="adsb_indicated_airspeed">"Viteză indicată %1$s"</string>
+    <string name="adsb_magnetic_heading">"Cap magnetic %1$d°"</string>
+    <string name="adsb_wind">"Vânt din %1$d° cu %2$s"</string>
+    <string name="adsb_outside_air">"Afară %1$s °C"</string>
+    <string name="adsb_set_by_the_crew">"Setat de echipaj"</string>
+    <string name="adsb_radar_replies">"Răspunsuri către radare"</string>
+    <string name="adsb_comm_b_info">"Avioanele de linie trimit și ce a setat echipajul (altitudinea selectată, QNH, capul, modurile pilotului automat) și, când un radar cere, înclinarea, vitezele adevărată și indicată, numărul Mach, capul magnetic, uneori vântul și temperatura de afară: atingeți un avion pentru a le vedea."</string>
+    <string name="adsb_selected_heading">"Cap %1$d°"</string>
 </resources>

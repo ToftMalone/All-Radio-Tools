@@ -4540,4 +4540,19 @@
     <string name="update_checking">"Hledají se aktualizace…"</string>
     <string name="update_up_to_date">"Aktuální (verze %1$s)"</string>
     <string name="update_check_again">"Zkontrolovat aktualizace"</string>
+    <string name="adsb_level">"vodorovný let"</string>
+    <string name="adsb_selected_altitude">"Výška %1$s"</string>
+    <string name="adsb_qnh">"QNH %1$s hPa"</string>
+    <string name="adsb_wings_level">"Křídla vodorovně"</string>
+    <string name="adsb_bank_left">"Náklon %1$d° vlevo"</string>
+    <string name="adsb_bank_right">"Náklon %1$d° vpravo"</string>
+    <string name="adsb_true_airspeed">"Pravá vzdušná rychlost %1$s"</string>
+    <string name="adsb_indicated_airspeed">"Indikovaná rychlost %1$s"</string>
+    <string name="adsb_magnetic_heading">"Magnetický kurz %1$d°"</string>
+    <string name="adsb_wind">"Vítr z %1$d°, %2$s"</string>
+    <string name="adsb_outside_air">"Venku %1$s °C"</string>
+    <string name="adsb_set_by_the_crew">"Nastavila posádka"</string>
+    <string name="adsb_radar_replies">"Odpovědi radarům"</string>
+    <string name="adsb_comm_b_info">"Dopravní letadla posílají také, co nastavila posádka (zvolenou výšku, QNH, kurz, režimy autopilota), a na dotaz radaru svůj náklon, pravou a indikovanou rychlost, Machovo číslo, magnetický kurz, někdy i vítr a venkovní teplotu: klepněte na letadlo a uvidíte je."</string>
+    <string name="adsb_selected_heading">"Kurz %1$d°"</string>
 </resources>

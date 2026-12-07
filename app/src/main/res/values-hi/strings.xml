@@ -4198,4 +4198,19 @@
     <string name="update_checking">"अपडेट खोजे जा रहे हैं…"</string>
     <string name="update_up_to_date">"अप-टू-डेट (वर्शन %1$s)"</string>
     <string name="update_check_again">"अपडेट खोजें"</string>
+    <string name="adsb_level">"समतल उड़ान"</string>
+    <string name="adsb_selected_altitude">"ऊँचाई %1$s"</string>
+    <string name="adsb_qnh">"QNH %1$s hPa"</string>
+    <string name="adsb_wings_level">"पंख समतल"</string>
+    <string name="adsb_bank_left">"%1$d° बाईं ओर झुका"</string>
+    <string name="adsb_bank_right">"%1$d° दाईं ओर झुका"</string>
+    <string name="adsb_true_airspeed">"वास्तविक वायुगति %1$s"</string>
+    <string name="adsb_indicated_airspeed">"संकेतित वायुगति %1$s"</string>
+    <string name="adsb_magnetic_heading">"चुंबकीय दिशा %1$d°"</string>
+    <string name="adsb_wind">"%1$d° से हवा, %2$s"</string>
+    <string name="adsb_outside_air">"बाहर %1$s °C"</string>
+    <string name="adsb_set_by_the_crew">"चालक दल द्वारा सेट"</string>
+    <string name="adsb_radar_replies">"रडार को जवाब"</string>
+    <string name="adsb_comm_b_info">"यात्री विमान यह भी भेजते हैं कि चालक दल ने क्या सेट किया है (चुनी गई ऊँचाई, QNH, दिशा, ऑटोपायलट मोड) और रडार के पूछने पर अपना झुकाव, वास्तविक और संकेतित वायुगति, मैक संख्या, चुंबकीय दिशा, कभी-कभी हवा और बाहर का तापमान: इन्हें देखने के लिए किसी विमान पर टैप करें।"</string>
+    <string name="adsb_selected_heading">"दिशा %1$d°"</string>
 </resources>

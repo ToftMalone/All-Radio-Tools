@@ -4220,4 +4220,19 @@
     <string name="update_checking">"Checking for updates…"</string>
     <string name="update_up_to_date">"Up to date (version %1$s)"</string>
     <string name="update_check_again">"Check for updates"</string>
+    <string name="adsb_level">"level"</string>
+    <string name="adsb_selected_altitude">"Altitude %1$s"</string>
+    <string name="adsb_qnh">"QNH %1$s hPa"</string>
+    <string name="adsb_wings_level">"Wings level"</string>
+    <string name="adsb_bank_left">"Banked %1$d° left"</string>
+    <string name="adsb_bank_right">"Banked %1$d° right"</string>
+    <string name="adsb_true_airspeed">"True airspeed %1$s"</string>
+    <string name="adsb_indicated_airspeed">"Indicated airspeed %1$s"</string>
+    <string name="adsb_magnetic_heading">"Magnetic heading %1$d°"</string>
+    <string name="adsb_wind">"Wind from %1$d° at %2$s"</string>
+    <string name="adsb_outside_air">"Outside %1$s °C"</string>
+    <string name="adsb_set_by_the_crew">"Set by the crew"</string>
+    <string name="adsb_radar_replies">"Answering the radars"</string>
+    <string name="adsb_comm_b_info">"Airliners also send what the crew set (selected altitude, QNH, heading, autopilot modes) and, when a radar asks, their bank, true and indicated airspeeds, Mach, magnetic heading, sometimes the wind and the outside temperature: tap an aircraft to see them."</string>
+    <string name="adsb_selected_heading">"Heading %1$d°"</string>
 </resources>

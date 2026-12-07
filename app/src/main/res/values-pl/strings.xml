@@ -4540,4 +4540,19 @@
     <string name="update_checking">"Szukanie aktualizacji…"</string>
     <string name="update_up_to_date">"Aktualna (wersja %1$s)"</string>
     <string name="update_check_again">"Sprawdź aktualizacje"</string>
+    <string name="adsb_level">"lot poziomy"</string>
+    <string name="adsb_selected_altitude">"Wysokość %1$s"</string>
+    <string name="adsb_qnh">"QNH %1$s hPa"</string>
+    <string name="adsb_wings_level">"Skrzydła poziomo"</string>
+    <string name="adsb_bank_left">"Przechylony o %1$d° w lewo"</string>
+    <string name="adsb_bank_right">"Przechylony o %1$d° w prawo"</string>
+    <string name="adsb_true_airspeed">"Prędkość rzeczywista %1$s"</string>
+    <string name="adsb_indicated_airspeed">"Prędkość przyrządowa %1$s"</string>
+    <string name="adsb_magnetic_heading">"Kurs magnetyczny %1$d°"</string>
+    <string name="adsb_wind">"Wiatr z %1$d°, %2$s"</string>
+    <string name="adsb_outside_air">"Na zewnątrz %1$s °C"</string>
+    <string name="adsb_set_by_the_crew">"Ustawione przez załogę"</string>
+    <string name="adsb_radar_replies">"Odpowiedzi radarom"</string>
+    <string name="adsb_comm_b_info">"Samoloty pasażerskie wysyłają też to, co ustawiła załoga (wybraną wysokość, QNH, kurs, tryby autopilota), a na żądanie radaru swój przechył, prędkość rzeczywistą i przyrządową, liczbę Macha, kurs magnetyczny, czasem wiatr i temperaturę na zewnątrz: dotknij samolotu, aby je zobaczyć."</string>
+    <string name="adsb_selected_heading">"Kurs %1$d°"</string>
 </resources>

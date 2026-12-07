@@ -4028,4 +4028,19 @@
     <string name="update_checking">"กำลังค้นหาการอัปเดต…"</string>
     <string name="update_up_to_date">"เป็นเวอร์ชันล่าสุด (%1$s)"</string>
     <string name="update_check_again">"ค้นหาการอัปเดต"</string>
+    <string name="adsb_level">"บินระดับ"</string>
+    <string name="adsb_selected_altitude">"ความสูง %1$s"</string>
+    <string name="adsb_qnh">"QNH %1$s hPa"</string>
+    <string name="adsb_wings_level">"ปีกได้ระดับ"</string>
+    <string name="adsb_bank_left">"เอียงซ้าย %1$d°"</string>
+    <string name="adsb_bank_right">"เอียงขวา %1$d°"</string>
+    <string name="adsb_true_airspeed">"ความเร็วจริง %1$s"</string>
+    <string name="adsb_indicated_airspeed">"ความเร็วที่อ่านได้ %1$s"</string>
+    <string name="adsb_magnetic_heading">"ทิศหัวเครื่องแม่เหล็ก %1$d°"</string>
+    <string name="adsb_wind">"ลมจาก %1$d° ที่ %2$s"</string>
+    <string name="adsb_outside_air">"ภายนอก %1$s °C"</string>
+    <string name="adsb_set_by_the_crew">"ตั้งค่าโดยลูกเรือ"</string>
+    <string name="adsb_radar_replies">"คำตอบถึงเรดาร์"</string>
+    <string name="adsb_comm_b_info">"เครื่องบินโดยสารยังส่งค่าที่ลูกเรือตั้งไว้ (ความสูงที่เลือก, QNH, ทิศหัวเครื่อง, โหมดระบบบินอัตโนมัติ) และเมื่อเรดาร์ร้องขอ ก็ส่งมุมเอียง ความเร็วจริงและความเร็วที่อ่านได้ เลขมัค ทิศหัวเครื่องแม่เหล็ก บางครั้งรวมถึงลมและอุณหภูมิภายนอก: แตะเครื่องบินเพื่อดู"</string>
+    <string name="adsb_selected_heading">"ทิศหัวเครื่อง %1$d°"</string>
 </resources>

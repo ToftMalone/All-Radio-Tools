@@ -4882,4 +4882,19 @@
     <string name="update_checking">"جارٍ البحث عن تحديثات…"</string>
     <string name="update_up_to_date">"محدَّث (الإصدار %1$s)"</string>
     <string name="update_check_again">"البحث عن تحديثات"</string>
+    <string name="adsb_level">"طيران أفقي"</string>
+    <string name="adsb_selected_altitude">"الارتفاع %1$s"</string>
+    <string name="adsb_qnh">"QNH %1$s هكتوباسكال"</string>
+    <string name="adsb_wings_level">"الجناحان مستويان"</string>
+    <string name="adsb_bank_left">"ميل %1$d° إلى اليسار"</string>
+    <string name="adsb_bank_right">"ميل %1$d° إلى اليمين"</string>
+    <string name="adsb_true_airspeed">"السرعة الجوية الحقيقية %1$s"</string>
+    <string name="adsb_indicated_airspeed">"السرعة الجوية المبينة %1$s"</string>
+    <string name="adsb_magnetic_heading">"الاتجاه المغناطيسي %1$d°"</string>
+    <string name="adsb_wind">"رياح من %1$d° بسرعة %2$s"</string>
+    <string name="adsb_outside_air">"الخارج %1$s °م"</string>
+    <string name="adsb_set_by_the_crew">"ما ضبطه الطاقم"</string>
+    <string name="adsb_radar_replies">"الردود على الرادارات"</string>
+    <string name="adsb_comm_b_info">"ترسل طائرات الركاب أيضًا ما ضبطه الطاقم (الارتفاع المحدد وQNH والاتجاه وأوضاع الطيار الآلي)، وعندما يطلب رادار ذلك: الميل والسرعتين الحقيقية والمبينة ورقم ماخ والاتجاه المغناطيسي، وأحيانًا الرياح ودرجة الحرارة في الخارج: المس طائرة لرؤيتها."</string>
+    <string name="adsb_selected_heading">"الاتجاه %1$d°"</string>
 </resources>

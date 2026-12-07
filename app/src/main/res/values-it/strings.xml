@@ -4369,4 +4369,19 @@
     <string name="update_checking">"Ricerca di aggiornamenti…"</string>
     <string name="update_up_to_date">"Aggiornata (versione %1$s)"</string>
     <string name="update_check_again">"Cerca aggiornamenti"</string>
+    <string name="adsb_level">"in livello"</string>
+    <string name="adsb_selected_altitude">"Quota %1$s"</string>
+    <string name="adsb_qnh">"QNH %1$s hPa"</string>
+    <string name="adsb_wings_level">"Ali livellate"</string>
+    <string name="adsb_bank_left">"Inclinato di %1$d° a sinistra"</string>
+    <string name="adsb_bank_right">"Inclinato di %1$d° a destra"</string>
+    <string name="adsb_true_airspeed">"Velocità vera %1$s"</string>
+    <string name="adsb_indicated_airspeed">"Velocità indicata %1$s"</string>
+    <string name="adsb_magnetic_heading">"Prua magnetica %1$d°"</string>
+    <string name="adsb_wind">"Vento da %1$d° a %2$s"</string>
+    <string name="adsb_outside_air">"Esterno %1$s °C"</string>
+    <string name="adsb_set_by_the_crew">"Impostato dall\'equipaggio"</string>
+    <string name="adsb_radar_replies">"Risposte ai radar"</string>
+    <string name="adsb_comm_b_info">"Gli aerei di linea inviano anche ciò che l\'equipaggio ha impostato (quota selezionata, QNH, prua, modi dell\'autopilota) e, quando un radar lo chiede, l\'inclinazione, le velocità vera e indicata, il Mach, la prua magnetica, a volte il vento e la temperatura esterna: tocca un aereo per vederli."</string>
+    <string name="adsb_selected_heading">"Prua %1$d°"</string>
 </resources>

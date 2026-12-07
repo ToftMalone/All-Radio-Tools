@@ -4028,4 +4028,19 @@
     <string name="update_checking">"Mencari pembaruan…"</string>
     <string name="update_up_to_date">"Terbaru (versi %1$s)"</string>
     <string name="update_check_again">"Cari pembaruan"</string>
+    <string name="adsb_level">"terbang datar"</string>
+    <string name="adsb_selected_altitude">"Ketinggian %1$s"</string>
+    <string name="adsb_qnh">"QNH %1$s hPa"</string>
+    <string name="adsb_wings_level">"Sayap datar"</string>
+    <string name="adsb_bank_left">"Miring %1$d° ke kiri"</string>
+    <string name="adsb_bank_right">"Miring %1$d° ke kanan"</string>
+    <string name="adsb_true_airspeed">"Kecepatan udara sejati %1$s"</string>
+    <string name="adsb_indicated_airspeed">"Kecepatan udara terindikasi %1$s"</string>
+    <string name="adsb_magnetic_heading">"Haluan magnetik %1$d°"</string>
+    <string name="adsb_wind">"Angin dari %1$d° dengan %2$s"</string>
+    <string name="adsb_outside_air">"Di luar %1$s °C"</string>
+    <string name="adsb_set_by_the_crew">"Diatur oleh kru"</string>
+    <string name="adsb_radar_replies">"Jawaban ke radar"</string>
+    <string name="adsb_comm_b_info">"Pesawat penumpang juga mengirim apa yang diatur kru (ketinggian terpilih, QNH, haluan, mode autopilot) dan, saat diminta radar, kemiringan, kecepatan udara sejati dan terindikasi, bilangan Mach, haluan magnetik, kadang angin dan suhu di luar: ketuk pesawat untuk melihatnya."</string>
+    <string name="adsb_selected_heading">"Haluan %1$d°"</string>
 </resources>
