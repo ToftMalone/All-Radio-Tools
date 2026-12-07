@@ -112,7 +112,7 @@ Nothing is kept once the app is closed.
 | --- | --- |
 | Spectrum analyser | Spectrum and waterfall, 1 MHz to 6 GHz |
 | ACARS | Airliner messaging on the 3 European channels, 131 MHz |
-| ADS-B | Map of aircraft on 1090 MHz, with the old Mode A/C replies (squawk, altitude) |
+| ADS-B | Map of aircraft on 1090 MHz, with the old Mode A/C replies (squawk, altitude), what the crew set (selected altitude and heading, QNH, autopilot modes) and the aircraft's answers to the radars (Comm-B: speeds, Mach, roll, wind and outside air when sent) |
 | AIS | Map of ships on 162 MHz |
 | APRS | Ham radio beacons on 144.800 MHz |
 | CubeSat | AX.25 telemetry of amateur satellites and the ISS (1200 AFSK, 9600 G3RUH), next passes and automatic Doppler correction |
@@ -120,18 +120,19 @@ Nothing is kept once the app is closed.
 | DSC | Maritime digital selective calls on VHF channel 70: distress alerts, safety and routine calls, positions |
 | Drones | DJI (DroneID), analogue FPV and remote controls (ExpressLRS, Crossfire, FrSky, FlySky, Spektrum) |
 | FLARM | Gliders and light aircraft on 868 MHz (both the old protocol and the one since 2024), positions around you; aircraft asking not to be tracked are only counted |
-| ISM sensors | Weather stations, thermometers, energy monitors, door sensors, remotes on 433, 868, 315, 345 and 915 MHz (about 40 families, Lidl Auriol, Oregon Scientific, Hideki, Ecowitt among them) |
+| GSM / 4G emissions | Phones, SIM-card trackers and GSM bugs transmitting nearby: the uplink bands from 700 to 2600 MHz swept a few MHz at a time, their bursts counted against the quiet floor (217 a second for a GSM call), louder when closer; nothing is decoded, and the phone itself is best put in airplane mode (above 1766 MHz, a HackRF or a PlutoSDR is needed) |
+| ISM sensors | Weather stations, thermometers, energy monitors, door sensors, remotes on 433, 868, 315, 345 and 915 MHz (about 45 families, Lidl Auriol, Oregon Scientific, Hideki, Ecowitt and Davis Vantage among them), KeeLoq and Security+ 2.0 gate and garage remotes (button and rolling code shown, never replayed), io-homecontrol (Velux, Somfy io) |
 | LoRaWAN / Sigfox | Connected objects on 868 MHz: LoRaWAN headers (device address, network named from the LoRa Alliance's NetID table, counter) on SF7 to SF12, with an option to listen to all eight EU868 uplink channels at once, and Sigfox uplinks |
 | Meshtastic | The LoRa mesh network on 868 MHz (869.525 MHz and its neighbours, every European preset), 433 MHz or any free frequency from 400 to 1000 MHz with the preset of your choice (US 915 MHz band included): nodes (name, hardware, role, battery, position on a map), text messages and telemetry on the default channels, and on channels you add with their key; private messages stay encrypted |
 | MeshCore | The LoRa mesh network with repeaters on 869.618 MHz (62.5 kHz, SF7 to SF12) and 869.525 MHz: signed node adverts (name, type, position on a map), the Public channel and the #hashtag channels you add, the route each flood took |
 | LoRa APRS | Radio amateurs' APRS beacons over LoRa on 433.775 MHz (SF12) and 434.855 MHz (SF9), heard at once: stations, symbols, comments and weather on a map |
 | 406 MHz beacons | COSPAS-SARSAT distress beacons (EPIRB, ELT, PLB), first generation, 406.0 to 406.1 MHz: identity (15 hex), country, protocol, MMSI or aircraft address, GPS position when sent, self-tests marked; checked on a real PLB recording |
 | Z-Wave | Home automation on 868.40, 868.42 and 869.85 MHz (R1, R2, R3 at once): networks (home id), nodes, command classes in the clear (switch, battery, sensors…); S0 / S2 encrypted frames counted, never opened |
-| SSTV | Slow-scan TV pictures over FM, the ISS on 145.800 MHz or any frequency: VIS header, Robot, Martin, Scottie, PD (PD120 / PD180 as the ISS uses) and Wraase modes, Doppler followed, slant corrected, pictures saved as PNG |
+| SSTV | Slow-scan TV pictures over FM, the ISS on 145.800 MHz or any frequency: VIS header, Robot (12 to 72 in colour, 8 to 36 in black and white), Martin, Scottie, PD (PD120 / PD180 as the ISS uses) and Wraase modes, Doppler followed, slant corrected, pictures saved as PNG |
 | Zigbee / 802.15.4 | Zigbee, Thread and other 802.15.4 networks at 2.4 GHz, one channel or all sixteen in turn: PAN IDs, addresses and chip vendors, beacons (joining open or closed), Zigbee network header and clusters when not encrypted |
 | ANT+ | Sports sensors on 2457 MHz: heart rate and R-R interval, bike power, cadence and speed, footpods, temperature, manufacturer and battery, with the public ANT+ profiles |
-| Listen | Listen to stations: the 2 MHz around a frequency shown as a spectrum, tap or drag to tune, and the channel played as **WFM** (broadcast FM), **NFM** (walkie-talkies, marine), **AM** (aviation, shortwave) or **USB / LSB**, with volume, squelch and presets |
-| Meteor-M | Weather satellite LRPT images on 137.100 and 137.900 MHz, from the older satellites and from the Meteor-M2-x that transmit with offset QPSK |
+| Listen | Listen to stations: the 2 MHz around a frequency shown as a spectrum, tap or drag to tune, and the channel played as **WFM** (broadcast FM, in stereo with the station's RDS: name, radio text, programme type, traffic flags, clock, and its other frequencies to tune with a tap), **NFM** (walkie-talkies, marine), **AM** (aviation, shortwave) or **USB / LSB**, with volume, squelch and presets |
+| Meteor-M | Weather satellite LRPT images on 137.100 and 137.900 MHz, from the older satellites and from the Meteor-M2-x that transmit with offset QPSK, decoded down to about 2.5 dB per symbol and even with a carrier inside the band |
 | PMR446 | The 16 walkie-talkie channels at once: activity, CTCSS tone, listening to analogue channels and to DMR446 / dPMR446 voice (AMBE+2 decoded), their call ids |
 | POCSAG | Pager messages (e*Message France and Germany, BOS, DAPNET or any frequency): every channel of a network at once, 512, 1200 and 2400 bit/s, BCH error correction |
 | Radiosondes | Vaisala RS41 (damaged frames repaired by their Reed-Solomon code), Meteomodem M10 / M10+ / M20 and Horus amateur balloons around 403 and 434 MHz, with landing prediction |
@@ -249,7 +250,7 @@ All Radio Tools is free software released under the [GNU General Public License 
 - [AirGuard](https://github.com/seemoo-lab/AirGuard) (SEEMOO, TU Darmstadt) for tracker detection and the rules that tell a tag near its owner from one following you.
 - [rs1729/RS](https://github.com/rs1729/RS) for the radiosonde formats.
 - [rtl_433](https://github.com/merbanan/rtl_433) for the tyre pressure and ISM sensor formats.
-- [OnAir](https://github.com/adswill/OnAir) (GPL-3.0-or-later, Copyright (C) 2026 Kristijonas Adomaitis and OnAir contributors), whose decoders were ported for ISM sensors, FLARM, Wireless M-Bus, DSC, VDL Mode 2, DECT, DMR / dPMR, Sigfox, Horus, Mode A/C, CubeSat telemetry, 406 MHz beacons, Z-Wave, SSTV, Zigbee / 802.15.4 and ANT+ (its recording of a real PLB checked the 406 MHz decoder).
+- [OnAir](https://github.com/adswill/OnAir) (GPL-3.0-or-later, Copyright (C) 2026 Kristijonas Adomaitis and OnAir contributors), whose decoders were ported for ISM sensors, FLARM, Wireless M-Bus, DSC, VDL Mode 2, DECT, DMR / dPMR, Sigfox, Horus, Mode A/C, CubeSat telemetry, 406 MHz beacons, Z-Wave, SSTV, Zigbee / 802.15.4, ANT+, FM stereo and RDS, the GSM / 4G uplink activity meter and the ADS-B Comm-B registers, and whose Meteor-M acquisition fixes were adapted (its recording of a real PLB checked the 406 MHz decoder).
 - [SoftRF](https://github.com/lyusupov/SoftRF) (GPL-3.0), whose FLARM code (frame CRC, the 2024 protocol's keys and layout) was ported.
 - [gr-lora_sdr](https://github.com/tapparelj/gr-lora_sdr) (EPFL) for the LoRa receiver.
 - [Meshtastic](https://github.com/meshtastic/firmware) (firmware and protobufs, GPL-3.0) and [MeshCore](https://github.com/meshcore-dev/MeshCore) (MIT) for their packet formats; the real MeshCore packets of [meshcore-decoder](https://github.com/michaelhart/meshcore-decoder) and the reference vector of [meshtastic-sniffer](https://github.com/alphafox02/meshtastic-sniffer), against which the decoders were checked.

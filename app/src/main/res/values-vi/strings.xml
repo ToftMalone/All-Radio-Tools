@@ -2582,7 +2582,7 @@
     <string name="sstv_none_yet">"Chưa có ảnh"</string>
     <string name="sstv_none_yet_body">"Một ảnh bắt đầu bằng phần đầu VIS và mất từ nửa phút đến ba phút. ISS phát SSTV trong các sự kiện đặc biệt do ARISS thông báo; giữa các lần bay qua thì không nghe thấy gì."</string>
     <string name="sstv_2m">"SSTV 2 m"</string>
-    <string name="sstv_how_it_works">"Truyền hình quét chậm gửi một ảnh tĩnh dưới dạng âm thanh (1500 Hz đen, 2300 Hz trắng, 1200 Hz đồng bộ dòng). Ứng dụng thu FM băng hẹp, bám theo sóng mang dù hiệu ứng Doppler dịch nó thế nào, và giải mã âm thanh: phần đầu VIS cho biết chế độ (Robot 36 và 72, Martin M1 và M2, Scottie S1, S2 và DX, PD50, PD90, PD120 và PD180 như ISS dùng, Wraase SC2-180); không có nó thì nhịp dòng là đủ. Độ nghiêng do đồng hồ của máy phát được đo và sửa. Ảnh được giữ trong phiên và có thể lưu dạng PNG."</string>
+    <string name="sstv_how_it_works">"Truyền hình quét chậm gửi một ảnh tĩnh dưới dạng âm thanh (1500 Hz đen, 2300 Hz trắng, 1200 Hz đồng bộ dòng). Ứng dụng thu FM băng hẹp, bám theo sóng mang dù hiệu ứng Doppler dịch nó thế nào, và giải mã âm thanh: phần đầu VIS cho biết chế độ (Robot 12, 24, 36 và 72 màu, Robot 8, 12, 24 và 36 đen trắng, Martin M1 và M2, Scottie S1, S2 và DX, PD50, PD90, PD120 và PD180 như ISS dùng, Wraase SC2-180); không có nó thì nhịp dòng là đủ. Độ nghiêng do đồng hồ của máy phát được đo và sửa. Ảnh được giữ trong phiên và có thể lưu dạng PNG."</string>
     <string name="zigbee_subtitle">"Nhà thông minh và cảm biến ở 2,4 GHz"</string>
     <string name="zigbee_listening">"Kênh %1$d (%2$s MHz)"</string>
     <string name="zigbee_networks_tab">"Mạng"</string>

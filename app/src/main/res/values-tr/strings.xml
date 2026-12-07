@@ -2644,7 +2644,7 @@
     <string name="sstv_none_yet">"Henüz görüntü yok"</string>
     <string name="sstv_none_yet_body">"Bir görüntü VIS başlığıyla başlar ve yarım ila üç dakika sürer. ISS, ARISS\'in duyurduğu özel etkinliklerde SSTV yayınlar; geçişler arasında hiçbir şey duyulmaz."</string>
     <string name="sstv_2m">"SSTV 2 m"</string>
-    <string name="sstv_how_it_works">"Yavaş taramalı televizyon, durağan bir görüntüyü ses tonları olarak gönderir (1500 Hz siyah, 2300 Hz beyaz, 1200 Hz satır senkronu). Uygulama dar bant FM alır, Doppler taşıyıcıyı nasıl kaydırırsa kaydırsın onu izler ve sesi çözer: VIS başlığı modu belirtir (Robot 36 ve 72, Martin M1 ve M2, Scottie S1, S2 ve DX, ISS\'in kullandığı PD50, PD90, PD120 ve PD180, Wraase SC2-180); başlık yoksa satır ritmi yeterlidir. Göndericinin saatinden kaynaklanan eğiklik ölçülür ve düzeltilir. Görüntüler oturum boyunca tutulur ve PNG olarak kaydedilebilir."</string>
+    <string name="sstv_how_it_works">"Yavaş taramalı televizyon, durağan bir görüntüyü ses tonları olarak gönderir (1500 Hz siyah, 2300 Hz beyaz, 1200 Hz satır senkronu). Uygulama dar bant FM alır, Doppler taşıyıcıyı nasıl kaydırırsa kaydırsın onu izler ve sesi çözer: VIS başlığı modu belirtir (renkli Robot 12, 24, 36 ve 72, siyah-beyaz Robot 8, 12, 24 ve 36, Martin M1 ve M2, Scottie S1, S2 ve DX, ISS\'in kullandığı PD50, PD90, PD120 ve PD180, Wraase SC2-180); başlık yoksa satır ritmi yeterlidir. Göndericinin saatinden kaynaklanan eğiklik ölçülür ve düzeltilir. Görüntüler oturum boyunca tutulur ve PNG olarak kaydedilebilir."</string>
     <string name="zigbee_subtitle">"2,4 GHz\'de ev otomasyonu ve sensörler"</string>
     <string name="zigbee_listening">"Kanal %1$d (%2$s MHz)"</string>
     <string name="zigbee_networks_tab">"Ağlar"</string>

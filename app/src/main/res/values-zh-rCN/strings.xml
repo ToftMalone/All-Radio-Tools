@@ -2582,7 +2582,7 @@
     <string name="sstv_none_yet">"暂无图像"</string>
     <string name="sstv_none_yet_body">"图像以 VIS 头开始,持续半分钟到三分钟。国际空间站在 ARISS 公布的特别活动期间发送 SSTV;过境间隙什么也听不到。"</string>
     <string name="sstv_2m">"SSTV 2 m"</string>
-    <string name="sstv_how_it_works">"慢扫描电视以音调(1500 Hz 为黑,2300 Hz 为白,1200 Hz 为行同步)传送静态图像。应用接收窄带 FM,无论多普勒如何偏移都跟踪载波,并解码音频:VIS 头指明模式(Robot 36 和 72、Martin M1 和 M2、Scottie S1、S2 和 DX、PD50、PD90、PD120 以及与国际空间站相同的 PD180、Wraase SC2-180);没有它,行节奏也足够。发射机时钟造成的倾斜会被测量并校正。图像在会话期间保留,并可保存为 PNG。"</string>
+    <string name="sstv_how_it_works">"慢扫描电视以音调(1500 Hz 为黑,2300 Hz 为白,1200 Hz 为行同步)传送静态图像。应用接收窄带 FM,无论多普勒如何偏移都跟踪载波,并解码音频:VIS 头指明模式(彩色 Robot 12、24、36 和 72、黑白 Robot 8、12、24 和 36、Martin M1 和 M2、Scottie S1、S2 和 DX、PD50、PD90、PD120 以及与国际空间站相同的 PD180、Wraase SC2-180);没有它,行节奏也足够。发射机时钟造成的倾斜会被测量并校正。图像在会话期间保留,并可保存为 PNG。"</string>
     <string name="zigbee_subtitle">"2.4 GHz 家庭自动化与传感器"</string>
     <string name="zigbee_listening">"信道 %1$d(%2$s MHz)"</string>
     <string name="zigbee_networks_tab">"网络"</string>

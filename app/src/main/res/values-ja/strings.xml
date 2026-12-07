@@ -2582,7 +2582,7 @@
     <string name="sstv_none_yet">"まだ画像はありません"</string>
     <string name="sstv_none_yet_body">"画像は VIS ヘッダーで始まり、30 秒から 3 分続きます。ISS は ARISS が告知する特別イベント中に SSTV を送信します。パスの合間には何も聞こえません。"</string>
     <string name="sstv_2m">"SSTV 2 m"</string>
-    <string name="sstv_how_it_works">"低速走査テレビは静止画を音のトーン(1500 Hz が黒、2300 Hz が白、1200 Hz がライン同期)で送ります。アプリは狭帯域 FM を受信し、ドップラーでずれても搬送波を追尾し、音声を復号します:VIS ヘッダーがモードを示し(Robot 36 と 72、Martin M1 と M2、Scottie S1、S2、DX、PD50、PD90、PD120、ISS と同じ PD180、Wraase SC2-180)、なくてもラインのリズムで足ります。送信機の時計による傾きは測定して補正します。画像はセッション中保持され、PNG で保存できます。"</string>
+    <string name="sstv_how_it_works">"低速走査テレビは静止画を音のトーン(1500 Hz が黒、2300 Hz が白、1200 Hz がライン同期)で送ります。アプリは狭帯域 FM を受信し、ドップラーでずれても搬送波を追尾し、音声を復号します:VIS ヘッダーがモードを示し(カラーの Robot 12、24、36、72、白黒の Robot 8、12、24、36、Martin M1 と M2、Scottie S1、S2、DX、PD50、PD90、PD120、ISS と同じ PD180、Wraase SC2-180)、なくてもラインのリズムで足ります。送信機の時計による傾きは測定して補正します。画像はセッション中保持され、PNG で保存できます。"</string>
     <string name="zigbee_subtitle">"2.4 GHz のホームオートメーションとセンサー"</string>
     <string name="zigbee_listening">"チャンネル %1$d (%2$s MHz)"</string>
     <string name="zigbee_networks_tab">"ネットワーク"</string>

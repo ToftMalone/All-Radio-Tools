@@ -2768,7 +2768,7 @@
     <string name="sstv_none_yet">"Zatím žádný obrázek"</string>
     <string name="sstv_none_yet_body">"Obrázek začíná hlavičkou VIS a trvá půl minuty až tři minuty. ISS vysílá SSTV při zvláštních akcích ohlášených ARISS; mezi přelety není nic slyšet."</string>
     <string name="sstv_2m">"SSTV 2 m"</string>
-    <string name="sstv_how_it_works">"Pomalá televize posílá statický obrázek jako zvukové tóny (1500 Hz černá, 2300 Hz bílá, 1200 Hz řádková synchronizace). Aplikace přijímá úzkopásmovou FM, sleduje nosnou, ať ji Doppler posune jakkoli, a dekóduje zvuk: hlavička VIS určuje režim (Robot 36 a 72, Martin M1 a M2, Scottie S1, S2 a DX, PD50, PD90, PD120 a PD180, jak používá ISS, Wraase SC2-180); bez ní stačí rytmus řádků. Zkosení způsobené hodinami vysílače se změří a opraví. Obrázky zůstávají po dobu relace a lze je uložit jako PNG."</string>
+    <string name="sstv_how_it_works">"Pomalá televize posílá statický obrázek jako zvukové tóny (1500 Hz černá, 2300 Hz bílá, 1200 Hz řádková synchronizace). Aplikace přijímá úzkopásmovou FM, sleduje nosnou, ať ji Doppler posune jakkoli, a dekóduje zvuk: hlavička VIS určuje režim (Robot 12, 24, 36 a 72 barevně, Robot 8, 12, 24 a 36 černobíle, Martin M1 a M2, Scottie S1, S2 a DX, PD50, PD90, PD120 a PD180, jak používá ISS, Wraase SC2-180); bez ní stačí rytmus řádků. Zkosení způsobené hodinami vysílače se změří a opraví. Obrázky zůstávají po dobu relace a lze je uložit jako PNG."</string>
     <string name="zigbee_subtitle">"Domácí automatizace a senzory na 2,4 GHz"</string>
     <string name="zigbee_listening">"Kanál %1$d (%2$s MHz)"</string>
     <string name="zigbee_networks_tab">"Sítě"</string>

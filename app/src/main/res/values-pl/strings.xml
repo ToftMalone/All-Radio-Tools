@@ -2768,7 +2768,7 @@
     <string name="sstv_none_yet">"Jeszcze brak obrazu"</string>
     <string name="sstv_none_yet_body">"Obraz zaczyna się nagłówkiem VIS i trwa od pół minuty do trzech minut. ISS nadaje SSTV podczas specjalnych wydarzeń zapowiadanych przez ARISS; między przelotami nic nie słychać."</string>
     <string name="sstv_2m">"SSTV 2 m"</string>
-    <string name="sstv_how_it_works">"Telewizja wolnoskanowa przesyła nieruchomy obraz jako tony audio (1500 Hz czerń, 2300 Hz biel, 1200 Hz synchronizacja linii). Aplikacja odbiera wąskopasmowe FM, śledzi nośną niezależnie od przesunięcia Dopplera i dekoduje dźwięk: nagłówek VIS podaje tryb (Robot 36 i 72, Martin M1 i M2, Scottie S1, S2 i DX, PD50, PD90, PD120 i PD180, jak używa ISS, Wraase SC2-180); bez niego wystarcza rytm linii. Pochylenie wynikające z zegara nadawcy jest mierzone i korygowane. Obrazy są przechowywane w trakcie sesji i można je zapisać jako PNG."</string>
+    <string name="sstv_how_it_works">"Telewizja wolnoskanowa przesyła nieruchomy obraz jako tony audio (1500 Hz czerń, 2300 Hz biel, 1200 Hz synchronizacja linii). Aplikacja odbiera wąskopasmowe FM, śledzi nośną niezależnie od przesunięcia Dopplera i dekoduje dźwięk: nagłówek VIS podaje tryb (Robot 12, 24, 36 i 72 w kolorze, Robot 8, 12, 24 i 36 czarno-białe, Martin M1 i M2, Scottie S1, S2 i DX, PD50, PD90, PD120 i PD180, jak używa ISS, Wraase SC2-180); bez niego wystarcza rytm linii. Pochylenie wynikające z zegara nadawcy jest mierzone i korygowane. Obrazy są przechowywane w trakcie sesji i można je zapisać jako PNG."</string>
     <string name="zigbee_subtitle">"Automatyka domowa i czujniki na 2,4 GHz"</string>
     <string name="zigbee_listening">"Kanał %1$d (%2$s MHz)"</string>
     <string name="zigbee_networks_tab">"Sieci"</string>

@@ -2644,7 +2644,7 @@
     <string name="sstv_none_yet">"Ingen bild än"</string>
     <string name="sstv_none_yet_body">"En bild börjar med sitt VIS-huvud och tar en halv till tre minuter. ISS sänder SSTV vid särskilda evenemang som ARISS annonserar; mellan överflygningarna hörs ingenting."</string>
     <string name="sstv_2m">"SSTV 2 m"</string>
-    <string name="sstv_how_it_works">"Långsamsvept tv skickar en stillbild som ljudtoner (1500 Hz svart, 2300 Hz vitt, 1200 Hz radsynk). Appen tar emot smalbandig FM, följer bärvågen hur dopplern än flyttar den och avkodar ljudet: VIS-huvudet anger läget (Robot 36 och 72, Martin M1 och M2, Scottie S1, S2 och DX, PD50, PD90, PD120 och PD180 som ISS använder, Wraase SC2-180); utan det räcker radrytmen. Lutningen från sändarens klocka mäts och korrigeras. Bilderna sparas under sessionen och kan sparas som PNG."</string>
+    <string name="sstv_how_it_works">"Långsamsvept tv skickar en stillbild som ljudtoner (1500 Hz svart, 2300 Hz vitt, 1200 Hz radsynk). Appen tar emot smalbandig FM, följer bärvågen hur dopplern än flyttar den och avkodar ljudet: VIS-huvudet anger läget (Robot 12, 24, 36 och 72 i färg, Robot 8, 12, 24 och 36 i svartvitt, Martin M1 och M2, Scottie S1, S2 och DX, PD50, PD90, PD120 och PD180 som ISS använder, Wraase SC2-180); utan det räcker radrytmen. Lutningen från sändarens klocka mäts och korrigeras. Bilderna sparas under sessionen och kan sparas som PNG."</string>
     <string name="zigbee_subtitle">"Hemautomation och sensorer på 2,4 GHz"</string>
     <string name="zigbee_listening">"Kanal %1$d (%2$s MHz)"</string>
     <string name="zigbee_networks_tab">"Nätverk"</string>

@@ -2582,7 +2582,7 @@
     <string name="sstv_none_yet">"Belum ada gambar"</string>
     <string name="sstv_none_yet_body">"Gambar dimulai dengan header VIS dan butuh setengah sampai tiga menit. ISS memancarkan SSTV saat acara khusus yang diumumkan ARISS; di antara lintasan tidak terdengar apa-apa."</string>
     <string name="sstv_2m">"SSTV 2 m"</string>
-    <string name="sstv_how_it_works">"Televisi pindai lambat mengirim gambar diam sebagai nada audio (1500 Hz hitam, 2300 Hz putih, 1200 Hz sinkron baris). Aplikasi menerima FM pita sempit, mengikuti pembawa bagaimanapun Doppler menggesernya, dan mendekode audionya: header VIS menyebut modenya (Robot 36 dan 72, Martin M1 dan M2, Scottie S1, S2 dan DX, PD50, PD90, PD120 dan PD180 seperti yang dipakai ISS, Wraase SC2-180); tanpa header, ritme baris sudah cukup. Kemiringan akibat jam pengirim diukur dan dikoreksi. Gambar disimpan selama sesi dan bisa disimpan sebagai PNG."</string>
+    <string name="sstv_how_it_works">"Televisi pindai lambat mengirim gambar diam sebagai nada audio (1500 Hz hitam, 2300 Hz putih, 1200 Hz sinkron baris). Aplikasi menerima FM pita sempit, mengikuti pembawa bagaimanapun Doppler menggesernya, dan mendekode audionya: header VIS menyebut modenya (Robot 12, 24, 36 dan 72 berwarna, Robot 8, 12, 24 dan 36 hitam putih, Martin M1 dan M2, Scottie S1, S2 dan DX, PD50, PD90, PD120 dan PD180 seperti yang dipakai ISS, Wraase SC2-180); tanpa header, ritme baris sudah cukup. Kemiringan akibat jam pengirim diukur dan dikoreksi. Gambar disimpan selama sesi dan bisa disimpan sebagai PNG."</string>
     <string name="zigbee_subtitle">"Otomasi rumah dan sensor di 2,4 GHz"</string>
     <string name="zigbee_listening">"Kanal %1$d (%2$s MHz)"</string>
     <string name="zigbee_networks_tab">"Jaringan"</string>
