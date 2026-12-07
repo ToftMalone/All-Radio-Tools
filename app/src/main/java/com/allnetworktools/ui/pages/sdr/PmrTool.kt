@@ -31,10 +31,12 @@ import com.allnetworktools.MainViewModel
 import com.allnetworktools.R
 import com.allnetworktools.data.sdr.Dmr
 import com.allnetworktools.data.sdr.Dpmr
+import com.allnetworktools.data.sdr.NfmVoice
 import com.allnetworktools.data.sdr.Pmr446
 import com.allnetworktools.data.sdr.Pmr446Receiver
 import com.allnetworktools.data.sdr.PmrEvent
 import com.allnetworktools.data.sdr.SdrRepository
+import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.LevelBar
@@ -56,7 +58,7 @@ import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 
 /** One PMR446 channel as last seen: level over the band's floor, what it carried, its CTCSS tone. */
-data class PmrChannelState(val ch: Int, val hz: Long, val overDb: Double, val lastMs: Long, val kind: String?, val ctcss: Double?)
+data class PmrChannelState(val ch: Int, val hz: Long, val overDb: Double, val lastMs: Long, val kind: String?, val ctcss: Double?, val busy: Boolean = overDb > com.allnetworktools.data.sdr.Pmr446Receiver.ACTIVE_DB)
 
 /** A digital call or its end, as the signalling gave it. */
 data class PmrCall(
@@ -84,6 +86,12 @@ class PmrController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () ->
     var listening by mutableStateOf<Int?>(null)
         private set
     @Volatile private var wantListen: Int? = null
+    /** Follows the activity: the audio goes to whichever channel comes on, as a scanner does. */
+    var follow by mutableStateOf(false)
+        private set
+    @Volatile private var followOn = false
+
+    fun followActivity(on: Boolean) { follow = on; followOn = on }
 
     override val sampleRate = Pmr446Receiver.SAMPLE_RATE
     override fun tuneHz() = Pmr446.CENTRE_HZ - sampleRate / 4
@@ -93,6 +101,8 @@ class PmrController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () ->
         val next = if (listening == ch) null else ch
         listening = next
         wantListen = next
+        // Picking a channel by hand stops the scanner, which would take the audio elsewhere.
+        if (follow) followActivity(false)
     }
 
     override fun newSink(): SdrSink {
@@ -149,10 +159,10 @@ class PmrController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () ->
                 }
             }
         }
-        var hp = 0f
-        var hpIn = 0f
-        var lp = 0f
+        var voice = NfmVoice(25_000.0)
         val pcm = FloatArray(1024)
+        // The scanner: the channel heard last, and since when the one listened to is quiet.
+        var quietSince = 0L
         return object : SdrSink {
             override fun feed(buf: ByteArray, len: Int) {
                 val want = wantListen
@@ -168,13 +178,10 @@ class PmrController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () ->
                             .setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(25_000).build()
                         track.play()
                         audio = track
+                        // A fresh audio stage per channel: squelch, CTCSS out, de-emphasis, voice band, level.
+                        voice = NfmVoice(25_000.0)
                         rx.ensure(Pmr446.analogueHz(want), false).audio = { x, n ->
-                            // 300 Hz high-pass (the CTCSS tone out), de-emphasis, then ±3 kHz of deviation to full scale.
-                            for (i in 0 until n) {
-                                hp = 0.93f * (hp + x[i] - hpIn); hpIn = x[i]
-                                lp += 0.45f * (hp - lp)
-                                pcm[i] = (lp / 3000f).coerceIn(-1f, 1f)
-                            }
+                            voice.process(x, n, pcm)
                             audio?.write(pcm, 0, n, AudioTrack.WRITE_NON_BLOCKING)
                         }
                     }
@@ -183,15 +190,25 @@ class PmrController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () ->
             }
 
             override fun tick(nowMs: Long) {
-                val floor = rx.slotDb.sorted()[8]
+                val busy = (1..16).filter { rx.channelBusy(it) }
+                if (followOn) {
+                    val cur = audioCh
+                    if (cur != null && cur in busy) quietSince = 0L
+                    else if (cur != null && quietSince == 0L) quietSince = nowMs
+                    // The channel heard goes on being heard through the pauses of a conversation; then the newest one.
+                    if (busy.isNotEmpty() && (cur == null || (quietSince > 0 && nowMs - quietSince > FOLLOW_HOLD_MS))) {
+                        val next = busy.maxBy { rx.channelOverDb(it) }
+                        if (next != cur) { wantListen = next; quietSince = 0L; post { listening = next } }
+                    }
+                }
                 val list = (1..16).map { ch ->
-                    val over = maxOf(rx.slotDb[2 * ch - 2], rx.slotDb[2 * ch - 1]) - floor
-                    if (over > 10) last[ch] = nowMs
+                    val over = rx.channelOverDb(ch)
+                    if (ch in busy) last[ch] = nowMs
                     val chain = rx.chains[Pmr446.analogueHz(ch)]
                     val tone = chain?.ctcss()
                     if (tone != null && kind[ch] == null) kind[ch] = "FM"
                     if (chain == null && nowMs - (last[ch] ?: 0L) > 30_000) kind.remove(ch)
-                    PmrChannelState(ch, Pmr446.analogueHz(ch), over, last[ch] ?: 0L, kind[ch] ?: if (over > 10) "FM" else null, tone)
+                    PmrChannelState(ch, Pmr446.analogueHz(ch), over, last[ch] ?: 0L, kind[ch] ?: if (ch in busy) "FM" else null, tone, ch in busy)
                 }
                 val c = if (changed) { changed = false; log.toList() } else null
                 post { channels = list; if (c != null) calls = c }
@@ -207,6 +224,11 @@ class PmrController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () ->
     }
 
     internal fun setForTest(ch: List<PmrChannelState>, log: List<PmrCall>) { channels = ch; calls = log; markRunningForTest() }
+
+    private companion object {
+        /** How long the channel listened to may stay quiet before the scanner moves on: a conversation's pauses. */
+        const val FOLLOW_HOLD_MS = 2_500L
+    }
 }
 
 @Composable
@@ -215,7 +237,7 @@ fun PmrTool(vm: MainViewModel) {
     TakeHandoff(com.allnetworktools.model.Tool.Pmr) { c.free.offer(it, it in 446_000_000L..446_200_000L) }
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
     val now = System.currentTimeMillis()
-    val active = c.channels.count { it.overDb > 10 }
+    val active = c.channels.count { it.busy }
     PageColumn {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -240,6 +262,7 @@ fun PmrTool(vm: MainViewModel) {
         if (tab == ToolTab.Main) {
             SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)) {
                 Text(S(R.string.pmr_tap_to_listen), Modifier.padding(bottom = 6.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
+                Box(Modifier.padding(bottom = 6.dp)) { AntFilterChip(S(R.string.pmr_follow), c.follow, { c.followActivity(!c.follow) }) }
                 com.allnetworktools.ui.components.LiveRows("pmr-channels", c.channels, { ch -> ch.ch }, tapToSee = true) { i, ch ->
                     if (i > 0) Hairline()
                     ChannelRow(ch, c.listening == ch.ch, c.running, now) { c.listen(ch.ch) }
@@ -278,7 +301,7 @@ fun PmrTool(vm: MainViewModel) {
 @Composable
 private fun ChannelRow(s: PmrChannelState, listening: Boolean, running: Boolean, now: Long, onTap: () -> Unit) {
     val acc = AntTheme.accent
-    val on = s.overDb > 10
+    val on = s.busy
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(enabled = running, onClick = onTap).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),

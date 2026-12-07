@@ -2109,7 +2109,8 @@
     <string name="pmr_listening">"16개 채널 감시 중"</string>
     <string name="pmr_listening_to">"채널 %1$d 청취 중"</string>
     <string name="pmr_tap_to_listen">"채널을 눌러 듣기: FM 또는 디코딩된 DMR / dPMR 음성"</string>
-    <string name="pmr_how_it_works">"PMR446은 면허 없이 쓰는 무전기 대역입니다. 446.00625MHz부터 16개의 아날로그 FM 채널이 있고 상단 절반에는 디지털 무전기(같은 중심의 DMR446, 6.25kHz 채널의 dPMR446)가 있습니다. 대역폭이 200kHz뿐이라 모든 채널을 동시에 감시하고 활성 채널을 복조합니다. CTCSS 톤을 측정하고, 디지털 무전기는 OnAir 코드가 읽는 호출 신호(컬러 코드, 그룹·개별 호출, 양측 ID)를 표시합니다. 디지털 음성은 해독하지 않습니다. 아날로그 음성은 들을 수 있지만 들은 내용은 본인만을 위한 것입니다. 대부분의 국가에서 이를 누설하거나 이용하는 것은 금지되어 있습니다. 수신 전용."</string>
+    <string name="pmr_follow">"활동 따라가기"</string>
+    <string name="pmr_how_it_works">"PMR446은 면허가 필요 없는 무전기 대역입니다. 446.00625 MHz부터 16개의 아날로그 FM 채널이 있고, 위쪽 절반에는 디지털 무전기(같은 중심 주파수의 DMR446, 6.25 kHz 채널의 dPMR446)가 있습니다. 대역폭이 200 kHz에 불과해 모든 채널을 한꺼번에 감시하고, 활성 채널을 복조합니다. CTCSS 톤을 측정하고, 디지털 무전기는 OnAir 코드가 읽는 호출 신호(컬러 코드, 그룹 또는 개별 호출, 두 무전기의 ID)를 표시합니다. 수신기 자체의 주파수 오차는 강한 반송파로 학습하므로 각 무전기가 제 채널에 표시됩니다. 아날로그 음성은 스켈치를 거치며 CTCSS 톤을 걸러 내고 레벨을 고르게 맞춥니다. 디지털 음성은 암호화되지 않았다면 복호화됩니다. 활동 따라가기를 켜면 소리가 새로 켜진 채널로 넘어갑니다. 들은 내용은 본인만을 위한 것입니다. 프랑스에서는 대부분의 나라처럼 이를 옮기거나 이용하는 것이 금지되어 있습니다. 수신 전용입니다. PMR446에서 송신하려면 인증된 무전기가 필요합니다."</string>
     <string name="pmr_end_of_call">"호출 종료"</string>
     <string name="pmr_group_call">"그룹 호출 %1$s"</string>
     <string name="pmr_private_call">"%1$s에게 개별 호출"</string>
@@ -2456,6 +2457,7 @@
     <string name="sdr_cat_space">"위성·기상"</string>
     <string name="sdr_cat_home">"가정·센서"</string>
     <string name="sdr_cat_voice">"음성·호출기"</string>
+    <string name="sdr_cat_mobile">"휴대전화"</string>
     <string name="spectrum_and_waterfall">"스펙트럼과 워터폴"</string>
     <string name="spectrum_and_waterfall_range">"스펙트럼과 워터폴, %1$s ~ %2$s"</string>
     <string name="spectrum_marker">"마커 %1$s MHz"</string>
@@ -3051,18 +3053,19 @@
     <string name="hunt_entry">"6 GHz까지 훑으며 새 반송파(도청기, 추적기)를 알려 줍니다"</string>
     <string name="hunt_found">"대역 학습 이후 새로 나타남"</string>
     <string name="hunt_gone">"꺼짐"</string>
-    <string name="hunt_how">"무전기는 대역폭의 4분의 3씩(HackRF는 20 MHz, RTL-SDR은 2.4 MHz) 범위를 훑으며 25 kHz마다 가장 강한 레벨을 기록합니다. 처음 세 번의 스윕이 기준입니다. 그 뒤 기준보다 10 dB, 잡음보다 12 dB 강한 반송파가 두 번 연속 나타나면 새것으로 봅니다. 짧은 버스트(리모컨, 휴대전화 패킷)는 알리지 않습니다. 탭하면 들어 볼 수 있습니다. 아무것도 저장하지 않습니다."</string>
+    <string name="hunt_how">"무선기는 대역폭의 4분의 3씩(HackRF는 20 MHz, RTL-SDR은 2.4 MHz) 범위를 스윕하며 각 단계에서 40 ms 동안 수신하고, 25 kHz마다 평균 레벨과 피크 레벨을 기록합니다. 처음 세 번의 스윕이 기준입니다. 그동안에는 아무것도 송신하지 마세요. 이후 기준보다 10 dB, 잡음보다 12 dB 높은 반송파가 두 번 연속 나타나면 새것입니다. 버스트(누른 리모컨, 송신 중인 무전기)는 잡히는 즉시 알리고 다시 나타날 때마다 셉니다. 탭하면 들을 수 있습니다. 아무것도 저장되지 않습니다."</string>
     <string name="hunt_learning">"대역 학습 중 · %1$d/%2$d"</string>
     <string name="hunt_learning_body">"처음 세 번의 스윕은 이미 있는 송신기를 모두 기록합니다. 그동안 의심되는 방을 조용히 두거나 다른 곳에서 하세요."</string>
     <string name="hunt_learning_title">"송신 중인 것을 학습 중"</string>
     <string name="hunt_none">"새 송신기 없음"</string>
-    <string name="hunt_none_body">"나타나서 두 번의 스윕 동안 유지되는 반송파가 여기에 표시됩니다. 천천히 걸으세요. 가까워질수록 레벨이 올라갑니다."</string>
+    <string name="hunt_none_body">"새 송신기가 여기에 표시됩니다. 버스트(리모컨, 무전기)는 잡히는 즉시, 반송파는 두 번의 스윕 동안 유지되면 표시됩니다. 천천히 걸으세요. 가까워질수록 레벨이 올라갑니다."</string>
     <string name="hunt_on_air">"송신 중"</string>
     <string name="hunt_out_of_reach">"이 무전기는 그 범위에 닿지 않습니다."</string>
     <string name="hunt_quiet">"새로운 전파 없음"</string>
     <string name="hunt_relearn">"지금 송신 중인 것을 기준으로"</string>
     <string name="hunt_rise">"%1$s dB"</string>
     <string name="hunt_since">"%1$s부터"</string>
+    <string name="hunt_last_burst">"마지막 %1$s"</string>
     <string name="hunt_start">"탐색 시작"</string>
     <string name="hunt_sweep_time">"스윕당 %1$s초"</string>
     <string name="hunt_sweeping">"스윕 중"</string>
@@ -3129,6 +3132,9 @@
     </plurals>
     <plurals name="p_hunt_sweeps">
         <item quantity="other">"스윕 %1$d회"</item>
+    </plurals>
+    <plurals name="p_hunt_bursts">
+        <item quantity="other">"버스트 %1$d회"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="other">"%1$d회 남음"</item>

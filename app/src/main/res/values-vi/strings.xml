@@ -2109,7 +2109,8 @@
     <string name="pmr_listening">"Đang theo dõi 16 kênh"</string>
     <string name="pmr_listening_to">"Đang nghe kênh %1$d"</string>
     <string name="pmr_tap_to_listen">"Chạm vào một kênh để nghe: FM hoặc giọng DMR / dPMR đã giải mã"</string>
-    <string name="pmr_how_it_works">"PMR446 là băng tần bộ đàm không cần giấy phép: 16 kênh FM tương tự từ 446,00625 MHz, và bộ đàm số ở nửa trên (DMR446 ở cùng tần số trung tâm, dPMR446 ở kênh 6,25 kHz). Băng tần chỉ rộng 200 kHz nên mọi kênh được theo dõi cùng lúc và kênh đang hoạt động được giải điều chế: đo âm CTCSS, và với bộ đàm số thì liệt kê tín hiệu cuộc gọi mà mã của OnAir đọc (mã màu, gọi nhóm hay riêng, ID của hai máy). Giọng nói số không được giải mã. Có thể nghe giọng nói tương tự; những gì bạn nghe chỉ dành cho bạn: ở hầu hết các nước, tiết lộ hoặc sử dụng nội dung đó là bị cấm. Chỉ thu."</string>
+    <string name="pmr_follow">"Theo dõi kênh hoạt động"</string>
+    <string name="pmr_how_it_works">"PMR446 là băng bộ đàm không cần giấy phép: 16 kênh FM tương tự từ 446,00625 MHz và bộ đàm số ở nửa trên (DMR446 trên cùng tần số trung tâm, dPMR446 trên các kênh 6,25 kHz). Băng chỉ rộng 200 kHz nên mọi kênh được theo dõi cùng lúc và kênh đang hoạt động được giải điều chế: đo tông CTCSS, và với bộ đàm số thì liệt kê tín hiệu cuộc gọi mà mã của OnAir đọc được (mã màu, gọi nhóm hay gọi riêng, ID của cả hai bộ đàm). Sai số tần số của chính máy thu được học từ các sóng mang mạnh, để mỗi bộ đàm hiện đúng kênh của nó. Giọng nói tương tự đi qua bộ chặn nhiễu, lọc bỏ tông CTCSS và cân bằng âm lượng; giọng nói số được giải mã nếu không bị mã hóa. Theo dõi kênh hoạt động chuyển âm thanh sang kênh vừa bật. Những gì bạn nghe chỉ dành cho bạn: ở Pháp, như ở hầu hết các nước, cấm nhắc lại hoặc sử dụng nó. Chỉ thu: phát trên PMR446 cần bộ đàm được chứng nhận."</string>
     <string name="pmr_end_of_call">"kết thúc cuộc gọi"</string>
     <string name="pmr_group_call">"gọi nhóm %1$s"</string>
     <string name="pmr_private_call">"gọi riêng tới %1$s"</string>
@@ -2456,6 +2457,7 @@
     <string name="sdr_cat_space">"Vệ tinh &amp; thời tiết"</string>
     <string name="sdr_cat_home">"Nhà &amp; cảm biến"</string>
     <string name="sdr_cat_voice">"Thoại &amp; nhắn tin"</string>
+    <string name="sdr_cat_mobile">"Điện thoại di động"</string>
     <string name="spectrum_and_waterfall">"Phổ và thác nước"</string>
     <string name="spectrum_and_waterfall_range">"Phổ và thác nước, %1$s đến %2$s"</string>
     <string name="spectrum_marker">"Điểm đánh dấu %1$s MHz"</string>
@@ -3051,18 +3053,19 @@
     <string name="hunt_entry">"Quét đến 6 GHz và đánh dấu sóng mang mới (máy nghe lén, thiết bị định vị)"</string>
     <string name="hunt_found">"Mới kể từ khi học băng tần"</string>
     <string name="hunt_gone">"đã tắt"</string>
-    <string name="hunt_how">"Máy quét dải tần theo bước bằng ba phần tư băng thông (20 MHz với HackRF, 2,4 MHz với RTL-SDR) và ghi mức mạnh nhất của mỗi 25 kHz. Ba lần quét đầu là mốc tham chiếu; sau đó, sóng mang cao hơn mốc 10 dB và cao hơn nhiễu 12 dB trong hai lần quét liên tiếp được coi là mới. Các xung ngắn (điều khiển từ xa, gói tin điện thoại) không bị đánh dấu. Chạm vào một sóng để nghe. Không lưu gì cả."</string>
+    <string name="hunt_how">"Radio quét dải theo các bước bằng ba phần tư băng thông (20 MHz với HackRF, 2,4 MHz với RTL-SDR) và nghe 40 ms ở mỗi bước, giữ mức trung bình và mức đỉnh của mỗi 25 kHz. Ba lần quét đầu tiên là mốc tham chiếu: đừng phát gì trong lúc đó. Sau đó, sóng mang cao hơn mốc 10 dB và cao hơn nhiễu 12 dB trong hai lần quét liên tiếp là mới; một đợt phát (bấm điều khiển, bộ đàm đang phát) được báo ngay khi bắt được và đếm mỗi lần quay lại. Chạm vào để nghe. Không có gì được lưu."</string>
     <string name="hunt_learning">"Đang học băng tần · %1$d/%2$d"</string>
     <string name="hunt_learning_body">"Ba lần quét đầu ghi lại mọi máy phát đã có. Trong lúc đó hãy để căn phòng nghi vấn yên tĩnh, hoặc làm ở nơi khác."</string>
     <string name="hunt_learning_title">"Đang học những gì đang phát"</string>
     <string name="hunt_none">"Không có máy phát mới"</string>
-    <string name="hunt_none_body">"Sóng mang xuất hiện và duy trì qua hai lần quét sẽ hiện ở đây. Hãy đi chậm: mức tín hiệu tăng khi đến gần."</string>
+    <string name="hunt_none_body">"Máy phát mới sẽ hiện ở đây: một đợt phát (điều khiển từ xa, bộ đàm) ngay khi bắt được, một sóng mang duy trì qua hai lần quét. Hãy đi chậm: mức tín hiệu tăng khi đến gần."</string>
     <string name="hunt_on_air">"đang phát"</string>
     <string name="hunt_out_of_reach">"Máy này không đạt tới dải đó."</string>
     <string name="hunt_quiet">"Không có gì mới đang phát"</string>
     <string name="hunt_relearn">"Chấp nhận những gì đang phát"</string>
     <string name="hunt_rise">"%1$s dB"</string>
     <string name="hunt_since">"từ %1$s"</string>
+    <string name="hunt_last_burst">"lần cuối %1$s"</string>
     <string name="hunt_start">"Bắt đầu dò tìm"</string>
     <string name="hunt_sweep_time">"%1$s giây mỗi lần quét"</string>
     <string name="hunt_sweeping">"Đang quét"</string>
@@ -3129,6 +3132,9 @@
     </plurals>
     <plurals name="p_hunt_sweeps">
         <item quantity="other">"%1$d lần quét"</item>
+    </plurals>
+    <plurals name="p_hunt_bursts">
+        <item quantity="other">"%1$d đợt phát"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="other">"còn %1$d lượt"</item>

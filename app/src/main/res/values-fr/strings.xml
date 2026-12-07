@@ -2211,7 +2211,8 @@
     <string name="pmr_listening">"Surveillance des 16 canaux"</string>
     <string name="pmr_listening_to">"À l\'écoute du canal %1$d"</string>
     <string name="pmr_tap_to_listen">"Touchez un canal pour l\'écouter : FM, ou voix DMR / dPMR décodée"</string>
-    <string name="pmr_how_it_works">"PMR446 est la bande des talkies-walkies sans licence : 16 canaux FM analogiques à partir de 446,00625 MHz, et des radios numériques dans la moitié haute (DMR446 sur les mêmes centres, dPMR446 sur des canaux de 6,25 kHz). La bande ne fait que 200 kHz : tous les canaux sont surveillés à la fois et un canal actif est démodulé. Sa tonalité CTCSS est mesurée et, pour les radios numériques, la signalisation d\'appel que lit le code d\'OnAir (code couleur, appel de groupe ou privé, identifiants des deux radios) est listée. La voix numérique n\'est pas décodée. La voix analogique peut être écoutée ; ce que vous entendez vous est réservé : en France, comme dans la plupart des pays, le divulguer ou l\'utiliser est interdit. Réception seule."</string>
+    <string name="pmr_follow">"Suivre l\'activité"</string>
+    <string name="pmr_how_it_works">"Le PMR446 est la bande des talkies-walkies sans licence : 16 canaux FM analogiques à partir de 446,00625 MHz, et des radios numériques dans la moitié haute (DMR446 sur les mêmes centres, dPMR446 sur des canaux de 6,25 kHz). La bande ne fait que 200 kHz, donc tous les canaux sont surveillés à la fois et un canal actif est démodulé : son ton CTCSS est mesuré et, pour les radios numériques, la signalisation d\'appel que lit le code d\'OnAir (code couleur, appel de groupe ou privé, identifiants des deux radios) est listée. L\'erreur de fréquence de la radio est apprise sur les porteuses fortes, pour que chaque talkie-walkie tombe sur son canal. La voix analogique passe par un squelch, le ton CTCSS filtré et le niveau égalisé ; la voix numérique est décodée sauf si elle est chiffrée. Suivre l\'activité envoie le son sur le canal qui s\'allume. Ce que vous entendez est pour vous seul : en France, comme dans la plupart des pays, le répéter ou l\'utiliser est interdit. Réception seulement : émettre en PMR446 demande un talkie-walkie homologué."</string>
     <string name="pmr_end_of_call">"fin d\'appel"</string>
     <string name="pmr_group_call">"appel de groupe %1$s"</string>
     <string name="pmr_private_call">"appel privé vers %1$s"</string>
@@ -2742,6 +2743,7 @@
     <string name="sdr_cat_space">"Satellites et météo"</string>
     <string name="sdr_cat_home">"Maison et capteurs"</string>
     <string name="sdr_cat_voice">"Voix et messages"</string>
+    <string name="sdr_cat_mobile">"Téléphonie mobile"</string>
     <string name="spectrum_and_waterfall">"Spectre et chute d\'eau"</string>
     <string name="spectrum_and_waterfall_range">"Spectre et chute d\'eau, de %1$s à %2$s"</string>
     <string name="spectrum_marker">"Marqueur %1$s MHz"</string>
@@ -3278,14 +3280,15 @@
     <string name="hunt_learning_title">"Apprentissage de ce qui émet"</string>
     <string name="hunt_learning_body">"Les trois premiers balayages enregistrent chaque émetteur déjà présent. Laissez la pièce suspecte au calme pendant ce temps, ou faites-le ailleurs."</string>
     <string name="hunt_none">"Aucun nouvel émetteur"</string>
-    <string name="hunt_none_body">"Une porteuse qui apparaît et reste deux balayages s\'affichera ici. Déplacez-vous lentement : le niveau monte près d\'elle."</string>
+    <string name="hunt_none_body">"Un émetteur qui apparaît s\'affichera ici : une rafale (télécommande, talkie-walkie) dès qu\'elle est captée, une porteuse qui reste deux balayages. Déplacez-vous lentement : le niveau monte près de lui."</string>
     <string name="hunt_found">"Nouveaux depuis l\'apprentissage"</string>
     <string name="hunt_rise">"%1$s dB"</string>
     <string name="hunt_since">"depuis %1$s"</string>
+    <string name="hunt_last_burst">"dernière à %1$s"</string>
     <string name="hunt_gone">"éteint"</string>
     <string name="hunt_on_air">"à l\'antenne"</string>
     <string name="hunt_relearn">"Accepter ce qui émet maintenant"</string>
-    <string name="hunt_how">"La radio balaye la plage par pas de trois quarts de sa bande (20 MHz avec un HackRF, 2,4 MHz avec un RTL-SDR) et garde le niveau le plus fort de chaque tranche de 25 kHz. Les trois premiers balayages servent de référence ; ensuite une porteuse 10 dB au-dessus, et 12 dB au-dessus du bruit, sur deux balayages de suite, est nouvelle. Les rafales courtes (une télécommande, un paquet de téléphone) ne sont pas signalées. Touchez-en une pour l\'écouter. Rien n\'est enregistré."</string>
+    <string name="hunt_how">"La radio balaye la plage par pas de trois quarts de sa bande (20 MHz avec un HackRF, 2,4 MHz avec un RTL-SDR) et écoute 40 ms sur chacun, en gardant le niveau moyen et le niveau crête de chaque tranche de 25 kHz. Les trois premiers balayages servent de référence : n\'émettez rien pendant ce temps. Ensuite, une porteuse 10 dB au-dessus, et 12 dB au-dessus du bruit, sur deux balayages de suite, est nouvelle ; une rafale (télécommande appuyée, talkie-walkie qui émet) est signalée dès qu\'elle est captée, et comptée à chaque retour. Touchez-en une pour l\'écouter. Rien n\'est enregistré."</string>
     <plurals name="p_hunt_new">
         <item quantity="one">"%1$d nouvel émetteur"</item>
         <item quantity="other">"%1$d nouveaux émetteurs"</item>
@@ -3295,6 +3298,11 @@
         <item quantity="one">"%1$d balayage"</item>
         <item quantity="other">"%1$d balayages"</item>
         <item quantity="many">"%1$d balayages"</item>
+    </plurals>
+    <plurals name="p_hunt_bursts">
+        <item quantity="one">"%1$d rafale"</item>
+        <item quantity="many">"%1$d rafales"</item>
+        <item quantity="other">"%1$d rafales"</item>
     </plurals>
     <string name="spectrum_marker_fine">"Marqueur : pas fin, %1$s à la fois"</string>
     <string name="spectrum_marker_coarse">"Marqueur : pas grossier, %1$s à la fois"</string>

@@ -2262,7 +2262,8 @@
     <string name="pmr_listening">"Obserwacja 16 kanałów"</string>
     <string name="pmr_listening_to">"Odsłuch kanału %1$d"</string>
     <string name="pmr_tap_to_listen">"Dotknij kanału, aby go słuchać: FM lub zdekodowany głos DMR / dPMR"</string>
-    <string name="pmr_how_it_works">"PMR446 to pasmo krótkofalówek bez licencji: 16 analogowych kanałów FM od 446,00625 MHz oraz radiotelefony cyfrowe w górnej połowie (DMR446 na tych samych środkach, dPMR446 na kanałach 6,25 kHz). Pasmo ma tylko 200 kHz, więc wszystkie kanały są obserwowane jednocześnie, a aktywny jest demodulowany: mierzony jest jego ton CTCSS, a dla radiotelefonów cyfrowych wyświetlana jest sygnalizacja wywołania odczytana kodem OnAir (kod koloru, wywołanie grupowe lub prywatne, ID obu radiotelefonów). Głos cyfrowy nie jest dekodowany. Głos analogowy można odsłuchać; to, co słyszysz, jest tylko dla ciebie: w większości krajów rozpowszechnianie lub wykorzystywanie tego jest zabronione. Tylko odbiór."</string>
+    <string name="pmr_follow">"Śledź aktywność"</string>
+    <string name="pmr_how_it_works">"PMR446 to pasmo krótkofalówek bez licencji: 16 analogowych kanałów FM od 446,00625 MHz i radia cyfrowe w górnej połowie (DMR446 na tych samych środkach, dPMR446 na kanałach 6,25 kHz). Pasmo ma tylko 200 kHz, więc wszystkie kanały są obserwowane jednocześnie, a aktywny jest demodulowany: mierzony jest jego ton CTCSS, a dla radiotelefonów cyfrowych wypisywana jest sygnalizacja wywołania, którą odczytuje kod OnAir (kod koloru, wywołanie grupowe lub prywatne, identyfikatory obu radiotelefonów). Błąd częstotliwości własnego radia jest uczony na silnych nośnych, więc każda krótkofalówka trafia na swój kanał. Głos analogowy przechodzi przez blokadę szumów, z odfiltrowanym tonem CTCSS i wyrównanym poziomem; głos cyfrowy jest dekodowany, o ile nie jest szyfrowany. Śledź aktywność przełącza dźwięk na kanał, który się włącza. To, co słyszysz, jest tylko dla ciebie: we Francji, jak w większości krajów, powtarzanie lub wykorzystywanie tego jest zabronione. Tylko odbiór: nadawanie w PMR446 wymaga homologowanej krótkofalówki."</string>
     <string name="pmr_end_of_call">"koniec wywołania"</string>
     <string name="pmr_group_call">"wywołanie grupowe %1$s"</string>
     <string name="pmr_private_call">"wywołanie prywatne do %1$s"</string>
@@ -2642,6 +2643,7 @@
     <string name="sdr_cat_space">"Satelity i pogoda"</string>
     <string name="sdr_cat_home">"Dom i czujniki"</string>
     <string name="sdr_cat_voice">"Głos i pagery"</string>
+    <string name="sdr_cat_mobile">"Telefonia komórkowa"</string>
     <string name="spectrum_and_waterfall">"Widmo i wodospad"</string>
     <string name="spectrum_and_waterfall_range">"Widmo i wodospad, od %1$s do %2$s"</string>
     <string name="spectrum_marker">"Znacznik %1$s MHz"</string>
@@ -3260,18 +3262,19 @@
     <string name="hunt_entry">"Skanuje do 6 GHz i oznacza nowe nośne (podsłuchy, lokalizatory)"</string>
     <string name="hunt_found">"Nowe od poznania pasma"</string>
     <string name="hunt_gone">"wyłączony"</string>
-    <string name="hunt_how">"Radio przemiata zakres krokami o trzy czwarte swojego pasma (20 MHz z HackRF, 2,4 MHz z RTL-SDR) i zapamiętuje najsilniejszy poziom w każdych 25 kHz. Pierwsze trzy przemiatania to odniesienie; potem nośna o 10 dB wyższa od niego i o 12 dB ponad szumem w dwóch kolejnych przemiataniach jest nowa. Krótkie impulsy (pilot, pakiet telefonu) nie są oznaczane. Dotknij jednej, aby jej posłuchać. Nic nie jest zapisywane."</string>
+    <string name="hunt_how">"Radio przemiata zakres krokami po trzy czwarte swojego pasma (20 MHz z HackRF, 2,4 MHz z RTL-SDR) i słucha 40 ms na każdym, zapamiętując średni i szczytowy poziom każdych 25 kHz. Pierwsze trzy przemiatania są odniesieniem: w tym czasie niczego nie nadawaj. Potem nośna 10 dB powyżej odniesienia i 12 dB powyżej szumu, w dwóch przemiataniach z rzędu, jest nowa; impuls (wciśnięty pilot, nadająca krótkofalówka) jest zgłaszany, gdy tylko zostanie wychwycony, i liczony przy każdym powrocie. Dotknij, aby posłuchać. Nic nie jest zapisywane."</string>
     <string name="hunt_learning">"Poznawanie pasma · %1$d/%2$d"</string>
     <string name="hunt_learning_body">"Pierwsze trzy przemiatania rejestrują każdy obecny już nadajnik. W tym czasie zostaw podejrzany pokój w spokoju albo zrób to w innym miejscu."</string>
     <string name="hunt_learning_title">"Poznawanie tego, co nadaje"</string>
     <string name="hunt_none">"Brak nowych nadajników"</string>
-    <string name="hunt_none_body">"Nośna, która się pojawi i utrzyma przez dwa przemiatania, pokaże się tutaj. Chodź powoli: poziom rośnie w jej pobliżu."</string>
+    <string name="hunt_none_body">"Tutaj pokaże się nowy nadajnik: impuls (pilot, krótkofalówka), gdy tylko zostanie wychwycony, nośna, która utrzyma się przez dwa przemiatania. Chodź powoli: poziom rośnie w jego pobliżu."</string>
     <string name="hunt_on_air">"w eterze"</string>
     <string name="hunt_out_of_reach">"To radio nie sięga tego zakresu."</string>
     <string name="hunt_quiet">"Nic nowego w eterze"</string>
     <string name="hunt_relearn">"Zaakceptuj to, co nadaje teraz"</string>
     <string name="hunt_rise">"%1$s dB"</string>
     <string name="hunt_since">"od %1$s"</string>
+    <string name="hunt_last_burst">"ostatni o %1$s"</string>
     <string name="hunt_start">"Rozpocznij poszukiwanie"</string>
     <string name="hunt_sweep_time">"%1$s s na przemiatanie"</string>
     <string name="hunt_sweeping">"Przemiatanie"</string>
@@ -3356,6 +3359,12 @@
         <item quantity="few">"%1$d przemiatania"</item>
         <item quantity="many">"%1$d przemiatań"</item>
         <item quantity="other">"%1$d przemiatania"</item>
+    </plurals>
+    <plurals name="p_hunt_bursts">
+        <item quantity="one">"%1$d impuls"</item>
+        <item quantity="few">"%1$d impulsy"</item>
+        <item quantity="many">"%1$d impulsów"</item>
+        <item quantity="other">"%1$d impulsu"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"został %1$d przejazd"</item>

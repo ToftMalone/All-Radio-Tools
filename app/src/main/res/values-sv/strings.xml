@@ -2160,7 +2160,8 @@
     <string name="pmr_listening">"Bevakar alla 16 kanaler"</string>
     <string name="pmr_listening_to">"Lyssnar på kanal %1$d"</string>
     <string name="pmr_tap_to_listen">"Tryck på en kanal för att lyssna: FM eller avkodat DMR-/dPMR-tal"</string>
-    <string name="pmr_how_it_works">"PMR446 är det licensfria komradiobandet: 16 analoga FM-kanaler från 446,00625 MHz och digitala radioapparater i den övre halvan (DMR446 på samma mittfrekvenser, dPMR446 på 6,25 kHz-kanaler). Bandet är bara 200 kHz brett, så alla kanaler bevakas samtidigt och en aktiv demoduleras: dess CTCSS-ton mäts och för digitala radioapparater listas den anropssignalering som OnAirs kod läser (färgkod, grupp- eller enskilt anrop, båda radioapparaternas ID). Digitalt tal avkodas inte. Analogt tal kan avlyssnas; det du hör är bara för dig: i de flesta länder är det förbjudet att föra det vidare eller använda det. Endast mottagning."</string>
+    <string name="pmr_follow">"Följ aktiviteten"</string>
+    <string name="pmr_how_it_works">"PMR446 är det licensfria bandet för walkie-talkies: 16 analoga FM-kanaler från 446,00625 MHz och digitala radioapparater i övre halvan (DMR446 på samma mittfrekvenser, dPMR446 på kanaler om 6,25 kHz). Bandet är bara 200 kHz brett, så alla kanaler bevakas samtidigt och en aktiv kanal demoduleras: dess CTCSS-ton mäts och för digitala radioapparater listas den anropssignalering som OnAirs kod läser (färgkod, grupp- eller privatanrop, båda radioapparaternas id). Den egna radions frekvensfel lärs från starka bärvågor, så att varje walkie-talkie hamnar på sin egen kanal. Analogt tal går genom en brusspärr, med CTCSS-tonen bortfiltrerad och nivån utjämnad; digitalt tal avkodas om det inte är krypterat. Följ aktiviteten skickar ljudet till den kanal som slås på. Det du hör är bara för dig: i Frankrike, som i de flesta länder, är det förbjudet att föra det vidare eller använda det. Endast mottagning: att sända på PMR446 kräver en godkänd walkie-talkie."</string>
     <string name="pmr_end_of_call">"anropet slut"</string>
     <string name="pmr_group_call">"gruppanrop %1$s"</string>
     <string name="pmr_private_call">"enskilt anrop till %1$s"</string>
@@ -2518,6 +2519,7 @@
     <string name="sdr_cat_space">"Satelliter &amp; väder"</string>
     <string name="sdr_cat_home">"Hem &amp; sensorer"</string>
     <string name="sdr_cat_voice">"Röst &amp; personsökare"</string>
+    <string name="sdr_cat_mobile">"Mobiltelefoni"</string>
     <string name="spectrum_and_waterfall">"Spektrum och vattenfall"</string>
     <string name="spectrum_and_waterfall_range">"Spektrum och vattenfall, %1$s till %2$s"</string>
     <string name="spectrum_marker">"Markör %1$s MHz"</string>
@@ -3120,18 +3122,19 @@
     <string name="hunt_entry">"Söker upp till 6 GHz och flaggar nya bärvågor (buggar, spårare)"</string>
     <string name="hunt_found">"Nya sedan bandet lärdes in"</string>
     <string name="hunt_gone">"avstängd"</string>
-    <string name="hunt_how">"Radion söker igenom området i steg om tre fjärdedelar av sin bandbredd (20 MHz med en HackRF, 2,4 MHz med en RTL-SDR) och behåller den starkaste nivån för varje 25 kHz. De tre första svepen är referensen; därefter är en bärvåg 10 dB över den, och 12 dB över bruset, i två svep i rad, ny. Korta skurar (en fjärrkontroll, ett paket från en telefon) flaggas inte. Tryck på en för att lyssna på den. Inget sparas."</string>
+    <string name="hunt_how">"Radion sveper området i steg om tre fjärdedelar av sin bandbredd (20 MHz med en HackRF, 2,4 MHz med en RTL-SDR) och lyssnar 40 ms på varje, och behåller medel- och toppnivån för varje 25 kHz. De tre första svepen är referensen: sänd ingenting under tiden. Därefter är en bärvåg 10 dB över den, och 12 dB över bruset, i två svep i rad, ny; en skur (en intryckt fjärrkontroll, en sändande walkie-talkie) flaggas så fort en fångas och räknas varje gång den kommer tillbaka. Tryck på en för att lyssna. Inget sparas."</string>
     <string name="hunt_learning">"Lär in bandet · %1$d/%2$d"</string>
     <string name="hunt_learning_body">"De tre första svepen registrerar varje sändare som redan finns. Låt det misstänkta rummet vara tyst under tiden, eller gör det någon annanstans."</string>
     <string name="hunt_learning_title">"Lär in vad som sänder"</string>
     <string name="hunt_none">"Ingen ny sändare"</string>
-    <string name="hunt_none_body">"En bärvåg som dyker upp och stannar i två svep visas här. Gå runt långsamt: nivån stiger nära den."</string>
+    <string name="hunt_none_body">"En sändare som dyker upp visas här: en skur (en fjärrkontroll, en walkie-talkie) så fort en fångas, en bärvåg som stannar i två svep. Gå runt långsamt: nivån stiger nära den."</string>
     <string name="hunt_on_air">"i luften"</string>
     <string name="hunt_out_of_reach">"Den här radion når inte det området."</string>
     <string name="hunt_quiet">"Inget nytt i luften"</string>
     <string name="hunt_relearn">"Godta det som sänder nu"</string>
     <string name="hunt_rise">"%1$s dB"</string>
     <string name="hunt_since">"sedan %1$s"</string>
+    <string name="hunt_last_burst">"senast %1$s"</string>
     <string name="hunt_start">"Starta jakten"</string>
     <string name="hunt_sweep_time">"%1$s s per svep"</string>
     <string name="hunt_sweeping">"Sveper"</string>
@@ -3204,6 +3207,10 @@
     <plurals name="p_hunt_sweeps">
         <item quantity="one">"%1$d svep"</item>
         <item quantity="other">"%1$d svep"</item>
+    </plurals>
+    <plurals name="p_hunt_bursts">
+        <item quantity="one">"%1$d skur"</item>
+        <item quantity="other">"%1$d skurar"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d resa kvar"</item>

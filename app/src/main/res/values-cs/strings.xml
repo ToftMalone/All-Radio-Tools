@@ -2262,7 +2262,8 @@
     <string name="pmr_listening">"Sledování všech 16 kanálů"</string>
     <string name="pmr_listening_to">"Poslech kanálu %1$d"</string>
     <string name="pmr_tap_to_listen">"Klepněte na kanál a poslouchejte: FM nebo dekódovaný hlas DMR / dPMR"</string>
-    <string name="pmr_how_it_works">"PMR446 je pásmo vysílaček bez licence: 16 analogových kanálů FM od 446,00625 MHz a digitální stanice v horní polovině (DMR446 na stejných středech, dPMR446 na kanálech 6,25 kHz). Pásmo má jen 200 kHz, takže se sledují všechny kanály naráz a aktivní se demoduluje: změří se jeho tón CTCSS a u digitálních stanic se vypíše signalizace volání, kterou čte kód OnAir (barevný kód, skupinové nebo soukromé volání, ID obou stanic). Digitální hlas se nedekóduje. Analogový hlas lze poslouchat; co slyšíte, je jen pro vás: ve většině zemí je zakázáno to šířit nebo využívat. Pouze příjem."</string>
+    <string name="pmr_follow">"Sledovat aktivitu"</string>
+    <string name="pmr_how_it_works">"PMR446 je pásmo vysílaček bez licence: 16 analogových kanálů FM od 446,00625 MHz a digitální rádia v horní polovině (DMR446 na stejných středech, dPMR446 na kanálech 6,25 kHz). Pásmo je široké jen 200 kHz, takže se sledují všechny kanály najednou a aktivní kanál se demoduluje: změří se jeho tón CTCSS a u digitálních rádií se vypíše signalizace hovoru, kterou čte kód OnAiru (barevný kód, skupinový nebo soukromý hovor, identifikátory obou rádií). Kmitočtová chyba vlastního rádia se učí ze silných nosných, takže každá vysílačka padne na svůj kanál. Analogový hlas prochází šumovou bránou, s odfiltrovaným tónem CTCSS a vyrovnanou úrovní; digitální hlas se dekóduje, pokud není šifrovaný. Sledovat aktivitu přepne zvuk na kanál, který se rozsvítí. Co uslyšíte, je jen pro vás: ve Francii, jako ve většině zemí, je zakázáno to opakovat nebo používat. Pouze příjem: vysílání v PMR446 vyžaduje schválenou vysílačku."</string>
     <string name="pmr_end_of_call">"konec volání"</string>
     <string name="pmr_group_call">"skupinové volání %1$s"</string>
     <string name="pmr_private_call">"soukromé volání pro %1$s"</string>
@@ -2642,6 +2643,7 @@
     <string name="sdr_cat_space">"Družice a počasí"</string>
     <string name="sdr_cat_home">"Domácnost a čidla"</string>
     <string name="sdr_cat_voice">"Hlas a pagery"</string>
+    <string name="sdr_cat_mobile">"Mobilní telefony"</string>
     <string name="spectrum_and_waterfall">"Spektrum a vodopád"</string>
     <string name="spectrum_and_waterfall_range">"Spektrum a vodopád, %1$s až %2$s"</string>
     <string name="spectrum_marker">"Značka %1$s MHz"</string>
@@ -3260,18 +3262,19 @@
     <string name="hunt_entry">"Prohledává až do 6 GHz a označuje nové nosné (štěnice, sledovače)"</string>
     <string name="hunt_found">"Nové od naučení pásma"</string>
     <string name="hunt_gone">"vypnutý"</string>
-    <string name="hunt_how">"Rádio prochází rozsah v krocích tří čtvrtin své šířky pásma (20 MHz s HackRF, 2,4 MHz s RTL-SDR) a pamatuje si nejsilnější úroveň v každých 25 kHz. První tři průchody jsou referencí; poté je nosná o 10 dB nad ní a 12 dB nad šumem ve dvou průchodech za sebou nová. Krátké záblesky (ovladač, paket telefonu) se neoznačují. Klepnutím ji poslechnete. Nic se neukládá."</string>
+    <string name="hunt_how">"Rádio prochází rozsah v krocích o třech čtvrtinách své šířky pásma (20 MHz s HackRF, 2,4 MHz s RTL-SDR) a na každém poslouchá 40 ms; z každých 25 kHz si drží střední a špičkovou úroveň. První tři průchody jsou referencí: mezitím nic nevysílejte. Poté je nová nosná, která je 10 dB nad ní a 12 dB nad šumem ve dvou průchodech po sobě; záblesk vysílání (stisknuté dálkové ovládání, vysílající vysílačka) se ohlásí, jakmile je zachycen, a počítá se při každém návratu. Klepnutím si jej poslechnete. Nic se neukládá."</string>
     <string name="hunt_learning">"Učení pásma · %1$d/%2$d"</string>
     <string name="hunt_learning_body">"První tři průchody zaznamenají každý vysílač, který už tu je. Nechte podezřelou místnost mezitím v klidu, nebo to udělejte jinde."</string>
     <string name="hunt_learning_title">"Učení toho, co vysílá"</string>
     <string name="hunt_none">"Žádný nový vysílač"</string>
-    <string name="hunt_none_body">"Nosná, která se objeví a vydrží dva průchody, se zobrazí zde. Pohybujte se pomalu: v její blízkosti úroveň roste."</string>
+    <string name="hunt_none_body">"Zde se zobrazí nový vysílač: záblesk vysílání (dálkové ovládání, vysílačka), jakmile je zachycen, nosná, která vydrží dva průchody. Pohybujte se pomalu: v jeho blízkosti úroveň roste."</string>
     <string name="hunt_on_air">"vysílá"</string>
     <string name="hunt_out_of_reach">"Toto rádio na tento rozsah nedosáhne."</string>
     <string name="hunt_quiet">"Ve vysílání nic nového"</string>
     <string name="hunt_relearn">"Přijmout to, co vysílá teď"</string>
     <string name="hunt_rise">"%1$s dB"</string>
     <string name="hunt_since">"od %1$s"</string>
+    <string name="hunt_last_burst">"naposledy v %1$s"</string>
     <string name="hunt_start">"Spustit hledání"</string>
     <string name="hunt_sweep_time">"%1$s s na průchod"</string>
     <string name="hunt_sweeping">"Prohledávání"</string>
@@ -3356,6 +3359,12 @@
         <item quantity="few">"%1$d průchody"</item>
         <item quantity="many">"%1$d průchodu"</item>
         <item quantity="other">"%1$d průchodů"</item>
+    </plurals>
+    <plurals name="p_hunt_bursts">
+        <item quantity="one">"%1$d záblesk"</item>
+        <item quantity="few">"%1$d záblesky"</item>
+        <item quantity="many">"%1$d záblesku"</item>
+        <item quantity="other">"%1$d záblesků"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"zbývá %1$d jízda"</item>

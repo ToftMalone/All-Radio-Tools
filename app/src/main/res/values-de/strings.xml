@@ -2160,7 +2160,8 @@
     <string name="pmr_listening">"Alle 16 Kanäle werden überwacht"</string>
     <string name="pmr_listening_to">"Kanal %1$d wird gehört"</string>
     <string name="pmr_tap_to_listen">"Tippen Sie auf einen Kanal, um ihn zu hören: FM oder dekodierte DMR-/dPMR-Sprache"</string>
-    <string name="pmr_how_it_works">"PMR446 ist das lizenzfreie Funkgeräteband: 16 analoge FM-Kanäle ab 446,00625 MHz und digitale Geräte in der oberen Hälfte (DMR446 auf denselben Mittenfrequenzen, dPMR446 auf 6,25-kHz-Kanälen). Das Band ist nur 200 kHz breit, daher werden alle Kanäle gleichzeitig überwacht und ein aktiver demoduliert: Sein CTCSS-Ton wird gemessen, und bei digitalen Geräten wird die Rufsignalisierung aufgelistet, die der Code von OnAir liest (Farbcode, Gruppen- oder Einzelruf, IDs beider Geräte). Digitale Sprache wird nicht dekodiert. Analoge Sprache kann gehört werden; was Sie hören, ist nur für Sie: In den meisten Ländern ist es verboten, es weiterzugeben oder zu verwenden. Nur Empfang."</string>
+    <string name="pmr_follow">"Aktivität folgen"</string>
+    <string name="pmr_how_it_works">"PMR446 ist das lizenzfreie Funkgeräteband: 16 analoge FM-Kanäle ab 446,00625 MHz und digitale Funkgeräte in der oberen Hälfte (DMR446 auf denselben Mitten, dPMR446 auf 6,25-kHz-Kanälen). Das Band ist nur 200 kHz breit, daher werden alle Kanäle gleichzeitig überwacht und ein aktiver demoduliert: sein CTCSS-Ton wird gemessen, und bei digitalen Funkgeräten wird die Rufsignalisierung aufgelistet, die OnAirs Code liest (Colour Code, Gruppen- oder Einzelruf, die IDs beider Funkgeräte). Der Frequenzfehler des eigenen Empfängers wird an starken Trägern gelernt, sodass jedes Funkgerät auf seinem Kanal landet. Analoge Sprache läuft über eine Rauschsperre, mit herausgefiltertem CTCSS-Ton und ausgeglichenem Pegel; digitale Sprache wird dekodiert, sofern sie nicht verschlüsselt ist. Aktivität folgen leitet den Ton auf den Kanal, der gerade aufgeht. Was du hörst, ist nur für dich: In Frankreich, wie in den meisten Ländern, ist es verboten, es weiterzugeben oder zu verwenden. Nur Empfang: Senden auf PMR446 erfordert ein zugelassenes Funkgerät."</string>
     <string name="pmr_end_of_call">"Rufende"</string>
     <string name="pmr_group_call">"Gruppenruf %1$s"</string>
     <string name="pmr_private_call">"Einzelruf an %1$s"</string>
@@ -2518,6 +2519,7 @@
     <string name="sdr_cat_space">"Satelliten &amp; Wetter"</string>
     <string name="sdr_cat_home">"Haus &amp; Sensoren"</string>
     <string name="sdr_cat_voice">"Sprache &amp; Pager"</string>
+    <string name="sdr_cat_mobile">"Mobilfunk"</string>
     <string name="spectrum_and_waterfall">"Spektrum und Wasserfall"</string>
     <string name="spectrum_and_waterfall_range">"Spektrum und Wasserfall, %1$s bis %2$s"</string>
     <string name="spectrum_marker">"Marker %1$s MHz"</string>
@@ -3120,18 +3122,19 @@
     <string name="hunt_entry">"Durchsucht bis 6 GHz und meldet neue Träger (Wanzen, Tracker)"</string>
     <string name="hunt_found">"Neu seit dem Einlernen des Bands"</string>
     <string name="hunt_gone">"aus"</string>
-    <string name="hunt_how">"Die Radio durchläuft den Bereich in Schritten von drei Vierteln ihrer Bandbreite (20 MHz mit einem HackRF, 2,4 MHz mit einem RTL-SDR) und behält den stärksten Pegel je 25 kHz. Die ersten drei Durchläufe sind die Referenz; danach ist ein Träger, der 10 dB darüber und 12 dB über dem Rauschen liegt, in zwei Durchläufen hintereinander neu. Kurze Schübe (eine Fernbedienung, ein Paket eines Telefons) werden nicht gemeldet. Tippe darauf, um ihn anzuhören. Es wird nichts gespeichert."</string>
+    <string name="hunt_how">"Das Funkgerät durchläuft den Bereich in Schritten von drei Vierteln seiner Bandbreite (20 MHz mit einem HackRF, 2,4 MHz mit einem RTL-SDR) und hört auf jedem 40 ms lang zu; von jedem 25-kHz-Abschnitt behält es den mittleren und den Spitzenpegel. Die ersten drei Durchläufe sind die Referenz: sende währenddessen nichts. Danach ist ein Träger, der 10 dB darüber und 12 dB über dem Rauschen liegt, in zwei Durchläufen hintereinander neu; ein Funkstoß (gedrückte Fernbedienung, sendendes Funkgerät) wird gemeldet, sobald einer erfasst wird, und bei jeder Wiederkehr gezählt. Tippe einen an, um ihn anzuhören. Nichts wird gespeichert."</string>
     <string name="hunt_learning">"Lerne das Band · %1$d/%2$d"</string>
     <string name="hunt_learning_body">"Die ersten drei Durchläufe erfassen jeden Sender, der schon da ist. Lass den verdächtigen Raum währenddessen ruhig, oder mach das woanders."</string>
     <string name="hunt_learning_title">"Lerne, was sendet"</string>
     <string name="hunt_none">"Kein neuer Sender"</string>
-    <string name="hunt_none_body">"Ein Träger, der erscheint und zwei Durchläufe lang bleibt, wird hier angezeigt. Geh langsam umher: der Pegel steigt in seiner Nähe."</string>
+    <string name="hunt_none_body">"Ein Sender, der auftaucht, wird hier angezeigt: ein Funkstoß (Fernbedienung, Funkgerät), sobald einer erfasst wird, ein Träger, der zwei Durchläufe lang bleibt. Geh langsam umher: der Pegel steigt in seiner Nähe."</string>
     <string name="hunt_on_air">"auf Sendung"</string>
     <string name="hunt_out_of_reach">"Diese Radio erreicht diesen Bereich nicht."</string>
     <string name="hunt_quiet">"Nichts Neues auf Sendung"</string>
     <string name="hunt_relearn">"Was jetzt sendet akzeptieren"</string>
     <string name="hunt_rise">"%1$s dB"</string>
     <string name="hunt_since">"seit %1$s"</string>
+    <string name="hunt_last_burst">"zuletzt %1$s"</string>
     <string name="hunt_start">"Suche starten"</string>
     <string name="hunt_sweep_time">"%1$s s pro Durchlauf"</string>
     <string name="hunt_sweeping">"Durchlauf läuft"</string>
@@ -3200,6 +3203,10 @@
     <plurals name="p_hunt_sweeps">
         <item quantity="one">"%1$d Durchlauf"</item>
         <item quantity="other">"%1$d Durchläufe"</item>
+    </plurals>
+    <plurals name="p_hunt_bursts">
+        <item quantity="one">"%1$d Funkstoß"</item>
+        <item quantity="other">"%1$d Funkstöße"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d Fahrt übrig"</item>

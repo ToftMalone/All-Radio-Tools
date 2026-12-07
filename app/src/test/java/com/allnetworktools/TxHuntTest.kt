@@ -85,4 +85,74 @@ class TxHuntTest {
         assertEquals(n / 2 + 100, peak)
         assertTrue(out[peak] - out[n / 4] > 40)
     }
+
+    /**
+     * A sweep with the peak of each bin too: noise peaks some 8 to 10 dB over its mean, a carrier holds its level, and a
+     * burst (a few milliseconds of the 40 ms step) shows at its level in the peak, 20 dB lower in the mean.
+     */
+    private fun sweepWithPeaks(h: CarrierHunter, plan: SweepPlan, carriers: Map<Long, Float>, bursts: Map<Long, Float>, rnd: Random) {
+        for (c in plan.centers) {
+            val p = FloatArray(bins) { -80f + rnd.nextGaussian().toFloat() * 1.5f }
+            val pk = FloatArray(bins) { p[it] + 8f + rnd.nextFloat() * 2f }
+            fun bin(hz: Long) = Math.round((hz - c) / binHz).toInt() + bins / 2
+            for ((hz, db) in carriers) { val k = bin(hz); if (k in 0 until bins) { p[k] = db; pk[k] = db + 1f } }
+            for ((hz, db) in bursts) { val k = bin(hz); if (k in 0 until bins) { p[k] = maxOf(p[k], db - 20f); pk[k] = db } }
+            h.step(c, binHz, p, plan.stepHz, pk)
+        }
+    }
+
+    @Test fun flagsABurstAtOnceAndCountsItsReturns() {
+        var now = 0L
+        val plan = SweepPlan(30_000_000, 1_000_000_000, rate)
+        val h = CarrierHunter(plan.startHz, plan.stopHz, clock = { now })
+        val rnd = Random(2)
+        val known = mapOf(98_000_000L to -30f, 506_000_000L to -40f)
+        repeat(3) { sweepWithPeaks(h, plan, known, emptyMap(), rnd); assertTrue(h.endSweep().isEmpty()); now += 5_000 }
+        // Noise alone, many sweeps: nothing.
+        repeat(6) { sweepWithPeaks(h, plan, known, emptyMap(), rnd); assertTrue("noise flagged", h.endSweep().isEmpty()); now += 5_000 }
+        // A remote pressed once at 433.92 MHz: flagged in that very sweep, as bursts.
+        sweepWithPeaks(h, plan, known, mapOf(433_920_000L to -45f), rnd)
+        val e = h.endSweep().single()
+        assertTrue(e.bursty)
+        assertEquals(1, e.bursts)
+        assertEquals(433_920_000.0, e.hz.toDouble(), 25_000.0)
+        assertTrue("rise ${e.riseDb}", e.riseDb > 20f)
+        val first = e.firstSeenMs
+        // Not pressed: kept, off the air.
+        now += 5_000
+        sweepWithPeaks(h, plan, known, emptyMap(), rnd)
+        assertTrue(h.endSweep().single().gone)
+        // Pressed again: the same transmitter, counted twice.
+        now += 5_000
+        sweepWithPeaks(h, plan, known, mapOf(433_925_000L to -47f), rnd)
+        h.endSweep().single().let { assertEquals(2, it.bursts); assertEquals(first, it.firstSeenMs); assertFalse(it.gone) }
+        // A walkie-talkie held keyed at 446.1 MHz: a burst first, then, on the second sweep, a carrier.
+        now += 5_000
+        sweepWithPeaks(h, plan, known + mapOf(446_100_000L to -50f), emptyMap(), rnd)
+        assertTrue(h.endSweep().first { it.hz in 446_000_000L..446_200_000L }.bursty)
+        now += 5_000
+        sweepWithPeaks(h, plan, known + mapOf(446_100_000L to -50f), emptyMap(), rnd)
+        h.endSweep().first { it.hz in 446_000_000L..446_200_000L }.let { assertFalse(it.bursty); assertFalse(it.gone) }
+    }
+
+    /** A burst of a tenth of the buffer: the peak holds it, the mean dilutes it. */
+    @Test fun spectraPeakHoldsAShortBurst() {
+        val n = 1024
+        val frames = 40
+        val buf = ByteArray(2 * n * frames)
+        val rnd = Random(3)
+        for (i in 0 until n * frames) {
+            val on = i in n * 20 until n * 24
+            val ph = 2 * Math.PI * 200 * i / n
+            val a = if (on) 100.0 else 0.0
+            buf[2 * i] = (a * Math.cos(ph) + rnd.nextGaussian() * 3).toInt().coerceIn(-127, 127).toByte()
+            buf[2 * i + 1] = (a * Math.sin(ph) + rnd.nextGaussian() * 3).toInt().coerceIn(-127, 127).toByte()
+        }
+        val mean = FloatArray(n)
+        val peak = FloatArray(n)
+        assertEquals(frames, CarrierHunter.spectra(buf, buf.size, Fft(n), mean, peak, 2 * n))
+        val k = n / 2 + 200
+        assertTrue("peak over mean ${peak[k] - mean[k]}", peak[k] - mean[k] > 8f)
+        assertTrue(peak[k] - peak[n / 4] > 40f)
+    }
 }

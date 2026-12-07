@@ -2160,7 +2160,8 @@
     <string name="pmr_listening">"16 kanal izleniyor"</string>
     <string name="pmr_listening_to">"Kanal %1$d dinleniyor"</string>
     <string name="pmr_tap_to_listen">"Dinlemek için bir kanala dokunun: FM veya çözülmüş DMR / dPMR sesi"</string>
-    <string name="pmr_how_it_works">"PMR446 lisanssız telsiz bandıdır: 446,00625 MHz\'ten başlayan 16 analog FM kanalı ve üst yarıda sayısal telsizler (aynı merkezlerde DMR446, 6,25 kHz kanallarda dPMR446). Bant yalnızca 200 kHz genişliğinde olduğundan tüm kanallar aynı anda izlenir ve etkin olan demodüle edilir: CTCSS tonu ölçülür, sayısal telsizlerde ise OnAir\'in koduyla okunan çağrı sinyalleşmesi (renk kodu, grup ya da özel çağrı, iki telsizin kimliği) listelenir. Sayısal ses çözülmez. Analog ses dinlenebilir; duyduklarınız yalnızca size aittir: çoğu ülkede bunları yaymak veya kullanmak yasaktır. Yalnızca alım."</string>
+    <string name="pmr_follow">"Etkinliği izle"</string>
+    <string name="pmr_how_it_works">"PMR446 lisans gerektirmeyen telsiz bandıdır: 446,00625 MHz\'ten başlayan 16 analog FM kanalı ve üst yarıda dijital telsizler (aynı merkezlerde DMR446, 6,25 kHz kanallarda dPMR446). Bant yalnızca 200 kHz genişliğindedir; bu yüzden tüm kanallar aynı anda izlenir ve etkin olan demodüle edilir: CTCSS tonu ölçülür, dijital telsizler için OnAir kodunun okuduğu çağrı sinyalleşmesi (renk kodu, grup ya da özel çağrı, iki telsizin kimlikleri) listelenir. Alıcının kendi frekans hatası güçlü taşıyıcılardan öğrenilir, böylece her telsiz kendi kanalına düşer. Analog ses bir susturucudan geçer, CTCSS tonu süzülür ve seviye dengelenir; dijital ses şifreli değilse çözülür. Etkinliği izle, sesi açılan kanala aktarır. Duyduklarınız yalnızca sizin içindir: Fransa\'da, çoğu ülkede olduğu gibi, bunları aktarmak ya da kullanmak yasaktır. Yalnızca alım: PMR446\'da yayın yapmak onaylı bir telsiz gerektirir."</string>
     <string name="pmr_end_of_call">"çağrı sonu"</string>
     <string name="pmr_group_call">"grup çağrısı %1$s"</string>
     <string name="pmr_private_call">"%1$s için özel çağrı"</string>
@@ -2518,6 +2519,7 @@
     <string name="sdr_cat_space">"Uydular ve hava"</string>
     <string name="sdr_cat_home">"Ev ve sensörler"</string>
     <string name="sdr_cat_voice">"Ses ve çağrı cihazları"</string>
+    <string name="sdr_cat_mobile">"Mobil telefon"</string>
     <string name="spectrum_and_waterfall">"Spektrum ve şelale"</string>
     <string name="spectrum_and_waterfall_range">"Spektrum ve şelale, %1$s - %2$s"</string>
     <string name="spectrum_marker">"İşaret %1$s MHz"</string>
@@ -3120,18 +3122,19 @@
     <string name="hunt_entry">"6 GHz\'e kadar tarar ve yeni taşıyıcıları işaretler (dinleme cihazları, izleyiciler)"</string>
     <string name="hunt_found">"Bant öğrenildiğinden beri yeni"</string>
     <string name="hunt_gone">"kapalı"</string>
-    <string name="hunt_how">"Radyo, aralığı bant genişliğinin dörtte üçü kadar adımlarla tarar (HackRF ile 20 MHz, RTL-SDR ile 2,4 MHz) ve her 25 kHz için en güçlü seviyeyi tutar. İlk üç tarama referanstır; sonrasında art arda iki taramada referansın 10 dB, gürültünün 12 dB üzerinde olan taşıyıcı yenidir. Kısa patlamalar (bir kumanda, bir telefonun paketi) işaretlenmez. Dinlemek için birine dokunun. Hiçbir şey kaydedilmez."</string>
+    <string name="hunt_how">"Radyo aralığı bant genişliğinin dörtte üçü kadar adımlarla tarar (HackRF ile 20 MHz, RTL-SDR ile 2,4 MHz) ve her adımda 40 ms dinler; her 25 kHz\'in ortalama ve tepe seviyesini tutar. İlk üç tarama referanstır: bu sırada hiçbir şey yayınlamayın. Sonrasında, referansın 10 dB ve gürültünün 12 dB üzerinde, art arda iki taramada görülen bir taşıyıcı yenidir; bir patlama (basılan kumanda, yayın yapan telsiz) yakalanır yakalanmaz bildirilir ve her dönüşünde sayılır. Dinlemek için birine dokunun. Hiçbir şey kaydedilmez."</string>
     <string name="hunt_learning">"Bant öğreniliyor · %1$d/%2$d"</string>
     <string name="hunt_learning_body">"İlk üç tarama zaten orada olan her vericiyi kaydeder. Bu sırada şüpheli odayı sessiz bırakın ya da bunu başka bir yerde yapın."</string>
     <string name="hunt_learning_title">"Yayında olan öğreniliyor"</string>
     <string name="hunt_none">"Yeni verici yok"</string>
-    <string name="hunt_none_body">"Beliren ve iki tarama boyunca kalan bir taşıyıcı burada gösterilir. Yavaşça dolaşın: yanına yaklaştıkça seviye yükselir."</string>
+    <string name="hunt_none_body">"Beliren bir verici burada gösterilir: bir patlama (kumanda, telsiz) yakalanır yakalanmaz, iki tarama boyunca kalan bir taşıyıcı. Yavaşça dolaşın: yanına yaklaştıkça seviye yükselir."</string>
     <string name="hunt_on_air">"yayında"</string>
     <string name="hunt_out_of_reach">"Bu radyo o aralığa ulaşmıyor."</string>
     <string name="hunt_quiet">"Yayında yeni bir şey yok"</string>
     <string name="hunt_relearn">"Şu an yayında olanı kabul et"</string>
     <string name="hunt_rise">"%1$s dB"</string>
     <string name="hunt_since">"%1$s\'den beri"</string>
+    <string name="hunt_last_burst">"son: %1$s"</string>
     <string name="hunt_start">"Avı başlat"</string>
     <string name="hunt_sweep_time">"tarama başına %1$s sn"</string>
     <string name="hunt_sweeping">"Taranıyor"</string>
@@ -3204,6 +3207,10 @@
     <plurals name="p_hunt_sweeps">
         <item quantity="one">"%1$d tarama"</item>
         <item quantity="other">"%1$d tarama"</item>
+    </plurals>
+    <plurals name="p_hunt_bursts">
+        <item quantity="one">"%1$d patlama"</item>
+        <item quantity="other">"%1$d patlama"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d yolculuk kaldı"</item>

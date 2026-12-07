@@ -2109,7 +2109,8 @@
     <string name="pmr_listening">"正在监视 16 个信道"</string>
     <string name="pmr_listening_to">"正在收听信道 %1$d"</string>
     <string name="pmr_tap_to_listen">"点按频道收听：FM 或解码后的 DMR / dPMR 语音"</string>
-    <string name="pmr_how_it_works">"PMR446 是免执照对讲机频段：从 446.00625 MHz 开始的 16 个模拟 FM 信道，上半段还有数字对讲机(同样中心频率的 DMR446，以及 6.25 kHz 信道的 dPMR446)。整个频段只有 200 kHz 宽，所以同时监视所有信道并解调活动信道：测量其 CTCSS 亚音，对于数字对讲机，列出 OnAir 代码读取的呼叫信令(色码、组呼或单呼、双方 ID)。不解码数字语音。可以收听模拟语音；你听到的内容仅供自己：在大多数国家，泄露或利用这些内容是违法的。仅接收。"</string>
+    <string name="pmr_follow">"跟随活动信道"</string>
+    <string name="pmr_how_it_works">"PMR446 是免执照对讲机频段：从 446.00625 MHz 起的 16 个模拟 FM 信道，以及上半段的数字电台（同一中心频率的 DMR446、6.25 kHz 信道的 dPMR446）。该频段只有 200 kHz 宽，因此所有信道同时监视，活动信道会被解调：测量其 CTCSS 亚音，对数字电台则列出 OnAir 代码读取的呼叫信令（色码、组呼或个呼、双方电台的 ID）。接收机自身的频率误差会从强载波中学习，使每台对讲机都落在自己的信道上。模拟语音经过静噪，滤除 CTCSS 亚音并均衡音量；数字语音未加密时会被解码。“跟随活动信道”会把声音切到刚开始活动的信道。您听到的内容仅供您自己：在法国和大多数国家一样，转述或利用这些内容是被禁止的。仅接收：在 PMR446 上发射需要经过认证的对讲机。"</string>
     <string name="pmr_end_of_call">"呼叫结束"</string>
     <string name="pmr_group_call">"组呼 %1$s"</string>
     <string name="pmr_private_call">"单呼 %1$s"</string>
@@ -2456,6 +2457,7 @@
     <string name="sdr_cat_space">"卫星与气象"</string>
     <string name="sdr_cat_home">"家居与传感器"</string>
     <string name="sdr_cat_voice">"语音与寻呼"</string>
+    <string name="sdr_cat_mobile">"移动电话"</string>
     <string name="spectrum_and_waterfall">"频谱与瀑布图"</string>
     <string name="spectrum_and_waterfall_range">"频谱与瀑布图，%1$s 至 %2$s"</string>
     <string name="spectrum_marker">"标记 %1$s MHz"</string>
@@ -3051,18 +3053,19 @@
     <string name="hunt_entry">"扫描至 6 GHz 并标出新载波（窃听器、追踪器）"</string>
     <string name="hunt_found">"学习波段后新出现的"</string>
     <string name="hunt_gone">"已关闭"</string>
-    <string name="hunt_how">"电台以其带宽的四分之三为步进扫描范围（HackRF 为 20 MHz，RTL-SDR 为 2.4 MHz），并记录每 25 kHz 的最强电平。前三次扫描作为基准；之后在连续两次扫描中比基准高 10 dB、比噪声高 12 dB 的载波即为新出现。短促突发（遥控器、手机数据包）不会被标出。点按即可收听。不会保存任何内容。"</string>
+    <string name="hunt_how">"无线电以其带宽的四分之三为步长扫描该范围（HackRF 为 20 MHz，RTL-SDR 为 2.4 MHz），每步接收 40 毫秒，记录每 25 kHz 的平均电平和峰值电平。前三次扫描作为基准：期间请勿发射。之后，连续两次扫描中比基准高 10 dB、比噪声高 12 dB 的载波即为新载波；突发信号（按下的遥控器、正在发射的对讲机）一捕获到就提示，并在每次再次出现时计数。点按即可收听。不会保存任何内容。"</string>
     <string name="hunt_learning">"正在学习波段 · %1$d/%2$d"</string>
     <string name="hunt_learning_body">"前三次扫描会记录已存在的所有发射机。在此期间请让可疑房间保持安静，或在其他地方进行。"</string>
     <string name="hunt_learning_title">"正在学习空中信号"</string>
     <string name="hunt_none">"没有新发射机"</string>
-    <string name="hunt_none_body">"出现并持续两次扫描的载波会显示在这里。请慢慢走动：靠近时电平会升高。"</string>
+    <string name="hunt_none_body">"新出现的发射机会显示在这里：突发信号（遥控器、对讲机）一捕获到就显示，载波持续两次扫描后显示。请慢慢走动：靠近时电平会升高。"</string>
     <string name="hunt_on_air">"发射中"</string>
     <string name="hunt_out_of_reach">"此电台无法覆盖该范围。"</string>
     <string name="hunt_quiet">"空中没有新信号"</string>
     <string name="hunt_relearn">"接受当前的信号"</string>
     <string name="hunt_rise">"%1$s dB"</string>
     <string name="hunt_since">"自 %1$s 起"</string>
+    <string name="hunt_last_burst">"最近 %1$s"</string>
     <string name="hunt_start">"开始搜寻"</string>
     <string name="hunt_sweep_time">"每次扫描 %1$s 秒"</string>
     <string name="hunt_sweeping">"扫描中"</string>
@@ -3129,6 +3132,9 @@
     </plurals>
     <plurals name="p_hunt_sweeps">
         <item quantity="other">"%1$d 次扫描"</item>
+    </plurals>
+    <plurals name="p_hunt_bursts">
+        <item quantity="other">"%1$d 次突发"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="other">"剩余 %1$d 次"</item>

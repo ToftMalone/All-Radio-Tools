@@ -2,7 +2,10 @@ package com.allnetworktools.data.sdr
 
 import kotlin.math.log10
 
-/** A transmitter that was not there when the band was learnt, and stayed on the air. */
+/**
+ * A transmitter that was not there when the band was learnt: a carrier that stayed on the air, or one heard in
+ * [bursts] ([bursty]: a remote, a walkie-talkie, a tracker's packets), which may well be off between sweeps.
+ */
 data class HuntEmitter(
     /** Peak frequency, Hz. */
     val hz: Long,
@@ -16,6 +19,10 @@ data class HuntEmitter(
     val sweeps: Int,
     /** Missing from the last sweep: it went off. */
     val gone: Boolean,
+    /** Only ever caught in bursts, not as a steady carrier. */
+    val bursty: Boolean = false,
+    /** Sweeps a burst was caught in. */
+    val bursts: Int = 0,
 ) {
     val riseDb: Float get() = levelDb - baselineDb
 }
@@ -31,10 +38,14 @@ class SweepPlan(val startHz: Long, val stopHz: Long, val rate: Int, val usable: 
 }
 
 /**
- * Finds new continuous transmitters across a sweep, as a bug or tracker search does: the first [learnSweeps] sweeps
- * learn what every 25 kHz cell holds (its highest level); afterwards a cell [riseDb] above what it held and
- * [floorDb] above the noise of its step, in [confirmSweeps] sweeps in a row, is a new carrier. Neighbouring cells are
- * one transmitter, reported at its peak. Bursts that come and go between sweeps are not flagged.
+ * Finds new transmitters across a sweep, as a bug or tracker search does. Each step listens long enough for a burst
+ * (tens of milliseconds), and gives both the mean level of every bin and its peak over the step. The first
+ * [learnSweeps] sweeps learn what every 25 kHz cell holds (the highest of each). Afterwards:
+ * - a cell whose mean is [riseDb] above what it held and [floorDb] above the noise of its step, in [confirmSweeps]
+ *   sweeps in a row, is a new carrier;
+ * - a cell whose peak is [riseDb] above the peaks it held, and [floorDb] above the noise, is a burst, flagged at once
+ *   (a remote pressed, a walkie-talkie keyed up), and counted each sweep it is caught in again.
+ * Neighbouring cells are one transmitter, reported at its peak.
  */
 class CarrierHunter(
     val startHz: Long,
@@ -49,6 +60,8 @@ class CarrierHunter(
     private val cells = ((stopHz - startHz) / cellHz + 1).toInt()
     private val baseline = FloatArray(cells) { Float.NEGATIVE_INFINITY }
     private val current = FloatArray(cells) { Float.NEGATIVE_INFINITY }
+    private val peakBase = FloatArray(cells) { Float.NEGATIVE_INFINITY }
+    private val peak = FloatArray(cells) { Float.NEGATIVE_INFINITY }
     private val floor = FloatArray(cells) { Float.NEGATIVE_INFINITY }
     private val hits = IntArray(cells)
     private val tracked = LinkedHashMap<Int, HuntEmitter>()
@@ -59,10 +72,10 @@ class CarrierHunter(
     fun cellOf(hz: Long): Int = ((hz - startHz) / cellHz).toInt()
 
     /**
-     * One tuning step measured: [powerDb] per FFT bin, low to high, centred on [centerHz], [binHz] apart. The DC bin
-     * and the edges outside [usableHz] are skipped.
+     * One tuning step measured: [powerDb] (the mean) and [peakDb] (the highest over the step, when known) per FFT bin,
+     * low to high, centred on [centerHz], [binHz] apart. The DC bin and the edges outside [usableHz] are skipped.
      */
-    fun step(centerHz: Long, binHz: Double, powerDb: FloatArray, usableHz: Long) {
+    fun step(centerHz: Long, binHz: Double, powerDb: FloatArray, usableHz: Long, peakDb: FloatArray? = null) {
         val n = powerDb.size
         val sorted = powerDb.copyOf().also { it.sort() }
         val noise = sorted[n / 2]
@@ -74,6 +87,7 @@ class CarrierHunter(
             if (hz < startHz || hz > stopHz) continue
             val c = cellOf(hz)
             if (powerDb[k] > current[c]) current[c] = powerDb[k]
+            if (peakDb != null && peakDb[k] > peak[c]) peak[c] = peakDb[k]
             floor[c] = noise
         }
     }
@@ -82,7 +96,10 @@ class CarrierHunter(
     fun endSweep(): List<HuntEmitter> {
         val now = clock()
         if (learning) {
-            for (c in 0 until cells) if (current[c] > baseline[c]) baseline[c] = current[c]
+            for (c in 0 until cells) {
+                if (current[c] > baseline[c]) baseline[c] = current[c]
+                if (peak[c] > peakBase[c]) peakBase[c] = peak[c]
+            }
         } else {
             val hot = BooleanArray(cells)
             for (c in 0 until cells) {
@@ -112,10 +129,42 @@ class CarrierHunter(
                 }
                 c = e + 1
             }
+            // Bursts: a peak well over the peaks this cell had, caught once is enough.
+            val burst = BooleanArray(cells)
+            for (c in 0 until cells) {
+                val v = peak[c]
+                if (v == Float.NEGATIVE_INFINITY || floor[c] == Float.NEGATIVE_INFINITY) continue
+                val base = if (peakBase[c] == Float.NEGATIVE_INFINITY) floor[c] + NOISE_PEAK_DB else peakBase[c]
+                burst[c] = v - base >= riseDb && v - floor[c] >= floorDb
+            }
+            c = 0
+            while (c < cells) {
+                if (!burst[c]) { c++; continue }
+                var top = c
+                var e = c
+                while (e + 1 < cells && burst[e + 1]) { e++; if (peak[e] > peak[top]) top = e }
+                // Already a carrier found in this sweep: nothing more to say.
+                if ((c - 1..e + 1).none { it in seen }) {
+                    val key = tracked.keys.firstOrNull { it in c - 1..e + 1 } ?: top
+                    val old = tracked.remove(key)
+                    val base = if (peakBase[top] == Float.NEGATIVE_INFINITY) floor[top] + NOISE_PEAK_DB else peakBase[top]
+                    tracked[top] = if (old != null && !old.bursty) {
+                        old.copy(lastSeenMs = now, gone = false, bursts = old.bursts + 1)
+                    } else {
+                        HuntEmitter(
+                            startHz + top * cellHz + cellHz / 2, peak[top], base, old?.firstSeenMs ?: now, now, old?.sweeps ?: 0, false,
+                            bursty = true, bursts = (old?.bursts ?: 0) + 1,
+                        )
+                    }
+                    seen += top
+                }
+                c = e + 1
+            }
             for ((k, v) in tracked.entries.toList()) if (k !in seen && !v.gone) tracked[k] = v.copy(gone = true)
         }
         sweepsDone++
         current.fill(Float.NEGATIVE_INFINITY)
+        peak.fill(Float.NEGATIVE_INFINITY)
         return emitters()
     }
 
@@ -124,30 +173,53 @@ class CarrierHunter(
     /** Learn the band again (after moving, or to accept what is on the air now). */
     fun relearn() {
         baseline.fill(Float.NEGATIVE_INFINITY)
+        peakBase.fill(Float.NEGATIVE_INFINITY)
         hits.fill(0)
         tracked.clear()
         sweepsDone = 0
     }
 
     companion object {
-        /** Power per bin, dB, of [frames] averaged FFTs of [fft]'s size over 8-bit I/Q, shifted so the centre is in the middle. */
-        fun spectrum(buf: ByteArray, len: Int, fft: Fft, out: FloatArray): Int {
+        /**
+         * How far noise's own peak over a step stands above its mean (the highest of a few hundred FFTs of each bin),
+         * for cells whose peaks were not learnt.
+         */
+        const val NOISE_PEAK_DB = 9f
+
+        /** Power per bin, dB, of the FFTs of [fft]'s size over 8-bit I/Q, averaged, shifted so the centre is in the middle. */
+        fun spectrum(buf: ByteArray, len: Int, fft: Fft, out: FloatArray): Int = spectra(buf, len, fft, out, null, 2 * fft.n)
+
+        /**
+         * The mean power per bin, dB, into [mean], and the highest over the FFTs, into [peak], of FFTs taken every
+         * [stride] bytes over 8-bit I/Q (a burst a few FFTs long between two of them is missed), shifted so the centre is
+         * in the middle. Returns how many FFTs were taken.
+         */
+        fun spectra(buf: ByteArray, len: Int, fft: Fft, mean: FloatArray, peak: FloatArray?, stride: Int): Int {
             val n = fft.n
             val re = FloatArray(n)
             val im = FloatArray(n)
             val acc = DoubleArray(n)
+            val top = FloatArray(n)
             var frames = 0
             var off = 0
             val win = FloatArray(n) { (0.5 - 0.5 * kotlin.math.cos(2 * Math.PI * it / n)).toFloat() }
+            val step = maxOf(stride, 2 * n)
             while (off + 2 * n <= len) {
                 for (k in 0 until n) { re[k] = buf[off + 2 * k] / 128f * win[k]; im[k] = buf[off + 2 * k + 1] / 128f * win[k] }
                 fft.forward(re, im)
-                for (k in 0 until n) acc[k] += (re[k] * re[k] + im[k] * im[k]).toDouble()
+                for (k in 0 until n) {
+                    val p = re[k] * re[k] + im[k] * im[k]
+                    acc[k] += p.toDouble()
+                    if (p > top[k]) top[k] = p
+                }
                 frames++
-                off += 2 * n
+                off += step
             }
             if (frames == 0) return 0
-            for (k in 0 until n) out[(k + n / 2) % n] = (10 * log10(acc[k] / frames / (n * n) + 1e-14)).toFloat()
+            for (k in 0 until n) {
+                mean[(k + n / 2) % n] = (10 * log10(acc[k] / frames / (n * n) + 1e-14)).toFloat()
+                if (peak != null) peak[(k + n / 2) % n] = (10 * log10(top[k].toDouble() / (n * n) + 1e-14)).toFloat()
+            }
             return frames
         }
     }

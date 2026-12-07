@@ -2211,7 +2211,8 @@
     <string name="pmr_listening">"Sorveglianza dei 16 canali"</string>
     <string name="pmr_listening_to">"In ascolto del canale %1$d"</string>
     <string name="pmr_tap_to_listen">"Tocca un canale per ascoltarlo: FM o voce DMR / dPMR decodificata"</string>
-    <string name="pmr_how_it_works">"PMR446 è la banda dei walkie-talkie senza licenza: 16 canali FM analogici da 446,00625 MHz e radio digitali nella metà superiore (DMR446 sugli stessi centri, dPMR446 su canali da 6,25 kHz). La banda è larga solo 200 kHz, quindi tutti i canali sono sorvegliati insieme e uno attivo viene demodulato: se ne misura il tono CTCSS e, per le radio digitali, si elenca la segnalazione di chiamata letta dal codice di OnAir (codice colore, chiamata di gruppo o privata, id delle due radio). La voce digitale non è decodificata. La voce analogica si può ascoltare; ciò che senti è solo per te: nella maggior parte dei paesi è vietato divulgarlo o usarlo. Solo ricezione."</string>
+    <string name="pmr_follow">"Segui l\'attività"</string>
+    <string name="pmr_how_it_works">"PMR446 è la banda dei walkie-talkie senza licenza: 16 canali FM analogici da 446,00625 MHz e radio digitali nella metà superiore (DMR446 sugli stessi centri, dPMR446 su canali da 6,25 kHz). La banda è larga solo 200 kHz, quindi tutti i canali sono sorvegliati insieme e uno attivo viene demodulato: se ne misura il tono CTCSS e, per le radio digitali, viene elencata la segnalazione di chiamata che legge il codice di OnAir (colour code, chiamata di gruppo o privata, gli ID di entrambe le radio). L\'errore di frequenza della radio viene appreso dalle portanti forti, così ogni walkie-talkie cade sul proprio canale. La voce analogica passa per lo squelch, con il tono CTCSS filtrato e il livello uniformato; la voce digitale viene decodificata se non è cifrata. Segui l\'attività porta l\'audio sul canale che si accende. Ciò che senti è solo per te: in Francia, come nella maggior parte dei paesi, ripeterlo o usarlo è vietato. Solo ricezione: trasmettere in PMR446 richiede un walkie-talkie omologato."</string>
     <string name="pmr_end_of_call">"fine chiamata"</string>
     <string name="pmr_group_call">"chiamata di gruppo %1$s"</string>
     <string name="pmr_private_call">"chiamata privata a %1$s"</string>
@@ -2580,6 +2581,7 @@
     <string name="sdr_cat_space">"Satelliti e meteo"</string>
     <string name="sdr_cat_home">"Casa e sensori"</string>
     <string name="sdr_cat_voice">"Voce e cercapersone"</string>
+    <string name="sdr_cat_mobile">"Telefonia mobile"</string>
     <string name="spectrum_and_waterfall">"Spettro e cascata"</string>
     <string name="spectrum_and_waterfall_range">"Spettro e cascata, da %1$s a %2$s"</string>
     <string name="spectrum_marker">"Marcatore %1$s MHz"</string>
@@ -3190,18 +3192,19 @@
     <string name="hunt_entry">"Scansiona fino a 6 GHz e segnala nuove portanti (microspie, tracker)"</string>
     <string name="hunt_found">"Nuovi dall\'apprendimento della banda"</string>
     <string name="hunt_gone">"spento"</string>
-    <string name="hunt_how">"La radio scansiona l\'intervallo a passi di tre quarti della sua banda (20 MHz con un HackRF, 2,4 MHz con un RTL-SDR) e tiene il livello più forte di ogni 25 kHz. Le prime tre scansioni sono il riferimento; poi una portante 10 dB sopra e 12 dB sopra il rumore, in due scansioni di fila, è nuova. Le raffiche brevi (un telecomando, un pacchetto di un telefono) non vengono segnalate. Toccane una per ascoltarla. Non viene salvato nulla."</string>
+    <string name="hunt_how">"La radio scansiona l\'intervallo a passi di tre quarti della sua banda (20 MHz con un HackRF, 2,4 MHz con un RTL-SDR) e ascolta 40 ms su ciascuno, tenendo il livello medio e quello di picco di ogni tratto di 25 kHz. Le prime tre scansioni sono il riferimento: non trasmettere nulla nel frattempo. Dopo, una portante 10 dB sopra, e 12 dB sopra il rumore, in due scansioni di fila, è nuova; una raffica (un telecomando premuto, un walkie-talkie in trasmissione) viene segnalata appena captata, e contata ogni volta che ritorna. Toccane una per ascoltarla. Non viene salvato nulla."</string>
     <string name="hunt_learning">"Apprendimento della banda · %1$d/%2$d"</string>
     <string name="hunt_learning_body">"Le prime tre scansioni registrano ogni trasmettitore già presente. Lascia tranquilla la stanza sospetta nel frattempo, o fallo altrove."</string>
     <string name="hunt_learning_title">"Apprendimento di ciò che trasmette"</string>
     <string name="hunt_none">"Nessun nuovo trasmettitore"</string>
-    <string name="hunt_none_body">"Una portante che compare e resta per due scansioni apparirà qui. Muoviti lentamente: il livello sale vicino a lei."</string>
+    <string name="hunt_none_body">"Qui apparirà un trasmettitore nuovo: una raffica (un telecomando, un walkie-talkie) appena viene captata, una portante che resta per due scansioni. Muoviti lentamente: il livello sale vicino a lui."</string>
     <string name="hunt_on_air">"in onda"</string>
     <string name="hunt_out_of_reach">"Questa radio non raggiunge questo intervallo."</string>
     <string name="hunt_quiet">"Niente di nuovo in onda"</string>
     <string name="hunt_relearn">"Accetta ciò che trasmette ora"</string>
     <string name="hunt_rise">"%1$s dB"</string>
     <string name="hunt_since">"dalle %1$s"</string>
+    <string name="hunt_last_burst">"ultima alle %1$s"</string>
     <string name="hunt_start">"Avvia la ricerca"</string>
     <string name="hunt_sweep_time">"%1$s s per scansione"</string>
     <string name="hunt_sweeping">"Scansione in corso"</string>
@@ -3280,6 +3283,11 @@
         <item quantity="one">"%1$d scansione"</item>
         <item quantity="other">"%1$d scansioni"</item>
         <item quantity="many">"%1$d scansioni"</item>
+    </plurals>
+    <plurals name="p_hunt_bursts">
+        <item quantity="one">"%1$d raffica"</item>
+        <item quantity="many">"%1$d raffiche"</item>
+        <item quantity="other">"%1$d raffiche"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d corsa rimasta"</item>

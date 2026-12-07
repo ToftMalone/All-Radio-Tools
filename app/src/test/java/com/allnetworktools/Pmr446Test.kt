@@ -246,4 +246,70 @@ class Pmr446Test {
         assertEquals(80_000.0, samples.toDouble(), 2_000.0)
         assertTrue("loud samples $loud", loud > 15_000)
     }
+
+    /** Analogue channel [ch] at [cnrDb] in its 12.5 kHz (0: noise alone), radio [offHz] off, [seconds] long, as HackRF bytes. */
+    private fun analogue(ch: Int, cnrDb: Double, offHz: Double, seconds: Double, rnd: java.util.Random, toneHz: Double = 1000.0): ByteArray {
+        val rate = 2_000_000.0
+        val total = (rate * seconds).toInt()
+        val sigma = 6.0
+        val amp = if (cnrDb <= -90) 0.0 else sigma * kotlin.math.sqrt(2 * 12_500.0 / rate * Math.pow(10.0, cnrDb / 10))
+        val o = Pmr446.analogueHz(ch) - Pmr446.CENTRE_HZ + 500_000.0 + offHz
+        val out = ByteArray(2 * total)
+        var p = 0.0
+        for (i in 0 until total) {
+            val t = i / rate
+            p += 2 * PI * (o + 2000 * sin(2 * PI * toneHz * t) + 400 * sin(2 * PI * 88.5 * t)) / rate
+            out[2 * i] = (amp * cos(p) + rnd.nextGaussian() * sigma).roundToInt().coerceIn(-127, 127).toByte()
+            out[2 * i + 1] = (amp * sin(p) + rnd.nextGaussian() * sigma).roundToInt().coerceIn(-127, 127).toByte()
+        }
+        return out
+    }
+
+    /** The radio 4 kHz off: learnt from the carrier, the walkie-talkie stays on its own channel, its tone read. */
+    @Test fun radioErrorIsLearntAndTheChannelKept() {
+        val rx = Pmr446Receiver { }
+        val b = analogue(6, 30.0, 4_000.0, 3.0, java.util.Random(2))
+        var o = 0
+        while (o < b.size) { val k = minOf(131072, b.size - o); rx.feed(b.copyOfRange(o, o + k), k); o += k }
+        assertEquals(4_000.0, rx.offsetHz, 400.0)
+        assertTrue(rx.channelBusy(6))
+        assertTrue("neighbours stay free", !rx.channelBusy(5) && !rx.channelBusy(7))
+        assertEquals(88.5, rx.chains[Pmr446.analogueHz(6)]!!.ctcss()!!, 0.01)
+    }
+
+    /** Noise alone stays silent; a weak walkie-talkie (5 dB over the noise of its channel) opens the squelch. */
+    @Test fun squelchOpensOnACarrierOnly() {
+        for ((cnr, wantOpen) in listOf(-99.0 to false, 5.0 to true, 20.0 to true)) {
+            val rx = Pmr446Receiver { }
+            val v = com.allnetworktools.data.sdr.NfmVoice(25_000.0)
+            val pcm = FloatArray(4096)
+            var loud = 0.0
+            var n = 0
+            rx.ensure(Pmr446.analogueHz(4), false).audio = { x, k -> v.process(x, k, pcm); for (i in 0 until k) { loud += pcm[i] * pcm[i]; n++ } }
+            val b = analogue(4, cnr, 0.0, 1.5, java.util.Random(3))
+            var o = 0
+            while (o < b.size) { val k = minOf(131072, b.size - o); rx.feed(b.copyOfRange(o, o + k), k); o += k }
+            val rms = kotlin.math.sqrt(loud / n)
+            if (wantOpen) assertTrue("cnr $cnr: rms $rms", v.open && rms > 0.05) else assertTrue("noise: rms $rms", !v.open && rms < 0.01)
+        }
+    }
+
+    /** The voice stage keeps the voice and takes the CTCSS tone out. */
+    @Test fun voiceStageFiltersTheTone() {
+        val v = com.allnetworktools.data.sdr.NfmVoice(25_000.0)
+        val n = 25_000
+        fun level(f: Double): Double {
+            val x = FloatArray(n) { (1000 * sin(2 * PI * f * it / 25_000.0)).toFloat() }
+            val out = FloatArray(n)
+            // Quiet above the voice band: the squelch is open, as under a carrier.
+            v.process(x, n, out)
+            var acc = 0.0
+            for (i in n / 2 until n) acc += out[i] * out[i]
+            return kotlin.math.sqrt(acc / (n / 2))
+        }
+        val voice = level(1_000.0)
+        val tone = level(88.5)
+        assertTrue("voice $voice", voice > 0.1)
+        assertTrue("tone $tone against voice $voice", tone < voice / 30)
+    }
 }

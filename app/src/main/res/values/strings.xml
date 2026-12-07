@@ -2161,7 +2161,8 @@
     <string name="pmr_listening">"Watching all 16 channels"</string>
     <string name="pmr_listening_to">"Listening to channel %1$d"</string>
     <string name="pmr_tap_to_listen">"Tap a channel to listen: FM, or DMR / dPMR voice decoded"</string>
-    <string name="pmr_how_it_works">"PMR446 is the licence-free walkie-talkie band: 16 analogue FM channels from 446.00625 MHz, and digital radios in the upper half (DMR446 on the same centres, dPMR446 on 6.25 kHz channels). The band is only 200 kHz wide, so every channel is watched at once and an active one is demodulated: its CTCSS tone is measured, and for digital radios the call signalling OnAir\'s code reads (colour code, group or private call, the ids of both radios) is listed. Digital voice is not decoded. Analogue voice can be heard; what you hear is for you only: in France, as in most countries, repeating or using it is forbidden. Receive only."</string>
+    <string name="pmr_follow">"Follow the activity"</string>
+    <string name="pmr_how_it_works">"PMR446 is the licence-free walkie-talkie band: 16 analogue FM channels from 446.00625 MHz, and digital radios in the upper half (DMR446 on the same centres, dPMR446 on 6.25 kHz channels). The band is only 200 kHz wide, so every channel is watched at once and an active one is demodulated: its CTCSS tone is measured, and for digital radios the call signalling OnAir\'s code reads (colour code, group or private call, the ids of both radios) is listed. The radio\'s own frequency error is learnt from the strong carriers, so each walkie-talkie lands on its own channel. Analogue voice is played through a squelch, with the CTCSS tone filtered out and the level evened out; digital voice is decoded unless it is encrypted. Follow the activity sends the audio to whichever channel comes on. What you hear is for you only: in France, as in most countries, repeating or using it is forbidden. Receive only: transmitting on PMR446 takes an approved walkie-talkie."</string>
     <string name="pmr_end_of_call">"end of call"</string>
     <string name="pmr_group_call">"group call %1$s"</string>
     <string name="pmr_private_call">"private call to %1$s"</string>
@@ -2675,6 +2676,7 @@
     <string name="sdr_cat_space">"Satellites &amp; weather"</string>
     <string name="sdr_cat_home">"Home &amp; sensors"</string>
     <string name="sdr_cat_voice">"Voice &amp; pagers"</string>
+    <string name="sdr_cat_mobile">"Mobile phones"</string>
     <string name="spectrum_and_waterfall">"Spectrum and waterfall"</string>
     <string name="spectrum_and_waterfall_range">"Spectrum and waterfall, %1$s to %2$s"</string>
     <string name="spectrum_marker">"Marker %1$s MHz"</string>
@@ -3223,14 +3225,15 @@
     <string name="hunt_learning_title">"Learning what is on the air"</string>
     <string name="hunt_learning_body">"The first three sweeps record every transmitter already here. Leave the suspect room quiet meanwhile, or do this elsewhere."</string>
     <string name="hunt_none">"No new transmitter"</string>
-    <string name="hunt_none_body">"A carrier that appears and stays on for two sweeps will show here. Walk around slowly: the level rises near it."</string>
+    <string name="hunt_none_body">"A transmitter that appears will show here: a burst (a remote, a walkie-talkie) as soon as one is caught, a carrier that stays on after two sweeps. Walk around slowly: the level rises near it."</string>
     <string name="hunt_found">"New since the band was learnt"</string>
     <string name="hunt_rise">"%1$s dB"</string>
     <string name="hunt_since">"since %1$s"</string>
+    <string name="hunt_last_burst">"last %1$s"</string>
     <string name="hunt_gone">"off the air"</string>
     <string name="hunt_on_air">"on the air"</string>
     <string name="hunt_relearn">"Accept what is on the air now"</string>
-    <string name="hunt_how">"The radio sweeps the range in steps of three quarters of its bandwidth (20 MHz with a HackRF, 2.4 MHz with an RTL-SDR) and keeps the strongest level of every 25 kHz. The first three sweeps are the reference; afterwards a carrier 10 dB above it, and 12 dB above the noise, in two sweeps in a row, is new. Short bursts (a remote, a phone\'s packet) are not flagged. Tap one to listen to it. Nothing is saved."</string>
+    <string name="hunt_how">"The radio sweeps the range in steps of three quarters of its bandwidth (20 MHz with a HackRF, 2.4 MHz with an RTL-SDR) and listens 40 ms on each, keeping the mean and the peak level of every 25 kHz. The first three sweeps are the reference: transmit nothing meanwhile. Afterwards a carrier 10 dB above it, and 12 dB above the noise, in two sweeps in a row, is new; a burst (a remote pressed, a walkie-talkie keyed up) is flagged as soon as one is caught, and counted each time it comes back. Tap one to listen to it. Nothing is saved."</string>
     <plurals name="p_hunt_new">
         <item quantity="one">"%1$d new transmitter"</item>
         <item quantity="other">"%1$d new transmitters"</item>
@@ -3238,6 +3241,10 @@
     <plurals name="p_hunt_sweeps">
         <item quantity="one">"%1$d sweep"</item>
         <item quantity="other">"%1$d sweeps"</item>
+    </plurals>
+    <plurals name="p_hunt_bursts">
+        <item quantity="one">"%1$d burst"</item>
+        <item quantity="other">"%1$d bursts"</item>
     </plurals>
     <string name="spectrum_marker_fine">"Marker: fine steps, %1$s at a time"</string>
     <string name="spectrum_marker_coarse">"Marker: coarse steps, %1$s at a time"</string>

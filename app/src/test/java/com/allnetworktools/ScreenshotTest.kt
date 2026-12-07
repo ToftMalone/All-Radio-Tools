@@ -456,7 +456,7 @@ class ScreenshotTest {
     @Test fun txHunt() = shot("X7_tx_hunt", nav = NavState(Network.Sdr, Page.ToolPage(Tool.TxHunt))) { vm ->
         val now = System.currentTimeMillis()
         vm.tools.hunt.setForTest(listOf(
-            com.allnetworktools.data.sdr.HuntEmitter(433_925_000L, -42f, -79f, now - 120_000, now, 6, false),
+            com.allnetworktools.data.sdr.HuntEmitter(433_925_000L, -42f, -79f, now - 120_000, now - 20_000, 0, true, bursty = true, bursts = 4),
             com.allnetworktools.data.sdr.HuntEmitter(1_204_000_000L, -55f, -81f, now - 600_000, now - 60_000, 3, true),
         ), sweeps = 9, running = true, progress = 0.4f)
     }

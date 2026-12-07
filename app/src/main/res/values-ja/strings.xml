@@ -2109,7 +2109,8 @@
     <string name="pmr_listening">"16 チャンネルを監視中"</string>
     <string name="pmr_listening_to">"チャンネル %1$d を聴取中"</string>
     <string name="pmr_tap_to_listen">"チャンネルをタップして聴く：FM、またはデコードした DMR / dPMR 音声"</string>
-    <string name="pmr_how_it_works">"PMR446 は免許不要のトランシーバー帯域です。446.00625 MHz からの 16 のアナログ FM チャンネルと、上半分のデジタル機(同じ中心周波数の DMR446、6.25 kHz チャンネルの dPMR446)があります。帯域は 200 kHz しかないため全チャンネルを同時に監視し、使用中のものを復調します。CTCSS トーンを測定し、デジタル機では OnAir のコードが読む通話信号(カラーコード、グループ/個別通話、双方の ID)を表示します。デジタル音声は解読しません。アナログ音声は聴けますが、聞いた内容はあなただけのものです。多くの国で漏洩や利用は禁止されています。受信のみ。"</string>
+    <string name="pmr_follow">"アクティブなチャンネルを追う"</string>
+    <string name="pmr_how_it_works">"PMR446 は免許不要のトランシーバー用バンドです。446.00625 MHz からの 16 のアナログ FM チャンネルと、上半分のデジタル無線機（同じ中心周波数の DMR446、6.25 kHz チャンネルの dPMR446）があります。帯域幅はわずか 200 kHz なので、全チャンネルを同時に監視し、使用中のチャンネルを復調します。CTCSS トーンを測定し、デジタル無線機については OnAir のコードが読み取る呼び出し信号（カラーコード、グループ呼び出しか個別呼び出しか、双方の無線機の ID）を一覧表示します。受信機自身の周波数誤差は強い搬送波から学習するので、各トランシーバーは正しいチャンネルに表示されます。アナログ音声はスケルチを通し、CTCSS トーンを除去してレベルをそろえて再生します。デジタル音声は暗号化されていなければ復号します。「アクティブなチャンネルを追う」を選ぶと、音声は使用が始まったチャンネルに切り替わります。聞いた内容はあなただけのものです。フランスでは、多くの国と同様に、それを他人に伝えたり利用したりすることは禁止されています。受信専用です。PMR446 で送信するには認証済みのトランシーバーが必要です。"</string>
     <string name="pmr_end_of_call">"通話終了"</string>
     <string name="pmr_group_call">"グループ通話 %1$s"</string>
     <string name="pmr_private_call">"%1$s への個別通話"</string>
@@ -2456,6 +2457,7 @@
     <string name="sdr_cat_space">"衛星・気象"</string>
     <string name="sdr_cat_home">"家庭・センサー"</string>
     <string name="sdr_cat_voice">"音声・ページャー"</string>
+    <string name="sdr_cat_mobile">"携帯電話"</string>
     <string name="spectrum_and_waterfall">"スペクトラムとウォーターフォール"</string>
     <string name="spectrum_and_waterfall_range">"スペクトラムとウォーターフォール、%1$s〜%2$s"</string>
     <string name="spectrum_marker">"マーカー %1$s MHz"</string>
@@ -3051,18 +3053,19 @@
     <string name="hunt_entry">"6 GHz まで走査し新しい搬送波（盗聴器、トラッカー）を知らせます"</string>
     <string name="hunt_found">"バンド学習後に現れたもの"</string>
     <string name="hunt_gone">"停止"</string>
-    <string name="hunt_how">"無線機は帯域幅の 4 分の 3 ずつ（HackRF なら 20 MHz、RTL-SDR なら 2.4 MHz）範囲を走査し、25 kHz ごとに最も強いレベルを記録します。最初の 3 回の走査が基準です。その後、基準より 10 dB、雑音より 12 dB 強い搬送波が 2 回続けて現れると新規とみなします。短いバースト（リモコン、スマホのパケット）は知らせません。タップすると受信して聴けます。何も保存しません。"</string>
+    <string name="hunt_how">"無線機は帯域幅の 4 分の 3 ずつ（HackRF では 20 MHz、RTL-SDR では 2.4 MHz）範囲を走査し、各ステップで 40 ms 受信して、25 kHz ごとの平均レベルとピークレベルを記録します。最初の 3 回の走査が基準です。その間は何も送信しないでください。その後、基準より 10 dB、雑音より 12 dB 高い搬送波が 2 回続けて現れれば新しいものです。バースト（押されたリモコン、送信中のトランシーバー）は捉えた時点で知らせ、戻ってくるたびに数えます。タップすると聞けます。何も保存されません。"</string>
     <string name="hunt_learning">"バンド学習中 · %1$d/%2$d"</string>
     <string name="hunt_learning_body">"最初の 3 回の走査で、すでにある送信機をすべて記録します。その間は疑わしい部屋を静かにしておくか、別の場所で行ってください。"</string>
     <string name="hunt_learning_title">"電波状況を学習中"</string>
     <string name="hunt_none">"新しい送信機はありません"</string>
-    <string name="hunt_none_body">"現れて 2 回の走査の間続く搬送波がここに表示されます。ゆっくり歩いてください。近づくとレベルが上がります。"</string>
+    <string name="hunt_none_body">"新しい送信機はここに表示されます。バースト（リモコン、トランシーバー）は捉えた時点で、搬送波は 2 回の走査の間続いた時点で。ゆっくり歩いてください。近づくとレベルが上がります。"</string>
     <string name="hunt_on_air">"送信中"</string>
     <string name="hunt_out_of_reach">"この無線機はその範囲に届きません。"</string>
     <string name="hunt_quiet">"新しい電波はありません"</string>
     <string name="hunt_relearn">"今出ている電波を受け入れる"</string>
     <string name="hunt_rise">"%1$s dB"</string>
     <string name="hunt_since">"%1$s から"</string>
+    <string name="hunt_last_burst">"最後 %1$s"</string>
     <string name="hunt_start">"探索を開始"</string>
     <string name="hunt_sweep_time">"1 走査 %1$s 秒"</string>
     <string name="hunt_sweeping">"走査中"</string>
@@ -3129,6 +3132,9 @@
     </plurals>
     <plurals name="p_hunt_sweeps">
         <item quantity="other">"走査 %1$d 回"</item>
+    </plurals>
+    <plurals name="p_hunt_bursts">
+        <item quantity="other">"%1$d 回のバースト"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="other">"残り %1$d 回"</item>

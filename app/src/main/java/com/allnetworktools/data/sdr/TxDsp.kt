@@ -230,9 +230,9 @@ class Biquad(private val b0: Double, private val b1: Double, private val b2: Dou
             return Biquad(alpha / a0, 0.0, -alpha / a0, -2 * cos(w) / a0, (1 - alpha) / a0)
         }
 
-        private fun make(fs: Double, f: Double, high: Boolean): Biquad {
+        private fun make(fs: Double, f: Double, high: Boolean, q: Double = 0.7071): Biquad {
             val w = 2 * PI * f / fs
-            val alpha = sin(w) / (2 * 0.7071)
+            val alpha = sin(w) / (2 * q)
             val c = cos(w)
             val a0 = 1 + alpha
             return if (high) Biquad((1 + c) / 2 / a0, -(1 + c) / a0, (1 + c) / 2 / a0, -2 * c / a0, (1 - alpha) / a0)
@@ -240,6 +240,10 @@ class Biquad(private val b0: Double, private val b1: Double, private val b2: Dou
         }
         fun lowPass(fs: Double, f: Double) = make(fs, f, false)
         fun highPass(fs: Double, f: Double) = make(fs, f, true)
+
+        /** The sections of a Butterworth filter of even [order] at [f]: low-pass, or high-pass with [high]. */
+        fun butterworth(fs: Double, f: Double, order: Int, high: Boolean): Array<Biquad> =
+            Array(order / 2) { k -> make(fs, f, high, 1 / (2 * cos(PI * (2 * k + 1) / (2 * order)))) }
     }
 }
 

@@ -2211,7 +2211,8 @@
     <string name="pmr_listening">"Vigilando los 16 canales"</string>
     <string name="pmr_listening_to">"Escuchando el canal %1$d"</string>
     <string name="pmr_tap_to_listen">"Toca un canal para escucharlo: FM o voz DMR / dPMR decodificada"</string>
-    <string name="pmr_how_it_works">"PMR446 es la banda de walkie-talkies sin licencia: 16 canales FM analógicos desde 446,00625 MHz y radios digitales en la mitad superior (DMR446 en los mismos centros, dPMR446 en canales de 6,25 kHz). La banda solo mide 200 kHz, así que se vigilan todos los canales a la vez y uno activo se demodula: se mide su tono CTCSS y, en las radios digitales, se lista la señalización de llamada que lee el código de OnAir (código de color, llamada de grupo o privada, ids de ambas radios). La voz digital no se decodifica. La voz analógica se puede escuchar; lo que oigas es solo para ti: en la mayoría de países está prohibido divulgarlo o usarlo. Solo recepción."</string>
+    <string name="pmr_follow">"Seguir la actividad"</string>
+    <string name="pmr_how_it_works">"PMR446 es la banda de walkie-talkies sin licencia: 16 canales FM analógicos desde 446,00625 MHz y radios digitales en la mitad superior (DMR446 en los mismos centros, dPMR446 en canales de 6,25 kHz). La banda solo mide 200 kHz, así que todos los canales se vigilan a la vez y uno activo se demodula: se mide su tono CTCSS y, para las radios digitales, se lista la señalización de llamada que lee el código de OnAir (código de color, llamada de grupo o privada, los identificadores de ambas radios). El error de frecuencia de la propia radio se aprende de las portadoras fuertes, para que cada walkie-talkie caiga en su canal. La voz analógica pasa por un silenciador, con el tono CTCSS filtrado y el nivel igualado; la voz digital se decodifica salvo que esté cifrada. Seguir la actividad lleva el audio al canal que se activa. Lo que escuches es solo para ti: en Francia, como en la mayoría de países, repetirlo o usarlo está prohibido. Solo recepción: transmitir en PMR446 requiere un walkie-talkie homologado."</string>
     <string name="pmr_end_of_call">"fin de llamada"</string>
     <string name="pmr_group_call">"llamada de grupo %1$s"</string>
     <string name="pmr_private_call">"llamada privada a %1$s"</string>
@@ -2580,6 +2581,7 @@
     <string name="sdr_cat_space">"Satélites y meteo"</string>
     <string name="sdr_cat_home">"Hogar y sensores"</string>
     <string name="sdr_cat_voice">"Voz y buscas"</string>
+    <string name="sdr_cat_mobile">"Telefonía móvil"</string>
     <string name="spectrum_and_waterfall">"Espectro y cascada"</string>
     <string name="spectrum_and_waterfall_range">"Espectro y cascada, de %1$s a %2$s"</string>
     <string name="spectrum_marker">"Marcador %1$s MHz"</string>
@@ -3190,18 +3192,19 @@
     <string name="hunt_entry">"Barre hasta 6 GHz y señala portadoras nuevas (micrófonos, rastreadores)"</string>
     <string name="hunt_found">"Nuevos desde el aprendizaje de la banda"</string>
     <string name="hunt_gone">"apagado"</string>
-    <string name="hunt_how">"La radio barre el rango en pasos de tres cuartos de su ancho de banda (20 MHz con un HackRF, 2,4 MHz con un RTL-SDR) y guarda el nivel más fuerte de cada 25 kHz. Los tres primeros barridos son la referencia; después, una portadora 10 dB por encima y 12 dB sobre el ruido, en dos barridos seguidos, es nueva. Las ráfagas cortas (un mando, un paquete de un teléfono) no se señalan. Toca una para escucharla. No se guarda nada."</string>
+    <string name="hunt_how">"La radio barre el rango en pasos de tres cuartos de su ancho de banda (20 MHz con un HackRF, 2,4 MHz con un RTL-SDR) y escucha 40 ms en cada uno, guardando el nivel medio y el de pico de cada tramo de 25 kHz. Los tres primeros barridos son la referencia: no transmitas nada mientras tanto. Después, una portadora 10 dB por encima, y 12 dB por encima del ruido, en dos barridos seguidos, es nueva; una ráfaga (un mando pulsado, un walkie-talkie transmitiendo) se señala en cuanto se capta y se cuenta cada vez que vuelve. Toca una para escucharla. No se guarda nada."</string>
     <string name="hunt_learning">"Aprendiendo la banda · %1$d/%2$d"</string>
     <string name="hunt_learning_body">"Los tres primeros barridos registran cada transmisor ya presente. Deja la habitación sospechosa en calma mientras tanto, o hazlo en otro lugar."</string>
     <string name="hunt_learning_title">"Aprendiendo lo que emite"</string>
     <string name="hunt_none">"Ningún transmisor nuevo"</string>
-    <string name="hunt_none_body">"Una portadora que aparezca y siga durante dos barridos se mostrará aquí. Muévete despacio: el nivel sube cerca de ella."</string>
+    <string name="hunt_none_body">"Aquí aparecerá un transmisor nuevo: una ráfaga (un mando, un walkie-talkie) en cuanto se capte, una portadora que siga durante dos barridos. Muévete despacio: el nivel sube cerca de él."</string>
     <string name="hunt_on_air">"en el aire"</string>
     <string name="hunt_out_of_reach">"Esta radio no alcanza ese rango."</string>
     <string name="hunt_quiet">"Nada nuevo en el aire"</string>
     <string name="hunt_relearn">"Aceptar lo que emite ahora"</string>
     <string name="hunt_rise">"%1$s dB"</string>
     <string name="hunt_since">"desde las %1$s"</string>
+    <string name="hunt_last_burst">"última a las %1$s"</string>
     <string name="hunt_start">"Iniciar la búsqueda"</string>
     <string name="hunt_sweep_time">"%1$s s por barrido"</string>
     <string name="hunt_sweeping">"Barriendo"</string>
@@ -3280,6 +3283,11 @@
         <item quantity="one">"%1$d barrido"</item>
         <item quantity="other">"%1$d barridos"</item>
         <item quantity="many">"%1$d barridos"</item>
+    </plurals>
+    <plurals name="p_hunt_bursts">
+        <item quantity="one">"%1$d ráfaga"</item>
+        <item quantity="many">"%1$d ráfagas"</item>
+        <item quantity="other">"%1$d ráfagas"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d viaje restante"</item>

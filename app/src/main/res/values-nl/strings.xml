@@ -2160,7 +2160,8 @@
     <string name="pmr_listening">"Alle 16 kanalen bewaakt"</string>
     <string name="pmr_listening_to">"Luisteren naar kanaal %1$d"</string>
     <string name="pmr_tap_to_listen">"Tik op een kanaal om te luisteren: FM of gedecodeerde DMR-/dPMR-spraak"</string>
-    <string name="pmr_how_it_works">"PMR446 is de vergunningsvrije portofoonband: 16 analoge FM-kanalen vanaf 446,00625 MHz en digitale portofoons in de bovenste helft (DMR446 op dezelfde middens, dPMR446 op kanalen van 6,25 kHz). De band is maar 200 kHz breed, dus alle kanalen worden tegelijk bewaakt en een actief kanaal wordt gedemoduleerd: de CTCSS-toon wordt gemeten en bij digitale portofoons wordt de oproepsignalering getoond die de code van OnAir leest (kleurcode, groeps- of privéoproep, de id\'s van beide portofoons). Digitale spraak wordt niet gedecodeerd. Analoge spraak kun je beluisteren; wat je hoort is alleen voor jou: in de meeste landen is doorvertellen of gebruiken verboden. Alleen ontvangst."</string>
+    <string name="pmr_follow">"Activiteit volgen"</string>
+    <string name="pmr_how_it_works">"PMR446 is de vergunningvrije portofoonband: 16 analoge FM-kanalen vanaf 446,00625 MHz en digitale radio\'s in de bovenste helft (DMR446 op dezelfde middens, dPMR446 op kanalen van 6,25 kHz). De band is maar 200 kHz breed, dus alle kanalen worden tegelijk bewaakt en een actief kanaal wordt gedemoduleerd: de CTCSS-toon wordt gemeten en bij digitale radio\'s wordt de oproepsignalering vermeld die de code van OnAir leest (kleurcode, groeps- of privéoproep, de id\'s van beide radio\'s). De frequentiefout van de eigen radio wordt geleerd van sterke draaggolven, zodat elke portofoon op zijn eigen kanaal belandt. Analoge spraak gaat door een squelch, met de CTCSS-toon weggefilterd en het niveau gelijkgetrokken; digitale spraak wordt gedecodeerd, tenzij die versleuteld is. Activiteit volgen stuurt het geluid naar het kanaal dat opengaat. Wat je hoort is alleen voor jou: in Frankrijk, zoals in de meeste landen, is het verboden het door te vertellen of te gebruiken. Alleen ontvangst: zenden op PMR446 vraagt een goedgekeurde portofoon."</string>
     <string name="pmr_end_of_call">"einde oproep"</string>
     <string name="pmr_group_call">"groepsoproep %1$s"</string>
     <string name="pmr_private_call">"privéoproep naar %1$s"</string>
@@ -2518,6 +2519,7 @@
     <string name="sdr_cat_space">"Satellieten &amp; weer"</string>
     <string name="sdr_cat_home">"Huis &amp; sensoren"</string>
     <string name="sdr_cat_voice">"Spraak &amp; pagers"</string>
+    <string name="sdr_cat_mobile">"Mobiele telefonie"</string>
     <string name="spectrum_and_waterfall">"Spectrum en waterval"</string>
     <string name="spectrum_and_waterfall_range">"Spectrum en waterval, %1$s tot %2$s"</string>
     <string name="spectrum_marker">"Markering %1$s MHz"</string>
@@ -3120,18 +3122,19 @@
     <string name="hunt_entry">"Scant tot 6 GHz en meldt nieuwe draaggolven (afluisterapparatuur, trackers)"</string>
     <string name="hunt_found">"Nieuw sinds de band is geleerd"</string>
     <string name="hunt_gone">"uit"</string>
-    <string name="hunt_how">"De radio scant het bereik in stappen van driekwart van zijn bandbreedte (20 MHz met een HackRF, 2,4 MHz met een RTL-SDR) en onthoudt het sterkste niveau per 25 kHz. De eerste drie scans zijn de referentie; daarna is een draaggolf die 10 dB daarboven en 12 dB boven de ruis ligt, in twee scans achter elkaar, nieuw. Korte uitbarstingen (een afstandsbediening, een pakket van een telefoon) worden niet gemeld. Tik erop om ernaar te luisteren. Er wordt niets opgeslagen."</string>
+    <string name="hunt_how">"De radio doorloopt het bereik in stappen van driekwart van zijn bandbreedte (20 MHz met een HackRF, 2,4 MHz met een RTL-SDR) en luistert op elke stap 40 ms, waarbij hij het gemiddelde en het piekniveau van elke 25 kHz bewaart. De eerste drie scans zijn de referentie: zend in die tijd niets uit. Daarna is een draaggolf die 10 dB daarboven en 12 dB boven de ruis ligt, in twee scans op rij, nieuw; een burst (een ingedrukte afstandsbediening, een zendende portofoon) wordt gemeld zodra er een wordt opgevangen, en geteld telkens als hij terugkomt. Tik erop om te luisteren. Er wordt niets opgeslagen."</string>
     <string name="hunt_learning">"Band leren · %1$d/%2$d"</string>
     <string name="hunt_learning_body">"De eerste drie scans leggen elke zender vast die er al is. Laat de verdachte kamer intussen rustig, of doe dit ergens anders."</string>
     <string name="hunt_learning_title">"Leren wat er uitzendt"</string>
     <string name="hunt_none">"Geen nieuwe zender"</string>
-    <string name="hunt_none_body">"Een draaggolf die verschijnt en twee scans blijft, komt hier te staan. Loop langzaam rond: het niveau stijgt in de buurt ervan."</string>
+    <string name="hunt_none_body">"Een zender die verschijnt, komt hier te staan: een burst (een afstandsbediening, een portofoon) zodra er een wordt opgevangen, een draaggolf die twee scans blijft. Loop langzaam rond: het niveau stijgt in de buurt ervan."</string>
     <string name="hunt_on_air">"in de lucht"</string>
     <string name="hunt_out_of_reach">"Deze radio bereikt dat bereik niet."</string>
     <string name="hunt_quiet">"Niets nieuws in de lucht"</string>
     <string name="hunt_relearn">"Accepteer wat nu uitzendt"</string>
     <string name="hunt_rise">"%1$s dB"</string>
     <string name="hunt_since">"sinds %1$s"</string>
+    <string name="hunt_last_burst">"laatst %1$s"</string>
     <string name="hunt_start">"Zoektocht starten"</string>
     <string name="hunt_sweep_time">"%1$s s per scan"</string>
     <string name="hunt_sweeping">"Scant"</string>
@@ -3204,6 +3207,10 @@
     <plurals name="p_hunt_sweeps">
         <item quantity="one">"%1$d scan"</item>
         <item quantity="other">"%1$d scans"</item>
+    </plurals>
+    <plurals name="p_hunt_bursts">
+        <item quantity="one">"%1$d burst"</item>
+        <item quantity="other">"%1$d bursts"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d rit over"</item>

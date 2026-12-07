@@ -2211,7 +2211,8 @@
     <string name="pmr_listening">"Monitorizare pe cele 16 canale"</string>
     <string name="pmr_listening_to">"Ascultă canalul %1$d"</string>
     <string name="pmr_tap_to_listen">"Atingeți un canal pentru a-l asculta: FM sau voce DMR / dPMR decodată"</string>
-    <string name="pmr_how_it_works">"PMR446 este banda stațiilor portabile fără licență: 16 canale FM analogice de la 446,00625 MHz și stații digitale în jumătatea superioară (DMR446 pe aceleași centre, dPMR446 pe canale de 6,25 kHz). Banda are doar 200 kHz, așa că toate canalele sunt urmărite simultan, iar unul activ este demodulat: i se măsoară tonul CTCSS și, pentru stațiile digitale, se listează semnalizarea de apel citită de codul OnAir (cod de culoare, apel de grup sau privat, ID-urile ambelor stații). Vocea digitală nu este decodată. Vocea analogică poate fi ascultată; ce auziți este doar pentru dumneavoastră: în majoritatea țărilor este interzis să fie divulgat sau folosit. Doar recepție."</string>
+    <string name="pmr_follow">"Urmărește activitatea"</string>
+    <string name="pmr_how_it_works">"PMR446 este banda stațiilor walkie-talkie fără licență: 16 canale FM analogice de la 446,00625 MHz și stații digitale în jumătatea de sus (DMR446 pe aceleași centre, dPMR446 pe canale de 6,25 kHz). Banda are doar 200 kHz, deci toate canalele sunt urmărite deodată, iar unul activ este demodulat: i se măsoară tonul CTCSS, iar pentru stațiile digitale se listează semnalizarea apelului citită de codul OnAir (cod de culoare, apel de grup sau privat, ID-urile ambelor stații). Eroarea de frecvență a propriului radio este învățată din purtătoarele puternice, astfel încât fiecare stație cade pe canalul ei. Vocea analogică trece printr-un squelch, cu tonul CTCSS filtrat și nivelul egalizat; vocea digitală este decodată, dacă nu e criptată. Urmărește activitatea mută sunetul pe canalul care pornește. Ce auzi este doar pentru tine: în Franța, ca în majoritatea țărilor, repetarea sau folosirea lui este interzisă. Doar recepție: emisia în PMR446 cere o stație omologată."</string>
     <string name="pmr_end_of_call">"sfârșit de apel"</string>
     <string name="pmr_group_call">"apel de grup %1$s"</string>
     <string name="pmr_private_call">"apel privat către %1$s"</string>
@@ -2580,6 +2581,7 @@
     <string name="sdr_cat_space">"Sateliți și meteo"</string>
     <string name="sdr_cat_home">"Casă și senzori"</string>
     <string name="sdr_cat_voice">"Voce și pagere"</string>
+    <string name="sdr_cat_mobile">"Telefonie mobilă"</string>
     <string name="spectrum_and_waterfall">"Spectru și cascadă"</string>
     <string name="spectrum_and_waterfall_range">"Spectru și cascadă, de la %1$s la %2$s"</string>
     <string name="spectrum_marker">"Marcaj %1$s MHz"</string>
@@ -3190,18 +3192,19 @@
     <string name="hunt_entry">"Baleiază până la 6 GHz și semnalează purtătoare noi (microfoane, trackere)"</string>
     <string name="hunt_found">"Noi de la învățarea benzii"</string>
     <string name="hunt_gone">"oprit"</string>
-    <string name="hunt_how">"Radioul baleiază domeniul în pași de trei sferturi din lățimea sa de bandă (20 MHz cu un HackRF, 2,4 MHz cu un RTL-SDR) și reține cel mai puternic nivel din fiecare 25 kHz. Primele trei baleieri sunt referința; apoi o purtătoare cu 10 dB peste ea și 12 dB peste zgomot, în două baleieri la rând, este nouă. Rafalele scurte (o telecomandă, un pachet de telefon) nu sunt semnalate. Atinge una pentru a o asculta. Nu se salvează nimic."</string>
+    <string name="hunt_how">"Radioul baleiază intervalul în pași de trei sferturi din banda sa (20 MHz cu un HackRF, 2,4 MHz cu un RTL-SDR) și ascultă 40 ms pe fiecare, păstrând nivelul mediu și cel de vârf al fiecărei porțiuni de 25 kHz. Primele trei baleieri sunt referința: nu emite nimic între timp. Apoi, o purtătoare cu 10 dB peste ea și cu 12 dB peste zgomot, în două baleieri la rând, este nouă; o rafală (o telecomandă apăsată, o stație care emite) este semnalată imediat ce este prinsă și numărată la fiecare revenire. Atinge una pentru a o asculta. Nu se salvează nimic."</string>
     <string name="hunt_learning">"Învățarea benzii · %1$d/%2$d"</string>
     <string name="hunt_learning_body">"Primele trei baleieri înregistrează fiecare emițător deja prezent. Lasă camera suspectă liniștită între timp sau fă asta în altă parte."</string>
     <string name="hunt_learning_title">"Învăț ce emite"</string>
     <string name="hunt_none">"Niciun emițător nou"</string>
-    <string name="hunt_none_body">"O purtătoare care apare și rămâne două baleieri va fi afișată aici. Mergi încet: nivelul crește lângă ea."</string>
+    <string name="hunt_none_body">"Aici va apărea un emițător nou: o rafală (o telecomandă, o stație walkie-talkie) imediat ce este prinsă, o purtătoare care rămâne două baleieri. Mergi încet: nivelul crește lângă el."</string>
     <string name="hunt_on_air">"în eter"</string>
     <string name="hunt_out_of_reach">"Acest radio nu ajunge în acest domeniu."</string>
     <string name="hunt_quiet">"Nimic nou în eter"</string>
     <string name="hunt_relearn">"Acceptă ce emite acum"</string>
     <string name="hunt_rise">"%1$s dB"</string>
     <string name="hunt_since">"din %1$s"</string>
+    <string name="hunt_last_burst">"ultima la %1$s"</string>
     <string name="hunt_start">"Pornește căutarea"</string>
     <string name="hunt_sweep_time">"%1$s s pe baleiere"</string>
     <string name="hunt_sweeping">"Baleiere"</string>
@@ -3280,6 +3283,11 @@
         <item quantity="one">"%1$d baleiere"</item>
         <item quantity="few">"%1$d baleieri"</item>
         <item quantity="other">"%1$d de baleieri"</item>
+    </plurals>
+    <plurals name="p_hunt_bursts">
+        <item quantity="one">"%1$d rafală"</item>
+        <item quantity="few">"%1$d rafale"</item>
+        <item quantity="other">"%1$d de rafale"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="one">"%1$d călătorie rămasă"</item>

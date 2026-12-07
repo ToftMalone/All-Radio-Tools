@@ -113,6 +113,7 @@ Une bonne partie des décodeurs SDR sont portés d'[OnAir](https://on-air.dev), 
 | Outil | Contenu |
 | --- | --- |
 | Analyseur de spectre | Spectre et chute d'eau, de 1 MHz à 6 GHz |
+| Chasse aux émetteurs | Balaye jusqu'à 6 GHz (ou une partie : 30 MHz – 1 GHz, micros 380–470 MHz, mobile, 2,4 GHz, vidéo 5,8 GHz), apprend ce qui est sur l'air, puis signale tout nouvel émetteur : une porteuse qui reste (micro espion, traqueur, liaison de caméra) ou des rafales captées au passage (télécommande appuyée, talkie-walkie qui émet) ; touchez-en un pour l'écouter |
 | ACARS | Messagerie des avions de ligne sur les 3 canaux européens, 131 MHz |
 | ADS-B | Carte des avions sur 1090 MHz, avec les anciennes réponses Mode A/C (squawk, altitude), ce que l'équipage a affiché (altitude et cap sélectionnés, QNH, modes du pilote automatique) et les réponses des avions aux radars (Comm-B : vitesses, Mach, inclinaison, vent et température extérieure quand ils sont envoyés) |
 | AIS | Carte des navires sur 162 MHz |
@@ -136,7 +137,7 @@ Une bonne partie des décodeurs SDR sont portés d'[OnAir](https://on-air.dev), 
 | ANT+ | Les capteurs sportifs sur 2457 MHz : fréquence cardiaque et intervalle R-R, puissance, cadence et vitesse vélo, capteurs de foulée, température, fabricant et batterie, avec les profils publics ANT+ |
 | Écoute | Écouter des stations : les 2 MHz autour d'une fréquence en spectre, on touche ou on glisse pour accorder, et le canal est joué en **WFM** (radio FM, en stéréo avec le RDS de la station : nom, texte, type de programme, infos trafic, horloge, et ses autres fréquences à toucher pour s'y caler), **NFM** (talkies-walkies, marine), **AM** (aviation, ondes courtes) ou **USB / LSB**, avec volume, squelch et stations prédéfinies |
 | Meteor-M | Images LRPT des satellites météo sur 137,100 et 137,900 MHz, des anciens satellites comme des Meteor-M2-x qui émettent en QPSK décalé, décodées jusqu'à environ 2,5 dB par symbole, même avec une porteuse dans la bande |
-| PMR446 | Les 16 canaux de talkies-walkies à la fois : activité, tonalité CTCSS, écoute des canaux analogiques et de la voix DMR446 / dPMR446 (décodage AMBE+2), identifiants des appels |
+| PMR446 | Les 16 canaux de talkies-walkies à la fois : activité (dès 6 dB environ au-dessus du bruit, l'erreur de fréquence de la radio apprise et corrigée), tonalité CTCSS, écoute des canaux analogiques avec squelch, tonalité CTCSS filtrée et niveau égalisé, ou en suivant l'activité comme un scanner, et de la voix DMR446 / dPMR446 (décodage AMBE+2), identifiants des appels |
 | POCSAG | Messages de pagers (e*Message France et Allemagne, BOS, DAPNET ou n'importe quelle fréquence) : tous les canaux d'un réseau à la fois, 512, 1200 et 2400 bit/s, correction d'erreurs BCH |
 | TPMS | Capteurs de pression des pneus des voitures alentour sur 433,92 MHz (ou 315 MHz) : pression, température, pile, pour Renault, PSA, Toyota, Ford, Hyundai/Kia, BMW/Audi, Porsche, Honda (TRW), Schrader (Opel/GM, Subaru/Nissan/Renault Koleos, BMW) et d'autres |
 | VDL Mode 2 | Liaison de données numérique des avions de ligne sur 6 canaux vers 136,9 MHz : ACARS numérique, stations sol, ouvertures de liaison |

@@ -77,8 +77,8 @@ val HuntRanges = listOf(
 
 /**
  * Transmitter hunt: the radio sweeps a range again and again, learns what is on the air in the first sweeps, and then
- * points out any continuous carrier that appears (a bug, a tracker, a hidden camera's link). The fastest rate the
- * radio has, 75 % of it used per step.
+ * points out any transmitter that appears: a continuous carrier (a bug, a tracker, a hidden camera's link) or bursts (a
+ * remote, a walkie-talkie). The fastest rate the radio has, 75 % of it used per step, 40 ms on each.
  */
 class TxHuntController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) {
     val gain = SdrGain(listOf(0, 8, 16, 24, 32, 40), 24, listOf(10, 20, 30, 40), 24, amp = false, profile = com.allnetworktools.data.sdr.GainProfile.Wideband)
@@ -160,9 +160,13 @@ class TxHuntController(private val repo: SdrRepository, private val scope: Corou
         Thread({
             val fft = Fft(FFT)
             val power = FloatArray(FFT)
+            val peak = FloatArray(FFT)
             val usable = plan.stepHz
             val binHz = plan.rate.toDouble() / FFT
-            val take = ByteArray(2 * FFT * FRAMES)
+            // Each step listens for DWELL_MS, long enough to catch a burst (a remote, a walkie-talkie keyed up), and
+            // takes at most MAX_FRAMES FFTs spread over it.
+            val take = ByteArray(2 * (plan.rate.toLong() * DWELL_MS / 1000).toInt())
+            val stride = maxOf(2 * FFT, take.size / MAX_FRAMES / 2 * 2)
             while (dspRunning) dspStep {
                 val t0 = System.currentTimeMillis()
                 if (relearnWanted) { relearnWanted = false; hunter.relearn() }
@@ -180,7 +184,7 @@ class TxHuntController(private val repo: SdrRepository, private val scope: Corou
                         got += m
                         free.offer(b)
                     }
-                    if (CarrierHunter.spectrum(take, got, fft, power) > 0) hunter.step(c, binHz, power, usable)
+                    if (CarrierHunter.spectra(take, got, fft, power, peak, stride) > 0) hunter.step(c, binHz, power, usable, peak)
                     if (i % 8 == 0) { val p = (i + 1f) / plan.centers.size; scope.launch { progress = p } }
                 }
                 val list = hunter.endSweep()
@@ -220,7 +224,8 @@ class TxHuntController(private val repo: SdrRepository, private val scope: Corou
         const val POOL = 32
         const val BUF = 262_144
         const val FFT = 1024
-        const val FRAMES = 16
+        const val DWELL_MS = 40L
+        const val MAX_FRAMES = 128
     }
 }
 
@@ -290,12 +295,16 @@ fun TxHuntTool(vm: MainViewModel) {
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             Box(Modifier.size(36.dp).clip(CircleShape).background(if (e.gone) cs.surfaceContainerHighest else AntTheme.net.poor.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-                                Symbol(Sym.Antenna, size = 20.dp, tint = if (e.gone) cs.onSurfaceVariant else AntTheme.net.poor)
+                                Symbol(if (e.bursty) Sym.Bolt else Sym.Antenna, size = 20.dp, tint = if (e.gone) cs.onSurfaceVariant else AntTheme.net.poor)
                             }
                             Column(Modifier.weight(1f)) {
                                 Text(hzLabel(e.hz), style = rf(16, 22, 600, tnum = true))
                                 Text(
-                                    listOf(
+                                    if (e.bursty) listOf(
+                                        S(R.string.hunt_rise, "%+.0f".format(Locale.getDefault(), e.riseDb)),
+                                        P(R.plurals.p_hunt_bursts, e.bursts, e.bursts),
+                                        S(R.string.hunt_last_burst, timeFmt.format(Date(e.lastSeenMs))),
+                                    ).joinToString(" · ") else listOf(
                                         S(R.string.hunt_rise, "%+.0f".format(Locale.getDefault(), e.riseDb)),
                                         S(R.string.hunt_since, timeFmt.format(Date(e.firstSeenMs))),
                                         if (e.gone) S(R.string.hunt_gone) else S(R.string.hunt_on_air),

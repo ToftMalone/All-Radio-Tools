@@ -187,13 +187,31 @@ sealed class PmrEvent(val hz: Long) {
  * One carrier: mixed to 0 Hz from the 500 kS/s band, filtered to the channel at 50 kS/s, FM-demodulated; the DMR and
  * dPMR sync searches run on it, the CTCSS tone is measured over two seconds, and the audio can be handed out.
  */
-class PmrChannel(val hz: Long, private val offHz: Double, narrow: Boolean, private val onEvent: (PmrEvent) -> Unit) {
+class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val onEvent: (PmrEvent) -> Unit) {
     private val d1 = FloatDecimator(10, 20_000.0 / 500_000.0, 48)
     private val d2 = FloatDecimator(1, (if (narrow) 3_600.0 else 6_500.0) / 50_000.0, 63)
     private var pr = 1.0
     private var pim = 0.0
-    private val stepR = cos(-2 * PI * offHz / 500_000.0)
-    private val stepI = sin(-2 * PI * offHz / 500_000.0)
+    private var stepR = cos(-2 * PI * offHz / 500_000.0)
+    private var stepI = sin(-2 * PI * offHz / 500_000.0)
+    /** Where in the 500 kS/s band this channel is mixed from, Hz from its centre. */
+    var tunedHz = offHz
+        private set
+    private var hzSum = 0.0
+    private var hzN = 0
+
+    /** Mixes from [offHz] from now on: the radio's own frequency error, once learnt, is taken out. */
+    fun retune(offHz: Double) {
+        tunedHz = offHz
+        stepR = cos(-2 * PI * offHz / 500_000.0)
+        stepI = sin(-2 * PI * offHz / 500_000.0)
+    }
+
+    /**
+     * The mean of the discriminator since the last call, Hz: voice, tones and 4FSK symbols average out, so it is how far
+     * the carrier stands from where this channel is tuned. Null when there was too little to tell.
+     */
+    fun takeMeanHz(): Double? { val v = if (hzN > 400) hzSum / hzN else null; hzSum = 0.0; hzN = 0; return v }
     private val mr = FloatArray(16384)
     private val mi = FloatArray(16384)
     private val ar = FloatArray(2048)
@@ -284,6 +302,7 @@ class PmrChannel(val hz: Long, private val offHz: Double, narrow: Boolean, priva
                 val zi = yi * lr - yr * li
                 lr = yr; li = yi
                 val hz = (kotlin.math.atan2(zi, zr) * 50_000.0 / (2 * PI)).toFloat()
+                hzSum += hz; hzN++
                 pushFm(hz)
                 lowAcc += hz; lowCnt++
                 if (lowCnt == 50) { low[lowN % low.size] = lowAcc / 50; lowN++; lowAcc = 0f; lowCnt = 0 }
@@ -494,7 +513,10 @@ class PmrChannel(val hz: Long, private val offHz: Double, narrow: Boolean, priva
 
 /**
  * The band at 500 kS/s centred on 446.1 MHz: its power per 6.25 kHz slot from an FFT every 32 ms, and channels that
- * carry something are demodulated (at most [maxChains] at once, the strongest first).
+ * carry something are demodulated (at most [maxChains] at once, the strongest first). A slot is busy [ACTIVE_DB] over the
+ * floor, and stays so down to [HOLD_DB]. The radio's own frequency error (several kilohertz at 446 MHz) is learnt from
+ * the strong carriers, whose mean frequency is where they really are: the slots and the channels follow it, so a
+ * walkie-talkie lands on its own channel and is demodulated centred.
  */
 class Pmr446Receiver(private val onEvent: (PmrEvent) -> Unit) {
     private val d1 = Decimator(4, 0.075, taps = 48)
@@ -513,6 +535,10 @@ class Pmr446Receiver(private val onEvent: (PmrEvent) -> Unit) {
     private val quietSince = HashMap<Long, Long>()
     private var t = 0L
     var maxChains = 6
+    private val slotOn = BooleanArray(32)
+    /** The radio's frequency error, Hz, learnt from the carriers heard (what to add to a nominal frequency). */
+    var offsetHz = 0.0
+        private set
 
     fun feed(buf: ByteArray, len: Int) {
         val k = d1.process(buf, len, re, im, 0)
@@ -557,7 +583,7 @@ class Pmr446Receiver(private val onEvent: (PmrEvent) -> Unit) {
         val binHz = 500_000.0 / FFT
         val p = DoubleArray(32)
         for (s in 0 until 32) {
-            val off = slotHz(s) - Pmr446.CENTRE_HZ
+            val off = slotHz(s) - Pmr446.CENTRE_HZ + offsetHz
             val c = (off / binHz).roundToInt()
             val half = (2_800.0 / binHz).roundToInt()
             var acc = 0.0
@@ -568,12 +594,49 @@ class Pmr446Receiver(private val onEvent: (PmrEvent) -> Unit) {
         for (s in 0 until 32) slotDb[s] = if (frames == 1) p[s] else slotDb[s] * 0.6 + p[s] * 0.4
         val sorted = slotDb.sorted()
         floorDb = sorted[8]
+        for (s in 0 until 32) {
+            // The skirt of a strong neighbour is not a carrier of its own.
+            var near = -150.0
+            for (j in maxOf(0, s - 2)..minOf(31, s + 2)) if (j != s && slotDb[j] > near) near = slotDb[j]
+            slotOn[s] = slotDb[s] > near - SKIRT_DB && slotDb[s] > floorDb + (if (slotOn[s]) HOLD_DB else ACTIVE_DB)
+        }
+        learnOffset()
         manageChains()
     }
 
-    /** Slots more than 10 dB over the floor, as carriers: an analogue or DMR channel covers two slots, a dPMR one. */
+    /**
+     * The radio's error from the strong carriers being demodulated: each one's mean frequency is how far it stands from
+     * where its channel is tuned now. Followed slowly, and kept within half a dPMR channel.
+     */
+    private fun learnOffset() {
+        for ((hz, c) in chains) {
+            val mean = c.takeMeanHz() ?: continue
+            val s = ((hz - 446_003_125L) / 6_250L).toInt().coerceIn(0, 31)
+            // A dPMR channel is one slot; an analogue or DMR one, two. Only a carrier standing well clear of its
+            // neighbours is centred on this channel: a strong signal's skirt in the next one would pull the error off.
+            val dpmr = (hz - 446_103_125L) % 6_250L == 0L
+            val own = if (dpmr) slotDb[s] else maxOf(slotDb[s], slotDb[minOf(s + 1, 31)])
+            val beside = if (dpmr) maxOf(slotDb[maxOf(s - 1, 0)], slotDb[minOf(s + 1, 31)]) else maxOf(slotDb[maxOf(s - 1, 0)], slotDb[minOf(s + 2, 31)])
+            val strong = own > floorDb + STRONG_DB && own > beside + CLEAR_DB
+            // Where the carrier really is, from its nominal frequency: where its channel is tuned, plus its mean.
+            val at = c.tunedHz - (hz - Pmr446.CENTRE_HZ) + mean
+            if (!strong || kotlin.math.abs(at) > MAX_OFFSET_HZ) continue
+            offsetHz = (offsetHz + 0.15 * (at - offsetHz)).coerceIn(-MAX_OFFSET_HZ, MAX_OFFSET_HZ)
+        }
+        // A channel already demodulated is only moved when the error learnt is well off from where it was tuned: within a
+        // few hundred hertz its filter loses nothing, and a jump mid-call would cost the digital decoders a few symbols.
+        for ((hz, c) in chains) {
+            val want = (hz - Pmr446.CENTRE_HZ).toDouble() + offsetHz
+            if (kotlin.math.abs(want - c.tunedHz) > RETUNE_HZ) c.retune(want)
+        }
+    }
+
+    /**
+     * Busy slots, as carriers: an analogue or DMR channel covers two slots, a dPMR one. A slot is busy [ACTIVE_DB] over
+     * the floor, and stays busy until it falls under [HOLD_DB].
+     */
     fun activeCarriers(): List<Pair<Long, Boolean>> {
-        val on = BooleanArray(32) { slotDb[it] > floorDb + 10 }
+        val on = slotOn
         val out = ArrayList<Pair<Long, Boolean>>()
         var s = 0
         while (s < 32) {
@@ -590,7 +653,7 @@ class Pmr446Receiver(private val onEvent: (PmrEvent) -> Unit) {
         val want = activeCarriers()
         for ((hz, narrow) in want) {
             quietSince.remove(hz)
-            if (hz !in chains && chains.size < maxChains) chains[hz] = PmrChannel(hz, (hz - Pmr446.CENTRE_HZ).toDouble(), narrow, onEvent).also { fresh += it }
+            if (hz !in chains && chains.size < maxChains) chains[hz] = PmrChannel(hz, (hz - Pmr446.CENTRE_HZ).toDouble() + offsetHz, narrow, onEvent).also { fresh += it }
         }
         val wanted = want.map { it.first }.toSet()
         for (hz in chains.keys.toList()) {
@@ -602,11 +665,94 @@ class Pmr446Receiver(private val onEvent: (PmrEvent) -> Unit) {
     }
 
     /** Keeps a chain on [hz] (for listening) even when quiet. */
-    fun ensure(hz: Long, narrow: Boolean): PmrChannel = chains.getOrPut(hz) { PmrChannel(hz, (hz - Pmr446.CENTRE_HZ).toDouble(), narrow, onEvent) }
+    fun ensure(hz: Long, narrow: Boolean): PmrChannel = chains.getOrPut(hz) { PmrChannel(hz, (hz - Pmr446.CENTRE_HZ).toDouble() + offsetHz, narrow, onEvent) }
+
+    /** How far each analogue channel (1 to 16) stands over the floor now, dB. */
+    fun channelOverDb(ch: Int): Double = maxOf(slotDb[2 * ch - 2], slotDb[2 * ch - 1]) - floorDb
+
+    /** Whether analogue channel [ch] (1 to 16) is busy, with the same hold as the slots. */
+    fun channelBusy(ch: Int): Boolean = slotOn[2 * ch - 2] || slotOn[2 * ch - 1]
 
     companion object {
+        /** A slot this far over the floor is busy (some 6 dB over the noise in 5.6 kHz), and stays so down to [HOLD_DB]. */
+        const val ACTIVE_DB = 6.0
+        const val HOLD_DB = 3.0
+        /** Carriers this strong teach the radio's frequency error. */
+        private const val STRONG_DB = 15.0
+        private const val MAX_OFFSET_HZ = 6_000.0
+        private const val RETUNE_HZ = 800.0
+        /** A slot this far under a neighbour within two slots is that neighbour's skirt. */
+        private const val SKIRT_DB = 25.0
+        /** How far a carrier must stand over the slots beside its channel to teach the radio's error. */
+        private const val CLEAR_DB = 8.0
         const val SAMPLE_RATE = 2_000_000
         private const val FFT = 16384
         private const val H = 1 shl 17
+    }
+}
+
+/**
+ * Analogue walkie-talkie voice from the FM discriminator (Hz of deviation) at [rate], as a receiver's audio stage makes
+ * it: a squelch that opens on the quieting of the noise above the voice (no carrier, that band is full of noise), the
+ * CTCSS tone (67 to 250 Hz) taken out by a 6th-order high-pass at 330 Hz, the transmitter's pre-emphasis undone
+ * (750 µs), the voice band kept below 3 kHz (4th order), and the level evened out between radios.
+ */
+class NfmVoice(private val rate: Double) {
+    private val hp = Biquad.butterworth(rate, 330.0, 6, true)
+    private val lp = Biquad.butterworth(rate, 3_000.0, 4, false)
+    private val noiseHp = Biquad.butterworth(rate, 4_500.0, 4, true)
+    private val deA = kotlin.math.exp(-1 / (rate * 750e-6)).toFloat()
+    private val noiseA = (1 - kotlin.math.exp(-1 / (rate * 0.008))).toFloat()
+    private val attack = (1 - kotlin.math.exp(-1 / (rate * 0.005))).toFloat()
+    private val release = (1 - kotlin.math.exp(-1 / (rate * 0.4))).toFloat()
+    private val fadeA = (1 - kotlin.math.exp(-1 / (rate * 0.004))).toFloat()
+    private val hangN = (rate * HANG_S).toInt()
+    private var de = 0f
+    // Starts as noise: the squelch opens only once a carrier quiets it.
+    private var noise = 4_000f * 4_000f
+    private var env = 0f
+    private var fade = 0f
+    private var hang = 0
+
+    /** Whether the squelch is open (a carrier is there). */
+    var open = false
+        private set
+
+    /** The noise above the voice band now, rms Hz: low under a carrier, high without one. */
+    val noiseHz: Float get() = sqrt(noise)
+
+    fun process(x: FloatArray, n: Int, out: FloatArray) {
+        for (i in 0 until n) {
+            val hz = x[i]
+            var h = hz
+            for (f in noiseHp) h = f.filter(h)
+            noise += (h * h - noise) * noiseA
+            val rms = sqrt(noise)
+            if (open) {
+                if (rms > CLOSE_HZ) { if (--hang <= 0) open = false } else hang = hangN
+            } else if (rms < OPEN_HZ) { open = true; hang = hangN }
+            var v = hz
+            for (f in hp) v = f.filter(v)
+            de = deA * de + (1 - deA) * v
+            v = de
+            for (f in lp) v = f.filter(v)
+            // Levelled to about a third of full scale while the squelch is open; the gain never climbs on silence.
+            if (open) { val a = kotlin.math.abs(v); env += (a - env) * (if (a > env) attack else release) }
+            fade += ((if (open) 1f else 0f) - fade) * fadeA
+            out[i] = (v * TARGET / maxOf(env, MIN_ENV_HZ) * fade).coerceIn(-1f, 1f)
+        }
+    }
+
+    companion object {
+        /**
+         * The squelch opens under this noise (rms Hz above 4.5 kHz), and closes over [CLOSE_HZ] after [HANG_S]. Noise
+         * alone gives some 3800 Hz; a carrier 3 dB over the noise of its 12.5 kHz about 2000, 10 dB about 700.
+         */
+        const val OPEN_HZ = 2_000f
+        const val CLOSE_HZ = 2_600f
+        private const val HANG_S = 0.15
+        private const val TARGET = 0.3f
+        /** Quieter than this (Hz of de-emphasised deviation) is not raised further. */
+        private const val MIN_ENV_HZ = 60f
     }
 }

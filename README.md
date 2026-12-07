@@ -113,6 +113,7 @@ Many of the SDR decoders are ported from [OnAir](https://on-air.dev) by Kristijo
 | Tool | What it does |
 | --- | --- |
 | Spectrum analyser | Spectrum and waterfall, 1 MHz to 6 GHz |
+| Transmitter hunt | Sweeps up to 6 GHz (or a part: 30 MHz – 1 GHz, bugs 380–470 MHz, mobile, 2.4 GHz, 5.8 GHz video), learns what is on the air, then flags any new transmitter: a carrier that stays on (a bug, a tracker, a camera link) or bursts caught as they come (a remote pressed, a walkie-talkie keyed up); tap one to listen to it |
 | ACARS | Airliner messaging on the 3 European channels, 131 MHz |
 | ADS-B | Map of aircraft on 1090 MHz, with the old Mode A/C replies (squawk, altitude), what the crew set (selected altitude and heading, QNH, autopilot modes) and the aircraft's answers to the radars (Comm-B: speeds, Mach, roll, wind and outside air when sent) |
 | AIS | Map of ships on 162 MHz |
@@ -135,7 +136,7 @@ Many of the SDR decoders are ported from [OnAir](https://on-air.dev) by Kristijo
 | ANT+ | Sports sensors on 2457 MHz: heart rate and R-R interval, bike power, cadence and speed, footpods, temperature, manufacturer and battery, with the public ANT+ profiles |
 | Listen | Listen to stations: the 2 MHz around a frequency shown as a spectrum, tap or drag to tune, and the channel played as **WFM** (broadcast FM, in stereo with the station's RDS: name, radio text, programme type, traffic flags, clock, and its other frequencies to tune with a tap), **NFM** (walkie-talkies, marine), **AM** (aviation, shortwave) or **USB / LSB**, with volume, squelch and presets |
 | Meteor-M | Weather satellite LRPT images on 137.100 and 137.900 MHz, from the older satellites and from the Meteor-M2-x that transmit with offset QPSK, decoded down to about 2.5 dB per symbol and even with a carrier inside the band |
-| PMR446 | The 16 walkie-talkie channels at once: activity, CTCSS tone, listening to analogue channels and to DMR446 / dPMR446 voice (AMBE+2 decoded), their call ids |
+| PMR446 | The 16 walkie-talkie channels at once: activity (down to some 6 dB over the noise, the radio's own frequency error learnt and corrected), CTCSS tone, listening to analogue channels through a squelch with the CTCSS tone filtered out and the level evened out, or following the activity like a scanner, and to DMR446 / dPMR446 voice (AMBE+2 decoded), their call ids |
 | POCSAG | Pager messages (e*Message France and Germany, BOS, DAPNET or any frequency): every channel of a network at once, 512, 1200 and 2400 bit/s, BCH error correction |
 | Radiosondes | Vaisala RS41 (damaged frames repaired by their Reed-Solomon code), Meteomodem M10 / M10+ / M20, Graw DFM-06 / 09 / 17 and Horus amateur balloons around 403 and 434 MHz, with landing prediction |
 | TPMS | Tyre pressure sensors of nearby cars on 433.92 MHz (or 315 MHz): pressure, temperature, battery, for Renault, PSA, Toyota, Ford, Hyundai/Kia, BMW/Audi, Porsche, Honda (TRW), Schrader (Opel/GM, Subaru/Nissan/Renault Koleos, BMW) and more |

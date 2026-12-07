@@ -2364,7 +2364,8 @@
     <string name="pmr_listening">"مراقبة القنوات الـ16"</string>
     <string name="pmr_listening_to">"الاستماع إلى القناة %1$d"</string>
     <string name="pmr_tap_to_listen">"المس قناة للاستماع إليها: FM أو صوت DMR / dPMR بعد فك ترميزه"</string>
-    <string name="pmr_how_it_works">"PMR446 هو نطاق أجهزة اللاسلكي دون ترخيص: 16 قناة FM تناظرية بدءًا من 446.00625 ميغاهرتز، وأجهزة رقمية في النصف الأعلى (DMR446 على المراكز نفسها، وdPMR446 على قنوات 6.25 كيلوهرتز). عرض النطاق 200 كيلوهرتز فقط، لذا تُراقب كل القنوات معًا وتُفك القناة النشطة: تُقاس نغمة CTCSS الخاصة بها، وبالنسبة للأجهزة الرقمية تُعرض إشارات النداء التي تقرؤها شيفرة OnAir (رمز اللون، نداء جماعي أو خاص، معرّفا الجهازين). لا يُفك الصوت الرقمي. يمكن الاستماع إلى الصوت التناظري؛ ما تسمعه لك وحدك: يُحظر في معظم البلدان إفشاؤه أو استخدامه. استقبال فقط."</string>
+    <string name="pmr_follow">"تتبّع النشاط"</string>
+    <string name="pmr_how_it_works">"PMR446 هو نطاق أجهزة اللاسلكي المحمولة التي لا تحتاج إلى ترخيص: 16 قناة FM تماثلية بدءًا من 446.00625 ميغاهرتز، وأجهزة رقمية في النصف العلوي (DMR446 على المراكز نفسها، وdPMR446 على قنوات بعرض 6.25 كيلوهرتز). عرض النطاق 200 كيلوهرتز فقط، لذا تُراقَب كل القنوات معًا وتُزال تشكيل القناة النشطة: تُقاس نغمة CTCSS الخاصة بها، وللأجهزة الرقمية تُعرض إشارات النداء التي تقرؤها شيفرة OnAir (رمز اللون، نداء جماعي أو خاص، ومعرّفا الجهازين). يُتعلَّم خطأ تردد جهاز الاستقبال نفسه من الحوامل القوية، فيقع كل جهاز لاسلكي على قناته. يمر الصوت التماثلي عبر كاتم ضجيج مع ترشيح نغمة CTCSS وموازنة المستوى؛ ويُفك ترميز الصوت الرقمي ما لم يكن مشفرًا. يحوّل تتبّع النشاط الصوت إلى القناة التي تنشط. ما تسمعه لك وحدك: في فرنسا، كما في معظم البلدان، يُمنع نقله أو استخدامه. استقبال فقط: الإرسال على PMR446 يتطلب جهازًا لاسلكيًا معتمدًا."</string>
     <string name="pmr_end_of_call">"نهاية النداء"</string>
     <string name="pmr_group_call">"نداء جماعي %1$s"</string>
     <string name="pmr_private_call">"نداء خاص إلى %1$s"</string>
@@ -2766,6 +2767,7 @@
     <string name="sdr_cat_space">"الأقمار والطقس"</string>
     <string name="sdr_cat_home">"المنزل والمستشعرات"</string>
     <string name="sdr_cat_voice">"الصوت والنداء"</string>
+    <string name="sdr_cat_mobile">"الهاتف المحمول"</string>
     <string name="spectrum_and_waterfall">"الطيف والشلال"</string>
     <string name="spectrum_and_waterfall_range">"الطيف والشلال، من %1$s إلى %2$s"</string>
     <string name="spectrum_marker">"العلامة %1$s ميغاهرتز"</string>
@@ -3400,18 +3402,19 @@
     <string name="hunt_entry">"يمسح حتى 6 غيغاهرتز ويُبرز الحوامل الجديدة (أجهزة التنصت والتتبع)"</string>
     <string name="hunt_found">"جديد منذ تعلّم النطاق"</string>
     <string name="hunt_gone">"متوقف"</string>
-    <string name="hunt_how">"يمسح الراديو النطاق بخطوات تساوي ثلاثة أرباع عرض نطاقه (20 ميغاهرتز مع HackRF و2.4 ميغاهرتز مع RTL-SDR) ويحتفظ بأقوى مستوى في كل 25 كيلوهرتز. أول ثلاث مسحات هي المرجع؛ بعدها يُعد جديدًا كل حامل يزيد 10 ديسيبل عن المرجع و12 ديسيبل عن الضجيج في مسحتين متتاليتين. لا تُبرز الدفعات القصيرة (جهاز تحكم، حزمة هاتف). اضغط على أحدها للاستماع إليه. لا يُحفظ أي شيء."</string>
+    <string name="hunt_how">"يمسح الراديو النطاق بخطوات تساوي ثلاثة أرباع عرض نطاقه (20 ميغاهرتز مع HackRF و2.4 ميغاهرتز مع RTL-SDR) ويستمع 40 مللي ثانية في كل خطوة، محتفظًا بالمستوى المتوسط ومستوى الذروة لكل 25 كيلوهرتز. المسحات الثلاث الأولى هي المرجع: لا ترسل شيئًا خلالها. بعد ذلك يُعدّ جديدًا كل حامل يزيد 10 ديسيبل على المرجع و12 ديسيبل على الضجيج في مسحتين متتاليتين؛ أما دفعة الإرسال (ضغطة جهاز تحكم، جهاز لاسلكي يرسل) فيُنبَّه إليها بمجرد التقاطها وتُعدّ في كل مرة تعود. المس واحدًا للاستماع إليه. لا يُحفظ شيء."</string>
     <string name="hunt_learning">"تعلّم النطاق · %1$d/%2$d"</string>
     <string name="hunt_learning_body">"تسجل أول ثلاث مسحات كل جهاز إرسال موجود أصلًا. اترك الغرفة المشبوهة هادئة خلال ذلك، أو افعل هذا في مكان آخر."</string>
     <string name="hunt_learning_title">"تعلّم ما يُبث الآن"</string>
     <string name="hunt_none">"لا جهاز إرسال جديد"</string>
-    <string name="hunt_none_body">"سيظهر هنا الحامل الذي يظهر ويستمر لمسحتين. تحرّك ببطء: يرتفع المستوى بالقرب منه."</string>
+    <string name="hunt_none_body">"سيظهر هنا أي مرسل جديد: دفعة إرسال (جهاز تحكم، جهاز لاسلكي) بمجرد التقاطها، أو حامل يستمر لمسحتين. تحرّك ببطء: يرتفع المستوى بالقرب منه."</string>
     <string name="hunt_on_air">"على الهواء"</string>
     <string name="hunt_out_of_reach">"هذا الراديو لا يصل إلى هذا النطاق."</string>
     <string name="hunt_quiet">"لا جديد على الهواء"</string>
     <string name="hunt_relearn">"اعتماد ما يُبث الآن"</string>
     <string name="hunt_rise">"%1$s ديسيبل"</string>
     <string name="hunt_since">"منذ %1$s"</string>
+    <string name="hunt_last_burst">"آخرها %1$s"</string>
     <string name="hunt_start">"ابدأ البحث"</string>
     <string name="hunt_sweep_time">"%1$s ث لكل مسحة"</string>
     <string name="hunt_sweeping">"جارٍ المسح"</string>
@@ -3508,6 +3511,14 @@
         <item quantity="few">"%1$d مسحات"</item>
         <item quantity="many">"%1$d مسحة"</item>
         <item quantity="other">"%1$d مسحة"</item>
+    </plurals>
+    <plurals name="p_hunt_bursts">
+        <item quantity="zero">"%1$d دفعة"</item>
+        <item quantity="one">"%1$d دفعة"</item>
+        <item quantity="two">"%1$d دفعتان"</item>
+        <item quantity="few">"%1$d دفعات"</item>
+        <item quantity="many">"%1$d دفعة"</item>
+        <item quantity="other">"%1$d دفعة"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="zero">"تبقّى %1$d رحلة"</item>

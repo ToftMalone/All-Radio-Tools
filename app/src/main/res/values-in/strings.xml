@@ -2109,7 +2109,8 @@
     <string name="pmr_listening">"Memantau 16 kanal"</string>
     <string name="pmr_listening_to">"Mendengarkan kanal %1$d"</string>
     <string name="pmr_tap_to_listen">"Ketuk saluran untuk mendengarkan: FM atau suara DMR / dPMR yang didekode"</string>
-    <string name="pmr_how_it_works">"PMR446 adalah pita walkie-talkie tanpa izin: 16 kanal FM analog mulai 446,00625 MHz, dan radio digital di separuh atas (DMR446 di pusat yang sama, dPMR446 di kanal 6,25 kHz). Pita ini hanya selebar 200 kHz, jadi semua kanal dipantau sekaligus dan kanal aktif didemodulasi: nada CTCSS-nya diukur, dan untuk radio digital ditampilkan pensinyalan panggilan yang dibaca kode OnAir (kode warna, panggilan grup atau pribadi, ID kedua radio). Suara digital tidak didekode. Suara analog dapat didengarkan; yang Anda dengar hanya untuk Anda: di sebagian besar negara dilarang menyebarkan atau memanfaatkannya. Hanya menerima."</string>
+    <string name="pmr_follow">"Ikuti aktivitas"</string>
+    <string name="pmr_how_it_works">"PMR446 adalah pita walkie-talkie tanpa lisensi: 16 kanal FM analog mulai 446,00625 MHz, dan radio digital di separuh atas (DMR446 di pusat yang sama, dPMR446 di kanal 6,25 kHz). Lebar pitanya hanya 200 kHz, jadi semua kanal dipantau sekaligus dan kanal yang aktif didemodulasi: nada CTCSS-nya diukur, dan untuk radio digital ditampilkan pensinyalan panggilan yang dibaca kode OnAir (kode warna, panggilan grup atau pribadi, ID kedua radio). Galat frekuensi penerima sendiri dipelajari dari pembawa yang kuat, sehingga setiap walkie-talkie muncul di kanalnya sendiri. Suara analog melewati squelch, dengan nada CTCSS disaring dan levelnya diratakan; suara digital didekode bila tidak dienkripsi. Ikuti aktivitas memindahkan suara ke kanal yang mulai aktif. Apa yang Anda dengar hanya untuk Anda: di Prancis, seperti di kebanyakan negara, mengulang atau menggunakannya dilarang. Hanya menerima: memancar di PMR446 memerlukan walkie-talkie yang disetujui."</string>
     <string name="pmr_end_of_call">"akhir panggilan"</string>
     <string name="pmr_group_call">"panggilan grup %1$s"</string>
     <string name="pmr_private_call">"panggilan pribadi ke %1$s"</string>
@@ -2456,6 +2457,7 @@
     <string name="sdr_cat_space">"Satelit &amp; cuaca"</string>
     <string name="sdr_cat_home">"Rumah &amp; sensor"</string>
     <string name="sdr_cat_voice">"Suara &amp; pager"</string>
+    <string name="sdr_cat_mobile">"Telepon seluler"</string>
     <string name="spectrum_and_waterfall">"Spektrum dan air terjun"</string>
     <string name="spectrum_and_waterfall_range">"Spektrum dan air terjun, %1$s sampai %2$s"</string>
     <string name="spectrum_marker">"Penanda %1$s MHz"</string>
@@ -3051,18 +3053,19 @@
     <string name="hunt_entry">"Menyapu hingga 6 GHz dan menandai pembawa baru (penyadap, pelacak)"</string>
     <string name="hunt_found">"Baru sejak pita dipelajari"</string>
     <string name="hunt_gone">"mati"</string>
-    <string name="hunt_how">"Radio menyapu rentang dengan langkah tiga perempat lebar pitanya (20 MHz dengan HackRF, 2,4 MHz dengan RTL-SDR) dan menyimpan level terkuat setiap 25 kHz. Tiga sapuan pertama menjadi acuan; setelah itu, pembawa yang 10 dB di atasnya dan 12 dB di atas derau, dalam dua sapuan berturut-turut, dianggap baru. Semburan singkat (remote, paket ponsel) tidak ditandai. Ketuk salah satunya untuk mendengarkannya. Tidak ada yang disimpan."</string>
+    <string name="hunt_how">"Radio menyapu rentang dengan langkah tiga perempat lebar pitanya (20 MHz dengan HackRF, 2,4 MHz dengan RTL-SDR) dan mendengarkan 40 ms di setiap langkah, menyimpan level rata-rata dan level puncak setiap 25 kHz. Tiga sapuan pertama menjadi acuan: jangan memancarkan apa pun selama itu. Setelahnya, pembawa 10 dB di atas acuan dan 12 dB di atas derau dalam dua sapuan berturut-turut adalah baru; semburan (remote ditekan, walkie-talkie memancar) ditandai begitu tertangkap dan dihitung setiap kali kembali. Ketuk untuk mendengarkan. Tidak ada yang disimpan."</string>
     <string name="hunt_learning">"Mempelajari pita · %1$d/%2$d"</string>
     <string name="hunt_learning_body">"Tiga sapuan pertama mencatat setiap pemancar yang sudah ada. Biarkan ruangan yang dicurigai tenang selama itu, atau lakukan di tempat lain."</string>
     <string name="hunt_learning_title">"Mempelajari apa yang mengudara"</string>
     <string name="hunt_none">"Tidak ada pemancar baru"</string>
-    <string name="hunt_none_body">"Pembawa yang muncul dan bertahan selama dua sapuan akan tampil di sini. Berjalanlah perlahan: levelnya naik di dekatnya."</string>
+    <string name="hunt_none_body">"Pemancar baru akan tampil di sini: semburan (remote, walkie-talkie) begitu tertangkap, pembawa yang bertahan dua sapuan. Berjalanlah perlahan: levelnya naik di dekatnya."</string>
     <string name="hunt_on_air">"mengudara"</string>
     <string name="hunt_out_of_reach">"Radio ini tidak menjangkau rentang itu."</string>
     <string name="hunt_quiet">"Tidak ada yang baru di udara"</string>
     <string name="hunt_relearn">"Terima yang mengudara sekarang"</string>
     <string name="hunt_rise">"%1$s dB"</string>
     <string name="hunt_since">"sejak %1$s"</string>
+    <string name="hunt_last_burst">"terakhir %1$s"</string>
     <string name="hunt_start">"Mulai perburuan"</string>
     <string name="hunt_sweep_time">"%1$s dtk per sapuan"</string>
     <string name="hunt_sweeping">"Menyapu"</string>
@@ -3129,6 +3132,9 @@
     </plurals>
     <plurals name="p_hunt_sweeps">
         <item quantity="other">"%1$d sapuan"</item>
+    </plurals>
+    <plurals name="p_hunt_bursts">
+        <item quantity="other">"%1$d semburan"</item>
     </plurals>
     <plurals name="p_transport_trips">
         <item quantity="other">"sisa %1$d perjalanan"</item>
