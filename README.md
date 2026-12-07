@@ -106,6 +106,8 @@ Nothing is kept once the app is closed.
 
 ### 📻 SDR (HackRF and others)
 
+Many of the SDR decoders are ported from [OnAir](https://on-air.dev) by Kristijonas Adomaitis and the [OnAir contributors](https://github.com/adswill/OnAir-SDR/blob/main/CONTRIBUTORS.md) (GPL-3.0-or-later): ISM sensors, FLARM, Wireless M-Bus, DSC, VDL Mode 2, DECT, DMR / dPMR, Sigfox, Horus, Mode A/C, CubeSat, 406 MHz beacons, Z-Wave, SSTV, Zigbee, ANT+, FM stereo and RDS, the GSM / 4G emission detector and the ADS-B Comm-B registers.
+
 > **Radios other than the HackRF (new, untested on real hardware):** the SDR tools also accept an **RTL-SDR** dongle (R820T / R820T2 / R828D tuner, 24 to 1766 MHz, up to about 3 MS/s), an **Airspy** (R2 or Mini, 24 to 1750 MHz, used at 2.5 or 3 MS/s and resampled) and an **ADALM-Pluto / PlutoSDR** (70 MHz to 6 GHz, over its USB cable, resampled from 2.1 MS/s or more). A tool whose frequency or sample rate is out of reach of the radio plugged in says so instead of starting: the 2.4 GHz and 5.8 GHz tools (Zigbee, ANT+, drones, FPV) and the 4 MS/s ones need a HackRF (or a Pluto for 4 MS/s). The drivers were written from the open source libraries and tested against a simulated USB bus only. SDRplay radios are not supported: their driver is closed source.
 
 | Tool | What it does |
@@ -151,7 +153,7 @@ The HackRF can also transmit, only when you ask it to and only where it is allow
 
 Every transmission is checked against these bands before it starts (and again in the radio driver), never goes out through a converter, and each transmitter was checked in tests by the app's own receivers. Transmit gain and the 14 dB amplifier are set in the transmit settings.
 
-Every gain has an **automatic mode**, chosen by default, modelled on [OnAir](https://github.com/adswill/OnAir)'s auto-gain guide: it moves over the radio's whole range (LNA first for the best noise figure, then the VGA in 2 dB steps) to keep the receiver's noise well above the 8-bit converter's own, cuts at once on clipping and climbs back slowly, with a profile per tool (narrow signals, wide channels, ADS-B pulses, broadcast FM that spares the LNA). It was tuned against a simulated HackRF front end in the tests; the values in use are shown under the gain chips.
+Every gain has an **automatic mode**, chosen by default, modelled on [OnAir](https://on-air.dev)'s auto-gain guide: it moves over the radio's whole range (LNA first for the best noise figure, then the VGA in 2 dB steps) to keep the receiver's noise well above the 8-bit converter's own, cuts at once on clipping and climbs back slowly, with a profile per tool (narrow signals, wide channels, ADS-B pulses, broadcast FM that spares the LNA). It was tuned against a simulated HackRF front end in the tests; the values in use are shown under the gain chips.
 
 **Range**: each receiver was measured on signals at the edge of reception, as they reach the radio (noise for a given energy per bit, the radio's own frequency error, the sender's clock and filter). The channel is centred on the signal and narrowed to it, tone detectors replace the FM discriminator where the signal allows (FLARM, Wireless M-Bus, radiosondes, POCSAG pagers), ADS-B pulses that straddle two samples are read by a Viterbi decoder, and frames that fail their check are mended from their least certain bits. Depending on the receiver, a signal 2 to 6 dB weaker is decoded (up to twice the distance in the open), and range tests hold each receiver to it.
 
@@ -241,7 +243,7 @@ The workflow needs the `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `
 
 ## 📜 License
 
-All Radio Tools is free software released under the [GNU General Public License v3.0](LICENSE): you may use, study, share and modify it, provided that derived versions stay under the same license and publish their source code.
+All Radio Tools is free software released under the [GNU General Public License v3.0](LICENSE): you may use, study, share and modify it, provided that derived versions stay under the same license and publish their source code. The decoders ported from OnAir also carry its [additional terms](ADDITIONAL-TERMS.md) under section 7 of the GPL: keep their copyright notices, and the attribution "Based on OnAir by Kristijonas Adomaitis - https://on-air.dev" with a link to its contributors in the program's legal notices (the app's About screen).
 
 ---
 
@@ -252,7 +254,7 @@ All Radio Tools is free software released under the [GNU General Public License 
 - [AirGuard](https://github.com/seemoo-lab/AirGuard) (SEEMOO, TU Darmstadt) for tracker detection and the rules that tell a tag near its owner from one following you.
 - [rs1729/RS](https://github.com/rs1729/RS) for the radiosonde formats.
 - [rtl_433](https://github.com/merbanan/rtl_433) for the tyre pressure and ISM sensor formats.
-- [OnAir](https://github.com/adswill/OnAir) (GPL-3.0-or-later, Copyright (C) 2026 Kristijonas Adomaitis and OnAir contributors), whose decoders were ported for ISM sensors, FLARM, Wireless M-Bus, DSC, VDL Mode 2, DECT, DMR / dPMR, Sigfox, Horus, Mode A/C, CubeSat telemetry, 406 MHz beacons, Z-Wave, SSTV, Zigbee / 802.15.4, ANT+, FM stereo and RDS, the GSM / 4G uplink activity meter and the ADS-B Comm-B registers, and whose Meteor-M acquisition fixes were adapted (its recording of a real PLB checked the 406 MHz decoder).
+- [OnAir](https://on-air.dev) (GPL-3.0-or-later, Copyright (C) 2026 Kristijonas Adomaitis and OnAir contributors), whose decoders were ported for ISM sensors, FLARM, Wireless M-Bus, DSC, VDL Mode 2, DECT, DMR / dPMR, Sigfox, Horus, Mode A/C, CubeSat telemetry, 406 MHz beacons, Z-Wave, SSTV, Zigbee / 802.15.4, ANT+, FM stereo and RDS, the GSM / 4G uplink activity meter and the ADS-B Comm-B registers, and whose Meteor-M acquisition fixes were adapted (its recording of a real PLB checked the 406 MHz decoder).
 - [SoftRF](https://github.com/lyusupov/SoftRF) (GPL-3.0), whose FLARM code (frame CRC, the 2024 protocol's keys and layout) was ported.
 - [gr-lora_sdr](https://github.com/tapparelj/gr-lora_sdr) (EPFL) for the LoRa receiver.
 - [Meshtastic](https://github.com/meshtastic/firmware) (firmware and protobufs, GPL-3.0) and [MeshCore](https://github.com/meshcore-dev/MeshCore) (MIT) for their packet formats; the real MeshCore packets of [meshcore-decoder](https://github.com/michaelhart/meshcore-decoder) and the reference vector of [meshtastic-sniffer](https://github.com/alphafox02/meshtastic-sniffer), against which the decoders were checked.

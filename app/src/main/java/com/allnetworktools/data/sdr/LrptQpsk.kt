@@ -1,3 +1,7 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Kristijonas Adomaitis and OnAir contributors
+// The Meteor acquisition fixes are adapted from OnAir SDR (https://on-air.dev) for All Radio Tools, 2026.
+
 package com.allnetworktools.data.sdr
 
 import kotlin.math.PI

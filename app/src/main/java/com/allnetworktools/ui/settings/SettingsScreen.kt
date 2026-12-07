@@ -207,7 +207,7 @@ fun SettingsScreen(vm: MainViewModel) {
                 S(R.string.and_the_app_contains_no_tracker) +
                 S(R.string.open_source_licences_n) + Licenses.joinToString("\n") { (lib, lic) -> "$lib · $lic" } +
                 // OnAir's section 7 terms: this attribution, unchanged, in the program's legal notices.
-                "\n\nBased on OnAir by Kristijonas Adomaitis - https://on-air.dev\nOnAir contributors: https://github.com/adswill/OnAir/blob/main/CONTRIBUTORS.md",
+                "\n\nBased on OnAir by Kristijonas Adomaitis - https://on-air.dev\nOnAir contributors: https://github.com/adswill/OnAir-SDR/blob/main/CONTRIBUTORS.md",
         ) { dialog = null }
         "help" -> InfoDialog(
             S(R.string.help),

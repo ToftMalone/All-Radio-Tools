@@ -106,6 +106,8 @@ Rien n'est conservé une fois l'application fermée.
 
 ### 📻 SDR (HackRF et autres, en réception uniquement)
 
+Une bonne partie des décodeurs SDR sont portés d'[OnAir](https://on-air.dev), de Kristijonas Adomaitis et des [contributeurs d'OnAir](https://github.com/adswill/OnAir-SDR/blob/main/CONTRIBUTORS.md) (GPL-3.0-or-later) : capteurs ISM, FLARM, Wireless M-Bus, ASN, VDL Mode 2, DECT, DMR / dPMR, Sigfox, Horus, Mode A/C, CubeSat, balises 406 MHz, Z-Wave, SSTV, Zigbee, ANT+, stéréo FM et RDS, détecteur d'émissions GSM / 4G et registres Comm-B de l'ADS-B.
+
 > **Autres radios que le HackRF (nouveau, non testé sur du vrai matériel) :** les outils SDR acceptent aussi une clé **RTL-SDR** (tuner R820T / R820T2 / R828D, de 24 à 1766 MHz, jusqu'à environ 3 MS/s), un **Airspy** (R2 ou Mini, de 24 à 1750 MHz, utilisé à 2,5 ou 3 MS/s puis rééchantillonné) et un **ADALM-Pluto / PlutoSDR** (de 70 MHz à 6 GHz, par son câble USB, rééchantillonné depuis 2,1 MS/s ou plus). Un outil dont la fréquence ou le taux d'échantillonnage dépasse ce que la radio branchée sait faire le dit au lieu de démarrer : les outils 2,4 GHz et 5,8 GHz (Zigbee, ANT+, drones, FPV) et ceux à 4 MS/s demandent un HackRF (ou un Pluto pour le 4 MS/s). Les pilotes ont été écrits d'après les bibliothèques open source et testés uniquement sur un bus USB simulé. Les radios SDRplay ne sont pas prises en charge : leur pilote est propriétaire.
 
 | Outil | Contenu |
@@ -224,7 +226,7 @@ Le workflow a besoin des secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_AL
 
 ## 📜 Licence
 
-All Radio Tools est un logiciel libre publié sous la [licence publique générale GNU v3.0](LICENSE) : vous pouvez l'utiliser, l'étudier, le partager et le modifier, à condition que les versions dérivées restent sous la même licence et publient leur code source.
+All Radio Tools est un logiciel libre publié sous la [licence publique générale GNU v3.0](LICENSE) : vous pouvez l'utiliser, l'étudier, le partager et le modifier, à condition que les versions dérivées restent sous la même licence et publient leur code source. Les décodeurs portés d'OnAir sont aussi soumis à ses [conditions supplémentaires](ADDITIONAL-TERMS.md) au titre de l'article 7 de la GPL : conserver leurs mentions de copyright, ainsi que l'attribution « Based on OnAir by Kristijonas Adomaitis - https://on-air.dev » et un lien vers ses contributeurs dans les mentions légales du programme (l'écran À propos de l'app).
 
 ---
 
@@ -235,7 +237,7 @@ All Radio Tools est un logiciel libre publié sous la [licence publique généra
 - [AirGuard](https://github.com/seemoo-lab/AirGuard) (SEEMOO, TU Darmstadt) pour la détection des traqueurs et les règles qui distinguent une balise près de son propriétaire d'une balise qui vous suit.
 - [rs1729/RS](https://github.com/rs1729/RS) pour les formats de sondes.
 - [rtl_433](https://github.com/merbanan/rtl_433) pour les formats des capteurs de pression des pneus et des capteurs ISM.
-- [OnAir](https://github.com/adswill/OnAir) (GPL-3.0-or-later, Copyright (C) 2026 Kristijonas Adomaitis and OnAir contributors), dont les décodeurs ont été portés pour les capteurs ISM, FLARM, Wireless M-Bus, ASN, VDL Mode 2, DECT, DMR / dPMR, Sigfox, Horus, Mode A/C, la télémesure CubeSat, les balises 406 MHz, Z-Wave, le SSTV, Zigbee / 802.15.4, ANT+, la stéréo FM et le RDS, le compteur d'activité des bandes montantes GSM / 4G et les registres Comm-B de l'ADS-B, et dont les corrections de l'accrochage Meteor-M ont été adaptées (son enregistrement d'une vraie PLB a servi à vérifier le décodeur 406 MHz).
+- [OnAir](https://on-air.dev) (GPL-3.0-or-later, Copyright (C) 2026 Kristijonas Adomaitis and OnAir contributors), dont les décodeurs ont été portés pour les capteurs ISM, FLARM, Wireless M-Bus, ASN, VDL Mode 2, DECT, DMR / dPMR, Sigfox, Horus, Mode A/C, la télémesure CubeSat, les balises 406 MHz, Z-Wave, le SSTV, Zigbee / 802.15.4, ANT+, la stéréo FM et le RDS, le compteur d'activité des bandes montantes GSM / 4G et les registres Comm-B de l'ADS-B, et dont les corrections de l'accrochage Meteor-M ont été adaptées (son enregistrement d'une vraie PLB a servi à vérifier le décodeur 406 MHz).
 - [SoftRF](https://github.com/lyusupov/SoftRF) (GPL-3.0), dont le code FLARM (CRC des trames, clés et format du protocole de 2024) a été porté.
 - [gr-lora_sdr](https://github.com/tapparelj/gr-lora_sdr) (EPFL) pour le récepteur LoRa.
 - [Meshtastic](https://github.com/meshtastic/firmware) (firmware et protobufs, GPL-3.0) et [MeshCore](https://github.com/meshcore-dev/MeshCore) (MIT) pour leurs formats de paquets ; les vrais paquets MeshCore de [meshcore-decoder](https://github.com/michaelhart/meshcore-decoder) et le vecteur de référence de [meshtastic-sniffer](https://github.com/alphafox02/meshtastic-sniffer), contre lesquels les décodeurs ont été vérifiés.
