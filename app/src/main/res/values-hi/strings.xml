@@ -4280,4 +4280,32 @@
     <string name="rds_pty_29">"वृत्तचित्र"</string>
     <string name="rds_pty_30">"अलार्म परीक्षण"</string>
     <string name="rds_pty_31">"अलार्म"</string>
+    <string name="dab_subtitle">"डिजिटल रेडियो: स्टेशन, टेक्स्ट और चित्र"</string>
+    <string name="dab_scanning">"%1$s पर खोज (%2$d/%3$d)"</string>
+    <string name="dab_no_signal">"%1$s पर कोई DAB नहीं"</string>
+    <string name="dab_tuning">"ट्यून हो रहा है…"</string>
+    <string name="dab_playing">"चल रहा है"</string>
+    <string name="dab_receiving">"मल्टीप्लेक्स प्राप्त हो रहा है"</string>
+    <string name="dab_listen_to">"%1$s सुनें"</string>
+    <string name="dab_scan">"स्टेशन खोजें"</string>
+    <string name="dab_scan_again">"फिर से खोजें"</string>
+    <string name="dab_stations">"स्टेशन"</string>
+    <string name="dab_audio_failed">"इस फ़ोन का ऑडियो डिकोडर DAB+ ध्वनि नहीं चलाता (960-सैंपल फ़्रेम वाला AAC)। टेक्स्ट और चित्र फिर भी आते रहते हैं।"</string>
+    <string name="dab_none_yet">"अभी कोई स्टेशन नहीं"</string>
+    <string name="dab_none_body">"एक बार खोजें: पहुँच में हर मल्टीप्लेक्स के स्टेशन यहाँ दिखेंगे और अगली बार के लिए रखे रहेंगे।"</string>
+    <string name="dab_mp2">"DAB (MP2): समर्थित नहीं"</string>
+    <string name="dab_one_block">"एक ब्लॉक प्राप्त करें"</string>
+    <string name="dab_one_block_note">"पूरी खोज के बिना उस ब्लॉक के मल्टीप्लेक्स पर ट्यून करता है; उसके स्टेशन सूची में जुड़ जाते हैं।"</string>
+    <string name="dab_stereo">"स्टीरियो"</string>
+    <string name="dab_mono">"मोनो"</string>
+    <string name="dab_reception">"रिसेप्शन %1$d%% · FIC %2$d%%"</string>
+    <string name="dab_how_it_works">"DAB+ बैंड III (174 से 240 MHz) के हर 1.5 MHz मल्टीप्लेक्स में कई स्टेशन ले जाता है। ऐप रेडियो से प्रति सेकंड 2.048 मिलियन सैंपल लेता है, नल सिंबल से फ़्रेम ढूँढता है, फ़ेज़ रेफ़रेंस पर आवृत्ति और क्लॉक ठीक करता है, 1,536 कैरियर डिमॉड्यूलेट करता है, फिर इंटरलीविंग और त्रुटि सुधार (Viterbi, Reed-Solomon) को उलटता है। FIC मल्टीप्लेक्स और उसके स्टेशनों के नाम बताता है; चुने गए स्टेशन की ध्वनि (HE-AAC) फ़ोन डिकोड करता है, साथ में चलता टेक्स्ट और चित्र। एक खोज 38 ब्लॉक एक-दो मिनट में देख लेती है और सूची फ़ोन पर रहती है। एक RTL-SDR काफ़ी है; बाहरी या कार एंटीना बहुत मदद करता है।"</string>
+    <plurals name="p_dab_stations">
+        <item quantity="one">"%1$d स्टेशन"</item>
+        <item quantity="other">"%1$d स्टेशन"</item>
+    </plurals>
+    <plurals name="p_dab_errors">
+        <item quantity="one">"%1$d त्रुटि"</item>
+        <item quantity="other">"%1$d त्रुटियाँ"</item>
+    </plurals>
 </resources>

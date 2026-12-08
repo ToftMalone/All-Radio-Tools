@@ -4968,4 +4968,40 @@
     <string name="rds_pty_29">"وثائقي"</string>
     <string name="rds_pty_30">"اختبار إنذار"</string>
     <string name="rds_pty_31">"إنذار"</string>
+    <string name="dab_subtitle">"راديو رقمي: محطات ونصوص وصور"</string>
+    <string name="dab_scanning">"البحث في %1$s (%2$d/%3$d)"</string>
+    <string name="dab_no_signal">"لا يوجد DAB على %1$s"</string>
+    <string name="dab_tuning">"جارٍ الضبط…"</string>
+    <string name="dab_playing">"قيد التشغيل"</string>
+    <string name="dab_receiving">"استقبال المجمّع"</string>
+    <string name="dab_listen_to">"الاستماع إلى %1$s"</string>
+    <string name="dab_scan">"البحث عن المحطات"</string>
+    <string name="dab_scan_again">"البحث مجددًا"</string>
+    <string name="dab_stations">"المحطات"</string>
+    <string name="dab_audio_failed">"لا يشغّل مفكك ترميز الصوت في هذا الهاتف صوت DAB+‏ (AAC بإطارات من 960 عينة). لكن النصوص والصور تصل رغم ذلك."</string>
+    <string name="dab_none_yet">"لا توجد محطات بعد"</string>
+    <string name="dab_none_body">"ابحث مرة واحدة: تظهر هنا محطات كل مجمّع في نطاق الاستقبال، وتُحفظ للمرة القادمة."</string>
+    <string name="dab_mp2">"DAB (MP2): غير مدعوم"</string>
+    <string name="dab_one_block">"استقبال كتلة واحدة"</string>
+    <string name="dab_one_block_note">"يضبط على مجمّع تلك الكتلة دون بحث كامل؛ وتُضاف محطاتها إلى القائمة."</string>
+    <string name="dab_stereo">"ستيريو"</string>
+    <string name="dab_mono">"أحادي"</string>
+    <string name="dab_reception">"الاستقبال %1$d%% · FIC %2$d%%"</string>
+    <string name="dab_how_it_works">"ينقل DAB+ عدة محطات في كل مجمّع بعرض 1.5 ميغاهرتز في النطاق الثالث (174 إلى 240 ميغاهرتز). يأخذ التطبيق من الراديو 2.048 مليون عينة في الثانية، ويجد الإطارات من رمزها الفارغ، ويصحح التردد والساعة على رمز مرجع الطور، ويزيل تضمين الحوامل الـ 1536، ثم يلغي التشذير وتصحيح الأخطاء (فيتربي، ريد-سولومون). تعطي قناة FIC اسم المجمّع ومحطاته؛ ويفك الهاتف ترميز صوت المحطة المختارة (HE-AAC) مع نصها المتحرك وصورها. يمر البحث على الكتل الـ 38 في دقيقة أو دقيقتين، وتُحفظ القائمة على الهاتف. يكفي RTL-SDR؛ وهوائي خارجي أو هوائي سيارة يساعد كثيرًا."</string>
+    <plurals name="p_dab_stations">
+        <item quantity="zero">"%1$d محطة"</item>
+        <item quantity="one">"%1$d محطة"</item>
+        <item quantity="two">"%1$d محطتان"</item>
+        <item quantity="few">"%1$d محطات"</item>
+        <item quantity="many">"%1$d محطة"</item>
+        <item quantity="other">"%1$d محطة"</item>
+    </plurals>
+    <plurals name="p_dab_errors">
+        <item quantity="zero">"%1$d خطأ"</item>
+        <item quantity="one">"%1$d خطأ"</item>
+        <item quantity="two">"%1$d خطآن"</item>
+        <item quantity="few">"%1$d أخطاء"</item>
+        <item quantity="many">"%1$d خطأً"</item>
+        <item quantity="other">"%1$d خطأ"</item>
+    </plurals>
 </resources>

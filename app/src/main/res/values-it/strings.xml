@@ -4452,4 +4452,34 @@
     <string name="rds_pty_29">"Documentari"</string>
     <string name="rds_pty_30">"Prova allarme"</string>
     <string name="rds_pty_31">"Allarme"</string>
+    <string name="dab_subtitle">"Radio digitale: stazioni, testi e immagini"</string>
+    <string name="dab_scanning">"Ricerca su %1$s (%2$d/%3$d)"</string>
+    <string name="dab_no_signal">"Nessun DAB su %1$s"</string>
+    <string name="dab_tuning">"Sintonizzazione…"</string>
+    <string name="dab_playing">"In ascolto"</string>
+    <string name="dab_receiving">"Ricezione del multiplex"</string>
+    <string name="dab_listen_to">"Ascolta %1$s"</string>
+    <string name="dab_scan">"Cerca stazioni"</string>
+    <string name="dab_scan_again">"Cerca di nuovo"</string>
+    <string name="dab_stations">"Stazioni"</string>
+    <string name="dab_audio_failed">"Il decoder audio di questo telefono non riproduce l\'audio DAB+ (AAC con frame da 960 campioni). Il testo e le immagini arrivano comunque."</string>
+    <string name="dab_none_yet">"Ancora nessuna stazione"</string>
+    <string name="dab_none_body">"Cerca una volta: le stazioni di ogni multiplex a portata appaiono qui e restano per la prossima volta."</string>
+    <string name="dab_mp2">"DAB (MP2): non supportato"</string>
+    <string name="dab_one_block">"Ricevi un solo blocco"</string>
+    <string name="dab_one_block_note">"Si sintonizza sul multiplex di quel blocco senza una ricerca completa; le sue stazioni si aggiungono all\'elenco."</string>
+    <string name="dab_stereo">"stereo"</string>
+    <string name="dab_mono">"mono"</string>
+    <string name="dab_reception">"Ricezione %1$d %% · FIC %2$d %%"</string>
+    <string name="dab_how_it_works">"Il DAB+ trasporta più stazioni in ogni multiplex da 1,5 MHz della banda III (da 174 a 240 MHz). L\'app prende dalla radio 2,048 milioni di campioni al secondo, trova i frame dal loro simbolo nullo, corregge frequenza e clock sul riferimento di fase, demodula le 1.536 portanti, poi annulla l\'interleaving e la correzione degli errori (Viterbi, Reed-Solomon). Il FIC dà il nome del multiplex e delle sue stazioni; l\'audio della stazione scelta (HE-AAC) viene decodificato dal telefono, con il testo scorrevole e le immagini. Una ricerca percorre i 38 blocchi in uno o due minuti e l\'elenco resta sul telefono. Basta un RTL-SDR; un\'antenna esterna o da auto aiuta molto."</string>
+    <plurals name="p_dab_stations">
+        <item quantity="one">"%1$d stazione"</item>
+        <item quantity="many">"%1$d stazioni"</item>
+        <item quantity="other">"%1$d stazioni"</item>
+    </plurals>
+    <plurals name="p_dab_errors">
+        <item quantity="one">"%1$d errore"</item>
+        <item quantity="many">"%1$d errori"</item>
+        <item quantity="other">"%1$d errori"</item>
+    </plurals>
 </resources>

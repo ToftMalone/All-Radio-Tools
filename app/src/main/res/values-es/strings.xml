@@ -4452,4 +4452,34 @@
     <string name="rds_pty_29">"Documental"</string>
     <string name="rds_pty_30">"Prueba de alarma"</string>
     <string name="rds_pty_31">"Alarma"</string>
+    <string name="dab_subtitle">"Radio digital: emisoras, textos e imágenes"</string>
+    <string name="dab_scanning">"Buscando en %1$s (%2$d/%3$d)"</string>
+    <string name="dab_no_signal">"No hay DAB en %1$s"</string>
+    <string name="dab_tuning">"Sintonizando…"</string>
+    <string name="dab_playing">"Sonando"</string>
+    <string name="dab_receiving">"Recibiendo el múltiplex"</string>
+    <string name="dab_listen_to">"Escuchar %1$s"</string>
+    <string name="dab_scan">"Buscar emisoras"</string>
+    <string name="dab_scan_again">"Buscar de nuevo"</string>
+    <string name="dab_stations">"Emisoras"</string>
+    <string name="dab_audio_failed">"El decodificador de audio de este teléfono no reproduce el sonido DAB+ (AAC con tramas de 960 muestras). El texto y las imágenes siguen llegando."</string>
+    <string name="dab_none_yet">"Aún no hay emisoras"</string>
+    <string name="dab_none_body">"Busca una vez: las emisoras de cada múltiplex al alcance aparecen aquí y se guardan para la próxima vez."</string>
+    <string name="dab_mp2">"DAB (MP2): no compatible"</string>
+    <string name="dab_one_block">"Recibir un solo bloque"</string>
+    <string name="dab_one_block_note">"Sintoniza el múltiplex de ese bloque sin una búsqueda completa; sus emisoras se añaden a la lista."</string>
+    <string name="dab_stereo">"estéreo"</string>
+    <string name="dab_mono">"mono"</string>
+    <string name="dab_reception">"Recepción %1$d %% · FIC %2$d %%"</string>
+    <string name="dab_how_it_works">"El DAB+ lleva varias emisoras en cada múltiplex de 1,5 MHz de la banda III (174 a 240 MHz). La app toma 2,048 millones de muestras por segundo de la radio, encuentra las tramas por su símbolo nulo, corrige la frecuencia y el reloj con la referencia de fase, demodula las 1536 portadoras y deshace el entrelazado y la corrección de errores (Viterbi, Reed-Solomon). El FIC da el nombre del múltiplex y de sus emisoras; el sonido de la emisora elegida (HE-AAC) lo decodifica el teléfono, con su texto y sus imágenes. Una búsqueda recorre los 38 bloques en uno o dos minutos y la lista se guarda en el teléfono. Basta con un RTL-SDR; una antena exterior o de coche ayuda mucho."</string>
+    <plurals name="p_dab_stations">
+        <item quantity="one">"%1$d emisora"</item>
+        <item quantity="many">"%1$d emisoras"</item>
+        <item quantity="other">"%1$d emisoras"</item>
+    </plurals>
+    <plurals name="p_dab_errors">
+        <item quantity="one">"%1$d error"</item>
+        <item quantity="many">"%1$d errores"</item>
+        <item quantity="other">"%1$d errores"</item>
+    </plurals>
 </resources>

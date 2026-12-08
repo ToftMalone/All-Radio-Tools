@@ -32,7 +32,7 @@ object SignalId {
     val Kinds: List<Kind> = listOf(
         // Broadcast
         Kind("fm", "FM broadcast", band(87.5, 108.0), 80e3, 300e3, 1.5, Tool.Listen),
-        Kind("dab", "DAB+", band(174.0, 240.0), 1.3e6, 1.7e6, 1.5),
+        Kind("dab", "DAB+", band(174.0, 240.0), 1.3e6, 1.7e6, 1.5, Tool.Dab),
         Kind("dvbt", "DVB-T (TNT)", band(470.0, 694.0), 6.5e6, 8.5e6, 1.5),
         Kind("sw", "Shortwave broadcast", band(5.9, 6.2) + band(7.2, 7.45) + band(9.4, 9.9) + band(11.6, 12.1) + band(13.57, 13.87) + band(15.1, 15.8) + band(17.48, 17.9) + band(21.45, 21.85), 4e3, 12e3, 1.5, Tool.Listen),
         // Aviation

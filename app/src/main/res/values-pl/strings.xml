@@ -4624,4 +4624,36 @@
     <string name="rds_pty_29">"Dokument"</string>
     <string name="rds_pty_30">"Test alarmu"</string>
     <string name="rds_pty_31">"Alarm"</string>
+    <string name="dab_subtitle">"Radio cyfrowe: stacje, teksty i obrazy"</string>
+    <string name="dab_scanning">"Wyszukiwanie na %1$s (%2$d/%3$d)"</string>
+    <string name="dab_no_signal">"Brak DAB na %1$s"</string>
+    <string name="dab_tuning">"Dostrajanie…"</string>
+    <string name="dab_playing">"Odtwarzanie"</string>
+    <string name="dab_receiving">"Odbiór multipleksu"</string>
+    <string name="dab_listen_to">"Słuchaj %1$s"</string>
+    <string name="dab_scan">"Szukaj stacji"</string>
+    <string name="dab_scan_again">"Szukaj ponownie"</string>
+    <string name="dab_stations">"Stacje"</string>
+    <string name="dab_audio_failed">"Dekoder audio tego telefonu nie odtwarza dźwięku DAB+ (AAC z ramkami po 960 próbek). Tekst i obrazy nadal docierają."</string>
+    <string name="dab_none_yet">"Brak stacji"</string>
+    <string name="dab_none_body">"Wyszukaj raz: stacje każdego multipleksu w zasięgu pojawią się tutaj i zostaną zachowane na następny raz."</string>
+    <string name="dab_mp2">"DAB (MP2): nieobsługiwane"</string>
+    <string name="dab_one_block">"Odbierz jeden blok"</string>
+    <string name="dab_one_block_note">"Dostraja się do multipleksu tego bloku bez pełnego wyszukiwania; jego stacje dołączają do listy."</string>
+    <string name="dab_stereo">"stereo"</string>
+    <string name="dab_mono">"mono"</string>
+    <string name="dab_reception">"Odbiór %1$d %% · FIC %2$d %%"</string>
+    <string name="dab_how_it_works">"DAB+ przenosi kilka stacji w każdym multipleksie 1,5 MHz pasma III (od 174 do 240 MHz). Aplikacja pobiera z radia 2,048 mln próbek na sekundę, znajduje ramki po ich symbolu zerowym, koryguje częstotliwość i zegar na symbolu odniesienia fazy, demoduluje 1536 nośnych, a następnie cofa przeplot i korekcję błędów (Viterbi, Reed-Solomon). FIC podaje nazwę multipleksu i jego stacji; dźwięk wybranej stacji (HE-AAC) dekoduje telefon, razem z przewijanym tekstem i obrazami. Wyszukiwanie przechodzi przez 38 bloków w minutę lub dwie, a lista zostaje w telefonie. Wystarczy RTL-SDR; antena zewnętrzna lub samochodowa bardzo pomaga."</string>
+    <plurals name="p_dab_stations">
+        <item quantity="one">"%1$d stacja"</item>
+        <item quantity="few">"%1$d stacje"</item>
+        <item quantity="many">"%1$d stacji"</item>
+        <item quantity="other">"%1$d stacji"</item>
+    </plurals>
+    <plurals name="p_dab_errors">
+        <item quantity="one">"%1$d błąd"</item>
+        <item quantity="few">"%1$d błędy"</item>
+        <item quantity="many">"%1$d błędów"</item>
+        <item quantity="other">"%1$d błędu"</item>
+    </plurals>
 </resources>

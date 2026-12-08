@@ -4452,4 +4452,34 @@
     <string name="rds_pty_29">"Documentar"</string>
     <string name="rds_pty_30">"Test de alarmă"</string>
     <string name="rds_pty_31">"Alarmă"</string>
+    <string name="dab_subtitle">"Radio digital: posturi, texte și imagini"</string>
+    <string name="dab_scanning">"Căutare pe %1$s (%2$d/%3$d)"</string>
+    <string name="dab_no_signal">"Niciun DAB pe %1$s"</string>
+    <string name="dab_tuning">"Acordare…"</string>
+    <string name="dab_playing">"Se redă"</string>
+    <string name="dab_receiving">"Recepția multiplexului"</string>
+    <string name="dab_listen_to">"Ascultă %1$s"</string>
+    <string name="dab_scan">"Caută posturi"</string>
+    <string name="dab_scan_again">"Caută din nou"</string>
+    <string name="dab_stations">"Posturi"</string>
+    <string name="dab_audio_failed">"Decodorul audio al acestui telefon nu redă sunetul DAB+ (AAC cu cadre de 960 de eșantioane). Textul și imaginile sosesc totuși."</string>
+    <string name="dab_none_yet">"Niciun post încă"</string>
+    <string name="dab_none_body">"Caută o dată: posturile fiecărui multiplex din raza de recepție apar aici și sunt păstrate pentru data viitoare."</string>
+    <string name="dab_mp2">"DAB (MP2): neacceptat"</string>
+    <string name="dab_one_block">"Recepționează un singur bloc"</string>
+    <string name="dab_one_block_note">"Se acordă pe multiplexul acelui bloc fără o căutare completă; posturile lui se adaugă în listă."</string>
+    <string name="dab_stereo">"stereo"</string>
+    <string name="dab_mono">"mono"</string>
+    <string name="dab_reception">"Recepție %1$d %% · FIC %2$d %%"</string>
+    <string name="dab_how_it_works">"DAB+ transportă mai multe posturi în fiecare multiplex de 1,5 MHz din banda III (174–240 MHz). Aplicația ia de la radio 2,048 milioane de eșantioane pe secundă, găsește cadrele după simbolul nul, corectează frecvența și ceasul pe referința de fază, demodulează cele 1.536 de purtătoare, apoi anulează întrețeserea și corecția erorilor (Viterbi, Reed-Solomon). FIC dă numele multiplexului și al posturilor; sunetul postului ales (HE-AAC) este decodat de telefon, cu textul derulant și imaginile. O căutare parcurge cele 38 de blocuri în unul sau două minute, iar lista rămâne pe telefon. Un RTL-SDR ajunge; o antenă exterioară sau de mașină ajută mult."</string>
+    <plurals name="p_dab_stations">
+        <item quantity="one">"%1$d post"</item>
+        <item quantity="few">"%1$d posturi"</item>
+        <item quantity="other">"%1$d de posturi"</item>
+    </plurals>
+    <plurals name="p_dab_errors">
+        <item quantity="one">"%1$d eroare"</item>
+        <item quantity="few">"%1$d erori"</item>
+        <item quantity="other">"%1$d de erori"</item>
+    </plurals>
 </resources>

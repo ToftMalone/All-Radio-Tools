@@ -4109,4 +4109,30 @@
     <string name="rds_pty_29">"ドキュメンタリー"</string>
     <string name="rds_pty_30">"警報テスト"</string>
     <string name="rds_pty_31">"警報"</string>
+    <string name="dab_subtitle">"デジタルラジオ：局、テキスト、画像"</string>
+    <string name="dab_scanning">"%1$s を検索中（%2$d/%3$d）"</string>
+    <string name="dab_no_signal">"%1$s に DAB なし"</string>
+    <string name="dab_tuning">"選局中…"</string>
+    <string name="dab_playing">"再生中"</string>
+    <string name="dab_receiving">"マルチプレックスを受信中"</string>
+    <string name="dab_listen_to">"%1$s を聴く"</string>
+    <string name="dab_scan">"局を検索"</string>
+    <string name="dab_scan_again">"再検索"</string>
+    <string name="dab_stations">"局"</string>
+    <string name="dab_audio_failed">"このスマートフォンのオーディオデコーダーは DAB+ の音声（960 サンプルフレームの AAC）を再生できません。テキストと画像は受信されます。"</string>
+    <string name="dab_none_yet">"局はまだありません"</string>
+    <string name="dab_none_body">"一度検索すると、受信範囲内のすべてのマルチプレックスの局がここに表示され、次回のために保存されます。"</string>
+    <string name="dab_mp2">"DAB（MP2）：非対応"</string>
+    <string name="dab_one_block">"1 つのブロックを受信"</string>
+    <string name="dab_one_block_note">"全体を検索せずにそのブロックのマルチプレックスに合わせます。その局はリストに追加されます。"</string>
+    <string name="dab_stereo">"ステレオ"</string>
+    <string name="dab_mono">"モノラル"</string>
+    <string name="dab_reception">"受信 %1$d%% · FIC %2$d%%"</string>
+    <string name="dab_how_it_works">"DAB+ はバンド III（174〜240 MHz）の 1.5 MHz 幅のマルチプレックスごとに複数の局を運びます。アプリは無線機から毎秒 204.8 万サンプルを取り込み、ヌルシンボルでフレームを見つけ、位相基準シンボルで周波数とクロックを補正し、1,536 本のキャリアを復調してから、インターリーブと誤り訂正（ビタビ、リード・ソロモン）を元に戻します。FIC はマルチプレックスと局の名前を伝え、選んだ局の音声（HE-AAC）はスクロールテキストや画像とともにスマートフォンがデコードします。検索は 38 ブロックを 1〜2 分で巡り、リストはスマートフォンに保存されます。RTL-SDR で十分で、屋外アンテナや車載アンテナがあると大きく改善します。"</string>
+    <plurals name="p_dab_stations">
+        <item quantity="other">"%1$d 局"</item>
+    </plurals>
+    <plurals name="p_dab_errors">
+        <item quantity="other">"%1$d 件のエラー"</item>
+    </plurals>
 </resources>

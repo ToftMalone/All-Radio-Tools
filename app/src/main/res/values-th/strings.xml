@@ -4109,4 +4109,30 @@
     <string name="rds_pty_29">"สารคดี"</string>
     <string name="rds_pty_30">"ทดสอบสัญญาณเตือน"</string>
     <string name="rds_pty_31">"สัญญาณเตือน"</string>
+    <string name="dab_subtitle">"วิทยุดิจิทัล: สถานี ข้อความ และภาพ"</string>
+    <string name="dab_scanning">"กำลังค้นหาที่ %1$s (%2$d/%3$d)"</string>
+    <string name="dab_no_signal">"ไม่มี DAB ที่ %1$s"</string>
+    <string name="dab_tuning">"กำลังจูน…"</string>
+    <string name="dab_playing">"กำลังเล่น"</string>
+    <string name="dab_receiving">"กำลังรับมัลติเพล็กซ์"</string>
+    <string name="dab_listen_to">"ฟัง %1$s"</string>
+    <string name="dab_scan">"ค้นหาสถานี"</string>
+    <string name="dab_scan_again">"ค้นหาอีกครั้ง"</string>
+    <string name="dab_stations">"สถานี"</string>
+    <string name="dab_audio_failed">"ตัวถอดรหัสเสียงของโทรศัพท์นี้เล่นเสียง DAB+ ไม่ได้ (AAC เฟรมละ 960 ตัวอย่าง) แต่ข้อความและภาพยังเข้ามาอยู่"</string>
+    <string name="dab_none_yet">"ยังไม่มีสถานี"</string>
+    <string name="dab_none_body">"ค้นหาครั้งเดียว: สถานีของทุกมัลติเพล็กซ์ที่รับได้จะแสดงที่นี่ และเก็บไว้ใช้ครั้งต่อไป"</string>
+    <string name="dab_mp2">"DAB (MP2): ไม่รองรับ"</string>
+    <string name="dab_one_block">"รับบล็อกเดียว"</string>
+    <string name="dab_one_block_note">"จูนไปที่มัลติเพล็กซ์ของบล็อกนั้นโดยไม่ต้องค้นหาทั้งหมด สถานีของบล็อกนั้นจะถูกเพิ่มลงในรายการ"</string>
+    <string name="dab_stereo">"สเตอริโอ"</string>
+    <string name="dab_mono">"โมโน"</string>
+    <string name="dab_reception">"การรับ %1$d%% · FIC %2$d%%"</string>
+    <string name="dab_how_it_works">"DAB+ ส่งหลายสถานีในแต่ละมัลติเพล็กซ์กว้าง 1.5 MHz ของแบนด์ III (174 ถึง 240 MHz) แอปรับตัวอย่าง 2.048 ล้านตัวต่อวินาทีจากวิทยุ หาเฟรมจากสัญลักษณ์ว่าง แก้ความถี่และนาฬิกาด้วยสัญลักษณ์อ้างอิงเฟส ดีมอดูเลตคลื่นพาห์ 1,536 ตัว แล้วย้อนการสลับลำดับและการแก้ข้อผิดพลาด (Viterbi, Reed-Solomon) FIC บอกชื่อมัลติเพล็กซ์และสถานี เสียงของสถานีที่เลือก (HE-AAC) โทรศัพท์จะถอดรหัสพร้อมข้อความเลื่อนและภาพ การค้นหาจะไล่ 38 บล็อกในหนึ่งถึงสองนาที และรายการจะเก็บไว้ในโทรศัพท์ ใช้ RTL-SDR ก็พอ เสาอากาศภายนอกหรือเสาอากาศรถยนต์ช่วยได้มาก"</string>
+    <plurals name="p_dab_stations">
+        <item quantity="other">"%1$d สถานี"</item>
+    </plurals>
+    <plurals name="p_dab_errors">
+        <item quantity="other">"ข้อผิดพลาด %1$d รายการ"</item>
+    </plurals>
 </resources>

@@ -4109,4 +4109,30 @@
     <string name="rds_pty_29">"다큐멘터리"</string>
     <string name="rds_pty_30">"경보 시험"</string>
     <string name="rds_pty_31">"경보"</string>
+    <string name="dab_subtitle">"디지털 라디오: 방송국, 텍스트, 이미지"</string>
+    <string name="dab_scanning">"%1$s 검색 중 (%2$d/%3$d)"</string>
+    <string name="dab_no_signal">"%1$s에 DAB 없음"</string>
+    <string name="dab_tuning">"튜닝 중…"</string>
+    <string name="dab_playing">"재생 중"</string>
+    <string name="dab_receiving">"멀티플렉스 수신 중"</string>
+    <string name="dab_listen_to">"%1$s 듣기"</string>
+    <string name="dab_scan">"방송국 검색"</string>
+    <string name="dab_scan_again">"다시 검색"</string>
+    <string name="dab_stations">"방송국"</string>
+    <string name="dab_audio_failed">"이 휴대폰의 오디오 디코더는 DAB+ 소리(960샘플 프레임의 AAC)를 재생하지 않습니다. 텍스트와 이미지는 계속 들어옵니다."</string>
+    <string name="dab_none_yet">"아직 방송국 없음"</string>
+    <string name="dab_none_body">"한 번 검색하세요: 수신 범위 안의 모든 멀티플렉스의 방송국이 여기에 표시되고 다음을 위해 저장됩니다."</string>
+    <string name="dab_mp2">"DAB(MP2): 지원 안 됨"</string>
+    <string name="dab_one_block">"블록 하나 수신"</string>
+    <string name="dab_one_block_note">"전체 검색 없이 그 블록의 멀티플렉스에 맞춥니다. 그 방송국들이 목록에 추가됩니다."</string>
+    <string name="dab_stereo">"스테레오"</string>
+    <string name="dab_mono">"모노"</string>
+    <string name="dab_reception">"수신 %1$d%% · FIC %2$d%%"</string>
+    <string name="dab_how_it_works">"DAB+는 밴드 III(174~240MHz)의 1.5MHz 멀티플렉스마다 여러 방송국을 실어 보냅니다. 앱은 라디오에서 초당 204만 8천 개의 샘플을 받아 널 심벌로 프레임을 찾고, 위상 기준 심벌로 주파수와 클럭을 보정하고, 1,536개의 반송파를 복조한 다음 인터리빙과 오류 정정(비터비, 리드-솔로몬)을 되돌립니다. FIC는 멀티플렉스와 방송국의 이름을 알려 주고, 선택한 방송국의 소리(HE-AAC)는 흐르는 텍스트와 이미지와 함께 휴대폰이 디코딩합니다. 검색은 38개 블록을 1~2분에 걸쳐 살펴보며 목록은 휴대폰에 저장됩니다. RTL-SDR이면 충분하며, 실외 안테나나 차량용 안테나가 큰 도움이 됩니다."</string>
+    <plurals name="p_dab_stations">
+        <item quantity="other">"방송국 %1$d개"</item>
+    </plurals>
+    <plurals name="p_dab_errors">
+        <item quantity="other">"오류 %1$d개"</item>
+    </plurals>
 </resources>

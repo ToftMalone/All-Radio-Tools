@@ -4109,4 +4109,30 @@
     <string name="rds_pty_29">"Tài liệu"</string>
     <string name="rds_pty_30">"Thử báo động"</string>
     <string name="rds_pty_31">"Báo động"</string>
+    <string name="dab_subtitle">"Radio số: đài, văn bản và hình ảnh"</string>
+    <string name="dab_scanning">"Đang dò %1$s (%2$d/%3$d)"</string>
+    <string name="dab_no_signal">"Không có DAB trên %1$s"</string>
+    <string name="dab_tuning">"Đang dò sóng…"</string>
+    <string name="dab_playing">"Đang phát"</string>
+    <string name="dab_receiving">"Đang thu multiplex"</string>
+    <string name="dab_listen_to">"Nghe %1$s"</string>
+    <string name="dab_scan">"Tìm đài"</string>
+    <string name="dab_scan_again">"Tìm lại"</string>
+    <string name="dab_stations">"Đài"</string>
+    <string name="dab_audio_failed">"Bộ giải mã âm thanh của điện thoại này không phát được âm thanh DAB+ (AAC khung 960 mẫu). Văn bản và hình ảnh vẫn đến."</string>
+    <string name="dab_none_yet">"Chưa có đài nào"</string>
+    <string name="dab_none_body">"Tìm một lần: các đài của mọi multiplex trong vùng thu sẽ hiện ở đây và được giữ cho lần sau."</string>
+    <string name="dab_mp2">"DAB (MP2): không hỗ trợ"</string>
+    <string name="dab_one_block">"Thu một khối"</string>
+    <string name="dab_one_block_note">"Dò vào multiplex của khối đó mà không cần tìm toàn bộ; các đài của nó được thêm vào danh sách."</string>
+    <string name="dab_stereo">"stereo"</string>
+    <string name="dab_mono">"mono"</string>
+    <string name="dab_reception">"Thu %1$d%% · FIC %2$d%%"</string>
+    <string name="dab_how_it_works">"DAB+ mang nhiều đài trong mỗi multiplex rộng 1,5 MHz của băng III (174 đến 240 MHz). Ứng dụng lấy 2,048 triệu mẫu mỗi giây từ radio, tìm khung nhờ ký hiệu rỗng, hiệu chỉnh tần số và xung nhịp trên ký hiệu tham chiếu pha, giải điều chế 1.536 sóng mang, rồi đảo xen kẽ và sửa lỗi (Viterbi, Reed-Solomon). FIC cho biết tên multiplex và các đài; âm thanh của đài được chọn (HE-AAC) do điện thoại giải mã, kèm văn bản chạy và hình ảnh. Một lần tìm duyệt 38 khối trong một đến hai phút và danh sách được giữ trên điện thoại. Chỉ cần RTL-SDR; ăng-ten ngoài trời hoặc trên ô tô giúp ích rất nhiều."</string>
+    <plurals name="p_dab_stations">
+        <item quantity="other">"%1$d đài"</item>
+    </plurals>
+    <plurals name="p_dab_errors">
+        <item quantity="other">"%1$d lỗi"</item>
+    </plurals>
 </resources>

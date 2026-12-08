@@ -4452,4 +4452,34 @@
     <string name="rds_pty_29">"Documentário"</string>
     <string name="rds_pty_30">"Teste de alarme"</string>
     <string name="rds_pty_31">"Alarme"</string>
+    <string name="dab_subtitle">"Rádio digital: estações, textos e imagens"</string>
+    <string name="dab_scanning">"A procurar em %1$s (%2$d/%3$d)"</string>
+    <string name="dab_no_signal">"Sem DAB em %1$s"</string>
+    <string name="dab_tuning">"A sintonizar…"</string>
+    <string name="dab_playing">"A tocar"</string>
+    <string name="dab_receiving">"A receber o multiplex"</string>
+    <string name="dab_listen_to">"Ouvir %1$s"</string>
+    <string name="dab_scan">"Procurar estações"</string>
+    <string name="dab_scan_again">"Procurar de novo"</string>
+    <string name="dab_stations">"Estações"</string>
+    <string name="dab_audio_failed">"O descodificador de áudio deste telemóvel não reproduz o som DAB+ (AAC com tramas de 960 amostras). O texto e as imagens continuam a chegar."</string>
+    <string name="dab_none_yet">"Ainda sem estações"</string>
+    <string name="dab_none_body">"Procure uma vez: as estações de cada multiplex ao alcance aparecem aqui e ficam guardadas para a próxima vez."</string>
+    <string name="dab_mp2">"DAB (MP2): não suportado"</string>
+    <string name="dab_one_block">"Receber um só bloco"</string>
+    <string name="dab_one_block_note">"Sintoniza o multiplex desse bloco sem uma procura completa; as suas estações juntam-se à lista."</string>
+    <string name="dab_stereo">"estéreo"</string>
+    <string name="dab_mono">"mono"</string>
+    <string name="dab_reception">"Receção %1$d %% · FIC %2$d %%"</string>
+    <string name="dab_how_it_works">"O DAB+ transporta várias estações em cada multiplex de 1,5 MHz da banda III (174 a 240 MHz). A app recebe 2,048 milhões de amostras por segundo do rádio, encontra as tramas pelo símbolo nulo, corrige a frequência e o relógio na referência de fase, desmodula as 1536 portadoras e desfaz o entrelaçamento e a correção de erros (Viterbi, Reed-Solomon). O FIC dá o nome do multiplex e das suas estações; o som da estação escolhida (HE-AAC) é descodificado pelo telemóvel, com o texto e as imagens. Uma procura percorre os 38 blocos em um ou dois minutos e a lista fica guardada no telemóvel. Um RTL-SDR basta; uma antena exterior ou de carro ajuda muito."</string>
+    <plurals name="p_dab_stations">
+        <item quantity="one">"%1$d estação"</item>
+        <item quantity="many">"%1$d estações"</item>
+        <item quantity="other">"%1$d estações"</item>
+    </plurals>
+    <plurals name="p_dab_errors">
+        <item quantity="one">"%1$d erro"</item>
+        <item quantity="many">"%1$d erros"</item>
+        <item quantity="other">"%1$d erros"</item>
+    </plurals>
 </resources>

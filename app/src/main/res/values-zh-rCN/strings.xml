@@ -4109,4 +4109,30 @@
     <string name="rds_pty_29">"纪录片"</string>
     <string name="rds_pty_30">"警报测试"</string>
     <string name="rds_pty_31">"警报"</string>
+    <string name="dab_subtitle">"数字广播：电台、文字和图片"</string>
+    <string name="dab_scanning">"正在搜索 %1$s（%2$d/%3$d）"</string>
+    <string name="dab_no_signal">"%1$s 上没有 DAB"</string>
+    <string name="dab_tuning">"正在调谐…"</string>
+    <string name="dab_playing">"正在播放"</string>
+    <string name="dab_receiving">"正在接收复用"</string>
+    <string name="dab_listen_to">"收听 %1$s"</string>
+    <string name="dab_scan">"搜索电台"</string>
+    <string name="dab_scan_again">"重新搜索"</string>
+    <string name="dab_stations">"电台"</string>
+    <string name="dab_audio_failed">"此手机的音频解码器无法播放 DAB+ 声音（960 采样帧的 AAC）。文字和图片仍会接收。"</string>
+    <string name="dab_none_yet">"暂无电台"</string>
+    <string name="dab_none_body">"搜索一次：覆盖范围内每个复用的电台都会列在这里，并保留到下次。"</string>
+    <string name="dab_mp2">"DAB（MP2）：不支持"</string>
+    <string name="dab_one_block">"只接收一个频块"</string>
+    <string name="dab_one_block_note">"不做完整搜索，直接调到该频块的复用；其电台会加入列表。"</string>
+    <string name="dab_stereo">"立体声"</string>
+    <string name="dab_mono">"单声道"</string>
+    <string name="dab_reception">"接收 %1$d%% · FIC %2$d%%"</string>
+    <string name="dab_how_it_works">"DAB+ 在 III 波段（174 至 240 MHz）的每个 1.5 MHz 复用中承载多个电台。应用从无线电每秒获取 204.8 万个采样，通过空符号找到帧，利用相位参考符号校正频率和时钟，解调 1536 个载波，然后撤销交织并纠错（维特比、里德-所罗门）。FIC 给出复用及其电台的名称；所选电台的声音（HE-AAC）由手机解码，并显示滚动文字和图片。一次搜索在一到两分钟内遍历 38 个频块，列表保存在手机上。一个 RTL-SDR 就够了；室外或车载天线帮助很大。"</string>
+    <plurals name="p_dab_stations">
+        <item quantity="other">"%1$d 个电台"</item>
+    </plurals>
+    <plurals name="p_dab_errors">
+        <item quantity="other">"%1$d 个错误"</item>
+    </plurals>
 </resources>

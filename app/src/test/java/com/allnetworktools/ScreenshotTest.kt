@@ -460,6 +460,17 @@ class ScreenshotTest {
             com.allnetworktools.data.sdr.HuntEmitter(1_204_000_000L, -55f, -81f, now - 600_000, now - 60_000, 3, true),
         ), sweeps = 9, running = true, progress = 0.4f)
     }
+    @Test fun dab() = shot("X9_dab", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Dab))) { vm ->
+        val st = listOf(
+            com.allnetworktools.ui.pages.sdr.DabStation("6A", "Paris Multi 1", 0xF201, "Radio Essai", 96, true),
+            com.allnetworktools.ui.pages.sdr.DabStation("6A", "Paris Multi 1", 0xF202, "Jazz Nuit", 72, true),
+            com.allnetworktools.ui.pages.sdr.DabStation("6A", "Paris Multi 1", 0xF203, "Info Continue", 64, true),
+            com.allnetworktools.ui.pages.sdr.DabStation("9B", "Local Mux", 0xF301, "Rock Vallée", 88, true),
+            com.allnetworktools.ui.pages.sdr.DabStation("9B", "Local Mux", 0xF302, "Old Classic", 128, false),
+        )
+        val stats = com.allnetworktools.data.sdr.DabStats(true, 0.91f, 1240.0, 3.1, 1f, 120, 2, 0, 360, 0, com.allnetworktools.data.sdr.DabAacFormat(48_000, true, true, false))
+        vm.tools.dab.setForTest(st, st[0], null, stats, "Now playing: Miles Davis, So What", running = true)
+    }
     @Test fun txHuntIdle() = shot("X7b_tx_hunt_idle", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.TxHunt)))
     @Test fun uplink() = shot("X8_uplink", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Uplink))) { vm ->
         val bands = com.allnetworktools.data.sdr.Uplink.bands.associateBy { it.name }

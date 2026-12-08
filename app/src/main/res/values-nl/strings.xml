@@ -4280,4 +4280,32 @@
     <string name="rds_pty_29">"Documentaire"</string>
     <string name="rds_pty_30">"Alarmtest"</string>
     <string name="rds_pty_31">"Alarm"</string>
+    <string name="dab_subtitle">"Digitale radio: zenders, teksten en beelden"</string>
+    <string name="dab_scanning">"Zoeken op %1$s (%2$d/%3$d)"</string>
+    <string name="dab_no_signal">"Geen DAB op %1$s"</string>
+    <string name="dab_tuning">"Afstemmen…"</string>
+    <string name="dab_playing">"Speelt"</string>
+    <string name="dab_receiving">"Multiplex wordt ontvangen"</string>
+    <string name="dab_listen_to">"Luister naar %1$s"</string>
+    <string name="dab_scan">"Zenders zoeken"</string>
+    <string name="dab_scan_again">"Opnieuw zoeken"</string>
+    <string name="dab_stations">"Zenders"</string>
+    <string name="dab_audio_failed">"De audiodecoder van deze telefoon speelt geen DAB+-geluid af (AAC met frames van 960 samples). Tekst en beelden komen wel binnen."</string>
+    <string name="dab_none_yet">"Nog geen zender"</string>
+    <string name="dab_none_body">"Zoek één keer: de zenders van elke multiplex binnen bereik verschijnen hier en blijven bewaard voor de volgende keer."</string>
+    <string name="dab_mp2">"DAB (MP2): niet ondersteund"</string>
+    <string name="dab_one_block">"Eén blok ontvangen"</string>
+    <string name="dab_one_block_note">"Stemt af op de multiplex van dat blok zonder volledige zoektocht; de zenders ervan komen bij de lijst."</string>
+    <string name="dab_stereo">"stereo"</string>
+    <string name="dab_mono">"mono"</string>
+    <string name="dab_reception">"Ontvangst %1$d %% · FIC %2$d %%"</string>
+    <string name="dab_how_it_works">"DAB+ brengt meerdere zenders in elke multiplex van 1,5 MHz in band III (174 tot 240 MHz). De app haalt 2,048 miljoen samples per seconde uit de radio, vindt de frames aan hun nulsymbool, corrigeert frequentie en klok op de fasereferentie, demoduleert de 1536 draaggolven en maakt daarna de interleaving en de foutcorrectie ongedaan (Viterbi, Reed-Solomon). De FIC noemt de multiplex en zijn zenders; het geluid van de gekozen zender (HE-AAC) wordt door de telefoon gedecodeerd, met lopende tekst en beelden. Een zoektocht doorloopt de 38 blokken in een à twee minuten en de lijst blijft op de telefoon. Een RTL-SDR volstaat; een buiten- of autoantenne helpt veel."</string>
+    <plurals name="p_dab_stations">
+        <item quantity="one">"%1$d zender"</item>
+        <item quantity="other">"%1$d zenders"</item>
+    </plurals>
+    <plurals name="p_dab_errors">
+        <item quantity="one">"%1$d fout"</item>
+        <item quantity="other">"%1$d fouten"</item>
+    </plurals>
 </resources>

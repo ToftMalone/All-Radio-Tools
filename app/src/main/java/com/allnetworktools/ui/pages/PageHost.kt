@@ -340,6 +340,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
             Tool.LoraAprs -> com.allnetworktools.ui.pages.sdr.LoraAprsTool(vm)
             Tool.Pmr -> com.allnetworktools.ui.pages.sdr.PmrTool(vm)
             Tool.Listen -> com.allnetworktools.ui.pages.sdr.ListenTool(vm)
+            Tool.Dab -> com.allnetworktools.ui.pages.sdr.DabTool(vm)
             Tool.Dect -> com.allnetworktools.ui.pages.sdr.DectTool(vm)
             Tool.Uplink -> com.allnetworktools.ui.pages.sdr.UplinkTool(vm)
             Tool.Dsc -> com.allnetworktools.ui.pages.sdr.DscTool(vm)

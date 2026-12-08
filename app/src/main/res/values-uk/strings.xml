@@ -4624,4 +4624,36 @@
     <string name="rds_pty_29">"Документальні програми"</string>
     <string name="rds_pty_30">"Перевірка оповіщення"</string>
     <string name="rds_pty_31">"Оповіщення"</string>
+    <string name="dab_subtitle">"Цифрове радіо: станції, тексти й зображення"</string>
+    <string name="dab_scanning">"Пошук на %1$s (%2$d/%3$d)"</string>
+    <string name="dab_no_signal">"Немає DAB на %1$s"</string>
+    <string name="dab_tuning">"Налаштування…"</string>
+    <string name="dab_playing">"Відтворення"</string>
+    <string name="dab_receiving">"Приймання мультиплексу"</string>
+    <string name="dab_listen_to">"Слухати %1$s"</string>
+    <string name="dab_scan">"Знайти станції"</string>
+    <string name="dab_scan_again">"Шукати знову"</string>
+    <string name="dab_stations">"Станції"</string>
+    <string name="dab_audio_failed">"Аудіодекодер цього телефона не відтворює звук DAB+ (AAC з кадрами по 960 відліків). Текст і зображення все одно надходять."</string>
+    <string name="dab_none_yet">"Станцій ще немає"</string>
+    <string name="dab_none_body">"Виконайте пошук один раз: станції всіх мультиплексів у зоні приймання з’являться тут і збережуться на наступний раз."</string>
+    <string name="dab_mp2">"DAB (MP2): не підтримується"</string>
+    <string name="dab_one_block">"Приймати один блок"</string>
+    <string name="dab_one_block_note">"Налаштовується на мультиплекс цього блоку без повного пошуку; його станції додаються до списку."</string>
+    <string name="dab_stereo">"стерео"</string>
+    <string name="dab_mono">"моно"</string>
+    <string name="dab_reception">"Приймання %1$d %% · FIC %2$d %%"</string>
+    <string name="dab_how_it_works">"DAB+ передає кілька станцій у кожному мультиплексі шириною 1,5 МГц у діапазоні III (174–240 МГц). Застосунок бере з радіо 2,048 млн відліків за секунду, знаходить кадри за нульовим символом, коригує частоту й тактову частоту за символом фазової синхронізації, демодулює 1536 несучих, потім знімає перемежування й виправляє помилки (Вітербі, Ріда — Соломона). FIC повідомляє назви мультиплексу та станцій; звук вибраної станції (HE-AAC) декодує телефон, разом із біжучим текстом і зображеннями. Пошук проходить 38 блоків за одну-дві хвилини, список зберігається в телефоні. Достатньо RTL-SDR; зовнішня або автомобільна антена дуже допомагає."</string>
+    <plurals name="p_dab_stations">
+        <item quantity="one">"%1$d станція"</item>
+        <item quantity="few">"%1$d станції"</item>
+        <item quantity="many">"%1$d станцій"</item>
+        <item quantity="other">"%1$d станції"</item>
+    </plurals>
+    <plurals name="p_dab_errors">
+        <item quantity="one">"%1$d помилка"</item>
+        <item quantity="few">"%1$d помилки"</item>
+        <item quantity="many">"%1$d помилок"</item>
+        <item quantity="other">"%1$d помилки"</item>
+    </plurals>
 </resources>

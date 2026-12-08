@@ -56,102 +56,51 @@ class ToolsHub(private val app: AntApplication, private val scope: CoroutineScop
     val unknownTrackers by lazy { com.allnetworktools.ui.pages.bt.UnknownTrackersController(app, scope) }
     val bleAudit by lazy { com.allnetworktools.ui.pages.bt.BleAuditController(app, scope) }
     val bleLeaks by lazy { com.allnetworktools.ui.pages.bt.BleLeaksController(app.bluetooth) }
-    // One HackRF, one tool at a time: starting one stops the other.
-    val spectrum: com.allnetworktools.ui.pages.sdr.SpectrumController by lazy {
-        com.allnetworktools.ui.pages.sdr.SpectrumController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Spectrum"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
+    // One radio, one tool at a time: starting one stops the others (those created so far; the rest are not running).
+    private val sdrStops = LinkedHashMap<String, () -> Unit>()
+
+    private fun takeSdr(owner: String) {
+        com.allnetworktools.data.sdr.SdrHealth.owner = owner
+        for ((name, stop) in sdrStops.entries.toList()) if (name != owner) stop()
     }
-    val adsb: com.allnetworktools.ui.pages.sdr.AdsbController by lazy {
-        com.allnetworktools.ui.pages.sdr.AdsbController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Adsb"; airband.stop(); listen.stop(); acars.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
+
+    /** An SDR tool's controller, made on first use and given [takeSdr] to call when it takes the radio. */
+    private fun <T> sdrTool(owner: String, stop: (T) -> Unit, make: (() -> Unit) -> T): Lazy<T> = lazy {
+        make { takeSdr(owner) }.also { c -> sdrStops[owner] = { stop(c) } }
     }
-    val sonde: com.allnetworktools.ui.pages.sdr.SondeController by lazy {
-        com.allnetworktools.ui.pages.sdr.SondeController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Sonde"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val ais: com.allnetworktools.ui.pages.sdr.AisController by lazy {
-        com.allnetworktools.ui.pages.sdr.AisController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Ais"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val aprs: com.allnetworktools.ui.pages.sdr.AprsController by lazy {
-        com.allnetworktools.ui.pages.sdr.AprsController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Aprs"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val fpv: com.allnetworktools.ui.pages.sdr.FpvController by lazy {
-        com.allnetworktools.ui.pages.sdr.FpvController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Fpv"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val acars: com.allnetworktools.ui.pages.sdr.AcarsController by lazy {
-        com.allnetworktools.ui.pages.sdr.AcarsController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Acars"; airband.stop(); listen.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val meteor: com.allnetworktools.ui.pages.sdr.MeteorController by lazy {
-        com.allnetworktools.ui.pages.sdr.MeteorController(app.sdr, app.weatherTles, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Meteor"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val tpms: com.allnetworktools.ui.pages.sdr.TpmsController by lazy {
-        com.allnetworktools.ui.pages.sdr.TpmsController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Tpms"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val pocsag: com.allnetworktools.ui.pages.sdr.PocsagController by lazy {
-        com.allnetworktools.ui.pages.sdr.PocsagController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Pocsag"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val ism: com.allnetworktools.ui.pages.sdr.IsmController by lazy {
-        com.allnetworktools.ui.pages.sdr.IsmController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Ism"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val flarm: com.allnetworktools.ui.pages.sdr.FlarmController by lazy {
-        com.allnetworktools.ui.pages.sdr.FlarmController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Flarm"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val wmbus: com.allnetworktools.ui.pages.sdr.WmbusController by lazy {
-        com.allnetworktools.ui.pages.sdr.WmbusController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Wmbus"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val dsc: com.allnetworktools.ui.pages.sdr.DscController by lazy {
-        com.allnetworktools.ui.pages.sdr.DscController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Dsc"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val vdl2: com.allnetworktools.ui.pages.sdr.Vdl2Controller by lazy {
-        com.allnetworktools.ui.pages.sdr.Vdl2Controller(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Vdl2"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val uplink: com.allnetworktools.ui.pages.sdr.UplinkController by lazy {
-        com.allnetworktools.ui.pages.sdr.UplinkController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Uplink"; dect.stop(); airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop() }
-    }
-    val dect: com.allnetworktools.ui.pages.sdr.DectController by lazy {
-        com.allnetworktools.ui.pages.sdr.DectController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Dect"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val pmr: com.allnetworktools.ui.pages.sdr.PmrController by lazy {
-        com.allnetworktools.ui.pages.sdr.PmrController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Pmr"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val lpwan: com.allnetworktools.ui.pages.sdr.LpwanController by lazy {
-        com.allnetworktools.ui.pages.sdr.LpwanController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Lpwan"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val cubesat: com.allnetworktools.ui.pages.sdr.CubesatController by lazy {
-        com.allnetworktools.ui.pages.sdr.CubesatController(app.sdr, app.amateurTles, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Cubesat"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val meshtastic: com.allnetworktools.ui.pages.sdr.MeshtasticController by lazy {
-        com.allnetworktools.ui.pages.sdr.MeshtasticController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Meshtastic"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val meshcore: com.allnetworktools.ui.pages.sdr.MeshCoreController by lazy {
-        com.allnetworktools.ui.pages.sdr.MeshCoreController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "MeshCore"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val loraAprs: com.allnetworktools.ui.pages.sdr.LoraAprsController by lazy {
-        com.allnetworktools.ui.pages.sdr.LoraAprsController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "LoraAprs"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val sarsat: com.allnetworktools.ui.pages.sdr.SarsatController by lazy {
-        com.allnetworktools.ui.pages.sdr.SarsatController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Sarsat"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val zwave: com.allnetworktools.ui.pages.sdr.ZwaveController by lazy {
-        com.allnetworktools.ui.pages.sdr.ZwaveController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Zwave"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); uplink.stop() }
-    }
-    val hunt: com.allnetworktools.ui.pages.sdr.TxHuntController by lazy {
-        com.allnetworktools.ui.pages.sdr.TxHuntController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Hunt"; hf.stop(); airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val hf: com.allnetworktools.ui.pages.sdr.HfController by lazy {
-        com.allnetworktools.ui.pages.sdr.HfController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Hf"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val sstv: com.allnetworktools.ui.pages.sdr.SstvController by lazy {
-        com.allnetworktools.ui.pages.sdr.SstvController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Sstv"; hunt.stop(); hf.stop(); airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val zigbee: com.allnetworktools.ui.pages.sdr.ZigbeeController by lazy {
-        com.allnetworktools.ui.pages.sdr.ZigbeeController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Zigbee"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zwave.stop(); uplink.stop() }
-    }
-    val ant: com.allnetworktools.ui.pages.sdr.AntController by lazy {
-        com.allnetworktools.ui.pages.sdr.AntController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "AntPlus"; airband.stop(); listen.stop(); acars.stop(); adsb.stop(); ais.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val airband: com.allnetworktools.ui.pages.sdr.AirbandController by lazy {
-        com.allnetworktools.ui.pages.sdr.AirbandController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Airband"; listen.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
-    val listen: com.allnetworktools.ui.pages.sdr.ListenController by lazy {
-        com.allnetworktools.ui.pages.sdr.ListenController(app.sdr, scope) { com.allnetworktools.data.sdr.SdrHealth.owner = "Listen"; airband.stop(); acars.stop(); adsb.stop(); ais.stop(); ant.stop(); aprs.stop(); cubesat.stop(); dect.stop(); dsc.stop(); flarm.stop(); fpv.stop(); ism.stop(); loraAprs.stop(); lpwan.stop(); meshcore.stop(); meshtastic.stop(); meteor.stop(); pmr.stop(); pocsag.stop(); sarsat.stop(); sonde.stop(); spectrum.stop(); sstv.stop(); hunt.stop(); hf.stop(); tpms.stop(); vdl2.stop(); wmbus.stop(); zigbee.stop(); zwave.stop(); uplink.stop() }
-    }
+
+    val spectrum: com.allnetworktools.ui.pages.sdr.SpectrumController by sdrTool("Spectrum", { it.stop() }) { com.allnetworktools.ui.pages.sdr.SpectrumController(app.sdr, scope, it) }
+    val adsb: com.allnetworktools.ui.pages.sdr.AdsbController by sdrTool("Adsb", { it.stop() }) { com.allnetworktools.ui.pages.sdr.AdsbController(app.sdr, scope, it) }
+    val sonde: com.allnetworktools.ui.pages.sdr.SondeController by sdrTool("Sonde", { it.stop() }) { com.allnetworktools.ui.pages.sdr.SondeController(app.sdr, scope, it) }
+    val ais: com.allnetworktools.ui.pages.sdr.AisController by sdrTool("Ais", { it.stop() }) { com.allnetworktools.ui.pages.sdr.AisController(app.sdr, scope, it) }
+    val aprs: com.allnetworktools.ui.pages.sdr.AprsController by sdrTool("Aprs", { it.stop() }) { com.allnetworktools.ui.pages.sdr.AprsController(app.sdr, scope, it) }
+    val fpv: com.allnetworktools.ui.pages.sdr.FpvController by sdrTool("Fpv", { it.stop() }) { com.allnetworktools.ui.pages.sdr.FpvController(app.sdr, scope, it) }
+    val acars: com.allnetworktools.ui.pages.sdr.AcarsController by sdrTool("Acars", { it.stop() }) { com.allnetworktools.ui.pages.sdr.AcarsController(app.sdr, scope, it) }
+    val meteor: com.allnetworktools.ui.pages.sdr.MeteorController by sdrTool("Meteor", { it.stop() }) { com.allnetworktools.ui.pages.sdr.MeteorController(app.sdr, app.weatherTles, scope, it) }
+    val tpms: com.allnetworktools.ui.pages.sdr.TpmsController by sdrTool("Tpms", { it.stop() }) { com.allnetworktools.ui.pages.sdr.TpmsController(app.sdr, scope, it) }
+    val pocsag: com.allnetworktools.ui.pages.sdr.PocsagController by sdrTool("Pocsag", { it.stop() }) { com.allnetworktools.ui.pages.sdr.PocsagController(app.sdr, scope, it) }
+    val ism: com.allnetworktools.ui.pages.sdr.IsmController by sdrTool("Ism", { it.stop() }) { com.allnetworktools.ui.pages.sdr.IsmController(app.sdr, scope, it) }
+    val flarm: com.allnetworktools.ui.pages.sdr.FlarmController by sdrTool("Flarm", { it.stop() }) { com.allnetworktools.ui.pages.sdr.FlarmController(app.sdr, scope, it) }
+    val wmbus: com.allnetworktools.ui.pages.sdr.WmbusController by sdrTool("Wmbus", { it.stop() }) { com.allnetworktools.ui.pages.sdr.WmbusController(app.sdr, scope, it) }
+    val dsc: com.allnetworktools.ui.pages.sdr.DscController by sdrTool("Dsc", { it.stop() }) { com.allnetworktools.ui.pages.sdr.DscController(app.sdr, scope, it) }
+    val vdl2: com.allnetworktools.ui.pages.sdr.Vdl2Controller by sdrTool("Vdl2", { it.stop() }) { com.allnetworktools.ui.pages.sdr.Vdl2Controller(app.sdr, scope, it) }
+    val uplink: com.allnetworktools.ui.pages.sdr.UplinkController by sdrTool("Uplink", { it.stop() }) { com.allnetworktools.ui.pages.sdr.UplinkController(app.sdr, scope, it) }
+    val dect: com.allnetworktools.ui.pages.sdr.DectController by sdrTool("Dect", { it.stop() }) { com.allnetworktools.ui.pages.sdr.DectController(app.sdr, scope, it) }
+    val pmr: com.allnetworktools.ui.pages.sdr.PmrController by sdrTool("Pmr", { it.stop() }) { com.allnetworktools.ui.pages.sdr.PmrController(app.sdr, scope, it) }
+    val lpwan: com.allnetworktools.ui.pages.sdr.LpwanController by sdrTool("Lpwan", { it.stop() }) { com.allnetworktools.ui.pages.sdr.LpwanController(app.sdr, scope, it) }
+    val cubesat: com.allnetworktools.ui.pages.sdr.CubesatController by sdrTool("Cubesat", { it.stop() }) { com.allnetworktools.ui.pages.sdr.CubesatController(app.sdr, app.amateurTles, scope, it) }
+    val meshtastic: com.allnetworktools.ui.pages.sdr.MeshtasticController by sdrTool("Meshtastic", { it.stop() }) { com.allnetworktools.ui.pages.sdr.MeshtasticController(app.sdr, scope, it) }
+    val meshcore: com.allnetworktools.ui.pages.sdr.MeshCoreController by sdrTool("MeshCore", { it.stop() }) { com.allnetworktools.ui.pages.sdr.MeshCoreController(app.sdr, scope, it) }
+    val loraAprs: com.allnetworktools.ui.pages.sdr.LoraAprsController by sdrTool("LoraAprs", { it.stop() }) { com.allnetworktools.ui.pages.sdr.LoraAprsController(app.sdr, scope, it) }
+    val sarsat: com.allnetworktools.ui.pages.sdr.SarsatController by sdrTool("Sarsat", { it.stop() }) { com.allnetworktools.ui.pages.sdr.SarsatController(app.sdr, scope, it) }
+    val zwave: com.allnetworktools.ui.pages.sdr.ZwaveController by sdrTool("Zwave", { it.stop() }) { com.allnetworktools.ui.pages.sdr.ZwaveController(app.sdr, scope, it) }
+    val hunt: com.allnetworktools.ui.pages.sdr.TxHuntController by sdrTool("Hunt", { it.stop() }) { com.allnetworktools.ui.pages.sdr.TxHuntController(app.sdr, scope, it) }
+    val hf: com.allnetworktools.ui.pages.sdr.HfController by sdrTool("Hf", { it.stop() }) { com.allnetworktools.ui.pages.sdr.HfController(app.sdr, scope, it) }
+    val sstv: com.allnetworktools.ui.pages.sdr.SstvController by sdrTool("Sstv", { it.stop() }) { com.allnetworktools.ui.pages.sdr.SstvController(app.sdr, scope, it) }
+    val zigbee: com.allnetworktools.ui.pages.sdr.ZigbeeController by sdrTool("Zigbee", { it.stop() }) { com.allnetworktools.ui.pages.sdr.ZigbeeController(app.sdr, scope, it) }
+    val ant: com.allnetworktools.ui.pages.sdr.AntController by sdrTool("AntPlus", { it.stop() }) { com.allnetworktools.ui.pages.sdr.AntController(app.sdr, scope, it) }
+    val airband: com.allnetworktools.ui.pages.sdr.AirbandController by sdrTool("Airband", { it.stop() }) { com.allnetworktools.ui.pages.sdr.AirbandController(app.sdr, scope, it) }
+    val dab: com.allnetworktools.ui.pages.sdr.DabController by sdrTool("Dab", { it.stop() }) { com.allnetworktools.ui.pages.sdr.DabController(app, app.sdr, scope, it) }
+    val listen: com.allnetworktools.ui.pages.sdr.ListenController by sdrTool("Listen", { it.stop() }) { com.allnetworktools.ui.pages.sdr.ListenController(app.sdr, scope, it) }
     val skyView = androidx.compose.runtime.mutableStateOf(com.allnetworktools.ui.pages.gnss.SkyView.Sky)
 }

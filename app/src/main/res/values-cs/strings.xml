@@ -4624,4 +4624,36 @@
     <string name="rds_pty_29">"Dokument"</string>
     <string name="rds_pty_30">"Test poplachu"</string>
     <string name="rds_pty_31">"Poplach"</string>
+    <string name="dab_subtitle">"Digitální rádio: stanice, texty a obrázky"</string>
+    <string name="dab_scanning">"Hledání na %1$s (%2$d/%3$d)"</string>
+    <string name="dab_no_signal">"Na %1$s není DAB"</string>
+    <string name="dab_tuning">"Ladění…"</string>
+    <string name="dab_playing">"Hraje"</string>
+    <string name="dab_receiving">"Příjem multiplexu"</string>
+    <string name="dab_listen_to">"Poslouchat %1$s"</string>
+    <string name="dab_scan">"Hledat stanice"</string>
+    <string name="dab_scan_again">"Hledat znovu"</string>
+    <string name="dab_stations">"Stanice"</string>
+    <string name="dab_audio_failed">"Zvukový dekodér tohoto telefonu nepřehraje zvuk DAB+ (AAC s rámci po 960 vzorcích). Text a obrázky přesto přicházejí."</string>
+    <string name="dab_none_yet">"Zatím žádná stanice"</string>
+    <string name="dab_none_body">"Jednou vyhledejte: stanice všech multiplexů v dosahu se zobrazí zde a zůstanou uložené pro příště."</string>
+    <string name="dab_mp2">"DAB (MP2): nepodporováno"</string>
+    <string name="dab_one_block">"Přijímat jeden blok"</string>
+    <string name="dab_one_block_note">"Naladí multiplex tohoto bloku bez úplného hledání; jeho stanice se přidají do seznamu."</string>
+    <string name="dab_stereo">"stereo"</string>
+    <string name="dab_mono">"mono"</string>
+    <string name="dab_reception">"Příjem %1$d %% · FIC %2$d %%"</string>
+    <string name="dab_how_it_works">"DAB+ přenáší několik stanic v každém multiplexu o šířce 1,5 MHz v pásmu III (174 až 240 MHz). Aplikace bere z rádia 2,048 milionu vzorků za sekundu, najde rámce podle jejich nulového symbolu, opraví kmitočet a hodiny podle fázové reference, demoduluje 1 536 nosných a pak vrátí prokládání a opravu chyb (Viterbi, Reed-Solomon). FIC uvádí název multiplexu a jeho stanic; zvuk zvolené stanice (HE-AAC) dekóduje telefon, i s běžícím textem a obrázky. Hledání projde 38 bloků za minutu až dvě a seznam zůstane v telefonu. Stačí RTL-SDR; venkovní nebo autoanténa hodně pomůže."</string>
+    <plurals name="p_dab_stations">
+        <item quantity="one">"%1$d stanice"</item>
+        <item quantity="few">"%1$d stanice"</item>
+        <item quantity="many">"%1$d stanice"</item>
+        <item quantity="other">"%1$d stanic"</item>
+    </plurals>
+    <plurals name="p_dab_errors">
+        <item quantity="one">"%1$d chyba"</item>
+        <item quantity="few">"%1$d chyby"</item>
+        <item quantity="many">"%1$d chyby"</item>
+        <item quantity="other">"%1$d chyb"</item>
+    </plurals>
 </resources>

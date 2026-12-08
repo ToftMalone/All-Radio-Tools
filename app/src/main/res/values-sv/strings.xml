@@ -4280,4 +4280,32 @@
     <string name="rds_pty_29">"Dokumentär"</string>
     <string name="rds_pty_30">"Larmtest"</string>
     <string name="rds_pty_31">"Larm"</string>
+    <string name="dab_subtitle">"Digitalradio: kanaler, text och bilder"</string>
+    <string name="dab_scanning">"Söker på %1$s (%2$d/%3$d)"</string>
+    <string name="dab_no_signal">"Ingen DAB på %1$s"</string>
+    <string name="dab_tuning">"Ställer in…"</string>
+    <string name="dab_playing">"Spelar"</string>
+    <string name="dab_receiving">"Tar emot multiplexen"</string>
+    <string name="dab_listen_to">"Lyssna på %1$s"</string>
+    <string name="dab_scan">"Sök kanaler"</string>
+    <string name="dab_scan_again">"Sök igen"</string>
+    <string name="dab_stations">"Kanaler"</string>
+    <string name="dab_audio_failed">"Telefonens ljudavkodare spelar inte DAB+-ljud (AAC med ramar på 960 sampel). Text och bilder kommer ändå in."</string>
+    <string name="dab_none_yet">"Ingen kanal än"</string>
+    <string name="dab_none_body">"Sök en gång: kanalerna i varje multiplex inom räckhåll listas här och sparas till nästa gång."</string>
+    <string name="dab_mp2">"DAB (MP2): stöds inte"</string>
+    <string name="dab_one_block">"Ta emot ett block"</string>
+    <string name="dab_one_block_note">"Ställer in blockets multiplex utan full sökning; dess kanaler läggs till i listan."</string>
+    <string name="dab_stereo">"stereo"</string>
+    <string name="dab_mono">"mono"</string>
+    <string name="dab_reception">"Mottagning %1$d %% · FIC %2$d %%"</string>
+    <string name="dab_how_it_works">"DAB+ bär flera kanaler i varje multiplex på 1,5 MHz i band III (174 till 240 MHz). Appen tar 2,048 miljoner sampel per sekund från radion, hittar ramarna på deras nollsymbol, korrigerar frekvens och klocka på fasreferensen, demodulerar de 1 536 bärvågorna och tar sedan bort interleavingen och felkorrigeringen (Viterbi, Reed-Solomon). FIC anger multiplexens och kanalernas namn; ljudet från vald kanal (HE-AAC) avkodas av telefonen, med rullande text och bilder. En sökning går igenom de 38 blocken på en till två minuter och listan sparas på telefonen. En RTL-SDR räcker; en utomhus- eller bilantenn hjälper mycket."</string>
+    <plurals name="p_dab_stations">
+        <item quantity="one">"%1$d kanal"</item>
+        <item quantity="other">"%1$d kanaler"</item>
+    </plurals>
+    <plurals name="p_dab_errors">
+        <item quantity="one">"%1$d fel"</item>
+        <item quantity="other">"%1$d fel"</item>
+    </plurals>
 </resources>

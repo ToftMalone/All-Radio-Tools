@@ -4109,4 +4109,30 @@
     <string name="rds_pty_29">"Dokumenter"</string>
     <string name="rds_pty_30">"Uji alarm"</string>
     <string name="rds_pty_31">"Alarm"</string>
+    <string name="dab_subtitle">"Radio digital: stasiun, teks, dan gambar"</string>
+    <string name="dab_scanning">"Mencari di %1$s (%2$d/%3$d)"</string>
+    <string name="dab_no_signal">"Tidak ada DAB di %1$s"</string>
+    <string name="dab_tuning">"Menyetel…"</string>
+    <string name="dab_playing">"Diputar"</string>
+    <string name="dab_receiving">"Menerima multipleks"</string>
+    <string name="dab_listen_to">"Dengarkan %1$s"</string>
+    <string name="dab_scan">"Cari stasiun"</string>
+    <string name="dab_scan_again">"Cari lagi"</string>
+    <string name="dab_stations">"Stasiun"</string>
+    <string name="dab_audio_failed">"Dekoder audio ponsel ini tidak memutar suara DAB+ (AAC dengan frame 960 sampel). Teks dan gambar tetap masuk."</string>
+    <string name="dab_none_yet">"Belum ada stasiun"</string>
+    <string name="dab_none_body">"Cari sekali: stasiun dari setiap multipleks dalam jangkauan tercantum di sini dan disimpan untuk lain kali."</string>
+    <string name="dab_mp2">"DAB (MP2): tidak didukung"</string>
+    <string name="dab_one_block">"Terima satu blok"</string>
+    <string name="dab_one_block_note">"Menyetel ke multipleks blok itu tanpa pencarian penuh; stasiunnya ditambahkan ke daftar."</string>
+    <string name="dab_stereo">"stereo"</string>
+    <string name="dab_mono">"mono"</string>
+    <string name="dab_reception">"Penerimaan %1$d%% · FIC %2$d%%"</string>
+    <string name="dab_how_it_works">"DAB+ membawa beberapa stasiun di setiap multipleks 1,5 MHz pada Band III (174 hingga 240 MHz). Aplikasi mengambil 2,048 juta sampel per detik dari radio, menemukan frame dari simbol nolnya, mengoreksi frekuensi dan jam pada referensi fase, mendemodulasi 1.536 pembawa, lalu membalik interleaving dan koreksi kesalahan (Viterbi, Reed-Solomon). FIC memberi nama multipleks dan stasiunnya; suara stasiun yang dipilih (HE-AAC) didekode oleh ponsel, bersama teks berjalan dan gambarnya. Pencarian menelusuri 38 blok dalam satu atau dua menit, dan daftarnya disimpan di ponsel. RTL-SDR sudah cukup; antena luar ruangan atau mobil sangat membantu."</string>
+    <plurals name="p_dab_stations">
+        <item quantity="other">"%1$d stasiun"</item>
+    </plurals>
+    <plurals name="p_dab_errors">
+        <item quantity="other">"%1$d kesalahan"</item>
+    </plurals>
 </resources>

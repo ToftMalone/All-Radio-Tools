@@ -4280,4 +4280,32 @@
     <string name="rds_pty_29">"Belgesel"</string>
     <string name="rds_pty_30">"Alarm testi"</string>
     <string name="rds_pty_31">"Alarm"</string>
+    <string name="dab_subtitle">"Dijital radyo: istasyonlar, metinler ve resimler"</string>
+    <string name="dab_scanning">"%1$s aranıyor (%2$d/%3$d)"</string>
+    <string name="dab_no_signal">"%1$s üzerinde DAB yok"</string>
+    <string name="dab_tuning">"Ayarlanıyor…"</string>
+    <string name="dab_playing">"Çalıyor"</string>
+    <string name="dab_receiving">"Multipleks alınıyor"</string>
+    <string name="dab_listen_to">"%1$s dinle"</string>
+    <string name="dab_scan">"İstasyonları ara"</string>
+    <string name="dab_scan_again">"Yeniden ara"</string>
+    <string name="dab_stations">"İstasyonlar"</string>
+    <string name="dab_audio_failed">"Bu telefonun ses kod çözücüsü DAB+ sesini çalmıyor (960 örneklik çerçeveli AAC). Metin ve resimler yine de geliyor."</string>
+    <string name="dab_none_yet">"Henüz istasyon yok"</string>
+    <string name="dab_none_body">"Bir kez arayın: menzildeki her multipleksin istasyonları burada listelenir ve bir sonraki sefer için saklanır."</string>
+    <string name="dab_mp2">"DAB (MP2): desteklenmiyor"</string>
+    <string name="dab_one_block">"Tek bir blok al"</string>
+    <string name="dab_one_block_note">"Tam arama yapmadan o bloğun multipleksine ayarlanır; istasyonları listeye eklenir."</string>
+    <string name="dab_stereo">"stereo"</string>
+    <string name="dab_mono">"mono"</string>
+    <string name="dab_reception">"Alım %%%1$d · FIC %%%2$d"</string>
+    <string name="dab_how_it_works">"DAB+, Bant III\'teki (174–240 MHz) her 1,5 MHz\'lik multiplekste birkaç istasyon taşır. Uygulama radyodan saniyede 2,048 milyon örnek alır, çerçeveleri boş sembollerinden bulur, frekansı ve saati faz referansında düzeltir, 1.536 taşıyıcıyı demodüle eder, ardından serpiştirmeyi ve hata düzeltmeyi geri alır (Viterbi, Reed-Solomon). FIC, multipleksin ve istasyonlarının adını verir; seçilen istasyonun sesi (HE-AAC) kayan metni ve resimleriyle birlikte telefon tarafından çözülür. Bir arama 38 bloğu bir iki dakikada tarar ve liste telefonda saklanır. Bir RTL-SDR yeterlidir; dış mekân veya araç anteni çok yardımcı olur."</string>
+    <plurals name="p_dab_stations">
+        <item quantity="one">"%1$d istasyon"</item>
+        <item quantity="other">"%1$d istasyon"</item>
+    </plurals>
+    <plurals name="p_dab_errors">
+        <item quantity="one">"%1$d hata"</item>
+        <item quantity="other">"%1$d hata"</item>
+    </plurals>
 </resources>

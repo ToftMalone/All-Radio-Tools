@@ -158,6 +158,7 @@ enum class Tool(
     Wmbus(Network.Sdr, { "Wireless M-Bus" }, Sym.WaterDrop),
     Flarm(Network.Sdr, { "FLARM" }, Sym.Flight),
     Ism(Network.Sdr, { "ISM" }, Sym.Thermostat),
+    Dab(Network.Sdr, { "DAB+" }, Sym.MusicNote),
 
     Wardriving(Network.WifiBt, { "Wardriving" }, Sym.DirectionsCar, Sym.Settings, implemented = true),
     RemoteId(Network.WifiBt, { S(R.string.drone_detector) }, Sym.Drone),

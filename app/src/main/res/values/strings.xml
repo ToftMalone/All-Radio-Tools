@@ -4302,4 +4302,32 @@
     <string name="rds_pty_29">"Documentary"</string>
     <string name="rds_pty_30">"Alarm test"</string>
     <string name="rds_pty_31">"Alarm"</string>
+    <string name="dab_subtitle">"Digital radio: stations, text and pictures"</string>
+    <string name="dab_scanning">"Searching %1$s (%2$d/%3$d)"</string>
+    <string name="dab_no_signal">"No DAB on %1$s"</string>
+    <string name="dab_tuning">"Tuning in…"</string>
+    <string name="dab_playing">"Playing"</string>
+    <string name="dab_receiving">"Receiving the multiplex"</string>
+    <string name="dab_listen_to">"Listen to %1$s"</string>
+    <string name="dab_scan">"Search for stations"</string>
+    <string name="dab_scan_again">"Search again"</string>
+    <string name="dab_stations">"Stations"</string>
+    <string name="dab_audio_failed">"This phone\'s audio decoder does not play DAB+ sound (AAC with 960-sample frames). The text and pictures still come in."</string>
+    <string name="dab_none_yet">"No station yet"</string>
+    <string name="dab_none_body">"Search once: the stations of every multiplex in range are listed here and kept for next time."</string>
+    <string name="dab_mp2">"DAB (MP2): not supported"</string>
+    <string name="dab_one_block">"Receive one block"</string>
+    <string name="dab_one_block_note">"Tunes to that block\'s multiplex without a whole search; its stations are added to the list."</string>
+    <string name="dab_stereo">"stereo"</string>
+    <string name="dab_mono">"mono"</string>
+    <string name="dab_reception">"Reception %1$d %% · FIC %2$d %%"</string>
+    <string name="dab_how_it_works">"DAB+ carries several stations in each 1.5 MHz multiplex of Band III (174 to 240 MHz). The app takes 2.048 million samples a second from the radio, finds the frames by their null symbol, corrects frequency and clock on the phase reference, demodulates the 1,536 carriers, then undoes the interleaving and the error correction (Viterbi, Reed-Solomon). The FIC names the multiplex and its stations; the chosen station\'s sound (HE-AAC) is decoded by the phone, with its scrolling text and its pictures. A search goes through the 38 blocks in a minute or two, and the list is kept on the phone. An RTL-SDR is enough; an outdoor or car antenna helps a lot."</string>
+    <plurals name="p_dab_stations">
+        <item quantity="one">"%1$d station"</item>
+        <item quantity="other">"%1$d stations"</item>
+    </plurals>
+    <plurals name="p_dab_errors">
+        <item quantity="one">"%1$d error"</item>
+        <item quantity="other">"%1$d errors"</item>
+    </plurals>
 </resources>
