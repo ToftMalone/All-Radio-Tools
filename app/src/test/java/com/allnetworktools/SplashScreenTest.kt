@@ -114,6 +114,7 @@ class SplashScreenTest {
     }
 
 
+
     /** Frames one by one, on the test clock ([idle]): otherwise Robolectric runs a whole animation in the first step. */
     private fun stepFrames() {
         ShadowChoreographer.setPaused(true)

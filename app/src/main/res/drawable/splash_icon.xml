@@ -56,42 +56,51 @@
                     android:pathData="M73.73,54.00L73.40,55.27L72.50,56.44L71.32,57.45L70.21,58.34L69.44,59.24L69.15,60.28L69.28,61.54L69.59,63.00L69.76,64.53L69.55,65.93L68.81,66.99L67.59,67.59L66.09,67.79L64.56,67.76L63.20,67.77L62.14,68.09L61.33,68.86L60.64,70.02L59.89,71.36L58.97,72.57L57.84,73.32L56.56,73.43L55.24,72.92L54.00,72.00L52.89,71.00L51.86,70.26L50.82,69.99L49.66,70.21L48.32,70.73L46.86,71.24L45.40,71.43L44.14,71.08L43.20,70.16L42.64,68.80L42.35,67.28L42.14,65.86L41.74,64.75L40.99,63.99L39.83,63.47L38.41,63.00L37.00,62.39L35.90,61.50L35.35,60.33L35.43,58.97L36.02,57.58L36.81,56.26L37.47,55.08L37.73,54.00L37.47,52.92L36.81,51.74L36.02,50.42L35.43,49.03L35.35,47.67L35.90,46.50L37.00,45.61L38.41,45.00L39.83,44.53L40.99,44.01L41.74,43.25L42.14,42.14L42.35,40.72L42.64,39.20L43.20,37.84L44.14,36.92L45.40,36.57L46.86,36.76L48.32,37.27L49.66,37.79L50.82,38.01L51.86,37.74L52.89,37.00L54.00,36.00L55.24,35.08L56.56,34.57L57.84,34.68L58.97,35.43L59.89,36.64L60.64,37.98L61.33,39.14L62.14,39.91L63.20,40.23L64.56,40.24L66.09,40.21L67.59,40.41L68.81,41.01L69.55,42.07L69.76,43.47L69.59,45.00L69.28,46.46L69.15,47.72L69.44,48.76L70.21,49.66L71.32,50.55L72.50,51.56L73.40,52.73L73.73,54.00Z" />
             </group>
 
-            <!-- The dot the waves leave from: pops. -->
+            <!-- The waves, centred on the biscuit as on the launcher icon (brought down to 54, at 90 % of their size). -->
             <group
-                android:name="dot"
                 android:pivotX="54"
-                android:pivotY="60.5"
-                android:scaleX="0"
-                android:scaleY="0">
-                <path
-                    android:fillColor="#8C4A5A"
-                    android:pathData="M54,62.5 l-3.2,-3.2 a4.5,4.5 0 0 1 6.4,0 z" />
-            </group>
+                android:pivotY="54"
+                android:scaleX="0.9"
+                android:scaleY="0.9"
+                android:translateY="2.025">
 
-            <!-- The inner wave, then the outer one: each grows out of the dot as it appears. -->
-            <group
-                android:name="wave1"
-                android:pivotX="54"
-                android:pivotY="62.5"
-                android:scaleX="0.4"
-                android:scaleY="0.4">
-                <path
-                    android:name="wave1_path"
-                    android:fillAlpha="0"
-                    android:fillColor="#8C4A5A"
-                    android:pathData="M44.4,52.9 l2.8,2.8 a9.6,9.6 0 0 1 13.6,0 l2.8,-2.8 a13.6,13.6 0 0 0 -19.2,0 z" />
-            </group>
-            <group
-                android:name="wave2"
-                android:pivotX="54"
-                android:pivotY="62.5"
-                android:scaleX="0.4"
-                android:scaleY="0.4">
-                <path
-                    android:name="wave2_path"
-                    android:fillAlpha="0"
-                    android:fillColor="#8C4A5A"
-                    android:pathData="M38.8,47.3 l2.8,2.8 a17.5,17.5 0 0 1 24.8,0 l2.8,-2.8 a21.5,21.5 0 0 0 -30.4,0 z" />
+                <!-- The dot the waves leave from: pops. -->
+                <group
+                    android:name="dot"
+                    android:pivotX="54"
+                    android:pivotY="60.5"
+                    android:scaleX="0"
+                    android:scaleY="0">
+                    <path
+                        android:fillColor="#8C4A5A"
+                        android:pathData="M54,62.5 l-3.2,-3.2 a4.5,4.5 0 0 1 6.4,0 z" />
+                </group>
+
+                <!-- The inner wave, then the outer one: each grows out of the dot as it appears. -->
+                <group
+                    android:name="wave1"
+                    android:pivotX="54"
+                    android:pivotY="62.5"
+                    android:scaleX="0.4"
+                    android:scaleY="0.4">
+                    <path
+                        android:name="wave1_path"
+                        android:fillAlpha="0"
+                        android:fillColor="#8C4A5A"
+                        android:pathData="M44.4,52.9 l2.8,2.8 a9.6,9.6 0 0 1 13.6,0 l2.8,-2.8 a13.6,13.6 0 0 0 -19.2,0 z" />
+                </group>
+                <group
+                    android:name="wave2"
+                    android:pivotX="54"
+                    android:pivotY="62.5"
+                    android:scaleX="0.4"
+                    android:scaleY="0.4">
+                    <path
+                        android:name="wave2_path"
+                        android:fillAlpha="0"
+                        android:fillColor="#8C4A5A"
+                        android:pathData="M38.8,47.3 l2.8,2.8 a17.5,17.5 0 0 1 24.8,0 l2.8,-2.8 a21.5,21.5 0 0 0 -30.4,0 z" />
+                </group>
             </group>
         </vector>
     </aapt:attr>
