@@ -260,7 +260,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
             Network.Gnss -> GnssDashboard(vm)
             Network.Sdr -> com.allnetworktools.ui.pages.sdr.SdrDashboard(vm)
             Network.Nfc -> com.allnetworktools.ui.pages.nfc.NfcDashboard(vm)
-            Network.WifiBt -> ToolsPage(net, vm)
+            Network.WifiBt -> WifiBtDashboard(vm)
         }
         Page.Tools -> ToolsPage(net, vm)
         is Page.ToolPage -> when (page.tool) {

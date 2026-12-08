@@ -174,6 +174,12 @@ The decoders work with the **radio alone**: neither the phone's Wi-Fi nor its Bl
 
 **Select the Wi-Fi card** (or Bluetooth): a **+** appears on the other one. Tap it: the two cards slide together into a single tile, with a dock for the pair and **Wardriving** as its featured tool. The unlink button on the tile takes them apart again.
 
+The pair has its own **dashboard**:
+
+- A **coexistence score** out of 100: how well Bluetooth gets on with the Wi-Fi around, and what lowers it (the phone's Wi-Fi on 2.4 GHz, worse while sound goes over Bluetooth, since the two take turns on one antenna; loud networks; busy advertising channels; many devices connected at once), with what to do.
+- A **map of the 2.4 GHz band**: the Wi-Fi networks heard, the phone's own in colour, and the three channels Bluetooth LE advertises on (37, 38, 39), each with the Wi-Fi channels lying over it and how busy it is.
+- **Devices seen on both radios**: a TV, a printer, a speaker or a car often has a Wi-Fi address (Wi-Fi Direct, hotspot) and a Bluetooth address side by side, from the same maker's block; they are matched into one device. Only fixed Bluetooth addresses can be: phones and watches change theirs.
+
 - A recording dial with the GPS fix, counters for the run and the database, then a compact list of every Wi-Fi network and Bluetooth LE device heard, strongest first: an icon per Wi-Fi protection (open, OWE, WEP, WPA, WPA2, WPA2/3, WPA3, EAP), the device icon for Bluetooth devices identified without doubt, the kind of Bluetooth address (public, static, resolvable, anonymous) and the maker (IEEE OUI register).
 - Recording runs in a **foreground service**: it goes on with the screen off and the app closed, until you stop it.
 - Everything stays in a database on the phone. **Upload to WiGLE.net** is manual only, with your account's API name and token (never your password). **Export** saves the whole database as a WiGLE CSV file.

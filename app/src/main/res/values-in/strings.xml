@@ -4313,4 +4313,42 @@
     <plurals name="p_loud_networks">
         <item quantity="other">"%1$d jaringan Wi-Fi kuat"</item>
     </plurals>
+    <string name="wb_hero_title">"Wi-Fi &amp; Bluetooth"</string>
+    <string name="wb_hero_subtitle">"Cara keduanya berbagi 2,4 GHz di sekitar Anda"</string>
+    <string name="wb_chip_wifi">"Ponsel di %1$s GHz"</string>
+    <string name="wb_chip_no_wifi">"Ponsel tanpa Wi-Fi"</string>
+    <string name="wb_level_good">"dari 100 · Akur"</string>
+    <string name="wb_level_fair">"dari 100 · Ada gangguan"</string>
+    <string name="wb_level_poor">"dari 100 · Gangguan berat"</string>
+    <string name="wb_factors_title">"Yang membebani Bluetooth"</string>
+    <string name="wb_no_factor">"Tak ada penghalang: Bluetooth punya ruang di pita."</string>
+    <string name="wb_f_phone_audio">"Wi-Fi ponsel ada di 2,4 GHz sementara suara lewat Bluetooth: keduanya bergantian di satu antena."</string>
+    <string name="wb_f_phone">"Wi-Fi ponsel ada di 2,4 GHz, pita Bluetooth: keduanya bergantian di satu antena."</string>
+    <string name="wb_f_loud">"%1$s di sekitar, lebih kuat dari −70 dBm."</string>
+    <string name="wb_f_adv">"Wi-Fi padat di atas kanal iklan %1$s: perangkat lebih lambat ditemukan dan tersambung ulang."</string>
+    <string name="wb_tip_5g">"Pindahkan Wi-Fi ponsel ke 5 GHz: tak ada yang lebih melegakan Bluetooth."</string>
+    <string name="wb_tip_close">"Dekatkan perangkat Bluetooth ke ponsel, tanpa penghalang: lebih mudah menembus Wi-Fi."</string>
+    <string name="wb_map_title">"Pita 2,4 GHz"</string>
+    <string name="wb_map_caption">"Jaringan Wi-Fi yang diterima (milik Anda berwarna, lebih tinggi = lebih kuat) dan tiga kanal tempat Bluetooth LE mengiklankan diri agar ditemukan. Bluetooth klasik dan perangkat LE yang tersambung melompat di seluruh pita."</string>
+    <string name="wb_classic">"Bluetooth: 2402 hingga 2480 MHz"</string>
+    <string name="wb_adv_channel">"Kanal iklan %1$d · %2$s MHz"</string>
+    <string name="wb_adv_under">"Di bawah Wi-Fi %1$s"</string>
+    <string name="wb_dual_title">"Terlihat di Wi-Fi dan Bluetooth"</string>
+    <string name="wb_dual_none">"Belum ada perangkat yang terdengar di kedua radio. TV, printer, speaker, dan mobil dengan alamat Bluetooth tetap muncul di sini; ponsel dan jam tangan mengganti alamatnya sehingga tak bisa dicocokkan."</string>
+    <string name="wb_dual_note">"Dicocokkan dari alamatnya: produsen menomori radio satu perangkat berdampingan."</string>
+    <string name="wb_dual_wifi">"Wi-Fi: %1$s · %2$s dBm"</string>
+    <string name="wb_dual_bt">"Bluetooth: %1$s"</string>
+    <string name="wb_paired">"Tersandingkan"</string>
+    <plurals name="p_wb_networks24">
+        <item quantity="other">"%1$d jaringan di 2,4 GHz"</item>
+    </plurals>
+    <plurals name="p_wb_links">
+        <item quantity="other">"%1$d tautan Bluetooth"</item>
+    </plurals>
+    <plurals name="p_wb_f_links">
+        <item quantity="other">"%1$d perangkat Bluetooth tersambung sekaligus berbagi waktu radio."</item>
+    </plurals>
+    <plurals name="p_wb_over">
+        <item quantity="other">"%1$d jaringan di atasnya"</item>
+    </plurals>
 </resources>

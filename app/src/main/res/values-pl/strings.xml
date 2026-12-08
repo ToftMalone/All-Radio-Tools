@@ -4891,4 +4891,54 @@
         <item quantity="many">"%1$d silnych sieci Wi-Fi"</item>
         <item quantity="other">"%1$d silnej sieci Wi-Fi"</item>
     </plurals>
+    <string name="wb_hero_title">"Wi-Fi i Bluetooth"</string>
+    <string name="wb_hero_subtitle">"Jak dzielą pasmo 2,4 GHz wokół ciebie"</string>
+    <string name="wb_chip_wifi">"Telefon na %1$s GHz"</string>
+    <string name="wb_chip_no_wifi">"Telefon bez Wi-Fi"</string>
+    <string name="wb_level_good">"na 100 · Dobra współpraca"</string>
+    <string name="wb_level_fair">"na 100 · Trochę zakłóceń"</string>
+    <string name="wb_level_poor">"na 100 · Silne zakłócenia"</string>
+    <string name="wb_factors_title">"Co obciąża Bluetooth"</string>
+    <string name="wb_no_factor">"Nic nie przeszkadza: Bluetooth ma miejsce w paśmie."</string>
+    <string name="wb_f_phone_audio">"Wi-Fi telefonu jest na 2,4 GHz, a dźwięk idzie przez Bluetooth: oba korzystają na zmianę z jednej anteny."</string>
+    <string name="wb_f_phone">"Wi-Fi telefonu jest na 2,4 GHz, paśmie Bluetooth: oba korzystają na zmianę z jednej anteny."</string>
+    <string name="wb_f_loud">"Wokół: %1$s, powyżej −70 dBm."</string>
+    <string name="wb_f_adv">"Zatłoczone Wi-Fi nad kanałem rozgłoszeniowym %1$s: urządzenia są wolniej wykrywane i wolniej się łączą ponownie."</string>
+    <string name="wb_tip_5g">"Przełącz Wi-Fi telefonu na 5 GHz: nic bardziej nie odciąży Bluetooth."</string>
+    <string name="wb_tip_close">"Trzymaj urządzenia Bluetooth blisko telefonu, bez przeszkód: łatwiej przebiją się przez Wi-Fi."</string>
+    <string name="wb_map_title">"Pasmo 2,4 GHz"</string>
+    <string name="wb_map_caption">"Odbierane sieci Wi-Fi (twoja w kolorze, wyżej = silniej) i trzy kanały, na których Bluetooth LE ogłasza się, by go znaleziono. Klasyczny Bluetooth i połączone urządzenia LE skaczą po całym paśmie."</string>
+    <string name="wb_classic">"Bluetooth: od 2402 do 2480 MHz"</string>
+    <string name="wb_adv_channel">"Kanał rozgłoszeniowy %1$d · %2$s MHz"</string>
+    <string name="wb_adv_under">"Pod Wi-Fi %1$s"</string>
+    <string name="wb_dual_title">"Widziane w Wi-Fi i Bluetooth"</string>
+    <string name="wb_dual_none">"Jeszcze żadne urządzenie nie zostało usłyszane na obu radiach. Telewizory, drukarki, głośniki i samochody ze stałym adresem Bluetooth pojawiają się tutaj; telefony i zegarki zmieniają swój i nie da się ich dopasować."</string>
+    <string name="wb_dual_note">"Dopasowane po adresach: producent numeruje obok siebie radia jednego urządzenia."</string>
+    <string name="wb_dual_wifi">"Wi-Fi: %1$s · %2$s dBm"</string>
+    <string name="wb_dual_bt">"Bluetooth: %1$s"</string>
+    <string name="wb_paired">"Sparowane"</string>
+    <plurals name="p_wb_networks24">
+        <item quantity="one">"%1$d sieć na 2,4 GHz"</item>
+        <item quantity="few">"%1$d sieci na 2,4 GHz"</item>
+        <item quantity="many">"%1$d sieci na 2,4 GHz"</item>
+        <item quantity="other">"%1$d sieci na 2,4 GHz"</item>
+    </plurals>
+    <plurals name="p_wb_links">
+        <item quantity="one">"%1$d połączenie Bluetooth"</item>
+        <item quantity="few">"%1$d połączenia Bluetooth"</item>
+        <item quantity="many">"%1$d połączeń Bluetooth"</item>
+        <item quantity="other">"%1$d połączenia Bluetooth"</item>
+    </plurals>
+    <plurals name="p_wb_f_links">
+        <item quantity="one">"%1$d połączone urządzenie Bluetooth dzieli czas radia."</item>
+        <item quantity="few">"%1$d połączone naraz urządzenia Bluetooth dzielą czas radia."</item>
+        <item quantity="many">"%1$d połączonych naraz urządzeń Bluetooth dzieli czas radia."</item>
+        <item quantity="other">"%1$d połączonego urządzenia Bluetooth dzieli czas radia."</item>
+    </plurals>
+    <plurals name="p_wb_over">
+        <item quantity="one">"%1$d sieć nad nim"</item>
+        <item quantity="few">"%1$d sieci nad nim"</item>
+        <item quantity="many">"%1$d sieci nad nim"</item>
+        <item quantity="other">"%1$d sieci nad nim"</item>
+    </plurals>
 </resources>

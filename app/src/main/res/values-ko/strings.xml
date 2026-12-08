@@ -4313,4 +4313,42 @@
     <plurals name="p_loud_networks">
         <item quantity="other">"강한 Wi-Fi 네트워크 %1$d개"</item>
     </plurals>
+    <string name="wb_hero_title">"Wi-Fi와 블루투스"</string>
+    <string name="wb_hero_subtitle">"주변에서 2.4GHz를 어떻게 나눠 쓰는지"</string>
+    <string name="wb_chip_wifi">"휴대폰 %1$s GHz"</string>
+    <string name="wb_chip_no_wifi">"휴대폰 Wi-Fi 꺼짐"</string>
+    <string name="wb_level_good">"/ 100 · 잘 어울림"</string>
+    <string name="wb_level_fair">"/ 100 · 약간의 간섭"</string>
+    <string name="wb_level_poor">"/ 100 · 심한 간섭"</string>
+    <string name="wb_factors_title">"블루투스에 부담을 주는 것"</string>
+    <string name="wb_no_factor">"방해 요소 없음: 블루투스가 쓸 대역에 여유가 있습니다."</string>
+    <string name="wb_f_phone_audio">"소리가 블루투스로 나가는 동안 휴대폰 Wi-Fi가 2.4GHz에 있습니다. 둘이 안테나 하나를 번갈아 씁니다."</string>
+    <string name="wb_f_phone">"휴대폰 Wi-Fi가 블루투스와 같은 2.4GHz에 있습니다. 둘이 안테나 하나를 번갈아 씁니다."</string>
+    <string name="wb_f_loud">"주변에 %1$s(−70 dBm보다 강함)."</string>
+    <string name="wb_f_adv">"광고 채널 %1$s 위의 혼잡한 Wi-Fi: 기기를 찾고 다시 연결하는 데 더 오래 걸립니다."</string>
+    <string name="wb_tip_5g">"휴대폰 Wi-Fi를 5GHz로 옮기세요. 블루투스에 이보다 좋은 것은 없습니다."</string>
+    <string name="wb_tip_close">"블루투스 기기를 휴대폰 가까이, 사이에 장애물 없이 두세요. Wi-Fi를 더 쉽게 뚫고 나갑니다."</string>
+    <string name="wb_map_title">"2.4GHz 대역"</string>
+    <string name="wb_map_caption">"수신된 Wi-Fi 네트워크(내 것은 컬러, 높을수록 강함)와 블루투스 LE가 발견되도록 알리는 세 채널. 클래식 블루투스와 연결된 LE 기기는 대역 전체를 건너뜁니다."</string>
+    <string name="wb_classic">"블루투스: 2402~2480 MHz"</string>
+    <string name="wb_adv_channel">"광고 채널 %1$d · %2$s MHz"</string>
+    <string name="wb_adv_under">"Wi-Fi %1$s 아래"</string>
+    <string name="wb_dual_title">"Wi-Fi와 블루투스에서 모두 보임"</string>
+    <string name="wb_dual_none">"아직 두 무선 모두에서 들린 기기가 없습니다. 블루투스 주소가 고정된 TV, 프린터, 스피커, 자동차가 여기 표시됩니다. 휴대폰과 시계는 주소를 바꾸므로 짝지을 수 없습니다."</string>
+    <string name="wb_dual_note">"주소로 짝지음: 제조사는 한 기기의 무선에 나란히 번호를 매깁니다."</string>
+    <string name="wb_dual_wifi">"Wi-Fi: %1$s · %2$s dBm"</string>
+    <string name="wb_dual_bt">"블루투스: %1$s"</string>
+    <string name="wb_paired">"페어링됨"</string>
+    <plurals name="p_wb_networks24">
+        <item quantity="other">"2.4GHz 네트워크 %1$d개"</item>
+    </plurals>
+    <plurals name="p_wb_links">
+        <item quantity="other">"블루투스 연결 %1$d개"</item>
+    </plurals>
+    <plurals name="p_wb_f_links">
+        <item quantity="other">"동시에 연결된 블루투스 기기 %1$d대가 무선 시간을 나눠 씁니다."</item>
+    </plurals>
+    <plurals name="p_wb_over">
+        <item quantity="other">"위에 네트워크 %1$d개"</item>
+    </plurals>
 </resources>

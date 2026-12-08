@@ -163,6 +163,12 @@ Les décodeurs fonctionnent avec la **radio seule** : ni le Wi-Fi ni le Bluetoot
 
 **Sélectionnez la carte Wi-Fi** (ou Bluetooth) : un **+** apparaît sur l'autre. Touchez-le : les deux cartes glissent l'une vers l'autre et forment une seule case, avec un dock pour la paire et le **Wardriving** comme outil phare. Le bouton de séparation sur la case les désassemble.
 
+La paire a son propre **tableau de bord** :
+
+- Un **score de coexistence** sur 100 : la façon dont le Bluetooth s'entend avec le Wi-Fi alentour, et ce qui le fait baisser (Wi-Fi du téléphone en 2,4 GHz, pire quand le son passe en Bluetooth, puisque les deux se relaient sur une même antenne ; réseaux puissants ; canaux d'annonce chargés ; nombreux appareils connectés à la fois), avec ce qu'il faut faire.
+- Une **carte de la bande 2,4 GHz** : les réseaux Wi-Fi reçus, celui du téléphone en couleur, et les trois canaux où le Bluetooth LE s'annonce (37, 38, 39), chacun avec les canaux Wi-Fi qui le recouvrent et sa charge.
+- Les **appareils vus sur les deux radios** : une TV, une imprimante, une enceinte ou une voiture a souvent une adresse Wi-Fi (Wi-Fi Direct, point d'accès) et une adresse Bluetooth voisines, tirées du même bloc du fabricant ; elles sont rapprochées en un seul appareil. Seules les adresses Bluetooth fixes le permettent : les téléphones et les montres changent la leur.
+
 - Un cadran d'enregistrement avec la position GPS, des compteurs pour la session et la base, puis une liste compacte de chaque réseau Wi-Fi et appareil Bluetooth LE entendu, du plus fort au plus faible : une icône par protection Wi-Fi (ouvert, OWE, WEP, WPA, WPA2, WPA2/3, WPA3, EAP), l'icône de l'appareil pour les appareils Bluetooth identifiés sans doute possible, le type d'adresse Bluetooth (publique, statique, résolvable, anonyme) et le constructeur (registre OUI de l'IEEE).
 - L'enregistrement tourne dans un **service de premier plan** : il continue écran éteint et application fermée, jusqu'à ce que vous l'arrêtiez.
 - Tout reste dans une base de données sur le téléphone. **L'envoi vers WiGLE.net** est uniquement manuel, avec le nom d'API et le jeton de votre compte (jamais votre mot de passe). **Exporter** enregistre toute la base dans un fichier CSV au format WiGLE.

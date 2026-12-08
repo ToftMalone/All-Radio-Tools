@@ -4527,4 +4527,46 @@
         <item quantity="one">"%1$d loud Wi-Fi network"</item>
         <item quantity="other">"%1$d loud Wi-Fi networks"</item>
     </plurals>
+    <string name="wb_hero_title">"Wi-Fi &amp; Bluetooth"</string>
+    <string name="wb_hero_subtitle">"How they share 2.4 GHz around you"</string>
+    <string name="wb_chip_wifi">"Phone on %1$s GHz"</string>
+    <string name="wb_chip_no_wifi">"Phone off Wi-Fi"</string>
+    <string name="wb_level_good">"out of 100 · Getting on well"</string>
+    <string name="wb_level_fair">"out of 100 · Some interference"</string>
+    <string name="wb_level_poor">"out of 100 · Heavy interference"</string>
+    <string name="wb_factors_title">"What weighs on Bluetooth"</string>
+    <string name="wb_no_factor">"Nothing in the way: Bluetooth has room on the band."</string>
+    <string name="wb_f_phone_audio">"The phone\'s Wi-Fi is on 2.4 GHz while sound goes over Bluetooth: the two take turns on one antenna."</string>
+    <string name="wb_f_phone">"The phone\'s Wi-Fi is on 2.4 GHz, the band Bluetooth uses: the two take turns on one antenna."</string>
+    <string name="wb_f_loud">"%1$s around, louder than −70 dBm."</string>
+    <string name="wb_f_adv">"Busy Wi-Fi over advertising channel %1$s: devices are found and reconnect more slowly."</string>
+    <string name="wb_tip_5g">"Put the phone\'s Wi-Fi on 5 GHz: nothing frees Bluetooth more."</string>
+    <string name="wb_tip_close">"Keep Bluetooth devices close to the phone, with nothing in between: they get through the Wi-Fi more easily."</string>
+    <string name="wb_map_title">"The 2.4 GHz band"</string>
+    <string name="wb_map_caption">"Wi-Fi networks heard (yours in colour, higher is louder) and the three channels Bluetooth LE advertises on to be found. Bluetooth classic and connected LE devices hop over the whole band."</string>
+    <string name="wb_classic">"Bluetooth: 2402 to 2480 MHz"</string>
+    <string name="wb_adv_channel">"Advertising channel %1$d · %2$s MHz"</string>
+    <string name="wb_adv_under">"Under Wi-Fi %1$s"</string>
+    <string name="wb_dual_title">"Seen on Wi-Fi and Bluetooth"</string>
+    <string name="wb_dual_none">"No device heard on both radios yet. TVs, printers, speakers and cars, whose Bluetooth address is fixed, show here; phones and watches change theirs, so they cannot be matched."</string>
+    <string name="wb_dual_note">"Matched by their addresses: a maker numbers one device\'s radios side by side."</string>
+    <string name="wb_dual_wifi">"Wi-Fi: %1$s · %2$s dBm"</string>
+    <string name="wb_dual_bt">"Bluetooth: %1$s"</string>
+    <string name="wb_paired">"Paired"</string>
+    <plurals name="p_wb_networks24">
+        <item quantity="one">"%1$d network on 2.4 GHz"</item>
+        <item quantity="other">"%1$d networks on 2.4 GHz"</item>
+    </plurals>
+    <plurals name="p_wb_links">
+        <item quantity="one">"%1$d Bluetooth link"</item>
+        <item quantity="other">"%1$d Bluetooth links"</item>
+    </plurals>
+    <plurals name="p_wb_f_links">
+        <item quantity="one">"%1$d Bluetooth device connected shares the radio\'s time."</item>
+        <item quantity="other">"%1$d Bluetooth devices connected at once share the radio\'s time."</item>
+    </plurals>
+    <plurals name="p_wb_over">
+        <item quantity="one">"%1$d network over it"</item>
+        <item quantity="other">"%1$d networks over it"</item>
+    </plurals>
 </resources>

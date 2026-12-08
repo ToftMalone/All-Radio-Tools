@@ -77,6 +77,7 @@ class ScreenshotTest {
         Scenario.bleLeaks = false
         Scenario.evilTwin = false
         Scenario.wifiTips = false
+        Scenario.dualRadio = false
         Scenario.onWifi = true
         Scenario.wifiStarted = false
         Scenario.bleStarted = false
@@ -206,6 +207,16 @@ class ScreenshotTest {
     @Test fun wardriving() = shot("W1_wardriving", dark = true, nav = NavState(Network.WifiBt, Page.ToolPage(Tool.Wardriving))) { wardriveDemo() }
     @Test fun wardrivingLight() = shot("W2_wardriving_light", nav = NavState(Network.WifiBt, Page.ToolPage(Tool.Wardriving))) { wardriveDemo(fix = false) }
     @Test fun wardrivingSettings() = shot("W3_wardriving_settings", nav = NavState(Network.WifiBt, Page.ToolPage(Tool.WardrivingSettings)))
+    @Test fun wifiBtDashboard() {
+        Scenario.wifiTips = true
+        Scenario.dualRadio = true
+        shot("W0_wifi_bt_dashboard", nav = NavState(Network.WifiBt, Page.Dashboard))
+    }
+    @Test fun wifiBtDashboardLong() {
+        Scenario.wifiTips = true
+        Scenario.dualRadio = true
+        shot("W0b_wifi_bt_dashboard_dark", dark = true, nav = NavState(Network.WifiBt, Page.Dashboard), scrollTo = 4000)
+    }
     @Test fun wardrivingTools() = shot("W4_wardriving_tools", nav = NavState(Network.WifiBt, Page.Tools))
     @Test fun hiddenCam() {
         runBlocking { app.settings.setTheme(ThemeMode.Light) }

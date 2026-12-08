@@ -4313,4 +4313,42 @@
     <plurals name="p_loud_networks">
         <item quantity="other">"%1$d 個の強い Wi-Fi ネットワーク"</item>
     </plurals>
+    <string name="wb_hero_title">"Wi-Fi と Bluetooth"</string>
+    <string name="wb_hero_subtitle">"周囲で 2.4 GHz をどう分け合っているか"</string>
+    <string name="wb_chip_wifi">"スマホは %1$s GHz"</string>
+    <string name="wb_chip_no_wifi">"スマホは Wi-Fi 未接続"</string>
+    <string name="wb_level_good">"/ 100 · 良好"</string>
+    <string name="wb_level_fair">"/ 100 · やや干渉あり"</string>
+    <string name="wb_level_poor">"/ 100 · 強い干渉"</string>
+    <string name="wb_factors_title">"Bluetooth の負担になっているもの"</string>
+    <string name="wb_no_factor">"妨げはありません。Bluetooth には帯域の余裕があります。"</string>
+    <string name="wb_f_phone_audio">"音声が Bluetooth で流れている間、スマホの Wi-Fi は 2.4 GHz です。両者は 1 本のアンテナを交代で使います。"</string>
+    <string name="wb_f_phone">"スマホの Wi-Fi が Bluetooth と同じ 2.4 GHz にあります。両者は 1 本のアンテナを交代で使います。"</string>
+    <string name="wb_f_loud">"周囲に %1$s（−70 dBm より強い）。"</string>
+    <string name="wb_f_adv">"アドバタイズチャンネル %1$s の上に混雑した Wi-Fi。機器の発見と再接続が遅くなります。"</string>
+    <string name="wb_tip_5g">"スマホの Wi-Fi を 5 GHz に：これ以上に Bluetooth を楽にする方法はありません。"</string>
+    <string name="wb_tip_close">"Bluetooth 機器はスマホの近くに、間に障害物なく置いてください。Wi-Fi の中を通りやすくなります。"</string>
+    <string name="wb_map_title">"2.4 GHz 帯"</string>
+    <string name="wb_map_caption">"受信した Wi-Fi ネットワーク（自分のものは色付き、高いほど強い）と、Bluetooth LE が見つけてもらうために告知する 3 つのチャンネル。クラシック Bluetooth と接続中の LE 機器は帯域全体を飛び回ります。"</string>
+    <string name="wb_classic">"Bluetooth：2402〜2480 MHz"</string>
+    <string name="wb_adv_channel">"アドバタイズチャンネル %1$d · %2$s MHz"</string>
+    <string name="wb_adv_under">"Wi-Fi %1$s の下"</string>
+    <string name="wb_dual_title">"Wi-Fi と Bluetooth の両方で検出"</string>
+    <string name="wb_dual_none">"両方の無線で聞こえた機器はまだありません。Bluetooth アドレスが固定のテレビ、プリンター、スピーカー、車がここに表示されます。スマホや時計はアドレスを変えるため照合できません。"</string>
+    <string name="wb_dual_note">"アドレスで照合：メーカーは 1 台の機器の無線に隣り合った番号を付けます。"</string>
+    <string name="wb_dual_wifi">"Wi-Fi：%1$s · %2$s dBm"</string>
+    <string name="wb_dual_bt">"Bluetooth：%1$s"</string>
+    <string name="wb_paired">"ペアリング済み"</string>
+    <plurals name="p_wb_networks24">
+        <item quantity="other">"2.4 GHz に %1$d ネットワーク"</item>
+    </plurals>
+    <plurals name="p_wb_links">
+        <item quantity="other">"Bluetooth 接続 %1$d 件"</item>
+    </plurals>
+    <plurals name="p_wb_f_links">
+        <item quantity="other">"同時に接続した Bluetooth 機器 %1$d 台が無線の時間を分け合っています。"</item>
+    </plurals>
+    <plurals name="p_wb_over">
+        <item quantity="other">"上に %1$d ネットワーク"</item>
+    </plurals>
 </resources>

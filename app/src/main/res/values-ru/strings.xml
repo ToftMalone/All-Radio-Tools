@@ -4891,4 +4891,54 @@
         <item quantity="many">"%1$d мощных сетей Wi-Fi"</item>
         <item quantity="other">"%1$d мощной сети Wi-Fi"</item>
     </plurals>
+    <string name="wb_hero_title">"Wi-Fi и Bluetooth"</string>
+    <string name="wb_hero_subtitle">"Как они делят 2,4 ГГц вокруг вас"</string>
+    <string name="wb_chip_wifi">"Телефон на %1$s ГГц"</string>
+    <string name="wb_chip_no_wifi">"Телефон без Wi-Fi"</string>
+    <string name="wb_level_good">"из 100 · Хорошо уживаются"</string>
+    <string name="wb_level_fair">"из 100 · Есть помехи"</string>
+    <string name="wb_level_poor">"из 100 · Сильные помехи"</string>
+    <string name="wb_factors_title">"Что мешает Bluetooth"</string>
+    <string name="wb_no_factor">"Ничто не мешает: у Bluetooth есть место в диапазоне."</string>
+    <string name="wb_f_phone_audio">"Wi-Fi телефона на 2,4 ГГц, а звук идёт по Bluetooth: они по очереди работают на одной антенне."</string>
+    <string name="wb_f_phone">"Wi-Fi телефона на 2,4 ГГц, в диапазоне Bluetooth: они по очереди работают на одной антенне."</string>
+    <string name="wb_f_loud">"Вокруг: %1$s, сильнее −70 дБм."</string>
+    <string name="wb_f_adv">"Загруженный Wi-Fi над рекламным каналом %1$s: устройства находятся и переподключаются медленнее."</string>
+    <string name="wb_tip_5g">"Переведите Wi-Fi телефона на 5 ГГц: ничто не разгрузит Bluetooth сильнее."</string>
+    <string name="wb_tip_close">"Держите устройства Bluetooth рядом с телефоном, без преград: им проще пробиться сквозь Wi-Fi."</string>
+    <string name="wb_map_title">"Диапазон 2,4 ГГц"</string>
+    <string name="wb_map_caption">"Принимаемые сети Wi-Fi (ваша цветом, выше = сильнее) и три канала, на которых Bluetooth LE объявляет о себе. Классический Bluetooth и подключённые LE-устройства прыгают по всему диапазону."</string>
+    <string name="wb_classic">"Bluetooth: от 2402 до 2480 МГц"</string>
+    <string name="wb_adv_channel">"Рекламный канал %1$d · %2$s МГц"</string>
+    <string name="wb_adv_under">"Под Wi-Fi %1$s"</string>
+    <string name="wb_dual_title">"Видны в Wi-Fi и Bluetooth"</string>
+    <string name="wb_dual_none">"Пока ни одно устройство не слышно на обоих радио. Телевизоры, принтеры, колонки и машины с постоянным адресом Bluetooth появятся здесь; телефоны и часы меняют свой, и их не сопоставить."</string>
+    <string name="wb_dual_note">"Сопоставлены по адресам: производитель нумерует радиомодули одного устройства подряд."</string>
+    <string name="wb_dual_wifi">"Wi-Fi: %1$s · %2$s дБм"</string>
+    <string name="wb_dual_bt">"Bluetooth: %1$s"</string>
+    <string name="wb_paired">"Сопряжено"</string>
+    <plurals name="p_wb_networks24">
+        <item quantity="one">"%1$d сеть на 2,4 ГГц"</item>
+        <item quantity="few">"%1$d сети на 2,4 ГГц"</item>
+        <item quantity="many">"%1$d сетей на 2,4 ГГц"</item>
+        <item quantity="other">"%1$d сети на 2,4 ГГц"</item>
+    </plurals>
+    <plurals name="p_wb_links">
+        <item quantity="one">"%1$d связь Bluetooth"</item>
+        <item quantity="few">"%1$d связи Bluetooth"</item>
+        <item quantity="many">"%1$d связей Bluetooth"</item>
+        <item quantity="other">"%1$d связи Bluetooth"</item>
+    </plurals>
+    <plurals name="p_wb_f_links">
+        <item quantity="one">"%1$d подключённое устройство Bluetooth делит время радио."</item>
+        <item quantity="few">"%1$d одновременно подключённых устройства Bluetooth делят время радио."</item>
+        <item quantity="many">"%1$d одновременно подключённых устройств Bluetooth делят время радио."</item>
+        <item quantity="other">"%1$d подключённого устройства Bluetooth делят время радио."</item>
+    </plurals>
+    <plurals name="p_wb_over">
+        <item quantity="one">"%1$d сеть поверх"</item>
+        <item quantity="few">"%1$d сети поверх"</item>
+        <item quantity="many">"%1$d сетей поверх"</item>
+        <item quantity="other">"%1$d сети поверх"</item>
+    </plurals>
 </resources>

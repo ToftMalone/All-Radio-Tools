@@ -4505,4 +4505,46 @@
         <item quantity="one">"%1$d güçlü Wi-Fi ağı"</item>
         <item quantity="other">"%1$d güçlü Wi-Fi ağı"</item>
     </plurals>
+    <string name="wb_hero_title">"Wi-Fi ve Bluetooth"</string>
+    <string name="wb_hero_subtitle">"Çevrenizde 2,4 GHz\'i nasıl paylaşıyorlar"</string>
+    <string name="wb_chip_wifi">"Telefon %1$s GHz\'de"</string>
+    <string name="wb_chip_no_wifi">"Telefon Wi-Fi\'de değil"</string>
+    <string name="wb_level_good">"/ 100 · İyi geçiniyorlar"</string>
+    <string name="wb_level_fair">"/ 100 · Biraz parazit"</string>
+    <string name="wb_level_poor">"/ 100 · Yoğun parazit"</string>
+    <string name="wb_factors_title">"Bluetooth\'u ne zorluyor"</string>
+    <string name="wb_no_factor">"Engel yok: Bluetooth\'un bantta yeri var."</string>
+    <string name="wb_f_phone_audio">"Ses Bluetooth\'tan giderken telefonun Wi-Fi\'si 2,4 GHz\'de: ikisi tek anteni sırayla kullanıyor."</string>
+    <string name="wb_f_phone">"Telefonun Wi-Fi\'si Bluetooth\'un bandı olan 2,4 GHz\'de: ikisi tek anteni sırayla kullanıyor."</string>
+    <string name="wb_f_loud">"Çevrede %1$s, −70 dBm\'den güçlü."</string>
+    <string name="wb_f_adv">"%1$s yayın kanalının üstünde yoğun Wi-Fi: cihazlar daha yavaş bulunuyor ve yeniden bağlanıyor."</string>
+    <string name="wb_tip_5g">"Telefonun Wi-Fi\'sini 5 GHz\'e alın: Bluetooth\'u hiçbir şey daha çok rahatlatmaz."</string>
+    <string name="wb_tip_close">"Bluetooth cihazlarını telefona yakın ve arada engel olmadan tutun: Wi-Fi\'nin içinden daha kolay geçerler."</string>
+    <string name="wb_map_title">"2,4 GHz bandı"</string>
+    <string name="wb_map_caption">"Alınan Wi-Fi ağları (sizinki renkli, yukarısı = daha güçlü) ve Bluetooth LE\'nin bulunmak için duyuru yaptığı üç kanal. Klasik Bluetooth ve bağlı LE cihazları tüm bantta atlar."</string>
+    <string name="wb_classic">"Bluetooth: 2402 – 2480 MHz"</string>
+    <string name="wb_adv_channel">"Yayın kanalı %1$d · %2$s MHz"</string>
+    <string name="wb_adv_under">"Wi-Fi %1$s altında"</string>
+    <string name="wb_dual_title">"Wi-Fi ve Bluetooth\'ta görülenler"</string>
+    <string name="wb_dual_none">"Henüz iki radyoda da duyulan cihaz yok. Bluetooth adresi sabit olan TV\'ler, yazıcılar, hoparlörler ve arabalar burada görünür; telefonlar ve saatler adreslerini değiştirir, eşleştirilemez."</string>
+    <string name="wb_dual_note">"Adreslerinden eşleştirildi: bir üretici aynı cihazın radyolarını yan yana numaralar."</string>
+    <string name="wb_dual_wifi">"Wi-Fi: %1$s · %2$s dBm"</string>
+    <string name="wb_dual_bt">"Bluetooth: %1$s"</string>
+    <string name="wb_paired">"Eşlendi"</string>
+    <plurals name="p_wb_networks24">
+        <item quantity="one">"2,4 GHz\'de %1$d ağ"</item>
+        <item quantity="other">"2,4 GHz\'de %1$d ağ"</item>
+    </plurals>
+    <plurals name="p_wb_links">
+        <item quantity="one">"%1$d Bluetooth bağlantısı"</item>
+        <item quantity="other">"%1$d Bluetooth bağlantısı"</item>
+    </plurals>
+    <plurals name="p_wb_f_links">
+        <item quantity="one">"%1$d bağlı Bluetooth cihazı radyonun zamanını paylaşıyor."</item>
+        <item quantity="other">"Aynı anda bağlı %1$d Bluetooth cihazı radyonun zamanını paylaşıyor."</item>
+    </plurals>
+    <plurals name="p_wb_over">
+        <item quantity="one">"Üstünde %1$d ağ"</item>
+        <item quantity="other">"Üstünde %1$d ağ"</item>
+    </plurals>
 </resources>

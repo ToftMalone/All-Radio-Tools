@@ -4505,4 +4505,46 @@
         <item quantity="one">"%1$d sterk wifinetwerk"</item>
         <item quantity="other">"%1$d sterke wifinetwerken"</item>
     </plurals>
+    <string name="wb_hero_title">"Wifi &amp; bluetooth"</string>
+    <string name="wb_hero_subtitle">"Hoe ze 2,4 GHz om je heen delen"</string>
+    <string name="wb_chip_wifi">"Telefoon op %1$s GHz"</string>
+    <string name="wb_chip_no_wifi">"Telefoon zonder wifi"</string>
+    <string name="wb_level_good">"van 100 · Gaat goed samen"</string>
+    <string name="wb_level_fair">"van 100 · Wat storing"</string>
+    <string name="wb_level_poor">"van 100 · Veel storing"</string>
+    <string name="wb_factors_title">"Wat bluetooth zwaar valt"</string>
+    <string name="wb_no_factor">"Niets in de weg: bluetooth heeft ruimte in de band."</string>
+    <string name="wb_f_phone_audio">"De wifi van de telefoon zit op 2,4 GHz terwijl het geluid via bluetooth gaat: ze wisselen elkaar af op één antenne."</string>
+    <string name="wb_f_phone">"De wifi van de telefoon zit op 2,4 GHz, de band van bluetooth: ze wisselen elkaar af op één antenne."</string>
+    <string name="wb_f_loud">"%1$s in de buurt, sterker dan −70 dBm."</string>
+    <string name="wb_f_adv">"Drukke wifi over advertentiekanaal %1$s: apparaten worden trager gevonden en verbinden trager opnieuw."</string>
+    <string name="wb_tip_5g">"Zet de wifi van de telefoon op 5 GHz: niets ontlast bluetooth meer."</string>
+    <string name="wb_tip_close">"Houd bluetooth-apparaten dicht bij de telefoon, zonder obstakel ertussen: ze komen beter door de wifi."</string>
+    <string name="wb_map_title">"De 2,4 GHz-band"</string>
+    <string name="wb_map_caption">"Ontvangen wifinetwerken (de jouwe in kleur, hoger = sterker) en de drie kanalen waarop bluetooth LE zich aankondigt om gevonden te worden. Klassieke bluetooth en verbonden LE-apparaten springen over de hele band."</string>
+    <string name="wb_classic">"Bluetooth: 2402 tot 2480 MHz"</string>
+    <string name="wb_adv_channel">"Advertentiekanaal %1$d · %2$s MHz"</string>
+    <string name="wb_adv_under">"Onder wifi %1$s"</string>
+    <string name="wb_dual_title">"Gezien op wifi en bluetooth"</string>
+    <string name="wb_dual_none">"Nog geen apparaat op beide radio\'s gehoord. Tv\'s, printers, speakers en auto\'s met een vast bluetoothadres verschijnen hier; telefoons en horloges wisselen het hunne en zijn niet te koppelen."</string>
+    <string name="wb_dual_note">"Gekoppeld via hun adressen: een fabrikant nummert de radio\'s van één apparaat naast elkaar."</string>
+    <string name="wb_dual_wifi">"Wifi: %1$s · %2$s dBm"</string>
+    <string name="wb_dual_bt">"Bluetooth: %1$s"</string>
+    <string name="wb_paired">"Gekoppeld"</string>
+    <plurals name="p_wb_networks24">
+        <item quantity="one">"%1$d netwerk op 2,4 GHz"</item>
+        <item quantity="other">"%1$d netwerken op 2,4 GHz"</item>
+    </plurals>
+    <plurals name="p_wb_links">
+        <item quantity="one">"%1$d bluetooth-verbinding"</item>
+        <item quantity="other">"%1$d bluetooth-verbindingen"</item>
+    </plurals>
+    <plurals name="p_wb_f_links">
+        <item quantity="one">"%1$d verbonden bluetooth-apparaat deelt de radiotijd."</item>
+        <item quantity="other">"%1$d tegelijk verbonden bluetooth-apparaten delen de radiotijd."</item>
+    </plurals>
+    <plurals name="p_wb_over">
+        <item quantity="one">"%1$d netwerk erover"</item>
+        <item quantity="other">"%1$d netwerken erover"</item>
+    </plurals>
 </resources>

@@ -4505,4 +4505,46 @@
         <item quantity="one">"%1$d starkes WLAN"</item>
         <item quantity="other">"%1$d starke WLANs"</item>
     </plurals>
+    <string name="wb_hero_title">"WLAN &amp; Bluetooth"</string>
+    <string name="wb_hero_subtitle">"Wie sie sich 2,4 GHz um Sie herum teilen"</string>
+    <string name="wb_chip_wifi">"Telefon auf %1$s GHz"</string>
+    <string name="wb_chip_no_wifi">"Telefon ohne WLAN"</string>
+    <string name="wb_level_good">"von 100 · Gutes Miteinander"</string>
+    <string name="wb_level_fair">"von 100 · Etwas Störung"</string>
+    <string name="wb_level_poor">"von 100 · Starke Störung"</string>
+    <string name="wb_factors_title">"Was Bluetooth belastet"</string>
+    <string name="wb_no_factor">"Nichts im Weg: Bluetooth hat Platz im Band."</string>
+    <string name="wb_f_phone_audio">"Das WLAN des Telefons ist auf 2,4 GHz, während der Ton über Bluetooth läuft: Beide wechseln sich an einer Antenne ab."</string>
+    <string name="wb_f_phone">"Das WLAN des Telefons ist auf 2,4 GHz, dem Band von Bluetooth: Beide wechseln sich an einer Antenne ab."</string>
+    <string name="wb_f_loud">"%1$s in der Nähe, stärker als −70 dBm."</string>
+    <string name="wb_f_adv">"Volles WLAN über Advertising-Kanal %1$s: Geräte werden langsamer gefunden und verbinden sich langsamer neu."</string>
+    <string name="wb_tip_5g">"Stellen Sie das WLAN des Telefons auf 5 GHz: Nichts entlastet Bluetooth mehr."</string>
+    <string name="wb_tip_close">"Halten Sie Bluetooth-Geräte nah am Telefon, ohne Hindernis dazwischen: So kommen sie besser durch das WLAN."</string>
+    <string name="wb_map_title">"Das 2,4-GHz-Band"</string>
+    <string name="wb_map_caption">"Empfangene WLANs (Ihres farbig, höher = stärker) und die drei Kanäle, auf denen sich Bluetooth LE ankündigt. Klassisches Bluetooth und verbundene LE-Geräte springen über das ganze Band."</string>
+    <string name="wb_classic">"Bluetooth: 2402 bis 2480 MHz"</string>
+    <string name="wb_adv_channel">"Advertising-Kanal %1$d · %2$s MHz"</string>
+    <string name="wb_adv_under">"Unter WLAN %1$s"</string>
+    <string name="wb_dual_title">"In WLAN und Bluetooth gesehen"</string>
+    <string name="wb_dual_none">"Noch kein Gerät auf beiden Funkwegen gehört. Fernseher, Drucker, Lautsprecher und Autos mit fester Bluetooth-Adresse erscheinen hier; Telefone und Uhren wechseln ihre und lassen sich nicht zuordnen."</string>
+    <string name="wb_dual_note">"Über ihre Adressen zugeordnet: Ein Hersteller nummeriert die Funkteile eines Geräts nebeneinander."</string>
+    <string name="wb_dual_wifi">"WLAN: %1$s · %2$s dBm"</string>
+    <string name="wb_dual_bt">"Bluetooth: %1$s"</string>
+    <string name="wb_paired">"Gekoppelt"</string>
+    <plurals name="p_wb_networks24">
+        <item quantity="one">"%1$d Netz auf 2,4 GHz"</item>
+        <item quantity="other">"%1$d Netze auf 2,4 GHz"</item>
+    </plurals>
+    <plurals name="p_wb_links">
+        <item quantity="one">"%1$d Bluetooth-Verbindung"</item>
+        <item quantity="other">"%1$d Bluetooth-Verbindungen"</item>
+    </plurals>
+    <plurals name="p_wb_f_links">
+        <item quantity="one">"%1$d verbundenes Bluetooth-Gerät teilt sich die Funkzeit."</item>
+        <item quantity="other">"%1$d gleichzeitig verbundene Bluetooth-Geräte teilen sich die Funkzeit."</item>
+    </plurals>
+    <plurals name="p_wb_over">
+        <item quantity="one">"%1$d Netz darüber"</item>
+        <item quantity="other">"%1$d Netze darüber"</item>
+    </plurals>
 </resources>

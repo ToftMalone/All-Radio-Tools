@@ -5277,4 +5277,62 @@
         <item quantity="many">"%1$d شبكة Wi-Fi قوية"</item>
         <item quantity="other">"%1$d شبكة Wi-Fi قوية"</item>
     </plurals>
+    <string name="wb_hero_title">"Wi-Fi والبلوتوث"</string>
+    <string name="wb_hero_subtitle">"كيف يتقاسمان نطاق 2.4 غيغاهرتز حولك"</string>
+    <string name="wb_chip_wifi">"الهاتف على %1$s غيغاهرتز"</string>
+    <string name="wb_chip_no_wifi">"الهاتف خارج Wi-Fi"</string>
+    <string name="wb_level_good">"من 100 · تعايش جيد"</string>
+    <string name="wb_level_fair">"من 100 · بعض التداخل"</string>
+    <string name="wb_level_poor">"من 100 · تداخل شديد"</string>
+    <string name="wb_factors_title">"ما يثقل على البلوتوث"</string>
+    <string name="wb_no_factor">"لا شيء يعيق: للبلوتوث مكان في النطاق."</string>
+    <string name="wb_f_phone_audio">"شبكة Wi-Fi في الهاتف على 2.4 غيغاهرتز بينما يمر الصوت عبر البلوتوث: يتناوبان على هوائي واحد."</string>
+    <string name="wb_f_phone">"شبكة Wi-Fi في الهاتف على 2.4 غيغاهرتز، نطاق البلوتوث: يتناوبان على هوائي واحد."</string>
+    <string name="wb_f_loud">"حولك: %1$s، أقوى من −70 dBm."</string>
+    <string name="wb_f_adv">"Wi-Fi مزدحم فوق قناة الإعلان %1$s: تُكتشف الأجهزة وتعيد الاتصال ببطء أكبر."</string>
+    <string name="wb_tip_5g">"انقل Wi-Fi الهاتف إلى 5 غيغاهرتز: لا شيء يحرر البلوتوث أكثر."</string>
+    <string name="wb_tip_close">"أبقِ أجهزة البلوتوث قريبة من الهاتف دون عوائق: تعبر Wi-Fi بسهولة أكبر."</string>
+    <string name="wb_map_title">"نطاق 2.4 غيغاهرتز"</string>
+    <string name="wb_map_caption">"شبكات Wi-Fi المستقبلة (شبكتك ملوّنة، الأعلى = الأقوى) والقنوات الثلاث التي يعلن عليها البلوتوث LE عن نفسه. البلوتوث الكلاسيكي وأجهزة LE المتصلة تقفز على النطاق كله."</string>
+    <string name="wb_classic">"البلوتوث: من 2402 إلى 2480 ميغاهرتز"</string>
+    <string name="wb_adv_channel">"قناة الإعلان %1$d · %2$s ميغاهرتز"</string>
+    <string name="wb_adv_under">"تحت Wi-Fi %1$s"</string>
+    <string name="wb_dual_title">"مرئية في Wi-Fi والبلوتوث"</string>
+    <string name="wb_dual_none">"لم يُسمع أي جهاز على الراديوين بعد. تظهر هنا أجهزة التلفاز والطابعات ومكبرات الصوت والسيارات ذات عنوان البلوتوث الثابت؛ أما الهواتف والساعات فتغيّر عنوانها ولا يمكن مطابقتها."</string>
+    <string name="wb_dual_note">"طوبقت من عناوينها: يرقّم الصانع راديوهات الجهاز الواحد متجاورة."</string>
+    <string name="wb_dual_wifi">"Wi-Fi: %1$s · %2$s dBm"</string>
+    <string name="wb_dual_bt">"البلوتوث: %1$s"</string>
+    <string name="wb_paired">"مقترن"</string>
+    <plurals name="p_wb_networks24">
+        <item quantity="zero">"%1$d شبكة على 2.4 غيغاهرتز"</item>
+        <item quantity="one">"شبكة واحدة على 2.4 غيغاهرتز (%1$d)"</item>
+        <item quantity="two">"شبكتان على 2.4 غيغاهرتز (%1$d)"</item>
+        <item quantity="few">"%1$d شبكات على 2.4 غيغاهرتز"</item>
+        <item quantity="many">"%1$d شبكة على 2.4 غيغاهرتز"</item>
+        <item quantity="other">"%1$d شبكة على 2.4 غيغاهرتز"</item>
+    </plurals>
+    <plurals name="p_wb_links">
+        <item quantity="zero">"%1$d اتصال بلوتوث"</item>
+        <item quantity="one">"اتصال بلوتوث واحد (%1$d)"</item>
+        <item quantity="two">"اتصالا بلوتوث (%1$d)"</item>
+        <item quantity="few">"%1$d اتصالات بلوتوث"</item>
+        <item quantity="many">"%1$d اتصال بلوتوث"</item>
+        <item quantity="other">"%1$d اتصال بلوتوث"</item>
+    </plurals>
+    <plurals name="p_wb_f_links">
+        <item quantity="zero">"%1$d جهاز بلوتوث متصل يتقاسم وقت الراديو."</item>
+        <item quantity="one">"جهاز بلوتوث متصل واحد (%1$d) يتقاسم وقت الراديو."</item>
+        <item quantity="two">"جهازا بلوتوث متصلان معًا (%1$d) يتقاسمان وقت الراديو."</item>
+        <item quantity="few">"%1$d أجهزة بلوتوث متصلة معًا تتقاسم وقت الراديو."</item>
+        <item quantity="many">"%1$d جهاز بلوتوث متصلًا معًا يتقاسم وقت الراديو."</item>
+        <item quantity="other">"%1$d جهاز بلوتوث متصل معًا يتقاسم وقت الراديو."</item>
+    </plurals>
+    <plurals name="p_wb_over">
+        <item quantity="zero">"%1$d شبكة فوقها"</item>
+        <item quantity="one">"شبكة واحدة فوقها (%1$d)"</item>
+        <item quantity="two">"شبكتان فوقها (%1$d)"</item>
+        <item quantity="few">"%1$d شبكات فوقها"</item>
+        <item quantity="many">"%1$d شبكة فوقها"</item>
+        <item quantity="other">"%1$d شبكة فوقها"</item>
+    </plurals>
 </resources>

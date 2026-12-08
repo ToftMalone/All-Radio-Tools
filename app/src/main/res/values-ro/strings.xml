@@ -4698,4 +4698,50 @@
         <item quantity="few">"%1$d rețele Wi-Fi puternice"</item>
         <item quantity="other">"%1$d de rețele Wi-Fi puternice"</item>
     </plurals>
+    <string name="wb_hero_title">"Wi-Fi și Bluetooth"</string>
+    <string name="wb_hero_subtitle">"Cum își împart 2,4 GHz în jurul tău"</string>
+    <string name="wb_chip_wifi">"Telefon pe %1$s GHz"</string>
+    <string name="wb_chip_no_wifi">"Telefon fără Wi-Fi"</string>
+    <string name="wb_level_good">"din 100 · Se înțeleg bine"</string>
+    <string name="wb_level_fair">"din 100 · Ceva interferențe"</string>
+    <string name="wb_level_poor">"din 100 · Interferențe puternice"</string>
+    <string name="wb_factors_title">"Ce apasă pe Bluetooth"</string>
+    <string name="wb_no_factor">"Nimic nu încurcă: Bluetooth are loc în bandă."</string>
+    <string name="wb_f_phone_audio">"Wi-Fi-ul telefonului e pe 2,4 GHz în timp ce sunetul trece prin Bluetooth: cele două se alternează pe o singură antenă."</string>
+    <string name="wb_f_phone">"Wi-Fi-ul telefonului e pe 2,4 GHz, banda Bluetooth: cele două se alternează pe o singură antenă."</string>
+    <string name="wb_f_loud">"În jur: %1$s, peste −70 dBm."</string>
+    <string name="wb_f_adv">"Wi-Fi aglomerat peste canalul de anunț %1$s: dispozitivele sunt găsite și se reconectează mai încet."</string>
+    <string name="wb_tip_5g">"Trece Wi-Fi-ul telefonului pe 5 GHz: nimic nu eliberează mai mult Bluetooth-ul."</string>
+    <string name="wb_tip_close">"Ține dispozitivele Bluetooth aproape de telefon, fără obstacole: trec mai ușor prin Wi-Fi."</string>
+    <string name="wb_map_title">"Banda de 2,4 GHz"</string>
+    <string name="wb_map_caption">"Rețelele Wi-Fi recepționate (a ta colorată, mai sus = mai puternic) și cele trei canale pe care Bluetooth LE se anunță ca să fie găsit. Bluetooth clasic și dispozitivele LE conectate sar pe toată banda."</string>
+    <string name="wb_classic">"Bluetooth: de la 2402 la 2480 MHz"</string>
+    <string name="wb_adv_channel">"Canal de anunț %1$d · %2$s MHz"</string>
+    <string name="wb_adv_under">"Sub Wi-Fi %1$s"</string>
+    <string name="wb_dual_title">"Văzute în Wi-Fi și Bluetooth"</string>
+    <string name="wb_dual_none">"Niciun dispozitiv auzit încă pe ambele radiouri. Televizoarele, imprimantele, boxele și mașinile cu adresă Bluetooth fixă apar aici; telefoanele și ceasurile și-o schimbă și nu pot fi asociate."</string>
+    <string name="wb_dual_note">"Asociate după adrese: un producător numerotează alăturat radiourile aceluiași dispozitiv."</string>
+    <string name="wb_dual_wifi">"Wi-Fi: %1$s · %2$s dBm"</string>
+    <string name="wb_dual_bt">"Bluetooth: %1$s"</string>
+    <string name="wb_paired">"Asociat"</string>
+    <plurals name="p_wb_networks24">
+        <item quantity="one">"%1$d rețea pe 2,4 GHz"</item>
+        <item quantity="few">"%1$d rețele pe 2,4 GHz"</item>
+        <item quantity="other">"%1$d de rețele pe 2,4 GHz"</item>
+    </plurals>
+    <plurals name="p_wb_links">
+        <item quantity="one">"%1$d legătură Bluetooth"</item>
+        <item quantity="few">"%1$d legături Bluetooth"</item>
+        <item quantity="other">"%1$d de legături Bluetooth"</item>
+    </plurals>
+    <plurals name="p_wb_f_links">
+        <item quantity="one">"%1$d dispozitiv Bluetooth conectat împarte timpul radioului."</item>
+        <item quantity="few">"%1$d dispozitive Bluetooth conectate deodată împart timpul radioului."</item>
+        <item quantity="other">"%1$d de dispozitive Bluetooth conectate deodată împart timpul radioului."</item>
+    </plurals>
+    <plurals name="p_wb_over">
+        <item quantity="one">"%1$d rețea deasupra"</item>
+        <item quantity="few">"%1$d rețele deasupra"</item>
+        <item quantity="other">"%1$d de rețele deasupra"</item>
+    </plurals>
 </resources>

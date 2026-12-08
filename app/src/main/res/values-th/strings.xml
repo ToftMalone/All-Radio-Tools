@@ -4313,4 +4313,42 @@
     <plurals name="p_loud_networks">
         <item quantity="other">"เครือข่าย Wi-Fi แรง %1$d เครือข่าย"</item>
     </plurals>
+    <string name="wb_hero_title">"Wi-Fi และบลูทูธ"</string>
+    <string name="wb_hero_subtitle">"ทั้งสองแบ่งย่าน 2.4 GHz รอบตัวคุณอย่างไร"</string>
+    <string name="wb_chip_wifi">"โทรศัพท์อยู่ที่ %1$s GHz"</string>
+    <string name="wb_chip_no_wifi">"โทรศัพท์ไม่ได้ต่อ Wi-Fi"</string>
+    <string name="wb_level_good">"จาก 100 · เข้ากันได้ดี"</string>
+    <string name="wb_level_fair">"จาก 100 · มีสัญญาณรบกวนบ้าง"</string>
+    <string name="wb_level_poor">"จาก 100 · รบกวนหนัก"</string>
+    <string name="wb_factors_title">"สิ่งที่ถ่วงบลูทูธ"</string>
+    <string name="wb_no_factor">"ไม่มีอะไรขวาง: บลูทูธมีที่ว่างในย่าน"</string>
+    <string name="wb_f_phone_audio">"Wi-Fi ของโทรศัพท์อยู่บน 2.4 GHz ขณะเสียงส่งผ่านบลูทูธ: ทั้งสองผลัดกันใช้เสาอากาศเดียว"</string>
+    <string name="wb_f_phone">"Wi-Fi ของโทรศัพท์อยู่บน 2.4 GHz ย่านของบลูทูธ: ทั้งสองผลัดกันใช้เสาอากาศเดียว"</string>
+    <string name="wb_f_loud">"รอบ ๆ มี %1$s แรงกว่า −70 dBm"</string>
+    <string name="wb_f_adv">"Wi-Fi หนาแน่นบนช่องประกาศ %1$s: พบอุปกรณ์และเชื่อมต่อใหม่ช้าลง"</string>
+    <string name="wb_tip_5g">"ย้าย Wi-Fi ของโทรศัพท์ไป 5 GHz: ไม่มีอะไรช่วยบลูทูธได้มากกว่านี้"</string>
+    <string name="wb_tip_close">"วางอุปกรณ์บลูทูธใกล้โทรศัพท์โดยไม่มีสิ่งกีดขวาง: ผ่าน Wi-Fi ได้ง่ายขึ้น"</string>
+    <string name="wb_map_title">"ย่าน 2.4 GHz"</string>
+    <string name="wb_map_caption">"เครือข่าย Wi-Fi ที่รับได้ (ของคุณเป็นสี สูงกว่า = แรงกว่า) และสามช่องที่บลูทูธ LE ใช้ประกาศตัวเพื่อให้ถูกพบ บลูทูธแบบคลาสสิกและอุปกรณ์ LE ที่เชื่อมต่อจะกระโดดไปทั่วทั้งย่าน"</string>
+    <string name="wb_classic">"บลูทูธ: 2402 ถึง 2480 MHz"</string>
+    <string name="wb_adv_channel">"ช่องประกาศ %1$d · %2$s MHz"</string>
+    <string name="wb_adv_under">"ใต้ Wi-Fi %1$s"</string>
+    <string name="wb_dual_title">"พบทั้งใน Wi-Fi และบลูทูธ"</string>
+    <string name="wb_dual_none">"ยังไม่มีอุปกรณ์ที่ได้ยินทั้งสองวิทยุ ทีวี เครื่องพิมพ์ ลำโพง และรถยนต์ที่มีที่อยู่บลูทูธคงที่จะแสดงที่นี่ โทรศัพท์และนาฬิกาเปลี่ยนที่อยู่จึงจับคู่ไม่ได้"</string>
+    <string name="wb_dual_note">"จับคู่จากที่อยู่: ผู้ผลิตกำหนดหมายเลขวิทยุของอุปกรณ์เดียวกันไว้ติดกัน"</string>
+    <string name="wb_dual_wifi">"Wi-Fi: %1$s · %2$s dBm"</string>
+    <string name="wb_dual_bt">"บลูทูธ: %1$s"</string>
+    <string name="wb_paired">"จับคู่แล้ว"</string>
+    <plurals name="p_wb_networks24">
+        <item quantity="other">"%1$d เครือข่ายบน 2.4 GHz"</item>
+    </plurals>
+    <plurals name="p_wb_links">
+        <item quantity="other">"การเชื่อมต่อบลูทูธ %1$d รายการ"</item>
+    </plurals>
+    <plurals name="p_wb_f_links">
+        <item quantity="other">"อุปกรณ์บลูทูธ %1$d เครื่องที่เชื่อมต่อพร้อมกันแบ่งเวลาของวิทยุ"</item>
+    </plurals>
+    <plurals name="p_wb_over">
+        <item quantity="other">"ทับอยู่ %1$d เครือข่าย"</item>
+    </plurals>
 </resources>

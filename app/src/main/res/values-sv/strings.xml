@@ -4505,4 +4505,46 @@
         <item quantity="one">"%1$d starkt wifi-nät"</item>
         <item quantity="other">"%1$d starka wifi-nät"</item>
     </plurals>
+    <string name="wb_hero_title">"Wifi &amp; Bluetooth"</string>
+    <string name="wb_hero_subtitle">"Hur de delar 2,4 GHz runt dig"</string>
+    <string name="wb_chip_wifi">"Telefon på %1$s GHz"</string>
+    <string name="wb_chip_no_wifi">"Telefon utan wifi"</string>
+    <string name="wb_level_good">"av 100 · Samsas bra"</string>
+    <string name="wb_level_fair">"av 100 · Viss störning"</string>
+    <string name="wb_level_poor">"av 100 · Kraftig störning"</string>
+    <string name="wb_factors_title">"Vad som belastar Bluetooth"</string>
+    <string name="wb_no_factor">"Inget i vägen: Bluetooth har plats i bandet."</string>
+    <string name="wb_f_phone_audio">"Telefonens wifi är på 2,4 GHz medan ljudet går via Bluetooth: de turas om på en antenn."</string>
+    <string name="wb_f_phone">"Telefonens wifi är på 2,4 GHz, Bluetooths band: de turas om på en antenn."</string>
+    <string name="wb_f_loud">"%1$s runt omkring, starkare än −70 dBm."</string>
+    <string name="wb_f_adv">"Trångt wifi över annonseringskanal %1$s: enheter hittas och återansluter långsammare."</string>
+    <string name="wb_tip_5g">"Sätt telefonens wifi på 5 GHz: inget avlastar Bluetooth mer."</string>
+    <string name="wb_tip_close">"Håll Bluetooth-enheter nära telefonen, utan hinder emellan: de tar sig lättare igenom wifi."</string>
+    <string name="wb_map_title">"2,4 GHz-bandet"</string>
+    <string name="wb_map_caption">"Mottagna wifi-nät (ditt i färg, högre = starkare) och de tre kanaler där Bluetooth LE annonserar sig för att hittas. Klassisk Bluetooth och anslutna LE-enheter hoppar över hela bandet."</string>
+    <string name="wb_classic">"Bluetooth: 2402 till 2480 MHz"</string>
+    <string name="wb_adv_channel">"Annonseringskanal %1$d · %2$s MHz"</string>
+    <string name="wb_adv_under">"Under wifi %1$s"</string>
+    <string name="wb_dual_title">"Sedda på wifi och Bluetooth"</string>
+    <string name="wb_dual_none">"Ingen enhet hörd på båda radiorna ännu. Tv-apparater, skrivare, högtalare och bilar med fast Bluetooth-adress visas här; telefoner och klockor byter sin och kan inte matchas."</string>
+    <string name="wb_dual_note">"Matchade via sina adresser: en tillverkare numrerar en enhets radiodelar bredvid varandra."</string>
+    <string name="wb_dual_wifi">"Wifi: %1$s · %2$s dBm"</string>
+    <string name="wb_dual_bt">"Bluetooth: %1$s"</string>
+    <string name="wb_paired">"Parkopplad"</string>
+    <plurals name="p_wb_networks24">
+        <item quantity="one">"%1$d nät på 2,4 GHz"</item>
+        <item quantity="other">"%1$d nät på 2,4 GHz"</item>
+    </plurals>
+    <plurals name="p_wb_links">
+        <item quantity="one">"%1$d Bluetooth-länk"</item>
+        <item quantity="other">"%1$d Bluetooth-länkar"</item>
+    </plurals>
+    <plurals name="p_wb_f_links">
+        <item quantity="one">"%1$d ansluten Bluetooth-enhet delar radions tid."</item>
+        <item quantity="other">"%1$d samtidigt anslutna Bluetooth-enheter delar radions tid."</item>
+    </plurals>
+    <plurals name="p_wb_over">
+        <item quantity="one">"%1$d nät ovanpå"</item>
+        <item quantity="other">"%1$d nät ovanpå"</item>
+    </plurals>
 </resources>

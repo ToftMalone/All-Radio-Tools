@@ -24,9 +24,6 @@ enum class Network(
     /** Has its own card on the home grid. */
     val inGrid: Boolean get() = this != WifiBt
 
-    /** Dock tabs: the pair of radios has no dashboard of its own. */
-    val hasDashboard: Boolean get() = this != WifiBt
-
     // Getters rather than constructor arguments: Tool's entries reference Network, so eager
     // initialisation in both directions would leave one side null.
 

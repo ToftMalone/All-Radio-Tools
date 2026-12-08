@@ -94,7 +94,7 @@ fun FloatingDock(
             }
         }
         val active = activeTab(page)
-        DockTab.entries.filter { it != DockTab.Dashboard || network.hasDashboard }.forEach { tab ->
+        DockTab.entries.forEach { tab ->
             val (icon, label) = when (tab) {
                 DockTab.Dashboard -> Sym.SpaceDashboard to S(R.string.dashboard)
                 DockTab.Tools -> Sym.Handyman to S(R.string.tools)

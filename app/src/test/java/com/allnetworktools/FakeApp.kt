@@ -51,6 +51,8 @@ object Scenario {
     var evilTwin = false
     /** Connected on 2.4 GHz channel 3 to a box with old WPA and WPS, its 5 GHz heard well: the dashboard's advice. */
     var wifiTips = false
+    /** A TV and a car heard on Wi-Fi and Bluetooth, from neighbouring addresses: the Wi-Fi + Bluetooth dashboard. */
+    var dualRadio = false
     /** Connected to Wi-Fi: the Internet tools of the Wi-Fi network are usable. */
     var onWifi = true
     /** How many times the app asked GitHub for a newer release. */
@@ -132,7 +134,10 @@ private fun Context.fakeWifi() = object : WifiRepository(this@fakeWifi) {
                 if (it.bssid == tipsConn.bssid) it.copy(frequency = 2422, centerFrequency = 2422, caps = "[WPA-PSK-TKIP+CCMP][WPA2-PSK-TKIP+CCMP][WPS][ESS]") else it
             }
             else -> scan
-        },
+        } + if (Scenario.dualRadio) listOf(
+            WifiAp("DIRECT-40-[TV] Samsung Q80", "66:1c:ae:52:9d:41", -61, 2462, 20, "WPA2", ScanResult.WIFI_STANDARD_11N, 2462),
+            WifiAp("Peugeot 208 Wi-Fi", "02:1e:ae:31:7a:12", -77, 2412, 20, "WPA2", ScanResult.WIFI_STANDARD_11N, 2412),
+        ) else emptyList(),
     )
 }
 
@@ -186,9 +191,9 @@ private fun Context.fakeBluetooth() = object : BluetoothRepository(this@fakeBlue
                 BondedDevice("C8:2A:DD:14:07:E1", "Pixel Watch 3", Sym.Watch, "Montre", true, listOf("GATT"), deviceClass = 0x0704),
                 BondedDevice("aa", "MX Keys", Sym.Keyboard, "Clavier", false, emptyList(), deviceClass = 0x0540, uuids = listOf(0x1812)),
                 BondedDevice("bb", "JBL Flip 6", Sym.Speaker, "Enceinte", false, emptyList(), deviceClass = 0x0414, uuids = listOf(0x110B, 0x110E)),
-                BondedDevice("cc", "Peugeot 208", Sym.DirectionsCar, "Voiture", false, emptyList(), deviceClass = 0x0420, uuids = listOf(0x110B, 0x111E, 0x112E, 0x1133)),
+                BondedDevice(if (Scenario.dualRadio) "00:1E:AE:31:7A:10" else "cc", "Peugeot 208", Sym.DirectionsCar, "Voiture", false, emptyList(), deviceClass = 0x0420, uuids = listOf(0x110B, 0x111E, 0x112E, 0x1133)),
                 BondedDevice("dd", "MX Master 3S", Sym.Mouse, "Souris", false, emptyList(), deviceClass = 0x0580, uuids = listOf(0x1812)),
-            ),
+            ) + if (Scenario.dualRadio) listOf(BondedDevice("64:1C:AE:52:9D:40", "[TV] Samsung Q80", Sym.Tv, "TV", false, emptyList(), deviceClass = 0x043C)) else emptyList(),
         ),
     )
 

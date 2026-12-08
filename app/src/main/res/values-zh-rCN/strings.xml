@@ -4313,4 +4313,42 @@
     <plurals name="p_loud_networks">
         <item quantity="other">"%1$d 个强 Wi-Fi 网络"</item>
     </plurals>
+    <string name="wb_hero_title">"Wi-Fi 与蓝牙"</string>
+    <string name="wb_hero_subtitle">"它们如何在你周围共用 2.4 GHz"</string>
+    <string name="wb_chip_wifi">"手机在 %1$s GHz"</string>
+    <string name="wb_chip_no_wifi">"手机未连 Wi-Fi"</string>
+    <string name="wb_level_good">"/ 100 · 相处融洽"</string>
+    <string name="wb_level_fair">"/ 100 · 有些干扰"</string>
+    <string name="wb_level_poor">"/ 100 · 干扰严重"</string>
+    <string name="wb_factors_title">"影响蓝牙的因素"</string>
+    <string name="wb_no_factor">"没有阻碍：蓝牙在频段上有空间。"</string>
+    <string name="wb_f_phone_audio">"声音通过蓝牙传输时，手机的 Wi-Fi 在 2.4 GHz：两者轮流使用同一根天线。"</string>
+    <string name="wb_f_phone">"手机的 Wi-Fi 在蓝牙所用的 2.4 GHz：两者轮流使用同一根天线。"</string>
+    <string name="wb_f_loud">"周围有 %1$s，强于 −70 dBm。"</string>
+    <string name="wb_f_adv">"广播信道 %1$s 上方的 Wi-Fi 很拥挤：设备被发现和重新连接都会变慢。"</string>
+    <string name="wb_tip_5g">"把手机的 Wi-Fi 换到 5 GHz：没有什么比这更能解放蓝牙。"</string>
+    <string name="wb_tip_close">"让蓝牙设备靠近手机，中间不要有遮挡：更容易穿过 Wi-Fi。"</string>
+    <string name="wb_map_title">"2.4 GHz 频段"</string>
+    <string name="wb_map_caption">"收到的 Wi-Fi 网络（你的为彩色，越高越强）以及蓝牙 LE 用来广播以便被发现的三个信道。经典蓝牙和已连接的 LE 设备在整个频段上跳频。"</string>
+    <string name="wb_classic">"蓝牙：2402 至 2480 MHz"</string>
+    <string name="wb_adv_channel">"广播信道 %1$d · %2$s MHz"</string>
+    <string name="wb_adv_under">"位于 Wi-Fi %1$s 之下"</string>
+    <string name="wb_dual_title">"在 Wi-Fi 和蓝牙上都看到的设备"</string>
+    <string name="wb_dual_none">"还没有在两种无线上都听到的设备。蓝牙地址固定的电视、打印机、音箱和汽车会显示在这里；手机和手表会更换地址，无法对应。"</string>
+    <string name="wb_dual_note">"按地址对应：厂商给同一设备的各个无线模块分配相邻的编号。"</string>
+    <string name="wb_dual_wifi">"Wi-Fi：%1$s · %2$s dBm"</string>
+    <string name="wb_dual_bt">"蓝牙：%1$s"</string>
+    <string name="wb_paired">"已配对"</string>
+    <plurals name="p_wb_networks24">
+        <item quantity="other">"2.4 GHz 上有 %1$d 个网络"</item>
+    </plurals>
+    <plurals name="p_wb_links">
+        <item quantity="other">"%1$d 个蓝牙连接"</item>
+    </plurals>
+    <plurals name="p_wb_f_links">
+        <item quantity="other">"同时连接的 %1$d 个蓝牙设备共用无线电时间。"</item>
+    </plurals>
+    <plurals name="p_wb_over">
+        <item quantity="other">"上方有 %1$d 个网络"</item>
+    </plurals>
 </resources>

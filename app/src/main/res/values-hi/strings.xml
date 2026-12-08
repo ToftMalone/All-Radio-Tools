@@ -4505,4 +4505,46 @@
         <item quantity="one">"%1$d तेज़ वाई-फ़ाई नेटवर्क"</item>
         <item quantity="other">"%1$d तेज़ वाई-फ़ाई नेटवर्क"</item>
     </plurals>
+    <string name="wb_hero_title">"वाई-फ़ाई और ब्लूटूथ"</string>
+    <string name="wb_hero_subtitle">"आपके आसपास वे 2.4 GHz कैसे बाँटते हैं"</string>
+    <string name="wb_chip_wifi">"फ़ोन %1$s GHz पर"</string>
+    <string name="wb_chip_no_wifi">"फ़ोन वाई-फ़ाई पर नहीं"</string>
+    <string name="wb_level_good">"100 में से · अच्छा तालमेल"</string>
+    <string name="wb_level_fair">"100 में से · कुछ बाधा"</string>
+    <string name="wb_level_poor">"100 में से · भारी बाधा"</string>
+    <string name="wb_factors_title">"ब्लूटूथ पर क्या भारी है"</string>
+    <string name="wb_no_factor">"कोई रुकावट नहीं: ब्लूटूथ के लिए बैंड में जगह है।"</string>
+    <string name="wb_f_phone_audio">"आवाज़ ब्लूटूथ से जा रही है और फ़ोन का वाई-फ़ाई 2.4 GHz पर है: दोनों एक ही एंटीना बारी-बारी से इस्तेमाल करते हैं।"</string>
+    <string name="wb_f_phone">"फ़ोन का वाई-फ़ाई 2.4 GHz पर है, जो ब्लूटूथ का बैंड है: दोनों एक ही एंटीना बारी-बारी से इस्तेमाल करते हैं।"</string>
+    <string name="wb_f_loud">"आसपास %1$s, −70 dBm से तेज़।"</string>
+    <string name="wb_f_adv">"विज्ञापन चैनल %1$s पर भारी वाई-फ़ाई: डिवाइस धीरे मिलते हैं और धीरे दोबारा जुड़ते हैं।"</string>
+    <string name="wb_tip_5g">"फ़ोन का वाई-फ़ाई 5 GHz पर करें: इससे ज़्यादा ब्लूटूथ को कुछ भी राहत नहीं देता।"</string>
+    <string name="wb_tip_close">"ब्लूटूथ डिवाइस फ़ोन के पास रखें, बीच में कोई रुकावट न हो: वे वाई-फ़ाई के बीच से आसानी से गुज़रते हैं।"</string>
+    <string name="wb_map_title">"2.4 GHz बैंड"</string>
+    <string name="wb_map_caption">"मिल रहे वाई-फ़ाई नेटवर्क (आपका रंगीन, ऊँचा = तेज़) और वे तीन चैनल जिन पर ब्लूटूथ LE ख़ुद को घोषित करता है। क्लासिक ब्लूटूथ और जुड़े LE डिवाइस पूरे बैंड पर कूदते हैं।"</string>
+    <string name="wb_classic">"ब्लूटूथ: 2402 से 2480 MHz"</string>
+    <string name="wb_adv_channel">"विज्ञापन चैनल %1$d · %2$s MHz"</string>
+    <string name="wb_adv_under">"वाई-फ़ाई %1$s के नीचे"</string>
+    <string name="wb_dual_title">"वाई-फ़ाई और ब्लूटूथ दोनों पर दिखे"</string>
+    <string name="wb_dual_none">"अभी तक कोई डिवाइस दोनों रेडियो पर नहीं सुना गया। स्थिर ब्लूटूथ पते वाले टीवी, प्रिंटर, स्पीकर और कारें यहाँ दिखते हैं; फ़ोन और घड़ियाँ अपना पता बदलते हैं, इसलिए मिलाए नहीं जा सकते।"</string>
+    <string name="wb_dual_note">"पतों से मिलाए गए: निर्माता एक ही डिवाइस के रेडियो को पास-पास क्रमांक देता है।"</string>
+    <string name="wb_dual_wifi">"वाई-फ़ाई: %1$s · %2$s dBm"</string>
+    <string name="wb_dual_bt">"ब्लूटूथ: %1$s"</string>
+    <string name="wb_paired">"पेयर किया"</string>
+    <plurals name="p_wb_networks24">
+        <item quantity="one">"2.4 GHz पर %1$d नेटवर्क"</item>
+        <item quantity="other">"2.4 GHz पर %1$d नेटवर्क"</item>
+    </plurals>
+    <plurals name="p_wb_links">
+        <item quantity="one">"%1$d ब्लूटूथ लिंक"</item>
+        <item quantity="other">"%1$d ब्लूटूथ लिंक"</item>
+    </plurals>
+    <plurals name="p_wb_f_links">
+        <item quantity="one">"%1$d जुड़ा ब्लूटूथ डिवाइस रेडियो का समय बाँटता है।"</item>
+        <item quantity="other">"एक साथ जुड़े %1$d ब्लूटूथ डिवाइस रेडियो का समय बाँटते हैं।"</item>
+    </plurals>
+    <plurals name="p_wb_over">
+        <item quantity="one">"ऊपर %1$d नेटवर्क"</item>
+        <item quantity="other">"ऊपर %1$d नेटवर्क"</item>
+    </plurals>
 </resources>

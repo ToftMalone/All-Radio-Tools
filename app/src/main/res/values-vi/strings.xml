@@ -4313,4 +4313,42 @@
     <plurals name="p_loud_networks">
         <item quantity="other">"%1$d mạng Wi-Fi mạnh"</item>
     </plurals>
+    <string name="wb_hero_title">"Wi-Fi và Bluetooth"</string>
+    <string name="wb_hero_subtitle">"Cách chúng chia nhau băng 2,4 GHz quanh bạn"</string>
+    <string name="wb_chip_wifi">"Điện thoại ở %1$s GHz"</string>
+    <string name="wb_chip_no_wifi">"Điện thoại không dùng Wi-Fi"</string>
+    <string name="wb_level_good">"trên 100 · Hòa hợp tốt"</string>
+    <string name="wb_level_fair">"trên 100 · Có chút nhiễu"</string>
+    <string name="wb_level_poor">"trên 100 · Nhiễu nặng"</string>
+    <string name="wb_factors_title">"Điều gì đè nặng lên Bluetooth"</string>
+    <string name="wb_no_factor">"Không có gì cản: Bluetooth còn chỗ trên băng tần."</string>
+    <string name="wb_f_phone_audio">"Wi-Fi của điện thoại ở 2,4 GHz trong khi âm thanh đi qua Bluetooth: hai bên luân phiên trên một ăng-ten."</string>
+    <string name="wb_f_phone">"Wi-Fi của điện thoại ở 2,4 GHz, băng của Bluetooth: hai bên luân phiên trên một ăng-ten."</string>
+    <string name="wb_f_loud">"Xung quanh có %1$s, mạnh hơn −70 dBm."</string>
+    <string name="wb_f_adv">"Wi-Fi dày đặc trên kênh quảng bá %1$s: thiết bị được tìm thấy và kết nối lại chậm hơn."</string>
+    <string name="wb_tip_5g">"Chuyển Wi-Fi của điện thoại sang 5 GHz: không gì giải phóng Bluetooth hơn."</string>
+    <string name="wb_tip_close">"Giữ thiết bị Bluetooth gần điện thoại, không vật cản ở giữa: chúng vượt qua Wi-Fi dễ hơn."</string>
+    <string name="wb_map_title">"Băng 2,4 GHz"</string>
+    <string name="wb_map_caption">"Các mạng Wi-Fi thu được (của bạn có màu, càng cao càng mạnh) và ba kênh nơi Bluetooth LE quảng bá để được tìm thấy. Bluetooth cổ điển và thiết bị LE đã kết nối nhảy khắp băng tần."</string>
+    <string name="wb_classic">"Bluetooth: 2402 đến 2480 MHz"</string>
+    <string name="wb_adv_channel">"Kênh quảng bá %1$d · %2$s MHz"</string>
+    <string name="wb_adv_under">"Dưới Wi-Fi %1$s"</string>
+    <string name="wb_dual_title">"Thấy cả trên Wi-Fi và Bluetooth"</string>
+    <string name="wb_dual_none">"Chưa nghe thấy thiết bị nào trên cả hai radio. TV, máy in, loa và ô tô có địa chỉ Bluetooth cố định sẽ hiện ở đây; điện thoại và đồng hồ đổi địa chỉ nên không ghép được."</string>
+    <string name="wb_dual_note">"Ghép theo địa chỉ: nhà sản xuất đánh số các radio của cùng một thiết bị liền nhau."</string>
+    <string name="wb_dual_wifi">"Wi-Fi: %1$s · %2$s dBm"</string>
+    <string name="wb_dual_bt">"Bluetooth: %1$s"</string>
+    <string name="wb_paired">"Đã ghép đôi"</string>
+    <plurals name="p_wb_networks24">
+        <item quantity="other">"%1$d mạng ở 2,4 GHz"</item>
+    </plurals>
+    <plurals name="p_wb_links">
+        <item quantity="other">"%1$d liên kết Bluetooth"</item>
+    </plurals>
+    <plurals name="p_wb_f_links">
+        <item quantity="other">"%1$d thiết bị Bluetooth kết nối cùng lúc chia nhau thời gian của radio."</item>
+    </plurals>
+    <plurals name="p_wb_over">
+        <item quantity="other">"%1$d mạng chồng lên"</item>
+    </plurals>
 </resources>

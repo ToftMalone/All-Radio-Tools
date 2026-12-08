@@ -4891,4 +4891,54 @@
         <item quantity="many">"%1$d silné sítě Wi-Fi"</item>
         <item quantity="other">"%1$d silných sítí Wi-Fi"</item>
     </plurals>
+    <string name="wb_hero_title">"Wi-Fi a Bluetooth"</string>
+    <string name="wb_hero_subtitle">"Jak si kolem vás dělí pásmo 2,4 GHz"</string>
+    <string name="wb_chip_wifi">"Telefon na %1$s GHz"</string>
+    <string name="wb_chip_no_wifi">"Telefon bez Wi-Fi"</string>
+    <string name="wb_level_good">"ze 100 · Dobře spolu vycházejí"</string>
+    <string name="wb_level_fair">"ze 100 · Trochu rušení"</string>
+    <string name="wb_level_poor">"ze 100 · Silné rušení"</string>
+    <string name="wb_factors_title">"Co zatěžuje Bluetooth"</string>
+    <string name="wb_no_factor">"Nic nepřekáží: Bluetooth má v pásmu místo."</string>
+    <string name="wb_f_phone_audio">"Wi-Fi telefonu je na 2,4 GHz, zatímco zvuk jde přes Bluetooth: oba se střídají na jedné anténě."</string>
+    <string name="wb_f_phone">"Wi-Fi telefonu je na 2,4 GHz, pásmu Bluetooth: oba se střídají na jedné anténě."</string>
+    <string name="wb_f_loud">"Okolo: %1$s, silnější než −70 dBm."</string>
+    <string name="wb_f_adv">"Vytížené Wi-Fi nad oznamovacím kanálem %1$s: zařízení se hledají a znovu připojují pomaleji."</string>
+    <string name="wb_tip_5g">"Přepněte Wi-Fi telefonu na 5 GHz: nic Bluetooth neuleví víc."</string>
+    <string name="wb_tip_close">"Držte zařízení Bluetooth blízko telefonu, bez překážek: lépe projdou přes Wi-Fi."</string>
+    <string name="wb_map_title">"Pásmo 2,4 GHz"</string>
+    <string name="wb_map_caption">"Přijímané sítě Wi-Fi (vaše barevně, výš = silnější) a tři kanály, na kterých se Bluetooth LE ohlašuje, aby byl nalezen. Klasický Bluetooth a připojená zařízení LE přeskakují po celém pásmu."</string>
+    <string name="wb_classic">"Bluetooth: 2402 až 2480 MHz"</string>
+    <string name="wb_adv_channel">"Oznamovací kanál %1$d · %2$s MHz"</string>
+    <string name="wb_adv_under">"Pod Wi-Fi %1$s"</string>
+    <string name="wb_dual_title">"Viděná ve Wi-Fi i Bluetooth"</string>
+    <string name="wb_dual_none">"Zatím žádné zařízení na obou rádiích. Televize, tiskárny, reproduktory a auta s pevnou adresou Bluetooth se zobrazí zde; telefony a hodinky svou mění a spárovat je nelze."</string>
+    <string name="wb_dual_note">"Spárována podle adres: výrobce čísluje rádia jednoho zařízení vedle sebe."</string>
+    <string name="wb_dual_wifi">"Wi-Fi: %1$s · %2$s dBm"</string>
+    <string name="wb_dual_bt">"Bluetooth: %1$s"</string>
+    <string name="wb_paired">"Spárováno"</string>
+    <plurals name="p_wb_networks24">
+        <item quantity="one">"%1$d síť na 2,4 GHz"</item>
+        <item quantity="few">"%1$d sítě na 2,4 GHz"</item>
+        <item quantity="many">"%1$d sítě na 2,4 GHz"</item>
+        <item quantity="other">"%1$d sítí na 2,4 GHz"</item>
+    </plurals>
+    <plurals name="p_wb_links">
+        <item quantity="one">"%1$d spojení Bluetooth"</item>
+        <item quantity="few">"%1$d spojení Bluetooth"</item>
+        <item quantity="many">"%1$d spojení Bluetooth"</item>
+        <item quantity="other">"%1$d spojení Bluetooth"</item>
+    </plurals>
+    <plurals name="p_wb_f_links">
+        <item quantity="one">"%1$d připojené zařízení Bluetooth sdílí čas rádia."</item>
+        <item quantity="few">"%1$d zařízení Bluetooth připojená naráz sdílejí čas rádia."</item>
+        <item quantity="many">"%1$d zařízení Bluetooth připojeného naráz sdílí čas rádia."</item>
+        <item quantity="other">"%1$d zařízení Bluetooth připojených naráz sdílí čas rádia."</item>
+    </plurals>
+    <plurals name="p_wb_over">
+        <item quantity="one">"%1$d síť nad ním"</item>
+        <item quantity="few">"%1$d sítě nad ním"</item>
+        <item quantity="many">"%1$d sítě nad ním"</item>
+        <item quantity="other">"%1$d sítí nad ním"</item>
+    </plurals>
 </resources>
