@@ -4656,4 +4656,54 @@
         <item quantity="many">"%1$d błędów"</item>
         <item quantity="other">"%1$d błędu"</item>
     </plurals>
+    <string name="locate_title">"Namierz nadajnik"</string>
+    <string name="locate_subtitle">"Chodź: mapa poziomu doprowadzi cię do niego"</string>
+    <string name="locate_permission">"Każdy pomiar jest umieszczany według GPS: zezwól na lokalizację, aby narysować mapę i znaleźć nadajnik."</string>
+    <string name="locate_db_over_noise">"dB ponad szum"</string>
+    <string name="locate_from_best">"%1$s dB od maksimum"</string>
+    <string name="locate_too_strong">"Za silny: zmniejsz wzmocnienie"</string>
+    <string name="locate_waiting_gps">"Oczekiwanie na GPS"</string>
+    <string name="locate_gps">"GPS ±%1$d m"</string>
+    <string name="locate_start">"Rozpocznij namierzanie"</string>
+    <string name="locate_bearing_line">"Namiar %1$d° (±%2$d°)"</string>
+    <string name="locate_clear">"Wyczyść pomiary"</string>
+    <string name="locate_bandwidth">"Szerokość kanału"</string>
+    <string name="locate_gain_note">"Wzmocnienie jest stałe, aby poziomy były porównywalne: zmniejsz je, jeśli w pobliżu nadajnika pojawi się „Za silny”."</string>
+    <string name="locate_how_it_works">"Radio pozostaje na jednym kanale ze stałym wzmocnieniem i mierzy jego poziom dziesięć razy na sekundę (szczyt, aby liczyły się też krótkie impulsy, np. pilota). Każda pozycja GPS (z dokładnością do 30 m) jest łączona z najsilniejszym poziomem z poprzedniej sekundy i nanoszona na mapę, na czerwono tam, gdzie jest najsilniejszy. Od kilkunastu odebranych pomiarów aplikacja szuka punktu, który najlepiej wyjaśnia spadek poziomu z odległością (model tłumienia, wykładnik dopasowany między 1,5 a 4,5), i rysuje okrąg tam, gdzie prawdopodobnie jest nadajnik. Obchodź obszar w kilku kierunkach zamiast iść prosto na niego. Z anteną kierunkową (Yagi, panel) bierz namiary: trzymaj antenę i telefon w tym samym kierunku i powoli obróć się o pełne koło; dwa lub trzy namiary z różnych miejsc przecinają się na nadajniku. Pomiary można zapisać jako CSV; poza tym nic nie jest zachowywane."</string>
+    <string name="locate_no_estimate">"Brak pozycji"</string>
+    <string name="locate_no_estimate_body">"Przejdź kilkadziesiąt metrów w kilku kierunkach: od kilkunastu odebranych pomiarów aplikacja obliczy, gdzie jest nadajnik."</string>
+    <string name="locate_compass_points">"na północ,na północny wschód,na wschód,na południowy wschód,na południe,na południowy zachód,na zachód,na północny zachód"</string>
+    <string name="locate_estimate_at">"Nadajnik ok. %1$s m %2$s (±%3$s m)"</string>
+    <string name="locate_estimate_radius">"Nadajnik zlokalizowany z dokładnością do %1$s m"</string>
+    <string name="locate_method_fit">"Z tego, jak poziom spada z odległością (wykładnik %1$s)"</string>
+    <string name="locate_method_centroid">"Środek najsilniejszych pomiarów: przejdź dalej, aby zawęzić"</string>
+    <string name="locate_beyond">"Poziom wciąż rośnie na skraju trasy: nadajnik jest dalej w tym kierunku."</string>
+    <string name="locate_turning">"Obracaj się powoli w miejscu, telefon i antena w tym samym kierunku…"</string>
+    <string name="locate_take_bearing">"Weź namiar"</string>
+    <string name="locate_bearing_failed">"Brak namiaru: obróć się powoli o pełne koło, gdy sygnał jest odbierany."</string>
+    <string name="hunt_locate">"Namierz"</string>
+    <plurals name="p_locate_readings">
+        <item quantity="one">"%1$d pomiar"</item>
+        <item quantity="few">"%1$d pomiary"</item>
+        <item quantity="many">"%1$d pomiarów"</item>
+        <item quantity="other">"%1$d pomiaru"</item>
+    </plurals>
+    <plurals name="p_locate_bearings">
+        <item quantity="one">"%1$d namiar"</item>
+        <item quantity="few">"%1$d namiary"</item>
+        <item quantity="many">"%1$d namiarów"</item>
+        <item quantity="other">"%1$d namiaru"</item>
+    </plurals>
+    <plurals name="p_locate_method_bearings">
+        <item quantity="one">"Przecięcie %1$d namiaru"</item>
+        <item quantity="few">"Przecięcie %1$d namiarów"</item>
+        <item quantity="many">"Przecięcie %1$d namiarów"</item>
+        <item quantity="other">"Przecięcie %1$d namiaru"</item>
+    </plurals>
+    <plurals name="p_locate_heard">
+        <item quantity="one">"odebrane: %1$d"</item>
+        <item quantity="few">"odebrane: %1$d"</item>
+        <item quantity="many">"odebrane: %1$d"</item>
+        <item quantity="other">"odebrane: %1$d"</item>
+    </plurals>
 </resources>

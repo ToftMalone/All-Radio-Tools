@@ -4482,4 +4482,50 @@
         <item quantity="many">"%1$d erros"</item>
         <item quantity="other">"%1$d erros"</item>
     </plurals>
+    <string name="locate_title">"Localizar um transmissor"</string>
+    <string name="locate_subtitle">"Caminhe: o mapa do nível leva até ele"</string>
+    <string name="locate_permission">"Cada medida é situada com o GPS: permita a localização para desenhar o mapa e encontrar o transmissor."</string>
+    <string name="locate_db_over_noise">"dB acima do ruído"</string>
+    <string name="locate_from_best">"a %1$s dB do máximo"</string>
+    <string name="locate_too_strong">"Demasiado forte: baixe o ganho"</string>
+    <string name="locate_waiting_gps">"À espera do GPS"</string>
+    <string name="locate_gps">"GPS ±%1$d m"</string>
+    <string name="locate_start">"Começar a localizar"</string>
+    <string name="locate_bearing_line">"Azimute %1$d° (±%2$d°)"</string>
+    <string name="locate_clear">"Apagar as medidas"</string>
+    <string name="locate_bandwidth">"Largura do canal"</string>
+    <string name="locate_gain_note">"O ganho fica fixo para os níveis serem comparáveis: baixe-o se aparecer «Demasiado forte» perto do transmissor."</string>
+    <string name="locate_how_it_works">"O rádio fica num canal com ganho fixo e mede o seu nível dez vezes por segundo (o pico, para que também contem as rajadas curtas como um comando). Cada posição GPS (precisa a 30 m) é associada ao nível mais forte do segundo anterior e desenhada no mapa, a vermelho onde é mais forte. A partir de uma dúzia de medidas captadas, a app procura o ponto que melhor explica como o nível cai com a distância (modelo de atenuação, expoente ajustado entre 1,5 e 4,5) e desenha um círculo onde o transmissor provavelmente está. Percorra a zona em várias direções em vez de ir direto a ele. Com uma antena direcional (Yagi, painel), tire azimutes: segure a antena e o telemóvel no mesmo sentido e dê lentamente uma volta completa; dois ou três azimutes tirados de sítios diferentes cruzam-se no transmissor. As medidas podem ser guardadas em CSV; caso contrário nada é guardado."</string>
+    <string name="locate_no_estimate">"Ainda sem posição"</string>
+    <string name="locate_no_estimate_body">"Caminhe algumas dezenas de metros em várias direções: a partir de uma dúzia de medidas captadas, a app calcula onde está o transmissor."</string>
+    <string name="locate_compass_points">"a norte,a nordeste,a leste,a sudeste,a sul,a sudoeste,a oeste,a noroeste"</string>
+    <string name="locate_estimate_at">"Transmissor a cerca de %1$s m %2$s (±%3$s m)"</string>
+    <string name="locate_estimate_radius">"Transmissor localizado com %1$s m de margem"</string>
+    <string name="locate_method_fit">"Pela queda do nível com a distância (expoente %1$s)"</string>
+    <string name="locate_method_centroid">"Centro das medidas mais fortes: caminhe mais para afinar"</string>
+    <string name="locate_beyond">"O nível ainda sobe no limite do seu percurso: o transmissor está mais longe nessa direção."</string>
+    <string name="locate_turning">"Rode devagar sobre si mesmo, telemóvel e antena no mesmo sentido…"</string>
+    <string name="locate_take_bearing">"Tirar um azimute"</string>
+    <string name="locate_bearing_failed">"Sem azimute: dê uma volta completa, devagar, enquanto o sinal é captado."</string>
+    <string name="hunt_locate">"Localizar"</string>
+    <plurals name="p_locate_readings">
+        <item quantity="one">"%1$d medida"</item>
+        <item quantity="many">"%1$d medidas"</item>
+        <item quantity="other">"%1$d medidas"</item>
+    </plurals>
+    <plurals name="p_locate_bearings">
+        <item quantity="one">"%1$d azimute"</item>
+        <item quantity="many">"%1$d azimutes"</item>
+        <item quantity="other">"%1$d azimutes"</item>
+    </plurals>
+    <plurals name="p_locate_method_bearings">
+        <item quantity="one">"Cruzamento de %1$d azimute"</item>
+        <item quantity="many">"Cruzamento de %1$d azimutes"</item>
+        <item quantity="other">"Cruzamento de %1$d azimutes"</item>
+    </plurals>
+    <plurals name="p_locate_heard">
+        <item quantity="one">"%1$d captada"</item>
+        <item quantity="many">"%1$d captadas"</item>
+        <item quantity="other">"%1$d captadas"</item>
+    </plurals>
 </resources>

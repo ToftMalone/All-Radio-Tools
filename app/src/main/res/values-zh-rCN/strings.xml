@@ -4135,4 +4135,42 @@
     <plurals name="p_dab_errors">
         <item quantity="other">"%1$d 个错误"</item>
     </plurals>
+    <string name="locate_title">"定位发射机"</string>
+    <string name="locate_subtitle">"四处走动：电平地图会把你带到它那里"</string>
+    <string name="locate_permission">"每次测量都用 GPS 定位：请允许位置权限，以绘制地图并找到发射机。"</string>
+    <string name="locate_db_over_noise">"dB（高于噪声）"</string>
+    <string name="locate_from_best">"比最大值低 %1$s dB"</string>
+    <string name="locate_too_strong">"过强：请降低增益"</string>
+    <string name="locate_waiting_gps">"正在等待 GPS"</string>
+    <string name="locate_gps">"GPS ±%1$d 米"</string>
+    <string name="locate_start">"开始定位"</string>
+    <string name="locate_bearing_line">"方位 %1$d°（±%2$d°）"</string>
+    <string name="locate_clear">"清除测量"</string>
+    <string name="locate_bandwidth">"信道宽度"</string>
+    <string name="locate_gain_note">"增益保持固定，以便比较电平：如果在发射机附近出现“过强”，请调低。"</string>
+    <string name="locate_how_it_works">"无线电以固定增益停留在一个信道上，每秒测量 10 次电平（取峰值，这样遥控器之类的短促发射也能计入）。每个 GPS 位置（精度在 30 米以内）都与前一秒最强的电平配对并画在地图上，最强处为红色。收到十来次测量后，应用会寻找最能解释电平随距离下降的点（路径损耗模型，指数在 1.5 到 4.5 之间拟合），并在发射机可能所在的位置画一个圆。请从多个方向绕着区域走，而不是径直走向它。若有定向天线（八木、平板），可测方位：让天线和手机朝同一方向，慢慢转一整圈；在不同地点测得的两三条方位线会交于发射机。测量可以保存为 CSV；除此之外不保存任何内容。"</string>
+    <string name="locate_no_estimate">"暂无位置"</string>
+    <string name="locate_no_estimate_body">"朝几个方向走几十米：收到十来次测量后，应用会算出发射机在哪里。"</string>
+    <string name="locate_compass_points">"北方,东北方,东方,东南方,南方,西南方,西方,西北方"</string>
+    <string name="locate_estimate_at">"发射机约在%2$s %1$s 米处（±%3$s 米）"</string>
+    <string name="locate_estimate_radius">"发射机定位误差 %1$s 米以内"</string>
+    <string name="locate_method_fit">"根据电平随距离的下降推算（指数 %1$s）"</string>
+    <string name="locate_method_centroid">"最强测量点的中心：多走一些可提高精度"</string>
+    <string name="locate_beyond">"在你路线的边缘电平仍在上升：发射机在那个方向更远处。"</string>
+    <string name="locate_turning">"手机和天线朝同一方向，原地慢慢转动…"</string>
+    <string name="locate_take_bearing">"测方位"</string>
+    <string name="locate_bearing_failed">"未测得方位：在收到信号时慢慢转一整圈。"</string>
+    <string name="hunt_locate">"定位"</string>
+    <plurals name="p_locate_readings">
+        <item quantity="other">"%1$d 次测量"</item>
+    </plurals>
+    <plurals name="p_locate_bearings">
+        <item quantity="other">"%1$d 条方位"</item>
+    </plurals>
+    <plurals name="p_locate_method_bearings">
+        <item quantity="other">"%1$d 条方位的交点"</item>
+    </plurals>
+    <plurals name="p_locate_heard">
+        <item quantity="other">"收到 %1$d 次"</item>
+    </plurals>
 </resources>

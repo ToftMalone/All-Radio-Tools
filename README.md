@@ -113,7 +113,8 @@ Many of the SDR decoders are ported from [OnAir](https://on-air.dev) by Kristijo
 | Tool | What it does |
 | --- | --- |
 | Spectrum analyser | Spectrum and waterfall, 1 MHz to 6 GHz |
-| Transmitter hunt | Sweeps up to 6 GHz (or a part: 30 MHz – 1 GHz, bugs 380–470 MHz, mobile, 2.4 GHz, 5.8 GHz video), learns what is on the air, then flags any new transmitter: a carrier that stays on (a bug, a tracker, a camera link) or bursts caught as they come (a remote pressed, a walkie-talkie keyed up); tap one to listen to it |
+| Transmitter hunt | Sweeps up to 6 GHz (or a part: 30 MHz – 1 GHz, bugs 380–470 MHz, mobile, 2.4 GHz, 5.8 GHz video), learns what is on the air, then flags any new transmitter: a carrier that stays on (a bug, a tracker, a camera link) or bursts caught as they come (a remote pressed, a walkie-talkie keyed up); tap one to listen to it, or to locate it |
+| Find a transmitter | Walk around with the radio on one channel (5 kHz to 1 MHz wide, fixed gain): each GPS fix gets the strongest level of the second before (bursts such as a remote count too), drawn on the map from blue to red, and from a dozen readings the transmitter's position is worked out from how the level falls with distance (path-loss model fitted to the readings), with a circle of uncertainty and "further that way" when the level still rises at the edge of the walk; with a directional antenna, bearings taken by turning a full circle are crossed instead. Readings export to CSV |
 | ACARS | Airliner messaging on the 3 European channels, 131 MHz |
 | ADS-B | Map of aircraft on 1090 MHz, with the old Mode A/C replies (squawk, altitude), what the crew set (selected altitude and heading, QNH, autopilot modes) and the aircraft's answers to the radars (Comm-B: speeds, Mach, roll, wind and outside air when sent) |
 | AIS | Map of ships on 162 MHz |

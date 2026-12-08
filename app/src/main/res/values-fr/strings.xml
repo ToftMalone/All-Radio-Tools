@@ -4482,4 +4482,50 @@
         <item quantity="many">"%1$d erreurs"</item>
         <item quantity="other">"%1$d erreurs"</item>
     </plurals>
+    <string name="locate_title">"Localiser un émetteur"</string>
+    <string name="locate_subtitle">"Marchez : la carte du niveau mène à lui"</string>
+    <string name="locate_permission">"Chaque mesure est placée grâce au GPS : autorisez la localisation pour dessiner la carte et trouver l\'émetteur."</string>
+    <string name="locate_db_over_noise">"dB au-dessus du bruit"</string>
+    <string name="locate_from_best">"%1$s dB du maximum"</string>
+    <string name="locate_too_strong">"Trop fort : baissez le gain"</string>
+    <string name="locate_waiting_gps">"En attente du GPS"</string>
+    <string name="locate_gps">"GPS ±%1$d m"</string>
+    <string name="locate_start">"Commencer la localisation"</string>
+    <string name="locate_bearing_line">"Relèvement %1$d° (±%2$d°)"</string>
+    <string name="locate_clear">"Effacer les mesures"</string>
+    <string name="locate_bandwidth">"Largeur du canal"</string>
+    <string name="locate_gain_note">"Le gain reste fixe pour que les niveaux soient comparables : baissez-le si « Trop fort » s\'affiche près de l\'émetteur."</string>
+    <string name="locate_how_it_works">"La radio reste sur un canal à gain fixe et mesure son niveau dix fois par seconde (la crête, pour que les rafales courtes comme une télécommande comptent aussi). Chaque position GPS (précise à 30 m) est associée au niveau le plus fort de la seconde écoulée et placée sur la carte, en rouge là où il est le plus fort. Dès une douzaine de mesures captées, l\'appli cherche le point qui explique le mieux la baisse du niveau avec la distance (modèle d\'affaiblissement, exposant ajusté entre 1,5 et 4,5) et dessine un cercle là où l\'émetteur se trouve probablement. Tournez autour de la zone dans plusieurs directions plutôt que d\'aller droit dessus. Avec une antenne directive (Yagi, panneau), prenez des relèvements : tenez l\'antenne et le téléphone dans le même sens et faites lentement un tour complet ; deux ou trois relèvements pris de lieux différents se croisent sur l\'émetteur. Les mesures peuvent être enregistrées en CSV ; rien n\'est gardé sinon."</string>
+    <string name="locate_no_estimate">"Pas encore de position"</string>
+    <string name="locate_no_estimate_body">"Marchez quelques dizaines de mètres dans plusieurs directions : dès une douzaine de mesures captées, l\'appli calcule où se trouve l\'émetteur."</string>
+    <string name="locate_compass_points">"au nord,au nord-est,à l\'est,au sud-est,au sud,au sud-ouest,à l\'ouest,au nord-ouest"</string>
+    <string name="locate_estimate_at">"Émetteur à environ %1$s m %2$s (±%3$s m)"</string>
+    <string name="locate_estimate_radius">"Émetteur situé à %1$s m près"</string>
+    <string name="locate_method_fit">"D\'après la baisse du niveau avec la distance (exposant %1$s)"</string>
+    <string name="locate_method_centroid">"Centre des mesures les plus fortes : marchez davantage pour affiner"</string>
+    <string name="locate_beyond">"Le niveau monte encore au bord de votre parcours : l\'émetteur est plus loin dans cette direction."</string>
+    <string name="locate_turning">"Tournez lentement sur vous-même, téléphone et antenne dans le même sens…"</string>
+    <string name="locate_take_bearing">"Prendre un relèvement"</string>
+    <string name="locate_bearing_failed">"Pas de relèvement : faites un tour complet, lentement, pendant que le signal est capté."</string>
+    <string name="hunt_locate">"Localiser"</string>
+    <plurals name="p_locate_readings">
+        <item quantity="one">"%1$d mesure"</item>
+        <item quantity="many">"%1$d mesures"</item>
+        <item quantity="other">"%1$d mesures"</item>
+    </plurals>
+    <plurals name="p_locate_bearings">
+        <item quantity="one">"%1$d relèvement"</item>
+        <item quantity="many">"%1$d relèvements"</item>
+        <item quantity="other">"%1$d relèvements"</item>
+    </plurals>
+    <plurals name="p_locate_method_bearings">
+        <item quantity="one">"Croisement de %1$d relèvement"</item>
+        <item quantity="many">"Croisement de %1$d relèvements"</item>
+        <item quantity="other">"Croisement de %1$d relèvements"</item>
+    </plurals>
+    <plurals name="p_locate_heard">
+        <item quantity="one">"%1$d captée"</item>
+        <item quantity="many">"%1$d captées"</item>
+        <item quantity="other">"%1$d captées"</item>
+    </plurals>
 </resources>

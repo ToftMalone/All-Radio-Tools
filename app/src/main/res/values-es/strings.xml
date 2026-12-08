@@ -4482,4 +4482,50 @@
         <item quantity="many">"%1$d errores"</item>
         <item quantity="other">"%1$d errores"</item>
     </plurals>
+    <string name="locate_title">"Localizar un transmisor"</string>
+    <string name="locate_subtitle">"Camina: el mapa del nivel te lleva hasta él"</string>
+    <string name="locate_permission">"Cada medida se sitúa con el GPS: permite la ubicación para dibujar el mapa y encontrar el transmisor."</string>
+    <string name="locate_db_over_noise">"dB sobre el ruido"</string>
+    <string name="locate_from_best">"a %1$s dB del máximo"</string>
+    <string name="locate_too_strong">"Demasiado fuerte: baja la ganancia"</string>
+    <string name="locate_waiting_gps">"Esperando al GPS"</string>
+    <string name="locate_gps">"GPS ±%1$d m"</string>
+    <string name="locate_start">"Empezar a localizar"</string>
+    <string name="locate_bearing_line">"Rumbo %1$d° (±%2$d°)"</string>
+    <string name="locate_clear">"Borrar las medidas"</string>
+    <string name="locate_bandwidth">"Ancho del canal"</string>
+    <string name="locate_gain_note">"La ganancia se queda fija para poder comparar los niveles: bájala si aparece «Demasiado fuerte» cerca del transmisor."</string>
+    <string name="locate_how_it_works">"La radio se queda en un canal con ganancia fija y mide su nivel diez veces por segundo (el pico, para que también cuenten las ráfagas cortas como un mando). Cada posición GPS (precisa a 30 m) se asocia al nivel más fuerte del segundo anterior y se dibuja en el mapa, en rojo donde es más fuerte. A partir de una docena de medidas captadas, la app busca el punto que mejor explica cómo baja el nivel con la distancia (modelo de pérdidas, exponente ajustado entre 1,5 y 4,5) y dibuja un círculo donde probablemente está el transmisor. Recorre la zona en varias direcciones en lugar de ir directo hacia él. Con una antena directiva (Yagi, panel), toma rumbos: sujeta la antena y el teléfono en el mismo sentido y gira despacio una vuelta completa; dos o tres rumbos tomados desde lugares distintos se cruzan en el transmisor. Las medidas se pueden guardar en CSV; si no, no se guarda nada."</string>
+    <string name="locate_no_estimate">"Aún no hay posición"</string>
+    <string name="locate_no_estimate_body">"Camina unas decenas de metros en varias direcciones: a partir de una docena de medidas captadas, la app calcula dónde está el transmisor."</string>
+    <string name="locate_compass_points">"al norte,al noreste,al este,al sureste,al sur,al suroeste,al oeste,al noroeste"</string>
+    <string name="locate_estimate_at">"Transmisor a unos %1$s m %2$s (±%3$s m)"</string>
+    <string name="locate_estimate_radius">"Transmisor localizado con %1$s m de margen"</string>
+    <string name="locate_method_fit">"Según cómo baja el nivel con la distancia (exponente %1$s)"</string>
+    <string name="locate_method_centroid">"Centro de las medidas más fuertes: camina más para afinar"</string>
+    <string name="locate_beyond">"El nivel aún sube en el borde de tu recorrido: el transmisor está más lejos en esa dirección."</string>
+    <string name="locate_turning">"Gira despacio sobre ti mismo, teléfono y antena en el mismo sentido…"</string>
+    <string name="locate_take_bearing">"Tomar un rumbo"</string>
+    <string name="locate_bearing_failed">"Sin rumbo: da una vuelta completa, despacio, mientras se capta la señal."</string>
+    <string name="hunt_locate">"Localizar"</string>
+    <plurals name="p_locate_readings">
+        <item quantity="one">"%1$d medida"</item>
+        <item quantity="many">"%1$d medidas"</item>
+        <item quantity="other">"%1$d medidas"</item>
+    </plurals>
+    <plurals name="p_locate_bearings">
+        <item quantity="one">"%1$d rumbo"</item>
+        <item quantity="many">"%1$d rumbos"</item>
+        <item quantity="other">"%1$d rumbos"</item>
+    </plurals>
+    <plurals name="p_locate_method_bearings">
+        <item quantity="one">"Cruce de %1$d rumbo"</item>
+        <item quantity="many">"Cruce de %1$d rumbos"</item>
+        <item quantity="other">"Cruce de %1$d rumbos"</item>
+    </plurals>
+    <plurals name="p_locate_heard">
+        <item quantity="one">"%1$d captada"</item>
+        <item quantity="many">"%1$d captadas"</item>
+        <item quantity="other">"%1$d captadas"</item>
+    </plurals>
 </resources>

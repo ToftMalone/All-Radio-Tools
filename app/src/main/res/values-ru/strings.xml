@@ -4656,4 +4656,54 @@
         <item quantity="many">"%1$d ошибок"</item>
         <item quantity="other">"%1$d ошибки"</item>
     </plurals>
+    <string name="locate_title">"Найти передатчик"</string>
+    <string name="locate_subtitle">"Ходите вокруг: карта уровня приведёт к нему"</string>
+    <string name="locate_permission">"Каждое измерение привязывается к GPS: разрешите доступ к местоположению, чтобы построить карту и найти передатчик."</string>
+    <string name="locate_db_over_noise">"дБ над шумом"</string>
+    <string name="locate_from_best">"%1$s дБ от максимума"</string>
+    <string name="locate_too_strong">"Слишком сильно: уменьшите усиление"</string>
+    <string name="locate_waiting_gps">"Ожидание GPS"</string>
+    <string name="locate_gps">"GPS ±%1$d м"</string>
+    <string name="locate_start">"Начать поиск"</string>
+    <string name="locate_bearing_line">"Пеленг %1$d° (±%2$d°)"</string>
+    <string name="locate_clear">"Очистить измерения"</string>
+    <string name="locate_bandwidth">"Ширина канала"</string>
+    <string name="locate_gain_note">"Усиление фиксировано, чтобы уровни можно было сравнивать: уменьшите его, если рядом с передатчиком появляется «Слишком сильно»."</string>
+    <string name="locate_how_it_works">"Радио остаётся на одном канале с фиксированным усилением и десять раз в секунду измеряет его уровень (пиковый, чтобы учитывались и короткие посылки, например брелока). Каждая позиция GPS (с точностью до 30 м) связывается с самым сильным уровнем за предыдущую секунду и наносится на карту — красным там, где он сильнее всего. Начиная примерно с дюжины принятых измерений приложение ищет точку, которая лучше всего объясняет спад уровня с расстоянием (модель затухания, показатель подбирается от 1,5 до 4,5), и рисует круг там, где, вероятно, находится передатчик. Обходите район в нескольких направлениях, а не идите прямо к нему. С направленной антенной (Яги, панельной) берите пеленги: держите антенну и телефон в одном направлении и медленно повернитесь на полный круг; два-три пеленга из разных мест пересекаются на передатчике. Измерения можно сохранить в CSV; иначе ничего не сохраняется."</string>
+    <string name="locate_no_estimate">"Позиции пока нет"</string>
+    <string name="locate_no_estimate_body">"Пройдите несколько десятков метров в разных направлениях: начиная примерно с дюжины принятых измерений приложение вычислит, где передатчик."</string>
+    <string name="locate_compass_points">"к северу,к северо-востоку,к востоку,к юго-востоку,к югу,к юго-западу,к западу,к северо-западу"</string>
+    <string name="locate_estimate_at">"Передатчик примерно в %1$s м %2$s (±%3$s м)"</string>
+    <string name="locate_estimate_radius">"Передатчик определён с точностью %1$s м"</string>
+    <string name="locate_method_fit">"По спаду уровня с расстоянием (показатель %1$s)"</string>
+    <string name="locate_method_centroid">"Центр самых сильных измерений: пройдите дальше для уточнения"</string>
+    <string name="locate_beyond">"На краю вашего маршрута уровень всё ещё растёт: передатчик дальше в этом направлении."</string>
+    <string name="locate_turning">"Медленно поворачивайтесь на месте, телефон и антенна в одном направлении…"</string>
+    <string name="locate_take_bearing">"Взять пеленг"</string>
+    <string name="locate_bearing_failed">"Пеленг не взят: медленно повернитесь на полный круг, пока сигнал принимается."</string>
+    <string name="hunt_locate">"Найти"</string>
+    <plurals name="p_locate_readings">
+        <item quantity="one">"%1$d измерение"</item>
+        <item quantity="few">"%1$d измерения"</item>
+        <item quantity="many">"%1$d измерений"</item>
+        <item quantity="other">"%1$d измерения"</item>
+    </plurals>
+    <plurals name="p_locate_bearings">
+        <item quantity="one">"%1$d пеленг"</item>
+        <item quantity="few">"%1$d пеленга"</item>
+        <item quantity="many">"%1$d пеленгов"</item>
+        <item quantity="other">"%1$d пеленга"</item>
+    </plurals>
+    <plurals name="p_locate_method_bearings">
+        <item quantity="one">"Пересечение %1$d пеленга"</item>
+        <item quantity="few">"Пересечение %1$d пеленгов"</item>
+        <item quantity="many">"Пересечение %1$d пеленгов"</item>
+        <item quantity="other">"Пересечение %1$d пеленга"</item>
+    </plurals>
+    <plurals name="p_locate_heard">
+        <item quantity="one">"принято: %1$d"</item>
+        <item quantity="few">"принято: %1$d"</item>
+        <item quantity="many">"принято: %1$d"</item>
+        <item quantity="other">"принято: %1$d"</item>
+    </plurals>
 </resources>

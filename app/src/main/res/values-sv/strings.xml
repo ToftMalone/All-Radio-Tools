@@ -4308,4 +4308,46 @@
         <item quantity="one">"%1$d fel"</item>
         <item quantity="other">"%1$d fel"</item>
     </plurals>
+    <string name="locate_title">"Hitta en sändare"</string>
+    <string name="locate_subtitle">"Gå runt: nivåkartan leder dig dit"</string>
+    <string name="locate_permission">"Varje mätning placeras med GPS: tillåt plats för att rita kartan och hitta sändaren."</string>
+    <string name="locate_db_over_noise">"dB över bruset"</string>
+    <string name="locate_from_best">"%1$s dB från max"</string>
+    <string name="locate_too_strong">"För stark: sänk förstärkningen"</string>
+    <string name="locate_waiting_gps">"Väntar på GPS"</string>
+    <string name="locate_gps">"GPS ±%1$d m"</string>
+    <string name="locate_start">"Börja leta"</string>
+    <string name="locate_bearing_line">"Bäring %1$d° (±%2$d°)"</string>
+    <string name="locate_clear">"Rensa mätningarna"</string>
+    <string name="locate_bandwidth">"Kanalbredd"</string>
+    <string name="locate_gain_note">"Förstärkningen är fast så att nivåerna går att jämföra: sänk den om ”För stark” visas nära sändaren."</string>
+    <string name="locate_how_it_works">"Radion stannar på en kanal med fast förstärkning och mäter nivån tio gånger per sekund (toppen, så att korta skurar som en fjärrkontroll också räknas). Varje GPS-position (inom 30 m) paras med den starkaste nivån under sekunden före och ritas på kartan, röd där den är starkast. Från ett dussin hörda mätningar söker appen den punkt som bäst förklarar hur nivån faller med avståndet (dämpningsmodell, exponent anpassad mellan 1,5 och 4,5) och ritar en cirkel där sändaren troligen finns. Gå runt området i flera riktningar i stället för rakt mot den. Med en riktantenn (Yagi, panel) tar du bäringar: håll antennen och telefonen åt samma håll och vrid dig långsamt ett helt varv; två eller tre bäringar från olika platser korsas vid sändaren. Mätningarna kan sparas som CSV; annars sparas inget."</string>
+    <string name="locate_no_estimate">"Ingen position än"</string>
+    <string name="locate_no_estimate_body">"Gå några tiotal meter åt flera håll: från ett dussin hörda mätningar räknar appen ut var sändaren är."</string>
+    <string name="locate_compass_points">"norrut,åt nordost,österut,åt sydost,söderut,åt sydväst,västerut,åt nordväst"</string>
+    <string name="locate_estimate_at">"Sändaren cirka %1$s m %2$s (±%3$s m)"</string>
+    <string name="locate_estimate_radius">"Sändaren lokaliserad inom %1$s m"</string>
+    <string name="locate_method_fit">"Utifrån hur nivån faller med avståndet (exponent %1$s)"</string>
+    <string name="locate_method_centroid">"Mitten av de starkaste mätningarna: gå längre för en skarpare uppskattning"</string>
+    <string name="locate_beyond">"Nivån stiger fortfarande vid kanten av din runda: sändaren finns längre bort åt det hållet."</string>
+    <string name="locate_turning">"Vrid dig långsamt på stället, telefon och antenn åt samma håll…"</string>
+    <string name="locate_take_bearing">"Ta en bäring"</string>
+    <string name="locate_bearing_failed">"Ingen bäring: vrid dig långsamt ett helt varv medan signalen hörs."</string>
+    <string name="hunt_locate">"Hitta"</string>
+    <plurals name="p_locate_readings">
+        <item quantity="one">"%1$d mätning"</item>
+        <item quantity="other">"%1$d mätningar"</item>
+    </plurals>
+    <plurals name="p_locate_bearings">
+        <item quantity="one">"%1$d bäring"</item>
+        <item quantity="other">"%1$d bäringar"</item>
+    </plurals>
+    <plurals name="p_locate_method_bearings">
+        <item quantity="one">"Skärning av %1$d bäring"</item>
+        <item quantity="other">"Skärning av %1$d bäringar"</item>
+    </plurals>
+    <plurals name="p_locate_heard">
+        <item quantity="one">"%1$d hörda"</item>
+        <item quantity="other">"%1$d hörda"</item>
+    </plurals>
 </resources>

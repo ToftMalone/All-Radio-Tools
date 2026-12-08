@@ -101,6 +101,7 @@ class ToolsHub(private val app: AntApplication, private val scope: CoroutineScop
     val ant: com.allnetworktools.ui.pages.sdr.AntController by sdrTool("AntPlus", { it.stop() }) { com.allnetworktools.ui.pages.sdr.AntController(app.sdr, scope, it) }
     val airband: com.allnetworktools.ui.pages.sdr.AirbandController by sdrTool("Airband", { it.stop() }) { com.allnetworktools.ui.pages.sdr.AirbandController(app.sdr, scope, it) }
     val dab: com.allnetworktools.ui.pages.sdr.DabController by sdrTool("Dab", { it.stop() }) { com.allnetworktools.ui.pages.sdr.DabController(app, app.sdr, scope, it) }
+    val locate: com.allnetworktools.ui.pages.sdr.LocateController by sdrTool("Locate", { it.end() }) { com.allnetworktools.ui.pages.sdr.LocateController(app, app.gnss, app.sdr, scope, it) }
     val listen: com.allnetworktools.ui.pages.sdr.ListenController by sdrTool("Listen", { it.stop() }) { com.allnetworktools.ui.pages.sdr.ListenController(app.sdr, scope, it) }
     val skyView = androidx.compose.runtime.mutableStateOf(com.allnetworktools.ui.pages.gnss.SkyView.Sky)
 }

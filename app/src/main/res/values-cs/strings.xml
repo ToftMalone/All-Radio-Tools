@@ -4656,4 +4656,54 @@
         <item quantity="many">"%1$d chyby"</item>
         <item quantity="other">"%1$d chyb"</item>
     </plurals>
+    <string name="locate_title">"Najít vysílač"</string>
+    <string name="locate_subtitle">"Choďte kolem: mapa úrovně vás k němu dovede"</string>
+    <string name="locate_permission">"Každé měření se umisťuje podle GPS: povolte polohu, aby šlo nakreslit mapu a najít vysílač."</string>
+    <string name="locate_db_over_noise">"dB nad šumem"</string>
+    <string name="locate_from_best">"%1$s dB od maxima"</string>
+    <string name="locate_too_strong">"Příliš silný: snižte zisk"</string>
+    <string name="locate_waiting_gps">"Čeká se na GPS"</string>
+    <string name="locate_gps">"GPS ±%1$d m"</string>
+    <string name="locate_start">"Začít hledat"</string>
+    <string name="locate_bearing_line">"Zaměření %1$d° (±%2$d°)"</string>
+    <string name="locate_clear">"Smazat měření"</string>
+    <string name="locate_bandwidth">"Šířka kanálu"</string>
+    <string name="locate_gain_note">"Zisk zůstává pevný, aby šly úrovně porovnat: snižte ho, pokud se u vysílače zobrazí „Příliš silný“."</string>
+    <string name="locate_how_it_works">"Rádio zůstává na jednom kanálu s pevným ziskem a desetkrát za sekundu měří jeho úroveň (špičku, aby se počítaly i krátké záblesky jako dálkové ovládání). Každá poloha GPS (s přesností do 30 m) se spojí s nejsilnější úrovní z předchozí sekundy a zakreslí do mapy, červeně tam, kde je nejsilnější. Od zhruba tuctu zachycených měření hledá aplikace bod, který nejlépe vysvětluje pokles úrovně se vzdáleností (model útlumu, exponent přizpůsobený mezi 1,5 a 4,5), a nakreslí kruh tam, kde vysílač pravděpodobně je. Obcházejte oblast v několika směrech, nejděte přímo k němu. Se směrovou anténou (Yagi, panel) berte zaměření: držte anténu a telefon stejným směrem a pomalu se otočte o celý kruh; dvě nebo tři zaměření z různých míst se protnou na vysílači. Měření lze uložit jako CSV; jinak se nic neukládá."</string>
+    <string name="locate_no_estimate">"Zatím bez polohy"</string>
+    <string name="locate_no_estimate_body">"Projděte pár desítek metrů v několika směrech: od zhruba tuctu zachycených měření aplikace spočítá, kde vysílač je."</string>
+    <string name="locate_compass_points">"na sever,na severovýchod,na východ,na jihovýchod,na jih,na jihozápad,na západ,na severozápad"</string>
+    <string name="locate_estimate_at">"Vysílač asi %1$s m %2$s (±%3$s m)"</string>
+    <string name="locate_estimate_radius">"Vysílač určen s přesností %1$s m"</string>
+    <string name="locate_method_fit">"Podle poklesu úrovně se vzdáleností (exponent %1$s)"</string>
+    <string name="locate_method_centroid">"Střed nejsilnějších měření: pro přesnější odhad jděte dál"</string>
+    <string name="locate_beyond">"Úroveň na okraji vaší trasy stále stoupá: vysílač je dál tímto směrem."</string>
+    <string name="locate_turning">"Pomalu se otáčejte na místě, telefon a anténa stejným směrem…"</string>
+    <string name="locate_take_bearing">"Zaměřit"</string>
+    <string name="locate_bearing_failed">"Bez zaměření: pomalu se otočte o celý kruh, zatímco je signál zachycen."</string>
+    <string name="hunt_locate">"Najít"</string>
+    <plurals name="p_locate_readings">
+        <item quantity="one">"%1$d měření"</item>
+        <item quantity="few">"%1$d měření"</item>
+        <item quantity="many">"%1$d měření"</item>
+        <item quantity="other">"%1$d měření"</item>
+    </plurals>
+    <plurals name="p_locate_bearings">
+        <item quantity="one">"%1$d zaměření"</item>
+        <item quantity="few">"%1$d zaměření"</item>
+        <item quantity="many">"%1$d zaměření"</item>
+        <item quantity="other">"%1$d zaměření"</item>
+    </plurals>
+    <plurals name="p_locate_method_bearings">
+        <item quantity="one">"Průsečík %1$d zaměření"</item>
+        <item quantity="few">"Průsečík %1$d zaměření"</item>
+        <item quantity="many">"Průsečík %1$d zaměření"</item>
+        <item quantity="other">"Průsečík %1$d zaměření"</item>
+    </plurals>
+    <plurals name="p_locate_heard">
+        <item quantity="one">"zachyceno: %1$d"</item>
+        <item quantity="few">"zachyceno: %1$d"</item>
+        <item quantity="many">"zachyceno: %1$d"</item>
+        <item quantity="other">"zachyceno: %1$d"</item>
+    </plurals>
 </resources>

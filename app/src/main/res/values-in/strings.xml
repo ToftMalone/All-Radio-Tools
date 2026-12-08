@@ -4135,4 +4135,42 @@
     <plurals name="p_dab_errors">
         <item quantity="other">"%1$d kesalahan"</item>
     </plurals>
+    <string name="locate_title">"Temukan pemancar"</string>
+    <string name="locate_subtitle">"Berjalanlah: peta level menuntun Anda ke sana"</string>
+    <string name="locate_permission">"Setiap pengukuran ditempatkan dengan GPS: izinkan lokasi untuk menggambar peta dan menemukan pemancar."</string>
+    <string name="locate_db_over_noise">"dB di atas derau"</string>
+    <string name="locate_from_best">"%1$s dB dari maksimum"</string>
+    <string name="locate_too_strong">"Terlalu kuat: turunkan gain"</string>
+    <string name="locate_waiting_gps">"Menunggu GPS"</string>
+    <string name="locate_gps">"GPS ±%1$d m"</string>
+    <string name="locate_start">"Mulai melacak"</string>
+    <string name="locate_bearing_line">"Arah %1$d° (±%2$d°)"</string>
+    <string name="locate_clear">"Hapus pengukuran"</string>
+    <string name="locate_bandwidth">"Lebar kanal"</string>
+    <string name="locate_gain_note">"Gain tetap agar level bisa dibandingkan: turunkan jika muncul “Terlalu kuat” di dekat pemancar."</string>
+    <string name="locate_how_it_works">"Radio tetap pada satu kanal dengan gain tetap dan mengukur levelnya sepuluh kali per detik (puncaknya, agar semburan pendek seperti remote juga terhitung). Setiap posisi GPS (dalam 30 m) dipasangkan dengan level terkuat pada detik sebelumnya dan digambar di peta, merah di tempat terkuat. Dari sekitar selusin pengukuran yang tertangkap, aplikasi mencari titik yang paling menjelaskan turunnya level terhadap jarak (model redaman, eksponen disesuaikan antara 1,5 dan 4,5) dan menggambar lingkaran di tempat pemancar kemungkinan berada. Kelilingi area dari beberapa arah, jangan langsung menuju ke sana. Dengan antena terarah (Yagi, panel), ambil arah: pegang antena dan ponsel ke arah yang sama dan berputarlah perlahan satu putaran penuh; dua atau tiga arah dari tempat berbeda berpotongan di pemancar. Pengukuran bisa disimpan sebagai CSV; selain itu tidak ada yang disimpan."</string>
+    <string name="locate_no_estimate">"Belum ada posisi"</string>
+    <string name="locate_no_estimate_body">"Berjalanlah beberapa puluh meter ke beberapa arah: dari sekitar selusin pengukuran yang tertangkap, aplikasi menghitung lokasi pemancar."</string>
+    <string name="locate_compass_points">"ke utara,ke timur laut,ke timur,ke tenggara,ke selatan,ke barat daya,ke barat,ke barat laut"</string>
+    <string name="locate_estimate_at">"Pemancar sekitar %1$s m %2$s (±%3$s m)"</string>
+    <string name="locate_estimate_radius">"Pemancar ditemukan dengan ketelitian %1$s m"</string>
+    <string name="locate_method_fit">"Dari turunnya level terhadap jarak (eksponen %1$s)"</string>
+    <string name="locate_method_centroid">"Pusat pengukuran terkuat: berjalanlah lebih jauh untuk perkiraan lebih tajam"</string>
+    <string name="locate_beyond">"Level masih naik di tepi rute Anda: pemancar lebih jauh ke arah itu."</string>
+    <string name="locate_turning">"Berputarlah perlahan di tempat, ponsel dan antena ke arah yang sama…"</string>
+    <string name="locate_take_bearing">"Ambil arah"</string>
+    <string name="locate_bearing_failed">"Tidak ada arah: berputarlah perlahan satu putaran penuh selagi sinyal tertangkap."</string>
+    <string name="hunt_locate">"Lacak"</string>
+    <plurals name="p_locate_readings">
+        <item quantity="other">"%1$d pengukuran"</item>
+    </plurals>
+    <plurals name="p_locate_bearings">
+        <item quantity="other">"%1$d arah"</item>
+    </plurals>
+    <plurals name="p_locate_method_bearings">
+        <item quantity="other">"Perpotongan %1$d arah"</item>
+    </plurals>
+    <plurals name="p_locate_heard">
+        <item quantity="other">"%1$d tertangkap"</item>
+    </plurals>
 </resources>

@@ -341,6 +341,11 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
             Tool.Pmr -> com.allnetworktools.ui.pages.sdr.PmrTool(vm)
             Tool.Listen -> com.allnetworktools.ui.pages.sdr.ListenTool(vm)
             Tool.Dab -> com.allnetworktools.ui.pages.sdr.DabTool(vm)
+            Tool.Locate -> {
+                val perms by vm.permissions.collectAsStateWithLifecycle()
+                val actions = LocalActions.current
+                com.allnetworktools.ui.pages.sdr.LocateTool(vm, permitted = perms.location, onGrant = { actions.request(PermGroup.Location) })
+            }
             Tool.Dect -> com.allnetworktools.ui.pages.sdr.DectTool(vm)
             Tool.Uplink -> com.allnetworktools.ui.pages.sdr.UplinkTool(vm)
             Tool.Dsc -> com.allnetworktools.ui.pages.sdr.DscTool(vm)

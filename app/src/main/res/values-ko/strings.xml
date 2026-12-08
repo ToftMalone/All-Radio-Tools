@@ -4135,4 +4135,42 @@
     <plurals name="p_dab_errors">
         <item quantity="other">"오류 %1$d개"</item>
     </plurals>
+    <string name="locate_title">"송신기 찾기"</string>
+    <string name="locate_subtitle">"돌아다니세요: 레벨 지도가 그곳으로 안내합니다"</string>
+    <string name="locate_permission">"각 측정은 GPS로 위치가 정해집니다. 지도를 그리고 송신기를 찾으려면 위치 권한을 허용하세요."</string>
+    <string name="locate_db_over_noise">"dB (잡음 대비)"</string>
+    <string name="locate_from_best">"최대보다 %1$s dB"</string>
+    <string name="locate_too_strong">"너무 강함: 게인을 낮추세요"</string>
+    <string name="locate_waiting_gps">"GPS 대기 중"</string>
+    <string name="locate_gps">"GPS ±%1$d m"</string>
+    <string name="locate_start">"찾기 시작"</string>
+    <string name="locate_bearing_line">"방위 %1$d° (±%2$d°)"</string>
+    <string name="locate_clear">"측정 지우기"</string>
+    <string name="locate_bandwidth">"채널 폭"</string>
+    <string name="locate_gain_note">"레벨을 비교할 수 있도록 게인은 고정됩니다. 송신기 근처에서 “너무 강함”이 보이면 낮추세요."</string>
+    <string name="locate_how_it_works">"라디오는 고정 게인으로 한 채널에 머물며 그 레벨을 초당 10번 측정합니다(리모컨 같은 짧은 버스트도 세도록 최댓값). 각 GPS 위치(30m 이내 정확도)는 직전 1초의 가장 강한 레벨과 짝지어 지도에 그려지며, 가장 강한 곳은 빨간색입니다. 수신된 측정이 십여 개가 되면 앱은 거리에 따라 레벨이 떨어지는 방식을 가장 잘 설명하는 지점을 찾고(경로 손실 모델, 지수는 1.5~4.5에서 맞춤) 송신기가 있을 법한 곳에 원을 그립니다. 곧장 향하기보다 여러 방향에서 지역을 돌아보세요. 지향성 안테나(야기, 패널)가 있으면 방위를 측정하세요. 안테나와 휴대폰을 같은 방향으로 들고 천천히 한 바퀴 도세요. 서로 다른 곳에서 잰 두세 개의 방위선이 송신기에서 만납니다. 측정은 CSV로 저장할 수 있으며, 그 밖에는 아무것도 저장되지 않습니다."</string>
+    <string name="locate_no_estimate">"아직 위치 없음"</string>
+    <string name="locate_no_estimate_body">"여러 방향으로 수십 미터 걸어 보세요. 수신된 측정이 십여 개가 되면 앱이 송신기 위치를 계산합니다."</string>
+    <string name="locate_compass_points">"북쪽,북동쪽,동쪽,남동쪽,남쪽,남서쪽,서쪽,북서쪽"</string>
+    <string name="locate_estimate_at">"송신기: %2$s으로 약 %1$s m (±%3$s m)"</string>
+    <string name="locate_estimate_radius">"송신기 위치: 오차 %1$s m 이내"</string>
+    <string name="locate_method_fit">"거리에 따른 레벨 감소로 추정 (지수 %1$s)"</string>
+    <string name="locate_method_centroid">"가장 강한 측정들의 중심: 더 걸으면 정확해집니다"</string>
+    <string name="locate_beyond">"경로 끝에서도 레벨이 계속 오릅니다. 송신기는 그 방향으로 더 멀리 있습니다."</string>
+    <string name="locate_turning">"휴대폰과 안테나를 같은 방향으로 하고 제자리에서 천천히 도세요…"</string>
+    <string name="locate_take_bearing">"방위 측정"</string>
+    <string name="locate_bearing_failed">"방위 없음: 신호가 수신되는 동안 천천히 한 바퀴 도세요."</string>
+    <string name="hunt_locate">"찾기"</string>
+    <plurals name="p_locate_readings">
+        <item quantity="other">"측정 %1$d개"</item>
+    </plurals>
+    <plurals name="p_locate_bearings">
+        <item quantity="other">"방위 %1$d개"</item>
+    </plurals>
+    <plurals name="p_locate_method_bearings">
+        <item quantity="other">"방위 %1$d개의 교차점"</item>
+    </plurals>
+    <plurals name="p_locate_heard">
+        <item quantity="other">"%1$d개 수신"</item>
+    </plurals>
 </resources>

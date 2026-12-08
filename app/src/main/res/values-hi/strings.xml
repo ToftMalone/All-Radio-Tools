@@ -4308,4 +4308,46 @@
         <item quantity="one">"%1$d त्रुटि"</item>
         <item quantity="other">"%1$d त्रुटियाँ"</item>
     </plurals>
+    <string name="locate_title">"ट्रांसमीटर खोजें"</string>
+    <string name="locate_subtitle">"घूमें: स्तर का नक्शा आपको उस तक ले जाएगा"</string>
+    <string name="locate_permission">"हर माप GPS से रखा जाता है: नक्शा बनाने और ट्रांसमीटर खोजने के लिए लोकेशन की अनुमति दें।"</string>
+    <string name="locate_db_over_noise">"dB शोर से ऊपर"</string>
+    <string name="locate_from_best">"अधिकतम से %1$s dB"</string>
+    <string name="locate_too_strong">"बहुत तेज़: गेन कम करें"</string>
+    <string name="locate_waiting_gps">"GPS की प्रतीक्षा"</string>
+    <string name="locate_gps">"GPS ±%1$d m"</string>
+    <string name="locate_start">"खोज शुरू करें"</string>
+    <string name="locate_bearing_line">"दिशा %1$d° (±%2$d°)"</string>
+    <string name="locate_clear">"माप साफ़ करें"</string>
+    <string name="locate_bandwidth">"चैनल की चौड़ाई"</string>
+    <string name="locate_gain_note">"गेन स्थिर रहता है ताकि स्तरों की तुलना हो सके: ट्रांसमीटर के पास “बहुत तेज़” दिखे तो इसे कम करें।"</string>
+    <string name="locate_how_it_works">"रेडियो स्थिर गेन पर एक चैनल पर रहता है और उसका स्तर सेकंड में दस बार मापता है (शिखर, ताकि रिमोट जैसे छोटे बर्स्ट भी गिने जाएँ)। हर GPS स्थिति (30 m के भीतर) पिछले सेकंड के सबसे तेज़ स्तर से जोड़ी जाती है और नक्शे पर दिखाई जाती है, जहाँ सबसे तेज़ हो वहाँ लाल। लगभग एक दर्जन प्राप्त मापों के बाद ऐप वह बिंदु खोजता है जो दूरी के साथ स्तर के गिरने को सबसे अच्छी तरह समझाता है (पथ-हानि मॉडल, घातांक 1.5 से 4.5 के बीच मिलाया जाता है) और जहाँ ट्रांसमीटर होने की संभावना है वहाँ एक वृत्त बनाता है। सीधे उसकी ओर जाने के बजाय इलाके में कई दिशाओं में घूमें। दिशात्मक एंटीना (Yagi, पैनल) के साथ दिशा-माप लें: एंटीना और फ़ोन एक ही दिशा में रखें और धीरे-धीरे पूरा चक्कर घूमें; अलग-अलग जगहों से लिए गए दो-तीन दिशा-माप ट्रांसमीटर पर मिलते हैं। माप CSV के रूप में सहेजे जा सकते हैं; वरना कुछ नहीं रखा जाता।"</string>
+    <string name="locate_no_estimate">"अभी कोई स्थिति नहीं"</string>
+    <string name="locate_no_estimate_body">"कई दिशाओं में कुछ दर्जन मीटर चलें: लगभग एक दर्जन प्राप्त मापों के बाद ऐप बताता है कि ट्रांसमीटर कहाँ है।"</string>
+    <string name="locate_compass_points">"उत्तर में,उत्तर-पूर्व में,पूर्व में,दक्षिण-पूर्व में,दक्षिण में,दक्षिण-पश्चिम में,पश्चिम में,उत्तर-पश्चिम में"</string>
+    <string name="locate_estimate_at">"ट्रांसमीटर लगभग %1$s m %2$s (±%3$s m)"</string>
+    <string name="locate_estimate_radius">"ट्रांसमीटर %1$s m के भीतर मिला"</string>
+    <string name="locate_method_fit">"दूरी के साथ स्तर के गिरने से (घातांक %1$s)"</string>
+    <string name="locate_method_centroid">"सबसे तेज़ मापों का केंद्र: बेहतर अनुमान के लिए और चलें"</string>
+    <string name="locate_beyond">"आपके रास्ते के किनारे पर स्तर अब भी बढ़ रहा है: ट्रांसमीटर उस दिशा में और दूर है।"</string>
+    <string name="locate_turning">"फ़ोन और एंटीना एक ही दिशा में रखकर जगह पर धीरे-धीरे घूमें…"</string>
+    <string name="locate_take_bearing">"दिशा-माप लें"</string>
+    <string name="locate_bearing_failed">"दिशा-माप नहीं मिला: सिग्नल मिलते समय धीरे-धीरे पूरा चक्कर घूमें।"</string>
+    <string name="hunt_locate">"खोजें"</string>
+    <plurals name="p_locate_readings">
+        <item quantity="one">"%1$d माप"</item>
+        <item quantity="other">"%1$d माप"</item>
+    </plurals>
+    <plurals name="p_locate_bearings">
+        <item quantity="one">"%1$d दिशा-माप"</item>
+        <item quantity="other">"%1$d दिशा-माप"</item>
+    </plurals>
+    <plurals name="p_locate_method_bearings">
+        <item quantity="one">"%1$d दिशा-माप का कटान"</item>
+        <item quantity="other">"%1$d दिशा-मापों का कटान"</item>
+    </plurals>
+    <plurals name="p_locate_heard">
+        <item quantity="one">"%1$d प्राप्त"</item>
+        <item quantity="other">"%1$d प्राप्त"</item>
+    </plurals>
 </resources>

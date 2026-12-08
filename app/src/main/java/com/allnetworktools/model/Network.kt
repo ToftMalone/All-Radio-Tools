@@ -159,6 +159,7 @@ enum class Tool(
     Flarm(Network.Sdr, { "FLARM" }, Sym.Flight),
     Ism(Network.Sdr, { "ISM" }, Sym.Thermostat),
     Dab(Network.Sdr, { "DAB+" }, Sym.MusicNote),
+    Locate(Network.Sdr, { S(R.string.locate_title) }, Sym.LocationSearching),
 
     Wardriving(Network.WifiBt, { "Wardriving" }, Sym.DirectionsCar, Sym.Settings, implemented = true),
     RemoteId(Network.WifiBt, { S(R.string.drone_detector) }, Sym.Drone),

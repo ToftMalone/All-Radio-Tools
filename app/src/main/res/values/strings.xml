@@ -4330,4 +4330,46 @@
         <item quantity="one">"%1$d error"</item>
         <item quantity="other">"%1$d errors"</item>
     </plurals>
+    <string name="locate_title">"Find a transmitter"</string>
+    <string name="locate_subtitle">"Walk around: a map of the level leads to it"</string>
+    <string name="locate_permission">"Each reading is placed with the GPS: allow location to draw the map and find the transmitter."</string>
+    <string name="locate_db_over_noise">"dB over the noise"</string>
+    <string name="locate_from_best">"%1$s dB from the strongest"</string>
+    <string name="locate_too_strong">"Too strong: lower the gain"</string>
+    <string name="locate_waiting_gps">"Waiting for the GPS"</string>
+    <string name="locate_gps">"GPS ±%1$d m"</string>
+    <string name="locate_start">"Start locating"</string>
+    <string name="locate_bearing_line">"Bearing %1$d° (±%2$d°)"</string>
+    <string name="locate_clear">"Clear the readings"</string>
+    <string name="locate_bandwidth">"Channel width"</string>
+    <string name="locate_gain_note">"The gain stays fixed so that the levels can be compared: lower it if “Too strong” shows near the transmitter."</string>
+    <string name="locate_how_it_works">"The radio stays on one channel at a fixed gain and measures its level ten times a second (the peak, so that short bursts such as a remote count too). Each GPS fix (within 30 m) is paired with the strongest level of the second before and drawn on the map, red where it is strongest. From a dozen readings heard, the app looks for the point that best explains how the level falls with distance (path-loss model, with the exponent fitted between 1.5 and 4.5) and draws a circle where the transmitter probably is. Walk around the area in several directions rather than straight at it. With a directional antenna (Yagi, panel), take bearings: hold the antenna and the phone the same way and turn slowly a full circle; two or three bearings from different places cross on the transmitter. Readings can be saved as CSV; nothing is kept otherwise."</string>
+    <string name="locate_no_estimate">"No position yet"</string>
+    <string name="locate_no_estimate_body">"Walk a few dozen metres in several directions: from a dozen readings heard, the app works out where the transmitter is."</string>
+    <string name="locate_compass_points">"to the north,to the north-east,to the east,to the south-east,to the south,to the south-west,to the west,to the north-west"</string>
+    <string name="locate_estimate_at">"Transmitter about %1$s m %2$s (±%3$s m)"</string>
+    <string name="locate_estimate_radius">"Transmitter located to within %1$s m"</string>
+    <string name="locate_method_fit">"From how the level falls with distance (exponent %1$s)"</string>
+    <string name="locate_method_centroid">"Middle of the strongest readings: walk further for a sharper estimate"</string>
+    <string name="locate_beyond">"The level still rises at the edge of your walk: the transmitter is further that way."</string>
+    <string name="locate_turning">"Turn slowly on the spot, phone and antenna pointing the same way…"</string>
+    <string name="locate_take_bearing">"Take a bearing"</string>
+    <string name="locate_bearing_failed">"No bearing: turn a full circle, slowly, while the signal is heard."</string>
+    <string name="hunt_locate">"Locate"</string>
+    <plurals name="p_locate_readings">
+        <item quantity="one">"%1$d reading"</item>
+        <item quantity="other">"%1$d readings"</item>
+    </plurals>
+    <plurals name="p_locate_bearings">
+        <item quantity="one">"%1$d bearing"</item>
+        <item quantity="other">"%1$d bearings"</item>
+    </plurals>
+    <plurals name="p_locate_method_bearings">
+        <item quantity="one">"Crossing of %1$d bearing"</item>
+        <item quantity="other">"Crossing of %1$d bearings"</item>
+    </plurals>
+    <plurals name="p_locate_heard">
+        <item quantity="one">"%1$d heard"</item>
+        <item quantity="other">"%1$d heard"</item>
+    </plurals>
 </resources>

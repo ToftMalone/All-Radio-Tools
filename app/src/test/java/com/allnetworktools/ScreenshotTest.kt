@@ -471,6 +471,21 @@ class ScreenshotTest {
         val stats = com.allnetworktools.data.sdr.DabStats(true, 0.91f, 1240.0, 3.1, 1f, 120, 2, 0, 360, 0, com.allnetworktools.data.sdr.DabAacFormat(48_000, true, true, false))
         vm.tools.dab.setForTest(st, st[0], null, stats, "Now playing: Miles Davis, So What", running = true)
     }
+    @Test fun locate() = shot("X10_locate", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Locate))) { vm ->
+        val lat0 = 45.1885; val lon0 = 5.7245
+        fun at(x: Double, y: Double) = com.allnetworktools.data.sdr.Locate.lat(lat0, y) to com.allnetworktools.data.sdr.Locate.lon(lat0, lon0, x)
+        val tx = 40.0 to 35.0
+        val pts = (0..40).map { (-60.0 + 3 * it) to -30.0 } + (0..30).map { 60.0 to (-30.0 + 3 * it) }
+        val samples = pts.mapIndexed { i, (x, y) ->
+            val d = Math.sqrt((x - tx.first) * (x - tx.first) + (y - tx.second) * (y - tx.second) + 4.0)
+            val (la, lo) = at(x, y)
+            com.allnetworktools.data.sdr.LocateSample(i * 1000L, la, lo, 4f, (-20 - 26 * Math.log10(d) + 3 * Math.sin(i * 1.7)).toFloat(), -92f)
+        }
+        val e = com.allnetworktools.data.sdr.Locate.fit(samples)
+        val here = android.location.Location("gps").apply { val (la, lo) = at(60.0, 60.0); latitude = la; longitude = lo; accuracy = 4f; time = 1L }
+        vm.tools.locate.setForTest(samples, emptyList(), e, com.allnetworktools.data.sdr.LocateLevel(-58f, -61f, -92f, false), here)
+        com.allnetworktools.ui.pages.sdr.ToolTabMemory.chosen["Locate"] = com.allnetworktools.ui.pages.sdr.ToolTab.List
+    }
     @Test fun txHuntIdle() = shot("X7b_tx_hunt_idle", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.TxHunt)))
     @Test fun uplink() = shot("X8_uplink", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Uplink))) { vm ->
         val bands = com.allnetworktools.data.sdr.Uplink.bands.associateBy { it.name }

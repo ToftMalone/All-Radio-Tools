@@ -4308,4 +4308,46 @@
         <item quantity="one">"%1$d hata"</item>
         <item quantity="other">"%1$d hata"</item>
     </plurals>
+    <string name="locate_title">"Verici bul"</string>
+    <string name="locate_subtitle">"Dolaşın: seviye haritası sizi ona götürür"</string>
+    <string name="locate_permission">"Her ölçüm GPS ile yerleştirilir: haritayı çizmek ve vericiyi bulmak için konuma izin verin."</string>
+    <string name="locate_db_over_noise">"dB gürültünün üstünde"</string>
+    <string name="locate_from_best">"en yüksekten %1$s dB"</string>
+    <string name="locate_too_strong">"Çok güçlü: kazancı düşürün"</string>
+    <string name="locate_waiting_gps">"GPS bekleniyor"</string>
+    <string name="locate_gps">"GPS ±%1$d m"</string>
+    <string name="locate_start">"Bulmaya başla"</string>
+    <string name="locate_bearing_line">"Kerteriz %1$d° (±%2$d°)"</string>
+    <string name="locate_clear">"Ölçümleri temizle"</string>
+    <string name="locate_bandwidth">"Kanal genişliği"</string>
+    <string name="locate_gain_note">"Seviyeler karşılaştırılabilsin diye kazanç sabit kalır: vericinin yakınında «Çok güçlü» görünürse düşürün."</string>
+    <string name="locate_how_it_works">"Radyo sabit kazançla tek bir kanalda kalır ve seviyesini saniyede on kez ölçer (tepe değeri; böylece kumanda gibi kısa patlamalar da sayılır). Her GPS konumu (30 m içinde) bir önceki saniyenin en güçlü seviyesiyle eşlenir ve haritaya çizilir; en güçlü olduğu yerde kırmızı. Bir düzine kadar alınmış ölçümden sonra uygulama, seviyenin mesafeyle nasıl düştüğünü en iyi açıklayan noktayı arar (yol kaybı modeli, üs 1,5 ile 4,5 arasında uydurulur) ve vericinin büyük olasılıkla bulunduğu yere bir daire çizer. Doğrudan ona yürümek yerine bölgeyi birkaç yönde dolaşın. Yönlü bir antenle (Yagi, panel) kerteriz alın: anteni ve telefonu aynı yöne tutun ve yavaşça tam bir tur dönün; farklı yerlerden alınan iki üç kerteriz vericide kesişir. Ölçümler CSV olarak kaydedilebilir; aksi hâlde hiçbir şey saklanmaz."</string>
+    <string name="locate_no_estimate">"Henüz konum yok"</string>
+    <string name="locate_no_estimate_body">"Birkaç yönde birkaç on metre yürüyün: bir düzine kadar alınmış ölçümden sonra uygulama vericinin nerede olduğunu hesaplar."</string>
+    <string name="locate_compass_points">"kuzeyde,kuzeydoğuda,doğuda,güneydoğuda,güneyde,güneybatıda,batıda,kuzeybatıda"</string>
+    <string name="locate_estimate_at">"Verici yaklaşık %1$s m %2$s (±%3$s m)"</string>
+    <string name="locate_estimate_radius">"Verici %1$s m hassasiyetle bulundu"</string>
+    <string name="locate_method_fit">"Seviyenin mesafeyle düşüşünden (üs %1$s)"</string>
+    <string name="locate_method_centroid">"En güçlü ölçümlerin merkezi: daha iyi tahmin için daha çok yürüyün"</string>
+    <string name="locate_beyond">"Seviye rotanızın kenarında hâlâ yükseliyor: verici o yönde daha uzakta."</string>
+    <string name="locate_turning">"Telefon ve anten aynı yöne bakarken yerinizde yavaşça dönün…"</string>
+    <string name="locate_take_bearing">"Kerteriz al"</string>
+    <string name="locate_bearing_failed">"Kerteriz yok: sinyal alınırken yavaşça tam bir tur dönün."</string>
+    <string name="hunt_locate">"Bul"</string>
+    <plurals name="p_locate_readings">
+        <item quantity="one">"%1$d ölçüm"</item>
+        <item quantity="other">"%1$d ölçüm"</item>
+    </plurals>
+    <plurals name="p_locate_bearings">
+        <item quantity="one">"%1$d kerteriz"</item>
+        <item quantity="other">"%1$d kerteriz"</item>
+    </plurals>
+    <plurals name="p_locate_method_bearings">
+        <item quantity="one">"%1$d kerterizin kesişimi"</item>
+        <item quantity="other">"%1$d kerterizin kesişimi"</item>
+    </plurals>
+    <plurals name="p_locate_heard">
+        <item quantity="one">"%1$d alındı"</item>
+        <item quantity="other">"%1$d alındı"</item>
+    </plurals>
 </resources>

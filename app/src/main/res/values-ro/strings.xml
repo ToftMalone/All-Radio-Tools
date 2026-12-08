@@ -4482,4 +4482,50 @@
         <item quantity="few">"%1$d erori"</item>
         <item quantity="other">"%1$d de erori"</item>
     </plurals>
+    <string name="locate_title">"Localizează un emițător"</string>
+    <string name="locate_subtitle">"Mergi: harta nivelului te duce la el"</string>
+    <string name="locate_permission">"Fiecare măsurătoare este plasată cu GPS: permite localizarea pentru a desena harta și a găsi emițătorul."</string>
+    <string name="locate_db_over_noise">"dB peste zgomot"</string>
+    <string name="locate_from_best">"la %1$s dB de maxim"</string>
+    <string name="locate_too_strong">"Prea puternic: scade amplificarea"</string>
+    <string name="locate_waiting_gps">"Se așteaptă GPS-ul"</string>
+    <string name="locate_gps">"GPS ±%1$d m"</string>
+    <string name="locate_start">"Începe localizarea"</string>
+    <string name="locate_bearing_line">"Azimut %1$d° (±%2$d°)"</string>
+    <string name="locate_clear">"Șterge măsurătorile"</string>
+    <string name="locate_bandwidth">"Lățimea canalului"</string>
+    <string name="locate_gain_note">"Amplificarea rămâne fixă ca nivelurile să poată fi comparate: scade-o dacă apare „Prea puternic” lângă emițător."</string>
+    <string name="locate_how_it_works">"Radioul rămâne pe un canal cu amplificare fixă și îi măsoară nivelul de zece ori pe secundă (vârful, ca să conteze și rafalele scurte, de exemplu o telecomandă). Fiecare poziție GPS (precisă la 30 m) este asociată cu cel mai puternic nivel din secunda dinainte și desenată pe hartă, cu roșu unde e cel mai puternic. De la vreo duzină de măsurători recepționate, aplicația caută punctul care explică cel mai bine cum scade nivelul cu distanța (model de atenuare, exponent ajustat între 1,5 și 4,5) și desenează un cerc unde se află probabil emițătorul. Ocolește zona în mai multe direcții în loc să mergi direct spre el. Cu o antenă directivă (Yagi, panou) ia azimuturi: ține antena și telefonul în aceeași direcție și rotește-te încet un cerc complet; două sau trei azimuturi luate din locuri diferite se intersectează la emițător. Măsurătorile pot fi salvate în CSV; altfel nu se păstrează nimic."</string>
+    <string name="locate_no_estimate">"Încă nicio poziție"</string>
+    <string name="locate_no_estimate_body">"Mergi câteva zeci de metri în mai multe direcții: de la vreo duzină de măsurători recepționate, aplicația calculează unde este emițătorul."</string>
+    <string name="locate_compass_points">"spre nord,spre nord-est,spre est,spre sud-est,spre sud,spre sud-vest,spre vest,spre nord-vest"</string>
+    <string name="locate_estimate_at">"Emițător la circa %1$s m %2$s (±%3$s m)"</string>
+    <string name="locate_estimate_radius">"Emițător localizat cu o marjă de %1$s m"</string>
+    <string name="locate_method_fit">"După scăderea nivelului cu distanța (exponent %1$s)"</string>
+    <string name="locate_method_centroid">"Centrul celor mai puternice măsurători: mergi mai departe pentru precizie"</string>
+    <string name="locate_beyond">"Nivelul încă urcă la marginea traseului tău: emițătorul e mai departe în acea direcție."</string>
+    <string name="locate_turning">"Rotește-te încet pe loc, telefonul și antena în aceeași direcție…"</string>
+    <string name="locate_take_bearing">"Ia un azimut"</string>
+    <string name="locate_bearing_failed">"Niciun azimut: rotește-te încet un cerc complet cât timp semnalul este recepționat."</string>
+    <string name="hunt_locate">"Localizează"</string>
+    <plurals name="p_locate_readings">
+        <item quantity="one">"%1$d măsurătoare"</item>
+        <item quantity="few">"%1$d măsurători"</item>
+        <item quantity="other">"%1$d de măsurători"</item>
+    </plurals>
+    <plurals name="p_locate_bearings">
+        <item quantity="one">"%1$d azimut"</item>
+        <item quantity="few">"%1$d azimuturi"</item>
+        <item quantity="other">"%1$d de azimuturi"</item>
+    </plurals>
+    <plurals name="p_locate_method_bearings">
+        <item quantity="one">"Intersecția a %1$d azimut"</item>
+        <item quantity="few">"Intersecția a %1$d azimuturi"</item>
+        <item quantity="other">"Intersecția a %1$d de azimuturi"</item>
+    </plurals>
+    <plurals name="p_locate_heard">
+        <item quantity="one">"%1$d recepționată"</item>
+        <item quantity="few">"%1$d recepționate"</item>
+        <item quantity="other">"%1$d recepționate"</item>
+    </plurals>
 </resources>

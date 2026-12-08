@@ -312,6 +312,12 @@ fun TxHuntTool(vm: MainViewModel) {
                                     style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
                                 )
                             }
+                            // Walk to it: the localisation tool takes the radio on this carrier.
+                            com.allnetworktools.ui.components.IconCircleButton(Sym.LocationSearching, {
+                                c.stop()
+                                SdrHandoff.offer(com.allnetworktools.model.Tool.Locate, e.hz)
+                                vm.navigate { it.copy(page = com.allnetworktools.Page.ToolPage(com.allnetworktools.model.Tool.Locate)) }
+                            }, size = 40.dp, tint = AntTheme.accent.accent, label = S(R.string.hunt_locate))
                             Symbol(Sym.Headphones, size = 20.dp, tint = cs.onSurfaceVariant)
                         }
                     }

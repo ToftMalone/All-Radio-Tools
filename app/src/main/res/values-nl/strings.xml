@@ -4308,4 +4308,46 @@
         <item quantity="one">"%1$d fout"</item>
         <item quantity="other">"%1$d fouten"</item>
     </plurals>
+    <string name="locate_title">"Zender opsporen"</string>
+    <string name="locate_subtitle">"Loop rond: de niveaukaart leidt je ernaartoe"</string>
+    <string name="locate_permission">"Elke meting wordt met de gps geplaatst: sta locatie toe om de kaart te tekenen en de zender te vinden."</string>
+    <string name="locate_db_over_noise">"dB boven de ruis"</string>
+    <string name="locate_from_best">"%1$s dB onder het maximum"</string>
+    <string name="locate_too_strong">"Te sterk: verlaag de versterking"</string>
+    <string name="locate_waiting_gps">"Wachten op gps"</string>
+    <string name="locate_gps">"Gps ±%1$d m"</string>
+    <string name="locate_start">"Opsporen starten"</string>
+    <string name="locate_bearing_line">"Peiling %1$d° (±%2$d°)"</string>
+    <string name="locate_clear">"Metingen wissen"</string>
+    <string name="locate_bandwidth">"Kanaalbreedte"</string>
+    <string name="locate_gain_note">"De versterking blijft vast zodat de niveaus vergelijkbaar zijn: verlaag haar als „Te sterk” verschijnt vlak bij de zender."</string>
+    <string name="locate_how_it_works">"De radio blijft met vaste versterking op één kanaal en meet het niveau tien keer per seconde (de piek, zodat korte bursts zoals een afstandsbediening ook meetellen). Elke gps-positie (tot op 30 m nauwkeurig) wordt gekoppeld aan het sterkste niveau van de seconde ervoor en op de kaart gezet, rood waar het het sterkst is. Vanaf een stuk of twaalf ontvangen metingen zoekt de app het punt dat het best verklaart hoe het niveau met de afstand daalt (verzwakkingsmodel, exponent aangepast tussen 1,5 en 4,5) en tekent een cirkel waar de zender waarschijnlijk staat. Loop in verschillende richtingen rond het gebied in plaats van er recht op af. Met een richtantenne (Yagi, panel) neem je peilingen: houd antenne en telefoon in dezelfde richting en draai langzaam een volle cirkel; twee of drie peilingen vanaf verschillende plekken kruisen elkaar bij de zender. De metingen kunnen als CSV worden opgeslagen; verder wordt niets bewaard."</string>
+    <string name="locate_no_estimate">"Nog geen positie"</string>
+    <string name="locate_no_estimate_body">"Loop een paar tientallen meters in verschillende richtingen: vanaf een stuk of twaalf ontvangen metingen berekent de app waar de zender staat."</string>
+    <string name="locate_compass_points">"ten noorden,ten noordoosten,ten oosten,ten zuidoosten,ten zuiden,ten zuidwesten,ten westen,ten noordwesten"</string>
+    <string name="locate_estimate_at">"Zender op ongeveer %1$s m %2$s (±%3$s m)"</string>
+    <string name="locate_estimate_radius">"Zender tot op %1$s m bepaald"</string>
+    <string name="locate_method_fit">"Uit hoe het niveau met de afstand daalt (exponent %1$s)"</string>
+    <string name="locate_method_centroid">"Midden van de sterkste metingen: loop verder voor een scherpere schatting"</string>
+    <string name="locate_beyond">"Het niveau stijgt nog aan de rand van je route: de zender ligt verder in die richting."</string>
+    <string name="locate_turning">"Draai langzaam om je as, telefoon en antenne in dezelfde richting…"</string>
+    <string name="locate_take_bearing">"Peiling nemen"</string>
+    <string name="locate_bearing_failed">"Geen peiling: draai langzaam een volle cirkel terwijl het signaal wordt ontvangen."</string>
+    <string name="hunt_locate">"Opsporen"</string>
+    <plurals name="p_locate_readings">
+        <item quantity="one">"%1$d meting"</item>
+        <item quantity="other">"%1$d metingen"</item>
+    </plurals>
+    <plurals name="p_locate_bearings">
+        <item quantity="one">"%1$d peiling"</item>
+        <item quantity="other">"%1$d peilingen"</item>
+    </plurals>
+    <plurals name="p_locate_method_bearings">
+        <item quantity="one">"Kruispunt van %1$d peiling"</item>
+        <item quantity="other">"Kruispunt van %1$d peilingen"</item>
+    </plurals>
+    <plurals name="p_locate_heard">
+        <item quantity="one">"%1$d ontvangen"</item>
+        <item quantity="other">"%1$d ontvangen"</item>
+    </plurals>
 </resources>

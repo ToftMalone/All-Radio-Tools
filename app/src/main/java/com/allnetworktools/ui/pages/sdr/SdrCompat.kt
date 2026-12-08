@@ -40,6 +40,7 @@ private val NEEDS: Map<Tool, SdrNeed> = mapOf(
     Tool.Ism to SdrNeed(2_000_000, 314.0 to 316.0, 433.0 to 435.0, 867.0 to 869.0),
     Tool.Listen to SdrNeed(2_000_000),
     Tool.Dab to SdrNeed(2_048_000, 174.0 to 240.0),
+    Tool.Locate to SdrNeed(2_000_000),
     Tool.Spectrum to SdrNeed(2_000_000),
 )
 

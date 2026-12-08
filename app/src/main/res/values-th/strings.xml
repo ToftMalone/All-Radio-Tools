@@ -4135,4 +4135,42 @@
     <plurals name="p_dab_errors">
         <item quantity="other">"ข้อผิดพลาด %1$d รายการ"</item>
     </plurals>
+    <string name="locate_title">"ค้นหาเครื่องส่ง"</string>
+    <string name="locate_subtitle">"เดินไปรอบ ๆ: แผนที่ระดับสัญญาณจะนำทางไปหา"</string>
+    <string name="locate_permission">"การวัดแต่ละครั้งระบุตำแหน่งด้วย GPS: อนุญาตตำแหน่งเพื่อวาดแผนที่และหาเครื่องส่ง"</string>
+    <string name="locate_db_over_noise">"dB เหนือสัญญาณรบกวน"</string>
+    <string name="locate_from_best">"ต่ำกว่าสูงสุด %1$s dB"</string>
+    <string name="locate_too_strong">"แรงเกินไป: ลดเกน"</string>
+    <string name="locate_waiting_gps">"กำลังรอ GPS"</string>
+    <string name="locate_gps">"GPS ±%1$d m"</string>
+    <string name="locate_start">"เริ่มค้นหา"</string>
+    <string name="locate_bearing_line">"ทิศ %1$d° (±%2$d°)"</string>
+    <string name="locate_clear">"ล้างการวัด"</string>
+    <string name="locate_bandwidth">"ความกว้างช่อง"</string>
+    <string name="locate_gain_note">"เกนคงที่เพื่อให้เปรียบเทียบระดับได้: ลดลงหากเห็น “แรงเกินไป” ใกล้เครื่องส่ง"</string>
+    <string name="locate_how_it_works">"วิทยุจะอยู่ที่ช่องเดียวด้วยเกนคงที่และวัดระดับสิบครั้งต่อวินาที (ค่ายอด เพื่อให้นับสัญญาณสั้น ๆ อย่างรีโมตด้วย) ตำแหน่ง GPS แต่ละจุด (แม่นยำภายใน 30 m) จะจับคู่กับระดับที่แรงที่สุดในวินาทีก่อนหน้าและวาดบนแผนที่ เป็นสีแดงตรงที่แรงที่สุด เมื่อมีการวัดที่รับได้ราวสิบกว่าครั้ง แอปจะหาจุดที่อธิบายการลดลงของระดับตามระยะทางได้ดีที่สุด (แบบจำลองการสูญเสียตามเส้นทาง ปรับเลขชี้กำลังระหว่าง 1.5 ถึง 4.5) และวาดวงกลมตรงที่เครื่องส่งน่าจะอยู่ เดินรอบพื้นที่หลายทิศทางแทนการเดินตรงเข้าไป หากมีเสาอากาศแบบทิศทาง (Yagi, แผง) ให้วัดทิศ: ถือเสาอากาศและโทรศัพท์ไปทางเดียวกันแล้วหมุนช้า ๆ ให้ครบรอบ ทิศสองหรือสามเส้นจากที่ต่างกันจะตัดกันที่เครื่องส่ง บันทึกการวัดเป็น CSV ได้ นอกนั้นไม่มีการเก็บข้อมูลใด"</string>
+    <string name="locate_no_estimate">"ยังไม่มีตำแหน่ง"</string>
+    <string name="locate_no_estimate_body">"เดินหลายสิบเมตรในหลายทิศทาง: เมื่อมีการวัดที่รับได้ราวสิบกว่าครั้ง แอปจะคำนวณว่าเครื่องส่งอยู่ที่ไหน"</string>
+    <string name="locate_compass_points">"ทางทิศเหนือ,ทางทิศตะวันออกเฉียงเหนือ,ทางทิศตะวันออก,ทางทิศตะวันออกเฉียงใต้,ทางทิศใต้,ทางทิศตะวันตกเฉียงใต้,ทางทิศตะวันตก,ทางทิศตะวันตกเฉียงเหนือ"</string>
+    <string name="locate_estimate_at">"เครื่องส่งอยู่ห่างราว %1$s m %2$s (±%3$s m)"</string>
+    <string name="locate_estimate_radius">"ระบุตำแหน่งเครื่องส่งได้ภายใน %1$s m"</string>
+    <string name="locate_method_fit">"จากการลดลงของระดับตามระยะทาง (เลขชี้กำลัง %1$s)"</string>
+    <string name="locate_method_centroid">"จุดกึ่งกลางของการวัดที่แรงที่สุด: เดินต่อเพื่อให้แม่นขึ้น"</string>
+    <string name="locate_beyond">"ระดับยังเพิ่มขึ้นที่ขอบเส้นทางของคุณ: เครื่องส่งอยู่ไกลออกไปทางนั้น"</string>
+    <string name="locate_turning">"หมุนตัวช้า ๆ อยู่กับที่ โทรศัพท์และเสาอากาศหันไปทางเดียวกัน…"</string>
+    <string name="locate_take_bearing">"วัดทิศ"</string>
+    <string name="locate_bearing_failed">"ไม่ได้ทิศ: หมุนช้า ๆ ให้ครบรอบขณะที่รับสัญญาณได้"</string>
+    <string name="hunt_locate">"ค้นหา"</string>
+    <plurals name="p_locate_readings">
+        <item quantity="other">"การวัด %1$d ครั้ง"</item>
+    </plurals>
+    <plurals name="p_locate_bearings">
+        <item quantity="other">"ทิศ %1$d เส้น"</item>
+    </plurals>
+    <plurals name="p_locate_method_bearings">
+        <item quantity="other">"จุดตัดของทิศ %1$d เส้น"</item>
+    </plurals>
+    <plurals name="p_locate_heard">
+        <item quantity="other">"รับได้ %1$d"</item>
+    </plurals>
 </resources>

@@ -4308,4 +4308,46 @@
         <item quantity="one">"%1$d Fehler"</item>
         <item quantity="other">"%1$d Fehler"</item>
     </plurals>
+    <string name="locate_title">"Sender orten"</string>
+    <string name="locate_subtitle">"Geh umher: die Pegelkarte führt zu ihm"</string>
+    <string name="locate_permission">"Jede Messung wird per GPS verortet: erlaube den Standortzugriff, um die Karte zu zeichnen und den Sender zu finden."</string>
+    <string name="locate_db_over_noise">"dB über dem Rauschen"</string>
+    <string name="locate_from_best">"%1$s dB vom Maximum"</string>
+    <string name="locate_too_strong">"Zu stark: Verstärkung senken"</string>
+    <string name="locate_waiting_gps">"Warte auf GPS"</string>
+    <string name="locate_gps">"GPS ±%1$d m"</string>
+    <string name="locate_start">"Ortung starten"</string>
+    <string name="locate_bearing_line">"Peilung %1$d° (±%2$d°)"</string>
+    <string name="locate_clear">"Messungen löschen"</string>
+    <string name="locate_bandwidth">"Kanalbreite"</string>
+    <string name="locate_gain_note">"Die Verstärkung bleibt fest, damit die Pegel vergleichbar sind: senke sie, wenn in der Nähe des Senders „Zu stark“ erscheint."</string>
+    <string name="locate_how_it_works">"Das Funkgerät bleibt mit fester Verstärkung auf einem Kanal und misst dessen Pegel zehnmal pro Sekunde (den Spitzenwert, damit auch kurze Funkstöße wie eine Fernbedienung zählen). Jede GPS-Position (auf 30 m genau) wird mit dem stärksten Pegel der vorangegangenen Sekunde verknüpft und auf der Karte eingetragen, rot, wo er am stärksten ist. Ab etwa einem Dutzend empfangener Messungen sucht die App den Punkt, der den Abfall des Pegels mit der Entfernung am besten erklärt (Ausbreitungsmodell, Exponent zwischen 1,5 und 4,5 angepasst), und zeichnet einen Kreis, wo der Sender wahrscheinlich ist. Geh in mehreren Richtungen um das Gebiet herum, statt direkt darauf zu. Mit einer Richtantenne (Yagi, Panel) nimm Peilungen: halte Antenne und Telefon in dieselbe Richtung und dreh dich langsam einmal im Kreis; zwei oder drei Peilungen von verschiedenen Orten kreuzen sich am Sender. Die Messungen lassen sich als CSV speichern; sonst wird nichts behalten."</string>
+    <string name="locate_no_estimate">"Noch keine Position"</string>
+    <string name="locate_no_estimate_body">"Geh ein paar Dutzend Meter in mehrere Richtungen: ab etwa einem Dutzend empfangener Messungen berechnet die App, wo der Sender ist."</string>
+    <string name="locate_compass_points">"im Norden,im Nordosten,im Osten,im Südosten,im Süden,im Südwesten,im Westen,im Nordwesten"</string>
+    <string name="locate_estimate_at">"Sender etwa %1$s m %2$s (±%3$s m)"</string>
+    <string name="locate_estimate_radius">"Sender auf %1$s m genau geortet"</string>
+    <string name="locate_method_fit">"Aus dem Abfall des Pegels mit der Entfernung (Exponent %1$s)"</string>
+    <string name="locate_method_centroid">"Mitte der stärksten Messungen: geh weiter für eine genauere Schätzung"</string>
+    <string name="locate_beyond">"Der Pegel steigt am Rand deines Wegs noch an: der Sender liegt weiter in dieser Richtung."</string>
+    <string name="locate_turning">"Dreh dich langsam auf der Stelle, Telefon und Antenne in dieselbe Richtung…"</string>
+    <string name="locate_take_bearing">"Peilung nehmen"</string>
+    <string name="locate_bearing_failed">"Keine Peilung: dreh dich langsam einmal ganz im Kreis, während das Signal empfangen wird."</string>
+    <string name="hunt_locate">"Orten"</string>
+    <plurals name="p_locate_readings">
+        <item quantity="one">"%1$d Messung"</item>
+        <item quantity="other">"%1$d Messungen"</item>
+    </plurals>
+    <plurals name="p_locate_bearings">
+        <item quantity="one">"%1$d Peilung"</item>
+        <item quantity="other">"%1$d Peilungen"</item>
+    </plurals>
+    <plurals name="p_locate_method_bearings">
+        <item quantity="one">"Schnittpunkt von %1$d Peilung"</item>
+        <item quantity="other">"Schnittpunkt von %1$d Peilungen"</item>
+    </plurals>
+    <plurals name="p_locate_heard">
+        <item quantity="one">"%1$d empfangen"</item>
+        <item quantity="other">"%1$d empfangen"</item>
+    </plurals>
 </resources>

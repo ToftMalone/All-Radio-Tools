@@ -4656,4 +4656,54 @@
         <item quantity="many">"%1$d помилок"</item>
         <item quantity="other">"%1$d помилки"</item>
     </plurals>
+    <string name="locate_title">"Знайти передавач"</string>
+    <string name="locate_subtitle">"Ходіть довкола: карта рівня приведе до нього"</string>
+    <string name="locate_permission">"Кожне вимірювання прив’язується до GPS: дозвольте доступ до місцезнаходження, щоб побудувати карту й знайти передавач."</string>
+    <string name="locate_db_over_noise">"дБ над шумом"</string>
+    <string name="locate_from_best">"%1$s дБ від максимуму"</string>
+    <string name="locate_too_strong">"Надто сильно: зменште підсилення"</string>
+    <string name="locate_waiting_gps">"Очікування GPS"</string>
+    <string name="locate_gps">"GPS ±%1$d м"</string>
+    <string name="locate_start">"Почати пошук"</string>
+    <string name="locate_bearing_line">"Пеленг %1$d° (±%2$d°)"</string>
+    <string name="locate_clear">"Очистити вимірювання"</string>
+    <string name="locate_bandwidth">"Ширина каналу"</string>
+    <string name="locate_gain_note">"Підсилення фіксоване, щоб рівні можна було порівнювати: зменште його, якщо біля передавача з’являється «Надто сильно»."</string>
+    <string name="locate_how_it_works">"Радіо залишається на одному каналі з фіксованим підсиленням і десять разів на секунду вимірює його рівень (піковий, щоб враховувались і короткі посилки, як-от брелока). Кожна позиція GPS (з точністю до 30 м) пов’язується з найсильнішим рівнем за попередню секунду й наноситься на карту — червоним там, де він найсильніший. Починаючи приблизно з дюжини прийнятих вимірювань застосунок шукає точку, яка найкраще пояснює спад рівня з відстанню (модель загасання, показник підбирається від 1,5 до 4,5), і малює коло там, де, ймовірно, передавач. Обходьте район у кількох напрямках, а не йдіть просто до нього. Зі спрямованою антеною (Яґі, панельною) беріть пеленги: тримайте антену й телефон в одному напрямку й повільно поверніться на повне коло; два-три пеленги з різних місць перетинаються на передавачі. Вимірювання можна зберегти в CSV; інакше нічого не зберігається."</string>
+    <string name="locate_no_estimate">"Позиції ще немає"</string>
+    <string name="locate_no_estimate_body">"Пройдіть кілька десятків метрів у різних напрямках: починаючи приблизно з дюжини прийнятих вимірювань застосунок обчислить, де передавач."</string>
+    <string name="locate_compass_points">"на північ,на північний схід,на схід,на південний схід,на південь,на південний захід,на захід,на північний захід"</string>
+    <string name="locate_estimate_at">"Передавач приблизно за %1$s м %2$s (±%3$s м)"</string>
+    <string name="locate_estimate_radius">"Передавач визначено з точністю %1$s м"</string>
+    <string name="locate_method_fit">"За спадом рівня з відстанню (показник %1$s)"</string>
+    <string name="locate_method_centroid">"Центр найсильніших вимірювань: пройдіть далі для уточнення"</string>
+    <string name="locate_beyond">"На краю вашого маршруту рівень усе ще зростає: передавач далі в цьому напрямку."</string>
+    <string name="locate_turning">"Повільно повертайтеся на місці, телефон і антена в одному напрямку…"</string>
+    <string name="locate_take_bearing">"Узяти пеленг"</string>
+    <string name="locate_bearing_failed">"Пеленг не взято: повільно поверніться на повне коло, поки сигнал приймається."</string>
+    <string name="hunt_locate">"Знайти"</string>
+    <plurals name="p_locate_readings">
+        <item quantity="one">"%1$d вимірювання"</item>
+        <item quantity="few">"%1$d вимірювання"</item>
+        <item quantity="many">"%1$d вимірювань"</item>
+        <item quantity="other">"%1$d вимірювання"</item>
+    </plurals>
+    <plurals name="p_locate_bearings">
+        <item quantity="one">"%1$d пеленг"</item>
+        <item quantity="few">"%1$d пеленги"</item>
+        <item quantity="many">"%1$d пеленгів"</item>
+        <item quantity="other">"%1$d пеленга"</item>
+    </plurals>
+    <plurals name="p_locate_method_bearings">
+        <item quantity="one">"Перетин %1$d пеленга"</item>
+        <item quantity="few">"Перетин %1$d пеленгів"</item>
+        <item quantity="many">"Перетин %1$d пеленгів"</item>
+        <item quantity="other">"Перетин %1$d пеленга"</item>
+    </plurals>
+    <plurals name="p_locate_heard">
+        <item quantity="one">"прийнято: %1$d"</item>
+        <item quantity="few">"прийнято: %1$d"</item>
+        <item quantity="many">"прийнято: %1$d"</item>
+        <item quantity="other">"прийнято: %1$d"</item>
+    </plurals>
 </resources>

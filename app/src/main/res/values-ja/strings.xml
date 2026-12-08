@@ -4135,4 +4135,42 @@
     <plurals name="p_dab_errors">
         <item quantity="other">"%1$d 件のエラー"</item>
     </plurals>
+    <string name="locate_title">"送信機を探す"</string>
+    <string name="locate_subtitle">"歩き回ると、レベルの地図が導きます"</string>
+    <string name="locate_permission">"各測定は GPS で位置づけされます。地図を描いて送信機を見つけるには位置情報を許可してください。"</string>
+    <string name="locate_db_over_noise">"dB（ノイズ比）"</string>
+    <string name="locate_from_best">"最大から %1$s dB"</string>
+    <string name="locate_too_strong">"強すぎます：ゲインを下げてください"</string>
+    <string name="locate_waiting_gps">"GPS を待っています"</string>
+    <string name="locate_gps">"GPS ±%1$d m"</string>
+    <string name="locate_start">"探索を開始"</string>
+    <string name="locate_bearing_line">"方位 %1$d°（±%2$d°）"</string>
+    <string name="locate_clear">"測定を消去"</string>
+    <string name="locate_bandwidth">"チャンネル幅"</string>
+    <string name="locate_gain_note">"レベルを比較できるようゲインは固定です。送信機の近くで「強すぎます」と出たら下げてください。"</string>
+    <string name="locate_how_it_works">"無線機は固定ゲインで 1 つのチャンネルにとどまり、そのレベルを毎秒 10 回測ります（リモコンのような短いバーストも数えるためピーク値）。GPS の各位置（精度 30 m 以内）は直前 1 秒の最も強いレベルと組み合わされて地図に描かれ、最も強い場所は赤になります。受信した測定が十数件になると、アプリは距離とともにレベルが下がる様子を最もよく説明する地点を探し（伝搬損失モデル、指数は 1.5〜4.5 で当てはめ）、送信機がありそうな場所に円を描きます。まっすぐ向かうより、いくつかの方向からエリアを回ってください。指向性アンテナ（八木、パネル）があれば方位を測ります。アンテナとスマートフォンを同じ向きに持ち、ゆっくり 1 周回ってください。異なる場所で測った 2〜3 本の方位線が送信機で交わります。測定は CSV で保存できます。それ以外は何も保存されません。"</string>
+    <string name="locate_no_estimate">"位置はまだありません"</string>
+    <string name="locate_no_estimate_body">"いくつかの方向へ数十メートル歩いてください。受信した測定が十数件になると、アプリが送信機の位置を計算します。"</string>
+    <string name="locate_compass_points">"北,北東,東,南東,南,南西,西,北西"</string>
+    <string name="locate_estimate_at">"送信機は%2$sに約 %1$s m（±%3$s m）"</string>
+    <string name="locate_estimate_radius">"送信機の位置：誤差 %1$s m 以内"</string>
+    <string name="locate_method_fit">"距離によるレベルの低下から推定（指数 %1$s）"</string>
+    <string name="locate_method_centroid">"最も強い測定の中心：もっと歩くと精度が上がります"</string>
+    <string name="locate_beyond">"ルートの端でもレベルが上がり続けています。送信機はその方向のさらに先です。"</string>
+    <string name="locate_turning">"スマートフォンとアンテナを同じ向きにして、その場でゆっくり回ってください…"</string>
+    <string name="locate_take_bearing">"方位を測る"</string>
+    <string name="locate_bearing_failed">"方位なし：信号を受信している間に、ゆっくり 1 周回ってください。"</string>
+    <string name="hunt_locate">"探す"</string>
+    <plurals name="p_locate_readings">
+        <item quantity="other">"%1$d 件の測定"</item>
+    </plurals>
+    <plurals name="p_locate_bearings">
+        <item quantity="other">"方位 %1$d 本"</item>
+    </plurals>
+    <plurals name="p_locate_method_bearings">
+        <item quantity="other">"方位 %1$d 本の交点"</item>
+    </plurals>
+    <plurals name="p_locate_heard">
+        <item quantity="other">"受信 %1$d 件"</item>
+    </plurals>
 </resources>

@@ -5004,4 +5004,62 @@
         <item quantity="many">"%1$d خطأً"</item>
         <item quantity="other">"%1$d خطأ"</item>
     </plurals>
+    <string name="locate_title">"تحديد موقع مرسِل"</string>
+    <string name="locate_subtitle">"تجوّل: خريطة المستوى تقودك إليه"</string>
+    <string name="locate_permission">"يُحدَّد موقع كل قياس بنظام GPS: اسمح بالوصول إلى الموقع لرسم الخريطة والعثور على المرسِل."</string>
+    <string name="locate_db_over_noise">"dB فوق الضجيج"</string>
+    <string name="locate_from_best">"%1$s dB عن الأقصى"</string>
+    <string name="locate_too_strong">"قوي جدًا: اخفض الكسب"</string>
+    <string name="locate_waiting_gps">"في انتظار GPS"</string>
+    <string name="locate_gps">"GPS ±%1$d م"</string>
+    <string name="locate_start">"بدء تحديد الموقع"</string>
+    <string name="locate_bearing_line">"اتجاه %1$d° (±%2$d°)"</string>
+    <string name="locate_clear">"مسح القياسات"</string>
+    <string name="locate_bandwidth">"عرض القناة"</string>
+    <string name="locate_gain_note">"يبقى الكسب ثابتًا لتكون المستويات قابلة للمقارنة: اخفضه إذا ظهر «قوي جدًا» قرب المرسِل."</string>
+    <string name="locate_how_it_works">"يبقى الراديو على قناة واحدة بكسب ثابت ويقيس مستواها عشر مرات في الثانية (القيمة القصوى، كي تُحتسب الدفعات القصيرة مثل جهاز التحكم أيضًا). تُقرن كل نقطة GPS (بدقة 30 م) بأقوى مستوى في الثانية السابقة وتُرسم على الخريطة، بالأحمر حيث يكون الأقوى. بدءًا من نحو اثني عشر قياسًا مُستقبَلًا، يبحث التطبيق عن النقطة التي تفسّر على أفضل وجه انخفاض المستوى مع المسافة (نموذج فقد المسار، بأس مُلاءَم بين 1.5 و4.5) ويرسم دائرة حيث يُرجَّح وجود المرسِل. تجوّل حول المنطقة من عدة اتجاهات بدلًا من التوجه إليه مباشرة. مع هوائي اتجاهي (ياغي، لوحي) خذ اتجاهات: أمسك الهوائي والهاتف في الاتجاه نفسه ودُر ببطء دورة كاملة؛ يتقاطع اتجاهان أو ثلاثة مأخوذة من أماكن مختلفة عند المرسِل. يمكن حفظ القياسات بصيغة CSV؛ وإلا فلا يُحفظ شيء."</string>
+    <string name="locate_no_estimate">"لا يوجد موقع بعد"</string>
+    <string name="locate_no_estimate_body">"امشِ بضع عشرات من الأمتار في عدة اتجاهات: بدءًا من نحو اثني عشر قياسًا مُستقبَلًا، يحسب التطبيق مكان المرسِل."</string>
+    <string name="locate_compass_points">"شمالًا,شمالًا شرقيًا,شرقًا,جنوبًا شرقيًا,جنوبًا,جنوبًا غربيًا,غربًا,شمالًا غربيًا"</string>
+    <string name="locate_estimate_at">"المرسِل على بُعد نحو %1$s م %2$s (±%3$s م)"</string>
+    <string name="locate_estimate_radius">"حُدِّد موقع المرسِل بدقة %1$s م"</string>
+    <string name="locate_method_fit">"من انخفاض المستوى مع المسافة (الأس %1$s)"</string>
+    <string name="locate_method_centroid">"مركز أقوى القياسات: امشِ أكثر لتقدير أدق"</string>
+    <string name="locate_beyond">"لا يزال المستوى يرتفع عند حافة مسارك: المرسِل أبعد في هذا الاتجاه."</string>
+    <string name="locate_turning">"دُر ببطء في مكانك، والهاتف والهوائي في الاتجاه نفسه…"</string>
+    <string name="locate_take_bearing">"أخذ اتجاه"</string>
+    <string name="locate_bearing_failed">"لم يُؤخذ اتجاه: دُر ببطء دورة كاملة بينما الإشارة مُستقبَلة."</string>
+    <string name="hunt_locate">"تحديد الموقع"</string>
+    <plurals name="p_locate_readings">
+        <item quantity="zero">"%1$d قياس"</item>
+        <item quantity="one">"%1$d قياس"</item>
+        <item quantity="two">"%1$d قياسان"</item>
+        <item quantity="few">"%1$d قياسات"</item>
+        <item quantity="many">"%1$d قياسًا"</item>
+        <item quantity="other">"%1$d قياس"</item>
+    </plurals>
+    <plurals name="p_locate_bearings">
+        <item quantity="zero">"%1$d اتجاه"</item>
+        <item quantity="one">"%1$d اتجاه"</item>
+        <item quantity="two">"%1$d اتجاهان"</item>
+        <item quantity="few">"%1$d اتجاهات"</item>
+        <item quantity="many">"%1$d اتجاهًا"</item>
+        <item quantity="other">"%1$d اتجاه"</item>
+    </plurals>
+    <plurals name="p_locate_method_bearings">
+        <item quantity="zero">"تقاطع %1$d اتجاه"</item>
+        <item quantity="one">"تقاطع %1$d اتجاه"</item>
+        <item quantity="two">"تقاطع %1$d اتجاهين"</item>
+        <item quantity="few">"تقاطع %1$d اتجاهات"</item>
+        <item quantity="many">"تقاطع %1$d اتجاهًا"</item>
+        <item quantity="other">"تقاطع %1$d اتجاه"</item>
+    </plurals>
+    <plurals name="p_locate_heard">
+        <item quantity="zero">"مُستقبَل: %1$d"</item>
+        <item quantity="one">"مُستقبَل: %1$d"</item>
+        <item quantity="two">"مُستقبَل: %1$d"</item>
+        <item quantity="few">"مُستقبَل: %1$d"</item>
+        <item quantity="many">"مُستقبَل: %1$d"</item>
+        <item quantity="other">"مُستقبَل: %1$d"</item>
+    </plurals>
 </resources>

@@ -4135,4 +4135,42 @@
     <plurals name="p_dab_errors">
         <item quantity="other">"%1$d lỗi"</item>
     </plurals>
+    <string name="locate_title">"Tìm máy phát"</string>
+    <string name="locate_subtitle">"Hãy đi vòng quanh: bản đồ mức tín hiệu dẫn bạn tới nó"</string>
+    <string name="locate_permission">"Mỗi lần đo được định vị bằng GPS: hãy cho phép vị trí để vẽ bản đồ và tìm máy phát."</string>
+    <string name="locate_db_over_noise">"dB trên nhiễu"</string>
+    <string name="locate_from_best">"thấp hơn mức cao nhất %1$s dB"</string>
+    <string name="locate_too_strong">"Quá mạnh: giảm độ khuếch đại"</string>
+    <string name="locate_waiting_gps">"Đang chờ GPS"</string>
+    <string name="locate_gps">"GPS ±%1$d m"</string>
+    <string name="locate_start">"Bắt đầu tìm"</string>
+    <string name="locate_bearing_line">"Hướng %1$d° (±%2$d°)"</string>
+    <string name="locate_clear">"Xóa các lần đo"</string>
+    <string name="locate_bandwidth">"Độ rộng kênh"</string>
+    <string name="locate_gain_note">"Độ khuếch đại được giữ cố định để có thể so sánh các mức: hãy giảm nếu thấy “Quá mạnh” gần máy phát."</string>
+    <string name="locate_how_it_works">"Radio ở trên một kênh với độ khuếch đại cố định và đo mức tín hiệu mười lần mỗi giây (giá trị đỉnh, để các xung ngắn như điều khiển từ xa cũng được tính). Mỗi vị trí GPS (chính xác trong 30 m) được ghép với mức mạnh nhất của giây trước đó và vẽ lên bản đồ, màu đỏ ở nơi mạnh nhất. Từ khoảng chục lần đo bắt được, ứng dụng tìm điểm giải thích tốt nhất cách mức tín hiệu giảm theo khoảng cách (mô hình suy hao đường truyền, số mũ được khớp trong khoảng 1,5 đến 4,5) và vẽ một vòng tròn nơi máy phát có lẽ đang ở. Hãy đi vòng quanh khu vực theo nhiều hướng thay vì đi thẳng tới. Với ăng-ten định hướng (Yagi, tấm), hãy đo hướng: cầm ăng-ten và điện thoại cùng một hướng rồi xoay chậm một vòng; hai hoặc ba hướng đo từ các nơi khác nhau sẽ cắt nhau ở máy phát. Các lần đo có thể lưu thành CSV; ngoài ra không có gì được giữ lại."</string>
+    <string name="locate_no_estimate">"Chưa có vị trí"</string>
+    <string name="locate_no_estimate_body">"Đi vài chục mét theo nhiều hướng: từ khoảng chục lần đo bắt được, ứng dụng tính ra máy phát ở đâu."</string>
+    <string name="locate_compass_points">"về phía bắc,về phía đông bắc,về phía đông,về phía đông nam,về phía nam,về phía tây nam,về phía tây,về phía tây bắc"</string>
+    <string name="locate_estimate_at">"Máy phát cách khoảng %1$s m %2$s (±%3$s m)"</string>
+    <string name="locate_estimate_radius">"Đã định vị máy phát trong phạm vi %1$s m"</string>
+    <string name="locate_method_fit">"Theo mức giảm tín hiệu theo khoảng cách (số mũ %1$s)"</string>
+    <string name="locate_method_centroid">"Tâm của các lần đo mạnh nhất: đi thêm để chính xác hơn"</string>
+    <string name="locate_beyond">"Mức tín hiệu vẫn tăng ở rìa lộ trình của bạn: máy phát còn xa hơn theo hướng đó."</string>
+    <string name="locate_turning">"Xoay chậm tại chỗ, điện thoại và ăng-ten cùng một hướng…"</string>
+    <string name="locate_take_bearing">"Đo hướng"</string>
+    <string name="locate_bearing_failed">"Chưa đo được hướng: xoay chậm đủ một vòng trong khi bắt được tín hiệu."</string>
+    <string name="hunt_locate">"Tìm vị trí"</string>
+    <plurals name="p_locate_readings">
+        <item quantity="other">"%1$d lần đo"</item>
+    </plurals>
+    <plurals name="p_locate_bearings">
+        <item quantity="other">"%1$d hướng đo"</item>
+    </plurals>
+    <plurals name="p_locate_method_bearings">
+        <item quantity="other">"Giao điểm của %1$d hướng đo"</item>
+    </plurals>
+    <plurals name="p_locate_heard">
+        <item quantity="other">"%1$d bắt được"</item>
+    </plurals>
 </resources>
