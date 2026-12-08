@@ -56,6 +56,37 @@ object AuditReport {
         if (all.isEmpty()) add(ReportBlock.Text("—"))
     }
 
+    fun nearby(networks: List<NearbyNetwork>, summary: NearbySummary, now: Long = System.currentTimeMillis()): List<ReportBlock> = buildList {
+        add(ReportBlock.Title(S(R.string.na_title)))
+        add(ReportBlock.Meta(listOf(stamp(now), "All Radio Tools").joinToString(" · ")))
+        val risky = networks.count { it.worst == CheckLevel.Bad }
+        add(ReportBlock.Text(listOf(P(R.plurals.p_na_networks, networks.size, networks.size), P(R.plurals.p_na_at_risk, risky, risky)).joinToString(" · ")))
+        add(ReportBlock.Section(S(R.string.na_summary_title)))
+        listOf(
+            NearbyTag.Open to R.string.na_sum_open, NearbyTag.Weak to R.string.na_sum_weak, NearbyTag.Wps to R.string.na_sum_wps,
+            NearbyTag.NoPmf to R.string.na_sum_nopmf, NearbyTag.Default to R.string.na_sum_default, NearbyTag.Flaws to R.string.na_sum_flaws,
+            NearbyTag.Old to R.string.na_sum_old, NearbyTag.Iot to R.string.na_sum_iot, NearbyTag.Phone to R.string.na_sum_phones,
+            NearbyTag.Personal to R.string.na_sum_personal, NearbyTag.Hidden to R.string.na_sum_hidden, NearbyTag.Public to R.string.na_sum_public,
+        ).filter { summary.count(it.first) > 0 }.forEach { (t, label) ->
+            add(ReportBlock.Text("${summary.percent(t)} % (${summary.count(t)}) · ${S(label)}"))
+        }
+        networks.sortedWith(compareBy<NearbyNetwork> { it.score }.thenByDescending { it.rssi }).forEach { n ->
+            add(ReportBlock.Section("${n.ssid ?: S(R.string.hidden_network)} — ${n.score} / 100"))
+            add(
+                ReportBlock.Meta(
+                    listOfNotNull(
+                        NearbyAudit.label(n), "${n.rssi} dBm",
+                        listOfNotNull(n.wps?.manufacturer, n.wps?.model).joinToString(" ").takeIf { it.isNotBlank() },
+                        n.aps.joinToString(", ") { it.bssid.uppercase() },
+                    ).joinToString(" · "),
+                ),
+            )
+            n.checks.sortedBy { it.level.ordinal }.forEach { add(ReportBlock.Item(it.level, it.title, it.detail, it.fix)) }
+        }
+        add(ReportBlock.Section(S(R.string.pdf_about)))
+        add(ReportBlock.Text(S(R.string.na_note)))
+    }
+
     fun cell(groups: List<CellAuditGroup>, label: String?, now: Long = System.currentTimeMillis()): List<ReportBlock> = buildList {
         add(ReportBlock.Title(S(R.string.ca_title)))
         add(ReportBlock.Meta(listOfNotNull(label, stamp(now), "All Radio Tools").joinToString(" · ")))

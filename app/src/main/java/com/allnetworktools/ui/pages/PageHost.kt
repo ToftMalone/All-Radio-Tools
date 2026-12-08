@@ -265,6 +265,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
         Page.Tools -> ToolsPage(net, vm)
         is Page.ToolPage -> when (page.tool) {
             Tool.WifiScan -> WifiScanner(vm)
+            Tool.NearbyAudit -> com.allnetworktools.ui.pages.wifi.NearbyAuditTool(vm.tools.nearbyAudit, vm.wifiScan, vm::startWifiScan, vm.wifiThrottledUntil)
             Tool.BleScan -> BleScanner(vm)
             Tool.Neighbors -> NeighborCells(vm)
             Tool.Handover -> {

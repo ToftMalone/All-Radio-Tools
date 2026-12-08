@@ -65,6 +65,7 @@ enum class Tool(
     Speed(Network.Wifi, { S(R.string.speed_test) }, Sym.Speed, Sym.History),
     Whois(Network.Wifi, { "Whois" }, Sym.TravelExplore, Sym.IosShare),
     WifiAudit(Network.Wifi, { S(R.string.wa_title) }, Sym.Shield, Sym.Refresh),
+    NearbyAudit(Network.Wifi, { S(R.string.na_title) }, Sym.Radar, Sym.Refresh),
     DeviceAudit(Network.Wifi, { S(R.string.da_short) }, Sym.GppMaybe),
     VpnLeak(Network.Wifi, { S(R.string.vpn_title) }, Sym.Lock, Sym.Refresh),
     DeviceAuditDetail(Network.Wifi, { S(R.string.da_device) }, Sym.DevicesOther, parent = ToolParent.Other(DeviceAudit)),

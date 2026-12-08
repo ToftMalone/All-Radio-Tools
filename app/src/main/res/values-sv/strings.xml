@@ -4547,4 +4547,75 @@
         <item quantity="one">"%1$d nät ovanpå"</item>
         <item quantity="other">"%1$d nät ovanpå"</item>
     </plurals>
+    <string name="na_title">"Granskning av okända wifi-nät"</string>
+    <string name="na_entry">"Alla nät runt omkring, utan att ansluta"</string>
+    <string name="na_scanning">"Lyssnar på näten runt omkring…"</string>
+    <string name="na_hero_sub">"Runt dig, utan att ansluta till något"</string>
+    <string name="na_cve_checking">"Söker kända sårbarheter…"</string>
+    <string name="na_summary_title">"Grannskapet"</string>
+    <string name="na_sum_open">"öppna"</string>
+    <string name="na_sum_weak">"WEP, WPA eller TKIP"</string>
+    <string name="na_sum_wps">"WPS på"</string>
+    <string name="na_sum_nopmf">"utan PMF"</string>
+    <string name="na_sum_default">"fabriksnamn"</string>
+    <string name="na_sum_flaws">"router med kända brister"</string>
+    <string name="na_sum_old">"gammal hårdvara"</string>
+    <string name="na_sum_iot">"prylar i installationsläge"</string>
+    <string name="na_sum_phones">"mobilhotspots"</string>
+    <string name="na_sum_personal">"avslöjande namn"</string>
+    <string name="na_sum_hidden">"dolda"</string>
+    <string name="na_sum_public">"publikt wifi"</string>
+    <string name="na_f_all">"Alla"</string>
+    <string name="na_f_risk">"Risk"</string>
+    <string name="na_f_open">"Öppna"</string>
+    <string name="na_f_wps">"WPS"</string>
+    <string name="na_f_iot">"Prylar"</string>
+    <string name="na_f_phone">"Integritet"</string>
+    <string name="na_f_public">"Publika"</string>
+    <string name="na_f_hidden">"Dolda"</string>
+    <string name="na_sort_score">"Betyg"</string>
+    <string name="na_sort_signal">"Signal"</string>
+    <string name="na_sort_name">"Namn"</string>
+    <string name="na_open_fix">"Skicka inget personligt via det utan VPN."</string>
+    <string name="na_wps_unconf_title">"WPS inte konfigurerat"</string>
+    <string name="na_wps_unconf_detail">"Åtkomstpunkten säger att den aldrig ställts in: vem som helst inom räckhåll kan ta över den via WPS och välja lösenord."</string>
+    <string name="na_wps_v1_title">"WPS 1.0 med PIN"</string>
+    <string name="na_wps_v1_detail">"Gammal WPS, utan den spärr efter misslyckade försök som version 2.0 kräver: den 8-siffriga PIN-koden hittas på några timmar, och med den wifi-lösenordet."</string>
+    <string name="na_wps_pbc_title">"WPS bara med knapp"</string>
+    <string name="na_wps_pbc_detail">"PIN är avstängd: WPS fungerar bara några minuter efter ett tryck på routerns knapp, vilket är mycket mindre riskabelt."</string>
+    <string name="na_wps_locked_title">"WPS spärrat"</string>
+    <string name="na_wps_locked_detail">"PIN-koden spärrades efter misslyckade försök: någon kan ha försökt knäcka den."</string>
+    <string name="na_serial">"serienummer %1$s"</string>
+    <string name="na_leak_title">"Enhetsuppgifter sänds ut"</string>
+    <string name="na_leak_detail">"Via WPS kan vem som helst i närheten läsa: %1$s. Det avslöjar vilken enhet och vilken firmware man kan angripa."</string>
+    <string name="na_cve_detail">"%1$s: NVD listar kända brister i den här modellens firmware. Versionen kan inte läsas utifrån, så de behöver kontrolleras."</string>
+    <string name="na_cve_fix">"Om den är din: uppdatera firmware i routerns inställningar eller på tillverkarens webbplats."</string>
+    <string name="na_iot_title">"Pryl i installationsläge"</string>
+    <string name="na_iot_open_detail">"”%1$s” ser ut som en uppkopplad pryl som väntar på installation, på ett öppet nät: vem som helst i närheten kan ansluta och ställa in den i ägarens ställe."</string>
+    <string name="na_iot_detail">"”%1$s” ser ut som en uppkopplad pryl som sänder ett eget nät för att ställas in."</string>
+    <string name="na_phone_title">"Mobilhotspot"</string>
+    <string name="na_phone_detail">"En telefon som delar sin anslutning: namnet kan avslöja ägaren, och den följer med hen."</string>
+    <string name="na_name_title">"Avslöjande namn"</string>
+    <string name="na_name_detail">"”%1$s” avslöjar ett förnamn, en familj eller en lägenhet: vem som helst i närheten kan läsa det och koppla nätet till en person."</string>
+    <string name="na_public_title">"Publikt wifi"</string>
+    <string name="na_public_detail">"En publik hotspot, oftast bakom en inloggningssida: alla delar samma nät. Använd VPN och bara HTTPS-sidor."</string>
+    <string name="na_note">"Passiv: granskningen läser bara vad varje åtkomstpunkt sänder till alla; inget skickas till näten och inget lösenord provas. Tillverkare, modeller och serienummer kommer från WPS; bara tillverkare och modell skickas till NVD. Nät som setts under sessionen ligger kvar i listan; uppdateringsknappen börjar om."</string>
+    <plurals name="p_na_networks">
+        <item quantity="one">"%1$d nät granskat"</item>
+        <item quantity="other">"%1$d nät granskade"</item>
+    </plurals>
+    <plurals name="p_na_at_risk">
+        <item quantity="one">"%1$d med risk"</item>
+        <item quantity="other">"%1$d med risk"</item>
+    </plurals>
+    <plurals name="p_na_aps">
+        <item quantity="one">"%1$d åtkomstpunkt"</item>
+        <item quantity="other">"%1$d åtkomstpunkter"</item>
+    </plurals>
+    <plurals name="p_na_cves">
+        <item quantity="one">"%1$d känd brist för modellen"</item>
+        <item quantity="other">"%1$d kända brister för modellen"</item>
+    </plurals>
+    <string name="na_wpa_mixed_title">"Gammal WPA accepteras fortfarande"</string>
+    <string name="na_wpa_mixed_detail">"Åtkomstpunkten accepterar första WPA bredvid WPA2: en enhet kan tvingas tillbaka till det, och dess TKIP-kryptering är knäckt."</string>
 </resources>

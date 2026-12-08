@@ -4547,4 +4547,75 @@
         <item quantity="one">"Üstünde %1$d ağ"</item>
         <item quantity="other">"Üstünde %1$d ağ"</item>
     </plurals>
+    <string name="na_title">"Bilinmeyen Wi-Fi ağları denetimi"</string>
+    <string name="na_entry">"Çevredeki tüm ağlar, bağlanmadan"</string>
+    <string name="na_scanning">"Çevredeki ağlar dinleniyor…"</string>
+    <string name="na_hero_sub">"Çevrenizde, hiçbirine bağlanmadan"</string>
+    <string name="na_cve_checking">"Bilinen açıklar aranıyor…"</string>
+    <string name="na_summary_title">"Çevre"</string>
+    <string name="na_sum_open">"açık"</string>
+    <string name="na_sum_weak">"WEP, WPA veya TKIP"</string>
+    <string name="na_sum_wps">"WPS açık"</string>
+    <string name="na_sum_nopmf">"PMF yok"</string>
+    <string name="na_sum_default">"fabrika adı"</string>
+    <string name="na_sum_flaws">"bilinen açıkları olan modem"</string>
+    <string name="na_sum_old">"eski donanım"</string>
+    <string name="na_sum_iot">"kurulum modundaki cihazlar"</string>
+    <string name="na_sum_phones">"telefon erişim noktaları"</string>
+    <string name="na_sum_personal">"bilgi veren adlar"</string>
+    <string name="na_sum_hidden">"gizli"</string>
+    <string name="na_sum_public">"halka açık Wi-Fi"</string>
+    <string name="na_f_all">"Tümü"</string>
+    <string name="na_f_risk">"Riskli"</string>
+    <string name="na_f_open">"Açık"</string>
+    <string name="na_f_wps">"WPS"</string>
+    <string name="na_f_iot">"Cihazlar"</string>
+    <string name="na_f_phone">"Gizlilik"</string>
+    <string name="na_f_public">"Halka açık"</string>
+    <string name="na_f_hidden">"Gizli"</string>
+    <string name="na_sort_score">"Puan"</string>
+    <string name="na_sort_signal">"Sinyal"</string>
+    <string name="na_sort_name">"Ad"</string>
+    <string name="na_open_fix">"VPN olmadan bunun üzerinden kişisel hiçbir şey göndermeyin."</string>
+    <string name="na_wps_unconf_title">"WPS yapılandırılmamış"</string>
+    <string name="na_wps_unconf_detail">"Erişim noktası hiç kurulmadığını söylüyor: menzildeki herkes WPS ile kontrolü ele alıp parolasını belirleyebilir."</string>
+    <string name="na_wps_v1_title">"PIN\'li WPS 1.0"</string>
+    <string name="na_wps_v1_detail">"Eski WPS, sürüm 2.0\'ın şart koştuğu başarısız denemeler sonrası kilit yok: 8 haneli PIN birkaç saatte bulunur, onunla da Wi-Fi parolası."</string>
+    <string name="na_wps_pbc_title">"Yalnızca düğmeli WPS"</string>
+    <string name="na_wps_pbc_detail">"PIN kapalı: WPS yalnızca modemin düğmesine basıldıktan sonraki birkaç dakika çalışır, bu çok daha az risklidir."</string>
+    <string name="na_wps_locked_title">"WPS kilitli"</string>
+    <string name="na_wps_locked_detail">"PIN başarısız denemelerden sonra kilitlendi: biri kırmaya çalışmış olabilir."</string>
+    <string name="na_serial">"seri numarası %1$s"</string>
+    <string name="na_leak_title">"Cihaz bilgileri yayınlanıyor"</string>
+    <string name="na_leak_detail">"WPS aracılığıyla yakındaki herkes okuyabilir: %1$s. Hangi cihaza ve hangi yazılıma saldırılacağını söyler."</string>
+    <string name="na_cve_detail">"%1$s: NVD bu modelin yazılımı için bilinen açıklar listeliyor. Sürümü dışarıdan okunamıyor, bu yüzden kontrol edilmeli."</string>
+    <string name="na_cve_fix">"Sizinse: yazılımı modem ayarlarından ya da üreticinin sitesinden güncelleyin."</string>
+    <string name="na_iot_title">"Kurulum modunda cihaz"</string>
+    <string name="na_iot_open_detail">"“%1$s” kurulmayı bekleyen akıllı bir cihaza benziyor ve ağı açık: yakındaki herkes bağlanıp cihazı sahibi yerine kurabilir."</string>
+    <string name="na_iot_detail">"“%1$s” kurulmak için kendi ağını yayınlayan akıllı bir cihaza benziyor."</string>
+    <string name="na_phone_title">"Telefon erişim noktası"</string>
+    <string name="na_phone_detail">"Bağlantısını paylaşan bir telefon: adı sahibini ele verebilir ve onunla birlikte hareket eder."</string>
+    <string name="na_name_title">"Bilgi veren ad"</string>
+    <string name="na_name_detail">"“%1$s” bir adı, aileyi ya da daireyi ele veriyor: çevredeki herkes okuyup ağı bir kişiye bağlayabilir."</string>
+    <string name="na_public_title">"Halka açık Wi-Fi"</string>
+    <string name="na_public_detail">"Genellikle bir giriş sayfasının arkasında halka açık bir erişim noktası: herkes aynı ağı paylaşır. VPN ve yalnızca HTTPS siteleri kullanın."</string>
+    <string name="na_note">"Pasif: denetim yalnızca her erişim noktasının herkese yayınladığını okur; ağlara hiçbir şey gönderilmez ve parola denenmez. Üretici, model ve seri numaraları WPS\'ten gelir; NVD\'ye yalnızca üretici ve model gönderilir. Oturum boyunca görülen ağlar listede kalır; yenile düğmesi baştan başlar."</string>
+    <plurals name="p_na_networks">
+        <item quantity="one">"%1$d ağ denetlendi"</item>
+        <item quantity="other">"%1$d ağ denetlendi"</item>
+    </plurals>
+    <plurals name="p_na_at_risk">
+        <item quantity="one">"%1$d riskli"</item>
+        <item quantity="other">"%1$d riskli"</item>
+    </plurals>
+    <plurals name="p_na_aps">
+        <item quantity="one">"%1$d erişim noktası"</item>
+        <item quantity="other">"%1$d erişim noktası"</item>
+    </plurals>
+    <plurals name="p_na_cves">
+        <item quantity="one">"Bu model için %1$d bilinen açık"</item>
+        <item quantity="other">"Bu model için %1$d bilinen açık"</item>
+    </plurals>
+    <string name="na_wpa_mixed_title">"Eski WPA hâlâ kabul ediliyor"</string>
+    <string name="na_wpa_mixed_detail">"Erişim noktası WPA2\'nin yanında ilk WPA\'yı da kabul ediyor: bir cihaz ona geri itilebilir ve TKIP şifrelemesi kırılmıştır."</string>
 </resources>

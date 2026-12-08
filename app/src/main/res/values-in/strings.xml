@@ -4351,4 +4351,71 @@
     <plurals name="p_wb_over">
         <item quantity="other">"%1$d jaringan di atasnya"</item>
     </plurals>
+    <string name="na_title">"Audit jaringan Wi-Fi tak dikenal"</string>
+    <string name="na_entry">"Semua jaringan di sekitar, tanpa tersambung"</string>
+    <string name="na_scanning">"Mendengarkan jaringan di sekitar…"</string>
+    <string name="na_hero_sub">"Di sekitar Anda, tanpa tersambung ke satu pun"</string>
+    <string name="na_cve_checking">"Mencari celah yang dikenal…"</string>
+    <string name="na_summary_title">"Lingkungan sekitar"</string>
+    <string name="na_sum_open">"terbuka"</string>
+    <string name="na_sum_weak">"WEP, WPA, atau TKIP"</string>
+    <string name="na_sum_wps">"WPS aktif"</string>
+    <string name="na_sum_nopmf">"tanpa PMF"</string>
+    <string name="na_sum_default">"nama pabrik"</string>
+    <string name="na_sum_flaws">"router dengan celah dikenal"</string>
+    <string name="na_sum_old">"perangkat lama"</string>
+    <string name="na_sum_iot">"perangkat dalam mode penyiapan"</string>
+    <string name="na_sum_phones">"hotspot ponsel"</string>
+    <string name="na_sum_personal">"nama yang membuka info"</string>
+    <string name="na_sum_hidden">"tersembunyi"</string>
+    <string name="na_sum_public">"Wi-Fi publik"</string>
+    <string name="na_f_all">"Semua"</string>
+    <string name="na_f_risk">"Berisiko"</string>
+    <string name="na_f_open">"Terbuka"</string>
+    <string name="na_f_wps">"WPS"</string>
+    <string name="na_f_iot">"Perangkat"</string>
+    <string name="na_f_phone">"Privasi"</string>
+    <string name="na_f_public">"Publik"</string>
+    <string name="na_f_hidden">"Tersembunyi"</string>
+    <string name="na_sort_score">"Skor"</string>
+    <string name="na_sort_signal">"Sinyal"</string>
+    <string name="na_sort_name">"Nama"</string>
+    <string name="na_open_fix">"Jangan kirim hal pribadi lewat jaringan ini tanpa VPN."</string>
+    <string name="na_wps_unconf_title">"WPS belum dikonfigurasi"</string>
+    <string name="na_wps_unconf_detail">"Titik akses menyatakan belum pernah disiapkan: siapa pun dalam jangkauan bisa mengambil alih lewat WPS dan menetapkan sandinya."</string>
+    <string name="na_wps_v1_title">"WPS 1.0 dengan PIN"</string>
+    <string name="na_wps_v1_detail">"WPS lama, tanpa kunci setelah percobaan gagal yang diwajibkan versi 2.0: PIN 8 digit bisa ditemukan dalam beberapa jam, dan bersamanya sandi Wi-Fi."</string>
+    <string name="na_wps_pbc_title">"WPS hanya lewat tombol"</string>
+    <string name="na_wps_pbc_detail">"PIN dimatikan: WPS hanya bekerja beberapa menit setelah tombol router ditekan, jauh lebih aman."</string>
+    <string name="na_wps_locked_title">"WPS terkunci"</string>
+    <string name="na_wps_locked_detail">"PIN terkunci setelah percobaan gagal: mungkin ada yang mencoba membobolnya."</string>
+    <string name="na_serial">"nomor seri %1$s"</string>
+    <string name="na_leak_title">"Detail perangkat disiarkan"</string>
+    <string name="na_leak_detail">"Melalui WPS, siapa pun di dekat Anda bisa membaca: %1$s. Ini menunjukkan perangkat dan firmware mana yang bisa diserang."</string>
+    <string name="na_cve_detail">"%1$s: NVD mencatat celah yang dikenal pada firmware model ini. Versinya tidak terbaca dari luar, jadi perlu diperiksa."</string>
+    <string name="na_cve_fix">"Jika milik Anda: perbarui firmware dari pengaturan router atau situs produsen."</string>
+    <string name="na_iot_title">"Perangkat dalam mode penyiapan"</string>
+    <string name="na_iot_open_detail">"“%1$s” tampak seperti perangkat pintar yang menunggu disiapkan, di jaringan terbuka: siapa pun di dekatnya bisa tersambung dan menyiapkannya menggantikan pemiliknya."</string>
+    <string name="na_iot_detail">"“%1$s” tampak seperti perangkat pintar yang menyiarkan jaringannya sendiri untuk disiapkan."</string>
+    <string name="na_phone_title">"Hotspot ponsel"</string>
+    <string name="na_phone_detail">"Ponsel yang berbagi koneksi: namanya bisa membuka identitas pemilik, dan ponsel itu berpindah bersamanya."</string>
+    <string name="na_name_title">"Nama membuka info"</string>
+    <string name="na_name_detail">"“%1$s” membuka nama, keluarga, atau apartemen: siapa pun di sekitar bisa membacanya dan mengaitkan jaringan dengan seseorang."</string>
+    <string name="na_public_title">"Wi-Fi publik"</string>
+    <string name="na_public_detail">"Hotspot publik, biasanya di balik halaman login: semua orang berbagi jaringan yang sama. Gunakan VPN dan hanya situs HTTPS."</string>
+    <string name="na_note">"Pasif: audit hanya membaca apa yang disiarkan tiap titik akses ke semua orang; tidak ada yang dikirim ke jaringan dan tidak ada sandi yang dicoba. Produsen, model, dan nomor seri berasal dari WPS; hanya produsen dan model yang dikirim ke NVD. Jaringan yang terlihat selama sesi tetap tercantum; tombol muat ulang memulai dari awal."</string>
+    <plurals name="p_na_networks">
+        <item quantity="other">"%1$d jaringan diaudit"</item>
+    </plurals>
+    <plurals name="p_na_at_risk">
+        <item quantity="other">"%1$d berisiko"</item>
+    </plurals>
+    <plurals name="p_na_aps">
+        <item quantity="other">"%1$d titik akses"</item>
+    </plurals>
+    <plurals name="p_na_cves">
+        <item quantity="other">"%1$d celah dikenal untuk model ini"</item>
+    </plurals>
+    <string name="na_wpa_mixed_title">"WPA lama masih diterima"</string>
+    <string name="na_wpa_mixed_detail">"Titik akses masih menerima WPA pertama di samping WPA2: perangkat bisa dipaksa kembali ke sana, dan enkripsi TKIP-nya sudah jebol."</string>
 </resources>

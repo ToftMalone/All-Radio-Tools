@@ -4351,4 +4351,71 @@
     <plurals name="p_wb_over">
         <item quantity="other">"ทับอยู่ %1$d เครือข่าย"</item>
     </plurals>
+    <string name="na_title">"ตรวจสอบเครือข่าย Wi-Fi ที่ไม่รู้จัก"</string>
+    <string name="na_entry">"ทุกเครือข่ายรอบตัว โดยไม่ต้องเชื่อมต่อ"</string>
+    <string name="na_scanning">"กำลังฟังเครือข่ายรอบตัว…"</string>
+    <string name="na_hero_sub">"รอบตัวคุณ โดยไม่เชื่อมต่อเครือข่ายใด"</string>
+    <string name="na_cve_checking">"กำลังค้นหาช่องโหว่ที่รู้จัก…"</string>
+    <string name="na_summary_title">"ละแวกนี้"</string>
+    <string name="na_sum_open">"เปิด"</string>
+    <string name="na_sum_weak">"WEP, WPA หรือ TKIP"</string>
+    <string name="na_sum_wps">"เปิด WPS"</string>
+    <string name="na_sum_nopmf">"ไม่มี PMF"</string>
+    <string name="na_sum_default">"ชื่อจากโรงงาน"</string>
+    <string name="na_sum_flaws">"เราเตอร์ที่มีช่องโหว่ที่รู้จัก"</string>
+    <string name="na_sum_old">"อุปกรณ์เก่า"</string>
+    <string name="na_sum_iot">"อุปกรณ์ในโหมดตั้งค่า"</string>
+    <string name="na_sum_phones">"ฮอตสปอตโทรศัพท์"</string>
+    <string name="na_sum_personal">"ชื่อที่เปิดเผยข้อมูล"</string>
+    <string name="na_sum_hidden">"ซ่อน"</string>
+    <string name="na_sum_public">"Wi-Fi สาธารณะ"</string>
+    <string name="na_f_all">"ทั้งหมด"</string>
+    <string name="na_f_risk">"เสี่ยง"</string>
+    <string name="na_f_open">"เปิด"</string>
+    <string name="na_f_wps">"WPS"</string>
+    <string name="na_f_iot">"อุปกรณ์"</string>
+    <string name="na_f_phone">"ความเป็นส่วนตัว"</string>
+    <string name="na_f_public">"สาธารณะ"</string>
+    <string name="na_f_hidden">"ซ่อน"</string>
+    <string name="na_sort_score">"คะแนน"</string>
+    <string name="na_sort_signal">"สัญญาณ"</string>
+    <string name="na_sort_name">"ชื่อ"</string>
+    <string name="na_open_fix">"อย่าส่งข้อมูลส่วนตัวผ่านเครือข่ายนี้หากไม่มี VPN"</string>
+    <string name="na_wps_unconf_title">"WPS ยังไม่ได้ตั้งค่า"</string>
+    <string name="na_wps_unconf_detail">"แอกเซสพอยต์แจ้งว่าไม่เคยถูกตั้งค่า: ใครก็ได้ในระยะสามารถยึดผ่าน WPS และตั้งรหัสผ่านได้"</string>
+    <string name="na_wps_v1_title">"WPS 1.0 แบบ PIN"</string>
+    <string name="na_wps_v1_detail">"WPS รุ่นเก่า ไม่มีการล็อกหลังพยายามผิดตามที่เวอร์ชัน 2.0 กำหนด: PIN 8 หลักหาได้ในไม่กี่ชั่วโมง พร้อมรหัสผ่าน Wi-Fi"</string>
+    <string name="na_wps_pbc_title">"WPS แบบปุ่มเท่านั้น"</string>
+    <string name="na_wps_pbc_detail">"ปิด PIN แล้ว: WPS ทำงานเพียงไม่กี่นาทีหลังกดปุ่มบนเราเตอร์ ซึ่งเสี่ยงน้อยกว่ามาก"</string>
+    <string name="na_wps_locked_title">"WPS ถูกล็อก"</string>
+    <string name="na_wps_locked_detail">"PIN ล็อกตัวเองหลังพยายามผิดหลายครั้ง: อาจมีคนพยายามเจาะ"</string>
+    <string name="na_serial">"หมายเลขซีเรียล %1$s"</string>
+    <string name="na_leak_title">"เผยแพร่ข้อมูลอุปกรณ์"</string>
+    <string name="na_leak_detail">"ผ่าน WPS ใครก็ได้ในบริเวณใกล้เคียงอ่านได้: %1$s ซึ่งบอกว่าควรโจมตีอุปกรณ์และเฟิร์มแวร์ใด"</string>
+    <string name="na_cve_detail">"%1$s: NVD มีรายการช่องโหว่ที่รู้จักของเฟิร์มแวร์รุ่นนี้ อ่านเวอร์ชันจากภายนอกไม่ได้ จึงต้องตรวจสอบ"</string>
+    <string name="na_cve_fix">"หากเป็นของคุณ: อัปเดตเฟิร์มแวร์จากการตั้งค่าเราเตอร์หรือเว็บไซต์ผู้ผลิต"</string>
+    <string name="na_iot_title">"อุปกรณ์ในโหมดตั้งค่า"</string>
+    <string name="na_iot_open_detail">"“%1$s” ดูเหมือนอุปกรณ์อัจฉริยะที่รอการตั้งค่าบนเครือข่ายเปิด: ใครก็ได้ในบริเวณใกล้เคียงเชื่อมต่อและตั้งค่าแทนเจ้าของได้"</string>
+    <string name="na_iot_detail">"“%1$s” ดูเหมือนอุปกรณ์อัจฉริยะที่กระจายเครือข่ายของตัวเองเพื่อรอตั้งค่า"</string>
+    <string name="na_phone_title">"ฮอตสปอตโทรศัพท์"</string>
+    <string name="na_phone_detail">"โทรศัพท์ที่แชร์การเชื่อมต่อ: ชื่ออาจเปิดเผยเจ้าของ และเคลื่อนที่ไปพร้อมเจ้าของ"</string>
+    <string name="na_name_title">"ชื่อเปิดเผยข้อมูล"</string>
+    <string name="na_name_detail">"“%1$s” เปิดเผยชื่อ ครอบครัว หรือห้องพัก: ใครก็ได้รอบ ๆ อ่านได้และเชื่อมโยงเครือข่ายกับบุคคล"</string>
+    <string name="na_public_title">"Wi-Fi สาธารณะ"</string>
+    <string name="na_public_detail">"ฮอตสปอตสาธารณะ มักอยู่หลังหน้าเข้าสู่ระบบ: ทุกคนใช้เครือข่ายเดียวกัน ใช้ VPN และเว็บไซต์ HTTPS เท่านั้น"</string>
+    <string name="na_note">"แบบพาสซีฟ: การตรวจสอบอ่านเฉพาะสิ่งที่แต่ละแอกเซสพอยต์กระจายให้ทุกคน ไม่ส่งสิ่งใดไปยังเครือข่ายและไม่ลองรหัสผ่านใด ผู้ผลิต รุ่น และหมายเลขซีเรียลมาจาก WPS และส่งเฉพาะผู้ผลิตกับรุ่นไปยัง NVD เครือข่ายที่เห็นระหว่างเซสชันยังคงอยู่ในรายการ ปุ่มรีเฟรชจะเริ่มใหม่"</string>
+    <plurals name="p_na_networks">
+        <item quantity="other">"ตรวจสอบแล้ว %1$d เครือข่าย"</item>
+    </plurals>
+    <plurals name="p_na_at_risk">
+        <item quantity="other">"เสี่ยง %1$d"</item>
+    </plurals>
+    <plurals name="p_na_aps">
+        <item quantity="other">"แอกเซสพอยต์ %1$d จุด"</item>
+    </plurals>
+    <plurals name="p_na_cves">
+        <item quantity="other">"ช่องโหว่ที่รู้จักของรุ่นนี้ %1$d รายการ"</item>
+    </plurals>
+    <string name="na_wpa_mixed_title">"ยังรับ WPA รุ่นเก่าอยู่"</string>
+    <string name="na_wpa_mixed_detail">"แอกเซสพอยต์ยังรับ WPA รุ่นแรกควบคู่กับ WPA2: อุปกรณ์อาจถูกบังคับให้ถอยไปใช้ และการเข้ารหัส TKIP ของมันถูกเจาะแล้ว"</string>
 </resources>

@@ -442,6 +442,34 @@ class ScreenshotTest {
     @Test fun sdrPowerAdvice() = withSdrAdvice(com.allnetworktools.data.sdr.SdrAdvice.UsbPower) {
         shot("H6d_power_advice", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Pocsag)))
     }
+    private fun nearbyDemo(vm: MainViewModel) {
+        fun ap(ssid: String, bssid: String, rssi: Int, caps: String, std: Int = 6, wps: com.allnetworktools.data.WpsInfo? = null, hidden: Boolean = false) =
+            com.allnetworktools.data.WifiAp(ssid, bssid, rssi, 2437, 20, "", std, 2437, caps, null, wps, hidden)
+        val wps = com.allnetworktools.data.WpsInfo(false, 2, false, "TP-Link", "TL-WR841N", "v14", "TL-WR841N", "2214A8C00412", 0x0088)
+        val aps = listOf(
+            ap("TP-Link_3A7F", "50:c7:bf:3a:7f:01", -58, "[WPA-PSK-TKIP+CCMP][WPA2-PSK-TKIP+CCMP][WPS][ESS]", 4, wps),
+            ap("Freebox-7A2C", "a4:3e:51:7c:2a:9e", -51, "[RSN-PSK+SAE-CCMP][MFPC][ESS]"),
+            ap("Livebox-91F0", "70:fc:8f:11:22:34", -63, "[RSN-PSK-CCMP][WPS][ESS]"),
+            ap("ESP_3A1B2C", "24:6f:28:3a:1b:2c", -70, "[ESS]", 4),
+            ap("iPhone de Léa", "6a:12:9c:44:01:aa", -66, "[RSN-PSK-CCMP][MFPC][ESS]"),
+            ap("FreeWifi_secure", "a4:3e:51:7c:2a:a0", -58, "[RSN-EAP/SHA1-CCMP][MFPC][ESS]"),
+            ap("FreeWifi", "a6:3e:51:7c:2a:a1", -59, "[ESS]"),
+            ap("Famille Martin", "00:1f:9f:44:55:67", -74, "[RSN-PSK-CCMP][ESS]"),
+            ap("", "e8:ad:a6:77:88:9a", -79, "[RSN-SAE-CCMP][MFPR][ESS]", hidden = true),
+            ap("Bbox-5G-4410", "e8:ad:a6:77:88:99", -80, "[RSN-SAE-CCMP][MFPR][ESS]"),
+        )
+        val p = com.allnetworktools.data.net.FirmwareCpe.from("TP-Link", "TL-WR841N")!!
+        val v = com.allnetworktools.data.net.ProductVulns(
+            p,
+            listOf(
+                com.allnetworktools.data.net.Cve("CVE-2023-33538", 8.8, com.allnetworktools.data.net.Severity.High, true, "Command injection in /userRpm/WlanNetworkRpm", null),
+                com.allnetworktools.data.net.Cve("CVE-2022-46912", 7.5, com.allnetworktools.data.net.Severity.High, false, "Buffer overflow", null),
+            ),
+        )
+        vm.tools.nearbyAudit.setForTest(aps, mapOf(p.key to v), listOf("ssid:TP-Link_3A7F"))
+    }
+    @Test fun nearbyAudit() = shot("16_nearby_audit", nav = NavState(Network.Wifi, Page.ToolPage(Tool.NearbyAudit))) { nearbyDemo(it) }
+    @Test fun nearbyAuditOpen() = shot("16b_nearby_audit_open", dark = true, nav = NavState(Network.Wifi, Page.ToolPage(Tool.NearbyAudit)), scrollTo = 1400) { nearbyDemo(it) }
     @Test fun portsIdle() = shot("68_ports_idle", nav = tool(Tool.Ports))
     @Test fun portsResults() = shot("69_ports_results", nav = tool(Tool.Ports)) { vm ->
         val c = vm.tools.ports

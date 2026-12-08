@@ -4351,4 +4351,71 @@
     <plurals name="p_wb_over">
         <item quantity="other">"上方有 %1$d 个网络"</item>
     </plurals>
+    <string name="na_title">"未知 Wi-Fi 网络审计"</string>
+    <string name="na_entry">"周围所有网络，无需连接"</string>
+    <string name="na_scanning">"正在监听周围的网络…"</string>
+    <string name="na_hero_sub">"你周围的网络，不连接任何一个"</string>
+    <string name="na_cve_checking">"正在查找已知漏洞…"</string>
+    <string name="na_summary_title">"周边概况"</string>
+    <string name="na_sum_open">"开放"</string>
+    <string name="na_sum_weak">"WEP、WPA 或 TKIP"</string>
+    <string name="na_sum_wps">"开启 WPS"</string>
+    <string name="na_sum_nopmf">"无 PMF"</string>
+    <string name="na_sum_default">"出厂名称"</string>
+    <string name="na_sum_flaws">"有已知漏洞的路由器"</string>
+    <string name="na_sum_old">"老旧硬件"</string>
+    <string name="na_sum_iot">"处于配置模式的设备"</string>
+    <string name="na_sum_phones">"手机热点"</string>
+    <string name="na_sum_personal">"泄露信息的名称"</string>
+    <string name="na_sum_hidden">"隐藏"</string>
+    <string name="na_sum_public">"公共 Wi-Fi"</string>
+    <string name="na_f_all">"全部"</string>
+    <string name="na_f_risk">"有风险"</string>
+    <string name="na_f_open">"开放"</string>
+    <string name="na_f_wps">"WPS"</string>
+    <string name="na_f_iot">"设备"</string>
+    <string name="na_f_phone">"隐私"</string>
+    <string name="na_f_public">"公共"</string>
+    <string name="na_f_hidden">"隐藏"</string>
+    <string name="na_sort_score">"评分"</string>
+    <string name="na_sort_signal">"信号"</string>
+    <string name="na_sort_name">"名称"</string>
+    <string name="na_open_fix">"没有 VPN 时不要通过它发送任何个人信息。"</string>
+    <string name="na_wps_unconf_title">"WPS 未配置"</string>
+    <string name="na_wps_unconf_detail">"接入点表示从未配置过：范围内任何人都能通过 WPS 接管它并设置密码。"</string>
+    <string name="na_wps_v1_title">"带 PIN 的 WPS 1.0"</string>
+    <string name="na_wps_v1_detail">"旧版 WPS，没有 2.0 版要求的失败后锁定：8 位 PIN 几小时就能找到，Wi-Fi 密码也随之泄露。"</string>
+    <string name="na_wps_pbc_title">"仅按钮式 WPS"</string>
+    <string name="na_wps_pbc_detail">"PIN 已关闭：WPS 只在按下路由器按钮后的几分钟内有效，风险小得多。"</string>
+    <string name="na_wps_locked_title">"WPS 已锁定"</string>
+    <string name="na_wps_locked_detail">"多次尝试失败后 PIN 已锁定：可能有人试图破解它。"</string>
+    <string name="na_serial">"序列号 %1$s"</string>
+    <string name="na_leak_title">"设备信息被广播"</string>
+    <string name="na_leak_detail">"通过 WPS，附近任何人都能读到：%1$s。这表明可以攻击哪台设备和哪个固件。"</string>
+    <string name="na_cve_detail">"%1$s：NVD 列出了该型号固件的已知漏洞。从外部无法读取其版本，因此需要核实。"</string>
+    <string name="na_cve_fix">"如果是你的：在路由器设置或厂商网站上更新固件。"</string>
+    <string name="na_iot_title">"处于配置模式的设备"</string>
+    <string name="na_iot_open_detail">"“%1$s”看起来是等待配置的智能设备，且网络开放：附近任何人都能连接并代替主人配置它。"</string>
+    <string name="na_iot_detail">"“%1$s”看起来是为配置而广播自身网络的智能设备。"</string>
+    <string name="na_phone_title">"手机热点"</string>
+    <string name="na_phone_detail">"正在共享网络的手机：名称可能暴露机主，而且会随机主移动。"</string>
+    <string name="na_name_title">"名称泄露信息"</string>
+    <string name="na_name_detail">"“%1$s”泄露了名字、家庭或门牌号：周围任何人都能读到并把网络与某人联系起来。"</string>
+    <string name="na_public_title">"公共 Wi-Fi"</string>
+    <string name="na_public_detail">"公共热点，通常在登录页面之后：所有人共用同一网络。请使用 VPN，并只访问 HTTPS 网站。"</string>
+    <string name="na_note">"被动方式：审计只读取每个接入点向所有人广播的内容；不会向网络发送任何内容，也不尝试任何密码。厂商、型号和序列号来自 WPS；只有厂商和型号会发送给 NVD。本次会话中见到的网络会保留在列表中；刷新按钮会重新开始。"</string>
+    <plurals name="p_na_networks">
+        <item quantity="other">"已审计 %1$d 个网络"</item>
+    </plurals>
+    <plurals name="p_na_at_risk">
+        <item quantity="other">"%1$d 个有风险"</item>
+    </plurals>
+    <plurals name="p_na_aps">
+        <item quantity="other">"%1$d 个接入点"</item>
+    </plurals>
+    <plurals name="p_na_cves">
+        <item quantity="other">"该型号有 %1$d 个已知漏洞"</item>
+    </plurals>
+    <string name="na_wpa_mixed_title">"仍接受旧版 WPA"</string>
+    <string name="na_wpa_mixed_detail">"接入点在 WPA2 之外仍接受第一代 WPA：设备可能被迫退回使用它，而其 TKIP 加密已被攻破。"</string>
 </resources>

@@ -4547,4 +4547,75 @@
         <item quantity="one">"%1$d netwerk erover"</item>
         <item quantity="other">"%1$d netwerken erover"</item>
     </plurals>
+    <string name="na_title">"Audit van onbekende wifinetwerken"</string>
+    <string name="na_entry">"Alle netwerken in de buurt, zonder verbinding"</string>
+    <string name="na_scanning">"Luisteren naar de netwerken in de buurt…"</string>
+    <string name="na_hero_sub">"Om je heen, zonder met een ervan te verbinden"</string>
+    <string name="na_cve_checking">"Bekende lekken opzoeken…"</string>
+    <string name="na_summary_title">"De buurt"</string>
+    <string name="na_sum_open">"open"</string>
+    <string name="na_sum_weak">"WEP, WPA of TKIP"</string>
+    <string name="na_sum_wps">"WPS aan"</string>
+    <string name="na_sum_nopmf">"geen PMF"</string>
+    <string name="na_sum_default">"fabrieksnaam"</string>
+    <string name="na_sum_flaws">"router met bekende lekken"</string>
+    <string name="na_sum_old">"oude hardware"</string>
+    <string name="na_sum_iot">"apparaten in installatiemodus"</string>
+    <string name="na_sum_phones">"telefoonhotspots"</string>
+    <string name="na_sum_personal">"verraderlijke namen"</string>
+    <string name="na_sum_hidden">"verborgen"</string>
+    <string name="na_sum_public">"openbare wifi"</string>
+    <string name="na_f_all">"Alle"</string>
+    <string name="na_f_risk">"Risico"</string>
+    <string name="na_f_open">"Open"</string>
+    <string name="na_f_wps">"WPS"</string>
+    <string name="na_f_iot">"Apparaten"</string>
+    <string name="na_f_phone">"Privacy"</string>
+    <string name="na_f_public">"Openbaar"</string>
+    <string name="na_f_hidden">"Verborgen"</string>
+    <string name="na_sort_score">"Score"</string>
+    <string name="na_sort_signal">"Signaal"</string>
+    <string name="na_sort_name">"Naam"</string>
+    <string name="na_open_fix">"Stuur er niets persoonlijks over zonder VPN."</string>
+    <string name="na_wps_unconf_title">"WPS niet ingesteld"</string>
+    <string name="na_wps_unconf_detail">"Het accesspoint zegt nooit ingesteld te zijn: iedereen binnen bereik kan het via WPS overnemen en het wachtwoord kiezen."</string>
+    <string name="na_wps_v1_title">"WPS 1.0 met pincode"</string>
+    <string name="na_wps_v1_detail">"Oude WPS, zonder de blokkering na mislukte pogingen die versie 2.0 eist: de 8-cijferige pincode is in enkele uren gevonden, en daarmee het wifiwachtwoord."</string>
+    <string name="na_wps_pbc_title">"WPS alleen via knop"</string>
+    <string name="na_wps_pbc_detail">"De pincode staat uit: WPS werkt alleen enkele minuten na een druk op de knop van de router, wat veel minder riskant is."</string>
+    <string name="na_wps_locked_title">"WPS geblokkeerd"</string>
+    <string name="na_wps_locked_detail">"De pincode heeft zich na mislukte pogingen geblokkeerd: misschien probeerde iemand hem te kraken."</string>
+    <string name="na_serial">"serienummer %1$s"</string>
+    <string name="na_leak_title">"Apparaatgegevens uitgezonden"</string>
+    <string name="na_leak_detail">"Via WPS kan iedereen in de buurt lezen: %1$s. Dat vertelt welk apparaat en welke firmware aan te vallen."</string>
+    <string name="na_cve_detail">"%1$s: de NVD vermeldt bekende lekken in de firmware van dit model. De versie is van buitenaf niet leesbaar, dus ze zijn te controleren."</string>
+    <string name="na_cve_fix">"Als hij van jou is: werk de firmware bij via de routerinstellingen of de site van de fabrikant."</string>
+    <string name="na_iot_title">"Apparaat in installatiemodus"</string>
+    <string name="na_iot_open_detail">"‘%1$s’ lijkt een slim apparaat dat op installatie wacht, op een open netwerk: iedereen in de buurt kan verbinden en het in plaats van de eigenaar instellen."</string>
+    <string name="na_iot_detail">"‘%1$s’ lijkt een slim apparaat dat een eigen netwerk uitzendt om ingesteld te worden."</string>
+    <string name="na_phone_title">"Telefoonhotspot"</string>
+    <string name="na_phone_detail">"Een telefoon die zijn verbinding deelt: de naam kan de eigenaar verraden, en hij beweegt met hem mee."</string>
+    <string name="na_name_title">"Verraderlijke naam"</string>
+    <string name="na_name_detail">"‘%1$s’ verraadt een voornaam, een familie of een appartement: iedereen in de buurt kan het lezen en het netwerk aan een persoon koppelen."</string>
+    <string name="na_public_title">"Openbare wifi"</string>
+    <string name="na_public_detail">"Een openbare hotspot, meestal achter een inlogpagina: iedereen deelt hetzelfde netwerk. Gebruik een VPN en alleen HTTPS-sites."</string>
+    <string name="na_note">"Passief: de audit leest alleen wat elk accesspoint aan iedereen uitzendt; er wordt niets naar de netwerken gestuurd en geen wachtwoord geprobeerd. Fabrikanten, modellen en serienummers komen uit WPS; alleen fabrikant en model gaan naar de NVD. Netwerken die deze sessie gezien zijn blijven in de lijst; de vernieuwknop begint opnieuw."</string>
+    <plurals name="p_na_networks">
+        <item quantity="one">"%1$d netwerk gecontroleerd"</item>
+        <item quantity="other">"%1$d netwerken gecontroleerd"</item>
+    </plurals>
+    <plurals name="p_na_at_risk">
+        <item quantity="one">"%1$d met risico"</item>
+        <item quantity="other">"%1$d met risico"</item>
+    </plurals>
+    <plurals name="p_na_aps">
+        <item quantity="one">"%1$d accesspoint"</item>
+        <item quantity="other">"%1$d accesspoints"</item>
+    </plurals>
+    <plurals name="p_na_cves">
+        <item quantity="one">"%1$d bekend lek voor dit model"</item>
+        <item quantity="other">"%1$d bekende lekken voor dit model"</item>
+    </plurals>
+    <string name="na_wpa_mixed_title">"Oud WPA nog geaccepteerd"</string>
+    <string name="na_wpa_mixed_detail">"Het accesspoint accepteert naast WPA2 nog het eerste WPA: een apparaat kan ernaar teruggedwongen worden, en de TKIP-versleuteling ervan is gekraakt."</string>
 </resources>

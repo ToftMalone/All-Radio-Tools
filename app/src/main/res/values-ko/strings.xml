@@ -4351,4 +4351,71 @@
     <plurals name="p_wb_over">
         <item quantity="other">"위에 네트워크 %1$d개"</item>
     </plurals>
+    <string name="na_title">"알 수 없는 Wi-Fi 네트워크 점검"</string>
+    <string name="na_entry">"연결하지 않고 주변 모든 네트워크를"</string>
+    <string name="na_scanning">"주변 네트워크 수신 중…"</string>
+    <string name="na_hero_sub">"주변 네트워크, 어디에도 연결하지 않고"</string>
+    <string name="na_cve_checking">"알려진 취약점 검색 중…"</string>
+    <string name="na_summary_title">"주변 현황"</string>
+    <string name="na_sum_open">"개방"</string>
+    <string name="na_sum_weak">"WEP·WPA·TKIP"</string>
+    <string name="na_sum_wps">"WPS 켜짐"</string>
+    <string name="na_sum_nopmf">"PMF 없음"</string>
+    <string name="na_sum_default">"공장 출하 이름"</string>
+    <string name="na_sum_flaws">"알려진 취약점이 있는 공유기"</string>
+    <string name="na_sum_old">"오래된 장비"</string>
+    <string name="na_sum_iot">"설정 모드 기기"</string>
+    <string name="na_sum_phones">"휴대폰 핫스팟"</string>
+    <string name="na_sum_personal">"정보가 드러나는 이름"</string>
+    <string name="na_sum_hidden">"숨김"</string>
+    <string name="na_sum_public">"공용 Wi-Fi"</string>
+    <string name="na_f_all">"전체"</string>
+    <string name="na_f_risk">"위험"</string>
+    <string name="na_f_open">"개방"</string>
+    <string name="na_f_wps">"WPS"</string>
+    <string name="na_f_iot">"기기"</string>
+    <string name="na_f_phone">"개인정보"</string>
+    <string name="na_f_public">"공용"</string>
+    <string name="na_f_hidden">"숨김"</string>
+    <string name="na_sort_score">"점수"</string>
+    <string name="na_sort_signal">"신호"</string>
+    <string name="na_sort_name">"이름"</string>
+    <string name="na_open_fix">"VPN 없이 개인적인 것을 보내지 마세요."</string>
+    <string name="na_wps_unconf_title">"WPS 미설정"</string>
+    <string name="na_wps_unconf_detail">"액세스 포인트가 한 번도 설정되지 않았다고 알립니다. 범위 안의 누구나 WPS로 장악하고 비밀번호를 정할 수 있습니다."</string>
+    <string name="na_wps_v1_title">"PIN 방식 WPS 1.0"</string>
+    <string name="na_wps_v1_detail">"버전 2.0이 요구하는 실패 후 잠금이 없는 구형 WPS입니다. 8자리 PIN은 몇 시간이면 찾을 수 있고, 그와 함께 Wi-Fi 비밀번호도 드러납니다."</string>
+    <string name="na_wps_pbc_title">"버튼 방식 WPS만"</string>
+    <string name="na_wps_pbc_detail">"PIN이 꺼져 있습니다. WPS는 공유기 버튼을 누른 뒤 몇 분만 작동하므로 훨씬 덜 위험합니다."</string>
+    <string name="na_wps_locked_title">"WPS 잠김"</string>
+    <string name="na_wps_locked_detail">"실패가 이어져 PIN이 잠겼습니다. 누군가 뚫으려 했을 수 있습니다."</string>
+    <string name="na_serial">"일련번호 %1$s"</string>
+    <string name="na_leak_title">"기기 정보 송출"</string>
+    <string name="na_leak_detail">"WPS를 통해 근처의 누구나 읽을 수 있습니다: %1$s. 어떤 기기와 펌웨어를 공격할지 알려 줍니다."</string>
+    <string name="na_cve_detail">"%1$s: NVD에 이 모델 펌웨어의 알려진 취약점이 있습니다. 외부에서 버전을 읽을 수 없으므로 확인이 필요합니다."</string>
+    <string name="na_cve_fix">"본인 것이라면: 공유기 설정이나 제조사 사이트에서 펌웨어를 업데이트하세요."</string>
+    <string name="na_iot_title">"설정 모드 기기"</string>
+    <string name="na_iot_open_detail">"“%1$s”는 설정을 기다리는 스마트 기기로 보이며 네트워크가 개방되어 있습니다. 근처의 누구나 연결해 주인 대신 설정할 수 있습니다."</string>
+    <string name="na_iot_detail">"“%1$s”는 설정을 위해 자체 네트워크를 송출하는 스마트 기기로 보입니다."</string>
+    <string name="na_phone_title">"휴대폰 핫스팟"</string>
+    <string name="na_phone_detail">"연결을 공유하는 휴대폰입니다. 이름으로 주인이 드러날 수 있고, 주인과 함께 이동합니다."</string>
+    <string name="na_name_title">"이름에 정보가 드러남"</string>
+    <string name="na_name_detail">"“%1$s”에서 이름, 가족, 호수가 드러납니다. 주변의 누구나 읽고 네트워크를 특정 인물과 연결할 수 있습니다."</string>
+    <string name="na_public_title">"공용 Wi-Fi"</string>
+    <string name="na_public_detail">"보통 로그인 페이지 뒤에 있는 공용 핫스팟입니다. 모두가 같은 네트워크를 공유합니다. VPN과 HTTPS 사이트만 사용하세요."</string>
+    <string name="na_note">"수동 방식: 점검은 각 액세스 포인트가 모두에게 송출하는 내용만 읽습니다. 네트워크에 아무것도 보내지 않고 비밀번호도 시도하지 않습니다. 제조사, 모델, 일련번호는 WPS에서 얻으며, NVD에는 제조사와 모델만 보냅니다. 세션 중 본 네트워크는 목록에 남고, 새로고침 버튼은 처음부터 다시 시작합니다."</string>
+    <plurals name="p_na_networks">
+        <item quantity="other">"네트워크 %1$d개 점검"</item>
+    </plurals>
+    <plurals name="p_na_at_risk">
+        <item quantity="other">"위험 %1$d개"</item>
+    </plurals>
+    <plurals name="p_na_aps">
+        <item quantity="other">"액세스 포인트 %1$d개"</item>
+    </plurals>
+    <plurals name="p_na_cves">
+        <item quantity="other">"이 모델의 알려진 취약점 %1$d개"</item>
+    </plurals>
+    <string name="na_wpa_mixed_title">"구형 WPA가 아직 허용됨"</string>
+    <string name="na_wpa_mixed_detail">"액세스 포인트가 WPA2와 함께 초기 WPA도 받아들입니다. 기기를 그쪽으로 되돌리게 만들 수 있고, 그 TKIP 암호화는 이미 뚫렸습니다."</string>
 </resources>

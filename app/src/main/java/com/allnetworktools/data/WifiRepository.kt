@@ -59,6 +59,12 @@ data class WifiAp(
     val centerFrequency: Int,
     /** Raw capability string of the scan result ("[RSN-PSK-CCMP][MFPC][WPS][ESS]"). */
     val caps: String = "",
+    /** The RSN element, when the scan carried it. */
+    val rsn: RsnInfo? = null,
+    /** The WPS element, when the access point sends one. */
+    val wps: WpsInfo? = null,
+    /** The access point does not broadcast its name ([ssid] then holds a placeholder). */
+    val hidden: Boolean = false,
 ) {
     val band: WifiBand get() = bandOf(frequency)
     val channel: Int get() = channelOf(frequency)
@@ -141,6 +147,11 @@ fun shortSecurity(full: String?): String = when {
 
 private fun cleanSsid(raw: String?): String? =
     raw?.removeSurrounding("\"")?.takeIf { it.isNotBlank() && it != WifiManager.UNKNOWN_SSID.removeSurrounding("\"") && it != "<unknown ssid>" }
+
+/** The bodies of the information elements with [id] that came with [r]. */
+private fun elements(r: ScanResult, id: Int): List<ByteArray> = runCatching {
+    r.informationElements.filter { it.id == id }.map { e -> val bb = e.bytes.duplicate(); ByteArray(bb.remaining()).also { bb.get(it) } }
+}.getOrDefault(emptyList())
 
 open class WifiRepository(context: Context) {
     private val wifi = context.getSystemService(WifiManager::class.java)
@@ -240,7 +251,7 @@ open class WifiRepository(context: Context) {
         fun read(): List<WifiAp> = runCatching { mgr.scanResults }.getOrDefault(emptyList()).map { r ->
             val ssid = if (Build.VERSION.SDK_INT >= 33) r.wifiSsid?.toString()?.removeSurrounding("\"") else @Suppress("DEPRECATION") r.SSID
             WifiAp(
-                ssid = ssid?.takeIf { it.isNotBlank() } ?: S(R.string.hidden_network),
+                ssid = ssid?.takeIf { s -> s.isNotBlank() && !s.all { it == '\u0000' } } ?: S(R.string.hidden_network),
                 bssid = r.BSSID ?: "",
                 rssi = r.level,
                 frequency = r.frequency,
@@ -249,6 +260,9 @@ open class WifiRepository(context: Context) {
                 standard = r.wifiStandard,
                 centerFrequency = r.centerFreq0.takeIf { it > 0 } ?: r.frequency,
                 caps = r.capabilities.orEmpty(),
+                rsn = elements(r, WifiIe.RSN).firstOrNull()?.let(WifiIe::rsn),
+                wps = WifiIe.wps(elements(r, WifiIe.VENDOR)),
+                hidden = ssid.isNullOrBlank() || ssid.all { it == '\u0000' },
             )
         }.sortedByDescending { it.rssi }
         val cb = object : WifiManager.ScanResultsCallback() {

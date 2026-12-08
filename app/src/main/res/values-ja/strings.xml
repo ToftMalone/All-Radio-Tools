@@ -4351,4 +4351,71 @@
     <plurals name="p_wb_over">
         <item quantity="other">"上に %1$d ネットワーク"</item>
     </plurals>
+    <string name="na_title">"不明な Wi-Fi ネットワークの監査"</string>
+    <string name="na_entry">"周囲のすべてのネットワークを接続せずに"</string>
+    <string name="na_scanning">"周囲のネットワークを受信中…"</string>
+    <string name="na_hero_sub">"周囲のネットワーク、どれにも接続せずに"</string>
+    <string name="na_cve_checking">"既知の脆弱性を検索中…"</string>
+    <string name="na_summary_title">"周辺の状況"</string>
+    <string name="na_sum_open">"オープン"</string>
+    <string name="na_sum_weak">"WEP・WPA・TKIP"</string>
+    <string name="na_sum_wps">"WPS オン"</string>
+    <string name="na_sum_nopmf">"PMF なし"</string>
+    <string name="na_sum_default">"工場出荷時の名前"</string>
+    <string name="na_sum_flaws">"既知の脆弱性があるルーター"</string>
+    <string name="na_sum_old">"古いハードウェア"</string>
+    <string name="na_sum_iot">"設定モードの機器"</string>
+    <string name="na_sum_phones">"スマホのテザリング"</string>
+    <string name="na_sum_personal">"個人情報が分かる名前"</string>
+    <string name="na_sum_hidden">"非公開"</string>
+    <string name="na_sum_public">"公衆 Wi-Fi"</string>
+    <string name="na_f_all">"すべて"</string>
+    <string name="na_f_risk">"危険"</string>
+    <string name="na_f_open">"オープン"</string>
+    <string name="na_f_wps">"WPS"</string>
+    <string name="na_f_iot">"機器"</string>
+    <string name="na_f_phone">"プライバシー"</string>
+    <string name="na_f_public">"公衆"</string>
+    <string name="na_f_hidden">"非公開"</string>
+    <string name="na_sort_score">"スコア"</string>
+    <string name="na_sort_signal">"信号"</string>
+    <string name="na_sort_name">"名前"</string>
+    <string name="na_open_fix">"VPN なしで個人的な情報を送らないでください。"</string>
+    <string name="na_wps_unconf_title">"WPS 未設定"</string>
+    <string name="na_wps_unconf_detail">"アクセスポイントが未設定と通知しています。範囲内の誰でも WPS で乗っ取り、パスワードを設定できます。"</string>
+    <string name="na_wps_v1_title">"PIN 付き WPS 1.0"</string>
+    <string name="na_wps_v1_detail">"古い WPS で、バージョン 2.0 が求める失敗後のロックがありません。8 桁の PIN は数時間で見つかり、Wi-Fi パスワードも分かります。"</string>
+    <string name="na_wps_pbc_title">"ボタン式の WPS のみ"</string>
+    <string name="na_wps_pbc_detail">"PIN は無効です。WPS はルーターのボタンを押してから数分しか動かず、危険はずっと小さくなります。"</string>
+    <string name="na_wps_locked_title">"WPS ロック中"</string>
+    <string name="na_wps_locked_detail">"失敗が続いたため PIN がロックされました。誰かが破ろうとした可能性があります。"</string>
+    <string name="na_serial">"シリアル番号 %1$s"</string>
+    <string name="na_leak_title">"機器の情報を発信"</string>
+    <string name="na_leak_detail">"WPS を通じて、近くの誰でも読めます：%1$s。どの機器とファームウェアを狙えばよいかが分かってしまいます。"</string>
+    <string name="na_cve_detail">"%1$s：NVD にはこの機種のファームウェアの既知の脆弱性があります。外部からバージョンは読めないため、確認が必要です。"</string>
+    <string name="na_cve_fix">"あなたのものなら：ルーターの設定かメーカーのサイトからファームウェアを更新してください。"</string>
+    <string name="na_iot_title">"設定モードの機器"</string>
+    <string name="na_iot_open_detail">"「%1$s」は設定待ちのスマート機器のようで、ネットワークがオープンです。近くの誰でも接続し、持ち主に代わって設定できます。"</string>
+    <string name="na_iot_detail">"「%1$s」は設定のために独自のネットワークを発信するスマート機器のようです。"</string>
+    <string name="na_phone_title">"スマホのテザリング"</string>
+    <string name="na_phone_detail">"接続を共有しているスマホです。名前から持ち主が分かることがあり、持ち主と一緒に移動します。"</string>
+    <string name="na_name_title">"名前から個人情報が分かる"</string>
+    <string name="na_name_detail">"「%1$s」から名前、家族、部屋番号が分かります。周囲の誰でも読んで、ネットワークを人物と結び付けられます。"</string>
+    <string name="na_public_title">"公衆 Wi-Fi"</string>
+    <string name="na_public_detail">"公衆ホットスポットで、通常はログインページの奥にあります。全員が同じネットワークを共有します。VPN と HTTPS のサイトだけを使ってください。"</string>
+    <string name="na_note">"受動的：監査は各アクセスポイントが全員に発信する情報だけを読みます。ネットワークには何も送らず、パスワードも試しません。メーカー、機種、シリアル番号は WPS から得ています。NVD に送るのはメーカーと機種だけです。セッション中に見たネットワークは一覧に残ります。更新ボタンで最初からやり直します。"</string>
+    <plurals name="p_na_networks">
+        <item quantity="other">"%1$d 件のネットワークを監査"</item>
+    </plurals>
+    <plurals name="p_na_at_risk">
+        <item quantity="other">"%1$d 件が危険"</item>
+    </plurals>
+    <plurals name="p_na_aps">
+        <item quantity="other">"アクセスポイント %1$d 台"</item>
+    </plurals>
+    <plurals name="p_na_cves">
+        <item quantity="other">"この機種の既知の脆弱性 %1$d 件"</item>
+    </plurals>
+    <string name="na_wpa_mixed_title">"古い WPA がまだ有効"</string>
+    <string name="na_wpa_mixed_detail">"アクセスポイントが WPA2 と並んで初代 WPA も受け付けています。機器をそちらに戻させることができ、その TKIP 暗号は破られています。"</string>
 </resources>

@@ -4547,4 +4547,75 @@
         <item quantity="one">"ऊपर %1$d नेटवर्क"</item>
         <item quantity="other">"ऊपर %1$d नेटवर्क"</item>
     </plurals>
+    <string name="na_title">"अनजान वाई-फ़ाई नेटवर्क ऑडिट"</string>
+    <string name="na_entry">"आसपास के सभी नेटवर्क, बिना जुड़े"</string>
+    <string name="na_scanning">"आसपास के नेटवर्क सुने जा रहे हैं…"</string>
+    <string name="na_hero_sub">"आपके आसपास, किसी से जुड़े बिना"</string>
+    <string name="na_cve_checking">"ज्ञात कमज़ोरियाँ खोजी जा रही हैं…"</string>
+    <string name="na_summary_title">"आसपास का इलाका"</string>
+    <string name="na_sum_open">"खुले"</string>
+    <string name="na_sum_weak">"WEP, WPA या TKIP"</string>
+    <string name="na_sum_wps">"WPS चालू"</string>
+    <string name="na_sum_nopmf">"PMF नहीं"</string>
+    <string name="na_sum_default">"फ़ैक्टरी नाम"</string>
+    <string name="na_sum_flaws">"ज्ञात कमज़ोरियों वाला राउटर"</string>
+    <string name="na_sum_old">"पुराना हार्डवेयर"</string>
+    <string name="na_sum_iot">"सेटअप मोड में डिवाइस"</string>
+    <string name="na_sum_phones">"फ़ोन हॉटस्पॉट"</string>
+    <string name="na_sum_personal">"जानकारी देने वाले नाम"</string>
+    <string name="na_sum_hidden">"छिपे"</string>
+    <string name="na_sum_public">"सार्वजनिक वाई-फ़ाई"</string>
+    <string name="na_f_all">"सभी"</string>
+    <string name="na_f_risk">"जोखिम"</string>
+    <string name="na_f_open">"खुले"</string>
+    <string name="na_f_wps">"WPS"</string>
+    <string name="na_f_iot">"डिवाइस"</string>
+    <string name="na_f_phone">"निजता"</string>
+    <string name="na_f_public">"सार्वजनिक"</string>
+    <string name="na_f_hidden">"छिपे"</string>
+    <string name="na_sort_score">"स्कोर"</string>
+    <string name="na_sort_signal">"सिग्नल"</string>
+    <string name="na_sort_name">"नाम"</string>
+    <string name="na_open_fix">"VPN के बिना इस पर कुछ भी निजी न भेजें।"</string>
+    <string name="na_wps_unconf_title">"WPS कॉन्फ़िगर नहीं"</string>
+    <string name="na_wps_unconf_detail">"एक्सेस पॉइंट कहता है कि उसे कभी सेट नहीं किया गया: रेंज में कोई भी WPS से उस पर कब्ज़ा कर उसका पासवर्ड चुन सकता है।"</string>
+    <string name="na_wps_v1_title">"PIN वाला WPS 1.0"</string>
+    <string name="na_wps_v1_detail">"पुराना WPS, जिसमें संस्करण 2.0 द्वारा ज़रूरी असफल प्रयासों के बाद लॉक नहीं है: 8 अंकों का PIN कुछ घंटों में मिल जाता है, और उसके साथ वाई-फ़ाई पासवर्ड भी।"</string>
+    <string name="na_wps_pbc_title">"केवल बटन से WPS"</string>
+    <string name="na_wps_pbc_detail">"PIN बंद है: WPS राउटर का बटन दबाने के बाद कुछ ही मिनट चलता है, जो बहुत कम जोखिम भरा है।"</string>
+    <string name="na_wps_locked_title">"WPS लॉक"</string>
+    <string name="na_wps_locked_detail">"असफल प्रयासों के बाद PIN लॉक हो गया: शायद किसी ने उसे तोड़ने की कोशिश की।"</string>
+    <string name="na_serial">"सीरियल नंबर %1$s"</string>
+    <string name="na_leak_title">"डिवाइस की जानकारी प्रसारित"</string>
+    <string name="na_leak_detail">"WPS से पास का कोई भी पढ़ सकता है: %1$s। इससे पता चलता है कि किस डिवाइस और फ़र्मवेयर पर हमला करें।"</string>
+    <string name="na_cve_detail">"%1$s: NVD इस मॉडल के फ़र्मवेयर की ज्ञात कमज़ोरियाँ बताता है। इसका संस्करण बाहर से नहीं पढ़ा जा सकता, इसलिए इन्हें जाँचना होगा।"</string>
+    <string name="na_cve_fix">"अगर यह आपका है: राउटर की सेटिंग या निर्माता की साइट से फ़र्मवेयर अपडेट करें।"</string>
+    <string name="na_iot_title">"सेटअप मोड में डिवाइस"</string>
+    <string name="na_iot_open_detail">"“%1$s” सेटअप का इंतज़ार कर रहे स्मार्ट डिवाइस जैसा लगता है, खुले नेटवर्क पर: पास का कोई भी जुड़कर मालिक की जगह उसे सेट कर सकता है।"</string>
+    <string name="na_iot_detail">"“%1$s” सेटअप के लिए अपना नेटवर्क प्रसारित करते स्मार्ट डिवाइस जैसा लगता है।"</string>
+    <string name="na_phone_title">"फ़ोन हॉटस्पॉट"</string>
+    <string name="na_phone_detail">"कनेक्शन साझा करता एक फ़ोन: उसका नाम मालिक को उजागर कर सकता है, और वह उसके साथ चलता है।"</string>
+    <string name="na_name_title">"नाम जानकारी देता है"</string>
+    <string name="na_name_detail">"“%1$s” किसी का नाम, परिवार या फ़्लैट बताता है: आसपास कोई भी इसे पढ़कर नेटवर्क को व्यक्ति से जोड़ सकता है।"</string>
+    <string name="na_public_title">"सार्वजनिक वाई-फ़ाई"</string>
+    <string name="na_public_detail">"सार्वजनिक हॉटस्पॉट, आमतौर पर लॉगिन पेज के पीछे: सब एक ही नेटवर्क साझा करते हैं। VPN और केवल HTTPS साइटें इस्तेमाल करें।"</string>
+    <string name="na_note">"निष्क्रिय: ऑडिट केवल वही पढ़ता है जो हर एक्सेस पॉइंट सबको प्रसारित करता है; नेटवर्क को कुछ नहीं भेजा जाता और कोई पासवर्ड नहीं आज़माया जाता। निर्माता, मॉडल और सीरियल नंबर WPS से आते हैं; NVD को केवल निर्माता और मॉडल भेजे जाते हैं। सत्र में दिखे नेटवर्क सूची में रहते हैं; रीफ़्रेश बटन फिर से शुरू करता है।"</string>
+    <plurals name="p_na_networks">
+        <item quantity="one">"%1$d नेटवर्क जाँचा गया"</item>
+        <item quantity="other">"%1$d नेटवर्क जाँचे गए"</item>
+    </plurals>
+    <plurals name="p_na_at_risk">
+        <item quantity="one">"%1$d जोखिम में"</item>
+        <item quantity="other">"%1$d जोखिम में"</item>
+    </plurals>
+    <plurals name="p_na_aps">
+        <item quantity="one">"%1$d एक्सेस पॉइंट"</item>
+        <item quantity="other">"%1$d एक्सेस पॉइंट"</item>
+    </plurals>
+    <plurals name="p_na_cves">
+        <item quantity="one">"इस मॉडल की %1$d ज्ञात कमज़ोरी"</item>
+        <item quantity="other">"इस मॉडल की %1$d ज्ञात कमज़ोरियाँ"</item>
+    </plurals>
+    <string name="na_wpa_mixed_title">"पुराना WPA अब भी स्वीकार"</string>
+    <string name="na_wpa_mixed_detail">"एक्सेस पॉइंट WPA2 के साथ पहला WPA भी स्वीकार करता है: किसी डिवाइस को उस पर लौटने को मजबूर किया जा सकता है, और उसका TKIP एन्क्रिप्शन टूट चुका है।"</string>
 </resources>

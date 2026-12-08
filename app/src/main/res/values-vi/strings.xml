@@ -4351,4 +4351,71 @@
     <plurals name="p_wb_over">
         <item quantity="other">"%1$d mạng chồng lên"</item>
     </plurals>
+    <string name="na_title">"Kiểm tra mạng Wi-Fi lạ"</string>
+    <string name="na_entry">"Mọi mạng xung quanh, không cần kết nối"</string>
+    <string name="na_scanning">"Đang nghe các mạng xung quanh…"</string>
+    <string name="na_hero_sub">"Quanh bạn, không kết nối mạng nào"</string>
+    <string name="na_cve_checking">"Đang tìm lỗ hổng đã biết…"</string>
+    <string name="na_summary_title">"Khu vực xung quanh"</string>
+    <string name="na_sum_open">"mở"</string>
+    <string name="na_sum_weak">"WEP, WPA hoặc TKIP"</string>
+    <string name="na_sum_wps">"bật WPS"</string>
+    <string name="na_sum_nopmf">"không PMF"</string>
+    <string name="na_sum_default">"tên mặc định"</string>
+    <string name="na_sum_flaws">"bộ định tuyến có lỗ hổng đã biết"</string>
+    <string name="na_sum_old">"thiết bị cũ"</string>
+    <string name="na_sum_iot">"thiết bị ở chế độ cài đặt"</string>
+    <string name="na_sum_phones">"điểm phát của điện thoại"</string>
+    <string name="na_sum_personal">"tên lộ thông tin"</string>
+    <string name="na_sum_hidden">"ẩn"</string>
+    <string name="na_sum_public">"Wi-Fi công cộng"</string>
+    <string name="na_f_all">"Tất cả"</string>
+    <string name="na_f_risk">"Rủi ro"</string>
+    <string name="na_f_open">"Mở"</string>
+    <string name="na_f_wps">"WPS"</string>
+    <string name="na_f_iot">"Thiết bị"</string>
+    <string name="na_f_phone">"Riêng tư"</string>
+    <string name="na_f_public">"Công cộng"</string>
+    <string name="na_f_hidden">"Ẩn"</string>
+    <string name="na_sort_score">"Điểm"</string>
+    <string name="na_sort_signal">"Tín hiệu"</string>
+    <string name="na_sort_name">"Tên"</string>
+    <string name="na_open_fix">"Đừng gửi gì riêng tư qua mạng này khi không có VPN."</string>
+    <string name="na_wps_unconf_title">"WPS chưa cấu hình"</string>
+    <string name="na_wps_unconf_detail">"Điểm truy cập cho biết chưa từng được cài đặt: bất kỳ ai trong tầm phủ sóng đều có thể chiếm quyền qua WPS và đặt mật khẩu."</string>
+    <string name="na_wps_v1_title">"WPS 1.0 dùng PIN"</string>
+    <string name="na_wps_v1_detail">"WPS cũ, không có khóa sau các lần thử sai như phiên bản 2.0 yêu cầu: mã PIN 8 chữ số có thể tìm ra trong vài giờ, kèm theo mật khẩu Wi-Fi."</string>
+    <string name="na_wps_pbc_title">"WPS chỉ bằng nút"</string>
+    <string name="na_wps_pbc_detail">"PIN đã tắt: WPS chỉ hoạt động vài phút sau khi nhấn nút trên bộ định tuyến, ít rủi ro hơn nhiều."</string>
+    <string name="na_wps_locked_title">"WPS bị khóa"</string>
+    <string name="na_wps_locked_detail">"PIN đã tự khóa sau các lần thử sai: có thể ai đó đã cố bẻ khóa."</string>
+    <string name="na_serial">"số sê-ri %1$s"</string>
+    <string name="na_leak_title">"Thông tin thiết bị bị phát ra"</string>
+    <string name="na_leak_detail">"Qua WPS, bất kỳ ai ở gần đều đọc được: %1$s. Điều đó cho biết nên tấn công thiết bị và firmware nào."</string>
+    <string name="na_cve_detail">"%1$s: NVD liệt kê các lỗ hổng đã biết của firmware mẫu này. Không đọc được phiên bản từ bên ngoài nên cần kiểm tra."</string>
+    <string name="na_cve_fix">"Nếu là của bạn: cập nhật firmware trong cài đặt bộ định tuyến hoặc trên trang của nhà sản xuất."</string>
+    <string name="na_iot_title">"Thiết bị ở chế độ cài đặt"</string>
+    <string name="na_iot_open_detail">"“%1$s” giống một thiết bị thông minh đang chờ cài đặt, trên mạng mở: bất kỳ ai ở gần đều có thể kết nối và cài đặt thay chủ."</string>
+    <string name="na_iot_detail">"“%1$s” giống một thiết bị thông minh đang phát mạng riêng để được cài đặt."</string>
+    <string name="na_phone_title">"Điểm phát của điện thoại"</string>
+    <string name="na_phone_detail">"Một điện thoại đang chia sẻ kết nối: tên có thể làm lộ chủ, và nó di chuyển cùng chủ."</string>
+    <string name="na_name_title">"Tên lộ thông tin"</string>
+    <string name="na_name_detail">"“%1$s” làm lộ tên, gia đình hoặc căn hộ: bất kỳ ai xung quanh đều đọc được và gắn mạng với một người."</string>
+    <string name="na_public_title">"Wi-Fi công cộng"</string>
+    <string name="na_public_detail">"Điểm phát công cộng, thường sau trang đăng nhập: mọi người dùng chung một mạng. Hãy dùng VPN và chỉ các trang HTTPS."</string>
+    <string name="na_note">"Thụ động: kiểm tra chỉ đọc những gì mỗi điểm truy cập phát cho mọi người; không gửi gì tới các mạng và không thử mật khẩu nào. Nhà sản xuất, mẫu và số sê-ri lấy từ WPS; chỉ nhà sản xuất và mẫu được gửi tới NVD. Các mạng thấy trong phiên vẫn ở trong danh sách; nút làm mới bắt đầu lại từ đầu."</string>
+    <plurals name="p_na_networks">
+        <item quantity="other">"Đã kiểm tra %1$d mạng"</item>
+    </plurals>
+    <plurals name="p_na_at_risk">
+        <item quantity="other">"%1$d có rủi ro"</item>
+    </plurals>
+    <plurals name="p_na_aps">
+        <item quantity="other">"%1$d điểm truy cập"</item>
+    </plurals>
+    <plurals name="p_na_cves">
+        <item quantity="other">"%1$d lỗ hổng đã biết của mẫu này"</item>
+    </plurals>
+    <string name="na_wpa_mixed_title">"Vẫn chấp nhận WPA cũ"</string>
+    <string name="na_wpa_mixed_detail">"Điểm truy cập vẫn chấp nhận WPA đời đầu bên cạnh WPA2: một thiết bị có thể bị ép quay lại dùng nó, và mã hóa TKIP của nó đã bị phá."</string>
 </resources>

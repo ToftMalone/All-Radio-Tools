@@ -4547,4 +4547,75 @@
         <item quantity="one">"%1$d Netz darüber"</item>
         <item quantity="other">"%1$d Netze darüber"</item>
     </plurals>
+    <string name="na_title">"Audit unbekannter WLANs"</string>
+    <string name="na_entry">"Alle Netze in der Nähe, ohne Verbindung"</string>
+    <string name="na_scanning">"Netze in der Nähe werden abgehört…"</string>
+    <string name="na_hero_sub">"Um Sie herum, ohne Verbindung zu einem davon"</string>
+    <string name="na_cve_checking">"Bekannte Schwachstellen werden gesucht…"</string>
+    <string name="na_summary_title">"Die Umgebung"</string>
+    <string name="na_sum_open">"offen"</string>
+    <string name="na_sum_weak">"WEP, WPA oder TKIP"</string>
+    <string name="na_sum_wps">"WPS an"</string>
+    <string name="na_sum_nopmf">"ohne PMF"</string>
+    <string name="na_sum_default">"Werksname"</string>
+    <string name="na_sum_flaws">"Router mit bekannten Lücken"</string>
+    <string name="na_sum_old">"alte Hardware"</string>
+    <string name="na_sum_iot">"Geräte im Einrichtungsmodus"</string>
+    <string name="na_sum_phones">"Telefon-Hotspots"</string>
+    <string name="na_sum_personal">"verräterische Namen"</string>
+    <string name="na_sum_hidden">"versteckt"</string>
+    <string name="na_sum_public">"öffentliches WLAN"</string>
+    <string name="na_f_all">"Alle"</string>
+    <string name="na_f_risk">"Riskant"</string>
+    <string name="na_f_open">"Offen"</string>
+    <string name="na_f_wps">"WPS"</string>
+    <string name="na_f_iot">"Geräte"</string>
+    <string name="na_f_phone">"Privatsphäre"</string>
+    <string name="na_f_public">"Öffentlich"</string>
+    <string name="na_f_hidden">"Versteckt"</string>
+    <string name="na_sort_score">"Note"</string>
+    <string name="na_sort_signal">"Signal"</string>
+    <string name="na_sort_name">"Name"</string>
+    <string name="na_open_fix">"Senden Sie darüber nichts Persönliches ohne VPN."</string>
+    <string name="na_wps_unconf_title">"WPS nicht eingerichtet"</string>
+    <string name="na_wps_unconf_detail">"Der Access Point gibt an, nie eingerichtet worden zu sein: Jeder in Reichweite kann ihn per WPS übernehmen und sein Passwort festlegen."</string>
+    <string name="na_wps_v1_title">"WPS 1.0 mit PIN"</string>
+    <string name="na_wps_v1_detail">"Altes WPS ohne die Sperre nach Fehlversuchen, die Version 2.0 vorschreibt: Die 8-stellige PIN ist in wenigen Stunden gefunden, und mit ihr das WLAN-Passwort."</string>
+    <string name="na_wps_pbc_title">"WPS nur per Taste"</string>
+    <string name="na_wps_pbc_detail">"Die PIN ist aus: WPS funktioniert nur wenige Minuten nach einem Druck auf die Taste des Routers, was viel weniger riskant ist."</string>
+    <string name="na_wps_locked_title">"WPS gesperrt"</string>
+    <string name="na_wps_locked_detail">"Die PIN hat sich nach Fehlversuchen gesperrt: Jemand hat vielleicht versucht, sie zu knacken."</string>
+    <string name="na_serial">"Seriennummer %1$s"</string>
+    <string name="na_leak_title">"Gerätedaten werden gesendet"</string>
+    <string name="na_leak_detail">"Über WPS kann jeder in der Nähe lesen: %1$s. Das verrät, welches Gerät und welche Firmware man angreifen kann."</string>
+    <string name="na_cve_detail">"%1$s: Die NVD führt bekannte Lücken für die Firmware dieses Modells. Ihre Version ist von außen nicht lesbar, daher zu prüfen."</string>
+    <string name="na_cve_fix">"Wenn es Ihrer ist: Aktualisieren Sie die Firmware in den Router-Einstellungen oder über die Herstellerseite."</string>
+    <string name="na_iot_title">"Gerät im Einrichtungsmodus"</string>
+    <string name="na_iot_open_detail">"„%1$s“ sieht aus wie ein vernetztes Gerät, das auf seine Einrichtung wartet, in einem offenen Netz: Jeder in der Nähe kann sich verbinden und es an Stelle des Besitzers einrichten."</string>
+    <string name="na_iot_detail">"„%1$s“ sieht aus wie ein vernetztes Gerät, das zur Einrichtung ein eigenes Netz sendet."</string>
+    <string name="na_phone_title">"Telefon-Hotspot"</string>
+    <string name="na_phone_detail">"Ein Telefon, das seine Verbindung teilt: Sein Name kann den Besitzer verraten, und es bewegt sich mit ihm."</string>
+    <string name="na_name_title">"Verräterischer Name"</string>
+    <string name="na_name_detail">"„%1$s“ verrät einen Vornamen, eine Familie oder eine Wohnung: Jeder in der Nähe kann es lesen und das Netz einer Person zuordnen."</string>
+    <string name="na_public_title">"Öffentliches WLAN"</string>
+    <string name="na_public_detail">"Ein öffentlicher Hotspot, meist hinter einer Anmeldeseite: Alle teilen dasselbe Netz. Nutzen Sie ein VPN und nur HTTPS-Seiten."</string>
+    <string name="na_note">"Passiv: Das Audit liest nur, was jeder Access Point an alle sendet; nichts wird an die Netze geschickt und kein Passwort ausprobiert. Hersteller, Modelle und Seriennummern stammen aus WPS; nur Hersteller und Modell gehen an die NVD. In dieser Sitzung gesehene Netze bleiben gelistet; die Aktualisieren-Taste beginnt von vorn."</string>
+    <plurals name="p_na_networks">
+        <item quantity="one">"%1$d Netz geprüft"</item>
+        <item quantity="other">"%1$d Netze geprüft"</item>
+    </plurals>
+    <plurals name="p_na_at_risk">
+        <item quantity="one">"%1$d riskant"</item>
+        <item quantity="other">"%1$d riskant"</item>
+    </plurals>
+    <plurals name="p_na_aps">
+        <item quantity="one">"%1$d Access Point"</item>
+        <item quantity="other">"%1$d Access Points"</item>
+    </plurals>
+    <plurals name="p_na_cves">
+        <item quantity="one">"%1$d bekannte Lücke für dieses Modell"</item>
+        <item quantity="other">"%1$d bekannte Lücken für dieses Modell"</item>
+    </plurals>
+    <string name="na_wpa_mixed_title">"Altes WPA noch akzeptiert"</string>
+    <string name="na_wpa_mixed_detail">"Der Access Point akzeptiert neben WPA2 noch das erste WPA: Ein Gerät kann dorthin zurückgedrängt werden, und dessen TKIP-Verschlüsselung ist gebrochen."</string>
 </resources>
