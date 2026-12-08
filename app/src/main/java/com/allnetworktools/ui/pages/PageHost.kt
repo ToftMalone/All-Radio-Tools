@@ -343,6 +343,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
             Tool.Dab -> com.allnetworktools.ui.pages.sdr.DabTool(vm)
             Tool.WifiAttack -> com.allnetworktools.ui.pages.sdr.WifiAttackTool(vm)
             Tool.BleSniff -> com.allnetworktools.ui.pages.sdr.BleSniffTool(vm)
+            Tool.WebConsole -> com.allnetworktools.ui.pages.sdr.WebConsoleTool(vm)
             Tool.Locate -> {
                 val perms by vm.permissions.collectAsStateWithLifecycle()
                 val actions = LocalActions.current

@@ -162,6 +162,7 @@ enum class Tool(
     Locate(Network.Sdr, { S(R.string.locate_title) }, Sym.LocationSearching),
     WifiAttack(Network.Sdr, { S(R.string.ws_title) }, Sym.WifiTetheringError),
     BleSniff(Network.Sdr, { S(R.string.bs_title) }, Sym.BluetoothSearching),
+    WebConsole(Network.Sdr, { S(R.string.wc_title) }, Sym.Laptop),
 
     Wardriving(Network.WifiBt, { "Wardriving" }, Sym.DirectionsCar, Sym.Settings, implemented = true),
     RemoteId(Network.WifiBt, { S(R.string.drone_detector) }, Sym.Drone),

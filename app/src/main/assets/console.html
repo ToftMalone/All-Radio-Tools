@@ -1,0 +1,198 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All Radio Tools</title>
+<style>
+  :root { --bg: #0e1116; --card: #171b22; --line: #2a303a; --text: #e6e9ef; --dim: #9aa3b2; --acc: #4fd1e8; --warn: #f2b84b; --bad: #ef6f6f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 16px; margin: 0 12px 0 0; font-weight: 600; }
+  .freq { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--acc); min-width: 11ch; }
+  .pill { padding: 3px 10px; border-radius: 99px; background: var(--card); color: var(--dim); }
+  .pill.on { color: #0e1116; background: var(--acc); }
+  .pill.bad { color: #0e1116; background: var(--bad); }
+  main { padding: 12px 16px; display: grid; gap: 12px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  button, select, input { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; font: inherit; }
+  button { cursor: pointer; }
+  button.primary { background: var(--acc); color: #0e1116; border-color: var(--acc); font-weight: 600; }
+  input[type=text] { width: 11ch; font-variant-numeric: tabular-nums; }
+  input[type=range] { padding: 0; width: 140px; accent-color: var(--acc); }
+  label { color: var(--dim); display: inline-flex; align-items: center; gap: 6px; }
+  .plot { position: relative; background: #080a0e; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  canvas { display: block; width: 100%; }
+  #spec { height: 260px; cursor: crosshair; }
+  #fall { height: 300px; cursor: crosshair; }
+  .info { color: var(--dim); font-variant-numeric: tabular-nums; }
+  .rds { color: var(--text); font-weight: 600; }
+  .hint { color: var(--dim); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>All Radio Tools</h1>
+  <span class="freq" id="freq">—</span>
+  <span class="pill" id="status">…</span>
+  <span class="info" id="level"></span>
+  <span class="rds" id="rds"></span>
+</header>
+<main>
+  <div class="row">
+    <button class="primary" id="run"></button>
+    <button id="down">◀</button>
+    <input type="text" id="mhz" inputmode="decimal">
+    <span class="info">MHz</span>
+    <button id="up">▶</button>
+    <select id="mode"></select>
+    <label><span id="lVol"></span> <input type="range" id="vol" min="0" max="1" step="0.01"></label>
+    <label><span id="lSq"></span> <input type="range" id="sq" min="-70" max="-5" step="1"></label>
+    <button id="sound"></button>
+  </div>
+  <div class="plot"><canvas id="spec"></canvas></div>
+  <div class="plot"><canvas id="fall"></canvas></div>
+  <div class="hint" id="hint"></div>
+</main>
+<script>
+"use strict";
+const fr = (navigator.language || "en").toLowerCase().startsWith("fr");
+const T = fr ? {
+  start: "Démarrer l'écoute", stop: "Arrêter", volume: "Volume", squelch: "Squelch", soundOn: "🔊 Son sur ce PC", soundOff: "🔇 Couper le son",
+  listening: "En écoute", starting: "Démarrage…", stopped: "Arrêtée", noRadio: "Aucune radio branchée", offline: "Déconnecté du téléphone",
+  hint: "Cliquez sur le spectre ou la cascade pour accorder, molette pour avancer d'un pas. Le téléphone garde la main : tout réglage fait ici s'y voit aussi."
+} : {
+  start: "Start listening", stop: "Stop", volume: "Volume", squelch: "Squelch", soundOn: "🔊 Sound on this computer", soundOff: "🔇 Mute",
+  listening: "Listening", starting: "Starting…", stopped: "Stopped", noRadio: "No radio plugged in", offline: "Disconnected from the phone",
+  hint: "Click the spectrum or the waterfall to tune, scroll to step. The phone stays in charge: what you set here shows there too."
+};
+const $ = id => document.getElementById(id);
+$("lVol").textContent = T.volume; $("lSq").textContent = T.squelch; $("hint").textContent = T.hint;
+const token = new URLSearchParams(location.search).get("t") || "";
+let ws = null, st = null, audioCtx = null, playAt = 0, soundOn = false;
+
+function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+function connect() {
+  ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws?t=" + encodeURIComponent(token));
+  ws.binaryType = "arraybuffer";
+  ws.onmessage = e => { if (typeof e.data === "string") state(JSON.parse(e.data)); else sound(e.data); };
+  ws.onclose = () => { $("status").textContent = T.offline; $("status").className = "pill bad"; setTimeout(connect, 2000); };
+}
+
+function state(s) {
+  if (s.t !== "state") return;
+  const first = !st; st = s;
+  $("freq").textContent = (s.hz / 1e6).toFixed(4) + " MHz";
+  if (document.activeElement !== $("mhz")) $("mhz").value = (s.hz / 1e6).toFixed(4);
+  const sel = $("mode");
+  if (sel.options.length !== s.modes.length) { sel.innerHTML = ""; s.modes.forEach(m => sel.add(new Option(m.label, m.id))); }
+  if (document.activeElement !== sel) sel.value = s.mode;
+  if (document.activeElement !== $("vol")) $("vol").value = s.vol;
+  if (document.activeElement !== $("sq")) { $("sq").min = s.sqMin; $("sq").value = s.sq; }
+  const status = $("status");
+  if (s.err) { status.textContent = s.err; status.className = "pill bad"; }
+  else if (s.run) { status.textContent = T.listening + (s.stereo ? (fr ? " · stéréo" : " · stereo") : ""); status.className = "pill on"; }
+  else if (s.starting) { status.textContent = T.starting; status.className = "pill"; }
+  else { status.textContent = s.device ? T.stopped + " · " + s.device : T.noRadio; status.className = "pill"; }
+  $("run").textContent = s.run || s.starting ? T.stop : T.start;
+  $("run").disabled = !s.run && !s.starting && !s.device;
+  $("level").textContent = s.run ? s.level.toFixed(0) + " dB" : "";
+  $("rds").textContent = [s.ps, s.rt, s.dv].filter(x => x).join(" · ");
+  if (s.db && s.run) draw(s.db);
+}
+
+// Colours of the waterfall, cold to hot, as in the app.
+const stops = [[0, [11, 16, 38]], [0.25, [30, 60, 170]], [0.5, [0, 190, 220]], [0.75, [250, 220, 40]], [1, [230, 40, 30]]];
+function heat(t) {
+  t = Math.max(0, Math.min(1, t));
+  let i = 0; while (i < stops.length - 2 && t > stops[i + 1][0]) i++;
+  const [a, ca] = stops[i], [b, cb] = stops[i + 1], u = (t - a) / (b - a);
+  return [0, 1, 2].map(k => Math.round(ca[k] + (cb[k] - ca[k]) * u));
+}
+function fit(c) {
+  const r = window.devicePixelRatio || 1, w = Math.round(c.clientWidth * r), h = Math.round(c.clientHeight * r);
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; return true; }
+  return false;
+}
+function draw(db) {
+  const spec = $("spec"), fall = $("fall");
+  fit(spec);
+  if (fit(fall)) fall.getContext("2d").fillRect(0, 0, fall.width, fall.height);
+  const sorted = Array.from(db).sort((a, b) => a - b), floor = sorted[Math.floor(sorted.length / 2)] - 6, top = floor + 60;
+  const g = spec.getContext("2d"), w = spec.width, h = spec.height, n = db.length;
+  g.fillStyle = "#080a0e"; g.fillRect(0, 0, w, h);
+  g.strokeStyle = "#1c222b"; g.lineWidth = 1;
+  for (let i = 1; i < 6; i++) { const y = Math.round(h * i / 6) + 0.5; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  g.fillStyle = "#9aa3b2"; g.font = (11 * (window.devicePixelRatio || 1)) + "px system-ui";
+  for (let i = 0; i <= 4; i++) {
+    const hz = st.center + (i / 4 - 0.5) * st.span, x = i * w / 4;
+    g.textAlign = i === 0 ? "left" : i === 4 ? "right" : "center";
+    g.fillText((hz / 1e6).toFixed(3), x, h - 6);
+  }
+  const yOf = v => h - (v - floor) / (top - floor) * h;
+  g.beginPath(); g.moveTo(0, h);
+  for (let i = 0; i < n; i++) g.lineTo(i * w / (n - 1), yOf(db[i]));
+  g.lineTo(w, h); g.closePath(); g.fillStyle = "rgba(79,209,232,0.18)"; g.fill();
+  g.beginPath();
+  for (let i = 0; i < n; i++) { const x = i * w / (n - 1), y = yOf(db[i]); i ? g.lineTo(x, y) : g.moveTo(x, y); }
+  g.strokeStyle = "#4fd1e8"; g.lineWidth = 1.5 * (window.devicePixelRatio || 1); g.stroke();
+  // The channel listened to.
+  const fx = (st.hz - st.center) / st.span + 0.5;
+  if (fx >= 0 && fx <= 1) { g.strokeStyle = "#f2b84b"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(fx * w, 0); g.lineTo(fx * w, h); g.stroke(); }
+  // One more line on top of the waterfall.
+  const f = fall.getContext("2d"), fw = fall.width;
+  f.drawImage(fall, 0, 0, fw, fall.height - 1, 0, 1, fw, fall.height - 1);
+  const row = f.createImageData(fw, 1);
+  for (let x = 0; x < fw; x++) {
+    const v = db[Math.min(n - 1, Math.floor(x * n / fw))], c = heat((v - floor) / (top - floor));
+    row.data.set([c[0], c[1], c[2], 255], x * 4);
+  }
+  f.putImageData(row, 0, 0);
+}
+
+function tuneAt(e) {
+  if (!st) return;
+  const r = e.target.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width;
+  send({ cmd: "tune", hz: Math.round(st.center + (fx - 0.5) * st.span) });
+}
+for (const id of ["spec", "fall"]) {
+  $(id).addEventListener("click", tuneAt);
+  $(id).addEventListener("wheel", e => { e.preventDefault(); send({ cmd: "step", dir: e.deltaY > 0 ? -1 : 1 }); }, { passive: false });
+}
+$("run").onclick = () => send({ cmd: st && (st.run || st.starting) ? "stop" : "start" });
+$("up").onclick = () => send({ cmd: "step", dir: 1 });
+$("down").onclick = () => send({ cmd: "step", dir: -1 });
+$("mhz").addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  const v = parseFloat($("mhz").value.replace(",", "."));
+  if (v > 0) send({ cmd: "tune", hz: Math.round(v * 1e6) });
+  $("mhz").blur();
+});
+$("mode").onchange = () => send({ cmd: "mode", mode: $("mode").value });
+$("vol").oninput = () => send({ cmd: "volume", v: parseFloat($("vol").value) });
+$("sq").oninput = () => send({ cmd: "squelch", v: parseFloat($("sq").value) });
+
+// Sound: 16-bit mono at 25 kHz, played a little behind so that the network's jitter does not break it up.
+const RATE = 25000;
+function sound(buf) {
+  if (!soundOn || !audioCtx) return;
+  const pcm = new Int16Array(buf), b = audioCtx.createBuffer(1, pcm.length, RATE), ch = b.getChannelData(0);
+  for (let i = 0; i < pcm.length; i++) ch[i] = pcm[i] / 32768;
+  const src = audioCtx.createBufferSource(); src.buffer = b; src.connect(audioCtx.destination);
+  const now = audioCtx.currentTime;
+  if (playAt < now + 0.05 || playAt > now + 1) playAt = now + 0.25;
+  src.start(playAt); playAt += b.duration;
+}
+function soundButton() { $("sound").textContent = soundOn ? T.soundOff : T.soundOn; }
+$("sound").onclick = () => {
+  soundOn = !soundOn;
+  if (soundOn && !audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx) soundOn ? audioCtx.resume() : audioCtx.suspend();
+  playAt = 0; soundButton();
+};
+soundButton();
+connect();
+</script>
+</body>
+</html>

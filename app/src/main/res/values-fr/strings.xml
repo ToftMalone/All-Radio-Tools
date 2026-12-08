@@ -4652,4 +4652,21 @@
         <item quantity="many">"%1$d nouvelles adresses en 10 s : quelque chose émet des annonces depuis des adresses sans cesse nouvelles."</item>
         <item quantity="other">"%1$d nouvelles adresses en 10 s : quelque chose émet des annonces depuis des adresses sans cesse nouvelles."</item>
     </plurals>
+    <string name="wc_title">"Console web"</string>
+    <string name="wc_subtitle">"Piloter la radio depuis un ordinateur du même réseau"</string>
+    <string name="wc_no_port">"Aucun port réseau libre sur le téléphone"</string>
+    <string name="wc_off">"Console arrêtée"</string>
+    <string name="wc_listen_off">"L\'écoute est arrêtée : lancez-la depuis l\'ordinateur ou ici"</string>
+    <string name="wc_serving">"En service sur le réseau local"</string>
+    <string name="wc_ready">"Prête"</string>
+    <string name="wc_start">"Ouvrir la console"</string>
+    <string name="wc_address">"Ouvrez cette adresse sur un ordinateur du même Wi-Fi"</string>
+    <string name="wc_copy">"Copier"</string>
+    <string name="wc_address_note">"Quiconque a cette adresse peut piloter la radio et l\'écouter : ne la donnez qu\'à vous-même, et arrêtez la console une fois fini. Une nouvelle adresse est créée à chaque fois."</string>
+    <string name="wc_how_it_works">"Le téléphone sert une page sur le réseau local (Wi-Fi ou son propre partage de connexion). Dans le navigateur d\'un ordinateur, elle affiche l\'outil Écoute : spectre et cascade, accord d\'un clic ou à la molette, mode, volume et squelch, RDS et voix numérique, et le son (25 kHz mono). Le téléphone garde la main et affiche la même chose. Gardez l\'app ouverte pendant l\'utilisation. Rien ne passe par Internet et rien n\'est conservé."</string>
+    <plurals name="p_wc_clients">
+        <item quantity="one">"%1$d navigateur connecté"</item>
+        <item quantity="many">"%1$d navigateurs connectés"</item>
+        <item quantity="other">"%1$d navigateurs connectés"</item>
+    </plurals>
 </resources>

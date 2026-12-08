@@ -4482,4 +4482,20 @@
         <item quantity="one">"%1$d new address within 10 s: something is sending adverts from ever new addresses."</item>
         <item quantity="other">"%1$d new addresses within 10 s: something is sending adverts from ever new addresses."</item>
     </plurals>
+    <string name="wc_title">"Web console"</string>
+    <string name="wc_subtitle">"Drive the radio from a computer on the same network"</string>
+    <string name="wc_no_port">"No free network port on the phone"</string>
+    <string name="wc_off">"Console off"</string>
+    <string name="wc_listen_off">"Listen is stopped: start it from the computer or here"</string>
+    <string name="wc_serving">"Serving on the local network"</string>
+    <string name="wc_ready">"Ready"</string>
+    <string name="wc_start">"Open the console"</string>
+    <string name="wc_address">"Open this address on a computer on the same Wi-Fi"</string>
+    <string name="wc_copy">"Copy"</string>
+    <string name="wc_address_note">"Anyone with this address can drive the radio and hear it: share it only with yourself, and stop the console when you are done. A new address is made each time."</string>
+    <string name="wc_how_it_works">"The phone serves a page on the local network (Wi-Fi or its own hotspot). In a computer\'s browser it shows the Listen tool: spectrum and waterfall, tuning by a click or the wheel, mode, volume and squelch, RDS and digital voice, and the sound (25 kHz mono). The phone stays in charge and shows the same thing. Keep the app open while the console is in use. Nothing goes through the Internet, and nothing is kept."</string>
+    <plurals name="p_wc_clients">
+        <item quantity="one">"%1$d browser connected"</item>
+        <item quantity="other">"%1$d browsers connected"</item>
+    </plurals>
 </resources>

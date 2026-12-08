@@ -4269,4 +4269,19 @@
     <plurals name="p_bs_flood_body">
         <item quantity="other">"10 秒内出现 %1$d 个新地址：有东西在不断用新地址发送广播。"</item>
     </plurals>
+    <string name="wc_title">"网页控制台"</string>
+    <string name="wc_subtitle">"从同一网络的电脑操作无线电"</string>
+    <string name="wc_no_port">"手机上没有空闲的网络端口"</string>
+    <string name="wc_off">"控制台已关闭"</string>
+    <string name="wc_listen_off">"收听已停止：可在电脑上或此处启动"</string>
+    <string name="wc_serving">"正在本地网络提供服务"</string>
+    <string name="wc_ready">"就绪"</string>
+    <string name="wc_start">"打开控制台"</string>
+    <string name="wc_address">"在同一 Wi-Fi 的电脑上打开此地址"</string>
+    <string name="wc_copy">"复制"</string>
+    <string name="wc_address_note">"任何拥有此地址的人都能操作无线电并收听：请只留给自己，用完后停止控制台。每次都会生成新地址。"</string>
+    <string name="wc_how_it_works">"手机在本地网络（Wi-Fi 或自身热点）上提供一个页面。在电脑浏览器中显示收听工具：频谱和瀑布图、点击或滚轮调谐、模式、音量和静噪、RDS 和数字语音，以及声音（25 kHz 单声道）。手机保持控制权并显示相同内容。使用期间请保持应用打开。不经过互联网，也不保存任何内容。"</string>
+    <plurals name="p_wc_clients">
+        <item quantity="other">"已连接 %1$d 个浏览器"</item>
+    </plurals>
 </resources>

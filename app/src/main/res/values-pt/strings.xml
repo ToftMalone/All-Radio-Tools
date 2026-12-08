@@ -4652,4 +4652,21 @@
         <item quantity="many">"%1$d endereços novos em 10 s: algo envia anúncios a partir de endereços sempre novos."</item>
         <item quantity="other">"%1$d endereços novos em 10 s: algo envia anúncios a partir de endereços sempre novos."</item>
     </plurals>
+    <string name="wc_title">"Consola web"</string>
+    <string name="wc_subtitle">"Comandar o rádio a partir de um computador da mesma rede"</string>
+    <string name="wc_no_port">"Nenhuma porta de rede livre no telemóvel"</string>
+    <string name="wc_off">"Consola desligada"</string>
+    <string name="wc_listen_off">"A escuta está parada: inicie-a no computador ou aqui"</string>
+    <string name="wc_serving">"Em serviço na rede local"</string>
+    <string name="wc_ready">"Pronta"</string>
+    <string name="wc_start">"Abrir a consola"</string>
+    <string name="wc_address">"Abra este endereço num computador da mesma Wi-Fi"</string>
+    <string name="wc_copy">"Copiar"</string>
+    <string name="wc_address_note">"Quem tiver este endereço pode comandar o rádio e ouvi-lo: guarde-o para si e pare a consola quando terminar. É criado um novo endereço de cada vez."</string>
+    <string name="wc_how_it_works">"O telemóvel serve uma página na rede local (Wi-Fi ou o seu próprio ponto de acesso). No navegador de um computador mostra a ferramenta Ouvir: espetro e cascata, sintonia com um clique ou a roda, modo, volume e squelch, RDS e voz digital, e o som (25 kHz mono). O telemóvel mantém o controlo e mostra o mesmo. Mantenha a app aberta durante a utilização. Nada passa pela Internet e nada é guardado."</string>
+    <plurals name="p_wc_clients">
+        <item quantity="one">"%1$d navegador ligado"</item>
+        <item quantity="many">"%1$d navegadores ligados"</item>
+        <item quantity="other">"%1$d navegadores ligados"</item>
+    </plurals>
 </resources>

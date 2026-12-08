@@ -4460,4 +4460,20 @@
         <item quantity="one">"%1$d ny adress inom 10 s: något sänder annonser från ständigt nya adresser."</item>
         <item quantity="other">"%1$d nya adresser inom 10 s: något sänder annonser från ständigt nya adresser."</item>
     </plurals>
+    <string name="wc_title">"Webbkonsol"</string>
+    <string name="wc_subtitle">"Styr radion från en dator i samma nätverk"</string>
+    <string name="wc_no_port">"Ingen ledig nätverksport på telefonen"</string>
+    <string name="wc_off">"Konsolen av"</string>
+    <string name="wc_listen_off">"Lyssningen är stoppad: starta den från datorn eller här"</string>
+    <string name="wc_serving">"I drift på det lokala nätverket"</string>
+    <string name="wc_ready">"Klar"</string>
+    <string name="wc_start">"Öppna konsolen"</string>
+    <string name="wc_address">"Öppna den här adressen på en dator i samma Wi-Fi"</string>
+    <string name="wc_copy">"Kopiera"</string>
+    <string name="wc_address_note">"Den som har adressen kan styra radion och lyssna: behåll den för dig själv och stoppa konsolen när du är klar. En ny adress skapas varje gång."</string>
+    <string name="wc_how_it_works">"Telefonen visar en sida på det lokala nätverket (Wi-Fi eller sin egen hotspot). I en dators webbläsare visar den lyssningsverktyget: spektrum och vattenfall, avstämning med ett klick eller skrollhjulet, läge, volym och squelch, RDS och digital röst samt ljudet (25 kHz mono). Telefonen behåller kontrollen och visar samma sak. Håll appen öppen under användningen. Inget går via internet och inget sparas."</string>
+    <plurals name="p_wc_clients">
+        <item quantity="one">"%1$d webbläsare ansluten"</item>
+        <item quantity="other">"%1$d webbläsare anslutna"</item>
+    </plurals>
 </resources>

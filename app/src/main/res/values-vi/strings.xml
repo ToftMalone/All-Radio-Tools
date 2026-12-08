@@ -4269,4 +4269,19 @@
     <plurals name="p_bs_flood_body">
         <item quantity="other">"%1$d địa chỉ mới trong 10 giây: có thứ gì đó gửi quảng bá từ các địa chỉ liên tục mới."</item>
     </plurals>
+    <string name="wc_title">"Bảng điều khiển web"</string>
+    <string name="wc_subtitle">"Điều khiển radio từ máy tính cùng mạng"</string>
+    <string name="wc_no_port">"Không còn cổng mạng trống trên điện thoại"</string>
+    <string name="wc_off">"Bảng điều khiển đang tắt"</string>
+    <string name="wc_listen_off">"Việc nghe đang dừng: hãy bật từ máy tính hoặc tại đây"</string>
+    <string name="wc_serving">"Đang phục vụ trên mạng cục bộ"</string>
+    <string name="wc_ready">"Sẵn sàng"</string>
+    <string name="wc_start">"Mở bảng điều khiển"</string>
+    <string name="wc_address">"Mở địa chỉ này trên máy tính dùng cùng Wi-Fi"</string>
+    <string name="wc_copy">"Sao chép"</string>
+    <string name="wc_address_note">"Bất kỳ ai có địa chỉ này đều có thể điều khiển radio và nghe: hãy giữ riêng cho bạn và dừng bảng điều khiển khi xong. Mỗi lần sẽ tạo một địa chỉ mới."</string>
+    <string name="wc_how_it_works">"Điện thoại phục vụ một trang trên mạng cục bộ (Wi-Fi hoặc điểm phát của chính nó). Trên trình duyệt máy tính, trang hiển thị công cụ Nghe: phổ và thác nước, dò kênh bằng cú nhấp hoặc con lăn, chế độ, âm lượng và squelch, RDS và giọng số, cùng âm thanh (25 kHz mono). Điện thoại vẫn nắm quyền điều khiển và hiển thị như vậy. Hãy để ứng dụng mở khi sử dụng. Không có gì đi qua Internet và không lưu gì."</string>
+    <plurals name="p_wc_clients">
+        <item quantity="other">"%1$d trình duyệt đã kết nối"</item>
+    </plurals>
 </resources>

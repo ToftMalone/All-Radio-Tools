@@ -4844,4 +4844,22 @@
         <item quantity="many">"%1$d nové adresy během 10 s: něco vysílá oznámení ze stále nových adres."</item>
         <item quantity="other">"%1$d nových adres během 10 s: něco vysílá oznámení ze stále nových adres."</item>
     </plurals>
+    <string name="wc_title">"Webová konzole"</string>
+    <string name="wc_subtitle">"Ovládejte rádio z počítače ve stejné síti"</string>
+    <string name="wc_no_port">"V telefonu není volný síťový port"</string>
+    <string name="wc_off">"Konzole vypnuta"</string>
+    <string name="wc_listen_off">"Poslech je zastaven: spusťte jej z počítače nebo zde"</string>
+    <string name="wc_serving">"Běží v místní síti"</string>
+    <string name="wc_ready">"Připraveno"</string>
+    <string name="wc_start">"Otevřít konzoli"</string>
+    <string name="wc_address">"Otevřete tuto adresu na počítači ve stejné Wi-Fi"</string>
+    <string name="wc_copy">"Kopírovat"</string>
+    <string name="wc_address_note">"Kdokoli s touto adresou může ovládat rádio a poslouchat: nechte si ji pro sebe a po skončení konzoli zastavte. Pokaždé se vytvoří nová adresa."</string>
+    <string name="wc_how_it_works">"Telefon poskytuje stránku v místní síti (Wi-Fi nebo vlastní hotspot). V prohlížeči počítače ukazuje nástroj Poslech: spektrum a vodopád, ladění kliknutím nebo kolečkem, režim, hlasitost a squelch, RDS a digitální hlas a zvuk (25 kHz mono). Telefon si ponechává řízení a ukazuje totéž. Během používání nechte aplikaci otevřenou. Nic nejde přes internet a nic se neukládá."</string>
+    <plurals name="p_wc_clients">
+        <item quantity="one">"%1$d připojený prohlížeč"</item>
+        <item quantity="few">"%1$d připojené prohlížeče"</item>
+        <item quantity="many">"%1$d připojeného prohlížeče"</item>
+        <item quantity="other">"%1$d připojených prohlížečů"</item>
+    </plurals>
 </resources>

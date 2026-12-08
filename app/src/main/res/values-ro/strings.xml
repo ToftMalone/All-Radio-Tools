@@ -4652,4 +4652,21 @@
         <item quantity="few">"%1$d adrese noi în 10 s: ceva emite anunțuri de la adrese mereu noi."</item>
         <item quantity="other">"%1$d de adrese noi în 10 s: ceva emite anunțuri de la adrese mereu noi."</item>
     </plurals>
+    <string name="wc_title">"Consolă web"</string>
+    <string name="wc_subtitle">"Controlați radioul de pe un computer din aceeași rețea"</string>
+    <string name="wc_no_port">"Niciun port de rețea liber pe telefon"</string>
+    <string name="wc_off">"Consolă oprită"</string>
+    <string name="wc_listen_off">"Ascultarea este oprită: porniți-o de pe computer sau de aici"</string>
+    <string name="wc_serving">"Activă în rețeaua locală"</string>
+    <string name="wc_ready">"Pregătită"</string>
+    <string name="wc_start">"Deschideți consola"</string>
+    <string name="wc_address">"Deschideți această adresă pe un computer din aceeași rețea Wi-Fi"</string>
+    <string name="wc_copy">"Copiați"</string>
+    <string name="wc_address_note">"Oricine are această adresă poate controla radioul și îl poate asculta: păstrați-o pentru dvs. și opriți consola când ați terminat. De fiecare dată se creează o adresă nouă."</string>
+    <string name="wc_how_it_works">"Telefonul servește o pagină în rețeaua locală (Wi-Fi sau propriul hotspot). În browserul unui computer, ea arată instrumentul Ascultare: spectru și cascadă, acord cu un clic sau cu rotița, mod, volum și squelch, RDS și voce digitală, precum și sunetul (25 kHz mono). Telefonul păstrează controlul și arată același lucru. Țineți aplicația deschisă în timpul folosirii. Nimic nu trece prin Internet și nimic nu se păstrează."</string>
+    <plurals name="p_wc_clients">
+        <item quantity="one">"%1$d browser conectat"</item>
+        <item quantity="few">"%1$d browsere conectate"</item>
+        <item quantity="other">"%1$d de browsere conectate"</item>
+    </plurals>
 </resources>
