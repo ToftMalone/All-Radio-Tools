@@ -4706,4 +4706,77 @@
         <item quantity="many">"прийнято: %1$d"</item>
         <item quantity="other">"прийнято: %1$d"</item>
     </plurals>
+    <string name="ws_title">"Атаки на Wi-Fi"</string>
+    <string name="ws_subtitle">"Деаутентифікація, злі двійники, Karma: те, чого не бачить телефон"</string>
+    <string name="sdr_cat_wifi_bt">"Wi-Fi і Bluetooth"</string>
+    <string name="ws_open">"Відкрита"</string>
+    <string name="ws_none">"Атак не виявлено"</string>
+    <string name="ws_under_attack">"Триває атака"</string>
+    <string name="ws_listening">"Прослуховування каналу %1$d"</string>
+    <string name="ws_alerts_tab">"Тривоги"</string>
+    <string name="ws_networks_tab">"Мережі"</string>
+    <string name="ws_none_body">"Залиште прийом увімкненим: радіо декодує службові кадри Wi-Fi на каналі (802.11b) і шукає в них атаки."</string>
+    <string name="ws_no_networks">"Ще не почуто жодної мережі"</string>
+    <string name="ws_hidden_net">"прихована"</string>
+    <string name="ws_no_pmf">"Без захищених службових кадрів: підроблені деаутентифікації можуть її відключити"</string>
+    <string name="ws_channels">"Канали"</string>
+    <string name="ws_auto">"Авто"</string>
+    <string name="ws_channel_note">"Авто: канал Wi-Fi телефона, якщо він підключений на 2,4 ГГц, інакше по черзі 1, 6 і 11. На одному каналі нічого не пропускається; під час перемикання кожен канал чутно лише частину часу."</string>
+    <string name="ws_how_it_works">"Радіо слухає один канал 2,4 ГГц за раз і декодує кадри, передані зі швидкістю 1 і 2 Мбіт/с (802.11b): так більшість точок доступу передає свої маяки, а інструменти атак — свої кадри. Android не дає застосункам ці службові кадри. Швидші кадри (OFDM, 802.11g/n/ax) не декодуються: точку доступу, що передає маяки лише на 6 Мбіт/с і вище, не чутно. Тривоги: серія деаутентифікацій або кілька надісланих усім (позначаються як підроблені, якщо їхня нумерація не йде за маяками точки доступу); та сама назва мережі з іншим захистом (злий двійник); одна адреса, що передає маяки з двома різними годинниками (клонована точка доступу); один пристрій, що відповідає за кілька назв мереж (Karma, Wi-Fi Pineapple); десятки нових мереж за секунди (флуд маяками); багато пристроїв, що автентифікуються одночасно. Мережі із захищеними службовими кадрами (PMF, обов\'язкові у WPA3) ігнорують підроблені деаутентифікації. Нічого не передається і нічого не зберігається."</string>
+    <string name="ws_deauth">"Атака деаутентифікації"</string>
+    <string name="ws_twin">"Злий двійник"</string>
+    <string name="ws_twin_body">"«%1$s» роздають %2$s і %3$s з різним захистом: одна з них може бути підробленою точкою доступу."</string>
+    <string name="ws_clone">"Клонована точка доступу"</string>
+    <string name="ws_clone_body">"%1$s («%2$s») передає маяки з двома різними годинниками: цю адресу використовують два пристрої."</string>
+    <string name="ws_karma">"Пастка Karma"</string>
+    <string name="ws_karma_body">"%1$s відповідає за кілька мереж: %2$s. Він видає себе за будь-яку мережу, яку шукають ваші пристрої (Wi-Fi Pineapple)."</string>
+    <string name="ws_flood">"Флуд маяками"</string>
+    <string name="ws_auth">"Флуд автентифікаціями"</string>
+    <string name="ws_hidden">"Приховану мережу розкрито"</string>
+    <string name="ws_hidden_body">"Прихована мережа %1$s видала свою назву: «%2$s»."</string>
+    <string name="ws_to_all">"Надіслані всім пристроям"</string>
+    <string name="ws_to_one">"Спрямовані на %1$s"</string>
+    <string name="ws_forged">"Підроблені: нумерація не йде за точкою доступу"</string>
+    <plurals name="p_ws_alerts">
+        <item quantity="one">"атака"</item>
+        <item quantity="few">"атаки"</item>
+        <item quantity="many">"атак"</item>
+        <item quantity="other">"атаки"</item>
+    </plurals>
+    <plurals name="p_ws_frames">
+        <item quantity="one">"%1$d кадр"</item>
+        <item quantity="few">"%1$d кадри"</item>
+        <item quantity="many">"%1$d кадрів"</item>
+        <item quantity="other">"%1$d кадру"</item>
+    </plurals>
+    <plurals name="p_ws_networks">
+        <item quantity="one">"%1$d мережа"</item>
+        <item quantity="few">"%1$d мережі"</item>
+        <item quantity="many">"%1$d мереж"</item>
+        <item quantity="other">"%1$d мережі"</item>
+    </plurals>
+    <plurals name="p_ws_beacons">
+        <item quantity="one">"%1$d маяк"</item>
+        <item quantity="few">"%1$d маяки"</item>
+        <item quantity="many">"%1$d маяків"</item>
+        <item quantity="other">"%1$d маяка"</item>
+    </plurals>
+    <plurals name="p_ws_deauth_body">
+        <item quantity="one">"%2$d кадр відключення за 10 с для %1$s"</item>
+        <item quantity="few">"%2$d кадри відключення за 10 с для %1$s"</item>
+        <item quantity="many">"%2$d кадрів відключення за 10 с для %1$s"</item>
+        <item quantity="other">"%2$d кадру відключення за 10 с для %1$s"</item>
+    </plurals>
+    <plurals name="p_ws_flood_body">
+        <item quantity="one">"%1$d нова мережа за 10 с: хтось передає підроблені маяки"</item>
+        <item quantity="few">"%1$d нові мережі за 10 с: хтось передає підроблені маяки"</item>
+        <item quantity="many">"%1$d нових мереж за 10 с: хтось передає підроблені маяки"</item>
+        <item quantity="other">"%1$d нової мережі за 10 с: хтось передає підроблені маяки"</item>
+    </plurals>
+    <plurals name="p_ws_auth_body">
+        <item quantity="one">"%2$d пристрій автентифікується в %1$s за 10 с"</item>
+        <item quantity="few">"%2$d пристрої автентифікуються в %1$s за 10 с"</item>
+        <item quantity="many">"%2$d пристроїв автентифікуються в %1$s за 10 с"</item>
+        <item quantity="other">"%2$d пристрою автентифікується в %1$s за 10 с"</item>
+    </plurals>
 </resources>

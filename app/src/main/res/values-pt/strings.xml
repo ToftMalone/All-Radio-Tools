@@ -4528,4 +4528,70 @@
         <item quantity="many">"%1$d captadas"</item>
         <item quantity="other">"%1$d captadas"</item>
     </plurals>
+    <string name="ws_title">"Ataques Wi-Fi"</string>
+    <string name="ws_subtitle">"Desautenticação, gémeos maléficos, Karma: o que o telemóvel não vê"</string>
+    <string name="sdr_cat_wifi_bt">"Wi-Fi e Bluetooth"</string>
+    <string name="ws_open">"Aberta"</string>
+    <string name="ws_none">"Nenhum ataque detetado"</string>
+    <string name="ws_under_attack">"Ataque em curso"</string>
+    <string name="ws_listening">"A ouvir o canal %1$d"</string>
+    <string name="ws_alerts_tab">"Alertas"</string>
+    <string name="ws_networks_tab">"Redes"</string>
+    <string name="ws_none_body">"Deixe a receção a correr: o rádio descodifica as tramas de gestão Wi-Fi do canal (802.11b) e procura nelas ataques."</string>
+    <string name="ws_no_networks">"Nenhuma rede ouvida ainda"</string>
+    <string name="ws_hidden_net">"oculta"</string>
+    <string name="ws_no_pmf">"Sem tramas de gestão protegidas: desautenticações forjadas podem desligá-la"</string>
+    <string name="ws_channels">"Canais"</string>
+    <string name="ws_auto">"Auto"</string>
+    <string name="ws_channel_note">"Auto: o canal do Wi-Fi do telemóvel quando está ligado a 2,4 GHz; caso contrário, 1, 6 e 11 à vez. Num só canal nada se perde; ao saltar, cada canal só é ouvido parte do tempo."</string>
+    <string name="ws_how_it_works">"O rádio ouve um canal de 2,4 GHz de cada vez e descodifica as tramas enviadas a 1 e 2 Mbit/s (802.11b): é assim que a maioria dos pontos de acesso envia os seus beacons e que as ferramentas de ataque enviam as suas tramas. O Android não dá estas tramas de gestão às aplicações. As tramas mais rápidas (OFDM, 802.11g/n/ax) não são descodificadas: um ponto de acesso que só envie os beacons a 6 Mbit/s ou mais não é ouvido. Alertas: uma rajada de desautenticações, ou várias enviadas a todos (marcadas como forjadas quando a numeração não segue a dos beacons do ponto de acesso); o mesmo nome de rede oferecido com outra segurança (gémeo maléfico); um endereço que envia beacons com dois relógios diferentes (ponto de acesso clonado); um aparelho que responde por vários nomes de rede (Karma, Wi-Fi Pineapple); dezenas de redes novas em segundos (inundação de beacons); muitos aparelhos a autenticar-se ao mesmo tempo. As redes com tramas de gestão protegidas (PMF, obrigatórias em WPA3) ignoram as desautenticações forjadas. Nada é emitido e nada é guardado."</string>
+    <string name="ws_deauth">"Ataque de desautenticação"</string>
+    <string name="ws_twin">"Gémeo maléfico"</string>
+    <string name="ws_twin_body">"«%1$s» é oferecida por %2$s e %3$s com segurança diferente: um deles pode ser um ponto de acesso falso."</string>
+    <string name="ws_clone">"Ponto de acesso clonado"</string>
+    <string name="ws_clone_body">"%1$s («%2$s») envia beacons com dois relógios diferentes: dois aparelhos usam este endereço."</string>
+    <string name="ws_karma">"Armadilha Karma"</string>
+    <string name="ws_karma_body">"%1$s responde por várias redes: %2$s. Faz-se passar por qualquer rede que os seus aparelhos procurem (Wi-Fi Pineapple)."</string>
+    <string name="ws_flood">"Inundação de beacons"</string>
+    <string name="ws_auth">"Inundação de autenticações"</string>
+    <string name="ws_hidden">"Rede oculta revelada"</string>
+    <string name="ws_hidden_body">"A rede oculta %1$s revelou o nome: «%2$s»."</string>
+    <string name="ws_to_all">"Enviadas a todos os aparelhos"</string>
+    <string name="ws_to_one">"Dirigidas a %1$s"</string>
+    <string name="ws_forged">"Forjadas: a numeração não segue a do ponto de acesso"</string>
+    <plurals name="p_ws_alerts">
+        <item quantity="one">"ataque"</item>
+        <item quantity="many">"ataques"</item>
+        <item quantity="other">"ataques"</item>
+    </plurals>
+    <plurals name="p_ws_frames">
+        <item quantity="one">"%1$d trama"</item>
+        <item quantity="many">"%1$d tramas"</item>
+        <item quantity="other">"%1$d tramas"</item>
+    </plurals>
+    <plurals name="p_ws_networks">
+        <item quantity="one">"%1$d rede"</item>
+        <item quantity="many">"%1$d redes"</item>
+        <item quantity="other">"%1$d redes"</item>
+    </plurals>
+    <plurals name="p_ws_beacons">
+        <item quantity="one">"%1$d beacon"</item>
+        <item quantity="many">"%1$d beacons"</item>
+        <item quantity="other">"%1$d beacons"</item>
+    </plurals>
+    <plurals name="p_ws_deauth_body">
+        <item quantity="one">"%2$d trama de desligação em 10 s para %1$s"</item>
+        <item quantity="many">"%2$d tramas de desligação em 10 s para %1$s"</item>
+        <item quantity="other">"%2$d tramas de desligação em 10 s para %1$s"</item>
+    </plurals>
+    <plurals name="p_ws_flood_body">
+        <item quantity="one">"%1$d rede nova em 10 s: alguém envia beacons falsos"</item>
+        <item quantity="many">"%1$d redes novas em 10 s: alguém envia beacons falsos"</item>
+        <item quantity="other">"%1$d redes novas em 10 s: alguém envia beacons falsos"</item>
+    </plurals>
+    <plurals name="p_ws_auth_body">
+        <item quantity="one">"%2$d aparelho a autenticar-se em %1$s em 10 s"</item>
+        <item quantity="many">"%2$d aparelhos a autenticar-se em %1$s em 10 s"</item>
+        <item quantity="other">"%2$d aparelhos a autenticar-se em %1$s em 10 s"</item>
+    </plurals>
 </resources>

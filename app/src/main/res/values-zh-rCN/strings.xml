@@ -4173,4 +4173,56 @@
     <plurals name="p_locate_heard">
         <item quantity="other">"收到 %1$d 次"</item>
     </plurals>
+    <string name="ws_title">"Wi-Fi 攻击"</string>
+    <string name="ws_subtitle">"解除认证、邪恶双胞胎、Karma：手机看不到的东西"</string>
+    <string name="sdr_cat_wifi_bt">"Wi-Fi 与蓝牙"</string>
+    <string name="ws_open">"开放"</string>
+    <string name="ws_none">"未发现攻击"</string>
+    <string name="ws_under_attack">"正在遭受攻击"</string>
+    <string name="ws_listening">"正在监听信道 %1$d"</string>
+    <string name="ws_alerts_tab">"警报"</string>
+    <string name="ws_networks_tab">"网络"</string>
+    <string name="ws_none_body">"保持接收运行：无线电解码该信道的 Wi-Fi 管理帧（802.11b）并从中查找攻击。"</string>
+    <string name="ws_no_networks">"尚未听到任何网络"</string>
+    <string name="ws_hidden_net">"隐藏"</string>
+    <string name="ws_no_pmf">"无受保护的管理帧：伪造的解除认证可使其断开"</string>
+    <string name="ws_channels">"信道"</string>
+    <string name="ws_auto">"自动"</string>
+    <string name="ws_channel_note">"自动：手机以 2.4 GHz 连接时使用其 Wi-Fi 信道，否则轮流使用 1、6、11。单一信道不会漏掉任何帧；切换时每个信道只有部分时间被监听。"</string>
+    <string name="ws_how_it_works">"无线电每次监听一个 2.4 GHz 信道，解码以 1 和 2 Mbit/s 发送的帧（802.11b）：大多数接入点以这种方式发送信标，攻击工具也以这种方式发送其帧。Android 不向应用提供这些管理帧。更快的帧（OFDM、802.11g/n/ax）不解码：只以 6 Mbit/s 或更高速率发送信标的接入点听不到。警报：一连串解除认证，或多个发给所有人的解除认证（若其序号与接入点信标不连续则标为伪造）；同一网络名称使用另一种安全方式（邪恶双胞胎）；一个地址以两个不同时钟发送信标（克隆接入点）；一台设备为多个网络名称应答（Karma、Wi-Fi Pineapple）；几秒内出现数十个新网络（信标洪泛）；大量设备同时认证。具有受保护管理帧（PMF，WPA3 必需）的网络会忽略伪造的解除认证。不发射任何信号，也不保存任何内容。"</string>
+    <string name="ws_deauth">"解除认证攻击"</string>
+    <string name="ws_twin">"邪恶双胞胎"</string>
+    <string name="ws_twin_body">"“%1$s”由 %2$s 和 %3$s 以不同的安全方式提供：其中一个可能是伪造的接入点。"</string>
+    <string name="ws_clone">"克隆接入点"</string>
+    <string name="ws_clone_body">"%1$s（“%2$s”）以两个不同的时钟发送信标：有两台设备在使用这个地址。"</string>
+    <string name="ws_karma">"Karma 陷阱"</string>
+    <string name="ws_karma_body">"%1$s 为多个网络应答：%2$s。它会冒充你的设备所寻找的任何网络（Wi-Fi Pineapple）。"</string>
+    <string name="ws_flood">"信标洪泛"</string>
+    <string name="ws_auth">"认证洪泛"</string>
+    <string name="ws_hidden">"隐藏网络已暴露"</string>
+    <string name="ws_hidden_body">"隐藏网络 %1$s 暴露了名称：“%2$s”。"</string>
+    <string name="ws_to_all">"发给所有设备"</string>
+    <string name="ws_to_one">"针对 %1$s"</string>
+    <string name="ws_forged">"伪造：序号与接入点不连续"</string>
+    <plurals name="p_ws_alerts">
+        <item quantity="other">"次攻击"</item>
+    </plurals>
+    <plurals name="p_ws_frames">
+        <item quantity="other">"%1$d 帧"</item>
+    </plurals>
+    <plurals name="p_ws_networks">
+        <item quantity="other">"%1$d 个网络"</item>
+    </plurals>
+    <plurals name="p_ws_beacons">
+        <item quantity="other">"%1$d 个信标"</item>
+    </plurals>
+    <plurals name="p_ws_deauth_body">
+        <item quantity="other">"10 秒内对 %1$s 发出 %2$d 个断开帧"</item>
+    </plurals>
+    <plurals name="p_ws_flood_body">
+        <item quantity="other">"10 秒内出现 %1$d 个新网络：有人在发送伪造信标"</item>
+    </plurals>
+    <plurals name="p_ws_auth_body">
+        <item quantity="other">"10 秒内有 %2$d 台设备向 %1$s 认证"</item>
+    </plurals>
 </resources>

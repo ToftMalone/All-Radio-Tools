@@ -4706,4 +4706,77 @@
         <item quantity="many">"zachyceno: %1$d"</item>
         <item quantity="other">"zachyceno: %1$d"</item>
     </plurals>
+    <string name="ws_title">"Útoky na Wi-Fi"</string>
+    <string name="ws_subtitle">"Deautentizace, zlá dvojčata, Karma: co telefon nevidí"</string>
+    <string name="sdr_cat_wifi_bt">"Wi-Fi a Bluetooth"</string>
+    <string name="ws_open">"Otevřená"</string>
+    <string name="ws_none">"Žádný útok nezjištěn"</string>
+    <string name="ws_under_attack">"Probíhá útok"</string>
+    <string name="ws_listening">"Poslech kanálu %1$d"</string>
+    <string name="ws_alerts_tab">"Výstrahy"</string>
+    <string name="ws_networks_tab">"Sítě"</string>
+    <string name="ws_none_body">"Nechte příjem běžet: rádio dekóduje řídicí rámce Wi-Fi na kanálu (802.11b) a hledá v nich útoky."</string>
+    <string name="ws_no_networks">"Zatím nebyla zachycena žádná síť"</string>
+    <string name="ws_hidden_net">"skrytá"</string>
+    <string name="ws_no_pmf">"Bez chráněných řídicích rámců: podvržené deautentizace ji mohou odpojit"</string>
+    <string name="ws_channels">"Kanály"</string>
+    <string name="ws_auto">"Auto"</string>
+    <string name="ws_channel_note">"Auto: kanál Wi-Fi telefonu, když je připojen v pásmu 2,4 GHz, jinak postupně 1, 6 a 11. Na jednom kanálu se nic nezmešká; při přepínání je každý kanál slyšet jen část času."</string>
+    <string name="ws_how_it_works">"Rádio poslouchá vždy jeden kanál 2,4 GHz a dekóduje rámce vysílané rychlostí 1 a 2 Mbit/s (802.11b): tak vysílá většina přístupových bodů své beacony a útočné nástroje své rámce. Android tyto řídicí rámce aplikacím nedává. Rychlejší rámce (OFDM, 802.11g/n/ax) se nedekódují: přístupový bod, který vysílá beacony jen rychlostí 6 Mbit/s a více, není slyšet. Výstrahy: dávka deautentizací nebo několik odeslaných všem (označené jako podvržené, když jejich číslování nenavazuje na beacony přístupového bodu); stejný název sítě s jiným zabezpečením (zlé dvojče); jedna adresa vysílající beacony se dvěma různými hodinami (klonovaný přístupový bod); jedno zařízení odpovídající za několik názvů sítí (Karma, Wi-Fi Pineapple); desítky nových sítí během sekund (záplava beaconů); mnoho zařízení ověřujících se najednou. Sítě s chráněnými řídicími rámci (PMF, povinné u WPA3) podvržené deautentizace ignorují. Nic se nevysílá a nic se neukládá."</string>
+    <string name="ws_deauth">"Deautentizační útok"</string>
+    <string name="ws_twin">"Zlé dvojče"</string>
+    <string name="ws_twin_body">"„%1$s“ nabízí %2$s a %3$s s různým zabezpečením: jeden z nich může být falešný přístupový bod."</string>
+    <string name="ws_clone">"Klonovaný přístupový bod"</string>
+    <string name="ws_clone_body">"%1$s („%2$s“) vysílá beacony se dvěma různými hodinami: tuto adresu používají dvě zařízení."</string>
+    <string name="ws_karma">"Past Karma"</string>
+    <string name="ws_karma_body">"%1$s odpovídá za několik sítí: %2$s. Vydává se za jakoukoli síť, kterou vaše zařízení hledají (Wi-Fi Pineapple)."</string>
+    <string name="ws_flood">"Záplava beaconů"</string>
+    <string name="ws_auth">"Záplava ověření"</string>
+    <string name="ws_hidden">"Skrytá síť odhalena"</string>
+    <string name="ws_hidden_body">"Skrytá síť %1$s prozradila svůj název: „%2$s“."</string>
+    <string name="ws_to_all">"Odeslané všem zařízením"</string>
+    <string name="ws_to_one">"Mířené na %1$s"</string>
+    <string name="ws_forged">"Podvržené: číslování nenavazuje na přístupový bod"</string>
+    <plurals name="p_ws_alerts">
+        <item quantity="one">"útok"</item>
+        <item quantity="few">"útoky"</item>
+        <item quantity="many">"útoku"</item>
+        <item quantity="other">"útoků"</item>
+    </plurals>
+    <plurals name="p_ws_frames">
+        <item quantity="one">"%1$d rámec"</item>
+        <item quantity="few">"%1$d rámce"</item>
+        <item quantity="many">"%1$d rámce"</item>
+        <item quantity="other">"%1$d rámců"</item>
+    </plurals>
+    <plurals name="p_ws_networks">
+        <item quantity="one">"%1$d síť"</item>
+        <item quantity="few">"%1$d sítě"</item>
+        <item quantity="many">"%1$d sítě"</item>
+        <item quantity="other">"%1$d sítí"</item>
+    </plurals>
+    <plurals name="p_ws_beacons">
+        <item quantity="one">"%1$d beacon"</item>
+        <item quantity="few">"%1$d beacony"</item>
+        <item quantity="many">"%1$d beaconu"</item>
+        <item quantity="other">"%1$d beaconů"</item>
+    </plurals>
+    <plurals name="p_ws_deauth_body">
+        <item quantity="one">"%2$d odpojovací rámec za 10 s pro %1$s"</item>
+        <item quantity="few">"%2$d odpojovací rámce za 10 s pro %1$s"</item>
+        <item quantity="many">"%2$d odpojovacího rámce za 10 s pro %1$s"</item>
+        <item quantity="other">"%2$d odpojovacích rámců za 10 s pro %1$s"</item>
+    </plurals>
+    <plurals name="p_ws_flood_body">
+        <item quantity="one">"%1$d nová síť za 10 s: někdo vysílá falešné beacony"</item>
+        <item quantity="few">"%1$d nové sítě za 10 s: někdo vysílá falešné beacony"</item>
+        <item quantity="many">"%1$d nové sítě za 10 s: někdo vysílá falešné beacony"</item>
+        <item quantity="other">"%1$d nových sítí za 10 s: někdo vysílá falešné beacony"</item>
+    </plurals>
+    <plurals name="p_ws_auth_body">
+        <item quantity="one">"%2$d zařízení se ověřuje u %1$s za 10 s"</item>
+        <item quantity="few">"%2$d zařízení se ověřují u %1$s za 10 s"</item>
+        <item quantity="many">"%2$d zařízení se ověřuje u %1$s za 10 s"</item>
+        <item quantity="other">"%2$d zařízení se ověřuje u %1$s za 10 s"</item>
+    </plurals>
 </resources>

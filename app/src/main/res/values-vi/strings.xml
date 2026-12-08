@@ -4173,4 +4173,56 @@
     <plurals name="p_locate_heard">
         <item quantity="other">"%1$d bắt được"</item>
     </plurals>
+    <string name="ws_title">"Tấn công Wi-Fi"</string>
+    <string name="ws_subtitle">"Hủy xác thực, song sinh độc ác, Karma: những gì điện thoại không thấy"</string>
+    <string name="sdr_cat_wifi_bt">"Wi-Fi &amp; Bluetooth"</string>
+    <string name="ws_open">"Mở"</string>
+    <string name="ws_none">"Không thấy cuộc tấn công nào"</string>
+    <string name="ws_under_attack">"Đang bị tấn công"</string>
+    <string name="ws_listening">"Đang nghe kênh %1$d"</string>
+    <string name="ws_alerts_tab">"Cảnh báo"</string>
+    <string name="ws_networks_tab">"Mạng"</string>
+    <string name="ws_none_body">"Hãy để việc thu tiếp tục: radio giải mã các khung quản lý Wi-Fi của kênh (802.11b) và tìm tấn công trong đó."</string>
+    <string name="ws_no_networks">"Chưa nghe thấy mạng nào"</string>
+    <string name="ws_hidden_net">"ẩn"</string>
+    <string name="ws_no_pmf">"Không có khung quản lý được bảo vệ: khung hủy xác thực giả có thể ngắt kết nối mạng"</string>
+    <string name="ws_channels">"Kênh"</string>
+    <string name="ws_auto">"Tự động"</string>
+    <string name="ws_channel_note">"Tự động: kênh Wi-Fi của điện thoại khi đang kết nối ở 2,4 GHz, nếu không thì lần lượt 1, 6 và 11. Trên một kênh không bỏ lỡ gì; khi chuyển kênh, mỗi kênh chỉ được nghe một phần thời gian."</string>
+    <string name="ws_how_it_works">"Radio nghe từng kênh 2,4 GHz một và giải mã các khung gửi ở 1 và 2 Mbit/s (802.11b): đó là cách hầu hết điểm truy cập gửi beacon và công cụ tấn công gửi khung của chúng. Android không cung cấp các khung quản lý này cho ứng dụng. Các khung nhanh hơn (OFDM, 802.11g/n/ax) không được giải mã: điểm truy cập chỉ gửi beacon ở 6 Mbit/s trở lên sẽ không được nghe. Cảnh báo: một loạt khung hủy xác thực, hoặc nhiều khung gửi cho tất cả (đánh dấu là giả khi số thứ tự không nối tiếp beacon của điểm truy cập); cùng tên mạng với bảo mật khác (song sinh độc ác); một địa chỉ gửi beacon với hai đồng hồ khác nhau (điểm truy cập bị sao chép); một thiết bị trả lời cho nhiều tên mạng (Karma, Wi-Fi Pineapple); hàng chục mạng mới trong vài giây (lũ beacon); nhiều thiết bị xác thực cùng lúc. Mạng có khung quản lý được bảo vệ (PMF, bắt buộc với WPA3) bỏ qua khung hủy xác thực giả. Không phát gì và không lưu gì."</string>
+    <string name="ws_deauth">"Tấn công hủy xác thực"</string>
+    <string name="ws_twin">"Song sinh độc ác"</string>
+    <string name="ws_twin_body">"“%1$s” được %2$s và %3$s cung cấp với bảo mật khác nhau: một trong hai có thể là điểm truy cập giả."</string>
+    <string name="ws_clone">"Điểm truy cập bị sao chép"</string>
+    <string name="ws_clone_body">"%1$s (“%2$s”) gửi beacon với hai đồng hồ khác nhau: hai thiết bị đang dùng địa chỉ này."</string>
+    <string name="ws_karma">"Bẫy Karma"</string>
+    <string name="ws_karma_body">"%1$s trả lời cho nhiều mạng: %2$s. Nó giả làm bất kỳ mạng nào thiết bị của bạn tìm kiếm (Wi-Fi Pineapple)."</string>
+    <string name="ws_flood">"Lũ beacon"</string>
+    <string name="ws_auth">"Lũ xác thực"</string>
+    <string name="ws_hidden">"Mạng ẩn bị lộ"</string>
+    <string name="ws_hidden_body">"Mạng ẩn %1$s đã để lộ tên: “%2$s”."</string>
+    <string name="ws_to_all">"Gửi cho mọi thiết bị"</string>
+    <string name="ws_to_one">"Nhắm vào %1$s"</string>
+    <string name="ws_forged">"Giả mạo: số thứ tự không nối tiếp điểm truy cập"</string>
+    <plurals name="p_ws_alerts">
+        <item quantity="other">"cuộc tấn công"</item>
+    </plurals>
+    <plurals name="p_ws_frames">
+        <item quantity="other">"%1$d khung"</item>
+    </plurals>
+    <plurals name="p_ws_networks">
+        <item quantity="other">"%1$d mạng"</item>
+    </plurals>
+    <plurals name="p_ws_beacons">
+        <item quantity="other">"%1$d beacon"</item>
+    </plurals>
+    <plurals name="p_ws_deauth_body">
+        <item quantity="other">"%2$d khung ngắt kết nối trong 10 giây cho %1$s"</item>
+    </plurals>
+    <plurals name="p_ws_flood_body">
+        <item quantity="other">"%1$d mạng mới trong 10 giây: ai đó đang gửi beacon giả"</item>
+    </plurals>
+    <plurals name="p_ws_auth_body">
+        <item quantity="other">"%2$d thiết bị xác thực với %1$s trong 10 giây"</item>
+    </plurals>
 </resources>

@@ -4173,4 +4173,56 @@
     <plurals name="p_locate_heard">
         <item quantity="other">"受信 %1$d 件"</item>
     </plurals>
+    <string name="ws_title">"Wi-Fi 攻撃"</string>
+    <string name="ws_subtitle">"認証解除、偽アクセスポイント、Karma：スマホには見えないもの"</string>
+    <string name="sdr_cat_wifi_bt">"Wi-Fi・Bluetooth"</string>
+    <string name="ws_open">"オープン"</string>
+    <string name="ws_none">"攻撃は見つかっていません"</string>
+    <string name="ws_under_attack">"攻撃を受けています"</string>
+    <string name="ws_listening">"チャンネル %1$d を受信中"</string>
+    <string name="ws_alerts_tab">"アラート"</string>
+    <string name="ws_networks_tab">"ネットワーク"</string>
+    <string name="ws_none_body">"受信を続けてください：無線機がチャンネルの Wi-Fi 管理フレーム（802.11b）を復号し、攻撃を探します。"</string>
+    <string name="ws_no_networks">"まだネットワークが受信されていません"</string>
+    <string name="ws_hidden_net">"非公開"</string>
+    <string name="ws_no_pmf">"管理フレーム保護なし：偽造された認証解除で切断される可能性があります"</string>
+    <string name="ws_channels">"チャンネル"</string>
+    <string name="ws_auto">"自動"</string>
+    <string name="ws_channel_note">"自動：スマホが 2.4 GHz で接続中ならその Wi-Fi のチャンネル、それ以外は 1・6・11 を順に。1 つのチャンネルなら何も逃しません。切り替え中は各チャンネルを一部の時間しか受信できません。"</string>
+    <string name="ws_how_it_works">"無線機は 2.4 GHz のチャンネルを 1 つずつ受信し、1 Mbps と 2 Mbps で送られるフレーム（802.11b）を復号します。ほとんどのアクセスポイントはこの方法でビーコンを送り、攻撃ツールもフレームを送ります。Android はこれらの管理フレームをアプリに渡しません。より高速なフレーム（OFDM、802.11g/n/ax）は復号しないため、ビーコンを 6 Mbps 以上でしか送らないアクセスポイントは受信できません。アラート：認証解除の連続、または全員宛ての複数の認証解除（番号がアクセスポイントのビーコンと続かない場合は偽造と表示）、同じネットワーク名で異なるセキュリティ（偽アクセスポイント）、2 つの異なるクロックでビーコンを送る 1 つのアドレス（クローンされたアクセスポイント）、複数のネットワーク名に応答する 1 台の機器（Karma、Wi-Fi Pineapple）、数秒で数十の新しいネットワーク（ビーコンフラッド）、同時に認証する多数の機器。管理フレーム保護（PMF、WPA3 では必須）のあるネットワークは偽造された認証解除を無視します。何も送信せず、何も保存しません。"</string>
+    <string name="ws_deauth">"認証解除攻撃"</string>
+    <string name="ws_twin">"偽アクセスポイント（イービルツイン）"</string>
+    <string name="ws_twin_body">"「%1$s」を %2$s と %3$s が異なるセキュリティで提供しています。どちらかが偽のアクセスポイントかもしれません。"</string>
+    <string name="ws_clone">"クローンされたアクセスポイント"</string>
+    <string name="ws_clone_body">"%1$s（「%2$s」）が 2 つの異なるクロックでビーコンを送っています。2 台の機器がこのアドレスを使っています。"</string>
+    <string name="ws_karma">"Karma トラップ"</string>
+    <string name="ws_karma_body">"%1$s が複数のネットワークに応答しています：%2$s。あなたの機器が探すどんなネットワークにもなりすまします（Wi-Fi Pineapple）。"</string>
+    <string name="ws_flood">"ビーコンフラッド"</string>
+    <string name="ws_auth">"認証フラッド"</string>
+    <string name="ws_hidden">"非公開ネットワークが判明"</string>
+    <string name="ws_hidden_body">"非公開ネットワーク %1$s が名前を明かしました：「%2$s」。"</string>
+    <string name="ws_to_all">"全機器宛て"</string>
+    <string name="ws_to_one">"%1$s 宛て"</string>
+    <string name="ws_forged">"偽造：番号がアクセスポイントと続いていません"</string>
+    <plurals name="p_ws_alerts">
+        <item quantity="other">"件の攻撃"</item>
+    </plurals>
+    <plurals name="p_ws_frames">
+        <item quantity="other">"%1$d フレーム"</item>
+    </plurals>
+    <plurals name="p_ws_networks">
+        <item quantity="other">"%1$d ネットワーク"</item>
+    </plurals>
+    <plurals name="p_ws_beacons">
+        <item quantity="other">"ビーコン %1$d 件"</item>
+    </plurals>
+    <plurals name="p_ws_deauth_body">
+        <item quantity="other">"%1$s に 10 秒間で切断フレーム %2$d 件"</item>
+    </plurals>
+    <plurals name="p_ws_flood_body">
+        <item quantity="other">"10 秒間で新しいネットワーク %1$d 件：誰かが偽のビーコンを送っています"</item>
+    </plurals>
+    <plurals name="p_ws_auth_body">
+        <item quantity="other">"10 秒間で %2$d 台の機器が %1$s に認証しています"</item>
+    </plurals>
 </resources>

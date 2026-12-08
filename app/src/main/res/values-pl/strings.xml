@@ -4706,4 +4706,77 @@
         <item quantity="many">"odebrane: %1$d"</item>
         <item quantity="other">"odebrane: %1$d"</item>
     </plurals>
+    <string name="ws_title">"Ataki na Wi-Fi"</string>
+    <string name="ws_subtitle">"Deautentykacja, złe bliźniaki, Karma: czego telefon nie widzi"</string>
+    <string name="sdr_cat_wifi_bt">"Wi-Fi i Bluetooth"</string>
+    <string name="ws_open">"Otwarta"</string>
+    <string name="ws_none">"Nie wykryto ataku"</string>
+    <string name="ws_under_attack">"Trwa atak"</string>
+    <string name="ws_listening">"Nasłuch kanału %1$d"</string>
+    <string name="ws_alerts_tab">"Alerty"</string>
+    <string name="ws_networks_tab">"Sieci"</string>
+    <string name="ws_none_body">"Pozostaw odbiór włączony: radio dekoduje ramki zarządzające Wi-Fi kanału (802.11b) i szuka w nich ataków."</string>
+    <string name="ws_no_networks">"Nie usłyszano jeszcze żadnej sieci"</string>
+    <string name="ws_hidden_net">"ukryta"</string>
+    <string name="ws_no_pmf">"Bez chronionych ramek zarządzających: sfałszowane deautentykacje mogą ją rozłączyć"</string>
+    <string name="ws_channels">"Kanały"</string>
+    <string name="ws_auto">"Auto"</string>
+    <string name="ws_channel_note">"Auto: kanał Wi-Fi telefonu, gdy jest połączony w paśmie 2,4 GHz, w przeciwnym razie po kolei 1, 6 i 11. Na jednym kanale nic nie umyka; przy przełączaniu każdy kanał jest słyszany tylko przez część czasu."</string>
+    <string name="ws_how_it_works">"Radio nasłuchuje jednego kanału 2,4 GHz naraz i dekoduje ramki wysyłane z szybkością 1 i 2 Mbit/s (802.11b): tak większość punktów dostępowych wysyła swoje beacony, a narzędzia do ataków swoje ramki. Android nie udostępnia tych ramek zarządzających aplikacjom. Szybsze ramki (OFDM, 802.11g/n/ax) nie są dekodowane: punkt dostępowy wysyłający beacony tylko z szybkością 6 Mbit/s lub wyższą nie jest słyszany. Alerty: seria deautentykacji lub kilka wysłanych do wszystkich (oznaczone jako sfałszowane, gdy ich numeracja nie zgadza się z beaconami punktu dostępowego); ta sama nazwa sieci z innym zabezpieczeniem (zły bliźniak); jeden adres wysyłający beacony z dwoma różnymi zegarami (sklonowany punkt dostępowy); jedno urządzenie odpowiadające na kilka nazw sieci (Karma, Wi-Fi Pineapple); dziesiątki nowych sieci w kilka sekund (zalew beaconów); wiele urządzeń uwierzytelniających się naraz. Sieci z chronionymi ramkami zarządzającymi (PMF, wymagane w WPA3) ignorują sfałszowane deautentykacje. Nic nie jest nadawane ani zapisywane."</string>
+    <string name="ws_deauth">"Atak deautentykacyjny"</string>
+    <string name="ws_twin">"Zły bliźniak"</string>
+    <string name="ws_twin_body">"„%1$s” oferują %2$s i %3$s z różnymi zabezpieczeniami: jeden z nich może być fałszywym punktem dostępowym."</string>
+    <string name="ws_clone">"Sklonowany punkt dostępowy"</string>
+    <string name="ws_clone_body">"%1$s („%2$s”) wysyła beacony z dwoma różnymi zegarami: tego adresu używają dwa urządzenia."</string>
+    <string name="ws_karma">"Pułapka Karma"</string>
+    <string name="ws_karma_body">"%1$s odpowiada za kilka sieci: %2$s. Podszywa się pod każdą sieć, której szukają twoje urządzenia (Wi-Fi Pineapple)."</string>
+    <string name="ws_flood">"Zalew beaconów"</string>
+    <string name="ws_auth">"Zalew uwierzytelnień"</string>
+    <string name="ws_hidden">"Ujawniono ukrytą sieć"</string>
+    <string name="ws_hidden_body">"Ukryta sieć %1$s podała swoją nazwę: „%2$s”."</string>
+    <string name="ws_to_all">"Wysłane do wszystkich urządzeń"</string>
+    <string name="ws_to_one">"Skierowane do %1$s"</string>
+    <string name="ws_forged">"Sfałszowane: numeracja nie zgadza się z punktem dostępowym"</string>
+    <plurals name="p_ws_alerts">
+        <item quantity="one">"atak"</item>
+        <item quantity="few">"ataki"</item>
+        <item quantity="many">"ataków"</item>
+        <item quantity="other">"ataku"</item>
+    </plurals>
+    <plurals name="p_ws_frames">
+        <item quantity="one">"%1$d ramka"</item>
+        <item quantity="few">"%1$d ramki"</item>
+        <item quantity="many">"%1$d ramek"</item>
+        <item quantity="other">"%1$d ramki"</item>
+    </plurals>
+    <plurals name="p_ws_networks">
+        <item quantity="one">"%1$d sieć"</item>
+        <item quantity="few">"%1$d sieci"</item>
+        <item quantity="many">"%1$d sieci"</item>
+        <item quantity="other">"%1$d sieci"</item>
+    </plurals>
+    <plurals name="p_ws_beacons">
+        <item quantity="one">"%1$d beacon"</item>
+        <item quantity="few">"%1$d beacony"</item>
+        <item quantity="many">"%1$d beaconów"</item>
+        <item quantity="other">"%1$d beaconu"</item>
+    </plurals>
+    <plurals name="p_ws_deauth_body">
+        <item quantity="one">"%2$d ramka rozłączenia w 10 s dla %1$s"</item>
+        <item quantity="few">"%2$d ramki rozłączenia w 10 s dla %1$s"</item>
+        <item quantity="many">"%2$d ramek rozłączenia w 10 s dla %1$s"</item>
+        <item quantity="other">"%2$d ramki rozłączenia w 10 s dla %1$s"</item>
+    </plurals>
+    <plurals name="p_ws_flood_body">
+        <item quantity="one">"%1$d nowa sieć w 10 s: ktoś wysyła fałszywe beacony"</item>
+        <item quantity="few">"%1$d nowe sieci w 10 s: ktoś wysyła fałszywe beacony"</item>
+        <item quantity="many">"%1$d nowych sieci w 10 s: ktoś wysyła fałszywe beacony"</item>
+        <item quantity="other">"%1$d nowej sieci w 10 s: ktoś wysyła fałszywe beacony"</item>
+    </plurals>
+    <plurals name="p_ws_auth_body">
+        <item quantity="one">"%2$d urządzenie uwierzytelnia się w %1$s w 10 s"</item>
+        <item quantity="few">"%2$d urządzenia uwierzytelniają się w %1$s w 10 s"</item>
+        <item quantity="many">"%2$d urządzeń uwierzytelnia się w %1$s w 10 s"</item>
+        <item quantity="other">"%2$d urządzenia uwierzytelnia się w %1$s w 10 s"</item>
+    </plurals>
 </resources>

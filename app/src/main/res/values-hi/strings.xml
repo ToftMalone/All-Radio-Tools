@@ -4350,4 +4350,63 @@
         <item quantity="one">"%1$d प्राप्त"</item>
         <item quantity="other">"%1$d प्राप्त"</item>
     </plurals>
+    <string name="ws_title">"Wi-Fi हमले"</string>
+    <string name="ws_subtitle">"डीऑथेंटिकेशन, ईविल ट्विन, Karma: जो आपका फ़ोन नहीं देख पाता"</string>
+    <string name="sdr_cat_wifi_bt">"Wi-Fi और ब्लूटूथ"</string>
+    <string name="ws_open">"खुला"</string>
+    <string name="ws_none">"कोई हमला नहीं दिखा"</string>
+    <string name="ws_under_attack">"हमला जारी है"</string>
+    <string name="ws_listening">"चैनल %1$d सुना जा रहा है"</string>
+    <string name="ws_alerts_tab">"अलर्ट"</string>
+    <string name="ws_networks_tab">"नेटवर्क"</string>
+    <string name="ws_none_body">"रिसेप्शन चालू रखें: रेडियो चैनल के Wi-Fi प्रबंधन फ़्रेम (802.11b) डिकोड करता है और उनमें हमले खोजता है।"</string>
+    <string name="ws_no_networks">"अभी तक कोई नेटवर्क नहीं सुना गया"</string>
+    <string name="ws_hidden_net">"छिपा"</string>
+    <string name="ws_no_pmf">"सुरक्षित प्रबंधन फ़्रेम के बिना: जाली डीऑथेंटिकेशन इसे डिस्कनेक्ट कर सकते हैं"</string>
+    <string name="ws_channels">"चैनल"</string>
+    <string name="ws_auto">"ऑटो"</string>
+    <string name="ws_channel_note">"ऑटो: जब फ़ोन 2.4 GHz पर जुड़ा हो तो उसके Wi-Fi का चैनल, वरना बारी-बारी से 1, 6 और 11। एक ही चैनल पर कुछ नहीं छूटता; चैनल बदलते समय हर चैनल समय के केवल एक हिस्से में सुना जाता है।"</string>
+    <string name="ws_how_it_works">"रेडियो एक बार में एक 2.4 GHz चैनल सुनता है और 1 और 2 Mbit/s पर भेजे गए फ़्रेम (802.11b) डिकोड करता है: अधिकांश एक्सेस पॉइंट अपने बीकन और हमले के टूल अपने फ़्रेम इसी तरह भेजते हैं। Android ये प्रबंधन फ़्रेम ऐप्स को नहीं देता। तेज़ फ़्रेम (OFDM, 802.11g/n/ax) डिकोड नहीं होते: जो एक्सेस पॉइंट अपने बीकन केवल 6 Mbit/s या अधिक पर भेजता है, वह सुनाई नहीं देता। अलर्ट: डीऑथेंटिकेशन की बौछार, या सभी को भेजे गए कई (जाली चिह्नित जब उनका क्रमांकन एक्सेस पॉइंट के बीकन से मेल नहीं खाता); वही नेटवर्क नाम दूसरी सुरक्षा के साथ (ईविल ट्विन); दो अलग घड़ियों के साथ बीकन भेजने वाला एक पता (क्लोन किया गया एक्सेस पॉइंट); कई नेटवर्क नामों के लिए जवाब देने वाला एक डिवाइस (Karma, Wi-Fi Pineapple); सेकंडों में दर्जनों नए नेटवर्क (बीकन बाढ़); एक साथ प्रमाणीकरण करने वाले कई डिवाइस। सुरक्षित प्रबंधन फ़्रेम (PMF, WPA3 में अनिवार्य) वाले नेटवर्क जाली डीऑथेंटिकेशन को अनदेखा करते हैं। कुछ भी प्रसारित नहीं होता और कुछ भी सहेजा नहीं जाता।"</string>
+    <string name="ws_deauth">"डीऑथेंटिकेशन हमला"</string>
+    <string name="ws_twin">"ईविल ट्विन"</string>
+    <string name="ws_twin_body">"“%1$s” को %2$s और %3$s अलग-अलग सुरक्षा के साथ पेश करते हैं: इनमें से एक नकली एक्सेस पॉइंट हो सकता है।"</string>
+    <string name="ws_clone">"क्लोन किया गया एक्सेस पॉइंट"</string>
+    <string name="ws_clone_body">"%1$s (“%2$s”) दो अलग घड़ियों के साथ बीकन भेजता है: इस पते का उपयोग दो डिवाइस कर रहे हैं।"</string>
+    <string name="ws_karma">"Karma जाल"</string>
+    <string name="ws_karma_body">"%1$s कई नेटवर्क के लिए जवाब देता है: %2$s। आपके डिवाइस जो भी नेटवर्क खोजें, यह वही होने का दिखावा करता है (Wi-Fi Pineapple)।"</string>
+    <string name="ws_flood">"बीकन बाढ़"</string>
+    <string name="ws_auth">"प्रमाणीकरण बाढ़"</string>
+    <string name="ws_hidden">"छिपा नेटवर्क उजागर"</string>
+    <string name="ws_hidden_body">"छिपे नेटवर्क %1$s ने अपना नाम बताया: “%2$s”।"</string>
+    <string name="ws_to_all">"सभी डिवाइसों को भेजे गए"</string>
+    <string name="ws_to_one">"%1$s को निशाना"</string>
+    <string name="ws_forged">"जाली: क्रमांकन एक्सेस पॉइंट से मेल नहीं खाता"</string>
+    <plurals name="p_ws_alerts">
+        <item quantity="one">"हमला"</item>
+        <item quantity="other">"हमले"</item>
+    </plurals>
+    <plurals name="p_ws_frames">
+        <item quantity="one">"%1$d फ़्रेम"</item>
+        <item quantity="other">"%1$d फ़्रेम"</item>
+    </plurals>
+    <plurals name="p_ws_networks">
+        <item quantity="one">"%1$d नेटवर्क"</item>
+        <item quantity="other">"%1$d नेटवर्क"</item>
+    </plurals>
+    <plurals name="p_ws_beacons">
+        <item quantity="one">"%1$d बीकन"</item>
+        <item quantity="other">"%1$d बीकन"</item>
+    </plurals>
+    <plurals name="p_ws_deauth_body">
+        <item quantity="one">"%1$s के लिए 10 सेकंड में %2$d डिस्कनेक्ट फ़्रेम"</item>
+        <item quantity="other">"%1$s के लिए 10 सेकंड में %2$d डिस्कनेक्ट फ़्रेम"</item>
+    </plurals>
+    <plurals name="p_ws_flood_body">
+        <item quantity="one">"10 सेकंड में %1$d नया नेटवर्क: कोई नकली बीकन भेज रहा है"</item>
+        <item quantity="other">"10 सेकंड में %1$d नए नेटवर्क: कोई नकली बीकन भेज रहा है"</item>
+    </plurals>
+    <plurals name="p_ws_auth_body">
+        <item quantity="one">"10 सेकंड में %2$d डिवाइस %1$s पर प्रमाणीकरण कर रहा है"</item>
+        <item quantity="other">"10 सेकंड में %2$d डिवाइस %1$s पर प्रमाणीकरण कर रहे हैं"</item>
+    </plurals>
 </resources>

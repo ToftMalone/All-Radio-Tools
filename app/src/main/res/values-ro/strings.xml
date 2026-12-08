@@ -4528,4 +4528,70 @@
         <item quantity="few">"%1$d recepționate"</item>
         <item quantity="other">"%1$d recepționate"</item>
     </plurals>
+    <string name="ws_title">"Atacuri Wi-Fi"</string>
+    <string name="ws_subtitle">"Deautentificare, gemeni malefici, Karma: ce nu vede telefonul"</string>
+    <string name="sdr_cat_wifi_bt">"Wi-Fi și Bluetooth"</string>
+    <string name="ws_open">"Deschisă"</string>
+    <string name="ws_none">"Niciun atac detectat"</string>
+    <string name="ws_under_attack">"Atac în curs"</string>
+    <string name="ws_listening">"Ascultare pe canalul %1$d"</string>
+    <string name="ws_alerts_tab">"Alerte"</string>
+    <string name="ws_networks_tab">"Rețele"</string>
+    <string name="ws_none_body">"Lăsați recepția pornită: radioul decodează cadrele de gestionare Wi-Fi ale canalului (802.11b) și caută atacuri în ele."</string>
+    <string name="ws_no_networks">"Nicio rețea auzită încă"</string>
+    <string name="ws_hidden_net">"ascunsă"</string>
+    <string name="ws_no_pmf">"Fără cadre de gestionare protejate: deautentificări falsificate o pot deconecta"</string>
+    <string name="ws_channels">"Canale"</string>
+    <string name="ws_auto">"Auto"</string>
+    <string name="ws_channel_note">"Auto: canalul Wi-Fi al telefonului când este conectat la 2,4 GHz, altfel 1, 6 și 11 pe rând. Pe un singur canal nu se pierde nimic; la schimbare, fiecare canal este auzit doar o parte din timp."</string>
+    <string name="ws_how_it_works">"Radioul ascultă câte un canal de 2,4 GHz și decodează cadrele trimise cu 1 și 2 Mbit/s (802.11b): așa își trimit majoritatea punctelor de acces beaconurile și instrumentele de atac cadrele. Android nu dă aceste cadre de gestionare aplicațiilor. Cadrele mai rapide (OFDM, 802.11g/n/ax) nu sunt decodate: un punct de acces care își trimite beaconurile doar cu 6 Mbit/s sau mai mult nu este auzit. Alerte: o rafală de deautentificări sau mai multe trimise tuturor (marcate ca falsificate când numerotarea lor nu urmează beaconurile punctului de acces); același nume de rețea oferit cu altă securitate (geamăn malefic); o adresă care trimite beaconuri cu două ceasuri diferite (punct de acces clonat); un dispozitiv care răspunde pentru mai multe nume de rețea (Karma, Wi-Fi Pineapple); zeci de rețele noi în câteva secunde (inundație de beaconuri); multe dispozitive care se autentifică deodată. Rețelele cu cadre de gestionare protejate (PMF, obligatorii cu WPA3) ignoră deautentificările falsificate. Nu se emite nimic și nu se păstrează nimic."</string>
+    <string name="ws_deauth">"Atac de deautentificare"</string>
+    <string name="ws_twin">"Geamăn malefic"</string>
+    <string name="ws_twin_body">"„%1$s” este oferită de %2$s și %3$s cu securitate diferită: unul dintre ele poate fi un punct de acces fals."</string>
+    <string name="ws_clone">"Punct de acces clonat"</string>
+    <string name="ws_clone_body">"%1$s („%2$s”) trimite beaconuri cu două ceasuri diferite: două dispozitive folosesc această adresă."</string>
+    <string name="ws_karma">"Capcană Karma"</string>
+    <string name="ws_karma_body">"%1$s răspunde pentru mai multe rețele: %2$s. Se dă drept orice rețea pe care o caută dispozitivele dvs. (Wi-Fi Pineapple)."</string>
+    <string name="ws_flood">"Inundație de beaconuri"</string>
+    <string name="ws_auth">"Inundație de autentificări"</string>
+    <string name="ws_hidden">"Rețea ascunsă dezvăluită"</string>
+    <string name="ws_hidden_body">"Rețeaua ascunsă %1$s și-a dat numele: „%2$s”."</string>
+    <string name="ws_to_all">"Trimise tuturor dispozitivelor"</string>
+    <string name="ws_to_one">"Țintind %1$s"</string>
+    <string name="ws_forged">"Falsificate: numerotarea nu urmează punctul de acces"</string>
+    <plurals name="p_ws_alerts">
+        <item quantity="one">"atac"</item>
+        <item quantity="few">"atacuri"</item>
+        <item quantity="other">"de atacuri"</item>
+    </plurals>
+    <plurals name="p_ws_frames">
+        <item quantity="one">"%1$d cadru"</item>
+        <item quantity="few">"%1$d cadre"</item>
+        <item quantity="other">"%1$d de cadre"</item>
+    </plurals>
+    <plurals name="p_ws_networks">
+        <item quantity="one">"%1$d rețea"</item>
+        <item quantity="few">"%1$d rețele"</item>
+        <item quantity="other">"%1$d de rețele"</item>
+    </plurals>
+    <plurals name="p_ws_beacons">
+        <item quantity="one">"%1$d beacon"</item>
+        <item quantity="few">"%1$d beaconuri"</item>
+        <item quantity="other">"%1$d de beaconuri"</item>
+    </plurals>
+    <plurals name="p_ws_deauth_body">
+        <item quantity="one">"%2$d cadru de deconectare în 10 s pentru %1$s"</item>
+        <item quantity="few">"%2$d cadre de deconectare în 10 s pentru %1$s"</item>
+        <item quantity="other">"%2$d de cadre de deconectare în 10 s pentru %1$s"</item>
+    </plurals>
+    <plurals name="p_ws_flood_body">
+        <item quantity="one">"%1$d rețea nouă în 10 s: cineva trimite beaconuri false"</item>
+        <item quantity="few">"%1$d rețele noi în 10 s: cineva trimite beaconuri false"</item>
+        <item quantity="other">"%1$d de rețele noi în 10 s: cineva trimite beaconuri false"</item>
+    </plurals>
+    <plurals name="p_ws_auth_body">
+        <item quantity="one">"%2$d dispozitiv se autentifică la %1$s în 10 s"</item>
+        <item quantity="few">"%2$d dispozitive se autentifică la %1$s în 10 s"</item>
+        <item quantity="other">"%2$d de dispozitive se autentifică la %1$s în 10 s"</item>
+    </plurals>
 </resources>

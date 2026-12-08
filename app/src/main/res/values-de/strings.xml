@@ -4350,4 +4350,63 @@
         <item quantity="one">"%1$d empfangen"</item>
         <item quantity="other">"%1$d empfangen"</item>
     </plurals>
+    <string name="ws_title">"WLAN-Angriffe"</string>
+    <string name="ws_subtitle">"Deauthentifizierung, böse Zwillinge, Karma: was das Handy nicht sieht"</string>
+    <string name="sdr_cat_wifi_bt">"WLAN &amp; Bluetooth"</string>
+    <string name="ws_open">"Offen"</string>
+    <string name="ws_none">"Kein Angriff erkannt"</string>
+    <string name="ws_under_attack">"Angriff läuft"</string>
+    <string name="ws_listening">"Höre Kanal %1$d"</string>
+    <string name="ws_alerts_tab">"Warnungen"</string>
+    <string name="ws_networks_tab">"Netze"</string>
+    <string name="ws_none_body">"Lassen Sie den Empfang laufen: Das Funkgerät dekodiert die WLAN-Verwaltungsrahmen des Kanals (802.11b) und prüft sie auf Angriffe."</string>
+    <string name="ws_no_networks">"Noch kein Netz empfangen"</string>
+    <string name="ws_hidden_net">"versteckt"</string>
+    <string name="ws_no_pmf">"Ohne geschützte Verwaltungsrahmen: Gefälschte Deauthentifizierungen können es trennen"</string>
+    <string name="ws_channels">"Kanäle"</string>
+    <string name="ws_auto">"Auto"</string>
+    <string name="ws_channel_note">"Auto: der Kanal des WLANs Ihres Handys, wenn es mit 2,4 GHz verbunden ist, sonst abwechselnd 1, 6 und 11. Auf einem einzigen Kanal geht nichts verloren; beim Wechseln wird jeder Kanal nur einen Teil der Zeit gehört."</string>
+    <string name="ws_how_it_works">"Das Funkgerät hört jeweils einen 2,4-GHz-Kanal und dekodiert die mit 1 und 2 Mbit/s gesendeten Rahmen (802.11b): So senden die meisten Access Points ihre Beacons und Angriffswerkzeuge ihre Rahmen. Android gibt diese Verwaltungsrahmen nicht an Apps weiter. Schnellere Rahmen (OFDM, 802.11g/n/ax) werden nicht dekodiert: Ein Access Point, der seine Beacons nur mit 6 Mbit/s oder mehr sendet, wird nicht gehört. Warnungen: eine Salve von Deauthentifizierungen oder mehrere an alle gesendete (als gefälscht markiert, wenn ihre Nummerierung nicht zu den Beacons des Access Points passt); derselbe Netzname mit anderer Sicherheit (böser Zwilling); eine Adresse, die Beacons mit zwei verschiedenen Uhren sendet (geklonter Access Point); ein Gerät, das für mehrere Netznamen antwortet (Karma, Wi-Fi Pineapple); Dutzende neuer Netze in Sekunden (Beacon-Flut); viele Geräte, die sich gleichzeitig authentifizieren. Netze mit geschützten Verwaltungsrahmen (PMF, bei WPA3 Pflicht) ignorieren gefälschte Deauthentifizierungen. Es wird nichts gesendet und nichts gespeichert."</string>
+    <string name="ws_deauth">"Deauthentifizierungsangriff"</string>
+    <string name="ws_twin">"Böser Zwilling"</string>
+    <string name="ws_twin_body">"„%1$s“ wird von %2$s und %3$s mit unterschiedlicher Sicherheit angeboten: Einer davon könnte ein falscher Access Point sein."</string>
+    <string name="ws_clone">"Geklonter Access Point"</string>
+    <string name="ws_clone_body">"%1$s („%2$s“) sendet Beacons mit zwei verschiedenen Uhren: Zwei Geräte nutzen diese Adresse."</string>
+    <string name="ws_karma">"Karma-Falle"</string>
+    <string name="ws_karma_body">"%1$s antwortet für mehrere Netze: %2$s. Es gibt sich als jedes Netz aus, das Ihre Geräte suchen (Wi-Fi Pineapple)."</string>
+    <string name="ws_flood">"Beacon-Flut"</string>
+    <string name="ws_auth">"Authentifizierungsflut"</string>
+    <string name="ws_hidden">"Verstecktes Netz enthüllt"</string>
+    <string name="ws_hidden_body">"Das versteckte Netz %1$s hat seinen Namen verraten: „%2$s“."</string>
+    <string name="ws_to_all">"An alle Geräte gesendet"</string>
+    <string name="ws_to_one">"Gezielt auf %1$s"</string>
+    <string name="ws_forged">"Gefälscht: Ihre Nummerierung folgt nicht der des Access Points"</string>
+    <plurals name="p_ws_alerts">
+        <item quantity="one">"Angriff"</item>
+        <item quantity="other">"Angriffe"</item>
+    </plurals>
+    <plurals name="p_ws_frames">
+        <item quantity="one">"%1$d Rahmen"</item>
+        <item quantity="other">"%1$d Rahmen"</item>
+    </plurals>
+    <plurals name="p_ws_networks">
+        <item quantity="one">"%1$d Netz"</item>
+        <item quantity="other">"%1$d Netze"</item>
+    </plurals>
+    <plurals name="p_ws_beacons">
+        <item quantity="one">"%1$d Beacon"</item>
+        <item quantity="other">"%1$d Beacons"</item>
+    </plurals>
+    <plurals name="p_ws_deauth_body">
+        <item quantity="one">"%2$d Trennungsrahmen in 10 s für %1$s"</item>
+        <item quantity="other">"%2$d Trennungsrahmen in 10 s für %1$s"</item>
+    </plurals>
+    <plurals name="p_ws_flood_body">
+        <item quantity="one">"%1$d neues Netz in 10 s: Jemand sendet gefälschte Beacons"</item>
+        <item quantity="other">"%1$d neue Netze in 10 s: Jemand sendet gefälschte Beacons"</item>
+    </plurals>
+    <plurals name="p_ws_auth_body">
+        <item quantity="one">"%2$d Gerät authentifiziert sich bei %1$s in 10 s"</item>
+        <item quantity="other">"%2$d Geräte authentifizieren sich bei %1$s in 10 s"</item>
+    </plurals>
 </resources>

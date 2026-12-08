@@ -4350,4 +4350,63 @@
         <item quantity="one">"%1$d ontvangen"</item>
         <item quantity="other">"%1$d ontvangen"</item>
     </plurals>
+    <string name="ws_title">"Wifi-aanvallen"</string>
+    <string name="ws_subtitle">"Deauthenticatie, kwaadaardige tweelingen, Karma: wat je telefoon niet ziet"</string>
+    <string name="sdr_cat_wifi_bt">"Wifi &amp; Bluetooth"</string>
+    <string name="ws_open">"Open"</string>
+    <string name="ws_none">"Geen aanval gezien"</string>
+    <string name="ws_under_attack">"Aanval bezig"</string>
+    <string name="ws_listening">"Luistert op kanaal %1$d"</string>
+    <string name="ws_alerts_tab">"Meldingen"</string>
+    <string name="ws_networks_tab">"Netwerken"</string>
+    <string name="ws_none_body">"Laat de ontvangst lopen: de radio decodeert de wifi-beheerframes van het kanaal (802.11b) en zoekt er aanvallen in."</string>
+    <string name="ws_no_networks">"Nog geen netwerk gehoord"</string>
+    <string name="ws_hidden_net">"verborgen"</string>
+    <string name="ws_no_pmf">"Zonder beschermde beheerframes: vervalste deauthenticaties kunnen de verbinding verbreken"</string>
+    <string name="ws_channels">"Kanalen"</string>
+    <string name="ws_auto">"Auto"</string>
+    <string name="ws_channel_note">"Auto: het kanaal van de wifi van je telefoon als die op 2,4 GHz verbonden is, anders om beurten 1, 6 en 11. Op één kanaal wordt niets gemist; bij wisselen wordt elk kanaal maar een deel van de tijd gehoord."</string>
+    <string name="ws_how_it_works">"De radio luistert naar één 2,4 GHz-kanaal tegelijk en decodeert de frames die met 1 en 2 Mbit/s worden verzonden (802.11b): zo verzenden de meeste toegangspunten hun beacons en aanvalstools hun frames. Android geeft deze beheerframes niet aan apps. Snellere frames (OFDM, 802.11g/n/ax) worden niet gedecodeerd: een toegangspunt dat zijn beacons alleen met 6 Mbit/s of meer verzendt, wordt niet gehoord. Meldingen: een salvo deauthenticaties, of meerdere aan iedereen gestuurd (als vervalst gemarkeerd als hun nummering niet die van de beacons van het toegangspunt volgt); dezelfde netwerknaam met een andere beveiliging (kwaadaardige tweeling); één adres dat beacons met twee verschillende klokken verzendt (gekloond toegangspunt); één apparaat dat voor meerdere netwerknamen antwoordt (Karma, Wi-Fi Pineapple); tientallen nieuwe netwerken binnen enkele seconden (beaconvloed); veel apparaten die zich tegelijk aanmelden. Netwerken met beschermde beheerframes (PMF, verplicht bij WPA3) negeren vervalste deauthenticaties. Er wordt niets verzonden en niets bewaard."</string>
+    <string name="ws_deauth">"Deauthenticatie-aanval"</string>
+    <string name="ws_twin">"Kwaadaardige tweeling"</string>
+    <string name="ws_twin_body">"“%1$s” wordt aangeboden door %2$s en %3$s met verschillende beveiliging: een van beide is mogelijk een vals toegangspunt."</string>
+    <string name="ws_clone">"Gekloond toegangspunt"</string>
+    <string name="ws_clone_body">"%1$s (“%2$s”) verzendt beacons met twee verschillende klokken: twee apparaten gebruiken dit adres."</string>
+    <string name="ws_karma">"Karma-val"</string>
+    <string name="ws_karma_body">"%1$s antwoordt voor meerdere netwerken: %2$s. Het doet zich voor als elk netwerk dat je apparaten zoeken (Wi-Fi Pineapple)."</string>
+    <string name="ws_flood">"Beaconvloed"</string>
+    <string name="ws_auth">"Authenticatievloed"</string>
+    <string name="ws_hidden">"Verborgen netwerk onthuld"</string>
+    <string name="ws_hidden_body">"Het verborgen netwerk %1$s heeft zijn naam prijsgegeven: “%2$s”."</string>
+    <string name="ws_to_all">"Naar alle apparaten gestuurd"</string>
+    <string name="ws_to_one">"Gericht op %1$s"</string>
+    <string name="ws_forged">"Vervalst: de nummering volgt niet die van het toegangspunt"</string>
+    <plurals name="p_ws_alerts">
+        <item quantity="one">"aanval"</item>
+        <item quantity="other">"aanvallen"</item>
+    </plurals>
+    <plurals name="p_ws_frames">
+        <item quantity="one">"%1$d frame"</item>
+        <item quantity="other">"%1$d frames"</item>
+    </plurals>
+    <plurals name="p_ws_networks">
+        <item quantity="one">"%1$d netwerk"</item>
+        <item quantity="other">"%1$d netwerken"</item>
+    </plurals>
+    <plurals name="p_ws_beacons">
+        <item quantity="one">"%1$d beacon"</item>
+        <item quantity="other">"%1$d beacons"</item>
+    </plurals>
+    <plurals name="p_ws_deauth_body">
+        <item quantity="one">"%2$d verbrekingsframe in 10 s voor %1$s"</item>
+        <item quantity="other">"%2$d verbrekingsframes in 10 s voor %1$s"</item>
+    </plurals>
+    <plurals name="p_ws_flood_body">
+        <item quantity="one">"%1$d nieuw netwerk in 10 s: iemand verzendt valse beacons"</item>
+        <item quantity="other">"%1$d nieuwe netwerken in 10 s: iemand verzendt valse beacons"</item>
+    </plurals>
+    <plurals name="p_ws_auth_body">
+        <item quantity="one">"%2$d apparaat meldt zich aan bij %1$s in 10 s"</item>
+        <item quantity="other">"%2$d apparaten melden zich aan bij %1$s in 10 s"</item>
+    </plurals>
 </resources>

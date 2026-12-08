@@ -4173,4 +4173,56 @@
     <plurals name="p_locate_heard">
         <item quantity="other">"%1$d개 수신"</item>
     </plurals>
+    <string name="ws_title">"Wi-Fi 공격"</string>
+    <string name="ws_subtitle">"인증 해제, 이블 트윈, Karma: 휴대폰이 보지 못하는 것"</string>
+    <string name="sdr_cat_wifi_bt">"Wi-Fi·블루투스"</string>
+    <string name="ws_open">"개방"</string>
+    <string name="ws_none">"감지된 공격 없음"</string>
+    <string name="ws_under_attack">"공격 진행 중"</string>
+    <string name="ws_listening">"채널 %1$d 수신 중"</string>
+    <string name="ws_alerts_tab">"경고"</string>
+    <string name="ws_networks_tab">"네트워크"</string>
+    <string name="ws_none_body">"수신을 계속 켜 두세요. 라디오가 채널의 Wi-Fi 관리 프레임(802.11b)을 디코딩하고 공격을 찾습니다."</string>
+    <string name="ws_no_networks">"아직 들린 네트워크 없음"</string>
+    <string name="ws_hidden_net">"숨김"</string>
+    <string name="ws_no_pmf">"관리 프레임 보호 없음: 위조된 인증 해제로 연결이 끊길 수 있음"</string>
+    <string name="ws_channels">"채널"</string>
+    <string name="ws_auto">"자동"</string>
+    <string name="ws_channel_note">"자동: 휴대폰이 2.4GHz에 연결되어 있으면 그 Wi-Fi 채널, 아니면 1, 6, 11을 번갈아 듣습니다. 한 채널에서는 놓치는 것이 없고, 전환할 때는 각 채널을 일부 시간만 듣습니다."</string>
+    <string name="ws_how_it_works">"라디오는 한 번에 2.4GHz 채널 하나를 듣고 1Mbps와 2Mbps로 보내는 프레임(802.11b)을 디코딩합니다. 대부분의 액세스 포인트가 비컨을, 공격 도구가 프레임을 이렇게 보냅니다. Android는 이 관리 프레임을 앱에 제공하지 않습니다. 더 빠른 프레임(OFDM, 802.11g/n/ax)은 디코딩하지 않으므로 비컨을 6Mbps 이상으로만 보내는 액세스 포인트는 들리지 않습니다. 경고: 인증 해제 연속 전송 또는 모두에게 보낸 여러 개(번호가 액세스 포인트의 비컨과 이어지지 않으면 위조로 표시), 다른 보안으로 제공되는 같은 네트워크 이름(이블 트윈), 서로 다른 두 클럭으로 비컨을 보내는 하나의 주소(복제된 액세스 포인트), 여러 네트워크 이름에 응답하는 하나의 기기(Karma, Wi-Fi Pineapple), 몇 초 만에 수십 개의 새 네트워크(비컨 플러드), 동시에 인증하는 많은 기기. 관리 프레임 보호(PMF, WPA3에서 필수)가 있는 네트워크는 위조된 인증 해제를 무시합니다. 아무것도 송신하지 않고 아무것도 저장하지 않습니다."</string>
+    <string name="ws_deauth">"인증 해제 공격"</string>
+    <string name="ws_twin">"이블 트윈"</string>
+    <string name="ws_twin_body">"“%1$s”을(를) %2$s와(과) %3$s이(가) 서로 다른 보안으로 제공합니다. 둘 중 하나는 가짜 액세스 포인트일 수 있습니다."</string>
+    <string name="ws_clone">"복제된 액세스 포인트"</string>
+    <string name="ws_clone_body">"%1$s(“%2$s”)이(가) 서로 다른 두 클럭으로 비컨을 보냅니다. 두 기기가 이 주소를 사용하고 있습니다."</string>
+    <string name="ws_karma">"Karma 함정"</string>
+    <string name="ws_karma_body">"%1$s이(가) 여러 네트워크에 응답합니다: %2$s. 기기가 찾는 어떤 네트워크로든 위장합니다(Wi-Fi Pineapple)."</string>
+    <string name="ws_flood">"비컨 플러드"</string>
+    <string name="ws_auth">"인증 플러드"</string>
+    <string name="ws_hidden">"숨김 네트워크 노출"</string>
+    <string name="ws_hidden_body">"숨김 네트워크 %1$s이(가) 이름을 드러냈습니다: “%2$s”."</string>
+    <string name="ws_to_all">"모든 기기에 전송"</string>
+    <string name="ws_to_one">"%1$s 대상"</string>
+    <string name="ws_forged">"위조: 번호가 액세스 포인트와 이어지지 않음"</string>
+    <plurals name="p_ws_alerts">
+        <item quantity="other">"건의 공격"</item>
+    </plurals>
+    <plurals name="p_ws_frames">
+        <item quantity="other">"프레임 %1$d개"</item>
+    </plurals>
+    <plurals name="p_ws_networks">
+        <item quantity="other">"네트워크 %1$d개"</item>
+    </plurals>
+    <plurals name="p_ws_beacons">
+        <item quantity="other">"비컨 %1$d개"</item>
+    </plurals>
+    <plurals name="p_ws_deauth_body">
+        <item quantity="other">"10초 동안 %1$s에 연결 해제 프레임 %2$d개"</item>
+    </plurals>
+    <plurals name="p_ws_flood_body">
+        <item quantity="other">"10초 동안 새 네트워크 %1$d개: 누군가 가짜 비컨을 보내고 있습니다"</item>
+    </plurals>
+    <plurals name="p_ws_auth_body">
+        <item quantity="other">"10초 동안 기기 %2$d대가 %1$s에 인증 중"</item>
+    </plurals>
 </resources>

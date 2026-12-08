@@ -4173,4 +4173,56 @@
     <plurals name="p_locate_heard">
         <item quantity="other">"%1$d tertangkap"</item>
     </plurals>
+    <string name="ws_title">"Serangan Wi-Fi"</string>
+    <string name="ws_subtitle">"Deautentikasi, kembaran jahat, Karma: yang tidak terlihat oleh ponsel"</string>
+    <string name="sdr_cat_wifi_bt">"Wi-Fi &amp; Bluetooth"</string>
+    <string name="ws_open">"Terbuka"</string>
+    <string name="ws_none">"Tidak ada serangan terlihat"</string>
+    <string name="ws_under_attack">"Serangan sedang berlangsung"</string>
+    <string name="ws_listening">"Mendengarkan saluran %1$d"</string>
+    <string name="ws_alerts_tab">"Peringatan"</string>
+    <string name="ws_networks_tab">"Jaringan"</string>
+    <string name="ws_none_body">"Biarkan penerimaan berjalan: radio mendekode frame manajemen Wi-Fi di saluran (802.11b) dan mencari serangan di dalamnya."</string>
+    <string name="ws_no_networks">"Belum ada jaringan terdengar"</string>
+    <string name="ws_hidden_net">"tersembunyi"</string>
+    <string name="ws_no_pmf">"Tanpa frame manajemen terlindungi: deautentikasi palsu dapat memutusnya"</string>
+    <string name="ws_channels">"Saluran"</string>
+    <string name="ws_auto">"Otomatis"</string>
+    <string name="ws_channel_note">"Otomatis: saluran Wi-Fi ponsel Anda saat terhubung di 2,4 GHz, jika tidak 1, 6, dan 11 bergantian. Pada satu saluran tidak ada yang terlewat; saat berpindah, tiap saluran hanya terdengar sebagian waktu."</string>
+    <string name="ws_how_it_works">"Radio mendengarkan satu saluran 2,4 GHz pada satu waktu dan mendekode frame yang dikirim pada 1 dan 2 Mbit/s (802.11b): begitulah sebagian besar titik akses mengirim beacon-nya dan alat serangan mengirim frame-nya. Android tidak memberikan frame manajemen ini ke aplikasi. Frame yang lebih cepat (OFDM, 802.11g/n/ax) tidak didekode: titik akses yang hanya mengirim beacon pada 6 Mbit/s atau lebih tidak terdengar. Peringatan: rentetan deautentikasi, atau beberapa yang dikirim ke semua (ditandai palsu jika penomorannya tidak mengikuti beacon titik akses); nama jaringan yang sama dengan keamanan lain (kembaran jahat); satu alamat yang mengirim beacon dengan dua jam berbeda (titik akses kloning); satu perangkat yang menjawab untuk beberapa nama jaringan (Karma, Wi-Fi Pineapple); puluhan jaringan baru dalam hitungan detik (banjir beacon); banyak perangkat yang mengautentikasi sekaligus. Jaringan dengan frame manajemen terlindungi (PMF, wajib di WPA3) mengabaikan deautentikasi palsu. Tidak ada yang dipancarkan dan tidak ada yang disimpan."</string>
+    <string name="ws_deauth">"Serangan deautentikasi"</string>
+    <string name="ws_twin">"Kembaran jahat"</string>
+    <string name="ws_twin_body">"“%1$s” ditawarkan oleh %2$s dan %3$s dengan keamanan berbeda: salah satunya mungkin titik akses palsu."</string>
+    <string name="ws_clone">"Titik akses kloning"</string>
+    <string name="ws_clone_body">"%1$s (“%2$s”) mengirim beacon dengan dua jam berbeda: dua perangkat memakai alamat ini."</string>
+    <string name="ws_karma">"Jebakan Karma"</string>
+    <string name="ws_karma_body">"%1$s menjawab untuk beberapa jaringan: %2$s. Ia menyamar sebagai jaringan apa pun yang dicari perangkat Anda (Wi-Fi Pineapple)."</string>
+    <string name="ws_flood">"Banjir beacon"</string>
+    <string name="ws_auth">"Banjir autentikasi"</string>
+    <string name="ws_hidden">"Jaringan tersembunyi terungkap"</string>
+    <string name="ws_hidden_body">"Jaringan tersembunyi %1$s memberikan namanya: “%2$s”."</string>
+    <string name="ws_to_all">"Dikirim ke semua perangkat"</string>
+    <string name="ws_to_one">"Ditujukan ke %1$s"</string>
+    <string name="ws_forged">"Palsu: penomorannya tidak mengikuti titik akses"</string>
+    <plurals name="p_ws_alerts">
+        <item quantity="other">"serangan"</item>
+    </plurals>
+    <plurals name="p_ws_frames">
+        <item quantity="other">"%1$d frame"</item>
+    </plurals>
+    <plurals name="p_ws_networks">
+        <item quantity="other">"%1$d jaringan"</item>
+    </plurals>
+    <plurals name="p_ws_beacons">
+        <item quantity="other">"%1$d beacon"</item>
+    </plurals>
+    <plurals name="p_ws_deauth_body">
+        <item quantity="other">"%2$d frame pemutusan dalam 10 dtk untuk %1$s"</item>
+    </plurals>
+    <plurals name="p_ws_flood_body">
+        <item quantity="other">"%1$d jaringan baru dalam 10 dtk: seseorang mengirim beacon palsu"</item>
+    </plurals>
+    <plurals name="p_ws_auth_body">
+        <item quantity="other">"%2$d perangkat mengautentikasi ke %1$s dalam 10 dtk"</item>
+    </plurals>
 </resources>

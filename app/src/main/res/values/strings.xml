@@ -4372,4 +4372,63 @@
         <item quantity="one">"%1$d heard"</item>
         <item quantity="other">"%1$d heard"</item>
     </plurals>
+    <string name="ws_title">"Wi-Fi attacks"</string>
+    <string name="ws_subtitle">"Deauthentication, evil twins, Karma: what your phone cannot see"</string>
+    <string name="sdr_cat_wifi_bt">"Wi-Fi &amp; Bluetooth"</string>
+    <string name="ws_open">"Open"</string>
+    <string name="ws_none">"No attack seen"</string>
+    <string name="ws_under_attack">"Attack in progress"</string>
+    <string name="ws_listening">"Listening on channel %1$d"</string>
+    <string name="ws_alerts_tab">"Alerts"</string>
+    <string name="ws_networks_tab">"Networks"</string>
+    <string name="ws_none_body">"Leave the reception running: the radio decodes the Wi-Fi management frames of the channel (802.11b) and checks them for attacks."</string>
+    <string name="ws_no_networks">"No network heard yet"</string>
+    <string name="ws_hidden_net">"hidden"</string>
+    <string name="ws_no_pmf">"Without protected management frames: forged deauthentications can disconnect it"</string>
+    <string name="ws_channels">"Channels"</string>
+    <string name="ws_auto">"Auto"</string>
+    <string name="ws_channel_note">"Auto: the channel of your phone\'s Wi-Fi when it is connected at 2.4 GHz, otherwise 1, 6 and 11 in turn. On a single channel nothing is missed; when hopping, each channel is heard only part of the time."</string>
+    <string name="ws_how_it_works">"The radio listens to one 2.4 GHz channel at a time and decodes the frames sent at 1 and 2 Mbps (802.11b): this is how most access points send their beacons, and how attack tools send their frames. Android does not give these management frames to apps. Faster frames (OFDM, 802.11g/n/ax) are not decoded, so an access point that only sends its beacons at 6 Mbps or more is not heard. Alerts: a burst of deauthentications, or several sent to everyone (marked forged when their numbering does not follow the access point\'s beacons); the same network name offered with another security (evil twin); one address sending beacons with two different clocks (cloned access point); one device answering for several network names (Karma, Wi-Fi Pineapple); dozens of new networks within seconds (beacon flood); many devices authenticating at once. Networks with protected management frames (PMF, required with WPA3) ignore forged deauthentications. Nothing is transmitted and nothing is kept."</string>
+    <string name="ws_deauth">"Deauthentication attack"</string>
+    <string name="ws_twin">"Evil twin"</string>
+    <string name="ws_twin_body">"“%1$s” is offered by %2$s and %3$s with different security: one of them may be a fake access point."</string>
+    <string name="ws_clone">"Cloned access point"</string>
+    <string name="ws_clone_body">"%1$s (“%2$s”) sends beacons with two different clocks: two devices are using this address."</string>
+    <string name="ws_karma">"Karma trap"</string>
+    <string name="ws_karma_body">"%1$s answers for several networks: %2$s. It pretends to be whatever network your devices look for (Wi-Fi Pineapple)."</string>
+    <string name="ws_flood">"Beacon flood"</string>
+    <string name="ws_auth">"Authentication flood"</string>
+    <string name="ws_hidden">"Hidden network revealed"</string>
+    <string name="ws_hidden_body">"The hidden network %1$s gave its name: “%2$s”."</string>
+    <string name="ws_to_all">"Sent to every device"</string>
+    <string name="ws_to_one">"Aimed at %1$s"</string>
+    <string name="ws_forged">"Forged: their numbering does not follow the access point\'s"</string>
+    <plurals name="p_ws_alerts">
+        <item quantity="one">"attack"</item>
+        <item quantity="other">"attacks"</item>
+    </plurals>
+    <plurals name="p_ws_frames">
+        <item quantity="one">"%1$d frame"</item>
+        <item quantity="other">"%1$d frames"</item>
+    </plurals>
+    <plurals name="p_ws_networks">
+        <item quantity="one">"%1$d network"</item>
+        <item quantity="other">"%1$d networks"</item>
+    </plurals>
+    <plurals name="p_ws_beacons">
+        <item quantity="one">"%1$d beacon"</item>
+        <item quantity="other">"%1$d beacons"</item>
+    </plurals>
+    <plurals name="p_ws_deauth_body">
+        <item quantity="one">"%2$d disconnection frame in 10 s for %1$s"</item>
+        <item quantity="other">"%2$d disconnection frames in 10 s for %1$s"</item>
+    </plurals>
+    <plurals name="p_ws_flood_body">
+        <item quantity="one">"%1$d new network within 10 s: someone is sending fake beacons"</item>
+        <item quantity="other">"%1$d new networks within 10 s: someone is sending fake beacons"</item>
+    </plurals>
+    <plurals name="p_ws_auth_body">
+        <item quantity="one">"%2$d device authenticating to %1$s within 10 s"</item>
+        <item quantity="other">"%2$d devices authenticating to %1$s within 10 s"</item>
+    </plurals>
 </resources>

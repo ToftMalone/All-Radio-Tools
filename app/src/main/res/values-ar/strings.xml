@@ -5062,4 +5062,91 @@
         <item quantity="many">"مُستقبَل: %1$d"</item>
         <item quantity="other">"مُستقبَل: %1$d"</item>
     </plurals>
+    <string name="ws_title">"هجمات Wi-Fi"</string>
+    <string name="ws_subtitle">"إلغاء المصادقة، التوائم الشريرة، Karma: ما لا يراه هاتفك"</string>
+    <string name="sdr_cat_wifi_bt">"Wi-Fi وبلوتوث"</string>
+    <string name="ws_open">"مفتوحة"</string>
+    <string name="ws_none">"لم يُرصد أي هجوم"</string>
+    <string name="ws_under_attack">"هجوم جارٍ"</string>
+    <string name="ws_listening">"الاستماع إلى القناة %1$d"</string>
+    <string name="ws_alerts_tab">"التنبيهات"</string>
+    <string name="ws_networks_tab">"الشبكات"</string>
+    <string name="ws_none_body">"اترك الاستقبال يعمل: يفك الراديو إطارات إدارة Wi-Fi على القناة (802.11b) ويبحث فيها عن هجمات."</string>
+    <string name="ws_no_networks">"لم تُسمع أي شبكة بعد"</string>
+    <string name="ws_hidden_net">"مخفية"</string>
+    <string name="ws_no_pmf">"بدون إطارات إدارة محمية: يمكن لإطارات إلغاء مصادقة مزوّرة أن تفصلها"</string>
+    <string name="ws_channels">"القنوات"</string>
+    <string name="ws_auto">"تلقائي"</string>
+    <string name="ws_channel_note">"تلقائي: قناة Wi-Fi الهاتف عندما يكون متصلًا على 2.4 غيغاهرتز، وإلا 1 و6 و11 بالتناوب. على قناة واحدة لا يفوت شيء؛ وعند التنقل تُسمع كل قناة جزءًا من الوقت فقط."</string>
+    <string name="ws_how_it_works">"يستمع الراديو إلى قناة 2.4 غيغاهرتز واحدة في كل مرة ويفك الإطارات المرسلة بسرعة 1 و2 ميغابت/ث (802.11b): هكذا ترسل معظم نقاط الوصول إشاراتها (beacons) وترسل أدوات الهجوم إطاراتها. لا يعطي Android هذه الإطارات الإدارية للتطبيقات. لا تُفك الإطارات الأسرع (OFDM، 802.11g/n/ax): نقطة الوصول التي لا ترسل إشاراتها إلا بسرعة 6 ميغابت/ث أو أكثر لا تُسمع. التنبيهات: رشقة من إطارات إلغاء المصادقة، أو عدة إطارات مرسلة إلى الجميع (توصف بالمزوّرة عندما لا يتبع ترقيمها إشارات نقطة الوصول)؛ اسم الشبكة نفسه بحماية أخرى (توأم شرير)؛ عنوان واحد يرسل إشارات بساعتين مختلفتين (نقطة وصول مستنسخة)؛ جهاز واحد يجيب عن عدة أسماء شبكات (Karma، Wi-Fi Pineapple)؛ عشرات الشبكات الجديدة في ثوانٍ (إغراق بالإشارات)؛ أجهزة كثيرة تصادق في آن واحد. الشبكات ذات إطارات الإدارة المحمية (PMF، إلزامية مع WPA3) تتجاهل إطارات إلغاء المصادقة المزوّرة. لا يُرسل شيء ولا يُحفظ شيء."</string>
+    <string name="ws_deauth">"هجوم إلغاء المصادقة"</string>
+    <string name="ws_twin">"توأم شرير"</string>
+    <string name="ws_twin_body">"تعرض %2$s و%3$s الشبكة «%1$s» بحماية مختلفة: قد تكون إحداهما نقطة وصول مزيفة."</string>
+    <string name="ws_clone">"نقطة وصول مستنسخة"</string>
+    <string name="ws_clone_body">"يرسل %1$s («%2$s») إشارات بساعتين مختلفتين: جهازان يستخدمان هذا العنوان."</string>
+    <string name="ws_karma">"فخ Karma"</string>
+    <string name="ws_karma_body">"يجيب %1$s عن عدة شبكات: %2$s. ينتحل أي شبكة تبحث عنها أجهزتك (Wi-Fi Pineapple)."</string>
+    <string name="ws_flood">"إغراق بالإشارات"</string>
+    <string name="ws_auth">"إغراق بالمصادقات"</string>
+    <string name="ws_hidden">"كُشفت شبكة مخفية"</string>
+    <string name="ws_hidden_body">"كشفت الشبكة المخفية %1$s اسمها: «%2$s»."</string>
+    <string name="ws_to_all">"مرسلة إلى كل الأجهزة"</string>
+    <string name="ws_to_one">"موجهة إلى %1$s"</string>
+    <string name="ws_forged">"مزوّرة: لا يتبع ترقيمها ترقيم نقطة الوصول"</string>
+    <plurals name="p_ws_alerts">
+        <item quantity="zero">"هجوم"</item>
+        <item quantity="one">"هجوم"</item>
+        <item quantity="two">"هجومان"</item>
+        <item quantity="few">"هجمات"</item>
+        <item quantity="many">"هجومًا"</item>
+        <item quantity="other">"هجوم"</item>
+    </plurals>
+    <plurals name="p_ws_frames">
+        <item quantity="zero">"%1$d إطار"</item>
+        <item quantity="one">"%1$d إطار"</item>
+        <item quantity="two">"%1$d إطار"</item>
+        <item quantity="few">"%1$d إطارات"</item>
+        <item quantity="many">"%1$d إطار"</item>
+        <item quantity="other">"%1$d إطار"</item>
+    </plurals>
+    <plurals name="p_ws_networks">
+        <item quantity="zero">"%1$d شبكة"</item>
+        <item quantity="one">"%1$d شبكة"</item>
+        <item quantity="two">"%1$d شبكة"</item>
+        <item quantity="few">"%1$d شبكات"</item>
+        <item quantity="many">"%1$d شبكة"</item>
+        <item quantity="other">"%1$d شبكة"</item>
+    </plurals>
+    <plurals name="p_ws_beacons">
+        <item quantity="zero">"%1$d إشارة"</item>
+        <item quantity="one">"%1$d إشارة"</item>
+        <item quantity="two">"%1$d إشارة"</item>
+        <item quantity="few">"%1$d إشارات"</item>
+        <item quantity="many">"%1$d إشارة"</item>
+        <item quantity="other">"%1$d إشارة"</item>
+    </plurals>
+    <plurals name="p_ws_deauth_body">
+        <item quantity="zero">"%2$d إطار فصل خلال 10 ث لـ %1$s"</item>
+        <item quantity="one">"%2$d إطار فصل خلال 10 ث لـ %1$s"</item>
+        <item quantity="two">"%2$d إطار فصل خلال 10 ث لـ %1$s"</item>
+        <item quantity="few">"%2$d إطارات فصل خلال 10 ث لـ %1$s"</item>
+        <item quantity="many">"%2$d إطار فصل خلال 10 ث لـ %1$s"</item>
+        <item quantity="other">"%2$d إطار فصل خلال 10 ث لـ %1$s"</item>
+    </plurals>
+    <plurals name="p_ws_flood_body">
+        <item quantity="zero">"%1$d شبكة جديدة خلال 10 ث: أحدهم يرسل إشارات مزيفة"</item>
+        <item quantity="one">"%1$d شبكة جديدة خلال 10 ث: أحدهم يرسل إشارات مزيفة"</item>
+        <item quantity="two">"%1$d شبكة جديدة خلال 10 ث: أحدهم يرسل إشارات مزيفة"</item>
+        <item quantity="few">"%1$d شبكات جديدة خلال 10 ث: أحدهم يرسل إشارات مزيفة"</item>
+        <item quantity="many">"%1$d شبكة جديدة خلال 10 ث: أحدهم يرسل إشارات مزيفة"</item>
+        <item quantity="other">"%1$d شبكة جديدة خلال 10 ث: أحدهم يرسل إشارات مزيفة"</item>
+    </plurals>
+    <plurals name="p_ws_auth_body">
+        <item quantity="zero">"%2$d جهاز يصادق لدى %1$s خلال 10 ث"</item>
+        <item quantity="one">"%2$d جهاز يصادق لدى %1$s خلال 10 ث"</item>
+        <item quantity="two">"%2$d جهاز يصادق لدى %1$s خلال 10 ث"</item>
+        <item quantity="few">"%2$d أجهزة تصادق لدى %1$s خلال 10 ث"</item>
+        <item quantity="many">"%2$d جهاز يصادق لدى %1$s خلال 10 ث"</item>
+        <item quantity="other">"%2$d جهاز يصادق لدى %1$s خلال 10 ث"</item>
+    </plurals>
 </resources>

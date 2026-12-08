@@ -486,6 +486,15 @@ class ScreenshotTest {
         vm.tools.locate.setForTest(samples, emptyList(), e, com.allnetworktools.data.sdr.LocateLevel(-58f, -61f, -92f, false), here)
         com.allnetworktools.ui.pages.sdr.ToolTabMemory.chosen["Locate"] = com.allnetworktools.ui.pages.sdr.ToolTab.List
     }
+    @Test fun wifiAttack() = shot("X11_wifi_attack", nav = NavState(Network.Sdr, Page.ToolPage(Tool.WifiAttack))) { vm ->
+        val (alerts, nets) = com.allnetworktools.ui.pages.sdr.wifiAttackDemo(System.currentTimeMillis())
+        vm.tools.wifiAttack.setForTest(alerts, nets, 3_418, 6)
+    }
+    @Test fun wifiAttackNetworks() = shot("X11b_wifi_attack_networks", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.WifiAttack))) { vm ->
+        val (alerts, nets) = com.allnetworktools.ui.pages.sdr.wifiAttackDemo(System.currentTimeMillis())
+        vm.tools.wifiAttack.setForTest(alerts, nets, 3_418, 6)
+        vm.tools.wifiAttack.showNetworks = true
+    }
     @Test fun txHuntIdle() = shot("X7b_tx_hunt_idle", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.TxHunt)))
     @Test fun uplink() = shot("X8_uplink", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Uplink))) { vm ->
         val bands = com.allnetworktools.data.sdr.Uplink.bands.associateBy { it.name }

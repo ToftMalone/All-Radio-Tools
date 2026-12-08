@@ -180,6 +180,11 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
             R.string.sdr_cat_mobile, Sym.Smartphone,
             ToolEntry(Tool.Uplink, S(R.string.uplink_title), S(R.string.uplink_subtitle)),
         ),
+        // What the phone's own Wi-Fi and Bluetooth cannot see.
+        sdrGroup(
+            R.string.sdr_cat_wifi_bt, Sym.Wifi,
+            ToolEntry(Tool.WifiAttack, S(R.string.ws_title), S(R.string.ws_subtitle)),
+        ),
         sdrGroup(
             R.string.aviation, Sym.Flight,
             ToolEntry(Tool.Adsb, "ADS-B", S(R.string.map_of_aircraft_on_1090_mhz)),

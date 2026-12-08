@@ -4528,4 +4528,70 @@
         <item quantity="many">"%1$d captate"</item>
         <item quantity="other">"%1$d captate"</item>
     </plurals>
+    <string name="ws_title">"Attacchi Wi-Fi"</string>
+    <string name="ws_subtitle">"Deautenticazione, gemelli malvagi, Karma: ciò che il telefono non vede"</string>
+    <string name="sdr_cat_wifi_bt">"Wi-Fi e Bluetooth"</string>
+    <string name="ws_open">"Aperta"</string>
+    <string name="ws_none">"Nessun attacco rilevato"</string>
+    <string name="ws_under_attack">"Attacco in corso"</string>
+    <string name="ws_listening">"Ascolto del canale %1$d"</string>
+    <string name="ws_alerts_tab">"Avvisi"</string>
+    <string name="ws_networks_tab">"Reti"</string>
+    <string name="ws_none_body">"Lascia la ricezione attiva: la radio decodifica i frame di gestione Wi-Fi del canale (802.11b) e vi cerca attacchi."</string>
+    <string name="ws_no_networks">"Nessuna rete ancora ricevuta"</string>
+    <string name="ws_hidden_net">"nascosta"</string>
+    <string name="ws_no_pmf">"Senza frame di gestione protetti: deautenticazioni contraffatte possono disconnetterla"</string>
+    <string name="ws_channels">"Canali"</string>
+    <string name="ws_auto">"Auto"</string>
+    <string name="ws_channel_note">"Auto: il canale del Wi-Fi del telefono quando è connesso a 2,4 GHz, altrimenti 1, 6 e 11 a turno. Su un solo canale non si perde nulla; cambiando canale, ognuno è ascoltato solo per parte del tempo."</string>
+    <string name="ws_how_it_works">"La radio ascolta un canale a 2,4 GHz alla volta e decodifica i frame inviati a 1 e 2 Mbit/s (802.11b): così la maggior parte degli access point invia i propri beacon e gli strumenti di attacco i loro frame. Android non fornisce questi frame di gestione alle app. I frame più veloci (OFDM, 802.11g/n/ax) non sono decodificati: un access point che invia i beacon solo a 6 Mbit/s o più non viene ricevuto. Avvisi: una raffica di deautenticazioni, o più inviate a tutti (segnate come contraffatte quando la numerazione non segue quella dei beacon dell\'access point); lo stesso nome di rete offerto con un\'altra sicurezza (gemello malvagio); un indirizzo che invia beacon con due orologi diversi (access point clonato); un dispositivo che risponde per più nomi di rete (Karma, Wi-Fi Pineapple); decine di nuove reti in pochi secondi (flood di beacon); molti dispositivi che si autenticano insieme. Le reti con frame di gestione protetti (PMF, obbligatori con WPA3) ignorano le deautenticazioni contraffatte. Non viene trasmesso né conservato nulla."</string>
+    <string name="ws_deauth">"Attacco di deautenticazione"</string>
+    <string name="ws_twin">"Gemello malvagio"</string>
+    <string name="ws_twin_body">"«%1$s» è offerta da %2$s e %3$s con sicurezza diversa: uno dei due potrebbe essere un falso access point."</string>
+    <string name="ws_clone">"Access point clonato"</string>
+    <string name="ws_clone_body">"%1$s («%2$s») invia beacon con due orologi diversi: due dispositivi usano questo indirizzo."</string>
+    <string name="ws_karma">"Trappola Karma"</string>
+    <string name="ws_karma_body">"%1$s risponde per più reti: %2$s. Si spaccia per qualsiasi rete cercata dai tuoi dispositivi (Wi-Fi Pineapple)."</string>
+    <string name="ws_flood">"Flood di beacon"</string>
+    <string name="ws_auth">"Flood di autenticazioni"</string>
+    <string name="ws_hidden">"Rete nascosta svelata"</string>
+    <string name="ws_hidden_body">"La rete nascosta %1$s ha rivelato il suo nome: «%2$s»."</string>
+    <string name="ws_to_all">"Inviate a tutti i dispositivi"</string>
+    <string name="ws_to_one">"Dirette a %1$s"</string>
+    <string name="ws_forged">"Contraffatte: la numerazione non segue quella dell\'access point"</string>
+    <plurals name="p_ws_alerts">
+        <item quantity="one">"attacco"</item>
+        <item quantity="many">"attacchi"</item>
+        <item quantity="other">"attacchi"</item>
+    </plurals>
+    <plurals name="p_ws_frames">
+        <item quantity="one">"%1$d frame"</item>
+        <item quantity="many">"%1$d frame"</item>
+        <item quantity="other">"%1$d frame"</item>
+    </plurals>
+    <plurals name="p_ws_networks">
+        <item quantity="one">"%1$d rete"</item>
+        <item quantity="many">"%1$d reti"</item>
+        <item quantity="other">"%1$d reti"</item>
+    </plurals>
+    <plurals name="p_ws_beacons">
+        <item quantity="one">"%1$d beacon"</item>
+        <item quantity="many">"%1$d beacon"</item>
+        <item quantity="other">"%1$d beacon"</item>
+    </plurals>
+    <plurals name="p_ws_deauth_body">
+        <item quantity="one">"%2$d frame di disconnessione in 10 s per %1$s"</item>
+        <item quantity="many">"%2$d frame di disconnessione in 10 s per %1$s"</item>
+        <item quantity="other">"%2$d frame di disconnessione in 10 s per %1$s"</item>
+    </plurals>
+    <plurals name="p_ws_flood_body">
+        <item quantity="one">"%1$d nuova rete in 10 s: qualcuno invia beacon falsi"</item>
+        <item quantity="many">"%1$d nuove reti in 10 s: qualcuno invia beacon falsi"</item>
+        <item quantity="other">"%1$d nuove reti in 10 s: qualcuno invia beacon falsi"</item>
+    </plurals>
+    <plurals name="p_ws_auth_body">
+        <item quantity="one">"%2$d dispositivo si autentica su %1$s in 10 s"</item>
+        <item quantity="many">"%2$d dispositivi si autenticano su %1$s in 10 s"</item>
+        <item quantity="other">"%2$d dispositivi si autenticano su %1$s in 10 s"</item>
+    </plurals>
 </resources>

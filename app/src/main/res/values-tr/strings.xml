@@ -4350,4 +4350,63 @@
         <item quantity="one">"%1$d alındı"</item>
         <item quantity="other">"%1$d alındı"</item>
     </plurals>
+    <string name="ws_title">"Wi-Fi saldırıları"</string>
+    <string name="ws_subtitle">"Kimlik doğrulamayı kaldırma, kötü ikizler, Karma: telefonun göremediği"</string>
+    <string name="sdr_cat_wifi_bt">"Wi-Fi ve Bluetooth"</string>
+    <string name="ws_open">"Açık"</string>
+    <string name="ws_none">"Saldırı görülmedi"</string>
+    <string name="ws_under_attack">"Saldırı sürüyor"</string>
+    <string name="ws_listening">"%1$d. kanal dinleniyor"</string>
+    <string name="ws_alerts_tab">"Uyarılar"</string>
+    <string name="ws_networks_tab">"Ağlar"</string>
+    <string name="ws_none_body">"Alımı açık bırakın: radyo kanalın Wi-Fi yönetim çerçevelerini (802.11b) çözer ve içlerinde saldırı arar."</string>
+    <string name="ws_no_networks">"Henüz ağ duyulmadı"</string>
+    <string name="ws_hidden_net">"gizli"</string>
+    <string name="ws_no_pmf">"Korumalı yönetim çerçeveleri yok: sahte deauth çerçeveleri bağlantısını kesebilir"</string>
+    <string name="ws_channels">"Kanallar"</string>
+    <string name="ws_auto">"Otomatik"</string>
+    <string name="ws_channel_note">"Otomatik: telefon 2,4 GHz\'de bağlıysa telefonun Wi-Fi kanalı, değilse sırayla 1, 6 ve 11. Tek kanalda hiçbir şey kaçmaz; kanal değiştirirken her kanal zamanın yalnızca bir kısmında duyulur."</string>
+    <string name="ws_how_it_works">"Radyo aynı anda bir 2,4 GHz kanalını dinler ve 1 ve 2 Mbit/s hızında gönderilen çerçeveleri (802.11b) çözer: çoğu erişim noktası işaret çerçevelerini (beacon), saldırı araçları da kendi çerçevelerini böyle gönderir. Android bu yönetim çerçevelerini uygulamalara vermez. Daha hızlı çerçeveler (OFDM, 802.11g/n/ax) çözülmez: işaretlerini yalnızca 6 Mbit/s veya üzerinde gönderen bir erişim noktası duyulmaz. Uyarılar: bir deauth çerçevesi patlaması veya herkese gönderilen birkaç tane (numaralandırması erişim noktasının işaretlerini izlemiyorsa sahte olarak işaretlenir); başka bir güvenlikle sunulan aynı ağ adı (kötü ikiz); iki farklı saatle işaret gönderen tek adres (klonlanmış erişim noktası); birkaç ağ adı için yanıt veren tek cihaz (Karma, Wi-Fi Pineapple); saniyeler içinde onlarca yeni ağ (işaret seli); aynı anda kimlik doğrulayan çok sayıda cihaz. Korumalı yönetim çerçevelerine (PMF, WPA3\'te zorunlu) sahip ağlar sahte deauth çerçevelerini yok sayar. Hiçbir şey yayınlanmaz ve hiçbir şey saklanmaz."</string>
+    <string name="ws_deauth">"Deauth saldırısı"</string>
+    <string name="ws_twin">"Kötü ikiz"</string>
+    <string name="ws_twin_body">"“%1$s” ağını %2$s ve %3$s farklı güvenlikle sunuyor: biri sahte bir erişim noktası olabilir."</string>
+    <string name="ws_clone">"Klonlanmış erişim noktası"</string>
+    <string name="ws_clone_body">"%1$s (“%2$s”) iki farklı saatle işaret gönderiyor: bu adresi iki cihaz kullanıyor."</string>
+    <string name="ws_karma">"Karma tuzağı"</string>
+    <string name="ws_karma_body">"%1$s birkaç ağ için yanıt veriyor: %2$s. Cihazlarınızın aradığı her ağ gibi davranıyor (Wi-Fi Pineapple)."</string>
+    <string name="ws_flood">"İşaret seli"</string>
+    <string name="ws_auth">"Kimlik doğrulama seli"</string>
+    <string name="ws_hidden">"Gizli ağ açığa çıktı"</string>
+    <string name="ws_hidden_body">"Gizli ağ %1$s adını verdi: “%2$s”."</string>
+    <string name="ws_to_all">"Tüm cihazlara gönderildi"</string>
+    <string name="ws_to_one">"Hedef: %1$s"</string>
+    <string name="ws_forged">"Sahte: numaralandırma erişim noktasınınkini izlemiyor"</string>
+    <plurals name="p_ws_alerts">
+        <item quantity="one">"saldırı"</item>
+        <item quantity="other">"saldırı"</item>
+    </plurals>
+    <plurals name="p_ws_frames">
+        <item quantity="one">"%1$d çerçeve"</item>
+        <item quantity="other">"%1$d çerçeve"</item>
+    </plurals>
+    <plurals name="p_ws_networks">
+        <item quantity="one">"%1$d ağ"</item>
+        <item quantity="other">"%1$d ağ"</item>
+    </plurals>
+    <plurals name="p_ws_beacons">
+        <item quantity="one">"%1$d işaret"</item>
+        <item quantity="other">"%1$d işaret"</item>
+    </plurals>
+    <plurals name="p_ws_deauth_body">
+        <item quantity="one">"%1$s için 10 sn\'de %2$d bağlantı kesme çerçevesi"</item>
+        <item quantity="other">"%1$s için 10 sn\'de %2$d bağlantı kesme çerçevesi"</item>
+    </plurals>
+    <plurals name="p_ws_flood_body">
+        <item quantity="one">"10 sn\'de %1$d yeni ağ: biri sahte işaretler gönderiyor"</item>
+        <item quantity="other">"10 sn\'de %1$d yeni ağ: biri sahte işaretler gönderiyor"</item>
+    </plurals>
+    <plurals name="p_ws_auth_body">
+        <item quantity="one">"10 sn\'de %2$d cihaz %1$s ağında kimlik doğruluyor"</item>
+        <item quantity="other">"10 sn\'de %2$d cihaz %1$s ağında kimlik doğruluyor"</item>
+    </plurals>
 </resources>

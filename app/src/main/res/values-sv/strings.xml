@@ -4350,4 +4350,63 @@
         <item quantity="one">"%1$d hörda"</item>
         <item quantity="other">"%1$d hörda"</item>
     </plurals>
+    <string name="ws_title">"Wi-Fi-attacker"</string>
+    <string name="ws_subtitle">"Deautentisering, onda tvillingar, Karma: det telefonen inte ser"</string>
+    <string name="sdr_cat_wifi_bt">"Wi-Fi &amp; Bluetooth"</string>
+    <string name="ws_open">"Öppet"</string>
+    <string name="ws_none">"Ingen attack sedd"</string>
+    <string name="ws_under_attack">"Attack pågår"</string>
+    <string name="ws_listening">"Lyssnar på kanal %1$d"</string>
+    <string name="ws_alerts_tab">"Larm"</string>
+    <string name="ws_networks_tab">"Nätverk"</string>
+    <string name="ws_none_body">"Låt mottagningen gå: radion avkodar kanalens Wi-Fi-hanteringsramar (802.11b) och letar efter attacker i dem."</string>
+    <string name="ws_no_networks">"Inget nätverk hört ännu"</string>
+    <string name="ws_hidden_net">"dolt"</string>
+    <string name="ws_no_pmf">"Utan skyddade hanteringsramar: förfalskade deautentiseringar kan koppla från det"</string>
+    <string name="ws_channels">"Kanaler"</string>
+    <string name="ws_auto">"Auto"</string>
+    <string name="ws_channel_note">"Auto: kanalen för telefonens Wi-Fi när den är ansluten på 2,4 GHz, annars 1, 6 och 11 i tur och ordning. På en enda kanal missas inget; vid byte hörs varje kanal bara en del av tiden."</string>
+    <string name="ws_how_it_works">"Radion lyssnar på en 2,4 GHz-kanal i taget och avkodar ramarna som skickas med 1 och 2 Mbit/s (802.11b): så skickar de flesta åtkomstpunkter sina beacons och attackverktyg sina ramar. Android ger inte apparna dessa hanteringsramar. Snabbare ramar (OFDM, 802.11g/n/ax) avkodas inte: en åtkomstpunkt som bara skickar sina beacons med 6 Mbit/s eller mer hörs inte. Larm: en skur av deautentiseringar, eller flera skickade till alla (markerade som förfalskade när numreringen inte följer åtkomstpunktens beacons); samma nätverksnamn med en annan säkerhet (ond tvilling); en adress som skickar beacons med två olika klockor (klonad åtkomstpunkt); en enhet som svarar för flera nätverksnamn (Karma, Wi-Fi Pineapple); dussintals nya nätverk inom sekunder (beacon-flod); många enheter som autentiserar sig samtidigt. Nätverk med skyddade hanteringsramar (PMF, krav med WPA3) ignorerar förfalskade deautentiseringar. Inget sänds och inget sparas."</string>
+    <string name="ws_deauth">"Deautentiseringsattack"</string>
+    <string name="ws_twin">"Ond tvilling"</string>
+    <string name="ws_twin_body">"”%1$s” erbjuds av %2$s och %3$s med olika säkerhet: en av dem kan vara en falsk åtkomstpunkt."</string>
+    <string name="ws_clone">"Klonad åtkomstpunkt"</string>
+    <string name="ws_clone_body">"%1$s (”%2$s”) skickar beacons med två olika klockor: två enheter använder den här adressen."</string>
+    <string name="ws_karma">"Karma-fälla"</string>
+    <string name="ws_karma_body">"%1$s svarar för flera nätverk: %2$s. Den låtsas vara vilket nätverk dina enheter än letar efter (Wi-Fi Pineapple)."</string>
+    <string name="ws_flood">"Beacon-flod"</string>
+    <string name="ws_auth">"Autentiseringsflod"</string>
+    <string name="ws_hidden">"Dolt nätverk avslöjat"</string>
+    <string name="ws_hidden_body">"Det dolda nätverket %1$s gav sitt namn: ”%2$s”."</string>
+    <string name="ws_to_all">"Skickade till alla enheter"</string>
+    <string name="ws_to_one">"Riktade mot %1$s"</string>
+    <string name="ws_forged">"Förfalskade: numreringen följer inte åtkomstpunktens"</string>
+    <plurals name="p_ws_alerts">
+        <item quantity="one">"attack"</item>
+        <item quantity="other">"attacker"</item>
+    </plurals>
+    <plurals name="p_ws_frames">
+        <item quantity="one">"%1$d ram"</item>
+        <item quantity="other">"%1$d ramar"</item>
+    </plurals>
+    <plurals name="p_ws_networks">
+        <item quantity="one">"%1$d nätverk"</item>
+        <item quantity="other">"%1$d nätverk"</item>
+    </plurals>
+    <plurals name="p_ws_beacons">
+        <item quantity="one">"%1$d beacon"</item>
+        <item quantity="other">"%1$d beacons"</item>
+    </plurals>
+    <plurals name="p_ws_deauth_body">
+        <item quantity="one">"%2$d frånkopplingsram på 10 s för %1$s"</item>
+        <item quantity="other">"%2$d frånkopplingsramar på 10 s för %1$s"</item>
+    </plurals>
+    <plurals name="p_ws_flood_body">
+        <item quantity="one">"%1$d nytt nätverk på 10 s: någon skickar falska beacons"</item>
+        <item quantity="other">"%1$d nya nätverk på 10 s: någon skickar falska beacons"</item>
+    </plurals>
+    <plurals name="p_ws_auth_body">
+        <item quantity="one">"%2$d enhet autentiserar sig mot %1$s på 10 s"</item>
+        <item quantity="other">"%2$d enheter autentiserar sig mot %1$s på 10 s"</item>
+    </plurals>
 </resources>

@@ -4173,4 +4173,56 @@
     <plurals name="p_locate_heard">
         <item quantity="other">"รับได้ %1$d"</item>
     </plurals>
+    <string name="ws_title">"การโจมตี Wi-Fi"</string>
+    <string name="ws_subtitle">"การยกเลิกการยืนยันตัวตน แฝดปีศาจ Karma: สิ่งที่โทรศัพท์มองไม่เห็น"</string>
+    <string name="sdr_cat_wifi_bt">"Wi-Fi และบลูทูธ"</string>
+    <string name="ws_open">"เปิด"</string>
+    <string name="ws_none">"ไม่พบการโจมตี"</string>
+    <string name="ws_under_attack">"กำลังถูกโจมตี"</string>
+    <string name="ws_listening">"กำลังฟังช่อง %1$d"</string>
+    <string name="ws_alerts_tab">"การแจ้งเตือน"</string>
+    <string name="ws_networks_tab">"เครือข่าย"</string>
+    <string name="ws_none_body">"ปล่อยให้การรับทำงานต่อไป: วิทยุถอดรหัสเฟรมการจัดการ Wi-Fi ของช่อง (802.11b) และค้นหาการโจมตีในนั้น"</string>
+    <string name="ws_no_networks">"ยังไม่ได้ยินเครือข่ายใด"</string>
+    <string name="ws_hidden_net">"ซ่อน"</string>
+    <string name="ws_no_pmf">"ไม่มีเฟรมการจัดการที่ป้องกัน: การยกเลิกการยืนยันตัวตนปลอมอาจตัดการเชื่อมต่อได้"</string>
+    <string name="ws_channels">"ช่อง"</string>
+    <string name="ws_auto">"อัตโนมัติ"</string>
+    <string name="ws_channel_note">"อัตโนมัติ: ช่องของ Wi-Fi โทรศัพท์เมื่อเชื่อมต่อที่ 2.4 GHz มิฉะนั้นสลับ 1, 6 และ 11 บนช่องเดียวจะไม่พลาดอะไร ขณะสลับ แต่ละช่องจะได้ยินเพียงบางส่วนของเวลา"</string>
+    <string name="ws_how_it_works">"วิทยุฟังช่อง 2.4 GHz ครั้งละหนึ่งช่องและถอดรหัสเฟรมที่ส่งที่ 1 และ 2 Mbit/s (802.11b): จุดเข้าใช้งานส่วนใหญ่ส่งบีคอนแบบนี้ และเครื่องมือโจมตีก็ส่งเฟรมแบบนี้ Android ไม่ให้เฟรมการจัดการเหล่านี้แก่แอป เฟรมที่เร็วกว่า (OFDM, 802.11g/n/ax) จะไม่ถูกถอดรหัส: จุดเข้าใช้งานที่ส่งบีคอนที่ 6 Mbit/s ขึ้นไปเท่านั้นจะไม่ได้ยิน การแจ้งเตือน: การยกเลิกการยืนยันตัวตนจำนวนมากติดกัน หรือหลายเฟรมที่ส่งถึงทุกคน (ระบุว่าปลอมเมื่อหมายเลขไม่ต่อเนื่องกับบีคอนของจุดเข้าใช้งาน); ชื่อเครือข่ายเดียวกันที่มีความปลอดภัยต่างกัน (แฝดปีศาจ); ที่อยู่เดียวที่ส่งบีคอนด้วยนาฬิกาสองเรือน (จุดเข้าใช้งานที่ถูกโคลน); อุปกรณ์เดียวที่ตอบหลายชื่อเครือข่าย (Karma, Wi-Fi Pineapple); เครือข่ายใหม่หลายสิบในไม่กี่วินาที (บีคอนท่วม); อุปกรณ์จำนวนมากยืนยันตัวตนพร้อมกัน เครือข่ายที่มีเฟรมการจัดการที่ป้องกัน (PMF บังคับใน WPA3) จะไม่สนใจการยกเลิกการยืนยันตัวตนปลอม ไม่มีการส่งสัญญาณและไม่มีการเก็บข้อมูล"</string>
+    <string name="ws_deauth">"การโจมตีด้วยการยกเลิกการยืนยันตัวตน"</string>
+    <string name="ws_twin">"แฝดปีศาจ"</string>
+    <string name="ws_twin_body">"“%1$s” ถูกเสนอโดย %2$s และ %3$s ด้วยความปลอดภัยต่างกัน: หนึ่งในนั้นอาจเป็นจุดเข้าใช้งานปลอม"</string>
+    <string name="ws_clone">"จุดเข้าใช้งานที่ถูกโคลน"</string>
+    <string name="ws_clone_body">"%1$s (“%2$s”) ส่งบีคอนด้วยนาฬิกาสองเรือน: มีอุปกรณ์สองเครื่องใช้ที่อยู่นี้"</string>
+    <string name="ws_karma">"กับดัก Karma"</string>
+    <string name="ws_karma_body">"%1$s ตอบให้หลายเครือข่าย: %2$s มันปลอมเป็นเครือข่ายใดก็ได้ที่อุปกรณ์ของคุณค้นหา (Wi-Fi Pineapple)"</string>
+    <string name="ws_flood">"บีคอนท่วม"</string>
+    <string name="ws_auth">"การยืนยันตัวตนท่วม"</string>
+    <string name="ws_hidden">"เปิดเผยเครือข่ายที่ซ่อน"</string>
+    <string name="ws_hidden_body">"เครือข่ายที่ซ่อน %1$s เปิดเผยชื่อ: “%2$s”"</string>
+    <string name="ws_to_all">"ส่งถึงทุกอุปกรณ์"</string>
+    <string name="ws_to_one">"มุ่งเป้าที่ %1$s"</string>
+    <string name="ws_forged">"ปลอม: หมายเลขไม่ต่อเนื่องกับจุดเข้าใช้งาน"</string>
+    <plurals name="p_ws_alerts">
+        <item quantity="other">"การโจมตี"</item>
+    </plurals>
+    <plurals name="p_ws_frames">
+        <item quantity="other">"%1$d เฟรม"</item>
+    </plurals>
+    <plurals name="p_ws_networks">
+        <item quantity="other">"%1$d เครือข่าย"</item>
+    </plurals>
+    <plurals name="p_ws_beacons">
+        <item quantity="other">"บีคอน %1$d ครั้ง"</item>
+    </plurals>
+    <plurals name="p_ws_deauth_body">
+        <item quantity="other">"เฟรมตัดการเชื่อมต่อ %2$d เฟรมใน 10 วินาทีสำหรับ %1$s"</item>
+    </plurals>
+    <plurals name="p_ws_flood_body">
+        <item quantity="other">"เครือข่ายใหม่ %1$d รายการใน 10 วินาที: มีคนส่งบีคอนปลอม"</item>
+    </plurals>
+    <plurals name="p_ws_auth_body">
+        <item quantity="other">"อุปกรณ์ %2$d เครื่องยืนยันตัวตนกับ %1$s ใน 10 วินาที"</item>
+    </plurals>
 </resources>

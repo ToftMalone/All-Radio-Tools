@@ -341,6 +341,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
             Tool.Pmr -> com.allnetworktools.ui.pages.sdr.PmrTool(vm)
             Tool.Listen -> com.allnetworktools.ui.pages.sdr.ListenTool(vm)
             Tool.Dab -> com.allnetworktools.ui.pages.sdr.DabTool(vm)
+            Tool.WifiAttack -> com.allnetworktools.ui.pages.sdr.WifiAttackTool(vm)
             Tool.Locate -> {
                 val perms by vm.permissions.collectAsStateWithLifecycle()
                 val actions = LocalActions.current
