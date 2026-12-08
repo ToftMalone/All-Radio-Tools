@@ -35,6 +35,8 @@ class SdrHealthTest {
 
     @Test fun usbAndPhone() {
         assertEquals(SdrAdvice.SamplesLostUsb, run(20, deliver = 0.6).last())
+        // Under half: the radio is short of power, not just a poor cable.
+        assertEquals(SdrAdvice.UsbPower, run(20, deliver = 0.3).last())
         assertEquals(SdrAdvice.SamplesLostPhone, run(20, drop = 0.1).last())
         // A slight shortfall (an RTL-SDR's rate a little off) is not a loss.
         assertNull(run(20, deliver = 0.97).last())

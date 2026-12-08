@@ -2990,7 +2990,7 @@
     <string name="gain_advice_good">"게인이 적절합니다"</string>
     <string name="advice_dismiss">"이 조언 숨기기"</string>
     <string name="advice_usb_title">"USB 연결에서 샘플 손실"</string>
-    <string name="advice_usb_body">"무전기가 요청보다 적은 샘플을 보내고, 잃은 부분은 디코딩할 수 없습니다. 허브 없이 다른 케이블이나 다른 USB 포트를 써 보세요."</string>
+    <string name="advice_usb_body">"무선기가 요청보다 적은 샘플을 보내며, 잃은 것은 디코딩할 수 없습니다. 더 짧은 케이블을 쓰고, 자체 전원 없는 허브는 피하거나, 다른 USB 포트를 써 보세요."</string>
     <string name="advice_phone_title">"휴대폰이 따라가지 못합니다"</string>
     <string name="advice_phone_body">"디코더 전에 샘플이 버려집니다. 다른 앱을 닫고 절전 모드를 끄세요. 휴대폰을 느리게 합니다."</string>
     <string name="advice_nothing_title">"프레임 수신, 디코딩 0"</string>
@@ -4268,5 +4268,49 @@
     </plurals>
     <plurals name="p_bs_flood_body">
         <item quantity="other">"10초 동안 새 주소 %1$d개: 무언가가 계속 새 주소로 광고를 보내고 있습니다."</item>
+    </plurals>
+    <string name="advice_open_title">"Wi-Fi 네트워크가 개방되어 있습니다"</string>
+    <string name="advice_open_body">"근처의 누구나 접속해 암호화되지 않은 내용을 볼 수 있습니다. 내 공유기라면 긴 비밀번호로 WPA2(AES) 또는 WPA3를 설정하세요. 공공 네트워크에서는 VPN을 쓰세요."</string>
+    <string name="advice_wep_title">"WEP: 몇 분이면 뚫립니다"</string>
+    <string name="advice_wep_body">"WEP 키는 무료 도구로 몇 분 만에 알아낼 수 있습니다. 공유기를 WPA2(AES) 또는 WPA3로 바꾸고 기기를 다시 연결하세요."</string>
+    <string name="advice_wpa1_title">"구형 WPA가 아직 허용됩니다"</string>
+    <string name="advice_wpa1_body">"공유기가 아직 TKIP를 쓰는 초기 WPA를 받아들입니다. 약하고 Wi-Fi를 54Mbit/s로 묶습니다. WPA2(AES)만, 또는 WPA2/WPA3를 선택하세요."</string>
+    <string name="advice_tkip_title">"TKIP 암호화가 허용됩니다"</string>
+    <string name="advice_tkip_body">"TKIP는 구식입니다. 더 약하고 54Mbit/s로 제한됩니다. 공유기 Wi-Fi 설정에서 AES(CCMP)만 선택하세요."</string>
+    <string name="advice_wps_title">"WPS가 켜져 있습니다"</string>
+    <string name="advice_wps_body">"많은 공유기에서 WPS PIN은 몇 시간 만에 추측되고, Wi-Fi 비밀번호가 드러납니다. 공유기 설정에서 WPS를 끄세요."</string>
+    <string name="advice_5g_title">"공유기의 5GHz가 닿습니다"</string>
+    <string name="advice_5g_body_same">"휴대폰은 가장 붐비는 2.4GHz에 있지만, %1$s의 5GHz가 %2$d dBm으로 수신됩니다. 더 빠르고 간섭이 적습니다. Wi-Fi를 껐다 켜서 휴대폰이 선택하게 하세요."</string>
+    <string name="advice_5g_body_other">"휴대폰은 가장 붐비는 2.4GHz에 있지만, 공유기의 5GHz 네트워크 %1$s가 %2$d dBm으로 수신됩니다. 더 빠르고 간섭이 적습니다. 그 네트워크에 연결하세요."</string>
+    <string name="advice_roam_title">"더 가까운 액세스 포인트가 있습니다"</string>
+    <string name="advice_roam_body">"휴대폰이 %1$d dBm의 액세스 포인트에 머물러 있지만, 같은 네트워크의 다른 것은 %2$d dBm입니다(%3$s). Wi-Fi를 껐다 켜면 바뀝니다. 자주 그렇다면 액세스 포인트에서 빠른 로밍(802.11k/v)을 켜세요."</string>
+    <string name="advice_overlap_title">"채널이 이웃과 겹칩니다"</string>
+    <string name="advice_overlap_body">"2.4GHz에서는 채널 1, 6, 11만 서로 겹치지 않습니다. 채널 %1$d에서는 네트워크가 양쪽과 부딪힙니다(주변 %2$s). 공유기를 채널 %3$d로 설정하세요."</string>
+    <string name="advice_wide24_title">"2.4GHz에서 40MHz 폭"</string>
+    <string name="advice_wide24_body">"공유기가 2.4GHz에서 %1$d MHz, 즉 대역 대부분을 쓰며 %2$s와 나눠 씁니다. 2.4GHz는 20MHz로 설정하세요. 더 안정적이고, 속도는 5GHz가 맡습니다."</string>
+    <string name="advice_pmf_title">"관리 프레임이 보호되지 않습니다"</string>
+    <string name="advice_pmf_body">"PMF(802.11w)가 없으면 누구나 기기에 가짜 연결 끊기를 보낼 수 있습니다. 공유기 설정에서 PMF를 켜거나(\"선택\"으로 충분) WPA2/WPA3를 선택하세요."</string>
+    <string name="advice_dfs_title">"레이더 채널(DFS)"</string>
+    <string name="advice_dfs_body">"채널 %1$d는 기상·공항 레이더와 공유됩니다. 공유기가 레이더를 감지하면 송신을 멈추고 채널을 바꿔야 해서 Wi-Fi가 약 1분 끊깁니다. 끊김이 있다면 채널 36~48로 설정하세요."</string>
+    <string name="advice_dfs_moved_title">"공유기가 방금 채널을 바꿨습니다"</string>
+    <string name="advice_dfs_moved_body">"레이더 채널 %1$d에서 %2$d로 옮겼습니다. 레이더가 감지됐을 가능성이 높으며, Wi-Fi가 약 1분 끊깁니다. 자주 그렇다면 공유기를 채널 36~48로 설정하세요."</string>
+    <string name="trace_measuring_mtu">"가장 큰 패킷 측정 중…"</string>
+    <string name="advice_double_nat_title">"공유기 두 대 연속(이중 NAT)"</string>
+    <string name="advice_double_nat_body">"트래픽이 %1$s, 그다음 %2$s를 거칩니다. 둘 다 주소를 변환하는 가정용 공유기입니다. 온라인 게임은 엄격한 NAT로 표시되고, 음성 채팅과 통화가 실패할 수 있으며, 포트 포워딩도 두 번 해야 합니다. 첫 번째 공유기를 브리지 모드로, 또는 두 번째를 액세스 포인트 모드로 바꾸세요."</string>
+    <string name="advice_cgnat_title">"공용 공인 주소(CGNAT)"</string>
+    <string name="advice_cgnat_body">"통신사가 하나의 공인 IPv4 주소를 여러 가입자와 나눠 씁니다(경로에 %1$s). 외부에서 접속할 수 없어 게임 호스팅, 카메라, 원격 접속이 안 되며 게임은 엄격한 NAT로 표시됩니다. 통신사에 전용 IPv4 주소를 요청하세요."</string>
+    <string name="advice_cgnat_v6_ok">"IPv6로 우회할 수 있고, 이 휴대폰에는 IPv6가 있습니다."</string>
+    <string name="advice_no_ipv6_title">"IPv6 없음"</string>
+    <string name="advice_no_ipv6_body">"이 연결은 주소 변환을 거친 IPv4만 씁니다. IPv6는 기기마다 고유 주소를 주어 게임과 통화의 NAT 문제를 줄입니다. 통신사가 제공한다면 공유기 설정에서 켜세요."</string>
+    <string name="advice_mtu_title">"패킷이 %1$d바이트로 제한됩니다"</string>
+    <string name="advice_mtu_body">"%1$d바이트를 넘는 패킷은 경로를 온전히 통과하지 못합니다(표준은 1500). 터널(VPN, 4G 라우터)이나 설정 때문입니다. 일부 사이트나 앱이 로딩 중 멈춘다면 공유기나 VPN에서 MTU를 %1$d로 설정하세요."</string>
+    <string name="advice_usb_power_title">"무선기의 전원이 부족합니다"</string>
+    <string name="advice_usb_power_body">"요청한 샘플의 절반도 안 오거나 멈춥니다. HackRF나 Pluto는 최대 500mA를 씁니다. 짧은 케이블로 휴대폰에 직접 연결하거나 전원 허브나 Y 케이블을 쓰세요. 배터리가 낮으면 USB 전원을 끊는 휴대폰도 있습니다."</string>
+    <string name="advice_bt_coex_title">"블루투스는 2.4GHz를 Wi-Fi와 나눠 씁니다"</string>
+    <string name="advice_bt_coex_phone_body">"휴대폰 Wi-Fi가 블루투스와 같은 2.4GHz에 있습니다. 둘이 같은 안테나를 번갈아 쓰므로 소리가 끊기거나 지직거릴 수 있습니다. 공유기의 5GHz 네트워크에 연결하세요."</string>
+    <string name="advice_bt_coex_also">"주변의 %1$s도 더해집니다."</string>
+    <string name="advice_bt_coex_crowd_body">"주변의 %1$s가 블루투스와 Wi-Fi가 나눠 쓰는 2.4GHz를 채우고 있습니다. 소리가 끊기거나 지직거릴 수 있습니다. 기기를 휴대폰 가까이, 사이에 장애물 없이 두세요."</string>
+    <plurals name="p_loud_networks">
+        <item quantity="other">"강한 Wi-Fi 네트워크 %1$d개"</item>
     </plurals>
 </resources>

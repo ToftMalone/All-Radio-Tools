@@ -28,6 +28,8 @@ L'écran d'accueil propose six réseaux. Chacun a son tableau de bord, son outil
 
 La page Outils les range en quatre groupes : Analyse, Réseau local, Internet et Sécurité.
 
+Le **tableau de bord donne des conseils** sur le réseau auquel vous êtes connecté, d'après le scan, trois à la fois et les plus urgents d'abord : protection ouverte, WEP, ancien WPA ou TKIP, WPS activé, trames de gestion non protégées, 5 GHz de la box bien reçu alors que le téléphone reste en 2,4 GHz, borne plus proche du même réseau, canal encombré, canal 2,4 GHz entre 1, 6 et 11, 40 MHz en 2,4 GHz au milieu des voisins, et canal radar (DFS), ou box qui vient d'en partir. Chacun peut être masqué.
+
 | Outil | À quoi ça sert |
 | --- | --- |
 | Scanner Wi-Fi | Réseaux alentour, canaux, occupation, points d'accès du réseau connecté |
@@ -38,7 +40,7 @@ La page Outils les range en quatre groupes : Analyse, Réseau local, Internet et
 | Appareils du LAN | Découvrir les appareils de votre réseau, ou d'un autre réseau privé que vous tapez (par exemple derrière un second routeur). Assez patient pour un téléphone en veille sur le Wi-Fi : quatre pings sur dix secondes, des connexions qui attendent cinq secondes, et trois vagues ARP de plus sur vingt secondes pour l'appareil qui a manqué les premières requêtes ; une fois fini, le réseau reste écouté trois minutes et les appareils qui se réveillent apparaissent au fur et à mesure ; les appareils sont aussi interrogés par mDNS (avec leur nom : « iPhone de Léa », « TV du salon »), SSDP, WS-Discovery et NetBIOS (noms Windows), et ce qu'ils disent d'eux-mêmes sur le réseau (mDNS, SSDP, WS-Discovery, LLMNR) est écouté. Seule une réponse d'un appareil compte : une adresse qui n'a répondu qu'à l'ARP est signalée comme telle, car une box qui répond à l'ARP pour d'autres donne la même chose (l'audit des appareils la vérifie aussi) ; réseaux jusqu'à un /20 |
 | Scan de ports | Ports TCP courants d'un appareil |
 | Test de débit | Comme l'app Speedtest.net : le plus rapide des serveurs Ookla les plus proches est choisi tout seul, puis la ligne tourne à pleine vitesse 10 secondes dans chaque sens sur **six connexions en parallèle**. Latence, gigue, latence sous charge et export CSV |
-| Ping, Traceroute, DNS | Les classiques du diagnostic réseau |
+| Ping, Traceroute, DNS | Les classiques du diagnostic réseau. Le traceroute dit aussi ce que montre le chemin : deux box à la suite (double NAT), adresse publique partagée par l'opérateur (CGNAT), pas d'IPv6, et paquets limités sous 1500 octets (le plus grand qui passe entier est mesuré), avec ce que cela change pour les jeux et les appels |
 | Whois | Propriétaire d'un domaine ou d'une adresse IP |
 | Test de censure | Comme OONI Probe : les sites, messageries, Tor et VPN sont-ils bloqués sur le réseau actuel, et où (DNS, adresse IP, TLS/SNI, interception) ; la liste OONI d'un pays peut être ajoutée. Rien n'est envoyé à OONI |
 | Audit du réseau Wi-Fi | Une note sur 100 et, pour chaque risque, ce qu'il faut faire. **Chiffrement** : ouvert, WEP, WPA1, TKIP, transition WPA2/WPA3, WPS, trames de gestion protégées, nom de réseau d'usine, réseau masqué, matériel ancien. **Faux points d'accès** : le même nom diffusé ouvert ou moins protégé, par un autre fabricant ou avec une adresse logicielle. **Homme du milieu** : premier routeur sur le chemin, DHCP pirate, routeurs IPv6 en trop, réponses DNS réécrites (un nom qui ne peut pas exister, des adresses connues), HTTPS intercepté, DNS chiffré ; surveillé de nouveau toutes les 15 s tant que la page est ouverte. **Box** : Telnet, administration en HTTP, UPnP et les ports qu'il a ouverts vers Internet, portail captif. Export en rapport PDF |
@@ -48,6 +50,8 @@ La page Outils les range en quatre groupes : Analyse, Réseau local, Internet et
 Les outils Internet (test de débit, ping, traceroute, DNS, whois, test de censure) et le scan de ports sont **disponibles uniquement en Wi-Fi** : quand le téléphone n'est pas connecté au Wi-Fi, ils sont grisés et le disent.
 
 ### 🔵 Bluetooth
+
+Quand un appareil est connecté, le tableau de bord prévient si le Bluetooth risque de saccader : Wi-Fi du téléphone en 2,4 GHz (les deux se relaient sur une même antenne), ou nombreux réseaux 2,4 GHz puissants alentour.
 
 | Outil | À quoi ça sert |
 | --- | --- |
@@ -148,6 +152,8 @@ Une bonne partie des décodeurs SDR sont portés d'[OnAir](https://on-air.dev), 
 | Wireless M-Bus | Compteurs d'eau, de chaleur, de gaz et d'électricité sur 868,95 MHz (T1, C1), même quand l'horloge du compteur est un peu décalée ; relevés quand ils ne sont pas chiffrés |
 
 Chaque gain a un **mode automatique**, choisi par défaut, qui règle le LNA et le VGA d'après le niveau du signal ; la valeur utilisée s'affiche dans sa propre couleur.
+
+**Conseils** : tant qu'un outil tient la radio, une carte dit ce qui ne va pas : échantillons perdus sur le lien USB, radio qui manque d'alimentation (moins de la moitié des échantillons : hub alimenté ou câble en Y), téléphone qui ne suit pas, trames captées mais non décodées.
 
 **Portée** : chaque récepteur a été mesuré sur des signaux en limite de réception, tels qu'ils arrivent à la radio (bruit pour une énergie par bit donnée, erreur de fréquence de la radio, horloge et filtre de l'émetteur). Le canal est centré sur le signal et resserré autour de lui, des détecteurs de tons remplacent le discriminateur FM quand le signal s'y prête (FLARM, Wireless M-Bus, ballons-sondes, pagers POCSAG), les impulsions ADS-B à cheval sur deux échantillons sont lues par un décodeur de Viterbi, et les trames dont le contrôle échoue sont réparées à partir de leurs bits les moins sûrs. Selon le récepteur, un signal 2 à 6 dB plus faible est décodé (jusqu'à deux fois la distance en terrain dégagé), et des tests de portée y tiennent chaque récepteur.
 

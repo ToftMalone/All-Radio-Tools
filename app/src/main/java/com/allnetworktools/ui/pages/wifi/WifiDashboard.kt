@@ -139,7 +139,8 @@ fun WifiDashboard(vm: MainViewModel) {
                 )
             }
         }
-        WifiChannelAdvice(scan, c.band, c.ssid, c.bssid)
+        val move by vm.channelMove.collectAsStateWithLifecycle()
+        WifiAdvice(scan, c, move)
         SectionCard {
             CardHeader(S(R.string.live_signal)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -209,20 +210,77 @@ private fun RoamingCard(roams: List<com.allnetworktools.RoamEvent>, scan: List<c
     }
 }
 
-/** A crowded channel while a clearly quieter one is free in the same band: said once, on the dashboard. */
+/** The dashboard's advice, most pressing first; at most [MAX_ADVICE] at a time, the next one shows when one is put away. */
 @Composable
-private fun WifiChannelAdvice(scan: List<com.allnetworktools.data.WifiAp>?, band: com.allnetworktools.data.WifiBand, ssid: String?, bssid: String?) {
+private fun WifiAdvice(scan: List<com.allnetworktools.data.WifiAp>?, c: com.allnetworktools.data.WifiConnection, move: com.allnetworktools.data.ChannelMove?) {
+    val tips = androidx.compose.runtime.remember(scan, c.ssid, c.bssid, c.frequency, c.rssi / 3, move) {
+        scan?.let { com.allnetworktools.data.WifiAdvisor.advise(it, c.ssid, c.bssid, c.frequency, c.rssi, move) }.orEmpty()
+    }
+    val crowded = channelAdvice(scan, c.band, c.ssid, c.bssid)
+    // The crowded channel already names a better channel: the overlap advice would say the same.
+    val all = (tips.filter { !(it is com.allnetworktools.data.WifiTip.Overlap24 && crowded != null) }.map { wifiTipAdvice(it) } + listOfNotNull(crowded))
+        .sortedBy { WifiAdviceKeys.indexOf(it.key) }
+    val shown = all.filter { !com.allnetworktools.ui.components.AdviceDismissed.has(it.key) }.take(MAX_ADVICE).map { it.key }.toSet()
+    // One card per kind of advice, always in the same order, so each slides in and out on its own.
+    WifiAdviceKeys.forEach { k -> com.allnetworktools.ui.components.AdviceCard(all.firstOrNull { it.key == k }?.takeIf { k in shown }) }
+}
+
+private const val MAX_ADVICE = 3
+
+private val WifiAdviceKeys = listOf(
+    "wifi-open", "wifi-wep", "wifi-wpa1", "wifi-tkip", "wifi-wps", "wifi-5g", "wifi-roam", "wifi-channel", "wifi-overlap", "wifi-wide",
+    "wifi-pmf", "wifi-dfs",
+)
+
+@Composable
+private fun wifiTipAdvice(t: com.allnetworktools.data.WifiTip): com.allnetworktools.ui.components.Advice {
+    val net = AntTheme.net
+    fun a(key: String, icon: String, title: String, body: String, tint: androidx.compose.ui.graphics.Color) = com.allnetworktools.ui.components.Advice(key, icon, title, body, tint)
+    return when (t) {
+        is com.allnetworktools.data.WifiTip.Weak -> when (t.kind) {
+            com.allnetworktools.data.WeakSecurity.Open -> a("wifi-open", Sym.LockOpen, S(R.string.advice_open_title), S(R.string.advice_open_body), net.poor)
+            com.allnetworktools.data.WeakSecurity.Wep -> a("wifi-wep", Sym.NoEncryption, S(R.string.advice_wep_title), S(R.string.advice_wep_body), net.poor)
+            com.allnetworktools.data.WeakSecurity.Wpa1 -> a("wifi-wpa1", Sym.GppMaybe, S(R.string.advice_wpa1_title), S(R.string.advice_wpa1_body), net.poor)
+            com.allnetworktools.data.WeakSecurity.Tkip -> a("wifi-tkip", Sym.GppMaybe, S(R.string.advice_tkip_title), S(R.string.advice_tkip_body), net.fair)
+        }
+        com.allnetworktools.data.WifiTip.Wps -> a("wifi-wps", Sym.Dialpad, S(R.string.advice_wps_title), S(R.string.advice_wps_body), net.poor)
+        is com.allnetworktools.data.WifiTip.Use5Ghz -> a(
+            "wifi-5g", Sym.Speed, S(R.string.advice_5g_title),
+            if (t.sameName) S(R.string.advice_5g_body_same, t.ssid, t.rssi) else S(R.string.advice_5g_body_other, t.ssid, t.rssi), net.fair,
+        )
+        is com.allnetworktools.data.WifiTip.Roam -> a(
+            "wifi-roam", Sym.SwapHoriz, S(R.string.advice_roam_title),
+            S(R.string.advice_roam_body, t.currentRssi, t.rssi, "${t.band.label} GHz · ch ${t.channel}"), net.fair,
+        )
+        is com.allnetworktools.data.WifiTip.Overlap24 -> a(
+            "wifi-overlap", Sym.WifiChannel, S(R.string.advice_overlap_title),
+            S(R.string.advice_overlap_body, t.channel, P(R.plurals.p_other_networks, t.networks, t.networks), t.best), net.fair,
+        )
+        is com.allnetworktools.data.WifiTip.Wide24 -> a(
+            "wifi-wide", Sym.Straighten, S(R.string.advice_wide24_title),
+            S(R.string.advice_wide24_body, t.widthMhz, P(R.plurals.p_other_networks, t.networks, t.networks)), net.fair,
+        )
+        com.allnetworktools.data.WifiTip.NoPmf -> a("wifi-pmf", Sym.Shield, S(R.string.advice_pmf_title), S(R.string.advice_pmf_body), net.fair)
+        is com.allnetworktools.data.WifiTip.Dfs -> if (t.movedFrom != null) {
+            a("wifi-dfs", Sym.Radar, S(R.string.advice_dfs_moved_title), S(R.string.advice_dfs_moved_body, t.movedFrom, t.channel), net.poor)
+        } else {
+            a("wifi-dfs", Sym.Radar, S(R.string.advice_dfs_title), S(R.string.advice_dfs_body, t.channel), net.fair)
+        }
+    }
+}
+
+/** A crowded channel while a clearly quieter one is free in the same band. */
+@Composable
+private fun channelAdvice(scan: List<com.allnetworktools.data.WifiAp>?, band: com.allnetworktools.data.WifiBand, ssid: String?, bssid: String?): com.allnetworktools.ui.components.Advice? {
     val advice = androidx.compose.runtime.remember(scan, band, ssid, bssid) { scan?.let { com.allnetworktools.data.ChannelAdvisor.advise(it, band, ssid, bssid) } }
     val cur = advice?.current
     val best = advice?.best
     val show = advice != null && cur != null && best != null && advice.worthMoving && cur.load >= com.allnetworktools.data.ChannelLoad.Busy
     fun label(ch: com.allnetworktools.data.ChannelChoice) =
         if (ch.lastChannel != ch.channel) S(R.string.wifi_block, ch.channel, ch.lastChannel, ch.widthMhz) else S(R.string.wifi_channel_n, ch.channel)
-    com.allnetworktools.ui.components.AdviceCard(
-        if (show) com.allnetworktools.ui.components.Advice(
-            "wifi-channel", Sym.WifiChannel, S(R.string.advice_channel_title),
-            S(R.string.advice_channel_body, label(cur!!), P(R.plurals.p_other_networks, cur.networks, cur.networks), label(best!!), S(if (best.load <= com.allnetworktools.data.ChannelLoad.Calm) R.string.wifi_load_free else R.string.wifi_load_calm)),
-            AntTheme.net.fair,
-        ) else null,
-    )
+    return if (show) com.allnetworktools.ui.components.Advice(
+        "wifi-channel", Sym.WifiChannel, S(R.string.advice_channel_title),
+        S(R.string.advice_channel_body, label(cur!!), P(R.plurals.p_other_networks, cur.networks, cur.networks), label(best!!), S(if (best.load <= com.allnetworktools.data.ChannelLoad.Calm) R.string.wifi_load_free else R.string.wifi_load_calm)),
+        AntTheme.net.fair,
+    ) else null
 }

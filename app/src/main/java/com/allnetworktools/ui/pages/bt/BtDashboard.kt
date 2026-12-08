@@ -19,6 +19,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -88,6 +89,23 @@ fun BtDashboard(vm: MainViewModel) {
                 }
             }
         }
+        // A glance at Wi-Fi every 15 s: this page does not start watching Wi-Fi.
+        var glance by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(vm.wifiGlance()) }
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            while (true) { kotlinx.coroutines.delay(15_000); glance = vm.wifiGlance() }
+        }
+        val coex = androidx.compose.runtime.remember(bt.connected.isNotEmpty(), glance) {
+            com.allnetworktools.data.BtCoexistenceAdvisor.judge(bt.connected.isNotEmpty(), glance.first, glance.second)
+        }
+        com.allnetworktools.ui.components.AdviceCard(coex?.let {
+            val crowd = P(R.plurals.p_loud_networks, it.loudNetworks, it.loudNetworks)
+            com.allnetworktools.ui.components.Advice(
+                "bt-coex", Sym.Headphones, S(R.string.advice_bt_coex_title),
+                if (it.phoneOn24) S(R.string.advice_bt_coex_phone_body) + (if (it.loudNetworks >= com.allnetworktools.data.BtCoexistenceAdvisor.CROWD) " " + S(R.string.advice_bt_coex_also, crowd) else "")
+                else S(R.string.advice_bt_coex_crowd_body, crowd),
+                AntTheme.net.fair,
+            )
+        })
         SectionTitle(S(R.string.connected_2), roles.accent)
         if (bt.connected.isEmpty()) {
             SectionCard { Text(S(R.string.no_device_connected_at_the_moment), style = rf(14, 20), color = cs.onSurfaceVariant) }

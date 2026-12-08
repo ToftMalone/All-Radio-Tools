@@ -76,6 +76,7 @@ class ScreenshotTest {
         Scenario.bleExtras = false
         Scenario.bleLeaks = false
         Scenario.evilTwin = false
+        Scenario.wifiTips = false
         Scenario.onWifi = true
         Scenario.wifiStarted = false
         Scenario.bleStarted = false
@@ -287,6 +288,14 @@ class ScreenshotTest {
         Scenario.throttled = true
         shot("13_wifi_scanner_throttled", nav = NavState(Network.Wifi, Page.ToolPage(Tool.WifiScan)))
     }
+    @Test fun wifiDashboardAdvice() {
+        Scenario.wifiTips = true
+        shot("10b_wifi_dashboard_advice", nav = NavState(Network.Wifi, Page.Dashboard))
+    }
+    @Test fun btDashboardCoexistence() {
+        Scenario.wifiTips = true
+        shot("20b_bt_dashboard_coexistence", nav = NavState(Network.Bluetooth, Page.Dashboard))
+    }
     @Test fun btDashboard() = shot("20_bt_dashboard", nav = NavState(Network.Bluetooth, Page.Dashboard))
     @Test fun bleScanner() = shot("21_ble_scanner", nav = NavState(Network.Bluetooth, Page.ToolPage(Tool.BleScan)))
     @Test fun bleEmpty() {
@@ -407,6 +416,20 @@ class ScreenshotTest {
         c.target = "1.1.1.1"
         c.hops.addAll(FakeData.hops)
         c.phase = Phase.Results
+    }
+    @Test fun traceAdvice() = shot("67b_trace_advice", nav = tool(Tool.Trace)) { vm ->
+        val c = vm.tools.trace
+        c.setForTest(
+            FakeData.hops,
+            listOf(
+                com.allnetworktools.data.net.PathTip.DoubleNat("192.168.1.1", "192.168.0.254"),
+                com.allnetworktools.data.net.PathTip.NoIpv6,
+                com.allnetworktools.data.net.PathTip.SmallMtu(1400),
+            ),
+        )
+    }
+    @Test fun sdrPowerAdvice() = withSdrAdvice(com.allnetworktools.data.sdr.SdrAdvice.UsbPower) {
+        shot("H6d_power_advice", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Pocsag)))
     }
     @Test fun portsIdle() = shot("68_ports_idle", nav = tool(Tool.Ports))
     @Test fun portsResults() = shot("69_ports_results", nav = tool(Tool.Ports)) { vm ->

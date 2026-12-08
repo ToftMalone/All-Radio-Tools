@@ -4,6 +4,8 @@ import java.util.concurrent.atomic.AtomicLong
 
 /** A reception problem worth a word to the user, most pressing first. */
 enum class SdrAdvice {
+    /** The radio sends less than half the samples asked, or stalls: it lacks power (hub, Y-cable, phone's OTG limit). */
+    UsbPower,
     /** The radio sends fewer samples than asked: USB cable, hub or port. */
     SamplesLostUsb,
     /** The phone cannot keep up: buffers are dropped before the decoder. */
@@ -59,8 +61,8 @@ data class HealthSample(
 )
 
 /**
- * Turns samples of the counters, about one a second, into advice. In 3 of the last 5 seconds: under 85 % of the
- * samples asked for is the USB link; more than 2 % dropped is the phone. Over the last minute: 5 frames caught and none good is
+ * Turns samples of the counters, about one a second, into advice. In 3 of the last 5 seconds: under 50 % of the
+ * samples asked for is a radio short of power, under 85 % the USB link; more than 2 % dropped is the phone. Over the last minute: 5 frames caught and none good is
  * "nothing passes", 10 or more caught with as many bad as good is "damaged". A verdict must come twice in a row to
  * show, or to go, so a passing hiccup does not flash on screen.
  */
@@ -91,14 +93,17 @@ class HealthJudge(private val adsb: Boolean = false) {
         val steps = history.filter { s.atNs - it.atNs <= 5 * SEC && it.rxSinceNs == s.rxSinceNs && it.atNs - it.rxSinceNs >= 3 * SEC }
         if (steps.size >= 5) {
             var short = 0
+            var starved = 0
             var dropping = 0
             for (k in 1 until steps.size) {
                 val a = steps[k - 1]; val b = steps[k]
                 val dt = (b.atNs - a.atNs) / 1e9
                 val got = b.delivered - a.delivered
                 if (s.rate > 0 && got < 0.85 * 2.0 * s.rate * dt) short++
+                if (s.rate > 0 && got < 0.5 * 2.0 * s.rate * dt) starved++
                 if (got > 0 && b.dropped - a.dropped > 0.02 * got) dropping++
             }
+            if (starved >= 3) return SdrAdvice.UsbPower
             if (short >= 3) return SdrAdvice.SamplesLostUsb
             if (dropping >= 3) return SdrAdvice.SamplesLostPhone
         }

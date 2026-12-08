@@ -2990,7 +2990,7 @@
     <string name="gain_advice_good">"ゲインは適切です"</string>
     <string name="advice_dismiss">"このアドバイスを隠す"</string>
     <string name="advice_usb_title">"USB 接続でサンプルが失われています"</string>
-    <string name="advice_usb_body">"無線機が要求より少ないサンプルを送っており、失われた分はデコードできません。別のケーブル（ハブなし）か別の USB ポートを試してください。"</string>
+    <string name="advice_usb_body">"無線機から届くサンプルが要求より少なく、失われた分はデコードできません。短いケーブル、電源なしのハブを使わない、別の USB ポートを試してください。"</string>
     <string name="advice_phone_title">"スマホの処理が追いつきません"</string>
     <string name="advice_phone_body">"デコーダーの前でサンプルが捨てられています。他のアプリを閉じ、省電力モードをオフにしてください。スマホが遅くなります。"</string>
     <string name="advice_nothing_title">"フレームを受信、デコードはゼロ"</string>
@@ -4268,5 +4268,49 @@
     </plurals>
     <plurals name="p_bs_flood_body">
         <item quantity="other">"10 秒間に新しいアドレスが %1$d 個：次々と新しいアドレスからアドバタイズが送られています。"</item>
+    </plurals>
+    <string name="advice_open_title">"Wi-Fi ネットワークが暗号化されていません"</string>
+    <string name="advice_open_body">"近くの誰でも接続でき、暗号化されていない通信を読めます。自分のルーターなら、長いパスワードで WPA2（AES）または WPA3 に設定してください。公共のネットワークでは VPN を使ってください。"</string>
+    <string name="advice_wep_title">"WEP：数分で破られます"</string>
+    <string name="advice_wep_body">"WEP の鍵は無料のツールで数分で見つかります。ルーターを WPA2（AES）または WPA3 に変更し、機器を再接続してください。"</string>
+    <string name="advice_wpa1_title">"古い WPA がまだ許可されています"</string>
+    <string name="advice_wpa1_body">"ルーターがまだ TKIP の初代 WPA を受け付けています。弱く、Wi-Fi を 54 Mbit/s に制限します。WPA2（AES）のみ、または WPA2/WPA3 を選んでください。"</string>
+    <string name="advice_tkip_title">"TKIP 暗号化が許可されています"</string>
+    <string name="advice_tkip_body">"TKIP は時代遅れで、弱く 54 Mbit/s に制限されます。ルーターの Wi-Fi 設定で AES（CCMP）のみを選んでください。"</string>
+    <string name="advice_wps_title">"WPS がオンです"</string>
+    <string name="advice_wps_body">"多くのルーターでは WPS の PIN が数時間で推測でき、Wi-Fi のパスワードが漏れます。ルーターの設定で WPS をオフにしてください。"</string>
+    <string name="advice_5g_title">"ルーターの 5 GHz が届いています"</string>
+    <string name="advice_5g_body_same">"スマートフォンは最も混雑する 2.4 GHz にいますが、%1$s の 5 GHz が %2$d dBm で受信できます。より速く、干渉も少なめです。Wi-Fi をオフ・オンして選び直させてください。"</string>
+    <string name="advice_5g_body_other">"スマートフォンは最も混雑する 2.4 GHz にいますが、ルーターの 5 GHz ネットワーク %1$s が %2$d dBm で受信できます。より速く、干渉も少なめです。そちらに接続してください。"</string>
+    <string name="advice_roam_title">"より近いアクセスポイントがあります"</string>
+    <string name="advice_roam_body">"スマートフォンは %1$d dBm のアクセスポイントに留まっていますが、同じネットワークの別のものが %2$d dBm です（%3$s）。Wi-Fi をオフ・オンすると切り替わります。よく起きるなら、アクセスポイントで高速ローミング（802.11k/v）を有効にしてください。"</string>
+    <string name="advice_overlap_title">"チャンネルが隣と重なっています"</string>
+    <string name="advice_overlap_body">"2.4 GHz で重ならないのはチャンネル 1、6、11 だけです。チャンネル %1$d ではネットワークが両側とぶつかります（周囲に %2$s）。ルーターをチャンネル %3$d に設定してください。"</string>
+    <string name="advice_wide24_title">"2.4 GHz で 40 MHz 幅"</string>
+    <string name="advice_wide24_body">"ルーターは 2.4 GHz で %1$d MHz、帯域のほとんどを使い、%2$s と共有しています。2.4 GHz は 20 MHz に：より安定し、速度は 5 GHz に任せられます。"</string>
+    <string name="advice_pmf_title">"管理フレームが保護されていません"</string>
+    <string name="advice_pmf_body">"PMF（802.11w）がないと、誰でも偽の切断を機器に送れます。ルーターの設定で PMF をオン（「オプション」で十分）にするか、WPA2/WPA3 を選んでください。"</string>
+    <string name="advice_dfs_title">"レーダーチャンネル（DFS）"</string>
+    <string name="advice_dfs_body">"チャンネル %1$d は気象・空港レーダーと共用です。レーダーを検知するとルーターは停波してチャンネルを変える必要があり、Wi-Fi が約 1 分途切れます。切断が起きるなら、チャンネル 36〜48 に設定してください。"</string>
+    <string name="advice_dfs_moved_title">"ルーターがチャンネルを変えました"</string>
+    <string name="advice_dfs_moved_body">"レーダーチャンネル %1$d から %2$d へ移りました。レーダーが検知された可能性が高く、Wi-Fi が約 1 分途切れます。よく起きるなら、ルーターをチャンネル 36〜48 に設定してください。"</string>
+    <string name="trace_measuring_mtu">"最大パケットを測定中…"</string>
+    <string name="advice_double_nat_title">"ルーターが 2 台直列（二重 NAT）"</string>
+    <string name="advice_double_nat_body">"通信は %1$s、次に %2$s を通ります。どちらもアドレス変換をする家庭用ルーターです。オンラインゲームは厳格な NAT と表示し、ボイスチャットや通話が失敗することがあり、ポート転送も 2 回必要です。1 台目をブリッジモードに、または 2 台目をアクセスポイントモードにしてください。"</string>
+    <string name="advice_cgnat_title">"共有のグローバルアドレス（CGNAT）"</string>
+    <string name="advice_cgnat_body">"回線事業者が 1 つのグローバル IPv4 アドレスを複数の契約者で共有しています（経路上に %1$s）。外部から接続できず、ゲームのホスト、カメラ、リモートアクセスは動きません。ゲームは厳格な NAT と表示します。事業者に固定の IPv4 アドレスを依頼してください。"</string>
+    <string name="advice_cgnat_v6_ok">"IPv6 なら回避でき、このスマートフォンは IPv6 を持っています。"</string>
+    <string name="advice_no_ipv6_title">"IPv6 がありません"</string>
+    <string name="advice_no_ipv6_body">"この接続はアドレス変換を通した IPv4 だけを使っています。IPv6 は機器ごとに固有のアドレスを与え、ゲームや通話での NAT の問題が減ります。事業者が提供していれば、ルーターの設定で有効にしてください。"</string>
+    <string name="advice_mtu_title">"パケットが %1$d バイトに制限されています"</string>
+    <string name="advice_mtu_body">"%1$d バイトを超えるパケットは経路をそのまま通れません（標準は 1500）。トンネル（VPN、4G ルーター）か設定が原因です。一部のサイトやアプリが読み込み中に止まるなら、ルーターか VPN で MTU を %1$d に設定してください。"</string>
+    <string name="advice_usb_power_title">"無線機の電力が足りません"</string>
+    <string name="advice_usb_power_body">"要求したサンプルの半分未満しか届かないか、止まっています。HackRF や Pluto は最大 500 mA を消費します。短いケーブルでスマートフォンに直接つなぐか、電源付きハブや Y ケーブルを使ってください。電池残量が少ないと USB 給電を止めるスマートフォンもあります。"</string>
+    <string name="advice_bt_coex_title">"Bluetooth は 2.4 GHz を Wi-Fi と共有します"</string>
+    <string name="advice_bt_coex_phone_body">"スマートフォンの Wi-Fi が Bluetooth と同じ 2.4 GHz にあります。両者は同じアンテナを交代で使うため、音が途切れたり雑音が出たりします。ルーターの 5 GHz ネットワークに接続してください。"</string>
+    <string name="advice_bt_coex_also">"さらに周囲に %1$s があります。"</string>
+    <string name="advice_bt_coex_crowd_body">"周囲の %1$s が、Bluetooth と Wi-Fi が共有する 2.4 GHz を埋めています。音が途切れたり雑音が出たりします。機器をスマートフォンの近くに置き、間に障害物がないようにしてください。"</string>
+    <plurals name="p_loud_networks">
+        <item quantity="other">"%1$d 個の強い Wi-Fi ネットワーク"</item>
     </plurals>
 </resources>

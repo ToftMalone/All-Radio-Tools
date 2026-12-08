@@ -43,6 +43,7 @@ fun SdrAdviceBanner(tool: Tool) {
 private fun sdrAdvice(a: SdrAdvice): Advice {
     val net = AntTheme.net
     return when (a) {
+        SdrAdvice.UsbPower -> Advice("sdr-power", Sym.Bolt, S(R.string.advice_usb_power_title), S(R.string.advice_usb_power_body), net.poor)
         SdrAdvice.SamplesLostUsb -> Advice("sdr-usb", Sym.Usb, S(R.string.advice_usb_title), S(R.string.advice_usb_body), net.poor)
         SdrAdvice.SamplesLostPhone -> Advice("sdr-phone", Sym.Memory, S(R.string.advice_phone_title), S(R.string.advice_phone_body), net.poor)
         SdrAdvice.NothingPasses -> Advice("sdr-nothing", Sym.Antenna, S(R.string.advice_nothing_title), S(R.string.advice_nothing_body), net.fair)

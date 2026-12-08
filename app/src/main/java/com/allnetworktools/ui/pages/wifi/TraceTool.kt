@@ -103,6 +103,10 @@ class TraceController(private val scope: CoroutineScope) {
     var target by mutableStateOf<String?>(null)
     var probingTtl by mutableIntStateOf(0)
     val hops = mutableStateListOf<Hop>()
+    /** What the path says about the connection, once the traceroute is over. */
+    val tips = mutableStateListOf<com.allnetworktools.data.net.PathTip>()
+    /** True while the largest whole packet is being measured, after the hops. */
+    var measuringMtu by mutableStateOf(false)
     val recent = Recents("one.one.one.one", "google.com", "8.8.8.8")
     private var job: Job? = null
 
@@ -112,6 +116,8 @@ class TraceController(private val scope: CoroutineScope) {
         host = dest.trim()
         job?.cancel()
         hops.clear()
+        tips.clear()
+        measuringMtu = false
         target = null
         phase = Phase.Running
         job = scope.launch {
@@ -152,8 +158,20 @@ class TraceController(private val scope: CoroutineScope) {
             }
             // Drop the trailing run of silent hops.
             while (hops.lastOrNull()?.timedOut == true && !reached) hops.removeAt(hops.lastIndex)
+            // The largest packet that crosses whole: only towards a target that answers, over IPv4.
+            val mtu = if (reached && addr is java.net.Inet4Address) {
+                measuringMtu = true
+                try { com.allnetworktools.data.net.PathAdvisor.pathMtu { Net.pingWhole(addr, it, 1) } } finally { measuringMtu = false }
+            } else null
+            tips.addAll(com.allnetworktools.data.net.PathAdvisor.advise(hops.map { it.ip }, com.allnetworktools.data.net.PathAdvisor.hasPublicIpv6(), mtu))
             phase = if (hops.none { !it.timedOut }) Phase.Empty else Phase.Results
         }
+    }
+
+    internal fun setForTest(list: List<Hop>, tipList: List<com.allnetworktools.data.net.PathTip>) {
+        hops.clear(); hops.addAll(list); tips.clear(); tips.addAll(tipList)
+        target = list.lastOrNull()?.ip
+        phase = Phase.Results
     }
 
     fun stop() {
@@ -193,6 +211,7 @@ fun TraceTool(c: TraceController) {
                 val last = c.hops.lastOrNull { it.destination }
                 Text(
                     when {
+                        c.measuringMtu -> S(R.string.trace_measuring_mtu)
                         c.phase == Phase.Running -> S(R.string.ttl_probe_of, c.probingTtl, c.maxHops)
                         c.phase == Phase.Empty -> S(R.string.no_hop_reached)
                         last != null -> S(R.string.destination_reached_hops_ms, last.n, fmt(last.avg ?: 0f, 1))
@@ -211,6 +230,7 @@ fun TraceTool(c: TraceController) {
                 }
             }
         }
+        if (c.phase == Phase.Results) PathAdvice(c.tips.toList())
         if (c.phase.active && c.hops.isNotEmpty() || c.phase == Phase.Running) {
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(cs.surfaceContainerLow).padding(vertical = 8.dp)) {
                 val rows = c.hops.toList()
@@ -223,6 +243,31 @@ fun TraceTool(c: TraceController) {
             ToolEmpty(Sym.Route, S(R.string.no_hop_answered), S(R.string.the_intermediate_routers_filter_icmp_packets), S(R.string.run_again), start)
         }
     }
+}
+
+/** What the path says about the connection, under the hero card. */
+@Composable
+private fun PathAdvice(tips: List<com.allnetworktools.data.net.PathTip>) {
+    val net = AntTheme.net
+    val doubleNat = tips.filterIsInstance<com.allnetworktools.data.net.PathTip.DoubleNat>().firstOrNull()
+    val cgnat = tips.filterIsInstance<com.allnetworktools.data.net.PathTip.CarrierNat>().firstOrNull()
+    val noV6 = com.allnetworktools.data.net.PathTip.NoIpv6 in tips
+    val mtu = tips.filterIsInstance<com.allnetworktools.data.net.PathTip.SmallMtu>().firstOrNull()
+    com.allnetworktools.ui.components.AdviceCard(doubleNat?.let {
+        com.allnetworktools.ui.components.Advice("net-double-nat", Sym.Router, S(R.string.advice_double_nat_title), S(R.string.advice_double_nat_body, it.first, it.second), net.fair)
+    })
+    com.allnetworktools.ui.components.AdviceCard(cgnat?.let {
+        com.allnetworktools.ui.components.Advice(
+            "net-cgnat", Sym.Public, S(R.string.advice_cgnat_title),
+            S(R.string.advice_cgnat_body, it.hop) + if (noV6) "" else " " + S(R.string.advice_cgnat_v6_ok), net.fair,
+        )
+    })
+    com.allnetworktools.ui.components.AdviceCard(
+        if (noV6) com.allnetworktools.ui.components.Advice("net-no-ipv6", Sym.Language, S(R.string.advice_no_ipv6_title), S(R.string.advice_no_ipv6_body), net.fair) else null,
+    )
+    com.allnetworktools.ui.components.AdviceCard(mtu?.let {
+        com.allnetworktools.ui.components.Advice("net-mtu", Sym.Straighten, S(R.string.advice_mtu_title, it.mtu), S(R.string.advice_mtu_body, it.mtu), net.fair)
+    })
 }
 
 @Composable

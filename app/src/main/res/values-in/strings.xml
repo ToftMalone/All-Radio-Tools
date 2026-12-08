@@ -2990,7 +2990,7 @@
     <string name="gain_advice_good">"Gain sudah pas"</string>
     <string name="advice_dismiss">"Sembunyikan saran ini"</string>
     <string name="advice_usb_title">"Sampel hilang di tautan USB"</string>
-    <string name="advice_usb_body">"Radio mengirim sampel lebih sedikit dari yang diminta, dan yang hilang tidak bisa didekode. Coba kabel lain, tanpa hub, atau port USB lain."</string>
+    <string name="advice_usb_body">"Radio mengirim lebih sedikit sampel dari yang diminta, dan yang hilang tidak bisa didekode. Coba kabel lebih pendek, jangan hub tanpa catu daya sendiri, atau port USB lain."</string>
     <string name="advice_phone_title">"Ponsel tidak sanggup mengikuti"</string>
     <string name="advice_phone_body">"Sampel dibuang sebelum dekoder. Tutup aplikasi lain dan matikan penghemat baterai: itu memperlambat ponsel."</string>
     <string name="advice_nothing_title">"Frame tertangkap, tak satu pun terdekode"</string>
@@ -4268,5 +4268,49 @@
     </plurals>
     <plurals name="p_bs_flood_body">
         <item quantity="other">"%1$d alamat baru dalam 10 dtk: sesuatu mengirim iklan dari alamat yang terus baru."</item>
+    </plurals>
+    <string name="advice_open_title">"Jaringan Wi-Fi Anda terbuka"</string>
+    <string name="advice_open_body">"Siapa pun di dekat Anda bisa bergabung dan membaca yang tidak terenkripsi. Jika itu router Anda, atur WPA2 (AES) atau WPA3 dengan sandi panjang; di jaringan publik, gunakan VPN."</string>
+    <string name="advice_wep_title">"WEP: dibobol dalam hitungan menit"</string>
+    <string name="advice_wep_body">"Kunci WEP bisa ditemukan dalam beberapa menit dengan alat gratis. Ubah router ke WPA2 (AES) atau WPA3, lalu sambungkan ulang perangkat Anda."</string>
+    <string name="advice_wpa1_title">"WPA lama masih diizinkan"</string>
+    <string name="advice_wpa1_body">"Router masih menerima WPA pertama dengan TKIP: lemah, dan membatasi Wi-Fi di 54 Mbit/s. Pilih hanya WPA2 (AES), atau WPA2/WPA3."</string>
+    <string name="advice_tkip_title">"Enkripsi TKIP diizinkan"</string>
+    <string name="advice_tkip_body">"TKIP sudah usang: lebih lemah dan terbatas 54 Mbit/s. Di pengaturan Wi-Fi router, pilih hanya AES (CCMP)."</string>
+    <string name="advice_wps_title">"WPS aktif"</string>
+    <string name="advice_wps_body">"Di banyak router, PIN WPS bisa ditebak dalam beberapa jam dan membocorkan sandi Wi-Fi. Matikan WPS di pengaturan router."</string>
+    <string name="advice_5g_title">"5 GHz router Anda terjangkau"</string>
+    <string name="advice_5g_body_same">"Ponsel ada di 2,4 GHz, pita paling padat, padahal 5 GHz dari %1$s diterima pada %2$d dBm: lebih cepat dan lebih sedikit gangguan. Matikan lalu nyalakan Wi-Fi agar ponsel memilihnya."</string>
+    <string name="advice_5g_body_other">"Ponsel ada di 2,4 GHz, pita paling padat, padahal %1$s, jaringan 5 GHz router Anda, diterima pada %2$d dBm: lebih cepat dan lebih sedikit gangguan. Sambungkan ke sana."</string>
+    <string name="advice_roam_title">"Ada titik akses yang lebih dekat"</string>
+    <string name="advice_roam_body">"Ponsel tetap di titik akses yang diterima pada %1$d dBm padahal titik lain dari jaringan yang sama %2$d dBm (%3$s). Matikan lalu nyalakan Wi-Fi untuk pindah; jika sering terjadi, aktifkan roaming cepat (802.11k/v) di titik akses."</string>
+    <string name="advice_overlap_title">"Kanal Anda tumpang tindih dengan tetangga"</string>
+    <string name="advice_overlap_body">"Di 2,4 GHz hanya kanal 1, 6, dan 11 yang tidak tumpang tindih. Di kanal %1$d jaringan Anda bertabrakan di kedua sisi (%2$s di sekitar). Atur router ke kanal %3$d."</string>
+    <string name="advice_wide24_title">"Lebar 40 MHz di 2,4 GHz"</string>
+    <string name="advice_wide24_body">"Router Anda memakai %1$d MHz di 2,4 GHz, hampir seluruh pita, yang dibagi dengan %2$s. Atur 20 MHz di 2,4 GHz: lebih stabil, dan 5 GHz ada untuk kecepatan."</string>
+    <string name="advice_pmf_title">"Frame manajemen tidak terlindungi"</string>
+    <string name="advice_pmf_body">"Tanpa PMF (802.11w), siapa pun bisa mengirim pemutusan palsu ke perangkat Anda. Di pengaturan router, aktifkan PMF (\"opsional\" cukup) atau pilih WPA2/WPA3."</string>
+    <string name="advice_dfs_title">"Kanal radar (DFS)"</string>
+    <string name="advice_dfs_body">"Kanal %1$d dipakai bersama radar cuaca dan bandara: saat router mendengarnya, ia harus diam dan ganti kanal, memutus Wi-Fi sekitar satu menit. Jika sering putus, atur ke kanal 36 sampai 48."</string>
+    <string name="advice_dfs_moved_title">"Router Anda baru saja ganti kanal"</string>
+    <string name="advice_dfs_moved_body">"Ia meninggalkan kanal radar %1$d ke %2$d: kemungkinan besar radar terdeteksi, yang memutus Wi-Fi sekitar satu menit. Jika sering terjadi, atur router ke kanal 36 sampai 48."</string>
+    <string name="trace_measuring_mtu">"Mengukur paket terbesar…"</string>
+    <string name="advice_double_nat_title">"Dua router berurutan (NAT ganda)"</string>
+    <string name="advice_double_nat_body">"Lalu lintas melewati %1$s lalu %2$s, dua router rumah yang sama-sama menerjemahkan alamat. Game online menampilkan NAT ketat, obrolan suara dan panggilan bisa gagal, dan penerusan port harus dilakukan dua kali. Jadikan router pertama mode bridge, atau router kedua mode titik akses."</string>
+    <string name="advice_cgnat_title">"Alamat publik dibagi (CGNAT)"</string>
+    <string name="advice_cgnat_body">"Operator Anda membagi satu alamat IPv4 publik ke beberapa pelanggan (%1$s di jalur). Tak ada yang bisa menjangkau Anda dari luar: hosting game, kamera, atau akses jarak jauh tidak akan berfungsi, dan game menampilkan NAT ketat. Minta alamat IPv4 khusus ke operator."</string>
+    <string name="advice_cgnat_v6_ok">"IPv6 mengatasinya, dan ponsel ini memilikinya."</string>
+    <string name="advice_no_ipv6_title">"Tidak ada IPv6"</string>
+    <string name="advice_no_ipv6_body">"Koneksi ini hanya memakai IPv4, lewat penerjemahan alamat. IPv6 memberi tiap perangkat alamatnya sendiri: lebih sedikit masalah NAT di game dan panggilan. Aktifkan di pengaturan router jika operator menyediakannya."</string>
+    <string name="advice_mtu_title">"Paket dibatasi %1$d byte"</string>
+    <string name="advice_mtu_body">"Paket di atas %1$d byte tidak lewat utuh (normalnya 1500): sebuah terowongan (VPN, router 4G) atau pengaturan. Jika beberapa situs atau aplikasi macet saat memuat, atur MTU ke %1$d di router atau VPN."</string>
+    <string name="advice_usb_power_title">"Radio kekurangan daya"</string>
+    <string name="advice_usb_power_body">"Ia memberi kurang dari separuh sampel yang diminta, atau macet. HackRF atau Pluto menarik hingga 500 mA: colokkan langsung ke ponsel dengan kabel pendek, atau lewat hub berdaya atau kabel Y. Beberapa ponsel juga memutus daya USB saat baterai lemah."</string>
+    <string name="advice_bt_coex_title">"Bluetooth berbagi 2,4 GHz dengan Wi-Fi"</string>
+    <string name="advice_bt_coex_phone_body">"Wi-Fi ponsel ada di 2,4 GHz, pita Bluetooth: keduanya bergantian di antena yang sama, dan suara bisa putus atau berderak. Sambungkan ke jaringan 5 GHz router Anda."</string>
+    <string name="advice_bt_coex_also">"Ditambah %1$s di sekitar."</string>
+    <string name="advice_bt_coex_crowd_body">"%1$s memenuhi 2,4 GHz di sekitar Anda, pita yang dibagi Bluetooth dengan Wi-Fi: suara bisa putus atau berderak. Dekatkan perangkat ke ponsel, tanpa penghalang di antaranya."</string>
+    <plurals name="p_loud_networks">
+        <item quantity="other">"%1$d jaringan Wi-Fi kuat"</item>
     </plurals>
 </resources>

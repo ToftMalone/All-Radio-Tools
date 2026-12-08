@@ -28,6 +28,8 @@ The home screen offers six networks. Each one has its dashboard, its main tool i
 
 The Tools page sorts them in four groups: Analysis, Local network, Internet and Security.
 
+The **dashboard gives advice** about the network you are on, from the scan, three at a time and most pressing first: open, WEP, old WPA or TKIP protection, WPS left on, protected management frames off, the box's 5 GHz heard well while the phone sits on 2.4 GHz, a nearer access point of the same network, a crowded channel, a 2.4 GHz channel between 1, 6 and 11, 40 MHz on 2.4 GHz among neighbours, and a radar (DFS) channel, or the box just leaving one. Each can be put away.
+
 | Tool | What it does |
 | --- | --- |
 | Wi-Fi scanner | Nearby networks, channels, congestion, access points of the connected network |
@@ -38,7 +40,7 @@ The Tools page sorts them in four groups: Analysis, Local network, Internet and 
 | LAN devices | Discover the devices on your network, or on another private network you type (for example behind a second router). Patient enough for a phone asleep on Wi-Fi: four pings over ten seconds, connections that wait five seconds, and three more ARP rounds over twenty seconds for a device that missed the first requests; once done, the network is still watched for three minutes and the devices that wake up appear as they do; devices are also asked by mDNS (with their names: "iPhone de Léa", "Salon TV"), SSDP, WS-Discovery and NetBIOS (Windows names), and what they say on the network by themselves (mDNS, SSDP, WS-Discovery, LLMNR) is listened to. Only an answer from a device counts: an address that only answered ARP is marked as such, since a router answering ARP for others looks the same (the devices audit checks it too); networks up to a /20 |
 | Port scan | Common TCP ports of a device |
 | Speed test | Like Speedtest.net's app: the fastest of Ookla's nearest servers is picked by itself, then the line runs at full speed for 10 seconds each way over **six parallel connections**. Latency, jitter, latency under load, and a CSV export |
-| Ping, Traceroute, DNS | The network diagnostic classics |
+| Ping, Traceroute, DNS | The network diagnostic classics. The traceroute also says what the path shows: two boxes in a row (double NAT), a public address shared by the operator (CGNAT), no IPv6, and packets limited under 1500 bytes (the largest that crosses whole is measured), with what they change for games and calls |
 | Whois | Who owns a domain or an IP address |
 | Censorship test | Like OONI Probe: whether websites, messaging apps, Tor and VPNs are blocked on the current network, and where (DNS, IP address, TLS/SNI, interception); the OONI list of a country can be added. Nothing is sent to OONI |
 | Wi-Fi network audit | A score out of 100 and, for each risk, what to do about it. **Encryption**: open, WEP, WPA1, TKIP, WPA2/WPA3 transition, WPS, protected management frames, factory network name, hidden network, old hardware. **Fake access points**: the same name broadcast open or less protected, by another maker or with a software address. **Man in the middle**: first router on the path, rogue DHCP, extra IPv6 routers, DNS answers rewritten (a name that cannot exist, known addresses), HTTPS intercepted, encrypted DNS; watched again every 15 s while the page is open. **Router**: Telnet, administration over HTTP, UPnP and the ports it opened to the Internet, captive portal. Exports as a PDF report |
@@ -48,6 +50,8 @@ The Tools page sorts them in four groups: Analysis, Local network, Internet and 
 The Internet tools (speed test, ping, traceroute, DNS lookup, whois, censorship test) and the port scan are **available over Wi-Fi only**: when the phone is not connected to Wi-Fi, they are greyed out and say so.
 
 ### 🔵 Bluetooth
+
+While a device is connected, the dashboard warns when Bluetooth may stutter: the phone's Wi-Fi on 2.4 GHz (the two take turns on one antenna), or many loud 2.4 GHz networks around.
 
 | Tool | What it does |
 | --- | --- |
@@ -159,6 +163,8 @@ The HackRF can also transmit, only when you ask it to and only where it is allow
 Every transmission is checked against these bands before it starts (and again in the radio driver), never goes out through a converter, and each transmitter was checked in tests by the app's own receivers. Transmit gain and the 14 dB amplifier are set in the transmit settings.
 
 Every gain has an **automatic mode**, chosen by default, modelled on [OnAir](https://on-air.dev)'s auto-gain guide: it moves over the radio's whole range (LNA first for the best noise figure, then the VGA in 2 dB steps) to keep the receiver's noise well above the 8-bit converter's own, cuts at once on clipping and climbs back slowly, with a profile per tool (narrow signals, wide channels, ADS-B pulses, broadcast FM that spares the LNA). It was tuned against a simulated HackRF front end in the tests; the values in use are shown under the gain chips.
+
+**Advice**: while a tool holds the radio, a card says what goes wrong: samples lost on the USB link, a radio short of power (under half the samples: powered hub or Y-cable), a phone that can't keep up, frames caught but not decoded.
 
 **Range**: each receiver was measured on signals at the edge of reception, as they reach the radio (noise for a given energy per bit, the radio's own frequency error, the sender's clock and filter). The channel is centred on the signal and narrowed to it, tone detectors replace the FM discriminator where the signal allows (FLARM, Wireless M-Bus, radiosondes, POCSAG pagers), ADS-B pulses that straddle two samples are read by a Viterbi decoder, and frames that fail their check are mended from their least certain bits. Depending on the receiver, a signal 2 to 6 dB weaker is decoded (up to twice the distance in the open), and range tests hold each receiver to it.
 

@@ -248,6 +248,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     val updater get() = g.updater
 
+    private val _channelMove = MutableStateFlow<com.allnetworktools.data.ChannelMove?>(null)
+
+    /** The last time the access point the phone is on changed channel (a radar on 5 GHz, or the box's own choice). */
+    val channelMove: StateFlow<com.allnetworktools.data.ChannelMove?> = _channelMove
+
+    internal fun setChannelMoveForTest(m: com.allnetworktools.data.ChannelMove?) {
+        _channelMove.value = m
+    }
+
     internal fun setRoamsForTest(list: List<RoamEvent>) {
         _roams.value = list
     }
@@ -267,6 +276,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
         val a = prev.bssid
         val b = c.bssid
+        if (a != null && b != null && a.equals(b, true) && prev.frequency > 0 && c.frequency > 0 && prev.frequency != c.frequency) {
+            _channelMove.value = com.allnetworktools.data.ChannelMove(System.currentTimeMillis(), b, prev.frequency, c.frequency)
+        }
         if (a != null && b != null && !a.equals(b, true)) {
             val now = SystemClock.elapsedRealtime()
             _roams.value = (listOf(RoamEvent(System.currentTimeMillis(), c.ssid, a, b, prev.frequency, c.frequency, prev.rssi, c.rssi, now - roamSince)) + _roams.value).take(50)
@@ -277,6 +289,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val wifiScan: StateFlow<List<WifiAp>?> = whenAvailable<List<WifiAp>?>(Network.Wifi, emptyList()) { g.wifi.scanResults }
         .stateIn(viewModelScope, sharing, null)
     val wifiThrottledUntil: StateFlow<Long> = g.wifi.throttledUntil
+
+    /**
+     * The phone's Wi-Fi frequency read once from the Wi-Fi stack (null when not connected), and the last scan already
+     * received: for pages of another network, which must not start watching Wi-Fi themselves.
+     */
+    fun wifiGlance(): Pair<Int?, List<WifiAp>?> = runCatching { g.wifi.pollRssi()?.frequency }.getOrNull() to wifiScan.value
     fun startWifiScan(): Boolean = g.wifi.startScan()
 
     // ---- Bluetooth ---------------------------------------------------------------------------

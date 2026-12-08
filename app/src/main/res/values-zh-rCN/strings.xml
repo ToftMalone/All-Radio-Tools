@@ -2990,7 +2990,7 @@
     <string name="gain_advice_good">"增益设置合适"</string>
     <string name="advice_dismiss">"隐藏此建议"</string>
     <string name="advice_usb_title">"USB 链路丢失采样"</string>
-    <string name="advice_usb_body">"电台发送的采样少于请求，丢失的部分无法解码。请换一根线（不经集线器）或换一个 USB 接口。"</string>
+    <string name="advice_usb_body">"无线电发送的样本少于所需，丢失的部分无法解码。请换更短的线，不要用没有独立电源的集线器，或换一个 USB 接口。"</string>
     <string name="advice_phone_title">"手机处理不过来"</string>
     <string name="advice_phone_body">"采样在解码前被丢弃。请关闭其他应用并关闭省电模式：它会拖慢手机。"</string>
     <string name="advice_nothing_title">"收到帧，但一个也没解出"</string>
@@ -4268,5 +4268,49 @@
     </plurals>
     <plurals name="p_bs_flood_body">
         <item quantity="other">"10 秒内出现 %1$d 个新地址：有东西在不断用新地址发送广播。"</item>
+    </plurals>
+    <string name="advice_open_title">"你的 Wi-Fi 网络未加密"</string>
+    <string name="advice_open_body">"附近任何人都能连接并读取未加密的内容。如果是你的路由器，请设置 WPA2（AES）或 WPA3 并使用长密码；在公共网络上请使用 VPN。"</string>
+    <string name="advice_wep_title">"WEP：几分钟即被破解"</string>
+    <string name="advice_wep_body">"用免费工具几分钟就能找出 WEP 密钥。请把路由器改为 WPA2（AES）或 WPA3，然后重新连接设备。"</string>
+    <string name="advice_wpa1_title">"仍允许旧版 WPA"</string>
+    <string name="advice_wpa1_body">"路由器仍接受使用 TKIP 的第一代 WPA：它很弱，还会把 Wi-Fi 限制在 54 Mbit/s。请只选 WPA2（AES），或 WPA2/WPA3。"</string>
+    <string name="advice_tkip_title">"允许 TKIP 加密"</string>
+    <string name="advice_tkip_body">"TKIP 已过时：更弱，且限速 54 Mbit/s。请在路由器的 Wi-Fi 设置中只选择 AES（CCMP）。"</string>
+    <string name="advice_wps_title">"WPS 已开启"</string>
+    <string name="advice_wps_body">"许多路由器的 WPS PIN 几小时内就能被猜出，从而泄露 Wi-Fi 密码。请在路由器设置中关闭 WPS。"</string>
+    <string name="advice_5g_title">"路由器的 5 GHz 就在范围内"</string>
+    <string name="advice_5g_body_same">"手机在最拥挤的 2.4 GHz 频段，而 %1$s 的 5 GHz 信号为 %2$d dBm：更快、干扰更少。请关闭再打开 Wi-Fi，让手机选择它。"</string>
+    <string name="advice_5g_body_other">"手机在最拥挤的 2.4 GHz 频段，而你路由器的 5 GHz 网络 %1$s 信号为 %2$d dBm：更快、干扰更少。请连接到它。"</string>
+    <string name="advice_roam_title">"附近有更近的接入点"</string>
+    <string name="advice_roam_body">"手机停留在信号为 %1$d dBm 的接入点上，而同一网络的另一个接入点为 %2$d dBm（%3$s）。关闭再打开 Wi-Fi 即可切换；如果经常这样，请在接入点上开启快速漫游（802.11k/v）。"</string>
+    <string name="advice_overlap_title">"你的信道与相邻信道重叠"</string>
+    <string name="advice_overlap_body">"在 2.4 GHz 上只有 1、6、11 信道互不重叠。在 %1$d 信道上，你的网络两侧都会冲突（附近有 %2$s）。请把路由器设为 %3$d 信道。"</string>
+    <string name="advice_wide24_title">"2.4 GHz 使用 40 MHz 频宽"</string>
+    <string name="advice_wide24_body">"路由器在 2.4 GHz 使用 %1$d MHz，占去大部分频段，并与 %2$s 共用。请在 2.4 GHz 设为 20 MHz：更稳定，速度交给 5 GHz。"</string>
+    <string name="advice_pmf_title">"管理帧未受保护"</string>
+    <string name="advice_pmf_body">"没有 PMF（802.11w），任何人都能向你的设备发送伪造的断开指令。请在路由器设置中开启 PMF（“可选”即可）或选择 WPA2/WPA3。"</string>
+    <string name="advice_dfs_title">"雷达信道（DFS）"</string>
+    <string name="advice_dfs_body">"%1$d 信道与气象和机场雷达共用：路由器一旦听到雷达，必须静默并更换信道，Wi-Fi 会中断约一分钟。如果经常掉线，请设为 36 到 48 信道。"</string>
+    <string name="advice_dfs_moved_title">"路由器刚刚更换了信道"</string>
+    <string name="advice_dfs_moved_body">"它离开雷达信道 %1$d，改用 %2$d：很可能检测到了雷达，Wi-Fi 会中断约一分钟。如果经常发生，请把路由器设为 36 到 48 信道。"</string>
+    <string name="trace_measuring_mtu">"正在测量最大数据包…"</string>
+    <string name="advice_double_nat_title">"两台路由器串联（双重 NAT）"</string>
+    <string name="advice_double_nat_body">"流量先经过 %1$s，再经过 %2$s，这两台家用路由器都在做地址转换。在线游戏会显示严格 NAT，语音聊天和通话可能失败，端口转发也要做两次。请把第一台路由器设为桥接模式，或把第二台设为接入点模式。"</string>
+    <string name="advice_cgnat_title">"公网地址共用（CGNAT）"</string>
+    <string name="advice_cgnat_body">"运营商让多个用户共用一个公网 IPv4 地址（路径上有 %1$s）。外部无法访问你：主持游戏、摄像头或远程访问都无法使用，游戏会显示严格 NAT。请向运营商申请独立的公网 IPv4。"</string>
+    <string name="advice_cgnat_v6_ok">"IPv6 可以绕过此问题，而这部手机有 IPv6。"</string>
+    <string name="advice_no_ipv6_title">"没有 IPv6"</string>
+    <string name="advice_no_ipv6_body">"此连接只通过地址转换使用 IPv4。IPv6 让每台设备都有自己的地址：游戏和通话中的 NAT 问题更少。如果运营商提供，请在路由器设置中开启。"</string>
+    <string name="advice_mtu_title">"数据包限制为 %1$d 字节"</string>
+    <string name="advice_mtu_body">"超过 %1$d 字节的数据包无法完整通过（标准为 1500）：原因是隧道（VPN、4G 路由器）或某项设置。如果某些网站或应用加载时卡住，请在路由器或 VPN 中把 MTU 设为 %1$d。"</string>
+    <string name="advice_usb_power_title">"无线电供电不足"</string>
+    <string name="advice_usb_power_body">"它提供的样本不到所需的一半，或出现停顿。HackRF 或 Pluto 耗电可达 500 mA：请用短线直接插到手机上，或通过带电源的集线器或 Y 型线。有些手机在电量低时也会切断 USB 供电。"</string>
+    <string name="advice_bt_coex_title">"蓝牙与 Wi-Fi 共用 2.4 GHz"</string>
+    <string name="advice_bt_coex_phone_body">"手机的 Wi-Fi 在 2.4 GHz，与蓝牙同一频段：两者轮流使用同一根天线，声音可能断续或有杂音。请连接路由器的 5 GHz 网络。"</string>
+    <string name="advice_bt_coex_also">"周围还有 %1$s。"</string>
+    <string name="advice_bt_coex_crowd_body">"你周围的 %1$s 占满了蓝牙与 Wi-Fi 共用的 2.4 GHz：声音可能断续或有杂音。请让设备靠近手机，中间不要有遮挡。"</string>
+    <plurals name="p_loud_networks">
+        <item quantity="other">"%1$d 个强 Wi-Fi 网络"</item>
     </plurals>
 </resources>

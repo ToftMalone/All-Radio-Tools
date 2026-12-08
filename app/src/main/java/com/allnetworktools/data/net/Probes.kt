@@ -68,6 +68,34 @@ object Net {
         }
     }
 
+    /**
+     * One IPv4 ping of [payload] bytes that may not be fragmented (`-M do`), for the path MTU: true when it came back;
+     * a router refusing it as too big ("Frag needed … mtu = 1492") or the phone's own interface ("message too long,
+     * mtu=1400") gives the MTU.
+     */
+    suspend fun pingWhole(addr: InetAddress, payload: Int, timeoutS: Int = 2): MtuProbe = withContext(Dispatchers.IO) {
+        val cmd = listOf("/system/bin/ping", "-n", "-c", "1", "-W", timeoutS.toString(), "-M", "do", "-s", payload.toString(), addr.hostAddress!!)
+        val process = ProcessBuilder(cmd).redirectErrorStream(true).start()
+        try {
+            val out = runInterruptible {
+                process.waitFor((timeoutS + 2).toLong(), TimeUnit.SECONDS)
+                process.inputStream.bufferedReader().readText()
+            }
+            parseWhole(out)
+        } finally {
+            process.destroy()
+        }
+    }
+
+    private val MtuRegex = Regex("""mtu\s*=\s*(\d+)""", RegexOption.IGNORE_CASE)
+
+    /** Reads `ping -M do` output: a reply line with a time is a success; an "mtu = N" anywhere is the MTU reported. */
+    fun parseWhole(out: String): MtuProbe {
+        val mtu = MtuRegex.find(out)?.groupValues?.get(1)?.toIntOrNull()
+        val ok = mtu == null && out.lines().any { "bytes from" in it.lowercase() && TimeRegex.containsMatchIn(it) }
+        return MtuProbe(ok, mtu)
+    }
+
     enum class Tcp { Open, Closed, Filtered, Unreachable }
 
     data class TcpResult(val state: Tcp, val ms: Float)

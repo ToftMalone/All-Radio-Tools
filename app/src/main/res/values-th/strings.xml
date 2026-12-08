@@ -2990,7 +2990,7 @@
     <string name="gain_advice_good">"ตั้งเกนได้ดี"</string>
     <string name="advice_dismiss">"ซ่อนคำแนะนำนี้"</string>
     <string name="advice_usb_title">"ตัวอย่างสัญญาณหายบนลิงก์ USB"</string>
-    <string name="advice_usb_body">"วิทยุส่งตัวอย่างน้อยกว่าที่ขอ และส่วนที่หายถอดรหัสไม่ได้ ลองสายอื่นโดยไม่ใช้ฮับ หรือพอร์ต USB อื่น"</string>
+    <string name="advice_usb_body">"วิทยุส่งตัวอย่างน้อยกว่าที่ขอ และส่วนที่หายไปถอดรหัสไม่ได้ ลองใช้สายที่สั้นลง ไม่ใช้ฮับที่ไม่มีไฟเลี้ยงของตัวเอง หรือพอร์ต USB อื่น"</string>
     <string name="advice_phone_title">"โทรศัพท์ประมวลผลไม่ทัน"</string>
     <string name="advice_phone_body">"ตัวอย่างถูกทิ้งก่อนถึงตัวถอดรหัส ปิดแอปอื่นและปิดโหมดประหยัดแบตเตอรี่ เพราะทำให้โทรศัพท์ช้าลง"</string>
     <string name="advice_nothing_title">"รับเฟรมได้ แต่ถอดรหัสไม่ได้เลย"</string>
@@ -4268,5 +4268,49 @@
     </plurals>
     <plurals name="p_bs_flood_body">
         <item quantity="other">"ที่อยู่ใหม่ %1$d รายการภายใน 10 วินาที: มีบางอย่างส่งการโฆษณาจากที่อยู่ใหม่อยู่เรื่อยๆ"</item>
+    </plurals>
+    <string name="advice_open_title">"เครือข่าย Wi-Fi ของคุณเปิดอยู่"</string>
+    <string name="advice_open_body">"ใครก็ตามที่อยู่ใกล้สามารถเชื่อมต่อและอ่านสิ่งที่ไม่ได้เข้ารหัสได้ หากเป็นเราเตอร์ของคุณ ให้ตั้ง WPA2 (AES) หรือ WPA3 พร้อมรหัสผ่านยาว ๆ บนเครือข่ายสาธารณะให้ใช้ VPN"</string>
+    <string name="advice_wep_title">"WEP: ถูกเจาะได้ในไม่กี่นาที"</string>
+    <string name="advice_wep_body">"คีย์ WEP หาได้ในไม่กี่นาทีด้วยเครื่องมือฟรี เปลี่ยนเราเตอร์เป็น WPA2 (AES) หรือ WPA3 แล้วเชื่อมต่ออุปกรณ์ใหม่"</string>
+    <string name="advice_wpa1_title">"ยังอนุญาต WPA รุ่นเก่า"</string>
+    <string name="advice_wpa1_body">"เราเตอร์ยังรับ WPA รุ่นแรกที่ใช้ TKIP ซึ่งอ่อนแอและจำกัด Wi-Fi ไว้ที่ 54 Mbit/s เลือก WPA2 (AES) อย่างเดียว หรือ WPA2/WPA3"</string>
+    <string name="advice_tkip_title">"อนุญาตการเข้ารหัส TKIP"</string>
+    <string name="advice_tkip_body">"TKIP ล้าสมัยแล้ว อ่อนแอกว่าและจำกัดที่ 54 Mbit/s ในการตั้งค่า Wi-Fi ของเราเตอร์ ให้เลือก AES (CCMP) อย่างเดียว"</string>
+    <string name="advice_wps_title">"WPS เปิดอยู่"</string>
+    <string name="advice_wps_body">"เราเตอร์จำนวนมากถูกเดา PIN ของ WPS ได้ในไม่กี่ชั่วโมง ซึ่งจะเผยรหัสผ่าน Wi-Fi ปิด WPS ในการตั้งค่าเราเตอร์"</string>
+    <string name="advice_5g_title">"5 GHz ของเราเตอร์อยู่ในระยะ"</string>
+    <string name="advice_5g_body_same">"โทรศัพท์อยู่บน 2.4 GHz ซึ่งแออัดที่สุด ขณะที่ 5 GHz ของ %1$s รับได้ที่ %2$d dBm: เร็วกว่าและรบกวนน้อยกว่า ปิดแล้วเปิด Wi-Fi ให้โทรศัพท์เลือกใหม่"</string>
+    <string name="advice_5g_body_other">"โทรศัพท์อยู่บน 2.4 GHz ซึ่งแออัดที่สุด ขณะที่ %1$s เครือข่าย 5 GHz ของเราเตอร์ รับได้ที่ %2$d dBm: เร็วกว่าและรบกวนน้อยกว่า เชื่อมต่อกับเครือข่ายนั้น"</string>
+    <string name="advice_roam_title">"มีแอกเซสพอยต์ที่ใกล้กว่า"</string>
+    <string name="advice_roam_body">"โทรศัพท์ยังอยู่กับแอกเซสพอยต์ที่รับได้ %1$d dBm ขณะที่อีกตัวในเครือข่ายเดียวกันได้ %2$d dBm (%3$s) ปิดแล้วเปิด Wi-Fi เพื่อสลับ หากเกิดบ่อย ให้เปิดการโรมมิ่งเร็ว (802.11k/v) ที่แอกเซสพอยต์"</string>
+    <string name="advice_overlap_title">"ช่องของคุณทับซ้อนกับช่องข้างเคียง"</string>
+    <string name="advice_overlap_body">"บน 2.4 GHz มีเพียงช่อง 1, 6 และ 11 ที่ไม่ทับซ้อนกัน บนช่อง %1$d เครือข่ายของคุณชนทั้งสองฝั่ง (รอบ ๆ มี %2$s) ตั้งเราเตอร์เป็นช่อง %3$d"</string>
+    <string name="advice_wide24_title">"ความกว้าง 40 MHz บน 2.4 GHz"</string>
+    <string name="advice_wide24_body">"เราเตอร์ใช้ %1$d MHz บน 2.4 GHz เกือบทั้งย่าน ซึ่งใช้ร่วมกับ %2$s ตั้งเป็น 20 MHz บน 2.4 GHz: เสถียรกว่า และมี 5 GHz ไว้สำหรับความเร็ว"</string>
+    <string name="advice_pmf_title">"เฟรมจัดการไม่ได้รับการป้องกัน"</string>
+    <string name="advice_pmf_body">"หากไม่มี PMF (802.11w) ใครก็ส่งคำสั่งตัดการเชื่อมต่อปลอมไปยังอุปกรณ์ของคุณได้ ในการตั้งค่าเราเตอร์ ให้เปิด PMF (\"ไม่บังคับ\" ก็พอ) หรือเลือก WPA2/WPA3"</string>
+    <string name="advice_dfs_title">"ช่องเรดาร์ (DFS)"</string>
+    <string name="advice_dfs_body">"ช่อง %1$d ใช้ร่วมกับเรดาร์อากาศและสนามบิน เมื่อเราเตอร์ได้ยินเรดาร์ ต้องหยุดส่งและเปลี่ยนช่อง ทำให้ Wi-Fi ขาดราวหนึ่งนาที หากหลุดบ่อย ให้ตั้งเป็นช่อง 36 ถึง 48"</string>
+    <string name="advice_dfs_moved_title">"เราเตอร์เพิ่งเปลี่ยนช่อง"</string>
+    <string name="advice_dfs_moved_body">"ย้ายจากช่องเรดาร์ %1$d ไปช่อง %2$d: น่าจะตรวจพบเรดาร์ ซึ่งทำให้ Wi-Fi ขาดราวหนึ่งนาที หากเกิดบ่อย ให้ตั้งเราเตอร์เป็นช่อง 36 ถึง 48"</string>
+    <string name="trace_measuring_mtu">"กำลังวัดแพ็กเก็ตที่ใหญ่ที่สุด…"</string>
+    <string name="advice_double_nat_title">"เราเตอร์สองตัวต่อกัน (NAT ซ้อน)"</string>
+    <string name="advice_double_nat_body">"ข้อมูลผ่าน %1$s แล้วจึงผ่าน %2$s ซึ่งเป็นเราเตอร์บ้านสองตัวที่แปลงที่อยู่ทั้งคู่ เกมออนไลน์จะแสดง NAT แบบเข้มงวด แชตเสียงและการโทรอาจล้มเหลว และต้องตั้งพอร์ตฟอร์เวิร์ดสองครั้ง ตั้งเราเตอร์ตัวแรกเป็นโหมดบริดจ์ หรือตัวที่สองเป็นโหมดแอกเซสพอยต์"</string>
+    <string name="advice_cgnat_title">"ที่อยู่สาธารณะใช้ร่วมกัน (CGNAT)"</string>
+    <string name="advice_cgnat_body">"ผู้ให้บริการแบ่งที่อยู่ IPv4 สาธารณะหนึ่งตัวให้ลูกค้าหลายราย (%1$s บนเส้นทาง) ไม่มีสิ่งใดเข้าถึงคุณจากภายนอกได้: โฮสต์เกม กล้อง หรือการเข้าถึงระยะไกลจะใช้ไม่ได้ และเกมแสดง NAT แบบเข้มงวด ขอที่อยู่ IPv4 เฉพาะจากผู้ให้บริการ"</string>
+    <string name="advice_cgnat_v6_ok">"IPv6 เลี่ยงปัญหานี้ได้ และโทรศัพท์นี้มี IPv6"</string>
+    <string name="advice_no_ipv6_title">"ไม่มี IPv6"</string>
+    <string name="advice_no_ipv6_body">"การเชื่อมต่อนี้ใช้เพียง IPv4 ผ่านการแปลงที่อยู่ IPv6 ให้แต่ละอุปกรณ์มีที่อยู่ของตัวเอง: ปัญหา NAT ในเกมและการโทรน้อยลง เปิดใช้ในการตั้งค่าเราเตอร์หากผู้ให้บริการรองรับ"</string>
+    <string name="advice_mtu_title">"แพ็กเก็ตจำกัดที่ %1$d ไบต์"</string>
+    <string name="advice_mtu_body">"แพ็กเก็ตที่เกิน %1$d ไบต์ผ่านเส้นทางไม่ครบ (ปกติคือ 1500): เกิดจากอุโมงค์ (VPN, เราเตอร์ 4G) หรือการตั้งค่า หากบางเว็บไซต์หรือแอปค้างขณะโหลด ให้ตั้ง MTU เป็น %1$d ในเราเตอร์หรือ VPN"</string>
+    <string name="advice_usb_power_title">"วิทยุได้รับไฟไม่พอ"</string>
+    <string name="advice_usb_power_body">"ส่งตัวอย่างได้ไม่ถึงครึ่งของที่ขอ หรือหยุดชะงัก HackRF หรือ Pluto ใช้ไฟถึง 500 mA: เสียบตรงกับโทรศัพท์ด้วยสายสั้น หรือผ่านฮับที่มีไฟเลี้ยงหรือสาย Y โทรศัพท์บางรุ่นตัดไฟ USB เมื่อแบตเตอรี่ต่ำด้วย"</string>
+    <string name="advice_bt_coex_title">"บลูทูธใช้ 2.4 GHz ร่วมกับ Wi-Fi"</string>
+    <string name="advice_bt_coex_phone_body">"Wi-Fi ของโทรศัพท์อยู่บน 2.4 GHz ย่านเดียวกับบลูทูธ: ทั้งสองผลัดกันใช้เสาอากาศเดียวกัน และเสียงอาจขาดหรือแตก เชื่อมต่อกับเครือข่าย 5 GHz ของเราเตอร์"</string>
+    <string name="advice_bt_coex_also">"นอกจากนี้ยังมี %1$s อยู่รอบ ๆ"</string>
+    <string name="advice_bt_coex_crowd_body">"%1$s รอบตัวคุณใช้ 2.4 GHz จนเต็ม ซึ่งเป็นย่านที่บลูทูธใช้ร่วมกับ Wi-Fi: เสียงอาจขาดหรือแตก วางอุปกรณ์ไว้ใกล้โทรศัพท์โดยไม่มีสิ่งกีดขวาง"</string>
+    <plurals name="p_loud_networks">
+        <item quantity="other">"เครือข่าย Wi-Fi แรง %1$d เครือข่าย"</item>
     </plurals>
 </resources>

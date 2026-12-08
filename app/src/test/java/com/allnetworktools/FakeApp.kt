@@ -49,6 +49,8 @@ object Scenario {
     /** Adds devices that give their owner away (names, Apple frames, fixed addresses), for the identity leaks tool. */
     var bleLeaks = false
     var evilTwin = false
+    /** Connected on 2.4 GHz channel 3 to a box with old WPA and WPS, its 5 GHz heard well: the dashboard's advice. */
+    var wifiTips = false
     /** Connected to Wi-Fi: the Internet tools of the Wi-Fi network are usable. */
     var onWifi = true
     /** How many times the app asked GitHub for a newer release. */
@@ -110,10 +112,12 @@ private fun Context.fakeWifi() = object : WifiRepository(this@fakeWifi) {
         gateway = "192.168.1.254", dns = listOf("192.168.1.254", "1.1.1.1"), ipv6 = "2a01:e0a:3c1:5e70::7f2e",
         connectedAtElapsed = SystemClock.elapsedRealtime() - 8_040_000,
     )
-    override val connection: Flow<WifiConnection?> = flowOf(wifiConn).onStart { Scenario.wifiStarted = true }
+    private val tipsConn = wifiConn.copy(bssid = "a4:3e:51:7c:2a:9e", frequency = 2422, rssi = -51, linkTx = 144, linkRx = 130, standard = ScanResult.WIFI_STANDARD_11N, security = "WPA/WPA2")
+    override val connection: Flow<WifiConnection?> = flowOf(if (Scenario.wifiTips) tipsConn else wifiConn).onStart { Scenario.wifiStarted = true }
 
     override fun pollRssi(): com.allnetworktools.data.WifiPoll {
         rssi = (rssi + listOf(-3, -1, 0, 2, 3).random()).coerceIn(-64, -46)
+        if (Scenario.wifiTips) return com.allnetworktools.data.WifiPoll(-51, 144, 130, tipsConn.bssid, tipsConn.frequency)
         return com.allnetworktools.data.WifiPoll(rssi, 1201, 960, "a4:3e:51:7c:2a:9f", 5180)
     }
 
@@ -121,7 +125,15 @@ private fun Context.fakeWifi() = object : WifiRepository(this@fakeWifi) {
         MutableStateFlow(if (Scenario.throttled) SystemClock.elapsedRealtime() + 72_000 else 0L)
 
     override fun startScan() = !Scenario.throttled
-    override val scanResults: Flow<List<WifiAp>> = flowOf(if (Scenario.evilTwin) scan + twins else scan)
+    override val scanResults: Flow<List<WifiAp>> = flowOf(
+        when {
+            Scenario.evilTwin -> scan + twins
+            Scenario.wifiTips -> scan.map {
+                if (it.bssid == tipsConn.bssid) it.copy(frequency = 2422, centerFrequency = 2422, caps = "[WPA-PSK-TKIP+CCMP][WPA2-PSK-TKIP+CCMP][WPS][ESS]") else it
+            }
+            else -> scan
+        },
+    )
 }
 
 private fun fakeBle(addr: String, name: String?, rssi: Int, hex: String, connectable: Boolean = true) =

@@ -2990,7 +2990,7 @@
     <string name="gain_advice_good">"Độ lợi đã hợp lý"</string>
     <string name="advice_dismiss">"Ẩn lời khuyên này"</string>
     <string name="advice_usb_title">"Mất mẫu trên liên kết USB"</string>
-    <string name="advice_usb_body">"Radio gửi ít mẫu hơn yêu cầu, và phần mất không thể giải mã. Hãy thử cáp khác, không qua hub, hoặc cổng USB khác."</string>
+    <string name="advice_usb_body">"Radio gửi ít mẫu hơn yêu cầu, và phần bị mất không thể giải mã. Hãy thử cáp ngắn hơn, không dùng hub không có nguồn riêng, hoặc cổng USB khác."</string>
     <string name="advice_phone_title">"Điện thoại không theo kịp"</string>
     <string name="advice_phone_body">"Mẫu bị bỏ trước bộ giải mã. Đóng các ứng dụng khác và tắt tiết kiệm pin: nó làm chậm điện thoại."</string>
     <string name="advice_nothing_title">"Bắt được khung, không giải mã được"</string>
@@ -4268,5 +4268,49 @@
     </plurals>
     <plurals name="p_bs_flood_body">
         <item quantity="other">"%1$d địa chỉ mới trong 10 giây: có thứ gì đó gửi quảng bá từ các địa chỉ liên tục mới."</item>
+    </plurals>
+    <string name="advice_open_title">"Mạng Wi-Fi của bạn đang mở"</string>
+    <string name="advice_open_body">"Bất kỳ ai ở gần đều có thể kết nối và đọc những gì không được mã hóa. Nếu là bộ định tuyến của bạn, hãy đặt WPA2 (AES) hoặc WPA3 với mật khẩu dài; trên mạng công cộng, hãy dùng VPN."</string>
+    <string name="advice_wep_title">"WEP: bị bẻ trong vài phút"</string>
+    <string name="advice_wep_body">"Khóa WEP có thể tìm ra trong vài phút bằng công cụ miễn phí. Chuyển bộ định tuyến sang WPA2 (AES) hoặc WPA3, rồi kết nối lại thiết bị."</string>
+    <string name="advice_wpa1_title">"WPA cũ vẫn được cho phép"</string>
+    <string name="advice_wpa1_body">"Bộ định tuyến vẫn chấp nhận WPA đời đầu với TKIP: yếu, và giới hạn Wi-Fi ở 54 Mbit/s. Chỉ chọn WPA2 (AES), hoặc WPA2/WPA3."</string>
+    <string name="advice_tkip_title">"Cho phép mã hóa TKIP"</string>
+    <string name="advice_tkip_body">"TKIP đã lỗi thời: yếu hơn và giới hạn 54 Mbit/s. Trong cài đặt Wi-Fi của bộ định tuyến, chỉ chọn AES (CCMP)."</string>
+    <string name="advice_wps_title">"WPS đang bật"</string>
+    <string name="advice_wps_body">"Trên nhiều bộ định tuyến, mã PIN WPS có thể bị đoán trong vài giờ và làm lộ mật khẩu Wi-Fi. Tắt WPS trong cài đặt bộ định tuyến."</string>
+    <string name="advice_5g_title">"Băng 5 GHz của bộ định tuyến ở trong tầm"</string>
+    <string name="advice_5g_body_same">"Điện thoại đang ở 2,4 GHz, băng đông nhất, trong khi 5 GHz của %1$s thu được ở %2$d dBm: nhanh hơn và ít nhiễu hơn. Tắt rồi bật Wi-Fi để điện thoại chọn nó."</string>
+    <string name="advice_5g_body_other">"Điện thoại đang ở 2,4 GHz, băng đông nhất, trong khi %1$s, mạng 5 GHz của bộ định tuyến, thu được ở %2$d dBm: nhanh hơn và ít nhiễu hơn. Hãy kết nối vào đó."</string>
+    <string name="advice_roam_title">"Có điểm truy cập gần hơn"</string>
+    <string name="advice_roam_body">"Điện thoại vẫn bám một điểm truy cập thu ở %1$d dBm trong khi một điểm khác cùng mạng là %2$d dBm (%3$s). Tắt rồi bật Wi-Fi để chuyển; nếu xảy ra thường xuyên, hãy bật chuyển vùng nhanh (802.11k/v) trên các điểm truy cập."</string>
+    <string name="advice_overlap_title">"Kênh của bạn chồng lấn kênh lân cận"</string>
+    <string name="advice_overlap_body">"Ở 2,4 GHz chỉ các kênh 1, 6 và 11 không chồng lấn nhau. Trên kênh %1$d, mạng của bạn va chạm cả hai phía (%2$s xung quanh). Đặt bộ định tuyến sang kênh %3$d."</string>
+    <string name="advice_wide24_title">"Độ rộng 40 MHz ở 2,4 GHz"</string>
+    <string name="advice_wide24_body">"Bộ định tuyến dùng %1$d MHz ở 2,4 GHz, gần hết băng tần, và chia sẻ với %2$s. Đặt 20 MHz ở 2,4 GHz: ổn định hơn, còn tốc độ đã có 5 GHz."</string>
+    <string name="advice_pmf_title">"Khung quản lý không được bảo vệ"</string>
+    <string name="advice_pmf_body">"Không có PMF (802.11w), bất kỳ ai cũng có thể gửi lệnh ngắt kết nối giả tới thiết bị của bạn. Trong cài đặt bộ định tuyến, bật PMF (\"tùy chọn\" là đủ) hoặc chọn WPA2/WPA3."</string>
+    <string name="advice_dfs_title">"Kênh radar (DFS)"</string>
+    <string name="advice_dfs_body">"Kênh %1$d dùng chung với radar thời tiết và sân bay: khi nghe thấy radar, bộ định tuyến phải im lặng và đổi kênh, làm Wi-Fi mất khoảng một phút. Nếu bị rớt mạng, hãy đặt kênh từ 36 đến 48."</string>
+    <string name="advice_dfs_moved_title">"Bộ định tuyến vừa đổi kênh"</string>
+    <string name="advice_dfs_moved_body">"Nó rời kênh radar %1$d sang %2$d: rất có thể đã phát hiện radar, làm Wi-Fi mất khoảng một phút. Nếu xảy ra thường xuyên, hãy đặt bộ định tuyến ở kênh từ 36 đến 48."</string>
+    <string name="trace_measuring_mtu">"Đang đo gói lớn nhất…"</string>
+    <string name="advice_double_nat_title">"Hai bộ định tuyến nối tiếp (NAT kép)"</string>
+    <string name="advice_double_nat_body">"Lưu lượng đi qua %1$s rồi %2$s, hai bộ định tuyến gia đình đều dịch địa chỉ. Trò chơi trực tuyến báo NAT nghiêm ngặt, trò chuyện thoại và cuộc gọi có thể lỗi, và chuyển tiếp cổng phải làm hai lần. Đặt bộ định tuyến thứ nhất ở chế độ cầu nối, hoặc cái thứ hai ở chế độ điểm truy cập."</string>
+    <string name="advice_cgnat_title">"Địa chỉ công cộng dùng chung (CGNAT)"</string>
+    <string name="advice_cgnat_body">"Nhà mạng chia một địa chỉ IPv4 công cộng cho nhiều khách hàng (%1$s trên đường đi). Không gì từ bên ngoài tới được bạn: làm chủ phòng chơi game, camera hay truy cập từ xa sẽ không hoạt động, và trò chơi báo NAT nghiêm ngặt. Hãy xin nhà mạng một địa chỉ IPv4 riêng."</string>
+    <string name="advice_cgnat_v6_ok">"IPv6 giúp vượt qua điều này, và điện thoại này có IPv6."</string>
+    <string name="advice_no_ipv6_title">"Không có IPv6"</string>
+    <string name="advice_no_ipv6_body">"Kết nối này chỉ dùng IPv4, qua dịch địa chỉ. IPv6 cho mỗi thiết bị một địa chỉ riêng: ít lỗi NAT hơn trong trò chơi và cuộc gọi. Bật nó trong cài đặt bộ định tuyến nếu nhà mạng hỗ trợ."</string>
+    <string name="advice_mtu_title">"Gói tin giới hạn %1$d byte"</string>
+    <string name="advice_mtu_body">"Gói lớn hơn %1$d byte không đi qua nguyên vẹn (chuẩn là 1500): do đường hầm (VPN, bộ định tuyến 4G) hoặc cài đặt. Nếu vài trang web hay ứng dụng bị treo khi tải, hãy đặt MTU là %1$d trong bộ định tuyến hoặc VPN."</string>
+    <string name="advice_usb_power_title">"Radio thiếu nguồn điện"</string>
+    <string name="advice_usb_power_body">"Nó cung cấp chưa tới một nửa số mẫu yêu cầu, hoặc bị đứng. HackRF hay Pluto tiêu thụ tới 500 mA: cắm thẳng vào điện thoại bằng cáp ngắn, hoặc qua hub có nguồn hay cáp chữ Y. Một số điện thoại cũng ngắt nguồn USB khi pin yếu."</string>
+    <string name="advice_bt_coex_title">"Bluetooth dùng chung 2,4 GHz với Wi-Fi"</string>
+    <string name="advice_bt_coex_phone_body">"Wi-Fi của điện thoại đang ở 2,4 GHz, băng của Bluetooth: hai bên luân phiên trên cùng một ăng-ten, và âm thanh có thể ngắt quãng hoặc rè. Hãy kết nối mạng 5 GHz của bộ định tuyến."</string>
+    <string name="advice_bt_coex_also">"Thêm vào đó là %1$s xung quanh."</string>
+    <string name="advice_bt_coex_crowd_body">"%1$s đang chiếm 2,4 GHz quanh bạn, băng mà Bluetooth dùng chung với Wi-Fi: âm thanh có thể ngắt quãng hoặc rè. Giữ thiết bị gần điện thoại, không có vật cản ở giữa."</string>
+    <plurals name="p_loud_networks">
+        <item quantity="other">"%1$d mạng Wi-Fi mạnh"</item>
     </plurals>
 </resources>
