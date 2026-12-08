@@ -4652,21 +4652,4 @@
         <item quantity="many">"%1$d direcciones nuevas en 10 s: algo envía anuncios desde direcciones siempre nuevas."</item>
         <item quantity="other">"%1$d direcciones nuevas en 10 s: algo envía anuncios desde direcciones siempre nuevas."</item>
     </plurals>
-    <string name="wc_title">"Consola web"</string>
-    <string name="wc_subtitle">"Controla la radio desde un ordenador de la misma red"</string>
-    <string name="wc_no_port">"No hay ningún puerto de red libre en el móvil"</string>
-    <string name="wc_off">"Consola apagada"</string>
-    <string name="wc_listen_off">"La escucha está detenida: iníciala desde el ordenador o aquí"</string>
-    <string name="wc_serving">"En servicio en la red local"</string>
-    <string name="wc_ready">"Lista"</string>
-    <string name="wc_start">"Abrir la consola"</string>
-    <string name="wc_address">"Abre esta dirección en un ordenador de la misma Wi-Fi"</string>
-    <string name="wc_copy">"Copiar"</string>
-    <string name="wc_address_note">"Quien tenga esta dirección puede controlar la radio y escucharla: guárdala para ti y detén la consola al terminar. Cada vez se crea una dirección nueva."</string>
-    <string name="wc_how_it_works">"El móvil sirve una página en la red local (Wi-Fi o su propio punto de acceso). En el navegador de un ordenador muestra la herramienta Escuchar: espectro y cascada, sintonía con un clic o la rueda, modo, volumen y squelch, RDS y voz digital, y el sonido (25 kHz mono). El móvil mantiene el control y muestra lo mismo. Deja la app abierta mientras la usas. Nada pasa por Internet y no se guarda nada."</string>
-    <plurals name="p_wc_clients">
-        <item quantity="one">"%1$d navegador conectado"</item>
-        <item quantity="many">"%1$d navegadores conectados"</item>
-        <item quantity="other">"%1$d navegadores conectados"</item>
-    </plurals>
 </resources>

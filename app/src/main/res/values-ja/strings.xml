@@ -4269,19 +4269,4 @@
     <plurals name="p_bs_flood_body">
         <item quantity="other">"10 秒間に新しいアドレスが %1$d 個：次々と新しいアドレスからアドバタイズが送られています。"</item>
     </plurals>
-    <string name="wc_title">"Web コンソール"</string>
-    <string name="wc_subtitle">"同じネットワークのパソコンから無線機を操作"</string>
-    <string name="wc_no_port">"スマホに空いているネットワークポートがありません"</string>
-    <string name="wc_off">"コンソール停止中"</string>
-    <string name="wc_listen_off">"受信は停止中：パソコンかここから開始してください"</string>
-    <string name="wc_serving">"ローカルネットワークで提供中"</string>
-    <string name="wc_ready">"準備完了"</string>
-    <string name="wc_start">"コンソールを開く"</string>
-    <string name="wc_address">"同じ Wi-Fi のパソコンでこのアドレスを開いてください"</string>
-    <string name="wc_copy">"コピー"</string>
-    <string name="wc_address_note">"このアドレスを知っている人は誰でも無線機を操作し、音を聞けます。自分だけで使い、終わったらコンソールを停止してください。毎回新しいアドレスが作られます。"</string>
-    <string name="wc_how_it_works">"スマホはローカルネットワーク（Wi-Fi または自身のテザリング）でページを提供します。パソコンのブラウザーでは受信ツールが表示されます：スペクトラムとウォーターフォール、クリックやホイールでの同調、モード、音量とスケルチ、RDS とデジタル音声、そして音声（25 kHz モノラル）。操作の主導権はスマホにあり、同じ内容を表示します。使用中はアプリを開いたままにしてください。インターネットは経由せず、何も保存しません。"</string>
-    <plurals name="p_wc_clients">
-        <item quantity="other">"%1$d 台のブラウザーが接続中"</item>
-    </plurals>
 </resources>

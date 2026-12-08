@@ -4460,20 +4460,4 @@
         <item quantity="one">"%1$d nieuw adres binnen 10 s: iets verstuurt advertenties vanaf steeds nieuwe adressen."</item>
         <item quantity="other">"%1$d nieuwe adressen binnen 10 s: iets verstuurt advertenties vanaf steeds nieuwe adressen."</item>
     </plurals>
-    <string name="wc_title">"Webconsole"</string>
-    <string name="wc_subtitle">"Bedien de radio vanaf een computer in hetzelfde netwerk"</string>
-    <string name="wc_no_port">"Geen vrije netwerkpoort op de telefoon"</string>
-    <string name="wc_off">"Console uit"</string>
-    <string name="wc_listen_off">"Luisteren is gestopt: start het op de computer of hier"</string>
-    <string name="wc_serving">"Actief op het lokale netwerk"</string>
-    <string name="wc_ready">"Klaar"</string>
-    <string name="wc_start">"Console openen"</string>
-    <string name="wc_address">"Open dit adres op een computer in hetzelfde wifi-netwerk"</string>
-    <string name="wc_copy">"Kopiëren"</string>
-    <string name="wc_address_note">"Wie dit adres heeft, kan de radio bedienen en meeluisteren: houd het voor jezelf en stop de console als je klaar bent. Elke keer wordt een nieuw adres gemaakt."</string>
-    <string name="wc_how_it_works">"De telefoon biedt een pagina aan op het lokale netwerk (wifi of zijn eigen hotspot). In de browser van een computer toont die het luistertool: spectrum en waterval, afstemmen met een klik of het scrollwiel, modus, volume en squelch, RDS en digitale spraak, en het geluid (25 kHz mono). De telefoon houdt de controle en toont hetzelfde. Houd de app open tijdens gebruik. Niets gaat via internet en niets wordt bewaard."</string>
-    <plurals name="p_wc_clients">
-        <item quantity="one">"%1$d browser verbonden"</item>
-        <item quantity="other">"%1$d browsers verbonden"</item>
-    </plurals>
 </resources>

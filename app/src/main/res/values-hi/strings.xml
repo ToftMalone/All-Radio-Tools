@@ -4460,20 +4460,4 @@
         <item quantity="one">"10 सेकंड में %1$d नया पता: कुछ लगातार नए पतों से विज्ञापन भेज रहा है।"</item>
         <item quantity="other">"10 सेकंड में %1$d नए पते: कुछ लगातार नए पतों से विज्ञापन भेज रहा है।"</item>
     </plurals>
-    <string name="wc_title">"वेब कंसोल"</string>
-    <string name="wc_subtitle">"उसी नेटवर्क के कंप्यूटर से रेडियो चलाएँ"</string>
-    <string name="wc_no_port">"फ़ोन पर कोई खाली नेटवर्क पोर्ट नहीं"</string>
-    <string name="wc_off">"कंसोल बंद"</string>
-    <string name="wc_listen_off">"सुनना रुका है: इसे कंप्यूटर से या यहाँ से शुरू करें"</string>
-    <string name="wc_serving">"लोकल नेटवर्क पर चालू"</string>
-    <string name="wc_ready">"तैयार"</string>
-    <string name="wc_start">"कंसोल खोलें"</string>
-    <string name="wc_address">"यह पता उसी Wi-Fi के किसी कंप्यूटर पर खोलें"</string>
-    <string name="wc_copy">"कॉपी करें"</string>
-    <string name="wc_address_note">"जिसके पास यह पता है वह रेडियो चला और सुन सकता है: इसे अपने पास रखें और काम पूरा होने पर कंसोल बंद करें। हर बार नया पता बनता है।"</string>
-    <string name="wc_how_it_works">"फ़ोन लोकल नेटवर्क (Wi-Fi या अपने हॉटस्पॉट) पर एक पेज देता है। कंप्यूटर के ब्राउज़र में यह सुनें टूल दिखाता है: स्पेक्ट्रम और वॉटरफ़ॉल, क्लिक या व्हील से ट्यूनिंग, मोड, आवाज़ और स्क्वेल्च, RDS और डिजिटल आवाज़, और ध्वनि (25 kHz मोनो)। नियंत्रण फ़ोन के पास रहता है और वह भी यही दिखाता है। उपयोग के दौरान ऐप खुला रखें। कुछ भी इंटरनेट से नहीं जाता और कुछ भी सहेजा नहीं जाता।"</string>
-    <plurals name="p_wc_clients">
-        <item quantity="one">"%1$d ब्राउज़र जुड़ा"</item>
-        <item quantity="other">"%1$d ब्राउज़र जुड़े"</item>
-    </plurals>
 </resources>

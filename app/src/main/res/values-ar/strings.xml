@@ -5228,24 +5228,4 @@
         <item quantity="many">"%1$d عنوان جديد خلال 10 ث: شيء ما يرسل إعلانات من عناوين جديدة باستمرار."</item>
         <item quantity="other">"%1$d عنوان جديد خلال 10 ث: شيء ما يرسل إعلانات من عناوين جديدة باستمرار."</item>
     </plurals>
-    <string name="wc_title">"وحدة تحكم ويب"</string>
-    <string name="wc_subtitle">"تحكم في الراديو من حاسوب على الشبكة نفسها"</string>
-    <string name="wc_no_port">"لا يوجد منفذ شبكة متاح على الهاتف"</string>
-    <string name="wc_off">"وحدة التحكم متوقفة"</string>
-    <string name="wc_listen_off">"الاستماع متوقف: شغّله من الحاسوب أو من هنا"</string>
-    <string name="wc_serving">"تعمل على الشبكة المحلية"</string>
-    <string name="wc_ready">"جاهزة"</string>
-    <string name="wc_start">"فتح وحدة التحكم"</string>
-    <string name="wc_address">"افتح هذا العنوان على حاسوب متصل بشبكة Wi-Fi نفسها"</string>
-    <string name="wc_copy">"نسخ"</string>
-    <string name="wc_address_note">"يستطيع أي شخص يملك هذا العنوان التحكم في الراديو والاستماع إليه: احتفظ به لنفسك وأوقف وحدة التحكم عند الانتهاء. يُنشأ عنوان جديد في كل مرة."</string>
-    <string name="wc_how_it_works">"يقدّم الهاتف صفحة على الشبكة المحلية (Wi-Fi أو نقطة الاتصال الخاصة به). في متصفح الحاسوب تعرض أداة الاستماع: الطيف والشلال، والضبط بنقرة أو بعجلة الفأرة، والنمط، ومستوى الصوت وكاتم الضجيج، وRDS والصوت الرقمي، والصوت نفسه (25 كيلوهرتز أحادي). يبقى الهاتف هو المتحكم ويعرض الشيء نفسه. أبقِ التطبيق مفتوحًا أثناء الاستخدام. لا يمر شيء عبر الإنترنت ولا يُحفظ شيء."</string>
-    <plurals name="p_wc_clients">
-        <item quantity="zero">"%1$d متصفح متصل"</item>
-        <item quantity="one">"%1$d متصفح متصل"</item>
-        <item quantity="two">"%1$d متصفح متصل"</item>
-        <item quantity="few">"%1$d متصفحات متصلة"</item>
-        <item quantity="many">"%1$d متصفح متصل"</item>
-        <item quantity="other">"%1$d متصفح متصل"</item>
-    </plurals>
 </resources>

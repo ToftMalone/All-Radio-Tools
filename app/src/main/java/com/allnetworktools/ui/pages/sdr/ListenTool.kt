@@ -310,7 +310,6 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
             // Reception picks up after a transmission: the speaker was cut for it, and comes back with the first sound.
             if (track.playState != AudioTrack.PLAYSTATE_PLAYING) runCatching { track.play() }
             track.write(scaled, 0, 2 * n, AudioTrack.WRITE_NON_BLOCKING)
-            remoteAudio?.invoke(scaled, n)
         }
         rx.fm.deemphasisUs = if (Locale.getDefault().country in com.allnetworktools.data.sdr.FmMpx.DEEMPHASIS_75) 75.0 else 50.0
         // Digital voice: who talks to whom, and whether the call is encrypted (then it stays silent).
@@ -370,8 +369,6 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
 
     private var mic: com.allnetworktools.data.sdr.MicSource? = null
     @Volatile private var audioOut: AudioTrack? = null
-    /** The sound as it is played (stereo frames, volume applied), for the web console; null when nobody listens there. */
-    @Volatile var remoteAudio: ((FloatArray, Int) -> Unit)? = null
 
     /** What the current mode transmits as; WFM (broadcast) never. */
     val txMode: com.allnetworktools.data.sdr.TxMode? get() = when (mode) {

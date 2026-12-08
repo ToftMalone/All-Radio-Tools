@@ -4844,22 +4844,4 @@
         <item quantity="many">"%1$d nowych adresów w 10 s: coś nadaje ogłoszenia z ciągle nowych adresów."</item>
         <item quantity="other">"%1$d nowego adresu w 10 s: coś nadaje ogłoszenia z ciągle nowych adresów."</item>
     </plurals>
-    <string name="wc_title">"Konsola WWW"</string>
-    <string name="wc_subtitle">"Steruj radiem z komputera w tej samej sieci"</string>
-    <string name="wc_no_port">"Brak wolnego portu sieciowego w telefonie"</string>
-    <string name="wc_off">"Konsola wyłączona"</string>
-    <string name="wc_listen_off">"Odsłuch zatrzymany: uruchom go z komputera lub tutaj"</string>
-    <string name="wc_serving">"Działa w sieci lokalnej"</string>
-    <string name="wc_ready">"Gotowa"</string>
-    <string name="wc_start">"Otwórz konsolę"</string>
-    <string name="wc_address">"Otwórz ten adres na komputerze w tej samej sieci Wi-Fi"</string>
-    <string name="wc_copy">"Kopiuj"</string>
-    <string name="wc_address_note">"Każdy, kto zna ten adres, może sterować radiem i słuchać: zachowaj go dla siebie i zatrzymaj konsolę po zakończeniu. Za każdym razem tworzony jest nowy adres."</string>
-    <string name="wc_how_it_works">"Telefon udostępnia stronę w sieci lokalnej (Wi-Fi lub własny hotspot). W przeglądarce komputera pokazuje narzędzie Odsłuch: widmo i wodospad, strojenie kliknięciem lub kółkiem, tryb, głośność i blokadę szumów, RDS i głos cyfrowy oraz dźwięk (25 kHz mono). Telefon zachowuje kontrolę i pokazuje to samo. Nie zamykaj aplikacji podczas używania. Nic nie przechodzi przez Internet i nic nie jest zapisywane."</string>
-    <plurals name="p_wc_clients">
-        <item quantity="one">"%1$d przeglądarka połączona"</item>
-        <item quantity="few">"%1$d przeglądarki połączone"</item>
-        <item quantity="many">"%1$d przeglądarek połączonych"</item>
-        <item quantity="other">"%1$d przeglądarki połączonej"</item>
-    </plurals>
 </resources>

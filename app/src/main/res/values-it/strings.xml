@@ -4652,21 +4652,4 @@
         <item quantity="many">"%1$d nuovi indirizzi in 10 s: qualcosa invia annunci da indirizzi sempre nuovi."</item>
         <item quantity="other">"%1$d nuovi indirizzi in 10 s: qualcosa invia annunci da indirizzi sempre nuovi."</item>
     </plurals>
-    <string name="wc_title">"Console web"</string>
-    <string name="wc_subtitle">"Comanda la radio da un computer della stessa rete"</string>
-    <string name="wc_no_port">"Nessuna porta di rete libera sul telefono"</string>
-    <string name="wc_off">"Console spenta"</string>
-    <string name="wc_listen_off">"L\'ascolto è fermo: avvialo dal computer o da qui"</string>
-    <string name="wc_serving">"In servizio sulla rete locale"</string>
-    <string name="wc_ready">"Pronta"</string>
-    <string name="wc_start">"Apri la console"</string>
-    <string name="wc_address">"Apri questo indirizzo su un computer della stessa Wi-Fi"</string>
-    <string name="wc_copy">"Copia"</string>
-    <string name="wc_address_note">"Chiunque abbia questo indirizzo può comandare la radio e ascoltarla: tienilo per te e ferma la console quando hai finito. Ogni volta viene creato un nuovo indirizzo."</string>
-    <string name="wc_how_it_works">"Il telefono serve una pagina sulla rete locale (Wi-Fi o il proprio hotspot). Nel browser di un computer mostra lo strumento Ascolto: spettro e cascata, sintonia con un clic o la rotellina, modo, volume e squelch, RDS e voce digitale, e l\'audio (25 kHz mono). Il telefono resta al comando e mostra lo stesso. Tieni l\'app aperta durante l\'uso. Niente passa da Internet e niente viene conservato."</string>
-    <plurals name="p_wc_clients">
-        <item quantity="one">"%1$d browser connesso"</item>
-        <item quantity="many">"%1$d browser connessi"</item>
-        <item quantity="other">"%1$d browser connessi"</item>
-    </plurals>
 </resources>

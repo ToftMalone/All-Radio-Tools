@@ -174,7 +174,6 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
             ToolEntry(Tool.Dab, "DAB+", S(R.string.dab_subtitle)),
             ToolEntry(Tool.TxHunt, S(R.string.hunt_title), S(R.string.hunt_entry)),
             ToolEntry(Tool.Locate, S(R.string.locate_title), S(R.string.locate_subtitle)),
-            ToolEntry(Tool.WebConsole, S(R.string.wc_title), S(R.string.wc_subtitle)),
         ),
         // Phones and the networks they use: the emission detector now, more to come.
         sdrGroup(

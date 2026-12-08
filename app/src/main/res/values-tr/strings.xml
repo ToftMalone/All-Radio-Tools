@@ -4460,20 +4460,4 @@
         <item quantity="one">"10 sn\'de %1$d yeni adres: bir şey sürekli yeni adreslerden duyuru gönderiyor."</item>
         <item quantity="other">"10 sn\'de %1$d yeni adres: bir şey sürekli yeni adreslerden duyuru gönderiyor."</item>
     </plurals>
-    <string name="wc_title">"Web konsolu"</string>
-    <string name="wc_subtitle">"Radyoyu aynı ağdaki bir bilgisayardan yönetin"</string>
-    <string name="wc_no_port">"Telefonda boş ağ bağlantı noktası yok"</string>
-    <string name="wc_off">"Konsol kapalı"</string>
-    <string name="wc_listen_off">"Dinleme durduruldu: bilgisayardan veya buradan başlatın"</string>
-    <string name="wc_serving">"Yerel ağda hizmet veriyor"</string>
-    <string name="wc_ready">"Hazır"</string>
-    <string name="wc_start">"Konsolu aç"</string>
-    <string name="wc_address">"Bu adresi aynı Wi-Fi\'daki bir bilgisayarda açın"</string>
-    <string name="wc_copy">"Kopyala"</string>
-    <string name="wc_address_note">"Bu adrese sahip herkes radyoyu yönetebilir ve dinleyebilir: yalnızca kendinize saklayın ve işiniz bitince konsolu durdurun. Her seferinde yeni bir adres oluşturulur."</string>
-    <string name="wc_how_it_works">"Telefon, yerel ağda (Wi-Fi veya kendi erişim noktası) bir sayfa sunar. Bir bilgisayarın tarayıcısında Dinle aracını gösterir: spektrum ve şelale, tıklayarak veya tekerlekle ayarlama, mod, ses ve squelch, RDS ve dijital ses ile sesin kendisi (25 kHz mono). Telefon kontrolü elinde tutar ve aynısını gösterir. Kullanım sırasında uygulamayı açık tutun. Hiçbir şey İnternet\'ten geçmez ve hiçbir şey saklanmaz."</string>
-    <plurals name="p_wc_clients">
-        <item quantity="one">"%1$d tarayıcı bağlı"</item>
-        <item quantity="other">"%1$d tarayıcı bağlı"</item>
-    </plurals>
 </resources>

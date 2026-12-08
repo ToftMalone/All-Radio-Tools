@@ -102,7 +102,6 @@ class ToolsHub(private val app: AntApplication, private val scope: CoroutineScop
     val airband: com.allnetworktools.ui.pages.sdr.AirbandController by sdrTool("Airband", { it.stop() }) { com.allnetworktools.ui.pages.sdr.AirbandController(app.sdr, scope, it) }
     val dab: com.allnetworktools.ui.pages.sdr.DabController by sdrTool("Dab", { it.stop() }) { com.allnetworktools.ui.pages.sdr.DabController(app, app.sdr, scope, it) }
     val locate: com.allnetworktools.ui.pages.sdr.LocateController by sdrTool("Locate", { it.end() }) { com.allnetworktools.ui.pages.sdr.LocateController(app, app.gnss, app.sdr, scope, it) }
-    val webConsole by lazy { com.allnetworktools.ui.pages.sdr.WebConsoleController(app, app.sdr, scope) { listen } }
     val bleSniff: com.allnetworktools.ui.pages.sdr.BleSniffController by sdrTool("BleSniff", { it.stop() }) { com.allnetworktools.ui.pages.sdr.BleSniffController(app.sdr, scope, it) }
     val wifiAttack: com.allnetworktools.ui.pages.sdr.WifiAttackController by sdrTool("WifiAttack", { it.stop() }) { com.allnetworktools.ui.pages.sdr.WifiAttackController(app, app.sdr, scope, it) }
     val listen: com.allnetworktools.ui.pages.sdr.ListenController by sdrTool("Listen", { it.stop() }) { com.allnetworktools.ui.pages.sdr.ListenController(app.sdr, scope, it) }

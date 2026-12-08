@@ -504,9 +504,6 @@ class ScreenshotTest {
         vm.tools.bleSniff.setForTest(d.devices, d.scanners, d.connections, emptyList(), 2_418, 37)
         vm.tools.bleSniff.showActivity = true
     }
-    @Test fun webConsole() = shot("X13_web_console", nav = NavState(Network.Sdr, Page.ToolPage(Tool.WebConsole))) { vm ->
-        vm.tools.webConsole.setForTest("http://192.168.1.42:8080/?t=k7m2xq9fvr4h", 1)
-    }
     @Test fun txHuntIdle() = shot("X7b_tx_hunt_idle", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.TxHunt)))
     @Test fun uplink() = shot("X8_uplink", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Uplink))) { vm ->
         val bands = com.allnetworktools.data.sdr.Uplink.bands.associateBy { it.name }

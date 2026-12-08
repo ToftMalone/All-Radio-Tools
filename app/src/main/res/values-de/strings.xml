@@ -4460,20 +4460,4 @@
         <item quantity="one">"%1$d neue Adresse binnen 10 s: Etwas sendet Anzeigen von immer neuen Adressen."</item>
         <item quantity="other">"%1$d neue Adressen binnen 10 s: Etwas sendet Anzeigen von immer neuen Adressen."</item>
     </plurals>
-    <string name="wc_title">"Web-Konsole"</string>
-    <string name="wc_subtitle">"Das Funkgerät von einem Computer im selben Netz steuern"</string>
-    <string name="wc_no_port">"Kein freier Netzwerkport auf dem Handy"</string>
-    <string name="wc_off">"Konsole aus"</string>
-    <string name="wc_listen_off">"Empfang gestoppt: Starten Sie ihn am Computer oder hier"</string>
-    <string name="wc_serving">"Im lokalen Netz verfügbar"</string>
-    <string name="wc_ready">"Bereit"</string>
-    <string name="wc_start">"Konsole öffnen"</string>
-    <string name="wc_address">"Öffnen Sie diese Adresse auf einem Computer im selben WLAN"</string>
-    <string name="wc_copy">"Kopieren"</string>
-    <string name="wc_address_note">"Wer diese Adresse hat, kann das Funkgerät steuern und mithören: Geben Sie sie nur sich selbst und beenden Sie die Konsole danach. Jedes Mal wird eine neue Adresse erzeugt."</string>
-    <string name="wc_how_it_works">"Das Handy stellt im lokalen Netz (WLAN oder eigener Hotspot) eine Seite bereit. Im Browser eines Computers zeigt sie das Empfangswerkzeug: Spektrum und Wasserfall, Abstimmen per Klick oder Mausrad, Modus, Lautstärke und Squelch, RDS und Digitalfunk sowie den Ton (25 kHz mono). Das Handy behält die Kontrolle und zeigt dasselbe. Lassen Sie die App während der Nutzung geöffnet. Nichts geht über das Internet, nichts wird gespeichert."</string>
-    <plurals name="p_wc_clients">
-        <item quantity="one">"%1$d Browser verbunden"</item>
-        <item quantity="other">"%1$d Browser verbunden"</item>
-    </plurals>
 </resources>

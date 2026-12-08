@@ -4269,19 +4269,4 @@
     <plurals name="p_bs_flood_body">
         <item quantity="other">"%1$d alamat baru dalam 10 dtk: sesuatu mengirim iklan dari alamat yang terus baru."</item>
     </plurals>
-    <string name="wc_title">"Konsol web"</string>
-    <string name="wc_subtitle">"Kendalikan radio dari komputer di jaringan yang sama"</string>
-    <string name="wc_no_port">"Tidak ada port jaringan kosong di ponsel"</string>
-    <string name="wc_off">"Konsol mati"</string>
-    <string name="wc_listen_off">"Mendengarkan berhenti: mulai dari komputer atau di sini"</string>
-    <string name="wc_serving">"Aktif di jaringan lokal"</string>
-    <string name="wc_ready">"Siap"</string>
-    <string name="wc_start">"Buka konsol"</string>
-    <string name="wc_address">"Buka alamat ini di komputer pada Wi-Fi yang sama"</string>
-    <string name="wc_copy">"Salin"</string>
-    <string name="wc_address_note">"Siapa pun yang punya alamat ini dapat mengendalikan radio dan mendengarnya: simpan untuk Anda sendiri dan hentikan konsol setelah selesai. Alamat baru dibuat setiap kali."</string>
-    <string name="wc_how_it_works">"Ponsel menyajikan halaman di jaringan lokal (Wi-Fi atau hotspotnya sendiri). Di browser komputer, halaman itu menampilkan alat Dengarkan: spektrum dan air terjun, penyetelan dengan klik atau roda, mode, volume dan squelch, RDS dan suara digital, serta suaranya (25 kHz mono). Ponsel tetap memegang kendali dan menampilkan hal yang sama. Biarkan aplikasi terbuka selama digunakan. Tidak ada yang lewat Internet dan tidak ada yang disimpan."</string>
-    <plurals name="p_wc_clients">
-        <item quantity="other">"%1$d browser terhubung"</item>
-    </plurals>
 </resources>
