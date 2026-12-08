@@ -4409,4 +4409,55 @@
         <item quantity="one">"%2$d apparaat meldt zich aan bij %1$s in 10 s"</item>
         <item quantity="other">"%2$d apparaten melden zich aan bij %1$s in 10 s"</item>
     </plurals>
+    <string name="bs_title">"Bluetooth-sniffer"</string>
+    <string name="bs_subtitle">"Alle BLE-advertenties, scans en verbindingen in de buurt, zoals verzonden"</string>
+    <string name="bs_per_second">"%1$d per seconde"</string>
+    <string name="bs_spam_now">"BLE-spam bezig"</string>
+    <string name="bs_listening">"Luistert op kanaal %1$d (%2$s MHz)"</string>
+    <string name="bs_activity_tab">"Activiteit"</string>
+    <string name="bs_none">"Nog geen apparaat gehoord"</string>
+    <string name="bs_none_body">"Laat de ontvangst lopen: telefoons, horloges, oordopjes, tags en sensoren adverteren meerdere keren per seconde."</string>
+    <string name="bs_scanners">"Wie scant"</string>
+    <string name="bs_scanners_none">"Nog geen scanverzoek: een telefoon vraagt apparaten om meer als een van zijn apps actief scant."</string>
+    <string name="bs_connections">"Verbindingen"</string>
+    <string name="bs_connections_none">"Nog geen verbinding opgezet: ze worden zichtbaar als een apparaat tijdens het luisteren verbinding maakt met een ander."</string>
+    <string name="bs_connects">"%1$s maakt verbinding met %2$s"</string>
+    <string name="bs_link">"elke %1$s ms · %2$d kanalen · sprong %3$d"</string>
+    <string name="bs_every">"elke %1$d ms"</string>
+    <string name="bs_calls">"Roept %1$s"</string>
+    <string name="bs_channel">"Advertentiekanaal"</string>
+    <string name="bs_channel_note">"Apparaten adverteren om beurten op alle drie de kanalen: één volstaat. Kanaal 39 (2480 MHz) ligt het verst van wifi; 37 ligt onder wifikanaal 1."</string>
+    <string name="bs_how_it_works">"De radio blijft op één advertentiekanaal en decodeert elk Bluetooth LE-pakket dat daar langskomt (GFSK met 1 Mbit/s): advertenties, scanantwoorden, de scanverzoeken die telefoons sturen om meer te weten, en de verbindingsverzoeken die een verbinding starten (interval, kanalen, sprong). Android meldt alleen advertenties, en nooit wat andere apparaten vragen. Apparaten worden herkend aan hun advertenties, zoals in de Bluetooth-tools; een privéadres verandert ongeveer elke 15 minuten, dus dezelfde telefoon kan terugkomen als een nieuw apparaat. Het advertentie-interval is de kortste tussenpoos tussen twee advertenties. Meldingen: koppelvensters (Apple, Google Fast Pair, Microsoft Swift Pair) van veel adressen binnen enkele seconden, zoals een Flipper Zero ze stuurt, of een vloed van nieuwe apparaten. De verbindingen zelf springen over 37 kanalen en worden niet gevolgd. Er wordt niets verzonden en niets bewaard."</string>
+    <string name="bs_apple_spam">"Spam met Apple-vensters"</string>
+    <string name="bs_fastpair_spam">"Spam met Fast Pair-vensters"</string>
+    <string name="bs_swiftpair_spam">"Spam met Swift Pair-vensters"</string>
+    <string name="bs_flood">"Vloed van nieuwe apparaten"</string>
+    <plurals name="p_bs_devices">
+        <item quantity="one">"apparaat"</item>
+        <item quantity="other">"apparaten"</item>
+    </plurals>
+    <plurals name="p_bs_packets">
+        <item quantity="one">"%1$d pakket"</item>
+        <item quantity="other">"%1$d pakketten"</item>
+    </plurals>
+    <plurals name="p_bs_requests">
+        <item quantity="one">"%1$d verzoek"</item>
+        <item quantity="other">"%1$d verzoeken"</item>
+    </plurals>
+    <plurals name="p_bs_asked">
+        <item quantity="one">"%1$d apparaat bevraagd"</item>
+        <item quantity="other">"%1$d apparaten bevraagd"</item>
+    </plurals>
+    <plurals name="p_bs_asked_by">
+        <item quantity="one">"Bevraagd door %1$d apparaat"</item>
+        <item quantity="other">"Bevraagd door %1$d apparaten"</item>
+    </plurals>
+    <plurals name="p_bs_popups_body">
+        <item quantity="one">"%1$d adres stuurt binnen 10 s koppelvensters: een apparaat zoals een Flipper Zero bootst oordopjes of accessoires na om telefoons koppelvensters te laten tonen."</item>
+        <item quantity="other">"%1$d verschillende adressen sturen binnen 10 s koppelvensters: een apparaat zoals een Flipper Zero bootst oordopjes of accessoires na om telefoons koppelvensters te laten tonen."</item>
+    </plurals>
+    <plurals name="p_bs_flood_body">
+        <item quantity="one">"%1$d nieuw adres binnen 10 s: iets verstuurt advertenties vanaf steeds nieuwe adressen."</item>
+        <item quantity="other">"%1$d nieuwe adressen binnen 10 s: iets verstuurt advertenties vanaf steeds nieuwe adressen."</item>
+    </plurals>
 </resources>

@@ -161,6 +161,7 @@ enum class Tool(
     Dab(Network.Sdr, { "DAB+" }, Sym.MusicNote),
     Locate(Network.Sdr, { S(R.string.locate_title) }, Sym.LocationSearching),
     WifiAttack(Network.Sdr, { S(R.string.ws_title) }, Sym.WifiTetheringError),
+    BleSniff(Network.Sdr, { S(R.string.bs_title) }, Sym.BluetoothSearching),
 
     Wardriving(Network.WifiBt, { "Wardriving" }, Sym.DirectionsCar, Sym.Settings, implemented = true),
     RemoteId(Network.WifiBt, { S(R.string.drone_detector) }, Sym.Drone),

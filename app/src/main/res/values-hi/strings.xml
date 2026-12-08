@@ -4409,4 +4409,55 @@
         <item quantity="one">"10 सेकंड में %2$d डिवाइस %1$s पर प्रमाणीकरण कर रहा है"</item>
         <item quantity="other">"10 सेकंड में %2$d डिवाइस %1$s पर प्रमाणीकरण कर रहे हैं"</item>
     </plurals>
+    <string name="bs_title">"Bluetooth स्निफ़र"</string>
+    <string name="bs_subtitle">"आसपास के सभी BLE विज्ञापन, स्कैन और कनेक्शन, जैसे भेजे गए"</string>
+    <string name="bs_per_second">"%1$d प्रति सेकंड"</string>
+    <string name="bs_spam_now">"BLE स्पैम जारी है"</string>
+    <string name="bs_listening">"चैनल %1$d (%2$s MHz) सुना जा रहा है"</string>
+    <string name="bs_activity_tab">"गतिविधि"</string>
+    <string name="bs_none">"अभी तक कोई डिवाइस नहीं सुना गया"</string>
+    <string name="bs_none_body">"रिसेप्शन चालू रखें: फ़ोन, घड़ियाँ, ईयरबड, टैग और सेंसर प्रति सेकंड कई बार विज्ञापन भेजते हैं।"</string>
+    <string name="bs_scanners">"कौन स्कैन कर रहा है"</string>
+    <string name="bs_scanners_none">"अभी तक कोई स्कैन अनुरोध नहीं: जब फ़ोन का कोई ऐप सक्रिय रूप से स्कैन करता है, तो फ़ोन डिवाइसों से अधिक जानकारी माँगता है।"</string>
+    <string name="bs_connections">"कनेक्शन"</string>
+    <string name="bs_connections_none">"अभी तक कोई कनेक्शन नहीं बना: सुनते समय जब एक डिवाइस दूसरे से जुड़ता है तो ये दिखते हैं।"</string>
+    <string name="bs_connects">"%1$s, %2$s से जुड़ रहा है"</string>
+    <string name="bs_link">"हर %1$s ms · %2$d चैनल · हॉप %3$d"</string>
+    <string name="bs_every">"हर %1$d ms"</string>
+    <string name="bs_calls">"%1$s को बुलाता है"</string>
+    <string name="bs_channel">"विज्ञापन चैनल"</string>
+    <string name="bs_channel_note">"डिवाइस तीनों चैनलों पर बारी-बारी से विज्ञापन भेजते हैं: एक ही काफ़ी है। 39 (2480 MHz) Wi-Fi से सबसे दूर है; 37 Wi-Fi चैनल 1 के नीचे है।"</string>
+    <string name="bs_how_it_works">"रेडियो एक विज्ञापन चैनल पर रहता है और उस पर भेजे गए हर Bluetooth LE पैकेट को डिकोड करता है (1 Mbit/s GFSK): विज्ञापन, स्कैन जवाब, वे स्कैन अनुरोध जो फ़ोन अधिक जानने के लिए भेजते हैं, और वे कनेक्शन अनुरोध जो लिंक शुरू करते हैं (अंतराल, चैनल, हॉप)। Android केवल विज्ञापन बताता है, और कभी नहीं बताता कि दूसरे डिवाइस क्या माँगते हैं। डिवाइस Bluetooth टूल की तरह अपने विज्ञापनों से पहचाने जाते हैं; निजी पता लगभग हर 15 मिनट में बदलता है, इसलिए वही फ़ोन नए डिवाइस के रूप में लौट सकता है। विज्ञापन अंतराल दो विज्ञापनों के बीच का सबसे छोटा अंतर है। अलर्ट: कुछ ही सेकंड में कई पतों से आने वाली पेयरिंग विंडो (Apple, Google Fast Pair, Microsoft Swift Pair), जैसे Flipper Zero भेजता है, या नए डिवाइसों की बाढ़। कनेक्शन स्वयं 37 चैनलों पर हॉप करते हैं और उनका पीछा नहीं किया जाता। कुछ भी प्रसारित नहीं होता और कुछ भी सहेजा नहीं जाता।"</string>
+    <string name="bs_apple_spam">"Apple विंडो स्पैम"</string>
+    <string name="bs_fastpair_spam">"Fast Pair विंडो स्पैम"</string>
+    <string name="bs_swiftpair_spam">"Swift Pair विंडो स्पैम"</string>
+    <string name="bs_flood">"नए डिवाइसों की बाढ़"</string>
+    <plurals name="p_bs_devices">
+        <item quantity="one">"डिवाइस"</item>
+        <item quantity="other">"डिवाइस"</item>
+    </plurals>
+    <plurals name="p_bs_packets">
+        <item quantity="one">"%1$d पैकेट"</item>
+        <item quantity="other">"%1$d पैकेट"</item>
+    </plurals>
+    <plurals name="p_bs_requests">
+        <item quantity="one">"%1$d अनुरोध"</item>
+        <item quantity="other">"%1$d अनुरोध"</item>
+    </plurals>
+    <plurals name="p_bs_asked">
+        <item quantity="one">"%1$d डिवाइस से पूछा"</item>
+        <item quantity="other">"%1$d डिवाइसों से पूछा"</item>
+    </plurals>
+    <plurals name="p_bs_asked_by">
+        <item quantity="one">"%1$d डिवाइस ने पूछा"</item>
+        <item quantity="other">"%1$d डिवाइसों ने पूछा"</item>
+    </plurals>
+    <plurals name="p_bs_popups_body">
+        <item quantity="one">"10 सेकंड में %1$d पता पेयरिंग विंडो भेज रहा है: Flipper Zero जैसा डिवाइस ईयरबड या एक्सेसरी की नकल करता है ताकि फ़ोन पेयरिंग विंडो दिखाएँ।"</item>
+        <item quantity="other">"10 सेकंड में %1$d अलग-अलग पते पेयरिंग विंडो भेज रहे हैं: Flipper Zero जैसा डिवाइस ईयरबड या एक्सेसरी की नकल करता है ताकि फ़ोन पेयरिंग विंडो दिखाएँ।"</item>
+    </plurals>
+    <plurals name="p_bs_flood_body">
+        <item quantity="one">"10 सेकंड में %1$d नया पता: कुछ लगातार नए पतों से विज्ञापन भेज रहा है।"</item>
+        <item quantity="other">"10 सेकंड में %1$d नए पते: कुछ लगातार नए पतों से विज्ञापन भेज रहा है।"</item>
+    </plurals>
 </resources>

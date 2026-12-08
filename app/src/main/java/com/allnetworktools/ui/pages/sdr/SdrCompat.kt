@@ -42,6 +42,7 @@ private val NEEDS: Map<Tool, SdrNeed> = mapOf(
     Tool.Dab to SdrNeed(2_048_000, 174.0 to 240.0),
     Tool.Locate to SdrNeed(2_000_000),
     Tool.WifiAttack to SdrNeed(5_000_000, 2400.0 to 2500.0),
+    Tool.BleSniff to SdrNeed(4_000_000, 2400.0 to 2484.0),
     Tool.Spectrum to SdrNeed(2_000_000),
 )
 

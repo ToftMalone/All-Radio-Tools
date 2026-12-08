@@ -4409,4 +4409,55 @@
         <item quantity="one">"10 sn\'de %2$d cihaz %1$s ağında kimlik doğruluyor"</item>
         <item quantity="other">"10 sn\'de %2$d cihaz %1$s ağında kimlik doğruluyor"</item>
     </plurals>
+    <string name="bs_title">"Bluetooth dinleyici"</string>
+    <string name="bs_subtitle">"Çevredeki tüm BLE duyuruları, taramaları ve bağlantıları, gönderildikleri gibi"</string>
+    <string name="bs_per_second">"saniyede %1$d"</string>
+    <string name="bs_spam_now">"BLE spam sürüyor"</string>
+    <string name="bs_listening">"%1$d. kanal dinleniyor (%2$s MHz)"</string>
+    <string name="bs_activity_tab">"Etkinlik"</string>
+    <string name="bs_none">"Henüz cihaz duyulmadı"</string>
+    <string name="bs_none_body">"Alımı açık bırakın: telefonlar, saatler, kulaklıklar, etiketler ve sensörler saniyede birkaç kez duyuru yapar."</string>
+    <string name="bs_scanners">"Kim tarıyor"</string>
+    <string name="bs_scanners_none">"Henüz tarama isteği yok: bir telefon, uygulamalarından biri etkin tarama yaptığında cihazlardan daha fazla bilgi ister."</string>
+    <string name="bs_connections">"Bağlantılar"</string>
+    <string name="bs_connections_none">"Henüz kurulan bağlantı yok: dinleme sırasında bir cihaz diğerine bağlandığında görünür."</string>
+    <string name="bs_connects">"%1$s, %2$s cihazına bağlanıyor"</string>
+    <string name="bs_link">"her %1$s ms · %2$d kanal · atlama %3$d"</string>
+    <string name="bs_every">"her %1$d ms"</string>
+    <string name="bs_calls">"%1$s cihazını çağırıyor"</string>
+    <string name="bs_channel">"Duyuru kanalı"</string>
+    <string name="bs_channel_note">"Cihazlar sırayla üç kanalın hepsinde duyuru yapar: biri yeterlidir. 39 (2480 MHz) Wi-Fi\'dan en uzak olanıdır; 37, Wi-Fi kanal 1\'in altındadır."</string>
+    <string name="bs_how_it_works">"Radyo tek bir duyuru kanalında kalır ve orada gönderilen her Bluetooth LE paketini çözer (1 Mbit/s GFSK): duyurular, tarama yanıtları, telefonların daha fazlasını öğrenmek için gönderdiği tarama istekleri ve bir bağlantıyı başlatan bağlantı istekleri (aralık, kanallar, atlama). Android yalnızca duyuruları bildirir, diğer cihazların ne istediğini asla bildirmez. Cihazlar, Bluetooth araçlarında olduğu gibi duyurularından tanınır; özel bir adres yaklaşık 15 dakikada bir değişir, bu yüzden aynı telefon yeni bir cihaz olarak geri gelebilir. Duyuru aralığı, iki duyuru arasındaki en kısa boşluktur. Uyarılar: Flipper Zero\'nun gönderdiği gibi saniyeler içinde birçok adresten gelen eşleştirme pencereleri (Apple, Google Fast Pair, Microsoft Swift Pair) veya yeni cihaz seli. Bağlantıların kendisi 37 kanal üzerinde atlar ve izlenmez. Hiçbir şey yayınlanmaz ve hiçbir şey saklanmaz."</string>
+    <string name="bs_apple_spam">"Apple pencere spam\'i"</string>
+    <string name="bs_fastpair_spam">"Fast Pair pencere spam\'i"</string>
+    <string name="bs_swiftpair_spam">"Swift Pair pencere spam\'i"</string>
+    <string name="bs_flood">"Yeni cihaz seli"</string>
+    <plurals name="p_bs_devices">
+        <item quantity="one">"cihaz"</item>
+        <item quantity="other">"cihaz"</item>
+    </plurals>
+    <plurals name="p_bs_packets">
+        <item quantity="one">"%1$d paket"</item>
+        <item quantity="other">"%1$d paket"</item>
+    </plurals>
+    <plurals name="p_bs_requests">
+        <item quantity="one">"%1$d istek"</item>
+        <item quantity="other">"%1$d istek"</item>
+    </plurals>
+    <plurals name="p_bs_asked">
+        <item quantity="one">"%1$d cihaz soruldu"</item>
+        <item quantity="other">"%1$d cihaz soruldu"</item>
+    </plurals>
+    <plurals name="p_bs_asked_by">
+        <item quantity="one">"%1$d cihaz tarafından soruldu"</item>
+        <item quantity="other">"%1$d cihaz tarafından soruldu"</item>
+    </plurals>
+    <plurals name="p_bs_popups_body">
+        <item quantity="one">"10 sn\'de %1$d farklı adres eşleştirme pencereleri gönderiyor: Flipper Zero gibi bir cihaz, telefonlarda eşleştirme pencereleri açtırmak için kulaklık veya aksesuar taklidi yapıyor."</item>
+        <item quantity="other">"10 sn\'de %1$d farklı adres eşleştirme pencereleri gönderiyor: Flipper Zero gibi bir cihaz, telefonlarda eşleştirme pencereleri açtırmak için kulaklık veya aksesuar taklidi yapıyor."</item>
+    </plurals>
+    <plurals name="p_bs_flood_body">
+        <item quantity="one">"10 sn\'de %1$d yeni adres: bir şey sürekli yeni adreslerden duyuru gönderiyor."</item>
+        <item quantity="other">"10 sn\'de %1$d yeni adres: bir şey sürekli yeni adreslerden duyuru gönderiyor."</item>
+    </plurals>
 </resources>

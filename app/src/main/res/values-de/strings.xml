@@ -4409,4 +4409,55 @@
         <item quantity="one">"%2$d Gerät authentifiziert sich bei %1$s in 10 s"</item>
         <item quantity="other">"%2$d Geräte authentifizieren sich bei %1$s in 10 s"</item>
     </plurals>
+    <string name="bs_title">"Bluetooth-Sniffer"</string>
+    <string name="bs_subtitle">"Alle BLE-Anzeigen, Scans und Verbindungen in der Nähe, wie gesendet"</string>
+    <string name="bs_per_second">"%1$d pro Sekunde"</string>
+    <string name="bs_spam_now">"BLE-Spam läuft"</string>
+    <string name="bs_listening">"Höre Kanal %1$d (%2$s MHz)"</string>
+    <string name="bs_activity_tab">"Aktivität"</string>
+    <string name="bs_none">"Noch kein Gerät empfangen"</string>
+    <string name="bs_none_body">"Lassen Sie den Empfang laufen: Handys, Uhren, Kopfhörer, Tags und Sensoren melden sich mehrmals pro Sekunde."</string>
+    <string name="bs_scanners">"Wer scannt"</string>
+    <string name="bs_scanners_none">"Noch keine Scan-Anfrage: Ein Handy fragt Geräte nach mehr, wenn eine seiner Apps aktiv scannt."</string>
+    <string name="bs_connections">"Verbindungen"</string>
+    <string name="bs_connections_none">"Noch keine Verbindung aufgebaut: Sie werden sichtbar, wenn sich während des Empfangs ein Gerät mit einem anderen verbindet."</string>
+    <string name="bs_connects">"%1$s verbindet sich mit %2$s"</string>
+    <string name="bs_link">"alle %1$s ms · %2$d Kanäle · Sprung %3$d"</string>
+    <string name="bs_every">"alle %1$d ms"</string>
+    <string name="bs_calls">"Ruft %1$s"</string>
+    <string name="bs_channel">"Advertising-Kanal"</string>
+    <string name="bs_channel_note">"Geräte senden ihre Anzeigen abwechselnd auf allen drei Kanälen: Einer genügt. Kanal 39 (2480 MHz) liegt am weitesten vom WLAN entfernt; 37 liegt unter WLAN-Kanal 1."</string>
+    <string name="bs_how_it_works">"Das Funkgerät bleibt auf einem Advertising-Kanal und dekodiert jedes dort gesendete Bluetooth-LE-Paket (GFSK mit 1 Mbit/s): Anzeigen, Scan-Antworten, die Scan-Anfragen, mit denen Handys mehr erfahren wollen, und die Verbindungsanfragen, die eine Verbindung starten (Intervall, Kanäle, Sprung). Android meldet nur die Anzeigen und nie, was andere Geräte anfragen. Geräte werden wie in den Bluetooth-Werkzeugen anhand ihrer Anzeigen erkannt; eine private Adresse wechselt etwa alle 15 Minuten, dasselbe Handy kann also als neues Gerät wiederkommen. Das Advertising-Intervall ist der kürzeste Abstand zwischen zwei Anzeigen. Warnungen: Kopplungs-Pop-ups (Apple, Google Fast Pair, Microsoft Swift Pair) von vielen Adressen binnen Sekunden, wie sie ein Flipper Zero sendet, oder eine Flut neuer Geräte. Die Verbindungen selbst springen über 37 Kanäle und werden nicht verfolgt. Es wird nichts gesendet und nichts gespeichert."</string>
+    <string name="bs_apple_spam">"Apple-Pop-up-Spam"</string>
+    <string name="bs_fastpair_spam">"Fast-Pair-Pop-up-Spam"</string>
+    <string name="bs_swiftpair_spam">"Swift-Pair-Pop-up-Spam"</string>
+    <string name="bs_flood">"Flut neuer Geräte"</string>
+    <plurals name="p_bs_devices">
+        <item quantity="one">"Gerät"</item>
+        <item quantity="other">"Geräte"</item>
+    </plurals>
+    <plurals name="p_bs_packets">
+        <item quantity="one">"%1$d Paket"</item>
+        <item quantity="other">"%1$d Pakete"</item>
+    </plurals>
+    <plurals name="p_bs_requests">
+        <item quantity="one">"%1$d Anfrage"</item>
+        <item quantity="other">"%1$d Anfragen"</item>
+    </plurals>
+    <plurals name="p_bs_asked">
+        <item quantity="one">"%1$d Gerät angefragt"</item>
+        <item quantity="other">"%1$d Geräte angefragt"</item>
+    </plurals>
+    <plurals name="p_bs_asked_by">
+        <item quantity="one">"Angefragt von %1$d Gerät"</item>
+        <item quantity="other">"Angefragt von %1$d Geräten"</item>
+    </plurals>
+    <plurals name="p_bs_popups_body">
+        <item quantity="one">"%1$d Adresse sendet binnen 10 s Kopplungs-Pop-ups: Ein Gerät wie ein Flipper Zero imitiert Kopfhörer oder Zubehör, damit Handys Kopplungsfenster zeigen."</item>
+        <item quantity="other">"%1$d verschiedene Adressen senden binnen 10 s Kopplungs-Pop-ups: Ein Gerät wie ein Flipper Zero imitiert Kopfhörer oder Zubehör, damit Handys Kopplungsfenster zeigen."</item>
+    </plurals>
+    <plurals name="p_bs_flood_body">
+        <item quantity="one">"%1$d neue Adresse binnen 10 s: Etwas sendet Anzeigen von immer neuen Adressen."</item>
+        <item quantity="other">"%1$d neue Adressen binnen 10 s: Etwas sendet Anzeigen von immer neuen Adressen."</item>
+    </plurals>
 </resources>

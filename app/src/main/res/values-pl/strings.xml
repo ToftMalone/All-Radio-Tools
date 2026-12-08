@@ -4779,4 +4779,69 @@
         <item quantity="many">"%2$d urządzeń uwierzytelnia się w %1$s w 10 s"</item>
         <item quantity="other">"%2$d urządzenia uwierzytelnia się w %1$s w 10 s"</item>
     </plurals>
+    <string name="bs_title">"Sniffer Bluetooth"</string>
+    <string name="bs_subtitle">"Wszystkie ogłoszenia, skany i połączenia BLE w pobliżu, tak jak są nadawane"</string>
+    <string name="bs_per_second">"%1$d na sekundę"</string>
+    <string name="bs_spam_now">"Trwa spam BLE"</string>
+    <string name="bs_listening">"Nasłuch kanału %1$d (%2$s MHz)"</string>
+    <string name="bs_activity_tab">"Aktywność"</string>
+    <string name="bs_none">"Nie usłyszano jeszcze żadnego urządzenia"</string>
+    <string name="bs_none_body">"Pozostaw odbiór włączony: telefony, zegarki, słuchawki, lokalizatory i czujniki ogłaszają się kilka razy na sekundę."</string>
+    <string name="bs_scanners">"Kto skanuje"</string>
+    <string name="bs_scanners_none">"Brak żądań skanowania: telefon prosi urządzenia o więcej danych, gdy jedna z jego aplikacji aktywnie skanuje."</string>
+    <string name="bs_connections">"Połączenia"</string>
+    <string name="bs_connections_none">"Nie nawiązano jeszcze połączenia: widać je, gdy podczas nasłuchu jedno urządzenie łączy się z innym."</string>
+    <string name="bs_connects">"%1$s łączy się z %2$s"</string>
+    <string name="bs_link">"co %1$s ms · kanały: %2$d · skok %3$d"</string>
+    <string name="bs_every">"co %1$d ms"</string>
+    <string name="bs_calls">"Wywołuje %1$s"</string>
+    <string name="bs_channel">"Kanał ogłoszeniowy"</string>
+    <string name="bs_channel_note">"Urządzenia ogłaszają się po kolei na wszystkich trzech kanałach: wystarczy jeden. Kanał 39 (2480 MHz) jest najdalej od Wi-Fi; 37 leży pod kanałem Wi-Fi 1."</string>
+    <string name="bs_how_it_works">"Radio pozostaje na jednym kanale ogłoszeniowym i dekoduje każdy pakiet Bluetooth LE, który się na nim pojawi (GFSK 1 Mbit/s): ogłoszenia, odpowiedzi na skanowanie, żądania skanowania, którymi telefony proszą o więcej, oraz żądania połączenia, które otwierają łącze (interwał, kanały, skok). Android zgłasza tylko ogłoszenia i nigdy to, o co pytają inne urządzenia. Urządzenia są rozpoznawane po ogłoszeniach, jak w narzędziach Bluetooth; adres prywatny zmienia się mniej więcej co 15 minut, więc ten sam telefon może wrócić jako nowe urządzenie. Interwał ogłoszeń to najkrótszy odstęp między dwoma ogłoszeniami. Alerty: okna parowania (Apple, Google Fast Pair, Microsoft Swift Pair) z wielu adresów w ciągu kilku sekund, jak wysyła je Flipper Zero, albo zalew nowych urządzeń. Same połączenia przeskakują po 37 kanałach i nie są śledzone. Nic nie jest nadawane ani zapisywane."</string>
+    <string name="bs_apple_spam">"Spam okien Apple"</string>
+    <string name="bs_fastpair_spam">"Spam okien Fast Pair"</string>
+    <string name="bs_swiftpair_spam">"Spam okien Swift Pair"</string>
+    <string name="bs_flood">"Zalew nowych urządzeń"</string>
+    <plurals name="p_bs_devices">
+        <item quantity="one">"urządzenie"</item>
+        <item quantity="few">"urządzenia"</item>
+        <item quantity="many">"urządzeń"</item>
+        <item quantity="other">"urządzenia"</item>
+    </plurals>
+    <plurals name="p_bs_packets">
+        <item quantity="one">"%1$d pakiet"</item>
+        <item quantity="few">"%1$d pakiety"</item>
+        <item quantity="many">"%1$d pakietów"</item>
+        <item quantity="other">"%1$d pakietu"</item>
+    </plurals>
+    <plurals name="p_bs_requests">
+        <item quantity="one">"%1$d żądanie"</item>
+        <item quantity="few">"%1$d żądania"</item>
+        <item quantity="many">"%1$d żądań"</item>
+        <item quantity="other">"%1$d żądania"</item>
+    </plurals>
+    <plurals name="p_bs_asked">
+        <item quantity="one">"%1$d urządzenie odpytane"</item>
+        <item quantity="few">"%1$d urządzenia odpytane"</item>
+        <item quantity="many">"%1$d urządzeń odpytanych"</item>
+        <item quantity="other">"%1$d urządzenia odpytanego"</item>
+    </plurals>
+    <plurals name="p_bs_asked_by">
+        <item quantity="one">"Odpytywane przez %1$d urządzenie"</item>
+        <item quantity="few">"Odpytywane przez %1$d urządzenia"</item>
+        <item quantity="many">"Odpytywane przez %1$d urządzeń"</item>
+        <item quantity="other">"Odpytywane przez %1$d urządzenia"</item>
+    </plurals>
+    <plurals name="p_bs_popups_body">
+        <item quantity="one">"%1$d adres wysyła okna parowania w 10 s: urządzenie takie jak Flipper Zero podszywa się pod słuchawki lub akcesoria, by telefony pokazywały okna parowania."</item>
+        <item quantity="few">"%1$d różne adresy wysyłają okna parowania w 10 s: urządzenie takie jak Flipper Zero podszywa się pod słuchawki lub akcesoria, by telefony pokazywały okna parowania."</item>
+        <item quantity="many">"%1$d różnych adresów wysyła okna parowania w 10 s: urządzenie takie jak Flipper Zero podszywa się pod słuchawki lub akcesoria, by telefony pokazywały okna parowania."</item>
+        <item quantity="other">"%1$d różnego adresu wysyła okna parowania w 10 s: urządzenie takie jak Flipper Zero podszywa się pod słuchawki lub akcesoria, by telefony pokazywały okna parowania."</item>
+    </plurals>
+    <plurals name="p_bs_flood_body">
+        <item quantity="one">"%1$d nowy adres w 10 s: coś nadaje ogłoszenia z ciągle nowych adresów."</item>
+        <item quantity="few">"%1$d nowe adresy w 10 s: coś nadaje ogłoszenia z ciągle nowych adresów."</item>
+        <item quantity="many">"%1$d nowych adresów w 10 s: coś nadaje ogłoszenia z ciągle nowych adresów."</item>
+        <item quantity="other">"%1$d nowego adresu w 10 s: coś nadaje ogłoszenia z ciągle nowych adresów."</item>
+    </plurals>
 </resources>

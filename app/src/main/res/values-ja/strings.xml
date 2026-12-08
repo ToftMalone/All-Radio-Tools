@@ -4225,4 +4225,48 @@
     <plurals name="p_ws_auth_body">
         <item quantity="other">"10 秒間で %2$d 台の機器が %1$s に認証しています"</item>
     </plurals>
+    <string name="bs_title">"Bluetooth スニファー"</string>
+    <string name="bs_subtitle">"周囲の BLE アドバタイズ・スキャン・接続をそのまま表示"</string>
+    <string name="bs_per_second">"毎秒 %1$d"</string>
+    <string name="bs_spam_now">"BLE スパム発生中"</string>
+    <string name="bs_listening">"チャンネル %1$d（%2$s MHz）を受信中"</string>
+    <string name="bs_activity_tab">"アクティビティ"</string>
+    <string name="bs_none">"まだ機器が受信されていません"</string>
+    <string name="bs_none_body">"受信を続けてください。スマホ、時計、イヤホン、タグ、センサーは毎秒数回アドバタイズします。"</string>
+    <string name="bs_scanners">"スキャンしている機器"</string>
+    <string name="bs_scanners_none">"スキャン要求はまだありません。スマホはアプリがアクティブスキャンするとき、機器に追加情報を要求します。"</string>
+    <string name="bs_connections">"接続"</string>
+    <string name="bs_connections_none">"接続はまだありません。受信中にある機器が別の機器に接続すると表示されます。"</string>
+    <string name="bs_connects">"%1$s が %2$s に接続"</string>
+    <string name="bs_link">"%1$s ms ごと · %2$d チャンネル · ホップ %3$d"</string>
+    <string name="bs_every">"%1$d ms ごと"</string>
+    <string name="bs_calls">"%1$s を呼び出し中"</string>
+    <string name="bs_channel">"アドバタイズチャンネル"</string>
+    <string name="bs_channel_note">"機器は 3 つのチャンネルすべてで順にアドバタイズするので、1 つで十分です。39（2480 MHz）は Wi-Fi から最も離れています。37 は Wi-Fi チャンネル 1 と重なります。"</string>
+    <string name="bs_how_it_works">"無線機は 1 つのアドバタイズチャンネルにとどまり、そこで送られるすべての Bluetooth LE パケット（1 Mbit/s GFSK）を復号します。アドバタイズ、スキャン応答、スマホが詳細を知るために送るスキャン要求、リンクを開始する接続要求（間隔、チャンネル、ホップ）です。Android はアドバタイズしか報告せず、他の機器が何を要求したかは決して報告しません。機器は Bluetooth ツールと同様にアドバタイズから識別されます。プライベートアドレスは約 15 分ごとに変わるため、同じスマホが新しい機器として現れることがあります。アドバタイズ間隔は 2 つのアドバタイズの最短の間隔です。アラート：Flipper Zero が送るような、数秒のうちに多数のアドレスから届くペアリング画面（Apple、Google Fast Pair、Microsoft Swift Pair）、または新しい機器の殺到。接続そのものは 37 チャンネルをホップするため追跡しません。何も送信せず、何も保存しません。"</string>
+    <string name="bs_apple_spam">"Apple ポップアップスパム"</string>
+    <string name="bs_fastpair_spam">"Fast Pair ポップアップスパム"</string>
+    <string name="bs_swiftpair_spam">"Swift Pair ポップアップスパム"</string>
+    <string name="bs_flood">"新しい機器の殺到"</string>
+    <plurals name="p_bs_devices">
+        <item quantity="other">"台の機器"</item>
+    </plurals>
+    <plurals name="p_bs_packets">
+        <item quantity="other">"%1$d パケット"</item>
+    </plurals>
+    <plurals name="p_bs_requests">
+        <item quantity="other">"要求 %1$d 件"</item>
+    </plurals>
+    <plurals name="p_bs_asked">
+        <item quantity="other">"%1$d 台に要求"</item>
+    </plurals>
+    <plurals name="p_bs_asked_by">
+        <item quantity="other">"%1$d 台から要求"</item>
+    </plurals>
+    <plurals name="p_bs_popups_body">
+        <item quantity="other">"10 秒間に %1$d 個の異なるアドレスがペアリング画面を送信：Flipper Zero のような機器がイヤホンやアクセサリーになりすまし、スマホにペアリング画面を表示させています。"</item>
+    </plurals>
+    <plurals name="p_bs_flood_body">
+        <item quantity="other">"10 秒間に新しいアドレスが %1$d 個：次々と新しいアドレスからアドバタイズが送られています。"</item>
+    </plurals>
 </resources>

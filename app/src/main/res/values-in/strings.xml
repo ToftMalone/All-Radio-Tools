@@ -4225,4 +4225,48 @@
     <plurals name="p_ws_auth_body">
         <item quantity="other">"%2$d perangkat mengautentikasi ke %1$s dalam 10 dtk"</item>
     </plurals>
+    <string name="bs_title">"Sniffer Bluetooth"</string>
+    <string name="bs_subtitle">"Semua iklan, pemindaian, dan koneksi BLE di sekitar, seperti yang dikirim"</string>
+    <string name="bs_per_second">"%1$d per detik"</string>
+    <string name="bs_spam_now">"Spam BLE sedang berlangsung"</string>
+    <string name="bs_listening">"Mendengarkan saluran %1$d (%2$s MHz)"</string>
+    <string name="bs_activity_tab">"Aktivitas"</string>
+    <string name="bs_none">"Belum ada perangkat terdengar"</string>
+    <string name="bs_none_body">"Biarkan penerimaan berjalan: ponsel, jam tangan, earbud, tag, dan sensor beriklan beberapa kali per detik."</string>
+    <string name="bs_scanners">"Siapa yang memindai"</string>
+    <string name="bs_scanners_none">"Belum ada permintaan pindai: ponsel meminta data lebih dari perangkat saat salah satu aplikasinya memindai secara aktif."</string>
+    <string name="bs_connections">"Koneksi"</string>
+    <string name="bs_connections_none">"Belum ada koneksi dibuat: koneksi terlihat saat sebuah perangkat terhubung ke perangkat lain selama mendengarkan."</string>
+    <string name="bs_connects">"%1$s terhubung ke %2$s"</string>
+    <string name="bs_link">"setiap %1$s ms · %2$d saluran · lompatan %3$d"</string>
+    <string name="bs_every">"setiap %1$d ms"</string>
+    <string name="bs_calls">"Memanggil %1$s"</string>
+    <string name="bs_channel">"Saluran iklan"</string>
+    <string name="bs_channel_note">"Perangkat beriklan bergantian di ketiga saluran: satu sudah cukup. Saluran 39 (2480 MHz) paling jauh dari Wi-Fi; 37 berada di bawah saluran Wi-Fi 1."</string>
+    <string name="bs_how_it_works">"Radio tetap di satu saluran iklan dan mendekode setiap paket Bluetooth LE yang dikirim di sana (GFSK 1 Mbit/s): iklan, respons pindai, permintaan pindai yang dikirim ponsel untuk tahu lebih banyak, dan permintaan koneksi yang memulai tautan (interval, saluran, lompatan). Android hanya melaporkan iklan, dan tidak pernah apa yang diminta perangkat lain. Perangkat dikenali dari iklannya seperti di alat Bluetooth; alamat privat berganti kira-kira setiap 15 menit, jadi ponsel yang sama bisa kembali sebagai perangkat baru. Interval iklan adalah jarak terpendek antara dua iklan. Peringatan: jendela pemasangan (Apple, Google Fast Pair, Microsoft Swift Pair) dari banyak alamat dalam hitungan detik, seperti yang dikirim Flipper Zero, atau banjir perangkat baru. Koneksi itu sendiri melompat di 37 saluran dan tidak diikuti. Tidak ada yang dipancarkan dan tidak ada yang disimpan."</string>
+    <string name="bs_apple_spam">"Spam jendela Apple"</string>
+    <string name="bs_fastpair_spam">"Spam jendela Fast Pair"</string>
+    <string name="bs_swiftpair_spam">"Spam jendela Swift Pair"</string>
+    <string name="bs_flood">"Banjir perangkat baru"</string>
+    <plurals name="p_bs_devices">
+        <item quantity="other">"perangkat"</item>
+    </plurals>
+    <plurals name="p_bs_packets">
+        <item quantity="other">"%1$d paket"</item>
+    </plurals>
+    <plurals name="p_bs_requests">
+        <item quantity="other">"%1$d permintaan"</item>
+    </plurals>
+    <plurals name="p_bs_asked">
+        <item quantity="other">"%1$d perangkat ditanya"</item>
+    </plurals>
+    <plurals name="p_bs_asked_by">
+        <item quantity="other">"Ditanya oleh %1$d perangkat"</item>
+    </plurals>
+    <plurals name="p_bs_popups_body">
+        <item quantity="other">"%1$d alamat berbeda mengirim jendela pemasangan dalam 10 dtk: perangkat seperti Flipper Zero meniru earbud atau aksesori agar ponsel menampilkan jendela pemasangan."</item>
+    </plurals>
+    <plurals name="p_bs_flood_body">
+        <item quantity="other">"%1$d alamat baru dalam 10 dtk: sesuatu mengirim iklan dari alamat yang terus baru."</item>
+    </plurals>
 </resources>

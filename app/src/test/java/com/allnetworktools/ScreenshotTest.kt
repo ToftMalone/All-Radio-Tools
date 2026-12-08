@@ -495,6 +495,15 @@ class ScreenshotTest {
         vm.tools.wifiAttack.setForTest(alerts, nets, 3_418, 6)
         vm.tools.wifiAttack.showNetworks = true
     }
+    @Test fun bleSniff() = shot("X12_ble_sniff", nav = NavState(Network.Sdr, Page.ToolPage(Tool.BleSniff))) { vm ->
+        val d = com.allnetworktools.ui.pages.sdr.bleSniffDemo(System.currentTimeMillis())
+        vm.tools.bleSniff.setForTest(d.devices, d.scanners, d.connections, d.alerts, 2_418, 37)
+    }
+    @Test fun bleSniffActivity() = shot("X12b_ble_sniff_activity", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.BleSniff))) { vm ->
+        val d = com.allnetworktools.ui.pages.sdr.bleSniffDemo(System.currentTimeMillis())
+        vm.tools.bleSniff.setForTest(d.devices, d.scanners, d.connections, emptyList(), 2_418, 37)
+        vm.tools.bleSniff.showActivity = true
+    }
     @Test fun txHuntIdle() = shot("X7b_tx_hunt_idle", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.TxHunt)))
     @Test fun uplink() = shot("X8_uplink", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Uplink))) { vm ->
         val bands = com.allnetworktools.data.sdr.Uplink.bands.associateBy { it.name }

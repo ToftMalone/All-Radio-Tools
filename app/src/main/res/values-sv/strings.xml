@@ -4409,4 +4409,55 @@
         <item quantity="one">"%2$d enhet autentiserar sig mot %1$s på 10 s"</item>
         <item quantity="other">"%2$d enheter autentiserar sig mot %1$s på 10 s"</item>
     </plurals>
+    <string name="bs_title">"Bluetooth-sniffer"</string>
+    <string name="bs_subtitle">"Alla BLE-annonser, skanningar och anslutningar i närheten, som de sänds"</string>
+    <string name="bs_per_second">"%1$d per sekund"</string>
+    <string name="bs_spam_now">"BLE-spam pågår"</string>
+    <string name="bs_listening">"Lyssnar på kanal %1$d (%2$s MHz)"</string>
+    <string name="bs_activity_tab">"Aktivitet"</string>
+    <string name="bs_none">"Ingen enhet hörd ännu"</string>
+    <string name="bs_none_body">"Låt mottagningen gå: telefoner, klockor, hörlurar, taggar och sensorer annonserar flera gånger per sekund."</string>
+    <string name="bs_scanners">"Vem skannar"</string>
+    <string name="bs_scanners_none">"Ingen skanningsbegäran ännu: en telefon ber enheter om mer när en av dess appar skannar aktivt."</string>
+    <string name="bs_connections">"Anslutningar"</string>
+    <string name="bs_connections_none">"Ingen anslutning upprättad ännu: de syns när en enhet ansluter till en annan medan du lyssnar."</string>
+    <string name="bs_connects">"%1$s ansluter till %2$s"</string>
+    <string name="bs_link">"var %1$s ms · %2$d kanaler · hopp %3$d"</string>
+    <string name="bs_every">"var %1$d ms"</string>
+    <string name="bs_calls">"Anropar %1$s"</string>
+    <string name="bs_channel">"Annonskanal"</string>
+    <string name="bs_channel_note">"Enheter annonserar i tur och ordning på alla tre kanalerna: en räcker. Kanal 39 (2480 MHz) ligger längst från Wi-Fi; 37 ligger under Wi-Fi-kanal 1."</string>
+    <string name="bs_how_it_works">"Radion stannar på en annonskanal och avkodar varje Bluetooth LE-paket som sänds där (GFSK med 1 Mbit/s): annonser, skanningssvar, de skanningsbegäranden som telefoner skickar för att veta mer och de anslutningsbegäranden som startar en länk (intervall, kanaler, hopp). Android rapporterar bara annonser, och aldrig vad andra enheter frågar. Enheter identifieras från sina annonser, som i Bluetooth-verktygen; en privat adress byts ungefär var 15:e minut, så samma telefon kan komma tillbaka som en ny enhet. Annonsintervallet är det kortaste avståndet mellan två annonser. Larm: parkopplingsfönster (Apple, Google Fast Pair, Microsoft Swift Pair) från många adresser inom några sekunder, som en Flipper Zero skickar dem, eller en flod av nya enheter. Själva anslutningarna hoppar över 37 kanaler och följs inte. Inget sänds och inget sparas."</string>
+    <string name="bs_apple_spam">"Spam med Apple-fönster"</string>
+    <string name="bs_fastpair_spam">"Spam med Fast Pair-fönster"</string>
+    <string name="bs_swiftpair_spam">"Spam med Swift Pair-fönster"</string>
+    <string name="bs_flood">"Flod av nya enheter"</string>
+    <plurals name="p_bs_devices">
+        <item quantity="one">"enhet"</item>
+        <item quantity="other">"enheter"</item>
+    </plurals>
+    <plurals name="p_bs_packets">
+        <item quantity="one">"%1$d paket"</item>
+        <item quantity="other">"%1$d paket"</item>
+    </plurals>
+    <plurals name="p_bs_requests">
+        <item quantity="one">"%1$d begäran"</item>
+        <item quantity="other">"%1$d begäranden"</item>
+    </plurals>
+    <plurals name="p_bs_asked">
+        <item quantity="one">"%1$d enhet tillfrågad"</item>
+        <item quantity="other">"%1$d enheter tillfrågade"</item>
+    </plurals>
+    <plurals name="p_bs_asked_by">
+        <item quantity="one">"Tillfrågad av %1$d enhet"</item>
+        <item quantity="other">"Tillfrågad av %1$d enheter"</item>
+    </plurals>
+    <plurals name="p_bs_popups_body">
+        <item quantity="one">"%1$d adress skickar parkopplingsfönster inom 10 s: en enhet som en Flipper Zero härmar hörlurar eller tillbehör för att få telefoner att visa parkopplingsfönster."</item>
+        <item quantity="other">"%1$d olika adresser skickar parkopplingsfönster inom 10 s: en enhet som en Flipper Zero härmar hörlurar eller tillbehör för att få telefoner att visa parkopplingsfönster."</item>
+    </plurals>
+    <plurals name="p_bs_flood_body">
+        <item quantity="one">"%1$d ny adress inom 10 s: något sänder annonser från ständigt nya adresser."</item>
+        <item quantity="other">"%1$d nya adresser inom 10 s: något sänder annonser från ständigt nya adresser."</item>
+    </plurals>
 </resources>

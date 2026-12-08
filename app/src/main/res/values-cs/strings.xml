@@ -4779,4 +4779,69 @@
         <item quantity="many">"%2$d zařízení se ověřuje u %1$s za 10 s"</item>
         <item quantity="other">"%2$d zařízení se ověřuje u %1$s za 10 s"</item>
     </plurals>
+    <string name="bs_title">"Sniffer Bluetooth"</string>
+    <string name="bs_subtitle">"Všechna oznámení, skeny a spojení BLE v okolí, tak jak jsou vysílána"</string>
+    <string name="bs_per_second">"%1$d za sekundu"</string>
+    <string name="bs_spam_now">"Probíhá spam BLE"</string>
+    <string name="bs_listening">"Poslech kanálu %1$d (%2$s MHz)"</string>
+    <string name="bs_activity_tab">"Aktivita"</string>
+    <string name="bs_none">"Zatím nebylo zachyceno žádné zařízení"</string>
+    <string name="bs_none_body">"Nechte příjem běžet: telefony, hodinky, sluchátka, lokátory a čidla se ohlašují několikrát za sekundu."</string>
+    <string name="bs_scanners">"Kdo skenuje"</string>
+    <string name="bs_scanners_none">"Zatím žádná žádost o sken: telefon žádá zařízení o další údaje, když některá jeho aplikace aktivně skenuje."</string>
+    <string name="bs_connections">"Spojení"</string>
+    <string name="bs_connections_none">"Zatím nebylo navázáno žádné spojení: uvidíte je, když se během poslechu jedno zařízení připojí k jinému."</string>
+    <string name="bs_connects">"%1$s se připojuje k %2$s"</string>
+    <string name="bs_link">"každých %1$s ms · kanály: %2$d · skok %3$d"</string>
+    <string name="bs_every">"každých %1$d ms"</string>
+    <string name="bs_calls">"Volá %1$s"</string>
+    <string name="bs_channel">"Ohlašovací kanál"</string>
+    <string name="bs_channel_note">"Zařízení se ohlašují postupně na všech třech kanálech: stačí jeden. Kanál 39 (2480 MHz) je nejdál od Wi-Fi; 37 leží pod kanálem Wi-Fi 1."</string>
+    <string name="bs_how_it_works">"Rádio zůstává na jednom ohlašovacím kanálu a dekóduje každý paket Bluetooth LE, který na něm projde (GFSK 1 Mbit/s): oznámení, odpovědi na sken, žádosti o sken, kterými se telefony ptají na víc, a žádosti o spojení, které otevírají linku (interval, kanály, skok). Android hlásí jen oznámení a nikdy to, na co se ptají jiná zařízení. Zařízení se rozpoznávají podle oznámení jako v nástrojích Bluetooth; soukromá adresa se mění zhruba každých 15 minut, takže se stejný telefon může vrátit jako nové zařízení. Interval oznámení je nejkratší mezera mezi dvěma oznámeními. Výstrahy: okna párování (Apple, Google Fast Pair, Microsoft Swift Pair) z mnoha adres během několika sekund, jak je posílá Flipper Zero, nebo záplava nových zařízení. Samotná spojení přeskakují po 37 kanálech a nesledují se. Nic se nevysílá a nic se neukládá."</string>
+    <string name="bs_apple_spam">"Spam oken Apple"</string>
+    <string name="bs_fastpair_spam">"Spam oken Fast Pair"</string>
+    <string name="bs_swiftpair_spam">"Spam oken Swift Pair"</string>
+    <string name="bs_flood">"Záplava nových zařízení"</string>
+    <plurals name="p_bs_devices">
+        <item quantity="one">"zařízení"</item>
+        <item quantity="few">"zařízení"</item>
+        <item quantity="many">"zařízení"</item>
+        <item quantity="other">"zařízení"</item>
+    </plurals>
+    <plurals name="p_bs_packets">
+        <item quantity="one">"%1$d paket"</item>
+        <item quantity="few">"%1$d pakety"</item>
+        <item quantity="many">"%1$d paketu"</item>
+        <item quantity="other">"%1$d paketů"</item>
+    </plurals>
+    <plurals name="p_bs_requests">
+        <item quantity="one">"%1$d žádost"</item>
+        <item quantity="few">"%1$d žádosti"</item>
+        <item quantity="many">"%1$d žádosti"</item>
+        <item quantity="other">"%1$d žádostí"</item>
+    </plurals>
+    <plurals name="p_bs_asked">
+        <item quantity="one">"%1$d dotázané zařízení"</item>
+        <item quantity="few">"%1$d dotázaná zařízení"</item>
+        <item quantity="many">"%1$d dotázaného zařízení"</item>
+        <item quantity="other">"%1$d dotázaných zařízení"</item>
+    </plurals>
+    <plurals name="p_bs_asked_by">
+        <item quantity="one">"Dotazováno %1$d zařízením"</item>
+        <item quantity="few">"Dotazováno %1$d zařízeními"</item>
+        <item quantity="many">"Dotazováno %1$d zařízeními"</item>
+        <item quantity="other">"Dotazováno %1$d zařízeními"</item>
+    </plurals>
+    <plurals name="p_bs_popups_body">
+        <item quantity="one">"%1$d adresa posílá okna párování během 10 s: zařízení jako Flipper Zero napodobuje sluchátka nebo příslušenství, aby telefony ukazovaly okna párování."</item>
+        <item quantity="few">"%1$d různé adresy posílají okna párování během 10 s: zařízení jako Flipper Zero napodobuje sluchátka nebo příslušenství, aby telefony ukazovaly okna párování."</item>
+        <item quantity="many">"%1$d různé adresy posílá okna párování během 10 s: zařízení jako Flipper Zero napodobuje sluchátka nebo příslušenství, aby telefony ukazovaly okna párování."</item>
+        <item quantity="other">"%1$d různých adres posílá okna párování během 10 s: zařízení jako Flipper Zero napodobuje sluchátka nebo příslušenství, aby telefony ukazovaly okna párování."</item>
+    </plurals>
+    <plurals name="p_bs_flood_body">
+        <item quantity="one">"%1$d nová adresa během 10 s: něco vysílá oznámení ze stále nových adres."</item>
+        <item quantity="few">"%1$d nové adresy během 10 s: něco vysílá oznámení ze stále nových adres."</item>
+        <item quantity="many">"%1$d nové adresy během 10 s: něco vysílá oznámení ze stále nových adres."</item>
+        <item quantity="other">"%1$d nových adres během 10 s: něco vysílá oznámení ze stále nových adres."</item>
+    </plurals>
 </resources>

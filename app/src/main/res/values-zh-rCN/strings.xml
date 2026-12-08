@@ -4225,4 +4225,48 @@
     <plurals name="p_ws_auth_body">
         <item quantity="other">"10 秒内有 %2$d 台设备向 %1$s 认证"</item>
     </plurals>
+    <string name="bs_title">"蓝牙嗅探器"</string>
+    <string name="bs_subtitle">"周围所有 BLE 广播、扫描和连接，原样呈现"</string>
+    <string name="bs_per_second">"每秒 %1$d 个"</string>
+    <string name="bs_spam_now">"BLE 垃圾广播进行中"</string>
+    <string name="bs_listening">"正在监听信道 %1$d（%2$s MHz）"</string>
+    <string name="bs_activity_tab">"活动"</string>
+    <string name="bs_none">"尚未听到任何设备"</string>
+    <string name="bs_none_body">"保持接收运行：手机、手表、耳机、标签和传感器每秒广播数次。"</string>
+    <string name="bs_scanners">"谁在扫描"</string>
+    <string name="bs_scanners_none">"尚无扫描请求：手机上的应用主动扫描时，手机会向设备索取更多信息。"</string>
+    <string name="bs_connections">"连接"</string>
+    <string name="bs_connections_none">"尚未建立连接：监听期间某设备连接另一设备时会显示。"</string>
+    <string name="bs_connects">"%1$s 连接到 %2$s"</string>
+    <string name="bs_link">"每 %1$s 毫秒 · %2$d 个信道 · 跳频 %3$d"</string>
+    <string name="bs_every">"每 %1$d 毫秒"</string>
+    <string name="bs_calls">"呼叫 %1$s"</string>
+    <string name="bs_channel">"广播信道"</string>
+    <string name="bs_channel_note">"设备在三个信道上轮流广播，监听一个即可。39（2480 MHz）离 Wi-Fi 最远；37 位于 Wi-Fi 信道 1 之下。"</string>
+    <string name="bs_how_it_works">"无线电停留在一个广播信道上，解码其中发送的每个蓝牙 LE 数据包（1 Mbit/s GFSK）：广播、扫描响应、手机为了解更多而发送的扫描请求，以及建立链路的连接请求（间隔、信道、跳频）。Android 只报告广播，从不报告其他设备请求了什么。设备像蓝牙工具中一样根据广播识别；私有地址大约每 15 分钟更换一次，因此同一部手机可能作为新设备再次出现。广播间隔是两次广播之间的最短间隔。警报：几秒内来自大量地址的配对弹窗（Apple、Google Fast Pair、Microsoft Swift Pair），就像 Flipper Zero 发送的那样，或新设备洪泛。连接本身在 37 个信道上跳频，不会被跟踪。不发射任何信号，也不保存任何内容。"</string>
+    <string name="bs_apple_spam">"Apple 弹窗轰炸"</string>
+    <string name="bs_fastpair_spam">"Fast Pair 弹窗轰炸"</string>
+    <string name="bs_swiftpair_spam">"Swift Pair 弹窗轰炸"</string>
+    <string name="bs_flood">"新设备洪泛"</string>
+    <plurals name="p_bs_devices">
+        <item quantity="other">"台设备"</item>
+    </plurals>
+    <plurals name="p_bs_packets">
+        <item quantity="other">"%1$d 个数据包"</item>
+    </plurals>
+    <plurals name="p_bs_requests">
+        <item quantity="other">"%1$d 次请求"</item>
+    </plurals>
+    <plurals name="p_bs_asked">
+        <item quantity="other">"询问了 %1$d 台设备"</item>
+    </plurals>
+    <plurals name="p_bs_asked_by">
+        <item quantity="other">"被 %1$d 台设备询问"</item>
+    </plurals>
+    <plurals name="p_bs_popups_body">
+        <item quantity="other">"10 秒内有 %1$d 个不同地址发送配对弹窗：类似 Flipper Zero 的设备在冒充耳机或配件，让手机弹出配对窗口。"</item>
+    </plurals>
+    <plurals name="p_bs_flood_body">
+        <item quantity="other">"10 秒内出现 %1$d 个新地址：有东西在不断用新地址发送广播。"</item>
+    </plurals>
 </resources>

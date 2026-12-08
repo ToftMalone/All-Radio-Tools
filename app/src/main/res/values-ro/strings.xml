@@ -4594,4 +4594,62 @@
         <item quantity="few">"%2$d dispozitive se autentifică la %1$s în 10 s"</item>
         <item quantity="other">"%2$d de dispozitive se autentifică la %1$s în 10 s"</item>
     </plurals>
+    <string name="bs_title">"Sniffer Bluetooth"</string>
+    <string name="bs_subtitle">"Toate anunțurile, scanările și conexiunile BLE din jur, așa cum sunt emise"</string>
+    <string name="bs_per_second">"%1$d pe secundă"</string>
+    <string name="bs_spam_now">"Spam BLE în curs"</string>
+    <string name="bs_listening">"Ascultare pe canalul %1$d (%2$s MHz)"</string>
+    <string name="bs_activity_tab">"Activitate"</string>
+    <string name="bs_none">"Niciun dispozitiv auzit încă"</string>
+    <string name="bs_none_body">"Lăsați recepția pornită: telefoanele, ceasurile, căștile, etichetele și senzorii se anunță de mai multe ori pe secundă."</string>
+    <string name="bs_scanners">"Cine scanează"</string>
+    <string name="bs_scanners_none">"Nicio cerere de scanare încă: un telefon cere mai multe date dispozitivelor când una dintre aplicațiile sale scanează activ."</string>
+    <string name="bs_connections">"Conexiuni"</string>
+    <string name="bs_connections_none">"Nicio conexiune stabilită încă: se văd când un dispozitiv se conectează la altul în timpul ascultării."</string>
+    <string name="bs_connects">"%1$s se conectează la %2$s"</string>
+    <string name="bs_link">"la fiecare %1$s ms · canale: %2$d · salt %3$d"</string>
+    <string name="bs_every">"la fiecare %1$d ms"</string>
+    <string name="bs_calls">"Apelează %1$s"</string>
+    <string name="bs_channel">"Canal de anunțuri"</string>
+    <string name="bs_channel_note">"Dispozitivele se anunță pe rând pe toate cele trei canale: unul ajunge. Canalul 39 (2480 MHz) e cel mai departe de Wi-Fi; 37 se află sub canalul Wi-Fi 1."</string>
+    <string name="bs_how_it_works">"Radioul rămâne pe un canal de anunțuri și decodează fiecare pachet Bluetooth LE trimis acolo (GFSK la 1 Mbit/s): anunțuri, răspunsuri la scanare, cererile de scanare pe care telefoanele le trimit ca să afle mai mult și cererile de conexiune care deschid o legătură (interval, canale, salt). Android raportează doar anunțurile și niciodată ce cer alte dispozitive. Dispozitivele sunt identificate după anunțuri, ca în instrumentele Bluetooth; o adresă privată se schimbă cam la fiecare 15 minute, așa că același telefon poate reveni ca dispozitiv nou. Intervalul de anunț este cel mai scurt decalaj între două anunțuri. Alerte: ferestre de asociere (Apple, Google Fast Pair, Microsoft Swift Pair) de la multe adrese în câteva secunde, cum le trimite un Flipper Zero, sau un val de dispozitive noi. Conexiunile însele sar pe 37 de canale și nu sunt urmărite. Nu se emite nimic și nu se păstrează nimic."</string>
+    <string name="bs_apple_spam">"Spam de ferestre Apple"</string>
+    <string name="bs_fastpair_spam">"Spam de ferestre Fast Pair"</string>
+    <string name="bs_swiftpair_spam">"Spam de ferestre Swift Pair"</string>
+    <string name="bs_flood">"Val de dispozitive noi"</string>
+    <plurals name="p_bs_devices">
+        <item quantity="one">"dispozitiv"</item>
+        <item quantity="few">"dispozitive"</item>
+        <item quantity="other">"de dispozitive"</item>
+    </plurals>
+    <plurals name="p_bs_packets">
+        <item quantity="one">"%1$d pachet"</item>
+        <item quantity="few">"%1$d pachete"</item>
+        <item quantity="other">"%1$d de pachete"</item>
+    </plurals>
+    <plurals name="p_bs_requests">
+        <item quantity="one">"%1$d cerere"</item>
+        <item quantity="few">"%1$d cereri"</item>
+        <item quantity="other">"%1$d de cereri"</item>
+    </plurals>
+    <plurals name="p_bs_asked">
+        <item quantity="one">"%1$d dispozitiv interogat"</item>
+        <item quantity="few">"%1$d dispozitive interogate"</item>
+        <item quantity="other">"%1$d de dispozitive interogate"</item>
+    </plurals>
+    <plurals name="p_bs_asked_by">
+        <item quantity="one">"Interogat de %1$d dispozitiv"</item>
+        <item quantity="few">"Interogat de %1$d dispozitive"</item>
+        <item quantity="other">"Interogat de %1$d de dispozitive"</item>
+    </plurals>
+    <plurals name="p_bs_popups_body">
+        <item quantity="one">"%1$d adresă trimite ferestre de asociere în 10 s: un aparat ca un Flipper Zero imită căști sau accesorii ca telefoanele să afișeze ferestre de asociere."</item>
+        <item quantity="few">"%1$d adrese diferite trimit ferestre de asociere în 10 s: un aparat ca un Flipper Zero imită căști sau accesorii ca telefoanele să afișeze ferestre de asociere."</item>
+        <item quantity="other">"%1$d de adrese diferite trimit ferestre de asociere în 10 s: un aparat ca un Flipper Zero imită căști sau accesorii ca telefoanele să afișeze ferestre de asociere."</item>
+    </plurals>
+    <plurals name="p_bs_flood_body">
+        <item quantity="one">"%1$d adresă nouă în 10 s: ceva emite anunțuri de la adrese mereu noi."</item>
+        <item quantity="few">"%1$d adrese noi în 10 s: ceva emite anunțuri de la adrese mereu noi."</item>
+        <item quantity="other">"%1$d de adrese noi în 10 s: ceva emite anunțuri de la adrese mereu noi."</item>
+    </plurals>
 </resources>

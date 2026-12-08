@@ -4594,4 +4594,62 @@
         <item quantity="many">"%2$d aparatos se autentican en %1$s en 10 s"</item>
         <item quantity="other">"%2$d aparatos se autentican en %1$s en 10 s"</item>
     </plurals>
+    <string name="bs_title">"Sniffer Bluetooth"</string>
+    <string name="bs_subtitle">"Todos los anuncios, escaneos y conexiones BLE cercanos, tal como se emiten"</string>
+    <string name="bs_per_second">"%1$d por segundo"</string>
+    <string name="bs_spam_now">"Spam BLE en curso"</string>
+    <string name="bs_listening">"Escuchando el canal %1$d (%2$s MHz)"</string>
+    <string name="bs_activity_tab">"Actividad"</string>
+    <string name="bs_none">"Ningún dispositivo oído todavía"</string>
+    <string name="bs_none_body">"Deja la recepción en marcha: móviles, relojes, auriculares, etiquetas y sensores se anuncian varias veces por segundo."</string>
+    <string name="bs_scanners">"Quién escanea"</string>
+    <string name="bs_scanners_none">"Ninguna solicitud de escaneo todavía: un móvil pide más datos a los dispositivos cuando una de sus apps escanea activamente."</string>
+    <string name="bs_connections">"Conexiones"</string>
+    <string name="bs_connections_none">"Ninguna conexión establecida todavía: se ven cuando un dispositivo se conecta a otro durante la escucha."</string>
+    <string name="bs_connects">"%1$s se conecta a %2$s"</string>
+    <string name="bs_link">"cada %1$s ms · %2$d canales · salto %3$d"</string>
+    <string name="bs_every">"cada %1$d ms"</string>
+    <string name="bs_calls">"Llama a %1$s"</string>
+    <string name="bs_channel">"Canal de anuncio"</string>
+    <string name="bs_channel_note">"Los dispositivos se anuncian por turnos en los tres canales: basta con uno. El 39 (2480 MHz) es el más alejado del Wi-Fi; el 37 está bajo el canal Wi-Fi 1."</string>
+    <string name="bs_how_it_works">"La radio se queda en un canal de anuncio y decodifica cada paquete Bluetooth LE que pasa por él (GFSK a 1 Mbit/s): anuncios, respuestas de escaneo, las solicitudes de escaneo que envían los móviles para saber más y las solicitudes de conexión que abren un enlace (intervalo, canales, salto). Android solo informa de los anuncios, y nunca de lo que piden otros dispositivos. Los dispositivos se identifican por sus anuncios, como en las herramientas Bluetooth; una dirección privada cambia cada 15 minutos más o menos, así que el mismo móvil puede volver como un dispositivo nuevo. El intervalo de anuncio es la separación más corta entre dos anuncios. Alertas: ventanas de emparejamiento (Apple, Google Fast Pair, Microsoft Swift Pair) desde muchas direcciones en pocos segundos, como las envía un Flipper Zero, o una avalancha de dispositivos nuevos. Las conexiones en sí saltan entre 37 canales y no se siguen. No se emite nada y no se guarda nada."</string>
+    <string name="bs_apple_spam">"Spam de ventanas de Apple"</string>
+    <string name="bs_fastpair_spam">"Spam de ventanas Fast Pair"</string>
+    <string name="bs_swiftpair_spam">"Spam de ventanas Swift Pair"</string>
+    <string name="bs_flood">"Avalancha de dispositivos nuevos"</string>
+    <plurals name="p_bs_devices">
+        <item quantity="one">"dispositivo"</item>
+        <item quantity="many">"dispositivos"</item>
+        <item quantity="other">"dispositivos"</item>
+    </plurals>
+    <plurals name="p_bs_packets">
+        <item quantity="one">"%1$d paquete"</item>
+        <item quantity="many">"%1$d paquetes"</item>
+        <item quantity="other">"%1$d paquetes"</item>
+    </plurals>
+    <plurals name="p_bs_requests">
+        <item quantity="one">"%1$d solicitud"</item>
+        <item quantity="many">"%1$d solicitudes"</item>
+        <item quantity="other">"%1$d solicitudes"</item>
+    </plurals>
+    <plurals name="p_bs_asked">
+        <item quantity="one">"%1$d dispositivo consultado"</item>
+        <item quantity="many">"%1$d dispositivos consultados"</item>
+        <item quantity="other">"%1$d dispositivos consultados"</item>
+    </plurals>
+    <plurals name="p_bs_asked_by">
+        <item quantity="one">"Consultado por %1$d dispositivo"</item>
+        <item quantity="many">"Consultado por %1$d dispositivos"</item>
+        <item quantity="other">"Consultado por %1$d dispositivos"</item>
+    </plurals>
+    <plurals name="p_bs_popups_body">
+        <item quantity="one">"%1$d dirección envía ventanas de emparejamiento en 10 s: un aparato como un Flipper Zero imita auriculares o accesorios para que los móviles muestren ventanas de emparejamiento."</item>
+        <item quantity="many">"%1$d direcciones distintas envían ventanas de emparejamiento en 10 s: un aparato como un Flipper Zero imita auriculares o accesorios para que los móviles muestren ventanas de emparejamiento."</item>
+        <item quantity="other">"%1$d direcciones distintas envían ventanas de emparejamiento en 10 s: un aparato como un Flipper Zero imita auriculares o accesorios para que los móviles muestren ventanas de emparejamiento."</item>
+    </plurals>
+    <plurals name="p_bs_flood_body">
+        <item quantity="one">"%1$d dirección nueva en 10 s: algo envía anuncios desde direcciones siempre nuevas."</item>
+        <item quantity="many">"%1$d direcciones nuevas en 10 s: algo envía anuncios desde direcciones siempre nuevas."</item>
+        <item quantity="other">"%1$d direcciones nuevas en 10 s: algo envía anuncios desde direcciones siempre nuevas."</item>
+    </plurals>
 </resources>

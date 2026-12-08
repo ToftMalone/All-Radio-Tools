@@ -4431,4 +4431,55 @@
         <item quantity="one">"%2$d device authenticating to %1$s within 10 s"</item>
         <item quantity="other">"%2$d devices authenticating to %1$s within 10 s"</item>
     </plurals>
+    <string name="bs_title">"Bluetooth sniffer"</string>
+    <string name="bs_subtitle">"Every BLE advert, scan and connection around, as sent"</string>
+    <string name="bs_per_second">"%1$d/s"</string>
+    <string name="bs_spam_now">"BLE spam in progress"</string>
+    <string name="bs_listening">"Listening on channel %1$d (%2$s MHz)"</string>
+    <string name="bs_activity_tab">"Activity"</string>
+    <string name="bs_none">"No device heard yet"</string>
+    <string name="bs_none_body">"Leave the reception running: phones, watches, earbuds, tags and sensors advertise several times a second."</string>
+    <string name="bs_scanners">"Who is scanning"</string>
+    <string name="bs_scanners_none">"No scan request yet: a phone asks devices for more when one of its apps scans actively."</string>
+    <string name="bs_connections">"Connections"</string>
+    <string name="bs_connections_none">"No connection set up yet: they show when a device connects to another while you listen."</string>
+    <string name="bs_connects">"%1$s connects to %2$s"</string>
+    <string name="bs_link">"every %1$s ms · channels: %2$d · hop %3$d"</string>
+    <string name="bs_every">"every %1$d ms"</string>
+    <string name="bs_calls">"Calls %1$s"</string>
+    <string name="bs_channel">"Advertising channel"</string>
+    <string name="bs_channel_note">"Devices advertise on all three channels in turn, so one is enough. 39 (2480 MHz) is the farthest from Wi-Fi; 37 sits under Wi-Fi channel 1."</string>
+    <string name="bs_how_it_works">"The radio stays on one advertising channel and decodes every Bluetooth LE packet sent on it (1 Mbit/s GFSK): adverts, scan responses, the scan requests that phones send to learn more, and the connection requests that start a link (interval, channels, hop). Android only reports adverts, and never what other devices ask. Devices are identified from their adverts as in the Bluetooth tools; a private address changes every 15 minutes or so, so the same phone can come back as a new device. The advertising interval is the shortest gap between two adverts. Alerts: pairing pop-ups (Apple, Google Fast Pair, Microsoft Swift Pair) from many addresses within seconds, as a Flipper Zero sends them, or a flood of new devices. The connections themselves hop over 37 channels and are not followed. Nothing is transmitted and nothing is kept."</string>
+    <string name="bs_apple_spam">"Apple pop-up spam"</string>
+    <string name="bs_fastpair_spam">"Fast Pair pop-up spam"</string>
+    <string name="bs_swiftpair_spam">"Swift Pair pop-up spam"</string>
+    <string name="bs_flood">"Flood of new devices"</string>
+    <plurals name="p_bs_devices">
+        <item quantity="one">"device"</item>
+        <item quantity="other">"devices"</item>
+    </plurals>
+    <plurals name="p_bs_packets">
+        <item quantity="one">"%1$d packet"</item>
+        <item quantity="other">"%1$d packets"</item>
+    </plurals>
+    <plurals name="p_bs_requests">
+        <item quantity="one">"%1$d request"</item>
+        <item quantity="other">"%1$d requests"</item>
+    </plurals>
+    <plurals name="p_bs_asked">
+        <item quantity="one">"%1$d device asked"</item>
+        <item quantity="other">"%1$d devices asked"</item>
+    </plurals>
+    <plurals name="p_bs_asked_by">
+        <item quantity="one">"Asked by %1$d device"</item>
+        <item quantity="other">"Asked by %1$d devices"</item>
+    </plurals>
+    <plurals name="p_bs_popups_body">
+        <item quantity="one">"%1$d address sends pairing pop-ups within 10 s: a device such as a Flipper Zero imitates earbuds or accessories to make phones show pairing windows."</item>
+        <item quantity="other">"%1$d different addresses send pairing pop-ups within 10 s: a device such as a Flipper Zero imitates earbuds or accessories to make phones show pairing windows."</item>
+    </plurals>
+    <plurals name="p_bs_flood_body">
+        <item quantity="one">"%1$d new address within 10 s: something is sending adverts from ever new addresses."</item>
+        <item quantity="other">"%1$d new addresses within 10 s: something is sending adverts from ever new addresses."</item>
+    </plurals>
 </resources>

@@ -184,6 +184,7 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
         sdrGroup(
             R.string.sdr_cat_wifi_bt, Sym.Wifi,
             ToolEntry(Tool.WifiAttack, S(R.string.ws_title), S(R.string.ws_subtitle)),
+            ToolEntry(Tool.BleSniff, S(R.string.bs_title), S(R.string.bs_subtitle)),
         ),
         sdrGroup(
             R.string.aviation, Sym.Flight,

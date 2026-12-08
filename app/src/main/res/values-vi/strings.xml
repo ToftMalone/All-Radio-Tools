@@ -4225,4 +4225,48 @@
     <plurals name="p_ws_auth_body">
         <item quantity="other">"%2$d thiết bị xác thực với %1$s trong 10 giây"</item>
     </plurals>
+    <string name="bs_title">"Trình nghe lén Bluetooth"</string>
+    <string name="bs_subtitle">"Mọi quảng bá, quét và kết nối BLE xung quanh, đúng như được phát"</string>
+    <string name="bs_per_second">"%1$d mỗi giây"</string>
+    <string name="bs_spam_now">"Đang có spam BLE"</string>
+    <string name="bs_listening">"Đang nghe kênh %1$d (%2$s MHz)"</string>
+    <string name="bs_activity_tab">"Hoạt động"</string>
+    <string name="bs_none">"Chưa nghe thấy thiết bị nào"</string>
+    <string name="bs_none_body">"Hãy để việc thu tiếp tục: điện thoại, đồng hồ, tai nghe, thẻ định vị và cảm biến quảng bá vài lần mỗi giây."</string>
+    <string name="bs_scanners">"Ai đang quét"</string>
+    <string name="bs_scanners_none">"Chưa có yêu cầu quét: điện thoại hỏi thêm dữ liệu từ thiết bị khi một ứng dụng của nó quét chủ động."</string>
+    <string name="bs_connections">"Kết nối"</string>
+    <string name="bs_connections_none">"Chưa có kết nối nào: chúng hiện ra khi một thiết bị kết nối với thiết bị khác trong lúc nghe."</string>
+    <string name="bs_connects">"%1$s kết nối với %2$s"</string>
+    <string name="bs_link">"mỗi %1$s ms · %2$d kênh · bước nhảy %3$d"</string>
+    <string name="bs_every">"mỗi %1$d ms"</string>
+    <string name="bs_calls">"Gọi %1$s"</string>
+    <string name="bs_channel">"Kênh quảng bá"</string>
+    <string name="bs_channel_note">"Thiết bị quảng bá lần lượt trên cả ba kênh: một kênh là đủ. Kênh 39 (2480 MHz) xa Wi-Fi nhất; kênh 37 nằm dưới kênh Wi-Fi 1."</string>
+    <string name="bs_how_it_works">"Radio ở trên một kênh quảng bá và giải mã mọi gói Bluetooth LE được gửi trên đó (GFSK 1 Mbit/s): quảng bá, phản hồi quét, các yêu cầu quét mà điện thoại gửi để biết thêm, và các yêu cầu kết nối mở một liên kết (khoảng thời gian, kênh, bước nhảy). Android chỉ báo các quảng bá, và không bao giờ báo những gì thiết bị khác yêu cầu. Thiết bị được nhận dạng từ quảng bá như trong các công cụ Bluetooth; địa chỉ riêng đổi khoảng mỗi 15 phút, nên cùng một điện thoại có thể quay lại như một thiết bị mới. Khoảng quảng bá là khoảng cách ngắn nhất giữa hai lần quảng bá. Cảnh báo: cửa sổ ghép nối (Apple, Google Fast Pair, Microsoft Swift Pair) từ nhiều địa chỉ trong vài giây, như Flipper Zero gửi, hoặc một lũ thiết bị mới. Bản thân các kết nối nhảy trên 37 kênh và không được theo dõi. Không phát gì và không lưu gì."</string>
+    <string name="bs_apple_spam">"Spam cửa sổ Apple"</string>
+    <string name="bs_fastpair_spam">"Spam cửa sổ Fast Pair"</string>
+    <string name="bs_swiftpair_spam">"Spam cửa sổ Swift Pair"</string>
+    <string name="bs_flood">"Lũ thiết bị mới"</string>
+    <plurals name="p_bs_devices">
+        <item quantity="other">"thiết bị"</item>
+    </plurals>
+    <plurals name="p_bs_packets">
+        <item quantity="other">"%1$d gói"</item>
+    </plurals>
+    <plurals name="p_bs_requests">
+        <item quantity="other">"%1$d yêu cầu"</item>
+    </plurals>
+    <plurals name="p_bs_asked">
+        <item quantity="other">"đã hỏi %1$d thiết bị"</item>
+    </plurals>
+    <plurals name="p_bs_asked_by">
+        <item quantity="other">"Được %1$d thiết bị hỏi"</item>
+    </plurals>
+    <plurals name="p_bs_popups_body">
+        <item quantity="other">"%1$d địa chỉ khác nhau gửi cửa sổ ghép nối trong 10 giây: một thiết bị như Flipper Zero giả làm tai nghe hoặc phụ kiện để điện thoại hiện cửa sổ ghép nối."</item>
+    </plurals>
+    <plurals name="p_bs_flood_body">
+        <item quantity="other">"%1$d địa chỉ mới trong 10 giây: có thứ gì đó gửi quảng bá từ các địa chỉ liên tục mới."</item>
+    </plurals>
 </resources>

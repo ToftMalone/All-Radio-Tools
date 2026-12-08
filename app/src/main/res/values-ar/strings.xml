@@ -5149,4 +5149,83 @@
         <item quantity="many">"%2$d جهاز يصادق لدى %1$s خلال 10 ث"</item>
         <item quantity="other">"%2$d جهاز يصادق لدى %1$s خلال 10 ث"</item>
     </plurals>
+    <string name="bs_title">"متنصت Bluetooth"</string>
+    <string name="bs_subtitle">"كل إعلانات BLE وعمليات المسح والاتصالات من حولك، كما تُرسل"</string>
+    <string name="bs_per_second">"%1$d في الثانية"</string>
+    <string name="bs_spam_now">"إغراق BLE جارٍ"</string>
+    <string name="bs_listening">"الاستماع إلى القناة %1$d (%2$s ميغاهرتز)"</string>
+    <string name="bs_activity_tab">"النشاط"</string>
+    <string name="bs_none">"لم يُسمع أي جهاز بعد"</string>
+    <string name="bs_none_body">"اترك الاستقبال يعمل: الهواتف والساعات والسماعات والعلامات والمستشعرات تعلن عن نفسها عدة مرات في الثانية."</string>
+    <string name="bs_scanners">"من يمسح"</string>
+    <string name="bs_scanners_none">"لا طلبات مسح بعد: يطلب الهاتف مزيدًا من البيانات من الأجهزة عندما يمسح أحد تطبيقاته مسحًا نشطًا."</string>
+    <string name="bs_connections">"الاتصالات"</string>
+    <string name="bs_connections_none">"لا اتصال قائم بعد: تظهر الاتصالات عندما يتصل جهاز بآخر أثناء الاستماع."</string>
+    <string name="bs_connects">"%1$s يتصل بـ %2$s"</string>
+    <string name="bs_link">"كل %1$s مللي ثانية · %2$d قناة · قفزة %3$d"</string>
+    <string name="bs_every">"كل %1$d مللي ثانية"</string>
+    <string name="bs_calls">"ينادي %1$s"</string>
+    <string name="bs_channel">"قناة الإعلان"</string>
+    <string name="bs_channel_note">"تعلن الأجهزة بالتناوب على القنوات الثلاث: تكفي واحدة. القناة 39 (2480 ميغاهرتز) هي الأبعد عن Wi-Fi؛ والقناة 37 تقع تحت قناة Wi-Fi رقم 1."</string>
+    <string name="bs_how_it_works">"يبقى الراديو على قناة إعلان واحدة ويفك كل حزمة Bluetooth LE تمر عليها (GFSK بسرعة 1 ميغابت/ث): الإعلانات، وردود المسح، وطلبات المسح التي ترسلها الهواتف لمعرفة المزيد، وطلبات الاتصال التي تفتح وصلة (الفاصل، القنوات، القفزة). لا يبلغ Android إلا عن الإعلانات، ولا يبلغ أبدًا عما تطلبه الأجهزة الأخرى. تُعرَف الأجهزة من إعلاناتها كما في أدوات Bluetooth؛ يتغير العنوان الخاص كل 15 دقيقة تقريبًا، لذا قد يعود الهاتف نفسه كجهاز جديد. فاصل الإعلان هو أقصر فجوة بين إعلانين. التنبيهات: نوافذ اقتران (Apple وGoogle Fast Pair وMicrosoft Swift Pair) من عناوين كثيرة خلال ثوانٍ، كما يرسلها Flipper Zero، أو إغراق بأجهزة جديدة. الاتصالات نفسها تقفز على 37 قناة ولا تُتبع. لا يُرسل شيء ولا يُحفظ شيء."</string>
+    <string name="bs_apple_spam">"إغراق بنوافذ Apple"</string>
+    <string name="bs_fastpair_spam">"إغراق بنوافذ Fast Pair"</string>
+    <string name="bs_swiftpair_spam">"إغراق بنوافذ Swift Pair"</string>
+    <string name="bs_flood">"إغراق بأجهزة جديدة"</string>
+    <plurals name="p_bs_devices">
+        <item quantity="zero">"جهاز"</item>
+        <item quantity="one">"جهاز"</item>
+        <item quantity="two">"جهازان"</item>
+        <item quantity="few">"أجهزة"</item>
+        <item quantity="many">"جهازًا"</item>
+        <item quantity="other">"جهاز"</item>
+    </plurals>
+    <plurals name="p_bs_packets">
+        <item quantity="zero">"%1$d حزمة"</item>
+        <item quantity="one">"%1$d حزمة"</item>
+        <item quantity="two">"%1$d حزمة"</item>
+        <item quantity="few">"%1$d حزم"</item>
+        <item quantity="many">"%1$d حزمة"</item>
+        <item quantity="other">"%1$d حزمة"</item>
+    </plurals>
+    <plurals name="p_bs_requests">
+        <item quantity="zero">"%1$d طلب"</item>
+        <item quantity="one">"%1$d طلب"</item>
+        <item quantity="two">"%1$d طلب"</item>
+        <item quantity="few">"%1$d طلبات"</item>
+        <item quantity="many">"%1$d طلب"</item>
+        <item quantity="other">"%1$d طلب"</item>
+    </plurals>
+    <plurals name="p_bs_asked">
+        <item quantity="zero">"%1$d جهاز سُئل"</item>
+        <item quantity="one">"%1$d جهاز سُئل"</item>
+        <item quantity="two">"%1$d جهاز سُئل"</item>
+        <item quantity="few">"%1$d أجهزة سُئلت"</item>
+        <item quantity="many">"%1$d جهاز سُئل"</item>
+        <item quantity="other">"%1$d جهاز سُئل"</item>
+    </plurals>
+    <plurals name="p_bs_asked_by">
+        <item quantity="zero">"سأله %1$d جهاز"</item>
+        <item quantity="one">"سأله %1$d جهاز"</item>
+        <item quantity="two">"سأله %1$d جهاز"</item>
+        <item quantity="few">"سأله %1$d أجهزة"</item>
+        <item quantity="many">"سأله %1$d جهاز"</item>
+        <item quantity="other">"سأله %1$d جهاز"</item>
+    </plurals>
+    <plurals name="p_bs_popups_body">
+        <item quantity="zero">"%1$d عنوان مختلف يرسل نوافذ اقتران خلال 10 ث: جهاز مثل Flipper Zero يقلد السماعات أو الملحقات لتُظهر الهواتف نوافذ الاقتران."</item>
+        <item quantity="one">"%1$d عنوان مختلف يرسل نوافذ اقتران خلال 10 ث: جهاز مثل Flipper Zero يقلد السماعات أو الملحقات لتُظهر الهواتف نوافذ الاقتران."</item>
+        <item quantity="two">"%1$d عنوان مختلف يرسل نوافذ اقتران خلال 10 ث: جهاز مثل Flipper Zero يقلد السماعات أو الملحقات لتُظهر الهواتف نوافذ الاقتران."</item>
+        <item quantity="few">"%1$d عناوين مختلفة ترسل نوافذ اقتران خلال 10 ث: جهاز مثل Flipper Zero يقلد السماعات أو الملحقات لتُظهر الهواتف نوافذ الاقتران."</item>
+        <item quantity="many">"%1$d عنوان مختلف يرسل نوافذ اقتران خلال 10 ث: جهاز مثل Flipper Zero يقلد السماعات أو الملحقات لتُظهر الهواتف نوافذ الاقتران."</item>
+        <item quantity="other">"%1$d عنوان مختلف يرسل نوافذ اقتران خلال 10 ث: جهاز مثل Flipper Zero يقلد السماعات أو الملحقات لتُظهر الهواتف نوافذ الاقتران."</item>
+    </plurals>
+    <plurals name="p_bs_flood_body">
+        <item quantity="zero">"%1$d عنوان جديد خلال 10 ث: شيء ما يرسل إعلانات من عناوين جديدة باستمرار."</item>
+        <item quantity="one">"%1$d عنوان جديد خلال 10 ث: شيء ما يرسل إعلانات من عناوين جديدة باستمرار."</item>
+        <item quantity="two">"%1$d عنوان جديد خلال 10 ث: شيء ما يرسل إعلانات من عناوين جديدة باستمرار."</item>
+        <item quantity="few">"%1$d عناوين جديدة خلال 10 ث: شيء ما يرسل إعلانات من عناوين جديدة باستمرار."</item>
+        <item quantity="many">"%1$d عنوان جديد خلال 10 ث: شيء ما يرسل إعلانات من عناوين جديدة باستمرار."</item>
+        <item quantity="other">"%1$d عنوان جديد خلال 10 ث: شيء ما يرسل إعلانات من عناوين جديدة باستمرار."</item>
+    </plurals>
 </resources>

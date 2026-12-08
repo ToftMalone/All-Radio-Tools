@@ -4225,4 +4225,48 @@
     <plurals name="p_ws_auth_body">
         <item quantity="other">"อุปกรณ์ %2$d เครื่องยืนยันตัวตนกับ %1$s ใน 10 วินาที"</item>
     </plurals>
+    <string name="bs_title">"ตัวดักฟัง Bluetooth"</string>
+    <string name="bs_subtitle">"การโฆษณา การสแกน และการเชื่อมต่อ BLE ทั้งหมดรอบตัว ตามที่ส่งจริง"</string>
+    <string name="bs_per_second">"%1$d ต่อวินาที"</string>
+    <string name="bs_spam_now">"กำลังมีสแปม BLE"</string>
+    <string name="bs_listening">"กำลังฟังช่อง %1$d (%2$s MHz)"</string>
+    <string name="bs_activity_tab">"กิจกรรม"</string>
+    <string name="bs_none">"ยังไม่ได้ยินอุปกรณ์ใด"</string>
+    <string name="bs_none_body">"ปล่อยให้การรับทำงานต่อไป: โทรศัพท์ นาฬิกา หูฟัง แท็ก และเซ็นเซอร์โฆษณาหลายครั้งต่อวินาที"</string>
+    <string name="bs_scanners">"ใครกำลังสแกน"</string>
+    <string name="bs_scanners_none">"ยังไม่มีคำขอสแกน: โทรศัพท์จะขอข้อมูลเพิ่มจากอุปกรณ์เมื่อแอปหนึ่งของมันสแกนแบบแอ็กทีฟ"</string>
+    <string name="bs_connections">"การเชื่อมต่อ"</string>
+    <string name="bs_connections_none">"ยังไม่มีการเชื่อมต่อ: จะเห็นเมื่ออุปกรณ์หนึ่งเชื่อมต่อกับอีกเครื่องระหว่างที่ฟัง"</string>
+    <string name="bs_connects">"%1$s เชื่อมต่อกับ %2$s"</string>
+    <string name="bs_link">"ทุก %1$s ms · %2$d ช่อง · กระโดด %3$d"</string>
+    <string name="bs_every">"ทุก %1$d ms"</string>
+    <string name="bs_calls">"เรียก %1$s"</string>
+    <string name="bs_channel">"ช่องโฆษณา"</string>
+    <string name="bs_channel_note">"อุปกรณ์โฆษณาสลับกันบนทั้งสามช่อง: ช่องเดียวก็พอ ช่อง 39 (2480 MHz) อยู่ห่างจาก Wi-Fi มากที่สุด ช่อง 37 อยู่ใต้ช่อง Wi-Fi 1"</string>
+    <string name="bs_how_it_works">"วิทยุอยู่บนช่องโฆษณาช่องเดียวและถอดรหัสทุกแพ็กเก็ต Bluetooth LE ที่ส่งบนช่องนั้น (GFSK 1 Mbit/s): การโฆษณา การตอบการสแกน คำขอสแกนที่โทรศัพท์ส่งเพื่อรู้มากขึ้น และคำขอเชื่อมต่อที่เริ่มลิงก์ (ช่วงเวลา ช่อง การกระโดด) Android รายงานเฉพาะการโฆษณา และไม่เคยรายงานสิ่งที่อุปกรณ์อื่นขอ อุปกรณ์ถูกระบุจากการโฆษณาเหมือนในเครื่องมือ Bluetooth ที่อยู่ส่วนตัวเปลี่ยนทุกประมาณ 15 นาที โทรศัพท์เครื่องเดิมจึงอาจกลับมาเป็นอุปกรณ์ใหม่ ช่วงการโฆษณาคือช่องว่างที่สั้นที่สุดระหว่างการโฆษณาสองครั้ง การแจ้งเตือน: หน้าต่างจับคู่ (Apple, Google Fast Pair, Microsoft Swift Pair) จากหลายที่อยู่ภายในไม่กี่วินาที อย่างที่ Flipper Zero ส่ง หรืออุปกรณ์ใหม่จำนวนมากหลั่งไหลเข้ามา การเชื่อมต่อเองกระโดดไปมาบน 37 ช่องและไม่ได้ติดตาม ไม่มีการส่งสัญญาณและไม่มีการเก็บข้อมูล"</string>
+    <string name="bs_apple_spam">"สแปมหน้าต่าง Apple"</string>
+    <string name="bs_fastpair_spam">"สแปมหน้าต่าง Fast Pair"</string>
+    <string name="bs_swiftpair_spam">"สแปมหน้าต่าง Swift Pair"</string>
+    <string name="bs_flood">"อุปกรณ์ใหม่หลั่งไหล"</string>
+    <plurals name="p_bs_devices">
+        <item quantity="other">"อุปกรณ์"</item>
+    </plurals>
+    <plurals name="p_bs_packets">
+        <item quantity="other">"%1$d แพ็กเก็ต"</item>
+    </plurals>
+    <plurals name="p_bs_requests">
+        <item quantity="other">"%1$d คำขอ"</item>
+    </plurals>
+    <plurals name="p_bs_asked">
+        <item quantity="other">"ขอข้อมูลจาก %1$d อุปกรณ์"</item>
+    </plurals>
+    <plurals name="p_bs_asked_by">
+        <item quantity="other">"ถูกขอข้อมูลโดย %1$d อุปกรณ์"</item>
+    </plurals>
+    <plurals name="p_bs_popups_body">
+        <item quantity="other">"%1$d ที่อยู่ต่างกันส่งหน้าต่างจับคู่ภายใน 10 วินาที: อุปกรณ์อย่าง Flipper Zero แอบอ้างเป็นหูฟังหรืออุปกรณ์เสริมเพื่อให้โทรศัพท์แสดงหน้าต่างจับคู่"</item>
+    </plurals>
+    <plurals name="p_bs_flood_body">
+        <item quantity="other">"ที่อยู่ใหม่ %1$d รายการภายใน 10 วินาที: มีบางอย่างส่งการโฆษณาจากที่อยู่ใหม่อยู่เรื่อยๆ"</item>
+    </plurals>
 </resources>

@@ -4779,4 +4779,69 @@
         <item quantity="many">"%2$d устройств аутентифицируются в %1$s за 10 с"</item>
         <item quantity="other">"%2$d устройства аутентифицируются в %1$s за 10 с"</item>
     </plurals>
+    <string name="bs_title">"Сниффер Bluetooth"</string>
+    <string name="bs_subtitle">"Все объявления, сканирования и соединения BLE вокруг, как они передаются"</string>
+    <string name="bs_per_second">"%1$d в секунду"</string>
+    <string name="bs_spam_now">"Идёт спам BLE"</string>
+    <string name="bs_listening">"Прослушивание канала %1$d (%2$s МГц)"</string>
+    <string name="bs_activity_tab">"Активность"</string>
+    <string name="bs_none">"Пока не услышано ни одного устройства"</string>
+    <string name="bs_none_body">"Оставьте приём включённым: телефоны, часы, наушники, метки и датчики объявляют о себе несколько раз в секунду."</string>
+    <string name="bs_scanners">"Кто сканирует"</string>
+    <string name="bs_scanners_none">"Пока нет запросов сканирования: телефон запрашивает у устройств больше данных, когда одно из его приложений активно сканирует."</string>
+    <string name="bs_connections">"Соединения"</string>
+    <string name="bs_connections_none">"Пока нет установленных соединений: они видны, когда во время прослушивания одно устройство подключается к другому."</string>
+    <string name="bs_connects">"%1$s подключается к %2$s"</string>
+    <string name="bs_link">"каждые %1$s мс · каналов: %2$d · шаг %3$d"</string>
+    <string name="bs_every">"каждые %1$d мс"</string>
+    <string name="bs_calls">"Вызывает %1$s"</string>
+    <string name="bs_channel">"Канал объявлений"</string>
+    <string name="bs_channel_note">"Устройства объявляют о себе по очереди на всех трёх каналах: достаточно одного. Канал 39 (2480 МГц) дальше всего от Wi-Fi; 37 находится под каналом Wi-Fi 1."</string>
+    <string name="bs_how_it_works">"Радио остаётся на одном канале объявлений и декодирует каждый пакет Bluetooth LE на нём (GFSK 1 Мбит/с): объявления, ответы на сканирование, запросы сканирования, которыми телефоны узнают больше, и запросы соединения, открывающие связь (интервал, каналы, шаг). Android сообщает только объявления и никогда — что запрашивают другие устройства. Устройства опознаются по объявлениям, как в инструментах Bluetooth; частный адрес меняется примерно каждые 15 минут, поэтому тот же телефон может вернуться как новое устройство. Интервал объявлений — кратчайший промежуток между двумя объявлениями. Тревоги: окна сопряжения (Apple, Google Fast Pair, Microsoft Swift Pair) с множества адресов за несколько секунд, как их рассылает Flipper Zero, или поток новых устройств. Сами соединения прыгают по 37 каналам и не отслеживаются. Ничего не передаётся и ничего не сохраняется."</string>
+    <string name="bs_apple_spam">"Спам окнами Apple"</string>
+    <string name="bs_fastpair_spam">"Спам окнами Fast Pair"</string>
+    <string name="bs_swiftpair_spam">"Спам окнами Swift Pair"</string>
+    <string name="bs_flood">"Поток новых устройств"</string>
+    <plurals name="p_bs_devices">
+        <item quantity="one">"устройство"</item>
+        <item quantity="few">"устройства"</item>
+        <item quantity="many">"устройств"</item>
+        <item quantity="other">"устройства"</item>
+    </plurals>
+    <plurals name="p_bs_packets">
+        <item quantity="one">"%1$d пакет"</item>
+        <item quantity="few">"%1$d пакета"</item>
+        <item quantity="many">"%1$d пакетов"</item>
+        <item quantity="other">"%1$d пакета"</item>
+    </plurals>
+    <plurals name="p_bs_requests">
+        <item quantity="one">"%1$d запрос"</item>
+        <item quantity="few">"%1$d запроса"</item>
+        <item quantity="many">"%1$d запросов"</item>
+        <item quantity="other">"%1$d запроса"</item>
+    </plurals>
+    <plurals name="p_bs_asked">
+        <item quantity="one">"%1$d устройство опрошено"</item>
+        <item quantity="few">"%1$d устройства опрошено"</item>
+        <item quantity="many">"%1$d устройств опрошено"</item>
+        <item quantity="other">"%1$d устройства опрошено"</item>
+    </plurals>
+    <plurals name="p_bs_asked_by">
+        <item quantity="one">"Опрошено %1$d устройством"</item>
+        <item quantity="few">"Опрошено %1$d устройствами"</item>
+        <item quantity="many">"Опрошено %1$d устройствами"</item>
+        <item quantity="other">"Опрошено %1$d устройствами"</item>
+    </plurals>
+    <plurals name="p_bs_popups_body">
+        <item quantity="one">"%1$d адрес за 10 с рассылает окна сопряжения: устройство вроде Flipper Zero выдаёт себя за наушники или аксессуары, чтобы телефоны показывали окна сопряжения."</item>
+        <item quantity="few">"%1$d разных адреса за 10 с рассылают окна сопряжения: устройство вроде Flipper Zero выдаёт себя за наушники или аксессуары, чтобы телефоны показывали окна сопряжения."</item>
+        <item quantity="many">"%1$d разных адресов за 10 с рассылают окна сопряжения: устройство вроде Flipper Zero выдаёт себя за наушники или аксессуары, чтобы телефоны показывали окна сопряжения."</item>
+        <item quantity="other">"%1$d разных адреса за 10 с рассылают окна сопряжения: устройство вроде Flipper Zero выдаёт себя за наушники или аксессуары, чтобы телефоны показывали окна сопряжения."</item>
+    </plurals>
+    <plurals name="p_bs_flood_body">
+        <item quantity="one">"%1$d новый адрес за 10 с: что-то рассылает объявления со всё новых адресов."</item>
+        <item quantity="few">"%1$d новых адреса за 10 с: что-то рассылает объявления со всё новых адресов."</item>
+        <item quantity="many">"%1$d новых адресов за 10 с: что-то рассылает объявления со всё новых адресов."</item>
+        <item quantity="other">"%1$d нового адреса за 10 с: что-то рассылает объявления со всё новых адресов."</item>
+    </plurals>
 </resources>
