@@ -2,6 +2,14 @@
 <resources>
     <style name="Theme.AllNetworkTools" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/window_bg</item>
+        <!--
+          The launch screen: the launcher icon put together (splash_icon), on the app's own background, in the icon's
+          plum circle. How it leaves (the icon ends its animation, then the screen fades) is in MainActivity.
+        -->
+        <item name="android:windowSplashScreenBackground">@color/window_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+        <item name="android:windowSplashScreenAnimationDuration">1000</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/ic_launcher_bg</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>

@@ -23,6 +23,9 @@ class MainActivity : ComponentActivity() {
             Runtime.getRuntime().exit(0)
             return
         }
+        // The animated launch screen (themes.xml): the icon ends its animation, then the screen fades onto the app.
+        runCatching { splashScreen.setOnExitAnimationListener { leaveSplashScreen(it, window.decorView) } }
+            .onFailure { com.allnetworktools.util.DebugLog.w("Launch", "Launch screen exit not set", it) }
         enableEdgeToEdge()
         setContent { AntApp(vm) }
         if (savedInstanceState == null) open(intent)
@@ -67,3 +70,61 @@ class MainActivity : ComponentActivity() {
         super.onPause()
     }
 }
+
+/**
+ * How the launch screen leaves: the animated icon plays to its end (the app is often ready before, and the system would
+ * cut it short), then the icon grows a little while the screen fades onto the app. Once its exit is listened to, the
+ * system no longer removes the screen by itself: `remove()` is certain, errors included, and the wait is capped.
+ * `iconAnimationStart` comes from `Instant.now()` on the system's side: the same clock as `System.currentTimeMillis()`.
+ * [host] carries the wait (a view attached to the window). `SplashScreenTest` holds it.
+ */
+internal fun leaveSplashScreen(splash: android.window.SplashScreenView, host: android.view.View) {
+    val start = splash.iconAnimationStart
+    val duration = splash.iconAnimationDuration
+    val remaining = if (start != null && duration != null) {
+        (start.toEpochMilli() + duration.toMillis() - System.currentTimeMillis()).coerceIn(0L, SPLASH_MAX_WAIT_MS)
+    } else 0L
+    val icon = splash.iconView
+    val exit = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+        this.duration = SPLASH_EXIT_MS
+        interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+        addUpdateListener { anim ->
+            val f = anim.animatedValue as Float
+            runCatching {
+                // Through View.setAlpha, never animate(), which goes round it: that is where SplashScreenView hands its
+                // opacity to the animated icon, a SurfaceView (a surface does not follow its parents' opacity by itself)...
+                splash.alpha = 1f - f
+                // ... but multiplying it at each call (the icon's opacity times the new one, in Android 14's code): the
+                // icon would fade long before the background. It is given the right one back. An ordinary icon follows
+                // the screen's opacity without help.
+                if (icon is android.view.SurfaceView) icon.alpha = 1f - f
+                icon?.scaleX = 1f + SPLASH_ICON_GROWTH * f
+                icon?.scaleY = 1f + SPLASH_ICON_GROWTH * f
+            }.onFailure {
+                com.allnetworktools.util.DebugLog.w("Launch", "Launch screen exit cut short", it)
+                anim.cancel()
+            }
+        }
+        // Called after a cancel too.
+        addListener(object : android.animation.AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: android.animation.Animator) {
+                splash.remove()
+            }
+        })
+    }
+    host.postDelayed({
+        runCatching { exit.start() }.onFailure {
+            com.allnetworktools.util.DebugLog.w("Launch", "Launch screen exit not played", it)
+            splash.remove()
+        }
+    }, remaining)
+}
+
+/** The longest wait for the icon's animation to end (1 000 ms, and some margin). */
+private const val SPLASH_MAX_WAIT_MS = 1_200L
+
+/** How long the launch screen takes to fade. */
+internal const val SPLASH_EXIT_MS = 280L
+
+/** The icon grows 15 % while the screen fades. */
+internal const val SPLASH_ICON_GROWTH = 0.15f
