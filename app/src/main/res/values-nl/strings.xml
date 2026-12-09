@@ -4724,4 +4724,6 @@
         <item quantity="one">"%d apparaat"</item>
         <item quantity="other">"%d apparaten"</item>
     </plurals>
+    <string name="listen_noise_blanker">"Storingsonderdrukker"</string>
+    <string name="listen_noise_blanker_hint">"Verwijdert de tikken van motoren, schrikdraad en schakelende voedingen voordat de filters ze uitsmeren."</string>
 </resources>

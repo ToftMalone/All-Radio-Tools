@@ -4930,4 +4930,6 @@
         <item quantity="many">"%d dispositivos"</item>
         <item quantity="other">"%d dispositivos"</item>
     </plurals>
+    <string name="listen_noise_blanker">"Supresor de ruido"</string>
+    <string name="listen_noise_blanker_hint">"Quita los chasquidos de motores, cercas eléctricas y fuentes conmutadas antes de que los filtros los extiendan."</string>
 </resources>

@@ -4519,4 +4519,6 @@
     <plurals name="p_nrf_devices">
         <item quantity="other">"%d thiết bị"</item>
     </plurals>
+    <string name="listen_noise_blanker">"Bộ triệt nhiễu xung"</string>
+    <string name="listen_noise_blanker_hint">"Loại bỏ tiếng lách tách của động cơ, hàng rào điện và nguồn xung trước khi bộ lọc làm chúng lan ra."</string>
 </resources>

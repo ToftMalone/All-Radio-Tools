@@ -138,6 +138,12 @@ fun SpectrumTool(vm: MainViewModel) {
     // time), as the Listen tool's dial does.
     var lastEdgeMs by remember { androidx.compose.runtime.mutableLongStateOf(0L) }
     val put: (Float) -> Unit = { f -> c.markerHz = (center - span / 2 + f * span).toLong() }
+    // A tap puts the marker on the middle of the signal under the finger (as OnAir's auto setup), so Listen and the
+    // decoders get the carrier, not its edge; off any signal, where it was tapped.
+    val tapPut: (Float) -> Unit = { f ->
+        val m = db?.let { com.allnetworktools.data.sdr.SignalId.measure(it, f, center, span) }
+        c.markerHz = if (m != null && m.present && !m.truncated) m.hz else (center - span / 2 + f * span).toLong()
+    }
     // Only a drag scrolls: a tap near an edge just puts the marker there.
     val drag: (Float) -> Unit = { f ->
         put(f)
@@ -180,7 +186,7 @@ fun SpectrumTool(vm: MainViewModel) {
         Column(Modifier.padding(horizontal = 16.dp).padding(top = 4.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.fadeUp().pinchZoom(c.zoom, c::chooseZoom), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box {
-                    SpectrumView(db, c.hold, peakIdx, markerAt, height = 160, onDrag = drag, onTap = put)
+                    SpectrumView(db, c.hold, peakIdx, markerAt, height = 160, onDrag = drag, onTap = tapPut)
                     val (label, tint) = when {
                         c.error != null -> c.error!! to AntTheme.net.poor
                         c.starting -> S(R.string.starting_the_hackrf) to AntTheme.net.fair
@@ -196,7 +202,7 @@ fun SpectrumTool(vm: MainViewModel) {
                         style = rf(11, 14, 600, tnum = true), color = tint, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
                 }
-                WaterfallView(c, markerAt, onDrag = drag, onTap = put)
+                WaterfallView(c, markerAt, onDrag = drag, onTap = tapPut)
             }
             // Move (by half a width, or a twentieth in fine mode: a long press on either arrow switches), zoom out and in,
             // and the centre: a tap on it to type another frequency.

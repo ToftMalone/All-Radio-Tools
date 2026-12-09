@@ -4519,4 +4519,6 @@
     <plurals name="p_nrf_devices">
         <item quantity="other">"%d 个设备"</item>
     </plurals>
+    <string name="listen_noise_blanker">"噪声消隐"</string>
+    <string name="listen_noise_blanker_hint">"在滤波器扩散之前，去除发动机、电围栏和开关电源产生的咔嗒声。"</string>
 </resources>

@@ -4746,4 +4746,6 @@
         <item quantity="one">"%d device"</item>
         <item quantity="other">"%d devices"</item>
     </plurals>
+    <string name="listen_noise_blanker">"Noise blanker"</string>
+    <string name="listen_noise_blanker_hint">"Removes the clicks of engines, electric fences and switching power supplies before the filters spread them."</string>
 </resources>

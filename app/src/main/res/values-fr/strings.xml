@@ -4930,4 +4930,6 @@
         <item quantity="many">"%d appareils"</item>
         <item quantity="other">"%d appareils"</item>
     </plurals>
+    <string name="listen_noise_blanker">"Suppresseur de parasites"</string>
+    <string name="listen_noise_blanker_hint">"Retire les claquements des moteurs, clôtures électriques et alimentations à découpage avant que les filtres ne les étalent."</string>
 </resources>

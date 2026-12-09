@@ -60,6 +60,9 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
      * rounds off the peaks instead of clipping them.
      */
     @Volatile var boostDb = 0f
+    /** Clicks blanked before the filters (ignition, fences, switching supplies). */
+    @Volatile var blankerOn = false
+    val blanker = NoiseBlanker(sampleRate.toDouble())
     /**
      * Notches, as offsets from the middle of the I/Q stream (like [offsetHz]): each takes a narrow band (about 400 Hz)
      * out of the channel before it is demodulated, for a carrier or a whistle sitting on the wanted signal.
@@ -265,10 +268,12 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         if (step != lastStep) { lastStep = step; stRe = cos(step); stIm = sin(step); dvAfcHz = 0.0; dvLockCount = 0 }
         var i = 0
         var norm = 0
+        val nb = blankerOn
         while (i + 1 < len) {
-            val re = buf[i] / 128f
-            val im = buf[i + 1] / 128f
+            var re = buf[i] / 128f
+            var im = buf[i + 1] / 128f
             i += 2
+            if (nb && !blanker.keep(re, im)) { re = 0f; im = 0f }
             // Mix the channel to zero.
             val mr = (re * phRe - im * phIm).toFloat()
             val mi = (re * phIm + im * phRe).toFloat()

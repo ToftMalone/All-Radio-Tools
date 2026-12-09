@@ -4519,4 +4519,6 @@
     <plurals name="p_nrf_devices">
         <item quantity="other">"기기 %d대"</item>
     </plurals>
+    <string name="listen_noise_blanker">"노이즈 블랭커"</string>
+    <string name="listen_noise_blanker_hint">"엔진, 전기 울타리, 스위칭 전원의 딸깍 잡음을 필터가 퍼뜨리기 전에 제거합니다."</string>
 </resources>

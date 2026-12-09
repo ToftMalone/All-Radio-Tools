@@ -4930,4 +4930,6 @@
         <item quantity="few">"%d dispozitive"</item>
         <item quantity="other">"%d de dispozitive"</item>
     </plurals>
+    <string name="listen_noise_blanker">"Supresor de paraziți"</string>
+    <string name="listen_noise_blanker_hint">"Elimină pocniturile motoarelor, gardurilor electrice și surselor în comutație înainte ca filtrele să le întindă."</string>
 </resources>

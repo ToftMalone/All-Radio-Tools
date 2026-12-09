@@ -5136,4 +5136,6 @@
         <item quantity="many">"%d устройств"</item>
         <item quantity="other">"%d устройства"</item>
     </plurals>
+    <string name="listen_noise_blanker">"Подавитель импульсных помех"</string>
+    <string name="listen_noise_blanker_hint">"Убирает щелчки моторов, электроизгородей и импульсных блоков питания до того, как фильтры их размажут."</string>
 </resources>

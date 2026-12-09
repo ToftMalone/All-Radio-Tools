@@ -4519,4 +4519,6 @@
     <plurals name="p_nrf_devices">
         <item quantity="other">"%d perangkat"</item>
     </plurals>
+    <string name="listen_noise_blanker">"Peredam derau impuls"</string>
+    <string name="listen_noise_blanker_hint">"Menghapus bunyi klik mesin, pagar listrik, dan catu daya switching sebelum filter menyebarkannya."</string>
 </resources>

@@ -4724,4 +4724,6 @@
         <item quantity="one">"%d डिवाइस"</item>
         <item quantity="other">"%d डिवाइस"</item>
     </plurals>
+    <string name="listen_noise_blanker">"नॉइज़ ब्लैंकर"</string>
+    <string name="listen_noise_blanker_hint">"इंजन, बिजली की बाड़ और स्विचिंग पावर सप्लाई की खटखट को फ़िल्टरों के फैलाने से पहले हटाता है।"</string>
 </resources>

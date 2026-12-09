@@ -5548,4 +5548,6 @@
         <item quantity="many">"%d أجهزة"</item>
         <item quantity="other">"%d أجهزة"</item>
     </plurals>
+    <string name="listen_noise_blanker">"مانع الضجيج النبضي"</string>
+    <string name="listen_noise_blanker_hint">"يزيل نقرات المحركات والأسوار الكهربائية ومزودات الطاقة التبديلية قبل أن تنشرها المرشحات."</string>
 </resources>

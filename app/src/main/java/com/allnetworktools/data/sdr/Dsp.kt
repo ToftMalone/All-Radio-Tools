@@ -216,3 +216,40 @@ class CarrierCentre(
         const val TRIM = 5e-4
     }
 }
+
+/**
+ * Noise blanker (after OnAir's): a sample whose magnitude stands [threshold] times over the running mean is a click
+ * (ignition, an electric fence, a switching supply), and it and the [widthSec] after it are set to zero before the
+ * filters spread them. The mean (about 10 ms) learns only outside the blanks; a blank that never ends (a level that
+ * stepped up: the gain raised, a strong station tuned) starts the mean again from the present level after 20 ms.
+ */
+class NoiseBlanker(rate: Double, private val threshold: Float = 8f, widthSec: Double = 20e-6) {
+    private val width = maxOf(1, Math.round(widthSec * rate).toInt())
+    private val alpha = 1.0 / maxOf(64.0, rate * 0.01)
+    private val maxRun = maxOf(4L * width, (2 * rate * 0.01).toLong())
+    private val thr2 = threshold * threshold
+    private var avg = 0.0
+    private var left = 0
+    private var run = 0L
+    /** Samples blanked, and clicks met. */
+    var blanked = 0L; private set
+    var events = 0L; private set
+    /** Restarts of the mean after a step of the level. */
+    var levelSteps = 0L; private set
+    val mean: Double get() = avg
+
+    fun reset() { avg = 0.0; left = 0; run = 0 }
+
+    /** False when the sample is to be zeroed. */
+    fun keep(re: Float, im: Float): Boolean {
+        val p = (re * re + im * im).toDouble()
+        val m = kotlin.math.sqrt(p)
+        if (avg <= 0) { avg = m; return true }
+        if (p > thr2 * avg * avg) { if (left == 0) events++; left = width }
+        if (left > 0 && run >= maxRun) { avg = m; left = 0; run = 0; levelSteps++; return true }
+        if (left > 0) { left--; blanked++; run++; return false }
+        run = 0
+        avg += (m - avg) * alpha
+        return true
+    }
+}

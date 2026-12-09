@@ -57,7 +57,13 @@ private object CategoryMemory {
     val chosen = androidx.compose.runtime.mutableStateMapOf<Network, String>()
 }
 
-private fun groups(net: Network, connectedDevice: String?, servingLabel: String?): List<ToolGroup> = when (net) {
+/** Every radio's tools in alphabetical order (in the phone's language) inside their categories. */
+private fun groups(net: Network, connectedDevice: String?, servingLabel: String?): List<ToolGroup> {
+    val byName = compareBy(java.text.Collator.getInstance()) { e: ToolEntry -> e.title }
+    return themed(net, connectedDevice, servingLabel).map { g -> g.copy(items = g.items.sortedWith(byName)) }
+}
+
+private fun themed(net: Network, connectedDevice: String?, servingLabel: String?): List<ToolGroup> = when (net) {
     // The radio itself, the devices behind the box, then the Internet tools, in the same order as on mobile data.
     Network.Wifi -> listOf(
         ToolGroup(

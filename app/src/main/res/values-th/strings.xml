@@ -4519,4 +4519,6 @@
     <plurals name="p_nrf_devices">
         <item quantity="other">"%d อุปกรณ์"</item>
     </plurals>
+    <string name="listen_noise_blanker">"ตัวตัดสัญญาณรบกวน"</string>
+    <string name="listen_noise_blanker_hint">"ลบเสียงคลิกจากเครื่องยนต์ รั้วไฟฟ้า และแหล่งจ่ายไฟแบบสวิตชิ่ง ก่อนที่ฟิลเตอร์จะกระจายมัน"</string>
 </resources>

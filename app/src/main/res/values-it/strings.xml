@@ -4930,4 +4930,6 @@
         <item quantity="many">"%d dispositivi"</item>
         <item quantity="other">"%d dispositivi"</item>
     </plurals>
+    <string name="listen_noise_blanker">"Soppressore di disturbi"</string>
+    <string name="listen_noise_blanker_hint">"Elimina i clic di motori, recinzioni elettriche e alimentatori switching prima che i filtri li allarghino."</string>
 </resources>

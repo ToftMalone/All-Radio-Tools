@@ -4519,4 +4519,6 @@
     <plurals name="p_nrf_devices">
         <item quantity="other">"%d 台"</item>
     </plurals>
+    <string name="listen_noise_blanker">"ノイズブランカー"</string>
+    <string name="listen_noise_blanker_hint">"エンジン、電気柵、スイッチング電源のクリック音を、フィルターで広がる前に取り除きます。"</string>
 </resources>

@@ -4724,4 +4724,6 @@
         <item quantity="one">"%d Gerät"</item>
         <item quantity="other">"%d Geräte"</item>
     </plurals>
+    <string name="listen_noise_blanker">"Störaustaster"</string>
+    <string name="listen_noise_blanker_hint">"Entfernt das Knacken von Motoren, Weidezäunen und Schaltnetzteilen, bevor die Filter es verschmieren."</string>
 </resources>

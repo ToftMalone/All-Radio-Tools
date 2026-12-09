@@ -5136,4 +5136,6 @@
         <item quantity="many">"%d urządzeń"</item>
         <item quantity="other">"%d urządzeń"</item>
     </plurals>
+    <string name="listen_noise_blanker">"Wygaszacz zakłóceń"</string>
+    <string name="listen_noise_blanker_hint">"Usuwa trzaski silników, pastuchów elektrycznych i zasilaczy impulsowych, zanim filtry je rozmyją."</string>
 </resources>

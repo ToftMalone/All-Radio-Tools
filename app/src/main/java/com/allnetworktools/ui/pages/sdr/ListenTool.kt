@@ -144,6 +144,11 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         private set
     @Volatile private var wantMono = false
     fun chooseMono(on: Boolean) { forceMono = on; wantMono = on }
+    /** The noise blanker: clicks set to zero before the filters. */
+    var blanker by mutableStateOf(false)
+        private set
+    @Volatile private var wantBlanker = false
+    fun chooseBlanker(on: Boolean) { blanker = on; wantBlanker = on }
     @Volatile private var wantStation = 100_000_000L
 
     @Volatile private var wantOffset = OFFSET_HZ.toDouble()
@@ -329,6 +334,7 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
                 rx.fm.forceMono = wantMono
                 rx.squelchDb = wantSquelch
                 rx.boostDb = wantBoost
+                rx.blankerOn = wantBlanker
                 // The notches as offsets from the middle of the stream; a new array only when they or the centre moved.
                 val nk = notches.toList() to centerHz
                 if (nk != notchKey) { notchKey = nk; rx.notchesHz = DoubleArray(nk.first.size) { (nk.first[it] - nk.second).toDouble() } }
@@ -602,6 +608,8 @@ fun ListenTool(vm: MainViewModel) {
                         style = rf(13, 18, 600), color = cs.onSurfaceVariant,
                     )
                     Slider(c.squelch, { c.setSquelchLevel(it) }, valueRange = ListenController.SQUELCH_MIN..-5f)
+                    AntFilterChip(S(R.string.listen_noise_blanker), c.blanker, { c.chooseBlanker(!c.blanker) })
+                    Text(S(R.string.listen_noise_blanker_hint), style = rf(12, 16), color = cs.onSurfaceVariant)
                 }
             }
         }

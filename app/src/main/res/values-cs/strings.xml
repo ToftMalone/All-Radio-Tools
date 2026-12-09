@@ -5136,4 +5136,6 @@
         <item quantity="many">"%d zařízení"</item>
         <item quantity="other">"%d zařízení"</item>
     </plurals>
+    <string name="listen_noise_blanker">"Potlačení impulzního šumu"</string>
+    <string name="listen_noise_blanker_hint">"Odstraní lupance motorů, elektrických ohradníků a spínaných zdrojů dřív, než je filtry rozmažou."</string>
 </resources>

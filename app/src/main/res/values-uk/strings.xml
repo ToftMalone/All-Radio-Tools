@@ -5136,4 +5136,6 @@
         <item quantity="many">"%d пристроїв"</item>
         <item quantity="other">"%d пристрої"</item>
     </plurals>
+    <string name="listen_noise_blanker">"Придушувач імпульсних завад"</string>
+    <string name="listen_noise_blanker_hint">"Прибирає клацання моторів, електропастухів та імпульсних блоків живлення, перш ніж фільтри їх розмажуть."</string>
 </resources>

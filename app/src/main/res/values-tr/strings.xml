@@ -4724,4 +4724,6 @@
         <item quantity="one">"%d cihaz"</item>
         <item quantity="other">"%d cihaz"</item>
     </plurals>
+    <string name="listen_noise_blanker">"Parazit bastırıcı"</string>
+    <string name="listen_noise_blanker_hint">"Motorların, elektrikli çitlerin ve anahtarlamalı güç kaynaklarının çıtırtılarını filtreler yaymadan önce siler."</string>
 </resources>
