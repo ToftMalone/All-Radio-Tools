@@ -4844,4 +4844,13 @@
     <string name="tetrapol_group">"Groep %1$s → kanaal %2$s"</string>
     <string name="tetrapol_messages">"Signalering"</string>
     <string name="tetrapol_how">"TETRAPOL is de digitale trunkradio van de Franse politie en gendarmerie (Acropol, Rubis) en een paar andere netten: 8 kbit/s GMSK in kanalen van 10 of 12,5 kHz. Elk frame van 20 ms begint met een vaste kop; de tool vindt die in beide polariteiten en probeert dan elke scramblingconstante en beide bandcoderingen tot de frames hun controles doorstaan. Datablokken geven de identiteit van de cel (D_SYSTEM_INFO) en de groepsoproepen die hij aankondigt met hun sleutelverwijzing, open of versleuteld. Andere berichten worden alleen bij naam getoond. Spraak wordt geteld, nooit gedecodeerd, en niets wordt ontsleuteld."</string>
+    <string name="iridium_subtitle">"Satellieten boven je, netwerktijd en pagers op 1,6 GHz"</string>
+    <string name="iridium_listening">"Luisteren naar bursts"</string>
+    <string name="iridium_none_yet">"Nog geen burst"</string>
+    <string name="iridium_none_yet_body">"Iridium heeft een antenne voor 1,6 GHz nodig met vrij zicht op de lucht (een GPS-patch werkt, buiten of bij een raam). Elke paar minuten komt er een satelliet over, die elke 4,3 seconden een oproepmelding stuurt."</string>
+    <string name="iridium_sat_count">"%1$s satellieten gehoord"</string>
+    <string name="iridium_sat">"Satelliet %1$s · bundel %2$s"</string>
+    <string name="iridium_pagers">"Pagerberichten"</string>
+    <string name="iridium_frames">"Frames"</string>
+    <string name="iridium_how">"De 66 Iridium-satellieten zenden korte bursts (DQPSK, 25 000 symbolen per seconde) tussen 1616 en 1626,5 MHz. De tool luistert naar 2 MHz aan de bovenkant van de band, waar de oproepmeldings- en pagerkanalen liggen: elke burst wordt aan zijn vermogen herkend, gemeten, vanaf zijn unieke woord gedemoduleerd en met zijn BCH-codes gecontroleerd. Oproepmeldingen (IRA) geven nummer, spotbundel en positie van de satelliet; broadcastframes (IBC) de netwerktijd; pagerframes (MSG) korte berichten. Spraak- en dataslots worden alleen geteld, en wie wordt opgeroepen wordt niet getoond."</string>
 </resources>

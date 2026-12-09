@@ -4844,4 +4844,13 @@
     <string name="tetrapol_group">"Grup %1$s → kanal %2$s"</string>
     <string name="tetrapol_messages">"Sinyalleşme"</string>
     <string name="tetrapol_how">"TETRAPOL, Fransız polisi ve jandarmasının (Acropol, Rubis) ve birkaç başka ağın dijital trunk telsizidir: 10 veya 12,5 kHz kanallarda 8 kbit/s GMSK. Her 20 ms\'lik çerçeve sabit bir başlıkla başlar; araç bunu her iki kutuplukta bulur, ardından çerçeveler denetimlerini geçene kadar tüm karıştırma sabitlerini ve iki bant kodlamasını dener. Veri blokları hücrenin kimliğini (D_SYSTEM_INFO) ve anahtar referansıyla duyurduğu grup çağrılarını, açık ya da şifreli olarak verir. Diğer mesajlar yalnızca adıyla gösterilir. Ses sayılır, asla çözülmez ve hiçbir şeyin şifresi çözülmez."</string>
+    <string name="iridium_subtitle">"1,6 GHz\'te tepedeki uydular, ağ saati ve çağrı cihazları"</string>
+    <string name="iridium_listening">"Patlamalar dinleniyor"</string>
+    <string name="iridium_none_yet">"Henüz patlama yok"</string>
+    <string name="iridium_none_yet_body">"Iridium için gökyüzünü açıkça gören 1,6 GHz\'lik bir anten gerekir (dışarıda ya da pencerede bir GPS yama anteni yeter). Birkaç dakikada bir uydu geçer ve her 4,3 saniyede bir çağrı uyarısı gönderir."</string>
+    <string name="iridium_sat_count">"%1$s uydu duyuldu"</string>
+    <string name="iridium_sat">"Uydu %1$s · hüzme %2$s"</string>
+    <string name="iridium_pagers">"Çağrı cihazı mesajları"</string>
+    <string name="iridium_frames">"Çerçeveler"</string>
+    <string name="iridium_how">"Iridium\'un 66 uydusu 1616 ile 1626,5 MHz arasında kısa patlamalar (DQPSK, saniyede 25 000 sembol) gönderir. Araç, çağrı uyarısı ve çağrı cihazı kanallarının bulunduğu bandın üst 2 MHz\'ini dinler: her patlama gücünden bulunur, ölçülür, benzersiz sözcüğünden itibaren demodüle edilir ve BCH kodlarıyla denetlenir. Çağrı uyarıları (IRA) uydunun numarasını, hüzmesini ve konumunu; yayın çerçeveleri (IBC) ağın saatini; çağrı cihazı çerçeveleri (MSG) kısa mesajları verir. Ses ve veri dilimleri yalnızca sayılır, kimin çağrıldığı gösterilmez."</string>
 </resources>

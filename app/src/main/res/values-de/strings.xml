@@ -4844,4 +4844,13 @@
     <string name="tetrapol_group">"Gruppe %1$s → Kanal %2$s"</string>
     <string name="tetrapol_messages">"Signalisierung"</string>
     <string name="tetrapol_how">"TETRAPOL ist der digitale Bündelfunk der französischen Polizei und Gendarmerie (Acropol, Rubis) und einiger anderer Netze: 8 kbit/s GMSK in 10- oder 12,5-kHz-Kanälen. Jeder 20-ms-Rahmen beginnt mit einem festen Kopf; das Werkzeug findet ihn in beiden Polaritäten und probiert dann alle Verwürfelungskonstanten und beide Bandkodierungen, bis die Rahmen ihre Prüfungen bestehen. Datenblöcke nennen die Kennung der Zelle (D_SYSTEM_INFO) und die angekündigten Gruppenrufe mit ihrer Schlüsselreferenz, offen oder verschlüsselt. Andere Nachrichten werden nur mit Namen gezeigt. Sprache wird gezählt, nie dekodiert, und nichts wird entschlüsselt."</string>
+    <string name="iridium_subtitle">"Satelliten über dir, Netzzeit und Pager auf 1,6 GHz"</string>
+    <string name="iridium_listening">"Höre auf Bursts"</string>
+    <string name="iridium_none_yet">"Noch kein Burst"</string>
+    <string name="iridium_none_yet_body">"Iridium braucht eine Antenne für 1,6 GHz mit freier Sicht zum Himmel (eine GPS-Patchantenne reicht, draußen oder am Fenster). Alle paar Minuten zieht ein Satellit vorbei und sendet alle 4,3 Sekunden einen Ring-Alert."</string>
+    <string name="iridium_sat_count">"%1$s Satelliten gehört"</string>
+    <string name="iridium_sat">"Satellit %1$s · Strahl %2$s"</string>
+    <string name="iridium_pagers">"Pager-Nachrichten"</string>
+    <string name="iridium_frames">"Rahmen"</string>
+    <string name="iridium_how">"Die 66 Iridium-Satelliten senden kurze Bursts (DQPSK, 25 000 Symbole pro Sekunde) zwischen 1616 und 1626,5 MHz. Das Werkzeug hört 2 MHz am oberen Bandende, wo die Ring-Alert- und Pager-Kanäle liegen: Jeder Burst wird an seiner Leistung erkannt, vermessen, ab seinem Unique Word demoduliert und mit seinen BCH-Codes geprüft. Ring-Alerts (IRA) nennen Nummer, Spotbeam und Position des Satelliten; Broadcast-Rahmen (IBC) die Netzzeit; Pager-Rahmen (MSG) kurze Nachrichten. Sprach- und Datenslots werden nur gezählt, und wer gerufen wird, wird nicht gezeigt."</string>
 </resources>

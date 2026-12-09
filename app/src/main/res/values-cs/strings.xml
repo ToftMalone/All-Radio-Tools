@@ -5266,4 +5266,13 @@
     <string name="tetrapol_group">"Skupina %1$s → kanál %2$s"</string>
     <string name="tetrapol_messages">"Signalizace"</string>
     <string name="tetrapol_how">"TETRAPOL je digitální trunkové rádio francouzské policie a četnictva (Acropol, Rubis) a několika dalších sítí: GMSK 8 kbit/s v kanálech 10 nebo 12,5 kHz. Každý 20ms rámec začíná pevným záhlavím; nástroj ho najde v obou polaritách a pak zkouší všechny skramblovací konstanty a obě pásmová kódování, dokud rámce neprojdou kontrolami. Datové bloky udávají identitu buňky (D_SYSTEM_INFO) a skupinová volání, která oznamuje, s odkazem na klíč, nešifrovaná nebo šifrovaná. Ostatní zprávy se zobrazují jen názvem. Hlas se počítá, nikdy nedekóduje, a nic se nedešifruje."</string>
+    <string name="iridium_subtitle">"Satelity nad vámi, čas sítě a pagery na 1,6 GHz"</string>
+    <string name="iridium_listening">"Poslouchám záblesky"</string>
+    <string name="iridium_none_yet">"Zatím žádný záblesk"</string>
+    <string name="iridium_none_yet_body">"Iridium potřebuje anténu pro 1,6 GHz s volným výhledem na oblohu (poslouží plošná anténa GPS, venku nebo u okna). Satelit přelétá každých pár minut a vysílá výzvu každých 4,3 sekundy."</string>
+    <string name="iridium_sat_count">"Slyšeno satelitů: %1$s"</string>
+    <string name="iridium_sat">"Satelit %1$s · svazek %2$s"</string>
+    <string name="iridium_pagers">"Zprávy pagerů"</string>
+    <string name="iridium_frames">"Rámce"</string>
+    <string name="iridium_how">"66 satelitů Iridium vysílá krátké záblesky (DQPSK, 25 000 symbolů za sekundu) mezi 1616 a 1626,5 MHz. Nástroj poslouchá 2 MHz v horní části pásma, kde jsou kanály výzev a pagerů: každý záblesk se najde podle výkonu, změří, demoduluje od unikátního slova a zkontroluje kódy BCH. Výzvy (IRA) udávají číslo satelitu, svazek a polohu; vysílací rámce (IBC) čas sítě; rámce pagerů (MSG) krátké zprávy. Hlasové a datové sloty se jen počítají a kdo je volán, se nezobrazuje."</string>
 </resources>

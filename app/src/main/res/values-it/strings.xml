@@ -5055,4 +5055,13 @@
     <string name="tetrapol_group">"Gruppo %1$s → canale %2$s"</string>
     <string name="tetrapol_messages">"Segnalazione"</string>
     <string name="tetrapol_how">"TETRAPOL è la radio trunking digitale della polizia e gendarmeria francesi (Acropol, Rubis) e di poche altre reti: GMSK a 8 kbit/s in canali da 10 o 12,5 kHz. Ogni trama da 20 ms inizia con un\'intestazione fissa; lo strumento la trova in entrambe le polarità, poi prova ogni costante di scrambling ed entrambe le codifiche di banda finché le trame non superano i controlli. I blocchi dati danno l\'identità della cella (D_SYSTEM_INFO) e le chiamate di gruppo che annuncia con il riferimento della chiave, in chiaro o cifrate. Gli altri messaggi sono mostrati solo per nome. La voce è contata, mai decodificata, e nulla viene decifrato."</string>
+    <string name="iridium_subtitle">"Satelliti sopra di te, ora di rete e cercapersone a 1,6 GHz"</string>
+    <string name="iridium_listening">"In ascolto dei burst"</string>
+    <string name="iridium_none_yet">"Nessun burst per ora"</string>
+    <string name="iridium_none_yet_body">"Iridium richiede un\'antenna per 1,6 GHz con vista libera sul cielo (va bene una patch GPS, all\'aperto o a una finestra). Un satellite passa ogni pochi minuti e invia un avviso di chiamata ogni 4,3 secondi."</string>
+    <string name="iridium_sat_count">"%1$s satelliti ricevuti"</string>
+    <string name="iridium_sat">"Satellite %1$s · fascio %2$s"</string>
+    <string name="iridium_pagers">"Messaggi cercapersone"</string>
+    <string name="iridium_frames">"Trame"</string>
+    <string name="iridium_how">"I 66 satelliti Iridium trasmettono brevi burst (DQPSK, 25 000 simboli al secondo) tra 1616 e 1626,5 MHz. Lo strumento ascolta 2 MHz nella parte alta della banda, dove si trovano i canali di avviso di chiamata e dei cercapersone: ogni burst viene trovato dalla sua potenza, misurato, demodulato dalla sua parola unica e verificato con i codici BCH. Gli avvisi di chiamata (IRA) danno numero, fascio e posizione del satellite; le trame di broadcast (IBC) l\'ora della rete; le trame cercapersone (MSG) brevi messaggi. Gli slot voce e dati sono solo contati e chi viene chiamato non è mostrato."</string>
 </resources>

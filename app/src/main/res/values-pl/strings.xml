@@ -5266,4 +5266,13 @@
     <string name="tetrapol_group">"Grupa %1$s → kanał %2$s"</string>
     <string name="tetrapol_messages">"Sygnalizacja"</string>
     <string name="tetrapol_how">"TETRAPOL to cyfrowe radio trankingowe francuskiej policji i żandarmerii (Acropol, Rubis) oraz kilku innych sieci: GMSK 8 kbit/s w kanałach 10 lub 12,5 kHz. Każda 20-ms ramka zaczyna się stałym nagłówkiem; narzędzie znajduje go w obu polaryzacjach, a potem próbuje wszystkich stałych skramblowania i obu kodowań pasma, aż ramki przejdą kontrole. Bloki danych podają tożsamość komórki (D_SYSTEM_INFO) i ogłaszane połączenia grupowe z odnośnikiem klucza, jawne lub szyfrowane. Inne wiadomości są pokazywane tylko z nazwy. Głos jest liczony, nigdy dekodowany, i nic nie jest odszyfrowywane."</string>
+    <string name="iridium_subtitle">"Satelity nad tobą, czas sieci i pagery na 1,6 GHz"</string>
+    <string name="iridium_listening">"Nasłuchuję impulsów"</string>
+    <string name="iridium_none_yet">"Brak impulsów"</string>
+    <string name="iridium_none_yet_body">"Iridium wymaga anteny na 1,6 GHz z wolnym widokiem na niebo (wystarczy antena patch GPS, na zewnątrz lub przy oknie). Satelita przelatuje co kilka minut i co 4,3 sekundy wysyła wywołanie."</string>
+    <string name="iridium_sat_count">"Odebrane satelity: %1$s"</string>
+    <string name="iridium_sat">"Satelita %1$s · wiązka %2$s"</string>
+    <string name="iridium_pagers">"Wiadomości pagerów"</string>
+    <string name="iridium_frames">"Ramki"</string>
+    <string name="iridium_how">"66 satelitów Iridium nadaje krótkie impulsy (DQPSK, 25 000 symboli na sekundę) między 1616 a 1626,5 MHz. Narzędzie nasłuchuje 2 MHz u góry pasma, gdzie są kanały wywołań i pagerów: każdy impuls jest wykrywany po mocy, mierzony, demodulowany od słowa unikalnego i sprawdzany kodami BCH. Wywołania (IRA) podają numer satelity, wiązkę i pozycję; ramki rozgłoszeniowe (IBC) czas sieci; ramki pagerów (MSG) krótkie wiadomości. Szczeliny głosu i danych są tylko liczone, a kto jest wywoływany, nie jest pokazywane."</string>
 </resources>

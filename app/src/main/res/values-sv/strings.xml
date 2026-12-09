@@ -4844,4 +4844,13 @@
     <string name="tetrapol_group">"Grupp %1$s → kanal %2$s"</string>
     <string name="tetrapol_messages">"Signalering"</string>
     <string name="tetrapol_how">"TETRAPOL är den digitala trunkradion för fransk polis och gendarmeri (Acropol, Rubis) och några andra nät: 8 kbit/s GMSK i kanaler på 10 eller 12,5 kHz. Varje ram på 20 ms börjar med ett fast huvud; verktyget hittar det i båda polariteterna och provar sedan varje förvrängningskonstant och båda bandkodningarna tills ramarna klarar sina kontroller. Datablocken ger cellens identitet (D_SYSTEM_INFO) och de gruppsamtal den annonserar med nyckelreferens, okrypterade eller krypterade. Andra meddelanden visas bara med namn. Röst räknas, avkodas aldrig, och inget dekrypteras."</string>
+    <string name="iridium_subtitle">"Satelliter ovanför, nätets tid och personsökare på 1,6 GHz"</string>
+    <string name="iridium_listening">"Lyssnar efter skurar"</string>
+    <string name="iridium_none_yet">"Ingen skur än"</string>
+    <string name="iridium_none_yet_body">"Iridium kräver en antenn för 1,6 GHz med fri sikt mot himlen (en GPS-patch fungerar, ute eller vid ett fönster). En satellit passerar med några minuters mellanrum och sänder ett ringlarm var 4,3:e sekund."</string>
+    <string name="iridium_sat_count">"%1$s satelliter hörda"</string>
+    <string name="iridium_sat">"Satellit %1$s · stråle %2$s"</string>
+    <string name="iridium_pagers">"Personsökarmeddelanden"</string>
+    <string name="iridium_frames">"Ramar"</string>
+    <string name="iridium_how">"Iridiums 66 satelliter sänder korta skurar (DQPSK, 25 000 symboler per sekund) mellan 1616 och 1626,5 MHz. Verktyget lyssnar på 2 MHz överst i bandet, där ringlarm- och personsökarkanalerna finns: varje skur hittas på sin effekt, mäts, demoduleras från sitt unika ord och kontrolleras med sina BCH-koder. Ringlarm (IRA) ger satellitens nummer, spotstråle och position; sändningsramar (IBC) nätets tid; personsökarramar (MSG) korta meddelanden. Röst- och dataluckor räknas bara, och vem som söks visas inte."</string>
 </resources>

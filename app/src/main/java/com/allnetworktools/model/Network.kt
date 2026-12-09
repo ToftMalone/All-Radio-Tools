@@ -164,6 +164,7 @@ enum class Tool(
     Sferics(Network.Sdr, { "Sferics" }, Sym.Bolt),
     Wisun(Network.Sdr, { "Wi-SUN" }, Sym.Hub),
     Tetrapol(Network.Sdr, { "TETRAPOL" }, Sym.CellTower),
+    Iridium(Network.Sdr, { "Iridium" }, Sym.SatelliteAlt),
     HfText(Network.Sdr, { "CW / PSK31 / MT63" }, Sym.Description),
     Vdl2(Network.Sdr, { "VDL Mode 2" }, Sym.ConnectingAirports),
     Dsc(Network.Sdr, { "DSC" }, Sym.Sailing),

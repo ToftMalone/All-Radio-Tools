@@ -4634,4 +4634,13 @@
     <string name="tetrapol_group">"组 %1$s → 信道 %2$s"</string>
     <string name="tetrapol_messages">"信令"</string>
     <string name="tetrapol_how">"TETRAPOL 是法国警察与宪兵（Acropol、Rubis）及少数其他网络使用的数字集群电台：10 或 12.5 kHz 信道中的 8 kbit/s GMSK。每个 20 ms 的帧以固定帧头开始；工具在两种极性下寻找帧头，然后尝试所有扰码常数和两种频段编码，直到帧通过校验。数据块给出小区身份（D_SYSTEM_INFO）以及它通告的组呼及其密钥参考（明文或加密）。其他消息只显示名称。语音只计数，从不解码，也不解密任何内容。"</string>
+    <string name="iridium_subtitle">"1.6 GHz 头顶卫星、网络时间与寻呼"</string>
+    <string name="iridium_listening">"正在监听突发"</string>
+    <string name="iridium_none_yet">"尚无突发"</string>
+    <string name="iridium_none_yet_body">"Iridium 需要能看到开阔天空的 1.6 GHz 天线（室外或窗边的 GPS 贴片天线即可）。每隔几分钟就有卫星经过，每 4.3 秒发送一次振铃告警。"</string>
+    <string name="iridium_sat_count">"已收到 %1$s 颗卫星"</string>
+    <string name="iridium_sat">"卫星 %1$s · 波束 %2$s"</string>
+    <string name="iridium_pagers">"寻呼消息"</string>
+    <string name="iridium_frames">"帧"</string>
+    <string name="iridium_how">"Iridium 的 66 颗卫星在 1616 至 1626.5 MHz 之间发送短突发（DQPSK，每秒 25 000 个符号）。工具收听频段顶部的 2 MHz，即振铃告警和寻呼信道所在处：每个突发按功率发现、测量，从唯一字开始解调，并用 BCH 码校验。振铃告警（IRA）给出卫星编号、点波束和位置；广播帧（IBC）给出网络时间；寻呼帧（MSG）给出短消息。语音和数据时隙只计数，不显示被呼叫的是谁。"</string>
 </resources>

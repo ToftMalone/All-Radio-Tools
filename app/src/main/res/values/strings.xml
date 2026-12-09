@@ -4866,4 +4866,13 @@
     <string name="tetrapol_group">"Group %1$s → channel %2$s"</string>
     <string name="tetrapol_messages">"Signalling"</string>
     <string name="tetrapol_how">"TETRAPOL is the digital trunked radio of the French police and gendarmerie (Acropol, Rubis) and of a few other networks: 8 kbit/s GMSK in 10 or 12.5 kHz channels. Each 20 ms frame starts with a fixed header; the tool finds it in either polarity, then tries every scrambling constant and both band codings until the frames pass their checks. Data blocks give the cell\'s identity (D_SYSTEM_INFO) and the group calls it announces with their key reference, clear or encrypted. Other messages are shown by name only. Voice is counted, never decoded, and nothing is decrypted."</string>
+    <string name="iridium_subtitle">"Satellites overhead, network time and pagers at 1.6 GHz"</string>
+    <string name="iridium_listening">"Listening for bursts"</string>
+    <string name="iridium_none_yet">"No burst yet"</string>
+    <string name="iridium_none_yet_body">"Iridium needs an antenna for 1.6 GHz with a clear view of the sky (a GPS patch works, outdoors or at a window). A satellite passes every few minutes and sends a ring alert every 4.3 seconds."</string>
+    <string name="iridium_sat_count">"%1$s satellites heard"</string>
+    <string name="iridium_sat">"Satellite %1$s · beam %2$s"</string>
+    <string name="iridium_pagers">"Pager messages"</string>
+    <string name="iridium_frames">"Frames"</string>
+    <string name="iridium_how">"Iridium\'s 66 satellites send short bursts (DQPSK, 25 000 symbols a second) between 1616 and 1626.5 MHz. The tool listens to 2 MHz at the top of the band, where the ring alert and pager channels are: every burst is found by its power, measured, demodulated from its unique word, and checked by its BCH codes. Ring alerts (IRA) give the satellite\'s number, spot beam and position; broadcast frames (IBC) the network\'s own time; pager frames (MSG) short messages. Voice and data slots are only counted, and who is paged is not shown."</string>
 </resources>

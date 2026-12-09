@@ -4634,4 +4634,13 @@
     <string name="tetrapol_group">"グループ %1$s → チャネル %2$s"</string>
     <string name="tetrapol_messages">"シグナリング"</string>
     <string name="tetrapol_how">"TETRAPOL はフランス警察・憲兵隊 (Acropol、Rubis) などが使うデジタル業務無線で、10 または 12.5 kHz チャネルの 8 kbit/s GMSK です。20 ms の各フレームは固定ヘッダーで始まり、ツールはどちらの極性でもそれを見つけ、フレームが検査に通るまで全スクランブル定数と 2 つのバンド符号化を試します。データブロックからセルの識別 (D_SYSTEM_INFO) と、鍵参照付きで告知されるグループ通話 (平文か暗号化か) がわかります。その他のメッセージは名前だけを表示します。音声は数えるだけで復号せず、何も解読しません。"</string>
+    <string name="iridium_subtitle">"1.6 GHz の上空の衛星、ネットワーク時刻、ページャー"</string>
+    <string name="iridium_listening">"バーストを受信中"</string>
+    <string name="iridium_none_yet">"まだバーストなし"</string>
+    <string name="iridium_none_yet_body">"Iridium には空がよく見える 1.6 GHz 用アンテナが必要です (屋外や窓際の GPS パッチで可)。数分ごとに衛星が通過し、4.3 秒ごとにリングアラートを送ります。"</string>
+    <string name="iridium_sat_count">"受信した衛星 %1$s 機"</string>
+    <string name="iridium_sat">"衛星 %1$s · ビーム %2$s"</string>
+    <string name="iridium_pagers">"ページャーメッセージ"</string>
+    <string name="iridium_frames">"フレーム"</string>
+    <string name="iridium_how">"66 機の Iridium 衛星は 1616～1626.5 MHz で短いバースト (DQPSK、毎秒 25 000 シンボル) を送ります。ツールはリングアラートとページャーのチャネルがある帯域上端の 2 MHz を受信し、各バーストを電力で見つけて測定し、ユニークワードから復調して BCH 符号で検査します。リングアラート (IRA) からは衛星番号・スポットビーム・位置、ブロードキャスト (IBC) からはネットワーク時刻、ページャー (MSG) からは短いメッセージがわかります。音声とデータのスロットは数えるだけで、呼び出された相手は表示しません。"</string>
 </resources>

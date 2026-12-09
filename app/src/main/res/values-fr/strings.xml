@@ -5055,4 +5055,13 @@
     <string name="tetrapol_group">"Groupe %1$s → canal %2$s"</string>
     <string name="tetrapol_messages">"Signalisation"</string>
     <string name="tetrapol_how">"TETRAPOL est la radio numérique à ressources partagées de la police et de la gendarmerie (Acropol, Rubis) et de quelques autres réseaux : GMSK à 8 kbit/s sur des canaux de 10 ou 12,5 kHz. Chaque trame de 20 ms commence par un en-tête fixe ; l\'outil le trouve dans les deux polarités, puis essaie toutes les constantes d\'embrouillage et les deux codages de bande jusqu\'à ce que les trames passent leurs contrôles. Les blocs de données donnent l\'identité de la cellule (D_SYSTEM_INFO) et les appels de groupe qu\'elle annonce avec leur référence de clé, en clair ou chiffrés. Les autres messages ne sont montrés que par leur nom. La voix est comptée, jamais décodée, et rien n\'est déchiffré."</string>
+    <string name="iridium_subtitle">"Satellites au-dessus de vous, heure du réseau et pagers à 1,6 GHz"</string>
+    <string name="iridium_listening">"À l\'écoute des salves"</string>
+    <string name="iridium_none_yet">"Pas encore de salve"</string>
+    <string name="iridium_none_yet_body">"Iridium demande une antenne pour 1,6 GHz avec une vue dégagée sur le ciel (une antenne patch GPS convient, dehors ou à une fenêtre). Un satellite passe toutes les quelques minutes et envoie une alerte d\'appel toutes les 4,3 secondes."</string>
+    <string name="iridium_sat_count">"%1$s satellites entendus"</string>
+    <string name="iridium_sat">"Satellite %1$s · faisceau %2$s"</string>
+    <string name="iridium_pagers">"Messages de pager"</string>
+    <string name="iridium_frames">"Trames"</string>
+    <string name="iridium_how">"Les 66 satellites Iridium émettent de courtes salves (DQPSK, 25 000 symboles par seconde) entre 1616 et 1626,5 MHz. L\'outil écoute 2 MHz en haut de la bande, là où se trouvent les canaux d\'alerte d\'appel et de pager : chaque salve est repérée à sa puissance, mesurée, démodulée à partir de son mot unique et vérifiée par ses codes BCH. Les alertes d\'appel (IRA) donnent le numéro du satellite, son faisceau et sa position ; les trames de diffusion (IBC) l\'heure du réseau ; les trames de pager (MSG) de courts messages. Les créneaux de voix et de données sont seulement comptés, et qui est appelé n\'est pas affiché."</string>
 </resources>

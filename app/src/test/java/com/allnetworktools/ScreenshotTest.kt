@@ -535,6 +535,16 @@ class ScreenshotTest {
             com.allnetworktools.data.sdr.TetrapolEvent.Message(0x58, "D_GROUP_IDLE"),
         ))
     }
+    @Test fun iridium() = shot("Z1_iridium", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Iridium))) { vm ->
+        val I = com.allnetworktools.data.sdr.Iridium
+        fun h(f: com.allnetworktools.data.sdr.Iridium.Frame, m: com.allnetworktools.data.sdr.Iridium.PagerMessage? = null) = com.allnetworktools.data.sdr.IridiumHeard(1_626_270_000L, 18.0, f, m)
+        vm.tools.iridium.setForTest(listOf(
+            h(I.decode(I.buildIra(57, 12, 48.5, 2.3, 781.0))), h(I.decode(I.buildIra(21, 40, 41.2, -5.8, 779.0))),
+            h(I.decode(I.buildIbc(57, 3, 1_781_000_000.0), 1_781_000_000.0)), h(I.decode(I.buildIra(57, 13, 47.9, 2.5, 781.0))),
+            h(I.decode(I.buildMsg(4242, 3, "CHECK IN AT 1800")), com.allnetworktools.data.sdr.Iridium.PagerMessage(4242, 3, "CHECK IN AT 1800")),
+            h(com.allnetworktools.data.sdr.Iridium.Frame("LCW", ok = true)),
+        ))
+    }
     @Test fun wefax() = shot("Z2_wefax", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Wefax))) { vm ->
         val w = com.allnetworktools.data.sdr.WefaxDecoder.WIDTH
         val lines = 300

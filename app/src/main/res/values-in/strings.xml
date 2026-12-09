@@ -4634,4 +4634,13 @@
     <string name="tetrapol_group">"Grup %1$s → kanal %2$s"</string>
     <string name="tetrapol_messages">"Pensinyalan"</string>
     <string name="tetrapol_how">"TETRAPOL adalah radio trunking digital polisi dan gendarmerie Prancis (Acropol, Rubis) dan beberapa jaringan lain: GMSK 8 kbit/s di kanal 10 atau 12,5 kHz. Setiap bingkai 20 ms diawali header tetap; alat ini menemukannya di kedua polaritas, lalu mencoba setiap konstanta pengacakan dan kedua pengodean pita sampai bingkai lolos pemeriksaan. Blok data memberi identitas sel (D_SYSTEM_INFO) dan panggilan grup yang diumumkannya beserta referensi kuncinya, terbuka atau terenkripsi. Pesan lain hanya ditampilkan namanya. Suara dihitung, tidak pernah didekode, dan tidak ada yang didekripsi."</string>
+    <string name="iridium_subtitle">"Satelit di atas, waktu jaringan, dan pager di 1,6 GHz"</string>
+    <string name="iridium_listening">"Mendengarkan semburan"</string>
+    <string name="iridium_none_yet">"Belum ada semburan"</string>
+    <string name="iridium_none_yet_body">"Iridium membutuhkan antena 1,6 GHz dengan pandangan langit yang terbuka (patch GPS bisa, di luar atau di jendela). Satelit lewat setiap beberapa menit dan mengirim peringatan panggilan setiap 4,3 detik."</string>
+    <string name="iridium_sat_count">"%1$s satelit terdengar"</string>
+    <string name="iridium_sat">"Satelit %1$s · berkas %2$s"</string>
+    <string name="iridium_pagers">"Pesan pager"</string>
+    <string name="iridium_frames">"Bingkai"</string>
+    <string name="iridium_how">"66 satelit Iridium mengirim semburan pendek (DQPSK, 25.000 simbol per detik) antara 1616 dan 1626,5 MHz. Alat ini mendengarkan 2 MHz di bagian atas pita, tempat kanal peringatan panggilan dan pager: setiap semburan ditemukan dari dayanya, diukur, didemodulasi dari kata uniknya, dan diperiksa dengan kode BCH-nya. Peringatan panggilan (IRA) memberi nomor satelit, berkas, dan posisinya; bingkai siaran (IBC) waktu jaringan; bingkai pager (MSG) pesan pendek. Slot suara dan data hanya dihitung, dan siapa yang dipanggil tidak ditampilkan."</string>
 </resources>

@@ -4634,4 +4634,13 @@
     <string name="tetrapol_group">"그룹 %1$s → 채널 %2$s"</string>
     <string name="tetrapol_messages">"시그널링"</string>
     <string name="tetrapol_how">"TETRAPOL은 프랑스 경찰·헌병대(Acropol, Rubis)와 일부 다른 망이 쓰는 디지털 주파수 공용 무선으로, 10 또는 12.5 kHz 채널의 8 kbit/s GMSK입니다. 20 ms 프레임마다 고정 헤더로 시작하며, 도구는 양쪽 극성에서 이를 찾은 뒤 프레임이 검사를 통과할 때까지 모든 스크램블 상수와 두 가지 대역 부호화를 시도합니다. 데이터 블록은 셀의 식별 정보(D_SYSTEM_INFO)와 키 참조가 붙은 그룹 통화 공지(평문 또는 암호화)를 알려 줍니다. 다른 메시지는 이름만 표시합니다. 음성은 세기만 하고 복호화하지 않으며, 아무것도 해독하지 않습니다."</string>
+    <string name="iridium_subtitle">"1.6 GHz 머리 위 위성, 망 시각, 페이저"</string>
+    <string name="iridium_listening">"버스트 수신 중"</string>
+    <string name="iridium_none_yet">"아직 버스트 없음"</string>
+    <string name="iridium_none_yet_body">"Iridium은 하늘이 트인 1.6 GHz 안테나가 필요합니다(실외나 창가의 GPS 패치 안테나로 충분). 몇 분마다 위성이 지나가며 4.3초마다 호출 알림을 보냅니다."</string>
+    <string name="iridium_sat_count">"들은 위성 %1$s개"</string>
+    <string name="iridium_sat">"위성 %1$s · 빔 %2$s"</string>
+    <string name="iridium_pagers">"페이저 메시지"</string>
+    <string name="iridium_frames">"프레임"</string>
+    <string name="iridium_how">"66개의 Iridium 위성은 1616~1626.5 MHz에서 짧은 버스트(DQPSK, 초당 25 000 심볼)를 보냅니다. 도구는 호출 알림과 페이저 채널이 있는 대역 상단 2 MHz를 듣고, 각 버스트를 전력으로 찾아 측정한 뒤 고유 워드부터 복조하고 BCH 부호로 검사합니다. 호출 알림(IRA)은 위성 번호·스폿 빔·위치를, 방송 프레임(IBC)은 망 시각을, 페이저 프레임(MSG)은 짧은 메시지를 알려 줍니다. 음성·데이터 슬롯은 세기만 하며 누가 호출되는지는 표시하지 않습니다."</string>
 </resources>

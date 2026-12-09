@@ -5055,4 +5055,13 @@
     <string name="tetrapol_group">"Grupo %1$s → canal %2$s"</string>
     <string name="tetrapol_messages">"Sinalização"</string>
     <string name="tetrapol_how">"TETRAPOL é o rádio troncalizado digital da polícia e da gendarmaria francesas (Acropol, Rubis) e de algumas outras redes: GMSK a 8 kbit/s em canais de 10 ou 12,5 kHz. Cada trama de 20 ms começa com um cabeçalho fixo; a ferramenta encontra-o em qualquer polaridade e depois experimenta todas as constantes de baralhamento e as duas codificações de banda até as tramas passarem nas verificações. Os blocos de dados dão a identidade da célula (D_SYSTEM_INFO) e as chamadas de grupo que anuncia com a referência da chave, em claro ou cifradas. As outras mensagens só aparecem pelo nome. A voz é contada, nunca descodificada, e nada é decifrado."</string>
+    <string name="iridium_subtitle">"Satélites por cima, hora da rede e pagers em 1,6 GHz"</string>
+    <string name="iridium_listening">"À escuta de rajadas"</string>
+    <string name="iridium_none_yet">"Ainda sem rajadas"</string>
+    <string name="iridium_none_yet_body">"O Iridium precisa de uma antena para 1,6 GHz com vista desimpedida do céu (serve uma antena patch GPS, no exterior ou a uma janela). Passa um satélite a cada poucos minutos, que envia um alerta de chamada a cada 4,3 segundos."</string>
+    <string name="iridium_sat_count">"%1$s satélites ouvidos"</string>
+    <string name="iridium_sat">"Satélite %1$s · feixe %2$s"</string>
+    <string name="iridium_pagers">"Mensagens de pager"</string>
+    <string name="iridium_frames">"Tramas"</string>
+    <string name="iridium_how">"Os 66 satélites Iridium emitem rajadas curtas (DQPSK, 25 000 símbolos por segundo) entre 1616 e 1626,5 MHz. A ferramenta escuta 2 MHz no topo da banda, onde ficam os canais de alerta de chamada e de pager: cada rajada é detetada pela potência, medida, desmodulada a partir da palavra única e verificada pelos códigos BCH. Os alertas de chamada (IRA) dão o número do satélite, o feixe e a posição; as tramas de difusão (IBC) a hora da rede; as tramas de pager (MSG) mensagens curtas. As ranhuras de voz e dados são apenas contadas, e quem é chamado não é mostrado."</string>
 </resources>

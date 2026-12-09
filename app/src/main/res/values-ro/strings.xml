@@ -5055,4 +5055,13 @@
     <string name="tetrapol_group">"Grupul %1$s → canalul %2$s"</string>
     <string name="tetrapol_messages">"Semnalizare"</string>
     <string name="tetrapol_how">"TETRAPOL este radioul digital trunking al poliției și jandarmeriei franceze (Acropol, Rubis) și al altor câteva rețele: GMSK la 8 kbit/s în canale de 10 sau 12,5 kHz. Fiecare cadru de 20 ms începe cu un antet fix; instrumentul îl găsește în ambele polarități, apoi încearcă fiecare constantă de amestecare și ambele codări de bandă până când cadrele trec verificările. Blocurile de date dau identitatea celulei (D_SYSTEM_INFO) și apelurile de grup anunțate cu referința cheii, în clar sau criptate. Celelalte mesaje sunt afișate doar după nume. Vocea este numărată, niciodată decodată, și nimic nu este decriptat."</string>
+    <string name="iridium_subtitle">"Sateliți deasupra, ora rețelei și pagere pe 1,6 GHz"</string>
+    <string name="iridium_listening">"Se ascultă rafalele"</string>
+    <string name="iridium_none_yet">"Încă nicio rafală"</string>
+    <string name="iridium_none_yet_body">"Iridium are nevoie de o antenă pentru 1,6 GHz cu vedere liberă spre cer (merge o antenă patch GPS, afară sau la fereastră). Un satelit trece la câteva minute și trimite o alertă de apel la fiecare 4,3 secunde."</string>
+    <string name="iridium_sat_count">"%1$s sateliți recepționați"</string>
+    <string name="iridium_sat">"Satelit %1$s · fascicul %2$s"</string>
+    <string name="iridium_pagers">"Mesaje pager"</string>
+    <string name="iridium_frames">"Cadre"</string>
+    <string name="iridium_how">"Cei 66 de sateliți Iridium emit rafale scurte (DQPSK, 25 000 de simboluri pe secundă) între 1616 și 1626,5 MHz. Instrumentul ascultă 2 MHz în partea de sus a benzii, unde sunt canalele de alertă de apel și de pager: fiecare rafală este găsită după putere, măsurată, demodulată de la cuvântul unic și verificată cu codurile BCH. Alertele de apel (IRA) dau numărul satelitului, fasciculul și poziția; cadrele de difuzare (IBC) ora rețelei; cadrele de pager (MSG) mesaje scurte. Sloturile de voce și date sunt doar numărate, iar cine este apelat nu este afișat."</string>
 </resources>
