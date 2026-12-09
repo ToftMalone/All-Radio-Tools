@@ -5239,4 +5239,5 @@
         <item quantity="many">"%d błysków"</item>
         <item quantity="other">"%d błysku"</item>
     </plurals>
+    <string name="pocsag_flex_how">"FLEX, drugi format pagerów, jest odczytywany na tych samych kanałach: ramki 1,875 s zaczynają się synchronizacją podającą szybkość (1600, 3200 lub 6400 bit/s, dwa lub cztery poziomy), potem 11 bloków słów chronionych BCH z capcode\'ami oraz wiadomościami liczbowymi i tekstowymi."</string>
 </resources>

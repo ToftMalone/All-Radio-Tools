@@ -4607,4 +4607,5 @@
     <plurals name="p_sferics_flashes">
         <item quantity="other">"%d kilatan"</item>
     </plurals>
+    <string name="pocsag_flex_how">"FLEX, format pager lainnya, dibaca di kanal yang sama: bingkai 1,875 detik yang diawali sinkronisasi yang menyebut kecepatannya (1600, 3200, atau 6400 bit/s, dua atau empat level), lalu 11 blok kata terlindung BCH berisi capcode serta pesan angka dan teks."</string>
 </resources>

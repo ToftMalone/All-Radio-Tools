@@ -22,6 +22,8 @@ data class PocsagMessage(
     /** Bit errors fixed by the BCH code across the message. */
     val corrected: Int,
     val timeMs: Long = 0,
+    /** A FLEX page: [ric] is its capcode and [baud] its bit rate. */
+    val flex: Boolean = false,
 ) {
     enum class Kind { Tone, Numeric, Alpha }
 
@@ -338,6 +340,10 @@ class PocsagReceiver(channelsHz: List<Long>, val centerHz: Long = centre(channel
             val framer = PocsagFramer(baud, freqMhz, onMessage)
             PocsagBitClock(SAMPLE_RATE / 80.0, baud) { framer.bit(it) }
         }
+        // FLEX on the same channel, from its own FM discriminator.
+        val flex = FlexReader(SAMPLE_RATE / 80.0, freqMhz, onMessage)
+        var lr = 1f
+        var li = 0f
     }
 
     private val recent = HashMap<String, Long>()
@@ -376,6 +382,12 @@ class PocsagReceiver(channelsHz: List<Long>, val centerHz: Long = centre(channel
             for (b in c.clocks.indices) {
                 c.tones[b].process(c.cr, c.ci, m, c.soft)
                 c.clocks[b].feed(c.soft, m)
+            }
+            for (i in 0 until m) {
+                val yr = c.cr[i]; val yi = c.ci[i]
+                val zr = yr * c.lr + yi * c.li; val zi = yi * c.lr - yr * c.li
+                c.lr = yr; c.li = yi
+                c.flex.push((kotlin.math.atan2(zi, zr) * (SAMPLE_RATE / 80.0) / (2 * PI)).toFloat())
             }
         }
     }

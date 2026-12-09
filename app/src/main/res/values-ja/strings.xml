@@ -4607,4 +4607,5 @@
     <plurals name="p_sferics_flashes">
         <item quantity="other">"雷光 %d 回"</item>
     </plurals>
+    <string name="pocsag_flex_how">"もう一つのページャ方式 FLEX も同じチャネルで読み取ります。1.875 秒のフレームは速度(1600、3200、6400 bit/s、2 値または 4 値)を示す同期で始まり、続く 11 ブロックの BCH 保護ワードにキャップコード、数字と文字のメッセージが入ります。"</string>
 </resources>

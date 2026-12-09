@@ -4817,4 +4817,5 @@
         <item quantity="one">"%d blixt"</item>
         <item quantity="other">"%d blixtar"</item>
     </plurals>
+    <string name="pocsag_flex_how">"FLEX, det andra personsökarformatet, läses på samma kanaler: ramar på 1,875 s som börjar med en synk som anger hastigheten (1600, 3200 eller 6400 bit/s, två eller fyra nivåer), sedan 11 block BCH-skyddade ord med capkoder och numeriska och textmeddelanden."</string>
 </resources>

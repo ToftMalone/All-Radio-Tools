@@ -5028,4 +5028,5 @@
         <item quantity="many">"%d éclairs"</item>
         <item quantity="other">"%d éclairs"</item>
     </plurals>
+    <string name="pocsag_flex_how">"FLEX, l\'autre format de pagers, est lu sur les mêmes canaux : des trames de 1,875 s qui commencent par une synchro donnant la vitesse (1600, 3200 ou 6400 bit/s, deux ou quatre niveaux), puis 11 blocs de mots protégés par BCH portant les capcodes et les messages numériques et texte."</string>
 </resources>

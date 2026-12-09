@@ -5028,4 +5028,5 @@
         <item quantity="many">"%d relâmpagos"</item>
         <item quantity="other">"%d relâmpagos"</item>
     </plurals>
+    <string name="pocsag_flex_how">"O FLEX, o outro formato de pagers, é lido nos mesmos canais: tramas de 1,875 s que começam com uma sincronização que indica a velocidade (1600, 3200 ou 6400 bit/s, dois ou quatro níveis), depois 11 blocos de palavras protegidas por BCH com capcodes e mensagens numéricas e de texto."</string>
 </resources>

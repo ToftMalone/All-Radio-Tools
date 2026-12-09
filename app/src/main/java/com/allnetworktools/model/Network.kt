@@ -134,7 +134,7 @@ enum class Tool(
     Meteor(Network.Sdr, { "Meteor-M" }, Sym.SatelliteAlt),
     Fpv(Network.Sdr, { "Drones" }, Sym.Videocam),
     Tpms(Network.Sdr, { "TPMS" }, Sym.TireRepair),
-    Pocsag(Network.Sdr, { "POCSAG" }, Sym.Sms),
+    Pocsag(Network.Sdr, { "POCSAG / FLEX" }, Sym.Sms),
     Cubesat(Network.Sdr, { "CubeSat" }, Sym.SatelliteAlt),
     Lpwan(Network.Sdr, { "LoRaWAN / Sigfox" }, Sym.Hub),
     Meshtastic(Network.Sdr, { "Meshtastic" }, Sym.Hub),

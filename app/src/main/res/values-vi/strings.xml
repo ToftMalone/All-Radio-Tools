@@ -4607,4 +4607,5 @@
     <plurals name="p_sferics_flashes">
         <item quantity="other">"%d tia chớp"</item>
     </plurals>
+    <string name="pocsag_flex_how">"FLEX, định dạng máy nhắn tin còn lại, được đọc trên cùng các kênh: khung 1,875 giây bắt đầu bằng đồng bộ cho biết tốc độ (1600, 3200 hoặc 6400 bit/s, hai hoặc bốn mức), sau đó là 11 khối từ được BCH bảo vệ chứa capcode và tin số, tin chữ."</string>
 </resources>

@@ -305,7 +305,7 @@ fun PocsagTool(vm: MainViewModel) {
             SectionCard {
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(S(R.string.pocsag_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
+                    Text(S(R.string.pocsag_how_it_works) + "\n\n" + S(R.string.pocsag_flex_how), style = rf(13, 18), color = cs.onSurfaceVariant)
                 }
             }
         }
@@ -320,9 +320,9 @@ private fun PageRow(m: PocsagMessage) {
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         LeadingIcon(if (m.kind == PocsagMessage.Kind.Tone) Sym.Notifications else Sym.Sms, acc.container, acc.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
         Column(Modifier.weight(1f)) {
-            Text("RIC ${m.ric} · ${m.functionLetter}", style = rf(15, 20, 600, tnum = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (m.flex) "FLEX ${m.ric.toLong() and 0xFFFFFFFFL}" else "RIC ${m.ric} · ${m.functionLetter}", style = rf(15, 20, 600, tnum = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                "${clock.format(Date(m.timeMs))} · ${mhzList(listOf((m.freqMhz * 1e6).roundToLong()))} MHz · ${m.baud} bauds",
+                "${clock.format(Date(m.timeMs))} · ${mhzList(listOf((m.freqMhz * 1e6).roundToLong()))} MHz · ${m.baud} ${if (m.flex) "bit/s" else "bauds"}",
                 style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
             )
             Text(

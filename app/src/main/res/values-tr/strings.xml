@@ -4817,4 +4817,5 @@
         <item quantity="one">"%d çakma"</item>
         <item quantity="other">"%d çakma"</item>
     </plurals>
+    <string name="pocsag_flex_how">"Diğer çağrı cihazı biçimi FLEX de aynı kanallarda okunur: hızı (1600, 3200 veya 6400 bit/s, iki veya dört seviye) bildiren bir senkronla başlayan 1,875 s\'lik çerçeveler, ardından capcode\'ları, sayısal ve metin mesajlarını taşıyan BCH korumalı 11 kelime bloğu."</string>
 </resources>

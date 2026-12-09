@@ -4607,4 +4607,5 @@
     <plurals name="p_sferics_flashes">
         <item quantity="other">"섬광 %d회"</item>
     </plurals>
+    <string name="pocsag_flex_how">"또 다른 페이저 방식인 FLEX도 같은 채널에서 읽습니다. 1.875초 프레임은 속도(1600, 3200, 6400 bit/s, 2레벨 또는 4레벨)를 알리는 동기로 시작하고, 이어지는 BCH로 보호된 워드 11블록에 캡코드와 숫자·문자 메시지가 담깁니다."</string>
 </resources>

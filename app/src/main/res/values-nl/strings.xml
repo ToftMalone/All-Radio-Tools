@@ -4817,4 +4817,5 @@
         <item quantity="one">"%d flits"</item>
         <item quantity="other">"%d flitsen"</item>
     </plurals>
+    <string name="pocsag_flex_how">"FLEX, het andere pagerformaat, wordt op dezelfde kanalen gelezen: frames van 1,875 s die beginnen met een sync die de snelheid noemt (1600, 3200 of 6400 bit/s, twee of vier niveaus), daarna 11 blokken BCH-beschermde woorden met capcodes en numerieke en tekstberichten."</string>
 </resources>

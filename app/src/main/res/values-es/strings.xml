@@ -5028,4 +5028,5 @@
         <item quantity="many">"%d relámpagos"</item>
         <item quantity="other">"%d relámpagos"</item>
     </plurals>
+    <string name="pocsag_flex_how">"FLEX, el otro formato de buscapersonas, se lee en los mismos canales: tramas de 1,875 s que empiezan con una sincronización que indica la velocidad (1600, 3200 o 6400 bit/s, dos o cuatro niveles), luego 11 bloques de palabras protegidas por BCH con capcodes y mensajes numéricos y de texto."</string>
 </resources>

@@ -4817,4 +4817,5 @@
         <item quantity="one">"%d Blitz"</item>
         <item quantity="other">"%d Blitze"</item>
     </plurals>
+    <string name="pocsag_flex_how">"FLEX, das andere Pagerformat, wird auf denselben Kanälen gelesen: Rahmen von 1,875 s beginnen mit einem Sync, der die Geschwindigkeit nennt (1600, 3200 oder 6400 bit/s, zwei oder vier Stufen), dann 11 Blöcke BCH-geschützter Wörter mit Capcodes, Zahlen- und Textnachrichten."</string>
 </resources>

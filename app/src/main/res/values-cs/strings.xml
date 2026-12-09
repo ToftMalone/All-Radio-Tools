@@ -5239,4 +5239,5 @@
         <item quantity="many">"%d blesků"</item>
         <item quantity="other">"%d blesku"</item>
     </plurals>
+    <string name="pocsag_flex_how">"FLEX, druhý formát pagerů, se čte na stejných kanálech: rámce 1,875 s začínají synchronizací, která udává rychlost (1600, 3200 nebo 6400 bit/s, dvě nebo čtyři úrovně), pak 11 bloků slov chráněných BCH s capkódy a číselnými i textovými zprávami."</string>
 </resources>

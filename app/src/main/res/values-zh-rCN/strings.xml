@@ -4607,4 +4607,5 @@
     <plurals name="p_sferics_flashes">
         <item quantity="other">"%d 次闪电"</item>
     </plurals>
+    <string name="pocsag_flex_how">"另一种寻呼格式 FLEX 在相同信道上读取：1.875 秒的帧以表明速率的同步开头（1600、3200 或 6400 bit/s，二电平或四电平），之后是 11 个受 BCH 保护的字块，包含 capcode 以及数字和文字消息。"</string>
 </resources>
