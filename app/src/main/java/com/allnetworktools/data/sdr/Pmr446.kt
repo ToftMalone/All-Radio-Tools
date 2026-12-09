@@ -179,6 +179,11 @@ sealed class PmrEvent(val hz: Long) {
     class MdcId(hz: Long, val msg: Mdc1200.Message) : PmrEvent(hz)
     /** A 5-tone selective call ([standard] ZVEI1, CCIR or EEA) or a DTMF string ([standard] "DTMF"). */
     class Tones(hz: Long, val standard: String, val digits: String) : PmrEvent(hz)
+    /**
+     * A call of another digital voice system: NXDN, YSF, D-STAR or M17 ([system]); [src] and [dst] are radio ids or
+     * callsigns, [text] a message sent with it.
+     */
+    class DigitalCall(hz: Long, val system: String, val src: String, val dst: String?, val group: Boolean, val encrypted: Boolean, val end: Boolean, val text: String? = null) : PmrEvent(hz)
     /** Digital voice decoded: 160 samples at 8 kHz per 20 ms; [slot] 0 for dPMR. */
     class Voice(hz: Long, val slot: Int, val pcm: FloatArray) : PmrEvent(hz)
 }
@@ -187,7 +192,7 @@ sealed class PmrEvent(val hz: Long) {
  * One carrier: mixed to 0 Hz from the 500 kS/s band, filtered to the channel at 50 kS/s, FM-demodulated; the DMR and
  * dPMR sync searches run on it, the CTCSS tone is measured over two seconds, and the audio can be handed out.
  */
-class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val onEvent: (PmrEvent) -> Unit) {
+class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDigital: Boolean = false, private val onEvent: (PmrEvent) -> Unit) {
     private val d1 = FloatDecimator(10, 20_000.0 / 500_000.0, 48)
     private val d2 = FloatDecimator(1, (if (narrow) 3_600.0 else 6_500.0) / 50_000.0, 63)
     private var pr = 1.0
@@ -233,6 +238,44 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val onEve
     private val toneSig = ToneSignalling({ s, d -> onEvent(PmrEvent.Tones(hz, s, d)) }, { d -> onEvent(PmrEvent.Tones(hz, "DTMF", d)) })
     // AMBE+2 decoders: one per DMR time slot (0 when the slot is not known), one for dPMR.
     private val ambe = Array(3) { AmbeDecoder() }
+    // The other digital voice systems, for the Listen tool only (not used on PMR446): NXDN and YSF with their voice,
+    // D-STAR and M17 named.
+    private val nxdn = if (!allDigital) null else NxdnReader { e ->
+        digitalUntil = nOut + 50_000
+        when (e) {
+            is NxdnEvent.Voice -> onEvent(PmrEvent.Voice(hz, 0, e.pcm))
+            is NxdnEvent.Message -> nxdnMessage(e.msg)
+        }
+    }
+    private val ysf = if (!allDigital) null else YsfReader { e ->
+        digitalUntil = nOut + 50_000
+        when (e) {
+            is YsfEvent.Voice -> onEvent(PmrEvent.Voice(hz, 0, e.pcm))
+            is YsfEvent.Header -> onEvent(PmrEvent.DigitalCall(hz, "YSF", e.src, e.dst.ifBlank { null }, e.dst.isBlank() || e.dst == "ALL", false, e.end))
+        }
+    }
+    private val dstar = if (!allDigital) null else DStarReader { e ->
+        digitalUntil = nOut + 50_000
+        when (e) {
+            is DStarEvent.Call -> onEvent(PmrEvent.DigitalCall(hz, "D-STAR", listOf(e.header.my, e.header.sfx).filter { it.isNotBlank() }.joinToString("/"), e.header.ur, e.header.ur == "CQCQCQ", false, false))
+            is DStarEvent.Message -> onEvent(PmrEvent.DigitalCall(hz, "D-STAR", "", null, true, false, false, e.text))
+        }
+    }
+    private val m17 = if (!allDigital) null else M17Reader { e ->
+        digitalUntil = nOut + 50_000
+        when (e) {
+            is M17Event.Call -> onEvent(PmrEvent.DigitalCall(hz, "M17", e.lsf.src, e.lsf.dst, e.lsf.dst == "@ALL", e.lsf.encrypted, false))
+            is M17Event.Text -> onEvent(PmrEvent.DigitalCall(hz, "M17", e.src, null, true, false, false, e.text))
+        }
+    }
+
+    private fun nxdnMessage(m: Nxdn.Msg) {
+        when (m.type) {
+            Nxdn.VCALL, Nxdn.TX_REL, Nxdn.STAT_REQ, Nxdn.SD_HEADER ->
+                onEvent(PmrEvent.DigitalCall(hz, "NXDN", m.src.toString(), m.dst.toString(), m.group, m.cipher != 0, m.type == Nxdn.TX_REL))
+            Nxdn.SD_DATA -> if (m.text.isNotBlank()) onEvent(PmrEvent.DigitalCall(hz, "NXDN", "", null, true, false, false, m.text))
+        }
+    }
     private var ambeDpmr = AmbeDecoder()
     /** Voice is played unless the call says it is encrypted (DMR privacy bit). */
     private val privacy = BooleanArray(3)
@@ -371,6 +414,10 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val onEve
         dmr.push(hz)
         dpmr.push(hz)
         dpmrEnd.push(hz)
+        nxdn?.push(hz)
+        ysf?.push(hz)
+        dstar?.push(hz)
+        m17?.push(hz)
     }
 
     /** Mean power since the last call, in dB (full scale = 0). */
@@ -706,7 +753,7 @@ class Pmr446Receiver(private val onEvent: (PmrEvent) -> Unit) {
         val want = activeCarriers()
         for ((hz, narrow) in want) {
             quietSince.remove(hz)
-            if (hz !in chains && chains.size < maxChains) chains[hz] = PmrChannel(hz, (hz - Pmr446.CENTRE_HZ).toDouble() + offsetHz, narrow, onEvent).also { fresh += it }
+            if (hz !in chains && chains.size < maxChains) chains[hz] = PmrChannel(hz, (hz - Pmr446.CENTRE_HZ).toDouble() + offsetHz, narrow, onEvent = onEvent).also { fresh += it }
         }
         val wanted = want.map { it.first }.toSet()
         for (hz in chains.keys.toList()) {
@@ -718,7 +765,7 @@ class Pmr446Receiver(private val onEvent: (PmrEvent) -> Unit) {
     }
 
     /** Keeps a chain on [hz] (for listening) even when quiet. */
-    fun ensure(hz: Long, narrow: Boolean): PmrChannel = chains.getOrPut(hz) { PmrChannel(hz, (hz - Pmr446.CENTRE_HZ).toDouble() + offsetHz, narrow, onEvent) }
+    fun ensure(hz: Long, narrow: Boolean): PmrChannel = chains.getOrPut(hz) { PmrChannel(hz, (hz - Pmr446.CENTRE_HZ).toDouble() + offsetHz, narrow, onEvent = onEvent) }
 
     /** How far each analogue channel (1 to 16) stands over the floor now, dB. */
     fun channelOverDb(ch: Int): Double = maxOf(slotDb[2 * ch - 2], slotDb[2 * ch - 1]) - floorDb

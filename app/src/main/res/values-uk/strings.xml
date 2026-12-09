@@ -3069,7 +3069,7 @@
     <string name="sdr_free_frequency">"Вільна частота"</string>
     <string name="sdr_free_note">"Приймання на %1$s МГц замість %2$s МГц; інші канали інструмента зсуваються на стільки ж. Діє з наступного запуску."</string>
     <string name="tx_not_in_dv">"Цифровий голос лише приймається: для передачі виберіть NFM, AM, USB або LSB."</string>
-    <string name="listen_dv_waiting">"Очікування виклику DMR або dPMR"</string>
+    <string name="listen_dv_waiting">"Очікування цифрового виклику (DMR, dPMR, NXDN, YSF, D-STAR, M17)"</string>
     <string name="listen_dv_encrypted">"зашифровано, не відтворюється"</string>
     <string name="ism_tapo_note">"Датчики TP-Link Tapo (868,35 МГц, чутно в діапазоні 868,3 МГц) розпізнаються лише за радіосигнатурою: їхній формат не публічний, тож немає ні ID, ні показників."</string>
     <string name="cen_title">"Тест цензури"</string>
@@ -5172,4 +5172,25 @@
     <string name="hftext_none_yet_body">"Найсильніший сигнал смуги декодується сам: налаштуйтеся поруч і чекайте тексту."</string>
     <string name="hftext_mt63_width">"Ширина MT63"</string>
     <string name="hftext_how">"CW: тон і швидкість знаходяться самі; букви й слова розділяються паузами. PSK31: відстежується найсильніший сигнал, перевороти фази читаються як біти, varicode — як букви. MT63: 64 несучі, кожна буква розподілена на 32 або 64 символи, тож читається крізь завмирання й шум; центр сигналу й перемежування знаходяться самі. Радіо слухає верхню бічну смугу. Для КХ потрібен HackRF або RTL-SDR, що туди дістає, і довга дротова антена."</string>
+    <string name="hfdl_subtitle">"Канал даних літаків над океанами на КХ"</string>
+    <string name="hfdl_waiting">"Очікування пакетів"</string>
+    <string name="hfdl_none_yet">"Повідомлень поки немає"</string>
+    <string name="hfdl_none_yet_body">"Кожна наземна станція передає сквітер кожні 32 секунди на кожній робочій частоті. Оберіть станцію свого регіону: вдень 8–13 МГц, вночі 5–8 МГц, з довгою дротовою антеною надворі."</string>
+    <string name="hfdl_k_squitter">"Сквітер наземної станції"</string>
+    <string name="hfdl_k_logon">"Запит входу"</string>
+    <string name="hfdl_k_logon_ok">"Вхід підтверджено"</string>
+    <string name="hfdl_k_logon_denied">"Вхід відхилено"</string>
+    <string name="hfdl_k_logoff">"Вихід"</string>
+    <string name="hfdl_k_perf">"Звіт про роботу"</string>
+    <string name="hfdl_k_freq">"Звіт про частоти"</string>
+    <string name="hfdl_k_acars">"Повідомлення ACARS"</string>
+    <string name="hfdl_k_systable">"Системна таблиця"</string>
+    <string name="hfdl_k_bad">"Пошкоджена частина"</string>
+    <string name="hfdl_k_other">"Дані"</string>
+    <string name="hfdl_in_use">"Використовуються: %1$s кГц"</string>
+    <string name="hfdl_position">"Позиція %1$s"</string>
+    <string name="hfdl_stations">"Прийняті наземні станції"</string>
+    <string name="hfdl_station">"Наземна станція"</string>
+    <string name="hfdl_decoded">"Декодовано пакетів: %1$s з %2$s"</string>
+    <string name="hfdl_how">"Літаки далеко від суходолу зв\'язуються з 16 наземними станціями світу на КХ, верхня бічна смуга: пакети PSK зі швидкістю 1800 символів на секунду, від 300 до 1800 біт/с. Сквітер кожної станції повідомляє її робочі частоти; літаки входять у мережу, передають свою позицію (звіти про роботу та частоти) і повідомлення ACARS. Несуча на 1440 Гц вища за частоту налаштування; еквалайзер стежить за завмираннями просторової хвилі."</string>
 </resources>

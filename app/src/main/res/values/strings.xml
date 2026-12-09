@@ -2953,7 +2953,7 @@
     <string name="sdr_free_frequency">"Free frequency"</string>
     <string name="sdr_free_note">"Listens on %1$s MHz instead of %2$s MHz; the tool\'s other channels move by as much. Takes effect at the next start."</string>
     <string name="tx_not_in_dv">"Digital voice is received only: choose NFM, AM, USB or LSB to transmit."</string>
-    <string name="listen_dv_waiting">"Waiting for a DMR or dPMR call"</string>
+    <string name="listen_dv_waiting">"Waiting for a digital call (DMR, dPMR, NXDN, YSF, D-STAR, M17)"</string>
     <string name="listen_dv_encrypted">"encrypted, not played"</string>
     <string name="ism_tapo_note">"TP-Link Tapo sensors (868.35 MHz, heard on the 868.3 MHz band) are recognised by their radio signature only: their format is not public, so no ID and no reading."</string>
     <string name="cen_title">"Censorship test"</string>
@@ -4780,4 +4780,25 @@
     <string name="hftext_none_yet_body">"The strongest signal of the passband is decoded by itself: tune near one and wait for text."</string>
     <string name="hftext_mt63_width">"MT63 width"</string>
     <string name="hftext_how">"CW: the tone and the speed are found by themselves; letters and words are cut by the gaps. PSK31: the strongest signal is followed, phase reversals read as bits, varicode as letters. MT63: 64 carriers, each letter spread over 32 or 64 symbols, so it reads through fading and noise; the signal\'s centre and the interleave are found by themselves. The radio listens in the upper sideband. HF needs a HackRF, or an RTL-SDR that reaches it, and a long wire antenna."</string>
+    <string name="hfdl_subtitle">"Airliner datalink over the oceans on HF"</string>
+    <string name="hfdl_waiting">"Listening for bursts"</string>
+    <string name="hfdl_none_yet">"No message yet"</string>
+    <string name="hfdl_none_yet_body">"Every ground station sends a squitter every 32 seconds on each frequency in use. Pick a station of your region: 8 to 13 MHz by day, 5 to 8 MHz at night, with a long wire antenna outdoors."</string>
+    <string name="hfdl_k_squitter">"Ground station squitter"</string>
+    <string name="hfdl_k_logon">"Logon request"</string>
+    <string name="hfdl_k_logon_ok">"Logon confirmed"</string>
+    <string name="hfdl_k_logon_denied">"Logon denied"</string>
+    <string name="hfdl_k_logoff">"Logoff"</string>
+    <string name="hfdl_k_perf">"Performance report"</string>
+    <string name="hfdl_k_freq">"Frequency report"</string>
+    <string name="hfdl_k_acars">"ACARS message"</string>
+    <string name="hfdl_k_systable">"System table"</string>
+    <string name="hfdl_k_bad">"Damaged part"</string>
+    <string name="hfdl_k_other">"Data"</string>
+    <string name="hfdl_in_use">"In use: %1$s kHz"</string>
+    <string name="hfdl_position">"Position %1$s"</string>
+    <string name="hfdl_stations">"Ground stations heard"</string>
+    <string name="hfdl_station">"Ground station"</string>
+    <string name="hfdl_decoded">"Bursts decoded: %1$s of %2$s"</string>
+    <string name="hfdl_how">"Airliners far from land talk to 16 ground stations around the world on HF, upper sideband: PSK bursts at 1800 symbols per second, 300 to 1800 bit/s. Each station\'s squitter gives its frequencies in use; aircraft log on, send their position (performance and frequency reports) and ACARS messages. The carrier is 1440 Hz above the dial frequency; the equaliser follows the fading of the sky wave."</string>
 </resources>

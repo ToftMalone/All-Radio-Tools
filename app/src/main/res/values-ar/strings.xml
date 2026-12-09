@@ -3207,7 +3207,7 @@
     <string name="sdr_free_frequency">"تردد حر"</string>
     <string name="sdr_free_note">"يستمع على %1$s ميغاهرتز بدلًا من %2$s ميغاهرتز؛ تنتقل قنوات الأداة الأخرى بالمقدار نفسه. يسري عند البدء التالي."</string>
     <string name="tx_not_in_dv">"الصوت الرقمي للاستقبال فقط: اختر NFM أو AM أو USB أو LSB للإرسال."</string>
-    <string name="listen_dv_waiting">"بانتظار مكالمة DMR أو dPMR"</string>
+    <string name="listen_dv_waiting">"في انتظار مكالمة رقمية (DMR, dPMR, NXDN, YSF, D-STAR, M17)"</string>
     <string name="listen_dv_encrypted">"مشفرة، لا تُشغَّل"</string>
     <string name="ism_tapo_note">"تُعرف مستشعرات TP-Link Tapo (868.35 ميغاهرتز، تُسمع على نطاق 868.3 ميغاهرتز) من بصمتها الراديوية فقط: صيغتها غير علنية، فلا معرّف ولا قراءة."</string>
     <string name="cen_title">"اختبار الرقابة"</string>
@@ -5586,4 +5586,25 @@
     <string name="hftext_none_yet_body">"تُفك أقوى إشارة في النطاق تلقائيًا: اضبط بالقرب من إحداها وانتظر النص."</string>
     <string name="hftext_mt63_width">"عرض MT63"</string>
     <string name="hftext_how">"CW: تُكتشف النغمة والسرعة تلقائيًا، وتُقطع الحروف والكلمات بالفواصل. PSK31: تُتبع أقوى إشارة وتُقرأ انعكاسات الطور بتات والـ varicode حروفًا. MT63: 64 حاملًا، وكل حرف موزع على 32 أو 64 رمزًا فيُقرأ رغم الخفوت والضجيج؛ ويُكتشف مركز الإشارة والتشابك تلقائيًا. يستمع الراديو في النطاق الجانبي العلوي. تتطلب الموجات القصيرة HackRF أو RTL-SDR يصل إليها وهوائيًا سلكيًا طويلًا."</string>
+    <string name="hfdl_subtitle">"وصلة بيانات الطائرات فوق المحيطات على HF"</string>
+    <string name="hfdl_waiting">"الاستماع إلى الرشقات"</string>
+    <string name="hfdl_none_yet">"لا رسائل بعد"</string>
+    <string name="hfdl_none_yet_body">"ترسل كل محطة أرضية إشارة squitter كل 32 ثانية على كل تردد مستخدم. اختر محطة في منطقتك: من 8 إلى 13 ميغاهرتز نهارًا ومن 5 إلى 8 ليلًا، مع هوائي سلكي طويل في الخارج."</string>
+    <string name="hfdl_k_squitter">"إشارة محطة أرضية"</string>
+    <string name="hfdl_k_logon">"طلب تسجيل دخول"</string>
+    <string name="hfdl_k_logon_ok">"تأكيد تسجيل الدخول"</string>
+    <string name="hfdl_k_logon_denied">"رفض تسجيل الدخول"</string>
+    <string name="hfdl_k_logoff">"تسجيل خروج"</string>
+    <string name="hfdl_k_perf">"تقرير الأداء"</string>
+    <string name="hfdl_k_freq">"تقرير الترددات"</string>
+    <string name="hfdl_k_acars">"رسالة ACARS"</string>
+    <string name="hfdl_k_systable">"جدول النظام"</string>
+    <string name="hfdl_k_bad">"جزء تالف"</string>
+    <string name="hfdl_k_other">"بيانات"</string>
+    <string name="hfdl_in_use">"قيد الاستخدام: %1$s كيلوهرتز"</string>
+    <string name="hfdl_position">"الموقع %1$s"</string>
+    <string name="hfdl_stations">"المحطات الأرضية المسموعة"</string>
+    <string name="hfdl_station">"المحطة الأرضية"</string>
+    <string name="hfdl_decoded">"الرشقات المفكوكة: %1$s من %2$s"</string>
+    <string name="hfdl_how">"تتواصل الطائرات البعيدة عن اليابسة مع 16 محطة أرضية حول العالم على HF بالنطاق الجانبي العلوي: رشقات PSK بمعدل 1800 رمز في الثانية، من 300 إلى 1800 بت/ث. تعطي إشارة كل محطة تردداتها المستخدمة؛ وتسجّل الطائرات دخولها وترسل موقعها ورسائل ACARS. الحاملة أعلى من تردد الضبط بـ 1440 هرتز، والمعادل يتبع خفوت الموجة السماوية."</string>
 </resources>

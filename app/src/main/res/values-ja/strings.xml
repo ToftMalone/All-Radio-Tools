@@ -2862,7 +2862,7 @@
     <string name="sdr_free_frequency">"任意周波数"</string>
     <string name="sdr_free_note">"%2$s MHz の代わりに %1$s MHz で受信します。ツールの他のチャンネルも同じだけ移動します。次回の開始時から有効です。"</string>
     <string name="tx_not_in_dv">"デジタル音声は受信のみです。送信するには NFM、AM、USB、LSB を選んでください。"</string>
-    <string name="listen_dv_waiting">"DMR または dPMR の呼び出しを待機中"</string>
+    <string name="listen_dv_waiting">"デジタル通話を待っています (DMR, dPMR, NXDN, YSF, D-STAR, M17)"</string>
     <string name="listen_dv_encrypted">"暗号化のため再生しません"</string>
     <string name="ism_tapo_note">"TP-Link Tapo のセンサー（868.35 MHz、868.3 MHz バンドで受信）は電波の特徴だけで識別されます。形式が非公開のため、ID も測定値もありません。"</string>
     <string name="cen_title">"検閲テスト"</string>
@@ -4552,4 +4552,25 @@
     <string name="hftext_none_yet_body">"通過帯域でいちばん強い信号を自動で復号します。信号の近くに合わせてテキストを待ってください。"</string>
     <string name="hftext_mt63_width">"MT63 の帯域幅"</string>
     <string name="hftext_how">"CW：トーンと速度は自動で見つけ、文字と単語は間隔で区切ります。PSK31：最も強い信号を追い、位相反転をビット、varicode を文字として読みます。MT63：64 キャリアで各文字を 32 または 64 シンボルに分散するため、フェージングや雑音があっても読めます。信号の中心とインターリーブは自動で見つけます。無線機は上側波帯で受信します。短波には HackRF または短波を受信できる RTL-SDR と長いワイヤーアンテナが必要です。"</string>
+    <string name="hfdl_subtitle">"海洋上空の旅客機の HF データリンク"</string>
+    <string name="hfdl_waiting">"バーストを待ち受け中"</string>
+    <string name="hfdl_none_yet">"まだメッセージなし"</string>
+    <string name="hfdl_none_yet_body">"各地上局は使用中の各周波数で 32 秒ごとにスキッタを送信します。地域の局を選んでください。昼は 8〜13 MHz、夜は 5〜8 MHz、屋外の長いワイヤーアンテナで。"</string>
+    <string name="hfdl_k_squitter">"地上局スキッタ"</string>
+    <string name="hfdl_k_logon">"ログオン要求"</string>
+    <string name="hfdl_k_logon_ok">"ログオン確認"</string>
+    <string name="hfdl_k_logon_denied">"ログオン拒否"</string>
+    <string name="hfdl_k_logoff">"ログオフ"</string>
+    <string name="hfdl_k_perf">"パフォーマンス報告"</string>
+    <string name="hfdl_k_freq">"周波数報告"</string>
+    <string name="hfdl_k_acars">"ACARS メッセージ"</string>
+    <string name="hfdl_k_systable">"システムテーブル"</string>
+    <string name="hfdl_k_bad">"破損した部分"</string>
+    <string name="hfdl_k_other">"データ"</string>
+    <string name="hfdl_in_use">"使用中: %1$s kHz"</string>
+    <string name="hfdl_position">"位置 %1$s"</string>
+    <string name="hfdl_stations">"受信した地上局"</string>
+    <string name="hfdl_station">"地上局"</string>
+    <string name="hfdl_decoded">"復号したバースト: %2$s 中 %1$s"</string>
+    <string name="hfdl_how">"陸から遠い旅客機は世界 16 か所の地上局と HF の上側波帯で通信します。1800 シンボル/秒の PSK バースト、300〜1800 bit/s。各局のスキッタは使用中の周波数を示し、航空機はログオンして位置(パフォーマンス・周波数報告)と ACARS メッセージを送ります。搬送波はダイヤル周波数の 1440 Hz 上で、イコライザが空間波のフェージングに追従します。"</string>
 </resources>

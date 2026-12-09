@@ -2931,7 +2931,7 @@
     <string name="sdr_free_frequency">"मुक्त आवृत्ति"</string>
     <string name="sdr_free_note">"%2$s MHz की जगह %1$s MHz पर सुनता है; टूल के अन्य चैनल उतने ही खिसकते हैं। अगली शुरुआत से लागू।"</string>
     <string name="tx_not_in_dv">"डिजिटल आवाज़ केवल प्राप्ति है: ट्रांसमिट करने के लिए NFM, AM, USB या LSB चुनें।"</string>
-    <string name="listen_dv_waiting">"DMR या dPMR कॉल की प्रतीक्षा"</string>
+    <string name="listen_dv_waiting">"डिजिटल कॉल की प्रतीक्षा (DMR, dPMR, NXDN, YSF, D-STAR, M17)"</string>
     <string name="listen_dv_encrypted">"एन्क्रिप्टेड, नहीं चलाया गया"</string>
     <string name="ism_tapo_note">"TP-Link Tapo सेंसर (868.35 MHz, 868.3 MHz बैंड पर सुनाई देते हैं) केवल अपने रेडियो सिग्नेचर से पहचाने जाते हैं: उनका फ़ॉर्मेट सार्वजनिक नहीं है, इसलिए न ID न रीडिंग।"</string>
     <string name="cen_title">"सेंसरशिप टेस्ट"</string>
@@ -4758,4 +4758,25 @@
     <string name="hftext_none_yet_body">"पासबैंड का सबसे मज़बूत सिग्नल अपने-आप डिकोड होता है: किसी के पास ट्यून करें और टेक्स्ट की प्रतीक्षा करें।"</string>
     <string name="hftext_mt63_width">"MT63 चौड़ाई"</string>
     <string name="hftext_how">"CW: टोन और गति अपने-आप मिलते हैं; अक्षर और शब्द अंतरालों से अलग होते हैं। PSK31: सबसे मज़बूत सिग्नल का पीछा किया जाता है, फ़ेज़ उलटाव बिट के रूप में और varicode अक्षरों के रूप में पढ़े जाते हैं। MT63: 64 वाहक, हर अक्षर 32 या 64 प्रतीकों में फैला, इसलिए फ़ेडिंग और शोर में भी पढ़ा जाता है; सिग्नल का केंद्र और इंटरलीव अपने-आप मिलते हैं। रेडियो ऊपरी साइडबैंड में सुनता है। HF के लिए HackRF या HF तक पहुँचने वाला RTL-SDR और लंबा तार एंटीना चाहिए।"</string>
+    <string name="hfdl_subtitle">"महासागरों के ऊपर विमानों का HF डेटा लिंक"</string>
+    <string name="hfdl_waiting">"बर्स्ट सुन रहा है"</string>
+    <string name="hfdl_none_yet">"अभी कोई संदेश नहीं"</string>
+    <string name="hfdl_none_yet_body">"हर ग्राउंड स्टेशन उपयोग में हर आवृत्ति पर हर 32 सेकंड में एक squitter भेजता है। अपने क्षेत्र का स्टेशन चुनें: दिन में 8 से 13 MHz, रात में 5 से 8 MHz, बाहर लंबे तार एंटीना के साथ।"</string>
+    <string name="hfdl_k_squitter">"ग्राउंड स्टेशन squitter"</string>
+    <string name="hfdl_k_logon">"लॉगऑन अनुरोध"</string>
+    <string name="hfdl_k_logon_ok">"लॉगऑन की पुष्टि"</string>
+    <string name="hfdl_k_logon_denied">"लॉगऑन अस्वीकृत"</string>
+    <string name="hfdl_k_logoff">"लॉगऑफ"</string>
+    <string name="hfdl_k_perf">"प्रदर्शन रिपोर्ट"</string>
+    <string name="hfdl_k_freq">"आवृत्ति रिपोर्ट"</string>
+    <string name="hfdl_k_acars">"ACARS संदेश"</string>
+    <string name="hfdl_k_systable">"सिस्टम तालिका"</string>
+    <string name="hfdl_k_bad">"क्षतिग्रस्त भाग"</string>
+    <string name="hfdl_k_other">"डेटा"</string>
+    <string name="hfdl_in_use">"उपयोग में: %1$s kHz"</string>
+    <string name="hfdl_position">"स्थिति %1$s"</string>
+    <string name="hfdl_stations">"सुने गए ग्राउंड स्टेशन"</string>
+    <string name="hfdl_station">"ग्राउंड स्टेशन"</string>
+    <string name="hfdl_decoded">"डिकोड बर्स्ट: %2$s में से %1$s"</string>
+    <string name="hfdl_how">"ज़मीन से दूर विमान HF ऊपरी साइडबैंड पर दुनिया भर के 16 ग्राउंड स्टेशनों से बात करते हैं: 1800 प्रतीक प्रति सेकंड के PSK बर्स्ट, 300 से 1800 bit/s। हर स्टेशन का squitter उसकी उपयोग की आवृत्तियाँ बताता है; विमान लॉगऑन करते हैं, अपनी स्थिति (प्रदर्शन और आवृत्ति रिपोर्ट) और ACARS संदेश भेजते हैं। वाहक डायल आवृत्ति से 1440 Hz ऊपर है; इक्वलाइज़र आकाश तरंग के फ़ेडिंग का अनुसरण करता है।"</string>
 </resources>

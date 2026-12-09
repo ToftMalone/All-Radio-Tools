@@ -2931,7 +2931,7 @@
     <string name="sdr_free_frequency">"Fri frekvens"</string>
     <string name="sdr_free_note">"Lyssnar på %1$s MHz i stället för %2$s MHz; verktygets övriga kanaler flyttas lika mycket. Gäller från nästa start."</string>
     <string name="tx_not_in_dv">"Digitalt tal tas bara emot: välj NFM, AM, USB eller LSB för att sända."</string>
-    <string name="listen_dv_waiting">"Väntar på ett DMR- eller dPMR-samtal"</string>
+    <string name="listen_dv_waiting">"Väntar på ett digitalt samtal (DMR, dPMR, NXDN, YSF, D-STAR, M17)"</string>
     <string name="listen_dv_encrypted">"krypterat, spelas inte upp"</string>
     <string name="ism_tapo_note">"TP-Link Tapo-sensorer (868,35 MHz, hörs på 868,3 MHz-bandet) känns bara igen på sin radiosignatur: formatet är inte offentligt, så inget ID och inga mätvärden."</string>
     <string name="cen_title">"Censurtest"</string>
@@ -4758,4 +4758,25 @@
     <string name="hftext_none_yet_body">"Den starkaste signalen i passbandet avkodas av sig själv: ställ in nära en och vänta på text."</string>
     <string name="hftext_mt63_width">"MT63-bredd"</string>
     <string name="hftext_how">"CW: ton och hastighet hittas av sig själva; bokstäver och ord skiljs åt av pauserna. PSK31: den starkaste signalen följs, fasvändningar läses som bitar och varicode som bokstäver. MT63: 64 bärvågor, varje bokstav spridd över 32 eller 64 symboler, så den läses trots fädning och brus; signalens mitt och interleaving hittas av sig själva. Radion lyssnar i övre sidbandet. HF kräver en HackRF eller en RTL-SDR som når dit, och en lång trådantenn."</string>
+    <string name="hfdl_subtitle">"Flygplanens datalänk över haven på HF"</string>
+    <string name="hfdl_waiting">"Lyssnar efter skurar"</string>
+    <string name="hfdl_none_yet">"Inget meddelande än"</string>
+    <string name="hfdl_none_yet_body">"Varje markstation sänder en squitter var 32:a sekund på varje frekvens som används. Välj en station i din region: 8 till 13 MHz på dagen, 5 till 8 MHz på natten, med en lång trådantenn utomhus."</string>
+    <string name="hfdl_k_squitter">"Markstationens squitter"</string>
+    <string name="hfdl_k_logon">"Inloggningsbegäran"</string>
+    <string name="hfdl_k_logon_ok">"Inloggning bekräftad"</string>
+    <string name="hfdl_k_logon_denied">"Inloggning nekad"</string>
+    <string name="hfdl_k_logoff">"Utloggning"</string>
+    <string name="hfdl_k_perf">"Prestandarapport"</string>
+    <string name="hfdl_k_freq">"Frekvensrapport"</string>
+    <string name="hfdl_k_acars">"ACARS-meddelande"</string>
+    <string name="hfdl_k_systable">"Systemtabell"</string>
+    <string name="hfdl_k_bad">"Skadad del"</string>
+    <string name="hfdl_k_other">"Data"</string>
+    <string name="hfdl_in_use">"Används: %1$s kHz"</string>
+    <string name="hfdl_position">"Position %1$s"</string>
+    <string name="hfdl_stations">"Hörda markstationer"</string>
+    <string name="hfdl_station">"Markstation"</string>
+    <string name="hfdl_decoded">"Avkodade skurar: %1$s av %2$s"</string>
+    <string name="hfdl_how">"Flygplan långt från land talar med 16 markstationer i världen på HF, övre sidband: PSK-skurar med 1800 symboler per sekund, 300 till 1800 bit/s. Varje stations squitter anger dess frekvenser i bruk; flygplanen loggar in, sänder sin position (prestanda- och frekvensrapporter) och ACARS-meddelanden. Bärvågen ligger 1440 Hz över inställd frekvens; utjämnaren följer rymdvågens fädning."</string>
 </resources>

@@ -68,6 +68,13 @@ class AmbeDecoder(private val uvQuality: Int = 3) {
         processData(errs2, out, outAt)
     }
 
+    /** 49 voice bits already error-corrected (YSF V/D mode 2) → 160 samples at 8 kHz. */
+    fun decode49(bits: IntArray, out: FloatArray, outAt: Int = 0) {
+        for (i in 0 until 49) d[i] = bits[i] and 1
+        lastErrors = 0
+        processData(0, out, outAt)
+    }
+
     // ---- error correction (ecc.c)
 
     private fun golay2312(inp: IntArray, out: IntArray): Int {

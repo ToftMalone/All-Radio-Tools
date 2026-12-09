@@ -2862,7 +2862,7 @@
     <string name="sdr_free_frequency">"자유 주파수"</string>
     <string name="sdr_free_note">"%2$s MHz 대신 %1$s MHz에서 수신합니다. 도구의 다른 채널도 같은 만큼 이동합니다. 다음 시작부터 적용됩니다."</string>
     <string name="tx_not_in_dv">"디지털 음성은 수신 전용입니다: 송신하려면 NFM, AM, USB 또는 LSB를 선택하세요."</string>
-    <string name="listen_dv_waiting">"DMR 또는 dPMR 호출 대기 중"</string>
+    <string name="listen_dv_waiting">"디지털 통화 대기 중 (DMR, dPMR, NXDN, YSF, D-STAR, M17)"</string>
     <string name="listen_dv_encrypted">"암호화됨, 재생 안 함"</string>
     <string name="ism_tapo_note">"TP-Link Tapo 센서(868.35 MHz, 868.3 MHz 대역에서 수신)는 무선 신호 특성으로만 식별됩니다. 형식이 공개되지 않아 ID도 측정값도 없습니다."</string>
     <string name="cen_title">"검열 테스트"</string>
@@ -4552,4 +4552,25 @@
     <string name="hftext_none_yet_body">"통과 대역에서 가장 강한 신호를 자동으로 디코딩합니다. 신호 근처에 맞추고 글자를 기다리세요."</string>
     <string name="hftext_mt63_width">"MT63 폭"</string>
     <string name="hftext_how">"CW: 톤과 속도를 자동으로 찾고, 글자와 단어는 간격으로 나눕니다. PSK31: 가장 강한 신호를 따라가며 위상 반전을 비트로, varicode를 글자로 읽습니다. MT63: 64개 반송파에 각 글자를 32 또는 64 심볼로 퍼뜨려 페이딩과 잡음 속에서도 읽힙니다. 신호 중심과 인터리브는 자동으로 찾습니다. 무선기는 상측파대로 수신합니다. 단파에는 HackRF 또는 단파를 받는 RTL-SDR과 긴 와이어 안테나가 필요합니다."</string>
+    <string name="hfdl_subtitle">"대양 상공 여객기의 HF 데이터 링크"</string>
+    <string name="hfdl_waiting">"버스트 수신 대기 중"</string>
+    <string name="hfdl_none_yet">"아직 메시지 없음"</string>
+    <string name="hfdl_none_yet_body">"각 지상국은 사용 중인 주파수마다 32초마다 스퀴터를 송출합니다. 지역의 지상국을 고르세요. 낮에는 8~13 MHz, 밤에는 5~8 MHz, 실외의 긴 와이어 안테나로."</string>
+    <string name="hfdl_k_squitter">"지상국 스퀴터"</string>
+    <string name="hfdl_k_logon">"로그온 요청"</string>
+    <string name="hfdl_k_logon_ok">"로그온 확인"</string>
+    <string name="hfdl_k_logon_denied">"로그온 거부"</string>
+    <string name="hfdl_k_logoff">"로그오프"</string>
+    <string name="hfdl_k_perf">"성능 보고"</string>
+    <string name="hfdl_k_freq">"주파수 보고"</string>
+    <string name="hfdl_k_acars">"ACARS 메시지"</string>
+    <string name="hfdl_k_systable">"시스템 테이블"</string>
+    <string name="hfdl_k_bad">"손상된 부분"</string>
+    <string name="hfdl_k_other">"데이터"</string>
+    <string name="hfdl_in_use">"사용 중: %1$s kHz"</string>
+    <string name="hfdl_position">"위치 %1$s"</string>
+    <string name="hfdl_stations">"수신된 지상국"</string>
+    <string name="hfdl_station">"지상국"</string>
+    <string name="hfdl_decoded">"해독된 버스트: %2$s 중 %1$s"</string>
+    <string name="hfdl_how">"육지에서 먼 여객기는 HF 상측파대로 전 세계 16개 지상국과 통신합니다. 초당 1800 심볼의 PSK 버스트, 300~1800 bit/s. 각 지상국의 스퀴터는 사용 중인 주파수를 알려 주고, 항공기는 로그온하여 위치(성능·주파수 보고)와 ACARS 메시지를 보냅니다. 반송파는 다이얼 주파수보다 1440 Hz 위에 있으며, 등화기가 공간파의 페이딩을 따라갑니다."</string>
 </resources>

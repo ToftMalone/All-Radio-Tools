@@ -3069,7 +3069,7 @@
     <string name="sdr_free_frequency">"Dowolna częstotliwość"</string>
     <string name="sdr_free_note">"Słucha na %1$s MHz zamiast %2$s MHz; pozostałe kanały narzędzia przesuwają się o tyle samo. Działa od następnego uruchomienia."</string>
     <string name="tx_not_in_dv">"Głos cyfrowy jest tylko odbierany: wybierz NFM, AM, USB lub LSB, aby nadawać."</string>
-    <string name="listen_dv_waiting">"Oczekiwanie na połączenie DMR lub dPMR"</string>
+    <string name="listen_dv_waiting">"Czekam na połączenie cyfrowe (DMR, dPMR, NXDN, YSF, D-STAR, M17)"</string>
     <string name="listen_dv_encrypted">"zaszyfrowane, nie odtwarzane"</string>
     <string name="ism_tapo_note">"Czujniki TP-Link Tapo (868,35 MHz, słyszalne w paśmie 868,3 MHz) są rozpoznawane tylko po sygnaturze radiowej: ich format nie jest publiczny, więc brak ID i odczytów."</string>
     <string name="cen_title">"Test cenzury"</string>
@@ -5172,4 +5172,25 @@
     <string name="hftext_none_yet_body">"Najsilniejszy sygnał w paśmie jest dekodowany sam: dostrój się w pobliżu i czekaj na tekst."</string>
     <string name="hftext_mt63_width">"Szerokość MT63"</string>
     <string name="hftext_how">"CW: ton i prędkość są znajdowane same; litery i słowa dzielą przerwy. PSK31: śledzony jest najsilniejszy sygnał, odwrócenia fazy czytane jako bity, varicode jako litery. MT63: 64 nośne, każda litera rozłożona na 32 lub 64 symbole, więc czyta się mimo zaników i szumu; środek sygnału i przeplot są znajdowane same. Radio słucha górnej wstęgi bocznej. KF wymaga HackRF albo RTL-SDR, które tam sięga, i długiej anteny drutowej."</string>
+    <string name="hfdl_subtitle">"Łącze danych samolotów nad oceanami na KF"</string>
+    <string name="hfdl_waiting">"Nasłuchuję transmisji"</string>
+    <string name="hfdl_none_yet">"Brak wiadomości"</string>
+    <string name="hfdl_none_yet_body">"Każda stacja naziemna nadaje squitter co 32 sekundy na każdej używanej częstotliwości. Wybierz stację w swoim regionie: 8–13 MHz w dzień, 5–8 MHz w nocy, z długą anteną drutową na zewnątrz."</string>
+    <string name="hfdl_k_squitter">"Squitter stacji naziemnej"</string>
+    <string name="hfdl_k_logon">"Prośba o zalogowanie"</string>
+    <string name="hfdl_k_logon_ok">"Zalogowanie potwierdzone"</string>
+    <string name="hfdl_k_logon_denied">"Zalogowanie odrzucone"</string>
+    <string name="hfdl_k_logoff">"Wylogowanie"</string>
+    <string name="hfdl_k_perf">"Raport wydajności"</string>
+    <string name="hfdl_k_freq">"Raport częstotliwości"</string>
+    <string name="hfdl_k_acars">"Wiadomość ACARS"</string>
+    <string name="hfdl_k_systable">"Tablica systemowa"</string>
+    <string name="hfdl_k_bad">"Uszkodzona część"</string>
+    <string name="hfdl_k_other">"Dane"</string>
+    <string name="hfdl_in_use">"W użyciu: %1$s kHz"</string>
+    <string name="hfdl_position">"Pozycja %1$s"</string>
+    <string name="hfdl_stations">"Odebrane stacje naziemne"</string>
+    <string name="hfdl_station">"Stacja naziemna"</string>
+    <string name="hfdl_decoded">"Zdekodowane transmisje: %1$s z %2$s"</string>
+    <string name="hfdl_how">"Samoloty daleko od lądu łączą się z 16 stacjami naziemnymi na świecie na KF, górna wstęga boczna: transmisje PSK 1800 symboli na sekundę, od 300 do 1800 bit/s. Squitter każdej stacji podaje jej używane częstotliwości; samoloty logują się, wysyłają pozycję (raporty wydajności i częstotliwości) i wiadomości ACARS. Nośna jest 1440 Hz powyżej częstotliwości strojenia; korektor śledzi zaniki fali jonosferycznej."</string>
 </resources>

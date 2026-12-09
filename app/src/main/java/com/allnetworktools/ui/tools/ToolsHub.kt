@@ -118,6 +118,7 @@ class ToolsHub(private val app: AntApplication, private val scope: CoroutineScop
     val nrf24: com.allnetworktools.ui.pages.sdr.Nrf24Controller by sdrTool("Nrf24", { it.stop() }) { com.allnetworktools.ui.pages.sdr.Nrf24Controller(app.sdr, scope, it) }
     val hfText: com.allnetworktools.ui.pages.sdr.HfTextController by sdrTool("HfText", { it.stop() }) { com.allnetworktools.ui.pages.sdr.HfTextController(app.sdr, scope, it) }
     val navtex: com.allnetworktools.ui.pages.sdr.NavtexController by sdrTool("Navtex", { it.stop() }) { com.allnetworktools.ui.pages.sdr.NavtexController(app.sdr, scope, it) }
+    val hfdl: com.allnetworktools.ui.pages.sdr.HfdlController by sdrTool("Hfdl", { it.stop() }) { com.allnetworktools.ui.pages.sdr.HfdlController(app.sdr, scope, it) }
     val glass: com.allnetworktools.ui.pages.sdr.GlassController by sdrTool("Glass", { it.stop() }) { com.allnetworktools.ui.pages.sdr.GlassController(app.sdr, scope, it) }
     val pmr: com.allnetworktools.ui.pages.sdr.PmrController by sdrTool("Pmr", { it.stop() }) { com.allnetworktools.ui.pages.sdr.PmrController(app.sdr, scope, it) }
     val lpwan: com.allnetworktools.ui.pages.sdr.LpwanController by sdrTool("Lpwan", { it.stop() }) { com.allnetworktools.ui.pages.sdr.LpwanController(app.sdr, scope, it) }

@@ -2862,7 +2862,7 @@
     <string name="sdr_free_frequency">"Frekuensi bebas"</string>
     <string name="sdr_free_note">"Mendengarkan di %1$s MHz alih-alih %2$s MHz; kanal lain alat ini bergeser sebanyak itu. Berlaku pada mulai berikutnya."</string>
     <string name="tx_not_in_dv">"Suara digital hanya diterima: pilih NFM, AM, USB, atau LSB untuk memancar."</string>
-    <string name="listen_dv_waiting">"Menunggu panggilan DMR atau dPMR"</string>
+    <string name="listen_dv_waiting">"Menunggu panggilan digital (DMR, dPMR, NXDN, YSF, D-STAR, M17)"</string>
     <string name="listen_dv_encrypted">"terenkripsi, tidak diputar"</string>
     <string name="ism_tapo_note">"Sensor TP-Link Tapo (868,35 MHz, terdengar di pita 868,3 MHz) hanya dikenali dari tanda radionya: formatnya tidak publik, jadi tanpa ID dan tanpa pembacaan."</string>
     <string name="cen_title">"Tes sensor"</string>
@@ -4552,4 +4552,25 @@
     <string name="hftext_none_yet_body">"Sinyal terkuat di passband didekode otomatis: setel di dekatnya dan tunggu teks."</string>
     <string name="hftext_mt63_width">"Lebar MT63"</string>
     <string name="hftext_how">"CW: nada dan kecepatan ditemukan otomatis; huruf dan kata dipisah oleh jeda. PSK31: sinyal terkuat diikuti, pembalikan fase dibaca sebagai bit, varicode sebagai huruf. MT63: 64 pembawa, tiap huruf disebar ke 32 atau 64 simbol sehingga terbaca walau ada fading dan derau; pusat sinyal dan interleave ditemukan otomatis. Radio mendengarkan sideband atas. HF memerlukan HackRF atau RTL-SDR yang menjangkaunya, dan antena kawat panjang."</string>
+    <string name="hfdl_subtitle">"Tautan data pesawat di atas samudra lewat HF"</string>
+    <string name="hfdl_waiting">"Mendengarkan semburan"</string>
+    <string name="hfdl_none_yet">"Belum ada pesan"</string>
+    <string name="hfdl_none_yet_body">"Setiap stasiun darat mengirim squitter tiap 32 detik di setiap frekuensi yang dipakai. Pilih stasiun di wilayah Anda: 8 hingga 13 MHz siang hari, 5 hingga 8 MHz malam hari, dengan antena kawat panjang di luar."</string>
+    <string name="hfdl_k_squitter">"Squitter stasiun darat"</string>
+    <string name="hfdl_k_logon">"Permintaan logon"</string>
+    <string name="hfdl_k_logon_ok">"Logon dikonfirmasi"</string>
+    <string name="hfdl_k_logon_denied">"Logon ditolak"</string>
+    <string name="hfdl_k_logoff">"Logoff"</string>
+    <string name="hfdl_k_perf">"Laporan kinerja"</string>
+    <string name="hfdl_k_freq">"Laporan frekuensi"</string>
+    <string name="hfdl_k_acars">"Pesan ACARS"</string>
+    <string name="hfdl_k_systable">"Tabel sistem"</string>
+    <string name="hfdl_k_bad">"Bagian rusak"</string>
+    <string name="hfdl_k_other">"Data"</string>
+    <string name="hfdl_in_use">"Dipakai: %1$s kHz"</string>
+    <string name="hfdl_position">"Posisi %1$s"</string>
+    <string name="hfdl_stations">"Stasiun darat yang terdengar"</string>
+    <string name="hfdl_station">"Stasiun darat"</string>
+    <string name="hfdl_decoded">"Semburan terdekode: %1$s dari %2$s"</string>
+    <string name="hfdl_how">"Pesawat yang jauh dari darat berkomunikasi dengan 16 stasiun darat di seluruh dunia lewat HF, sideband atas: semburan PSK 1800 simbol per detik, 300 hingga 1800 bit/s. Squitter tiap stasiun memberi frekuensi yang dipakainya; pesawat melakukan logon, mengirim posisinya (laporan kinerja dan frekuensi) serta pesan ACARS. Pembawa berada 1440 Hz di atas frekuensi tala; equalizer mengikuti fading gelombang langit."</string>
 </resources>

@@ -2862,7 +2862,7 @@
     <string name="sdr_free_frequency">"自由频率"</string>
     <string name="sdr_free_note">"在 %1$s MHz 而非 %2$s MHz 接收；工具的其他信道随之平移同样的量。下次启动时生效。"</string>
     <string name="tx_not_in_dv">"数字语音仅接收：发射请选择 NFM、AM、USB 或 LSB。"</string>
-    <string name="listen_dv_waiting">"等待 DMR 或 dPMR 呼叫"</string>
+    <string name="listen_dv_waiting">"等待数字呼叫（DMR, dPMR, NXDN, YSF, D-STAR, M17）"</string>
     <string name="listen_dv_encrypted">"已加密，不播放"</string>
     <string name="ism_tapo_note">"TP-Link Tapo 传感器（868.35 MHz，在 868.3 MHz 频段收听）仅凭其无线电特征识别：其格式未公开，因此没有 ID，也没有读数。"</string>
     <string name="cen_title">"审查测试"</string>
@@ -4552,4 +4552,25 @@
     <string name="hftext_none_yet_body">"通带内最强的信号会被自动解码：调到信号附近并等待文字。"</string>
     <string name="hftext_mt63_width">"MT63 带宽"</string>
     <string name="hftext_how">"CW：自动找到音调和速度，字母和单词由间隔切分。PSK31：跟踪最强信号，相位翻转读作比特，varicode 读作字母。MT63：64 个载波，每个字母分布在 32 或 64 个符号上，因此在衰落和噪声中仍可读出；信号中心与交织方式自动识别。收音机在上边带收听。短波需要 HackRF 或能收短波的 RTL-SDR，以及长线天线。"</string>
+    <string name="hfdl_subtitle">"海洋上空客机的 HF 数据链"</string>
+    <string name="hfdl_waiting">"正在监听突发"</string>
+    <string name="hfdl_none_yet">"尚无消息"</string>
+    <string name="hfdl_none_yet_body">"每个地面站每 32 秒在每个使用中的频率上发送一次 squitter。请选择所在地区的地面站：白天 8 到 13 MHz，夜间 5 到 8 MHz，并在室外使用长线天线。"</string>
+    <string name="hfdl_k_squitter">"地面站 squitter"</string>
+    <string name="hfdl_k_logon">"登录请求"</string>
+    <string name="hfdl_k_logon_ok">"登录已确认"</string>
+    <string name="hfdl_k_logon_denied">"登录被拒绝"</string>
+    <string name="hfdl_k_logoff">"注销"</string>
+    <string name="hfdl_k_perf">"性能报告"</string>
+    <string name="hfdl_k_freq">"频率报告"</string>
+    <string name="hfdl_k_acars">"ACARS 消息"</string>
+    <string name="hfdl_k_systable">"系统表"</string>
+    <string name="hfdl_k_bad">"损坏的部分"</string>
+    <string name="hfdl_k_other">"数据"</string>
+    <string name="hfdl_in_use">"使用中：%1$s kHz"</string>
+    <string name="hfdl_position">"位置 %1$s"</string>
+    <string name="hfdl_stations">"收到的地面站"</string>
+    <string name="hfdl_station">"地面站"</string>
+    <string name="hfdl_decoded">"已解码突发：%1$s / %2$s"</string>
+    <string name="hfdl_how">"远离陆地的客机通过 HF 上边带与全球 16 个地面站通信：每秒 1800 符号的 PSK 突发，300 至 1800 bit/s。每个地面站的 squitter 给出其使用中的频率；飞机登录并发送位置（性能报告和频率报告）以及 ACARS 消息。载波位于调谐频率上方 1440 Hz；均衡器跟随天波的衰落。"</string>
 </resources>

@@ -2931,7 +2931,7 @@
     <string name="sdr_free_frequency">"Vrije frequentie"</string>
     <string name="sdr_free_note">"Luistert op %1$s MHz in plaats van %2$s MHz; de andere kanalen van de tool schuiven evenveel op. Geldt vanaf de volgende start."</string>
     <string name="tx_not_in_dv">"Digitale spraak is alleen ontvangst: kies NFM, AM, USB of LSB om te zenden."</string>
-    <string name="listen_dv_waiting">"Wachten op een DMR- of dPMR-oproep"</string>
+    <string name="listen_dv_waiting">"Wachten op een digitale oproep (DMR, dPMR, NXDN, YSF, D-STAR, M17)"</string>
     <string name="listen_dv_encrypted">"versleuteld, niet afgespeeld"</string>
     <string name="ism_tapo_note">"TP-Link Tapo-sensoren (868,35 MHz, te horen op de 868,3 MHz-band) worden alleen aan hun radiosignatuur herkend: hun formaat is niet openbaar, dus geen ID en geen meting."</string>
     <string name="cen_title">"Censuurtest"</string>
@@ -4758,4 +4758,25 @@
     <string name="hftext_none_yet_body">"Het sterkste signaal in de doorlaatband wordt vanzelf gedecodeerd: stem erbij af en wacht op tekst."</string>
     <string name="hftext_mt63_width">"MT63-breedte"</string>
     <string name="hftext_how">"CW: toon en snelheid worden vanzelf gevonden; letters en woorden worden door de pauzes gescheiden. PSK31: het sterkste signaal wordt gevolgd, faseomkeringen gelezen als bits, varicode als letters. MT63: 64 draaggolven, elke letter verspreid over 32 of 64 symbolen, dus leesbaar ondanks fading en ruis; het midden van het signaal en de interleave worden vanzelf gevonden. De radio luistert in de bovenste zijband. HF vraagt een HackRF of een RTL-SDR die erheen komt, en een lange draadantenne."</string>
+    <string name="hfdl_subtitle">"Datalink van verkeersvliegtuigen boven de oceanen op HF"</string>
+    <string name="hfdl_waiting">"Luisteren naar uitzendingen"</string>
+    <string name="hfdl_none_yet">"Nog geen bericht"</string>
+    <string name="hfdl_none_yet_body">"Elk grondstation zendt elke 32 seconden een squitter op elke gebruikte frequentie. Kies een station in je regio: overdag 8 tot 13 MHz, \'s nachts 5 tot 8 MHz, met een lange draadantenne buiten."</string>
+    <string name="hfdl_k_squitter">"Squitter van grondstation"</string>
+    <string name="hfdl_k_logon">"Aanmeldverzoek"</string>
+    <string name="hfdl_k_logon_ok">"Aanmelding bevestigd"</string>
+    <string name="hfdl_k_logon_denied">"Aanmelding geweigerd"</string>
+    <string name="hfdl_k_logoff">"Afmelding"</string>
+    <string name="hfdl_k_perf">"Prestatierapport"</string>
+    <string name="hfdl_k_freq">"Frequentierapport"</string>
+    <string name="hfdl_k_acars">"ACARS-bericht"</string>
+    <string name="hfdl_k_systable">"Systeemtabel"</string>
+    <string name="hfdl_k_bad">"Beschadigd deel"</string>
+    <string name="hfdl_k_other">"Gegevens"</string>
+    <string name="hfdl_in_use">"In gebruik: %1$s kHz"</string>
+    <string name="hfdl_position">"Positie %1$s"</string>
+    <string name="hfdl_stations">"Gehoorde grondstations"</string>
+    <string name="hfdl_station">"Grondstation"</string>
+    <string name="hfdl_decoded">"Gedecodeerde uitzendingen: %1$s van %2$s"</string>
+    <string name="hfdl_how">"Verkeersvliegtuigen ver van land praten op HF, bovenste zijband, met 16 grondstations wereldwijd: PSK-uitzendingen van 1800 symbolen per seconde, 300 tot 1800 bit/s. De squitter van elk station noemt zijn gebruikte frequenties; vliegtuigen melden zich aan, sturen hun positie (prestatie- en frequentierapporten) en ACARS-berichten. De draaggolf ligt 1440 Hz boven de afgestemde frequentie; de equalizer volgt de fading van de ruimtegolf."</string>
 </resources>

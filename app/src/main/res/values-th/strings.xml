@@ -2862,7 +2862,7 @@
     <string name="sdr_free_frequency">"ความถี่อิสระ"</string>
     <string name="sdr_free_note">"ฟังที่ %1$s MHz แทน %2$s MHz ช่องอื่นของเครื่องมือเลื่อนตามเท่ากัน มีผลเมื่อเริ่มครั้งถัดไป"</string>
     <string name="tx_not_in_dv">"เสียงดิจิทัลรับอย่างเดียว: เลือก NFM, AM, USB หรือ LSB เพื่อส่ง"</string>
-    <string name="listen_dv_waiting">"กำลังรอการเรียก DMR หรือ dPMR"</string>
+    <string name="listen_dv_waiting">"กำลังรอการเรียกดิจิทัล (DMR, dPMR, NXDN, YSF, D-STAR, M17)"</string>
     <string name="listen_dv_encrypted">"เข้ารหัส ไม่เล่น"</string>
     <string name="ism_tapo_note">"เซนเซอร์ TP-Link Tapo (868.35 MHz ได้ยินในย่าน 868.3 MHz) รู้จักได้จากลายเซ็นวิทยุเท่านั้น: รูปแบบไม่เปิดเผย จึงไม่มี ID และค่าที่วัด"</string>
     <string name="cen_title">"ทดสอบการเซ็นเซอร์"</string>
@@ -4552,4 +4552,25 @@
     <string name="hftext_none_yet_body">"สัญญาณที่แรงที่สุดในแถบผ่านจะถูกถอดรหัสเอง จูนใกล้สัญญาณแล้วรอข้อความ"</string>
     <string name="hftext_mt63_width">"ความกว้าง MT63"</string>
     <string name="hftext_how">"CW: หาโทนและความเร็วเอง ตัวอักษรและคำแยกด้วยช่วงเงียบ PSK31: ติดตามสัญญาณที่แรงที่สุด อ่านการกลับเฟสเป็นบิต และ varicode เป็นตัวอักษร MT63: 64 คลื่นพาห์ แต่ละตัวอักษรกระจายไป 32 หรือ 64 สัญลักษณ์ จึงอ่านได้แม้มีเฟดและสัญญาณรบกวน หาศูนย์กลางสัญญาณและการสลับเอง วิทยุรับในไซด์แบนด์บน HF ต้องใช้ HackRF หรือ RTL-SDR ที่รับ HF ได้ และสายอากาศลวดยาว"</string>
+    <string name="hfdl_subtitle">"ดาต้าลิงก์ของเครื่องบินเหนือมหาสมุทรทาง HF"</string>
+    <string name="hfdl_waiting">"กำลังฟังสัญญาณ"</string>
+    <string name="hfdl_none_yet">"ยังไม่มีข้อความ"</string>
+    <string name="hfdl_none_yet_body">"สถานีภาคพื้นดินแต่ละแห่งส่ง squitter ทุก 32 วินาทีบนทุกความถี่ที่ใช้ เลือกสถานีในภูมิภาคของคุณ: กลางวัน 8 ถึง 13 MHz กลางคืน 5 ถึง 8 MHz ด้วยสายอากาศลวดยาวกลางแจ้ง"</string>
+    <string name="hfdl_k_squitter">"Squitter ของสถานีภาคพื้นดิน"</string>
+    <string name="hfdl_k_logon">"คำขอล็อกออน"</string>
+    <string name="hfdl_k_logon_ok">"ยืนยันการล็อกออน"</string>
+    <string name="hfdl_k_logon_denied">"ปฏิเสธการล็อกออน"</string>
+    <string name="hfdl_k_logoff">"ล็อกออฟ"</string>
+    <string name="hfdl_k_perf">"รายงานประสิทธิภาพ"</string>
+    <string name="hfdl_k_freq">"รายงานความถี่"</string>
+    <string name="hfdl_k_acars">"ข้อความ ACARS"</string>
+    <string name="hfdl_k_systable">"ตารางระบบ"</string>
+    <string name="hfdl_k_bad">"ส่วนที่เสียหาย"</string>
+    <string name="hfdl_k_other">"ข้อมูล"</string>
+    <string name="hfdl_in_use">"ใช้งาน: %1$s kHz"</string>
+    <string name="hfdl_position">"ตำแหน่ง %1$s"</string>
+    <string name="hfdl_stations">"สถานีภาคพื้นดินที่ได้ยิน"</string>
+    <string name="hfdl_station">"สถานีภาคพื้นดิน"</string>
+    <string name="hfdl_decoded">"ถอดรหัสได้: %1$s จาก %2$s"</string>
+    <string name="hfdl_how">"เครื่องบินที่อยู่ไกลจากแผ่นดินสื่อสารกับสถานีภาคพื้นดิน 16 แห่งทั่วโลกทาง HF แถบข้างบน: สัญญาณ PSK 1800 สัญลักษณ์ต่อวินาที 300 ถึง 1800 bit/s squitter ของแต่ละสถานีบอกความถี่ที่ใช้ เครื่องบินล็อกออน ส่งตำแหน่ง (รายงานประสิทธิภาพและความถี่) และข้อความ ACARS คลื่นพาห์อยู่สูงกว่าความถี่ที่ตั้ง 1440 Hz อีควอไลเซอร์ติดตามการจางหายของคลื่นฟ้า"</string>
 </resources>

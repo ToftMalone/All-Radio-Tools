@@ -2931,7 +2931,7 @@
     <string name="sdr_free_frequency">"Serbest frekans"</string>
     <string name="sdr_free_note">"%2$s MHz yerine %1$s MHz dinler; aracın diğer kanalları da aynı miktarda kayar. Bir sonraki başlatmada geçerli olur."</string>
     <string name="tx_not_in_dv">"Dijital ses yalnızca alınır: yayın için NFM, AM, USB veya LSB seçin."</string>
-    <string name="listen_dv_waiting">"DMR veya dPMR çağrısı bekleniyor"</string>
+    <string name="listen_dv_waiting">"Dijital çağrı bekleniyor (DMR, dPMR, NXDN, YSF, D-STAR, M17)"</string>
     <string name="listen_dv_encrypted">"şifreli, çalınmadı"</string>
     <string name="ism_tapo_note">"TP-Link Tapo sensörleri (868,35 MHz, 868,3 MHz bandında duyulur) yalnızca radyo imzalarıyla tanınır: biçimleri açık değildir, bu yüzden ne kimlik ne ölçüm vardır."</string>
     <string name="cen_title">"Sansür testi"</string>
@@ -4758,4 +4758,25 @@
     <string name="hftext_none_yet_body">"Geçiş bandındaki en güçlü sinyal kendiliğinden çözülür: yakınına ayarlayıp metni bekleyin."</string>
     <string name="hftext_mt63_width">"MT63 genişliği"</string>
     <string name="hftext_how">"CW: ton ve hız kendiliğinden bulunur; harfler ve kelimeler boşluklarla ayrılır. PSK31: en güçlü sinyal izlenir, faz dönüşleri bit, varicode harf olarak okunur. MT63: 64 taşıyıcı, her harf 32 veya 64 sembole yayılır; bu yüzden sönümlenme ve gürültüye rağmen okunur; sinyalin merkezi ve serpiştirme kendiliğinden bulunur. Radyo üst yan bantta dinler. KD için HackRF ya da oraya ulaşan bir RTL-SDR ve uzun bir tel anten gerekir."</string>
+    <string name="hfdl_subtitle">"Okyanuslar üzerinde uçakların HF veri bağlantısı"</string>
+    <string name="hfdl_waiting">"Paketler dinleniyor"</string>
+    <string name="hfdl_none_yet">"Henüz mesaj yok"</string>
+    <string name="hfdl_none_yet_body">"Her yer istasyonu kullanılan her frekansta 32 saniyede bir squitter gönderir. Bölgenizdeki bir istasyonu seçin: gündüz 8–13 MHz, gece 5–8 MHz, dışarıda uzun bir tel anten ile."</string>
+    <string name="hfdl_k_squitter">"Yer istasyonu squitter\'ı"</string>
+    <string name="hfdl_k_logon">"Oturum açma isteği"</string>
+    <string name="hfdl_k_logon_ok">"Oturum açma onaylandı"</string>
+    <string name="hfdl_k_logon_denied">"Oturum açma reddedildi"</string>
+    <string name="hfdl_k_logoff">"Oturum kapatma"</string>
+    <string name="hfdl_k_perf">"Performans raporu"</string>
+    <string name="hfdl_k_freq">"Frekans raporu"</string>
+    <string name="hfdl_k_acars">"ACARS mesajı"</string>
+    <string name="hfdl_k_systable">"Sistem tablosu"</string>
+    <string name="hfdl_k_bad">"Bozuk kısım"</string>
+    <string name="hfdl_k_other">"Veri"</string>
+    <string name="hfdl_in_use">"Kullanımda: %1$s kHz"</string>
+    <string name="hfdl_position">"Konum %1$s"</string>
+    <string name="hfdl_stations">"Duyulan yer istasyonları"</string>
+    <string name="hfdl_station">"Yer istasyonu"</string>
+    <string name="hfdl_decoded">"Çözülen paketler: %2$s içinden %1$s"</string>
+    <string name="hfdl_how">"Karadan uzaktaki uçaklar HF üst yan bantta dünyadaki 16 yer istasyonuyla konuşur: saniyede 1800 sembollük PSK paketleri, 300 ile 1800 bit/s. Her istasyonun squitter\'ı kullandığı frekansları verir; uçaklar oturum açar, konumlarını (performans ve frekans raporları) ve ACARS mesajlarını gönderir. Taşıyıcı ayar frekansının 1440 Hz üstündedir; dengeleyici gök dalgasının sönümlenmesini izler."</string>
 </resources>

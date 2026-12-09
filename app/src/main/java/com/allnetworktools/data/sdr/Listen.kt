@@ -21,10 +21,10 @@ enum class ListenMode(val label: String, val stepHz: Long, val bandwidthHz: Int)
     /** Lower sideband (radio amateurs below 10 MHz). */
     Lsb("LSB", 500, 2_400),
     /**
-     * Digital voice, DMR and dPMR (4FSK at 4800 and 2400 symbols/s): the AMBE+2 voice decoded and played. A call its
-     * header marks as encrypted stays silent; receive only.
+     * Digital voice: DMR, dPMR, NXDN and YSF with their AMBE+2 voice decoded and played, D-STAR and M17 calls named.
+     * A call its header marks as encrypted stays silent; receive only.
      */
-    Dv("DMR/dPMR", 6_250, 12_500);
+    Dv("DV", 6_250, 12_500);
 
     companion object {
         /** Amateur bands where voice is single sideband: lower below 10 MHz, upper above. */
@@ -191,7 +191,7 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
 
     // Digital voice: the DMR and dPMR decoders of the PMR446 tool, fed with this receiver's discriminator; their 8 kHz
     // voice is brought to the 50 kS/s audio and queued, then played in step with the samples coming in.
-    private val digital = PmrChannel(0L, 0.0, false) { e -> if (e is PmrEvent.Voice) queueVoice(e.pcm) else dvEvent?.invoke(e) }.also { c ->
+    private val digital = PmrChannel(0L, 0.0, false, allDigital = true) { e -> if (e is PmrEvent.Voice) queueVoice(e.pcm) else dvEvent?.invoke(e) }.also { c ->
         // AFC: each sync tells how far the carrier sits from where it is listened to; half of it is corrected at
         // once, so a radio a few kHz off (common at 446 MHz) still falls in the narrow channel filter.
         c.onCarrierOffset = { hz ->

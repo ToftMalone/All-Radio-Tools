@@ -101,6 +101,11 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
                 else -> null
             }
             is com.allnetworktools.data.sdr.PmrEvent.DpmrHeader -> "dPMR · ${who(e.header.callType == 0, e.header.called)} ← ${e.header.own}" to false
+            is com.allnetworktools.data.sdr.PmrEvent.DigitalCall -> when {
+                e.text != null -> listOfNotNull(e.system, e.src.ifBlank { null }, "« ${e.text} »").joinToString(" · ") to false
+                e.end -> null
+                else -> listOfNotNull(e.system, e.dst?.let { if (e.group && it.all(Char::isDigit)) "TG $it" else it }?.let { "$it ← ${e.src}" } ?: e.src).joinToString(" · ") to e.encrypted
+            }
             else -> null
         }
     }

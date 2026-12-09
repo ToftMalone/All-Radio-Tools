@@ -201,6 +201,7 @@ private fun themed(net: Network, connectedDevice: String?, servingLabel: String?
             ToolEntry(Tool.Acars, "ACARS", S(R.string.airliner_messaging_131_mhz)),
             ToolEntry(Tool.Airband, S(R.string.airband_title), S(R.string.airband_subtitle)),
             ToolEntry(Tool.Vdl2, "VDL Mode 2", S(R.string.vdl2_subtitle)),
+            ToolEntry(Tool.Hfdl, "HFDL", S(R.string.hfdl_subtitle)),
             ToolEntry(Tool.Flarm, "FLARM", S(R.string.flarm_subtitle)),
             ToolEntry(Tool.Fpv, S(R.string.drones), S(R.string.analog_fpv_dji_and_rc_links)),
         ),

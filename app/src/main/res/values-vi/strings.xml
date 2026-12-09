@@ -2862,7 +2862,7 @@
     <string name="sdr_free_frequency">"Tần số tự do"</string>
     <string name="sdr_free_note">"Nghe trên %1$s MHz thay vì %2$s MHz; các kênh khác của công cụ dịch theo cùng mức. Áp dụng ở lần bắt đầu tới."</string>
     <string name="tx_not_in_dv">"Thoại số chỉ thu: chọn NFM, AM, USB hoặc LSB để phát."</string>
-    <string name="listen_dv_waiting">"Đang chờ cuộc gọi DMR hoặc dPMR"</string>
+    <string name="listen_dv_waiting">"Đang chờ cuộc gọi số (DMR, dPMR, NXDN, YSF, D-STAR, M17)"</string>
     <string name="listen_dv_encrypted">"được mã hóa, không phát"</string>
     <string name="ism_tapo_note">"Cảm biến TP-Link Tapo (868,35 MHz, nghe trên băng 868,3 MHz) chỉ được nhận ra qua chữ ký vô tuyến: định dạng không công khai nên không có ID và số đo."</string>
     <string name="cen_title">"Kiểm tra kiểm duyệt"</string>
@@ -4552,4 +4552,25 @@
     <string name="hftext_none_yet_body">"Tín hiệu mạnh nhất trong dải thông được tự giải mã: chỉnh gần một tín hiệu và chờ chữ."</string>
     <string name="hftext_mt63_width">"Độ rộng MT63"</string>
     <string name="hftext_how">"CW: tự tìm âm và tốc độ; chữ và từ được tách bởi khoảng lặng. PSK31: bám tín hiệu mạnh nhất, đảo pha đọc thành bit, varicode thành chữ. MT63: 64 sóng mang, mỗi chữ trải trên 32 hoặc 64 ký hiệu nên vẫn đọc được qua fading và nhiễu; tự tìm tâm tín hiệu và kiểu xen kẽ. Radio thu ở biên tần trên. HF cần HackRF hoặc RTL-SDR thu được HF, và anten dây dài."</string>
+    <string name="hfdl_subtitle">"Liên kết dữ liệu máy bay trên đại dương qua HF"</string>
+    <string name="hfdl_waiting">"Đang nghe các cụm"</string>
+    <string name="hfdl_none_yet">"Chưa có tin"</string>
+    <string name="hfdl_none_yet_body">"Mỗi trạm mặt đất phát một squitter mỗi 32 giây trên mỗi tần số đang dùng. Hãy chọn một trạm trong khu vực của bạn: ban ngày 8 đến 13 MHz, ban đêm 5 đến 8 MHz, với ăng-ten dây dài ngoài trời."</string>
+    <string name="hfdl_k_squitter">"Squitter của trạm mặt đất"</string>
+    <string name="hfdl_k_logon">"Yêu cầu đăng nhập"</string>
+    <string name="hfdl_k_logon_ok">"Đã xác nhận đăng nhập"</string>
+    <string name="hfdl_k_logon_denied">"Từ chối đăng nhập"</string>
+    <string name="hfdl_k_logoff">"Đăng xuất"</string>
+    <string name="hfdl_k_perf">"Báo cáo hiệu năng"</string>
+    <string name="hfdl_k_freq">"Báo cáo tần số"</string>
+    <string name="hfdl_k_acars">"Tin ACARS"</string>
+    <string name="hfdl_k_systable">"Bảng hệ thống"</string>
+    <string name="hfdl_k_bad">"Phần bị hỏng"</string>
+    <string name="hfdl_k_other">"Dữ liệu"</string>
+    <string name="hfdl_in_use">"Đang dùng: %1$s kHz"</string>
+    <string name="hfdl_position">"Vị trí %1$s"</string>
+    <string name="hfdl_stations">"Trạm mặt đất đã nghe"</string>
+    <string name="hfdl_station">"Trạm mặt đất"</string>
+    <string name="hfdl_decoded">"Cụm đã giải mã: %1$s trên %2$s"</string>
+    <string name="hfdl_how">"Máy bay ở xa đất liền liên lạc với 16 trạm mặt đất trên thế giới qua HF, biên trên: các cụm PSK 1800 ký hiệu mỗi giây, từ 300 đến 1800 bit/s. Squitter của mỗi trạm cho biết các tần số đang dùng; máy bay đăng nhập, gửi vị trí (báo cáo hiệu năng và tần số) và tin ACARS. Sóng mang cao hơn tần số chỉnh 1440 Hz; bộ cân bằng theo dõi hiện tượng fading của sóng trời."</string>
 </resources>

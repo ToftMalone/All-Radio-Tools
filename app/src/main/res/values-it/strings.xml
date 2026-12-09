@@ -3000,7 +3000,7 @@
     <string name="sdr_free_frequency">"Frequenza libera"</string>
     <string name="sdr_free_note">"Ascolta su %1$s MHz invece di %2$s MHz; gli altri canali dello strumento si spostano di altrettanto. Vale dal prossimo avvio."</string>
     <string name="tx_not_in_dv">"La voce digitale è solo in ricezione: scegli NFM, AM, USB o LSB per trasmettere."</string>
-    <string name="listen_dv_waiting">"In attesa di una chiamata DMR o dPMR"</string>
+    <string name="listen_dv_waiting">"In attesa di una chiamata digitale (DMR, dPMR, NXDN, YSF, D-STAR, M17)"</string>
     <string name="listen_dv_encrypted">"cifrata, non riprodotta"</string>
     <string name="ism_tapo_note">"I sensori TP-Link Tapo (868,35 MHz, ricevuti sulla banda 868,3 MHz) sono riconosciuti solo dalla loro firma radio: il formato non è pubblico, quindi niente ID né letture."</string>
     <string name="cen_title">"Test di censura"</string>
@@ -4965,4 +4965,25 @@
     <string name="hftext_none_yet_body">"Il segnale più forte della banda passante viene decodificato da solo: sintonizzati vicino e attendi il testo."</string>
     <string name="hftext_mt63_width">"Larghezza MT63"</string>
     <string name="hftext_how">"CW: tono e velocità vengono trovati da soli; lettere e parole sono separate dalle pause. PSK31: si segue il segnale più forte, le inversioni di fase lette come bit, il varicode come lettere. MT63: 64 portanti, ogni lettera distribuita su 32 o 64 simboli, quindi leggibile nonostante fading e rumore; il centro del segnale e l\'interleave sono trovati da soli. La radio ascolta in banda laterale superiore. L\'HF richiede un HackRF o un RTL-SDR che ci arrivi, e una lunga antenna filare."</string>
+    <string name="hfdl_subtitle">"Collegamento dati degli aerei sugli oceani in HF"</string>
+    <string name="hfdl_waiting">"In ascolto dei burst"</string>
+    <string name="hfdl_none_yet">"Nessun messaggio per ora"</string>
+    <string name="hfdl_none_yet_body">"Ogni stazione di terra invia uno squitter ogni 32 secondi su ogni frequenza in uso. Scegli una stazione della tua zona: da 8 a 13 MHz di giorno, da 5 a 8 MHz di notte, con una lunga antenna filare all\'aperto."</string>
+    <string name="hfdl_k_squitter">"Squitter della stazione di terra"</string>
+    <string name="hfdl_k_logon">"Richiesta di accesso"</string>
+    <string name="hfdl_k_logon_ok">"Accesso confermato"</string>
+    <string name="hfdl_k_logon_denied">"Accesso negato"</string>
+    <string name="hfdl_k_logoff">"Disconnessione"</string>
+    <string name="hfdl_k_perf">"Rapporto prestazioni"</string>
+    <string name="hfdl_k_freq">"Rapporto frequenze"</string>
+    <string name="hfdl_k_acars">"Messaggio ACARS"</string>
+    <string name="hfdl_k_systable">"Tabella di sistema"</string>
+    <string name="hfdl_k_bad">"Parte danneggiata"</string>
+    <string name="hfdl_k_other">"Dati"</string>
+    <string name="hfdl_in_use">"In uso: %1$s kHz"</string>
+    <string name="hfdl_position">"Posizione %1$s"</string>
+    <string name="hfdl_stations">"Stazioni di terra ricevute"</string>
+    <string name="hfdl_station">"Stazione di terra"</string>
+    <string name="hfdl_decoded">"Burst decodificati: %1$s su %2$s"</string>
+    <string name="hfdl_how">"Gli aerei lontani dalla terraferma parlano con 16 stazioni di terra nel mondo in HF, banda laterale superiore: burst PSK a 1800 simboli al secondo, da 300 a 1800 bit/s. Lo squitter di ogni stazione indica le frequenze in uso; gli aerei si collegano, inviano la loro posizione (rapporti prestazioni e frequenze) e messaggi ACARS. La portante è 1440 Hz sopra la frequenza impostata; l\'equalizzatore segue l\'evanescenza dell\'onda ionosferica."</string>
 </resources>

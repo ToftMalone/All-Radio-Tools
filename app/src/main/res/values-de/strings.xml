@@ -2931,7 +2931,7 @@
     <string name="sdr_free_frequency">"Freie Frequenz"</string>
     <string name="sdr_free_note">"Hört auf %1$s MHz statt %2$s MHz; die anderen Kanäle des Werkzeugs verschieben sich um denselben Betrag. Gilt ab dem nächsten Start."</string>
     <string name="tx_not_in_dv">"Digitale Sprache wird nur empfangen: Wählen Sie NFM, AM, USB oder LSB zum Senden."</string>
-    <string name="listen_dv_waiting">"Warte auf einen DMR- oder dPMR-Ruf"</string>
+    <string name="listen_dv_waiting">"Warte auf einen digitalen Ruf (DMR, dPMR, NXDN, YSF, D-STAR, M17)"</string>
     <string name="listen_dv_encrypted">"verschlüsselt, nicht abgespielt"</string>
     <string name="ism_tapo_note">"TP-Link-Tapo-Sensoren (868,35 MHz, im 868,3-MHz-Band zu hören) werden nur an ihrer Funksignatur erkannt: Ihr Format ist nicht öffentlich, also weder Kennung noch Messwert."</string>
     <string name="cen_title">"Zensurtest"</string>
@@ -4758,4 +4758,25 @@
     <string name="hftext_none_yet_body">"Das stärkste Signal im Durchlassbereich wird von selbst dekodiert: Stimmen Sie in die Nähe ab und warten Sie auf Text."</string>
     <string name="hftext_mt63_width">"MT63-Breite"</string>
     <string name="hftext_how">"CW: Ton und Tempo werden von selbst gefunden; Buchstaben und Wörter werden an den Pausen getrennt. PSK31: Das stärkste Signal wird verfolgt, Phasenumkehrungen als Bits gelesen, Varicode als Buchstaben. MT63: 64 Träger, jeder Buchstabe über 32 oder 64 Symbole verteilt, daher lesbar trotz Fading und Rauschen; Signalmitte und Verschachtelung werden von selbst gefunden. Das Radio hört im oberen Seitenband. Kurzwelle braucht ein HackRF oder ein RTL-SDR, das sie erreicht, und eine lange Drahtantenne."</string>
+    <string name="hfdl_subtitle">"Datenfunk der Verkehrsflugzeuge über den Ozeanen auf KW"</string>
+    <string name="hfdl_waiting">"Warte auf Sendungen"</string>
+    <string name="hfdl_none_yet">"Noch keine Meldung"</string>
+    <string name="hfdl_none_yet_body">"Jede Bodenstation sendet alle 32 Sekunden einen Squitter auf jeder genutzten Frequenz. Wähle eine Station deiner Region: tagsüber 8 bis 13 MHz, nachts 5 bis 8 MHz, mit einer langen Drahtantenne im Freien."</string>
+    <string name="hfdl_k_squitter">"Squitter der Bodenstation"</string>
+    <string name="hfdl_k_logon">"Anmeldeanfrage"</string>
+    <string name="hfdl_k_logon_ok">"Anmeldung bestätigt"</string>
+    <string name="hfdl_k_logon_denied">"Anmeldung abgelehnt"</string>
+    <string name="hfdl_k_logoff">"Abmeldung"</string>
+    <string name="hfdl_k_perf">"Leistungsbericht"</string>
+    <string name="hfdl_k_freq">"Frequenzbericht"</string>
+    <string name="hfdl_k_acars">"ACARS-Nachricht"</string>
+    <string name="hfdl_k_systable">"Systemtabelle"</string>
+    <string name="hfdl_k_bad">"Beschädigter Teil"</string>
+    <string name="hfdl_k_other">"Daten"</string>
+    <string name="hfdl_in_use">"In Betrieb: %1$s kHz"</string>
+    <string name="hfdl_position">"Position %1$s"</string>
+    <string name="hfdl_stations">"Empfangene Bodenstationen"</string>
+    <string name="hfdl_station">"Bodenstation"</string>
+    <string name="hfdl_decoded">"Dekodierte Sendungen: %1$s von %2$s"</string>
+    <string name="hfdl_how">"Verkehrsflugzeuge fern vom Land sprechen auf KW im oberen Seitenband mit 16 Bodenstationen weltweit: PSK-Sendungen mit 1800 Symbolen pro Sekunde, 300 bis 1800 bit/s. Der Squitter jeder Station nennt ihre genutzten Frequenzen; Flugzeuge melden sich an, senden ihre Position (Leistungs- und Frequenzberichte) und ACARS-Nachrichten. Der Träger liegt 1440 Hz über der Einstellfrequenz; der Entzerrer folgt dem Schwund der Raumwelle."</string>
 </resources>

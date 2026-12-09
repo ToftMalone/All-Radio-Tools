@@ -142,13 +142,13 @@ class PmrController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () ->
                 is PmrEvent.DpmrHeader -> PmrCall(now, e.hz, false, e.cc, e.header.callType == 0, e.header.own, e.header.called, 0, e.header.emergency, false, false)
                 // The end frame names nobody: the call it closes is the last one heard on this channel.
                 is PmrEvent.DpmrEnd -> PmrCall(now, e.hz, false, null, true, log.firstOrNull { !it.dmr && it.hz == e.hz }?.src, null, 0, false, false, true)
-                is PmrEvent.Voice -> null
+                is PmrEvent.Voice, is PmrEvent.DigitalCall -> null
                 is PmrEvent.FleetSyncId -> PmrCall(now, e.hz, false, null, false, e.msg.unit, null, 0, false, false, false, fleet = e.msg)
                 is PmrEvent.Tones -> PmrCall(now, e.hz, false, null, false, null, null, 0, false, false, false, tones = e.standard to e.digits)
                 is PmrEvent.MdcId -> PmrCall(now, e.hz, false, null, false, e.msg.unit, null, 0, e.msg.op == 0x00, false, e.msg.op == 0x01 && e.msg.arg == 0x00, mdc = e.msg)
             }
             val ch = chOf(e.hz)
-            kind[ch] = when (e) { is PmrEvent.Dmr, is PmrEvent.DmrVoice -> "DMR"; is PmrEvent.FleetSyncId -> "FleetSync"; is PmrEvent.MdcId -> "MDC-1200"; is PmrEvent.Tones -> if (e.standard == "DTMF") "DTMF" else S(R.string.pmr_selcall); else -> "dPMR" }
+            kind[ch] = when (e) { is PmrEvent.Dmr, is PmrEvent.DmrVoice -> "DMR"; is PmrEvent.FleetSyncId -> "FleetSync"; is PmrEvent.MdcId -> "MDC-1200"; is PmrEvent.DigitalCall -> e.system; is PmrEvent.Tones -> if (e.standard == "DTMF") "DTMF" else S(R.string.pmr_selcall); else -> "dPMR" }
             last[ch] = now
             if (call != null) {
                 // A header or terminator is sent several times: one line per call and end.
