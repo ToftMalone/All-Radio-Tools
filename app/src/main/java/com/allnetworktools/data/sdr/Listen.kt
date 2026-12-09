@@ -21,7 +21,7 @@ enum class ListenMode(val label: String, val stepHz: Long, val bandwidthHz: Int)
     /** Lower sideband (radio amateurs below 10 MHz). */
     Lsb("LSB", 500, 2_400),
     /**
-     * Digital voice: DMR, dPMR, NXDN and YSF with their AMBE+2 voice decoded and played, D-STAR and M17 calls named.
+     * Digital voice: DMR, dPMR, NXDN and YSF with their AMBE+2 voice decoded and played, P25, D-STAR and M17 calls named.
      * A call its header marks as encrypted stays silent; receive only.
      */
     Dv("DV", 6_250, 12_500);

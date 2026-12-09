@@ -2931,7 +2931,7 @@
     <string name="sdr_free_frequency">"Vrije frequentie"</string>
     <string name="sdr_free_note">"Luistert op %1$s MHz in plaats van %2$s MHz; de andere kanalen van de tool schuiven evenveel op. Geldt vanaf de volgende start."</string>
     <string name="tx_not_in_dv">"Digitale spraak is alleen ontvangst: kies NFM, AM, USB of LSB om te zenden."</string>
-    <string name="listen_dv_waiting">"Wachten op een digitale oproep (DMR, dPMR, NXDN, YSF, D-STAR, M17)"</string>
+    <string name="listen_dv_waiting">"Wachten op een digitale oproep (DMR, dPMR, NXDN, YSF, P25, D-STAR, M17)"</string>
     <string name="listen_dv_encrypted">"versleuteld, niet afgespeeld"</string>
     <string name="ism_tapo_note">"TP-Link Tapo-sensoren (868,35 MHz, te horen op de 868,3 MHz-band) worden alleen aan hun radiosignatuur herkend: hun formaat is niet openbaar, dus geen ID en geen meting."</string>
     <string name="cen_title">"Censuurtest"</string>

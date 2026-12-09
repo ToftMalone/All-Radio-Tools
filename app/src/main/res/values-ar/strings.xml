@@ -3207,7 +3207,7 @@
     <string name="sdr_free_frequency">"تردد حر"</string>
     <string name="sdr_free_note">"يستمع على %1$s ميغاهرتز بدلًا من %2$s ميغاهرتز؛ تنتقل قنوات الأداة الأخرى بالمقدار نفسه. يسري عند البدء التالي."</string>
     <string name="tx_not_in_dv">"الصوت الرقمي للاستقبال فقط: اختر NFM أو AM أو USB أو LSB للإرسال."</string>
-    <string name="listen_dv_waiting">"في انتظار مكالمة رقمية (DMR, dPMR, NXDN, YSF, D-STAR, M17)"</string>
+    <string name="listen_dv_waiting">"في انتظار مكالمة رقمية (DMR, dPMR, NXDN, YSF, P25, D-STAR, M17)"</string>
     <string name="listen_dv_encrypted">"مشفرة، لا تُشغَّل"</string>
     <string name="ism_tapo_note">"تُعرف مستشعرات TP-Link Tapo (868.35 ميغاهرتز، تُسمع على نطاق 868.3 ميغاهرتز) من بصمتها الراديوية فقط: صيغتها غير علنية، فلا معرّف ولا قراءة."</string>
     <string name="cen_title">"اختبار الرقابة"</string>

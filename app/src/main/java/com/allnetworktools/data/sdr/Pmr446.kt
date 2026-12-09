@@ -239,7 +239,7 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
     // AMBE+2 decoders: one per DMR time slot (0 when the slot is not known), one for dPMR.
     private val ambe = Array(3) { AmbeDecoder() }
     // The other digital voice systems, for the Listen tool only (not used on PMR446): NXDN and YSF with their voice,
-    // D-STAR and M17 named.
+    // D-STAR, M17 and P25 named.
     private val nxdn = if (!allDigital) null else NxdnReader { e ->
         digitalUntil = nOut + 50_000
         when (e) {
@@ -266,6 +266,14 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
         when (e) {
             is M17Event.Call -> onEvent(PmrEvent.DigitalCall(hz, "M17", e.lsf.src, e.lsf.dst, e.lsf.dst == "@ALL", e.lsf.encrypted, false))
             is M17Event.Text -> onEvent(PmrEvent.DigitalCall(hz, "M17", e.src, null, true, false, false, e.text))
+        }
+    }
+
+    private val p25 = if (!allDigital) null else P25Reader { e ->
+        digitalUntil = nOut + 50_000
+        when (e) {
+            is P25Event.Call -> onEvent(PmrEvent.DigitalCall(hz, "P25", e.lc.src.toString(), e.lc.dst.toString(), e.lc.group, e.lc.encrypted, false))
+            is P25Event.End -> onEvent(PmrEvent.DigitalCall(hz, "P25", "", null, true, false, true))
         }
     }
 
@@ -418,6 +426,7 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
         ysf?.push(hz)
         dstar?.push(hz)
         m17?.push(hz)
+        p25?.push(hz)
     }
 
     /** Mean power since the last call, in dB (full scale = 0). */

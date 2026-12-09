@@ -2862,7 +2862,7 @@
     <string name="sdr_free_frequency">"任意周波数"</string>
     <string name="sdr_free_note">"%2$s MHz の代わりに %1$s MHz で受信します。ツールの他のチャンネルも同じだけ移動します。次回の開始時から有効です。"</string>
     <string name="tx_not_in_dv">"デジタル音声は受信のみです。送信するには NFM、AM、USB、LSB を選んでください。"</string>
-    <string name="listen_dv_waiting">"デジタル通話を待っています (DMR, dPMR, NXDN, YSF, D-STAR, M17)"</string>
+    <string name="listen_dv_waiting">"デジタル通話を待っています (DMR, dPMR, NXDN, YSF, P25, D-STAR, M17)"</string>
     <string name="listen_dv_encrypted">"暗号化のため再生しません"</string>
     <string name="ism_tapo_note">"TP-Link Tapo のセンサー（868.35 MHz、868.3 MHz バンドで受信）は電波の特徴だけで識別されます。形式が非公開のため、ID も測定値もありません。"</string>
     <string name="cen_title">"検閲テスト"</string>

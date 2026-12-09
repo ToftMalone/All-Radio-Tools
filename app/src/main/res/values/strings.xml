@@ -2953,7 +2953,7 @@
     <string name="sdr_free_frequency">"Free frequency"</string>
     <string name="sdr_free_note">"Listens on %1$s MHz instead of %2$s MHz; the tool\'s other channels move by as much. Takes effect at the next start."</string>
     <string name="tx_not_in_dv">"Digital voice is received only: choose NFM, AM, USB or LSB to transmit."</string>
-    <string name="listen_dv_waiting">"Waiting for a digital call (DMR, dPMR, NXDN, YSF, D-STAR, M17)"</string>
+    <string name="listen_dv_waiting">"Waiting for a digital call (DMR, dPMR, NXDN, YSF, P25, D-STAR, M17)"</string>
     <string name="listen_dv_encrypted">"encrypted, not played"</string>
     <string name="ism_tapo_note">"TP-Link Tapo sensors (868.35 MHz, heard on the 868.3 MHz band) are recognised by their radio signature only: their format is not public, so no ID and no reading."</string>
     <string name="cen_title">"Censorship test"</string>

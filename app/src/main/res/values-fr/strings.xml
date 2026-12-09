@@ -3000,7 +3000,7 @@
     <string name="sdr_free_frequency">"Fréquence libre"</string>
     <string name="sdr_free_note">"Écoute sur %1$s MHz au lieu de %2$s MHz ; les autres canaux de l\'outil se décalent d\'autant. Pris en compte au prochain démarrage."</string>
     <string name="tx_not_in_dv">"La voix numérique est en réception seule : choisissez NFM, AM, USB ou LSB pour émettre."</string>
-    <string name="listen_dv_waiting">"En attente d\'un appel numérique (DMR, dPMR, NXDN, YSF, D-STAR, M17)"</string>
+    <string name="listen_dv_waiting">"En attente d\'un appel numérique (DMR, dPMR, NXDN, YSF, P25, D-STAR, M17)"</string>
     <string name="listen_dv_encrypted">"chiffré, non joué"</string>
     <string name="ism_tapo_note">"Les capteurs TP-Link Tapo (868,35 MHz, captés sur la bande 868,3 MHz) sont reconnus à leur seule signature radio : leur format n\'est pas public, donc ni identifiant ni mesure."</string>
     <string name="cen_title">"Test de censure"</string>
