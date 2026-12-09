@@ -163,6 +163,7 @@ object Zigbee {
         var extPan: Long? = null; var permit: Boolean? = null
         fun frame() = Frame(type, secured, ackReq, ver, seq, dm, sm, destPan, srcPan, ds, ss, de, se, encrypted, info, nwkSrc, nwkDest, nwkSrcExt, extPan, permit, total)
         if (type == ACK) { info = "Ack #$seq"; return frame() }
+        Thread15.whart(d)?.let { info = it; encrypted = type == DATA && it.contains("encrypted"); return frame() }
         if (encrypted) { info = "${frameTypeName(type)}, MAC payload encrypted ($pl bytes)"; return frame() }
         when (type) {
             BEACON -> {
@@ -176,7 +177,7 @@ object Zigbee {
                     if (pl >= k + 1) { val cnt = p[k].toInt() and 7; k += 1; if (cnt != 0) k += 1 + cnt * 3 }
                     if (pl >= k + 1) { val s = p[k].toInt() and 7; val e = (p[k].toInt() shr 4) and 7; k += 1 + s * 2 + e * 8 }
                 }
-                info = if (k <= pl && pl - k >= 15 && p[k].toInt() == 0) {
+                info = Thread15.beacon(p, permit) ?: if (k <= pl && pl - k >= 15 && p[k].toInt() == 0) {
                     val stack = p[k + 1].toInt() and 15
                     val router = (p[k + 2].toInt() shr 2) and 1 != 0
                     val endDev = (p[k + 2].toInt() shr 7) and 1 != 0
@@ -193,7 +194,7 @@ object Zigbee {
                 }
             }
             DATA -> {
-                info = "Data, $pl bytes (not Zigbee NWK)"
+                info = Thread15.lowpan(p) ?: "Data, $pl bytes (not Zigbee NWK)"
                 if (pl >= 8) {
                     val nfc = le16(p, 0)
                     val proto = (nfc shr 2) and 15
