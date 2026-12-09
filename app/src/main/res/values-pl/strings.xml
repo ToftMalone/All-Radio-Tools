@@ -5164,4 +5164,12 @@
         <item quantity="many">"%d nieczytelnych"</item>
         <item quantity="other">"%d nieczytelnych"</item>
     </plurals>
+    <string name="hf_none_js8">"JS8 jest dekodowany na końcu każdego 15-sekundowego okna: heartbeaty, CQ, wiadomości kierowane i wolny tekst, tak jak pokazuje je JS8Call."</string>
+    <string name="hftext_subtitle">"Morse, PSK31 i MT63 na KF"</string>
+    <string name="hftext_audio_at">"audio %1$s Hz"</string>
+    <string name="hftext_wpm">"%1$s słów/min"</string>
+    <string name="hftext_searching">"Szukam sygnału"</string>
+    <string name="hftext_none_yet_body">"Najsilniejszy sygnał w paśmie jest dekodowany sam: dostrój się w pobliżu i czekaj na tekst."</string>
+    <string name="hftext_mt63_width">"Szerokość MT63"</string>
+    <string name="hftext_how">"CW: ton i prędkość są znajdowane same; litery i słowa dzielą przerwy. PSK31: śledzony jest najsilniejszy sygnał, odwrócenia fazy czytane jako bity, varicode jako litery. MT63: 64 nośne, każda litera rozłożona na 32 lub 64 symbole, więc czyta się mimo zaników i szumu; środek sygnału i przeplot są znajdowane same. Radio słucha górnej wstęgi bocznej. KF wymaga HackRF albo RTL-SDR, które tam sięga, i długiej anteny drutowej."</string>
 </resources>

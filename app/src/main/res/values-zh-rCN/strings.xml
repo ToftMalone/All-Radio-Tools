@@ -4544,4 +4544,12 @@
     <plurals name="p_navtex_errors">
         <item quantity="other">"%d 个无法识别"</item>
     </plurals>
+    <string name="hf_none_js8">"JS8 在每个 15 秒时隙结束时解码：心跳、CQ、定向消息和自由文本，显示方式与 JS8Call 相同。"</string>
+    <string name="hftext_subtitle">"短波莫尔斯、PSK31 与 MT63"</string>
+    <string name="hftext_audio_at">"音频 %1$s Hz"</string>
+    <string name="hftext_wpm">"%1$s 词/分"</string>
+    <string name="hftext_searching">"正在寻找信号"</string>
+    <string name="hftext_none_yet_body">"通带内最强的信号会被自动解码：调到信号附近并等待文字。"</string>
+    <string name="hftext_mt63_width">"MT63 带宽"</string>
+    <string name="hftext_how">"CW：自动找到音调和速度，字母和单词由间隔切分。PSK31：跟踪最强信号，相位翻转读作比特，varicode 读作字母。MT63：64 个载波，每个字母分布在 32 或 64 个符号上，因此在衰落和噪声中仍可读出；信号中心与交织方式自动识别。收音机在上边带收听。短波需要 HackRF 或能收短波的 RTL-SDR，以及长线天线。"</string>
 </resources>

@@ -148,7 +148,7 @@ fun HfTool(vm: MainViewModel) {
                         val slotMs = c.mode.slotS * 1000L
                         val left = ((slotMs - now % slotMs) / 1000).toInt()
                         if (c.decoding) S(R.string.hf_decoding) else S(R.string.hf_next, left)
-                    } else S(if (c.mode == HfMode.Ft8) R.string.hf_slots_ft8 else R.string.hf_slots_wspr),
+                    } else S(if (c.mode != HfMode.Wspr) R.string.hf_slots_ft8 else R.string.hf_slots_wspr),
                 style = rf(14, 20, tnum = true),
             )
             Row(Modifier.padding(top = 12.dp)) {
@@ -184,11 +184,11 @@ fun HfTool(vm: MainViewModel) {
         val tab = ToolTabRow("HfTool", map = false)
         if (tab == ToolTab.Main) {
             if (c.lines.isEmpty()) {
-                ReceiveEmpty(c.running || c.starting, Sym.Podcasts, S(R.string.hf_none), S(if (c.mode == HfMode.Ft8) R.string.hf_none_ft8 else R.string.hf_none_wspr))
+                ReceiveEmpty(c.running || c.starting, Sym.Podcasts, S(R.string.hf_none), S(when (c.mode) { HfMode.Ft8 -> R.string.hf_none_ft8; HfMode.Js8 -> R.string.hf_none_js8; HfMode.Wspr -> R.string.hf_none_wspr }))
             } else {
                 val cq = c.lines.count { it.isCq && it.slotMs == c.lines.first().slotMs }
                 SectionTitle(
-                    if (c.mode == HfMode.Ft8) P(R.plurals.p_hf_messages, c.lines.size, c.lines.size) + (if (cq > 0) " · " + P(R.plurals.p_hf_cq, cq, cq) else "")
+                    if (c.mode != HfMode.Wspr) P(R.plurals.p_hf_messages, c.lines.size, c.lines.size) + (if (cq > 0) " · " + P(R.plurals.p_hf_cq, cq, cq) else "")
                     else P(R.plurals.p_hf_spots, c.lines.size, c.lines.size),
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {

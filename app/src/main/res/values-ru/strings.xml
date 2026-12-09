@@ -5164,4 +5164,12 @@
         <item quantity="many">"%d нечитаемых"</item>
         <item quantity="other">"%d нечитаемых"</item>
     </plurals>
+    <string name="hf_none_js8">"JS8 декодируется в конце каждого 15-секундного интервала: маяки, CQ, адресные сообщения и свободный текст, как их показывает JS8Call."</string>
+    <string name="hftext_subtitle">"Морзе, PSK31 и MT63 на КВ"</string>
+    <string name="hftext_audio_at">"звук %1$s Гц"</string>
+    <string name="hftext_wpm">"%1$s сл/мин"</string>
+    <string name="hftext_searching">"Поиск сигнала"</string>
+    <string name="hftext_none_yet_body">"Самый сильный сигнал полосы декодируется сам: настройтесь рядом и ждите текста."</string>
+    <string name="hftext_mt63_width">"Ширина MT63"</string>
+    <string name="hftext_how">"CW: тон и скорость находятся сами; буквы и слова разделяются паузами. PSK31: отслеживается самый сильный сигнал, перевороты фазы читаются как биты, varicode — как буквы. MT63: 64 несущие, каждая буква распределена на 32 или 64 символа, поэтому читается сквозь замирания и шум; центр сигнала и перемежение находятся сами. Радио слушает верхнюю боковую полосу. Для КВ нужен HackRF или RTL-SDR, который туда достаёт, и длинная проволочная антенна."</string>
 </resources>

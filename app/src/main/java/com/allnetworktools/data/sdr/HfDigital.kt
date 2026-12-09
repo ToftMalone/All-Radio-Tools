@@ -6,7 +6,7 @@ import kotlin.math.cos
 import kotlin.math.log10
 import kotlin.math.sin
 
-enum class HfMode(val label: String, val slotS: Int) { Ft8("FT8", 15), Wspr("WSPR", 120) }
+enum class HfMode(val label: String, val slotS: Int) { Ft8("FT8", 15), Js8("JS8", 15), Wspr("WSPR", 120) }
 
 /** A dial frequency where FT8 or WSPR is heard (USB). */
 data class HfBand(val name: String, val mode: HfMode, val dialHz: Long)
@@ -24,7 +24,14 @@ object HfBands {
         HfBand("15 m", HfMode.Wspr, 21_094_600), HfBand("12 m", HfMode.Wspr, 24_924_600), HfBand("10 m", HfMode.Wspr, 28_124_600),
         HfBand("6 m", HfMode.Wspr, 50_293_000), HfBand("2 m", HfMode.Wspr, 144_489_000),
     )
-    fun of(mode: HfMode) = if (mode == HfMode.Ft8) FT8 else WSPR
+    /** JS8Call's dial frequencies (normal speed). */
+    val JS8 = listOf(
+        HfBand("160 m", HfMode.Js8, 1_842_000), HfBand("80 m", HfMode.Js8, 3_578_000), HfBand("40 m", HfMode.Js8, 7_078_000),
+        HfBand("30 m", HfMode.Js8, 10_130_000), HfBand("20 m", HfMode.Js8, 14_078_000), HfBand("17 m", HfMode.Js8, 18_104_000),
+        HfBand("15 m", HfMode.Js8, 21_078_000), HfBand("12 m", HfMode.Js8, 24_922_000), HfBand("10 m", HfMode.Js8, 28_078_000),
+        HfBand("6 m", HfMode.Js8, 50_318_000), HfBand("2 m", HfMode.Js8, 144_178_000),
+    )
+    fun of(mode: HfMode) = when (mode) { HfMode.Ft8 -> FT8; HfMode.Js8 -> JS8; HfMode.Wspr -> WSPR }
 }
 
 /** The last [seconds] of complex samples at [rate], with the wall-clock time of the newest one. */
@@ -144,7 +151,7 @@ class HfDigitalReceiver(
         for (j in 0 until k) p += xr[j] * xr[j] + xi[j] * xi[j]
         levelDb = 10 * log10(p / k + 1e-12)
         val now = clock()
-        if (mode == HfMode.Ft8) buf12k.append(xr, xi, k, now)
+        if (mode != HfMode.Wspr) buf12k.append(xr, xi, k, now)
         else {
             var off = 0
             while (off < k) {
@@ -160,18 +167,22 @@ class HfDigitalReceiver(
     private fun check(now: Long) {
         val slotMs = mode.slotS * 1000L
         // Decoded once the slot is over (FT8) or the transmission is (WSPR: 116 s into the two minutes).
-        val readyAfter = if (mode == HfMode.Ft8) slotMs else 116_000L
+        val readyAfter = if (mode != HfMode.Wspr) slotMs else 116_000L
         val slot = (now - readyAfter) / slotMs * slotMs
         if (slot <= lastSlot || now - slot < readyAfter) return
         lastSlot = slot
         if (busy) return
-        val samples = if (mode == HfMode.Ft8) buf12k.extract(slot, 15f) else buf375.extract(slot, 116f)
+        val samples = if (mode != HfMode.Wspr) buf12k.extract(slot, 15f) else buf375.extract(slot, 116f)
         samples ?: return
         busy = true
         worker.execute {
             try {
-                if (mode == HfMode.Ft8) onFt8(slot, Ft8.decode(samples.first, samples.second, samples.first.size, hashes))
-                else onWspr(slot, Wspr.decode(samples.first, samples.second))
+                when (mode) {
+                    HfMode.Ft8 -> onFt8(slot, Ft8.decode(samples.first, samples.second, samples.first.size, hashes))
+                    // JS8 frames shown as FT8 messages are: text, audio frequency, time offset, SNR.
+                    HfMode.Js8 -> onFt8(slot, Js8.decode(samples.first, samples.second, samples.first.size).map { Ft8Decode(it.text, it.freqHz, it.dtS, it.snrDb) })
+                    HfMode.Wspr -> onWspr(slot, Wspr.decode(samples.first, samples.second))
+                }
             } catch (e: Throwable) {
                 DebugLogSafe.e("HF", "decode failed: $e")
             } finally {

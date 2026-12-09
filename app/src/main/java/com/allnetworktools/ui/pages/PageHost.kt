@@ -358,6 +358,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
             Tool.Nrf24 -> com.allnetworktools.ui.pages.sdr.Nrf24Tool(vm)
             Tool.Glass -> com.allnetworktools.ui.pages.sdr.GlassTool(vm)
             Tool.Navtex -> com.allnetworktools.ui.pages.sdr.NavtexTool(vm)
+            Tool.HfText -> com.allnetworktools.ui.pages.sdr.HfTextTool(vm)
             Tool.Uplink -> com.allnetworktools.ui.pages.sdr.UplinkTool(vm)
             Tool.Dsc -> com.allnetworktools.ui.pages.sdr.DscTool(vm)
             Tool.Flarm -> com.allnetworktools.ui.pages.sdr.FlarmTool(vm)

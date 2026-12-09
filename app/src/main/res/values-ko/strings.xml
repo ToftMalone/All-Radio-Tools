@@ -4544,4 +4544,12 @@
     <plurals name="p_navtex_errors">
         <item quantity="other">"판독 불가 %d"</item>
     </plurals>
+    <string name="hf_none_js8">"JS8은 15초 슬롯이 끝날 때마다 디코딩됩니다. 하트비트, CQ, 지정 메시지, 자유 문장을 JS8Call처럼 보여줍니다."</string>
+    <string name="hftext_subtitle">"단파 모스, PSK31, MT63"</string>
+    <string name="hftext_audio_at">"오디오 %1$s Hz"</string>
+    <string name="hftext_wpm">"%1$s WPM"</string>
+    <string name="hftext_searching">"신호 찾는 중"</string>
+    <string name="hftext_none_yet_body">"통과 대역에서 가장 강한 신호를 자동으로 디코딩합니다. 신호 근처에 맞추고 글자를 기다리세요."</string>
+    <string name="hftext_mt63_width">"MT63 폭"</string>
+    <string name="hftext_how">"CW: 톤과 속도를 자동으로 찾고, 글자와 단어는 간격으로 나눕니다. PSK31: 가장 강한 신호를 따라가며 위상 반전을 비트로, varicode를 글자로 읽습니다. MT63: 64개 반송파에 각 글자를 32 또는 64 심볼로 퍼뜨려 페이딩과 잡음 속에서도 읽힙니다. 신호 중심과 인터리브는 자동으로 찾습니다. 무선기는 상측파대로 수신합니다. 단파에는 HackRF 또는 단파를 받는 RTL-SDR과 긴 와이어 안테나가 필요합니다."</string>
 </resources>

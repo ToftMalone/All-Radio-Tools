@@ -4750,4 +4750,12 @@
         <item quantity="one">"%d unlesbar"</item>
         <item quantity="other">"%d unlesbar"</item>
     </plurals>
+    <string name="hf_none_js8">"JS8 wird am Ende jedes 15-Sekunden-Slots dekodiert: Heartbeats, CQs, gerichtete Nachrichten und freier Text, wie JS8Call sie zeigt."</string>
+    <string name="hftext_subtitle">"Morse, PSK31 und MT63 auf KW"</string>
+    <string name="hftext_audio_at">"Ton %1$s Hz"</string>
+    <string name="hftext_wpm">"%1$s WpM"</string>
+    <string name="hftext_searching">"Suche ein Signal"</string>
+    <string name="hftext_none_yet_body">"Das stärkste Signal im Durchlassbereich wird von selbst dekodiert: Stimmen Sie in die Nähe ab und warten Sie auf Text."</string>
+    <string name="hftext_mt63_width">"MT63-Breite"</string>
+    <string name="hftext_how">"CW: Ton und Tempo werden von selbst gefunden; Buchstaben und Wörter werden an den Pausen getrennt. PSK31: Das stärkste Signal wird verfolgt, Phasenumkehrungen als Bits gelesen, Varicode als Buchstaben. MT63: 64 Träger, jeder Buchstabe über 32 oder 64 Symbole verteilt, daher lesbar trotz Fading und Rauschen; Signalmitte und Verschachtelung werden von selbst gefunden. Das Radio hört im oberen Seitenband. Kurzwelle braucht ein HackRF oder ein RTL-SDR, das sie erreicht, und eine lange Drahtantenne."</string>
 </resources>

@@ -4750,4 +4750,12 @@
         <item quantity="one">"%d अपठनीय"</item>
         <item quantity="other">"%d अपठनीय"</item>
     </plurals>
+    <string name="hf_none_js8">"JS8 हर 15 सेकंड के स्लॉट के अंत में डिकोड होता है: हार्टबीट, CQ, निर्देशित संदेश और फ़्री टेक्स्ट, जैसे JS8Call दिखाता है।"</string>
+    <string name="hftext_subtitle">"HF पर मोर्स, PSK31 और MT63"</string>
+    <string name="hftext_audio_at">"ऑडियो %1$s Hz"</string>
+    <string name="hftext_wpm">"%1$s WPM"</string>
+    <string name="hftext_searching">"सिग्नल खोज रहे हैं"</string>
+    <string name="hftext_none_yet_body">"पासबैंड का सबसे मज़बूत सिग्नल अपने-आप डिकोड होता है: किसी के पास ट्यून करें और टेक्स्ट की प्रतीक्षा करें।"</string>
+    <string name="hftext_mt63_width">"MT63 चौड़ाई"</string>
+    <string name="hftext_how">"CW: टोन और गति अपने-आप मिलते हैं; अक्षर और शब्द अंतरालों से अलग होते हैं। PSK31: सबसे मज़बूत सिग्नल का पीछा किया जाता है, फ़ेज़ उलटाव बिट के रूप में और varicode अक्षरों के रूप में पढ़े जाते हैं। MT63: 64 वाहक, हर अक्षर 32 या 64 प्रतीकों में फैला, इसलिए फ़ेडिंग और शोर में भी पढ़ा जाता है; सिग्नल का केंद्र और इंटरलीव अपने-आप मिलते हैं। रेडियो ऊपरी साइडबैंड में सुनता है। HF के लिए HackRF या HF तक पहुँचने वाला RTL-SDR और लंबा तार एंटीना चाहिए।"</string>
 </resources>

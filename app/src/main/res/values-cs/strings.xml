@@ -5164,4 +5164,12 @@
         <item quantity="many">"%d nečitelných"</item>
         <item quantity="other">"%d nečitelných"</item>
     </plurals>
+    <string name="hf_none_js8">"JS8 se dekóduje na konci každého 15sekundového úseku: heartbeaty, výzvy CQ, směrované zprávy a volný text, jak je ukazuje JS8Call."</string>
+    <string name="hftext_subtitle">"Morse, PSK31 a MT63 na KV"</string>
+    <string name="hftext_audio_at">"zvuk %1$s Hz"</string>
+    <string name="hftext_wpm">"%1$s slov/min"</string>
+    <string name="hftext_searching">"Hledám signál"</string>
+    <string name="hftext_none_yet_body">"Nejsilnější signál v propustném pásmu se dekóduje sám: nalaďte se poblíž a čekejte na text."</string>
+    <string name="hftext_mt63_width">"Šířka MT63"</string>
+    <string name="hftext_how">"CW: tón i rychlost se najdou samy; písmena a slova dělí mezery. PSK31: sleduje se nejsilnější signál, změny fáze se čtou jako bity, varicode jako písmena. MT63: 64 nosných, každé písmeno rozprostřené do 32 nebo 64 symbolů, takže čte i přes únik a šum; střed signálu a prokládání se najdou samy. Rádio poslouchá horní postranní pásmo. KV vyžaduje HackRF nebo RTL-SDR, které tam dosáhne, a dlouhou drátovou anténu."</string>
 </resources>

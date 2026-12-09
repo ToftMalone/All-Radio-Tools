@@ -4957,4 +4957,12 @@
         <item quantity="many">"%d illeggibili"</item>
         <item quantity="other">"%d illeggibili"</item>
     </plurals>
+    <string name="hf_none_js8">"Il JS8 è decodificato alla fine di ogni slot di 15 secondi: heartbeat, CQ, messaggi diretti e testo libero, come li mostra JS8Call."</string>
+    <string name="hftext_subtitle">"Morse, PSK31 e MT63 in HF"</string>
+    <string name="hftext_audio_at">"audio %1$s Hz"</string>
+    <string name="hftext_wpm">"%1$s PPM"</string>
+    <string name="hftext_searching">"Ricerca di un segnale"</string>
+    <string name="hftext_none_yet_body">"Il segnale più forte della banda passante viene decodificato da solo: sintonizzati vicino e attendi il testo."</string>
+    <string name="hftext_mt63_width">"Larghezza MT63"</string>
+    <string name="hftext_how">"CW: tono e velocità vengono trovati da soli; lettere e parole sono separate dalle pause. PSK31: si segue il segnale più forte, le inversioni di fase lette come bit, il varicode come lettere. MT63: 64 portanti, ogni lettera distribuita su 32 o 64 simboli, quindi leggibile nonostante fading e rumore; il centro del segnale e l\'interleave sono trovati da soli. La radio ascolta in banda laterale superiore. L\'HF richiede un HackRF o un RTL-SDR che ci arrivi, e una lunga antenna filare."</string>
 </resources>

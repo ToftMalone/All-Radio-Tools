@@ -4957,4 +4957,12 @@
         <item quantity="many">"%d illisibles"</item>
         <item quantity="other">"%d illisibles"</item>
     </plurals>
+    <string name="hf_none_js8">"Le JS8 est décodé à la fin de chaque créneau de 15 secondes : balises, appels CQ, messages dirigés et texte libre, comme les montre JS8Call."</string>
+    <string name="hftext_subtitle">"Morse, PSK31 et MT63 en HF"</string>
+    <string name="hftext_audio_at">"audio %1$s Hz"</string>
+    <string name="hftext_wpm">"%1$s mots/min"</string>
+    <string name="hftext_searching">"Recherche d\'un signal"</string>
+    <string name="hftext_none_yet_body">"Le signal le plus fort de la bande passante est décodé tout seul : réglez-vous près d\'un signal et attendez le texte."</string>
+    <string name="hftext_mt63_width">"Largeur MT63"</string>
+    <string name="hftext_how">"CW : la tonalité et la vitesse sont trouvées seules ; les lettres et les mots sont coupés par les silences. PSK31 : le signal le plus fort est suivi, les inversions de phase lues comme des bits, le varicode comme des lettres. MT63 : 64 porteuses, chaque lettre étalée sur 32 ou 64 symboles, d\'où une lecture malgré le fading et le bruit ; le centre du signal et l\'entrelacement sont trouvés seuls. La radio écoute en bande latérale supérieure. La HF demande un HackRF, ou un RTL-SDR qui y descend, et une longue antenne filaire."</string>
 </resources>

@@ -4772,4 +4772,12 @@
         <item quantity="one">"%d unreadable"</item>
         <item quantity="other">"%d unreadable"</item>
     </plurals>
+    <string name="hf_none_js8">"JS8 is decoded at the end of each 15-second slot: heartbeats, CQs, directed messages and free text, as JS8Call shows them."</string>
+    <string name="hftext_subtitle">"Morse, PSK31 and MT63 text on HF"</string>
+    <string name="hftext_audio_at">"audio %1$s Hz"</string>
+    <string name="hftext_wpm">"%1$s WPM"</string>
+    <string name="hftext_searching">"Looking for a signal"</string>
+    <string name="hftext_none_yet_body">"The strongest signal of the passband is decoded by itself: tune near one and wait for text."</string>
+    <string name="hftext_mt63_width">"MT63 width"</string>
+    <string name="hftext_how">"CW: the tone and the speed are found by themselves; letters and words are cut by the gaps. PSK31: the strongest signal is followed, phase reversals read as bits, varicode as letters. MT63: 64 carriers, each letter spread over 32 or 64 symbols, so it reads through fading and noise; the signal\'s centre and the interleave are found by themselves. The radio listens in the upper sideband. HF needs a HackRF, or an RTL-SDR that reaches it, and a long wire antenna."</string>
 </resources>

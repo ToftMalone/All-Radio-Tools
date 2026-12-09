@@ -5578,4 +5578,12 @@
         <item quantity="many">"%d غير مقروء"</item>
         <item quantity="other">"%d غير مقروء"</item>
     </plurals>
+    <string name="hf_none_js8">"يُفك JS8 في نهاية كل فترة 15 ثانية: نبضات القلب ونداءات CQ والرسائل الموجهة والنص الحر، كما يعرضها JS8Call."</string>
+    <string name="hftext_subtitle">"مورس وPSK31 وMT63 على الموجات القصيرة"</string>
+    <string name="hftext_audio_at">"الصوت %1$s هرتز"</string>
+    <string name="hftext_wpm">"%1$s كلمة/د"</string>
+    <string name="hftext_searching">"جارٍ البحث عن إشارة"</string>
+    <string name="hftext_none_yet_body">"تُفك أقوى إشارة في النطاق تلقائيًا: اضبط بالقرب من إحداها وانتظر النص."</string>
+    <string name="hftext_mt63_width">"عرض MT63"</string>
+    <string name="hftext_how">"CW: تُكتشف النغمة والسرعة تلقائيًا، وتُقطع الحروف والكلمات بالفواصل. PSK31: تُتبع أقوى إشارة وتُقرأ انعكاسات الطور بتات والـ varicode حروفًا. MT63: 64 حاملًا، وكل حرف موزع على 32 أو 64 رمزًا فيُقرأ رغم الخفوت والضجيج؛ ويُكتشف مركز الإشارة والتشابك تلقائيًا. يستمع الراديو في النطاق الجانبي العلوي. تتطلب الموجات القصيرة HackRF أو RTL-SDR يصل إليها وهوائيًا سلكيًا طويلًا."</string>
 </resources>

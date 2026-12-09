@@ -4544,4 +4544,12 @@
     <plurals name="p_navtex_errors">
         <item quantity="other">"อ่านไม่ได้ %d"</item>
     </plurals>
+    <string name="hf_none_js8">"JS8 ถอดรหัสเมื่อจบแต่ละช่วง 15 วินาที: heartbeat, CQ, ข้อความระบุผู้รับ และข้อความอิสระ ตามที่ JS8Call แสดง"</string>
+    <string name="hftext_subtitle">"มอร์ส PSK31 และ MT63 บน HF"</string>
+    <string name="hftext_audio_at">"เสียง %1$s Hz"</string>
+    <string name="hftext_wpm">"%1$s WPM"</string>
+    <string name="hftext_searching">"กำลังค้นหาสัญญาณ"</string>
+    <string name="hftext_none_yet_body">"สัญญาณที่แรงที่สุดในแถบผ่านจะถูกถอดรหัสเอง จูนใกล้สัญญาณแล้วรอข้อความ"</string>
+    <string name="hftext_mt63_width">"ความกว้าง MT63"</string>
+    <string name="hftext_how">"CW: หาโทนและความเร็วเอง ตัวอักษรและคำแยกด้วยช่วงเงียบ PSK31: ติดตามสัญญาณที่แรงที่สุด อ่านการกลับเฟสเป็นบิต และ varicode เป็นตัวอักษร MT63: 64 คลื่นพาห์ แต่ละตัวอักษรกระจายไป 32 หรือ 64 สัญลักษณ์ จึงอ่านได้แม้มีเฟดและสัญญาณรบกวน หาศูนย์กลางสัญญาณและการสลับเอง วิทยุรับในไซด์แบนด์บน HF ต้องใช้ HackRF หรือ RTL-SDR ที่รับ HF ได้ และสายอากาศลวดยาว"</string>
 </resources>

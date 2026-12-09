@@ -240,9 +240,10 @@ private fun themed(net: Network, connectedDevice: String?, servingLabel: String?
         sdrGroup(
             R.string.sdr_cat_voice, Sym.SettingsInputAntenna,
             ToolEntry(Tool.Pmr, "PMR446", S(R.string.pmr_subtitle)),
-            ToolEntry(Tool.Hf, "FT8 / WSPR", S(R.string.hf_entry)),
+            ToolEntry(Tool.Hf, "FT8 / JS8 / WSPR", S(R.string.hf_entry)),
             ToolEntry(Tool.Wefax, S(R.string.wefax_title), S(R.string.wefax_subtitle)),
             ToolEntry(Tool.Rtty, "RTTY", S(R.string.rtty_subtitle)),
+            ToolEntry(Tool.HfText, "CW / PSK31 / MT63", S(R.string.hftext_subtitle)),
             ToolEntry(Tool.Pocsag, "POCSAG", S(R.string.pagers_e_message_dapnet)),
             ToolEntry(Tool.Dect, "DECT", S(R.string.dect_subtitle)),
             ToolEntry(Tool.Tetra, "TETRA", S(R.string.tetra_subtitle)),

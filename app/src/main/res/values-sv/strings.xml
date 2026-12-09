@@ -4750,4 +4750,12 @@
         <item quantity="one">"%d oläsligt"</item>
         <item quantity="other">"%d oläsliga"</item>
     </plurals>
+    <string name="hf_none_js8">"JS8 avkodas i slutet av varje 15-sekundersintervall: heartbeats, CQ, riktade meddelanden och fri text, som JS8Call visar dem."</string>
+    <string name="hftext_subtitle">"Morse, PSK31 och MT63 på HF"</string>
+    <string name="hftext_audio_at">"ljud %1$s Hz"</string>
+    <string name="hftext_wpm">"%1$s ord/min"</string>
+    <string name="hftext_searching">"Söker en signal"</string>
+    <string name="hftext_none_yet_body">"Den starkaste signalen i passbandet avkodas av sig själv: ställ in nära en och vänta på text."</string>
+    <string name="hftext_mt63_width">"MT63-bredd"</string>
+    <string name="hftext_how">"CW: ton och hastighet hittas av sig själva; bokstäver och ord skiljs åt av pauserna. PSK31: den starkaste signalen följs, fasvändningar läses som bitar och varicode som bokstäver. MT63: 64 bärvågor, varje bokstav spridd över 32 eller 64 symboler, så den läses trots fädning och brus; signalens mitt och interleaving hittas av sig själva. Radion lyssnar i övre sidbandet. HF kräver en HackRF eller en RTL-SDR som når dit, och en lång trådantenn."</string>
 </resources>

@@ -4544,4 +4544,12 @@
     <plurals name="p_navtex_errors">
         <item quantity="other">"判読不能 %d"</item>
     </plurals>
+    <string name="hf_none_js8">"JS8 は 15 秒スロットの終わりごとに復号されます。ハートビート、CQ、宛先付きメッセージ、自由文を JS8Call と同じ形で表示します。"</string>
+    <string name="hftext_subtitle">"短波のモールス、PSK31、MT63"</string>
+    <string name="hftext_audio_at">"音声 %1$s Hz"</string>
+    <string name="hftext_wpm">"%1$s WPM"</string>
+    <string name="hftext_searching">"信号を探しています"</string>
+    <string name="hftext_none_yet_body">"通過帯域でいちばん強い信号を自動で復号します。信号の近くに合わせてテキストを待ってください。"</string>
+    <string name="hftext_mt63_width">"MT63 の帯域幅"</string>
+    <string name="hftext_how">"CW：トーンと速度は自動で見つけ、文字と単語は間隔で区切ります。PSK31：最も強い信号を追い、位相反転をビット、varicode を文字として読みます。MT63：64 キャリアで各文字を 32 または 64 シンボルに分散するため、フェージングや雑音があっても読めます。信号の中心とインターリーブは自動で見つけます。無線機は上側波帯で受信します。短波には HackRF または短波を受信できる RTL-SDR と長いワイヤーアンテナが必要です。"</string>
 </resources>

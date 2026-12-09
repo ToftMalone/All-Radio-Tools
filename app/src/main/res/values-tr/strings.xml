@@ -4750,4 +4750,12 @@
         <item quantity="one">"%d okunamaz"</item>
         <item quantity="other">"%d okunamaz"</item>
     </plurals>
+    <string name="hf_none_js8">"JS8 her 15 saniyelik dilimin sonunda çözülür: heartbeat\'ler, CQ\'lar, yönlendirilmiş mesajlar ve serbest metin, JS8Call\'un gösterdiği gibi."</string>
+    <string name="hftext_subtitle">"KD\'de Mors, PSK31 ve MT63"</string>
+    <string name="hftext_audio_at">"ses %1$s Hz"</string>
+    <string name="hftext_wpm">"%1$s kel/dk"</string>
+    <string name="hftext_searching">"Sinyal aranıyor"</string>
+    <string name="hftext_none_yet_body">"Geçiş bandındaki en güçlü sinyal kendiliğinden çözülür: yakınına ayarlayıp metni bekleyin."</string>
+    <string name="hftext_mt63_width">"MT63 genişliği"</string>
+    <string name="hftext_how">"CW: ton ve hız kendiliğinden bulunur; harfler ve kelimeler boşluklarla ayrılır. PSK31: en güçlü sinyal izlenir, faz dönüşleri bit, varicode harf olarak okunur. MT63: 64 taşıyıcı, her harf 32 veya 64 sembole yayılır; bu yüzden sönümlenme ve gürültüye rağmen okunur; sinyalin merkezi ve serpiştirme kendiliğinden bulunur. Radyo üst yan bantta dinler. KD için HackRF ya da oraya ulaşan bir RTL-SDR ve uzun bir tel anten gerekir."</string>
 </resources>

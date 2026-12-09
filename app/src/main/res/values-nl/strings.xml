@@ -4750,4 +4750,12 @@
         <item quantity="one">"%d onleesbaar"</item>
         <item quantity="other">"%d onleesbaar"</item>
     </plurals>
+    <string name="hf_none_js8">"JS8 wordt aan het eind van elk slot van 15 seconden gedecodeerd: heartbeats, CQ\'s, gerichte berichten en vrije tekst, zoals JS8Call ze toont."</string>
+    <string name="hftext_subtitle">"Morse, PSK31 en MT63 op HF"</string>
+    <string name="hftext_audio_at">"audio %1$s Hz"</string>
+    <string name="hftext_wpm">"%1$s WPM"</string>
+    <string name="hftext_searching">"Signaal zoeken"</string>
+    <string name="hftext_none_yet_body">"Het sterkste signaal in de doorlaatband wordt vanzelf gedecodeerd: stem erbij af en wacht op tekst."</string>
+    <string name="hftext_mt63_width">"MT63-breedte"</string>
+    <string name="hftext_how">"CW: toon en snelheid worden vanzelf gevonden; letters en woorden worden door de pauzes gescheiden. PSK31: het sterkste signaal wordt gevolgd, faseomkeringen gelezen als bits, varicode als letters. MT63: 64 draaggolven, elke letter verspreid over 32 of 64 symbolen, dus leesbaar ondanks fading en ruis; het midden van het signaal en de interleave worden vanzelf gevonden. De radio luistert in de bovenste zijband. HF vraagt een HackRF of een RTL-SDR die erheen komt, en een lange draadantenne."</string>
 </resources>

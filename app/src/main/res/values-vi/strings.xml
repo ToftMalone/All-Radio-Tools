@@ -4544,4 +4544,12 @@
     <plurals name="p_navtex_errors">
         <item quantity="other">"%d không đọc được"</item>
     </plurals>
+    <string name="hf_none_js8">"JS8 được giải mã ở cuối mỗi khe 15 giây: heartbeat, CQ, tin nhắn chỉ định và văn bản tự do, như JS8Call hiển thị."</string>
+    <string name="hftext_subtitle">"Morse, PSK31 và MT63 trên HF"</string>
+    <string name="hftext_audio_at">"âm thanh %1$s Hz"</string>
+    <string name="hftext_wpm">"%1$s từ/phút"</string>
+    <string name="hftext_searching">"Đang tìm tín hiệu"</string>
+    <string name="hftext_none_yet_body">"Tín hiệu mạnh nhất trong dải thông được tự giải mã: chỉnh gần một tín hiệu và chờ chữ."</string>
+    <string name="hftext_mt63_width">"Độ rộng MT63"</string>
+    <string name="hftext_how">"CW: tự tìm âm và tốc độ; chữ và từ được tách bởi khoảng lặng. PSK31: bám tín hiệu mạnh nhất, đảo pha đọc thành bit, varicode thành chữ. MT63: 64 sóng mang, mỗi chữ trải trên 32 hoặc 64 ký hiệu nên vẫn đọc được qua fading và nhiễu; tự tìm tâm tín hiệu và kiểu xen kẽ. Radio thu ở biên tần trên. HF cần HackRF hoặc RTL-SDR thu được HF, và anten dây dài."</string>
 </resources>

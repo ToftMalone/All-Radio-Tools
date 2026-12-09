@@ -5164,4 +5164,12 @@
         <item quantity="many">"%d нечитабельних"</item>
         <item quantity="other">"%d нечитабельних"</item>
     </plurals>
+    <string name="hf_none_js8">"JS8 декодується наприкінці кожного 15-секундного інтервалу: маяки, CQ, адресні повідомлення та вільний текст, як їх показує JS8Call."</string>
+    <string name="hftext_subtitle">"Морзе, PSK31 і MT63 на КХ"</string>
+    <string name="hftext_audio_at">"звук %1$s Гц"</string>
+    <string name="hftext_wpm">"%1$s сл/хв"</string>
+    <string name="hftext_searching">"Пошук сигналу"</string>
+    <string name="hftext_none_yet_body">"Найсильніший сигнал смуги декодується сам: налаштуйтеся поруч і чекайте тексту."</string>
+    <string name="hftext_mt63_width">"Ширина MT63"</string>
+    <string name="hftext_how">"CW: тон і швидкість знаходяться самі; букви й слова розділяються паузами. PSK31: відстежується найсильніший сигнал, перевороти фази читаються як біти, varicode — як букви. MT63: 64 несучі, кожна буква розподілена на 32 або 64 символи, тож читається крізь завмирання й шум; центр сигналу й перемежування знаходяться самі. Радіо слухає верхню бічну смугу. Для КХ потрібен HackRF або RTL-SDR, що туди дістає, і довга дротова антена."</string>
 </resources>

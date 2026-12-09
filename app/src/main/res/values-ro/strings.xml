@@ -4957,4 +4957,12 @@
         <item quantity="few">"%d ilizibile"</item>
         <item quantity="other">"%d de ilizibile"</item>
     </plurals>
+    <string name="hf_none_js8">"JS8 se decodează la sfârșitul fiecărui interval de 15 secunde: heartbeat-uri, CQ, mesaje directe și text liber, ca în JS8Call."</string>
+    <string name="hftext_subtitle">"Morse, PSK31 și MT63 în HF"</string>
+    <string name="hftext_audio_at">"audio %1$s Hz"</string>
+    <string name="hftext_wpm">"%1$s cuv./min"</string>
+    <string name="hftext_searching">"Se caută un semnal"</string>
+    <string name="hftext_none_yet_body">"Cel mai puternic semnal din bandă e decodat singur: acordați-vă aproape de unul și așteptați textul."</string>
+    <string name="hftext_mt63_width">"Lățime MT63"</string>
+    <string name="hftext_how">"CW: tonul și viteza sunt găsite singure; literele și cuvintele sunt despărțite de pauze. PSK31: se urmărește cel mai puternic semnal, inversările de fază citite ca biți, varicode ca litere. MT63: 64 de purtătoare, fiecare literă împrăștiată pe 32 sau 64 de simboluri, deci se citește în ciuda fadingului și zgomotului; centrul semnalului și întrețeserea sunt găsite singure. Radioul ascultă în banda laterală superioară. HF necesită un HackRF sau un RTL-SDR care ajunge acolo și o antenă filară lungă."</string>
 </resources>

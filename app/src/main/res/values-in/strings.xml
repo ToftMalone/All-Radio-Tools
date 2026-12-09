@@ -4544,4 +4544,12 @@
     <plurals name="p_navtex_errors">
         <item quantity="other">"%d tak terbaca"</item>
     </plurals>
+    <string name="hf_none_js8">"JS8 didekode di akhir tiap slot 15 detik: heartbeat, CQ, pesan terarah, dan teks bebas, seperti yang ditampilkan JS8Call."</string>
+    <string name="hftext_subtitle">"Morse, PSK31, dan MT63 di HF"</string>
+    <string name="hftext_audio_at">"audio %1$s Hz"</string>
+    <string name="hftext_wpm">"%1$s WPM"</string>
+    <string name="hftext_searching">"Mencari sinyal"</string>
+    <string name="hftext_none_yet_body">"Sinyal terkuat di passband didekode otomatis: setel di dekatnya dan tunggu teks."</string>
+    <string name="hftext_mt63_width">"Lebar MT63"</string>
+    <string name="hftext_how">"CW: nada dan kecepatan ditemukan otomatis; huruf dan kata dipisah oleh jeda. PSK31: sinyal terkuat diikuti, pembalikan fase dibaca sebagai bit, varicode sebagai huruf. MT63: 64 pembawa, tiap huruf disebar ke 32 atau 64 simbol sehingga terbaca walau ada fading dan derau; pusat sinyal dan interleave ditemukan otomatis. Radio mendengarkan sideband atas. HF memerlukan HackRF atau RTL-SDR yang menjangkaunya, dan antena kawat panjang."</string>
 </resources>
