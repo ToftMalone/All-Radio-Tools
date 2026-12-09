@@ -4779,4 +4779,19 @@
     <string name="hfdl_station">"Grondstation"</string>
     <string name="hfdl_decoded">"Gedecodeerde uitzendingen: %1$s van %2$s"</string>
     <string name="hfdl_how">"Verkeersvliegtuigen ver van land praten op HF, bovenste zijband, met 16 grondstations wereldwijd: PSK-uitzendingen van 1800 symbolen per seconde, 300 tot 1800 bit/s. De squitter van elk station noemt zijn gebruikte frequenties; vliegtuigen melden zich aan, sturen hun positie (prestatie- en frequentierapporten) en ACARS-berichten. De draaggolf ligt 1440 Hz boven de afgestemde frequentie; de equalizer volgt de fading van de ruimtegolf."</string>
+    <string name="ssdv_subtitle">"Beelden van stratosfeerballonnen"</string>
+    <string name="ssdv_waiting">"Luisteren naar pakketten"</string>
+    <string name="ssdv_none_yet">"Nog geen beeld"</string>
+    <string name="ssdv_none_yet_body">"Ballonvluchten worden vooraf aangekondigd (UKHAS-tracker): stem af op de ballon in de lucht. Het FSK-signaal (300 tot 1200 baud) wordt vanzelf gedecodeerd; een verticale antenne buiten hoort een ballon op honderden kilometers."</string>
+    <string name="ssdv_complete">"volledig"</string>
+    <string name="ssdv_partial">"bezig"</string>
+    <string name="ssdv_how">"SSDV knipt een JPEG-beeld in pakketten van 256 bytes, elk met een CRC en Reed-Solomon-pariteit die tot 16 beschadigde bytes herstelt. Elk pakket zegt met welk blok het begint, dus een verloren pakket laat alleen zijn eigen blokken grijs. Ballonnen zenden ze als FSK-RTTY, 8 bits en twee stopbits, meestal op 300 of 600 baud op 434 MHz."</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="one">"%d beeld"</item>
+        <item quantity="other">"%d beelden"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="one">"%d pakket"</item>
+        <item quantity="other">"%d pakketten"</item>
+    </plurals>
 </resources>

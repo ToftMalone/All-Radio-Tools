@@ -5193,4 +5193,23 @@
     <string name="hfdl_station">"Наземна станція"</string>
     <string name="hfdl_decoded">"Декодовано пакетів: %1$s з %2$s"</string>
     <string name="hfdl_how">"Літаки далеко від суходолу зв\'язуються з 16 наземними станціями світу на КХ, верхня бічна смуга: пакети PSK зі швидкістю 1800 символів на секунду, від 300 до 1800 біт/с. Сквітер кожної станції повідомляє її робочі частоти; літаки входять у мережу, передають свою позицію (звіти про роботу та частоти) і повідомлення ACARS. Несуча на 1440 Гц вища за частоту налаштування; еквалайзер стежить за завмираннями просторової хвилі."</string>
+    <string name="ssdv_subtitle">"Знімки зі стратосферних куль"</string>
+    <string name="ssdv_waiting">"Очікування пакетів"</string>
+    <string name="ssdv_none_yet">"Знімків поки немає"</string>
+    <string name="ssdv_none_yet_body">"Польоти куль оголошують заздалегідь (трекер UKHAS): налаштуйтеся на кулю в повітрі. Її сигнал FSK (300–1200 бод) декодується сам; вертикальна антена надворі чує кулю за сотні кілометрів."</string>
+    <string name="ssdv_complete">"повний"</string>
+    <string name="ssdv_partial">"приймається"</string>
+    <string name="ssdv_how">"SSDV ріже знімок JPEG на пакети по 256 байтів, кожен із CRC і парністю Ріда — Соломона, що виправляє до 16 пошкоджених байтів. Кожен пакет вказує, з якого блоку починається, тож втрачений пакет залишає сірими лише свої блоки. Кулі передають їх у FSK RTTY, 8 біт і два стопові біти, зазвичай на 300 або 600 бод на 434 МГц."</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="one">"%d знімок"</item>
+        <item quantity="few">"%d знімки"</item>
+        <item quantity="many">"%d знімків"</item>
+        <item quantity="other">"%d знімка"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="one">"%d пакет"</item>
+        <item quantity="few">"%d пакети"</item>
+        <item quantity="many">"%d пакетів"</item>
+        <item quantity="other">"%d пакета"</item>
+    </plurals>
 </resources>

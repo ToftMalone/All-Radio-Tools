@@ -4986,4 +4986,21 @@
     <string name="hfdl_station">"Estación de tierra"</string>
     <string name="hfdl_decoded">"Ráfagas decodificadas: %1$s de %2$s"</string>
     <string name="hfdl_how">"Los aviones lejos de tierra hablan con 16 estaciones de tierra en todo el mundo en HF, banda lateral superior: ráfagas PSK a 1800 símbolos por segundo, de 300 a 1800 bit/s. El squitter de cada estación da sus frecuencias en uso; los aviones se conectan, envían su posición (informes de rendimiento y de frecuencias) y mensajes ACARS. La portadora está 1440 Hz por encima de la frecuencia sintonizada; el ecualizador sigue el desvanecimiento de la onda ionosférica."</string>
+    <string name="ssdv_subtitle">"Imágenes de globos de gran altitud"</string>
+    <string name="ssdv_waiting">"Escuchando paquetes"</string>
+    <string name="ssdv_none_yet">"Aún no hay imágenes"</string>
+    <string name="ssdv_none_yet_body">"Los vuelos de globos se anuncian de antemano (rastreador UKHAS): sintoniza el que está en el aire. Su señal FSK (300 a 1200 baudios) se decodifica sola; una antena vertical en el exterior oye un globo a cientos de kilómetros."</string>
+    <string name="ssdv_complete">"completa"</string>
+    <string name="ssdv_partial">"en curso"</string>
+    <string name="ssdv_how">"SSDV corta una imagen JPEG en paquetes de 256 bytes, cada uno con CRC y paridad Reed-Solomon que repara hasta 16 bytes dañados. Cada paquete indica con qué bloque empieza, así que un paquete perdido solo deja grises sus propios bloques. Los globos los envían en FSK RTTY, 8 bits y dos bits de parada, normalmente a 300 o 600 baudios en 434 MHz."</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="one">"%d imagen"</item>
+        <item quantity="many">"%d imágenes"</item>
+        <item quantity="other">"%d imágenes"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="one">"%d paquete"</item>
+        <item quantity="many">"%d paquetes"</item>
+        <item quantity="other">"%d paquetes"</item>
+    </plurals>
 </resources>

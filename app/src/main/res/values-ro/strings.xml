@@ -4986,4 +4986,21 @@
     <string name="hfdl_station">"Stație de sol"</string>
     <string name="hfdl_decoded">"Rafale decodate: %1$s din %2$s"</string>
     <string name="hfdl_how">"Avioanele departe de uscat comunică cu 16 stații de sol din lume pe HF, banda laterală superioară: rafale PSK la 1800 de simboluri pe secundă, de la 300 la 1800 bit/s. Squitter-ul fiecărei stații îi dă frecvențele folosite; avioanele se conectează, își trimit poziția (rapoarte de performanță și de frecvențe) și mesaje ACARS. Purtătoarea este cu 1440 Hz deasupra frecvenței acordate; egalizatorul urmărește fadingul undei ionosferice."</string>
+    <string name="ssdv_subtitle">"Imagini de la baloane stratosferice"</string>
+    <string name="ssdv_waiting">"Se ascultă pachetele"</string>
+    <string name="ssdv_none_yet">"Încă nicio imagine"</string>
+    <string name="ssdv_none_yet_body">"Zborurile baloanelor sunt anunțate dinainte (tracker UKHAS): acordați-vă pe cel aflat în aer. Semnalul său FSK (300–1200 baud) este decodat singur; o antenă verticală afară aude un balon aflat la sute de kilometri."</string>
+    <string name="ssdv_complete">"completă"</string>
+    <string name="ssdv_partial">"în curs"</string>
+    <string name="ssdv_how">"SSDV taie o imagine JPEG în pachete de 256 de octeți, fiecare cu CRC și paritate Reed-Solomon care repară până la 16 octeți deteriorați. Fiecare pachet spune cu ce bloc începe, așa că un pachet pierdut lasă gri doar propriile blocuri. Baloanele le trimit în FSK RTTY, 8 biți și doi biți de stop, de obicei la 300 sau 600 baud pe 434 MHz."</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="one">"%d imagine"</item>
+        <item quantity="few">"%d imagini"</item>
+        <item quantity="other">"%d de imagini"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="one">"%d pachet"</item>
+        <item quantity="few">"%d pachete"</item>
+        <item quantity="other">"%d de pachete"</item>
+    </plurals>
 </resources>

@@ -51,6 +51,10 @@ class HuffTable(counts: IntArray, private val values: IntArray) {
         }
     }
 
+    /** The symbol of the [len]-bit [code], or −1 when no symbol has that code. */
+    fun symbolOf(code: Int, len: Int): Int =
+        if (maxCode[len] >= 0 && code <= maxCode[len] && code >= minCode[len]) values[valPtr[len] + code - minCode[len]] else -1
+
     /** The next symbol, or −1 on a code that does not exist (or the end of the data). */
     fun decode(r: BitReader): Int {
         var code = 0

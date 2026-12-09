@@ -5193,4 +5193,23 @@
     <string name="hfdl_station">"Stacja naziemna"</string>
     <string name="hfdl_decoded">"Zdekodowane transmisje: %1$s z %2$s"</string>
     <string name="hfdl_how">"Samoloty daleko od lądu łączą się z 16 stacjami naziemnymi na świecie na KF, górna wstęga boczna: transmisje PSK 1800 symboli na sekundę, od 300 do 1800 bit/s. Squitter każdej stacji podaje jej używane częstotliwości; samoloty logują się, wysyłają pozycję (raporty wydajności i częstotliwości) i wiadomości ACARS. Nośna jest 1440 Hz powyżej częstotliwości strojenia; korektor śledzi zaniki fali jonosferycznej."</string>
+    <string name="ssdv_subtitle">"Zdjęcia z balonów stratosferycznych"</string>
+    <string name="ssdv_waiting">"Nasłuchuję pakietów"</string>
+    <string name="ssdv_none_yet">"Brak zdjęć"</string>
+    <string name="ssdv_none_yet_body">"Loty balonów są zapowiadane z wyprzedzeniem (tracker UKHAS): dostrój się do balonu w powietrzu. Jego sygnał FSK (300–1200 bodów) jest dekodowany samodzielnie; antena pionowa na zewnątrz odbiera balon odległy o setki kilometrów."</string>
+    <string name="ssdv_complete">"pełne"</string>
+    <string name="ssdv_partial">"w toku"</string>
+    <string name="ssdv_how">"SSDV dzieli obraz JPEG na pakiety po 256 bajtów, każdy z CRC i parzystością Reed-Solomon naprawiającą do 16 uszkodzonych bajtów. Każdy pakiet podaje blok, od którego się zaczyna, więc utracony pakiet pozostawia szare tylko swoje bloki. Balony wysyłają je jako FSK RTTY, 8 bitów i dwa bity stopu, zwykle z szybkością 300 lub 600 bodów na 434 MHz."</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="one">"%d zdjęcie"</item>
+        <item quantity="few">"%d zdjęcia"</item>
+        <item quantity="many">"%d zdjęć"</item>
+        <item quantity="other">"%d zdjęcia"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="one">"%d pakiet"</item>
+        <item quantity="few">"%d pakiety"</item>
+        <item quantity="many">"%d pakietów"</item>
+        <item quantity="other">"%d pakietu"</item>
+    </plurals>
 </resources>

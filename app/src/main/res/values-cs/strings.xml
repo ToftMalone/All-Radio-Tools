@@ -5193,4 +5193,23 @@
     <string name="hfdl_station">"Pozemní stanice"</string>
     <string name="hfdl_decoded">"Dekódovaná vysílání: %1$s z %2$s"</string>
     <string name="hfdl_how">"Letadla daleko od pevniny komunikují s 16 pozemními stanicemi po světě na KV, horní postranní pásmo: PSK vysílání 1800 symbolů za sekundu, 300 až 1800 bit/s. Squitter každé stanice udává její používané frekvence; letadla se přihlašují, posílají polohu (výkonnostní a frekvenční hlášení) a zprávy ACARS. Nosná je 1440 Hz nad naladěnou frekvencí; ekvalizér sleduje únik prostorové vlny."</string>
+    <string name="ssdv_subtitle">"Snímky ze stratosférických balónů"</string>
+    <string name="ssdv_waiting">"Poslouchám pakety"</string>
+    <string name="ssdv_none_yet">"Zatím žádný snímek"</string>
+    <string name="ssdv_none_yet_body">"Lety balónů jsou ohlašovány předem (sledovač UKHAS): nalaďte ten, který je ve vzduchu. Jeho signál FSK (300 až 1200 Bd) se dekóduje sám; vertikální anténa venku zachytí balón stovky kilometrů daleko."</string>
+    <string name="ssdv_complete">"úplný"</string>
+    <string name="ssdv_partial">"probíhá"</string>
+    <string name="ssdv_how">"SSDV rozdělí obrázek JPEG na pakety po 256 bajtech, každý s CRC a paritou Reed-Solomon, která opraví až 16 poškozených bajtů. Každý paket uvádí, kterým blokem začíná, takže ztracený paket nechá šedé jen své bloky. Balóny je vysílají jako FSK RTTY, 8 bitů a dva stop bity, obvykle 300 nebo 600 Bd na 434 MHz."</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="one">"%d snímek"</item>
+        <item quantity="few">"%d snímky"</item>
+        <item quantity="many">"%d snímků"</item>
+        <item quantity="other">"%d snímku"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="one">"%d paket"</item>
+        <item quantity="few">"%d pakety"</item>
+        <item quantity="many">"%d paketů"</item>
+        <item quantity="other">"%d paketu"</item>
+    </plurals>
 </resources>

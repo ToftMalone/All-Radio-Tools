@@ -4986,4 +4986,21 @@
     <string name="hfdl_station">"Estação terrestre"</string>
     <string name="hfdl_decoded">"Rajadas descodificadas: %1$s de %2$s"</string>
     <string name="hfdl_how">"Os aviões longe de terra falam com 16 estações terrestres no mundo em HF, banda lateral superior: rajadas PSK a 1800 símbolos por segundo, de 300 a 1800 bit/s. O squitter de cada estação dá as suas frequências em uso; os aviões ligam-se, enviam a sua posição (relatórios de desempenho e de frequências) e mensagens ACARS. A portadora está 1440 Hz acima da frequência sintonizada; o equalizador segue o desvanecimento da onda ionosférica."</string>
+    <string name="ssdv_subtitle">"Imagens de balões de grande altitude"</string>
+    <string name="ssdv_waiting">"À escuta de pacotes"</string>
+    <string name="ssdv_none_yet">"Ainda sem imagens"</string>
+    <string name="ssdv_none_yet_body">"Os voos de balões são anunciados com antecedência (rastreador UKHAS): sintonize o que está no ar. O seu sinal FSK (300 a 1200 baud) é descodificado sozinho; uma antena vertical ao ar livre ouve um balão a centenas de quilómetros."</string>
+    <string name="ssdv_complete">"completa"</string>
+    <string name="ssdv_partial">"em curso"</string>
+    <string name="ssdv_how">"O SSDV corta uma imagem JPEG em pacotes de 256 bytes, cada um com CRC e paridade Reed-Solomon que repara até 16 bytes danificados. Cada pacote diz com que bloco começa, por isso um pacote perdido só deixa cinzentos os seus próprios blocos. Os balões enviam-nos em FSK RTTY, 8 bits e dois bits de paragem, normalmente a 300 ou 600 baud em 434 MHz."</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="one">"%d imagem"</item>
+        <item quantity="many">"%d imagens"</item>
+        <item quantity="other">"%d imagens"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="one">"%d pacote"</item>
+        <item quantity="many">"%d pacotes"</item>
+        <item quantity="other">"%d pacotes"</item>
+    </plurals>
 </resources>

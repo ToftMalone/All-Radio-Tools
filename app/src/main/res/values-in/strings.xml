@@ -4573,4 +4573,17 @@
     <string name="hfdl_station">"Stasiun darat"</string>
     <string name="hfdl_decoded">"Semburan terdekode: %1$s dari %2$s"</string>
     <string name="hfdl_how">"Pesawat yang jauh dari darat berkomunikasi dengan 16 stasiun darat di seluruh dunia lewat HF, sideband atas: semburan PSK 1800 simbol per detik, 300 hingga 1800 bit/s. Squitter tiap stasiun memberi frekuensi yang dipakainya; pesawat melakukan logon, mengirim posisinya (laporan kinerja dan frekuensi) serta pesan ACARS. Pembawa berada 1440 Hz di atas frekuensi tala; equalizer mengikuti fading gelombang langit."</string>
+    <string name="ssdv_subtitle">"Gambar dari balon ketinggian tinggi"</string>
+    <string name="ssdv_waiting">"Mendengarkan paket"</string>
+    <string name="ssdv_none_yet">"Belum ada gambar"</string>
+    <string name="ssdv_none_yet_body">"Penerbangan balon diumumkan sebelumnya (pelacak UKHAS): setel ke balon yang sedang terbang. Sinyal FSK-nya (300 hingga 1200 baud) didekode sendiri; antena vertikal di luar mendengar balon ratusan kilometer jauhnya."</string>
+    <string name="ssdv_complete">"lengkap"</string>
+    <string name="ssdv_partial">"sedang berlangsung"</string>
+    <string name="ssdv_how">"SSDV memotong gambar JPEG menjadi paket 256 byte, masing-masing dengan CRC dan paritas Reed-Solomon yang memperbaiki hingga 16 byte rusak. Setiap paket menyebut blok awalnya, jadi paket yang hilang hanya membuat bloknya sendiri abu-abu. Balon mengirimnya sebagai FSK RTTY, 8 bit dan dua bit stop, biasanya 300 atau 600 baud di 434 MHz."</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="other">"%d gambar"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="other">"%d paket"</item>
+    </plurals>
 </resources>

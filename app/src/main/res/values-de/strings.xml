@@ -4779,4 +4779,19 @@
     <string name="hfdl_station">"Bodenstation"</string>
     <string name="hfdl_decoded">"Dekodierte Sendungen: %1$s von %2$s"</string>
     <string name="hfdl_how">"Verkehrsflugzeuge fern vom Land sprechen auf KW im oberen Seitenband mit 16 Bodenstationen weltweit: PSK-Sendungen mit 1800 Symbolen pro Sekunde, 300 bis 1800 bit/s. Der Squitter jeder Station nennt ihre genutzten Frequenzen; Flugzeuge melden sich an, senden ihre Position (Leistungs- und Frequenzberichte) und ACARS-Nachrichten. Der Träger liegt 1440 Hz über der Einstellfrequenz; der Entzerrer folgt dem Schwund der Raumwelle."</string>
+    <string name="ssdv_subtitle">"Bilder von Stratosphärenballons"</string>
+    <string name="ssdv_waiting">"Warte auf Pakete"</string>
+    <string name="ssdv_none_yet">"Noch kein Bild"</string>
+    <string name="ssdv_none_yet_body">"Ballonflüge werden vorher angekündigt (UKHAS-Tracker): stimme auf den Ballon in der Luft ab. Sein FSK-Signal (300 bis 1200 Baud) wird selbst dekodiert; eine Vertikalantenne im Freien hört einen Ballon in Hunderten Kilometern."</string>
+    <string name="ssdv_complete">"vollständig"</string>
+    <string name="ssdv_partial">"läuft"</string>
+    <string name="ssdv_how">"SSDV zerlegt ein JPEG-Bild in Pakete zu 256 Byte, jedes mit CRC und Reed-Solomon-Parität, die bis zu 16 beschädigte Bytes repariert. Jedes Paket nennt den Block, mit dem es beginnt, so bleiben bei einem verlorenen Paket nur dessen Blöcke grau. Ballons senden sie als FSK-RTTY, 8 Bit und zwei Stoppbits, meist mit 300 oder 600 Baud auf 434 MHz."</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="one">"%d Bild"</item>
+        <item quantity="other">"%d Bilder"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="one">"%d Paket"</item>
+        <item quantity="other">"%d Pakete"</item>
+    </plurals>
 </resources>

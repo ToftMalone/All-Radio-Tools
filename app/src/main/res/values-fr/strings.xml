@@ -4986,4 +4986,21 @@
     <string name="hfdl_station">"Station au sol"</string>
     <string name="hfdl_decoded">"Salves décodées : %1$s sur %2$s"</string>
     <string name="hfdl_how">"Les avions loin des côtes parlent à 16 stations au sol dans le monde en HF, bande latérale supérieure : salves PSK à 1800 symboles par seconde, de 300 à 1800 bit/s. Le squitter de chaque station donne ses fréquences utilisées ; les avions se connectent, envoient leur position (rapports de performance et de fréquences) et des messages ACARS. La porteuse est 1440 Hz au-dessus de la fréquence affichée ; l\'égaliseur suit l\'évanouissement de l\'onde ionosphérique."</string>
+    <string name="ssdv_subtitle">"Images des ballons stratosphériques"</string>
+    <string name="ssdv_waiting">"À l\'écoute des paquets"</string>
+    <string name="ssdv_none_yet">"Pas encore d\'image"</string>
+    <string name="ssdv_none_yet_body">"Les vols de ballons sont annoncés à l\'avance (suivi UKHAS) : réglez-vous sur celui qui est en l\'air. Son signal FSK (300 à 1200 bauds) est décodé tout seul ; une antenne verticale dehors entend un ballon à des centaines de kilomètres."</string>
+    <string name="ssdv_complete">"complète"</string>
+    <string name="ssdv_partial">"en cours"</string>
+    <string name="ssdv_how">"SSDV découpe une image JPEG en paquets de 256 octets, chacun avec un CRC et une parité Reed-Solomon qui répare jusqu\'à 16 octets abîmés. Chaque paquet indique par quel bloc il commence : un paquet perdu ne laisse grisés que ses propres blocs. Les ballons les envoient en FSK RTTY, 8 bits et deux bits de stop, le plus souvent à 300 ou 600 bauds sur 434 MHz."</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="one">"%d image"</item>
+        <item quantity="many">"%d images"</item>
+        <item quantity="other">"%d images"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="one">"%d paquet"</item>
+        <item quantity="many">"%d paquets"</item>
+        <item quantity="other">"%d paquets"</item>
+    </plurals>
 </resources>

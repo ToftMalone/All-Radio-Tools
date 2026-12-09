@@ -160,6 +160,7 @@ enum class Tool(
     Glass(Network.Sdr, { "Looking Glass" }, Sym.BarChart),
     Navtex(Network.Sdr, { "NAVTEX" }, Sym.Boat),
     Hfdl(Network.Sdr, { "HFDL" }, Sym.Flight),
+    Ssdv(Network.Sdr, { "SSDV" }, Sym.PhotoCamera),
     HfText(Network.Sdr, { "CW / PSK31 / MT63" }, Sym.Description),
     Vdl2(Network.Sdr, { "VDL Mode 2" }, Sym.ConnectingAirports),
     Dsc(Network.Sdr, { "DSC" }, Sym.Sailing),

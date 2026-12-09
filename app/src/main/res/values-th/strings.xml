@@ -4573,4 +4573,17 @@
     <string name="hfdl_station">"สถานีภาคพื้นดิน"</string>
     <string name="hfdl_decoded">"ถอดรหัสได้: %1$s จาก %2$s"</string>
     <string name="hfdl_how">"เครื่องบินที่อยู่ไกลจากแผ่นดินสื่อสารกับสถานีภาคพื้นดิน 16 แห่งทั่วโลกทาง HF แถบข้างบน: สัญญาณ PSK 1800 สัญลักษณ์ต่อวินาที 300 ถึง 1800 bit/s squitter ของแต่ละสถานีบอกความถี่ที่ใช้ เครื่องบินล็อกออน ส่งตำแหน่ง (รายงานประสิทธิภาพและความถี่) และข้อความ ACARS คลื่นพาห์อยู่สูงกว่าความถี่ที่ตั้ง 1440 Hz อีควอไลเซอร์ติดตามการจางหายของคลื่นฟ้า"</string>
+    <string name="ssdv_subtitle">"ภาพจากบอลลูนที่ระดับสูง"</string>
+    <string name="ssdv_waiting">"กำลังฟังแพ็กเก็ต"</string>
+    <string name="ssdv_none_yet">"ยังไม่มีภาพ"</string>
+    <string name="ssdv_none_yet_body">"เที่ยวบินบอลลูนจะประกาศล่วงหน้า (ตัวติดตาม UKHAS): ปรับไปที่บอลลูนที่กำลังบิน สัญญาณ FSK (300 ถึง 1200 บอด) ถอดรหัสเอง สายอากาศแนวตั้งกลางแจ้งรับบอลลูนไกลหลายร้อยกิโลเมตรได้"</string>
+    <string name="ssdv_complete">"สมบูรณ์"</string>
+    <string name="ssdv_partial">"กำลังรับ"</string>
+    <string name="ssdv_how">"SSDV ตัดภาพ JPEG เป็นแพ็กเก็ตขนาด 256 ไบต์ แต่ละแพ็กเก็ตมี CRC และพาริตี Reed-Solomon ที่ซ่อมไบต์เสียได้ถึง 16 ไบต์ แต่ละแพ็กเก็ตบอกว่าเริ่มที่บล็อกใด แพ็กเก็ตที่หายจึงทำให้บล็อกของมันเป็นสีเทาเท่านั้น บอลลูนส่งเป็น FSK RTTY 8 บิตและบิตหยุดสองบิต ปกติที่ 300 หรือ 600 บอดบน 434 MHz"</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="other">"%d ภาพ"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="other">"%d แพ็กเก็ต"</item>
+    </plurals>
 </resources>

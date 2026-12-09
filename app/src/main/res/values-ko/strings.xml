@@ -4573,4 +4573,17 @@
     <string name="hfdl_station">"지상국"</string>
     <string name="hfdl_decoded">"해독된 버스트: %2$s 중 %1$s"</string>
     <string name="hfdl_how">"육지에서 먼 여객기는 HF 상측파대로 전 세계 16개 지상국과 통신합니다. 초당 1800 심볼의 PSK 버스트, 300~1800 bit/s. 각 지상국의 스퀴터는 사용 중인 주파수를 알려 주고, 항공기는 로그온하여 위치(성능·주파수 보고)와 ACARS 메시지를 보냅니다. 반송파는 다이얼 주파수보다 1440 Hz 위에 있으며, 등화기가 공간파의 페이딩을 따라갑니다."</string>
+    <string name="ssdv_subtitle">"고고도 기구의 사진"</string>
+    <string name="ssdv_waiting">"패킷 수신 대기 중"</string>
+    <string name="ssdv_none_yet">"아직 사진 없음"</string>
+    <string name="ssdv_none_yet_body">"기구 비행은 미리 공지됩니다(UKHAS 추적기). 비행 중인 기구에 맞추세요. FSK 신호(300~1200 보드)는 자동으로 해독되며, 실외 수직 안테나로 수백 km 떨어진 기구도 들립니다."</string>
+    <string name="ssdv_complete">"완료"</string>
+    <string name="ssdv_partial">"수신 중"</string>
+    <string name="ssdv_how">"SSDV는 JPEG 사진을 256바이트 패킷으로 나누며, 각 패킷에는 CRC와 손상된 바이트를 16개까지 고치는 Reed-Solomon 패리티가 있습니다. 각 패킷은 시작 블록을 알려 주므로 패킷을 잃어도 그 블록만 회색으로 남습니다. 기구는 8비트, 정지 비트 2개의 FSK RTTY로 보통 434 MHz에서 300 또는 600보드로 보냅니다."</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="other">"사진 %d장"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="other">"패킷 %d개"</item>
+    </plurals>
 </resources>

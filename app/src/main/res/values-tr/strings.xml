@@ -4779,4 +4779,19 @@
     <string name="hfdl_station">"Yer istasyonu"</string>
     <string name="hfdl_decoded">"Çözülen paketler: %2$s içinden %1$s"</string>
     <string name="hfdl_how">"Karadan uzaktaki uçaklar HF üst yan bantta dünyadaki 16 yer istasyonuyla konuşur: saniyede 1800 sembollük PSK paketleri, 300 ile 1800 bit/s. Her istasyonun squitter\'ı kullandığı frekansları verir; uçaklar oturum açar, konumlarını (performans ve frekans raporları) ve ACARS mesajlarını gönderir. Taşıyıcı ayar frekansının 1440 Hz üstündedir; dengeleyici gök dalgasının sönümlenmesini izler."</string>
+    <string name="ssdv_subtitle">"Yüksek irtifa balonlarından görüntüler"</string>
+    <string name="ssdv_waiting">"Paketler dinleniyor"</string>
+    <string name="ssdv_none_yet">"Henüz görüntü yok"</string>
+    <string name="ssdv_none_yet_body">"Balon uçuşları önceden duyurulur (UKHAS izleyici): havadaki balona ayarlayın. FSK sinyali (300–1200 baud) kendiliğinden çözülür; dışarıdaki dikey bir anten yüzlerce kilometre uzaktaki balonu duyar."</string>
+    <string name="ssdv_complete">"tamam"</string>
+    <string name="ssdv_partial">"sürüyor"</string>
+    <string name="ssdv_how">"SSDV bir JPEG görüntüsünü 256 baytlık paketlere böler; her pakette CRC ve 16 bozuk bayta kadar onaran Reed-Solomon eşliği vardır. Her paket hangi blokla başladığını söyler, böylece kaybolan bir paket yalnızca kendi bloklarını gri bırakır. Balonlar bunları FSK RTTY olarak, 8 bit ve iki durma biti ile genellikle 434 MHz\'de 300 veya 600 baud hızında gönderir."</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="one">"%d görüntü"</item>
+        <item quantity="other">"%d görüntü"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="one">"%d paket"</item>
+        <item quantity="other">"%d paket"</item>
+    </plurals>
 </resources>

@@ -5193,4 +5193,23 @@
     <string name="hfdl_station">"Наземная станция"</string>
     <string name="hfdl_decoded">"Декодировано пакетов: %1$s из %2$s"</string>
     <string name="hfdl_how">"Самолёты вдали от суши связываются с 16 наземными станциями мира на КВ, верхняя боковая полоса: пакеты PSK со скоростью 1800 символов в секунду, от 300 до 1800 бит/с. Сквиттер каждой станции сообщает её рабочие частоты; самолёты входят в сеть, передают свою позицию (отчёты о работе и о частотах) и сообщения ACARS. Несущая на 1440 Гц выше частоты настройки; эквалайзер следит за замираниями пространственной волны."</string>
+    <string name="ssdv_subtitle">"Снимки со стратосферных шаров"</string>
+    <string name="ssdv_waiting">"Ожидание пакетов"</string>
+    <string name="ssdv_none_yet">"Снимков пока нет"</string>
+    <string name="ssdv_none_yet_body">"Полёты шаров объявляются заранее (трекер UKHAS): настройтесь на шар в воздухе. Его сигнал FSK (300–1200 бод) декодируется сам; вертикальная антенна на улице слышит шар за сотни километров."</string>
+    <string name="ssdv_complete">"полный"</string>
+    <string name="ssdv_partial">"принимается"</string>
+    <string name="ssdv_how">"SSDV режет снимок JPEG на пакеты по 256 байт, каждый с CRC и чётностью Рида — Соломона, исправляющей до 16 повреждённых байтов. Каждый пакет указывает, с какого блока начинается, поэтому потерянный пакет оставляет серыми только свои блоки. Шары передают их в FSK RTTY, 8 бит и два стоповых бита, обычно на 300 или 600 бод на 434 МГц."</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="one">"%d снимок"</item>
+        <item quantity="few">"%d снимка"</item>
+        <item quantity="many">"%d снимков"</item>
+        <item quantity="other">"%d снимка"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="one">"%d пакет"</item>
+        <item quantity="few">"%d пакета"</item>
+        <item quantity="many">"%d пакетов"</item>
+        <item quantity="other">"%d пакета"</item>
+    </plurals>
 </resources>

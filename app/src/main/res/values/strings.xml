@@ -4801,4 +4801,19 @@
     <string name="hfdl_station">"Ground station"</string>
     <string name="hfdl_decoded">"Bursts decoded: %1$s of %2$s"</string>
     <string name="hfdl_how">"Airliners far from land talk to 16 ground stations around the world on HF, upper sideband: PSK bursts at 1800 symbols per second, 300 to 1800 bit/s. Each station\'s squitter gives its frequencies in use; aircraft log on, send their position (performance and frequency reports) and ACARS messages. The carrier is 1440 Hz above the dial frequency; the equaliser follows the fading of the sky wave."</string>
+    <string name="ssdv_subtitle">"Pictures from high-altitude balloons"</string>
+    <string name="ssdv_waiting">"Listening for packets"</string>
+    <string name="ssdv_none_yet">"No picture yet"</string>
+    <string name="ssdv_none_yet_body">"Balloon flights are announced in advance (UKHAS tracker): tune to the one in the air. Its FSK signal (300 to 1200 baud) is decoded by itself; a vertical antenna outdoors hears a balloon hundreds of kilometres away."</string>
+    <string name="ssdv_complete">"complete"</string>
+    <string name="ssdv_partial">"in progress"</string>
+    <string name="ssdv_how">"SSDV cuts a JPEG picture into 256-byte packets, each with a CRC and Reed-Solomon parity that repairs up to 16 damaged bytes. Every packet says which block it starts with, so a lost packet only leaves its own blocks grey. Balloons send them as FSK RTTY, 8 bits and two stop bits, usually at 300 or 600 baud on 434 MHz."</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="one">"%d picture"</item>
+        <item quantity="other">"%d pictures"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="one">"%d packet"</item>
+        <item quantity="other">"%d packets"</item>
+    </plurals>
 </resources>

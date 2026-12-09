@@ -4986,4 +4986,21 @@
     <string name="hfdl_station">"Stazione di terra"</string>
     <string name="hfdl_decoded">"Burst decodificati: %1$s su %2$s"</string>
     <string name="hfdl_how">"Gli aerei lontani dalla terraferma parlano con 16 stazioni di terra nel mondo in HF, banda laterale superiore: burst PSK a 1800 simboli al secondo, da 300 a 1800 bit/s. Lo squitter di ogni stazione indica le frequenze in uso; gli aerei si collegano, inviano la loro posizione (rapporti prestazioni e frequenze) e messaggi ACARS. La portante è 1440 Hz sopra la frequenza impostata; l\'equalizzatore segue l\'evanescenza dell\'onda ionosferica."</string>
+    <string name="ssdv_subtitle">"Immagini dai palloni stratosferici"</string>
+    <string name="ssdv_waiting">"In ascolto dei pacchetti"</string>
+    <string name="ssdv_none_yet">"Nessuna immagine per ora"</string>
+    <string name="ssdv_none_yet_body">"I voli dei palloni sono annunciati in anticipo (tracker UKHAS): sintonizzati su quello in volo. Il suo segnale FSK (da 300 a 1200 baud) è decodificato da solo; un\'antenna verticale all\'aperto sente un pallone a centinaia di chilometri."</string>
+    <string name="ssdv_complete">"completa"</string>
+    <string name="ssdv_partial">"in corso"</string>
+    <string name="ssdv_how">"SSDV taglia un\'immagine JPEG in pacchetti da 256 byte, ciascuno con CRC e parità Reed-Solomon che ripara fino a 16 byte danneggiati. Ogni pacchetto indica con quale blocco inizia, quindi un pacchetto perso lascia grigi solo i suoi blocchi. I palloni li inviano in FSK RTTY, 8 bit e due bit di stop, di solito a 300 o 600 baud su 434 MHz."</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="one">"%d immagine"</item>
+        <item quantity="many">"%d immagini"</item>
+        <item quantity="other">"%d immagini"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="one">"%d pacchetto"</item>
+        <item quantity="many">"%d pacchetti"</item>
+        <item quantity="other">"%d pacchetti"</item>
+    </plurals>
 </resources>

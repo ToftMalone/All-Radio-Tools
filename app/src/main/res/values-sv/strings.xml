@@ -4779,4 +4779,19 @@
     <string name="hfdl_station">"Markstation"</string>
     <string name="hfdl_decoded">"Avkodade skurar: %1$s av %2$s"</string>
     <string name="hfdl_how">"Flygplan långt från land talar med 16 markstationer i världen på HF, övre sidband: PSK-skurar med 1800 symboler per sekund, 300 till 1800 bit/s. Varje stations squitter anger dess frekvenser i bruk; flygplanen loggar in, sänder sin position (prestanda- och frekvensrapporter) och ACARS-meddelanden. Bärvågen ligger 1440 Hz över inställd frekvens; utjämnaren följer rymdvågens fädning."</string>
+    <string name="ssdv_subtitle">"Bilder från stratosfärsballonger"</string>
+    <string name="ssdv_waiting">"Lyssnar efter paket"</string>
+    <string name="ssdv_none_yet">"Ingen bild än"</string>
+    <string name="ssdv_none_yet_body">"Ballongflygningar annonseras i förväg (UKHAS-trackern): ställ in den som är i luften. Dess FSK-signal (300 till 1200 baud) avkodas av sig själv; en vertikalantenn utomhus hör en ballong hundratals kilometer bort."</string>
+    <string name="ssdv_complete">"komplett"</string>
+    <string name="ssdv_partial">"pågår"</string>
+    <string name="ssdv_how">"SSDV delar en JPEG-bild i paket om 256 byte, var och ett med CRC och Reed-Solomon-paritet som lagar upp till 16 skadade byte. Varje paket anger vilket block det börjar med, så ett förlorat paket lämnar bara sina egna block grå. Ballonger sänder dem som FSK-RTTY, 8 bitar och två stoppbitar, oftast med 300 eller 600 baud på 434 MHz."</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="one">"%d bild"</item>
+        <item quantity="other">"%d bilder"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="one">"%d paket"</item>
+        <item quantity="other">"%d paket"</item>
+    </plurals>
 </resources>

@@ -4573,4 +4573,17 @@
     <string name="hfdl_station">"地面站"</string>
     <string name="hfdl_decoded">"已解码突发：%1$s / %2$s"</string>
     <string name="hfdl_how">"远离陆地的客机通过 HF 上边带与全球 16 个地面站通信：每秒 1800 符号的 PSK 突发，300 至 1800 bit/s。每个地面站的 squitter 给出其使用中的频率；飞机登录并发送位置（性能报告和频率报告）以及 ACARS 消息。载波位于调谐频率上方 1440 Hz；均衡器跟随天波的衰落。"</string>
+    <string name="ssdv_subtitle">"高空气球传回的图片"</string>
+    <string name="ssdv_waiting">"正在监听数据包"</string>
+    <string name="ssdv_none_yet">"尚无图片"</string>
+    <string name="ssdv_none_yet_body">"气球飞行会提前公布（UKHAS 跟踪器）：调到正在空中的气球。其 FSK 信号（300 至 1200 波特）会自动解码；室外的垂直天线可以收到数百公里外的气球。"</string>
+    <string name="ssdv_complete">"完整"</string>
+    <string name="ssdv_partial">"接收中"</string>
+    <string name="ssdv_how">"SSDV 将 JPEG 图片切成 256 字节的数据包，每个包都带有 CRC 和可修复最多 16 个损坏字节的 Reed-Solomon 校验。每个包都标明从哪个块开始，因此丢失一个包只会让它自己的块变灰。气球以 FSK RTTY（8 位数据、2 位停止位）发送，通常在 434 MHz 上以 300 或 600 波特。"</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="other">"%d 张图片"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="other">"%d 个数据包"</item>
+    </plurals>
 </resources>

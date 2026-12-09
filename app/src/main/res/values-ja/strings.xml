@@ -4573,4 +4573,17 @@
     <string name="hfdl_station">"地上局"</string>
     <string name="hfdl_decoded">"復号したバースト: %2$s 中 %1$s"</string>
     <string name="hfdl_how">"陸から遠い旅客機は世界 16 か所の地上局と HF の上側波帯で通信します。1800 シンボル/秒の PSK バースト、300〜1800 bit/s。各局のスキッタは使用中の周波数を示し、航空機はログオンして位置(パフォーマンス・周波数報告)と ACARS メッセージを送ります。搬送波はダイヤル周波数の 1440 Hz 上で、イコライザが空間波のフェージングに追従します。"</string>
+    <string name="ssdv_subtitle">"高高度気球からの画像"</string>
+    <string name="ssdv_waiting">"パケットを待ち受け中"</string>
+    <string name="ssdv_none_yet">"まだ画像なし"</string>
+    <string name="ssdv_none_yet_body">"気球の飛行は事前に告知されます(UKHAS トラッカー)。飛んでいる気球に合わせてください。FSK 信号(300〜1200 ボー)は自動で復号されます。屋外の垂直アンテナなら数百 km 先の気球も受信できます。"</string>
+    <string name="ssdv_complete">"完了"</string>
+    <string name="ssdv_partial">"受信中"</string>
+    <string name="ssdv_how">"SSDV は JPEG 画像を 256 バイトのパケットに分け、各パケットに CRC と、最大 16 バイトの破損を直す Reed-Solomon パリティを付けます。各パケットは開始ブロックを示すので、失われたパケットはそのブロックだけが灰色になります。気球は 8 ビット・ストップ 2 ビットの FSK RTTY で、通常 434 MHz で 300 または 600 ボーで送ります。"</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="other">"%d 枚"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="other">"%d パケット"</item>
+    </plurals>
 </resources>

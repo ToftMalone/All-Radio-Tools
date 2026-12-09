@@ -4573,4 +4573,17 @@
     <string name="hfdl_station">"Trạm mặt đất"</string>
     <string name="hfdl_decoded">"Cụm đã giải mã: %1$s trên %2$s"</string>
     <string name="hfdl_how">"Máy bay ở xa đất liền liên lạc với 16 trạm mặt đất trên thế giới qua HF, biên trên: các cụm PSK 1800 ký hiệu mỗi giây, từ 300 đến 1800 bit/s. Squitter của mỗi trạm cho biết các tần số đang dùng; máy bay đăng nhập, gửi vị trí (báo cáo hiệu năng và tần số) và tin ACARS. Sóng mang cao hơn tần số chỉnh 1440 Hz; bộ cân bằng theo dõi hiện tượng fading của sóng trời."</string>
+    <string name="ssdv_subtitle">"Ảnh từ khinh khí cầu tầng bình lưu"</string>
+    <string name="ssdv_waiting">"Đang nghe các gói"</string>
+    <string name="ssdv_none_yet">"Chưa có ảnh"</string>
+    <string name="ssdv_none_yet_body">"Các chuyến bay khinh khí cầu được thông báo trước (trình theo dõi UKHAS): hãy chỉnh vào chiếc đang bay. Tín hiệu FSK (300 đến 1200 baud) được tự giải mã; ăng-ten thẳng đứng ngoài trời nghe được khinh khí cầu cách hàng trăm km."</string>
+    <string name="ssdv_complete">"hoàn tất"</string>
+    <string name="ssdv_partial">"đang nhận"</string>
+    <string name="ssdv_how">"SSDV cắt một ảnh JPEG thành các gói 256 byte, mỗi gói có CRC và chẵn lẻ Reed-Solomon sửa được tới 16 byte hỏng. Mỗi gói cho biết nó bắt đầu bằng khối nào, nên gói bị mất chỉ để lại các khối của chính nó màu xám. Khinh khí cầu gửi chúng dưới dạng FSK RTTY, 8 bit và hai bit dừng, thường ở 300 hoặc 600 baud trên 434 MHz."</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="other">"%d ảnh"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="other">"%d gói"</item>
+    </plurals>
 </resources>

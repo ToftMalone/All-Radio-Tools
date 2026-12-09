@@ -5607,4 +5607,27 @@
     <string name="hfdl_station">"المحطة الأرضية"</string>
     <string name="hfdl_decoded">"الرشقات المفكوكة: %1$s من %2$s"</string>
     <string name="hfdl_how">"تتواصل الطائرات البعيدة عن اليابسة مع 16 محطة أرضية حول العالم على HF بالنطاق الجانبي العلوي: رشقات PSK بمعدل 1800 رمز في الثانية، من 300 إلى 1800 بت/ث. تعطي إشارة كل محطة تردداتها المستخدمة؛ وتسجّل الطائرات دخولها وترسل موقعها ورسائل ACARS. الحاملة أعلى من تردد الضبط بـ 1440 هرتز، والمعادل يتبع خفوت الموجة السماوية."</string>
+    <string name="ssdv_subtitle">"صور من البالونات عالية الارتفاع"</string>
+    <string name="ssdv_waiting">"الاستماع إلى الحزم"</string>
+    <string name="ssdv_none_yet">"لا صور بعد"</string>
+    <string name="ssdv_none_yet_body">"تُعلَن رحلات البالونات مسبقًا (متتبع UKHAS): اضبط على البالون الموجود في الجو. تُفكّ إشارة FSK (من 300 إلى 1200 باود) تلقائيًا؛ هوائي رأسي في الخارج يلتقط بالونًا على بعد مئات الكيلومترات."</string>
+    <string name="ssdv_complete">"مكتملة"</string>
+    <string name="ssdv_partial">"قيد التلقي"</string>
+    <string name="ssdv_how">"يقسّم SSDV صورة JPEG إلى حزم من 256 بايت، لكل منها CRC وتكافؤ Reed-Solomon يصلح حتى 16 بايتًا تالفًا. تذكر كل حزمة الكتلة التي تبدأ بها، فلا تترك الحزمة المفقودة إلا كتلها رمادية. ترسلها البالونات بتقنية FSK RTTY، 8 بتات وبتّا توقف، عادة بسرعة 300 أو 600 باود على 434 ميغاهرتز."</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="zero">"%d صورة"</item>
+        <item quantity="one">"%d صورة"</item>
+        <item quantity="two">"%d صورتان"</item>
+        <item quantity="few">"%d صور"</item>
+        <item quantity="many">"%d صورة"</item>
+        <item quantity="other">"%d صورة"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="zero">"%d حزمة"</item>
+        <item quantity="one">"%d حزمة"</item>
+        <item quantity="two">"%d حزمتان"</item>
+        <item quantity="few">"%d حزم"</item>
+        <item quantity="many">"%d حزمة"</item>
+        <item quantity="other">"%d حزمة"</item>
+    </plurals>
 </resources>

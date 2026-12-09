@@ -227,6 +227,7 @@ private fun themed(net: Network, connectedDevice: String?, servingLabel: String?
             ToolEntry(Tool.Sstv, "SSTV", S(R.string.sstv_subtitle)),
             ToolEntry(Tool.Cubesat, "CubeSat", S(R.string.cubesat_subtitle)),
             ToolEntry(Tool.Sonde, S(R.string.radiosondes), S(R.string.rs41_m10_and_m20_sondes_around)),
+            ToolEntry(Tool.Ssdv, "SSDV", S(R.string.ssdv_subtitle)),
         ),
         sdrGroup(
             R.string.sdr_cat_home, Sym.Thermostat,

@@ -4779,4 +4779,19 @@
     <string name="hfdl_station">"ग्राउंड स्टेशन"</string>
     <string name="hfdl_decoded">"डिकोड बर्स्ट: %2$s में से %1$s"</string>
     <string name="hfdl_how">"ज़मीन से दूर विमान HF ऊपरी साइडबैंड पर दुनिया भर के 16 ग्राउंड स्टेशनों से बात करते हैं: 1800 प्रतीक प्रति सेकंड के PSK बर्स्ट, 300 से 1800 bit/s। हर स्टेशन का squitter उसकी उपयोग की आवृत्तियाँ बताता है; विमान लॉगऑन करते हैं, अपनी स्थिति (प्रदर्शन और आवृत्ति रिपोर्ट) और ACARS संदेश भेजते हैं। वाहक डायल आवृत्ति से 1440 Hz ऊपर है; इक्वलाइज़र आकाश तरंग के फ़ेडिंग का अनुसरण करता है।"</string>
+    <string name="ssdv_subtitle">"ऊँचाई वाले गुब्बारों की तस्वीरें"</string>
+    <string name="ssdv_waiting">"पैकेट सुन रहा है"</string>
+    <string name="ssdv_none_yet">"अभी कोई तस्वीर नहीं"</string>
+    <string name="ssdv_none_yet_body">"गुब्बारे की उड़ानें पहले से घोषित होती हैं (UKHAS ट्रैकर): हवा में मौजूद गुब्बारे पर ट्यून करें। उसका FSK सिग्नल (300 से 1200 बॉड) अपने आप डिकोड होता है; बाहर एक वर्टिकल एंटीना सैकड़ों किलोमीटर दूर का गुब्बारा सुनता है।"</string>
+    <string name="ssdv_complete">"पूर्ण"</string>
+    <string name="ssdv_partial">"जारी"</string>
+    <string name="ssdv_how">"SSDV एक JPEG चित्र को 256 बाइट के पैकेटों में बाँटता है, हर पैकेट में CRC और Reed-Solomon पैरिटी होती है जो 16 तक खराब बाइट ठीक करती है। हर पैकेट बताता है कि वह किस ब्लॉक से शुरू होता है, इसलिए खोया पैकेट केवल अपने ब्लॉक धूसर छोड़ता है। गुब्बारे इन्हें FSK RTTY में भेजते हैं, 8 बिट और दो स्टॉप बिट, आमतौर पर 434 MHz पर 300 या 600 बॉड पर।"</string>
+    <plurals name="p_ssdv_pictures">
+        <item quantity="one">"%d तस्वीर"</item>
+        <item quantity="other">"%d तस्वीरें"</item>
+    </plurals>
+    <plurals name="p_ssdv_packets">
+        <item quantity="one">"%d पैकेट"</item>
+        <item quantity="other">"%d पैकेट"</item>
+    </plurals>
 </resources>
