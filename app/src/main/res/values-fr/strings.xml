@@ -5035,4 +5035,11 @@
     <string name="lpwan_downlinks">"Liaisons descendantes des passerelles"</string>
     <string name="lpwan_downlinks_off">"Montantes seulement"</string>
     <string name="lpwan_downlinks_on">"Descendantes aussi (plus de batterie)"</string>
+    <string name="wisun_subtitle">"Réseaux de compteurs et d\'éclairage public sur 868 MHz"</string>
+    <string name="wisun_listening">"À l\'écoute des canaux"</string>
+    <string name="wisun_none_yet">"Pas encore de trame"</string>
+    <string name="wisun_none_yet_body">"Les nœuds Wi-SUN sautent d\'un canal à l\'autre : tous ceux de la tranche sont écoutés à la fois. On trouve ces réseaux là où les distributeurs les utilisent pour les compteurs ou l\'éclairage public ; leurs annonces PAN donnent le nom du réseau."</string>
+    <string name="wisun_pan_size">"%1$s nœuds"</string>
+    <string name="wisun_spacing">"Espacement des canaux"</string>
+    <string name="wisun_how">"Wi-SUN FAN est le maillage IPv6 des compteurs communicants et de l\'éclairage public (IEEE 802.15.4g SUN FSK, 50 ou 100 kbit/s). Chaque salve est repérée à la puissance de son canal, démodulée et lue depuis le délimiteur de début de trame : l\'en-tête PHY donne la longueur, le blanchiment et le type de FCS, puis viennent l\'en-tête 802.15.4 et les IE Wi-SUN. Les annonces PAN sont en clair (nom du réseau, taille, coût de routage) ; les trames de configuration et de données sont chiffrées et affichées comme telles."</string>
 </resources>

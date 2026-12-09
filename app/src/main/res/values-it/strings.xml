@@ -5035,4 +5035,11 @@
     <string name="lpwan_downlinks">"Downlink dei gateway"</string>
     <string name="lpwan_downlinks_off">"Solo uplink"</string>
     <string name="lpwan_downlinks_on">"Anche downlink (più batteria)"</string>
+    <string name="wisun_subtitle">"Reti di contatori e illuminazione su 868 MHz"</string>
+    <string name="wisun_listening">"In ascolto dei canali"</string>
+    <string name="wisun_none_yet">"Nessuna trama per ora"</string>
+    <string name="wisun_none_yet_body">"I nodi Wi-SUN saltano tra i canali: tutti quelli della fetta sono ascoltati insieme. Le reti si trovano dove i distributori le usano per contatori o illuminazione; i loro annunci PAN danno il nome della rete."</string>
+    <string name="wisun_pan_size">"%1$s nodi"</string>
+    <string name="wisun_spacing">"Spaziatura dei canali"</string>
+    <string name="wisun_how">"Wi-SUN FAN è la rete mesh IPv6 di contatori intelligenti e illuminazione pubblica (IEEE 802.15.4g SUN FSK, 50 o 100 kbit/s). Ogni burst è individuato dalla potenza del suo canale, demodulato e letto dal delimitatore di inizio trama: l\'intestazione PHY dà lunghezza, whitening e tipo di FCS, poi l\'intestazione 802.15.4 e gli IE Wi-SUN. Gli annunci PAN sono in chiaro (nome della rete, dimensione, costo di instradamento); le trame di configurazione e di dati sono cifrate e mostrate come tali."</string>
 </resources>

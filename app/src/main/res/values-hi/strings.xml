@@ -4824,4 +4824,11 @@
     <string name="lpwan_downlinks">"गेटवे डाउनलिंक"</string>
     <string name="lpwan_downlinks_off">"केवल अपलिंक"</string>
     <string name="lpwan_downlinks_on">"डाउनलिंक भी (अधिक बैटरी)"</string>
+    <string name="wisun_subtitle">"868 MHz पर स्मार्ट मीटर और स्ट्रीट लाइट नेटवर्क"</string>
+    <string name="wisun_listening">"चैनल सुन रहा है"</string>
+    <string name="wisun_none_yet">"अभी कोई फ़्रेम नहीं"</string>
+    <string name="wisun_none_yet_body">"Wi-SUN नोड चैनलों पर कूदते हैं: स्लाइस के सभी चैनल एक साथ सुने जाते हैं। नेटवर्क वहाँ मिलते हैं जहाँ उपयोगिता कंपनियाँ इन्हें मीटर या स्ट्रीट लाइट के लिए इस्तेमाल करती हैं; उनके PAN विज्ञापन नेटवर्क का नाम देते हैं।"</string>
+    <string name="wisun_pan_size">"%1$s नोड"</string>
+    <string name="wisun_spacing">"चैनल अंतराल"</string>
+    <string name="wisun_how">"Wi-SUN FAN स्मार्ट मीटर और स्ट्रीट लाइट का IPv6 मेश है (IEEE 802.15.4g SUN FSK, 50 या 100 kbit/s)। हर बर्स्ट अपने चैनल की पावर से पहचाना जाता है, डिमॉड्यूलेट होता है और फ़्रेम-शुरुआत डिलिमिटर से पढ़ा जाता है: PHY हेडर लंबाई, व्हाइटनिंग और FCS प्रकार देता है, फिर 802.15.4 हेडर और Wi-SUN IE। PAN विज्ञापन खुले होते हैं (नेटवर्क नाम, आकार, रूटिंग लागत); कॉन्फ़िगरेशन और डेटा फ़्रेम एन्क्रिप्टेड होते हैं और वैसे ही दिखाए जाते हैं।"</string>
 </resources>

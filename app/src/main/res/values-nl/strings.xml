@@ -4824,4 +4824,11 @@
     <string name="lpwan_downlinks">"Downlinks van gateways"</string>
     <string name="lpwan_downlinks_off">"Alleen uplinks"</string>
     <string name="lpwan_downlinks_on">"Ook downlinks (meer batterij)"</string>
+    <string name="wisun_subtitle">"Slimme-meter- en straatverlichtingsnetten op 868 MHz"</string>
+    <string name="wisun_listening">"Luisteren naar de kanalen"</string>
+    <string name="wisun_none_yet">"Nog geen frame"</string>
+    <string name="wisun_none_yet_body">"Wi-SUN-knooppunten springen tussen kanalen: alle kanalen in het stuk worden tegelijk beluisterd. Netten vind je waar netbeheerders ze voor meters of straatverlichting gebruiken; hun PAN-aankondigingen geven de netnaam."</string>
+    <string name="wisun_pan_size">"%1$s knooppunten"</string>
+    <string name="wisun_spacing">"Kanaalafstand"</string>
+    <string name="wisun_how">"Wi-SUN FAN is het IPv6-mesh van slimme meters en straatverlichting (IEEE 802.15.4g SUN FSK, 50 of 100 kbit/s). Elke uitzending wordt gevonden aan het vermogen van zijn kanaal, gedemoduleerd en gelezen vanaf de start-of-frame-delimiter: de PHY-header geeft lengte, whitening en FCS-type, daarna komen de 802.15.4-header en de Wi-SUN-IE\'s. PAN-aankondigingen zijn onversleuteld (netnaam, grootte, routeringskosten); configuratie- en dataframes zijn versleuteld en worden zo getoond."</string>
 </resources>

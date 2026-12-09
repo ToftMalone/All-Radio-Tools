@@ -5668,4 +5668,11 @@
     <string name="lpwan_downlinks">"وصلات البوابة الهابطة"</string>
     <string name="lpwan_downlinks_off">"الوصلات الصاعدة فقط"</string>
     <string name="lpwan_downlinks_on">"والهابطة أيضًا (استهلاك أكبر للبطارية)"</string>
+    <string name="wisun_subtitle">"شبكات العدادات الذكية وإنارة الشوارع على 868 ميغاهرتز"</string>
+    <string name="wisun_listening">"الاستماع إلى القنوات"</string>
+    <string name="wisun_none_yet">"لا إطارات بعد"</string>
+    <string name="wisun_none_yet_body">"تتنقل عقد Wi-SUN بين القنوات: يُستمع إلى كل قنوات الشريحة معًا. توجد الشبكات حيث تستخدمها شركات المرافق للعدادات أو إنارة الشوارع؛ وتعطي إعلانات PAN اسم الشبكة."</string>
+    <string name="wisun_pan_size">"%1$s عقدة"</string>
+    <string name="wisun_spacing">"تباعد القنوات"</string>
+    <string name="wisun_how">"Wi-SUN FAN هي شبكة IPv6 المتداخلة للعدادات الذكية وإنارة الشوارع (IEEE 802.15.4g SUN FSK، بسرعة 50 أو 100 كيلوبت/ث). تُكتشف كل رشقة بقدرة قناتها وتُزال تعديلها وتُقرأ من محدد بداية الإطار: يعطي رأس الطبقة المادية الطول والتبييض ونوع FCS، ثم رأس 802.15.4 وعناصر Wi-SUN. إعلانات PAN واضحة (اسم الشبكة والحجم وكلفة التوجيه)؛ أما إطارات الإعداد والبيانات فمشفرة وتُعرض كذلك."</string>
 </resources>

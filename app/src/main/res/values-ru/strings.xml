@@ -5246,4 +5246,11 @@
     <string name="lpwan_downlinks">"Нисходящие кадры шлюзов"</string>
     <string name="lpwan_downlinks_off">"Только восходящие"</string>
     <string name="lpwan_downlinks_on">"И нисходящие (больше заряда)"</string>
+    <string name="wisun_subtitle">"Сети счётчиков и освещения на 868 МГц"</string>
+    <string name="wisun_listening">"Прослушивание каналов"</string>
+    <string name="wisun_none_yet">"Кадров пока нет"</string>
+    <string name="wisun_none_yet_body">"Узлы Wi-SUN перескакивают между каналами: все каналы участка прослушиваются одновременно. Сети встречаются там, где энергокомпании используют их для счётчиков или освещения; их объявления PAN содержат имя сети."</string>
+    <string name="wisun_pan_size">"%1$s узлов"</string>
+    <string name="wisun_spacing">"Шаг каналов"</string>
+    <string name="wisun_how">"Wi-SUN FAN — это IPv6-сеть mesh умных счётчиков и уличного освещения (IEEE 802.15.4g SUN FSK, 50 или 100 кбит/с). Каждый пакет находится по мощности своего канала, демодулируется и читается от разделителя начала кадра: заголовок PHY задаёт длину, скремблирование и тип FCS, далее заголовок 802.15.4 и IE Wi-SUN. Объявления PAN передаются открыто (имя сети, размер, стоимость маршрута); кадры конфигурации и данных зашифрованы и показываются как таковые."</string>
 </resources>

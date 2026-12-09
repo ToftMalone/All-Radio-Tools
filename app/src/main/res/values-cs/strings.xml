@@ -5246,4 +5246,11 @@
     <string name="lpwan_downlinks">"Downlinky bran"</string>
     <string name="lpwan_downlinks_off">"Jen uplinky"</string>
     <string name="lpwan_downlinks_on">"I downlinky (víc baterie)"</string>
+    <string name="wisun_subtitle">"Sítě chytrých měřičů a pouličního osvětlení na 868 MHz"</string>
+    <string name="wisun_listening">"Poslouchám kanály"</string>
+    <string name="wisun_none_yet">"Zatím žádný rámec"</string>
+    <string name="wisun_none_yet_body">"Uzly Wi-SUN přeskakují mezi kanály: všechny v úseku se poslouchají najednou. Sítě se najdou tam, kde je energetika používá pro měřiče nebo osvětlení; jejich oznámení PAN uvádějí název sítě."</string>
+    <string name="wisun_pan_size">"%1$s uzlů"</string>
+    <string name="wisun_spacing">"Rozestup kanálů"</string>
+    <string name="wisun_how">"Wi-SUN FAN je IPv6 síť chytrých měřičů a pouličního osvětlení (IEEE 802.15.4g SUN FSK, 50 nebo 100 kbit/s). Každý záblesk se najde podle výkonu svého kanálu, demoduluje a čte od oddělovače začátku rámce: hlavička PHY udává délku, bělení a typ FCS, pak následuje hlavička 802.15.4 a prvky Wi-SUN. Oznámení PAN jsou v otevřené podobě (název sítě, velikost, cena trasy); konfigurační a datové rámce jsou šifrované a tak se i zobrazí."</string>
 </resources>

@@ -4614,4 +4614,11 @@
     <string name="lpwan_downlinks">"ゲートウェイのダウンリンク"</string>
     <string name="lpwan_downlinks_off">"アップリンクのみ"</string>
     <string name="lpwan_downlinks_on">"ダウンリンクも(電池消費増)"</string>
+    <string name="wisun_subtitle">"868 MHz のスマートメーターと街灯網"</string>
+    <string name="wisun_listening">"チャネルを受信中"</string>
+    <string name="wisun_none_yet">"まだフレームなし"</string>
+    <string name="wisun_none_yet_body">"Wi-SUN ノードはチャネルを飛び移るため、帯域内のすべてのチャネルを同時に受信します。電力会社がメーターや街灯に使っている地域でネットワークが見つかり、PAN アドバタイズにネットワーク名が含まれます。"</string>
+    <string name="wisun_pan_size">"%1$s ノード"</string>
+    <string name="wisun_spacing">"チャネル間隔"</string>
+    <string name="wisun_how">"Wi-SUN FAN はスマートメーターや街灯の IPv6 メッシュです(IEEE 802.15.4g SUN FSK、50 または 100 kbit/s)。各バーストはチャネルの電力で検出され、復調されてフレーム開始デリミタから読み取られます。PHY ヘッダが長さ、ホワイトニング、FCS 種別を示し、続いて 802.15.4 ヘッダと Wi-SUN IE が来ます。PAN アドバタイズは平文(ネットワーク名、規模、経路コスト)で、設定フレームとデータフレームは暗号化されており、その旨を表示します。"</string>
 </resources>

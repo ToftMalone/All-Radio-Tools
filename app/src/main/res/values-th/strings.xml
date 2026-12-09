@@ -4614,4 +4614,11 @@
     <string name="lpwan_downlinks">"ดาวน์ลิงก์จากเกตเวย์"</string>
     <string name="lpwan_downlinks_off">"อัปลิงก์เท่านั้น"</string>
     <string name="lpwan_downlinks_on">"ดาวน์ลิงก์ด้วย (ใช้แบตมากขึ้น)"</string>
+    <string name="wisun_subtitle">"เครือข่ายมิเตอร์อัจฉริยะและไฟถนน 868 MHz"</string>
+    <string name="wisun_listening">"กำลังฟังช่องสัญญาณ"</string>
+    <string name="wisun_none_yet">"ยังไม่มีเฟรม"</string>
+    <string name="wisun_none_yet_body">"โหนด Wi-SUN กระโดดข้ามช่อง ทุกช่องในช่วงจะถูกฟังพร้อมกัน พบเครือข่ายได้ในพื้นที่ที่การไฟฟ้าใช้กับมิเตอร์หรือไฟถนน และประกาศ PAN จะบอกชื่อเครือข่าย"</string>
+    <string name="wisun_pan_size">"%1$s โหนด"</string>
+    <string name="wisun_spacing">"ระยะห่างช่อง"</string>
+    <string name="wisun_how">"Wi-SUN FAN คือเครือข่าย mesh IPv6 ของมิเตอร์อัจฉริยะและไฟถนน (IEEE 802.15.4g SUN FSK 50 หรือ 100 kbit/s) แต่ละเบิร์สต์ถูกพบจากกำลังของช่อง ถอดการมอดูเลต และอ่านจากตัวคั่นเริ่มเฟรม ส่วนหัว PHY ให้ความยาว การไวท์เทนนิง และชนิด FCS ตามด้วยส่วนหัว 802.15.4 และ IE ของ Wi-SUN ประกาศ PAN ไม่เข้ารหัส (ชื่อเครือข่าย ขนาด ค่าเส้นทาง) ส่วนเฟรมการตั้งค่าและข้อมูลถูกเข้ารหัสและแสดงตามนั้น"</string>
 </resources>

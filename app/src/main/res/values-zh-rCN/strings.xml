@@ -4614,4 +4614,11 @@
     <string name="lpwan_downlinks">"网关下行"</string>
     <string name="lpwan_downlinks_off">"仅上行"</string>
     <string name="lpwan_downlinks_on">"也接收下行（更耗电）"</string>
+    <string name="wisun_subtitle">"868 MHz 智能电表与路灯网络"</string>
+    <string name="wisun_listening">"正在监听信道"</string>
+    <string name="wisun_none_yet">"尚无帧"</string>
+    <string name="wisun_none_yet_body">"Wi-SUN 节点在信道间跳频：会同时监听频段内的所有信道。在电力公司将其用于电表或路灯的地方可以发现这些网络；其 PAN 通告会给出网络名称。"</string>
+    <string name="wisun_pan_size">"%1$s 个节点"</string>
+    <string name="wisun_spacing">"信道间隔"</string>
+    <string name="wisun_how">"Wi-SUN FAN 是智能电表和路灯的 IPv6 网状网络（IEEE 802.15.4g SUN FSK，50 或 100 kbit/s）。每个突发按其信道功率被发现、解调，并从帧起始定界符开始读取：PHY 头给出长度、加扰和 FCS 类型，随后是 802.15.4 头和 Wi-SUN IE。PAN 通告是明文（网络名称、规模、路由开销）；配置帧和数据帧是加密的，并如实显示。"</string>
 </resources>

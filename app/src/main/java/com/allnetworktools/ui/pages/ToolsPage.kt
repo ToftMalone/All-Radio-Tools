@@ -238,6 +238,7 @@ private fun themed(net: Network, connectedDevice: String?, servingLabel: String?
             ToolEntry(Tool.Wmbus, "Wireless M-Bus", S(R.string.wmbus_subtitle)),
             ToolEntry(Tool.Zwave, "Z-Wave", S(R.string.zwave_subtitle)),
             ToolEntry(Tool.Zigbee, S(R.string.zigbee_title), S(R.string.zigbee_subtitle)),
+            ToolEntry(Tool.Wisun, "Wi-SUN", S(R.string.wisun_subtitle)),
             ToolEntry(Tool.AntPlus, "ANT+", S(R.string.ant_subtitle)),
         ),
         sdrGroup(

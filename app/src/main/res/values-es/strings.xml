@@ -5035,4 +5035,11 @@
     <string name="lpwan_downlinks">"Enlaces descendentes de pasarelas"</string>
     <string name="lpwan_downlinks_off">"Solo enlaces ascendentes"</string>
     <string name="lpwan_downlinks_on">"También descendentes (más batería)"</string>
+    <string name="wisun_subtitle">"Redes de contadores y alumbrado en 868 MHz"</string>
+    <string name="wisun_listening">"Escuchando los canales"</string>
+    <string name="wisun_none_yet">"Aún no hay tramas"</string>
+    <string name="wisun_none_yet_body">"Los nodos Wi-SUN saltan entre canales: todos los de la franja se escuchan a la vez. Hay redes donde las compañías las usan para contadores o alumbrado; sus anuncios PAN dan el nombre de la red."</string>
+    <string name="wisun_pan_size">"%1$s nodos"</string>
+    <string name="wisun_spacing">"Separación de canales"</string>
+    <string name="wisun_how">"Wi-SUN FAN es la malla IPv6 de contadores inteligentes y alumbrado (IEEE 802.15.4g SUN FSK, 50 o 100 kbit/s). Cada ráfaga se detecta por la potencia de su canal, se demodula y se lee desde el delimitador de inicio de trama: la cabecera PHY da la longitud, el blanqueo y el tipo de FCS, luego la cabecera 802.15.4 y los IE de Wi-SUN. Los anuncios PAN van en claro (nombre de red, tamaño, coste de encaminamiento); las tramas de configuración y de datos están cifradas y se muestran así."</string>
 </resources>

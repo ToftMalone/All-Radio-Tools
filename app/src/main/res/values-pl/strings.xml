@@ -5246,4 +5246,11 @@
     <string name="lpwan_downlinks">"Downlinki bramek"</string>
     <string name="lpwan_downlinks_off">"Tylko uplinki"</string>
     <string name="lpwan_downlinks_on">"Także downlinki (więcej baterii)"</string>
+    <string name="wisun_subtitle">"Sieci liczników i oświetlenia na 868 MHz"</string>
+    <string name="wisun_listening">"Nasłuchuję kanałów"</string>
+    <string name="wisun_none_yet">"Brak ramek"</string>
+    <string name="wisun_none_yet_body">"Węzły Wi-SUN przeskakują między kanałami: wszystkie w wycinku są nasłuchiwane naraz. Sieci występują tam, gdzie dostawcy używają ich do liczników lub oświetlenia; ich ogłoszenia PAN podają nazwę sieci."</string>
+    <string name="wisun_pan_size">"%1$s węzłów"</string>
+    <string name="wisun_spacing">"Odstęp kanałów"</string>
+    <string name="wisun_how">"Wi-SUN FAN to sieć mesh IPv6 liczników i oświetlenia ulicznego (IEEE 802.15.4g SUN FSK, 50 lub 100 kbit/s). Każda transmisja jest wykrywana po mocy swojego kanału, demodulowana i odczytywana od ogranicznika początku ramki: nagłówek PHY podaje długość, wybielanie i typ FCS, dalej nagłówek 802.15.4 i elementy IE Wi-SUN. Ogłoszenia PAN są jawne (nazwa sieci, rozmiar, koszt trasy); ramki konfiguracji i danych są szyfrowane i tak pokazywane."</string>
 </resources>

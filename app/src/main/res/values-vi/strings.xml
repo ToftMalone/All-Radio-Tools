@@ -4614,4 +4614,11 @@
     <string name="lpwan_downlinks">"Đường xuống từ gateway"</string>
     <string name="lpwan_downlinks_off">"Chỉ đường lên"</string>
     <string name="lpwan_downlinks_on">"Cả đường xuống (tốn pin hơn)"</string>
+    <string name="wisun_subtitle">"Mạng công tơ và đèn đường 868 MHz"</string>
+    <string name="wisun_listening">"Đang nghe các kênh"</string>
+    <string name="wisun_none_yet">"Chưa có khung"</string>
+    <string name="wisun_none_yet_body">"Các nút Wi-SUN nhảy giữa các kênh: mọi kênh trong lát tần đều được nghe cùng lúc. Mạng xuất hiện ở nơi công ty điện dùng cho công tơ hoặc đèn đường; quảng bá PAN cho biết tên mạng."</string>
+    <string name="wisun_pan_size">"%1$s nút"</string>
+    <string name="wisun_spacing">"Khoảng cách kênh"</string>
+    <string name="wisun_how">"Wi-SUN FAN là mạng lưới IPv6 của công tơ thông minh và đèn đường (IEEE 802.15.4g SUN FSK, 50 hoặc 100 kbit/s). Mỗi cụm được tìm theo công suất kênh của nó, giải điều chế và đọc từ dấu phân cách đầu khung: tiêu đề PHY cho độ dài, làm trắng và loại FCS, rồi đến tiêu đề 802.15.4 và các IE của Wi-SUN. Quảng bá PAN ở dạng rõ (tên mạng, kích thước, chi phí định tuyến); khung cấu hình và dữ liệu được mã hóa và hiển thị như vậy."</string>
 </resources>

@@ -4824,4 +4824,11 @@
     <string name="lpwan_downlinks">"Ağ geçidi downlink\'leri"</string>
     <string name="lpwan_downlinks_off">"Yalnızca uplink"</string>
     <string name="lpwan_downlinks_on">"Downlink\'ler de (daha çok pil)"</string>
+    <string name="wisun_subtitle">"868 MHz akıllı sayaç ve sokak lambası ağları"</string>
+    <string name="wisun_listening">"Kanallar dinleniyor"</string>
+    <string name="wisun_none_yet">"Henüz çerçeve yok"</string>
+    <string name="wisun_none_yet_body">"Wi-SUN düğümleri kanallar arasında atlar: dilimdeki tüm kanallar aynı anda dinlenir. Ağlar, dağıtım şirketlerinin sayaç veya sokak lambası için kullandığı yerlerde bulunur; PAN duyuruları ağın adını verir."</string>
+    <string name="wisun_pan_size">"%1$s düğüm"</string>
+    <string name="wisun_spacing">"Kanal aralığı"</string>
+    <string name="wisun_how">"Wi-SUN FAN, akıllı sayaçların ve sokak lambalarının IPv6 örgü ağıdır (IEEE 802.15.4g SUN FSK, 50 veya 100 kbit/s). Her patlama kanalının gücünden bulunur, demodüle edilir ve çerçeve başlangıç sınırlayıcısından okunur: PHY başlığı uzunluğu, beyazlatmayı ve FCS türünü verir, ardından 802.15.4 başlığı ve Wi-SUN IE\'leri gelir. PAN duyuruları açıktır (ağ adı, boyut, yönlendirme maliyeti); yapılandırma ve veri çerçeveleri şifrelidir ve öyle gösterilir."</string>
 </resources>

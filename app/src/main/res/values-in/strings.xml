@@ -4614,4 +4614,11 @@
     <string name="lpwan_downlinks">"Downlink gateway"</string>
     <string name="lpwan_downlinks_off">"Hanya uplink"</string>
     <string name="lpwan_downlinks_on">"Juga downlink (lebih boros baterai)"</string>
+    <string name="wisun_subtitle">"Jaringan meter pintar dan lampu jalan di 868 MHz"</string>
+    <string name="wisun_listening">"Mendengarkan kanal"</string>
+    <string name="wisun_none_yet">"Belum ada bingkai"</string>
+    <string name="wisun_none_yet_body">"Node Wi-SUN melompat antar kanal: semua kanal di irisan didengarkan sekaligus. Jaringan ditemukan di tempat perusahaan utilitas memakainya untuk meter atau lampu jalan; iklan PAN-nya memberi nama jaringan."</string>
+    <string name="wisun_pan_size">"%1$s node"</string>
+    <string name="wisun_spacing">"Jarak kanal"</string>
+    <string name="wisun_how">"Wi-SUN FAN adalah mesh IPv6 untuk meter pintar dan lampu jalan (IEEE 802.15.4g SUN FSK, 50 atau 100 kbit/s). Setiap semburan dikenali dari daya kanalnya, didemodulasi, dan dibaca dari pembatas awal bingkai: header PHY memberi panjang, whitening, dan jenis FCS, lalu header 802.15.4 dan IE Wi-SUN. Iklan PAN tidak terenkripsi (nama jaringan, ukuran, biaya rute); bingkai konfigurasi dan data terenkripsi dan ditampilkan demikian."</string>
 </resources>

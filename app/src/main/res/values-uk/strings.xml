@@ -5246,4 +5246,11 @@
     <string name="lpwan_downlinks">"Низхідні кадри шлюзів"</string>
     <string name="lpwan_downlinks_off">"Лише висхідні"</string>
     <string name="lpwan_downlinks_on">"І низхідні (більше заряду)"</string>
+    <string name="wisun_subtitle">"Мережі лічильників і освітлення на 868 МГц"</string>
+    <string name="wisun_listening">"Прослуховування каналів"</string>
+    <string name="wisun_none_yet">"Кадрів поки немає"</string>
+    <string name="wisun_none_yet_body">"Вузли Wi-SUN перескакують між каналами: усі канали ділянки прослуховуються одночасно. Мережі трапляються там, де енергокомпанії використовують їх для лічильників чи освітлення; їхні оголошення PAN містять назву мережі."</string>
+    <string name="wisun_pan_size">"%1$s вузлів"</string>
+    <string name="wisun_spacing">"Крок каналів"</string>
+    <string name="wisun_how">"Wi-SUN FAN — це IPv6-mesh розумних лічильників і вуличного освітлення (IEEE 802.15.4g SUN FSK, 50 або 100 кбіт/с). Кожен пакет знаходиться за потужністю свого каналу, демодулюється й читається від роздільника початку кадру: заголовок PHY задає довжину, скремблювання й тип FCS, далі заголовок 802.15.4 та IE Wi-SUN. Оголошення PAN відкриті (назва мережі, розмір, вартість маршруту); кадри конфігурації й даних зашифровані й так і показуються."</string>
 </resources>

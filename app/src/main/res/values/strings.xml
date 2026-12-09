@@ -4846,4 +4846,11 @@
     <string name="lpwan_downlinks">"Gateway downlinks"</string>
     <string name="lpwan_downlinks_off">"Uplinks only"</string>
     <string name="lpwan_downlinks_on">"Also downlinks (more battery)"</string>
+    <string name="wisun_subtitle">"Smart meter and street light meshes on 868 MHz"</string>
+    <string name="wisun_listening">"Listening to the channels"</string>
+    <string name="wisun_none_yet">"No frame yet"</string>
+    <string name="wisun_none_yet_body">"Wi-SUN nodes hop over the channels: every one in the slice is listened to at once. Networks are found where utilities use them for meters or street lights; their PAN advertisements give the network\'s name."</string>
+    <string name="wisun_pan_size">"%1$s nodes"</string>
+    <string name="wisun_spacing">"Channel spacing"</string>
+    <string name="wisun_how">"Wi-SUN FAN is the IPv6 mesh of smart meters and street lights (IEEE 802.15.4g SUN FSK, 50 or 100 kbit/s). Each burst is found by the power of its channel, demodulated, and read from the start-of-frame delimiter: the PHY header gives the length, whitening and FCS type, then the 802.15.4 header and the Wi-SUN IEs. PAN advertisements are in the clear (network name, size, routing cost); configuration and data frames are encrypted and shown as such."</string>
 </resources>

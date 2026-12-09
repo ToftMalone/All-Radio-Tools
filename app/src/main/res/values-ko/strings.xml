@@ -4614,4 +4614,11 @@
     <string name="lpwan_downlinks">"게이트웨이 다운링크"</string>
     <string name="lpwan_downlinks_off">"업링크만"</string>
     <string name="lpwan_downlinks_on">"다운링크도(배터리 더 사용)"</string>
+    <string name="wisun_subtitle">"868 MHz 스마트 미터·가로등 망"</string>
+    <string name="wisun_listening">"채널 수신 중"</string>
+    <string name="wisun_none_yet">"아직 프레임 없음"</string>
+    <string name="wisun_none_yet_body">"Wi-SUN 노드는 채널을 옮겨 다니므로 구간의 모든 채널을 동시에 듣습니다. 전력 회사가 계량기나 가로등에 쓰는 곳에서 망이 발견되며, PAN 광고에 망 이름이 담깁니다."</string>
+    <string name="wisun_pan_size">"노드 %1$s개"</string>
+    <string name="wisun_spacing">"채널 간격"</string>
+    <string name="wisun_how">"Wi-SUN FAN은 스마트 미터와 가로등의 IPv6 메시입니다(IEEE 802.15.4g SUN FSK, 50 또는 100 kbit/s). 각 버스트는 채널 전력으로 찾아 복조한 뒤 프레임 시작 구분자부터 읽습니다. PHY 헤더가 길이, 화이트닝, FCS 종류를 알려 주고, 이어서 802.15.4 헤더와 Wi-SUN IE가 옵니다. PAN 광고는 평문(망 이름, 크기, 라우팅 비용)이며, 설정·데이터 프레임은 암호화되어 그렇게 표시됩니다."</string>
 </resources>

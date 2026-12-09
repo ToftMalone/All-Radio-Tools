@@ -4824,4 +4824,11 @@
     <string name="lpwan_downlinks">"Gatewayers nedlänkar"</string>
     <string name="lpwan_downlinks_off">"Bara upplänkar"</string>
     <string name="lpwan_downlinks_on">"Även nedlänkar (mer batteri)"</string>
+    <string name="wisun_subtitle">"Elmätar- och gatubelysningsnät på 868 MHz"</string>
+    <string name="wisun_listening">"Lyssnar på kanalerna"</string>
+    <string name="wisun_none_yet">"Ingen ram än"</string>
+    <string name="wisun_none_yet_body">"Wi-SUN-noder hoppar mellan kanaler: alla i utsnittet avlyssnas samtidigt. Nät finns där elbolag använder dem för mätare eller gatubelysning; deras PAN-annonser ger nätets namn."</string>
+    <string name="wisun_pan_size">"%1$s noder"</string>
+    <string name="wisun_spacing">"Kanalavstånd"</string>
+    <string name="wisun_how">"Wi-SUN FAN är IPv6-meshnätet för smarta mätare och gatubelysning (IEEE 802.15.4g SUN FSK, 50 eller 100 kbit/s). Varje skur hittas via sin kanals effekt, demoduleras och läses från ramstartsavgränsaren: PHY-huvudet anger längd, whitening och FCS-typ, sedan följer 802.15.4-huvudet och Wi-SUN-IE:erna. PAN-annonser är i klartext (nätnamn, storlek, routningskostnad); konfigurations- och dataramar är krypterade och visas som sådana."</string>
 </resources>
