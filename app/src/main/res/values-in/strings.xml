@@ -4586,4 +4586,25 @@
     <plurals name="p_ssdv_packets">
         <item quantity="other">"%d paket"</item>
     </plurals>
+    <string name="sferics_subtitle">"Petir yang terdengar di radio"</string>
+    <string name="sferics_per_min">"%1$s petir / menit"</string>
+    <string name="sferics_measuring">"Mengukur derau dasar"</string>
+    <string name="sferics_quiet">"Tidak ada badai"</string>
+    <string name="sferics_distant">"Badai jauh"</string>
+    <string name="sferics_approaching">"Badai mendekat"</string>
+    <string name="sferics_overhead">"Badai di atas"</string>
+    <string name="sferics_receding">"Badai menjauh"</string>
+    <string name="sferics_steady">"Badai stabil"</string>
+    <string name="sferics_mains">"Derau listrik diabaikan"</string>
+    <string name="sferics_last_hour">"Petir per menit, satu jam terakhir"</string>
+    <string name="sferics_threshold">"Ambang deteksi"</string>
+    <string name="sferics_none_yet">"Belum ada petir"</string>
+    <string name="sferics_none_yet_body">"Sambaran petir adalah derak radio yang terdengar ratusan kilometer jauhnya. Setel ke bagian tenang gelombang panjang, menengah, atau pendek dengan antena kawat panjang di luar, jauh dari pengisi daya dan lampu LED."</string>
+    <string name="sferics_how">"Setiap sambaran petir mengirim impuls radio pita lebar yang menempuh ratusan kilometer. Daya irisan yang tenang dihaluskan selama 25 µs dan dibandingkan dengan dasarnya (median 4 detik terakhir): setiap lewatan di atas ambang adalah impuls; impuls yang lebih dekat dari 0,5 ms adalah satu sambaran dan sambaran yang lebih dekat dari 0,5 detik satu kilatan. Deret pada 100 atau 120 Hz adalah derau listrik dan diabaikan; impuls lebih dari 5 ms bukan petir. Tren membandingkan lima menit terakhir dengan lima sebelumnya: sambaran lebih banyak dan kuat berarti badai mendekat."</string>
+    <plurals name="p_sferics_strikes">
+        <item quantity="other">"%d sambaran"</item>
+    </plurals>
+    <plurals name="p_sferics_flashes">
+        <item quantity="other">"%d kilatan"</item>
+    </plurals>
 </resources>

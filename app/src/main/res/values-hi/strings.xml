@@ -4794,4 +4794,27 @@
         <item quantity="one">"%d पैकेट"</item>
         <item quantity="other">"%d पैकेट"</item>
     </plurals>
+    <string name="sferics_subtitle">"रेडियो पर सुनी गई बिजली"</string>
+    <string name="sferics_per_min">"%1$s बिजली / मिनट"</string>
+    <string name="sferics_measuring">"शोर स्तर माप रहा है"</string>
+    <string name="sferics_quiet">"कोई तूफ़ान नहीं"</string>
+    <string name="sferics_distant">"दूर तूफ़ान"</string>
+    <string name="sferics_approaching">"तूफ़ान पास आ रहा है"</string>
+    <string name="sferics_overhead">"तूफ़ान ऊपर है"</string>
+    <string name="sferics_receding">"तूफ़ान दूर जा रहा है"</string>
+    <string name="sferics_steady">"तूफ़ान स्थिर"</string>
+    <string name="sferics_mains">"बिजली लाइन का शोर अनदेखा"</string>
+    <string name="sferics_last_hour">"प्रति मिनट बिजली, पिछला घंटा"</string>
+    <string name="sferics_threshold">"पहचान सीमा"</string>
+    <string name="sferics_none_yet">"अभी कोई बिजली नहीं"</string>
+    <string name="sferics_none_yet_body">"बिजली गिरना एक रेडियो कड़क है जो सैकड़ों किलोमीटर दूर सुनाई देती है। बाहर लंबे तार एंटीना के साथ, चार्जर और LED लैंप से दूर, लंबी, मध्यम या छोटी तरंगों का कोई शांत स्थान चुनें।"</string>
+    <string name="sferics_how">"हर बिजली एक चौड़ी बैंड वाली रेडियो पल्स भेजती है जो सैकड़ों किलोमीटर तक जाती है। एक शांत हिस्से की पावर को 25 µs पर स्मूद कर उसके फ़्लोर (पिछले 4 सेकंड का माध्यिका) से मिलाया जाता है: सीमा पार करना एक पल्स है; 0.5 ms से नज़दीक पल्स एक प्रहार और 0.5 s से नज़दीक प्रहार एक चमक हैं। 100 या 120 Hz की श्रृंखला बिजली लाइन का शोर है और छोड़ दी जाती है; 5 ms से लंबी पल्स बिजली नहीं है। रुझान पिछले पाँच मिनट की तुलना उससे पहले के पाँच से करता है: अधिक और तेज़ प्रहार का अर्थ है तूफ़ान आ रहा है।"</string>
+    <plurals name="p_sferics_strikes">
+        <item quantity="one">"%d प्रहार"</item>
+        <item quantity="other">"%d प्रहार"</item>
+    </plurals>
+    <plurals name="p_sferics_flashes">
+        <item quantity="one">"%d चमक"</item>
+        <item quantity="other">"%d चमक"</item>
+    </plurals>
 </resources>

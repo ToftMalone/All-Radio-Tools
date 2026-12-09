@@ -4586,4 +4586,25 @@
     <plurals name="p_ssdv_packets">
         <item quantity="other">"%d gói"</item>
     </plurals>
+    <string name="sferics_subtitle">"Sét nghe được trên radio"</string>
+    <string name="sferics_per_min">"%1$s tia sét / phút"</string>
+    <string name="sferics_measuring">"Đang đo nền nhiễu"</string>
+    <string name="sferics_quiet">"Không có giông"</string>
+    <string name="sferics_distant">"Giông ở xa"</string>
+    <string name="sferics_approaching">"Giông đang đến gần"</string>
+    <string name="sferics_overhead">"Giông ngay trên đầu"</string>
+    <string name="sferics_receding">"Giông đang rời xa"</string>
+    <string name="sferics_steady">"Giông ổn định"</string>
+    <string name="sferics_mains">"Bỏ qua nhiễu điện lưới"</string>
+    <string name="sferics_last_hour">"Tia sét mỗi phút, giờ qua"</string>
+    <string name="sferics_threshold">"Ngưỡng phát hiện"</string>
+    <string name="sferics_none_yet">"Chưa có tia sét"</string>
+    <string name="sferics_none_yet_body">"Một tia sét là tiếng nổ lách tách trên radio nghe được cách hàng trăm km. Hãy chỉnh vào chỗ yên tĩnh của sóng dài, sóng trung hoặc sóng ngắn với ăng-ten dây dài ngoài trời, tránh xa sạc pin và đèn LED."</string>
+    <string name="sferics_how">"Mỗi tia sét phát ra một xung vô tuyến băng rộng đi xa hàng trăm km. Công suất của một lát tần yên tĩnh được làm mượt trong 25 µs rồi so với nền của nó (trung vị 4 giây gần nhất): mỗi lần vượt ngưỡng là một xung; các xung gần nhau dưới 0,5 ms là một cú phóng và các cú phóng gần nhau dưới 0,5 giây là một tia chớp. Chuỗi ở 100 hoặc 120 Hz là nhiễu điện lưới và bị loại; xung dài hơn 5 ms không phải sét. Xu hướng so năm phút gần nhất với năm phút trước đó: nhiều cú phóng hơn và mạnh hơn nghĩa là giông đang đến."</string>
+    <plurals name="p_sferics_strikes">
+        <item quantity="other">"%d cú phóng"</item>
+    </plurals>
+    <plurals name="p_sferics_flashes">
+        <item quantity="other">"%d tia chớp"</item>
+    </plurals>
 </resources>

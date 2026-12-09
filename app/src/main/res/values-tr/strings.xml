@@ -4794,4 +4794,27 @@
         <item quantity="one">"%d paket"</item>
         <item quantity="other">"%d paket"</item>
     </plurals>
+    <string name="sferics_subtitle">"Radyoda duyulan yıldırımlar"</string>
+    <string name="sferics_per_min">"%1$s yıldırım / dk"</string>
+    <string name="sferics_measuring">"Gürültü tabanı ölçülüyor"</string>
+    <string name="sferics_quiet">"Fırtına yok"</string>
+    <string name="sferics_distant">"Uzak fırtına"</string>
+    <string name="sferics_approaching">"Fırtına yaklaşıyor"</string>
+    <string name="sferics_overhead">"Fırtına tepede"</string>
+    <string name="sferics_receding">"Fırtına uzaklaşıyor"</string>
+    <string name="sferics_steady">"Fırtına sabit"</string>
+    <string name="sferics_mains">"Şebeke gürültüsü yok sayıldı"</string>
+    <string name="sferics_last_hour">"Dakikada yıldırım, son saat"</string>
+    <string name="sferics_threshold">"Algılama eşiği"</string>
+    <string name="sferics_none_yet">"Henüz yıldırım yok"</string>
+    <string name="sferics_none_yet_body">"Bir yıldırım, yüzlerce kilometre uzaktan duyulan bir radyo çatırtısıdır. Dışarıda uzun bir tel antenle, şarj cihazları ve LED lambalardan uzakta, uzun, orta veya kısa dalgada sessiz bir yere ayarlayın."</string>
+    <string name="sferics_how">"Her yıldırım yüzlerce kilometre yol alan geniş bantlı bir radyo darbesi yayar. Sessiz bir dilimin gücü 25 µs boyunca yumuşatılır ve tabanıyla (son 4 saniyenin medyanı) karşılaştırılır: eşiğin her aşılması bir darbedir; 0,5 ms\'den yakın darbeler tek bir boşalma, 0,5 saniyeden yakın boşalmalar tek bir çakmadır. 100 veya 120 Hz\'lik bir dizi şebeke gürültüsüdür ve dışarıda bırakılır; 5 ms\'den uzun bir darbe yıldırım değildir. Eğilim son beş dakikayı önceki beşle karşılaştırır: daha çok ve daha güçlü boşalma, fırtınanın yaklaştığı anlamına gelir."</string>
+    <plurals name="p_sferics_strikes">
+        <item quantity="one">"%d boşalma"</item>
+        <item quantity="other">"%d boşalma"</item>
+    </plurals>
+    <plurals name="p_sferics_flashes">
+        <item quantity="one">"%d çakma"</item>
+        <item quantity="other">"%d çakma"</item>
+    </plurals>
 </resources>

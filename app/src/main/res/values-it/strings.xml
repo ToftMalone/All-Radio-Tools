@@ -5003,4 +5003,29 @@
         <item quantity="many">"%d pacchetti"</item>
         <item quantity="other">"%d pacchetti"</item>
     </plurals>
+    <string name="sferics_subtitle">"Fulmini sentiti alla radio"</string>
+    <string name="sferics_per_min">"%1$s fulmini / min"</string>
+    <string name="sferics_measuring">"Misura del rumore di fondo"</string>
+    <string name="sferics_quiet">"Nessun temporale"</string>
+    <string name="sferics_distant">"Temporale lontano"</string>
+    <string name="sferics_approaching">"Temporale in avvicinamento"</string>
+    <string name="sferics_overhead">"Temporale sopra di te"</string>
+    <string name="sferics_receding">"Temporale in allontanamento"</string>
+    <string name="sferics_steady">"Temporale stabile"</string>
+    <string name="sferics_mains">"Disturbo di rete ignorato"</string>
+    <string name="sferics_last_hour">"Fulmini al minuto, ultima ora"</string>
+    <string name="sferics_threshold">"Soglia di rilevamento"</string>
+    <string name="sferics_none_yet">"Nessun fulmine per ora"</string>
+    <string name="sferics_none_yet_body">"Un fulmine è un crepitio radio che si sente a centinaia di chilometri. Sintonizza un punto tranquillo delle onde lunghe, medie o corte con una lunga antenna filare all\'aperto, lontano da caricabatterie e lampade LED."</string>
+    <string name="sferics_how">"Ogni fulmine emette un impulso radio a banda larga che percorre centinaia di chilometri. La potenza di una fetta tranquilla è livellata su 25 µs e confrontata con il suo fondo (la mediana degli ultimi 4 s): ogni superamento della soglia è un impulso; impulsi a meno di 0,5 ms sono una scarica, scariche a meno di 0,5 s un lampo. Un treno a 100 o 120 Hz è disturbo di rete e viene escluso; un impulso più lungo di 5 ms non è un fulmine. La tendenza confronta gli ultimi cinque minuti con i cinque precedenti: scariche più numerose e forti indicano che il temporale si avvicina."</string>
+    <plurals name="p_sferics_strikes">
+        <item quantity="one">"%d scarica"</item>
+        <item quantity="many">"%d scariche"</item>
+        <item quantity="other">"%d scariche"</item>
+    </plurals>
+    <plurals name="p_sferics_flashes">
+        <item quantity="one">"%d lampo"</item>
+        <item quantity="many">"%d lampi"</item>
+        <item quantity="other">"%d lampi"</item>
+    </plurals>
 </resources>

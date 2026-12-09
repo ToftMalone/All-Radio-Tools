@@ -5212,4 +5212,31 @@
         <item quantity="many">"%d pakietów"</item>
         <item quantity="other">"%d pakietu"</item>
     </plurals>
+    <string name="sferics_subtitle">"Wyładowania słyszane w radiu"</string>
+    <string name="sferics_per_min">"%1$s wyładowań / min"</string>
+    <string name="sferics_measuring">"Mierzę poziom szumu"</string>
+    <string name="sferics_quiet">"Brak burzy"</string>
+    <string name="sferics_distant">"Odległa burza"</string>
+    <string name="sferics_approaching">"Burza się zbliża"</string>
+    <string name="sferics_overhead">"Burza nad tobą"</string>
+    <string name="sferics_receding">"Burza się oddala"</string>
+    <string name="sferics_steady">"Burza stała"</string>
+    <string name="sferics_mains">"Zakłócenia sieciowe pominięte"</string>
+    <string name="sferics_last_hour">"Wyładowania na minutę, ostatnia godzina"</string>
+    <string name="sferics_threshold">"Próg wykrywania"</string>
+    <string name="sferics_none_yet">"Brak wyładowań"</string>
+    <string name="sferics_none_yet_body">"Wyładowanie to trzask radiowy słyszalny setki kilometrów dalej. Dostrój się do cichego miejsca fal długich, średnich lub krótkich, z długą anteną drutową na zewnątrz, z dala od ładowarek i lamp LED."</string>
+    <string name="sferics_how">"Każde wyładowanie wysyła szerokopasmowy impuls radiowy, który przebywa setki kilometrów. Moc cichego wycinka jest wygładzana przez 25 µs i porównywana z jej poziomem (medianą ostatnich 4 s): każde przekroczenie progu to impuls; impulsy bliższe niż 0,5 ms to jedno wyładowanie, a wyładowania bliższe niż 0,5 s to jeden błysk. Ciąg na 100 lub 120 Hz to zakłócenie sieciowe i jest pomijany; impuls dłuższy niż 5 ms nie jest piorunem. Trend porównuje ostatnie pięć minut z pięcioma wcześniejszymi: więcej i silniejszych wyładowań oznacza, że burza nadciąga."</string>
+    <plurals name="p_sferics_strikes">
+        <item quantity="one">"%d wyładowanie"</item>
+        <item quantity="few">"%d wyładowania"</item>
+        <item quantity="many">"%d wyładowań"</item>
+        <item quantity="other">"%d wyładowania"</item>
+    </plurals>
+    <plurals name="p_sferics_flashes">
+        <item quantity="one">"%d błysk"</item>
+        <item quantity="few">"%d błyski"</item>
+        <item quantity="many">"%d błysków"</item>
+        <item quantity="other">"%d błysku"</item>
+    </plurals>
 </resources>

@@ -54,6 +54,7 @@ private val NEEDS: Map<Tool, SdrNeed> = mapOf(
     Tool.Navtex to SdrNeed(2_400_000, 0.49 to 0.52),
     Tool.Hfdl to SdrNeed(2_400_000, 8.8 to 9.0, 10.0 to 10.1, 11.3 to 11.4),
     Tool.Ssdv to SdrNeed(2_400_000, 434.0 to 434.8),
+    Tool.Sferics to SdrNeed(2_400_000, 1.9 to 2.1),
     Tool.HfText to SdrNeed(2_400_000, 7.0 to 7.1, 14.0 to 14.1),
 )
 

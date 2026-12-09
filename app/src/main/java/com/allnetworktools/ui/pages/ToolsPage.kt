@@ -182,6 +182,7 @@ private fun themed(net: Network, connectedDevice: String?, servingLabel: String?
             ToolEntry(Tool.TxHunt, S(R.string.hunt_title), S(R.string.hunt_entry)),
             ToolEntry(Tool.Glass, "Looking Glass", S(R.string.glass_subtitle)),
             ToolEntry(Tool.Locate, S(R.string.locate_title), S(R.string.locate_subtitle)),
+            ToolEntry(Tool.Sferics, "Sferics", S(R.string.sferics_subtitle)),
         ),
         // Phones and the networks they use: the emission detector now, more to come.
         sdrGroup(

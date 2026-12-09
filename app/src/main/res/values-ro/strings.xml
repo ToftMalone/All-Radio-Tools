@@ -5003,4 +5003,29 @@
         <item quantity="few">"%d pachete"</item>
         <item quantity="other">"%d de pachete"</item>
     </plurals>
+    <string name="sferics_subtitle">"Fulgere auzite la radio"</string>
+    <string name="sferics_per_min">"%1$s fulgere / min"</string>
+    <string name="sferics_measuring">"Se măsoară zgomotul de fond"</string>
+    <string name="sferics_quiet">"Nicio furtună"</string>
+    <string name="sferics_distant">"Furtună îndepărtată"</string>
+    <string name="sferics_approaching">"Furtuna se apropie"</string>
+    <string name="sferics_overhead">"Furtuna deasupra"</string>
+    <string name="sferics_receding">"Furtuna se îndepărtează"</string>
+    <string name="sferics_steady">"Furtună constantă"</string>
+    <string name="sferics_mains">"Zgomot de rețea ignorat"</string>
+    <string name="sferics_last_hour">"Fulgere pe minut, ultima oră"</string>
+    <string name="sferics_threshold">"Prag de detecție"</string>
+    <string name="sferics_none_yet">"Încă niciun fulger"</string>
+    <string name="sferics_none_yet_body">"Un fulger este un pocnet radio auzit la sute de kilometri. Acordați-vă pe un loc liniștit al undelor lungi, medii sau scurte, cu o antenă filară lungă afară, departe de încărcătoare și lămpi LED."</string>
+    <string name="sferics_how">"Fiecare fulger trimite un impuls radio în bandă largă care străbate sute de kilometri. Puterea unei felii liniștite este netezită pe 25 µs și comparată cu nivelul ei de fond (mediana ultimelor 4 s): fiecare depășire a pragului este un impuls; impulsurile mai apropiate de 0,5 ms sunt o descărcare, iar descărcările mai apropiate de 0,5 s un fulger. Un tren la 100 sau 120 Hz este zgomot de rețea și este omis; un impuls mai lung de 5 ms nu este fulger. Tendința compară ultimele cinci minute cu cele cinci dinainte: descărcări mai multe și mai puternice înseamnă că furtuna se apropie."</string>
+    <plurals name="p_sferics_strikes">
+        <item quantity="one">"%d descărcare"</item>
+        <item quantity="few">"%d descărcări"</item>
+        <item quantity="other">"%d de descărcări"</item>
+    </plurals>
+    <plurals name="p_sferics_flashes">
+        <item quantity="one">"%d fulger"</item>
+        <item quantity="few">"%d fulgere"</item>
+        <item quantity="other">"%d de fulgere"</item>
+    </plurals>
 </resources>

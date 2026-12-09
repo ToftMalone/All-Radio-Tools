@@ -4794,4 +4794,27 @@
         <item quantity="one">"%d pakket"</item>
         <item quantity="other">"%d pakketten"</item>
     </plurals>
+    <string name="sferics_subtitle">"Bliksems gehoord op de radio"</string>
+    <string name="sferics_per_min">"%1$s bliksems / min"</string>
+    <string name="sferics_measuring">"Ruisvloer meten"</string>
+    <string name="sferics_quiet">"Geen onweer"</string>
+    <string name="sferics_distant">"Onweer in de verte"</string>
+    <string name="sferics_approaching">"Onweer komt dichterbij"</string>
+    <string name="sferics_overhead">"Onweer boven je"</string>
+    <string name="sferics_receding">"Onweer trekt weg"</string>
+    <string name="sferics_steady">"Onweer stabiel"</string>
+    <string name="sferics_mains">"Netstoring genegeerd"</string>
+    <string name="sferics_last_hour">"Bliksems per minuut, laatste uur"</string>
+    <string name="sferics_threshold">"Detectiedrempel"</string>
+    <string name="sferics_none_yet">"Nog geen bliksem"</string>
+    <string name="sferics_none_yet_body">"Een bliksem is een radioknal die honderden kilometers ver te horen is. Stem af op een rustig plekje van de lange, midden- of korte golf met een lange draadantenne buiten, weg van laders en ledlampen."</string>
+    <string name="sferics_how">"Elke bliksem zendt een breedbandige radiopuls uit die honderden kilometers ver reikt. Het vermogen van een rustig stuk wordt over 25 µs afgevlakt en met zijn vloer (de mediaan van de laatste 4 s) vergeleken: elke overschrijding van de drempel is een puls; pulsen dichter dan 0,5 ms zijn één ontlading, ontladingen dichter dan 0,5 s één flits. Een reeks op 100 of 120 Hz is netstoring en wordt weggelaten; een puls langer dan 5 ms is geen bliksem. De trend vergelijkt de laatste vijf minuten met de vijf ervoor: meer en sterkere ontladingen betekenen dat het onweer nadert."</string>
+    <plurals name="p_sferics_strikes">
+        <item quantity="one">"%d ontlading"</item>
+        <item quantity="other">"%d ontladingen"</item>
+    </plurals>
+    <plurals name="p_sferics_flashes">
+        <item quantity="one">"%d flits"</item>
+        <item quantity="other">"%d flitsen"</item>
+    </plurals>
 </resources>

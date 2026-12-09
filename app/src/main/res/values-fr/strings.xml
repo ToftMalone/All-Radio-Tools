@@ -5003,4 +5003,29 @@
         <item quantity="many">"%d paquets"</item>
         <item quantity="other">"%d paquets"</item>
     </plurals>
+    <string name="sferics_subtitle">"Éclairs entendus à la radio"</string>
+    <string name="sferics_per_min">"%1$s éclairs / min"</string>
+    <string name="sferics_measuring">"Mesure du bruit de fond"</string>
+    <string name="sferics_quiet">"Pas d\'orage"</string>
+    <string name="sferics_distant">"Orage lointain"</string>
+    <string name="sferics_approaching">"Orage qui approche"</string>
+    <string name="sferics_overhead">"Orage au-dessus"</string>
+    <string name="sferics_receding">"Orage qui s\'éloigne"</string>
+    <string name="sferics_steady">"Orage stable"</string>
+    <string name="sferics_mains">"Parasites secteur ignorés"</string>
+    <string name="sferics_last_hour">"Éclairs par minute, dernière heure"</string>
+    <string name="sferics_threshold">"Seuil de détection"</string>
+    <string name="sferics_none_yet">"Pas encore d\'éclair"</string>
+    <string name="sferics_none_yet_body">"Un éclair est un craquement radio entendu à des centaines de kilomètres. Réglez-vous sur un coin calme des grandes, moyennes ou petites ondes avec une longue antenne filaire dehors, loin des chargeurs et des lampes LED."</string>
+    <string name="sferics_how">"Chaque éclair émet une impulsion radio large bande qui parcourt des centaines de kilomètres. La puissance d\'une tranche calme est lissée sur 25 µs et comparée à son plancher (la médiane des 4 dernières secondes) : chaque passage au-dessus du seuil est une impulsion ; des impulsions à moins de 0,5 ms forment une décharge, des décharges à moins de 0,5 s un éclair. Un train à 100 ou 120 Hz est un parasite secteur et il est écarté ; une impulsion de plus de 5 ms n\'est pas un éclair. La tendance compare les cinq dernières minutes aux cinq précédentes : des décharges plus nombreuses et plus fortes signifient que l\'orage approche."</string>
+    <plurals name="p_sferics_strikes">
+        <item quantity="one">"%d décharge"</item>
+        <item quantity="many">"%d décharges"</item>
+        <item quantity="other">"%d décharges"</item>
+    </plurals>
+    <plurals name="p_sferics_flashes">
+        <item quantity="one">"%d éclair"</item>
+        <item quantity="many">"%d éclairs"</item>
+        <item quantity="other">"%d éclairs"</item>
+    </plurals>
 </resources>

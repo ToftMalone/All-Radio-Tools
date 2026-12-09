@@ -4586,4 +4586,25 @@
     <plurals name="p_ssdv_packets">
         <item quantity="other">"%d 个数据包"</item>
     </plurals>
+    <string name="sferics_subtitle">"无线电中听到的雷击"</string>
+    <string name="sferics_per_min">"每分钟 %1$s 次"</string>
+    <string name="sferics_measuring">"正在测量底噪"</string>
+    <string name="sferics_quiet">"无雷暴"</string>
+    <string name="sferics_distant">"远处雷暴"</string>
+    <string name="sferics_approaching">"雷暴正在靠近"</string>
+    <string name="sferics_overhead">"雷暴在头顶"</string>
+    <string name="sferics_receding">"雷暴正在远离"</string>
+    <string name="sferics_steady">"雷暴稳定"</string>
+    <string name="sferics_mains">"已忽略电源干扰"</string>
+    <string name="sferics_last_hour">"每分钟雷击数，最近一小时"</string>
+    <string name="sferics_threshold">"检测阈值"</string>
+    <string name="sferics_none_yet">"尚无雷击"</string>
+    <string name="sferics_none_yet_body">"一次雷击就是数百公里外也能听到的无线电噼啪声。请用室外长线天线，远离充电器和 LED 灯，调到长波、中波或短波的安静处。"</string>
+    <string name="sferics_how">"每次雷击都会发出可传播数百公里的宽带无线电脉冲。对安静频段的功率做 25 µs 平滑，并与其底噪（最近 4 秒的中位数）比较：每次超过阈值就是一个脉冲；间隔小于 0.5 ms 的脉冲算一次放电，间隔小于 0.5 秒的放电算一次闪电。100 或 120 Hz 的脉冲串是电源干扰，会被排除；长于 5 ms 的脉冲不是雷电。趋势比较最近五分钟与之前五分钟：放电更多更强表示雷暴正在靠近。"</string>
+    <plurals name="p_sferics_strikes">
+        <item quantity="other">"%d 次放电"</item>
+    </plurals>
+    <plurals name="p_sferics_flashes">
+        <item quantity="other">"%d 次闪电"</item>
+    </plurals>
 </resources>

@@ -5212,4 +5212,31 @@
         <item quantity="many">"%d пакетов"</item>
         <item quantity="other">"%d пакета"</item>
     </plurals>
+    <string name="sferics_subtitle">"Молнии, слышимые по радио"</string>
+    <string name="sferics_per_min">"%1$s молний / мин"</string>
+    <string name="sferics_measuring">"Измерение уровня шума"</string>
+    <string name="sferics_quiet">"Грозы нет"</string>
+    <string name="sferics_distant">"Далёкая гроза"</string>
+    <string name="sferics_approaching">"Гроза приближается"</string>
+    <string name="sferics_overhead">"Гроза над вами"</string>
+    <string name="sferics_receding">"Гроза удаляется"</string>
+    <string name="sferics_steady">"Гроза без изменений"</string>
+    <string name="sferics_mains">"Сетевые помехи игнорируются"</string>
+    <string name="sferics_last_hour">"Молнии в минуту, последний час"</string>
+    <string name="sferics_threshold">"Порог обнаружения"</string>
+    <string name="sferics_none_yet">"Молний пока нет"</string>
+    <string name="sferics_none_yet_body">"Молния — это радиотреск, слышимый за сотни километров. Настройтесь на тихий участок длинных, средних или коротких волн с длинной проволочной антенной на улице, вдали от зарядок и светодиодных ламп."</string>
+    <string name="sferics_how">"Каждая молния излучает широкополосный радиоимпульс, проходящий сотни километров. Мощность тихого участка сглаживается за 25 мкс и сравнивается с уровнем шума (медиана последних 4 с): каждое превышение порога — импульс; импульсы ближе 0,5 мс — один разряд, разряды ближе 0,5 с — одна вспышка. Последовательность с частотой 100 или 120 Гц — сетевые помехи, она отбрасывается; импульс длиннее 5 мс — не молния. Тренд сравнивает последние пять минут с пятью предыдущими: больше и сильнее разрядов — гроза приближается."</string>
+    <plurals name="p_sferics_strikes">
+        <item quantity="one">"%d разряд"</item>
+        <item quantity="few">"%d разряда"</item>
+        <item quantity="many">"%d разрядов"</item>
+        <item quantity="other">"%d разряда"</item>
+    </plurals>
+    <plurals name="p_sferics_flashes">
+        <item quantity="one">"%d вспышка"</item>
+        <item quantity="few">"%d вспышки"</item>
+        <item quantity="many">"%d вспышек"</item>
+        <item quantity="other">"%d вспышки"</item>
+    </plurals>
 </resources>

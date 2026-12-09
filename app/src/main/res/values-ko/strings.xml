@@ -4586,4 +4586,25 @@
     <plurals name="p_ssdv_packets">
         <item quantity="other">"패킷 %d개"</item>
     </plurals>
+    <string name="sferics_subtitle">"무선으로 들리는 번개"</string>
+    <string name="sferics_per_min">"분당 %1$s회"</string>
+    <string name="sferics_measuring">"잡음 바닥 측정 중"</string>
+    <string name="sferics_quiet">"뇌우 없음"</string>
+    <string name="sferics_distant">"먼 뇌우"</string>
+    <string name="sferics_approaching">"뇌우 접근 중"</string>
+    <string name="sferics_overhead">"머리 위 뇌우"</string>
+    <string name="sferics_receding">"뇌우가 멀어짐"</string>
+    <string name="sferics_steady">"뇌우 유지"</string>
+    <string name="sferics_mains">"전원 잡음 무시"</string>
+    <string name="sferics_last_hour">"분당 번개, 최근 1시간"</string>
+    <string name="sferics_threshold">"탐지 임계값"</string>
+    <string name="sferics_none_yet">"아직 번개 없음"</string>
+    <string name="sferics_none_yet_body">"번개는 수백 km 떨어진 곳에서도 들리는 무선 잡음입니다. 충전기와 LED 조명에서 떨어진 실외의 긴 와이어 안테나로 장파, 중파, 단파의 조용한 곳에 맞추세요."</string>
+    <string name="sferics_how">"번개는 수백 km를 가로지르는 광대역 무선 펄스를 보냅니다. 조용한 구간의 전력을 25 µs로 평활화해 바닥(최근 4초의 중앙값)과 비교합니다. 임계값을 넘을 때마다 펄스이며, 0.5 ms 이내의 펄스는 한 번의 방전, 0.5초 이내의 방전은 한 번의 섬광입니다. 100 또는 120 Hz의 연속은 전원 잡음으로 제외하며, 5 ms보다 긴 펄스는 번개가 아닙니다. 추세는 최근 5분을 그 전 5분과 비교합니다. 방전이 더 많고 강하면 뇌우가 다가오는 것입니다."</string>
+    <plurals name="p_sferics_strikes">
+        <item quantity="other">"방전 %d회"</item>
+    </plurals>
+    <plurals name="p_sferics_flashes">
+        <item quantity="other">"섬광 %d회"</item>
+    </plurals>
 </resources>

@@ -5212,4 +5212,31 @@
         <item quantity="many">"%d paketů"</item>
         <item quantity="other">"%d paketu"</item>
     </plurals>
+    <string name="sferics_subtitle">"Blesky slyšené v rádiu"</string>
+    <string name="sferics_per_min">"%1$s blesků / min"</string>
+    <string name="sferics_measuring">"Měřím šumové pozadí"</string>
+    <string name="sferics_quiet">"Žádná bouřka"</string>
+    <string name="sferics_distant">"Vzdálená bouřka"</string>
+    <string name="sferics_approaching">"Bouřka se blíží"</string>
+    <string name="sferics_overhead">"Bouřka nad vámi"</string>
+    <string name="sferics_receding">"Bouřka se vzdaluje"</string>
+    <string name="sferics_steady">"Bouřka stálá"</string>
+    <string name="sferics_mains">"Síťové rušení ignorováno"</string>
+    <string name="sferics_last_hour">"Blesky za minutu, poslední hodina"</string>
+    <string name="sferics_threshold">"Práh detekce"</string>
+    <string name="sferics_none_yet">"Zatím žádný blesk"</string>
+    <string name="sferics_none_yet_body">"Blesk je rádiový praskot slyšitelný stovky kilometrů daleko. Nalaďte tiché místo na dlouhých, středních nebo krátkých vlnách s dlouhou drátovou anténou venku, daleko od nabíječek a LED lamp."</string>
+    <string name="sferics_how">"Každý blesk vyšle širokopásmový rádiový impuls, který urazí stovky kilometrů. Výkon tichého úseku se vyhladí přes 25 µs a porovná s jeho pozadím (medián posledních 4 s): každé překročení prahu je impuls; impulsy bližší než 0,5 ms jsou jeden výboj a výboje bližší než 0,5 s jeden blesk. Řada na 100 nebo 120 Hz je síťové rušení a vynechá se; impuls delší než 5 ms není blesk. Trend porovná posledních pět minut s pěti předchozími: více a silnějších výbojů znamená, že se bouřka blíží."</string>
+    <plurals name="p_sferics_strikes">
+        <item quantity="one">"%d výboj"</item>
+        <item quantity="few">"%d výboje"</item>
+        <item quantity="many">"%d výbojů"</item>
+        <item quantity="other">"%d výboje"</item>
+    </plurals>
+    <plurals name="p_sferics_flashes">
+        <item quantity="one">"%d blesk"</item>
+        <item quantity="few">"%d blesky"</item>
+        <item quantity="many">"%d blesků"</item>
+        <item quantity="other">"%d blesku"</item>
+    </plurals>
 </resources>

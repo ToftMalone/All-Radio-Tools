@@ -4586,4 +4586,25 @@
     <plurals name="p_ssdv_packets">
         <item quantity="other">"%d แพ็กเก็ต"</item>
     </plurals>
+    <string name="sferics_subtitle">"ฟ้าผ่าที่ได้ยินทางวิทยุ"</string>
+    <string name="sferics_per_min">"%1$s ครั้ง / นาที"</string>
+    <string name="sferics_measuring">"กำลังวัดระดับสัญญาณรบกวน"</string>
+    <string name="sferics_quiet">"ไม่มีพายุ"</string>
+    <string name="sferics_distant">"พายุที่อยู่ไกล"</string>
+    <string name="sferics_approaching">"พายุกำลังเข้าใกล้"</string>
+    <string name="sferics_overhead">"พายุอยู่เหนือศีรษะ"</string>
+    <string name="sferics_receding">"พายุกำลังเคลื่อนออก"</string>
+    <string name="sferics_steady">"พายุคงที่"</string>
+    <string name="sferics_mains">"ไม่สนใจสัญญาณรบกวนจากไฟบ้าน"</string>
+    <string name="sferics_last_hour">"ฟ้าผ่าต่อนาที ชั่วโมงที่ผ่านมา"</string>
+    <string name="sferics_threshold">"เกณฑ์การตรวจจับ"</string>
+    <string name="sferics_none_yet">"ยังไม่มีฟ้าผ่า"</string>
+    <string name="sferics_none_yet_body">"ฟ้าผ่าคือเสียงแตกของวิทยุที่ได้ยินไกลหลายร้อยกิโลเมตร ปรับไปที่ช่วงเงียบของคลื่นยาว คลื่นกลาง หรือคลื่นสั้น ด้วยสายอากาศลวดยาวกลางแจ้ง ห่างจากที่ชาร์จและหลอด LED"</string>
+    <string name="sferics_how">"ฟ้าผ่าแต่ละครั้งส่งพัลส์วิทยุแถบกว้างที่เดินทางได้หลายร้อยกิโลเมตร กำลังของช่วงที่เงียบจะถูกเกลี่ยใน 25 µs แล้วเทียบกับระดับพื้น (ค่ามัธยฐาน 4 วินาทีล่าสุด) ทุกครั้งที่เกินเกณฑ์คือหนึ่งพัลส์ พัลส์ที่ห่างกันน้อยกว่า 0.5 ms เป็นการผ่าหนึ่งครั้ง และการผ่าที่ห่างกันน้อยกว่า 0.5 วินาทีเป็นแสงวาบหนึ่งครั้ง ลำดับที่ 100 หรือ 120 Hz คือสัญญาณรบกวนจากไฟบ้านและถูกตัดออก พัลส์ที่ยาวกว่า 5 ms ไม่ใช่ฟ้าผ่า แนวโน้มเทียบห้านาทีล่าสุดกับห้านาทีก่อนหน้า การผ่าที่มากและแรงขึ้นแปลว่าพายุกำลังมา"</string>
+    <plurals name="p_sferics_strikes">
+        <item quantity="other">"ผ่า %d ครั้ง"</item>
+    </plurals>
+    <plurals name="p_sferics_flashes">
+        <item quantity="other">"แสงวาบ %d ครั้ง"</item>
+    </plurals>
 </resources>

@@ -4816,4 +4816,27 @@
         <item quantity="one">"%d packet"</item>
         <item quantity="other">"%d packets"</item>
     </plurals>
+    <string name="sferics_subtitle">"Lightning strikes heard on the radio"</string>
+    <string name="sferics_per_min">"%1$s strikes / min"</string>
+    <string name="sferics_measuring">"Measuring the noise floor"</string>
+    <string name="sferics_quiet">"No storm"</string>
+    <string name="sferics_distant">"Distant storm"</string>
+    <string name="sferics_approaching">"Storm approaching"</string>
+    <string name="sferics_overhead">"Storm overhead"</string>
+    <string name="sferics_receding">"Storm moving away"</string>
+    <string name="sferics_steady">"Storm steady"</string>
+    <string name="sferics_mains">"Mains noise ignored"</string>
+    <string name="sferics_last_hour">"Strikes per minute, last hour"</string>
+    <string name="sferics_threshold">"Detection threshold"</string>
+    <string name="sferics_none_yet">"No strike yet"</string>
+    <string name="sferics_none_yet_body">"A lightning stroke is a radio crash heard hundreds of kilometres away. Tune a quiet spot of the long, medium or short waves with a long wire antenna outdoors, away from chargers and LED lamps."</string>
+    <string name="sferics_how">"Each lightning stroke sends a wideband radio impulse that crosses hundreds of kilometres. The power of a quiet slice is smoothed over 25 µs and compared with its floor (the median of the last 4 s): every crossing above the threshold is an impulse; impulses closer than 0.5 ms are one strike and strikes closer than 0.5 s one flash. A train at 100 or 120 Hz is mains noise and is left out; an impulse longer than 5 ms is not lightning. The trend compares the last five minutes with the five before: more and stronger strikes mean the storm is coming."</string>
+    <plurals name="p_sferics_strikes">
+        <item quantity="one">"%d strike"</item>
+        <item quantity="other">"%d strikes"</item>
+    </plurals>
+    <plurals name="p_sferics_flashes">
+        <item quantity="one">"%d flash"</item>
+        <item quantity="other">"%d flashes"</item>
+    </plurals>
 </resources>

@@ -5003,4 +5003,29 @@
         <item quantity="many">"%d pacotes"</item>
         <item quantity="other">"%d pacotes"</item>
     </plurals>
+    <string name="sferics_subtitle">"Raios ouvidos no rádio"</string>
+    <string name="sferics_per_min">"%1$s raios / min"</string>
+    <string name="sferics_measuring">"A medir o ruído de fundo"</string>
+    <string name="sferics_quiet">"Sem trovoada"</string>
+    <string name="sferics_distant">"Trovoada distante"</string>
+    <string name="sferics_approaching">"Trovoada a aproximar-se"</string>
+    <string name="sferics_overhead">"Trovoada por cima"</string>
+    <string name="sferics_receding">"Trovoada a afastar-se"</string>
+    <string name="sferics_steady">"Trovoada estável"</string>
+    <string name="sferics_mains">"Ruído da rede ignorado"</string>
+    <string name="sferics_last_hour">"Raios por minuto, última hora"</string>
+    <string name="sferics_threshold">"Limiar de deteção"</string>
+    <string name="sferics_none_yet">"Ainda sem raios"</string>
+    <string name="sferics_none_yet_body">"Um raio é um estalido de rádio ouvido a centenas de quilómetros. Sintonize um ponto calmo das ondas longas, médias ou curtas com uma antena de fio longa ao ar livre, longe de carregadores e lâmpadas LED."</string>
+    <string name="sferics_how">"Cada raio emite um impulso de rádio de banda larga que percorre centenas de quilómetros. A potência de uma fatia calma é suavizada em 25 µs e comparada com o seu fundo (a mediana dos últimos 4 s): cada passagem acima do limiar é um impulso; impulsos a menos de 0,5 ms são uma descarga e descargas a menos de 0,5 s um relâmpago. Um trem a 100 ou 120 Hz é ruído da rede e é posto de parte; um impulso com mais de 5 ms não é um raio. A tendência compara os últimos cinco minutos com os cinco anteriores: mais descargas e mais fortes significam que a trovoada se aproxima."</string>
+    <plurals name="p_sferics_strikes">
+        <item quantity="one">"%d descarga"</item>
+        <item quantity="many">"%d descargas"</item>
+        <item quantity="other">"%d descargas"</item>
+    </plurals>
+    <plurals name="p_sferics_flashes">
+        <item quantity="one">"%d relâmpago"</item>
+        <item quantity="many">"%d relâmpagos"</item>
+        <item quantity="other">"%d relâmpagos"</item>
+    </plurals>
 </resources>

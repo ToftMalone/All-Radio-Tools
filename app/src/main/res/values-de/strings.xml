@@ -4794,4 +4794,27 @@
         <item quantity="one">"%d Paket"</item>
         <item quantity="other">"%d Pakete"</item>
     </plurals>
+    <string name="sferics_subtitle">"Blitze im Radio gehört"</string>
+    <string name="sferics_per_min">"%1$s Blitze / min"</string>
+    <string name="sferics_measuring">"Messe den Grundpegel"</string>
+    <string name="sferics_quiet">"Kein Gewitter"</string>
+    <string name="sferics_distant">"Fernes Gewitter"</string>
+    <string name="sferics_approaching">"Gewitter nähert sich"</string>
+    <string name="sferics_overhead">"Gewitter über Ihnen"</string>
+    <string name="sferics_receding">"Gewitter zieht ab"</string>
+    <string name="sferics_steady">"Gewitter gleichbleibend"</string>
+    <string name="sferics_mains">"Netzstörung ignoriert"</string>
+    <string name="sferics_last_hour">"Blitze pro Minute, letzte Stunde"</string>
+    <string name="sferics_threshold">"Erkennungsschwelle"</string>
+    <string name="sferics_none_yet">"Noch kein Blitz"</string>
+    <string name="sferics_none_yet_body">"Ein Blitz ist ein Funkknacken, das man Hunderte Kilometer weit hört. Stimme auf eine ruhige Stelle der Lang-, Mittel- oder Kurzwelle ab, mit einer langen Drahtantenne im Freien, fern von Ladegeräten und LED-Lampen."</string>
+    <string name="sferics_how">"Jeder Blitz sendet einen breitbandigen Funkimpuls, der Hunderte Kilometer weit reicht. Die Leistung eines ruhigen Bereichs wird über 25 µs geglättet und mit ihrem Grundpegel (Median der letzten 4 s) verglichen: jede Überschreitung der Schwelle ist ein Impuls; Impulse näher als 0,5 ms sind eine Entladung, Entladungen näher als 0,5 s ein Blitz. Eine Folge bei 100 oder 120 Hz ist Netzstörung und wird ausgelassen; ein Impuls länger als 5 ms ist kein Blitz. Der Trend vergleicht die letzten fünf Minuten mit den fünf davor: mehr und stärkere Entladungen heißen, das Gewitter kommt."</string>
+    <plurals name="p_sferics_strikes">
+        <item quantity="one">"%d Entladung"</item>
+        <item quantity="other">"%d Entladungen"</item>
+    </plurals>
+    <plurals name="p_sferics_flashes">
+        <item quantity="one">"%d Blitz"</item>
+        <item quantity="other">"%d Blitze"</item>
+    </plurals>
 </resources>

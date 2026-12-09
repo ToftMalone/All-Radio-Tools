@@ -5212,4 +5212,31 @@
         <item quantity="many">"%d пакетів"</item>
         <item quantity="other">"%d пакета"</item>
     </plurals>
+    <string name="sferics_subtitle">"Блискавки, чутні по радіо"</string>
+    <string name="sferics_per_min">"%1$s блискавок / хв"</string>
+    <string name="sferics_measuring">"Вимірювання рівня шуму"</string>
+    <string name="sferics_quiet">"Грози немає"</string>
+    <string name="sferics_distant">"Далека гроза"</string>
+    <string name="sferics_approaching">"Гроза наближається"</string>
+    <string name="sferics_overhead">"Гроза над вами"</string>
+    <string name="sferics_receding">"Гроза віддаляється"</string>
+    <string name="sferics_steady">"Гроза без змін"</string>
+    <string name="sferics_mains">"Мережеві завади ігноруються"</string>
+    <string name="sferics_last_hour">"Блискавки за хвилину, остання година"</string>
+    <string name="sferics_threshold">"Поріг виявлення"</string>
+    <string name="sferics_none_yet">"Блискавок поки немає"</string>
+    <string name="sferics_none_yet_body">"Блискавка — це радіотріск, чутний за сотні кілометрів. Налаштуйтеся на тиху ділянку довгих, середніх чи коротких хвиль із довгою дротовою антеною надворі, подалі від зарядок і світлодіодних ламп."</string>
+    <string name="sferics_how">"Кожна блискавка випромінює широкосмуговий радіоімпульс, що долає сотні кілометрів. Потужність тихої ділянки згладжується за 25 мкс і порівнюється з рівнем шуму (медіана останніх 4 с): кожне перевищення порогу — імпульс; імпульси ближчі за 0,5 мс — один розряд, розряди ближчі за 0,5 с — один спалах. Послідовність на 100 або 120 Гц — мережеві завади, її відкидають; імпульс довший за 5 мс — не блискавка. Тренд порівнює останні п\'ять хвилин із п\'ятьма попередніми: більше й сильніших розрядів — гроза наближається."</string>
+    <plurals name="p_sferics_strikes">
+        <item quantity="one">"%d розряд"</item>
+        <item quantity="few">"%d розряди"</item>
+        <item quantity="many">"%d розрядів"</item>
+        <item quantity="other">"%d розряду"</item>
+    </plurals>
+    <plurals name="p_sferics_flashes">
+        <item quantity="one">"%d спалах"</item>
+        <item quantity="few">"%d спалахи"</item>
+        <item quantity="many">"%d спалахів"</item>
+        <item quantity="other">"%d спалаху"</item>
+    </plurals>
 </resources>

@@ -4794,4 +4794,27 @@
         <item quantity="one">"%d paket"</item>
         <item quantity="other">"%d paket"</item>
     </plurals>
+    <string name="sferics_subtitle">"Blixtar hörda på radion"</string>
+    <string name="sferics_per_min">"%1$s blixtar / min"</string>
+    <string name="sferics_measuring">"Mäter brusgolvet"</string>
+    <string name="sferics_quiet">"Inget åskväder"</string>
+    <string name="sferics_distant">"Avlägset åskväder"</string>
+    <string name="sferics_approaching">"Åskvädret närmar sig"</string>
+    <string name="sferics_overhead">"Åskväder ovanför"</string>
+    <string name="sferics_receding">"Åskvädret drar bort"</string>
+    <string name="sferics_steady">"Åskvädret oförändrat"</string>
+    <string name="sferics_mains">"Nätstörning ignoreras"</string>
+    <string name="sferics_last_hour">"Blixtar per minut, senaste timmen"</string>
+    <string name="sferics_threshold">"Detektionströskel"</string>
+    <string name="sferics_none_yet">"Ingen blixt än"</string>
+    <string name="sferics_none_yet_body">"En blixt är en radioknäpp som hörs hundratals kilometer bort. Ställ in en lugn plats på lång-, mellan- eller kortvåg med en lång trådantenn utomhus, långt från laddare och LED-lampor."</string>
+    <string name="sferics_how">"Varje blixt sänder en bredbandig radiopuls som färdas hundratals kilometer. Effekten i ett lugnt område jämnas ut över 25 µs och jämförs med sitt golv (medianen av de senaste 4 s): varje passage över tröskeln är en puls; pulser närmare än 0,5 ms är ett urladdningsslag och slag närmare än 0,5 s en blixt. En följd på 100 eller 120 Hz är nätstörning och utelämnas; en puls längre än 5 ms är inte en blixt. Trenden jämför de senaste fem minuterna med de fem före: fler och starkare slag betyder att ovädret närmar sig."</string>
+    <plurals name="p_sferics_strikes">
+        <item quantity="one">"%d slag"</item>
+        <item quantity="other">"%d slag"</item>
+    </plurals>
+    <plurals name="p_sferics_flashes">
+        <item quantity="one">"%d blixt"</item>
+        <item quantity="other">"%d blixtar"</item>
+    </plurals>
 </resources>

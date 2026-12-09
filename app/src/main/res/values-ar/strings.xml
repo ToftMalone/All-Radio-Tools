@@ -5630,4 +5630,35 @@
         <item quantity="many">"%d حزمة"</item>
         <item quantity="other">"%d حزمة"</item>
     </plurals>
+    <string name="sferics_subtitle">"صواعق البرق المسموعة على الراديو"</string>
+    <string name="sferics_per_min">"%1$s صاعقة / دقيقة"</string>
+    <string name="sferics_measuring">"قياس مستوى الضجيج"</string>
+    <string name="sferics_quiet">"لا عاصفة"</string>
+    <string name="sferics_distant">"عاصفة بعيدة"</string>
+    <string name="sferics_approaching">"عاصفة تقترب"</string>
+    <string name="sferics_overhead">"عاصفة فوقك"</string>
+    <string name="sferics_receding">"عاصفة تبتعد"</string>
+    <string name="sferics_steady">"عاصفة مستقرة"</string>
+    <string name="sferics_mains">"ضجيج الكهرباء متجاهَل"</string>
+    <string name="sferics_last_hour">"الصواعق في الدقيقة، آخر ساعة"</string>
+    <string name="sferics_threshold">"عتبة الكشف"</string>
+    <string name="sferics_none_yet">"لا صواعق بعد"</string>
+    <string name="sferics_none_yet_body">"ضربة البرق فرقعة لاسلكية تُسمع على بعد مئات الكيلومترات. اضبط على بقعة هادئة من الموجات الطويلة أو المتوسطة أو القصيرة مع هوائي سلكي طويل في الخارج، بعيدًا عن الشواحن ومصابيح LED."</string>
+    <string name="sferics_how">"ترسل كل ضربة برق نبضة لاسلكية عريضة النطاق تقطع مئات الكيلومترات. تُنعَّم قدرة شريحة هادئة على 25 ميكروثانية وتُقارن بمستواها الأدنى (وسيط آخر 4 ثوانٍ): كل تجاوز للعتبة نبضة؛ والنبضات الأقرب من 0.5 مللي ثانية صاعقة واحدة، والصواعق الأقرب من 0.5 ثانية وميض واحد. القطار بتردد 100 أو 120 هرتز ضجيج كهرباء ويُستبعد؛ والنبضة الأطول من 5 مللي ثانية ليست برقًا. يقارن الاتجاه آخر خمس دقائق بالخمس السابقة: صواعق أكثر وأقوى تعني أن العاصفة تقترب."</string>
+    <plurals name="p_sferics_strikes">
+        <item quantity="zero">"%d صاعقة"</item>
+        <item quantity="one">"%d صاعقة"</item>
+        <item quantity="two">"%d صاعقتان"</item>
+        <item quantity="few">"%d صواعق"</item>
+        <item quantity="many">"%d صاعقة"</item>
+        <item quantity="other">"%d صاعقة"</item>
+    </plurals>
+    <plurals name="p_sferics_flashes">
+        <item quantity="zero">"%d وميض"</item>
+        <item quantity="one">"%d وميض"</item>
+        <item quantity="two">"%d وميضان"</item>
+        <item quantity="few">"%d ومضات"</item>
+        <item quantity="many">"%d وميضًا"</item>
+        <item quantity="other">"%d وميض"</item>
+    </plurals>
 </resources>

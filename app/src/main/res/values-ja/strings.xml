@@ -4586,4 +4586,25 @@
     <plurals name="p_ssdv_packets">
         <item quantity="other">"%d パケット"</item>
     </plurals>
+    <string name="sferics_subtitle">"無線で聞こえる落雷"</string>
+    <string name="sferics_per_min">"%1$s 回 / 分"</string>
+    <string name="sferics_measuring">"ノイズレベル測定中"</string>
+    <string name="sferics_quiet">"雷雨なし"</string>
+    <string name="sferics_distant">"遠くの雷雨"</string>
+    <string name="sferics_approaching">"雷雨が接近中"</string>
+    <string name="sferics_overhead">"真上に雷雨"</string>
+    <string name="sferics_receding">"雷雨が遠ざかる"</string>
+    <string name="sferics_steady">"雷雨は安定"</string>
+    <string name="sferics_mains">"電源ノイズを無視"</string>
+    <string name="sferics_last_hour">"1 分あたりの落雷、直近 1 時間"</string>
+    <string name="sferics_threshold">"検出しきい値"</string>
+    <string name="sferics_none_yet">"まだ落雷なし"</string>
+    <string name="sferics_none_yet_body">"落雷は数百 km 先でも聞こえる電波の雑音です。屋外の長いワイヤーアンテナで、充電器や LED 照明から離れ、長波・中波・短波の静かな周波数に合わせてください。"</string>
+    <string name="sferics_how">"落雷は数百 km を伝わる広帯域の電波パルスを出します。静かな帯域の電力を 25 µs で平滑化し、その基準(直近 4 秒の中央値)と比べます。しきい値を超えるごとに 1 パルス、0.5 ms 以内のパルスは 1 回の放電、0.5 秒以内の放電は 1 回の雷光です。100 / 120 Hz の連続は電源ノイズとして除外し、5 ms を超えるパルスは雷ではありません。傾向は直近 5 分とその前の 5 分を比べ、放電が増えて強まれば雷雨が近づいています。"</string>
+    <plurals name="p_sferics_strikes">
+        <item quantity="other">"放電 %d 回"</item>
+    </plurals>
+    <plurals name="p_sferics_flashes">
+        <item quantity="other">"雷光 %d 回"</item>
+    </plurals>
 </resources>
