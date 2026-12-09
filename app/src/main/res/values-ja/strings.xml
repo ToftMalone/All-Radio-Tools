@@ -4652,4 +4652,21 @@
     <string name="gsmr_neighbours">"隣接: %1$s"</string>
     <string name="gsmr_barred">"規制中"</string>
     <string name="gsmr_how">"GSM-R は鉄道の GSM (欧州では 921～925 MHz) で、列車無線や ETCS レベル 2 の信号データを運びます。ツールは帯域全体を 4.333 MS/s で 0.6 秒取得し、スペクトラムから搬送波を見つけ、それぞれについて周波数補正バースト (搬送波誤差) を探し、同期バースト (BSIC とフレーム番号) を読み、等化して報知チャネルのシステム情報を復号します: 事業者、位置登録エリア、セル識別、隣接チャネル、セル規制の有無。列車や電話宛ての内容は読まず、通話も復号しません。"</string>
+    <string name="prop_title">"短波伝搬"</string>
+    <string name="prop_subtitle">"イオノゾンデ、今開いているバンド、Kp と太陽フラックス"</string>
+    <string name="prop_loading">"測定値を取得中"</string>
+    <string name="prop_failed">"測定値なし"</string>
+    <string name="prop_failed_body">"イオノゾンデのデータを取得できませんでした。インターネット接続が必要です。少ししてからもう一度お試しください。"</string>
+    <string name="prop_quiet">"静穏 · Kp %1$s"</string>
+    <string name="prop_unsettled">"やや擾乱 · Kp %1$s"</string>
+    <string name="prop_storm">"磁気嵐 · Kp %1$s"</string>
+    <string name="prop_refresh">"更新"</string>
+    <string name="prop_bands">"最寄りのイオノゾンデによる短波帯"</string>
+    <string name="prop_open">"3000 km まで開通"</string>
+    <string name="prop_short">"近距離のみ (NVIS)"</string>
+    <string name="prop_closed">"閉じている"</string>
+    <string name="prop_sun">"太陽と地磁気"</string>
+    <string name="prop_flux">"太陽フラックス %1$s sfu"</string>
+    <string name="prop_stations">"最寄りのイオノゾンデ"</string>
+    <string name="prop_how">"イオノゾンデは数分ごとに電離層を真上に向けて観測します。foF2 は垂直に戻ってくる最高周波数、MUF は 3000 km の跳躍で戻ってくる最高周波数です。ここでは、最寄りの新しい観測局の MUF より下のバンドは遠距離で開通、foF2 より下は近距離 (NVIS) のみ、それより上は閉じていると表示します。Kp は地磁気の状態 (5 以上は短波を弱める磁気嵐、特に極付近)、10.7 cm 太陽フラックスは太陽活動周期に従います (高いほど MUF も高い)。測定値は GIRO (prop.kc2g.com 経由)、Kp とフラックスは NOAA SWPC から取得し、端末に関する情報は送信しません。"</string>
 </resources>

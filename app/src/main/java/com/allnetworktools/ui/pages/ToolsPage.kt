@@ -247,6 +247,7 @@ private fun themed(net: Network, connectedDevice: String?, servingLabel: String?
             R.string.sdr_cat_voice, Sym.SettingsInputAntenna,
             ToolEntry(Tool.Pmr, "PMR446", S(R.string.pmr_subtitle)),
             ToolEntry(Tool.Hf, "FT8 / JS8 / WSPR", S(R.string.hf_entry)),
+            ToolEntry(Tool.Propagation, S(R.string.prop_title), S(R.string.prop_subtitle)),
             ToolEntry(Tool.Wefax, S(R.string.wefax_title), S(R.string.wefax_subtitle)),
             ToolEntry(Tool.Rtty, "RTTY", S(R.string.rtty_subtitle)),
             ToolEntry(Tool.HfText, "CW / PSK31 / MT63", S(R.string.hftext_subtitle)),

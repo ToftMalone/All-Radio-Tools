@@ -5073,4 +5073,21 @@
     <string name="gsmr_neighbours">"Vecine: %1$s"</string>
     <string name="gsmr_barred">"Blocată"</string>
     <string name="gsmr_how">"GSM-R este GSM-ul căilor ferate (921–925 MHz în Europa): radio sol-tren, date de semnalizare ETCS nivel 2. Instrumentul ia 0,6 s din toată banda la 4,333 MS/s, găsește purtătoarele în spectru și pentru fiecare găsește rafala de corecție a frecvenței (eroarea purtătoarei), citește rafala de sincronizare (BSIC și numărul cadrului), egalizează și decodează System Information a canalului de difuzare: operatorul, zona de localizare, identitatea celulei, canalele vecine și dacă celula e blocată. Nimic adresat unui tren sau unui telefon nu este citit, iar apelurile nu sunt niciodată decodate."</string>
+    <string name="prop_title">"Propagare HF"</string>
+    <string name="prop_subtitle">"Ionosonde, benzi deschise acum, Kp și flux solar"</string>
+    <string name="prop_loading">"Se preiau măsurătorile"</string>
+    <string name="prop_failed">"Nicio măsurătoare"</string>
+    <string name="prop_failed_body">"Datele ionosondelor nu au putut fi preluate. Este nevoie de conexiune la Internet; încercați din nou peste puțin timp."</string>
+    <string name="prop_quiet">"Câmp liniștit · Kp %1$s"</string>
+    <string name="prop_unsettled">"Câmp agitat · Kp %1$s"</string>
+    <string name="prop_storm">"Furtună geomagnetică · Kp %1$s"</string>
+    <string name="prop_refresh">"Reîmprospătare"</string>
+    <string name="prop_bands">"Benzi HF după cea mai apropiată ionosondă"</string>
+    <string name="prop_open">"Deschisă până la 3000 km"</string>
+    <string name="prop_short">"Doar salturi scurte (NVIS)"</string>
+    <string name="prop_closed">"Închisă"</string>
+    <string name="prop_sun">"Soarele și câmpul geomagnetic"</string>
+    <string name="prop_flux">"Flux solar %1$s sfu"</string>
+    <string name="prop_stations">"Cele mai apropiate ionosonde"</string>
+    <string name="prop_how">"Ionosondele sondează ionosfera pe verticală la câteva minute. foF2 este cea mai înaltă frecvență care revine pe verticală; MUF este cea mai înaltă care revine pe un salt de 3000 km. Aici, o bandă sub MUF-ul celei mai apropiate stații recente este deschisă pentru salturi lungi, sub foF2 doar pentru scurte (NVIS), iar deasupra închisă. Kp arată câmpul geomagnetic (de la 5, o furtună care slăbește HF, mai ales lângă poli); fluxul solar la 10,7 cm urmează ciclul solar (mai mare: MUF mai mare). Măsurători GIRO prin prop.kc2g.com, Kp și flux de la NOAA SWPC; nu se trimite nimic despre telefon."</string>
 </resources>

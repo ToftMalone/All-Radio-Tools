@@ -4862,4 +4862,21 @@
     <string name="gsmr_neighbours">"Komşular: %1$s"</string>
     <string name="gsmr_barred">"Engelli"</string>
     <string name="gsmr_how">"GSM-R, demiryollarının GSM\'idir (Avrupa\'da 921–925 MHz): tren telsizi, ETCS seviye 2 sinyal verileri. Araç bandın tamamından 4,333 MS/s ile 0,6 s alır, spektrumda taşıyıcıları bulur ve her biri için frekans düzeltme patlamasını (taşıyıcı hatası) bulur, senkronizasyon patlamasını (BSIC ve çerçeve numarası) okur, eşitler ve yayın kanalının System Information\'ını çözer: operatör, konum alanı, hücre kimliği, komşu kanallar ve hücrenin engelli olup olmadığı. Bir trene veya telefona gönderilen hiçbir şey okunmaz, görüşmeler asla çözülmez."</string>
+    <string name="prop_title">"HF yayılımı"</string>
+    <string name="prop_subtitle">"İyonosondalar, şu an açık bantlar, Kp ve güneş akısı"</string>
+    <string name="prop_loading">"Ölçümler alınıyor"</string>
+    <string name="prop_failed">"Ölçüm yok"</string>
+    <string name="prop_failed_body">"İyonosonda verileri alınamadı. İnternet bağlantısı gerekir; birazdan yeniden deneyin."</string>
+    <string name="prop_quiet">"Sakin alan · Kp %1$s"</string>
+    <string name="prop_unsettled">"Huzursuz alan · Kp %1$s"</string>
+    <string name="prop_storm">"Jeomanyetik fırtına · Kp %1$s"</string>
+    <string name="prop_refresh">"Yenile"</string>
+    <string name="prop_bands">"En yakın iyonosondaya göre HF bantları"</string>
+    <string name="prop_open">"3000 km\'ye kadar açık"</string>
+    <string name="prop_short">"Yalnızca kısa sekmeler (NVIS)"</string>
+    <string name="prop_closed">"Kapalı"</string>
+    <string name="prop_sun">"Güneş ve yer manyetik alanı"</string>
+    <string name="prop_flux">"Güneş akısı %1$s sfu"</string>
+    <string name="prop_stations">"En yakın iyonosondalar"</string>
+    <string name="prop_how">"İyonosondalar birkaç dakikada bir iyonosferi dikey olarak ölçer. foF2 dikeyden geri dönen en yüksek frekanstır; MUF, 3000 km\'lik bir sekmede geri dönen en yüksek frekanstır. Burada, en yakın güncel istasyonun MUF\'unun altındaki bir bant uzun sekmeler için açık, foF2\'nin altındaysa yalnızca kısa sekmeler (NVIS) için açık, üstünde kapalı sayılır. Kp yer manyetik alanını gösterir (5\'ten itibaren HF\'yi zayıflatan bir fırtına, özellikle kutuplara yakın); 10,7 cm güneş akısı güneş döngüsünü izler (yüksek: yüksek MUF). Ölçümler prop.kc2g.com üzerinden GIRO\'dan, Kp ve akı NOAA SWPC\'den; telefon hakkında hiçbir şey gönderilmez."</string>
 </resources>

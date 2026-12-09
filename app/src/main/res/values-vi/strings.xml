@@ -4652,4 +4652,21 @@
     <string name="gsmr_neighbours">"Lân cận: %1$s"</string>
     <string name="gsmr_barred">"Bị chặn"</string>
     <string name="gsmr_how">"GSM-R là GSM của ngành đường sắt (921–925 MHz ở châu Âu): vô tuyến tàu, dữ liệu tín hiệu ETCS cấp 2. Công cụ thu 0,6 s toàn băng ở 4,333 MS/s, tìm các sóng mang trong phổ và với mỗi sóng tìm cụm hiệu chỉnh tần số (sai số sóng mang), đọc cụm đồng bộ (BSIC và số khung), cân bằng và giải mã System Information của kênh quảng bá: nhà mạng, vùng định vị, danh tính ô, kênh lân cận và ô có bị chặn không. Không đọc gì gửi đến tàu hay điện thoại, và cuộc gọi không bao giờ được giải mã."</string>
+    <string name="prop_title">"Truyền sóng HF"</string>
+    <string name="prop_subtitle">"Máy dò tầng điện ly, băng đang mở, Kp và thông lượng mặt trời"</string>
+    <string name="prop_loading">"Đang lấy số đo"</string>
+    <string name="prop_failed">"Không có số đo"</string>
+    <string name="prop_failed_body">"Không lấy được dữ liệu máy dò tầng điện ly. Cần kết nối Internet; hãy thử lại sau ít phút."</string>
+    <string name="prop_quiet">"Từ trường yên tĩnh · Kp %1$s"</string>
+    <string name="prop_unsettled">"Từ trường bất ổn · Kp %1$s"</string>
+    <string name="prop_storm">"Bão địa từ · Kp %1$s"</string>
+    <string name="prop_refresh">"Làm mới"</string>
+    <string name="prop_bands">"Các băng HF theo máy dò gần nhất"</string>
+    <string name="prop_open">"Mở tới 3000 km"</string>
+    <string name="prop_short">"Chỉ bước nhảy ngắn (NVIS)"</string>
+    <string name="prop_closed">"Đóng"</string>
+    <string name="prop_sun">"Mặt trời và từ trường Trái Đất"</string>
+    <string name="prop_flux">"Thông lượng mặt trời %1$s sfu"</string>
+    <string name="prop_stations">"Máy dò gần nhất"</string>
+    <string name="prop_how">"Máy dò tầng điện ly đo tầng điện ly theo phương thẳng đứng vài phút một lần. foF2 là tần số cao nhất phản xạ lại theo phương thẳng đứng; MUF là tần số cao nhất phản xạ lại qua một bước nhảy 3000 km. Ở đây, băng dưới MUF của trạm mới nhất gần nhất được coi là mở cho bước nhảy xa, dưới foF2 chỉ cho bước ngắn (NVIS), và đóng ở trên. Kp cho biết từ trường Trái Đất (từ 5 là bão làm yếu HF, nhất là gần các cực); thông lượng mặt trời 10,7 cm theo chu kỳ mặt trời (cao hơn: MUF cao hơn). Số đo từ GIRO qua prop.kc2g.com, Kp và thông lượng từ NOAA SWPC; không gửi gì về điện thoại."</string>
 </resources>

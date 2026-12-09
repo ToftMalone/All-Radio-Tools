@@ -5046,7 +5046,7 @@
     <string name="tetrapol_searching">"À procura das tramas"</string>
     <string name="tetrapol_locked">"Tramas encontradas"</string>
     <string name="tetrapol_none_yet">"Ainda sem canal TETRAPOL"</string>
-    <string name="tetrapol_none_yet_body">"Defina a frequência exata de um canal TETRAPOL nas Definições, ou abra-a a partir do espetro: uma portadora estreita que nunca para é um canal de controlo. As suas tramas reconhecem-se pelo cabeçalho e pelas verificações; a célula dá a sua identidade algumas vezes por segundo."</string>
+    <string name="tetrapol_none_yet_body">"Defina a frequência exata de um canal TETRAPOL nas Definições, ou abra-a desde o espetro: uma portadora estreita que nunca para é um canal de controlo. As suas tramas reconhecem-se pelo cabeçalho e pelas verificações; a célula dá a sua identidade algumas vezes por segundo."</string>
     <string name="tetrapol_cell_line">"País %1$s · sistema %2$s · célula %3$s"</string>
     <string name="tetrapol_cell_detail">"Área de localização %1$s · rede base %2$s · estação/comutador %3$s"</string>
     <string name="tetrapol_coding">"Codificação %1$s · baralhamento %2$s"</string>
@@ -5073,4 +5073,21 @@
     <string name="gsmr_neighbours">"Vizinhas: %1$s"</string>
     <string name="gsmr_barred">"Barrada"</string>
     <string name="gsmr_how">"O GSM-R é o GSM ferroviário (921–925 MHz na Europa): rádio solo-comboio, dados de sinalização ETCS nível 2. A ferramenta capta 0,6 s de toda a banda a 4,333 MS/s, encontra as portadoras no espetro e, para cada uma, encontra a rajada de correção de frequência (o erro da portadora), lê a rajada de sincronização (BSIC e número de trama), equaliza e descodifica a System Information do canal de difusão: operador, área de localização, identidade da célula, canais vizinhos e se a célula está barrada. Nada dirigido a um comboio ou telefone é lido, e as chamadas nunca são descodificadas."</string>
+    <string name="prop_title">"Propagação HF"</string>
+    <string name="prop_subtitle">"Ionossondas, bandas abertas agora, Kp e fluxo solar"</string>
+    <string name="prop_loading">"A obter as medições"</string>
+    <string name="prop_failed">"Sem medições"</string>
+    <string name="prop_failed_body">"Não foi possível obter os dados das ionossondas. É precisa uma ligação à Internet; tente de novo daqui a pouco."</string>
+    <string name="prop_quiet">"Campo calmo · Kp %1$s"</string>
+    <string name="prop_unsettled">"Campo instável · Kp %1$s"</string>
+    <string name="prop_storm">"Tempestade geomagnética · Kp %1$s"</string>
+    <string name="prop_refresh">"Atualizar"</string>
+    <string name="prop_bands">"Bandas HF segundo a ionossonda mais próxima"</string>
+    <string name="prop_open">"Aberta até 3000 km"</string>
+    <string name="prop_short">"Só saltos curtos (NVIS)"</string>
+    <string name="prop_closed">"Fechada"</string>
+    <string name="prop_sun">"Sol e campo geomagnético"</string>
+    <string name="prop_flux">"Fluxo solar %1$s sfu"</string>
+    <string name="prop_stations">"Ionossondas mais próximas"</string>
+    <string name="prop_how">"As ionossondas sondam a ionosfera na vertical a cada poucos minutos. foF2 é a frequência mais alta que volta na vertical; a MUF, a mais alta que volta num salto de 3000 km. Aqui, uma banda abaixo da MUF da estação recente mais próxima está aberta para saltos longos, abaixo de foF2 só para curtos (NVIS), e fechada acima. O Kp indica o campo geomagnético (a partir de 5, uma tempestade que enfraquece a HF, sobretudo perto dos polos); o fluxo solar a 10,7 cm acompanha o ciclo solar (mais alto: MUF mais alta). Medições do GIRO via prop.kc2g.com, Kp e fluxo da NOAA SWPC; nada sobre o telefone é enviado."</string>
 </resources>

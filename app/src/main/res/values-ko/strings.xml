@@ -4652,4 +4652,21 @@
     <string name="gsmr_neighbours">"인접: %1$s"</string>
     <string name="gsmr_barred">"차단됨"</string>
     <string name="gsmr_how">"GSM-R은 철도용 GSM(유럽 921~925 MHz)으로 열차 무선과 ETCS 레벨 2 신호 데이터를 나릅니다. 도구는 대역 전체를 4.333 MS/s로 0.6초 받아 스펙트럼에서 반송파를 찾고, 각 반송파의 주파수 보정 버스트(반송파 오차)를 찾고 동기 버스트(BSIC와 프레임 번호)를 읽은 뒤 등화하여 방송 채널의 시스템 정보를 복호화합니다: 사업자, 위치 영역, 셀 식별, 인접 채널, 셀 차단 여부. 열차나 전화로 보내는 내용은 읽지 않으며 통화는 절대 복호화하지 않습니다."</string>
+    <string name="prop_title">"단파 전파"</string>
+    <string name="prop_subtitle">"이오노존데, 지금 열린 대역, Kp와 태양 플럭스"</string>
+    <string name="prop_loading">"측정값 가져오는 중"</string>
+    <string name="prop_failed">"측정값 없음"</string>
+    <string name="prop_failed_body">"이오노존데 데이터를 가져오지 못했습니다. 인터넷 연결이 필요합니다. 잠시 후 다시 시도하세요."</string>
+    <string name="prop_quiet">"조용한 자기장 · Kp %1$s"</string>
+    <string name="prop_unsettled">"불안정한 자기장 · Kp %1$s"</string>
+    <string name="prop_storm">"지자기 폭풍 · Kp %1$s"</string>
+    <string name="prop_refresh">"새로 고침"</string>
+    <string name="prop_bands">"가장 가까운 이오노존데 기준 단파 대역"</string>
+    <string name="prop_open">"3000 km까지 열림"</string>
+    <string name="prop_short">"근거리만 (NVIS)"</string>
+    <string name="prop_closed">"닫힘"</string>
+    <string name="prop_sun">"태양과 지자기"</string>
+    <string name="prop_flux">"태양 플럭스 %1$s sfu"</string>
+    <string name="prop_stations">"가까운 이오노존데"</string>
+    <string name="prop_how">"이오노존데는 몇 분마다 전리층을 수직으로 관측합니다. foF2는 수직으로 쏘아 돌아오는 가장 높은 주파수이고, MUF는 3000 km 도약으로 돌아오는 가장 높은 주파수입니다. 여기서는 가장 가까운 최신 관측소의 MUF보다 낮은 대역은 원거리로 열림, foF2보다 낮으면 근거리(NVIS)만, 그 위는 닫힘으로 표시합니다. Kp는 지자기 상태를 나타내며(5 이상은 단파를 약화시키는 폭풍, 특히 극 근처), 10.7 cm 태양 플럭스는 태양 주기를 따릅니다(높을수록 MUF도 높음). 측정값은 GIRO(prop.kc2g.com 경유), Kp와 플럭스는 NOAA SWPC에서 가져오며 휴대폰 정보는 보내지 않습니다."</string>
 </resources>

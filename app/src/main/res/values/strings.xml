@@ -4884,4 +4884,21 @@
     <string name="gsmr_neighbours">"Neighbours: %1$s"</string>
     <string name="gsmr_barred">"Barred"</string>
     <string name="gsmr_how">"GSM-R is the GSM of the railways (921–925 MHz in Europe): train radio, ETCS level 2 signalling data. The tool takes 0.6 s of the whole band at 4.333 MS/s, finds the carriers in its spectrum, and for each one finds the frequency correction burst (the carrier error), reads the synchronisation burst (BSIC and frame number), equalises and decodes the broadcast channel\'s System Information: operator, location area, cell identity, neighbour channels and whether the cell is barred. Nothing addressed to a train or a phone is read, and calls are never decoded."</string>
+    <string name="prop_title">"HF propagation"</string>
+    <string name="prop_subtitle">"Ionosondes, bands open now, Kp and solar flux"</string>
+    <string name="prop_loading">"Fetching the measurements"</string>
+    <string name="prop_failed">"No measurements"</string>
+    <string name="prop_failed_body">"The ionosonde data could not be fetched. It needs an Internet connection; try again in a moment."</string>
+    <string name="prop_quiet">"Quiet field · Kp %1$s"</string>
+    <string name="prop_unsettled">"Unsettled field · Kp %1$s"</string>
+    <string name="prop_storm">"Geomagnetic storm · Kp %1$s"</string>
+    <string name="prop_refresh">"Refresh"</string>
+    <string name="prop_bands">"HF bands from the nearest ionosonde"</string>
+    <string name="prop_open">"Open up to 3000 km"</string>
+    <string name="prop_short">"Short hops only (NVIS)"</string>
+    <string name="prop_closed">"Closed"</string>
+    <string name="prop_sun">"Sun and geomagnetic field"</string>
+    <string name="prop_flux">"Solar flux %1$s sfu"</string>
+    <string name="prop_stations">"Nearest ionosondes"</string>
+    <string name="prop_how">"Ionosondes sound the ionosphere straight up every few minutes. foF2 is the highest frequency that comes back from vertical; the MUF is the highest one that comes back over a 3000 km hop. Here, a band under the MUF of the nearest fresh station is open for long hops, a band under foF2 only for short ones (NVIS), and closed above. Kp tells the geomagnetic field (from 5, a storm that weakens HF, above all near the poles); the 10.7 cm solar flux follows the solar cycle (higher: higher MUF). Measurements from GIRO through prop.kc2g.com, Kp and flux from NOAA SWPC; nothing about the phone is sent."</string>
 </resources>

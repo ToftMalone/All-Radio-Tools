@@ -552,6 +552,14 @@ class ScreenshotTest {
             com.allnetworktools.data.sdr.GsmrCell(922.4e6, 961, 13, 19.0, 11.0, l, 4318, listOf(968), false, setOf("SI2", "SI3")),
         ))
     }
+    @Test fun propagation() = shot("Z1_propagation", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Propagation))) { vm ->
+        val now = System.currentTimeMillis()
+        fun st(code: String, name: String, lat: Double, lon: Double, fo: Double, muf: Double, h: Double) = com.allnetworktools.data.net.Ionosonde(code, name, lat, lon, now - 9 * 60_000L, fo, muf, h, 90.0)
+        vm.tools.propagation.setForTest(com.allnetworktools.data.net.PropagationReport(
+            listOf(st("DB049", "Dourbes, Belgium", 50.1, 4.6, 6.4, 22.3, 241.0), st("EB040", "Roquetes, Spain", 40.8, 0.5, 7.55, 26.5, 224.0), st("JR055", "Juliusruh, Germany", 54.6, 13.4, 5.9, 20.1, 256.0)),
+            2.33, now - 40 * 60_000L, 151.0, now,
+        ))
+    }
     @Test fun wefax() = shot("Z2_wefax", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Wefax))) { vm ->
         val w = com.allnetworktools.data.sdr.WefaxDecoder.WIDTH
         val lines = 300

@@ -4862,4 +4862,21 @@
     <string name="gsmr_neighbours">"Buren: %1$s"</string>
     <string name="gsmr_barred">"Geblokkeerd"</string>
     <string name="gsmr_how">"GSM-R is de GSM van het spoor (921–925 MHz in Europa): treinradio, signaleringsdata van ETCS niveau 2. De tool neemt 0,6 s van de hele band op met 4,333 MS/s, vindt de draaggolven in het spectrum en voor elk de frequentiecorrectieburst (de draaggolffout), leest de synchronisatieburst (BSIC en framenummer), egaliseert en decodeert de System Information van het omroepkanaal: operator, locatiegebied, celidentiteit, buurkanalen en of de cel geblokkeerd is. Niets wat aan een trein of telefoon gericht is wordt gelezen, en gesprekken worden nooit gedecodeerd."</string>
+    <string name="prop_title">"HF-propagatie"</string>
+    <string name="prop_subtitle">"Ionosondes, nu open banden, Kp en zonneflux"</string>
+    <string name="prop_loading">"Metingen ophalen"</string>
+    <string name="prop_failed">"Geen metingen"</string>
+    <string name="prop_failed_body">"De ionosondegegevens konden niet worden opgehaald. Er is een internetverbinding nodig; probeer het zo opnieuw."</string>
+    <string name="prop_quiet">"Rustig veld · Kp %1$s"</string>
+    <string name="prop_unsettled">"Onrustig veld · Kp %1$s"</string>
+    <string name="prop_storm">"Geomagnetische storm · Kp %1$s"</string>
+    <string name="prop_refresh">"Vernieuwen"</string>
+    <string name="prop_bands">"HF-banden volgens de dichtstbijzijnde ionosonde"</string>
+    <string name="prop_open">"Open tot 3000 km"</string>
+    <string name="prop_short">"Alleen korte sprongen (NVIS)"</string>
+    <string name="prop_closed">"Dicht"</string>
+    <string name="prop_sun">"Zon en aardmagnetisch veld"</string>
+    <string name="prop_flux">"Zonneflux %1$s sfu"</string>
+    <string name="prop_stations">"Dichtstbijzijnde ionosondes"</string>
+    <string name="prop_how">"Ionosondes peilen de ionosfeer om de paar minuten loodrecht. foF2 is de hoogste frequentie die loodrecht terugkomt; de MUF de hoogste die over een sprong van 3000 km terugkomt. Een band onder de MUF van het dichtstbijzijnde recente station is hier open voor lange sprongen, onder foF2 alleen voor korte (NVIS), en daarboven dicht. Kp geeft het aardmagnetisch veld aan (vanaf 5 een storm die HF verzwakt, vooral bij de polen); de zonneflux op 10,7 cm volgt de zonnecyclus (hoger: hogere MUF). Metingen van GIRO via prop.kc2g.com, Kp en flux van NOAA SWPC; er wordt niets over de telefoon verstuurd."</string>
 </resources>

@@ -167,6 +167,7 @@ Many of the SDR decoders are ported from [OnAir](https://on-air.dev) by Kristijo
 | Wireless mice and keyboards | nRF24 devices (Logitech Unifying, Microsoft…) found on 2.4 GHz by their CRC without knowing their address: kind, channels, and whether Logitech mouse frames are open to MouseJack; nothing sent, no keystroke shown (HackRF only) |
 | NAVTEX | Maritime safety broadcasts (518, 490, 4209.5 kHz): navigational and gale warnings, forecasts, search and rescue, message by message from ZCZC to NNNN, damaged characters repaired from their repetition; saved as text |
 | CW / PSK31 / MT63 | Text modes of HF: Morse (tone and speed found by themselves), PSK31 (the strongest signal followed, AFC) and MT63 (500, 1000 or 2000 Hz wide, short or long interleave found by itself); JS8 is decoded in the FT8 / WSPR tool |
+| HF propagation | Real measurements, no radio needed: the nearest ionosondes (GIRO, through prop.kc2g.com) with their foF2, MUF over 3000 km and F2 height, each HF band from 80 m to 6 m shown open, short hops only (NVIS) or closed from the nearest fresh station, the planetary Kp index (quiet, unsettled, storm with its G scale) and the 10.7 cm solar flux (NOAA SWPC); nothing about the phone is sent |
 
 #### 📡 Transmitting (HackRF only)
 

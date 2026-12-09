@@ -4862,4 +4862,21 @@
     <string name="gsmr_neighbours">"Grannar: %1$s"</string>
     <string name="gsmr_barred">"Spärrad"</string>
     <string name="gsmr_how">"GSM-R är järnvägens GSM (921–925 MHz i Europa): tågradio, signaldata för ETCS nivå 2. Verktyget tar 0,6 s av hela bandet med 4,333 MS/s, hittar bärvågorna i spektrumet och för var och en frekvenskorrigeringsskuren (bärvågsfelet), läser synkroniseringsskuren (BSIC och ramnummer), utjämnar och avkodar sändningskanalens System Information: operatör, lokaliseringsområde, cellidentitet, grannkanaler och om cellen är spärrad. Inget som riktas till ett tåg eller en telefon läses, och samtal avkodas aldrig."</string>
+    <string name="prop_title">"KV-utbredning"</string>
+    <string name="prop_subtitle">"Jonosonder, band som är öppna nu, Kp och solflöde"</string>
+    <string name="prop_loading">"Hämtar mätningarna"</string>
+    <string name="prop_failed">"Inga mätningar"</string>
+    <string name="prop_failed_body">"Jonosonddata kunde inte hämtas. Det krävs en internetanslutning; försök igen om en stund."</string>
+    <string name="prop_quiet">"Lugnt fält · Kp %1$s"</string>
+    <string name="prop_unsettled">"Oroligt fält · Kp %1$s"</string>
+    <string name="prop_storm">"Geomagnetisk storm · Kp %1$s"</string>
+    <string name="prop_refresh">"Uppdatera"</string>
+    <string name="prop_bands">"KV-band enligt närmaste jonosond"</string>
+    <string name="prop_open">"Öppet upp till 3000 km"</string>
+    <string name="prop_short">"Bara korta hopp (NVIS)"</string>
+    <string name="prop_closed">"Stängt"</string>
+    <string name="prop_sun">"Solen och jordens magnetfält"</string>
+    <string name="prop_flux">"Solflöde %1$s sfu"</string>
+    <string name="prop_stations">"Närmaste jonosonder"</string>
+    <string name="prop_how">"Jonosonder lodar jonosfären rakt upp med några minuters mellanrum. foF2 är den högsta frekvens som kommer tillbaka lodrätt; MUF den högsta som kommer tillbaka över ett hopp på 3000 km. Här är ett band under MUF för närmaste färska station öppet för långa hopp, under foF2 bara för korta (NVIS), och stängt över. Kp anger jordens magnetfält (från 5 en storm som försvagar KV, främst nära polerna); solflödet på 10,7 cm följer solcykeln (högre: högre MUF). Mätningar från GIRO via prop.kc2g.com, Kp och flöde från NOAA SWPC; inget om telefonen skickas."</string>
 </resources>

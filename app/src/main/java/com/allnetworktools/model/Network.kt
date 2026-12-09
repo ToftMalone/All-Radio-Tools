@@ -166,6 +166,7 @@ enum class Tool(
     Tetrapol(Network.Sdr, { "TETRAPOL" }, Sym.CellTower),
     Iridium(Network.Sdr, { "Iridium" }, Sym.SatelliteAlt),
     Gsmr(Network.Sdr, { "GSM-R" }, Sym.CellTower),
+    Propagation(Network.Sdr, { S(R.string.prop_title) }, Sym.Public),
     HfText(Network.Sdr, { "CW / PSK31 / MT63" }, Sym.Description),
     Vdl2(Network.Sdr, { "VDL Mode 2" }, Sym.ConnectingAirports),
     Dsc(Network.Sdr, { "DSC" }, Sym.Sailing),

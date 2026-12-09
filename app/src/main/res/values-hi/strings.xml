@@ -4862,4 +4862,21 @@
     <string name="gsmr_neighbours">"पड़ोसी: %1$s"</string>
     <string name="gsmr_barred">"प्रतिबंधित"</string>
     <string name="gsmr_how">"GSM-R रेलवे का GSM है (यूरोप में 921–925 MHz): ट्रेन रेडियो, ETCS लेवल 2 सिग्नलिंग डेटा। टूल पूरे बैंड के 0.6 s को 4.333 MS/s पर लेता है, स्पेक्ट्रम में कैरियर ढूँढता है, और हर एक के लिए फ़्रीक्वेंसी करेक्शन बर्स्ट (कैरियर त्रुटि) ढूँढता है, सिंक्रोनाइज़ेशन बर्स्ट (BSIC और फ़्रेम संख्या) पढ़ता है, इक्वलाइज़ करके ब्रॉडकास्ट चैनल की सिस्टम इन्फ़ॉर्मेशन डिकोड करता है: ऑपरेटर, स्थान क्षेत्र, सेल पहचान, पड़ोसी चैनल और सेल प्रतिबंधित है या नहीं। ट्रेन या फ़ोन के लिए भेजी गई कोई चीज़ नहीं पढ़ी जाती, और कॉल कभी डिकोड नहीं होतीं।"</string>
+    <string name="prop_title">"HF प्रसार"</string>
+    <string name="prop_subtitle">"आयनोसॉन्ड, अभी खुले बैंड, Kp और सौर फ्लक्स"</string>
+    <string name="prop_loading">"माप लाए जा रहे हैं"</string>
+    <string name="prop_failed">"कोई माप नहीं"</string>
+    <string name="prop_failed_body">"आयनोसॉन्ड डेटा नहीं लाया जा सका। इंटरनेट कनेक्शन चाहिए; थोड़ी देर में फिर कोशिश करें।"</string>
+    <string name="prop_quiet">"शांत क्षेत्र · Kp %1$s"</string>
+    <string name="prop_unsettled">"अस्थिर क्षेत्र · Kp %1$s"</string>
+    <string name="prop_storm">"भू-चुंबकीय तूफ़ान · Kp %1$s"</string>
+    <string name="prop_refresh">"रीफ़्रेश"</string>
+    <string name="prop_bands">"निकटतम आयनोसॉन्ड से HF बैंड"</string>
+    <string name="prop_open">"3000 किमी तक खुला"</string>
+    <string name="prop_short">"केवल छोटे हॉप (NVIS)"</string>
+    <string name="prop_closed">"बंद"</string>
+    <string name="prop_sun">"सूर्य और भू-चुंबकीय क्षेत्र"</string>
+    <string name="prop_flux">"सौर फ्लक्स %1$s sfu"</string>
+    <string name="prop_stations">"निकटतम आयनोसॉन्ड"</string>
+    <string name="prop_how">"आयनोसॉन्ड हर कुछ मिनट में आयनमंडल को सीधे ऊपर मापते हैं। foF2 वह उच्चतम आवृत्ति है जो सीधे ऊपर से लौटती है; MUF वह उच्चतम जो 3000 किमी की छलांग पर लौटती है। यहाँ, निकटतम ताज़ा स्टेशन की MUF से नीचे का बैंड लंबी छलांग के लिए खुला है, foF2 से नीचे केवल छोटी (NVIS) के लिए, और ऊपर बंद। Kp भू-चुंबकीय क्षेत्र बताता है (5 से तूफ़ान जो HF को कमज़ोर करता है, ख़ासकर ध्रुवों के पास); 10.7 सेमी सौर फ्लक्स सौर चक्र के साथ चलता है (ऊँचा: ऊँची MUF)। माप GIRO से prop.kc2g.com के ज़रिए, Kp और फ्लक्स NOAA SWPC से; फ़ोन के बारे में कुछ नहीं भेजा जाता।"</string>
 </resources>

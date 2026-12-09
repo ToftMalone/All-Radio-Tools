@@ -5073,4 +5073,21 @@
     <string name="gsmr_neighbours">"Vecinas: %1$s"</string>
     <string name="gsmr_barred">"Bloqueada"</string>
     <string name="gsmr_how">"GSM-R es el GSM del ferrocarril (921–925 MHz en Europa): radio de los trenes y datos de señalización ETCS nivel 2. La herramienta toma 0,6 s de toda la banda a 4,333 MS/s, encuentra las portadoras en su espectro y, para cada una, encuentra la ráfaga de corrección de frecuencia (el error de la portadora), lee la ráfaga de sincronización (BSIC y número de trama), ecualiza y decodifica la System Information del canal de difusión: operador, área de localización, identidad de la celda, canales vecinos y si la celda está bloqueada. No se lee nada dirigido a un tren o a un teléfono, y las llamadas nunca se decodifican."</string>
+    <string name="prop_title">"Propagación HF"</string>
+    <string name="prop_subtitle">"Ionosondas, bandas abiertas ahora, Kp y flujo solar"</string>
+    <string name="prop_loading">"Obteniendo las medidas"</string>
+    <string name="prop_failed">"Sin medidas"</string>
+    <string name="prop_failed_body">"No se pudieron obtener los datos de las ionosondas. Hace falta conexión a Internet; vuelve a intentarlo en un momento."</string>
+    <string name="prop_quiet">"Campo tranquilo · Kp %1$s"</string>
+    <string name="prop_unsettled">"Campo inestable · Kp %1$s"</string>
+    <string name="prop_storm">"Tormenta geomagnética · Kp %1$s"</string>
+    <string name="prop_refresh">"Actualizar"</string>
+    <string name="prop_bands">"Bandas HF según la ionosonda más cercana"</string>
+    <string name="prop_open">"Abierta hasta 3000 km"</string>
+    <string name="prop_short">"Solo saltos cortos (NVIS)"</string>
+    <string name="prop_closed">"Cerrada"</string>
+    <string name="prop_sun">"Sol y campo geomagnético"</string>
+    <string name="prop_flux">"Flujo solar %1$s sfu"</string>
+    <string name="prop_stations">"Ionosondas más cercanas"</string>
+    <string name="prop_how">"Las ionosondas sondean la ionosfera en vertical cada pocos minutos. foF2 es la frecuencia más alta que vuelve en vertical; la MUF, la más alta que vuelve en un salto de 3000 km. Aquí, una banda por debajo de la MUF de la estación actualizada más cercana está abierta para saltos largos, por debajo de foF2 solo para cortos (NVIS), y cerrada por encima. Kp indica el campo geomagnético (desde 5, una tormenta que debilita la HF, sobre todo cerca de los polos); el flujo solar en 10,7 cm sigue el ciclo solar (más alto: MUF más alta). Medidas de GIRO a través de prop.kc2g.com, Kp y flujo de NOAA SWPC; no se envía nada del teléfono."</string>
 </resources>

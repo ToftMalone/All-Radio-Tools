@@ -365,6 +365,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
             Tool.Tetrapol -> com.allnetworktools.ui.pages.sdr.TetrapolTool(vm)
             Tool.Iridium -> com.allnetworktools.ui.pages.sdr.IridiumTool(vm)
             Tool.Gsmr -> com.allnetworktools.ui.pages.sdr.GsmrTool(vm)
+            Tool.Propagation -> com.allnetworktools.ui.pages.sdr.PropagationTool(vm)
             Tool.HfText -> com.allnetworktools.ui.pages.sdr.HfTextTool(vm)
             Tool.Uplink -> com.allnetworktools.ui.pages.sdr.UplinkTool(vm)
             Tool.Dsc -> com.allnetworktools.ui.pages.sdr.DscTool(vm)

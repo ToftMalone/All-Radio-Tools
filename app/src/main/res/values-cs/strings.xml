@@ -5284,4 +5284,21 @@
     <string name="gsmr_neighbours">"Sousední: %1$s"</string>
     <string name="gsmr_barred">"Blokována"</string>
     <string name="gsmr_how">"GSM-R je GSM železnic (921–925 MHz v Evropě): vlakové rádio, data zabezpečovače ETCS úrovně 2. Nástroj nahraje 0,6 s celého pásma při 4,333 MS/s, ve spektru najde nosné a u každé najde záblesk korekce kmitočtu (odchylku nosné), přečte synchronizační záblesk (BSIC a číslo rámce), ekvalizuje a dekóduje systémové informace vysílacího kanálu: operátora, lokalizační oblast, identitu buňky, sousední kanály a zda je buňka blokována. Nic určeného vlaku ani telefonu se nečte a hovory se nikdy nedekódují."</string>
+    <string name="prop_title">"Šíření KV"</string>
+    <string name="prop_subtitle">"Ionosondy, právě otevřená pásma, Kp a sluneční tok"</string>
+    <string name="prop_loading">"Načítám měření"</string>
+    <string name="prop_failed">"Žádná měření"</string>
+    <string name="prop_failed_body">"Data ionosond se nepodařilo načíst. Je potřeba připojení k internetu; zkuste to za chvíli znovu."</string>
+    <string name="prop_quiet">"Klidné pole · Kp %1$s"</string>
+    <string name="prop_unsettled">"Neklidné pole · Kp %1$s"</string>
+    <string name="prop_storm">"Geomagnetická bouře · Kp %1$s"</string>
+    <string name="prop_refresh">"Obnovit"</string>
+    <string name="prop_bands">"Pásma KV podle nejbližší ionosondy"</string>
+    <string name="prop_open">"Otevřeno do 3000 km"</string>
+    <string name="prop_short">"Jen krátké skoky (NVIS)"</string>
+    <string name="prop_closed">"Zavřeno"</string>
+    <string name="prop_sun">"Slunce a geomagnetické pole"</string>
+    <string name="prop_flux">"Sluneční tok %1$s sfu"</string>
+    <string name="prop_stations">"Nejbližší ionosondy"</string>
+    <string name="prop_how">"Ionosondy sondují ionosféru svisle každých pár minut. foF2 je nejvyšší kmitočet, který se vrátí při kolmém vyslání; MUF je nejvyšší, který se vrátí přes skok 3000 km. Pásmo pod MUF nejbližší aktuální stanice je zde otevřené pro dlouhé skoky, pod foF2 jen pro krátké (NVIS) a nad ním zavřené. Kp udává stav geomagnetického pole (od 5 bouře, která oslabuje KV, hlavně u pólů); sluneční tok na 10,7 cm sleduje sluneční cyklus (vyšší: vyšší MUF). Měření z GIRO přes prop.kc2g.com, Kp a tok z NOAA SWPC; o telefonu se nic neposílá."</string>
 </resources>

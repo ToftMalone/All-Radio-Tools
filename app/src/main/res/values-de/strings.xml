@@ -4862,4 +4862,21 @@
     <string name="gsmr_neighbours">"Nachbarn: %1$s"</string>
     <string name="gsmr_barred">"Gesperrt"</string>
     <string name="gsmr_how">"GSM-R ist das GSM der Eisenbahn (921–925 MHz in Europa): Zugfunk, Daten der ETCS-Stufe 2. Das Werkzeug nimmt 0,6 s des ganzen Bands mit 4,333 MS/s auf, findet die Träger im Spektrum und für jeden den Frequenzkorrektur-Burst (Trägerabweichung), liest den Synchronisations-Burst (BSIC und Rahmennummer), entzerrt und dekodiert die System Information des Rundsendekanals: Betreiber, Aufenthaltsbereich, Zellkennung, Nachbarkanäle und ob die Zelle gesperrt ist. Nichts, was an einen Zug oder ein Telefon gerichtet ist, wird gelesen, und Gespräche werden nie dekodiert."</string>
+    <string name="prop_title">"KW-Ausbreitung"</string>
+    <string name="prop_subtitle">"Ionosonden, jetzt offene Bänder, Kp und Sonnenfluss"</string>
+    <string name="prop_loading">"Messwerte werden geladen"</string>
+    <string name="prop_failed">"Keine Messwerte"</string>
+    <string name="prop_failed_body">"Die Ionosondendaten konnten nicht geladen werden. Dafür ist eine Internetverbindung nötig; versuche es gleich noch einmal."</string>
+    <string name="prop_quiet">"Ruhiges Feld · Kp %1$s"</string>
+    <string name="prop_unsettled">"Unruhiges Feld · Kp %1$s"</string>
+    <string name="prop_storm">"Geomagnetischer Sturm · Kp %1$s"</string>
+    <string name="prop_refresh">"Aktualisieren"</string>
+    <string name="prop_bands">"KW-Bänder nach der nächsten Ionosonde"</string>
+    <string name="prop_open">"Offen bis 3000 km"</string>
+    <string name="prop_short">"Nur kurze Sprünge (NVIS)"</string>
+    <string name="prop_closed">"Geschlossen"</string>
+    <string name="prop_sun">"Sonne und Erdmagnetfeld"</string>
+    <string name="prop_flux">"Sonnenfluss %1$s sfu"</string>
+    <string name="prop_stations">"Nächste Ionosonden"</string>
+    <string name="prop_how">"Ionosonden loten die Ionosphäre alle paar Minuten senkrecht aus. foF2 ist die höchste Frequenz, die bei senkrechtem Einfall zurückkommt; die MUF die höchste, die über einen Sprung von 3000 km zurückkommt. Ein Band unter der MUF der nächsten aktuellen Station gilt hier als offen für lange Sprünge, unter foF2 nur für kurze (NVIS), darüber als geschlossen. Kp beschreibt das Erdmagnetfeld (ab 5 ein Sturm, der KW schwächt, vor allem nahe den Polen); der Sonnenfluss bei 10,7 cm folgt dem Sonnenzyklus (höher: höhere MUF). Messwerte von GIRO über prop.kc2g.com, Kp und Fluss von NOAA SWPC; über das Telefon wird nichts gesendet."</string>
 </resources>

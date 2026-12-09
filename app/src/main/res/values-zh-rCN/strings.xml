@@ -4652,4 +4652,21 @@
     <string name="gsmr_neighbours">"邻区：%1$s"</string>
     <string name="gsmr_barred">"禁止接入"</string>
     <string name="gsmr_how">"GSM-R 是铁路专用的 GSM（欧洲为 921–925 MHz）：列车无线电与 ETCS 2 级信号数据。工具以 4.333 MS/s 采集整个频段 0.6 秒，在频谱中找到载波，并对每个载波寻找频率校正突发（载波误差）、读取同步突发（BSIC 与帧号），均衡后解码广播信道的系统信息：运营商、位置区、小区身份、邻区信道以及小区是否禁止接入。不读取任何发给列车或手机的内容，也从不解码通话。"</string>
+    <string name="prop_title">"短波传播"</string>
+    <string name="prop_subtitle">"电离层测高仪、当前开放波段、Kp 与太阳通量"</string>
+    <string name="prop_loading">"正在获取测量数据"</string>
+    <string name="prop_failed">"没有测量数据"</string>
+    <string name="prop_failed_body">"无法获取电离层测高仪数据。需要连接互联网，请稍后再试。"</string>
+    <string name="prop_quiet">"地磁平静 · Kp %1$s"</string>
+    <string name="prop_unsettled">"地磁扰动 · Kp %1$s"</string>
+    <string name="prop_storm">"地磁暴 · Kp %1$s"</string>
+    <string name="prop_refresh">"刷新"</string>
+    <string name="prop_bands">"按最近测高仪的短波波段"</string>
+    <string name="prop_open">"3000 公里内开放"</string>
+    <string name="prop_short">"仅近距离 (NVIS)"</string>
+    <string name="prop_closed">"关闭"</string>
+    <string name="prop_sun">"太阳与地磁场"</string>
+    <string name="prop_flux">"太阳通量 %1$s sfu"</string>
+    <string name="prop_stations">"最近的测高仪"</string>
+    <string name="prop_how">"电离层测高仪每隔几分钟垂直探测一次电离层。foF2 是垂直入射能反射回来的最高频率；MUF 是经 3000 公里一跳能反射回来的最高频率。这里，低于最近一个新鲜测站 MUF 的波段视为远距离开放，低于 foF2 则仅近距离（NVIS）开放，再往上为关闭。Kp 表示地磁状态（5 及以上为会削弱短波的磁暴，极区附近尤甚）；10.7 厘米太阳通量随太阳周期变化（越高 MUF 越高）。测量数据来自 GIRO（经 prop.kc2g.com），Kp 与通量来自 NOAA SWPC；不发送任何手机信息。"</string>
 </resources>

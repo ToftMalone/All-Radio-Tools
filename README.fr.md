@@ -167,6 +167,7 @@ Une bonne partie des décodeurs SDR sont portés d'[OnAir](https://on-air.dev), 
 | Souris et claviers sans fil | Les appareils nRF24 (Logitech Unifying, Microsoft…) trouvés sur 2,4 GHz par leur CRC sans connaître leur adresse : type, canaux, et si les trames de souris Logitech sont exposées à MouseJack ; rien n'est émis, aucune frappe affichée (HackRF seulement) |
 | NAVTEX | Les avis de sécurité maritime (518, 490, 4209,5 kHz) : avertissements de navigation et de coup de vent, prévisions, recherche et sauvetage, message par message de ZCZC à NNNN, caractères abîmés réparés par leur répétition ; enregistrables en texte |
 | CW / PSK31 / MT63 | Les modes texte de la HF : morse (tonalité et vitesse trouvées seules), PSK31 (le signal le plus fort suivi, CAF) et MT63 (500, 1000 ou 2000 Hz de large, entrelacement court ou long trouvé seul) ; le JS8 est décodé dans l'outil FT8 / WSPR |
+| Propagation HF | Des mesures réelles, sans radio : les ionosondes les plus proches (GIRO, via prop.kc2g.com) avec leur foF2, leur MUF sur 3000 km et la hauteur de la couche F2, chaque bande HF de 80 m à 6 m affichée ouverte, en sauts courts seulement (NVIS) ou fermée d'après la station récente la plus proche, l'indice Kp planétaire (calme, agité, orage avec son échelle G) et le flux solaire à 10,7 cm (NOAA SWPC) ; rien sur le téléphone n'est envoyé |
 
 Chaque gain a un **mode automatique**, choisi par défaut, qui règle le LNA et le VGA d'après le niveau du signal ; la valeur utilisée s'affiche dans sa propre couleur.
 

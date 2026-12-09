@@ -5706,4 +5706,21 @@
     <string name="gsmr_neighbours">"المجاورة: %1$s"</string>
     <string name="gsmr_barred">"محظورة"</string>
     <string name="gsmr_how">"GSM-R هو GSM السكك الحديدية (921–925 ميغاهرتز في أوروبا): راديو القطارات وبيانات إشارات ETCS المستوى 2. يأخذ التطبيق 0.6 ثانية من النطاق كله بمعدل 4.333 مليون عينة/ث، ويجد الحوامل في طيفه، ولكل حامل يجد رشقة تصحيح التردد (خطأ الحامل)، ويقرأ رشقة التزامن (BSIC ورقم الإطار)، ويعادل ويفك معلومات النظام في قناة البث: المشغل ومنطقة الموقع وهوية الخلية والقنوات المجاورة وما إذا كانت الخلية محظورة. لا يُقرأ شيء موجه إلى قطار أو هاتف، ولا تُفك المكالمات أبدًا."</string>
+    <string name="prop_title">"انتشار الموجات القصيرة"</string>
+    <string name="prop_subtitle">"أجهزة سبر الأيونوسفير والنطاقات المفتوحة الآن وKp والتدفق الشمسي"</string>
+    <string name="prop_loading">"جلب القياسات"</string>
+    <string name="prop_failed">"لا قياسات"</string>
+    <string name="prop_failed_body">"تعذر جلب بيانات أجهزة السبر. يلزم اتصال بالإنترنت؛ أعد المحاولة بعد قليل."</string>
+    <string name="prop_quiet">"مجال هادئ · Kp %1$s"</string>
+    <string name="prop_unsettled">"مجال مضطرب قليلًا · Kp %1$s"</string>
+    <string name="prop_storm">"عاصفة مغناطيسية أرضية · Kp %1$s"</string>
+    <string name="prop_refresh">"تحديث"</string>
+    <string name="prop_bands">"نطاقات HF حسب أقرب جهاز سبر"</string>
+    <string name="prop_open">"مفتوح حتى 3000 كم"</string>
+    <string name="prop_short">"قفزات قصيرة فقط (NVIS)"</string>
+    <string name="prop_closed">"مغلق"</string>
+    <string name="prop_sun">"الشمس والمجال المغناطيسي الأرضي"</string>
+    <string name="prop_flux">"التدفق الشمسي %1$s sfu"</string>
+    <string name="prop_stations">"أقرب أجهزة السبر"</string>
+    <string name="prop_how">"تسبر أجهزة السبر الأيونوسفير عموديًا كل بضع دقائق. foF2 هو أعلى تردد يرتد من الإرسال العمودي؛ وMUF أعلى تردد يرتد عبر قفزة 3000 كم. هنا يكون النطاق تحت MUF لأقرب محطة حديثة مفتوحًا للقفزات الطويلة، وتحت foF2 للقصيرة فقط (NVIS)، ومغلقًا فوقه. يدل Kp على المجال المغناطيسي الأرضي (من 5 عاصفة تُضعف HF، خاصة قرب القطبين)؛ ويتبع التدفق الشمسي عند 10.7 سم الدورة الشمسية (أعلى: MUF أعلى). القياسات من GIRO عبر prop.kc2g.com، وKp والتدفق من NOAA SWPC؛ لا يُرسل شيء عن الهاتف."</string>
 </resources>

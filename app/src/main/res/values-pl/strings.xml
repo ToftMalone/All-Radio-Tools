@@ -5284,4 +5284,21 @@
     <string name="gsmr_neighbours">"Sąsiednie: %1$s"</string>
     <string name="gsmr_barred">"Zablokowana"</string>
     <string name="gsmr_how">"GSM-R to GSM kolei (921–925 MHz w Europie): radio pociągowe, dane sygnalizacji ETCS poziomu 2. Narzędzie nagrywa 0,6 s całego pasma przy 4,333 MS/s, znajduje nośne w widmie i dla każdej znajduje impuls korekcji częstotliwości (błąd nośnej), czyta impuls synchronizacji (BSIC i numer ramki), wyrównuje i dekoduje System Information kanału rozgłoszeniowego: operatora, obszar lokalizacji, tożsamość komórki, kanały sąsiednie i czy komórka jest zablokowana. Nic adresowanego do pociągu ani telefonu nie jest czytane, a rozmowy nigdy nie są dekodowane."</string>
+    <string name="prop_title">"Propagacja KF"</string>
+    <string name="prop_subtitle">"Jonosondy, pasma otwarte teraz, Kp i strumień słoneczny"</string>
+    <string name="prop_loading">"Pobieranie pomiarów"</string>
+    <string name="prop_failed">"Brak pomiarów"</string>
+    <string name="prop_failed_body">"Nie udało się pobrać danych jonosond. Potrzebne jest połączenie z internetem; spróbuj za chwilę."</string>
+    <string name="prop_quiet">"Spokojne pole · Kp %1$s"</string>
+    <string name="prop_unsettled">"Niespokojne pole · Kp %1$s"</string>
+    <string name="prop_storm">"Burza geomagnetyczna · Kp %1$s"</string>
+    <string name="prop_refresh">"Odśwież"</string>
+    <string name="prop_bands">"Pasma KF według najbliższej jonosondy"</string>
+    <string name="prop_open">"Otwarte do 3000 km"</string>
+    <string name="prop_short">"Tylko krótkie skoki (NVIS)"</string>
+    <string name="prop_closed">"Zamknięte"</string>
+    <string name="prop_sun">"Słońce i pole geomagnetyczne"</string>
+    <string name="prop_flux">"Strumień słoneczny %1$s sfu"</string>
+    <string name="prop_stations">"Najbliższe jonosondy"</string>
+    <string name="prop_how">"Jonosondy sondują jonosferę pionowo co kilka minut. foF2 to najwyższa częstotliwość wracająca z pionu; MUF to najwyższa wracająca na skoku 3000 km. Pasmo poniżej MUF najbliższej aktualnej stacji jest tu otwarte dla długich skoków, poniżej foF2 tylko dla krótkich (NVIS), a powyżej zamknięte. Kp opisuje pole geomagnetyczne (od 5 burza osłabiająca KF, zwłaszcza przy biegunach); strumień słoneczny 10,7 cm podąża za cyklem słonecznym (wyższy: wyższa MUF). Pomiary z GIRO przez prop.kc2g.com, Kp i strumień z NOAA SWPC; nic o telefonie nie jest wysyłane."</string>
 </resources>

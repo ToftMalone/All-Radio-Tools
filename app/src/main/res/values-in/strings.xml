@@ -4652,4 +4652,21 @@
     <string name="gsmr_neighbours">"Tetangga: %1$s"</string>
     <string name="gsmr_barred">"Diblokir"</string>
     <string name="gsmr_how">"GSM-R adalah GSM perkeretaapian (921–925 MHz di Eropa): radio kereta, data persinyalan ETCS level 2. Alat ini mengambil 0,6 s seluruh pita pada 4,333 MS/s, menemukan pembawa di spektrumnya, dan untuk masing-masing menemukan semburan koreksi frekuensi (galat pembawa), membaca semburan sinkronisasi (BSIC dan nomor bingkai), menyamakan dan mendekode System Information kanal siar: operator, area lokasi, identitas sel, kanal tetangga, dan apakah sel diblokir. Tidak ada yang ditujukan ke kereta atau ponsel yang dibaca, dan panggilan tidak pernah didekode."</string>
+    <string name="prop_title">"Propagasi HF"</string>
+    <string name="prop_subtitle">"Ionosonde, pita terbuka kini, Kp, dan fluks matahari"</string>
+    <string name="prop_loading">"Mengambil pengukuran"</string>
+    <string name="prop_failed">"Tidak ada pengukuran"</string>
+    <string name="prop_failed_body">"Data ionosonde tidak dapat diambil. Perlu koneksi Internet; coba lagi sebentar."</string>
+    <string name="prop_quiet">"Medan tenang · Kp %1$s"</string>
+    <string name="prop_unsettled">"Medan tidak stabil · Kp %1$s"</string>
+    <string name="prop_storm">"Badai geomagnetik · Kp %1$s"</string>
+    <string name="prop_refresh">"Segarkan"</string>
+    <string name="prop_bands">"Pita HF dari ionosonde terdekat"</string>
+    <string name="prop_open">"Terbuka hingga 3000 km"</string>
+    <string name="prop_short">"Hanya lompatan pendek (NVIS)"</string>
+    <string name="prop_closed">"Tertutup"</string>
+    <string name="prop_sun">"Matahari dan medan geomagnetik"</string>
+    <string name="prop_flux">"Fluks matahari %1$s sfu"</string>
+    <string name="prop_stations">"Ionosonde terdekat"</string>
+    <string name="prop_how">"Ionosonde menyonde ionosfer tegak lurus setiap beberapa menit. foF2 adalah frekuensi tertinggi yang kembali dari arah vertikal; MUF adalah yang tertinggi yang kembali dalam lompatan 3000 km. Di sini, pita di bawah MUF stasiun terbaru terdekat terbuka untuk lompatan jauh, di bawah foF2 hanya untuk yang pendek (NVIS), dan tertutup di atasnya. Kp menunjukkan medan geomagnetik (mulai 5, badai yang melemahkan HF, terutama dekat kutub); fluks matahari 10,7 cm mengikuti siklus matahari (lebih tinggi: MUF lebih tinggi). Pengukuran dari GIRO melalui prop.kc2g.com, Kp dan fluks dari NOAA SWPC; tidak ada data ponsel yang dikirim."</string>
 </resources>
