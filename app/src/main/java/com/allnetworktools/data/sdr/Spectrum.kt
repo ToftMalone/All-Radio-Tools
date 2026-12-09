@@ -56,3 +56,31 @@ class SpectrumAnalyzer(val size: Int) {
         return out
     }
 }
+
+/** The strongest line of a spectrum, without the radio's own DC spike. */
+object SpectrumPeak {
+    /**
+     * The strongest bin of [db] (lowest frequency first, centred on the tuned frequency). The radio's own DC spike (the
+     * offset of its converter, the local oscillator leaking in) is a line at most 3 bins wide on the very centre: in a
+     * quiet span it was the "peak" shown. It is left out when it stands 6 dB over the bins 5 away on both sides; a wide
+     * signal over the centre is kept.
+     */
+    fun index(db: FloatArray): Int? {
+        if (db.isEmpty()) return null
+        val n = db.size
+        val c = n / 2
+        val lo = (c - 3).coerceAtLeast(0)
+        val hi = (c + 2).coerceAtMost(n - 1)
+        var top = Float.NEGATIVE_INFINITY
+        for (i in lo..hi) if (db[i] > top) top = db[i]
+        val left = c - 6
+        val right = c + 5
+        val spike = n >= 16 && left >= 0 && right < n && top - db[left] >= 6 && top - db[right] >= 6
+        var best = -1
+        for (i in 0 until n) {
+            if (spike && i in lo..hi) continue
+            if (best < 0 || db[i] > db[best]) best = i
+        }
+        return if (best < 0) null else best
+    }
+}

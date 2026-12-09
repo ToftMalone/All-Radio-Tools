@@ -128,7 +128,8 @@ fun SpectrumTool(vm: MainViewModel) {
     val db = c.spectrum
     val center = if (c.running) c.tunedHz.toDouble() else (c.parsedCenterHz() ?: 0L).toDouble()
     val span = c.spanMhz * 1e6 / c.zoom
-    val peakIdx = db?.let { a -> a.indices.maxBy { a[it] } }
+    // The strongest line, not the radio's own DC spike on the centre.
+    val peakIdx = db?.let { com.allnetworktools.data.sdr.SpectrumPeak.index(it) }
     val peakHz = peakIdx?.let { center - span / 2 + (it + 0.5) * span / db.size }
     // The marker, as a place along the spectrum shown (null when off it).
     val marker = c.markerHz

@@ -87,6 +87,13 @@ class ToolsHub(private val app: AntApplication, private val scope: CoroutineScop
     val vdl2: com.allnetworktools.ui.pages.sdr.Vdl2Controller by sdrTool("Vdl2", { it.stop() }) { com.allnetworktools.ui.pages.sdr.Vdl2Controller(app.sdr, scope, it) }
     val uplink: com.allnetworktools.ui.pages.sdr.UplinkController by sdrTool("Uplink", { it.stop() }) { com.allnetworktools.ui.pages.sdr.UplinkController(app.sdr, scope, it) }
     val dect: com.allnetworktools.ui.pages.sdr.DectController by sdrTool("Dect", { it.stop() }) { com.allnetworktools.ui.pages.sdr.DectController(app.sdr, scope, it) }
+    val tetra: com.allnetworktools.ui.pages.sdr.TetraController by sdrTool("Tetra", { it.stop() }) { com.allnetworktools.ui.pages.sdr.TetraController(app.sdr, scope, it) }
+    val wefax: com.allnetworktools.ui.pages.sdr.WefaxController by sdrTool("Wefax", { it.stop() }) { com.allnetworktools.ui.pages.sdr.WefaxController(app.sdr, scope, it) }
+    val rtty: com.allnetworktools.ui.pages.sdr.RttyController by sdrTool("Rtty", { it.stop() }) { com.allnetworktools.ui.pages.sdr.RttyController(app.sdr, scope, it) }
+    val apt: com.allnetworktools.ui.pages.sdr.AptController by sdrTool("Apt", { it.stop() }) { com.allnetworktools.ui.pages.sdr.AptController(app.sdr, scope, it) }
+    val protoView: com.allnetworktools.ui.pages.sdr.ProtoViewController by sdrTool("ProtoView", { it.stop() }) { com.allnetworktools.ui.pages.sdr.ProtoViewController(app.sdr, scope, it) }
+    val nrf24: com.allnetworktools.ui.pages.sdr.Nrf24Controller by sdrTool("Nrf24", { it.stop() }) { com.allnetworktools.ui.pages.sdr.Nrf24Controller(app.sdr, scope, it) }
+    val glass: com.allnetworktools.ui.pages.sdr.GlassController by sdrTool("Glass", { it.stop() }) { com.allnetworktools.ui.pages.sdr.GlassController(app.sdr, scope, it) }
     val pmr: com.allnetworktools.ui.pages.sdr.PmrController by sdrTool("Pmr", { it.stop() }) { com.allnetworktools.ui.pages.sdr.PmrController(app.sdr, scope, it) }
     val lpwan: com.allnetworktools.ui.pages.sdr.LpwanController by sdrTool("Lpwan", { it.stop() }) { com.allnetworktools.ui.pages.sdr.LpwanController(app.sdr, scope, it) }
     val cubesat: com.allnetworktools.ui.pages.sdr.CubesatController by sdrTool("Cubesat", { it.stop() }) { com.allnetworktools.ui.pages.sdr.CubesatController(app.sdr, app.amateurTles, scope, it) }

@@ -520,7 +520,58 @@ class ScreenshotTest {
         vm.tools.hunt.setForTest(listOf(
             com.allnetworktools.data.sdr.HuntEmitter(433_925_000L, -42f, -79f, now - 120_000, now - 20_000, 0, true, bursty = true, bursts = 4),
             com.allnetworktools.data.sdr.HuntEmitter(1_204_000_000L, -55f, -81f, now - 600_000, now - 60_000, 3, true),
-        ), sweeps = 9, running = true, progress = 0.4f)
+        ), sweeps = 9, running = true, progress = 0.4f, kinds = mapOf(1_204_000_000L to com.allnetworktools.data.sdr.HuntKind.Tetra))
+    }
+    @Test fun tetra() = shot("Z1_tetra", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Tetra))) { vm ->
+        vm.tools.tetra.setForTest(com.allnetworktools.ui.pages.sdr.TetraCell(208, 16383, 13, 1042, true), 412, 9, 3, 1, 27, -58.0)
+    }
+    @Test fun wefax() = shot("Z2_wefax", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Wefax))) { vm ->
+        val w = com.allnetworktools.data.sdr.WefaxDecoder.WIDTH
+        val lines = 300
+        val px = ByteArray(w * lines) { i -> val x = i % w; val y = i / w
+            val iso = ((x / 37 + y / 23) % 9 == 0) || (kotlin.math.abs((x - 700) * (x - 700) / 900 + (y - 150) * (y - 150) / 40 - 300) < 6)
+            (if (iso) 20 else 235).toByte() }
+        val pic = com.allnetworktools.data.sdr.WefaxPicture(1, System.currentTimeMillis() - 600_000, w, 0, px, lines, false)
+        vm.tools.wefax.setForTest(listOfNotNull(com.allnetworktools.ui.pages.sdr.wefaxChart(pic)), receiving = true)
+    }
+    @Test fun rtty() = shot("Z3_rtty", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Rtty))) { vm ->
+        vm.tools.rtty.setForTest("ZCZC ML67\nFQEW71 EDZW 090600\nWETTERBERICHT FUER DIE DEUTSCHE BUCHT\nDEUTSCHE BUCHT: SUEDWEST 5 BIS 6, SPAETER WEST 7, SEE 2 METER.\nAUSSICHTEN BIS MORGEN 18 UHR UTC: WEST 6 BIS 7.\nNNNN\n", 1480.0)
+    }
+    @Test fun apt() = shot("Z4_apt", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Apt))) { vm ->
+        val w = com.allnetworktools.data.sdr.AptImage.WIDTH
+        val lines = 400
+        val sm = ShortArray(w * lines) { i -> val x = i % w; val y = i / w
+            val cloud = ((kotlin.math.sin(x / 60.0 + y / 40.0) + kotlin.math.cos(y / 25.0 - x / 90.0)) * 6000 + 14000).toInt()
+            (if (x < 86 || x in 1040 until 1126) (if ((x / 2) % 2 == 0) 30000 else 2000) else if (x >= 1126) 28000 - cloud / 2 else cloud).coerceIn(0, 32767).toShort() }
+        vm.tools.apt.setForTest(com.allnetworktools.ui.pages.sdr.aptPicture(com.allnetworktools.data.sdr.AptImage(1, 0, lines, sm, lines - 3)))
+    }
+    @Test fun protoView() = shot("Z5_protoview", nav = NavState(Network.Sdr, Page.ToolPage(Tool.ProtoView))) { vm ->
+        val code = "101100111000111100001010"
+        val p = ArrayList<Int>()
+        repeat(4) { r -> code.forEach { if (it == '1') { p += 1050; p += 350 } else { p += 350; p += 1050 } }; p += 350; if (r < 3) p += 10_850 }
+        val arr = p.toIntArray()
+        val (coding, unit, bits) = com.allnetworktools.data.sdr.PulseAnalysis.analyse(arr)
+        val now = System.currentTimeMillis()
+        val b = com.allnetworktools.data.sdr.PulseBurst(now, 433_920_000L, arr, 31.0, coding, unit, bits, 4)
+        vm.tools.protoView.setForTest(listOf(b, b.copy(timeMs = now - 40_000)), b)
+    }
+    @Test fun nrf24() = shot("Z6_nrf24", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Nrf24))) { vm ->
+        val now = System.currentTimeMillis()
+        vm.tools.nrf24.setForTest(listOf(
+            com.allnetworktools.ui.pages.sdr.Nrf24Device("7B:1A:5C:33:07", com.allnetworktools.data.sdr.Nrf24Kind.LogitechMouse, setOf(5, 32, 62), 214, now - 2_000, -41f),
+            com.allnetworktools.ui.pages.sdr.Nrf24Device("7B:1A:5C:33:08", com.allnetworktools.data.sdr.Nrf24Kind.LogitechKeyboard, setOf(32), 38, now - 15_000, -47f),
+            com.allnetworktools.ui.pages.sdr.Nrf24Device("A4:22:91:0C", com.allnetworktools.data.sdr.Nrf24Kind.Other, setOf(76), 6, now - 70_000, -63f),
+        ))
+    }
+    @Test fun glass() = shot("Z7_glass", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.Glass))) { vm ->
+        val r = java.util.Random(3)
+        val db = FloatArray(76_800) { i -> val mhz = i * 0.078125
+            -92f + r.nextFloat() * 4 + when { mhz in 88.0..108.0 && (i % 26 < 3) -> 45f; mhz in 470.0..790.0 && (mhz.toInt() % 8 < 7) -> 22f; mhz in 925.0..960.0 -> 28f; mhz in 1805.0..1880.0 -> 24f; mhz in 2400.0..2483.0 && (mhz.toInt() % 25 < 20) -> 18f; mhz in 433.85..433.98 -> 40f; else -> 0f } }
+        val peaks = listOf(
+            com.allnetworktools.data.sdr.SweepPeak(98_200_000L, -44f), com.allnetworktools.data.sdr.SweepPeak(433_920_000L, -50f),
+            com.allnetworktools.data.sdr.SweepPeak(947_600_000L, -62f), com.allnetworktools.data.sdr.SweepPeak(1_842_400_000L, -66f),
+        )
+        vm.tools.glass.setForTest(db, peaks, 37, 0 to 6000)
     }
     @Test fun dab() = shot("X9_dab", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Dab))) { vm ->
         val st = listOf(

@@ -96,7 +96,7 @@ object SignalId {
         Kind("dl2600", "Mobile base stations 2600 MHz (4G)", band(2620.0, 2690.0), 4e6, 21e6, 1.5),
         Kind("nr3500", "5G 3.5 GHz", band(3400.0, 3800.0), 20e6, 100e6, 1.5),
         Kind("ul", "Phones transmitting (uplink)", band(832.0, 862.0) + band(703.0, 733.0) + band(880.0, 915.0) + band(1710.0, 1785.0) + band(1920.0, 1980.0) + band(2500.0, 2570.0), 150e3, 21e6, 1.0),
-        Kind("tetra", "TETRA (emergency services)", band(380.0, 400.0), 18e3, 30e3, 1.5),
+        Kind("tetra", "TETRA (emergency services)", band(380.0, 400.0) + band(410.0, 430.0) + band(450.0, 470.0), 18e3, 30e3, 1.5, Tool.Tetra),
         Kind("pmse", "Wireless microphones", band(470.0, 694.0), 100e3, 250e3, 1.0),
     )
 

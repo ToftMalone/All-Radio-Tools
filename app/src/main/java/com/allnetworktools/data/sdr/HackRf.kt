@@ -84,9 +84,31 @@ class HackRf private constructor(
      * Starts receiving: [onSamples] gets each USB transfer on a dedicated thread. [onError] fires once if the
      * board stops answering (unplugged).
      */
-    override fun startRx(onSamples: (ByteArray, Int) -> Unit, onError: (String) -> Unit) {
+    override fun startRx(onSamples: (ByteArray, Int) -> Unit, onError: (String) -> Unit) = stream(MODE_RECEIVE, onSamples, onError)
+
+    /**
+     * The firmware's sweep (as hackrf_sweep): 20 MS/s, tuned 7.5 MHz above each step, stepping 5 then 15 MHz in turn
+     * so the two clean quarters of every capture cover [rangesMhz] (at most 10, each a multiple of 20 MHz long). Each
+     * 16 KiB block starts with 0x7F 0x7F and the step's frequency (64-bit, little-endian).
+     */
+    fun startSweep(rangesMhz: List<Pair<Int, Int>>, onBlocks: (ByteArray, Int) -> Unit, onError: (String) -> Unit): Boolean {
+        if (running || rangesMhz.isEmpty() || rangesMhz.size > 10) return false
+        val data = ByteArray(9 + 4 * rangesMhz.size)
+        le32(SWEEP_STEP_HZ.toLong(), SWEEP_OFFSET_HZ.toLong()).copyInto(data, 0)
+        data[8] = 1 // interleaved
+        rangesMhz.forEachIndexed { i, (lo, hi) ->
+            data[9 + 4 * i] = lo.toByte(); data[10 + 4 * i] = (lo shr 8).toByte()
+            data[11 + 4 * i] = hi.toByte(); data[12 + 4 * i] = (hi shr 8).toByte()
+        }
+        if (!setSampleRate(SWEEP_STEP_HZ, 15_000_000)) return false
+        if (!out(REQ_INIT_SWEEP, SWEEP_BLOCK and 0xFFFF, SWEEP_BLOCK ushr 16, data)) return false
+        stream(MODE_RX_SWEEP, onBlocks, onError)
+        return running
+    }
+
+    private fun stream(mode: Int, onSamples: (ByteArray, Int) -> Unit, onError: (String) -> Unit) {
         if (running) return
-        if (!out(REQ_SET_TRANSCEIVER_MODE, MODE_RECEIVE, 0)) { onError(S(R.string.the_hackrf_refuses_receive_mode)); return }
+        if (!out(REQ_SET_TRANSCEIVER_MODE, mode, 0)) { onError(S(R.string.the_hackrf_refuses_receive_mode)); return }
         running = true
         thread = Thread({
             val reqs = List(TRANSFERS) { UsbRequest().apply { initialize(conn, epIn) } }
@@ -194,6 +216,11 @@ class HackRf private constructor(
         private const val MODE_OFF = 0
         private const val MODE_RECEIVE = 1
         private const val MODE_TRANSMIT = 2
+        private const val MODE_RX_SWEEP = 5
+        private const val REQ_INIT_SWEEP = 26
+        const val SWEEP_STEP_HZ = 20_000_000
+        const val SWEEP_OFFSET_HZ = 7_500_000
+        const val SWEEP_BLOCK = 16_384
         private const val TRANSFERS = 4
         private const val TRANSFER_SIZE = 131072
 

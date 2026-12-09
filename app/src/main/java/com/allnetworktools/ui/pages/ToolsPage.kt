@@ -174,6 +174,7 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
             ToolEntry(Tool.Listen, S(R.string.listen_title), S(R.string.listen_subtitle)),
             ToolEntry(Tool.Dab, "DAB+", S(R.string.dab_subtitle)),
             ToolEntry(Tool.TxHunt, S(R.string.hunt_title), S(R.string.hunt_entry)),
+            ToolEntry(Tool.Glass, "Looking Glass", S(R.string.glass_subtitle)),
             ToolEntry(Tool.Locate, S(R.string.locate_title), S(R.string.locate_subtitle)),
         ),
         // Phones and the networks they use: the emission detector now, more to come.
@@ -186,6 +187,7 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
             R.string.sdr_cat_wifi_bt, Sym.Wifi,
             ToolEntry(Tool.WifiAttack, S(R.string.ws_title), S(R.string.ws_subtitle)),
             ToolEntry(Tool.BleSniff, S(R.string.bs_title), S(R.string.bs_subtitle)),
+            ToolEntry(Tool.Nrf24, S(R.string.nrf_title), S(R.string.nrf_subtitle)),
         ),
         sdrGroup(
             R.string.aviation, Sym.Flight,
@@ -213,6 +215,7 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
         sdrGroup(
             R.string.sdr_cat_space, Sym.SatelliteAlt,
             ToolEntry(Tool.Meteor, "Meteor-M", S(R.string.lrpt_images_on_137_mhz)),
+            ToolEntry(Tool.Apt, "NOAA APT", S(R.string.apt_subtitle)),
             ToolEntry(Tool.Sstv, "SSTV", S(R.string.sstv_subtitle)),
             ToolEntry(Tool.Cubesat, "CubeSat", S(R.string.cubesat_subtitle)),
             ToolEntry(Tool.Sonde, S(R.string.radiosondes), S(R.string.rs41_m10_and_m20_sondes_around)),
@@ -220,6 +223,7 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
         sdrGroup(
             R.string.sdr_cat_home, Sym.Thermostat,
             ToolEntry(Tool.Ism, "ISM", S(R.string.ism_subtitle)),
+            ToolEntry(Tool.ProtoView, "ProtoView", S(R.string.pv_subtitle)),
             ToolEntry(Tool.Tpms, "TPMS", S(R.string.tyre_pressure_sensors_433_mhz)),
             ToolEntry(Tool.Wmbus, "Wireless M-Bus", S(R.string.wmbus_subtitle)),
             ToolEntry(Tool.Zwave, "Z-Wave", S(R.string.zwave_subtitle)),
@@ -230,8 +234,11 @@ private fun groups(net: Network, connectedDevice: String?, servingLabel: String?
             R.string.sdr_cat_voice, Sym.SettingsInputAntenna,
             ToolEntry(Tool.Pmr, "PMR446", S(R.string.pmr_subtitle)),
             ToolEntry(Tool.Hf, "FT8 / WSPR", S(R.string.hf_entry)),
+            ToolEntry(Tool.Wefax, S(R.string.wefax_title), S(R.string.wefax_subtitle)),
+            ToolEntry(Tool.Rtty, "RTTY", S(R.string.rtty_subtitle)),
             ToolEntry(Tool.Pocsag, "POCSAG", S(R.string.pagers_e_message_dapnet)),
             ToolEntry(Tool.Dect, "DECT", S(R.string.dect_subtitle)),
+            ToolEntry(Tool.Tetra, "TETRA", S(R.string.tetra_subtitle)),
         ),
     )
     Network.Nfc -> listOf(

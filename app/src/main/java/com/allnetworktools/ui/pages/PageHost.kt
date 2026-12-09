@@ -350,6 +350,13 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
                 com.allnetworktools.ui.pages.sdr.LocateTool(vm, permitted = perms.location, onGrant = { actions.request(PermGroup.Location) })
             }
             Tool.Dect -> com.allnetworktools.ui.pages.sdr.DectTool(vm)
+            Tool.Tetra -> com.allnetworktools.ui.pages.sdr.TetraTool(vm)
+            Tool.Wefax -> com.allnetworktools.ui.pages.sdr.WefaxTool(vm)
+            Tool.Rtty -> com.allnetworktools.ui.pages.sdr.RttyTool(vm)
+            Tool.Apt -> com.allnetworktools.ui.pages.sdr.AptTool(vm)
+            Tool.ProtoView -> com.allnetworktools.ui.pages.sdr.ProtoViewTool(vm)
+            Tool.Nrf24 -> com.allnetworktools.ui.pages.sdr.Nrf24Tool(vm)
+            Tool.Glass -> com.allnetworktools.ui.pages.sdr.GlassTool(vm)
             Tool.Uplink -> com.allnetworktools.ui.pages.sdr.UplinkTool(vm)
             Tool.Dsc -> com.allnetworktools.ui.pages.sdr.DscTool(vm)
             Tool.Flarm -> com.allnetworktools.ui.pages.sdr.FlarmTool(vm)

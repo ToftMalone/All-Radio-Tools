@@ -155,4 +155,28 @@ class TxHuntTest {
         assertTrue("peak over mean ${peak[k] - mean[k]}", peak[k] - mean[k] > 8f)
         assertTrue(peak[k] - peak[n / 4] > 40f)
     }
+
+    /** A wide steady signal over most of a step (LTE) is not the noise floor: a weak carrier beside it is still found. */
+    @Test fun aWideSteadySignalIsNotTheFloor() {
+        val plan = SweepPlan(800_000_000, 830_000_000, rate)
+        val h = CarrierHunter(plan.startHz, plan.stopHz, clock = { 0L })
+        val rnd = Random(2)
+        val wide = 816_000_000L..828_500_000L
+        fun step(extra: Long?) {
+            for (c in plan.centers) {
+                val p = FloatArray(bins) { k ->
+                    val hz = c + ((k - bins / 2) * binHz).toLong()
+                    (if (hz in wide) -55f else -85f) + rnd.nextGaussian().toFloat()
+                }
+                extra?.let { val k = Math.round((it - c) / binHz).toInt() + bins / 2; if (k in 0 until bins) p[k] = -65f }
+                h.step(c, binHz, p, plan.stepHz)
+            }
+        }
+        repeat(3) { step(null); h.endSweep() }
+        step(829_300_000L); h.endSweep()
+        step(829_300_000L)
+        val e = h.endSweep()
+        assertEquals(1, e.size)
+        assertEquals(829_300_000.0, e[0].hz.toDouble(), 25_000.0)
+    }
 }

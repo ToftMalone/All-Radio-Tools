@@ -78,7 +78,9 @@ class CarrierHunter(
     fun step(centerHz: Long, binHz: Double, powerDb: FloatArray, usableHz: Long, peakDb: FloatArray? = null) {
         val n = powerDb.size
         val sorted = powerDb.copyOf().also { it.sort() }
-        val noise = sorted[n / 2]
+        // The floor is the quietest quarter, not the middle: a steady wide signal (LTE, DVB-T, a busy TETRA span) over
+        // half the step no longer passes for the noise, which hid what keyed up on top of it.
+        val noise = sorted[n / 4]
         for (k in 0 until n) {
             if (k in n / 2 - 1..n / 2 + 1) continue
             val off = (k - n / 2) * binHz

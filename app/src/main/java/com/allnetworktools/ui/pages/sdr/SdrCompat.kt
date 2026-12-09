@@ -31,6 +31,9 @@ private val NEEDS: Map<Tool, SdrNeed> = mapOf(
     Tool.LoraAprs to SdrNeed(2_000_000, 433.0 to 435.0),
     Tool.Pmr to SdrNeed(2_000_000, 446.0 to 446.2),
     Tool.Dect to SdrNeed(4_608_000, 1880.0 to 1900.0),
+    Tool.Tetra to SdrNeed(2_304_000, 380.0 to 470.0),
+    Tool.Wefax to SdrNeed(2_400_000, 3.8 to 13.9),
+    Tool.Rtty to SdrNeed(2_400_000, 4.5 to 14.1),
     Tool.Uplink to SdrNeed(2_400_000, 703.0 to 748.0, 824.0 to 915.0, 1710.0 to 1785.0, 1850.0 to 1980.0, 2500.0 to 2570.0),
     Tool.Vdl2 to SdrNeed(2_000_000, 136.0 to 137.0),
     Tool.Airband to SdrNeed(2_000_000, 118.0 to 137.0),
@@ -44,6 +47,10 @@ private val NEEDS: Map<Tool, SdrNeed> = mapOf(
     Tool.WifiAttack to SdrNeed(5_000_000, 2400.0 to 2500.0),
     Tool.BleSniff to SdrNeed(4_000_000, 2400.0 to 2484.0),
     Tool.Spectrum to SdrNeed(2_000_000),
+    Tool.Apt to SdrNeed(2_400_000, 137.0 to 138.0),
+    Tool.ProtoView to SdrNeed(2_000_000),
+    Tool.Nrf24 to SdrNeed(8_000_000, 2400.0 to 2484.0),
+    Tool.Glass to SdrNeed(20_000_000, 1.0 to 6000.0),
 )
 
 /** Whether [tool] runs on the radio plugged in; with no radio, every tool is shown. */

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -102,6 +103,12 @@ class TxHuntController(private val repo: SdrRepository, private val scope: Corou
     /** The part of the range this radio really sweeps. */
     var swept by mutableStateOf<LongRange?>(null)
         private set
+    /** What steady carriers were proven to be (DMR, TETRA), by their frequency. */
+    var kinds by mutableStateOf<Map<Long, com.allnetworktools.data.sdr.HuntKind>>(emptyMap())
+        private set
+
+    /** The proven kind of a carrier: proven within 25 kHz of it. */
+    fun kindOf(hz: Long): com.allnetworktools.data.sdr.HuntKind? = kinds.entries.firstOrNull { kotlin.math.abs(it.key - hz) <= PROOF_NEAR }?.value
 
     private var radio: SdrRadio? = null
     @Volatile private var dspRunning = false
@@ -110,10 +117,11 @@ class TxHuntController(private val repo: SdrRepository, private val scope: Corou
 
     val active: Boolean get() = running || starting
 
-    fun relearn() { relearnWanted = true; if (!running) { emitters = emptyList(); sweeps = 0; learning = true } }
+    fun relearn() { relearnWanted = true; kinds = emptyMap(); if (!running) { emitters = emptyList(); sweeps = 0; learning = true } }
 
     /** For screenshots. */
-    internal fun setForTest(list: List<HuntEmitter>, sweeps: Int, running: Boolean, progress: Float) {
+    internal fun setForTest(list: List<HuntEmitter>, sweeps: Int, running: Boolean, progress: Float, kinds: Map<Long, com.allnetworktools.data.sdr.HuntKind> = emptyMap()) {
+        this.kinds = kinds
         emitters = list; this.sweeps = sweeps; learning = sweeps < 3; this.running = running; this.progress = progress
     }
 
@@ -142,7 +150,7 @@ class TxHuntController(private val repo: SdrRepository, private val scope: Corou
                 if (gen != startGen) { withContext(Dispatchers.IO) { r.close() }; return@launch }
                 radio = r
                 swept = lo..hi
-                emitters = emptyList(); sweeps = 0; learning = true; progress = 0f
+                emitters = emptyList(); sweeps = 0; learning = true; progress = 0f; kinds = emptyMap()
                 // Slow tuners (RTL-SDR's R820T) need longer to settle than a HackRF.
                 pipeline(r, SweepPlan(lo, hi, rate), CarrierHunter(lo, hi), if (device.kind == SdrKind.HackRf) 12L else 40L)
                 running = true
@@ -167,9 +175,13 @@ class TxHuntController(private val repo: SdrRepository, private val scope: Corou
             // takes at most MAX_FRAMES FFTs spread over it.
             val take = ByteArray(2 * (plan.rate.toLong() * DWELL_MS / 1000).toInt())
             val stride = maxOf(2 * FFT, take.size / MAX_FRAMES / 2 * 2)
+            // Steady carriers to prove (DMR, TETRA): what each was, and the sweep it was last tried in.
+            var known = emptyList<HuntEmitter>()
+            val proven = java.util.concurrent.ConcurrentHashMap<Long, com.allnetworktools.data.sdr.HuntKind>()
+            val tried = HashMap<Long, Int>()
             while (dspRunning) dspStep {
                 val t0 = System.currentTimeMillis()
-                if (relearnWanted) { relearnWanted = false; hunter.relearn() }
+                if (relearnWanted) { relearnWanted = false; hunter.relearn(); proven.clear(); tried.clear(); known = emptyList() }
                 plan.centers.forEachIndexed { i, c ->
                     if (!dspRunning) return@Thread
                     r.setFrequency(c)
@@ -185,9 +197,31 @@ class TxHuntController(private val repo: SdrRepository, private val scope: Corou
                         free.offer(b)
                     }
                     if (CarrierHunter.spectra(take, got, fft, power, peak, stride) > 0) hunter.step(c, binHz, power, usable, peak)
+                    // One steady carrier of this step not proven yet (tried again every 5 sweeps): 150 ms more of it.
+                    val sweep = hunter.sweepsDone
+                    val e = known.firstOrNull { e ->
+                        !e.gone && !e.bursty && kotlin.math.abs(e.hz - c) < usable / 2 - PROOF_NEAR &&
+                            proven.keys.none { kotlin.math.abs(it - e.hz) <= PROOF_NEAR } && sweep - (tried[e.hz] ?: -PROOF_EVERY) >= PROOF_EVERY
+                    }
+                    if (e != null) {
+                        tried[e.hz] = sweep
+                        val ch = com.allnetworktools.data.sdr.HuntChannel(plan.rate, (e.hz - c).toDouble(), com.allnetworktools.data.sdr.HuntProof.SAMPLES)
+                        val until2 = System.currentTimeMillis() + 600
+                        while (!ch.full && dspRunning && System.currentTimeMillis() < until2) {
+                            val (b, n) = full.poll(200, TimeUnit.MILLISECONDS) ?: break
+                            ch.feed(b, n)
+                            free.offer(b)
+                        }
+                        com.allnetworktools.data.sdr.HuntProof.prove(ch.re, ch.im, ch.size)?.let { k ->
+                            proven[e.hz] = k
+                            val snap = HashMap(proven)
+                            scope.launch { kinds = snap }
+                        }
+                    }
                     if (i % 8 == 0) { val p = (i + 1f) / plan.centers.size; scope.launch { progress = p } }
                 }
                 val list = hunter.endSweep()
+                known = list
                 val done = hunter.sweepsDone
                 val learn = hunter.learning
                 val secs = (System.currentTimeMillis() - t0) / 1000f
@@ -226,6 +260,9 @@ class TxHuntController(private val repo: SdrRepository, private val scope: Corou
         const val FFT = 1024
         const val DWELL_MS = 40L
         const val MAX_FRAMES = 128
+        /** A proof holds for the carrier within this (Hz): the hunt's cells are 25 kHz. */
+        const val PROOF_NEAR = 25_000L
+        const val PROOF_EVERY = 5
     }
 }
 
@@ -298,7 +335,16 @@ fun TxHuntTool(vm: MainViewModel) {
                                 Symbol(if (e.bursty) Sym.Bolt else Sym.Antenna, size = 20.dp, tint = if (e.gone) cs.onSurfaceVariant else AntTheme.net.poor)
                             }
                             Column(Modifier.weight(1f)) {
-                                Text(hzLabel(e.hz), style = rf(16, 22, 600, tnum = true))
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(hzLabel(e.hz), style = rf(16, 22, 600, tnum = true))
+                                    // Proven by its sync patterns or training sequences.
+                                    c.kindOf(e.hz)?.let { k ->
+                                        Text(
+                                            k.label, Modifier.clip(RoundedCornerShape(6.dp)).background(AntTheme.accent.container).padding(horizontal = 6.dp, vertical = 1.dp),
+                                            style = rf(11, 14, 700), color = AntTheme.accent.onContainer,
+                                        )
+                                    }
+                                }
                                 Text(
                                     if (e.bursty) listOf(
                                         S(R.string.hunt_rise, "%+.0f".format(Locale.getDefault(), e.riseDb)),
