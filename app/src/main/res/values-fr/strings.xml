@@ -5029,4 +5029,10 @@
         <item quantity="other">"%d éclairs"</item>
     </plurals>
     <string name="pocsag_flex_how">"FLEX, l\'autre format de pagers, est lu sur les mêmes canaux : des trames de 1,875 s qui commencent par une synchro donnant la vitesse (1600, 3200 ou 6400 bit/s, deux ou quatre niveaux), puis 11 blocs de mots protégés par BCH portant les capcodes et les messages numériques et texte."</string>
+    <string name="lpwan_battery">"Batterie %1$s"</string>
+    <string name="lpwan_mains">"Alimenté sur secteur"</string>
+    <string name="lpwan_battery_unknown">"Niveau de batterie inconnu"</string>
+    <string name="lpwan_downlinks">"Liaisons descendantes des passerelles"</string>
+    <string name="lpwan_downlinks_off">"Montantes seulement"</string>
+    <string name="lpwan_downlinks_on">"Descendantes aussi (plus de batterie)"</string>
 </resources>

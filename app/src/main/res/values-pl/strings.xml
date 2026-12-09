@@ -5240,4 +5240,10 @@
         <item quantity="other">"%d błysku"</item>
     </plurals>
     <string name="pocsag_flex_how">"FLEX, drugi format pagerów, jest odczytywany na tych samych kanałach: ramki 1,875 s zaczynają się synchronizacją podającą szybkość (1600, 3200 lub 6400 bit/s, dwa lub cztery poziomy), potem 11 bloków słów chronionych BCH z capcode\'ami oraz wiadomościami liczbowymi i tekstowymi."</string>
+    <string name="lpwan_battery">"Bateria %1$s"</string>
+    <string name="lpwan_mains">"Zasilanie sieciowe"</string>
+    <string name="lpwan_battery_unknown">"Poziom baterii nieznany"</string>
+    <string name="lpwan_downlinks">"Downlinki bramek"</string>
+    <string name="lpwan_downlinks_off">"Tylko uplinki"</string>
+    <string name="lpwan_downlinks_on">"Także downlinki (więcej baterii)"</string>
 </resources>

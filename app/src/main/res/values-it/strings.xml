@@ -5029,4 +5029,10 @@
         <item quantity="other">"%d lampi"</item>
     </plurals>
     <string name="pocsag_flex_how">"FLEX, l\'altro formato dei cercapersone, è letto sugli stessi canali: trame di 1,875 s che iniziano con una sincronizzazione che indica la velocità (1600, 3200 o 6400 bit/s, due o quattro livelli), poi 11 blocchi di parole protette da BCH con capcode e messaggi numerici e di testo."</string>
+    <string name="lpwan_battery">"Batteria %1$s"</string>
+    <string name="lpwan_mains">"Alimentato da rete"</string>
+    <string name="lpwan_battery_unknown">"Livello batteria sconosciuto"</string>
+    <string name="lpwan_downlinks">"Downlink dei gateway"</string>
+    <string name="lpwan_downlinks_off">"Solo uplink"</string>
+    <string name="lpwan_downlinks_on">"Anche downlink (più batteria)"</string>
 </resources>

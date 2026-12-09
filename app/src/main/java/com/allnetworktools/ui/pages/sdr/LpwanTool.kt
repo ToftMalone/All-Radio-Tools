@@ -67,6 +67,12 @@ data class LpwanDevice(
     val syncWord: Int?,
     val count: Int,
     val lastMs: Long,
+    /** DevStatusAns: 0 external power, 1 to 254 the battery level, 255 unknown. */
+    val battery: Int? = null,
+    /** The MAC commands last heard, both ways. */
+    val mac: List<String> = emptyList(),
+    /** Gateway downlinks heard for this device. */
+    val downlinks: Int = 0,
 )
 
 /** LoRaWAN and Sigfox devices on 868 MHz, from one tuning. Kept in memory for the session only. */
@@ -78,6 +84,8 @@ class LpwanController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () 
         private set
     /** All eight EU868 uplink channels (867.1 to 868.5 MHz) rather than the three every device has. */
     var wide by mutableStateOf(false)
+    /** Also the gateways' downlinks (inverted chirps): twice the work, so off unless asked. */
+    var downlinks by mutableStateOf(false)
 
     override val sampleRate = LpwanReceiver.SAMPLE_RATE
     override fun tuneHz() = if (wide) LpwanReceiver.WIDE_CENTRE_HZ else LpwanReceiver.CENTRE_HZ - sampleRate / 4
@@ -86,10 +94,16 @@ class LpwanController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () 
         val table = LinkedHashMap<String, LpwanDevice>()
         var bad = 0
         var changed = false
-        val rx = LpwanReceiver(wide) { e ->
+        val rx = LpwanReceiver(wide, downlinks) { e ->
             val now = System.currentTimeMillis()
             val d: LpwanDevice? = when (e) {
-                is LpwanEvent.Lora -> {
+                is LpwanEvent.Lora -> if (e.downlink) {
+                    val w = e.lorawan!!
+                    val id = w.devAddr?.let { "%08X".format(it) } ?: "?"
+                    val prev = table["L/$id"]
+                    val base = prev ?: LpwanDevice("L/$id", false, id, w.devAddr?.let { a -> LoraWan.network(a) }, w.type, null, null, null, e.sf, e.hz.toDouble(), e.frame.snrDb, e.frame.syncWord, 0, now)
+                    base.copy(downlinks = base.downlinks + 1, mac = w.mac.map { it.name }.ifEmpty { base.mac }, lastMs = now, count = (prev?.count ?: 1) - 1)
+                } else {
                     if (!e.frame.crcOk) { bad++; null } else {
                         val w = e.lorawan
                         val id = w?.devAddr?.let { "%08X".format(it) } ?: w?.devEui ?: "SW %02X".format(e.frame.syncWord)
@@ -98,7 +112,14 @@ class LpwanController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () 
                             "L/$id", false, id, net, w?.type, w?.fCnt, w?.fPort,
                             if (w == null) e.frame.payload.joinToString("") { "%02X".format(it) } else null,
                             e.sf, e.hz.toDouble(), e.frame.snrDb, e.frame.syncWord, 0, now,
-                        )
+                        ).let { dev ->
+                            val prev = table[dev.key]
+                            dev.copy(
+                                battery = w?.mac?.firstNotNullOfOrNull { it.battery } ?: prev?.battery,
+                                mac = w?.mac?.map { it.name }?.ifEmpty { null } ?: prev?.mac ?: emptyList(),
+                                downlinks = prev?.downlinks ?: 0,
+                            )
+                        }
                     }
                 }
                 is LpwanEvent.SigfoxUp -> LpwanDevice(
@@ -201,6 +222,14 @@ fun LpwanTool(vm: MainViewModel) {
                         }
                     }
                     Text(S(R.string.lpwan_channels_note), style = rf(12, 16), color = cs.onSurfaceVariant)
+                    Text(S(R.string.lpwan_downlinks), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (on in listOf(false, true)) {
+                            AntFilterChip(S(if (on) R.string.lpwan_downlinks_on else R.string.lpwan_downlinks_off), c.downlinks == on, {
+                                if (c.downlinks != on && !c.starting) { if (c.running) c.stop(); c.downlinks = on }
+                            })
+                        }
+                    }
                     GainSettings(c.gain) { c.applyGains() }
                 }
             }
@@ -242,9 +271,17 @@ private fun DeviceRow(d: LpwanDevice, now: Long) {
                     "%.3f MHz".format(Locale.getDefault(), d.hz / 1e6),
                     d.snrDb?.let { snr(it) },
                     "×${d.count}",
+                    d.downlinks.takeIf { it > 0 }?.let { "↓$it" },
                 ).joinToString(" · "),
                 style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
             )
+            d.battery?.let { b ->
+                Text(
+                    when (b) { 0 -> S(R.string.lpwan_mains); 255 -> S(R.string.lpwan_battery_unknown); else -> S(R.string.lpwan_battery, "${(b * 100 + 127) / 254} %") },
+                    Modifier.padding(top = 2.dp), style = rf(12, 16, 600, tnum = true),
+                )
+            }
+            if (d.mac.isNotEmpty()) Text("MAC: " + d.mac.joinToString(", "), Modifier.padding(top = 2.dp), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
             if (d.type != null && d.type != LoraWan.Type.JoinRequest) Text(S(R.string.lpwan_encrypted), Modifier.padding(top = 2.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
             d.payload?.takeIf { it.isNotEmpty() }?.let { Text(it, Modifier.padding(top = 4.dp), style = rf(13, 18, 500, tnum = true), maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }

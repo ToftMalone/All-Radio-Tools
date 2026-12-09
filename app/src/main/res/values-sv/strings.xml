@@ -4818,4 +4818,10 @@
         <item quantity="other">"%d blixtar"</item>
     </plurals>
     <string name="pocsag_flex_how">"FLEX, det andra personsökarformatet, läses på samma kanaler: ramar på 1,875 s som börjar med en synk som anger hastigheten (1600, 3200 eller 6400 bit/s, två eller fyra nivåer), sedan 11 block BCH-skyddade ord med capkoder och numeriska och textmeddelanden."</string>
+    <string name="lpwan_battery">"Batteri %1$s"</string>
+    <string name="lpwan_mains">"Nätdriven"</string>
+    <string name="lpwan_battery_unknown">"Batterinivå okänd"</string>
+    <string name="lpwan_downlinks">"Gatewayers nedlänkar"</string>
+    <string name="lpwan_downlinks_off">"Bara upplänkar"</string>
+    <string name="lpwan_downlinks_on">"Även nedlänkar (mer batteri)"</string>
 </resources>

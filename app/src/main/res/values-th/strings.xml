@@ -4608,4 +4608,10 @@
         <item quantity="other">"แสงวาบ %d ครั้ง"</item>
     </plurals>
     <string name="pocsag_flex_how">"FLEX ซึ่งเป็นรูปแบบเพจเจอร์อีกแบบ อ่านได้บนช่องเดียวกัน: เฟรมยาว 1.875 วินาทีเริ่มด้วยซิงก์ที่บอกความเร็ว (1600, 3200 หรือ 6400 bit/s สองหรือสี่ระดับ) ตามด้วยคำที่ป้องกันด้วย BCH 11 บล็อก ซึ่งมีแคปโค้ดและข้อความตัวเลขและข้อความ"</string>
+    <string name="lpwan_battery">"แบตเตอรี่ %1$s"</string>
+    <string name="lpwan_mains">"ใช้ไฟบ้าน"</string>
+    <string name="lpwan_battery_unknown">"ไม่ทราบระดับแบตเตอรี่"</string>
+    <string name="lpwan_downlinks">"ดาวน์ลิงก์จากเกตเวย์"</string>
+    <string name="lpwan_downlinks_off">"อัปลิงก์เท่านั้น"</string>
+    <string name="lpwan_downlinks_on">"ดาวน์ลิงก์ด้วย (ใช้แบตมากขึ้น)"</string>
 </resources>

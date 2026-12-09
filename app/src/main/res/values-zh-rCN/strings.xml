@@ -4608,4 +4608,10 @@
         <item quantity="other">"%d 次闪电"</item>
     </plurals>
     <string name="pocsag_flex_how">"另一种寻呼格式 FLEX 在相同信道上读取：1.875 秒的帧以表明速率的同步开头（1600、3200 或 6400 bit/s，二电平或四电平），之后是 11 个受 BCH 保护的字块，包含 capcode 以及数字和文字消息。"</string>
+    <string name="lpwan_battery">"电池 %1$s"</string>
+    <string name="lpwan_mains">"外部供电"</string>
+    <string name="lpwan_battery_unknown">"电量未知"</string>
+    <string name="lpwan_downlinks">"网关下行"</string>
+    <string name="lpwan_downlinks_off">"仅上行"</string>
+    <string name="lpwan_downlinks_on">"也接收下行（更耗电）"</string>
 </resources>

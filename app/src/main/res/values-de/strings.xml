@@ -4818,4 +4818,10 @@
         <item quantity="other">"%d Blitze"</item>
     </plurals>
     <string name="pocsag_flex_how">"FLEX, das andere Pagerformat, wird auf denselben Kanälen gelesen: Rahmen von 1,875 s beginnen mit einem Sync, der die Geschwindigkeit nennt (1600, 3200 oder 6400 bit/s, zwei oder vier Stufen), dann 11 Blöcke BCH-geschützter Wörter mit Capcodes, Zahlen- und Textnachrichten."</string>
+    <string name="lpwan_battery">"Akku %1$s"</string>
+    <string name="lpwan_mains">"Netzbetrieben"</string>
+    <string name="lpwan_battery_unknown">"Akkustand unbekannt"</string>
+    <string name="lpwan_downlinks">"Downlinks der Gateways"</string>
+    <string name="lpwan_downlinks_off">"Nur Uplinks"</string>
+    <string name="lpwan_downlinks_on">"Auch Downlinks (mehr Akku)"</string>
 </resources>

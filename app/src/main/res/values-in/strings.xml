@@ -4608,4 +4608,10 @@
         <item quantity="other">"%d kilatan"</item>
     </plurals>
     <string name="pocsag_flex_how">"FLEX, format pager lainnya, dibaca di kanal yang sama: bingkai 1,875 detik yang diawali sinkronisasi yang menyebut kecepatannya (1600, 3200, atau 6400 bit/s, dua atau empat level), lalu 11 blok kata terlindung BCH berisi capcode serta pesan angka dan teks."</string>
+    <string name="lpwan_battery">"Baterai %1$s"</string>
+    <string name="lpwan_mains">"Daya listrik"</string>
+    <string name="lpwan_battery_unknown">"Level baterai tidak diketahui"</string>
+    <string name="lpwan_downlinks">"Downlink gateway"</string>
+    <string name="lpwan_downlinks_off">"Hanya uplink"</string>
+    <string name="lpwan_downlinks_on">"Juga downlink (lebih boros baterai)"</string>
 </resources>

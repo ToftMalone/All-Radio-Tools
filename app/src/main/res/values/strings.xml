@@ -4840,4 +4840,10 @@
         <item quantity="other">"%d flashes"</item>
     </plurals>
     <string name="pocsag_flex_how">"FLEX, the other paging format, is read on the same channels: frames of 1.875 s that start with a sync naming the speed (1600, 3200 or 6400 bit/s, two or four levels), then 11 blocks of BCH-protected words carrying capcodes, numeric and text pages."</string>
+    <string name="lpwan_battery">"Battery %1$s"</string>
+    <string name="lpwan_mains">"Mains powered"</string>
+    <string name="lpwan_battery_unknown">"Battery level unknown"</string>
+    <string name="lpwan_downlinks">"Gateway downlinks"</string>
+    <string name="lpwan_downlinks_off">"Uplinks only"</string>
+    <string name="lpwan_downlinks_on">"Also downlinks (more battery)"</string>
 </resources>

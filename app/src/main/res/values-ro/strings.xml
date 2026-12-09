@@ -5029,4 +5029,10 @@
         <item quantity="other">"%d de fulgere"</item>
     </plurals>
     <string name="pocsag_flex_how">"FLEX, celălalt format de pagere, se citește pe aceleași canale: cadre de 1,875 s care încep cu o sincronizare ce indică viteza (1600, 3200 sau 6400 bit/s, două sau patru niveluri), apoi 11 blocuri de cuvinte protejate BCH cu capcode-uri și mesaje numerice și text."</string>
+    <string name="lpwan_battery">"Baterie %1$s"</string>
+    <string name="lpwan_mains">"Alimentat de la rețea"</string>
+    <string name="lpwan_battery_unknown">"Nivelul bateriei necunoscut"</string>
+    <string name="lpwan_downlinks">"Downlink-uri de la gateway-uri"</string>
+    <string name="lpwan_downlinks_off">"Doar uplink"</string>
+    <string name="lpwan_downlinks_on">"Și downlink (mai multă baterie)"</string>
 </resources>

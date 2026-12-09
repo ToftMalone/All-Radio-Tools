@@ -5029,4 +5029,10 @@
         <item quantity="other">"%d relâmpagos"</item>
     </plurals>
     <string name="pocsag_flex_how">"O FLEX, o outro formato de pagers, é lido nos mesmos canais: tramas de 1,875 s que começam com uma sincronização que indica a velocidade (1600, 3200 ou 6400 bit/s, dois ou quatro níveis), depois 11 blocos de palavras protegidas por BCH com capcodes e mensagens numéricas e de texto."</string>
+    <string name="lpwan_battery">"Bateria %1$s"</string>
+    <string name="lpwan_mains">"Alimentado pela rede"</string>
+    <string name="lpwan_battery_unknown">"Nível da bateria desconhecido"</string>
+    <string name="lpwan_downlinks">"Ligações descendentes dos gateways"</string>
+    <string name="lpwan_downlinks_off">"Só ligações ascendentes"</string>
+    <string name="lpwan_downlinks_on">"Também descendentes (mais bateria)"</string>
 </resources>

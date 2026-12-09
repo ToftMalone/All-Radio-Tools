@@ -30,8 +30,42 @@ object LoraWan {
         val ack: Boolean,
         val devEui: String?,
         val joinEui: String?,
+        /** The MAC commands of FOpts, sent in the clear in LoRaWAN 1.0 (encrypted in 1.1: then they do not parse). */
+        val mac: List<Mac> = emptyList(),
     ) {
         val uplink get() = type == Type.JoinRequest || type == Type.UnconfirmedUp || type == Type.ConfirmedUp || type == Type.Rejoin
+    }
+
+    /**
+     * One MAC command (TS001 5): [name] as the specification calls it; DevStatusAns gives the battery (0 external
+     * power, 1 to 254 the level, 255 unknown) and the demodulation margin (dB), LinkCheckAns the margin and how many
+     * gateways heard the device.
+     */
+    data class Mac(val cid: Int, val name: String, val battery: Int? = null, val margin: Int? = null, val gateways: Int? = null)
+
+    private val UP_LEN = mapOf(0x02 to 0, 0x03 to 1, 0x04 to 0, 0x05 to 1, 0x06 to 2, 0x07 to 1, 0x08 to 0, 0x09 to 0, 0x0A to 1, 0x0D to 0)
+    private val DOWN_LEN = mapOf(0x02 to 2, 0x03 to 4, 0x04 to 1, 0x05 to 4, 0x06 to 0, 0x07 to 5, 0x08 to 1, 0x09 to 1, 0x0A to 4, 0x0D to 5)
+    private val NAMES = mapOf(0x02 to "LinkCheck", 0x03 to "LinkADR", 0x04 to "DutyCycle", 0x05 to "RXParamSetup", 0x06 to "DevStatus", 0x07 to "NewChannel",
+        0x08 to "RXTimingSetup", 0x09 to "TxParamSetup", 0x0A to "DlChannel", 0x0D to "DeviceTime")
+
+    /** The MAC commands of [b] (FOpts); empty when they do not parse as a whole (encrypted or unknown). */
+    fun macCommands(b: ByteArray, from: Int, n: Int, uplink: Boolean): List<Mac> {
+        val out = ArrayList<Mac>()
+        var i = from
+        while (i < from + n) {
+            val cid = b[i].toInt() and 0xFF
+            val len = (if (uplink) UP_LEN[cid] else DOWN_LEN[cid]) ?: return emptyList()
+            if (i + 1 + len > from + n) return emptyList()
+            fun u(k: Int) = b[i + 1 + k].toInt() and 0xFF
+            val name = NAMES.getValue(cid) + if (uplink) (if (cid == 0x02 || cid == 0x0D) "Req" else "Ans") else (if (cid == 0x02 || cid == 0x0D) "Ans" else "Req")
+            out += when {
+                uplink && cid == 0x06 -> Mac(cid, name, battery = u(0), margin = (u(1) and 0x3F).let { if (it >= 32) it - 64 else it })
+                !uplink && cid == 0x02 -> Mac(cid, name, margin = u(0), gateways = u(1))
+                else -> Mac(cid, name)
+            }
+            i += 1 + len
+        }
+        return out
     }
 
     private fun le(b: ByteArray, o: Int, n: Int): Long { var v = 0L; for (i in n - 1 downTo 0) v = (v shl 8) or (b[o + i].toLong() and 0xFF); return v }
@@ -51,7 +85,8 @@ object LoraWan {
                 val rest = p.size - 8 - foptsLen - 4
                 if (rest < 0) return null
                 val port = if (rest > 0) p[8 + foptsLen].toInt() and 0xFF else null
-                Frame(type, le(p, 1, 4).toInt(), le(p, 6, 2).toInt(), port, maxOf(0, rest - 1), fctrl and 0x80 != 0, fctrl and 0x20 != 0, null, null)
+                val up = type == Type.UnconfirmedUp || type == Type.ConfirmedUp
+                Frame(type, le(p, 1, 4).toInt(), le(p, 6, 2).toInt(), port, maxOf(0, rest - 1), fctrl and 0x80 != 0, fctrl and 0x20 != 0, null, null, macCommands(p, 8, foptsLen, up))
             }
         }
     }
@@ -552,7 +587,7 @@ class SigfoxReceiver(private val fs: Double, private val onUplink: (Sigfox.Uplin
 
 /** What the 868 MHz band gave: a LoRa frame on a channel, or a Sigfox uplink. */
 sealed class LpwanEvent {
-    class Lora(val hz: Long, val sf: Int, val frame: LoraFrame, val lorawan: LoraWan.Frame?) : LpwanEvent()
+    class Lora(val hz: Long, val sf: Int, val frame: LoraFrame, val lorawan: LoraWan.Frame?, val downlink: Boolean = false) : LpwanEvent()
     class SigfoxUp(val hz: Double, val up: Sigfox.Uplink) : LpwanEvent()
 }
 
@@ -570,7 +605,7 @@ sealed class LpwanEvent {
  * so a phone could fall behind and drop buffers); their events are handed to [onEvent] on the caller's thread, in
  * order, once each block is done.
  */
-class LpwanReceiver(val wide: Boolean = false, private val onEvent: (LpwanEvent) -> Unit) {
+class LpwanReceiver(val wide: Boolean = false, private val downlinks: Boolean = false, private val onEvent: (LpwanEvent) -> Unit) {
     private val threads = minOf(if (wide) 6 else 4, Runtime.getRuntime().availableProcessors())
     private val pool: java.util.concurrent.ExecutorService? = if (threads < 2) null else
         java.util.concurrent.Executors.newFixedThreadPool(threads) { r -> Thread(r, "lpwan-dsp").apply { isDaemon = true } }
@@ -611,7 +646,23 @@ class LpwanReceiver(val wide: Boolean = false, private val onEvent: (LpwanEvent)
         val events = ArrayList<LpwanEvent>()
         val mixer = Mixer((hz - centre).toDouble(), 4, 70_000.0, 96) // steep: the next channel, 200 kHz away, must not fold in
         val rx = (7..12).map { sf -> LoraReceiver(sf, 125_000.0, hz.toDouble()) { f -> events += LpwanEvent.Lora(hz, sf, f, if (f.crcOk) LoraWan.parse(f.payload) else null) } }
-        fun run(k: Int) { val n = mixer.run(k); for (r in rx) r.feed(mixer.or, mixer.oi, n) }
+        // Gateway downlinks (RX1, on the uplink's channel) send their chirps the other way: the same receivers on the conjugate.
+        // Their header has no CRC, so only frames that parse as downlinks are kept.
+        val down = if (!downlinks) emptyList() else (7..12).map { sf ->
+            LoraReceiver(sf, 125_000.0, hz.toDouble()) { f ->
+                val w = LoraWan.parse(f.payload)
+                if (w != null && !w.uplink && w.type != LoraWan.Type.Proprietary) events += LpwanEvent.Lora(hz, sf, f, w, downlink = true)
+            }
+        }
+        private val ci = if (downlinks) FloatArray(re.size) else FloatArray(0)
+        fun run(k: Int) {
+            val n = mixer.run(k)
+            for (r in rx) r.feed(mixer.or, mixer.oi, n)
+            if (down.isNotEmpty()) {
+                for (i in 0 until n) ci[i] = -mixer.oi[i]
+                for (r in down) r.feed(mixer.or, ci, n)
+            }
+        }
     }
 
     val channelsHz = if (wide) LORAWAN_WIDE_HZ else LORAWAN_HZ

@@ -100,6 +100,46 @@ class LpwanTest {
         assertEquals(868_150_000.0, sf[0].hz, 50.0)
     }
 
+    @Test
+    fun macCommandsAndDownlinks() {
+        // uplink with DevStatusAns (battery 127, margin -5) and LinkCheckReq in FOpts
+        val upMac = byteArrayOf(0x40, 0x34, 0x12, 0x01, 0x26, 0x04, 0x07, 0x00, 0x06, 0x7F, 0x3B, 0x02, 0x01, 0x11, 0x22, 0x33, 0x44, 0x55)
+        val w = LoraWan.parse(upMac)!!
+        assertEquals(listOf("DevStatusAns", "LinkCheckReq"), w.mac.map { it.name })
+        assertEquals(127, w.mac[0].battery)
+        assertEquals(-5, w.mac[0].margin)
+        // a downlink with LinkCheckAns (margin 20 dB, 3 gateways), sent with inverted chirps and no payload CRC
+        val down = byteArrayOf(0x60, 0x34, 0x12, 0x01, 0x26, 0x03, 0x05, 0x00, 0x02, 0x14, 0x03, 0x1A, 0x2B, 0x3C, 0x4D)
+        assertEquals(3, LoraWan.parse(down)!!.mac[0].gateways)
+        val rate = 1_000_000.0
+        val total = (rate * 1.2).toInt()
+        val sym = LoraTx.symbols(down, 8, 1, hasCrc = false)
+        val (lr, li) = LoraTx.waveform(sym, 8, 125_000.0, rate, syncWord = 0x34, preamble = 8, delayChips = 20_000.0, cfoHz = 1_000.0, mixHz = -200_000.0, tailChips = 0.0, amplitude = 1.0)
+        val rnd = Random(5)
+        val re = FloatArray(total); val im = FloatArray(total)
+        for (i in 0 until total) {
+            val a = if (i < lr.size) lr[i].toDouble() else 0.0; val b = if (i < li.size) li[i].toDouble() else 0.0
+            // the chirps the other way: the conjugate around the channel, which is 200 kHz below the centre
+            val ph = 2 * PI * (-200_000.0) * i / rate
+            val br = a * cos(-ph) - b * sin(-ph); val bi = a * sin(-ph) + b * cos(-ph)
+            val cr = br; val cj = -bi
+            re[i] = (cr * cos(ph) - cj * sin(ph) + 0.05 * rnd.nextGaussian()).toFloat()
+            im[i] = (cr * sin(ph) + cj * cos(ph) + 0.05 * rnd.nextGaussian()).toFloat()
+        }
+        for (on in listOf(false, true)) {
+            val ev = ArrayList<LpwanEvent>()
+            val rx = LpwanReceiver(downlinks = on) { ev += it }
+            rx.feedComplex(re, im, total)
+            val got = ev.filterIsInstance<LpwanEvent.Lora>().filter { it.downlink }
+            if (!on) assertTrue(got.isEmpty()) else {
+                assertEquals(1, got.size)
+                assertEquals(868_100_000L, got[0].hz)
+                assertEquals(0x26011234, got[0].lorawan?.devAddr)
+                assertEquals("LinkCheckAns", got[0].lorawan?.mac?.single()?.name)
+            }
+        }
+    }
+
     /** The wide mode: 2 MS/s HackRF bytes centred on 867.8 MHz, LoRa on 867.3 and 868.5 MHz, Sigfox on 868.150 MHz. */
     @Test
     fun wideModeHearsTheEightChannels() {

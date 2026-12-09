@@ -5240,4 +5240,10 @@
         <item quantity="other">"%d blesku"</item>
     </plurals>
     <string name="pocsag_flex_how">"FLEX, druhý formát pagerů, se čte na stejných kanálech: rámce 1,875 s začínají synchronizací, která udává rychlost (1600, 3200 nebo 6400 bit/s, dvě nebo čtyři úrovně), pak 11 bloků slov chráněných BCH s capkódy a číselnými i textovými zprávami."</string>
+    <string name="lpwan_battery">"Baterie %1$s"</string>
+    <string name="lpwan_mains">"Napájeno ze sítě"</string>
+    <string name="lpwan_battery_unknown">"Stav baterie neznámý"</string>
+    <string name="lpwan_downlinks">"Downlinky bran"</string>
+    <string name="lpwan_downlinks_off">"Jen uplinky"</string>
+    <string name="lpwan_downlinks_on">"I downlinky (víc baterie)"</string>
 </resources>

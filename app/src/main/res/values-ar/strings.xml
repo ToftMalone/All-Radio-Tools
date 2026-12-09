@@ -5662,4 +5662,10 @@
         <item quantity="other">"%d وميض"</item>
     </plurals>
     <string name="pocsag_flex_how">"يُقرأ FLEX، صيغة النداء الأخرى، على القنوات نفسها: إطارات مدتها 1.875 ثانية تبدأ بمزامنة تحدد السرعة (1600 أو 3200 أو 6400 بت/ث، بمستويين أو أربعة)، ثم 11 كتلة من كلمات محمية بـ BCH تحمل رموز المستقبلات والرسائل الرقمية والنصية."</string>
+    <string name="lpwan_battery">"البطارية %1$s"</string>
+    <string name="lpwan_mains">"يعمل بالكهرباء"</string>
+    <string name="lpwan_battery_unknown">"مستوى البطارية غير معروف"</string>
+    <string name="lpwan_downlinks">"وصلات البوابة الهابطة"</string>
+    <string name="lpwan_downlinks_off">"الوصلات الصاعدة فقط"</string>
+    <string name="lpwan_downlinks_on">"والهابطة أيضًا (استهلاك أكبر للبطارية)"</string>
 </resources>

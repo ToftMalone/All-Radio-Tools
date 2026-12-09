@@ -5240,4 +5240,10 @@
         <item quantity="other">"%d вспышки"</item>
     </plurals>
     <string name="pocsag_flex_how">"FLEX, второй формат пейджеров, читается на тех же каналах: кадры по 1,875 с начинаются синхронизацией, задающей скорость (1600, 3200 или 6400 бит/с, два или четыре уровня), затем 11 блоков слов, защищённых BCH, с кэпкодами, цифровыми и текстовыми сообщениями."</string>
+    <string name="lpwan_battery">"Батарея %1$s"</string>
+    <string name="lpwan_mains">"Питание от сети"</string>
+    <string name="lpwan_battery_unknown">"Уровень заряда неизвестен"</string>
+    <string name="lpwan_downlinks">"Нисходящие кадры шлюзов"</string>
+    <string name="lpwan_downlinks_off">"Только восходящие"</string>
+    <string name="lpwan_downlinks_on">"И нисходящие (больше заряда)"</string>
 </resources>
