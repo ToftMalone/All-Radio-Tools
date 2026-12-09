@@ -4621,4 +4621,17 @@
     <string name="wisun_pan_size">"%1$s nút"</string>
     <string name="wisun_spacing">"Khoảng cách kênh"</string>
     <string name="wisun_how">"Wi-SUN FAN là mạng lưới IPv6 của công tơ thông minh và đèn đường (IEEE 802.15.4g SUN FSK, 50 hoặc 100 kbit/s). Mỗi cụm được tìm theo công suất kênh của nó, giải điều chế và đọc từ dấu phân cách đầu khung: tiêu đề PHY cho độ dài, làm trắng và loại FCS, rồi đến tiêu đề 802.15.4 và các IE của Wi-SUN. Quảng bá PAN ở dạng rõ (tên mạng, kích thước, chi phí định tuyến); khung cấu hình và dữ liệu được mã hóa và hiển thị như vậy."</string>
+    <string name="tetrapol_subtitle">"Vô tuyến trung kế của cảnh sát và hiến binh Pháp"</string>
+    <string name="tetrapol_searching">"Đang tìm khung"</string>
+    <string name="tetrapol_locked">"Đã tìm thấy khung"</string>
+    <string name="tetrapol_none_yet">"Chưa có kênh TETRAPOL"</string>
+    <string name="tetrapol_none_yet_body">"Đặt tần số chính xác của một kênh TETRAPOL trong Cài đặt, hoặc mở từ phổ: sóng mang hẹp không bao giờ ngắt là kênh điều khiển. Khung của nó được nhận ra nhờ phần đầu và các phép kiểm tra; ô phát danh tính vài lần mỗi giây."</string>
+    <string name="tetrapol_cell_line">"Quốc gia %1$s · hệ thống %2$s · ô %3$s"</string>
+    <string name="tetrapol_cell_detail">"Vùng vị trí %1$s · mạng gốc %2$s · trạm/tổng đài %3$s"</string>
+    <string name="tetrapol_coding">"Mã hóa %1$s · xáo trộn %2$s"</string>
+    <string name="tetrapol_voice">"Thoại trên kênh này: %1$s khung (không giải mã)"</string>
+    <string name="tetrapol_groups">"Cuộc gọi nhóm"</string>
+    <string name="tetrapol_group">"Nhóm %1$s → kênh %2$s"</string>
+    <string name="tetrapol_messages">"Báo hiệu"</string>
+    <string name="tetrapol_how">"TETRAPOL là vô tuyến trung kế số của cảnh sát và hiến binh Pháp (Acropol, Rubis) và vài mạng khác: GMSK 8 kbit/s trong kênh 10 hoặc 12,5 kHz. Mỗi khung 20 ms bắt đầu bằng một phần đầu cố định; công cụ tìm nó ở cả hai cực tính, rồi thử mọi hằng số xáo trộn và cả hai kiểu mã hóa băng cho đến khi khung vượt qua kiểm tra. Các khối dữ liệu cho biết danh tính ô (D_SYSTEM_INFO) và các cuộc gọi nhóm được thông báo cùng tham chiếu khóa, rõ hay mã hóa. Các bản tin khác chỉ hiện tên. Thoại chỉ được đếm, không bao giờ giải mã, và không giải mật gì cả."</string>
 </resources>

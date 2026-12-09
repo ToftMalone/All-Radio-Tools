@@ -525,6 +525,16 @@ class ScreenshotTest {
     @Test fun tetra() = shot("Z1_tetra", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Tetra))) { vm ->
         vm.tools.tetra.setForTest(com.allnetworktools.ui.pages.sdr.TetraCell(208, 16383, 13, 1042, true), 412, 9, 3, 1, 27, -58.0)
     }
+    @Test fun tetrapol() = shot("Z1_tetrapol", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Tetrapol))) { vm ->
+        vm.tools.tetrapol.setForTest(listOf(
+            com.allnetworktools.data.sdr.TetrapolEvent.Locked(com.allnetworktools.data.sdr.Tetrapol.UHF, 73, true),
+            com.allnetworktools.data.sdr.TetrapolEvent.Cell(com.allnetworktools.data.sdr.Tetrapol.SysInfo(country = 33, systemId = 2, locArea = 14, bnId = 3, bsId = 21, rswId = 2), 73),
+            com.allnetworktools.data.sdr.TetrapolEvent.Group(1203, 418, 61, 0x21),
+            com.allnetworktools.data.sdr.TetrapolEvent.Group(870, 402, 12, 0x00),
+            com.allnetworktools.data.sdr.TetrapolEvent.Message(0x94, "D_NEIGHBOURING_CELL"),
+            com.allnetworktools.data.sdr.TetrapolEvent.Message(0x58, "D_GROUP_IDLE"),
+        ))
+    }
     @Test fun wefax() = shot("Z2_wefax", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Wefax))) { vm ->
         val w = com.allnetworktools.data.sdr.WefaxDecoder.WIDTH
         val lines = 300

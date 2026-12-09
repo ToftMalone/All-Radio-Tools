@@ -362,6 +362,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
             Tool.Ssdv -> com.allnetworktools.ui.pages.sdr.SsdvTool(vm)
             Tool.Sferics -> com.allnetworktools.ui.pages.sdr.SfericsTool(vm)
             Tool.Wisun -> com.allnetworktools.ui.pages.sdr.WisunTool(vm)
+            Tool.Tetrapol -> com.allnetworktools.ui.pages.sdr.TetrapolTool(vm)
             Tool.HfText -> com.allnetworktools.ui.pages.sdr.HfTextTool(vm)
             Tool.Uplink -> com.allnetworktools.ui.pages.sdr.UplinkTool(vm)
             Tool.Dsc -> com.allnetworktools.ui.pages.sdr.DscTool(vm)

@@ -251,6 +251,7 @@ private fun themed(net: Network, connectedDevice: String?, servingLabel: String?
             ToolEntry(Tool.Pocsag, "POCSAG / FLEX", S(R.string.pagers_e_message_dapnet)),
             ToolEntry(Tool.Dect, "DECT", S(R.string.dect_subtitle)),
             ToolEntry(Tool.Tetra, "TETRA", S(R.string.tetra_subtitle)),
+            ToolEntry(Tool.Tetrapol, "TETRAPOL", S(R.string.tetrapol_subtitle)),
         ),
     )
     Network.Nfc -> listOf(

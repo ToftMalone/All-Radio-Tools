@@ -4853,4 +4853,17 @@
     <string name="wisun_pan_size">"%1$s nodes"</string>
     <string name="wisun_spacing">"Channel spacing"</string>
     <string name="wisun_how">"Wi-SUN FAN is the IPv6 mesh of smart meters and street lights (IEEE 802.15.4g SUN FSK, 50 or 100 kbit/s). Each burst is found by the power of its channel, demodulated, and read from the start-of-frame delimiter: the PHY header gives the length, whitening and FCS type, then the 802.15.4 header and the Wi-SUN IEs. PAN advertisements are in the clear (network name, size, routing cost); configuration and data frames are encrypted and shown as such."</string>
+    <string name="tetrapol_subtitle">"French police and gendarmerie trunked radio"</string>
+    <string name="tetrapol_searching">"Looking for the frames"</string>
+    <string name="tetrapol_locked">"Frames found"</string>
+    <string name="tetrapol_none_yet">"No TETRAPOL channel yet"</string>
+    <string name="tetrapol_none_yet_body">"Set the exact frequency of a TETRAPOL channel in Settings, or open it from the spectrum: a narrow carrier that never stops is a control channel. Its frames are found by their header and checks; the cell gives its identity a few times a second."</string>
+    <string name="tetrapol_cell_line">"Country %1$s · system %2$s · cell %3$s"</string>
+    <string name="tetrapol_cell_detail">"Location area %1$s · base network %2$s · station/switch %3$s"</string>
+    <string name="tetrapol_coding">"%1$s coding · scrambling %2$s"</string>
+    <string name="tetrapol_voice">"Voice on this channel: %1$s frames (not decoded)"</string>
+    <string name="tetrapol_groups">"Group calls"</string>
+    <string name="tetrapol_group">"Group %1$s → channel %2$s"</string>
+    <string name="tetrapol_messages">"Signalling"</string>
+    <string name="tetrapol_how">"TETRAPOL is the digital trunked radio of the French police and gendarmerie (Acropol, Rubis) and of a few other networks: 8 kbit/s GMSK in 10 or 12.5 kHz channels. Each 20 ms frame starts with a fixed header; the tool finds it in either polarity, then tries every scrambling constant and both band codings until the frames pass their checks. Data blocks give the cell\'s identity (D_SYSTEM_INFO) and the group calls it announces with their key reference, clear or encrypted. Other messages are shown by name only. Voice is counted, never decoded, and nothing is decrypted."</string>
 </resources>

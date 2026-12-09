@@ -4621,4 +4621,17 @@
     <string name="wisun_pan_size">"%1$s 个节点"</string>
     <string name="wisun_spacing">"信道间隔"</string>
     <string name="wisun_how">"Wi-SUN FAN 是智能电表和路灯的 IPv6 网状网络（IEEE 802.15.4g SUN FSK，50 或 100 kbit/s）。每个突发按其信道功率被发现、解调，并从帧起始定界符开始读取：PHY 头给出长度、加扰和 FCS 类型，随后是 802.15.4 头和 Wi-SUN IE。PAN 通告是明文（网络名称、规模、路由开销）；配置帧和数据帧是加密的，并如实显示。"</string>
+    <string name="tetrapol_subtitle">"法国警察与宪兵集群电台"</string>
+    <string name="tetrapol_searching">"正在寻找帧"</string>
+    <string name="tetrapol_locked">"已找到帧"</string>
+    <string name="tetrapol_none_yet">"尚无 TETRAPOL 信道"</string>
+    <string name="tetrapol_none_yet_body">"在设置中填入 TETRAPOL 信道的准确频率，或从频谱中打开：从不停止的窄载波就是控制信道。其帧通过帧头和校验识别；小区每秒发送数次身份信息。"</string>
+    <string name="tetrapol_cell_line">"国家 %1$s · 系统 %2$s · 小区 %3$s"</string>
+    <string name="tetrapol_cell_detail">"位置区 %1$s · 基础网 %2$s · 基站/交换机 %3$s"</string>
+    <string name="tetrapol_coding">"%1$s 编码 · 扰码 %2$s"</string>
+    <string name="tetrapol_voice">"此信道上的语音：%1$s 帧（不解码）"</string>
+    <string name="tetrapol_groups">"组呼"</string>
+    <string name="tetrapol_group">"组 %1$s → 信道 %2$s"</string>
+    <string name="tetrapol_messages">"信令"</string>
+    <string name="tetrapol_how">"TETRAPOL 是法国警察与宪兵（Acropol、Rubis）及少数其他网络使用的数字集群电台：10 或 12.5 kHz 信道中的 8 kbit/s GMSK。每个 20 ms 的帧以固定帧头开始；工具在两种极性下寻找帧头，然后尝试所有扰码常数和两种频段编码，直到帧通过校验。数据块给出小区身份（D_SYSTEM_INFO）以及它通告的组呼及其密钥参考（明文或加密）。其他消息只显示名称。语音只计数，从不解码，也不解密任何内容。"</string>
 </resources>

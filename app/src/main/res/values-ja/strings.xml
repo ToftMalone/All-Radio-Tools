@@ -4621,4 +4621,17 @@
     <string name="wisun_pan_size">"%1$s ノード"</string>
     <string name="wisun_spacing">"チャネル間隔"</string>
     <string name="wisun_how">"Wi-SUN FAN はスマートメーターや街灯の IPv6 メッシュです(IEEE 802.15.4g SUN FSK、50 または 100 kbit/s)。各バーストはチャネルの電力で検出され、復調されてフレーム開始デリミタから読み取られます。PHY ヘッダが長さ、ホワイトニング、FCS 種別を示し、続いて 802.15.4 ヘッダと Wi-SUN IE が来ます。PAN アドバタイズは平文(ネットワーク名、規模、経路コスト)で、設定フレームとデータフレームは暗号化されており、その旨を表示します。"</string>
+    <string name="tetrapol_subtitle">"フランス警察・憲兵隊の業務無線"</string>
+    <string name="tetrapol_searching">"フレームを探しています"</string>
+    <string name="tetrapol_locked">"フレームを検出"</string>
+    <string name="tetrapol_none_yet">"まだ TETRAPOL チャネルなし"</string>
+    <string name="tetrapol_none_yet_body">"設定で TETRAPOL チャネルの正確な周波数を指定するか、スペクトラムから開いてください。止まらない狭帯域の搬送波は制御チャネルです。フレームはヘッダーと検査で見つかり、セルは毎秒数回その識別情報を送ります。"</string>
+    <string name="tetrapol_cell_line">"国 %1$s · システム %2$s · セル %3$s"</string>
+    <string name="tetrapol_cell_detail">"位置エリア %1$s · 基幹網 %2$s · 局/交換機 %3$s"</string>
+    <string name="tetrapol_coding">"%1$s 符号化 · スクランブル %2$s"</string>
+    <string name="tetrapol_voice">"このチャネルの音声: %1$s フレーム (復号しません)"</string>
+    <string name="tetrapol_groups">"グループ通話"</string>
+    <string name="tetrapol_group">"グループ %1$s → チャネル %2$s"</string>
+    <string name="tetrapol_messages">"シグナリング"</string>
+    <string name="tetrapol_how">"TETRAPOL はフランス警察・憲兵隊 (Acropol、Rubis) などが使うデジタル業務無線で、10 または 12.5 kHz チャネルの 8 kbit/s GMSK です。20 ms の各フレームは固定ヘッダーで始まり、ツールはどちらの極性でもそれを見つけ、フレームが検査に通るまで全スクランブル定数と 2 つのバンド符号化を試します。データブロックからセルの識別 (D_SYSTEM_INFO) と、鍵参照付きで告知されるグループ通話 (平文か暗号化か) がわかります。その他のメッセージは名前だけを表示します。音声は数えるだけで復号せず、何も解読しません。"</string>
 </resources>

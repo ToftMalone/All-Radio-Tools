@@ -5253,4 +5253,17 @@
     <string name="wisun_pan_size">"%1$s węzłów"</string>
     <string name="wisun_spacing">"Odstęp kanałów"</string>
     <string name="wisun_how">"Wi-SUN FAN to sieć mesh IPv6 liczników i oświetlenia ulicznego (IEEE 802.15.4g SUN FSK, 50 lub 100 kbit/s). Każda transmisja jest wykrywana po mocy swojego kanału, demodulowana i odczytywana od ogranicznika początku ramki: nagłówek PHY podaje długość, wybielanie i typ FCS, dalej nagłówek 802.15.4 i elementy IE Wi-SUN. Ogłoszenia PAN są jawne (nazwa sieci, rozmiar, koszt trasy); ramki konfiguracji i danych są szyfrowane i tak pokazywane."</string>
+    <string name="tetrapol_subtitle">"Radio trankingowe francuskiej policji i żandarmerii"</string>
+    <string name="tetrapol_searching">"Szukam ramek"</string>
+    <string name="tetrapol_locked">"Ramki znalezione"</string>
+    <string name="tetrapol_none_yet">"Brak kanału TETRAPOL"</string>
+    <string name="tetrapol_none_yet_body">"Ustaw dokładną częstotliwość kanału TETRAPOL w Ustawieniach albo otwórz ją z widma: wąska nośna, która nigdy nie milknie, to kanał sterujący. Jego ramki rozpoznaje się po nagłówku i kontrolach; komórka podaje swoją tożsamość kilka razy na sekundę."</string>
+    <string name="tetrapol_cell_line">"Kraj %1$s · system %2$s · komórka %3$s"</string>
+    <string name="tetrapol_cell_detail">"Obszar lokalizacji %1$s · sieć bazowa %2$s · stacja/przełącznica %3$s"</string>
+    <string name="tetrapol_coding">"Kodowanie %1$s · skramblowanie %2$s"</string>
+    <string name="tetrapol_voice">"Głos na tym kanale: %1$s ramek (bez dekodowania)"</string>
+    <string name="tetrapol_groups">"Połączenia grupowe"</string>
+    <string name="tetrapol_group">"Grupa %1$s → kanał %2$s"</string>
+    <string name="tetrapol_messages">"Sygnalizacja"</string>
+    <string name="tetrapol_how">"TETRAPOL to cyfrowe radio trankingowe francuskiej policji i żandarmerii (Acropol, Rubis) oraz kilku innych sieci: GMSK 8 kbit/s w kanałach 10 lub 12,5 kHz. Każda 20-ms ramka zaczyna się stałym nagłówkiem; narzędzie znajduje go w obu polaryzacjach, a potem próbuje wszystkich stałych skramblowania i obu kodowań pasma, aż ramki przejdą kontrole. Bloki danych podają tożsamość komórki (D_SYSTEM_INFO) i ogłaszane połączenia grupowe z odnośnikiem klucza, jawne lub szyfrowane. Inne wiadomości są pokazywane tylko z nazwy. Głos jest liczony, nigdy dekodowany, i nic nie jest odszyfrowywane."</string>
 </resources>

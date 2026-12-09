@@ -4621,4 +4621,17 @@
     <string name="wisun_pan_size">"%1$s node"</string>
     <string name="wisun_spacing">"Jarak kanal"</string>
     <string name="wisun_how">"Wi-SUN FAN adalah mesh IPv6 untuk meter pintar dan lampu jalan (IEEE 802.15.4g SUN FSK, 50 atau 100 kbit/s). Setiap semburan dikenali dari daya kanalnya, didemodulasi, dan dibaca dari pembatas awal bingkai: header PHY memberi panjang, whitening, dan jenis FCS, lalu header 802.15.4 dan IE Wi-SUN. Iklan PAN tidak terenkripsi (nama jaringan, ukuran, biaya rute); bingkai konfigurasi dan data terenkripsi dan ditampilkan demikian."</string>
+    <string name="tetrapol_subtitle">"Radio trunking polisi dan gendarmerie Prancis"</string>
+    <string name="tetrapol_searching">"Mencari bingkai"</string>
+    <string name="tetrapol_locked">"Bingkai ditemukan"</string>
+    <string name="tetrapol_none_yet">"Belum ada kanal TETRAPOL"</string>
+    <string name="tetrapol_none_yet_body">"Atur frekuensi tepat kanal TETRAPOL di Pengaturan, atau buka dari spektrum: pembawa sempit yang tak pernah berhenti adalah kanal kontrol. Bingkainya dikenali dari header dan pemeriksaannya; sel memberi identitasnya beberapa kali per detik."</string>
+    <string name="tetrapol_cell_line">"Negara %1$s · sistem %2$s · sel %3$s"</string>
+    <string name="tetrapol_cell_detail">"Area lokasi %1$s · jaringan dasar %2$s · stasiun/sakelar %3$s"</string>
+    <string name="tetrapol_coding">"Pengodean %1$s · pengacakan %2$s"</string>
+    <string name="tetrapol_voice">"Suara di kanal ini: %1$s bingkai (tidak didekode)"</string>
+    <string name="tetrapol_groups">"Panggilan grup"</string>
+    <string name="tetrapol_group">"Grup %1$s → kanal %2$s"</string>
+    <string name="tetrapol_messages">"Pensinyalan"</string>
+    <string name="tetrapol_how">"TETRAPOL adalah radio trunking digital polisi dan gendarmerie Prancis (Acropol, Rubis) dan beberapa jaringan lain: GMSK 8 kbit/s di kanal 10 atau 12,5 kHz. Setiap bingkai 20 ms diawali header tetap; alat ini menemukannya di kedua polaritas, lalu mencoba setiap konstanta pengacakan dan kedua pengodean pita sampai bingkai lolos pemeriksaan. Blok data memberi identitas sel (D_SYSTEM_INFO) dan panggilan grup yang diumumkannya beserta referensi kuncinya, terbuka atau terenkripsi. Pesan lain hanya ditampilkan namanya. Suara dihitung, tidak pernah didekode, dan tidak ada yang didekripsi."</string>
 </resources>

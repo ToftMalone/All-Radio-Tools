@@ -4831,4 +4831,17 @@
     <string name="wisun_pan_size">"%1$s noder"</string>
     <string name="wisun_spacing">"Kanalavstånd"</string>
     <string name="wisun_how">"Wi-SUN FAN är IPv6-meshnätet för smarta mätare och gatubelysning (IEEE 802.15.4g SUN FSK, 50 eller 100 kbit/s). Varje skur hittas via sin kanals effekt, demoduleras och läses från ramstartsavgränsaren: PHY-huvudet anger längd, whitening och FCS-typ, sedan följer 802.15.4-huvudet och Wi-SUN-IE:erna. PAN-annonser är i klartext (nätnamn, storlek, routningskostnad); konfigurations- och dataramar är krypterade och visas som sådana."</string>
+    <string name="tetrapol_subtitle">"Trunkradio för fransk polis och gendarmeri"</string>
+    <string name="tetrapol_searching">"Söker ramarna"</string>
+    <string name="tetrapol_locked">"Ramar hittade"</string>
+    <string name="tetrapol_none_yet">"Ingen TETRAPOL-kanal än"</string>
+    <string name="tetrapol_none_yet_body">"Ställ in den exakta frekvensen för en TETRAPOL-kanal i Inställningar, eller öppna den från spektrumet: en smal bärvåg som aldrig slutar är en styrkanal. Dess ramar känns igen på huvud och kontroller; cellen anger sin identitet några gånger per sekund."</string>
+    <string name="tetrapol_cell_line">"Land %1$s · system %2$s · cell %3$s"</string>
+    <string name="tetrapol_cell_detail">"Lokaliseringsområde %1$s · basnät %2$s · station/växel %3$s"</string>
+    <string name="tetrapol_coding">"%1$s-kodning · förvrängning %2$s"</string>
+    <string name="tetrapol_voice">"Röst på kanalen: %1$s ramar (avkodas inte)"</string>
+    <string name="tetrapol_groups">"Gruppsamtal"</string>
+    <string name="tetrapol_group">"Grupp %1$s → kanal %2$s"</string>
+    <string name="tetrapol_messages">"Signalering"</string>
+    <string name="tetrapol_how">"TETRAPOL är den digitala trunkradion för fransk polis och gendarmeri (Acropol, Rubis) och några andra nät: 8 kbit/s GMSK i kanaler på 10 eller 12,5 kHz. Varje ram på 20 ms börjar med ett fast huvud; verktyget hittar det i båda polariteterna och provar sedan varje förvrängningskonstant och båda bandkodningarna tills ramarna klarar sina kontroller. Datablocken ger cellens identitet (D_SYSTEM_INFO) och de gruppsamtal den annonserar med nyckelreferens, okrypterade eller krypterade. Andra meddelanden visas bara med namn. Röst räknas, avkodas aldrig, och inget dekrypteras."</string>
 </resources>

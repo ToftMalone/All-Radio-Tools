@@ -5042,4 +5042,17 @@
     <string name="wisun_pan_size">"%1$s noduri"</string>
     <string name="wisun_spacing">"Spațierea canalelor"</string>
     <string name="wisun_how">"Wi-SUN FAN este rețeaua mesh IPv6 a contoarelor inteligente și a iluminatului public (IEEE 802.15.4g SUN FSK, 50 sau 100 kbit/s). Fiecare rafală este găsită după puterea canalului ei, demodulată și citită de la delimitatorul de început de cadru: antetul PHY dă lungimea, albirea și tipul FCS, apoi antetul 802.15.4 și IE-urile Wi-SUN. Anunțurile PAN sunt în clar (numele rețelei, mărimea, costul de rutare); cadrele de configurare și de date sunt criptate și afișate ca atare."</string>
+    <string name="tetrapol_subtitle">"Radio trunking al poliției și jandarmeriei franceze"</string>
+    <string name="tetrapol_searching">"Se caută cadrele"</string>
+    <string name="tetrapol_locked">"Cadre găsite"</string>
+    <string name="tetrapol_none_yet">"Încă niciun canal TETRAPOL"</string>
+    <string name="tetrapol_none_yet_body">"Setați frecvența exactă a unui canal TETRAPOL în Setări sau deschideți-o din spectru: o purtătoare îngustă care nu se oprește niciodată este un canal de control. Cadrele sale se recunosc după antet și verificări; celula își dă identitatea de câteva ori pe secundă."</string>
+    <string name="tetrapol_cell_line">"Țara %1$s · sistem %2$s · celula %3$s"</string>
+    <string name="tetrapol_cell_detail">"Zonă de localizare %1$s · rețea de bază %2$s · stație/comutator %3$s"</string>
+    <string name="tetrapol_coding">"Codare %1$s · amestecare %2$s"</string>
+    <string name="tetrapol_voice">"Voce pe acest canal: %1$s cadre (nedecodată)"</string>
+    <string name="tetrapol_groups">"Apeluri de grup"</string>
+    <string name="tetrapol_group">"Grupul %1$s → canalul %2$s"</string>
+    <string name="tetrapol_messages">"Semnalizare"</string>
+    <string name="tetrapol_how">"TETRAPOL este radioul digital trunking al poliției și jandarmeriei franceze (Acropol, Rubis) și al altor câteva rețele: GMSK la 8 kbit/s în canale de 10 sau 12,5 kHz. Fiecare cadru de 20 ms începe cu un antet fix; instrumentul îl găsește în ambele polarități, apoi încearcă fiecare constantă de amestecare și ambele codări de bandă până când cadrele trec verificările. Blocurile de date dau identitatea celulei (D_SYSTEM_INFO) și apelurile de grup anunțate cu referința cheii, în clar sau criptate. Celelalte mesaje sunt afișate doar după nume. Vocea este numărată, niciodată decodată, și nimic nu este decriptat."</string>
 </resources>

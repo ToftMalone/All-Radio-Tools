@@ -4831,4 +4831,17 @@
     <string name="wisun_pan_size">"%1$s Knoten"</string>
     <string name="wisun_spacing">"Kanalabstand"</string>
     <string name="wisun_how">"Wi-SUN FAN ist das IPv6-Mesh von Smart Metern und Straßenlicht (IEEE 802.15.4g SUN FSK, 50 oder 100 kbit/s). Jede Sendung wird an der Leistung ihres Kanals erkannt, demoduliert und ab dem Rahmenanfang gelesen: der PHY-Kopf nennt Länge, Whitening und FCS-Typ, dann folgen der 802.15.4-Kopf und die Wi-SUN-IEs. PAN-Ankündigungen sind im Klartext (Netzname, Größe, Routingkosten); Konfigurations- und Datenrahmen sind verschlüsselt und werden so angezeigt."</string>
+    <string name="tetrapol_subtitle">"Bündelfunk der französischen Polizei und Gendarmerie"</string>
+    <string name="tetrapol_searching">"Suche die Rahmen"</string>
+    <string name="tetrapol_locked">"Rahmen gefunden"</string>
+    <string name="tetrapol_none_yet">"Noch kein TETRAPOL-Kanal"</string>
+    <string name="tetrapol_none_yet_body">"Stelle die genaue Frequenz eines TETRAPOL-Kanals in den Einstellungen ein oder öffne sie aus dem Spektrum: ein schmaler Träger, der nie aufhört, ist ein Steuerkanal. Seine Rahmen werden an Kopf und Prüfsummen erkannt; die Zelle nennt ihre Kennung mehrmals pro Sekunde."</string>
+    <string name="tetrapol_cell_line">"Land %1$s · System %2$s · Zelle %3$s"</string>
+    <string name="tetrapol_cell_detail">"Aufenthaltsbereich %1$s · Basisnetz %2$s · Station/Vermittlung %3$s"</string>
+    <string name="tetrapol_coding">"%1$s-Kodierung · Verwürfelung %2$s"</string>
+    <string name="tetrapol_voice">"Sprache auf diesem Kanal: %1$s Rahmen (nicht dekodiert)"</string>
+    <string name="tetrapol_groups">"Gruppenrufe"</string>
+    <string name="tetrapol_group">"Gruppe %1$s → Kanal %2$s"</string>
+    <string name="tetrapol_messages">"Signalisierung"</string>
+    <string name="tetrapol_how">"TETRAPOL ist der digitale Bündelfunk der französischen Polizei und Gendarmerie (Acropol, Rubis) und einiger anderer Netze: 8 kbit/s GMSK in 10- oder 12,5-kHz-Kanälen. Jeder 20-ms-Rahmen beginnt mit einem festen Kopf; das Werkzeug findet ihn in beiden Polaritäten und probiert dann alle Verwürfelungskonstanten und beide Bandkodierungen, bis die Rahmen ihre Prüfungen bestehen. Datenblöcke nennen die Kennung der Zelle (D_SYSTEM_INFO) und die angekündigten Gruppenrufe mit ihrer Schlüsselreferenz, offen oder verschlüsselt. Andere Nachrichten werden nur mit Namen gezeigt. Sprache wird gezählt, nie dekodiert, und nichts wird entschlüsselt."</string>
 </resources>

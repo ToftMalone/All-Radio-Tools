@@ -4831,4 +4831,17 @@
     <string name="wisun_pan_size">"%1$s नोड"</string>
     <string name="wisun_spacing">"चैनल अंतराल"</string>
     <string name="wisun_how">"Wi-SUN FAN स्मार्ट मीटर और स्ट्रीट लाइट का IPv6 मेश है (IEEE 802.15.4g SUN FSK, 50 या 100 kbit/s)। हर बर्स्ट अपने चैनल की पावर से पहचाना जाता है, डिमॉड्यूलेट होता है और फ़्रेम-शुरुआत डिलिमिटर से पढ़ा जाता है: PHY हेडर लंबाई, व्हाइटनिंग और FCS प्रकार देता है, फिर 802.15.4 हेडर और Wi-SUN IE। PAN विज्ञापन खुले होते हैं (नेटवर्क नाम, आकार, रूटिंग लागत); कॉन्फ़िगरेशन और डेटा फ़्रेम एन्क्रिप्टेड होते हैं और वैसे ही दिखाए जाते हैं।"</string>
+    <string name="tetrapol_subtitle">"फ़्रांसीसी पुलिस और जेंडरमेरी का ट्रंक रेडियो"</string>
+    <string name="tetrapol_searching">"फ़्रेम खोज रहा है"</string>
+    <string name="tetrapol_locked">"फ़्रेम मिले"</string>
+    <string name="tetrapol_none_yet">"अभी कोई TETRAPOL चैनल नहीं"</string>
+    <string name="tetrapol_none_yet_body">"सेटिंग्स में TETRAPOL चैनल की सटीक आवृत्ति सेट करें, या स्पेक्ट्रम से खोलें: कभी न रुकने वाला संकरा कैरियर नियंत्रण चैनल है। इसके फ़्रेम हेडर और जाँच से पहचाने जाते हैं; सेल हर सेकंड कुछ बार अपनी पहचान देता है।"</string>
+    <string name="tetrapol_cell_line">"देश %1$s · सिस्टम %2$s · सेल %3$s"</string>
+    <string name="tetrapol_cell_detail">"स्थान क्षेत्र %1$s · आधार नेटवर्क %2$s · स्टेशन/स्विच %3$s"</string>
+    <string name="tetrapol_coding">"%1$s कोडिंग · स्क्रैम्बलिंग %2$s"</string>
+    <string name="tetrapol_voice">"इस चैनल पर आवाज़: %1$s फ़्रेम (डिकोड नहीं)"</string>
+    <string name="tetrapol_groups">"समूह कॉल"</string>
+    <string name="tetrapol_group">"समूह %1$s → चैनल %2$s"</string>
+    <string name="tetrapol_messages">"सिग्नलिंग"</string>
+    <string name="tetrapol_how">"TETRAPOL फ़्रांसीसी पुलिस और जेंडरमेरी (Acropol, Rubis) और कुछ अन्य नेटवर्क का डिजिटल ट्रंक रेडियो है: 10 या 12.5 kHz चैनलों में 8 kbit/s GMSK। हर 20 ms फ़्रेम एक निश्चित हेडर से शुरू होता है; टूल उसे किसी भी ध्रुवता में ढूँढता है, फिर हर स्क्रैम्बलिंग स्थिरांक और दोनों बैंड कोडिंग आज़माता है जब तक फ़्रेम अपनी जाँच पास न करें। डेटा ब्लॉक सेल की पहचान (D_SYSTEM_INFO) और उसके घोषित समूह कॉल उनकी कुंजी संदर्भ के साथ देते हैं, खुले या एन्क्रिप्टेड। अन्य संदेश केवल नाम से दिखते हैं। आवाज़ गिनी जाती है, कभी डिकोड नहीं होती, और कुछ भी डिक्रिप्ट नहीं होता।"</string>
 </resources>

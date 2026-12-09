@@ -4621,4 +4621,17 @@
     <string name="wisun_pan_size">"%1$s โหนด"</string>
     <string name="wisun_spacing">"ระยะห่างช่อง"</string>
     <string name="wisun_how">"Wi-SUN FAN คือเครือข่าย mesh IPv6 ของมิเตอร์อัจฉริยะและไฟถนน (IEEE 802.15.4g SUN FSK 50 หรือ 100 kbit/s) แต่ละเบิร์สต์ถูกพบจากกำลังของช่อง ถอดการมอดูเลต และอ่านจากตัวคั่นเริ่มเฟรม ส่วนหัว PHY ให้ความยาว การไวท์เทนนิง และชนิด FCS ตามด้วยส่วนหัว 802.15.4 และ IE ของ Wi-SUN ประกาศ PAN ไม่เข้ารหัส (ชื่อเครือข่าย ขนาด ค่าเส้นทาง) ส่วนเฟรมการตั้งค่าและข้อมูลถูกเข้ารหัสและแสดงตามนั้น"</string>
+    <string name="tetrapol_subtitle">"วิทยุทรังก์ของตำรวจและตำรวจภูธรฝรั่งเศส"</string>
+    <string name="tetrapol_searching">"กำลังค้นหาเฟรม"</string>
+    <string name="tetrapol_locked">"พบเฟรมแล้ว"</string>
+    <string name="tetrapol_none_yet">"ยังไม่มีช่อง TETRAPOL"</string>
+    <string name="tetrapol_none_yet_body">"ตั้งความถี่ที่แน่นอนของช่อง TETRAPOL ในการตั้งค่า หรือเปิดจากสเปกตรัม คลื่นพาหะแคบที่ไม่เคยหยุดคือช่องควบคุม เฟรมจะถูกจดจำจากส่วนหัวและการตรวจสอบ และเซลล์จะบอกตัวตนหลายครั้งต่อวินาที"</string>
+    <string name="tetrapol_cell_line">"ประเทศ %1$s · ระบบ %2$s · เซลล์ %3$s"</string>
+    <string name="tetrapol_cell_detail">"พื้นที่ตำแหน่ง %1$s · เครือข่ายหลัก %2$s · สถานี/สวิตช์ %3$s"</string>
+    <string name="tetrapol_coding">"การเข้ารหัส %1$s · สแครมเบิล %2$s"</string>
+    <string name="tetrapol_voice">"เสียงในช่องนี้: %1$s เฟรม (ไม่ถอดรหัส)"</string>
+    <string name="tetrapol_groups">"การโทรกลุ่ม"</string>
+    <string name="tetrapol_group">"กลุ่ม %1$s → ช่อง %2$s"</string>
+    <string name="tetrapol_messages">"การส่งสัญญาณควบคุม"</string>
+    <string name="tetrapol_how">"TETRAPOL คือวิทยุทรังก์ดิจิทัลของตำรวจและตำรวจภูธรฝรั่งเศส (Acropol, Rubis) และเครือข่ายอื่นอีกไม่กี่แห่ง ใช้ GMSK 8 kbit/s ในช่อง 10 หรือ 12.5 kHz แต่ละเฟรม 20 ms เริ่มด้วยส่วนหัวคงที่ เครื่องมือจะหาได้ทั้งสองขั้ว แล้วลองค่าคงที่สแครมเบิลทุกค่าและการเข้ารหัสทั้งสองแบบจนเฟรมผ่านการตรวจสอบ บล็อกข้อมูลบอกตัวตนของเซลล์ (D_SYSTEM_INFO) และการโทรกลุ่มที่ประกาศพร้อมการอ้างอิงคีย์ ว่าเปิดหรือเข้ารหัส ข้อความอื่นแสดงเพียงชื่อ เสียงถูกนับแต่ไม่ถอดรหัส และไม่มีการถอดการเข้ารหัสใดๆ"</string>
 </resources>

@@ -5253,4 +5253,17 @@
     <string name="wisun_pan_size">"%1$s uzlů"</string>
     <string name="wisun_spacing">"Rozestup kanálů"</string>
     <string name="wisun_how">"Wi-SUN FAN je IPv6 síť chytrých měřičů a pouličního osvětlení (IEEE 802.15.4g SUN FSK, 50 nebo 100 kbit/s). Každý záblesk se najde podle výkonu svého kanálu, demoduluje a čte od oddělovače začátku rámce: hlavička PHY udává délku, bělení a typ FCS, pak následuje hlavička 802.15.4 a prvky Wi-SUN. Oznámení PAN jsou v otevřené podobě (název sítě, velikost, cena trasy); konfigurační a datové rámce jsou šifrované a tak se i zobrazí."</string>
+    <string name="tetrapol_subtitle">"Trunkové rádio francouzské policie a četnictva"</string>
+    <string name="tetrapol_searching">"Hledám rámce"</string>
+    <string name="tetrapol_locked">"Rámce nalezeny"</string>
+    <string name="tetrapol_none_yet">"Zatím žádný kanál TETRAPOL"</string>
+    <string name="tetrapol_none_yet_body">"Nastavte přesnou frekvenci kanálu TETRAPOL v Nastavení nebo ji otevřete ze spektra: úzká nosná, která nikdy nepřestane, je řídicí kanál. Jeho rámce se najdou podle záhlaví a kontrol; buňka udává svou identitu několikrát za sekundu."</string>
+    <string name="tetrapol_cell_line">"Země %1$s · systém %2$s · buňka %3$s"</string>
+    <string name="tetrapol_cell_detail">"Lokalizační oblast %1$s · základní síť %2$s · stanice/ústředna %3$s"</string>
+    <string name="tetrapol_coding">"Kódování %1$s · skramblování %2$s"</string>
+    <string name="tetrapol_voice">"Hlas na tomto kanálu: %1$s rámců (nedekódováno)"</string>
+    <string name="tetrapol_groups">"Skupinová volání"</string>
+    <string name="tetrapol_group">"Skupina %1$s → kanál %2$s"</string>
+    <string name="tetrapol_messages">"Signalizace"</string>
+    <string name="tetrapol_how">"TETRAPOL je digitální trunkové rádio francouzské policie a četnictva (Acropol, Rubis) a několika dalších sítí: GMSK 8 kbit/s v kanálech 10 nebo 12,5 kHz. Každý 20ms rámec začíná pevným záhlavím; nástroj ho najde v obou polaritách a pak zkouší všechny skramblovací konstanty a obě pásmová kódování, dokud rámce neprojdou kontrolami. Datové bloky udávají identitu buňky (D_SYSTEM_INFO) a skupinová volání, která oznamuje, s odkazem na klíč, nešifrovaná nebo šifrovaná. Ostatní zprávy se zobrazují jen názvem. Hlas se počítá, nikdy nedekóduje, a nic se nedešifruje."</string>
 </resources>

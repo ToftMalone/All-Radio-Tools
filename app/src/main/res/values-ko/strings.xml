@@ -4621,4 +4621,17 @@
     <string name="wisun_pan_size">"노드 %1$s개"</string>
     <string name="wisun_spacing">"채널 간격"</string>
     <string name="wisun_how">"Wi-SUN FAN은 스마트 미터와 가로등의 IPv6 메시입니다(IEEE 802.15.4g SUN FSK, 50 또는 100 kbit/s). 각 버스트는 채널 전력으로 찾아 복조한 뒤 프레임 시작 구분자부터 읽습니다. PHY 헤더가 길이, 화이트닝, FCS 종류를 알려 주고, 이어서 802.15.4 헤더와 Wi-SUN IE가 옵니다. PAN 광고는 평문(망 이름, 크기, 라우팅 비용)이며, 설정·데이터 프레임은 암호화되어 그렇게 표시됩니다."</string>
+    <string name="tetrapol_subtitle">"프랑스 경찰·헌병대 주파수 공용 무선"</string>
+    <string name="tetrapol_searching">"프레임 찾는 중"</string>
+    <string name="tetrapol_locked">"프레임 찾음"</string>
+    <string name="tetrapol_none_yet">"아직 TETRAPOL 채널 없음"</string>
+    <string name="tetrapol_none_yet_body">"설정에서 TETRAPOL 채널의 정확한 주파수를 지정하거나 스펙트럼에서 여세요. 멈추지 않는 좁은 반송파는 제어 채널입니다. 프레임은 헤더와 검사로 찾으며, 셀은 초당 몇 번 자신의 식별 정보를 보냅니다."</string>
+    <string name="tetrapol_cell_line">"국가 %1$s · 시스템 %2$s · 셀 %3$s"</string>
+    <string name="tetrapol_cell_detail">"위치 영역 %1$s · 기간망 %2$s · 기지국/교환기 %3$s"</string>
+    <string name="tetrapol_coding">"%1$s 부호화 · 스크램블 %2$s"</string>
+    <string name="tetrapol_voice">"이 채널의 음성: %1$s 프레임 (복호화하지 않음)"</string>
+    <string name="tetrapol_groups">"그룹 통화"</string>
+    <string name="tetrapol_group">"그룹 %1$s → 채널 %2$s"</string>
+    <string name="tetrapol_messages">"시그널링"</string>
+    <string name="tetrapol_how">"TETRAPOL은 프랑스 경찰·헌병대(Acropol, Rubis)와 일부 다른 망이 쓰는 디지털 주파수 공용 무선으로, 10 또는 12.5 kHz 채널의 8 kbit/s GMSK입니다. 20 ms 프레임마다 고정 헤더로 시작하며, 도구는 양쪽 극성에서 이를 찾은 뒤 프레임이 검사를 통과할 때까지 모든 스크램블 상수와 두 가지 대역 부호화를 시도합니다. 데이터 블록은 셀의 식별 정보(D_SYSTEM_INFO)와 키 참조가 붙은 그룹 통화 공지(평문 또는 암호화)를 알려 줍니다. 다른 메시지는 이름만 표시합니다. 음성은 세기만 하고 복호화하지 않으며, 아무것도 해독하지 않습니다."</string>
 </resources>

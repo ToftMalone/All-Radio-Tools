@@ -4831,4 +4831,17 @@
     <string name="wisun_pan_size">"%1$s düğüm"</string>
     <string name="wisun_spacing">"Kanal aralığı"</string>
     <string name="wisun_how">"Wi-SUN FAN, akıllı sayaçların ve sokak lambalarının IPv6 örgü ağıdır (IEEE 802.15.4g SUN FSK, 50 veya 100 kbit/s). Her patlama kanalının gücünden bulunur, demodüle edilir ve çerçeve başlangıç sınırlayıcısından okunur: PHY başlığı uzunluğu, beyazlatmayı ve FCS türünü verir, ardından 802.15.4 başlığı ve Wi-SUN IE\'leri gelir. PAN duyuruları açıktır (ağ adı, boyut, yönlendirme maliyeti); yapılandırma ve veri çerçeveleri şifrelidir ve öyle gösterilir."</string>
+    <string name="tetrapol_subtitle">"Fransız polisi ve jandarmasının trunk telsizi"</string>
+    <string name="tetrapol_searching">"Çerçeveler aranıyor"</string>
+    <string name="tetrapol_locked">"Çerçeveler bulundu"</string>
+    <string name="tetrapol_none_yet">"Henüz TETRAPOL kanalı yok"</string>
+    <string name="tetrapol_none_yet_body">"Ayarlar\'da bir TETRAPOL kanalının tam frekansını girin ya da spektrumdan açın: hiç durmayan dar bir taşıyıcı kontrol kanalıdır. Çerçeveleri başlıkları ve denetimleriyle tanınır; hücre kimliğini saniyede birkaç kez verir."</string>
+    <string name="tetrapol_cell_line">"Ülke %1$s · sistem %2$s · hücre %3$s"</string>
+    <string name="tetrapol_cell_detail">"Konum alanı %1$s · temel ağ %2$s · istasyon/santral %3$s"</string>
+    <string name="tetrapol_coding">"%1$s kodlama · karıştırma %2$s"</string>
+    <string name="tetrapol_voice">"Bu kanalda ses: %1$s çerçeve (çözülmez)"</string>
+    <string name="tetrapol_groups">"Grup çağrıları"</string>
+    <string name="tetrapol_group">"Grup %1$s → kanal %2$s"</string>
+    <string name="tetrapol_messages">"Sinyalleşme"</string>
+    <string name="tetrapol_how">"TETRAPOL, Fransız polisi ve jandarmasının (Acropol, Rubis) ve birkaç başka ağın dijital trunk telsizidir: 10 veya 12,5 kHz kanallarda 8 kbit/s GMSK. Her 20 ms\'lik çerçeve sabit bir başlıkla başlar; araç bunu her iki kutuplukta bulur, ardından çerçeveler denetimlerini geçene kadar tüm karıştırma sabitlerini ve iki bant kodlamasını dener. Veri blokları hücrenin kimliğini (D_SYSTEM_INFO) ve anahtar referansıyla duyurduğu grup çağrılarını, açık ya da şifreli olarak verir. Diğer mesajlar yalnızca adıyla gösterilir. Ses sayılır, asla çözülmez ve hiçbir şeyin şifresi çözülmez."</string>
 </resources>

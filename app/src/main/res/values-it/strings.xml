@@ -5042,4 +5042,17 @@
     <string name="wisun_pan_size">"%1$s nodi"</string>
     <string name="wisun_spacing">"Spaziatura dei canali"</string>
     <string name="wisun_how">"Wi-SUN FAN è la rete mesh IPv6 di contatori intelligenti e illuminazione pubblica (IEEE 802.15.4g SUN FSK, 50 o 100 kbit/s). Ogni burst è individuato dalla potenza del suo canale, demodulato e letto dal delimitatore di inizio trama: l\'intestazione PHY dà lunghezza, whitening e tipo di FCS, poi l\'intestazione 802.15.4 e gli IE Wi-SUN. Gli annunci PAN sono in chiaro (nome della rete, dimensione, costo di instradamento); le trame di configurazione e di dati sono cifrate e mostrate come tali."</string>
+    <string name="tetrapol_subtitle">"Radio trunking della polizia e gendarmeria francesi"</string>
+    <string name="tetrapol_searching">"Ricerca delle trame"</string>
+    <string name="tetrapol_locked">"Trame trovate"</string>
+    <string name="tetrapol_none_yet">"Nessun canale TETRAPOL per ora"</string>
+    <string name="tetrapol_none_yet_body">"Imposta la frequenza esatta di un canale TETRAPOL nelle Impostazioni, o aprila dallo spettro: una portante stretta che non si ferma mai è un canale di controllo. Le sue trame si riconoscono dall\'intestazione e dai controlli; la cella dà la sua identità alcune volte al secondo."</string>
+    <string name="tetrapol_cell_line">"Paese %1$s · sistema %2$s · cella %3$s"</string>
+    <string name="tetrapol_cell_detail">"Area di localizzazione %1$s · rete base %2$s · stazione/commutatore %3$s"</string>
+    <string name="tetrapol_coding">"Codifica %1$s · scrambling %2$s"</string>
+    <string name="tetrapol_voice">"Voce su questo canale: %1$s trame (non decodificata)"</string>
+    <string name="tetrapol_groups">"Chiamate di gruppo"</string>
+    <string name="tetrapol_group">"Gruppo %1$s → canale %2$s"</string>
+    <string name="tetrapol_messages">"Segnalazione"</string>
+    <string name="tetrapol_how">"TETRAPOL è la radio trunking digitale della polizia e gendarmeria francesi (Acropol, Rubis) e di poche altre reti: GMSK a 8 kbit/s in canali da 10 o 12,5 kHz. Ogni trama da 20 ms inizia con un\'intestazione fissa; lo strumento la trova in entrambe le polarità, poi prova ogni costante di scrambling ed entrambe le codifiche di banda finché le trame non superano i controlli. I blocchi dati danno l\'identità della cella (D_SYSTEM_INFO) e le chiamate di gruppo che annuncia con il riferimento della chiave, in chiaro o cifrate. Gli altri messaggi sono mostrati solo per nome. La voce è contata, mai decodificata, e nulla viene decifrato."</string>
 </resources>

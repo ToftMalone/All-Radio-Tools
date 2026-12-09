@@ -4831,4 +4831,17 @@
     <string name="wisun_pan_size">"%1$s knooppunten"</string>
     <string name="wisun_spacing">"Kanaalafstand"</string>
     <string name="wisun_how">"Wi-SUN FAN is het IPv6-mesh van slimme meters en straatverlichting (IEEE 802.15.4g SUN FSK, 50 of 100 kbit/s). Elke uitzending wordt gevonden aan het vermogen van zijn kanaal, gedemoduleerd en gelezen vanaf de start-of-frame-delimiter: de PHY-header geeft lengte, whitening en FCS-type, daarna komen de 802.15.4-header en de Wi-SUN-IE\'s. PAN-aankondigingen zijn onversleuteld (netnaam, grootte, routeringskosten); configuratie- en dataframes zijn versleuteld en worden zo getoond."</string>
+    <string name="tetrapol_subtitle">"Trunkradio van de Franse politie en gendarmerie"</string>
+    <string name="tetrapol_searching">"Frames zoeken"</string>
+    <string name="tetrapol_locked">"Frames gevonden"</string>
+    <string name="tetrapol_none_yet">"Nog geen TETRAPOL-kanaal"</string>
+    <string name="tetrapol_none_yet_body">"Stel de exacte frequentie van een TETRAPOL-kanaal in bij Instellingen, of open hem vanuit het spectrum: een smalle draaggolf die nooit stopt is een besturingskanaal. Zijn frames worden herkend aan kop en controles; de cel geeft een paar keer per seconde zijn identiteit."</string>
+    <string name="tetrapol_cell_line">"Land %1$s · systeem %2$s · cel %3$s"</string>
+    <string name="tetrapol_cell_detail">"Locatiegebied %1$s · basisnet %2$s · station/schakelaar %3$s"</string>
+    <string name="tetrapol_coding">"%1$s-codering · scrambling %2$s"</string>
+    <string name="tetrapol_voice">"Spraak op dit kanaal: %1$s frames (niet gedecodeerd)"</string>
+    <string name="tetrapol_groups">"Groepsoproepen"</string>
+    <string name="tetrapol_group">"Groep %1$s → kanaal %2$s"</string>
+    <string name="tetrapol_messages">"Signalering"</string>
+    <string name="tetrapol_how">"TETRAPOL is de digitale trunkradio van de Franse politie en gendarmerie (Acropol, Rubis) en een paar andere netten: 8 kbit/s GMSK in kanalen van 10 of 12,5 kHz. Elk frame van 20 ms begint met een vaste kop; de tool vindt die in beide polariteiten en probeert dan elke scramblingconstante en beide bandcoderingen tot de frames hun controles doorstaan. Datablokken geven de identiteit van de cel (D_SYSTEM_INFO) en de groepsoproepen die hij aankondigt met hun sleutelverwijzing, open of versleuteld. Andere berichten worden alleen bij naam getoond. Spraak wordt geteld, nooit gedecodeerd, en niets wordt ontsleuteld."</string>
 </resources>

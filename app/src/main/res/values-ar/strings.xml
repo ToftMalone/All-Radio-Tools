@@ -5675,4 +5675,17 @@
     <string name="wisun_pan_size">"%1$s عقدة"</string>
     <string name="wisun_spacing">"تباعد القنوات"</string>
     <string name="wisun_how">"Wi-SUN FAN هي شبكة IPv6 المتداخلة للعدادات الذكية وإنارة الشوارع (IEEE 802.15.4g SUN FSK، بسرعة 50 أو 100 كيلوبت/ث). تُكتشف كل رشقة بقدرة قناتها وتُزال تعديلها وتُقرأ من محدد بداية الإطار: يعطي رأس الطبقة المادية الطول والتبييض ونوع FCS، ثم رأس 802.15.4 وعناصر Wi-SUN. إعلانات PAN واضحة (اسم الشبكة والحجم وكلفة التوجيه)؛ أما إطارات الإعداد والبيانات فمشفرة وتُعرض كذلك."</string>
+    <string name="tetrapol_subtitle">"راديو الشرطة والدرك الفرنسي المجمّع"</string>
+    <string name="tetrapol_searching">"البحث عن الإطارات"</string>
+    <string name="tetrapol_locked">"تم العثور على الإطارات"</string>
+    <string name="tetrapol_none_yet">"لا قناة TETRAPOL بعد"</string>
+    <string name="tetrapol_none_yet_body">"اضبط التردد الدقيق لقناة TETRAPOL في الإعدادات، أو افتحه من الطيف: الحامل الضيق الذي لا يتوقف هو قناة تحكم. تُعرف إطاراته برأسها وفحوصها؛ وتعطي الخلية هويتها بضع مرات في الثانية."</string>
+    <string name="tetrapol_cell_line">"البلد %1$s · النظام %2$s · الخلية %3$s"</string>
+    <string name="tetrapol_cell_detail">"منطقة الموقع %1$s · الشبكة الأساسية %2$s · المحطة/المبدّل %3$s"</string>
+    <string name="tetrapol_coding">"ترميز %1$s · الخلط %2$s"</string>
+    <string name="tetrapol_voice">"صوت على هذه القناة: %1$s إطار (غير مفكوك)"</string>
+    <string name="tetrapol_groups">"المكالمات الجماعية"</string>
+    <string name="tetrapol_group">"المجموعة %1$s ← القناة %2$s"</string>
+    <string name="tetrapol_messages">"الإشارات"</string>
+    <string name="tetrapol_how">"TETRAPOL هو الراديو الرقمي المجمّع للشرطة والدرك الفرنسيين (Acropol وRubis) وبعض الشبكات الأخرى: GMSK بسرعة 8 كيلوبت/ث في قنوات 10 أو 12.5 كيلوهرتز. يبدأ كل إطار مدته 20 مللي ثانية برأس ثابت؛ يجده التطبيق بأي قطبية، ثم يجرب كل ثوابت الخلط وترميزي النطاق حتى تجتاز الإطارات فحوصها. تعطي كتل البيانات هوية الخلية (D_SYSTEM_INFO) والمكالمات الجماعية التي تعلنها مع مرجع المفتاح، واضحة أو مشفرة. تُعرض الرسائل الأخرى بأسمائها فقط. يُعدّ الصوت ولا يُفك أبدًا، ولا يُفك تشفير أي شيء."</string>
 </resources>

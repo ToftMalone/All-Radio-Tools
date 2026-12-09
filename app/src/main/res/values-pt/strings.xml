@@ -5042,4 +5042,17 @@
     <string name="wisun_pan_size">"%1$s nós"</string>
     <string name="wisun_spacing">"Espaçamento dos canais"</string>
     <string name="wisun_how">"O Wi-SUN FAN é a malha IPv6 dos contadores inteligentes e da iluminação pública (IEEE 802.15.4g SUN FSK, 50 ou 100 kbit/s). Cada rajada é encontrada pela potência do seu canal, desmodulada e lida a partir do delimitador de início de trama: o cabeçalho PHY dá o comprimento, o branqueamento e o tipo de FCS, depois vêm o cabeçalho 802.15.4 e os IE Wi-SUN. Os anúncios PAN são em claro (nome da rede, tamanho, custo de encaminhamento); as tramas de configuração e de dados são cifradas e mostradas como tal."</string>
+    <string name="tetrapol_subtitle">"Rádio troncalizado da polícia e gendarmaria francesas"</string>
+    <string name="tetrapol_searching">"À procura das tramas"</string>
+    <string name="tetrapol_locked">"Tramas encontradas"</string>
+    <string name="tetrapol_none_yet">"Ainda sem canal TETRAPOL"</string>
+    <string name="tetrapol_none_yet_body">"Defina a frequência exata de um canal TETRAPOL nas Definições, ou abra-a a partir do espetro: uma portadora estreita que nunca para é um canal de controlo. As suas tramas reconhecem-se pelo cabeçalho e pelas verificações; a célula dá a sua identidade algumas vezes por segundo."</string>
+    <string name="tetrapol_cell_line">"País %1$s · sistema %2$s · célula %3$s"</string>
+    <string name="tetrapol_cell_detail">"Área de localização %1$s · rede base %2$s · estação/comutador %3$s"</string>
+    <string name="tetrapol_coding">"Codificação %1$s · baralhamento %2$s"</string>
+    <string name="tetrapol_voice">"Voz neste canal: %1$s tramas (não descodificada)"</string>
+    <string name="tetrapol_groups">"Chamadas de grupo"</string>
+    <string name="tetrapol_group">"Grupo %1$s → canal %2$s"</string>
+    <string name="tetrapol_messages">"Sinalização"</string>
+    <string name="tetrapol_how">"TETRAPOL é o rádio troncalizado digital da polícia e da gendarmaria francesas (Acropol, Rubis) e de algumas outras redes: GMSK a 8 kbit/s em canais de 10 ou 12,5 kHz. Cada trama de 20 ms começa com um cabeçalho fixo; a ferramenta encontra-o em qualquer polaridade e depois experimenta todas as constantes de baralhamento e as duas codificações de banda até as tramas passarem nas verificações. Os blocos de dados dão a identidade da célula (D_SYSTEM_INFO) e as chamadas de grupo que anuncia com a referência da chave, em claro ou cifradas. As outras mensagens só aparecem pelo nome. A voz é contada, nunca descodificada, e nada é decifrado."</string>
 </resources>

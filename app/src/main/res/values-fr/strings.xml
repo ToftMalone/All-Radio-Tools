@@ -5042,4 +5042,17 @@
     <string name="wisun_pan_size">"%1$s nœuds"</string>
     <string name="wisun_spacing">"Espacement des canaux"</string>
     <string name="wisun_how">"Wi-SUN FAN est le maillage IPv6 des compteurs communicants et de l\'éclairage public (IEEE 802.15.4g SUN FSK, 50 ou 100 kbit/s). Chaque salve est repérée à la puissance de son canal, démodulée et lue depuis le délimiteur de début de trame : l\'en-tête PHY donne la longueur, le blanchiment et le type de FCS, puis viennent l\'en-tête 802.15.4 et les IE Wi-SUN. Les annonces PAN sont en clair (nom du réseau, taille, coût de routage) ; les trames de configuration et de données sont chiffrées et affichées comme telles."</string>
+    <string name="tetrapol_subtitle">"Radio numérique de la police et de la gendarmerie"</string>
+    <string name="tetrapol_searching">"Recherche des trames"</string>
+    <string name="tetrapol_locked">"Trames trouvées"</string>
+    <string name="tetrapol_none_yet">"Pas encore de canal TETRAPOL"</string>
+    <string name="tetrapol_none_yet_body">"Réglez la fréquence exacte d\'un canal TETRAPOL dans Réglages, ou ouvrez-la depuis le spectre : une porteuse étroite qui ne s\'arrête jamais est un canal de contrôle. Ses trames sont reconnues à leur en-tête et à leurs contrôles ; la cellule donne son identité plusieurs fois par seconde."</string>
+    <string name="tetrapol_cell_line">"Pays %1$s · système %2$s · cellule %3$s"</string>
+    <string name="tetrapol_cell_detail">"Zone de localisation %1$s · réseau de base %2$s · station/commutateur %3$s"</string>
+    <string name="tetrapol_coding">"Codage %1$s · embrouillage %2$s"</string>
+    <string name="tetrapol_voice">"Voix sur ce canal : %1$s trames (non décodée)"</string>
+    <string name="tetrapol_groups">"Appels de groupe"</string>
+    <string name="tetrapol_group">"Groupe %1$s → canal %2$s"</string>
+    <string name="tetrapol_messages">"Signalisation"</string>
+    <string name="tetrapol_how">"TETRAPOL est la radio numérique à ressources partagées de la police et de la gendarmerie (Acropol, Rubis) et de quelques autres réseaux : GMSK à 8 kbit/s sur des canaux de 10 ou 12,5 kHz. Chaque trame de 20 ms commence par un en-tête fixe ; l\'outil le trouve dans les deux polarités, puis essaie toutes les constantes d\'embrouillage et les deux codages de bande jusqu\'à ce que les trames passent leurs contrôles. Les blocs de données donnent l\'identité de la cellule (D_SYSTEM_INFO) et les appels de groupe qu\'elle annonce avec leur référence de clé, en clair ou chiffrés. Les autres messages ne sont montrés que par leur nom. La voix est comptée, jamais décodée, et rien n\'est déchiffré."</string>
 </resources>
