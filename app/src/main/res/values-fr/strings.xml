@@ -4932,4 +4932,29 @@
     </plurals>
     <string name="listen_noise_blanker">"Suppresseur de parasites"</string>
     <string name="listen_noise_blanker_hint">"Retire les claquements des moteurs, clôtures électriques et alimentations à découpage avant que les filtres ne les étalent."</string>
+    <string name="sdr_session_channel">"Radio SDR en cours"</string>
+    <string name="sdr_session_title">"%1$s reçoit"</string>
+    <string name="sdr_session_text">"La radio et son traitement continuent d\'utiliser la batterie. Arrêtez-les quand vous avez fini."</string>
+    <string name="navtex_subtitle">"Avis de sécurité maritime sur 518 kHz"</string>
+    <string name="navtex_locked">"Réception en cours"</string>
+    <string name="navtex_waiting">"En attente d\'une station"</string>
+    <string name="navtex_none_yet">"Pas encore de message"</string>
+    <string name="navtex_none_yet_body">"Chaque station émet 10 minutes toutes les 4 heures, à heures fixes. Une longue antenne filaire dehors capte des stations à des centaines de kilomètres."</string>
+    <string name="navtex_cut">"Incomplet"</string>
+    <string name="navtex_station">"station %1$s"</string>
+    <string name="navtex_s_nav">"Avertissement de navigation"</string>
+    <string name="navtex_s_gale">"Avis de coup de vent"</string>
+    <string name="navtex_s_ice">"Bulletin des glaces"</string>
+    <string name="navtex_s_sar">"Recherche et sauvetage"</string>
+    <string name="navtex_s_forecast">"Prévisions météo"</string>
+    <string name="navtex_s_pilot">"Service de pilotage"</string>
+    <string name="navtex_s_navaid">"Systèmes de navigation"</string>
+    <string name="navtex_s_none">"Aucun message"</string>
+    <string name="navtex_s_other">"Autre"</string>
+    <string name="navtex_how">"NAVTEX envoie les informations de sécurité maritime en texte : avertissements de navigation et de coup de vent, prévisions, recherche et sauvetage, sur 518 kHz en anglais, 490 kHz dans la langue locale et 4209,5 kHz. Le SITOR-B envoie chaque caractère deux fois, un peu décalé, si bien qu\'un caractère abîmé est réparé par sa copie. Un message commence par ZCZC et son en-tête (station, sujet, numéro) et finit par NNNN. 518 kHz demande un RTL-SDR qui y descend (Blog V4 ou échantillonnage direct) ; un HackRF l\'entend mal."</string>
+    <plurals name="p_navtex_errors">
+        <item quantity="one">"%d illisible"</item>
+        <item quantity="many">"%d illisibles"</item>
+        <item quantity="other">"%d illisibles"</item>
+    </plurals>
 </resources>

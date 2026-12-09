@@ -4521,4 +4521,27 @@
     </plurals>
     <string name="listen_noise_blanker">"Peredam derau impuls"</string>
     <string name="listen_noise_blanker_hint">"Menghapus bunyi klik mesin, pagar listrik, dan catu daya switching sebelum filter menyebarkannya."</string>
+    <string name="sdr_session_channel">"Radio SDR digunakan"</string>
+    <string name="sdr_session_title">"%1$s sedang menerima"</string>
+    <string name="sdr_session_text">"Radio dan pemrosesannya terus memakai baterai. Hentikan setelah selesai."</string>
+    <string name="navtex_subtitle">"Siaran keselamatan maritim di 518 kHz"</string>
+    <string name="navtex_locked">"Menerima"</string>
+    <string name="navtex_waiting">"Menunggu stasiun"</string>
+    <string name="navtex_none_yet">"Belum ada pesan"</string>
+    <string name="navtex_none_yet_body">"Tiap stasiun memancar 10 menit setiap 4 jam pada waktu tetap. Antena kawat panjang di luar menangkap stasiun ratusan kilometer jauhnya."</string>
+    <string name="navtex_cut">"Terpotong"</string>
+    <string name="navtex_station">"stasiun %1$s"</string>
+    <string name="navtex_s_nav">"Peringatan navigasi"</string>
+    <string name="navtex_s_gale">"Peringatan badai"</string>
+    <string name="navtex_s_ice">"Laporan es"</string>
+    <string name="navtex_s_sar">"Pencarian dan penyelamatan"</string>
+    <string name="navtex_s_forecast">"Prakiraan cuaca"</string>
+    <string name="navtex_s_pilot">"Layanan pandu"</string>
+    <string name="navtex_s_navaid">"Sistem navigasi"</string>
+    <string name="navtex_s_none">"Tidak ada pesan"</string>
+    <string name="navtex_s_other">"Lainnya"</string>
+    <string name="navtex_how">"NAVTEX mengirim informasi keselamatan maritim sebagai teks: peringatan navigasi dan badai, prakiraan, pencarian dan penyelamatan, di 518 kHz dalam bahasa Inggris, 490 kHz dalam bahasa lokal, dan 4209,5 kHz. SITOR-B mengirim tiap karakter dua kali dengan jeda singkat, sehingga karakter rusak diperbaiki dari salinannya. Pesan diawali ZCZC dan header (stasiun, subjek, nomor) dan diakhiri NNNN. 518 kHz memerlukan RTL-SDR yang menjangkaunya (Blog V4 atau sampling langsung); HackRF menangkapnya buruk."</string>
+    <plurals name="p_navtex_errors">
+        <item quantity="other">"%d tak terbaca"</item>
+    </plurals>
 </resources>

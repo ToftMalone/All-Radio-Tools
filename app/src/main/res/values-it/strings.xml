@@ -4932,4 +4932,29 @@
     </plurals>
     <string name="listen_noise_blanker">"Soppressore di disturbi"</string>
     <string name="listen_noise_blanker_hint">"Elimina i clic di motori, recinzioni elettriche e alimentatori switching prima che i filtri li allarghino."</string>
+    <string name="sdr_session_channel">"Radio SDR in uso"</string>
+    <string name="sdr_session_title">"%1$s sta ricevendo"</string>
+    <string name="sdr_session_text">"La radio e la sua elaborazione continuano a usare la batteria. Fermale quando hai finito."</string>
+    <string name="navtex_subtitle">"Avvisi di sicurezza marittima a 518 kHz"</string>
+    <string name="navtex_locked">"Ricezione in corso"</string>
+    <string name="navtex_waiting">"In attesa di una stazione"</string>
+    <string name="navtex_none_yet">"Nessun messaggio per ora"</string>
+    <string name="navtex_none_yet_body">"Ogni stazione trasmette 10 minuti ogni 4 ore, a orari fissi. Una lunga antenna filare all\'aperto sente stazioni a centinaia di chilometri."</string>
+    <string name="navtex_cut">"Incompleto"</string>
+    <string name="navtex_station">"stazione %1$s"</string>
+    <string name="navtex_s_nav">"Avviso ai naviganti"</string>
+    <string name="navtex_s_gale">"Avviso di burrasca"</string>
+    <string name="navtex_s_ice">"Bollettino dei ghiacci"</string>
+    <string name="navtex_s_sar">"Ricerca e soccorso"</string>
+    <string name="navtex_s_forecast">"Previsioni meteo"</string>
+    <string name="navtex_s_pilot">"Servizio di pilotaggio"</string>
+    <string name="navtex_s_navaid">"Sistemi di navigazione"</string>
+    <string name="navtex_s_none">"Nessun messaggio"</string>
+    <string name="navtex_s_other">"Altro"</string>
+    <string name="navtex_how">"NAVTEX invia informazioni di sicurezza marittima come testo: avvisi ai naviganti e di burrasca, previsioni, ricerca e soccorso, a 518 kHz in inglese, 490 kHz nella lingua locale e 4209,5 kHz. Il SITOR-B invia ogni carattere due volte, a breve distanza, così uno danneggiato è riparato dalla sua copia. Un messaggio inizia con ZCZC e la sua intestazione (stazione, argomento, numero) e finisce con NNNN. 518 kHz richiede un RTL-SDR che ci arrivi (Blog V4 o campionamento diretto); un HackRF lo sente male."</string>
+    <plurals name="p_navtex_errors">
+        <item quantity="one">"%d illeggibile"</item>
+        <item quantity="many">"%d illeggibili"</item>
+        <item quantity="other">"%d illeggibili"</item>
+    </plurals>
 </resources>

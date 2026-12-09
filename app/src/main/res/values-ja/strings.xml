@@ -4521,4 +4521,27 @@
     </plurals>
     <string name="listen_noise_blanker">"ノイズブランカー"</string>
     <string name="listen_noise_blanker_hint">"エンジン、電気柵、スイッチング電源のクリック音を、フィルターで広がる前に取り除きます。"</string>
+    <string name="sdr_session_channel">"SDR 無線機を使用中"</string>
+    <string name="sdr_session_title">"%1$s が受信中"</string>
+    <string name="sdr_session_text">"無線機と処理はバッテリーを使い続けます。終わったら停止してください。"</string>
+    <string name="navtex_subtitle">"518 kHz の海上安全情報"</string>
+    <string name="navtex_locked">"受信中"</string>
+    <string name="navtex_waiting">"局を待っています"</string>
+    <string name="navtex_none_yet">"まだメッセージなし"</string>
+    <string name="navtex_none_yet_body">"各局は決まった時刻に 4 時間ごと 10 分間送信します。屋外の長いワイヤーアンテナなら数百 km 先の局も受信できます。"</string>
+    <string name="navtex_cut">"途中で途切れ"</string>
+    <string name="navtex_station">"局 %1$s"</string>
+    <string name="navtex_s_nav">"航行警報"</string>
+    <string name="navtex_s_gale">"強風警報"</string>
+    <string name="navtex_s_ice">"海氷情報"</string>
+    <string name="navtex_s_sar">"捜索救助"</string>
+    <string name="navtex_s_forecast">"天気予報"</string>
+    <string name="navtex_s_pilot">"水先案内"</string>
+    <string name="navtex_s_navaid">"航法システム"</string>
+    <string name="navtex_s_none">"通報なし"</string>
+    <string name="navtex_s_other">"その他"</string>
+    <string name="navtex_how">"NAVTEX は海上安全情報をテキストで送ります。航行警報、強風警報、予報、捜索救助を、518 kHz（英語）、490 kHz（現地語）、4209.5 kHz で。SITOR-B は各文字を少し間をあけて 2 回送るため、壊れた文字はコピーから修復されます。メッセージは ZCZC とヘッダー（局、内容、番号）で始まり NNNN で終わります。518 kHz には届く RTL-SDR（Blog V4 またはダイレクトサンプリング）が必要で、HackRF では受信しにくいです。"</string>
+    <plurals name="p_navtex_errors">
+        <item quantity="other">"判読不能 %d"</item>
+    </plurals>
 </resources>

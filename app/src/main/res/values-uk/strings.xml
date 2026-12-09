@@ -5138,4 +5138,30 @@
     </plurals>
     <string name="listen_noise_blanker">"Придушувач імпульсних завад"</string>
     <string name="listen_noise_blanker_hint">"Прибирає клацання моторів, електропастухів та імпульсних блоків живлення, перш ніж фільтри їх розмажуть."</string>
+    <string name="sdr_session_channel">"SDR-радіо працює"</string>
+    <string name="sdr_session_title">"%1$s приймає"</string>
+    <string name="sdr_session_text">"Радіо та обробка й далі витрачають батарею. Зупиніть їх, коли закінчите."</string>
+    <string name="navtex_subtitle">"Морські зведення безпеки на 518 кГц"</string>
+    <string name="navtex_locked">"Триває прийом"</string>
+    <string name="navtex_waiting">"Очікування станції"</string>
+    <string name="navtex_none_yet">"Повідомлень поки немає"</string>
+    <string name="navtex_none_yet_body">"Кожна станція передає 10 хвилин кожні 4 години у фіксований час. Довга дротова антена надворі чує станції за сотні кілометрів."</string>
+    <string name="navtex_cut">"Неповне"</string>
+    <string name="navtex_station">"станція %1$s"</string>
+    <string name="navtex_s_nav">"Навігаційне попередження"</string>
+    <string name="navtex_s_gale">"Штормове попередження"</string>
+    <string name="navtex_s_ice">"Льодова обстановка"</string>
+    <string name="navtex_s_sar">"Пошук і рятування"</string>
+    <string name="navtex_s_forecast">"Прогноз погоди"</string>
+    <string name="navtex_s_pilot">"Лоцманська служба"</string>
+    <string name="navtex_s_navaid">"Навігаційні системи"</string>
+    <string name="navtex_s_none">"Повідомлень немає"</string>
+    <string name="navtex_s_other">"Інше"</string>
+    <string name="navtex_how">"NAVTEX передає інформацію з безпеки мореплавства текстом: навігаційні та штормові попередження, прогнози, пошук і рятування — на 518 кГц англійською, на 490 кГц місцевою мовою та на 4209,5 кГц. SITOR-B передає кожен символ двічі з невеликим зсувом, тож пошкоджений відновлюється з копії. Повідомлення починається з ZCZC і заголовка (станція, тема, номер) і закінчується NNNN. Для 518 кГц потрібен RTL-SDR, що туди дістає (Blog V4 або пряма вибірка); HackRF чує погано."</string>
+    <plurals name="p_navtex_errors">
+        <item quantity="one">"%d нечитабельний"</item>
+        <item quantity="few">"%d нечитабельні"</item>
+        <item quantity="many">"%d нечитабельних"</item>
+        <item quantity="other">"%d нечитабельних"</item>
+    </plurals>
 </resources>

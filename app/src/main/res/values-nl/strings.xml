@@ -4726,4 +4726,28 @@
     </plurals>
     <string name="listen_noise_blanker">"Storingsonderdrukker"</string>
     <string name="listen_noise_blanker_hint">"Verwijdert de tikken van motoren, schrikdraad en schakelende voedingen voordat de filters ze uitsmeren."</string>
+    <string name="sdr_session_channel">"SDR-radio in gebruik"</string>
+    <string name="sdr_session_title">"%1$s ontvangt"</string>
+    <string name="sdr_session_text">"De radio en de verwerking blijven de batterij gebruiken. Stop ze als je klaar bent."</string>
+    <string name="navtex_subtitle">"Maritieme veiligheidsberichten op 518 kHz"</string>
+    <string name="navtex_locked">"Ontvangst bezig"</string>
+    <string name="navtex_waiting">"Wachten op een station"</string>
+    <string name="navtex_none_yet">"Nog geen bericht"</string>
+    <string name="navtex_none_yet_body">"Elk station zendt om de 4 uur 10 minuten, op vaste tijden. Een lange draadantenne buiten hoort stations op honderden kilometers."</string>
+    <string name="navtex_cut">"Onvolledig"</string>
+    <string name="navtex_station">"station %1$s"</string>
+    <string name="navtex_s_nav">"Navigatiewaarschuwing"</string>
+    <string name="navtex_s_gale">"Stormwaarschuwing"</string>
+    <string name="navtex_s_ice">"IJsbericht"</string>
+    <string name="navtex_s_sar">"Opsporing en redding"</string>
+    <string name="navtex_s_forecast">"Weersverwachting"</string>
+    <string name="navtex_s_pilot">"Loodsdienst"</string>
+    <string name="navtex_s_navaid">"Navigatiesystemen"</string>
+    <string name="navtex_s_none">"Geen berichten"</string>
+    <string name="navtex_s_other">"Overig"</string>
+    <string name="navtex_how">"NAVTEX zendt maritieme veiligheidsinformatie als tekst: navigatie- en stormwaarschuwingen, verwachtingen, opsporing en redding, op 518 kHz in het Engels, 490 kHz in de landstaal en 4209,5 kHz. SITOR-B zendt elk teken twee keer, kort na elkaar, zodat een beschadigd teken uit de kopie wordt hersteld. Een bericht begint met ZCZC en de kop (station, onderwerp, nummer) en eindigt met NNNN. 518 kHz vraagt een RTL-SDR die erheen komt (Blog V4 of directe sampling); een HackRF hoort het slecht."</string>
+    <plurals name="p_navtex_errors">
+        <item quantity="one">"%d onleesbaar"</item>
+        <item quantity="other">"%d onleesbaar"</item>
+    </plurals>
 </resources>

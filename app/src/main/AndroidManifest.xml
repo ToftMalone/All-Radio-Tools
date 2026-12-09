@@ -113,6 +113,11 @@
             android:foregroundServiceType="connectedDevice" />
 
         <service
+            android:name=".data.sdr.SdrSessionService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
+        <service
             android:name=".data.WardriveService"
             android:exported="false"
             android:foregroundServiceType="location" />

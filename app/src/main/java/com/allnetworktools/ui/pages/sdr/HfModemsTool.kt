@@ -119,9 +119,11 @@ class WefaxController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () 
                 front.feed(buf, len)
             }
             override fun tick(nowMs: Long) {
+                // The picture is built only for the page on screen; out of sight, the latest waits (B: battery).
                 val p = latest
-                latest = null
-                val chart = p?.let(::wefaxChart)
+                val shown = com.allnetworktools.data.sdr.ScreenShown.shows(com.allnetworktools.model.Tool.Wefax)
+                if (shown || p?.done == true) latest = null
+                val chart = if (shown || p?.done == true) p?.let(::wefaxChart) else null
                 val on = dec.receiving
                 val level = front.levelDb
                 post {

@@ -4521,4 +4521,27 @@
     </plurals>
     <string name="listen_noise_blanker">"노이즈 블랭커"</string>
     <string name="listen_noise_blanker_hint">"엔진, 전기 울타리, 스위칭 전원의 딸깍 잡음을 필터가 퍼뜨리기 전에 제거합니다."</string>
+    <string name="sdr_session_channel">"SDR 무선 사용 중"</string>
+    <string name="sdr_session_title">"%1$s 수신 중"</string>
+    <string name="sdr_session_text">"무선기와 처리 과정이 계속 배터리를 사용합니다. 끝나면 중지하세요."</string>
+    <string name="navtex_subtitle">"518 kHz 해상 안전 방송"</string>
+    <string name="navtex_locked">"수신 중"</string>
+    <string name="navtex_waiting">"송신소 대기 중"</string>
+    <string name="navtex_none_yet">"아직 메시지 없음"</string>
+    <string name="navtex_none_yet_body">"각 송신소는 정해진 시각에 4시간마다 10분씩 송출합니다. 실외의 긴 와이어 안테나로 수백 km 떨어진 송신소도 들립니다."</string>
+    <string name="navtex_cut">"일부만 수신"</string>
+    <string name="navtex_station">"송신소 %1$s"</string>
+    <string name="navtex_s_nav">"항행 경보"</string>
+    <string name="navtex_s_gale">"강풍 경보"</string>
+    <string name="navtex_s_ice">"해빙 정보"</string>
+    <string name="navtex_s_sar">"수색 및 구조"</string>
+    <string name="navtex_s_forecast">"일기 예보"</string>
+    <string name="navtex_s_pilot">"도선 업무"</string>
+    <string name="navtex_s_navaid">"항법 시스템"</string>
+    <string name="navtex_s_none">"통보 없음"</string>
+    <string name="navtex_s_other">"기타"</string>
+    <string name="navtex_how">"NAVTEX는 해상 안전 정보를 텍스트로 보냅니다. 항행 경보, 강풍 경보, 예보, 수색 구조를 518 kHz(영어), 490 kHz(현지어), 4209.5 kHz로 송출합니다. SITOR-B는 각 글자를 약간 간격을 두고 두 번 보내 손상된 글자를 복사본으로 복구합니다. 메시지는 ZCZC와 헤더(송신소, 주제, 번호)로 시작해 NNNN으로 끝납니다. 518 kHz는 이를 받을 수 있는 RTL-SDR(Blog V4 또는 직접 샘플링)이 필요하며 HackRF는 잘 받지 못합니다."</string>
+    <plurals name="p_navtex_errors">
+        <item quantity="other">"판독 불가 %d"</item>
+    </plurals>
 </resources>

@@ -4932,4 +4932,29 @@
     </plurals>
     <string name="listen_noise_blanker">"Supressor de ruído"</string>
     <string name="listen_noise_blanker_hint">"Remove os estalidos de motores, cercas elétricas e fontes comutadas antes de os filtros os espalharem."</string>
+    <string name="sdr_session_channel">"Rádio SDR em uso"</string>
+    <string name="sdr_session_title">"%1$s está a receber"</string>
+    <string name="sdr_session_text">"O rádio e o seu processamento continuam a gastar bateria. Pare-os quando terminar."</string>
+    <string name="navtex_subtitle">"Avisos de segurança marítima em 518 kHz"</string>
+    <string name="navtex_locked">"A receber"</string>
+    <string name="navtex_waiting">"À espera de uma estação"</string>
+    <string name="navtex_none_yet">"Ainda sem mensagens"</string>
+    <string name="navtex_none_yet_body">"Cada estação emite 10 minutos de 4 em 4 horas, a horas fixas. Uma antena de fio longa ao ar livre ouve estações a centenas de quilómetros."</string>
+    <string name="navtex_cut">"Incompleta"</string>
+    <string name="navtex_station">"estação %1$s"</string>
+    <string name="navtex_s_nav">"Aviso à navegação"</string>
+    <string name="navtex_s_gale">"Aviso de temporal"</string>
+    <string name="navtex_s_ice">"Relatório de gelo"</string>
+    <string name="navtex_s_sar">"Busca e salvamento"</string>
+    <string name="navtex_s_forecast">"Previsão meteorológica"</string>
+    <string name="navtex_s_pilot">"Serviço de pilotagem"</string>
+    <string name="navtex_s_navaid">"Sistemas de navegação"</string>
+    <string name="navtex_s_none">"Sem mensagens"</string>
+    <string name="navtex_s_other">"Outro"</string>
+    <string name="navtex_how">"O NAVTEX envia informação de segurança marítima em texto: avisos à navegação e de temporal, previsões, busca e salvamento, em 518 kHz em inglês, 490 kHz na língua local e 4209,5 kHz. O SITOR-B envia cada carácter duas vezes, ligeiramente desfasadas, pelo que um danificado é reparado pela cópia. Uma mensagem começa com ZCZC e o seu cabeçalho (estação, assunto, número) e termina com NNNN. 518 kHz requer um RTL-SDR que lá chegue (Blog V4 ou amostragem direta); um HackRF ouve-o mal."</string>
+    <plurals name="p_navtex_errors">
+        <item quantity="one">"%d ilegível"</item>
+        <item quantity="many">"%d ilegíveis"</item>
+        <item quantity="other">"%d ilegíveis"</item>
+    </plurals>
 </resources>

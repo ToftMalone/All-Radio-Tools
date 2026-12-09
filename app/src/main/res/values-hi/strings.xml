@@ -4726,4 +4726,28 @@
     </plurals>
     <string name="listen_noise_blanker">"नॉइज़ ब्लैंकर"</string>
     <string name="listen_noise_blanker_hint">"इंजन, बिजली की बाड़ और स्विचिंग पावर सप्लाई की खटखट को फ़िल्टरों के फैलाने से पहले हटाता है।"</string>
+    <string name="sdr_session_channel">"SDR रेडियो उपयोग में"</string>
+    <string name="sdr_session_title">"%1$s प्राप्त कर रहा है"</string>
+    <string name="sdr_session_text">"रेडियो और उसकी प्रोसेसिंग बैटरी खर्च करती रहती है। काम पूरा होने पर बंद करें।"</string>
+    <string name="navtex_subtitle">"518 kHz पर समुद्री सुरक्षा प्रसारण"</string>
+    <string name="navtex_locked">"प्राप्त हो रहा है"</string>
+    <string name="navtex_waiting">"स्टेशन की प्रतीक्षा"</string>
+    <string name="navtex_none_yet">"अभी कोई संदेश नहीं"</string>
+    <string name="navtex_none_yet_body">"हर स्टेशन तय समय पर हर 4 घंटे में 10 मिनट प्रसारण करता है। बाहर लंबा तार एंटीना सैकड़ों किलोमीटर दूर के स्टेशन सुनता है।"</string>
+    <string name="navtex_cut">"अधूरा"</string>
+    <string name="navtex_station">"स्टेशन %1$s"</string>
+    <string name="navtex_s_nav">"नौवहन चेतावनी"</string>
+    <string name="navtex_s_gale">"आँधी की चेतावनी"</string>
+    <string name="navtex_s_ice">"बर्फ रिपोर्ट"</string>
+    <string name="navtex_s_sar">"खोज और बचाव"</string>
+    <string name="navtex_s_forecast">"मौसम पूर्वानुमान"</string>
+    <string name="navtex_s_pilot">"पायलट सेवा"</string>
+    <string name="navtex_s_navaid">"नेविगेशन प्रणालियाँ"</string>
+    <string name="navtex_s_none">"कोई संदेश नहीं"</string>
+    <string name="navtex_s_other">"अन्य"</string>
+    <string name="navtex_how">"NAVTEX समुद्री सुरक्षा जानकारी टेक्स्ट में भेजता है: नौवहन और आँधी की चेतावनियाँ, पूर्वानुमान, खोज और बचाव, 518 kHz पर अंग्रेज़ी में, 490 kHz पर स्थानीय भाषा में और 4209.5 kHz पर। SITOR-B हर अक्षर थोड़े अंतर से दो बार भेजता है, जिससे खराब अक्षर उसकी प्रति से ठीक होता है। संदेश ZCZC और हेडर (स्टेशन, विषय, संख्या) से शुरू होकर NNNN पर ख़त्म होता है। 518 kHz के लिए वहाँ तक पहुँचने वाला RTL-SDR (Blog V4 या डायरेक्ट सैंपलिंग) चाहिए; HackRF ठीक से नहीं सुनता।"</string>
+    <plurals name="p_navtex_errors">
+        <item quantity="one">"%d अपठनीय"</item>
+        <item quantity="other">"%d अपठनीय"</item>
+    </plurals>
 </resources>

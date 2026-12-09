@@ -4521,4 +4521,27 @@
     </plurals>
     <string name="listen_noise_blanker">"噪声消隐"</string>
     <string name="listen_noise_blanker_hint">"在滤波器扩散之前，去除发动机、电围栏和开关电源产生的咔嗒声。"</string>
+    <string name="sdr_session_channel">"SDR 无线电使用中"</string>
+    <string name="sdr_session_title">"%1$s 正在接收"</string>
+    <string name="sdr_session_text">"无线电及其处理会继续耗电。用完后请停止。"</string>
+    <string name="navtex_subtitle">"518 kHz 海上安全广播"</string>
+    <string name="navtex_locked">"正在接收"</string>
+    <string name="navtex_waiting">"等待电台"</string>
+    <string name="navtex_none_yet">"尚无消息"</string>
+    <string name="navtex_none_yet_body">"每个电台在固定时间每 4 小时播发 10 分钟。室外长线天线可收到数百公里外的电台。"</string>
+    <string name="navtex_cut">"不完整"</string>
+    <string name="navtex_station">"电台 %1$s"</string>
+    <string name="navtex_s_nav">"航行警告"</string>
+    <string name="navtex_s_gale">"大风警报"</string>
+    <string name="navtex_s_ice">"冰况报告"</string>
+    <string name="navtex_s_sar">"搜救"</string>
+    <string name="navtex_s_forecast">"天气预报"</string>
+    <string name="navtex_s_pilot">"引航服务"</string>
+    <string name="navtex_s_navaid">"导航系统"</string>
+    <string name="navtex_s_none">"暂无消息"</string>
+    <string name="navtex_s_other">"其他"</string>
+    <string name="navtex_how">"NAVTEX 以文本形式播发海上安全信息：航行警告、大风警报、预报、搜救，518 kHz 为英语，490 kHz 为当地语言，另有 4209.5 kHz。SITOR-B 将每个字符隔一小段时间发送两次，损坏的字符可由副本修复。消息以 ZCZC 及其报头（电台、主题、编号）开始，以 NNNN 结束。518 kHz 需要能接收该频段的 RTL-SDR（Blog V4 或直接采样）；HackRF 接收较差。"</string>
+    <plurals name="p_navtex_errors">
+        <item quantity="other">"%d 个无法识别"</item>
+    </plurals>
 </resources>

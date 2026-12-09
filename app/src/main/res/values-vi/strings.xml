@@ -4521,4 +4521,27 @@
     </plurals>
     <string name="listen_noise_blanker">"Bộ triệt nhiễu xung"</string>
     <string name="listen_noise_blanker_hint">"Loại bỏ tiếng lách tách của động cơ, hàng rào điện và nguồn xung trước khi bộ lọc làm chúng lan ra."</string>
+    <string name="sdr_session_channel">"Radio SDR đang dùng"</string>
+    <string name="sdr_session_title">"%1$s đang thu"</string>
+    <string name="sdr_session_text">"Radio và quá trình xử lý vẫn tiêu tốn pin. Hãy dừng khi xong."</string>
+    <string name="navtex_subtitle">"Bản tin an toàn hàng hải trên 518 kHz"</string>
+    <string name="navtex_locked">"Đang thu"</string>
+    <string name="navtex_waiting">"Đang chờ đài"</string>
+    <string name="navtex_none_yet">"Chưa có tin"</string>
+    <string name="navtex_none_yet_body">"Mỗi đài phát 10 phút mỗi 4 giờ vào giờ cố định. Anten dây dài ngoài trời thu được đài cách hàng trăm km."</string>
+    <string name="navtex_cut">"Không đầy đủ"</string>
+    <string name="navtex_station">"đài %1$s"</string>
+    <string name="navtex_s_nav">"Cảnh báo hàng hải"</string>
+    <string name="navtex_s_gale">"Cảnh báo gió mạnh"</string>
+    <string name="navtex_s_ice">"Báo cáo băng"</string>
+    <string name="navtex_s_sar">"Tìm kiếm cứu nạn"</string>
+    <string name="navtex_s_forecast">"Dự báo thời tiết"</string>
+    <string name="navtex_s_pilot">"Dịch vụ hoa tiêu"</string>
+    <string name="navtex_s_navaid">"Hệ thống dẫn đường"</string>
+    <string name="navtex_s_none">"Không có tin"</string>
+    <string name="navtex_s_other">"Khác"</string>
+    <string name="navtex_how">"NAVTEX gửi thông tin an toàn hàng hải dạng văn bản: cảnh báo hàng hải và gió mạnh, dự báo, tìm kiếm cứu nạn, trên 518 kHz bằng tiếng Anh, 490 kHz bằng tiếng địa phương và 4209,5 kHz. SITOR-B gửi mỗi ký tự hai lần cách nhau một chút, nên ký tự hỏng được sửa từ bản sao. Một tin bắt đầu bằng ZCZC và tiêu đề (đài, chủ đề, số) và kết thúc bằng NNNN. 518 kHz cần RTL-SDR thu được tần số này (Blog V4 hoặc lấy mẫu trực tiếp); HackRF thu kém."</string>
+    <plurals name="p_navtex_errors">
+        <item quantity="other">"%d không đọc được"</item>
+    </plurals>
 </resources>

@@ -4726,4 +4726,28 @@
     </plurals>
     <string name="listen_noise_blanker">"Störningsblankare"</string>
     <string name="listen_noise_blanker_hint">"Tar bort knäppar från motorer, elstängsel och switchade nätaggregat innan filtren smetar ut dem."</string>
+    <string name="sdr_session_channel">"SDR-radio används"</string>
+    <string name="sdr_session_title">"%1$s tar emot"</string>
+    <string name="sdr_session_text">"Radion och dess bearbetning fortsätter att använda batteriet. Stoppa dem när du är klar."</string>
+    <string name="navtex_subtitle">"Sjösäkerhetsmeddelanden på 518 kHz"</string>
+    <string name="navtex_locked">"Tar emot"</string>
+    <string name="navtex_waiting">"Väntar på en station"</string>
+    <string name="navtex_none_yet">"Inget meddelande än"</string>
+    <string name="navtex_none_yet_body">"Varje station sänder 10 minuter var fjärde timme, på fasta tider. En lång trådantenn utomhus hör stationer hundratals kilometer bort."</string>
+    <string name="navtex_cut">"Ofullständig"</string>
+    <string name="navtex_station">"station %1$s"</string>
+    <string name="navtex_s_nav">"Navigationsvarning"</string>
+    <string name="navtex_s_gale">"Kulingvarning"</string>
+    <string name="navtex_s_ice">"Israpport"</string>
+    <string name="navtex_s_sar">"Sjöräddning"</string>
+    <string name="navtex_s_forecast">"Väderprognos"</string>
+    <string name="navtex_s_pilot">"Lotsväsende"</string>
+    <string name="navtex_s_navaid">"Navigationssystem"</string>
+    <string name="navtex_s_none">"Inga meddelanden"</string>
+    <string name="navtex_s_other">"Övrigt"</string>
+    <string name="navtex_how">"NAVTEX sänder sjösäkerhetsinformation som text: navigations- och kulingvarningar, prognoser, sjöräddning, på 518 kHz på engelska, 490 kHz på det lokala språket och 4209,5 kHz. SITOR-B sänder varje tecken två gånger med lite mellanrum, så ett skadat tecken repareras från kopian. Ett meddelande börjar med ZCZC och sitt huvud (station, ämne, nummer) och slutar med NNNN. 518 kHz kräver en RTL-SDR som når dit (Blog V4 eller direktsampling); en HackRF hör det dåligt."</string>
+    <plurals name="p_navtex_errors">
+        <item quantity="one">"%d oläsligt"</item>
+        <item quantity="other">"%d oläsliga"</item>
+    </plurals>
 </resources>

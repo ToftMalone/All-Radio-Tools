@@ -158,6 +158,7 @@ enum class Tool(
     ProtoView(Network.Sdr, { "ProtoView" }, Sym.Bolt),
     Nrf24(Network.Sdr, { S(R.string.nrf_title) }, Sym.Mouse),
     Glass(Network.Sdr, { "Looking Glass" }, Sym.BarChart),
+    Navtex(Network.Sdr, { "NAVTEX" }, Sym.Boat),
     Vdl2(Network.Sdr, { "VDL Mode 2" }, Sym.ConnectingAirports),
     Dsc(Network.Sdr, { "DSC" }, Sym.Sailing),
     Wmbus(Network.Sdr, { "Wireless M-Bus" }, Sym.WaterDrop),

@@ -5138,4 +5138,30 @@
     </plurals>
     <string name="listen_noise_blanker">"Wygaszacz zakłóceń"</string>
     <string name="listen_noise_blanker_hint">"Usuwa trzaski silników, pastuchów elektrycznych i zasilaczy impulsowych, zanim filtry je rozmyją."</string>
+    <string name="sdr_session_channel">"Radio SDR w użyciu"</string>
+    <string name="sdr_session_title">"%1$s odbiera"</string>
+    <string name="sdr_session_text">"Radio i jego przetwarzanie dalej zużywają baterię. Zatrzymaj je po zakończeniu."</string>
+    <string name="navtex_subtitle">"Komunikaty bezpieczeństwa morskiego na 518 kHz"</string>
+    <string name="navtex_locked">"Odbieram"</string>
+    <string name="navtex_waiting">"Czekam na stację"</string>
+    <string name="navtex_none_yet">"Brak wiadomości"</string>
+    <string name="navtex_none_yet_body">"Każda stacja nadaje 10 minut co 4 godziny o stałych porach. Długa antena drutowa na zewnątrz odbiera stacje odległe o setki kilometrów."</string>
+    <string name="navtex_cut">"Niepełna"</string>
+    <string name="navtex_station">"stacja %1$s"</string>
+    <string name="navtex_s_nav">"Ostrzeżenie nawigacyjne"</string>
+    <string name="navtex_s_gale">"Ostrzeżenie sztormowe"</string>
+    <string name="navtex_s_ice">"Raport lodowy"</string>
+    <string name="navtex_s_sar">"Poszukiwanie i ratownictwo"</string>
+    <string name="navtex_s_forecast">"Prognoza pogody"</string>
+    <string name="navtex_s_pilot">"Służba pilotowa"</string>
+    <string name="navtex_s_navaid">"Systemy nawigacyjne"</string>
+    <string name="navtex_s_none">"Brak komunikatów"</string>
+    <string name="navtex_s_other">"Inne"</string>
+    <string name="navtex_how">"NAVTEX nadaje informacje o bezpieczeństwie morskim jako tekst: ostrzeżenia nawigacyjne i sztormowe, prognozy, poszukiwanie i ratownictwo, na 518 kHz po angielsku, 490 kHz w języku lokalnym i 4209,5 kHz. SITOR-B wysyła każdy znak dwa razy z małym odstępem, więc uszkodzony jest naprawiany z kopii. Wiadomość zaczyna się od ZCZC i nagłówka (stacja, temat, numer) i kończy NNNN. 518 kHz wymaga RTL-SDR, które tam sięga (Blog V4 lub próbkowanie bezpośrednie); HackRF słyszy to słabo."</string>
+    <plurals name="p_navtex_errors">
+        <item quantity="one">"%d nieczytelny"</item>
+        <item quantity="few">"%d nieczytelne"</item>
+        <item quantity="many">"%d nieczytelnych"</item>
+        <item quantity="other">"%d nieczytelnych"</item>
+    </plurals>
 </resources>

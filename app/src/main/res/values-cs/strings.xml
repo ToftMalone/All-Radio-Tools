@@ -5138,4 +5138,30 @@
     </plurals>
     <string name="listen_noise_blanker">"Potlačení impulzního šumu"</string>
     <string name="listen_noise_blanker_hint">"Odstraní lupance motorů, elektrických ohradníků a spínaných zdrojů dřív, než je filtry rozmažou."</string>
+    <string name="sdr_session_channel">"Rádio SDR v provozu"</string>
+    <string name="sdr_session_title">"%1$s přijímá"</string>
+    <string name="sdr_session_text">"Rádio a jeho zpracování dál čerpají baterii. Až skončíte, zastavte je."</string>
+    <string name="navtex_subtitle">"Námořní bezpečnostní vysílání na 518 kHz"</string>
+    <string name="navtex_locked">"Přijímám"</string>
+    <string name="navtex_waiting">"Čekám na stanici"</string>
+    <string name="navtex_none_yet">"Zatím žádná zpráva"</string>
+    <string name="navtex_none_yet_body">"Každá stanice vysílá 10 minut každé 4 hodiny v pevných časech. Dlouhá drátová anténa venku zachytí stanice stovky kilometrů daleko."</string>
+    <string name="navtex_cut">"Neúplná"</string>
+    <string name="navtex_station">"stanice %1$s"</string>
+    <string name="navtex_s_nav">"Navigační varování"</string>
+    <string name="navtex_s_gale">"Varování před vichřicí"</string>
+    <string name="navtex_s_ice">"Zpráva o ledu"</string>
+    <string name="navtex_s_sar">"Pátrání a záchrana"</string>
+    <string name="navtex_s_forecast">"Předpověď počasí"</string>
+    <string name="navtex_s_pilot">"Lodivodská služba"</string>
+    <string name="navtex_s_navaid">"Navigační systémy"</string>
+    <string name="navtex_s_none">"Žádné zprávy"</string>
+    <string name="navtex_s_other">"Jiné"</string>
+    <string name="navtex_how">"NAVTEX vysílá námořní bezpečnostní informace jako text: navigační varování a výstrahy před vichřicí, předpovědi, pátrání a záchranu, na 518 kHz anglicky, 490 kHz v místním jazyce a 4209,5 kHz. SITOR-B posílá každý znak dvakrát s malým odstupem, takže poškozený se opraví z kopie. Zpráva začíná ZCZC a hlavičkou (stanice, téma, číslo) a končí NNNN. 518 kHz vyžaduje RTL-SDR, které tam dosáhne (Blog V4 nebo přímé vzorkování); HackRF slyší špatně."</string>
+    <plurals name="p_navtex_errors">
+        <item quantity="one">"%d nečitelný"</item>
+        <item quantity="few">"%d nečitelné"</item>
+        <item quantity="many">"%d nečitelných"</item>
+        <item quantity="other">"%d nečitelných"</item>
+    </plurals>
 </resources>

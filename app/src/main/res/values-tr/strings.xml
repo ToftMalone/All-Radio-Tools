@@ -4726,4 +4726,28 @@
     </plurals>
     <string name="listen_noise_blanker">"Parazit bastırıcı"</string>
     <string name="listen_noise_blanker_hint">"Motorların, elektrikli çitlerin ve anahtarlamalı güç kaynaklarının çıtırtılarını filtreler yaymadan önce siler."</string>
+    <string name="sdr_session_channel">"SDR telsizi kullanımda"</string>
+    <string name="sdr_session_title">"%1$s alıyor"</string>
+    <string name="sdr_session_text">"Telsiz ve işlemesi pili kullanmaya devam eder. İşiniz bitince durdurun."</string>
+    <string name="navtex_subtitle">"518 kHz\'te denizcilik güvenlik yayınları"</string>
+    <string name="navtex_locked">"Alınıyor"</string>
+    <string name="navtex_waiting">"İstasyon bekleniyor"</string>
+    <string name="navtex_none_yet">"Henüz mesaj yok"</string>
+    <string name="navtex_none_yet_body">"Her istasyon belirli saatlerde 4 saatte bir 10 dakika yayın yapar. Açık havada uzun bir tel anten yüzlerce kilometre uzaktaki istasyonları duyar."</string>
+    <string name="navtex_cut">"Eksik"</string>
+    <string name="navtex_station">"istasyon %1$s"</string>
+    <string name="navtex_s_nav">"Seyir uyarısı"</string>
+    <string name="navtex_s_gale">"Fırtına uyarısı"</string>
+    <string name="navtex_s_ice">"Buz raporu"</string>
+    <string name="navtex_s_sar">"Arama ve kurtarma"</string>
+    <string name="navtex_s_forecast">"Hava tahmini"</string>
+    <string name="navtex_s_pilot">"Kılavuzluk hizmeti"</string>
+    <string name="navtex_s_navaid">"Seyir sistemleri"</string>
+    <string name="navtex_s_none">"Mesaj yok"</string>
+    <string name="navtex_s_other">"Diğer"</string>
+    <string name="navtex_how">"NAVTEX denizcilik güvenlik bilgilerini metin olarak gönderir: seyir ve fırtına uyarıları, tahminler, arama kurtarma; 518 kHz\'te İngilizce, 490 kHz\'te yerel dilde ve 4209,5 kHz\'te. SITOR-B her karakteri kısa arayla iki kez gönderir; bozulan karakter kopyasından onarılır. Mesaj ZCZC ve başlığıyla (istasyon, konu, numara) başlar, NNNN ile biter. 518 kHz için oraya ulaşan bir RTL-SDR (Blog V4 veya doğrudan örnekleme) gerekir; HackRF zor duyar."</string>
+    <plurals name="p_navtex_errors">
+        <item quantity="one">"%d okunamaz"</item>
+        <item quantity="other">"%d okunamaz"</item>
+    </plurals>
 </resources>

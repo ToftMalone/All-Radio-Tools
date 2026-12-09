@@ -5550,4 +5550,32 @@
     </plurals>
     <string name="listen_noise_blanker">"مانع الضجيج النبضي"</string>
     <string name="listen_noise_blanker_hint">"يزيل نقرات المحركات والأسوار الكهربائية ومزودات الطاقة التبديلية قبل أن تنشرها المرشحات."</string>
+    <string name="sdr_session_channel">"راديو SDR قيد الاستخدام"</string>
+    <string name="sdr_session_title">"%1$s يستقبل"</string>
+    <string name="sdr_session_text">"يواصل الراديو ومعالجته استهلاك البطارية. أوقفهما عند الانتهاء."</string>
+    <string name="navtex_subtitle">"بث السلامة البحرية على 518 كيلوهرتز"</string>
+    <string name="navtex_locked">"جارٍ الاستقبال"</string>
+    <string name="navtex_waiting">"في انتظار محطة"</string>
+    <string name="navtex_none_yet">"لا رسائل بعد"</string>
+    <string name="navtex_none_yet_body">"تبث كل محطة 10 دقائق كل 4 ساعات في أوقات محددة. هوائي سلكي طويل في الخارج يلتقط محطات على بعد مئات الكيلومترات."</string>
+    <string name="navtex_cut">"مقطوعة"</string>
+    <string name="navtex_station">"المحطة %1$s"</string>
+    <string name="navtex_s_nav">"تحذير ملاحي"</string>
+    <string name="navtex_s_gale">"تحذير من عاصفة"</string>
+    <string name="navtex_s_ice">"تقرير الجليد"</string>
+    <string name="navtex_s_sar">"البحث والإنقاذ"</string>
+    <string name="navtex_s_forecast">"توقعات الطقس"</string>
+    <string name="navtex_s_pilot">"خدمة الإرشاد"</string>
+    <string name="navtex_s_navaid">"أنظمة الملاحة"</string>
+    <string name="navtex_s_none">"لا رسائل حاليًا"</string>
+    <string name="navtex_s_other">"أخرى"</string>
+    <string name="navtex_how">"يرسل NAVTEX معلومات السلامة البحرية نصيًا: تحذيرات ملاحية وعواصف وتوقعات وبحث وإنقاذ، على 518 كيلوهرتز بالإنجليزية و490 كيلوهرتز باللغة المحلية و4209.5 كيلوهرتز. يرسل SITOR-B كل حرف مرتين بفاصل قصير، فيُصلح الحرف التالف من نسخته. تبدأ الرسالة بـ ZCZC ورأسها (المحطة والموضوع والرقم) وتنتهي بـ NNNN. يتطلب 518 كيلوهرتز جهاز RTL-SDR يصل إليه (Blog V4 أو أخذ عينات مباشر)؛ يلتقطه HackRF بصعوبة."</string>
+    <plurals name="p_navtex_errors">
+        <item quantity="zero">"%d غير مقروء"</item>
+        <item quantity="one">"%d غير مقروء"</item>
+        <item quantity="two">"%d غير مقروء"</item>
+        <item quantity="few">"%d غير مقروء"</item>
+        <item quantity="many">"%d غير مقروء"</item>
+        <item quantity="other">"%d غير مقروء"</item>
+    </plurals>
 </resources>

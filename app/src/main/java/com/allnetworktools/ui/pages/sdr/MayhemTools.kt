@@ -135,6 +135,8 @@ class AptController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () ->
                 rx.feed(buf, len)
             }
             override fun tick(nowMs: Long) {
+                // The picture is built only for the page on screen (B: battery); the decoder keeps every line.
+                if (!com.allnetworktools.data.sdr.ScreenShown.shows(com.allnetworktools.model.Tool.Apt)) return
                 val p = dec.take()?.let(::aptPicture) ?: return
                 post { picture = p }
             }
@@ -575,6 +577,8 @@ class GlassController(private val repo: SdrRepository, private val scope: Corout
             var lastPost = 0L
             while (dsp) dspStep {
                 val (b, n) = full.poll(200, TimeUnit.MILLISECONDS) ?: return@dspStep
+                // Looking Glass only draws: out of sight, its blocks are handed back unread (B: battery).
+                if (!com.allnetworktools.data.sdr.ScreenShown.shows(com.allnetworktools.model.Tool.Glass)) { free.offer(b); return@dspStep }
                 spec.feed(b, n) { db ->
                     val small = SweepSpectrum.shrink(db, POINTS)
                     held = held?.let { hh -> FloatArray(POINTS) { maxOf(hh[it], small[it]) } } ?: small

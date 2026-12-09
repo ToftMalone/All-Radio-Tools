@@ -208,6 +208,7 @@ private fun themed(net: Network, connectedDevice: String?, servingLabel: String?
             R.string.sdr_cat_sea, Sym.Boat,
             ToolEntry(Tool.Ais, "AIS", S(R.string.map_of_ships_on_162_mhz)),
             ToolEntry(Tool.Dsc, "DSC", S(R.string.dsc_subtitle)),
+            ToolEntry(Tool.Navtex, "NAVTEX", S(R.string.navtex_subtitle)),
             ToolEntry(Tool.Sarsat, S(R.string.sarsat_title), S(R.string.sarsat_subtitle)),
         ),
         sdrGroup(

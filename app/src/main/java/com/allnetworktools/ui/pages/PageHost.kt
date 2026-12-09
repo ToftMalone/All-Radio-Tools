@@ -263,7 +263,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
             Network.WifiBt -> WifiBtDashboard(vm)
         }
         Page.Tools -> ToolsPage(net, vm)
-        is Page.ToolPage -> when (page.tool) {
+        is Page.ToolPage -> { ShowingTool(page.tool); when (page.tool) {
             Tool.WifiScan -> WifiScanner(vm)
             Tool.NearbyAudit -> com.allnetworktools.ui.pages.wifi.NearbyAuditTool(vm.tools.nearbyAudit, vm.wifiScan, vm::startWifiScan, vm.wifiThrottledUntil)
             Tool.BleScan -> BleScanner(vm)
@@ -357,6 +357,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
             Tool.ProtoView -> com.allnetworktools.ui.pages.sdr.ProtoViewTool(vm)
             Tool.Nrf24 -> com.allnetworktools.ui.pages.sdr.Nrf24Tool(vm)
             Tool.Glass -> com.allnetworktools.ui.pages.sdr.GlassTool(vm)
+            Tool.Navtex -> com.allnetworktools.ui.pages.sdr.NavtexTool(vm)
             Tool.Uplink -> com.allnetworktools.ui.pages.sdr.UplinkTool(vm)
             Tool.Dsc -> com.allnetworktools.ui.pages.sdr.DscTool(vm)
             Tool.Flarm -> com.allnetworktools.ui.pages.sdr.FlarmTool(vm)
@@ -428,7 +429,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
             Tool.Lan, Tool.LanDevice, Tool.Ping, Tool.Trace, Tool.Ports, Tool.Dns, Tool.Speed,
             Tool.Whois, Tool.WifiAudit, Tool.DeviceAudit, Tool.DeviceAuditDetail, Tool.VpnLeak, Tool.Coverage, Tool.Censor -> WifiToolRoute(vm, page)
             else -> ComingSoon(page.tool)
-        }
+        } }
         else -> Unit
     }
 }
@@ -599,5 +600,22 @@ private fun ComingSoon(tool: Tool) {
             message = S(R.string.coming_soon),
             primary = null,
         )
+    }
+}
+
+
+/** Marks [tool] as on screen while its page shows and the app is in sight (see [com.allnetworktools.data.sdr.ScreenShown]). */
+@androidx.compose.runtime.Composable
+private fun ShowingTool(tool: Tool) {
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(tool, owner) {
+        val shown = com.allnetworktools.data.sdr.ScreenShown
+        fun set(on: Boolean) { if (on) shown.tool = tool else if (shown.tool == tool) shown.tool = null }
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            when (e) { androidx.lifecycle.Lifecycle.Event.ON_START -> set(true); androidx.lifecycle.Lifecycle.Event.ON_STOP -> set(false); else -> {} }
+        }
+        owner.lifecycle.addObserver(obs)
+        set(owner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED))
+        onDispose { owner.lifecycle.removeObserver(obs); set(false) }
     }
 }

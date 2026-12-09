@@ -12,6 +12,7 @@ import com.allnetworktools.ui.pages.wifi.PortsController
 import com.allnetworktools.ui.pages.wifi.SpeedController
 import com.allnetworktools.ui.pages.wifi.TraceController
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 /** One controller per tool, owned by the ViewModel so a scan survives navigating away and back. */
 class ToolsHub(private val app: AntApplication, private val scope: CoroutineScope) {
@@ -67,7 +68,29 @@ class ToolsHub(private val app: AntApplication, private val scope: CoroutineScop
 
     /** An SDR tool's controller, made on first use and given [takeSdr] to call when it takes the radio. */
     private fun <T> sdrTool(owner: String, stop: (T) -> Unit, make: (() -> Unit) -> T): Lazy<T> = lazy {
-        make { takeSdr(owner) }.also { c -> sdrStops[owner] = { stop(c) } }
+        make { takeSdr(owner) }.also { c -> sdrStops[owner] = { stop(c) }; sdrActive[owner] = activeOf(c as Any) }
+    }
+
+    /** Whether each tool created so far is receiving (its running or starting state, read as Compose state). */
+    private val sdrActive = androidx.compose.runtime.mutableStateMapOf<String, () -> Boolean>()
+
+    private fun activeOf(c: Any): () -> Boolean {
+        val getters = c.javaClass.methods.filter { it.parameterCount == 0 && it.returnType == Boolean::class.javaPrimitiveType && it.name in setOf("getRunning", "getStarting") }
+        return { getters.any { runCatching { it.invoke(c) as Boolean }.getOrDefault(false) } }
+    }
+
+    /** The tool receiving now, by name, for the notification; null when none. */
+    private fun receivingTool(): String? = sdrActive.entries.firstOrNull { it.value() }?.key?.let { owner ->
+        val name = if (owner == "Hunt") "TxHunt" else owner
+        com.allnetworktools.model.Tool.entries.firstOrNull { it.name == name }?.let { t -> runCatching { t.title }.getOrNull() } ?: owner
+    }
+
+    init {
+        // A notification while an SDR tool receives, with the app out of sight too; its Stop button stops every tool.
+        com.allnetworktools.data.sdr.SdrSession.stopAll = { scope.launch { sdrStops.values.toList().forEach { it() } } }
+        scope.launch {
+            androidx.compose.runtime.snapshotFlow { receivingTool() }.collect { name -> com.allnetworktools.data.sdr.SdrSession.update(app, name) }
+        }
     }
 
     val spectrum: com.allnetworktools.ui.pages.sdr.SpectrumController by sdrTool("Spectrum", { it.stop() }) { com.allnetworktools.ui.pages.sdr.SpectrumController(app.sdr, scope, it) }
@@ -93,6 +116,7 @@ class ToolsHub(private val app: AntApplication, private val scope: CoroutineScop
     val apt: com.allnetworktools.ui.pages.sdr.AptController by sdrTool("Apt", { it.stop() }) { com.allnetworktools.ui.pages.sdr.AptController(app.sdr, scope, it) }
     val protoView: com.allnetworktools.ui.pages.sdr.ProtoViewController by sdrTool("ProtoView", { it.stop() }) { com.allnetworktools.ui.pages.sdr.ProtoViewController(app.sdr, scope, it) }
     val nrf24: com.allnetworktools.ui.pages.sdr.Nrf24Controller by sdrTool("Nrf24", { it.stop() }) { com.allnetworktools.ui.pages.sdr.Nrf24Controller(app.sdr, scope, it) }
+    val navtex: com.allnetworktools.ui.pages.sdr.NavtexController by sdrTool("Navtex", { it.stop() }) { com.allnetworktools.ui.pages.sdr.NavtexController(app.sdr, scope, it) }
     val glass: com.allnetworktools.ui.pages.sdr.GlassController by sdrTool("Glass", { it.stop() }) { com.allnetworktools.ui.pages.sdr.GlassController(app.sdr, scope, it) }
     val pmr: com.allnetworktools.ui.pages.sdr.PmrController by sdrTool("Pmr", { it.stop() }) { com.allnetworktools.ui.pages.sdr.PmrController(app.sdr, scope, it) }
     val lpwan: com.allnetworktools.ui.pages.sdr.LpwanController by sdrTool("Lpwan", { it.stop() }) { com.allnetworktools.ui.pages.sdr.LpwanController(app.sdr, scope, it) }

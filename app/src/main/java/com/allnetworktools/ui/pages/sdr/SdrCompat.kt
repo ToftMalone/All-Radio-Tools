@@ -51,6 +51,7 @@ private val NEEDS: Map<Tool, SdrNeed> = mapOf(
     Tool.ProtoView to SdrNeed(2_000_000),
     Tool.Nrf24 to SdrNeed(8_000_000, 2400.0 to 2484.0),
     Tool.Glass to SdrNeed(20_000_000, 1.0 to 6000.0),
+    Tool.Navtex to SdrNeed(2_400_000, 0.49 to 0.52),
 )
 
 /** Whether [tool] runs on the radio plugged in; with no radio, every tool is shown. */

@@ -4521,4 +4521,27 @@
     </plurals>
     <string name="listen_noise_blanker">"ตัวตัดสัญญาณรบกวน"</string>
     <string name="listen_noise_blanker_hint">"ลบเสียงคลิกจากเครื่องยนต์ รั้วไฟฟ้า และแหล่งจ่ายไฟแบบสวิตชิ่ง ก่อนที่ฟิลเตอร์จะกระจายมัน"</string>
+    <string name="sdr_session_channel">"วิทยุ SDR กำลังใช้งาน"</string>
+    <string name="sdr_session_title">"%1$s กำลังรับ"</string>
+    <string name="sdr_session_text">"วิทยุและการประมวลผลยังคงใช้แบตเตอรี่ หยุดเมื่อใช้งานเสร็จ"</string>
+    <string name="navtex_subtitle">"ประกาศความปลอดภัยทางทะเลที่ 518 kHz"</string>
+    <string name="navtex_locked">"กำลังรับ"</string>
+    <string name="navtex_waiting">"กำลังรอสถานี"</string>
+    <string name="navtex_none_yet">"ยังไม่มีข้อความ"</string>
+    <string name="navtex_none_yet_body">"แต่ละสถานีส่ง 10 นาทีทุก 4 ชั่วโมงตามเวลาที่กำหนด สายอากาศลวดยาวกลางแจ้งรับสถานีไกลหลายร้อยกิโลเมตรได้"</string>
+    <string name="navtex_cut">"ไม่ครบ"</string>
+    <string name="navtex_station">"สถานี %1$s"</string>
+    <string name="navtex_s_nav">"คำเตือนการเดินเรือ"</string>
+    <string name="navtex_s_gale">"คำเตือนลมแรง"</string>
+    <string name="navtex_s_ice">"รายงานน้ำแข็ง"</string>
+    <string name="navtex_s_sar">"การค้นหาและกู้ภัย"</string>
+    <string name="navtex_s_forecast">"พยากรณ์อากาศ"</string>
+    <string name="navtex_s_pilot">"บริการนำร่อง"</string>
+    <string name="navtex_s_navaid">"ระบบนำทาง"</string>
+    <string name="navtex_s_none">"ไม่มีข้อความ"</string>
+    <string name="navtex_s_other">"อื่น ๆ"</string>
+    <string name="navtex_how">"NAVTEX ส่งข้อมูลความปลอดภัยทางทะเลเป็นข้อความ: คำเตือนการเดินเรือและลมแรง พยากรณ์ การค้นหาและกู้ภัย ที่ 518 kHz เป็นภาษาอังกฤษ 490 kHz เป็นภาษาท้องถิ่น และ 4209.5 kHz SITOR-B ส่งแต่ละอักขระสองครั้งห่างกันเล็กน้อย อักขระที่เสียจึงซ่อมจากสำเนาได้ ข้อความเริ่มด้วย ZCZC และส่วนหัว (สถานี หัวข้อ หมายเลข) และจบด้วย NNNN 518 kHz ต้องใช้ RTL-SDR ที่รับได้ (Blog V4 หรือ direct sampling) HackRF รับได้ไม่ดี"</string>
+    <plurals name="p_navtex_errors">
+        <item quantity="other">"อ่านไม่ได้ %d"</item>
+    </plurals>
 </resources>

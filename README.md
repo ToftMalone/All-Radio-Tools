@@ -158,6 +158,7 @@ Many of the SDR decoders are ported from [OnAir](https://on-air.dev) by Kristijo
 | NOAA APT | The analogue pictures of NOAA 15, 18 and 19 at 137 MHz, line by line with their sync (the three were switched off in 2025) |
 | ProtoView | The pulses of an unknown remote, doorbell or sensor (433, 868, 315 MHz…): timeline, coding guessed (PWM, PPM, Manchester, NRZ), base unit, bits and repeats |
 | Wireless mice and keyboards | nRF24 devices (Logitech Unifying, Microsoft…) found on 2.4 GHz by their CRC without knowing their address: kind, channels, and whether Logitech mouse frames are open to MouseJack; nothing sent, no keystroke shown (HackRF only) |
+| NAVTEX | Maritime safety broadcasts (518, 490, 4209.5 kHz): navigational and gale warnings, forecasts, search and rescue, message by message from ZCZC to NNNN, damaged characters repaired from their repetition; saved as text |
 
 #### 📡 Transmitting (HackRF only)
 
@@ -280,7 +281,7 @@ All Radio Tools is free software released under the [GNU General Public License 
 - [rs1729/RS](https://github.com/rs1729/RS) for the radiosonde formats.
 - [rtl_433](https://github.com/merbanan/rtl_433) for the tyre pressure and ISM sensor formats.
 - [PortaPack Mayhem](https://github.com/portapack-mayhem/mayhem-firmware) (GPL-3.0), whose TETRA channel coding, weather fax, RTTY (Baudot), NOAA APT, ProtoView and nRF24 receivers were ported, and [HackRF](https://github.com/greatscottgadgets/hackrf) (GPL-2.0) for the sweep mode protocol of hackrf_sweep.
-- [OnAir](https://on-air.dev) (GPL-3.0-or-later, Copyright (C) 2026 Kristijonas Adomaitis and OnAir contributors), whose decoders were ported for ISM sensors, FLARM, Wireless M-Bus, DSC, VDL Mode 2, DECT, DMR / dPMR, Sigfox, Horus, Mode A/C, CubeSat telemetry, 406 MHz beacons, Z-Wave, SSTV, Zigbee / 802.15.4, ANT+, FM stereo and RDS, the GSM / 4G uplink activity meter and the ADS-B Comm-B registers, and whose Meteor-M acquisition fixes were adapted (its recording of a real PLB checked the 406 MHz decoder).
+- [OnAir](https://on-air.dev) (GPL-3.0-or-later, Copyright (C) 2026 Kristijonas Adomaitis and OnAir contributors), whose decoders were ported for ISM sensors, FLARM, Wireless M-Bus, DSC, VDL Mode 2, DECT, DMR / dPMR, Sigfox, Horus, Mode A/C, CubeSat telemetry, 406 MHz beacons, Z-Wave, SSTV, Zigbee / 802.15.4, ANT+, FM stereo and RDS, the GSM / 4G uplink activity meter the ADS-B Comm-B registers, the NAVTEX decoder and the noise blanker, and whose Meteor-M acquisition fixes were adapted (its recording of a real PLB checked the 406 MHz decoder).
 - [SoftRF](https://github.com/lyusupov/SoftRF) (GPL-3.0), whose FLARM code (frame CRC, the 2024 protocol's keys and layout) was ported.
 - [gr-lora_sdr](https://github.com/tapparelj/gr-lora_sdr) (EPFL) for the LoRa receiver.
 - [Meshtastic](https://github.com/meshtastic/firmware) (firmware and protobufs, GPL-3.0) and [MeshCore](https://github.com/meshcore-dev/MeshCore) (MIT) for their packet formats; the real MeshCore packets of [meshcore-decoder](https://github.com/michaelhart/meshcore-decoder) and the reference vector of [meshtastic-sniffer](https://github.com/alphafox02/meshtastic-sniffer), against which the decoders were checked.

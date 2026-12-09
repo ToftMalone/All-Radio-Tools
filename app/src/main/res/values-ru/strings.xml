@@ -5138,4 +5138,30 @@
     </plurals>
     <string name="listen_noise_blanker">"Подавитель импульсных помех"</string>
     <string name="listen_noise_blanker_hint">"Убирает щелчки моторов, электроизгородей и импульсных блоков питания до того, как фильтры их размажут."</string>
+    <string name="sdr_session_channel">"SDR-радио работает"</string>
+    <string name="sdr_session_title">"%1$s принимает"</string>
+    <string name="sdr_session_text">"Радио и обработка продолжают расходовать батарею. Остановите их, когда закончите."</string>
+    <string name="navtex_subtitle">"Морские сводки безопасности на 518 кГц"</string>
+    <string name="navtex_locked">"Идёт приём"</string>
+    <string name="navtex_waiting">"Ожидание станции"</string>
+    <string name="navtex_none_yet">"Сообщений пока нет"</string>
+    <string name="navtex_none_yet_body">"Каждая станция передаёт 10 минут каждые 4 часа в фиксированное время. Длинная проволочная антенна на улице слышит станции за сотни километров."</string>
+    <string name="navtex_cut">"Не полностью"</string>
+    <string name="navtex_station">"станция %1$s"</string>
+    <string name="navtex_s_nav">"Навигационное предупреждение"</string>
+    <string name="navtex_s_gale">"Штормовое предупреждение"</string>
+    <string name="navtex_s_ice">"Ледовая обстановка"</string>
+    <string name="navtex_s_sar">"Поиск и спасание"</string>
+    <string name="navtex_s_forecast">"Прогноз погоды"</string>
+    <string name="navtex_s_pilot">"Лоцманская служба"</string>
+    <string name="navtex_s_navaid">"Навигационные системы"</string>
+    <string name="navtex_s_none">"Сообщений нет"</string>
+    <string name="navtex_s_other">"Другое"</string>
+    <string name="navtex_how">"NAVTEX передаёт информацию о безопасности мореплавания текстом: навигационные и штормовые предупреждения, прогнозы, поиск и спасание — на 518 кГц по-английски, на 490 кГц на местном языке и на 4209,5 кГц. SITOR-B передаёт каждый символ дважды с небольшим сдвигом, поэтому повреждённый восстанавливается по копии. Сообщение начинается с ZCZC и заголовка (станция, тема, номер) и заканчивается NNNN. Для 518 кГц нужен RTL-SDR, который туда достаёт (Blog V4 или прямая выборка); HackRF слышит плохо."</string>
+    <plurals name="p_navtex_errors">
+        <item quantity="one">"%d нечитаемый"</item>
+        <item quantity="few">"%d нечитаемых"</item>
+        <item quantity="many">"%d нечитаемых"</item>
+        <item quantity="other">"%d нечитаемых"</item>
+    </plurals>
 </resources>

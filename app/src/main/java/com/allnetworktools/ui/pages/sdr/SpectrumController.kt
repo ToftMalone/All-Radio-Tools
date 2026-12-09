@@ -203,6 +203,8 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
             var last = System.nanoTime()
             while (dspRunning) dspStep {
                 val (buf, len) = full.poll(200, TimeUnit.MILLISECONDS) ?: continue
+                // Nothing but drawing here: out of sight, the transfers are only handed back (B: battery).
+                if (!com.allnetworktools.data.sdr.ScreenShown.shows(com.allnetworktools.model.Tool.Spectrum)) { free.offer(buf); return@dspStep }
                 // Zoomed in, a longer FFT keeps FFT points across the narrower view.
                 val z = wantZoom
                 if (analyzer.size != FFT * z) analyzer = SpectrumAnalyzer(FFT * z)

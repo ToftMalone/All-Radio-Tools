@@ -4932,4 +4932,29 @@
     </plurals>
     <string name="listen_noise_blanker">"Supresor de paraziți"</string>
     <string name="listen_noise_blanker_hint">"Elimină pocniturile motoarelor, gardurilor electrice și surselor în comutație înainte ca filtrele să le întindă."</string>
+    <string name="sdr_session_channel">"Radio SDR în uz"</string>
+    <string name="sdr_session_title">"%1$s recepționează"</string>
+    <string name="sdr_session_text">"Radioul și procesarea lui consumă în continuare bateria. Opriți-le când ați terminat."</string>
+    <string name="navtex_subtitle">"Avertismente maritime pe 518 kHz"</string>
+    <string name="navtex_locked">"Recepție în curs"</string>
+    <string name="navtex_waiting">"Se așteaptă o stație"</string>
+    <string name="navtex_none_yet">"Încă niciun mesaj"</string>
+    <string name="navtex_none_yet_body">"Fiecare stație emite 10 minute la fiecare 4 ore, la ore fixe. O antenă filară lungă afară prinde stații aflate la sute de kilometri."</string>
+    <string name="navtex_cut">"Incompletă"</string>
+    <string name="navtex_station">"stația %1$s"</string>
+    <string name="navtex_s_nav">"Avertisment de navigație"</string>
+    <string name="navtex_s_gale">"Avertisment de furtună"</string>
+    <string name="navtex_s_ice">"Raport privind gheața"</string>
+    <string name="navtex_s_sar">"Căutare și salvare"</string>
+    <string name="navtex_s_forecast">"Prognoză meteo"</string>
+    <string name="navtex_s_pilot">"Serviciu de pilotaj"</string>
+    <string name="navtex_s_navaid">"Sisteme de navigație"</string>
+    <string name="navtex_s_none">"Niciun mesaj"</string>
+    <string name="navtex_s_other">"Altele"</string>
+    <string name="navtex_how">"NAVTEX transmite informații de siguranță maritimă ca text: avertismente de navigație și de furtună, prognoze, căutare și salvare, pe 518 kHz în engleză, 490 kHz în limba locală și 4209,5 kHz. SITOR-B trimite fiecare caracter de două ori, la mică distanță, astfel că unul deteriorat e reparat din copie. Un mesaj începe cu ZCZC și antetul (stație, subiect, număr) și se termină cu NNNN. 518 kHz necesită un RTL-SDR care ajunge acolo (Blog V4 sau eșantionare directă); un HackRF îl aude slab."</string>
+    <plurals name="p_navtex_errors">
+        <item quantity="one">"%d ilizibil"</item>
+        <item quantity="few">"%d ilizibile"</item>
+        <item quantity="other">"%d de ilizibile"</item>
+    </plurals>
 </resources>

@@ -342,12 +342,14 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
                 // Zoomed in, a longer FFT keeps BINS points across the narrower view.
                 val z = wantZoom
                 if (analyzer.size != BINS * z) analyzer = SpectrumAnalyzer(BINS * z)
-                analyzer.accumulate(buf, len, 2)
+                // The spectrum is drawing work: only while the page is on screen (B: battery).
+                val showing = com.allnetworktools.data.sdr.ScreenShown.shows(com.allnetworktools.model.Tool.Listen)
+                if (showing) analyzer.accumulate(buf, len, 2)
                 val now = System.currentTimeMillis()
                 if (now - lastFrame >= 100) {
                     lastFrame = now
                     val view = wantView
-                    val f = analyzer.frame()?.let { cutView(it, z, view) }
+                    val f = if (showing) analyzer.frame()?.let { cutView(it, z, view) } else null
                     val level = rx.levelDb.toFloat()
                     // With a squelch set: a station coming up after at least 2 s of quiet sounds the "found" cue.
                     val sq = wantSquelch
