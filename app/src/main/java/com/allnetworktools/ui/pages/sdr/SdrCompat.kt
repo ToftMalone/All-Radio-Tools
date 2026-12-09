@@ -58,6 +58,7 @@ private val NEEDS: Map<Tool, SdrNeed> = mapOf(
     Tool.Wisun to SdrNeed(2_000_000, 863.0 to 870.0),
     Tool.Tetrapol to SdrNeed(2_048_000, 60.0 to 520.0),
     Tool.Iridium to SdrNeed(2_000_000, 1616.0 to 1627.0),
+    Tool.Gsmr to SdrNeed(4_333_333, 921.0 to 925.0),
     Tool.HfText to SdrNeed(2_400_000, 7.0 to 7.1, 14.0 to 14.1),
 )
 

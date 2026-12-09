@@ -4643,4 +4643,13 @@
     <string name="iridium_pagers">"ページャーメッセージ"</string>
     <string name="iridium_frames">"フレーム"</string>
     <string name="iridium_how">"66 機の Iridium 衛星は 1616～1626.5 MHz で短いバースト (DQPSK、毎秒 25 000 シンボル) を送ります。ツールはリングアラートとページャーのチャネルがある帯域上端の 2 MHz を受信し、各バーストを電力で見つけて測定し、ユニークワードから復調して BCH 符号で検査します。リングアラート (IRA) からは衛星番号・スポットビーム・位置、ブロードキャスト (IBC) からはネットワーク時刻、ページャー (MSG) からは短いメッセージがわかります。音声とデータのスロットは数えるだけで、呼び出された相手は表示しません。"</string>
+    <string name="gsmr_subtitle">"921–925 MHz の鉄道 GSM セル"</string>
+    <string name="gsmr_scanning">"セルを読み取り中"</string>
+    <string name="gsmr_none_yet">"まだ GSM-R セルなし"</string>
+    <string name="gsmr_none_yet_body">"GSM-R の鉄塔は線路沿いに数 km ごとに立っています。線路の近くでは帯域全体を一度に読み取り、0.6 秒ごとの取得で搬送波を見つけ、その報知チャネルから各セルの識別がわかります。"</string>
+    <string name="gsmr_cell_count">"%1$s セル"</string>
+    <string name="gsmr_area">"エリア %1$s · セル %2$s"</string>
+    <string name="gsmr_neighbours">"隣接: %1$s"</string>
+    <string name="gsmr_barred">"規制中"</string>
+    <string name="gsmr_how">"GSM-R は鉄道の GSM (欧州では 921～925 MHz) で、列車無線や ETCS レベル 2 の信号データを運びます。ツールは帯域全体を 4.333 MS/s で 0.6 秒取得し、スペクトラムから搬送波を見つけ、それぞれについて周波数補正バースト (搬送波誤差) を探し、同期バースト (BSIC とフレーム番号) を読み、等化して報知チャネルのシステム情報を復号します: 事業者、位置登録エリア、セル識別、隣接チャネル、セル規制の有無。列車や電話宛ての内容は読まず、通話も復号しません。"</string>
 </resources>

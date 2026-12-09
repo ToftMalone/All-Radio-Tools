@@ -4853,4 +4853,13 @@
     <string name="iridium_pagers">"Çağrı cihazı mesajları"</string>
     <string name="iridium_frames">"Çerçeveler"</string>
     <string name="iridium_how">"Iridium\'un 66 uydusu 1616 ile 1626,5 MHz arasında kısa patlamalar (DQPSK, saniyede 25 000 sembol) gönderir. Araç, çağrı uyarısı ve çağrı cihazı kanallarının bulunduğu bandın üst 2 MHz\'ini dinler: her patlama gücünden bulunur, ölçülür, benzersiz sözcüğünden itibaren demodüle edilir ve BCH kodlarıyla denetlenir. Çağrı uyarıları (IRA) uydunun numarasını, hüzmesini ve konumunu; yayın çerçeveleri (IBC) ağın saatini; çağrı cihazı çerçeveleri (MSG) kısa mesajları verir. Ses ve veri dilimleri yalnızca sayılır, kimin çağrıldığı gösterilmez."</string>
+    <string name="gsmr_subtitle">"921–925 MHz demiryolu GSM hücreleri"</string>
+    <string name="gsmr_scanning">"Hücreler okunuyor"</string>
+    <string name="gsmr_none_yet">"Henüz GSM-R hücresi yok"</string>
+    <string name="gsmr_none_yet_body">"GSM-R direkleri demiryolu hatları boyunca birkaç kilometrede bir durur. Bir hattın yakınında bandın tamamı tek seferde okunur: her 0,6 s\'lik kayıt taşıyıcıları gösterir, yayın kanalları da her hücrenin kimliğini verir."</string>
+    <string name="gsmr_cell_count">"%1$s hücre"</string>
+    <string name="gsmr_area">"Alan %1$s · hücre %2$s"</string>
+    <string name="gsmr_neighbours">"Komşular: %1$s"</string>
+    <string name="gsmr_barred">"Engelli"</string>
+    <string name="gsmr_how">"GSM-R, demiryollarının GSM\'idir (Avrupa\'da 921–925 MHz): tren telsizi, ETCS seviye 2 sinyal verileri. Araç bandın tamamından 4,333 MS/s ile 0,6 s alır, spektrumda taşıyıcıları bulur ve her biri için frekans düzeltme patlamasını (taşıyıcı hatası) bulur, senkronizasyon patlamasını (BSIC ve çerçeve numarası) okur, eşitler ve yayın kanalının System Information\'ını çözer: operatör, konum alanı, hücre kimliği, komşu kanallar ve hücrenin engelli olup olmadığı. Bir trene veya telefona gönderilen hiçbir şey okunmaz, görüşmeler asla çözülmez."</string>
 </resources>

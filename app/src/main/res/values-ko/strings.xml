@@ -4643,4 +4643,13 @@
     <string name="iridium_pagers">"페이저 메시지"</string>
     <string name="iridium_frames">"프레임"</string>
     <string name="iridium_how">"66개의 Iridium 위성은 1616~1626.5 MHz에서 짧은 버스트(DQPSK, 초당 25 000 심볼)를 보냅니다. 도구는 호출 알림과 페이저 채널이 있는 대역 상단 2 MHz를 듣고, 각 버스트를 전력으로 찾아 측정한 뒤 고유 워드부터 복조하고 BCH 부호로 검사합니다. 호출 알림(IRA)은 위성 번호·스폿 빔·위치를, 방송 프레임(IBC)은 망 시각을, 페이저 프레임(MSG)은 짧은 메시지를 알려 줍니다. 음성·데이터 슬롯은 세기만 하며 누가 호출되는지는 표시하지 않습니다."</string>
+    <string name="gsmr_subtitle">"921–925 MHz 철도 GSM 셀"</string>
+    <string name="gsmr_scanning">"셀 읽는 중"</string>
+    <string name="gsmr_none_yet">"아직 GSM-R 셀 없음"</string>
+    <string name="gsmr_none_yet_body">"GSM-R 기지국은 철도를 따라 몇 km마다 서 있습니다. 선로 근처에서는 대역 전체를 한 번에 읽습니다. 0.6초마다 반송파를 찾고, 방송 채널로 각 셀의 식별 정보를 얻습니다."</string>
+    <string name="gsmr_cell_count">"셀 %1$s개"</string>
+    <string name="gsmr_area">"영역 %1$s · 셀 %2$s"</string>
+    <string name="gsmr_neighbours">"인접: %1$s"</string>
+    <string name="gsmr_barred">"차단됨"</string>
+    <string name="gsmr_how">"GSM-R은 철도용 GSM(유럽 921~925 MHz)으로 열차 무선과 ETCS 레벨 2 신호 데이터를 나릅니다. 도구는 대역 전체를 4.333 MS/s로 0.6초 받아 스펙트럼에서 반송파를 찾고, 각 반송파의 주파수 보정 버스트(반송파 오차)를 찾고 동기 버스트(BSIC와 프레임 번호)를 읽은 뒤 등화하여 방송 채널의 시스템 정보를 복호화합니다: 사업자, 위치 영역, 셀 식별, 인접 채널, 셀 차단 여부. 열차나 전화로 보내는 내용은 읽지 않으며 통화는 절대 복호화하지 않습니다."</string>
 </resources>

@@ -5064,4 +5064,13 @@
     <string name="iridium_pagers">"Messaggi cercapersone"</string>
     <string name="iridium_frames">"Trame"</string>
     <string name="iridium_how">"I 66 satelliti Iridium trasmettono brevi burst (DQPSK, 25 000 simboli al secondo) tra 1616 e 1626,5 MHz. Lo strumento ascolta 2 MHz nella parte alta della banda, dove si trovano i canali di avviso di chiamata e dei cercapersone: ogni burst viene trovato dalla sua potenza, misurato, demodulato dalla sua parola unica e verificato con i codici BCH. Gli avvisi di chiamata (IRA) danno numero, fascio e posizione del satellite; le trame di broadcast (IBC) l\'ora della rete; le trame cercapersone (MSG) brevi messaggi. Gli slot voce e dati sono solo contati e chi viene chiamato non è mostrato."</string>
+    <string name="gsmr_subtitle">"Celle GSM ferroviarie su 921–925 MHz"</string>
+    <string name="gsmr_scanning">"Lettura delle celle"</string>
+    <string name="gsmr_none_yet">"Nessuna cella GSM-R per ora"</string>
+    <string name="gsmr_none_yet_body">"I tralicci GSM-R si trovano lungo le linee ferroviarie, ogni pochi chilometri. Vicino a una linea l\'intera banda viene letta in una volta: ogni acquisizione di 0,6 s mostra le portanti e il loro canale di broadcast dà l\'identità di ogni cella."</string>
+    <string name="gsmr_cell_count">"%1$s celle"</string>
+    <string name="gsmr_area">"Area %1$s · cella %2$s"</string>
+    <string name="gsmr_neighbours">"Vicine: %1$s"</string>
+    <string name="gsmr_barred">"Interdetta"</string>
+    <string name="gsmr_how">"GSM-R è il GSM delle ferrovie (921–925 MHz in Europa): radio terra-treno, dati di segnalamento ETCS livello 2. Lo strumento acquisisce 0,6 s dell\'intera banda a 4,333 MS/s, trova le portanti nello spettro e per ognuna trova il burst di correzione di frequenza (l\'errore della portante), legge il burst di sincronizzazione (BSIC e numero di trama), equalizza e decodifica le System Information del canale di broadcast: operatore, area di localizzazione, identità della cella, canali vicini e se la cella è interdetta. Nulla di indirizzato a un treno o a un telefono viene letto e le chiamate non vengono mai decodificate."</string>
 </resources>

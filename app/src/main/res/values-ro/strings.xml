@@ -5064,4 +5064,13 @@
     <string name="iridium_pagers">"Mesaje pager"</string>
     <string name="iridium_frames">"Cadre"</string>
     <string name="iridium_how">"Cei 66 de sateliți Iridium emit rafale scurte (DQPSK, 25 000 de simboluri pe secundă) între 1616 și 1626,5 MHz. Instrumentul ascultă 2 MHz în partea de sus a benzii, unde sunt canalele de alertă de apel și de pager: fiecare rafală este găsită după putere, măsurată, demodulată de la cuvântul unic și verificată cu codurile BCH. Alertele de apel (IRA) dau numărul satelitului, fasciculul și poziția; cadrele de difuzare (IBC) ora rețelei; cadrele de pager (MSG) mesaje scurte. Sloturile de voce și date sunt doar numărate, iar cine este apelat nu este afișat."</string>
+    <string name="gsmr_subtitle">"Celule GSM feroviare pe 921–925 MHz"</string>
+    <string name="gsmr_scanning">"Se citesc celulele"</string>
+    <string name="gsmr_none_yet">"Încă nicio celulă GSM-R"</string>
+    <string name="gsmr_none_yet_body">"Antenele GSM-R stau de-a lungul căilor ferate, la câțiva kilometri. Lângă o linie întreaga bandă este citită deodată: fiecare captură de 0,6 s arată purtătoarele, iar canalul lor de difuzare dă identitatea fiecărei celule."</string>
+    <string name="gsmr_cell_count">"%1$s celule"</string>
+    <string name="gsmr_area">"Zona %1$s · celula %2$s"</string>
+    <string name="gsmr_neighbours">"Vecine: %1$s"</string>
+    <string name="gsmr_barred">"Blocată"</string>
+    <string name="gsmr_how">"GSM-R este GSM-ul căilor ferate (921–925 MHz în Europa): radio sol-tren, date de semnalizare ETCS nivel 2. Instrumentul ia 0,6 s din toată banda la 4,333 MS/s, găsește purtătoarele în spectru și pentru fiecare găsește rafala de corecție a frecvenței (eroarea purtătoarei), citește rafala de sincronizare (BSIC și numărul cadrului), egalizează și decodează System Information a canalului de difuzare: operatorul, zona de localizare, identitatea celulei, canalele vecine și dacă celula e blocată. Nimic adresat unui tren sau unui telefon nu este citit, iar apelurile nu sunt niciodată decodate."</string>
 </resources>

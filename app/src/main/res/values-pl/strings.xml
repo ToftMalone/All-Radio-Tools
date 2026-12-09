@@ -5275,4 +5275,13 @@
     <string name="iridium_pagers">"Wiadomości pagerów"</string>
     <string name="iridium_frames">"Ramki"</string>
     <string name="iridium_how">"66 satelitów Iridium nadaje krótkie impulsy (DQPSK, 25 000 symboli na sekundę) między 1616 a 1626,5 MHz. Narzędzie nasłuchuje 2 MHz u góry pasma, gdzie są kanały wywołań i pagerów: każdy impuls jest wykrywany po mocy, mierzony, demodulowany od słowa unikalnego i sprawdzany kodami BCH. Wywołania (IRA) podają numer satelity, wiązkę i pozycję; ramki rozgłoszeniowe (IBC) czas sieci; ramki pagerów (MSG) krótkie wiadomości. Szczeliny głosu i danych są tylko liczone, a kto jest wywoływany, nie jest pokazywane."</string>
+    <string name="gsmr_subtitle">"Kolejowe komórki GSM na 921–925 MHz"</string>
+    <string name="gsmr_scanning">"Odczytuję komórki"</string>
+    <string name="gsmr_none_yet">"Brak komórek GSM-R"</string>
+    <string name="gsmr_none_yet_body">"Maszty GSM-R stoją wzdłuż linii kolejowych co kilka kilometrów. W pobliżu linii całe pasmo jest czytane naraz: każde nagranie 0,6 s pokazuje nośne, a ich kanał rozgłoszeniowy podaje tożsamość każdej komórki."</string>
+    <string name="gsmr_cell_count">"Komórki: %1$s"</string>
+    <string name="gsmr_area">"Obszar %1$s · komórka %2$s"</string>
+    <string name="gsmr_neighbours">"Sąsiednie: %1$s"</string>
+    <string name="gsmr_barred">"Zablokowana"</string>
+    <string name="gsmr_how">"GSM-R to GSM kolei (921–925 MHz w Europie): radio pociągowe, dane sygnalizacji ETCS poziomu 2. Narzędzie nagrywa 0,6 s całego pasma przy 4,333 MS/s, znajduje nośne w widmie i dla każdej znajduje impuls korekcji częstotliwości (błąd nośnej), czyta impuls synchronizacji (BSIC i numer ramki), wyrównuje i dekoduje System Information kanału rozgłoszeniowego: operatora, obszar lokalizacji, tożsamość komórki, kanały sąsiednie i czy komórka jest zablokowana. Nic adresowanego do pociągu ani telefonu nie jest czytane, a rozmowy nigdy nie są dekodowane."</string>
 </resources>

@@ -4643,4 +4643,13 @@
     <string name="iridium_pagers">"Tin nhắn máy nhắn tin"</string>
     <string name="iridium_frames">"Khung"</string>
     <string name="iridium_how">"66 vệ tinh Iridium phát các cụm ngắn (DQPSK, 25 000 ký hiệu mỗi giây) giữa 1616 và 1626,5 MHz. Công cụ nghe 2 MHz ở đầu trên của băng, nơi có các kênh cảnh báo gọi và nhắn tin: mỗi cụm được tìm theo công suất, đo, giải điều chế từ từ duy nhất và kiểm tra bằng mã BCH. Cảnh báo gọi (IRA) cho số hiệu, chùm và vị trí vệ tinh; khung quảng bá (IBC) cho giờ mạng; khung nhắn tin (MSG) cho tin ngắn. Khe thoại và dữ liệu chỉ được đếm, và không hiện ai được gọi."</string>
+    <string name="gsmr_subtitle">"Ô GSM đường sắt ở 921–925 MHz"</string>
+    <string name="gsmr_scanning">"Đang đọc các ô"</string>
+    <string name="gsmr_none_yet">"Chưa có ô GSM-R"</string>
+    <string name="gsmr_none_yet_body">"Cột GSM-R đặt dọc tuyến đường sắt, cách nhau vài km. Gần tuyến, toàn bộ băng được đọc cùng lúc: mỗi lần thu 0,6 s cho thấy các sóng mang, và kênh quảng bá của chúng cho danh tính từng ô."</string>
+    <string name="gsmr_cell_count">"%1$s ô"</string>
+    <string name="gsmr_area">"Vùng %1$s · ô %2$s"</string>
+    <string name="gsmr_neighbours">"Lân cận: %1$s"</string>
+    <string name="gsmr_barred">"Bị chặn"</string>
+    <string name="gsmr_how">"GSM-R là GSM của ngành đường sắt (921–925 MHz ở châu Âu): vô tuyến tàu, dữ liệu tín hiệu ETCS cấp 2. Công cụ thu 0,6 s toàn băng ở 4,333 MS/s, tìm các sóng mang trong phổ và với mỗi sóng tìm cụm hiệu chỉnh tần số (sai số sóng mang), đọc cụm đồng bộ (BSIC và số khung), cân bằng và giải mã System Information của kênh quảng bá: nhà mạng, vùng định vị, danh tính ô, kênh lân cận và ô có bị chặn không. Không đọc gì gửi đến tàu hay điện thoại, và cuộc gọi không bao giờ được giải mã."</string>
 </resources>

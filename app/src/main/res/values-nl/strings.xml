@@ -4853,4 +4853,13 @@
     <string name="iridium_pagers">"Pagerberichten"</string>
     <string name="iridium_frames">"Frames"</string>
     <string name="iridium_how">"De 66 Iridium-satellieten zenden korte bursts (DQPSK, 25 000 symbolen per seconde) tussen 1616 en 1626,5 MHz. De tool luistert naar 2 MHz aan de bovenkant van de band, waar de oproepmeldings- en pagerkanalen liggen: elke burst wordt aan zijn vermogen herkend, gemeten, vanaf zijn unieke woord gedemoduleerd en met zijn BCH-codes gecontroleerd. Oproepmeldingen (IRA) geven nummer, spotbundel en positie van de satelliet; broadcastframes (IBC) de netwerktijd; pagerframes (MSG) korte berichten. Spraak- en dataslots worden alleen geteld, en wie wordt opgeroepen wordt niet getoond."</string>
+    <string name="gsmr_subtitle">"Spoorweg-GSM-cellen op 921–925 MHz"</string>
+    <string name="gsmr_scanning">"Cellen lezen"</string>
+    <string name="gsmr_none_yet">"Nog geen GSM-R-cel"</string>
+    <string name="gsmr_none_yet_body">"GSM-R-masten staan om de paar kilometer langs het spoor. Bij een lijn wordt de hele band in één keer gelezen: elke opname van 0,6 s toont de draaggolven, en hun omroepkanaal geeft de identiteit van elke cel."</string>
+    <string name="gsmr_cell_count">"%1$s cellen"</string>
+    <string name="gsmr_area">"Gebied %1$s · cel %2$s"</string>
+    <string name="gsmr_neighbours">"Buren: %1$s"</string>
+    <string name="gsmr_barred">"Geblokkeerd"</string>
+    <string name="gsmr_how">"GSM-R is de GSM van het spoor (921–925 MHz in Europa): treinradio, signaleringsdata van ETCS niveau 2. De tool neemt 0,6 s van de hele band op met 4,333 MS/s, vindt de draaggolven in het spectrum en voor elk de frequentiecorrectieburst (de draaggolffout), leest de synchronisatieburst (BSIC en framenummer), egaliseert en decodeert de System Information van het omroepkanaal: operator, locatiegebied, celidentiteit, buurkanalen en of de cel geblokkeerd is. Niets wat aan een trein of telefoon gericht is wordt gelezen, en gesprekken worden nooit gedecodeerd."</string>
 </resources>

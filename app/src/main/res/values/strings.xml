@@ -4875,4 +4875,13 @@
     <string name="iridium_pagers">"Pager messages"</string>
     <string name="iridium_frames">"Frames"</string>
     <string name="iridium_how">"Iridium\'s 66 satellites send short bursts (DQPSK, 25 000 symbols a second) between 1616 and 1626.5 MHz. The tool listens to 2 MHz at the top of the band, where the ring alert and pager channels are: every burst is found by its power, measured, demodulated from its unique word, and checked by its BCH codes. Ring alerts (IRA) give the satellite\'s number, spot beam and position; broadcast frames (IBC) the network\'s own time; pager frames (MSG) short messages. Voice and data slots are only counted, and who is paged is not shown."</string>
+    <string name="gsmr_subtitle">"Railway GSM cells on 921–925 MHz"</string>
+    <string name="gsmr_scanning">"Reading the cells"</string>
+    <string name="gsmr_none_yet">"No GSM-R cell yet"</string>
+    <string name="gsmr_none_yet_body">"GSM-R masts stand along railway lines, every few kilometres. Near a line the whole band is read at once: each capture of 0.6 s shows the carriers, and their broadcast channel gives each cell\'s identity."</string>
+    <string name="gsmr_cell_count">"%1$s cells"</string>
+    <string name="gsmr_area">"Area %1$s · cell %2$s"</string>
+    <string name="gsmr_neighbours">"Neighbours: %1$s"</string>
+    <string name="gsmr_barred">"Barred"</string>
+    <string name="gsmr_how">"GSM-R is the GSM of the railways (921–925 MHz in Europe): train radio, ETCS level 2 signalling data. The tool takes 0.6 s of the whole band at 4.333 MS/s, finds the carriers in its spectrum, and for each one finds the frequency correction burst (the carrier error), reads the synchronisation burst (BSIC and frame number), equalises and decodes the broadcast channel\'s System Information: operator, location area, cell identity, neighbour channels and whether the cell is barred. Nothing addressed to a train or a phone is read, and calls are never decoded."</string>
 </resources>

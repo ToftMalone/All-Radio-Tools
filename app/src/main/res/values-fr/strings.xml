@@ -5064,4 +5064,13 @@
     <string name="iridium_pagers">"Messages de pager"</string>
     <string name="iridium_frames">"Trames"</string>
     <string name="iridium_how">"Les 66 satellites Iridium émettent de courtes salves (DQPSK, 25 000 symboles par seconde) entre 1616 et 1626,5 MHz. L\'outil écoute 2 MHz en haut de la bande, là où se trouvent les canaux d\'alerte d\'appel et de pager : chaque salve est repérée à sa puissance, mesurée, démodulée à partir de son mot unique et vérifiée par ses codes BCH. Les alertes d\'appel (IRA) donnent le numéro du satellite, son faisceau et sa position ; les trames de diffusion (IBC) l\'heure du réseau ; les trames de pager (MSG) de courts messages. Les créneaux de voix et de données sont seulement comptés, et qui est appelé n\'est pas affiché."</string>
+    <string name="gsmr_subtitle">"Cellules GSM ferroviaires sur 921–925 MHz"</string>
+    <string name="gsmr_scanning">"Lecture des cellules"</string>
+    <string name="gsmr_none_yet">"Pas encore de cellule GSM-R"</string>
+    <string name="gsmr_none_yet_body">"Les antennes GSM-R jalonnent les voies ferrées tous les quelques kilomètres. Près d\'une ligne, toute la bande est lue d\'un coup : chaque capture de 0,6 s montre les porteuses, et leur canal de diffusion donne l\'identité de chaque cellule."</string>
+    <string name="gsmr_cell_count">"%1$s cellules"</string>
+    <string name="gsmr_area">"Zone %1$s · cellule %2$s"</string>
+    <string name="gsmr_neighbours">"Voisines : %1$s"</string>
+    <string name="gsmr_barred">"Interdite"</string>
+    <string name="gsmr_how">"Le GSM-R est le GSM du rail (921–925 MHz en Europe) : radio sol-train, données de signalisation ETCS niveau 2. L\'outil prend 0,6 s de toute la bande à 4,333 MS/s, trouve les porteuses dans son spectre et, pour chacune, trouve la salve de correction de fréquence (l\'écart de la porteuse), lit la salve de synchronisation (BSIC et numéro de trame), égalise et décode les System Information du canal de diffusion : opérateur, zone de localisation, identité de la cellule, canaux voisins et si la cellule est interdite. Rien de ce qui s\'adresse à un train ou à un téléphone n\'est lu, et les appels ne sont jamais décodés."</string>
 </resources>

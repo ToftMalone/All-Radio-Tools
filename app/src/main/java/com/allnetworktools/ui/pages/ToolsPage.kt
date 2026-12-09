@@ -188,6 +188,7 @@ private fun themed(net: Network, connectedDevice: String?, servingLabel: String?
         sdrGroup(
             R.string.sdr_cat_mobile, Sym.Smartphone,
             ToolEntry(Tool.Uplink, S(R.string.uplink_title), S(R.string.uplink_subtitle)),
+            ToolEntry(Tool.Gsmr, "GSM-R", S(R.string.gsmr_subtitle)),
         ),
         // What the phone's own Wi-Fi and Bluetooth cannot see.
         sdrGroup(

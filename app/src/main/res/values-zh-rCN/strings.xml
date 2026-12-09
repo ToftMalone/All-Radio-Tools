@@ -4643,4 +4643,13 @@
     <string name="iridium_pagers">"寻呼消息"</string>
     <string name="iridium_frames">"帧"</string>
     <string name="iridium_how">"Iridium 的 66 颗卫星在 1616 至 1626.5 MHz 之间发送短突发（DQPSK，每秒 25 000 个符号）。工具收听频段顶部的 2 MHz，即振铃告警和寻呼信道所在处：每个突发按功率发现、测量，从唯一字开始解调，并用 BCH 码校验。振铃告警（IRA）给出卫星编号、点波束和位置；广播帧（IBC）给出网络时间；寻呼帧（MSG）给出短消息。语音和数据时隙只计数，不显示被呼叫的是谁。"</string>
+    <string name="gsmr_subtitle">"921–925 MHz 铁路 GSM 小区"</string>
+    <string name="gsmr_scanning">"正在读取小区"</string>
+    <string name="gsmr_none_yet">"尚无 GSM-R 小区"</string>
+    <string name="gsmr_none_yet_body">"GSM-R 铁塔沿铁路每隔几公里设置。靠近线路时一次读取整个频段：每次 0.6 秒的采集显示各载波，其广播信道给出每个小区的身份。"</string>
+    <string name="gsmr_cell_count">"%1$s 个小区"</string>
+    <string name="gsmr_area">"区域 %1$s · 小区 %2$s"</string>
+    <string name="gsmr_neighbours">"邻区：%1$s"</string>
+    <string name="gsmr_barred">"禁止接入"</string>
+    <string name="gsmr_how">"GSM-R 是铁路专用的 GSM（欧洲为 921–925 MHz）：列车无线电与 ETCS 2 级信号数据。工具以 4.333 MS/s 采集整个频段 0.6 秒，在频谱中找到载波，并对每个载波寻找频率校正突发（载波误差）、读取同步突发（BSIC 与帧号），均衡后解码广播信道的系统信息：运营商、位置区、小区身份、邻区信道以及小区是否禁止接入。不读取任何发给列车或手机的内容，也从不解码通话。"</string>
 </resources>

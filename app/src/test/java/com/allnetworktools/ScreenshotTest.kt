@@ -545,6 +545,13 @@ class ScreenshotTest {
             h(com.allnetworktools.data.sdr.Iridium.Frame("LCW", ok = true)),
         ))
     }
+    @Test fun gsmr() = shot("Z1_gsmr", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Gsmr))) { vm ->
+        val l = com.allnetworktools.data.sdr.Gsmr.Lai(208, 14, 2, 4660)
+        vm.tools.gsmr.setForTest(listOf(
+            com.allnetworktools.data.sdr.GsmrCell(923.8e6, 968, 21, 31.0, 18.0, l, 4321, listOf(961, 966, 972), false, setOf("SI1", "SI2", "SI3", "SI4")),
+            com.allnetworktools.data.sdr.GsmrCell(922.4e6, 961, 13, 19.0, 11.0, l, 4318, listOf(968), false, setOf("SI2", "SI3")),
+        ))
+    }
     @Test fun wefax() = shot("Z2_wefax", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Wefax))) { vm ->
         val w = com.allnetworktools.data.sdr.WefaxDecoder.WIDTH
         val lines = 300

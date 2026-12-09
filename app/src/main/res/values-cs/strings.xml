@@ -5275,4 +5275,13 @@
     <string name="iridium_pagers">"Zprávy pagerů"</string>
     <string name="iridium_frames">"Rámce"</string>
     <string name="iridium_how">"66 satelitů Iridium vysílá krátké záblesky (DQPSK, 25 000 symbolů za sekundu) mezi 1616 a 1626,5 MHz. Nástroj poslouchá 2 MHz v horní části pásma, kde jsou kanály výzev a pagerů: každý záblesk se najde podle výkonu, změří, demoduluje od unikátního slova a zkontroluje kódy BCH. Výzvy (IRA) udávají číslo satelitu, svazek a polohu; vysílací rámce (IBC) čas sítě; rámce pagerů (MSG) krátké zprávy. Hlasové a datové sloty se jen počítají a kdo je volán, se nezobrazuje."</string>
+    <string name="gsmr_subtitle">"Železniční buňky GSM na 921–925 MHz"</string>
+    <string name="gsmr_scanning">"Čtu buňky"</string>
+    <string name="gsmr_none_yet">"Zatím žádná buňka GSM-R"</string>
+    <string name="gsmr_none_yet_body">"Stožáry GSM-R stojí podél železničních tratí každých pár kilometrů. U trati se čte celé pásmo najednou: každý záznam 0,6 s ukáže nosné a jejich vysílací kanál udává identitu každé buňky."</string>
+    <string name="gsmr_cell_count">"Buňky: %1$s"</string>
+    <string name="gsmr_area">"Oblast %1$s · buňka %2$s"</string>
+    <string name="gsmr_neighbours">"Sousední: %1$s"</string>
+    <string name="gsmr_barred">"Blokována"</string>
+    <string name="gsmr_how">"GSM-R je GSM železnic (921–925 MHz v Evropě): vlakové rádio, data zabezpečovače ETCS úrovně 2. Nástroj nahraje 0,6 s celého pásma při 4,333 MS/s, ve spektru najde nosné a u každé najde záblesk korekce kmitočtu (odchylku nosné), přečte synchronizační záblesk (BSIC a číslo rámce), ekvalizuje a dekóduje systémové informace vysílacího kanálu: operátora, lokalizační oblast, identitu buňky, sousední kanály a zda je buňka blokována. Nic určeného vlaku ani telefonu se nečte a hovory se nikdy nedekódují."</string>
 </resources>

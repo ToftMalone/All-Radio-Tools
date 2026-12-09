@@ -4643,4 +4643,13 @@
     <string name="iridium_pagers">"Pesan pager"</string>
     <string name="iridium_frames">"Bingkai"</string>
     <string name="iridium_how">"66 satelit Iridium mengirim semburan pendek (DQPSK, 25.000 simbol per detik) antara 1616 dan 1626,5 MHz. Alat ini mendengarkan 2 MHz di bagian atas pita, tempat kanal peringatan panggilan dan pager: setiap semburan ditemukan dari dayanya, diukur, didemodulasi dari kata uniknya, dan diperiksa dengan kode BCH-nya. Peringatan panggilan (IRA) memberi nomor satelit, berkas, dan posisinya; bingkai siaran (IBC) waktu jaringan; bingkai pager (MSG) pesan pendek. Slot suara dan data hanya dihitung, dan siapa yang dipanggil tidak ditampilkan."</string>
+    <string name="gsmr_subtitle">"Sel GSM kereta api di 921–925 MHz"</string>
+    <string name="gsmr_scanning">"Membaca sel"</string>
+    <string name="gsmr_none_yet">"Belum ada sel GSM-R"</string>
+    <string name="gsmr_none_yet_body">"Menara GSM-R berdiri di sepanjang jalur kereta, setiap beberapa kilometer. Di dekat jalur seluruh pita dibaca sekaligus: setiap tangkapan 0,6 s menunjukkan pembawa, dan kanal siarnya memberi identitas setiap sel."</string>
+    <string name="gsmr_cell_count">"%1$s sel"</string>
+    <string name="gsmr_area">"Area %1$s · sel %2$s"</string>
+    <string name="gsmr_neighbours">"Tetangga: %1$s"</string>
+    <string name="gsmr_barred">"Diblokir"</string>
+    <string name="gsmr_how">"GSM-R adalah GSM perkeretaapian (921–925 MHz di Eropa): radio kereta, data persinyalan ETCS level 2. Alat ini mengambil 0,6 s seluruh pita pada 4,333 MS/s, menemukan pembawa di spektrumnya, dan untuk masing-masing menemukan semburan koreksi frekuensi (galat pembawa), membaca semburan sinkronisasi (BSIC dan nomor bingkai), menyamakan dan mendekode System Information kanal siar: operator, area lokasi, identitas sel, kanal tetangga, dan apakah sel diblokir. Tidak ada yang ditujukan ke kereta atau ponsel yang dibaca, dan panggilan tidak pernah didekode."</string>
 </resources>

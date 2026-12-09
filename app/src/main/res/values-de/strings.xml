@@ -4853,4 +4853,13 @@
     <string name="iridium_pagers">"Pager-Nachrichten"</string>
     <string name="iridium_frames">"Rahmen"</string>
     <string name="iridium_how">"Die 66 Iridium-Satelliten senden kurze Bursts (DQPSK, 25 000 Symbole pro Sekunde) zwischen 1616 und 1626,5 MHz. Das Werkzeug hört 2 MHz am oberen Bandende, wo die Ring-Alert- und Pager-Kanäle liegen: Jeder Burst wird an seiner Leistung erkannt, vermessen, ab seinem Unique Word demoduliert und mit seinen BCH-Codes geprüft. Ring-Alerts (IRA) nennen Nummer, Spotbeam und Position des Satelliten; Broadcast-Rahmen (IBC) die Netzzeit; Pager-Rahmen (MSG) kurze Nachrichten. Sprach- und Datenslots werden nur gezählt, und wer gerufen wird, wird nicht gezeigt."</string>
+    <string name="gsmr_subtitle">"Bahn-GSM-Zellen auf 921–925 MHz"</string>
+    <string name="gsmr_scanning">"Lese die Zellen"</string>
+    <string name="gsmr_none_yet">"Noch keine GSM-R-Zelle"</string>
+    <string name="gsmr_none_yet_body">"GSM-R-Masten stehen alle paar Kilometer entlang der Bahnstrecken. In Streckennähe wird das ganze Band auf einmal gelesen: Jede Aufnahme von 0,6 s zeigt die Träger, und ihr Rundsendekanal nennt die Kennung jeder Zelle."</string>
+    <string name="gsmr_cell_count">"%1$s Zellen"</string>
+    <string name="gsmr_area">"Bereich %1$s · Zelle %2$s"</string>
+    <string name="gsmr_neighbours">"Nachbarn: %1$s"</string>
+    <string name="gsmr_barred">"Gesperrt"</string>
+    <string name="gsmr_how">"GSM-R ist das GSM der Eisenbahn (921–925 MHz in Europa): Zugfunk, Daten der ETCS-Stufe 2. Das Werkzeug nimmt 0,6 s des ganzen Bands mit 4,333 MS/s auf, findet die Träger im Spektrum und für jeden den Frequenzkorrektur-Burst (Trägerabweichung), liest den Synchronisations-Burst (BSIC und Rahmennummer), entzerrt und dekodiert die System Information des Rundsendekanals: Betreiber, Aufenthaltsbereich, Zellkennung, Nachbarkanäle und ob die Zelle gesperrt ist. Nichts, was an einen Zug oder ein Telefon gerichtet ist, wird gelesen, und Gespräche werden nie dekodiert."</string>
 </resources>

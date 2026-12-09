@@ -4853,4 +4853,13 @@
     <string name="iridium_pagers">"Personsökarmeddelanden"</string>
     <string name="iridium_frames">"Ramar"</string>
     <string name="iridium_how">"Iridiums 66 satelliter sänder korta skurar (DQPSK, 25 000 symboler per sekund) mellan 1616 och 1626,5 MHz. Verktyget lyssnar på 2 MHz överst i bandet, där ringlarm- och personsökarkanalerna finns: varje skur hittas på sin effekt, mäts, demoduleras från sitt unika ord och kontrolleras med sina BCH-koder. Ringlarm (IRA) ger satellitens nummer, spotstråle och position; sändningsramar (IBC) nätets tid; personsökarramar (MSG) korta meddelanden. Röst- och dataluckor räknas bara, och vem som söks visas inte."</string>
+    <string name="gsmr_subtitle">"Järnvägens GSM-celler på 921–925 MHz"</string>
+    <string name="gsmr_scanning">"Läser cellerna"</string>
+    <string name="gsmr_none_yet">"Ingen GSM-R-cell än"</string>
+    <string name="gsmr_none_yet_body">"GSM-R-master står längs järnvägen med några kilometers mellanrum. Nära en linje läses hela bandet på en gång: varje inspelning på 0,6 s visar bärvågorna, och deras sändningskanal ger varje cells identitet."</string>
+    <string name="gsmr_cell_count">"%1$s celler"</string>
+    <string name="gsmr_area">"Område %1$s · cell %2$s"</string>
+    <string name="gsmr_neighbours">"Grannar: %1$s"</string>
+    <string name="gsmr_barred">"Spärrad"</string>
+    <string name="gsmr_how">"GSM-R är järnvägens GSM (921–925 MHz i Europa): tågradio, signaldata för ETCS nivå 2. Verktyget tar 0,6 s av hela bandet med 4,333 MS/s, hittar bärvågorna i spektrumet och för var och en frekvenskorrigeringsskuren (bärvågsfelet), läser synkroniseringsskuren (BSIC och ramnummer), utjämnar och avkodar sändningskanalens System Information: operatör, lokaliseringsområde, cellidentitet, grannkanaler och om cellen är spärrad. Inget som riktas till ett tåg eller en telefon läses, och samtal avkodas aldrig."</string>
 </resources>

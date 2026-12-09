@@ -5064,4 +5064,13 @@
     <string name="iridium_pagers">"Mensajes de busca"</string>
     <string name="iridium_frames">"Tramas"</string>
     <string name="iridium_how">"Los 66 satélites Iridium envían ráfagas cortas (DQPSK, 25 000 símbolos por segundo) entre 1616 y 1626,5 MHz. La herramienta escucha 2 MHz en la parte alta de la banda, donde están los canales de alerta de llamada y de buscas: cada ráfaga se detecta por su potencia, se mide, se demodula desde su palabra única y se comprueba con sus códigos BCH. Las alertas de llamada (IRA) dan el número del satélite, su haz y su posición; las tramas de difusión (IBC), la hora de la red; las tramas de busca (MSG), mensajes cortos. Las ranuras de voz y datos solo se cuentan, y no se muestra a quién se llama."</string>
+    <string name="gsmr_subtitle">"Celdas GSM ferroviarias en 921–925 MHz"</string>
+    <string name="gsmr_scanning">"Leyendo las celdas"</string>
+    <string name="gsmr_none_yet">"Aún no hay celdas GSM-R"</string>
+    <string name="gsmr_none_yet_body">"Las antenas GSM-R se alzan a lo largo de las vías, cada pocos kilómetros. Cerca de una línea se lee toda la banda a la vez: cada captura de 0,6 s muestra las portadoras y su canal de difusión da la identidad de cada celda."</string>
+    <string name="gsmr_cell_count">"%1$s celdas"</string>
+    <string name="gsmr_area">"Área %1$s · celda %2$s"</string>
+    <string name="gsmr_neighbours">"Vecinas: %1$s"</string>
+    <string name="gsmr_barred">"Bloqueada"</string>
+    <string name="gsmr_how">"GSM-R es el GSM del ferrocarril (921–925 MHz en Europa): radio de los trenes y datos de señalización ETCS nivel 2. La herramienta toma 0,6 s de toda la banda a 4,333 MS/s, encuentra las portadoras en su espectro y, para cada una, encuentra la ráfaga de corrección de frecuencia (el error de la portadora), lee la ráfaga de sincronización (BSIC y número de trama), ecualiza y decodifica la System Information del canal de difusión: operador, área de localización, identidad de la celda, canales vecinos y si la celda está bloqueada. No se lee nada dirigido a un tren o a un teléfono, y las llamadas nunca se decodifican."</string>
 </resources>
