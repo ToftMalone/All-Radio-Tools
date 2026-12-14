@@ -1,5 +1,10 @@
 # All Radio Tools
 
+## Git
+
+- One branch only: `main`. Commit and push straight to `main`; never create another branch.
+- No pull requests, ever.
+
 ## Release notes
 
 Each release has its notes in `.github/release-notes/vX.Y.md`. The app shows them in the update window and the
