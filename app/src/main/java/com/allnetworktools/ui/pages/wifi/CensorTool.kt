@@ -270,8 +270,9 @@ private fun ResultRow(r: CensorResult) {
     ) {
         LeadingIcon(icon, AntTheme.accent.container, AntTheme.accent.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
         Column(Modifier.weight(1f)) {
+            // the whole domain name, on as many lines as it needs (issue 35); the verdict under it
+            Text(r.name, style = rf(15, 20, 600))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(r.name, Modifier.weight(1f, fill = false), style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Box(Modifier.size(8.dp).clip(CircleShape).background(color))
                 Text(verdictText(r.verdict), style = rf(13, 18, 600), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

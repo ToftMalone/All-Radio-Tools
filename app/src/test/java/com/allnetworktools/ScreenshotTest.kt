@@ -408,7 +408,7 @@ class ScreenshotTest {
             com.allnetworktools.data.net.CensorResult(s, n, n, cat, v, listOf(com.allnetworktools.data.net.Step("DNS", v != com.allnetworktools.data.net.Verdict.DnsBlocked, "x")), doh, 420)
         val W = com.allnetworktools.data.net.Suite.Web
         c.results.addAll(listOf(
-            r(W, "www.rt.com", CensorVerdict.DnsBlocked, "StateMedia", doh = true), r(W, "thepiratebay.org", CensorVerdict.DnsTampered, "FileSharing", doh = true),
+            r(W, "www.rt.com", CensorVerdict.DnsBlocked, "StateMedia", doh = true), r(W, "very-long-subdomain.of-a-news-site.example-press.co.uk", CensorVerdict.SniBlocked, "News"), r(W, "thepiratebay.org", CensorVerdict.DnsTampered, "FileSharing", doh = true),
             r(W, "www.pornhub.com", CensorVerdict.SniBlocked, "Adult"), r(W, "fr.wikipedia.org", CensorVerdict.Ok, "Search"), r(W, "www.lemonde.fr", CensorVerdict.Ok, "News"),
             r(com.allnetworktools.data.net.Suite.Messaging, "Signal", CensorVerdict.Ok), r(com.allnetworktools.data.net.Suite.Messaging, "WhatsApp", CensorVerdict.Partial),
             r(com.allnetworktools.data.net.Suite.Circumvention, "Tor", CensorVerdict.Ok), r(com.allnetworktools.data.net.Suite.Circumvention, "Tor obfs4", CensorVerdict.TcpBlocked),
