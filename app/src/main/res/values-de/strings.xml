@@ -4892,4 +4892,11 @@
     <string name="sp_scale_fit">"An Signal anpassen"</string>
     <string name="sp_scale_bottom">"Unteres Ende: %1$s dB"</string>
     <string name="sp_scale_range">"Höhe der Skala: %1$s dB"</string>
+    <string name="sp_sound_title">"Ton"</string>
+    <string name="sp_sound_on">"Ton an"</string>
+    <string name="sp_sound_off">"Ton aus"</string>
+    <string name="sp_sound_band_mode">"Modus des Bands"</string>
+    <string name="sp_sound_mode">"Demodulation"</string>
+    <string name="sp_sound_not_running">"Der Ton spielt, sobald die Analyse läuft."</string>
+    <string name="sp_sound_open_listen">"In %1$s öffnen"</string>
 </resources>

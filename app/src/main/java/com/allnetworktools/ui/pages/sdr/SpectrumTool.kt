@@ -175,6 +175,11 @@ fun SpectrumTool(vm: MainViewModel) {
         }
     }
     var analysis by remember { androidx.compose.runtime.mutableStateOf(false) }
+    var sound by remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (sound) SoundDialog(vm, c, center.toLong()) { sound = false }
+    // The demodulated channel, as a part of the view, and what it is ("USB 2,4")
+    val band = if (c.demodOn) c.markerHz?.let { m -> demodBand(c.demodMode, m, center, span) } else null
+    val bandLabel = if (band != null) c.demodLabel() else null
     var editCenter by remember { androidx.compose.runtime.mutableStateOf(false) }
     val pickBand: (SpectrumPreset) -> Unit = { p ->
         // A band with another width opens the radio again at that rate, running or not (issue 32).
@@ -188,7 +193,7 @@ fun SpectrumTool(vm: MainViewModel) {
         Column(Modifier.padding(horizontal = 16.dp).padding(top = 4.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.fadeUp().pinchZoom(c.zoom, c::chooseZoom), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box {
-                    SpectrumView(db, c.hold, peakIdx, markerAt, height = 160, onDrag = drag, onTap = tapPut, scaleDb = c.scaleDb)
+                    SpectrumView(db, c.hold, peakIdx, markerAt, height = 160, onDrag = drag, onTap = tapPut, scaleDb = c.scaleDb, band = band, bandLabel = bandLabel)
                     val (label, tint) = when {
                         c.error != null -> c.error!! to AntTheme.net.poor
                         c.starting -> S(R.string.starting_the_hackrf) to AntTheme.net.fair
@@ -204,7 +209,7 @@ fun SpectrumTool(vm: MainViewModel) {
                         style = rf(11, 14, 600, tnum = true), color = tint, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
                 }
-                WaterfallView(c, markerAt, onDrag = drag, onTap = tapPut)
+                WaterfallView(c, markerAt, onDrag = drag, onTap = tapPut, band = band)
             }
             // Move (by half a width, or a twentieth in fine mode: a long press on either arrow switches), zoom out and in,
             // and the centre: a tap on it to type another frequency.
@@ -234,8 +239,12 @@ fun SpectrumTool(vm: MainViewModel) {
                 }
                 MoveButton(left = false, fine = c.fineMove, onLongClick = switchMove) { c.retune((center + move).toLong()) }
             }
-            if (marker != null) MarkerBar(vm, c, db, markerAt, marker, center, span) { analysis = true }
-            else if (db != null) Text(S(R.string.spectrum_marker_hint), Modifier.padding(horizontal = 8.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
+            if (marker != null) MarkerBar(vm, c, db, markerAt, marker, center, span, onSound = { sound = true }) { analysis = true }
+            else if (db != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(S(R.string.spectrum_marker_hint), Modifier.weight(1f).padding(horizontal = 8.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
+                // Sound without a marker: the middle of the view
+                RoundButton(Sym.Headphones) { sound = true }
+            }
         }
         Box(Modifier.weight(1f)) {
             PageColumn {
@@ -261,6 +270,16 @@ fun SpectrumTool(vm: MainViewModel) {
                         }
                         if (c.deepAverage) Text(S(R.string.deep_average_note), style = rf(12, 16), color = cs.onSurfaceVariant)
                         ScaleSettings(c)
+                        // While the sound is on, its volume and squelch here too
+                        if (c.demodOn) {
+                            Text(S(R.string.sp_sound_title) + " · " + c.demodLabel() + " kHz", style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                            androidx.compose.material3.Slider(c.volume, { c.setVolumeLevel(it) }, valueRange = 0f..1f)
+                            Text(
+                                if (c.squelch <= ListenController.SQUELCH_MIN) S(R.string.listen_squelch_off) else S(R.string.listen_squelch, "%.0f".format(Locale.getDefault(), c.squelch)),
+                                style = rf(13, 18), color = cs.onSurfaceVariant,
+                            )
+                            androidx.compose.material3.Slider(c.squelch, { c.setSquelchLevel(it) }, valueRange = ListenController.SQUELCH_MIN..-5f)
+                        }
                     }
                 }
                 SectionCard {
@@ -357,7 +376,7 @@ private fun RoundButton(icon: String, tint: Color = cs.onSurface, background: Co
  * button lit when the signal looks like something known, the details in a window), Listen, and away.
  */
 @Composable
-private fun MarkerBar(vm: MainViewModel, c: SpectrumController, db: FloatArray?, markerAt: Float?, marker: Long, center: Double, span: Double, onAnalysis: () -> Unit) {
+private fun MarkerBar(vm: MainViewModel, c: SpectrumController, db: FloatArray?, markerAt: Float?, marker: Long, center: Double, span: Double, onSound: () -> Unit, onAnalysis: () -> Unit) {
     val level = if (db != null && markerAt != null) markerLevel(db, markerAt) else null
     val id = com.allnetworktools.data.sdr.SignalId
     val known = remember(db, markerAt, marker, center, span) {
@@ -389,13 +408,9 @@ private fun MarkerBar(vm: MainViewModel, c: SpectrumController, db: FloatArray?,
             // The marker becomes the centre.
             FlatButton(Sym.GpsFixed) { c.retune(marker) }
             FlatButton(Sym.Search, lit = known, onClick = onAnalysis)
-            FlatButton(Sym.Headphones) {
-                // The radio goes to the Listen tool, tuned on the marker in the mode of its band.
-                if (c.running || c.starting) c.stop()
-                vm.tools.listen.listenAt(marker)
-                vm.navigate { it.copy(page = com.allnetworktools.Page.ToolPage(com.allnetworktools.model.Tool.Listen)) }
-            }
-            FlatButton(Sym.Close) { c.markerHz = null }
+            // The sound window (issue 31): demodulate here, or go on to the Listen tool.
+            FlatButton(Sym.Headphones, lit = c.demodOn, onClick = onSound)
+            FlatButton(Sym.Close) { c.markerHz = null; c.setDemod(false, center.toLong()) }
         }
     }
 }
@@ -436,7 +451,10 @@ private fun androidx.compose.foundation.layout.RowScope.FlatButton(icon: String,
 }
 
 @Composable
-internal fun SpectrumView(db: FloatArray?, hold: FloatArray?, peakIdx: Int?, markerAt: Float? = null, height: Int = 180, onDrag: ((Float) -> Unit)? = null, onTap: ((Float) -> Unit)? = null, scaleDb: Pair<Float, Float> = -110f to -10f) {
+internal fun SpectrumView(
+    db: FloatArray?, hold: FloatArray?, peakIdx: Int?, markerAt: Float? = null, height: Int = 180, onDrag: ((Float) -> Unit)? = null,
+    onTap: ((Float) -> Unit)? = null, scaleDb: Pair<Float, Float> = -110f to -10f, band: ClosedFloatingPointRange<Float>? = null, bandLabel: String? = null,
+) {
     val line = AntTheme.accent.accent
     val grid = cs.outlineVariant
     val holdColor = AntTheme.net.fair
@@ -458,6 +476,8 @@ internal fun SpectrumView(db: FloatArray?, hold: FloatArray?, peakIdx: Int?, mar
                     if (i == 0) moveTo(x, y(v)) else lineTo(x, y(v))
                 }
             }
+            // the channel being listened to, shaded
+            band?.let { b -> drawRect(markerColor.copy(alpha = 0.18f), Offset(size.width * b.start, 0f), androidx.compose.ui.geometry.Size(size.width * (b.endInclusive - b.start).coerceAtLeast(0.004f), size.height)) }
             hold?.let { drawPath(path(it), holdColor.copy(alpha = 0.7f), style = Stroke(1.5f)) }
             if (db != null) {
                 drawPath(path(db), line, style = Stroke(2f))
@@ -470,6 +490,13 @@ internal fun SpectrumView(db: FloatArray?, hold: FloatArray?, peakIdx: Int?, mar
             }
         }
         if (db == null) Text(S(R.string.the_spectrum_shows_here_during_the), Modifier.align(Alignment.Center), style = rf(13, 18), color = cs.onSurfaceVariant)
+        bandLabel?.let {
+            Text(
+                it, Modifier.align(Alignment.TopStart).padding(start = 18.dp, top = 8.dp).clip(RoundedCornerShape(8.dp))
+                    .background(cs.surfaceContainerHigh.copy(alpha = 0.85f)).padding(horizontal = 6.dp, vertical = 1.dp),
+                style = rf(11, 14, 700, tnum = true), color = markerColor,
+            )
+        }
     }
 }
 
@@ -507,7 +534,7 @@ internal fun Modifier.markerGestures(onTap: ((Float) -> Unit)?, onDrag: ((Float)
 }
 
 @Composable
-private fun WaterfallView(c: SpectrumController, markerAt: Float?, onDrag: (Float) -> Unit, onTap: (Float) -> Unit) {
+private fun WaterfallView(c: SpectrumController, markerAt: Float?, onDrag: (Float) -> Unit, onTap: (Float) -> Unit, band: ClosedFloatingPointRange<Float>? = null) {
     val frames = c.frames // recompose on each new row
     val image = remember { c.waterfall.asImageBitmap() }
     val markerColor = cs.tertiary
@@ -521,6 +548,7 @@ private fun WaterfallView(c: SpectrumController, markerAt: Float?, onDrag: (Floa
                     dstSize = IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.Low,
                 )
             }
+            band?.let { b -> drawRect(Color.White.copy(alpha = 0.14f), Offset(size.width * b.start, 0f), androidx.compose.ui.geometry.Size(size.width * (b.endInclusive - b.start).coerceAtLeast(0.004f), size.height)) }
             markerAt?.let { m -> drawLine(markerColor, Offset(size.width * m, 0f), Offset(size.width * m, size.height), 2f) }
         }
         Text(S(R.string.waterfall_newest_at_the_top), Modifier.align(Alignment.BottomStart).padding(10.dp), style = rf(11, 14), color = Color.White.copy(alpha = 0.7f))
@@ -660,4 +688,74 @@ private fun ScaleSettings(c: SpectrumController) {
         Text(S(R.string.sp_scale_range, "%.0f".format(l, c.scaleRangeDb)), style = rf(13, 18), color = cs.onSurfaceVariant)
         androidx.compose.material3.Slider(c.scaleRangeDb, { c.setScale(true, rangeDb = Math.round(it).toFloat()) }, valueRange = SpectrumController.SCALE_RANGE_MIN..SpectrumController.SCALE_RANGE_MAX)
     }
+}
+
+/**
+ * The channel a mode takes around [hz], as a part of the view [centerHz] ± [spanHz] / 2: above the carrier in USB, below
+ * in LSB, on both sides otherwise. Null when it is out of view.
+ */
+internal fun demodBand(mode: com.allnetworktools.data.sdr.ListenMode, hz: Long, centerHz: Double, spanHz: Double): ClosedFloatingPointRange<Float>? {
+    val bw = mode.bandwidthHz.toDouble()
+    val (lo, hi) = when (mode) {
+        com.allnetworktools.data.sdr.ListenMode.Usb -> hz.toDouble() to hz + bw
+        com.allnetworktools.data.sdr.ListenMode.Lsb -> hz - bw to hz.toDouble()
+        else -> hz - bw / 2 to hz + bw / 2
+    }
+    val left = centerHz - spanHz / 2
+    val a = ((lo - left) / spanHz).toFloat()
+    val b = ((hi - left) / spanHz).toFloat()
+    if (b < 0f || a > 1f) return null
+    return a.coerceIn(0f, 1f)..b.coerceIn(0f, 1f)
+}
+
+/**
+ * Sound in the analyser (issue 31): on or off, the band's usual mode or one picked (a pick turns the sound on), the
+ * volume and squelch, and the way on to the Listen tool in the mode chosen.
+ */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun SoundDialog(vm: MainViewModel, c: SpectrumController, centerHz: Long, onDismiss: () -> Unit) {
+    val modes = listOf(
+        com.allnetworktools.data.sdr.ListenMode.Wfm, com.allnetworktools.data.sdr.ListenMode.Nfm, com.allnetworktools.data.sdr.ListenMode.Am,
+        com.allnetworktools.data.sdr.ListenMode.Usb, com.allnetworktools.data.sdr.ListenMode.Lsb,
+    )
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(S(R.string.sp_sound_title)) },
+        text = {
+            Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AntFilterChip(S(if (c.demodOn) R.string.sp_sound_on else R.string.sp_sound_off), c.demodOn, { c.setDemod(!c.demodOn, centerHz) })
+                    AntFilterChip(S(R.string.sp_sound_band_mode), c.demodPick == null, { c.chooseDemodMode(null, centerHz) })
+                }
+                Text(S(R.string.sp_sound_mode), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    modes.forEach { m -> AntFilterChip(m.label, c.demodPick == m || (c.demodPick == null && c.demodOn && c.demodMode == m), { c.chooseDemodMode(m, centerHz) }) }
+                }
+                Text(c.demodLabel() + " kHz" + (if (c.demodOn) " · %.0f dBFS".format(Locale.getDefault(), c.demodLevelDb) else ""), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
+                if (!c.running) Text(S(R.string.sp_sound_not_running), style = rf(12, 16), color = cs.onSurfaceVariant)
+                Text(S(R.string.listen_volume), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                androidx.compose.material3.Slider(c.volume, { c.setVolumeLevel(it) }, valueRange = 0f..1f)
+                Text(
+                    if (c.squelch <= ListenController.SQUELCH_MIN) S(R.string.listen_squelch_off) else S(R.string.listen_squelch, "%.0f".format(Locale.getDefault(), c.squelch)),
+                    style = rf(13, 18, 600), color = cs.onSurfaceVariant,
+                )
+                androidx.compose.material3.Slider(c.squelch, { c.setSquelchLevel(it) }, valueRange = ListenController.SQUELCH_MIN..-5f)
+            }
+        },
+        confirmButton = {
+            // On to the Listen tool, in the mode chosen here (else the band's), on the marker (else the middle).
+            androidx.compose.material3.TextButton({
+                val hz = c.markerHz ?: centerHz
+                val mode = c.demodMode
+                c.setDemod(false, centerHz)
+                if (c.running || c.starting) c.stop()
+                vm.tools.listen.chooseMode(mode)
+                vm.tools.listen.tune(hz)
+                onDismiss()
+                vm.navigate { it.copy(page = com.allnetworktools.Page.ToolPage(com.allnetworktools.model.Tool.Listen)) }
+            }) { Text(S(R.string.sp_sound_open_listen, S(R.string.listen_title))) }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onDismiss) { Text(S(R.string.close)) } },
+    )
 }

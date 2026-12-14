@@ -4682,4 +4682,11 @@
     <string name="sp_scale_fit">"ปรับตามสัญญาณ"</string>
     <string name="sp_scale_bottom">"ล่างสุดของสเกล: %1$s dB"</string>
     <string name="sp_scale_range">"ความสูงของสเกล: %1$s dB"</string>
+    <string name="sp_sound_title">"เสียง"</string>
+    <string name="sp_sound_on">"เปิดเสียง"</string>
+    <string name="sp_sound_off">"ปิดเสียง"</string>
+    <string name="sp_sound_band_mode">"โหมดของย่าน"</string>
+    <string name="sp_sound_mode">"การดีมอดูเลต"</string>
+    <string name="sp_sound_not_running">"เสียงจะเล่นเมื่อเริ่มการวิเคราะห์"</string>
+    <string name="sp_sound_open_listen">"เปิดใน %1$s"</string>
 </resources>

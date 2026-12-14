@@ -4892,4 +4892,11 @@
     <string name="sp_scale_fit">"सिग्नल के अनुसार"</string>
     <string name="sp_scale_bottom">"पैमाने का निचला सिरा: %1$s dB"</string>
     <string name="sp_scale_range">"पैमाने की ऊँचाई: %1$s dB"</string>
+    <string name="sp_sound_title">"ध्वनि"</string>
+    <string name="sp_sound_on">"ध्वनि चालू"</string>
+    <string name="sp_sound_off">"ध्वनि बंद"</string>
+    <string name="sp_sound_band_mode">"बैंड का मोड"</string>
+    <string name="sp_sound_mode">"डिमॉड्यूलेशन"</string>
+    <string name="sp_sound_not_running">"विश्लेषण चलते ही ध्वनि बजेगी।"</string>
+    <string name="sp_sound_open_listen">"%1$s में खोलें"</string>
 </resources>

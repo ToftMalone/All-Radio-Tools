@@ -4892,4 +4892,11 @@
     <string name="sp_scale_fit">"Aanpassen aan signaal"</string>
     <string name="sp_scale_bottom">"Onderkant schaal: %1$s dB"</string>
     <string name="sp_scale_range">"Hoogte schaal: %1$s dB"</string>
+    <string name="sp_sound_title">"Geluid"</string>
+    <string name="sp_sound_on">"Geluid aan"</string>
+    <string name="sp_sound_off">"Geluid uit"</string>
+    <string name="sp_sound_band_mode">"Modus van de band"</string>
+    <string name="sp_sound_mode">"Demodulatie"</string>
+    <string name="sp_sound_not_running">"Het geluid speelt zodra de analyse loopt."</string>
+    <string name="sp_sound_open_listen">"Openen in %1$s"</string>
 </resources>

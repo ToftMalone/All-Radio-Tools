@@ -4682,4 +4682,11 @@
     <string name="sp_scale_fit">"Khớp theo tín hiệu"</string>
     <string name="sp_scale_bottom">"Đáy thang: %1$s dB"</string>
     <string name="sp_scale_range">"Chiều cao thang: %1$s dB"</string>
+    <string name="sp_sound_title">"Âm thanh"</string>
+    <string name="sp_sound_on">"Bật âm thanh"</string>
+    <string name="sp_sound_off">"Tắt âm thanh"</string>
+    <string name="sp_sound_band_mode">"Chế độ của băng"</string>
+    <string name="sp_sound_mode">"Giải điều chế"</string>
+    <string name="sp_sound_not_running">"Âm thanh phát khi bắt đầu phân tích."</string>
+    <string name="sp_sound_open_listen">"Mở trong %1$s"</string>
 </resources>

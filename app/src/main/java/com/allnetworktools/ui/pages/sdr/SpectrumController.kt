@@ -92,6 +92,49 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
     /** The bottom and top of the spectrum's scale, dB. */
     val scaleDb: Pair<Float, Float> get() = if (manualScale) scaleBottomDb to scaleBottomDb + scaleRangeDb else -110f to -10f
 
+    // ---- Sound in the analyser (GitHub issue 31): the marker's signal demodulated and played, as in Listen.
+
+    /** The marker's signal is demodulated and played. */
+    var demodOn by mutableStateOf(false)
+        private set
+    /** The mode picked by hand; null for the band's usual one (the band plan, from the marker's frequency). */
+    var demodPick by mutableStateOf<com.allnetworktools.data.sdr.ListenMode?>(null)
+        private set
+    var volume by androidx.compose.runtime.mutableFloatStateOf(0.8f)
+        private set
+    /** Below [ListenController.SQUELCH_MIN] the squelch is off. */
+    var squelch by androidx.compose.runtime.mutableFloatStateOf(ListenController.SQUELCH_MIN)
+        private set
+    /** The level of the demodulated channel, dB of full scale. */
+    var demodLevelDb by androidx.compose.runtime.mutableFloatStateOf(-120f)
+        private set
+
+    /** The mode the sound is made in: the one picked, else the band's usual one at the marker. */
+    val demodMode: com.allnetworktools.data.sdr.ListenMode
+        get() = demodPick ?: com.allnetworktools.data.sdr.ListenMode.guess(markerHz ?: tunedHz)
+
+    /** "USB 2,4" or "WFM 200": the mode and the channel width, in kHz. */
+    fun demodLabel(): String {
+        val m = demodMode
+        val khz = m.bandwidthHz / 1000.0
+        return m.label + " " + if (khz % 1.0 == 0.0) "%.0f".format(java.util.Locale.getDefault(), khz) else "%.1f".format(java.util.Locale.getDefault(), khz)
+    }
+
+    /** Sound on or off; on without a marker, the marker goes to [centerHz]. */
+    fun setDemod(on: Boolean, centerHz: Long) {
+        if (on && markerHz == null) markerHz = centerHz
+        demodOn = on
+    }
+
+    /** A mode by hand (null: the band's own), which turns the sound on. */
+    fun chooseDemodMode(m: com.allnetworktools.data.sdr.ListenMode?, centerHz: Long) {
+        demodPick = m
+        setDemod(true, centerHz)
+    }
+
+    fun setVolumeLevel(v: Float) { volume = v.coerceIn(0f, 1f) }
+    fun setSquelchLevel(v: Float) { squelch = v }
+
     /** The frequency marked by a tap on the spectrum, shown with its level; null for none. */
     var markerHz by mutableStateOf<Long?>(null)
     /** How much of the span is shown, around its centre: 1 for all of it, up to [MAX_ZOOM]. */
@@ -264,15 +307,71 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
             }
         }, "sdr-spectrum").apply { start() }
         gain.attach { applyGains() }
+        val sound = startSound(spanMhz * 1_000_000)
         r.startRx(
             onSamples = { data, len ->
                 gain.feed(data, len)
+                sound(data, len)
                 // Spare buffers only: when the phone is busy, skipping transfers just thins the average.
                 free.poll()?.let { b -> System.arraycopy(data, 0, b, 0, len); full.offer(b to len) }
             },
             onError = { msg -> scope.launch { error = msg; stop() } },
         )
     }
+
+    @Volatile private var soundRunning = false
+
+    /**
+     * The sound's own thread: every transfer (not only the spare ones the picture takes) goes through Listen's receiver
+     * at the analyser's rate, the channel [markerHz] − [tunedHz] away from the middle; the speaker is opened while the
+     * sound is on. Returns what the USB thread calls with each transfer.
+     */
+    private fun startSound(rate: Int): (ByteArray, Int) -> Unit {
+        val free = ArrayBlockingQueue<ByteArray>(POOL)
+        val full = ArrayBlockingQueue<Pair<ByteArray, Int>>(POOL)
+        repeat(POOL) { free.add(ByteArray(131072)) }
+        soundRunning = true
+        Thread({
+            val rx = com.allnetworktools.data.sdr.ListenReceiver(rate) { _, _ -> }
+            var track: android.media.AudioTrack? = null
+            val scaled = FloatArray(8192)
+            rx.stereoOut = { b, n ->
+                val v = volume * volume
+                for (i in 0 until 2 * n) scaled[i] = b[i] * v
+                track?.write(scaled, 0, 2 * n, android.media.AudioTrack.WRITE_NON_BLOCKING)
+            }
+            rx.fm.deemphasisUs = if (java.util.Locale.getDefault().country in com.allnetworktools.data.sdr.FmMpx.DEEMPHASIS_75) 75.0 else 50.0
+            var lastLevel = 0L
+            while (soundRunning) {
+                val item = full.poll(200, TimeUnit.MILLISECONDS) ?: continue
+                val (buf, len) = item
+                val m = markerHz
+                if (demodOn && m != null && kotlin.math.abs(m - tunedHz) < rate / 2) {
+                    if (track == null) track = openTrack()
+                    rx.mode = demodMode
+                    rx.offsetHz = (m - tunedHz).toDouble()
+                    rx.stationHz = m
+                    val sq = squelch
+                    rx.squelchDb = if (sq <= ListenController.SQUELCH_MIN) null else sq.toDouble()
+                    rx.feed(buf, len)
+                    val now = System.currentTimeMillis()
+                    if (now - lastLevel >= 200) { lastLevel = now; val l = rx.levelDb.toFloat(); scope.launch { demodLevelDb = l } }
+                } else if (track != null) {
+                    runCatching { track?.stop(); track?.release() }
+                    track = null
+                }
+                free.offer(buf)
+            }
+            runCatching { track?.stop(); track?.release() }
+        }, "sdr-spectrum-sound").apply { start() }
+        return { data, len -> if (demodOn) free.poll()?.let { b -> System.arraycopy(data, 0, b, 0, len); full.offer(b to len) } }
+    }
+
+    private fun openTrack(): android.media.AudioTrack = android.media.AudioTrack.Builder()
+        .setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC).build())
+        .setAudioFormat(android.media.AudioFormat.Builder().setEncoding(android.media.AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(com.allnetworktools.data.sdr.ListenReceiver.AUDIO_RATE).setChannelMask(android.media.AudioFormat.CHANNEL_OUT_STEREO).build())
+        .setTransferMode(android.media.AudioTrack.MODE_STREAM).setBufferSizeInBytes(com.allnetworktools.data.sdr.ListenReceiver.AUDIO_RATE * 8 / 2).build()
+        .apply { play() }
 
     /** Runs on the DSP thread: waterfall row first, then the new frame for Compose. */
     private fun publish(db: FloatArray) {
@@ -306,6 +405,7 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
 
         startGen++
         dspRunning = false
+        soundRunning = false
         val r = radio
         radio = null
         running = false

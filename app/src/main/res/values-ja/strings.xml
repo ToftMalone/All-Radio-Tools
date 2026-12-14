@@ -4682,4 +4682,11 @@
     <string name="sp_scale_fit">"信号に合わせる"</string>
     <string name="sp_scale_bottom">"スケール下端: %1$s dB"</string>
     <string name="sp_scale_range">"スケールの高さ: %1$s dB"</string>
+    <string name="sp_sound_title">"音声"</string>
+    <string name="sp_sound_on">"音声オン"</string>
+    <string name="sp_sound_off">"音声オフ"</string>
+    <string name="sp_sound_band_mode">"バンドのモード"</string>
+    <string name="sp_sound_mode">"復調"</string>
+    <string name="sp_sound_not_running">"解析を始めると音声が流れます。"</string>
+    <string name="sp_sound_open_listen">"%1$s で開く"</string>
 </resources>

@@ -5314,4 +5314,11 @@
     <string name="sp_scale_fit">"Přizpůsobit signálu"</string>
     <string name="sp_scale_bottom">"Spodek měřítka: %1$s dB"</string>
     <string name="sp_scale_range">"Výška měřítka: %1$s dB"</string>
+    <string name="sp_sound_title">"Zvuk"</string>
+    <string name="sp_sound_on">"Zvuk zapnut"</string>
+    <string name="sp_sound_off">"Zvuk vypnut"</string>
+    <string name="sp_sound_band_mode">"Režim pásma"</string>
+    <string name="sp_sound_mode">"Demodulace"</string>
+    <string name="sp_sound_not_running">"Zvuk hraje, jakmile běží analýza."</string>
+    <string name="sp_sound_open_listen">"Otevřít v: %1$s"</string>
 </resources>

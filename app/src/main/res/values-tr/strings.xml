@@ -4892,4 +4892,11 @@
     <string name="sp_scale_fit">"Sinyale uydur"</string>
     <string name="sp_scale_bottom">"Ölçeğin altı: %1$s dB"</string>
     <string name="sp_scale_range">"Ölçeğin yüksekliği: %1$s dB"</string>
+    <string name="sp_sound_title">"Ses"</string>
+    <string name="sp_sound_on">"Ses açık"</string>
+    <string name="sp_sound_off">"Ses kapalı"</string>
+    <string name="sp_sound_band_mode">"Bandın modu"</string>
+    <string name="sp_sound_mode">"Demodülasyon"</string>
+    <string name="sp_sound_not_running">"Ses, analiz başlayınca çalar."</string>
+    <string name="sp_sound_open_listen">"%1$s içinde aç"</string>
 </resources>

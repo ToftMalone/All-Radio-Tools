@@ -1277,6 +1277,14 @@ class ScreenshotTest {
         vm.tools.spectrum.setForTest(db, 145_500_000L)
         vm.tools.spectrum.fitScaleToSignal()
     }
+    @Test fun spectrumSound() = shot("H5_spectrum_sound", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.Spectrum))) { vm ->
+        // issue 31: a 2 m station listened to in the analyser, its channel shaded, "NFM 16" on the spectrum
+        val db = FloatArray(1024) { i -> val d = (i - 600) / 4f; maxOf(-96f + ((i * 37) % 7) * 0.8f, -52f - 6 * d * d) }
+        val c = vm.tools.spectrum
+        c.setForTest(db, 145_500_000L)
+        c.markerHz = 145_500_000L + (600 - 512) * 10_000_000L / 1024
+        c.chooseDemodMode(com.allnetworktools.data.sdr.ListenMode.Nfm, 145_500_000L)
+    }
     @Test fun adsb() = adsbShot("H6_adsb")
     private fun adsbShot(name: String) = shot(name, nav = NavState(Network.Sdr, Page.ToolPage(Tool.Adsb))) { vm ->
         vm.tools.adsb.setForTest(

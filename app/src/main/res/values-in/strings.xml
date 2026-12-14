@@ -4682,4 +4682,11 @@
     <string name="sp_scale_fit">"Sesuaikan ke sinyal"</string>
     <string name="sp_scale_bottom">"Bawah skala: %1$s dB"</string>
     <string name="sp_scale_range">"Tinggi skala: %1$s dB"</string>
+    <string name="sp_sound_title">"Suara"</string>
+    <string name="sp_sound_on">"Suara aktif"</string>
+    <string name="sp_sound_off">"Suara mati"</string>
+    <string name="sp_sound_band_mode">"Mode pita"</string>
+    <string name="sp_sound_mode">"Demodulasi"</string>
+    <string name="sp_sound_not_running">"Suara diputar setelah analisis berjalan."</string>
+    <string name="sp_sound_open_listen">"Buka di %1$s"</string>
 </resources>

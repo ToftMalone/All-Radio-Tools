@@ -5314,4 +5314,11 @@
     <string name="sp_scale_fit">"Підігнати під сигнал"</string>
     <string name="sp_scale_bottom">"Низ шкали: %1$s дБ"</string>
     <string name="sp_scale_range">"Висота шкали: %1$s дБ"</string>
+    <string name="sp_sound_title">"Звук"</string>
+    <string name="sp_sound_on">"Звук увімкнено"</string>
+    <string name="sp_sound_off">"Звук вимкнено"</string>
+    <string name="sp_sound_band_mode">"Режим діапазону"</string>
+    <string name="sp_sound_mode">"Демодуляція"</string>
+    <string name="sp_sound_not_running">"Звук з\'явиться, коли аналіз запущено."</string>
+    <string name="sp_sound_open_listen">"Відкрити в: %1$s"</string>
 </resources>

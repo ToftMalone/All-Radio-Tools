@@ -4892,4 +4892,11 @@
     <string name="sp_scale_fit">"Anpassa till signalen"</string>
     <string name="sp_scale_bottom">"Skalans botten: %1$s dB"</string>
     <string name="sp_scale_range">"Skalans höjd: %1$s dB"</string>
+    <string name="sp_sound_title">"Ljud"</string>
+    <string name="sp_sound_on">"Ljud på"</string>
+    <string name="sp_sound_off">"Ljud av"</string>
+    <string name="sp_sound_band_mode">"Bandets läge"</string>
+    <string name="sp_sound_mode">"Demodulering"</string>
+    <string name="sp_sound_not_running">"Ljudet spelas när analysen körs."</string>
+    <string name="sp_sound_open_listen">"Öppna i %1$s"</string>
 </resources>

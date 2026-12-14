@@ -5736,4 +5736,11 @@
     <string name="sp_scale_fit">"ملاءمة مع الإشارة"</string>
     <string name="sp_scale_bottom">"أسفل المقياس: %1$s dB"</string>
     <string name="sp_scale_range">"ارتفاع المقياس: %1$s dB"</string>
+    <string name="sp_sound_title">"الصوت"</string>
+    <string name="sp_sound_on">"الصوت مفعّل"</string>
+    <string name="sp_sound_off">"الصوت متوقف"</string>
+    <string name="sp_sound_band_mode">"وضع النطاق"</string>
+    <string name="sp_sound_mode">"إزالة التضمين"</string>
+    <string name="sp_sound_not_running">"يُشغَّل الصوت عند بدء التحليل."</string>
+    <string name="sp_sound_open_listen">"فتح في %1$s"</string>
 </resources>

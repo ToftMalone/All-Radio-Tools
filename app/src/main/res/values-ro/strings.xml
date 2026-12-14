@@ -5103,4 +5103,11 @@
     <string name="sp_scale_fit">"Potrivește la semnal"</string>
     <string name="sp_scale_bottom">"Baza scării: %1$s dB"</string>
     <string name="sp_scale_range">"Înălțimea scării: %1$s dB"</string>
+    <string name="sp_sound_title">"Sunet"</string>
+    <string name="sp_sound_on">"Sunet pornit"</string>
+    <string name="sp_sound_off">"Sunet oprit"</string>
+    <string name="sp_sound_band_mode">"Modul benzii"</string>
+    <string name="sp_sound_mode">"Demodulare"</string>
+    <string name="sp_sound_not_running">"Sunetul pornește odată cu analiza."</string>
+    <string name="sp_sound_open_listen">"Deschide în %1$s"</string>
 </resources>

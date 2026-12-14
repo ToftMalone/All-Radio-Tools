@@ -5103,4 +5103,11 @@
     <string name="sp_scale_fit">"Caler sur le signal"</string>
     <string name="sp_scale_bottom">"Bas de l\'échelle : %1$s dB"</string>
     <string name="sp_scale_range">"Hauteur de l\'échelle : %1$s dB"</string>
+    <string name="sp_sound_title">"Son"</string>
+    <string name="sp_sound_on">"Son activé"</string>
+    <string name="sp_sound_off">"Son coupé"</string>
+    <string name="sp_sound_band_mode">"Mode de la bande"</string>
+    <string name="sp_sound_mode">"Démodulation"</string>
+    <string name="sp_sound_not_running">"Le son joue dès que l\'analyse est lancée."</string>
+    <string name="sp_sound_open_listen">"Ouvrir dans %1$s"</string>
 </resources>

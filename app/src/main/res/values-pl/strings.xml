@@ -5314,4 +5314,11 @@
     <string name="sp_scale_fit">"Dopasuj do sygnału"</string>
     <string name="sp_scale_bottom">"Dół skali: %1$s dB"</string>
     <string name="sp_scale_range">"Wysokość skali: %1$s dB"</string>
+    <string name="sp_sound_title">"Dźwięk"</string>
+    <string name="sp_sound_on">"Dźwięk włączony"</string>
+    <string name="sp_sound_off">"Dźwięk wyłączony"</string>
+    <string name="sp_sound_band_mode">"Tryb pasma"</string>
+    <string name="sp_sound_mode">"Demodulacja"</string>
+    <string name="sp_sound_not_running">"Dźwięk zagra, gdy analiza zostanie uruchomiona."</string>
+    <string name="sp_sound_open_listen">"Otwórz w: %1$s"</string>
 </resources>

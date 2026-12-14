@@ -4682,4 +4682,11 @@
     <string name="sp_scale_fit">"신호에 맞춤"</string>
     <string name="sp_scale_bottom">"눈금 아래: %1$s dB"</string>
     <string name="sp_scale_range">"눈금 높이: %1$s dB"</string>
+    <string name="sp_sound_title">"소리"</string>
+    <string name="sp_sound_on">"소리 켬"</string>
+    <string name="sp_sound_off">"소리 끔"</string>
+    <string name="sp_sound_band_mode">"대역 모드"</string>
+    <string name="sp_sound_mode">"복조"</string>
+    <string name="sp_sound_not_running">"분석이 시작되면 소리가 나옵니다."</string>
+    <string name="sp_sound_open_listen">"%1$s에서 열기"</string>
 </resources>
