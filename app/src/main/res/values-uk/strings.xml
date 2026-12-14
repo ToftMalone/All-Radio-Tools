@@ -2687,7 +2687,6 @@
     <string name="sdr_amp_dead">"Підсилювач, схоже, несправний: кілька разів сигнал з ним набагато слабший, ніж без нього. У цьому сеансі він лишається вимкненим."</string>
     <string name="sdr_amp_retry">"Знову спробувати підсилювач"</string>
     <string name="tx_ready">"Готово до передавання"</string>
-    <string name="coming_soon">"Незабаром"</string>
     <string name="internet_over_mobile_data">"Інтернет · лише мобільні дані"</string>
     <string name="route_wifi_missing_title">"Немає підключення до Wi-Fi"</string>
     <string name="route_wifi_missing_text">"Цей інструмент працює лише через Wi-Fi. Підключіться до мережі Wi-Fi, щоб ним користуватися."</string>

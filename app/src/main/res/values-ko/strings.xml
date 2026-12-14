@@ -2501,7 +2501,6 @@
     <string name="sdr_amp_dead">"증폭기가 고장 난 것 같습니다: 여러 번 켰을 때가 껐을 때보다 신호가 훨씬 약했습니다. 이번 세션에서는 꺼 둡니다."</string>
     <string name="sdr_amp_retry">"증폭기 다시 시도"</string>
     <string name="tx_ready">"송신 준비됨"</string>
-    <string name="coming_soon">"곧 제공"</string>
     <string name="internet_over_mobile_data">"인터넷 · 모바일 데이터만"</string>
     <string name="route_wifi_missing_title">"Wi-Fi 연결 없음"</string>
     <string name="route_wifi_missing_text">"이 도구는 Wi-Fi에서만 작동합니다. 사용하려면 Wi-Fi 네트워크에 연결하세요."</string>

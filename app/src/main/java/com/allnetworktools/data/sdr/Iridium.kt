@@ -77,8 +77,6 @@ object Iridium {
     }
 
     private val BCH29 = Bch(29, 7, 1)
-    private val BCH465 = Bch(465, 14, 2)
-    private val BCH41 = Bch(41, 26, 1)
     val BCH1897 = Bch(1897, 31, 2)   // messaging
     val BCH1207 = Bch(1207, 31, 2)   // ring alert, broadcast
 

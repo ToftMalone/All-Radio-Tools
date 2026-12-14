@@ -280,7 +280,7 @@ private fun channelAdvice(scan: List<com.allnetworktools.data.WifiAp>?, band: co
         if (ch.lastChannel != ch.channel) S(R.string.wifi_block, ch.channel, ch.lastChannel, ch.widthMhz) else S(R.string.wifi_channel_n, ch.channel)
     return if (show) com.allnetworktools.ui.components.Advice(
         "wifi-channel", Sym.WifiChannel, S(R.string.advice_channel_title),
-        S(R.string.advice_channel_body, label(cur!!), P(R.plurals.p_other_networks, cur.networks, cur.networks), label(best!!), S(if (best.load <= com.allnetworktools.data.ChannelLoad.Calm) R.string.wifi_load_free else R.string.wifi_load_calm)),
+        S(R.string.advice_channel_body, label(cur), P(R.plurals.p_other_networks, cur.networks, cur.networks), label(best), S(if (best.load <= com.allnetworktools.data.ChannelLoad.Calm) R.string.wifi_load_free else R.string.wifi_load_calm)),
         AntTheme.net.fair,
     ) else null
 }

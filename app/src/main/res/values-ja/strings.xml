@@ -2501,7 +2501,6 @@
     <string name="sdr_amp_dead">"アンプが故障しているようです：何度かオンのときのほうがオフよりずっと信号が弱くなりました。このセッションではオフのままにします。"</string>
     <string name="sdr_amp_retry">"アンプをもう一度試す"</string>
     <string name="tx_ready">"送信準備完了"</string>
-    <string name="coming_soon">"近日公開"</string>
     <string name="internet_over_mobile_data">"インターネット · モバイルデータのみ"</string>
     <string name="route_wifi_missing_title">"Wi-Fi 未接続"</string>
     <string name="route_wifi_missing_text">"このツールは Wi-Fi 経由でのみ動作します。使用するには Wi-Fi ネットワークに接続してください。"</string>

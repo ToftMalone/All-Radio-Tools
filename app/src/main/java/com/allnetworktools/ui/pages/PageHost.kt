@@ -437,7 +437,6 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
             Tool.CellSpeed, Tool.CellPing, Tool.CellTrace, Tool.CellDns, Tool.CellWhois, Tool.CellCensor -> MobileInternetRoute(vm, page)
             Tool.Lan, Tool.LanDevice, Tool.Ping, Tool.Trace, Tool.Ports, Tool.Dns, Tool.Speed,
             Tool.Whois, Tool.WifiAudit, Tool.DeviceAudit, Tool.DeviceAuditDetail, Tool.VpnLeak, Tool.Coverage, Tool.Censor -> WifiToolRoute(vm, page)
-            else -> ComingSoon(page.tool)
         } }
         else -> Unit
     }
@@ -599,19 +598,6 @@ private fun BlockedPage(net: Network, blocker: Blocker) {
         )
     }
 }
-
-@Composable
-private fun ComingSoon(tool: Tool) {
-    Box(Modifier.fillMaxSize().padding(bottom = 96.dp), contentAlignment = Alignment.Center) {
-        StatePanel(
-            icon = tool.icon,
-            title = tool.title,
-            message = S(R.string.coming_soon),
-            primary = null,
-        )
-    }
-}
-
 
 /** Marks [tool] as on screen while its page shows and the app is in sight (see [com.allnetworktools.data.sdr.ScreenShown]). */
 @androidx.compose.runtime.Composable

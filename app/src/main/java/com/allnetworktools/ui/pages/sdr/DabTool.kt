@@ -264,7 +264,7 @@ class DabController(context: Context, repo: SdrRepository, scope: CoroutineScope
                 } else if (named && !recorded && t > 2.5) {
                     // A block received on its own, or a programme playing: its list is brought up to date.
                     recorded = true
-                    record(e!!, here)
+                    record(e, here)
                 }
             }
 

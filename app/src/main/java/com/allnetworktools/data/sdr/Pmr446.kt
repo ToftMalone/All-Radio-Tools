@@ -454,8 +454,6 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
         return if (best > 0.25 * total) bf else null
     }
 
-    fun resetTone() { lowN = 0 }
-
     private fun dibits(sym: FloatArray, from: Int, nSym: Int, out: IntArray = IntArray(2 * nSym), at: Int = 0): IntArray {
         for (k in 0 until nSym) { val d = Dmr.symbolToDibit(FourFskSync.hard(sym[from + k])); out[at + 2 * k] = d shr 1; out[at + 2 * k + 1] = d and 1 }
         return out
@@ -827,9 +825,6 @@ class NfmVoice(private val rate: Double, private val squelch: Boolean = true) {
     /** Whether the squelch is open (a carrier is there). */
     var open = false
         private set
-
-    /** The noise above the voice band now, rms Hz: low under a carrier, high without one. */
-    val noiseHz: Float get() = sqrt(noise)
 
     fun process(x: FloatArray, n: Int, out: FloatArray) {
         for (i in 0 until n) {

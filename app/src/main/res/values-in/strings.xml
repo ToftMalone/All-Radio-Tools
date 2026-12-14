@@ -2501,7 +2501,6 @@
     <string name="sdr_amp_dead">"Penguat tampaknya rusak: beberapa kali sinyal jauh lebih lemah saat aktif dibanding mati. Penguat tetap mati untuk sesi ini."</string>
     <string name="sdr_amp_retry">"Coba penguat lagi"</string>
     <string name="tx_ready">"Siap memancar"</string>
-    <string name="coming_soon">"Segera hadir"</string>
     <string name="internet_over_mobile_data">"Internet · hanya data seluler"</string>
     <string name="route_wifi_missing_title">"Tidak terhubung ke Wi-Fi"</string>
     <string name="route_wifi_missing_text">"Alat ini hanya bekerja lewat Wi-Fi. Hubungkan ke jaringan Wi-Fi untuk memakainya."</string>

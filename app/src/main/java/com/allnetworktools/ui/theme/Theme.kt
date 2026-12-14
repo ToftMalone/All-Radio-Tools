@@ -37,9 +37,6 @@ object Motion {
     /** The workhorse spring of the mockups: spring(0.8, 380). */
     fun <T> standard(): SpringSpec<T> = spring(dampingRatio = 0.8f, stiffness = 380f)
 
-    /** Slight overshoot, used for entrances (dock, recommended card). */
-    fun <T> bouncy(): SpringSpec<T> = spring(dampingRatio = 0.6f, stiffness = 500f)
-
     fun <T> emphasized(ms: Int, delay: Int = 0): FiniteAnimationSpec<T> = tween(ms, delay, Emphasized)
 }
 

@@ -32,7 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -310,8 +310,8 @@ private fun PositionMap(sources: List<Triple<GeoPoint, Float, Int>>) {
                         m.overlays += Polygon().apply {
                             points = Polygon.pointsAsCircle(g, acc.toDouble())
                             fillPaint.color = (color and 0x00FFFFFF) or 0x22000000
-                            setStrokeColor((color and 0x00FFFFFF) or 0xAA000000.toInt())
-                            setStrokeWidth(2f)
+                            outlinePaint.color = (color and 0x00FFFFFF) or 0xAA000000.toInt()
+                            outlinePaint.strokeWidth = 2f
                         }
                     }
                 }

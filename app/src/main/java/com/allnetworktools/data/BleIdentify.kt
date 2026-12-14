@@ -169,7 +169,7 @@ object BleIdentify {
             0x02 -> if (p.size >= 21) {
                 val uuid = listOf(p.hex(0, 4), p.hex(4, 6), p.hex(6, 8), p.hex(8, 10), p.hex(10, 16)).joinToString("-") { it.replace(" ", "") }
                 val brand = IBeaconUuids[uuid]
-                ctx.add(BleKind.Tag, "iBeacon" + (brand?.let { " ($it)" } ?: ""), brand?.substringBefore(' ') ?: null, 92, S(R.string.ibeacon_frame_apple_0x02), Sym.Sell)
+                ctx.add(BleKind.Tag, "iBeacon" + (brand?.let { " ($it)" } ?: ""), brand?.substringBefore(' '), 92, S(R.string.ibeacon_frame_apple_0x02), Sym.Sell)
                 ctx.detail("iBeacon UUID", uuid)
                 ctx.detail("Major / minor", "${p.u16be(16)} / ${p.u16be(18)}")
                 ctx.detail(S(R.string.power_at_1_m), "${p[20]} dBm")

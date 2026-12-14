@@ -71,7 +71,6 @@ class MeshRadio(val band: MeshBand, private val onFrame: (MeshFrame) -> Unit) {
     }
 
     private val channels = band.channels.map { Channel(it) }
-    val receivers: List<LoraReceiver> get() = channels.flatMap { it.rx }
     private val jobs: List<(Int) -> Unit> = channels.map { c -> { k: Int -> c.run(k) } }
 
     /** Stops the worker threads (they are daemons, so this only frees them sooner). */

@@ -2563,7 +2563,6 @@
     <string name="sdr_amp_dead">"Yükselteç arızalı görünüyor: birkaç kez açıkken kapalıya göre çok daha az sinyal. Bu oturum boyunca kapalı kalır."</string>
     <string name="sdr_amp_retry">"Yükselteci yeniden dene"</string>
     <string name="tx_ready">"Yayına hazır"</string>
-    <string name="coming_soon">"Yakında"</string>
     <string name="internet_over_mobile_data">"İnternet · yalnızca mobil veri"</string>
     <string name="route_wifi_missing_title">"Wi-Fi\'ye bağlı değil"</string>
     <string name="route_wifi_missing_text">"Bu araç yalnızca Wi-Fi üzerinden çalışır. Kullanmak için bir Wi-Fi ağına bağlanın."</string>

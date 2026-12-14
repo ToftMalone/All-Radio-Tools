@@ -110,7 +110,6 @@ object Meshtastic {
         var bytes: ByteArray = ByteArray(0); private set
 
         val int get() = long.toInt()
-        val sint get() = ((long ushr 1) xor -(long and 1)).toInt()
         val float get() = java.lang.Float.intBitsToFloat(long.toInt())
         val string get() = String(bytes, Charsets.UTF_8)
 

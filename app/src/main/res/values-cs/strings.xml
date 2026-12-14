@@ -2687,7 +2687,6 @@
     <string name="sdr_amp_dead">"Zesilovač se zdá vadný: opakovaně mnohem slabší signál s ním než bez něj. Pro tuto relaci zůstane vypnutý."</string>
     <string name="sdr_amp_retry">"Zkusit zesilovač znovu"</string>
     <string name="tx_ready">"Připraveno k vysílání"</string>
-    <string name="coming_soon">"Již brzy"</string>
     <string name="internet_over_mobile_data">"Internet · jen mobilní data"</string>
     <string name="route_wifi_missing_title">"Nepřipojeno k Wi-Fi"</string>
     <string name="route_wifi_missing_text">"Tento nástroj funguje jen přes Wi-Fi. Připojte se k síti Wi-Fi, abyste ho mohli použít."</string>

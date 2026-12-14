@@ -61,7 +61,7 @@ class MeshtasticTest {
         val p = Meshtastic.decode(raw)!!
         assertEquals("LongFast", p.channel?.name)
         assertEquals(Meshtastic.PORT_TEXT, p.data!!.port)
-        assertEquals("hi", String(p.data!!.payload))
+        assertEquals("hi", String(p.data.payload))
         assertEquals("!deadbeef", Meshtastic.nodeId(p.header.from))
         assertEquals(0, p.header.hops)
     }

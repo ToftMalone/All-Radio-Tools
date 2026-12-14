@@ -90,7 +90,7 @@ class NewToolsUiTest {
         // Steps walked: measurements of the serving cell's RSRP, kept as measured.
         c.moved(0f, 0f); c.moved(1f, 0f); c.moved(2f, 0f)
         assertEquals(3, c.samples.size)
-        assertTrue(c.samples.all { it.raw != null && it.raw!! < -60 })
+        assertTrue(c.samples.all { it.raw != null && it.raw < -60 })
         tap("Terminer")
         assertFalse(c.running)
         compose.onNodeWithText("Nouvelle carte").assertExists()

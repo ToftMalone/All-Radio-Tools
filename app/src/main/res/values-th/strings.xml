@@ -2501,7 +2501,6 @@
     <string name="sdr_amp_dead">"แอมป์ดูเหมือนเสีย: หลายครั้งที่เปิดแล้วสัญญาณอ่อนกว่าปิดมาก จะปิดไว้ตลอดเซสชันนี้"</string>
     <string name="sdr_amp_retry">"ลองแอมป์อีกครั้ง"</string>
     <string name="tx_ready">"พร้อมส่ง"</string>
-    <string name="coming_soon">"เร็ว ๆ นี้"</string>
     <string name="internet_over_mobile_data">"อินเทอร์เน็ต · เฉพาะข้อมูลมือถือ"</string>
     <string name="route_wifi_missing_title">"ไม่ได้เชื่อมต่อ Wi-Fi"</string>
     <string name="route_wifi_missing_text">"เครื่องมือนี้ทำงานผ่าน Wi-Fi เท่านั้น เชื่อมต่อเครือข่าย Wi-Fi เพื่อใช้งาน"</string>

@@ -305,9 +305,6 @@ object Hfdl {
         return (0 until 20).filter { (mask shr it) and 1 != 0 && it < s.khz.size }.map { s.khz[it] }
     }
 
-    /** Every frequency of the table, each once, sorted. */
-    val FREQUENCIES_KHZ: List<Int> by lazy { STATIONS.flatMap { it.khz.toList() }.distinct().sorted() }
-
     fun stationsOn(khz: Int): List<Station> = STATIONS.filter { khz in it.khz }
 
     // ---------------------------------------------------------------- builders (tests)
@@ -337,7 +334,6 @@ object Hfdl {
         Integer.reverse(icao and 0xFF).ushr(24).toByte(),
     )
 
-    fun logonRequest(icao: Int) = lpdu(0x8F, icaoWire(icao))
     fun logonConfirm(icao: Int, acId: Int) = lpdu(0x9F, icaoWire(icao) + byteArrayOf(acId.toByte(), 0, 0, 0))
     fun unnumbered(hfnpdu: ByteArray) = lpdu(0x0D, hfnpdu)
 
@@ -354,12 +350,6 @@ object Hfdl {
     fun perfData(flight: String, lat: Double, lon: Double, utcSec: Int, gsId: Int, freqId: Int): ByteArray {
         val o = (byteArrayOf(0xFF.toByte(), 0xD1.toByte()) + posTime(flight, lat, lon, utcSec) + byteArrayOf(2, 1, gsId.toByte(), freqId.toByte())).copyOf(47)
         o[27] = 3; o[35] = 12
-        return o
-    }
-
-    fun freqData(flight: String, lat: Double, lon: Double, utcSec: Int, heard: List<Pair<Int, Int>>): ByteArray {
-        var o = byteArrayOf(0xFF.toByte(), 0xD5.toByte()) + posTime(flight, lat, lon, utcSec)
-        for ((id, m) in heard.take(6)) o += byteArrayOf(id.toByte(), m.toByte(), (m shr 8).toByte(), (((m shr 16) and 0xF) or ((m and 0xF) shl 4)).toByte(), (m shr 4).toByte(), (m shr 12).toByte())
         return o
     }
 

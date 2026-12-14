@@ -57,9 +57,7 @@ data class TowerSite(
     val emitters: List<Emitter>,
     val updated: LocalDate?,
 ) {
-    val generations: List<String> get() = emitters.map { it.generation }.distinct().sortedDescending()
     val azimuths: List<Int> get() = emitters.flatMap { it.azimuths }.distinct().sorted()
-    val bestGeneration: String get() = generations.firstOrNull() ?: "?"
     val inService: Boolean get() = emitters.any { it.status == StatusOn || it.status == StatusTechOn }
 
     /** Great-circle distance in metres (haversine, mean Earth radius). */
@@ -85,7 +83,6 @@ data class TowerSite(
     companion object {
         const val StatusOn = "En service"
         const val StatusTechOn = "Techniquement opérationnel"
-        const val StatusPlanned = "Projet approuvé"
     }
 }
 

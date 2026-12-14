@@ -182,7 +182,7 @@ object Zigbee {
                     val router = (p[k + 2].toInt() shr 2) and 1 != 0
                     val endDev = (p[k + 2].toInt() shr 7) and 1 != 0
                     extPan = le64(p, k + 3)
-                    "Zigbee beacon: PAN ${short(srcPan ?: 0)}, ext PAN ${ext(extPan!!)}, stack profile $stack" + (if (router) ", router slots" else "") + (if (endDev) ", end-device slots" else "") + ", join " + if (permit == true) "open" else "closed"
+                    "Zigbee beacon: PAN ${short(srcPan ?: 0)}, ext PAN ${ext(extPan)}, stack profile $stack" + (if (router) ", router slots" else "") + (if (endDev) ", end-device slots" else "") + ", join " + if (permit == true) "open" else "closed"
                 } else "Beacon: PAN ${short(srcPan ?: 0)}" + (if (coord) ", PAN coordinator" else "") + if (permit == true) ", join allowed" else ""
             }
             COMMAND -> {
@@ -212,7 +212,7 @@ object Zigbee {
                         if (ok && mcast) { if (pl < j + 1) ok = false else j += 1 }
                         if (ok && sroute) { if (pl < j + 1) ok = false else { j += 2 + 2 * (p[j].toInt() and 0xFF); if (pl < j) ok = false } }
                         if (ok) {
-                            val who = "${short(nwkSrc!!)} > ${short(nwkDest!!)}"
+                            val who = "${short(nwkSrc)} > ${short(nwkDest)}"
                             info = when {
                                 nsec -> { encrypted = true; "Zigbee NWK ${if (nt == 1) "command" else "data"} $who, radius $radius, seq $nseq, payload encrypted (network key)" }
                                 nt == 1 -> "Zigbee NWK ${nwkCommand(if (pl > j) p[j].toInt() and 0xFF else -1)} $who, radius $radius"

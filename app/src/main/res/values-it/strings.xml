@@ -2625,7 +2625,6 @@
     <string name="sdr_amp_dead">"L\'amplificatore sembra guasto: molto meno segnale con esso che senza, più volte. Resta spento per questa sessione."</string>
     <string name="sdr_amp_retry">"Riprova l\'amplificatore"</string>
     <string name="tx_ready">"Pronto a trasmettere"</string>
-    <string name="coming_soon">"Prossimamente"</string>
     <string name="internet_over_mobile_data">"Internet · solo dati mobili"</string>
     <string name="route_wifi_missing_title">"Non connesso al Wi-Fi"</string>
     <string name="route_wifi_missing_text">"Questo strumento funziona solo via Wi-Fi. Connettiti a una rete Wi-Fi per usarlo."</string>

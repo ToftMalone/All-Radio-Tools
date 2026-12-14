@@ -166,7 +166,7 @@ fun HfTool(vm: MainViewModel) {
         val reachable = reach == null || c.band.dialHz in reach
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null && reachable) { d?.let(c::start) }
-        if (!reachable) Text(S(R.string.hf_out_of_reach, hzLabel(reach!!.first)), style = rf(13, 18), color = AntTheme.net.poor)
+        if (!reachable) Text(S(R.string.hf_out_of_reach, hzLabel(reach.first)), style = rf(13, 18), color = AntTheme.net.poor)
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HfMode.entries.forEach { m ->

@@ -36,7 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -502,7 +502,7 @@ private class SondeOverlay(private val density: Float) : Overlay() {
                 val k = 7 * density
                 c.drawLine(pt.x - k, pt.y - k, pt.x + k, pt.y + k, paint)
                 c.drawLine(pt.x - k, pt.y + k, pt.x + k, pt.y - k, paint)
-                proj.toPixels(glide.at(s.serial, s.lat!!, s.lon!!), pt)
+                proj.toPixels(glide.at(s.serial, s.lat, s.lon), pt)
             }
             val label = s.serial + (s.altitudeM?.let { " · " + meters(it) } ?: "")
             text.color = 0xFFFFFFFF.toInt()

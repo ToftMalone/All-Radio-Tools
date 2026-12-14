@@ -53,12 +53,12 @@ class Vdl2Test {
         assertEquals("3C6586", m.srcHex)
         assertTrue(m.fromAircraft)
         assertEquals("H1", m.acars!!.label)
-        assertEquals(".D-AIBL".trim('.'), m.acars!!.registration)
+        assertEquals(".D-AIBL".trim('.'), m.acars.registration)
         val x = Vdl2.parse(fr[1].copyOf(fr[1].size - 2), 136_975_000, 0, 20.0)!!
         assertEquals(Vdl2Message.Kind.Xid, x.kind)
         assertEquals("EDDMEDMA", x.airports)
         assertEquals(48.4, x.position!!.first, 0.05)
-        assertEquals(11.8, x.position!!.second, 0.05)
+        assertEquals(11.8, x.position.second, 0.05)
     }
 
     /** HackRF bytes at 2 MS/s tuned 500 kHz below 136.85 MHz, one burst on 136.975 MHz, 300 Hz off, in noise. */

@@ -34,9 +34,6 @@ object SoundCues {
         return true
     }
 
-    @Synchronized
-    internal fun resetForTest() { last.fill(0); enabled = false }
-
     fun play(cue: Cue) {
         if (!allow(cue, System.currentTimeMillis())) return
         runCatching {

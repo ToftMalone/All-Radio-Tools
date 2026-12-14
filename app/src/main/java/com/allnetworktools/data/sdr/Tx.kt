@@ -56,13 +56,6 @@ object TxSettings {
     /** Ready to transmit on the amateur bands. */
     val amateurReady: Boolean get() = licensed && validCallsign
 
-    /** A value the phone keeps for a tool (the Meshtastic node number…), made once. */
-    fun intOnce(key: String, make: () -> Int): Int {
-        val p = prefs ?: return make()
-        if (p.contains(key)) return p.getInt(key, 0)
-        return make().also { p.edit().putInt(key, it).apply() }
-    }
-
     fun string(key: String, default: String): String = prefs?.getString(key, default) ?: default
     fun putString(key: String, v: String) { prefs?.edit()?.putString(key, v)?.apply() }
 

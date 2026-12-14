@@ -49,8 +49,8 @@ class BeaconsTest {
         assertEquals(90, e.left!!.percent)
         assertEquals(80, e.right!!.percent)
         assertEquals(50, e.case!!.percent)
-        assertTrue(e.case!!.charging)
-        assertTrue(!e.left!!.charging)
+        assertTrue(e.case.charging)
+        assertTrue(!e.left.charging)
         // Unknown level (15) stays unknown.
         assertNull(Earbuds.parse(Ad.parseHex("0CFF4C00071901" + "0E20209F4500"))!!.left!!.percent)
     }

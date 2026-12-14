@@ -30,7 +30,6 @@ object Ant {
     class Frame(val marker: Int, val deviceNumber: Int, val deviceType: Int, val transType: Int, val payload: ByteArray) {
         val type get() = deviceType and 0x7F
         val pairing get() = deviceType and 0x80 != 0
-        val antPlus get() = marker == ANT_PLUS
     }
 
     /** The 17 bytes after the preamble; null unless the length is 0x0A and the CRC matches. */

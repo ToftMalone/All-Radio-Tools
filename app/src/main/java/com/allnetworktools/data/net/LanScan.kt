@@ -44,7 +44,6 @@ data class LanDevice(
     /** Only its ARP answer says it is there: it answered nothing else, and a router answering ARP for others looks the same. */
     val silent: Boolean = false,
 ) {
-    val lastOctet: Int get() = ip.substringAfterLast('.').toIntOrNull() ?: 0
     /** Numeric order of the whole address, so a /20 lists 10.0.1.5 after 10.0.0.200. */
     val order: Long get() = ip.split('.').fold(0L) { a, p -> a * 256 + (p.toLongOrNull() ?: 0) }
 

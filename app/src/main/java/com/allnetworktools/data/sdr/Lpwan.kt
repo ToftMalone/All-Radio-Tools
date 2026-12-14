@@ -667,7 +667,7 @@ class LpwanReceiver(val wide: Boolean = false, private val downlinks: Boolean = 
 
     val channelsHz = if (wide) LORAWAN_WIDE_HZ else LORAWAN_HZ
     private val channels = channelsHz.map { Channel(it) }
-    private val sigMixer = Mixer((SIGFOX_HZ - centre).toDouble(), 5, 100_000.0, 48)
+    private val sigMixer = Mixer(SIGFOX_HZ - centre, 5, 100_000.0, 48)
     private val sigEvents = ArrayList<LpwanEvent>()
     val sigfox = SigfoxReceiver(200_000.0) { up, f -> sigEvents += LpwanEvent.SigfoxUp(SIGFOX_HZ + f, up) }
     val lora get() = channels.flatMap { it.rx }

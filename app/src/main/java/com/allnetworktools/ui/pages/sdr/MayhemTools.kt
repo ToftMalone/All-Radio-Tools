@@ -590,7 +590,7 @@ class GlassController(private val repo: SdrRepository, private val scope: Corout
                         lastPost = now
                         val pk = SweepSpectrum.peaks(db, spec::hzOf)
                         val wf = waterfallBitmap(rows)
-                        val hd = held!!.copyOf()
+                        val hd = held.copyOf()
                         val count = spec.sweeps
                         if (now - t0 >= 2000) { val rate = (count - n0) * 1000f / (now - t0); t0 = now; n0 = count; scope.launch { perSecond = rate } }
                         scope.launch { spectrum = small; hold = hd; waterfall = wf; peaks = pk; sweeps = count }

@@ -2625,7 +2625,6 @@
     <string name="sdr_amp_dead">"O amplificador parece avariado: muito menos sinal com ele do que sem ele, várias vezes. Fica desligado nesta sessão."</string>
     <string name="sdr_amp_retry">"Tentar de novo o amplificador"</string>
     <string name="tx_ready">"Pronto para transmitir"</string>
-    <string name="coming_soon">"Em breve"</string>
     <string name="internet_over_mobile_data">"Internet · só dados móveis"</string>
     <string name="route_wifi_missing_title">"Sem conexão Wi-Fi"</string>
     <string name="route_wifi_missing_text">"Esta ferramenta só funciona por Wi-Fi. Conecte-se a uma rede Wi-Fi para usá-la."</string>

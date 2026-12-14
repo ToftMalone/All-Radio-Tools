@@ -91,7 +91,7 @@ class WifiAwareController(private val context: Context) {
         val res = if (supported) runCatching { aware!!.availableAwareResources }.getOrNull() else null
         return AwareCaps(
             supported = supported,
-            available = supported && aware!!.isAvailable,
+            available = supported && aware.isAvailable,
             rtt = pm.hasSystemFeature(PackageManager.FEATURE_WIFI_RTT) && rtt != null,
             maxServiceName = ch?.maxServiceNameLength,
             maxServiceInfo = ch?.maxServiceSpecificInfoLength,

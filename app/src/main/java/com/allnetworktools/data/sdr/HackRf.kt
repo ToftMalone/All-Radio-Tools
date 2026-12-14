@@ -58,8 +58,6 @@ class HackRf private constructor(
 
     private fun le32(vararg v: Long) = ByteArray(4 * v.size) { i -> (v[i / 4] shr (8 * (i % 4))).toByte() }
 
-    fun boardId(): Int? = inp(REQ_BOARD_ID_READ, 0, 0, 1)?.firstOrNull()?.toInt()?.and(0xFF)
-
     fun version(): String? = inp(REQ_VERSION_STRING_READ, 0, 0, 255)?.toString(Charsets.US_ASCII)?.trim { it <= ' ' }
 
     override fun setFrequency(hz: Long): Boolean = out(REQ_SET_FREQ, 0, 0, le32(hz / 1_000_000, hz % 1_000_000))
@@ -205,7 +203,6 @@ class HackRf private constructor(
         private const val REQ_SET_TRANSCEIVER_MODE = 1
         private const val REQ_SAMPLE_RATE_SET = 6
         private const val REQ_BASEBAND_FILTER_BANDWIDTH_SET = 7
-        private const val REQ_BOARD_ID_READ = 14
         private const val REQ_VERSION_STRING_READ = 15
         private const val REQ_SET_FREQ = 16
         private const val REQ_AMP_ENABLE = 17
@@ -235,12 +232,6 @@ class HackRf private constructor(
         fun isHackRf(d: UsbDevice) = d.vendorId == VID && d.productId in PIDS
 
         fun name(d: UsbDevice) = PIDS[d.productId] ?: "HackRF"
-
-        /** Board ids returned by BOARD_ID_READ. */
-        fun boardName(id: Int?): String? = when (id) {
-            0 -> "Jellybean"; 1 -> "Jawbreaker"; 2 -> "HackRF One (r1–r5)"; 3 -> "rad1o"; 4 -> "HackRF One (r9)"; 5 -> "HackRF Pro (Praline)"
-            else -> null
-        }
 
         fun open(manager: UsbManager, device: UsbDevice): HackRf? {
             val iface = (0 until device.interfaceCount).map(device::getInterface).firstOrNull() ?: return null

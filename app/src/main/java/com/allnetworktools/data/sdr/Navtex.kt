@@ -290,7 +290,6 @@ class FskBits(private val rate: Double, baud: Double, private val shiftHz: Doubl
 class NavtexReceiver(private val audioHz: Double = AUDIO_HZ, private val onChar: (Char, Boolean) -> Unit = { _, _ -> }, onMessage: (NavtexMessage) -> Unit) {
     private val disc = ToneDiscriminator(audioHz, 85.0 + 100.0)
     private val freq = FloatArray(8192)
-    private var normalGood = 0L
     private val decoders = listOf(false, true).map { inv ->
         NavtexDecoder(inv, onChar = { c, e -> if (activeIs(inv)) onChar(c, e) }, onMessage = onMessage)
     }

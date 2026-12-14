@@ -118,7 +118,7 @@ class LpwanTest {
         val rnd = Random(5)
         val re = FloatArray(total); val im = FloatArray(total)
         for (i in 0 until total) {
-            val a = if (i < lr.size) lr[i].toDouble() else 0.0; val b = if (i < li.size) li[i].toDouble() else 0.0
+            val a = if (i < lr.size) lr[i] else 0.0; val b = if (i < li.size) li[i] else 0.0
             // the chirps the other way: the conjugate around the channel, which is 200 kHz below the centre
             val ph = 2 * PI * (-200_000.0) * i / rate
             val br = a * cos(-ph) - b * sin(-ph); val bi = a * sin(-ph) + b * cos(-ph)

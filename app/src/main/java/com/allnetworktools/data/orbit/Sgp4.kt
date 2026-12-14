@@ -58,7 +58,6 @@ class Sgp4(tle: Tle) {
     private val radiusearthkm = 6378.135
     private val mu = 398600.8
     private val xke = 60.0 / sqrt(radiusearthkm * radiusearthkm * radiusearthkm / mu)
-    private val tumin = 1.0 / xke
     private val j2 = 0.001082616
     private val j3 = -0.00000253881
     private val j4 = -0.00000165597

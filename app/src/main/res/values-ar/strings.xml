@@ -2811,7 +2811,6 @@
     <string name="sdr_amp_dead">"يبدو أن المضخّم معطّل: إشارة أضعف بكثير عند تشغيله منها عند إيقافه، عدة مرات. يبقى متوقفًا في هذه الجلسة."</string>
     <string name="sdr_amp_retry">"جرّب المضخّم مجددًا"</string>
     <string name="tx_ready">"جاهز للإرسال"</string>
-    <string name="coming_soon">"قريبًا"</string>
     <string name="internet_over_mobile_data">"الإنترنت · بيانات الجوال فقط"</string>
     <string name="route_wifi_missing_title">"لا يوجد اتصال Wi-Fi"</string>
     <string name="route_wifi_missing_text">"تعمل هذه الأداة عبر Wi-Fi فقط. اتصل بشبكة Wi-Fi لاستخدامها."</string>

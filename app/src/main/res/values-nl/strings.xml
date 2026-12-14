@@ -2563,7 +2563,6 @@
     <string name="sdr_amp_dead">"De versterker lijkt kapot: meermaals veel minder signaal met dan zonder. Hij blijft uit voor deze sessie."</string>
     <string name="sdr_amp_retry">"Versterker opnieuw proberen"</string>
     <string name="tx_ready">"Klaar om te zenden"</string>
-    <string name="coming_soon">"Binnenkort"</string>
     <string name="internet_over_mobile_data">"Internet · alleen mobiele data"</string>
     <string name="route_wifi_missing_title">"Niet verbonden met wifi"</string>
     <string name="route_wifi_missing_text">"Deze tool werkt alleen via wifi. Maak verbinding met een wifinetwerk om hem te gebruiken."</string>

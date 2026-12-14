@@ -357,7 +357,7 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
                     val now = System.currentTimeMillis()
                     if (now - lastLevel >= 200) { lastLevel = now; val l = rx.levelDb.toFloat(); scope.launch { demodLevelDb = l } }
                 } else if (track != null) {
-                    runCatching { track?.stop(); track?.release() }
+                    runCatching { track.stop(); track.release() }
                     track = null
                 }
                 free.offer(buf)

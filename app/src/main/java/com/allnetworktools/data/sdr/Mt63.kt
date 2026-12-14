@@ -318,9 +318,6 @@ class Mt63Decoder(val bw: Int = 1000, private val onChar: (Char) -> Unit) {
         }
     }
 
-    /** The internal-rate samples directly (for the tests). */
-    internal fun feedInternal(r: FloatArray, i: FloatArray, n: Int) { for (k in 0 until n) push(r[k], i[k]) }
-
     companion object {
         const val SYNC_SYMS = 16
         const val PHASES = 8

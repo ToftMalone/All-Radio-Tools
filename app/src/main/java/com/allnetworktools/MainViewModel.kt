@@ -253,10 +253,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** The last time the access point the phone is on changed channel (a radar on 5 GHz, or the box's own choice). */
     val channelMove: StateFlow<com.allnetworktools.data.ChannelMove?> = _channelMove
 
-    internal fun setChannelMoveForTest(m: com.allnetworktools.data.ChannelMove?) {
-        _channelMove.value = m
-    }
-
     internal fun setRoamsForTest(list: List<RoamEvent>) {
         _roams.value = list
     }
@@ -359,8 +355,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         whenAvailable<com.allnetworktools.data.NavPage?>(Network.Gnss, null) { g.gnss.navigationMessages() }.filterNotNull()
 
     val wifiDirect get() = g.wifiDirect
-
-    fun operatorPlmns() = g.cell.plmns()
 
     val positions: StateFlow<com.allnetworktools.data.PositionSet> = whenAvailable(Network.Gnss, com.allnetworktools.data.PositionSet()) {
         rate.flatMapLatest { g.gnss.positions(it) }

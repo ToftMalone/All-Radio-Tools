@@ -97,11 +97,6 @@ internal fun Empty(text: String) {
     SectionCard { Text(text, style = rf(13, 18), color = cs.onSurfaceVariant) }
 }
 
-@Composable
-internal fun ListCard(content: @Composable () -> Unit) {
-    SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) { content() }
-}
-
 /**
  * The HackRF's gains for one tool: the LNA and VGA values it offers by hand, the +14 dB amplifier when it has one, and
  * the automatic mode, on by default, which moves over the radio's whole range ([AutoGain]) for the tool's [profile].

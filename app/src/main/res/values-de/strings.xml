@@ -2563,7 +2563,6 @@
     <string name="sdr_amp_dead">"Der Verstärker scheint defekt: mehrmals viel weniger Signal mit ihm als ohne. Er bleibt für diese Sitzung aus."</string>
     <string name="sdr_amp_retry">"Verstärker erneut versuchen"</string>
     <string name="tx_ready">"Bereit zum Senden"</string>
-    <string name="coming_soon">"Demnächst"</string>
     <string name="internet_over_mobile_data">"Internet · nur mobile Daten"</string>
     <string name="route_wifi_missing_title">"Nicht mit WLAN verbunden"</string>
     <string name="route_wifi_missing_text">"Dieses Werkzeug funktioniert nur über WLAN. Verbinde dich mit einem WLAN, um es zu nutzen."</string>

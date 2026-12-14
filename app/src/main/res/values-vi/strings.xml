@@ -2501,7 +2501,6 @@
     <string name="sdr_amp_dead">"Bộ khuếch đại có vẻ hỏng: nhiều lần tín hiệu khi bật yếu hơn hẳn khi tắt. Nó sẽ được tắt trong phiên này."</string>
     <string name="sdr_amp_retry">"Thử lại bộ khuếch đại"</string>
     <string name="tx_ready">"Sẵn sàng phát"</string>
-    <string name="coming_soon">"Sắp ra mắt"</string>
     <string name="internet_over_mobile_data">"Internet · chỉ dữ liệu di động"</string>
     <string name="route_wifi_missing_title">"Chưa kết nối Wi-Fi"</string>
     <string name="route_wifi_missing_text">"Công cụ này chỉ hoạt động qua Wi-Fi. Hãy kết nối một mạng Wi-Fi để dùng."</string>

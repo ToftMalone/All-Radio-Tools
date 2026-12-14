@@ -2625,7 +2625,6 @@
     <string name="sdr_amp_dead">"Amplificatorul pare defect: de mai multe ori mult mai puțin semnal cu el decât fără. Rămâne oprit în această sesiune."</string>
     <string name="sdr_amp_retry">"Încearcă din nou amplificatorul"</string>
     <string name="tx_ready">"Gata de emisie"</string>
-    <string name="coming_soon">"În curând"</string>
     <string name="internet_over_mobile_data">"Internet · doar date mobile"</string>
     <string name="route_wifi_missing_title">"Nu ești conectat la Wi-Fi"</string>
     <string name="route_wifi_missing_text">"Acest instrument funcționează doar prin Wi-Fi. Conectează-te la o rețea Wi-Fi ca să-l folosești."</string>

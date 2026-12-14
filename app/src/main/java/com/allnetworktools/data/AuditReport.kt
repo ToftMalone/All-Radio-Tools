@@ -209,7 +209,7 @@ object AuditReport {
             canvas = start(pageNo)
             y = margin
             val foot = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 8.5f; color = Color.GRAY }
-            canvas!!.drawText("All Radio Tools · $pageNo", margin, h - 14f, foot)
+            canvas.drawText("All Radio Tools · $pageNo", margin, h - 14f, foot)
         }
         fun paint(size: Float, bold: Boolean = false, color: Int = Color.BLACK) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = size; this.color = color; isFakeBoldText = bold

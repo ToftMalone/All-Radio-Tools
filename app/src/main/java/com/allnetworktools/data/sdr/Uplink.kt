@@ -224,7 +224,7 @@ class UplinkSweep(
             rate = maxOf(rate, r.bursts / seconds)
             duty = maxOf(duty, r.dutyPct)
             val over = r.peakDb?.let { it - floor } ?: return@forEachIndexed
-            if (peak == null || over > peak!!) { peak = over; peakHz = s.centerHz }
+            if (peak == null || over > peak) { peak = over; peakHz = s.centerHz }
         }
         return UplinkBandStat(bands[band], rate, duty, peak, peakHz, history[band].toList(), passesDone[band])
     }

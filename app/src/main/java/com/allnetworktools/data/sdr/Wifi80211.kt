@@ -17,7 +17,6 @@ class WifiFrame(
     val body: ByteArray,
 ) {
     val isBeacon get() = type == 0 && subtype == 8
-    val isProbeRequest get() = type == 0 && subtype == 4
     val isProbeResponse get() = type == 0 && subtype == 5
     val isDeauth get() = type == 0 && subtype == 12
     val isDisassoc get() = type == 0 && subtype == 10
@@ -64,9 +63,6 @@ object Wifi80211 {
     }
 
     fun macText(v: Long): String = (5 downTo 0).joinToString(":") { "%02x".format(((v ushr (8 * it)) and 0xFF).toInt()) }
-
-    /** A locally administered (random) address, as phones and many attack tools use. */
-    fun isRandom(v: Long) = (v ushr 40) and 0x02L != 0L
 
     /** The MPDU's header and body (FCS dropped); null when too short for its type. */
     fun parse(mpdu: ByteArray): WifiFrame? {
@@ -123,7 +119,7 @@ object Wifi80211 {
         val ies = elements(b, 12)
         val raw = ies.firstOrNull { it.first == 0 }?.second
         val hidden = raw == null || raw.isEmpty() || raw.all { it.toInt() == 0 }
-        val ssid = if (hidden) null else String(raw!!, Charsets.UTF_8).filter { it >= ' ' }
+        val ssid = if (hidden) null else String(raw, Charsets.UTF_8).filter { it >= ' ' }
         val channel = ies.firstOrNull { it.first == 3 }?.second?.takeIf { it.isNotEmpty() }?.let { u8(it, 0) }
         val rsn = ies.firstOrNull { it.first == 48 }?.second
         val wpa = ies.any { it.first == 221 && it.second.size >= 4 && u8(it.second, 0) == 0x00 && u8(it.second, 1) == 0x50 && u8(it.second, 2) == 0xF2 && u8(it.second, 3) == 1 }
@@ -155,14 +151,6 @@ object Wifi80211 {
             }
         }
         return WifiBss(ssid, hidden, channel, sec, pmfC, pmfR, tsf, interval)
-    }
-
-    /** The SSID a probe request asks for; null for a broadcast (wildcard) probe. */
-    fun probedSsid(f: WifiFrame): String? {
-        if (!f.isProbeRequest) return null
-        val raw = elements(f.body, 0).firstOrNull { it.first == 0 }?.second ?: return null
-        if (raw.isEmpty()) return null
-        return String(raw, Charsets.UTF_8).filter { it >= ' ' }.ifEmpty { null }
     }
 
     /** Reason code of a deauthentication or disassociation. */

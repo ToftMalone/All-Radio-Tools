@@ -106,7 +106,6 @@ class NfcController(private val context: Context, private val repo: NfcRepositor
         repo.listen(null)
     }
 
-    fun clearHistory() { history = emptyList(); last = null }
     fun resetCopy() { copySource = null; writeResult = null }
     fun resetWrites() { written = 0; writeResult = null }
 

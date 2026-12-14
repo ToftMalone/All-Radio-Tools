@@ -48,7 +48,7 @@ class DscTest {
         assertEquals("227123450", c.from)
         assertEquals(105, c.nature)
         assertEquals(47.25, c.position!!.first, 1e-9)
-        assertEquals(-2.5, c.position!!.second, 1e-9)
+        assertEquals(-2.5, c.position.second, 1e-9)
         assertEquals(14 to 32, c.utc)
     }
 

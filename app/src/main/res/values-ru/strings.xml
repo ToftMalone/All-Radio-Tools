@@ -2687,7 +2687,6 @@
     <string name="sdr_amp_dead">"Усилитель, похоже, неисправен: несколько раз сигнал с ним намного слабее, чем без него. В этом сеансе он остаётся выключенным."</string>
     <string name="sdr_amp_retry">"Снова попробовать усилитель"</string>
     <string name="tx_ready">"Готово к передаче"</string>
-    <string name="coming_soon">"Скоро"</string>
     <string name="internet_over_mobile_data">"Интернет · только мобильные данные"</string>
     <string name="route_wifi_missing_title">"Нет подключения к Wi-Fi"</string>
     <string name="route_wifi_missing_text">"Этот инструмент работает только через Wi-Fi. Подключитесь к сети Wi-Fi, чтобы им пользоваться."</string>

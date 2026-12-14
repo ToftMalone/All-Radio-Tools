@@ -2563,7 +2563,6 @@
     <string name="sdr_amp_dead">"एम्पलीफ़ायर ख़राब लगता है: कई बार इसके चालू होने पर बंद से बहुत कम सिग्नल। इस सत्र में यह बंद रहेगा।"</string>
     <string name="sdr_amp_retry">"एम्पलीफ़ायर फिर आज़माएँ"</string>
     <string name="tx_ready">"प्रसारण के लिए तैयार"</string>
-    <string name="coming_soon">"जल्द आ रहा है"</string>
     <string name="internet_over_mobile_data">"इंटरनेट · केवल मोबाइल डेटा"</string>
     <string name="route_wifi_missing_title">"कोई Wi-Fi कनेक्शन नहीं"</string>
     <string name="route_wifi_missing_text">"यह टूल केवल Wi-Fi पर चलता है। इसे इस्तेमाल करने के लिए किसी Wi-Fi नेटवर्क से जुड़ें।"</string>

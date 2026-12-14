@@ -146,7 +146,7 @@ class LoraReceiver(
             }
             total += m
             off += m
-            while (step()) Unit
+            while (step()) { }
         }
     }
 

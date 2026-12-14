@@ -60,7 +60,7 @@ class DroneTracker {
             )
             is Message.Location -> {
                 val moved = m.lat != null && m.lon != null
-                val track = if (moved && d.track.lastOrNull() != (m.lat!! to m.lon!!)) (d.track + (m.lat to m.lon)).takeLast(300) else d.track
+                val track = if (moved && d.track.lastOrNull() != (m.lat to m.lon)) (d.track + (m.lat to m.lon)).takeLast(300) else d.track
                 d.copy(
                     status = m.status, heightAgl = m.heightAgl,
                     lat = m.lat ?: d.lat, lon = m.lon ?: d.lon,

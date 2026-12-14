@@ -73,11 +73,11 @@ class AprsTest {
         val a = decode("_10090556c220s004g005t077r000p000P000h50b09900")!!
         assertEquals(AprsReport.Kind.Weather, a.kind)
         assertEquals(220, a.weather!!.windDir)
-        assertEquals(4, a.weather!!.windMph)
-        assertEquals(5, a.weather!!.gustMph)
-        assertEquals(77, a.weather!!.tempF)
-        assertEquals(50, a.weather!!.humidity)
-        assertEquals(990.0, a.weather!!.pressureHpa!!, 1e-9)
+        assertEquals(4, a.weather.windMph)
+        assertEquals(5, a.weather.gustMph)
+        assertEquals(77, a.weather.tempF)
+        assertEquals(50, a.weather.humidity)
+        assertEquals(990.0, a.weather.pressureHpa!!, 1e-9)
         val b = decode("!4903.50N/07201.75W_220/004g005t077r000p000P000h00b09900")!!
         assertEquals(AprsReport.Kind.Weather, b.kind)
         assertEquals(100, b.weather!!.humidity)

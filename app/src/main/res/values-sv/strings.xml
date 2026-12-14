@@ -2563,7 +2563,6 @@
     <string name="sdr_amp_dead">"Förstärkaren verkar trasig: flera gånger mycket svagare signal med den än utan. Den förblir av under den här sessionen."</string>
     <string name="sdr_amp_retry">"Prova förstärkaren igen"</string>
     <string name="tx_ready">"Redo att sända"</string>
-    <string name="coming_soon">"Kommer snart"</string>
     <string name="internet_over_mobile_data">"Internet · endast mobildata"</string>
     <string name="route_wifi_missing_title">"Inte ansluten till wifi"</string>
     <string name="route_wifi_missing_text">"Det här verktyget fungerar bara via wifi. Anslut till ett wifinätverk för att använda det."</string>

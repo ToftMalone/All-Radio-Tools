@@ -14,9 +14,6 @@ object AprsTx {
     /** Experimental "tocall" (APZxxx) naming the software in the destination field. */
     const val TOCALL = "APZART"
 
-    /** Frequencies by region: Europe and Africa, the Americas, Australia, China, Japan, New Zealand. */
-    val Frequencies = listOf(144_800_000L, 144_390_000L, 145_175_000L, 144_640_000L, 144_660_000L, 144_575_000L)
-
     /** Symbols offered, as table and code: walking, car, house, bicycle, motorbike, portable station. */
     val Symbols = listOf("/[", "/>", "/-", "/b", "/<", "/;")
 

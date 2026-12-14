@@ -467,7 +467,5 @@ class HorusReceiver(onFrame: (SondeFrame) -> Unit) {
     }
 
     companion object {
-        /** The usual Horus frequencies. */
-        const val PROJECT_HORUS_HZ = 434_660_000L
     }
 }

@@ -23,7 +23,6 @@ object Js8 {
     const val M = 87
     val COSTAS = intArrayOf(4, 2, 5, 6, 1, 3, 0)
 
-    fun isCostas(i: Int) = i < 7 || i in 36 until 43 || i >= 72
     fun dataSymbol(j: Int) = if (j < 29) 7 + j else 43 + (j - 29)
 
     // ---- the code ----

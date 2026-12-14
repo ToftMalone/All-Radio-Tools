@@ -270,7 +270,7 @@ class AntController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () ->
                 val p = table[k]
                 table[k] = AntSensor(
                     k, f.deviceNumber, f.type, f.transType, f.pairing, r.pageName, r.text,
-                    r.heartRate ?: p?.heartRate?.takeIf { r.heartRate == null && f.type != Ant.HEART_RATE }, r.powerW ?: p?.powerW, r.cadenceRpm ?: p?.cadence, r.temperatureC ?: p?.temperature,
+                    r.heartRate ?: p?.heartRate?.takeIf { f.type != Ant.HEART_RATE }, r.powerW ?: p?.powerW, r.cadenceRpm ?: p?.cadence, r.temperatureC ?: p?.temperature,
                     r.maker ?: p?.maker, (p?.frames ?: 0) + 1, h.snrDb, now,
                 )
                 count++

@@ -75,8 +75,6 @@ class DabAacPlayer(private val onFailure: (String) -> Unit) {
                     }
                     c.releaseOutputBuffer(o, false)
                 }
-                @Suppress("DEPRECATION")
-                o == MediaCodec.INFO_OUTPUT_BUFFERS_CHANGED -> continue
                 else -> return
             }
         }

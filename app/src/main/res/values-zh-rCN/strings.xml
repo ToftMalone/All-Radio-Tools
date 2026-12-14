@@ -2501,7 +2501,6 @@
     <string name="sdr_amp_dead">"放大器似乎已损坏：多次出现开启时信号比关闭时弱得多。本次会话中保持关闭。"</string>
     <string name="sdr_amp_retry">"再次尝试放大器"</string>
     <string name="tx_ready">"可以发射"</string>
-    <string name="coming_soon">"即将推出"</string>
     <string name="internet_over_mobile_data">"互联网 · 仅移动数据"</string>
     <string name="route_wifi_missing_title">"未连接 Wi-Fi"</string>
     <string name="route_wifi_missing_text">"此工具仅通过 Wi-Fi 运行。请连接 Wi-Fi 网络后使用。"</string>

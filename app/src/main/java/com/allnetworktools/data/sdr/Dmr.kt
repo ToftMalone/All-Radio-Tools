@@ -186,12 +186,6 @@ object Dmr {
         val src get() = (data[5] shl 16) or (data[6] shl 8) or data[7]
     }
 
-    fun csbkInfo(c: Csbk): IntArray {
-        val d = intArrayOf(0x80 or (c.opcode and 0x3F), c.fid) + c.data
-        val crc = crcCcitt(d, 10) xor 0xA5A5
-        return bits(d + intArrayOf(crc shr 8, crc and 0xFF))
-    }
-
     fun csbkParse(info96: IntArray): Csbk? {
         val b = bytes(info96, 12)
         if (crcCcitt(b, 10) xor 0xA5A5 != (b[10] shl 8 or b[11])) return null

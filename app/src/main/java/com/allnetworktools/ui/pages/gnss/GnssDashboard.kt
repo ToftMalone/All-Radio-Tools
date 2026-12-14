@@ -63,12 +63,6 @@ import kotlin.math.sin
 import com.allnetworktools.R
 import com.allnetworktools.util.S
 
-private val Dirs = listOf("N", "NE", "E", "SE", "S", "SO", "O", "NO")
-
-fun directionOf(heading: Float): String = Dirs[(((heading % 360 + 360) % 360) / 45f).let { Math.round(it) } % 8]
-
-fun headingLabel(heading: Float): String = "${Math.round((heading % 360 + 360) % 360) % 360}° ${directionOf(heading)}"
-
 fun coord(v: Double, pos: String, neg: String) = "${fmt(abs(v), 5)}° ${if (v >= 0) pos else neg}"
 
 fun distanceText(meters: Float, units: Units, decimals: Int = 0): String =

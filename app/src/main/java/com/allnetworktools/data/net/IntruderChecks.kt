@@ -207,7 +207,7 @@ object IntruderChecks {
     fun ssh(ip: String, port: Int): Pair<String, String>? = SshPairs.firstOrNull { (u, p) ->
         runCatching {
             val session = com.jcraft.jsch.JSch().getSession(u, ip, port)
-            session.setPassword(p)
+            session.setPassword(p.toByteArray())
             session.setConfig("StrictHostKeyChecking", "no")
             session.setConfig("PreferredAuthentications", "password,keyboard-interactive")
             // Old routers and cameras only offer what JSch turns off by default: allowed here, as only a login is tried.

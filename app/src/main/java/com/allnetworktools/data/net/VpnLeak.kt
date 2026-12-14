@@ -68,7 +68,7 @@ object VpnLeak {
         val active = cm?.activeNetwork
         val caps = active?.let { cm.getNetworkCapabilities(it) }
         val vpn = caps?.hasTransport(NetworkCapabilities.TRANSPORT_VPN) == true
-        val vpnIface = if (vpn) active?.let { cm.getLinkProperties(it)?.interfaceName } else null
+        val vpnIface = if (vpn) active.let { cm.getLinkProperties(it)?.interfaceName } else null
         val underlying = cm?.allNetworks.orEmpty().filter { n ->
             val nc = cm?.getNetworkCapabilities(n)
             nc != null && !nc.hasTransport(NetworkCapabilities.TRANSPORT_VPN) && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
@@ -128,7 +128,7 @@ object VpnLeak {
         val v6 = r.ipv6Exit
         val leak6 = v6 != null && (v6 in r.realIpv6 || r.realIpv6.any { prefix64(it) != null && prefix64(it) == prefix64(v6) })
         when {
-            leak6 -> add(SecCheck(CheckLevel.Bad, S(R.string.vpn_v6_leak_title), S(R.string.vpn_v6_leak_detail, v6!!), S(R.string.vpn_v6_leak_fix)))
+            leak6 -> add(SecCheck(CheckLevel.Bad, S(R.string.vpn_v6_leak_title), S(R.string.vpn_v6_leak_detail, v6), S(R.string.vpn_v6_leak_fix)))
             v6 == null -> add(SecCheck(CheckLevel.Good, S(R.string.vpn_v6_ok_title), S(R.string.vpn_v6_none_detail)))
             else -> add(SecCheck(CheckLevel.Good, S(R.string.vpn_v6_ok_title), S(R.string.vpn_v6_ok_detail, v6)))
         }

@@ -164,15 +164,4 @@ object PassPredictor {
         return (a + b) / 2
     }
 
-    /** Number of satellites above the mask at each sample time. */
-    fun visibleCounts(sats: List<OrbitSat>, obs: Observer, startMs: Long, endMs: Long, maskDeg: Double, stepMs: Long): List<Pair<Long, Int>> {
-        val out = mutableListOf<Pair<Long, Int>>()
-        var t = startMs
-        while (t <= endMs) {
-            val time = t
-            out += time to sats.count { (look(it, obs, time)?.elevation ?: -90.0) >= maskDeg }
-            t += stepMs
-        }
-        return out
-    }
 }

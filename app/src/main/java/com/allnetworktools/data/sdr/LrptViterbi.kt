@@ -71,7 +71,6 @@ class ViterbiK7(private val onBit: (Int) -> Unit) {
             ((Integer.bitCount(r and 0x79) and 1) shl 1) or (Integer.bitCount(r and 0x5B) and 1)
         }
 
-        fun encodePair(r: Int) = EXPECT[r]
     }
 }
 

@@ -296,28 +296,6 @@ private fun PermPill(granted: Boolean) {
     }
 }
 
-@Composable
-private fun <T> ChoiceDialog(title: String, options: List<Pair<T, String>>, selected: T, onPick: (T) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
-            Column {
-                options.forEach { (v, label) ->
-                    Row(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onPick(v) }.padding(vertical = 12.dp, horizontal = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        androidx.compose.material3.RadioButton(selected = v == selected, onClick = null)
-                        Text(label, style = rf(16, 22))
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onDismiss) { Text(S(R.string.close)) } },
-    )
-}
-
 /** One action of the debug log menu: icon and name on a tappable row. */
 @Composable
 private fun LogAction(icon: String, label: String, onClick: () -> Unit) {

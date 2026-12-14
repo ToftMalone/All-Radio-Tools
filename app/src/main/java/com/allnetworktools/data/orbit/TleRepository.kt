@@ -11,8 +11,6 @@ import com.allnetworktools.util.S
 
 /** Orbital elements of the GNSS satellites, with the time they were downloaded. */
 data class TleSet(val sats: List<OrbitSat>, val fetchedAtMs: Long, val fromCache: Boolean) {
-    /** Epoch (ms) of the oldest element set, to warn when the data gets stale. */
-    val oldestEpochMs: Long get() = sats.minOfOrNull { ((it.sgp4.jdEpoch - 2440587.5) * 86_400_000.0).toLong() } ?: 0L
 }
 
 /**

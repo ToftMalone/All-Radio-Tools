@@ -91,9 +91,6 @@ internal fun markerLevel(db: FloatArray, at: Float): Float {
     return (maxOf(0, i - 1)..minOf(db.size - 1, i + 1)).maxOf { db[it] }
 }
 
-/** A step in Hz as "2.5 kHz" or "100 kHz". */
-internal fun markerStepLabel(hz: Long): String = if (hz >= 1_000_000L) "${widthLabel(hz.toDouble())} MHz" else "${java.math.BigDecimal(hz / 1000.0).setScale(1, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()} kHz"
-
 /** A width in MHz without useless decimals: "10", "2.5", "0.125". */
 internal fun widthLabel(hz: Double): String {
     val mhz = hz / 1e6
@@ -197,8 +194,8 @@ fun SpectrumTool(vm: MainViewModel) {
                     val (label, tint) = when {
                         c.error != null -> c.error!! to AntTheme.net.poor
                         c.starting -> S(R.string.starting_the_hackrf) to AntTheme.net.fair
-                        c.running && peakHz != null && db != null ->
-                            S(R.string.peak_mhz_dbfs, mhzLabel(peakHz)).format(Locale.getDefault(), db[peakIdx!!]) to cs.onSurfaceVariant
+                        c.running && peakHz != null ->
+                            S(R.string.peak_mhz_dbfs, mhzLabel(peakHz)).format(Locale.getDefault(), db[peakIdx]) to cs.onSurfaceVariant
                         device == null -> S(R.string.no_hackrf_plugged_in) to AntTheme.net.poor
                         else -> S(R.string.ready, device!!.name) to AntTheme.net.good
                     }

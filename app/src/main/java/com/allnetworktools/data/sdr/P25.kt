@@ -20,7 +20,6 @@ object P25 {
     const val LDU_LEN = 864
     private val HEX_OFF = intArrayOf(144, 236, 328, 420, 512, 604)
 
-    fun frameLen(duid: Int) = when (duid) { HDU -> 396; TDU -> 72; LDU1, LDU2 -> 864; TDULC -> 216; TSBK, PDU -> 360; else -> 0 }
     fun isStatus(p: Int) = p % 36 == 35
 
     // ---- NID: BCH(63,16) plus an even parity bit
