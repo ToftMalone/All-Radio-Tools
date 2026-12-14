@@ -12,7 +12,7 @@ import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-enum class DnsType(val code: Int) { A(1), AAAA(28), MX(15), TXT(16), CNAME(5), NS(2) }
+enum class DnsType(val code: Int) { A(1), AAAA(28), MX(15), TXT(16), CNAME(5), NS(2), PTR(12) }
 
 data class DnsRecord(val type: String, val value: String, val ttl: Long)
 
@@ -52,6 +52,19 @@ object DnsClient {
         val ms = (System.nanoTime() - t0) / 1e6f
         parse(raw, ms)
     }
+
+    /** "5.1.168.192.in-addr.arpa" for 192.168.1.5. */
+    fun reverseName(ip: String): String = ip.split('.').reversed().joinToString(".") + ".in-addr.arpa"
+
+    /**
+     * The name [server] gives for the IPv4 address [ip] (a PTR record), asked straight over UDP: a home router answers
+     * for the devices it gave a lease to, which the phone's own resolver may never ask (Private DNS goes elsewhere).
+     * Null when it has none.
+     */
+    suspend fun ptr(ip: String, server: String, timeoutMs: Int = 1200): String? = runCatching {
+        resolve(reverseName(ip), DnsType.PTR, DnsServer(server, server, null), doh = false, timeoutMs = timeoutMs)
+            .records.firstOrNull { it.type == "PTR" }?.value?.trimEnd('.')?.takeIf { it.isNotEmpty() && !it.endsWith(".in-addr.arpa") }
+    }.getOrNull()
 
     private fun viaUdp(q: ByteArray, ip: String, timeoutMs: Int): ByteArray = DatagramSocket().use { s ->
         s.soTimeout = timeoutMs
@@ -136,7 +149,7 @@ object DnsClient {
             val value: String? = when (type) {
                 1 -> InetAddress.getByAddress(raw.copyOfRange(data, data + 4)).hostAddress
                 28 -> InetAddress.getByAddress(raw.copyOfRange(data, data + 16)).hostAddress
-                2, 5 -> readName(buf, data).first
+                2, 5, 12 -> readName(buf, data).first
                 15 -> "${buf.getShort(data).toInt() and 0xFFFF} ${readName(buf, data + 2).first}"
                 16 -> buildString {
                     var p = data

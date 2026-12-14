@@ -203,6 +203,15 @@ class LanScanner(private val context: Context) {
         }
     }
 
+    /** The resolvers on the local network to ask for device names: the gateway, then the private DNS servers of the link. */
+    private fun lanResolvers(gateway: String?): List<String> {
+        val dns = runCatching {
+            val cm = context.getSystemService(android.net.ConnectivityManager::class.java)
+            cm?.getLinkProperties(cm.activeNetwork)?.dnsServers.orEmpty().filterIsInstance<Inet4Address>().mapNotNull { it.hostAddress }
+        }.getOrDefault(emptyList())
+        return lanResolverOrder(gateway, dns)
+    }
+
     /** Lets the Wi-Fi hand multicast packets (mDNS, SSDP, WS-Discovery) to the app while the sweep listens. */
     private fun multicastLock(): WifiManager.MulticastLock? = runCatching {
         context.applicationContext.getSystemService(WifiManager::class.java)?.createMulticastLock("AllRadioTools:lan")?.apply {
@@ -255,11 +264,14 @@ class LanScanner(private val context: Context) {
                 dirty.set(true)
             }
         }
-        /** Reverse DNS for [ips], else the name a Windows computer gave over NetBIOS. */
+        // The network's own resolvers: the router, and the DNS servers it hands out that are on the local network
+        val resolvers = lanResolvers(gateway)
+        /** Reverse DNS for [ips] (the router's resolvers first, then the phone's), else the name a Windows computer gave over NetBIOS. */
         suspend fun name(ips: Collection<String>) = coroutineScope {
             ips.filter { it != selfIp }.map { ip ->
                 async(Dispatchers.IO) {
-                    val name = Net.reverse(InetAddress.getByName(ip), 1500)?.takeIf { it != ip } ?: synchronized(lock) { netbios[ip] }
+                    val name = resolvers.firstNotNullOfOrNull { DnsClient.ptr(ip, it) }
+                        ?: Net.reverse(InetAddress.getByName(ip), 1500)?.takeIf { it != ip } ?: synchronized(lock) { netbios[ip] }
                     if (name != null) synchronized(lock) { found[ip]?.let { found[ip] = it.copy(hostname = name) } }
                 }
             }.awaitAll()
@@ -382,3 +394,7 @@ class LanScanner(private val context: Context) {
         }.awaitAll().filterNotNull().sortedBy { it.first }
     }
 }
+
+/** The gateway first, then the link's DNS servers that are on a private network (a public one knows no LAN name). */
+internal fun lanResolverOrder(gateway: String?, dns: List<String>): List<String> =
+    (listOfNotNull(gateway?.takeIf { it != "0.0.0.0" }) + dns.filter { com.allnetworktools.data.MitmWatch.isPrivate(it) && !it.startsWith("127.") }).distinct()

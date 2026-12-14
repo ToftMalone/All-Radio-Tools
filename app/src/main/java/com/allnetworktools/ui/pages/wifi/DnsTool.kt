@@ -143,7 +143,7 @@ fun DnsTool(c: DnsController, systemDns: String?) {
         }
         HostInputField(c.host, { c.host = it }, S(R.string.domain_name), Sym.Language, c.recent.items, onDone = start)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            DnsType.entries.forEach { t -> AntFilterChip(t.name, c.type == t, { c.type = t }) }
+            DnsType.entries.filter { it != DnsType.PTR }.forEach { t -> AntFilterChip(t.name, c.type == t, { c.type = t }) }
         }
         c.servers.chunked(2).forEachIndexed { row, pair ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
