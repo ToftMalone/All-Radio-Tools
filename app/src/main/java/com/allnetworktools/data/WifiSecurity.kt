@@ -245,6 +245,22 @@ object MitmWatch {
     }
 }
 
+/**
+ * The IPv4 gateway of a network's default routes. Some phones list a default route whose gateway is 0.0.0.0 (traffic
+ * sent straight out of the interface) before the real one: that is no router, so it is skipped. [dhcpGateway], the
+ * router the DHCP lease names, is used when no route has one.
+ */
+object Gateways {
+    fun ipv4(routes: List<Pair<Boolean, InetAddress?>>, dhcpGateway: Int? = null): String? =
+        routes.firstOrNull { (def, gw) -> def && gw is Inet4Address && !gw.isAnyLocalAddress }?.second?.hostAddress
+            ?: dhcpGateway?.let { ipv4OfLease(it) }
+
+    /** An address of the DHCP lease (little-endian int); null for 0.0.0.0. */
+    fun ipv4OfLease(v: Int): String? = v.takeIf { it != 0 }?.let { "%d.%d.%d.%d".format(it and 0xFF, it shr 8 and 0xFF, it shr 16 and 0xFF, it ushr 24) }
+
+    fun of(lp: android.net.LinkProperties?, dhcpGateway: Int? = null): String? = ipv4(lp?.routes.orEmpty().map { it.isDefaultRoute to it.gateway }, dhcpGateway)
+}
+
 /** Reads the active network's link properties and DHCP lease. */
 open class LinkReader(private val context: Context) {
     @SuppressLint("MissingPermission")
@@ -255,14 +271,14 @@ open class LinkReader(private val context: Context) {
         val lp = cm.getLinkProperties(net) ?: return null
         val caps = cm.getNetworkCapabilities(net)
         val wifi = caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
-        val dhcp = if (wifi) runCatching { context.getSystemService(WifiManager::class.java)?.dhcpInfo?.serverAddress }.getOrNull() else null
+        val lease = if (wifi) runCatching { context.getSystemService(WifiManager::class.java)?.dhcpInfo }.getOrNull() else null
         return LinkSnapshot(
             wifi = wifi,
-            gateway = lp.routes.firstOrNull { it.isDefaultRoute && it.gateway is Inet4Address }?.gateway?.hostAddress,
+            gateway = Gateways.of(lp, lease?.gateway),
             ipv6Routers = lp.routes.filter { it.isDefaultRoute && it.gateway is Inet6Address && !it.gateway!!.isAnyLocalAddress }
                 .mapNotNull { it.gateway?.hostAddress?.substringBefore('%') }.distinct(),
             dns = lp.dnsServers.mapNotNull { it.hostAddress?.substringBefore('%') },
-            dhcpServer = dhcp?.takeIf { it != 0 }?.let { "%d.%d.%d.%d".format(it and 0xFF, it shr 8 and 0xFF, it shr 16 and 0xFF, it ushr 24) },
+            dhcpServer = lease?.serverAddress?.let { Gateways.ipv4OfLease(it) },
             privateDns = lp.isPrivateDnsActive,
             privateDnsServer = lp.privateDnsServerName,
             validated = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true,

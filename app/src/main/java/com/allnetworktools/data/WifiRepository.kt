@@ -181,7 +181,7 @@ open class WifiRepository(context: Context) {
                     security = securityOfType(i.currentSecurityType),
                     ipv4 = v4?.address?.hostAddress,
                     prefix = v4?.prefixLength,
-                    gateway = link?.routes?.firstOrNull { it.isDefaultRoute && it.gateway is Inet4Address }?.gateway?.hostAddress,
+                    gateway = Gateways.of(link),
                     dns = link?.dnsServers?.mapNotNull { it.hostAddress }.orEmpty(),
                     ipv6 = v6?.address?.hostAddress?.substringBefore('%'),
                     connectedAtElapsed = since,
