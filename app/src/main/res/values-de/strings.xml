@@ -4879,4 +4879,11 @@
     <string name="prop_flux">"Sonnenfluss %1$s sfu"</string>
     <string name="prop_stations">"Nächste Ionosonden"</string>
     <string name="prop_how">"Ionosonden loten die Ionosphäre alle paar Minuten senkrecht aus. foF2 ist die höchste Frequenz, die bei senkrechtem Einfall zurückkommt; die MUF die höchste, die über einen Sprung von 3000 km zurückkommt. Ein Band unter der MUF der nächsten aktuellen Station gilt hier als offen für lange Sprünge, unter foF2 nur für kurze (NVIS), darüber als geschlossen. Kp beschreibt das Erdmagnetfeld (ab 5 ein Sturm, der KW schwächt, vor allem nahe den Polen); der Sonnenfluss bei 10,7 cm folgt dem Sonnenzyklus (höher: höhere MUF). Messwerte von GIRO über prop.kc2g.com, Kp und Fluss von NOAA SWPC; über das Telefon wird nichts gesendet."</string>
+    <string name="da_scope_title">"Was prüfen?"</string>
+    <string name="da_scope_all">"Alle Geräte"</string>
+    <string name="da_scope_all_body">"Ports und bekannte Lücken jedes gefundenen Geräts: in großen Netzen länger"</string>
+    <string name="da_scope_one">"Ein Gerät"</string>
+    <string name="da_scope_one_body">"Das Netz wird abgesucht, dann tippe auf das zu prüfende Gerät"</string>
+    <string name="da_pick_title">"Gerät wählen"</string>
+    <string name="da_pick_body">"Tippe auf ein Gerät in der Liste, um es zu prüfen. Solange das Netz beobachtet wird, können weitere auftauchen."</string>
 </resources>

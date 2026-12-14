@@ -4669,4 +4669,11 @@
     <string name="prop_flux">"太阳通量 %1$s sfu"</string>
     <string name="prop_stations">"最近的测高仪"</string>
     <string name="prop_how">"电离层测高仪每隔几分钟垂直探测一次电离层。foF2 是垂直入射能反射回来的最高频率；MUF 是经 3000 公里一跳能反射回来的最高频率。这里，低于最近一个新鲜测站 MUF 的波段视为远距离开放，低于 foF2 则仅近距离（NVIS）开放，再往上为关闭。Kp 表示地磁状态（5 及以上为会削弱短波的磁暴，极区附近尤甚）；10.7 厘米太阳通量随太阳周期变化（越高 MUF 越高）。测量数据来自 GIRO（经 prop.kc2g.com），Kp 与通量来自 NOAA SWPC；不发送任何手机信息。"</string>
+    <string name="da_scope_title">"审计哪些设备？"</string>
+    <string name="da_scope_all">"所有设备"</string>
+    <string name="da_scope_all_body">"检查找到的每台设备的端口和已知漏洞：网络大时耗时更长"</string>
+    <string name="da_scope_one">"单台设备"</string>
+    <string name="da_scope_one_body">"先扫描网络，然后点按要审计的设备"</string>
+    <string name="da_pick_title">"选择设备"</string>
+    <string name="da_pick_body">"点按列表中的设备即可审计。监视网络期间可能还会出现其他设备。"</string>
 </resources>

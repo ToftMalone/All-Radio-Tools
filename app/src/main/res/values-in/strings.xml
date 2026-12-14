@@ -4669,4 +4669,11 @@
     <string name="prop_flux">"Fluks matahari %1$s sfu"</string>
     <string name="prop_stations">"Ionosonde terdekat"</string>
     <string name="prop_how">"Ionosonde menyonde ionosfer tegak lurus setiap beberapa menit. foF2 adalah frekuensi tertinggi yang kembali dari arah vertikal; MUF adalah yang tertinggi yang kembali dalam lompatan 3000 km. Di sini, pita di bawah MUF stasiun terbaru terdekat terbuka untuk lompatan jauh, di bawah foF2 hanya untuk yang pendek (NVIS), dan tertutup di atasnya. Kp menunjukkan medan geomagnetik (mulai 5, badai yang melemahkan HF, terutama dekat kutub); fluks matahari 10,7 cm mengikuti siklus matahari (lebih tinggi: MUF lebih tinggi). Pengukuran dari GIRO melalui prop.kc2g.com, Kp dan fluks dari NOAA SWPC; tidak ada data ponsel yang dikirim."</string>
+    <string name="da_scope_title">"Apa yang diaudit?"</string>
+    <string name="da_scope_all">"Semua perangkat"</string>
+    <string name="da_scope_all_body">"Port dan celah yang diketahui dari setiap perangkat yang ditemukan: lebih lama di jaringan besar"</string>
+    <string name="da_scope_one">"Satu perangkat"</string>
+    <string name="da_scope_one_body">"Jaringan dipindai, lalu ketuk perangkat yang ingin diaudit"</string>
+    <string name="da_pick_title">"Pilih perangkat"</string>
+    <string name="da_pick_body">"Ketuk perangkat di daftar untuk mengauditnya. Perangkat lain masih bisa muncul selama jaringan diawasi."</string>
 </resources>

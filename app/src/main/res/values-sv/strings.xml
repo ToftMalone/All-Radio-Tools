@@ -4879,4 +4879,11 @@
     <string name="prop_flux">"Solflöde %1$s sfu"</string>
     <string name="prop_stations">"Närmaste jonosonder"</string>
     <string name="prop_how">"Jonosonder lodar jonosfären rakt upp med några minuters mellanrum. foF2 är den högsta frekvens som kommer tillbaka lodrätt; MUF den högsta som kommer tillbaka över ett hopp på 3000 km. Här är ett band under MUF för närmaste färska station öppet för långa hopp, under foF2 bara för korta (NVIS), och stängt över. Kp anger jordens magnetfält (från 5 en storm som försvagar KV, främst nära polerna); solflödet på 10,7 cm följer solcykeln (högre: högre MUF). Mätningar från GIRO via prop.kc2g.com, Kp och flöde från NOAA SWPC; inget om telefonen skickas."</string>
+    <string name="da_scope_title">"Vad ska granskas?"</string>
+    <string name="da_scope_all">"Alla enheter"</string>
+    <string name="da_scope_all_body">"Portar och kända brister för varje enhet som hittas: tar längre tid i stora nät"</string>
+    <string name="da_scope_one">"En enhet"</string>
+    <string name="da_scope_one_body">"Nätet genomsöks, tryck sedan på enheten som ska granskas"</string>
+    <string name="da_pick_title">"Välj enhet"</string>
+    <string name="da_pick_body">"Tryck på en enhet i listan för att granska den. Fler kan dyka upp medan nätet bevakas."</string>
 </resources>

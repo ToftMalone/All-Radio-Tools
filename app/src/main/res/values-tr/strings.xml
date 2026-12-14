@@ -4879,4 +4879,11 @@
     <string name="prop_flux">"Güneş akısı %1$s sfu"</string>
     <string name="prop_stations">"En yakın iyonosondalar"</string>
     <string name="prop_how">"İyonosondalar birkaç dakikada bir iyonosferi dikey olarak ölçer. foF2 dikeyden geri dönen en yüksek frekanstır; MUF, 3000 km\'lik bir sekmede geri dönen en yüksek frekanstır. Burada, en yakın güncel istasyonun MUF\'unun altındaki bir bant uzun sekmeler için açık, foF2\'nin altındaysa yalnızca kısa sekmeler (NVIS) için açık, üstünde kapalı sayılır. Kp yer manyetik alanını gösterir (5\'ten itibaren HF\'yi zayıflatan bir fırtına, özellikle kutuplara yakın); 10,7 cm güneş akısı güneş döngüsünü izler (yüksek: yüksek MUF). Ölçümler prop.kc2g.com üzerinden GIRO\'dan, Kp ve akı NOAA SWPC\'den; telefon hakkında hiçbir şey gönderilmez."</string>
+    <string name="da_scope_title">"Neyi denetleyelim?"</string>
+    <string name="da_scope_all">"Tüm cihazlar"</string>
+    <string name="da_scope_all_body">"Bulunan her cihazın portları ve bilinen açıkları: büyük ağda daha uzun sürer"</string>
+    <string name="da_scope_one">"Tek cihaz"</string>
+    <string name="da_scope_one_body">"Ağ taranır, ardından denetlenecek cihaza dokunun"</string>
+    <string name="da_pick_title">"Cihazı seçin"</string>
+    <string name="da_pick_body">"Denetlemek için listeden bir cihaza dokunun. Ağ izlenirken başkaları da görünebilir."</string>
 </resources>

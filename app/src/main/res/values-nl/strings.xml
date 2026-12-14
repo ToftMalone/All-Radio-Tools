@@ -4879,4 +4879,11 @@
     <string name="prop_flux">"Zonneflux %1$s sfu"</string>
     <string name="prop_stations">"Dichtstbijzijnde ionosondes"</string>
     <string name="prop_how">"Ionosondes peilen de ionosfeer om de paar minuten loodrecht. foF2 is de hoogste frequentie die loodrecht terugkomt; de MUF de hoogste die over een sprong van 3000 km terugkomt. Een band onder de MUF van het dichtstbijzijnde recente station is hier open voor lange sprongen, onder foF2 alleen voor korte (NVIS), en daarboven dicht. Kp geeft het aardmagnetisch veld aan (vanaf 5 een storm die HF verzwakt, vooral bij de polen); de zonneflux op 10,7 cm volgt de zonnecyclus (hoger: hogere MUF). Metingen van GIRO via prop.kc2g.com, Kp en flux van NOAA SWPC; er wordt niets over de telefoon verstuurd."</string>
+    <string name="da_scope_title">"Wat controleren?"</string>
+    <string name="da_scope_all">"Alle apparaten"</string>
+    <string name="da_scope_all_body">"Poorten en bekende lekken van elk gevonden apparaat: langer op een groot netwerk"</string>
+    <string name="da_scope_one">"Eén apparaat"</string>
+    <string name="da_scope_one_body">"Het netwerk wordt doorzocht, tik daarna op het apparaat dat je wilt controleren"</string>
+    <string name="da_pick_title">"Kies het apparaat"</string>
+    <string name="da_pick_body">"Tik op een apparaat in de lijst om het te controleren. Zolang het netwerk in de gaten wordt gehouden, kunnen er nog andere verschijnen."</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.allnetworktools.ui.pages.wifi
 
 import androidx.compose.foundation.background
+import com.allnetworktools.ui.components.Symbol
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -84,7 +85,8 @@ private const val MinWatchMs = 60_000L
 private const val MaxWatchMs = 15 * 60_000L
 
 class DeviceAuditController(private val scope: CoroutineScope, private val scanner: LanScanner) {
-    enum class Phase { Idle, Discover, Probe, Cves, Done, NoWifi }
+    /** Pick: the network is swept (and still watched) and the user is to tap the one device to audit. */
+    enum class Phase { Idle, Discover, Pick, Probe, Cves, Done, NoWifi }
 
     var phase by mutableStateOf(Phase.Idle)
         private set
@@ -110,11 +112,19 @@ class DeviceAuditController(private val scope: CoroutineScope, private val scann
     /** Per device being checked, the share of its ports done. */
     val portProgress = mutableStateMapOf<String, Float>()
 
-    val running: Boolean get() = phase == Phase.Discover || phase == Phase.Probe || phase == Phase.Cves
+    val running: Boolean get() = phase == Phase.Discover || phase == Phase.Pick || phase == Phase.Probe || phase == Phase.Cves
+    /** One device only: the sweep lists the devices, the one tapped is audited (GitHub issue 37). */
+    var single by mutableStateOf(false)
+        private set
+    /** Choosing: the devices listed are there to be tapped, none is checked yet. */
+    val picking: Boolean get() = single && (phase == Phase.Discover || phase == Phase.Pick)
+    private var lastConn: WifiConnection? = null
+    private var t0 = 0L
 
     fun report(ip: String?) = reports.firstOrNull { it.ip == ip }
 
-    fun start(conn: WifiConnection?) {
+    /** [one]: sweep, then audit only the device the user taps ([pick]). */
+    fun start(conn: WifiConnection?, one: Boolean = false) {
         job?.cancel()
         val ip = conn?.ipv4
         if (ip == null) {
@@ -125,8 +135,11 @@ class DeviceAuditController(private val scope: CoroutineScope, private val scann
         subnet = com.allnetworktools.data.net.subnetLabel(ip, prefix)
         reports.clear(); vulns.clear(); portProgress.clear()
         scanned = 0; total = hosts.size; cvesDone = 0; cvesTotal = 0; nvdFailed = false
+        single = one
+        lastConn = conn
         phase = Phase.Discover
-        val t0 = System.currentTimeMillis()
+        t0 = System.currentTimeMillis()
+        if (one) { job = scope.launch { listDevices(hosts, ip, conn) }; return }
         job = scope.launch {
             coroutineScope {
                 val ssdp = async { Ssdp.search(listOf(Ssdp.ALL), 3500) }
@@ -173,24 +186,68 @@ class DeviceAuditController(private val scope: CoroutineScope, private val scann
                 queue.close()
                 workers.joinAll()
             }
-            phase = Phase.Cves
-            val products = reports.flatMap { it.products }.filter { it.lookable }.distinctBy { it.key }
-            cvesTotal = products.size
-            for (p in products) {
-                val list = Nvd.lookup(p)
-                vulns[p.key] = ProductVulns(p, list.orEmpty(), failed = list == null)
-                if (list == null) nvdFailed = true
-                cvesDone++
+            lookUpCves()
+        }
+    }
+
+    /** The known flaws of every product found, from the NVD; then the audit is done. */
+    private suspend fun lookUpCves() {
+        phase = Phase.Cves
+        val products = reports.flatMap { it.products }.filter { it.lookable }.distinctBy { it.key }
+        cvesTotal = products.size
+        for (p in products) {
+            val list = Nvd.lookup(p)
+            vulns[p.key] = ProductVulns(p, list.orEmpty(), failed = list == null)
+            if (list == null) nvdFailed = true
+            cvesDone++
+        }
+        durationMs = System.currentTimeMillis() - t0
+        phase = Phase.Done
+    }
+
+    /** One device mode: the sweep fills the list, then keeps watching for devices waking up until one is tapped. */
+    private suspend fun listDevices(hosts: List<String>, ip: String, conn: WifiConnection) {
+        scanner.scan(hosts, ip, conn.gateway, watchMs = MaxWatchMs).collect { p ->
+            scanned = p.scanned
+            p.devices.filter { !it.isSelf }.forEach { d ->
+                val i = reports.indexOfFirst { it.ip == d.ip }
+                if (i < 0) reports.add(DeviceReport(d)) else if (reports[i].device != d) reports[i] = reports[i].copy(device = d)
             }
-            durationMs = System.currentTimeMillis() - t0
-            phase = Phase.Done
+            if (p.done && phase == Phase.Discover) phase = Phase.Pick
+        }
+        // the watch is over: still waiting for the user's choice
+        if (phase == Phase.Discover) phase = Phase.Pick
+    }
+
+    /** The device the user tapped in one device mode: only it is checked (ports, UPnP, then its flaws). */
+    fun pick(ipOf: String) {
+        if (!picking) return
+        val chosen = reports.firstOrNull { it.ip == ipOf } ?: return
+        job?.cancel()
+        reports.clear(); reports.add(DeviceReport(chosen.device))
+        portProgress.clear()
+        phase = Phase.Probe
+        val gateway = lastConn?.gateway
+        job = scope.launch {
+            val replies: List<SsdpReply> = Ssdp.search(listOf(Ssdp.ALL), 3500)
+            val forwards = gateway?.let { gw -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.allnetworktools.data.net.UpnpMappings.list(gw, replies) } }.orEmpty()
+            val r = DeviceAuditor.audit(chosen.device, replies, forwards) { f -> scope.launch { portProgress[ipOf] = f } }
+            reports.clear(); reports.add(r)
+            lookUpCves()
         }
     }
 
     fun stop() {
         job?.cancel()
         job = null
+        // a choice never made leaves nothing audited
+        if (picking) reports.clear()
         phase = if (reports.isEmpty()) Phase.Idle else Phase.Done
+    }
+
+    internal fun setPickingForTest(r: List<DeviceReport>, net: String) {
+        reports.clear(); reports.addAll(r); subnet = net; single = true; scanned = 254; total = 254
+        phase = Phase.Pick
     }
 
     internal fun setForTest(r: List<DeviceReport>, v: Map<String, ProductVulns>, net: String) {
@@ -223,7 +280,10 @@ private fun severityLabel(s: Severity) = when (s) {
 @Composable
 fun DeviceAuditTool(c: DeviceAuditController, conn: WifiConnection?, onDevice: (String) -> Unit) {
     val haptics = AntTheme.haptics
-    val start = { haptics.confirm(); c.start(conn) }
+    // "Start" asks first: every device, or one to choose from the list (issue 37)
+    var asking by androidx.compose.runtime.remember { mutableStateOf(false) }
+    val start = { asking = true }
+    if (asking) ScopeDialog(onDismiss = { asking = false }) { one -> asking = false; haptics.confirm(); c.start(conn, one) }
     val counted = c.reports.flatMap { it.counted(c.vulns) }
     val flaws = counted.size
     val confirmed = counted.count { it.second.verdict == CveVerdict.Confirmed }
@@ -236,7 +296,15 @@ fun DeviceAuditTool(c: DeviceAuditController, conn: WifiConnection?, onDevice: (
             return@PageColumn
         }
         HeroCard {
-            if (c.phase == DeviceAuditController.Phase.Idle) {
+            if (c.picking) {
+                Text(S(R.string.da_pick_title), style = gs(24, 30, 500))
+                Text(S(R.string.da_pick_body), Modifier.padding(top = 6.dp), style = rf(14, 20))
+                Text(listOf(P(R.plurals.p_n_devices, c.reports.size, c.reports.size), c.subnet).joinToString(" · "), Modifier.padding(top = 8.dp), style = rf(14, 20))
+                if (c.phase == DeviceAuditController.Phase.Discover) {
+                    ProgressBar(c.scanned / c.total.toFloat().coerceAtLeast(1f), Modifier.padding(top = 14.dp), track = cs.surface)
+                    Text("${S(R.string.da_phase_discover)} · ${c.scanned} / ${c.total}", Modifier.padding(top = 8.dp), style = mono(12, 16))
+                }
+            } else if (c.phase == DeviceAuditController.Phase.Idle) {
                 Text(S(R.string.da_intro_title), style = gs(24, 30, 500))
                 Text(S(R.string.da_intro_body, conn?.ssid ?: S(R.string.your_network_3)), Modifier.padding(top = 6.dp), style = rf(14, 20))
             } else {
@@ -289,7 +357,7 @@ fun DeviceAuditTool(c: DeviceAuditController, conn: WifiConnection?, onDevice: (
                 list.forEachIndexed { i, r ->
                     key(r.ip) {
                         if (i > 0) Hairline()
-                        DeviceRow(r, c) { onDevice(r.ip) }
+                            DeviceRow(r, c) { if (c.picking) { haptics.confirm(); c.pick(r.ip) } else onDevice(r.ip) }
                     }
                 }
             }
@@ -307,7 +375,7 @@ private fun DeviceRow(r: DeviceReport, c: DeviceAuditController, onClick: () -> 
     val risk = r.risk(c.vulns)
     val n = r.cveCount(c.vulns)
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(enabled = r.done, onClick = onClick).padding(vertical = 10.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(enabled = r.done || c.picking, onClick = onClick).padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         LeadingIcon(icon, AntTheme.accent.container, AntTheme.accent.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
@@ -324,7 +392,9 @@ private fun DeviceRow(r: DeviceReport, c: DeviceAuditController, onClick: () -> 
                 )
             }
         }
-        if (!r.done) {
+        if (c.picking) {
+            Symbol(Sym.ChevronRight, size = 20.dp, tint = cs.onSurfaceVariant)
+        } else if (!r.done) {
             val pct = c.portProgress[r.ip]?.let { java.text.NumberFormat.getPercentInstance().format(it.coerceIn(0f, 0.99f).toDouble()) }
             Text(listOfNotNull(S(R.string.da_checking), pct).joinToString(" "), style = rf(12, 16, 600, tnum = true), color = AntTheme.net.fair)
         } else {
@@ -530,6 +600,37 @@ private fun CveRow(cve: Cve, a: Assessment, onOpen: () -> Unit) {
                 Modifier.padding(top = 6.dp).clip(RoundedCornerShape(6.dp)).clickable(onClick = onOpen).padding(vertical = 4.dp),
                 style = rf(13, 18, 600), color = AntTheme.accent.accent,
             )
+        }
+    }
+}
+
+/** What to audit: every device found, or one to pick from the list once the network is swept. */
+@Composable
+private fun ScopeDialog(onDismiss: () -> Unit, onChoose: (Boolean) -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(S(R.string.da_scope_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                ScopeChoice(Sym.DevicesOther, S(R.string.da_scope_all), S(R.string.da_scope_all_body)) { onChoose(false) }
+                ScopeChoice(Sym.Devices, S(R.string.da_scope_one), S(R.string.da_scope_one_body)) { onChoose(true) }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { androidx.compose.material3.TextButton(onDismiss) { Text(S(R.string.cancel)) } },
+    )
+}
+
+@Composable
+private fun ScopeChoice(icon: String, title: String, body: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(cs.surfaceContainerHigh).clickable(onClick = onClick).padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        LeadingIcon(icon, AntTheme.accent.container, AntTheme.accent.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = rf(15, 20, 600))
+            Text(body, style = rf(13, 18), color = cs.onSurfaceVariant)
         }
     }
 }

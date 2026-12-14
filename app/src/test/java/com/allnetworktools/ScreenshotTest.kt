@@ -1177,6 +1177,10 @@ class ScreenshotTest {
         )
     }
 
+    @Test fun deviceAuditPick() = shot("E2_device_audit_pick", nav = tool(Tool.DeviceAudit)) { vm ->
+        val (r, _) = deviceAuditSample()
+        vm.tools.deviceAudit.setPickingForTest(r.map { com.allnetworktools.data.net.DeviceReport(it.device) }, "192.168.1.0/24")
+    }
     @Test fun deviceAudit() = shot("E2_device_audit", nav = tool(Tool.DeviceAudit)) { vm ->
         val (r, v) = deviceAuditSample()
         vm.tools.deviceAudit.setForTest(r, v, "192.168.1.0/24")

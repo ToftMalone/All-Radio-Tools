@@ -5090,4 +5090,11 @@
     <string name="prop_flux">"Flujo solar %1$s sfu"</string>
     <string name="prop_stations">"Ionosondas más cercanas"</string>
     <string name="prop_how">"Las ionosondas sondean la ionosfera en vertical cada pocos minutos. foF2 es la frecuencia más alta que vuelve en vertical; la MUF, la más alta que vuelve en un salto de 3000 km. Aquí, una banda por debajo de la MUF de la estación actualizada más cercana está abierta para saltos largos, por debajo de foF2 solo para cortos (NVIS), y cerrada por encima. Kp indica el campo geomagnético (desde 5, una tormenta que debilita la HF, sobre todo cerca de los polos); el flujo solar en 10,7 cm sigue el ciclo solar (más alto: MUF más alta). Medidas de GIRO a través de prop.kc2g.com, Kp y flujo de NOAA SWPC; no se envía nada del teléfono."</string>
+    <string name="da_scope_title">"¿Qué auditar?"</string>
+    <string name="da_scope_all">"Todos los dispositivos"</string>
+    <string name="da_scope_all_body">"Puertos y fallos conocidos de cada dispositivo encontrado: más largo en una red grande"</string>
+    <string name="da_scope_one">"Un dispositivo"</string>
+    <string name="da_scope_one_body">"Se recorre la red y luego toca el dispositivo que quieres auditar"</string>
+    <string name="da_pick_title">"Elige el dispositivo"</string>
+    <string name="da_pick_body">"Toca un dispositivo de la lista para auditarlo. Mientras se vigila la red pueden aparecer otros."</string>
 </resources>

@@ -5090,4 +5090,11 @@
     <string name="prop_flux">"Flux solaire %1$s sfu"</string>
     <string name="prop_stations">"Ionosondes les plus proches"</string>
     <string name="prop_how">"Les ionosondes sondent l\'ionosphère à la verticale toutes les quelques minutes. foF2 est la plus haute fréquence qui revient à la verticale ; la MUF, la plus haute qui revient sur un bond de 3000 km. Ici, une bande sous la MUF de la station récente la plus proche est ouverte pour les grands bonds, sous foF2 seulement pour les courts (NVIS), et fermée au-dessus. Le Kp indique l\'état du champ géomagnétique (dès 5, un orage qui affaiblit la HF, surtout près des pôles) ; le flux solaire à 10,7 cm suit le cycle solaire (plus haut : MUF plus haute). Mesures de GIRO via prop.kc2g.com, Kp et flux de la NOAA SWPC ; rien sur le téléphone n\'est envoyé."</string>
+    <string name="da_scope_title">"Que faut-il auditer ?"</string>
+    <string name="da_scope_all">"Tous les appareils"</string>
+    <string name="da_scope_all_body">"Les ports et failles connues de chaque appareil trouvé : plus long sur un grand réseau"</string>
+    <string name="da_scope_one">"Un seul appareil"</string>
+    <string name="da_scope_one_body">"Le réseau est balayé, puis touchez l\'appareil à auditer"</string>
+    <string name="da_pick_title">"Choisissez l\'appareil"</string>
+    <string name="da_pick_body">"Touchez un appareil de la liste pour l\'auditer. D\'autres peuvent encore apparaître tant que le réseau est surveillé."</string>
 </resources>

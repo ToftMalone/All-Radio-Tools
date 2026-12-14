@@ -4669,4 +4669,11 @@
     <string name="prop_flux">"태양 플럭스 %1$s sfu"</string>
     <string name="prop_stations">"가까운 이오노존데"</string>
     <string name="prop_how">"이오노존데는 몇 분마다 전리층을 수직으로 관측합니다. foF2는 수직으로 쏘아 돌아오는 가장 높은 주파수이고, MUF는 3000 km 도약으로 돌아오는 가장 높은 주파수입니다. 여기서는 가장 가까운 최신 관측소의 MUF보다 낮은 대역은 원거리로 열림, foF2보다 낮으면 근거리(NVIS)만, 그 위는 닫힘으로 표시합니다. Kp는 지자기 상태를 나타내며(5 이상은 단파를 약화시키는 폭풍, 특히 극 근처), 10.7 cm 태양 플럭스는 태양 주기를 따릅니다(높을수록 MUF도 높음). 측정값은 GIRO(prop.kc2g.com 경유), Kp와 플럭스는 NOAA SWPC에서 가져오며 휴대폰 정보는 보내지 않습니다."</string>
+    <string name="da_scope_title">"무엇을 점검할까요?"</string>
+    <string name="da_scope_all">"모든 기기"</string>
+    <string name="da_scope_all_body">"찾은 모든 기기의 포트와 알려진 취약점: 큰 네트워크에서는 더 오래 걸림"</string>
+    <string name="da_scope_one">"기기 하나"</string>
+    <string name="da_scope_one_body">"네트워크를 훑은 뒤 점검할 기기를 탭하세요"</string>
+    <string name="da_pick_title">"기기 선택"</string>
+    <string name="da_pick_body">"목록에서 기기를 탭하면 점검합니다. 네트워크를 지켜보는 동안 다른 기기가 더 나타날 수 있습니다."</string>
 </resources>

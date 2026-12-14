@@ -4901,4 +4901,11 @@
     <string name="prop_flux">"Solar flux %1$s sfu"</string>
     <string name="prop_stations">"Nearest ionosondes"</string>
     <string name="prop_how">"Ionosondes sound the ionosphere straight up every few minutes. foF2 is the highest frequency that comes back from vertical; the MUF is the highest one that comes back over a 3000 km hop. Here, a band under the MUF of the nearest fresh station is open for long hops, a band under foF2 only for short ones (NVIS), and closed above. Kp tells the geomagnetic field (from 5, a storm that weakens HF, above all near the poles); the 10.7 cm solar flux follows the solar cycle (higher: higher MUF). Measurements from GIRO through prop.kc2g.com, Kp and flux from NOAA SWPC; nothing about the phone is sent."</string>
+    <string name="da_scope_title">"What to audit?"</string>
+    <string name="da_scope_all">"Every device"</string>
+    <string name="da_scope_all_body">"The ports and known flaws of each device found: longer on a big network"</string>
+    <string name="da_scope_one">"One device"</string>
+    <string name="da_scope_one_body">"The network is swept, then tap the device to audit"</string>
+    <string name="da_pick_title">"Choose the device"</string>
+    <string name="da_pick_body">"Tap a device in the list to audit it. Others may still show up while the network is watched."</string>
 </resources>

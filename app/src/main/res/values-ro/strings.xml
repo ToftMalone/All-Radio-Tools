@@ -5090,4 +5090,11 @@
     <string name="prop_flux">"Flux solar %1$s sfu"</string>
     <string name="prop_stations">"Cele mai apropiate ionosonde"</string>
     <string name="prop_how">"Ionosondele sondează ionosfera pe verticală la câteva minute. foF2 este cea mai înaltă frecvență care revine pe verticală; MUF este cea mai înaltă care revine pe un salt de 3000 km. Aici, o bandă sub MUF-ul celei mai apropiate stații recente este deschisă pentru salturi lungi, sub foF2 doar pentru scurte (NVIS), iar deasupra închisă. Kp arată câmpul geomagnetic (de la 5, o furtună care slăbește HF, mai ales lângă poli); fluxul solar la 10,7 cm urmează ciclul solar (mai mare: MUF mai mare). Măsurători GIRO prin prop.kc2g.com, Kp și flux de la NOAA SWPC; nu se trimite nimic despre telefon."</string>
+    <string name="da_scope_title">"Ce auditați?"</string>
+    <string name="da_scope_all">"Toate dispozitivele"</string>
+    <string name="da_scope_all_body">"Porturile și vulnerabilitățile cunoscute ale fiecărui dispozitiv găsit: durează mai mult într-o rețea mare"</string>
+    <string name="da_scope_one">"Un singur dispozitiv"</string>
+    <string name="da_scope_one_body">"Rețeaua este scanată, apoi atingeți dispozitivul de auditat"</string>
+    <string name="da_pick_title">"Alegeți dispozitivul"</string>
+    <string name="da_pick_body">"Atingeți un dispozitiv din listă pentru a-l audita. Altele pot apărea cât timp rețeaua este urmărită."</string>
 </resources>

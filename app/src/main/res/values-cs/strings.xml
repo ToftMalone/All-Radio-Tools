@@ -5301,4 +5301,11 @@
     <string name="prop_flux">"Sluneční tok %1$s sfu"</string>
     <string name="prop_stations">"Nejbližší ionosondy"</string>
     <string name="prop_how">"Ionosondy sondují ionosféru svisle každých pár minut. foF2 je nejvyšší kmitočet, který se vrátí při kolmém vyslání; MUF je nejvyšší, který se vrátí přes skok 3000 km. Pásmo pod MUF nejbližší aktuální stanice je zde otevřené pro dlouhé skoky, pod foF2 jen pro krátké (NVIS) a nad ním zavřené. Kp udává stav geomagnetického pole (od 5 bouře, která oslabuje KV, hlavně u pólů); sluneční tok na 10,7 cm sleduje sluneční cyklus (vyšší: vyšší MUF). Měření z GIRO přes prop.kc2g.com, Kp a tok z NOAA SWPC; o telefonu se nic neposílá."</string>
+    <string name="da_scope_title">"Co auditovat?"</string>
+    <string name="da_scope_all">"Všechna zařízení"</string>
+    <string name="da_scope_all_body">"Porty a známé chyby každého nalezeného zařízení: ve velké síti déle"</string>
+    <string name="da_scope_one">"Jedno zařízení"</string>
+    <string name="da_scope_one_body">"Síť se prohledá, pak klepněte na zařízení k auditu"</string>
+    <string name="da_pick_title">"Vyberte zařízení"</string>
+    <string name="da_pick_body">"Klepnutím na zařízení v seznamu ho prověříte. Během sledování sítě se mohou objevit další."</string>
 </resources>

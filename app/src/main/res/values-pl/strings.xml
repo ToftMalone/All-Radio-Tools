@@ -5301,4 +5301,11 @@
     <string name="prop_flux">"Strumień słoneczny %1$s sfu"</string>
     <string name="prop_stations">"Najbliższe jonosondy"</string>
     <string name="prop_how">"Jonosondy sondują jonosferę pionowo co kilka minut. foF2 to najwyższa częstotliwość wracająca z pionu; MUF to najwyższa wracająca na skoku 3000 km. Pasmo poniżej MUF najbliższej aktualnej stacji jest tu otwarte dla długich skoków, poniżej foF2 tylko dla krótkich (NVIS), a powyżej zamknięte. Kp opisuje pole geomagnetyczne (od 5 burza osłabiająca KF, zwłaszcza przy biegunach); strumień słoneczny 10,7 cm podąża za cyklem słonecznym (wyższy: wyższa MUF). Pomiary z GIRO przez prop.kc2g.com, Kp i strumień z NOAA SWPC; nic o telefonie nie jest wysyłane."</string>
+    <string name="da_scope_title">"Co sprawdzić?"</string>
+    <string name="da_scope_all">"Wszystkie urządzenia"</string>
+    <string name="da_scope_all_body">"Porty i znane luki każdego znalezionego urządzenia: dłużej w dużej sieci"</string>
+    <string name="da_scope_one">"Jedno urządzenie"</string>
+    <string name="da_scope_one_body">"Sieć zostanie przeskanowana, potem stuknij urządzenie do sprawdzenia"</string>
+    <string name="da_pick_title">"Wybierz urządzenie"</string>
+    <string name="da_pick_body">"Stuknij urządzenie na liście, aby je sprawdzić. Podczas obserwacji sieci mogą pojawić się kolejne."</string>
 </resources>

@@ -4669,4 +4669,11 @@
     <string name="prop_flux">"Thông lượng mặt trời %1$s sfu"</string>
     <string name="prop_stations">"Máy dò gần nhất"</string>
     <string name="prop_how">"Máy dò tầng điện ly đo tầng điện ly theo phương thẳng đứng vài phút một lần. foF2 là tần số cao nhất phản xạ lại theo phương thẳng đứng; MUF là tần số cao nhất phản xạ lại qua một bước nhảy 3000 km. Ở đây, băng dưới MUF của trạm mới nhất gần nhất được coi là mở cho bước nhảy xa, dưới foF2 chỉ cho bước ngắn (NVIS), và đóng ở trên. Kp cho biết từ trường Trái Đất (từ 5 là bão làm yếu HF, nhất là gần các cực); thông lượng mặt trời 10,7 cm theo chu kỳ mặt trời (cao hơn: MUF cao hơn). Số đo từ GIRO qua prop.kc2g.com, Kp và thông lượng từ NOAA SWPC; không gửi gì về điện thoại."</string>
+    <string name="da_scope_title">"Kiểm tra gì?"</string>
+    <string name="da_scope_all">"Mọi thiết bị"</string>
+    <string name="da_scope_all_body">"Cổng và lỗ hổng đã biết của mọi thiết bị tìm thấy: lâu hơn trên mạng lớn"</string>
+    <string name="da_scope_one">"Một thiết bị"</string>
+    <string name="da_scope_one_body">"Mạng được quét, rồi chạm vào thiết bị cần kiểm tra"</string>
+    <string name="da_pick_title">"Chọn thiết bị"</string>
+    <string name="da_pick_body">"Chạm vào một thiết bị trong danh sách để kiểm tra. Các thiết bị khác vẫn có thể xuất hiện khi mạng đang được theo dõi."</string>
 </resources>
