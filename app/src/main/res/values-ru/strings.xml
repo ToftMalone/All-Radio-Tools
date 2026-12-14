@@ -1490,7 +1490,6 @@
     <string name="start_the_analysis">"Начать анализ"</string>
     <string name="centre_frequency_mhz">"Центральная частота (МГц)"</string>
     <string name="bands">"Диапазоны"</string>
-    <string name="displayed_width_at_next_start">"Отображаемая ширина (при следующем запуске)"</string>
     <string name="display_2">"Отображение"</string>
     <string name="peak_hold">"Удержание пиков"</string>
     <string name="receive_only_the_level_is_in">"Только приём. Уровень указан в дБFS (0 = полная шкала АЦП), а не в дБм. "</string>
@@ -5308,4 +5307,11 @@
     <string name="da_scope_one_body">"Сеть будет просканирована, затем нажмите на устройство для проверки"</string>
     <string name="da_pick_title">"Выберите устройство"</string>
     <string name="da_pick_body">"Нажмите на устройство в списке, чтобы проверить его. Пока сеть отслеживается, могут появиться и другие."</string>
+    <string name="sp_width">"Отображаемая ширина"</string>
+    <string name="sp_scale">"Вертикальная шкала"</string>
+    <string name="sp_scale_auto">"Автоматически"</string>
+    <string name="sp_scale_manual">"Вручную"</string>
+    <string name="sp_scale_fit">"Подогнать под сигнал"</string>
+    <string name="sp_scale_bottom">"Низ шкалы: %1$s дБ"</string>
+    <string name="sp_scale_range">"Высота шкалы: %1$s дБ"</string>
 </resources>

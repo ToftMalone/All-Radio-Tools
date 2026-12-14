@@ -1271,6 +1271,12 @@ class ScreenshotTest {
         // The marker on the strongest station: its bar under the spectrum, the analysis button lit.
         vm.tools.spectrum.markerHz = 97_005_000L
     }
+    @Test fun spectrumManualScale() = shot("H5_spectrum_scale", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.Spectrum))) { vm ->
+        // issue 33: a weak signal filling the view, the scale set by hand to the signal
+        val db = FloatArray(1024) { i -> val d = (i - 512) / 20f; maxOf(-96f + ((i * 37) % 7) * 0.8f, -78f - 6 * d * d) }
+        vm.tools.spectrum.setForTest(db, 145_500_000L)
+        vm.tools.spectrum.fitScaleToSignal()
+    }
     @Test fun adsb() = adsbShot("H6_adsb")
     private fun adsbShot(name: String) = shot(name, nav = NavState(Network.Sdr, Page.ToolPage(Tool.Adsb))) { vm ->
         vm.tools.adsb.setForTest(

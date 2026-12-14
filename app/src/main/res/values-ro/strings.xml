@@ -1490,7 +1490,6 @@
     <string name="start_the_analysis">"Pornește analiza"</string>
     <string name="centre_frequency_mhz">"Frecvență centrală (MHz)"</string>
     <string name="bands">"Benzi"</string>
-    <string name="displayed_width_at_next_start">"Lățime afișată (la următoarea pornire)"</string>
     <string name="display_2">"Afișare"</string>
     <string name="peak_hold">"Menține vârful"</string>
     <string name="receive_only_the_level_is_in">"Doar recepție. Nivelul este în dBFS (0 = capătul de scală al convertorului), nu în dBm. "</string>
@@ -5097,4 +5096,11 @@
     <string name="da_scope_one_body">"Rețeaua este scanată, apoi atingeți dispozitivul de auditat"</string>
     <string name="da_pick_title">"Alegeți dispozitivul"</string>
     <string name="da_pick_body">"Atingeți un dispozitiv din listă pentru a-l audita. Altele pot apărea cât timp rețeaua este urmărită."</string>
+    <string name="sp_width">"Lățime afișată"</string>
+    <string name="sp_scale">"Scară verticală"</string>
+    <string name="sp_scale_auto">"Automată"</string>
+    <string name="sp_scale_manual">"Manuală"</string>
+    <string name="sp_scale_fit">"Potrivește la semnal"</string>
+    <string name="sp_scale_bottom">"Baza scării: %1$s dB"</string>
+    <string name="sp_scale_range">"Înălțimea scării: %1$s dB"</string>
 </resources>

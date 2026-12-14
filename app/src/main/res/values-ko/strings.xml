@@ -1488,7 +1488,6 @@
     <string name="start_the_analysis">"분석 시작"</string>
     <string name="centre_frequency_mhz">"중심 주파수 (MHz)"</string>
     <string name="bands">"대역"</string>
-    <string name="displayed_width_at_next_start">"표시 폭 (다음 시작 시)"</string>
     <string name="display_2">"표시"</string>
     <string name="peak_hold">"피크 유지"</string>
     <string name="receive_only_the_level_is_in">"수신 전용. 수준은 dBm이 아닌 dBFS(0 = 변환기 최대값)입니다. "</string>
@@ -4676,4 +4675,11 @@
     <string name="da_scope_one_body">"네트워크를 훑은 뒤 점검할 기기를 탭하세요"</string>
     <string name="da_pick_title">"기기 선택"</string>
     <string name="da_pick_body">"목록에서 기기를 탭하면 점검합니다. 네트워크를 지켜보는 동안 다른 기기가 더 나타날 수 있습니다."</string>
+    <string name="sp_width">"표시 폭"</string>
+    <string name="sp_scale">"세로 눈금"</string>
+    <string name="sp_scale_auto">"자동"</string>
+    <string name="sp_scale_manual">"수동"</string>
+    <string name="sp_scale_fit">"신호에 맞춤"</string>
+    <string name="sp_scale_bottom">"눈금 아래: %1$s dB"</string>
+    <string name="sp_scale_range">"눈금 높이: %1$s dB"</string>
 </resources>

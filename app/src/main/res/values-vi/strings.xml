@@ -1488,7 +1488,6 @@
     <string name="start_the_analysis">"Bắt đầu phân tích"</string>
     <string name="centre_frequency_mhz">"Tần số trung tâm (MHz)"</string>
     <string name="bands">"Băng tần"</string>
-    <string name="displayed_width_at_next_start">"Độ rộng hiển thị (ở lần khởi động tiếp)"</string>
     <string name="display_2">"Hiển thị"</string>
     <string name="peak_hold">"Giữ đỉnh"</string>
     <string name="receive_only_the_level_is_in">"Chỉ thu. Mức tính bằng dBFS (0 = toàn thang bộ chuyển đổi), không phải dBm. "</string>
@@ -4676,4 +4675,11 @@
     <string name="da_scope_one_body">"Mạng được quét, rồi chạm vào thiết bị cần kiểm tra"</string>
     <string name="da_pick_title">"Chọn thiết bị"</string>
     <string name="da_pick_body">"Chạm vào một thiết bị trong danh sách để kiểm tra. Các thiết bị khác vẫn có thể xuất hiện khi mạng đang được theo dõi."</string>
+    <string name="sp_width">"Độ rộng hiển thị"</string>
+    <string name="sp_scale">"Thang dọc"</string>
+    <string name="sp_scale_auto">"Tự động"</string>
+    <string name="sp_scale_manual">"Thủ công"</string>
+    <string name="sp_scale_fit">"Khớp theo tín hiệu"</string>
+    <string name="sp_scale_bottom">"Đáy thang: %1$s dB"</string>
+    <string name="sp_scale_range">"Chiều cao thang: %1$s dB"</string>
 </resources>

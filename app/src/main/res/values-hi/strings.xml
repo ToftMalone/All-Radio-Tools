@@ -1488,7 +1488,6 @@
     <string name="start_the_analysis">"विश्लेषण शुरू करें"</string>
     <string name="centre_frequency_mhz">"केंद्र आवृत्ति (MHz)"</string>
     <string name="bands">"बैंड"</string>
-    <string name="displayed_width_at_next_start">"प्रदर्शित चौड़ाई (अगली शुरुआत पर)"</string>
     <string name="display_2">"प्रदर्शन"</string>
     <string name="peak_hold">"शिखर होल्ड"</string>
     <string name="receive_only_the_level_is_in">"केवल प्राप्ति। स्तर dBFS में है (0 = कनवर्टर पूर्ण स्केल), dBm में नहीं। "</string>
@@ -4886,4 +4885,11 @@
     <string name="da_scope_one_body">"नेटवर्क स्कैन होगा, फिर ऑडिट करने वाले डिवाइस पर टैप करें"</string>
     <string name="da_pick_title">"डिवाइस चुनें"</string>
     <string name="da_pick_body">"सूची में किसी डिवाइस पर टैप करके उसका ऑडिट करें। नेटवर्क पर नज़र रखते समय और डिवाइस भी दिख सकते हैं।"</string>
+    <string name="sp_width">"दिखाई गई चौड़ाई"</string>
+    <string name="sp_scale">"ऊर्ध्वाधर पैमाना"</string>
+    <string name="sp_scale_auto">"स्वचालित"</string>
+    <string name="sp_scale_manual">"मैन्युअल"</string>
+    <string name="sp_scale_fit">"सिग्नल के अनुसार"</string>
+    <string name="sp_scale_bottom">"पैमाने का निचला सिरा: %1$s dB"</string>
+    <string name="sp_scale_range">"पैमाने की ऊँचाई: %1$s dB"</string>
 </resources>

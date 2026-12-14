@@ -1490,7 +1490,6 @@
     <string name="start_the_analysis">"Starta analysen"</string>
     <string name="centre_frequency_mhz">"Mittfrekvens (MHz)"</string>
     <string name="bands">"Band"</string>
-    <string name="displayed_width_at_next_start">"Visad bredd (vid nästa start)"</string>
     <string name="display_2">"Visning"</string>
     <string name="peak_hold">"Håll topp"</string>
     <string name="receive_only_the_level_is_in">"Endast mottagning. Nivån anges i dBFS (0 = omvandlarens fullskala), inte dBm. "</string>
@@ -4886,4 +4885,11 @@
     <string name="da_scope_one_body">"Nätet genomsöks, tryck sedan på enheten som ska granskas"</string>
     <string name="da_pick_title">"Välj enhet"</string>
     <string name="da_pick_body">"Tryck på en enhet i listan för att granska den. Fler kan dyka upp medan nätet bevakas."</string>
+    <string name="sp_width">"Visad bredd"</string>
+    <string name="sp_scale">"Vertikal skala"</string>
+    <string name="sp_scale_auto">"Automatisk"</string>
+    <string name="sp_scale_manual">"Manuell"</string>
+    <string name="sp_scale_fit">"Anpassa till signalen"</string>
+    <string name="sp_scale_bottom">"Skalans botten: %1$s dB"</string>
+    <string name="sp_scale_range">"Skalans höjd: %1$s dB"</string>
 </resources>

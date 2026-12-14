@@ -1488,7 +1488,6 @@
     <string name="start_the_analysis">"Mulai analisis"</string>
     <string name="centre_frequency_mhz">"Frekuensi tengah (MHz)"</string>
     <string name="bands">"Pita"</string>
-    <string name="displayed_width_at_next_start">"Lebar tampilan (pada mulai berikutnya)"</string>
     <string name="display_2">"Tampilan"</string>
     <string name="peak_hold">"Tahan puncak"</string>
     <string name="receive_only_the_level_is_in">"Hanya menerima. Tingkat dalam dBFS (0 = skala penuh konverter), bukan dBm. "</string>
@@ -4676,4 +4675,11 @@
     <string name="da_scope_one_body">"Jaringan dipindai, lalu ketuk perangkat yang ingin diaudit"</string>
     <string name="da_pick_title">"Pilih perangkat"</string>
     <string name="da_pick_body">"Ketuk perangkat di daftar untuk mengauditnya. Perangkat lain masih bisa muncul selama jaringan diawasi."</string>
+    <string name="sp_width">"Lebar yang ditampilkan"</string>
+    <string name="sp_scale">"Skala vertikal"</string>
+    <string name="sp_scale_auto">"Otomatis"</string>
+    <string name="sp_scale_manual">"Manual"</string>
+    <string name="sp_scale_fit">"Sesuaikan ke sinyal"</string>
+    <string name="sp_scale_bottom">"Bawah skala: %1$s dB"</string>
+    <string name="sp_scale_range">"Tinggi skala: %1$s dB"</string>
 </resources>

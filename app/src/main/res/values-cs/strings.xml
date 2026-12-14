@@ -1490,7 +1490,6 @@
     <string name="start_the_analysis">"Spustit analýzu"</string>
     <string name="centre_frequency_mhz">"Střední frekvence (MHz)"</string>
     <string name="bands">"Pásma"</string>
-    <string name="displayed_width_at_next_start">"Zobrazená šířka (při příštím spuštění)"</string>
     <string name="display_2">"Zobrazení"</string>
     <string name="peak_hold">"Držet špičku"</string>
     <string name="receive_only_the_level_is_in">"Pouze příjem. Úroveň je v dBFS (0 = plný rozsah převodníku), ne v dBm. "</string>
@@ -5308,4 +5307,11 @@
     <string name="da_scope_one_body">"Síť se prohledá, pak klepněte na zařízení k auditu"</string>
     <string name="da_pick_title">"Vyberte zařízení"</string>
     <string name="da_pick_body">"Klepnutím na zařízení v seznamu ho prověříte. Během sledování sítě se mohou objevit další."</string>
+    <string name="sp_width">"Zobrazená šířka"</string>
+    <string name="sp_scale">"Svislé měřítko"</string>
+    <string name="sp_scale_auto">"Automaticky"</string>
+    <string name="sp_scale_manual">"Ručně"</string>
+    <string name="sp_scale_fit">"Přizpůsobit signálu"</string>
+    <string name="sp_scale_bottom">"Spodek měřítka: %1$s dB"</string>
+    <string name="sp_scale_range">"Výška měřítka: %1$s dB"</string>
 </resources>

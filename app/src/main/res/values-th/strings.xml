@@ -1488,7 +1488,6 @@
     <string name="start_the_analysis">"เริ่มวิเคราะห์"</string>
     <string name="centre_frequency_mhz">"ความถี่กลาง (MHz)"</string>
     <string name="bands">"ย่านความถี่"</string>
-    <string name="displayed_width_at_next_start">"ความกว้างที่แสดง (เมื่อเริ่มครั้งถัดไป)"</string>
     <string name="display_2">"การแสดงผล"</string>
     <string name="peak_hold">"ค้างจุดสูงสุด"</string>
     <string name="receive_only_the_level_is_in">"รับอย่างเดียว ระดับเป็น dBFS (0 = สเกลเต็มของตัวแปลง) ไม่ใช่ dBm "</string>
@@ -4676,4 +4675,11 @@
     <string name="da_scope_one_body">"สแกนเครือข่ายก่อน แล้วแตะอุปกรณ์ที่ต้องการตรวจสอบ"</string>
     <string name="da_pick_title">"เลือกอุปกรณ์"</string>
     <string name="da_pick_body">"แตะอุปกรณ์ในรายการเพื่อตรวจสอบ อาจมีอุปกรณ์อื่นปรากฏเพิ่มขณะเฝ้าดูเครือข่าย"</string>
+    <string name="sp_width">"ความกว้างที่แสดง"</string>
+    <string name="sp_scale">"สเกลแนวตั้ง"</string>
+    <string name="sp_scale_auto">"อัตโนมัติ"</string>
+    <string name="sp_scale_manual">"กำหนดเอง"</string>
+    <string name="sp_scale_fit">"ปรับตามสัญญาณ"</string>
+    <string name="sp_scale_bottom">"ล่างสุดของสเกล: %1$s dB"</string>
+    <string name="sp_scale_range">"ความสูงของสเกล: %1$s dB"</string>
 </resources>

@@ -1488,7 +1488,6 @@
     <string name="start_the_analysis">"开始分析"</string>
     <string name="centre_frequency_mhz">"中心频率（MHz）"</string>
     <string name="bands">"频段"</string>
-    <string name="displayed_width_at_next_start">"显示宽度（下次启动时）"</string>
     <string name="display_2">"显示"</string>
     <string name="peak_hold">"峰值保持"</string>
     <string name="receive_only_the_level_is_in">"仅接收。电平单位为 dBFS（0 = 转换器满量程），而非 dBm。 "</string>
@@ -4676,4 +4675,11 @@
     <string name="da_scope_one_body">"先扫描网络，然后点按要审计的设备"</string>
     <string name="da_pick_title">"选择设备"</string>
     <string name="da_pick_body">"点按列表中的设备即可审计。监视网络期间可能还会出现其他设备。"</string>
+    <string name="sp_width">"显示宽度"</string>
+    <string name="sp_scale">"纵向刻度"</string>
+    <string name="sp_scale_auto">"自动"</string>
+    <string name="sp_scale_manual">"手动"</string>
+    <string name="sp_scale_fit">"适配信号"</string>
+    <string name="sp_scale_bottom">"刻度底部：%1$s dB"</string>
+    <string name="sp_scale_range">"刻度高度：%1$s dB"</string>
 </resources>

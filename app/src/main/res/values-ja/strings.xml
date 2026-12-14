@@ -1488,7 +1488,6 @@
     <string name="start_the_analysis">"分析を開始"</string>
     <string name="centre_frequency_mhz">"中心周波数（MHz）"</string>
     <string name="bands">"バンド"</string>
-    <string name="displayed_width_at_next_start">"表示幅（次回開始時）"</string>
     <string name="display_2">"表示"</string>
     <string name="peak_hold">"ピークホールド"</string>
     <string name="receive_only_the_level_is_in">"受信のみ。レベルはdBm ではなくdBFS（0＝変換器のフルスケール）です。 "</string>
@@ -4676,4 +4675,11 @@
     <string name="da_scope_one_body">"ネットワークをスキャンした後、監査するデバイスをタップします"</string>
     <string name="da_pick_title">"デバイスを選択"</string>
     <string name="da_pick_body">"一覧のデバイスをタップすると監査します。ネットワークの監視中は他のデバイスも現れることがあります。"</string>
+    <string name="sp_width">"表示幅"</string>
+    <string name="sp_scale">"縦軸スケール"</string>
+    <string name="sp_scale_auto">"自動"</string>
+    <string name="sp_scale_manual">"手動"</string>
+    <string name="sp_scale_fit">"信号に合わせる"</string>
+    <string name="sp_scale_bottom">"スケール下端: %1$s dB"</string>
+    <string name="sp_scale_range">"スケールの高さ: %1$s dB"</string>
 </resources>

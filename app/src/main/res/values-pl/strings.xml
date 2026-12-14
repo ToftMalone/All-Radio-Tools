@@ -1490,7 +1490,6 @@
     <string name="start_the_analysis">"Rozpocznij analizę"</string>
     <string name="centre_frequency_mhz">"Częstotliwość środkowa (MHz)"</string>
     <string name="bands">"Pasma"</string>
-    <string name="displayed_width_at_next_start">"Wyświetlana szerokość (przy następnym uruchomieniu)"</string>
     <string name="display_2">"Wyświetlanie"</string>
     <string name="peak_hold">"Utrzymanie szczytu"</string>
     <string name="receive_only_the_level_is_in">"Tylko odbiór. Poziom jest w dBFS (0 = pełna skala przetwornika), a nie w dBm. "</string>
@@ -5308,4 +5307,11 @@
     <string name="da_scope_one_body">"Sieć zostanie przeskanowana, potem stuknij urządzenie do sprawdzenia"</string>
     <string name="da_pick_title">"Wybierz urządzenie"</string>
     <string name="da_pick_body">"Stuknij urządzenie na liście, aby je sprawdzić. Podczas obserwacji sieci mogą pojawić się kolejne."</string>
+    <string name="sp_width">"Wyświetlana szerokość"</string>
+    <string name="sp_scale">"Skala pionowa"</string>
+    <string name="sp_scale_auto">"Automatyczna"</string>
+    <string name="sp_scale_manual">"Ręczna"</string>
+    <string name="sp_scale_fit">"Dopasuj do sygnału"</string>
+    <string name="sp_scale_bottom">"Dół skali: %1$s dB"</string>
+    <string name="sp_scale_range">"Wysokość skali: %1$s dB"</string>
 </resources>

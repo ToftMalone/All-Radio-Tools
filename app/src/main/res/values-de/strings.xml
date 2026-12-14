@@ -1490,7 +1490,6 @@
     <string name="start_the_analysis">"Analyse starten"</string>
     <string name="centre_frequency_mhz">"Mittenfrequenz (MHz)"</string>
     <string name="bands">"Bänder"</string>
-    <string name="displayed_width_at_next_start">"Angezeigte Breite (beim nächsten Start)"</string>
     <string name="display_2">"Anzeige"</string>
     <string name="peak_hold">"Spitzenwert halten"</string>
     <string name="receive_only_the_level_is_in">"Nur Empfang. Der Pegel ist in dBFS (0 = Vollausschlag des Wandlers), nicht in dBm. "</string>
@@ -4886,4 +4885,11 @@
     <string name="da_scope_one_body">"Das Netz wird abgesucht, dann tippe auf das zu prüfende Gerät"</string>
     <string name="da_pick_title">"Gerät wählen"</string>
     <string name="da_pick_body">"Tippe auf ein Gerät in der Liste, um es zu prüfen. Solange das Netz beobachtet wird, können weitere auftauchen."</string>
+    <string name="sp_width">"Angezeigte Breite"</string>
+    <string name="sp_scale">"Vertikale Skala"</string>
+    <string name="sp_scale_auto">"Automatisch"</string>
+    <string name="sp_scale_manual">"Von Hand"</string>
+    <string name="sp_scale_fit">"An Signal anpassen"</string>
+    <string name="sp_scale_bottom">"Unteres Ende: %1$s dB"</string>
+    <string name="sp_scale_range">"Höhe der Skala: %1$s dB"</string>
 </resources>

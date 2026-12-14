@@ -1490,7 +1490,6 @@
     <string name="start_the_analysis">"Analyse starten"</string>
     <string name="centre_frequency_mhz">"Middenfrequentie (MHz)"</string>
     <string name="bands">"Banden"</string>
-    <string name="displayed_width_at_next_start">"Getoonde breedte (bij de volgende start)"</string>
     <string name="display_2">"Weergave"</string>
     <string name="peak_hold">"Piek vasthouden"</string>
     <string name="receive_only_the_level_is_in">"Alleen ontvangst. Het niveau is in dBFS (0 = volle schaal van de omzetter), niet in dBm. "</string>
@@ -4886,4 +4885,11 @@
     <string name="da_scope_one_body">"Het netwerk wordt doorzocht, tik daarna op het apparaat dat je wilt controleren"</string>
     <string name="da_pick_title">"Kies het apparaat"</string>
     <string name="da_pick_body">"Tik op een apparaat in de lijst om het te controleren. Zolang het netwerk in de gaten wordt gehouden, kunnen er nog andere verschijnen."</string>
+    <string name="sp_width">"Weergegeven breedte"</string>
+    <string name="sp_scale">"Verticale schaal"</string>
+    <string name="sp_scale_auto">"Automatisch"</string>
+    <string name="sp_scale_manual">"Handmatig"</string>
+    <string name="sp_scale_fit">"Aanpassen aan signaal"</string>
+    <string name="sp_scale_bottom">"Onderkant schaal: %1$s dB"</string>
+    <string name="sp_scale_range">"Hoogte schaal: %1$s dB"</string>
 </resources>

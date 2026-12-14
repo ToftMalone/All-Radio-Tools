@@ -63,6 +63,35 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
         deepWanted = deepAverage
         resetAverage = true
     }
+    /**
+     * The vertical scale (GitHub issue 33): automatic by default (the spectrum from -110 to -10 dB, the waterfall from
+     * just under the noise over 55 dB); by hand, [scaleBottomDb] and [scaleRangeDb] set both the spectrum's and the
+     * waterfall's, so a weak signal can fill the view.
+     */
+    var manualScale by mutableStateOf(false)
+    var scaleBottomDb by androidx.compose.runtime.mutableFloatStateOf(-100f)
+    var scaleRangeDb by androidx.compose.runtime.mutableFloatStateOf(60f)
+    @Volatile private var scaleWanted: Pair<Float, Float>? = null
+
+    fun setScale(manual: Boolean, bottomDb: Float = scaleBottomDb, rangeDb: Float = scaleRangeDb) {
+        manualScale = manual
+        scaleBottomDb = bottomDb.coerceIn(SCALE_BOTTOM_MIN, SCALE_BOTTOM_MAX)
+        scaleRangeDb = rangeDb.coerceIn(SCALE_RANGE_MIN, SCALE_RANGE_MAX)
+        scaleWanted = if (manual) scaleBottomDb to scaleRangeDb else null
+    }
+
+    /** By hand, the bottom just under the noise now shown and the top a little over the strongest signal. */
+    fun fitScaleToSignal() {
+        val db = spectrum ?: return
+        val sorted = db.sortedArray()
+        val bottom = sorted[sorted.size / 2] - 6f
+        val top = sorted.last() + 6f
+        setScale(true, bottom, (top - bottom).coerceAtLeast(SCALE_RANGE_MIN))
+    }
+
+    /** The bottom and top of the spectrum's scale, dB. */
+    val scaleDb: Pair<Float, Float> get() = if (manualScale) scaleBottomDb to scaleBottomDb + scaleRangeDb else -110f to -10f
+
     /** The frequency marked by a tap on the spectrum, shown with its level; null for none. */
     var markerHz by mutableStateOf<Long?>(null)
     /** How much of the span is shown, around its centre: 1 for all of it, up to [MAX_ZOOM]. */
@@ -247,9 +276,11 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
 
     /** Runs on the DSP thread: waterfall row first, then the new frame for Compose. */
     private fun publish(db: FloatArray) {
-        val sorted = db.sortedArray()
-        val floor = sorted[sorted.size / 2] - 4f
-        val top = floor + 55f
+        val manual = scaleWanted
+        val floor: Float
+        val top: Float
+        if (manual != null) { floor = manual.first; top = manual.first + manual.second }
+        else { val sorted = db.sortedArray(); floor = sorted[sorted.size / 2] - 4f; top = floor + 55f }
         System.arraycopy(pixels, 0, pixels, WIDTH, WIDTH * (HEIGHT - 1))
         val per = db.size / WIDTH
         for (x in 0 until WIDTH) {
@@ -306,6 +337,10 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
     companion object {
         const val FFT = 1024
         const val MAX_ZOOM = 16
+        const val SCALE_BOTTOM_MIN = -150f
+        const val SCALE_BOTTOM_MAX = -20f
+        const val SCALE_RANGE_MIN = 10f
+        const val SCALE_RANGE_MAX = 120f
         val Zooms = listOf(1, 2, 4, 8, 16)
         const val WIDTH = 512
         const val HEIGHT = 160

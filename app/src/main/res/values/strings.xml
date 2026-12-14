@@ -1491,7 +1491,6 @@
     <string name="start_the_analysis">"Start the analysis"</string>
     <string name="centre_frequency_mhz">"Centre frequency (MHz)"</string>
     <string name="bands">"Bands"</string>
-    <string name="displayed_width_at_next_start">"Displayed width (at next start)"</string>
     <string name="display_2">"Display"</string>
     <string name="peak_hold">"Peak hold"</string>
     <string name="receive_only_the_level_is_in">"Receive only. The level is in dBFS (0 = converter full scale), not dBm. "</string>
@@ -4908,4 +4907,11 @@
     <string name="da_scope_one_body">"The network is swept, then tap the device to audit"</string>
     <string name="da_pick_title">"Choose the device"</string>
     <string name="da_pick_body">"Tap a device in the list to audit it. Others may still show up while the network is watched."</string>
+    <string name="sp_width">"Displayed width"</string>
+    <string name="sp_scale">"Vertical scale"</string>
+    <string name="sp_scale_auto">"Automatic"</string>
+    <string name="sp_scale_manual">"By hand"</string>
+    <string name="sp_scale_fit">"Fit to the signal"</string>
+    <string name="sp_scale_bottom">"Bottom of the scale: %1$s dB"</string>
+    <string name="sp_scale_range">"Height of the scale: %1$s dB"</string>
 </resources>

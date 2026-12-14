@@ -1490,7 +1490,6 @@
     <string name="start_the_analysis">"Analizi başlat"</string>
     <string name="centre_frequency_mhz">"Merkez frekans (MHz)"</string>
     <string name="bands">"Bantlar"</string>
-    <string name="displayed_width_at_next_start">"Gösterilen genişlik (sonraki başlatmada)"</string>
     <string name="display_2">"Görüntü"</string>
     <string name="peak_hold">"Tepe tutma"</string>
     <string name="receive_only_the_level_is_in">"Yalnızca alım. Düzey dBFS cinsindendir (0 = dönüştürücü tam ölçeği), dBm değil. "</string>
@@ -4886,4 +4885,11 @@
     <string name="da_scope_one_body">"Ağ taranır, ardından denetlenecek cihaza dokunun"</string>
     <string name="da_pick_title">"Cihazı seçin"</string>
     <string name="da_pick_body">"Denetlemek için listeden bir cihaza dokunun. Ağ izlenirken başkaları da görünebilir."</string>
+    <string name="sp_width">"Gösterilen genişlik"</string>
+    <string name="sp_scale">"Dikey ölçek"</string>
+    <string name="sp_scale_auto">"Otomatik"</string>
+    <string name="sp_scale_manual">"Elle"</string>
+    <string name="sp_scale_fit">"Sinyale uydur"</string>
+    <string name="sp_scale_bottom">"Ölçeğin altı: %1$s dB"</string>
+    <string name="sp_scale_range">"Ölçeğin yüksekliği: %1$s dB"</string>
 </resources>

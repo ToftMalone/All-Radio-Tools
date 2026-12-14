@@ -1490,7 +1490,6 @@
     <string name="start_the_analysis">"Lancer l'analyse"</string>
     <string name="centre_frequency_mhz">"Fréquence centrale (MHz)"</string>
     <string name="bands">"Bandes"</string>
-    <string name="displayed_width_at_next_start">"Largeur affichée (au prochain lancement)"</string>
     <string name="display_2">"Affichage"</string>
     <string name="peak_hold">"Maintien des pics"</string>
     <string name="receive_only_the_level_is_in">"Réception seule. Le niveau est en dBFS (0 = pleine échelle du convertisseur), pas en dBm. "</string>
@@ -5097,4 +5096,11 @@
     <string name="da_scope_one_body">"Le réseau est balayé, puis touchez l\'appareil à auditer"</string>
     <string name="da_pick_title">"Choisissez l\'appareil"</string>
     <string name="da_pick_body">"Touchez un appareil de la liste pour l\'auditer. D\'autres peuvent encore apparaître tant que le réseau est surveillé."</string>
+    <string name="sp_width">"Largeur affichée"</string>
+    <string name="sp_scale">"Échelle verticale"</string>
+    <string name="sp_scale_auto">"Automatique"</string>
+    <string name="sp_scale_manual">"Manuelle"</string>
+    <string name="sp_scale_fit">"Caler sur le signal"</string>
+    <string name="sp_scale_bottom">"Bas de l\'échelle : %1$s dB"</string>
+    <string name="sp_scale_range">"Hauteur de l\'échelle : %1$s dB"</string>
 </resources>

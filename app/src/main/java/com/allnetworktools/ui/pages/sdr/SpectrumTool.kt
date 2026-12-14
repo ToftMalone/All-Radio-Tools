@@ -188,7 +188,7 @@ fun SpectrumTool(vm: MainViewModel) {
         Column(Modifier.padding(horizontal = 16.dp).padding(top = 4.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.fadeUp().pinchZoom(c.zoom, c::chooseZoom), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box {
-                    SpectrumView(db, c.hold, peakIdx, markerAt, height = 160, onDrag = drag, onTap = tapPut)
+                    SpectrumView(db, c.hold, peakIdx, markerAt, height = 160, onDrag = drag, onTap = tapPut, scaleDb = c.scaleDb)
                     val (label, tint) = when {
                         c.error != null -> c.error!! to AntTheme.net.poor
                         c.starting -> S(R.string.starting_the_hackrf) to AntTheme.net.fair
@@ -249,7 +249,7 @@ fun SpectrumTool(vm: MainViewModel) {
                                 AntFilterChip(p.label, false, { pickBand(p) })
                             }
                         }
-                        Text(S(R.string.displayed_width_at_next_start), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                        Text(S(R.string.sp_width), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             (device?.spectrumSpans ?: listOf(2, 5, 10, 20)).forEach { s -> AntFilterChip("$s MHz", c.spanMhz == s, { if (c.spanMhz != s && !c.starting) { c.restartWith(device) { c.spanMhz = s } } }) }
                         }
@@ -260,6 +260,7 @@ fun SpectrumTool(vm: MainViewModel) {
                             AntFilterChip(S(R.string.deep_average), c.deepAverage, { c.toggleDeepAverage() })
                         }
                         if (c.deepAverage) Text(S(R.string.deep_average_note), style = rf(12, 16), color = cs.onSurfaceVariant)
+                        ScaleSettings(c)
                     }
                 }
                 SectionCard {
@@ -435,7 +436,7 @@ private fun androidx.compose.foundation.layout.RowScope.FlatButton(icon: String,
 }
 
 @Composable
-internal fun SpectrumView(db: FloatArray?, hold: FloatArray?, peakIdx: Int?, markerAt: Float? = null, height: Int = 180, onDrag: ((Float) -> Unit)? = null, onTap: ((Float) -> Unit)? = null) {
+internal fun SpectrumView(db: FloatArray?, hold: FloatArray?, peakIdx: Int?, markerAt: Float? = null, height: Int = 180, onDrag: ((Float) -> Unit)? = null, onTap: ((Float) -> Unit)? = null, scaleDb: Pair<Float, Float> = -110f to -10f) {
     val line = AntTheme.accent.accent
     val grid = cs.outlineVariant
     val holdColor = AntTheme.net.fair
@@ -444,10 +445,12 @@ internal fun SpectrumView(db: FloatArray?, hold: FloatArray?, peakIdx: Int?, mar
         // The handler is read again at every gesture: it holds the centre and the width shown now, not those of the first frame.
         val tap = Modifier.markerGestures(onTap, onDrag)
         Canvas(Modifier.fillMaxSize().padding(horizontal = SPECTRUM_INSET, vertical = 12.dp).then(tap)) {
-            val minDb = -110f
-            val maxDb = -10f
+            val (minDb, maxDb) = scaleDb
             fun y(v: Float) = size.height * (1 - ((v - minDb) / (maxDb - minDb)).coerceIn(0f, 1f))
-            for (g in -100..-20 step 20) drawLine(grid, Offset(0f, y(g.toFloat())), Offset(size.width, y(g.toFloat())), 1f)
+            // a grid line every 10, 20 or 25 dB, about five across the scale
+            val stepDb = listOf(10, 20, 25).firstOrNull { (maxDb - minDb) / it <= 6 } ?: 50
+            var g = kotlin.math.ceil(minDb / stepDb).toInt() * stepDb
+            while (g < maxDb) { if (g > minDb) drawLine(grid, Offset(0f, y(g.toFloat())), Offset(size.width, y(g.toFloat())), 1f); g += stepDb }
             drawLine(grid, Offset(size.width / 2, 0f), Offset(size.width / 2, size.height), 1f)
             fun path(a: FloatArray) = Path().apply {
                 a.forEachIndexed { i, v ->
@@ -638,5 +641,23 @@ private fun SignalGuess(vm: MainViewModel, c: SpectrumController, db: FloatArray
             )
         }
         Text(S(R.string.sig_note), style = rf(11, 14), color = cs.onSurfaceVariant)
+    }
+}
+
+/** The vertical scale: automatic, or by hand with its bottom and height (issue 33). */
+@Composable
+private fun ScaleSettings(c: SpectrumController) {
+    Text(S(R.string.sp_scale), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        AntFilterChip(S(R.string.sp_scale_auto), !c.manualScale, { c.setScale(false) })
+        AntFilterChip(S(R.string.sp_scale_manual), c.manualScale, { c.setScale(true) })
+        AntFilterChip(S(R.string.sp_scale_fit), false, { c.fitScaleToSignal() })
+    }
+    if (c.manualScale) {
+        val l = java.util.Locale.getDefault()
+        Text(S(R.string.sp_scale_bottom, "%.0f".format(l, c.scaleBottomDb)), style = rf(13, 18), color = cs.onSurfaceVariant)
+        androidx.compose.material3.Slider(c.scaleBottomDb, { c.setScale(true, bottomDb = Math.round(it).toFloat()) }, valueRange = SpectrumController.SCALE_BOTTOM_MIN..SpectrumController.SCALE_BOTTOM_MAX)
+        Text(S(R.string.sp_scale_range, "%.0f".format(l, c.scaleRangeDb)), style = rf(13, 18), color = cs.onSurfaceVariant)
+        androidx.compose.material3.Slider(c.scaleRangeDb, { c.setScale(true, rangeDb = Math.round(it).toFloat()) }, valueRange = SpectrumController.SCALE_RANGE_MIN..SpectrumController.SCALE_RANGE_MAX)
     }
 }

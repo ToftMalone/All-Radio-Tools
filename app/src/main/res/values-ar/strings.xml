@@ -1488,7 +1488,6 @@
     <string name="start_the_analysis">"بدء التحليل"</string>
     <string name="centre_frequency_mhz">"التردد المركزي (MHz)"</string>
     <string name="bands">"النطاقات"</string>
-    <string name="displayed_width_at_next_start">"العرض المعروض (عند البدء التالي)"</string>
     <string name="display_2">"العرض"</string>
     <string name="peak_hold">"تثبيت الذروة"</string>
     <string name="receive_only_the_level_is_in">"استقبال فقط. المستوى بوحدة dBFS ‏(0 = المقياس الكامل للمحوّل)، لا dBm. "</string>
@@ -5730,4 +5729,11 @@
     <string name="da_scope_one_body">"يُفحص الشبكة، ثم المس الجهاز المراد فحصه"</string>
     <string name="da_pick_title">"اختر الجهاز"</string>
     <string name="da_pick_body">"المس جهازًا في القائمة لفحصه. قد تظهر أجهزة أخرى أثناء مراقبة الشبكة."</string>
+    <string name="sp_width">"العرض المعروض"</string>
+    <string name="sp_scale">"المقياس العمودي"</string>
+    <string name="sp_scale_auto">"تلقائي"</string>
+    <string name="sp_scale_manual">"يدوي"</string>
+    <string name="sp_scale_fit">"ملاءمة مع الإشارة"</string>
+    <string name="sp_scale_bottom">"أسفل المقياس: %1$s dB"</string>
+    <string name="sp_scale_range">"ارتفاع المقياس: %1$s dB"</string>
 </resources>
