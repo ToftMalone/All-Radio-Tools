@@ -254,7 +254,7 @@ fun WifiAttackTool(vm: MainViewModel) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(S(R.string.ws_channels), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        fun pick(p: WifiAttackController.Plan?, ch: Int?) { if (!c.starting) { if (c.running) c.stop(); c.fixed = ch; if (p != null) c.plan = p } }
+                        fun pick(p: WifiAttackController.Plan?, ch: Int?) { if (!c.starting) { c.restartWith(device) { c.fixed = ch; if (p != null) c.plan = p } } }
                         AntFilterChip(S(R.string.ws_auto), c.fixed == null && c.plan == WifiAttackController.Plan.Auto, { pick(WifiAttackController.Plan.Auto, null) })
                         AntFilterChip("1 · 6 · 11", c.fixed == null && c.plan == WifiAttackController.Plan.Main, { pick(WifiAttackController.Plan.Main, null) })
                         AntFilterChip(S(R.string.zigbee_all_channels), c.fixed == null && c.plan == WifiAttackController.Plan.All, { pick(WifiAttackController.Plan.All, null) })

@@ -139,7 +139,7 @@ fun DectTool(vm: MainViewModel) {
                     Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(Dect.Band.Europe to S(R.string.dect_band_eu), Dect.Band.Us to S(R.string.dect_band_us)).forEach { (b, label) ->
-                            AntFilterChip(label, c.band == b, { if (c.band != b && !c.starting) { if (c.running) c.stop(); c.band = b } })
+                            AntFilterChip(label, c.band == b, { if (c.band != b && !c.starting) { c.restartWith(device) { c.band = b } } })
                         }
                     }
                     GainSettings(c.gain) { c.applyGains() }

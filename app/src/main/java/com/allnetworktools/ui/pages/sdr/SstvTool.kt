@@ -247,7 +247,7 @@ fun SstvTool(vm: MainViewModel) {
                     Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("145.800" to S(R.string.sstv_iss), "144.500" to S(R.string.sstv_2m), "433.400" to "70 cm").forEach { (f, l) ->
-                            AntFilterChip("${f.replace('.', ',')} · $l", c.frequencyMhz == f, { if (c.frequencyMhz != f && !c.starting) { if (c.running) c.stop(); c.frequencyMhz = f } })
+                            AntFilterChip("${f.replace('.', ',')} · $l", c.frequencyMhz == f, { if (c.frequencyMhz != f && !c.starting) { c.restartWith(device) { c.frequencyMhz = f } } })
                         }
                     }
                     if (!c.running) HostInputField(c.frequencyMhz, { c.frequencyMhz = it }, S(R.string.frequency_mhz), Sym.Antenna, keyboardType = KeyboardType.Decimal)

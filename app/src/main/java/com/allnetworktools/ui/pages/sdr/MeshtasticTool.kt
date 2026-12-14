@@ -1,5 +1,6 @@
 package com.allnetworktools.ui.pages.sdr
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -74,6 +75,7 @@ class MeshtasticController(repo: SdrRepository, scope: CoroutineScope, onAcquire
 @Composable
 fun MeshtasticTool(vm: MainViewModel) {
     val c = vm.tools.meshtastic
+    val device = vm.sdrDevice.collectAsStateWithLifecycle().value
     TakeHandoff(com.allnetworktools.model.Tool.Meshtastic) { if (!SdrHandoff.near(it, 130_000, 869_525_000, 433_875_000)) { c.bandKey = "free"; c.frequencyMhz = FreeFrequency.mhz(it) } }
     val actions = LocalActions.current
     MeshScreen(
@@ -82,14 +84,12 @@ fun MeshtasticTool(vm: MainViewModel) {
     ) {
         Text(S(R.string.mesh_band), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
         BandChips(listOf("868" to S(R.string.meshtastic_band_868), "433" to S(R.string.meshtastic_band_433), "free" to S(R.string.meshtastic_band_free)), c.bandKey, !c.starting) {
-            if (c.running) c.stop()
-            c.bandKey = it
+            c.restartWith(device) { c.bandKey = it }
         }
         if (c.bandKey == "free") {
             if (!c.running) HostInputField(c.frequencyMhz, { c.frequencyMhz = it }, S(R.string.frequency_mhz), Sym.Antenna, keyboardType = KeyboardType.Decimal)
             BandChips(Meshtastic.PRESETS.map { it.name to it.name }, c.presetName, !c.starting) {
-                if (c.running) c.stop()
-                c.presetName = it
+                c.restartWith(device) { c.presetName = it }
             }
             Text(
                 S(if (c.parsedHz() != null) R.string.meshtastic_free_note else R.string.meshtastic_free_invalid, c.frequencyMhz.replace('.', ',')),

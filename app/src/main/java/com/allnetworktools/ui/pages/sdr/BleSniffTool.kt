@@ -257,7 +257,7 @@ fun BleSniffTool(vm: MainViewModel) {
                     Text(S(R.string.bs_channel), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         BleLink.ADV_CHANNELS.forEach { ch ->
-                            AntFilterChip("$ch · ${mhz(ch)} MHz", c.channel == ch, { if (!c.starting && c.channel != ch) { if (c.running) c.stop(); c.channel = ch } })
+                            AntFilterChip("$ch · ${mhz(ch)} MHz", c.channel == ch, { if (!c.starting && c.channel != ch) { c.restartWith(device) { c.channel = ch } } })
                         }
                     }
                     Text(S(R.string.bs_channel_note), style = rf(12, 16), color = cs.onSurfaceVariant)

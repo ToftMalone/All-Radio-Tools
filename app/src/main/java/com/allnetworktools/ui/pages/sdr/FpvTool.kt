@@ -181,6 +181,8 @@ class FpvController(private val repo: SdrRepository, private val scope: Coroutin
         scope.launch {
             try {
                 if (!repo.hasPermission(device) && !repo.requestPermission(device)) { error = S(R.string.usb_access_to_the_hackrf_refused); return@launch }
+                // a restart: the radio this tool just let go must be closed before it is opened again
+                closing?.join()
                 val r = withContext(Dispatchers.IO) { repo.open(device) } ?: run { error = sdrOpenError(); return@launch }
                 val rate = when (m) { Mode.Digital -> DIGITAL_RATE; Mode.Rc -> RcBands.RATE; else -> ANALOG_RATE }
                 val lna = lnaGain
@@ -446,7 +448,19 @@ class FpvController(private val repo: SdrRepository, private val scope: Coroutin
         scanning = null
         windowMhz = null
         watching = null
-        if (r != null) scope.launch(Dispatchers.IO) { r.close() }
+        if (r != null) closing = scope.launch(Dispatchers.IO) { r.close() }
+    }
+
+    /** The close of the radio stopped last, which a new start waits for. */
+    private var closing: kotlinx.coroutines.Job? = null
+
+    /** Applies a setting that needs the radio opened again; when it was receiving, it starts again by itself (GitHub issue 32). */
+    fun restartWith(device: SdrDevice?, change: () -> Unit) {
+        if (starting) return
+        val was = running
+        if (was) stop()
+        change()
+        if (was && device != null) start(device)
     }
 
     internal fun setForTest(
@@ -538,7 +552,7 @@ fun FpvTool(vm: MainViewModel) {
                 }
             }
         }
-        SegmentedRow(FpvTab.entries.map { it to it.label }, c.tab, { if (it != c.tab && !c.starting) { if (c.running) c.stop(); c.tab = it } }, Modifier.fillMaxWidth(), height = 36.dp)
+        SegmentedRow(FpvTab.entries.map { it to it.label }, c.tab, { if (it != c.tab && !c.starting) { c.restartWith(device) { c.tab = it } } }, Modifier.fillMaxWidth(), height = 36.dp)
         if (c.active) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(
             when (tab) { FpvTab.Analog -> S(R.string.search_for_drones); FpvTab.Dji -> S(R.string.search_for_a_dji_drone); FpvTab.Rc -> S(R.string.search_for_rc_links) },
@@ -553,9 +567,9 @@ fun FpvTool(vm: MainViewModel) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(S(R.string.band_to_watch), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (tab == FpvTab.Analog) listOf(0 to S(R.string.all_2), 24 to S(R.string.n_2_4_ghz), 58 to S(R.string.n_5_8_ghz)).forEach { (b, l) -> AntFilterChip(l, c.analogBand == b, { if (c.analogBand != b && !c.starting) { if (c.running) c.stop(); c.analogBand = b } }) }
-                    else if (tab == FpvTab.Dji) listOf(0 to S(R.string.all_2), 24 to S(R.string.n_2_4_ghz), 58 to S(R.string.n_5_8_ghz)).forEach { (b, l) -> AntFilterChip(l, c.band == b, { if (c.band != b && !c.starting) { if (c.running) c.stop(); c.band = b } }) }
-                    else listOf(0 to S(R.string.all_2), 868 to "868 MHz", 915 to "915 MHz", 24 to S(R.string.n_2_4_ghz)).forEach { (b, l) -> AntFilterChip(l, c.rcBand == b, { if (c.rcBand != b && !c.starting) { if (c.running) c.stop(); c.rcBand = b } }) }
+                    if (tab == FpvTab.Analog) listOf(0 to S(R.string.all_2), 24 to S(R.string.n_2_4_ghz), 58 to S(R.string.n_5_8_ghz)).forEach { (b, l) -> AntFilterChip(l, c.analogBand == b, { if (c.analogBand != b && !c.starting) { c.restartWith(device) { c.analogBand = b } } }) }
+                    else if (tab == FpvTab.Dji) listOf(0 to S(R.string.all_2), 24 to S(R.string.n_2_4_ghz), 58 to S(R.string.n_5_8_ghz)).forEach { (b, l) -> AntFilterChip(l, c.band == b, { if (c.band != b && !c.starting) { c.restartWith(device) { c.band = b } } }) }
+                    else listOf(0 to S(R.string.all_2), 868 to "868 MHz", 915 to "915 MHz", 24 to S(R.string.n_2_4_ghz)).forEach { (b, l) -> AntFilterChip(l, c.rcBand == b, { if (c.rcBand != b && !c.starting) { c.restartWith(device) { c.rcBand = b } } }) }
                 }
                 GainSettings(c.gain) { c.applyGains() }
                 if (c.running) Text(S(R.string.usb_stream_mb_s_expected).format(Locale.getDefault(), c.usbMBps, if (tab == FpvTab.Analog) 32 else 40), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)

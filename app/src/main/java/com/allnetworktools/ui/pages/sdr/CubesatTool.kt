@@ -185,7 +185,7 @@ fun CubesatTool(vm: MainViewModel) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(S(R.string.cubesat_satellite), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        fun pick(s: Cubesat.Sat?) { if (c.sat != s && !c.starting) { if (c.running) c.stop(); c.sat = s } }
+                        fun pick(s: Cubesat.Sat?) { if (c.sat != s && !c.starting) { c.restartWith(device) { c.sat = s } } }
                         Cubesat.sats.forEach { s -> AntFilterChip(s.name, c.sat == s, { pick(s) }) }
                         AntFilterChip(S(R.string.cubesat_custom), c.sat == null, { pick(null) })
                     }
@@ -194,7 +194,7 @@ fun CubesatTool(vm: MainViewModel) {
                         HostInputField(text, { text = it; c.customMhz = it }, S(R.string.cubesat_frequency_mhz), icon = Sym.SettingsInputAntenna, keyboardType = KeyboardType.Decimal)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf(Cubesat.Mode.Afsk1200 to "AFSK 1200", Cubesat.Mode.G3ruh9600 to "G3RUH 9600").forEach { (m, label) ->
-                                AntFilterChip(label, c.customMode == m, { if (c.customMode != m && !c.starting) { if (c.running) c.stop(); c.customMode = m } })
+                                AntFilterChip(label, c.customMode == m, { if (c.customMode != m && !c.starting) { c.restartWith(device) { c.customMode = m } } })
                             }
                         }
                     }

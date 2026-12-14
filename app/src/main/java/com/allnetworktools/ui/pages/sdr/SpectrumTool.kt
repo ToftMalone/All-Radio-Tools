@@ -177,8 +177,10 @@ fun SpectrumTool(vm: MainViewModel) {
     var analysis by remember { androidx.compose.runtime.mutableStateOf(false) }
     var editCenter by remember { androidx.compose.runtime.mutableStateOf(false) }
     val pickBand: (SpectrumPreset) -> Unit = { p ->
-        if (!c.running) c.spanMhz = fitSpan(p.spanMhz, device?.spectrumSpans)
-        c.retune((p.centerMhz * 1e6).toLong())
+        // A band with another width opens the radio again at that rate, running or not (issue 32).
+        val span = fitSpan(p.spanMhz, device?.spectrumSpans)
+        if (span != c.spanMhz) c.restartWith(device) { c.spanMhz = span; c.centerMhz = "%.3f".format(java.util.Locale.US, p.centerMhz) }
+        else c.retune((p.centerMhz * 1e6).toLong())
     }
     // The spectrum stays at the top (issue #16); only the settings under it scroll.
     Column(Modifier.fillMaxSize()) {
@@ -249,7 +251,7 @@ fun SpectrumTool(vm: MainViewModel) {
                         }
                         Text(S(R.string.displayed_width_at_next_start), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            (device?.spectrumSpans ?: listOf(2, 5, 10, 20)).forEach { s -> AntFilterChip("$s MHz", c.spanMhz == s, { if (c.spanMhz != s && !c.starting) { if (c.running) c.stop(); c.spanMhz = s } }) }
+                            (device?.spectrumSpans ?: listOf(2, 5, 10, 20)).forEach { s -> AntFilterChip("$s MHz", c.spanMhz == s, { if (c.spanMhz != s && !c.starting) { c.restartWith(device) { c.spanMhz = s } } }) }
                         }
                         GainSettings(c.gain) { c.applyGains() }
                         Text(S(R.string.display_2), style = rf(13, 18, 600), color = cs.onSurfaceVariant)

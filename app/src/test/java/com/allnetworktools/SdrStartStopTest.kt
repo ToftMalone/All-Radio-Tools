@@ -85,4 +85,57 @@ class SdrStartStopTest {
         waitWhile { !radio.closed }
         assertTrue(radio.closed)
     }
+
+    /** A radio slow to close, which remembers its rate; the repository refuses to open while one is still open. */
+    private class Rates {
+        val opened = java.util.concurrent.atomic.AtomicInteger(0)
+        @Volatile var openNow = false
+        @Volatile var clash = false
+        val rates = java.util.Collections.synchronizedList(ArrayList<Int>())
+    }
+    private class SlowCloseRadio(val r: Rates) : SdrRadio {
+        override val caps = SdrCaps("slowclose", 0, 1, 1)
+        override fun setSampleRate(hz: Int, filterHz: Int) = true.also { r.rates += hz }
+        override fun setFrequency(hz: Long) = true
+        override fun setLnaGain(db: Int) = true
+        override fun setVgaGain(db: Int) = true
+        override fun setAmp(on: Boolean) = true
+        override fun setAntennaPower(on: Boolean) = true
+        override fun startRx(onSamples: (ByteArray, Int) -> Unit, onError: (String) -> Unit) {}
+        override fun close() { Thread.sleep(300); r.openNow = false }
+    }
+    private class SlowCloseRepo(val r: Rates) : SdrRepository(ApplicationProvider.getApplicationContext()) {
+        override fun hasPermission(d: SdrDevice) = true
+        override fun open(d: SdrDevice): SdrRadio { if (r.openNow) r.clash = true; r.openNow = true; r.opened.incrementAndGet(); return SlowCloseRadio(r) }
+    }
+
+    @Test fun aWidthChangedWhileReceivingStartsAgainAtTheNewRate() {
+        val r = Rates()
+        val c = SpectrumController(SlowCloseRepo(r), CoroutineScope(Dispatchers.Default))
+        val dev = SdrDevice("slowclose", null)
+        c.spanMhz = 10
+        c.start(dev)
+        waitWhile { !c.running }
+        assertTrue(c.running)
+        // issue 32: a new width while receiving restarts by itself, after the radio is really closed
+        c.restartWith(dev) { c.spanMhz = 5 }
+        waitWhile { c.starting || !c.running }
+        Thread.sleep(100)
+        assertTrue(c.running)
+        assertFalse("opened again before the close was over", r.clash)
+        assertTrue(r.opened.get() == 2)
+        assertTrue(r.rates.last() == 5_000_000)
+        c.stop()
+    }
+
+    @Test fun aSettingChangedWhileStoppedDoesNotStart() {
+        val r = Rates()
+        val c = DscController(SlowCloseRepo(r), CoroutineScope(Dispatchers.Default))
+        var changed = false
+        c.restartWith(SdrDevice("slowclose", null)) { changed = true }
+        Thread.sleep(100)
+        assertTrue(changed)
+        assertFalse(c.running || c.starting)
+        assertTrue(r.opened.get() == 0)
+    }
 }

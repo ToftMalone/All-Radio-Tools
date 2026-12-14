@@ -102,6 +102,8 @@ class IsmController(private val repo: SdrRepository, private val scope: Coroutin
         scope.launch {
             try {
                 if (!repo.hasPermission(device) && !repo.requestPermission(device)) { error = S(R.string.usb_access_to_the_hackrf_refused); return@launch }
+                // a restart: the radio this tool just let go must be closed before it is opened again
+                closing?.join()
                 val r = withContext(Dispatchers.IO) { repo.open(device) } ?: run { error = sdrOpenError(); return@launch }
                 val lna = lnaGain
                 val vga = vgaGain
@@ -186,7 +188,19 @@ class IsmController(private val repo: SdrRepository, private val scope: Coroutin
         val r = radio
         radio = null
         running = false
-        if (r != null) scope.launch(Dispatchers.IO) { r.close() }
+        if (r != null) closing = scope.launch(Dispatchers.IO) { r.close() }
+    }
+
+    /** The close of the radio stopped last, which a new start waits for. */
+    private var closing: kotlinx.coroutines.Job? = null
+
+    /** Applies a setting that needs the radio opened again; when it was receiving, it starts again by itself (GitHub issue 32). */
+    fun restartWith(device: SdrDevice?, change: () -> Unit) {
+        if (starting) return
+        val was = running
+        if (was) stop()
+        change()
+        if (was && device != null) start(device)
     }
 
     internal fun setForTest(list: List<IsmDevice>, total: Int) { devices = list; readings = total; running = true }
@@ -267,7 +281,7 @@ fun IsmTool(vm: MainViewModel) {
                     Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         IsmController.BANDS.forEach { (hz, label) ->
-                            AntFilterChip(label, c.bandHz == hz, { if (c.bandHz != hz && !c.starting) { if (c.running) c.stop(); c.bandHz = hz } })
+                            AntFilterChip(label, c.bandHz == hz, { if (c.bandHz != hz && !c.starting) { c.restartWith(device) { c.bandHz = hz } } })
                         }
                     }
                     FreeFrequencySettings(c.free, c.running || c.starting)

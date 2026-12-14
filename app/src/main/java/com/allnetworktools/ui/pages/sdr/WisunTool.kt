@@ -137,7 +137,7 @@ fun WisunTool(vm: MainViewModel) {
                     }
                     Text(S(R.string.wisun_spacing), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(100_000, 200_000).forEach { s -> AntFilterChip("${s / 1000} kHz", c.spacing == s, { if (c.spacing != s && !c.starting) { if (c.running) c.stop(); c.spacing = s } }) }
+                        listOf(100_000, 200_000).forEach { s -> AntFilterChip("${s / 1000} kHz", c.spacing == s, { if (c.spacing != s && !c.starting) { c.restartWith(device) { c.spacing = s } } }) }
                     }
                     FreeFrequencySettings(c.free, c.running || c.starting)
                     GainSettings(c.gain) { c.applyGains() }

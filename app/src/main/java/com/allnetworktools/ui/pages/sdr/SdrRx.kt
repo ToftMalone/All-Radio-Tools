@@ -117,6 +117,8 @@ abstract class SdrRxController(
         scope.launch {
             try {
                 if (!repo.hasPermission(device) && !repo.requestPermission(device)) { error = S(R.string.usb_access_to_the_hackrf_refused); return@launch }
+                // a restart: the radio this tool just let go must be closed before it is opened again
+                closing?.join()
                 val r = withContext(Dispatchers.IO) { repo.open(device) } ?: run { error = sdrOpenError(); return@launch }
                 val lna = gain.lna
                 val vga = gain.vga
@@ -194,7 +196,22 @@ abstract class SdrRxController(
         val r = radio
         radio = null
         running = false
-        if (r != null) scope.launch(Dispatchers.IO) { r.close() }
+        if (r != null) closing = scope.launch(Dispatchers.IO) { r.close() }
+    }
+
+    /** The close of the radio stopped last, which a new start waits for. */
+    private var closing: kotlinx.coroutines.Job? = null
+
+    /**
+     * Applies a setting that needs the radio opened again (rate, band, channel): when it was receiving, it stops and
+     * starts again by itself with the new setting (GitHub issue 32), instead of staying stopped.
+     */
+    fun restartWith(device: com.allnetworktools.data.sdr.SdrDevice?, change: () -> Unit) {
+        if (starting) return
+        val was = running
+        if (was) stop()
+        change()
+        if (was && device != null) start(device)
     }
 
     /** Publishes DSP results on the main thread. */

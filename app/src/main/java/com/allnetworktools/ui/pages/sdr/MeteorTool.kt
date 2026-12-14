@@ -170,6 +170,8 @@ class MeteorController(
         scope.launch {
             try {
                 if (!repo.hasPermission(device) && !repo.requestPermission(device)) { error = S(R.string.usb_access_to_the_hackrf_refused); return@launch }
+                // a restart: the radio this tool just let go must be closed before it is opened again
+                closing?.join()
                 val r = withContext(Dispatchers.IO) { repo.open(device) } ?: run { error = sdrOpenError(); return@launch }
                 val lna = lnaGain
                 val vga = vgaGain
@@ -262,7 +264,19 @@ class MeteorController(
         radio = null
         running = false
         listeningHz = null
-        if (r != null) scope.launch(Dispatchers.IO) { r.close() }
+        if (r != null) closing = scope.launch(Dispatchers.IO) { r.close() }
+    }
+
+    /** The close of the radio stopped last, which a new start waits for. */
+    private var closing: kotlinx.coroutines.Job? = null
+
+    /** Applies a setting that needs the radio opened again; when it was receiving, it starts again by itself (GitHub issue 32). */
+    fun restartWith(device: SdrDevice?, change: () -> Unit) {
+        if (starting) return
+        val was = running
+        if (was) stop()
+        change()
+        if (was && device != null) start(device)
     }
 
     fun clearImages() {
@@ -386,7 +400,7 @@ fun MeteorTool(vm: MainViewModel) {
                         // Both satellites can be on either: the primary and the backup frequency, not one per satellite.
                         MeteorSats.frequencies.forEach { mhzValue ->
                             val f = "%.3f".format(Locale.US, mhzValue)
-                            AntFilterChip("${mhz(mhzValue)} MHz", c.frequencyMhz == f, { if (c.frequencyMhz != f && !c.starting) { if (c.running) c.stop(); c.frequencyMhz = f } })
+                            AntFilterChip("${mhz(mhzValue)} MHz", c.frequencyMhz == f, { if (c.frequencyMhz != f && !c.starting) { c.restartWith(device) { c.frequencyMhz = f } } })
                         }
                     }
                     if (!c.running) HostInputField(c.frequencyMhz, { c.frequencyMhz = it }, S(R.string.frequency_mhz), Sym.Antenna, keyboardType = KeyboardType.Decimal)

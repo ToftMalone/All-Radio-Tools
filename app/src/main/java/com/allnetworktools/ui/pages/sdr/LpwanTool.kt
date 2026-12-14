@@ -217,7 +217,7 @@ fun LpwanTool(vm: MainViewModel) {
                         for (w in listOf(false, true)) {
                             AntFilterChip(S(if (w) R.string.lpwan_channels_8 else R.string.lpwan_channels_3), c.wide == w, {
                                 // Another tuning and receiver: stopped, as when the ISM band changes.
-                                if (c.wide != w && !c.starting) { if (c.running) c.stop(); c.wide = w }
+                                if (c.wide != w && !c.starting) { c.restartWith(device) { c.wide = w } }
                             })
                         }
                     }
@@ -226,7 +226,7 @@ fun LpwanTool(vm: MainViewModel) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (on in listOf(false, true)) {
                             AntFilterChip(S(if (on) R.string.lpwan_downlinks_on else R.string.lpwan_downlinks_off), c.downlinks == on, {
-                                if (c.downlinks != on && !c.starting) { if (c.running) c.stop(); c.downlinks = on }
+                                if (c.downlinks != on && !c.starting) { c.restartWith(device) { c.downlinks = on } }
                             })
                         }
                     }

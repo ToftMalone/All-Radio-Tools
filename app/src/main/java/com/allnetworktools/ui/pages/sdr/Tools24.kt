@@ -222,7 +222,7 @@ fun ZigbeeTool(vm: MainViewModel) {
                     Text(S(R.string.zigbee_channel), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         (listOf(0) + (11..26)).forEach { ch ->
-                            AntFilterChip(if (ch == 0) S(R.string.zigbee_all_channels) else "$ch", c.channel == ch, { if (c.channel != ch && !c.starting) { if (c.running) c.stop(); c.channel = ch } })
+                            AntFilterChip(if (ch == 0) S(R.string.zigbee_all_channels) else "$ch", c.channel == ch, { if (c.channel != ch && !c.starting) { c.restartWith(device) { c.channel = ch } } })
                         }
                     }
                     Text(S(R.string.zigbee_channel_note), style = rf(12, 16), color = cs.onSurfaceVariant)

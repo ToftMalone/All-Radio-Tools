@@ -119,6 +119,8 @@ class PocsagController(private val repo: SdrRepository, private val scope: Corou
         scope.launch {
             try {
                 if (!repo.hasPermission(device) && !repo.requestPermission(device)) { error = S(R.string.usb_access_to_the_hackrf_refused); return@launch }
+                // a restart: the radio this tool just let go must be closed before it is opened again
+                closing?.join()
                 val r = withContext(Dispatchers.IO) { repo.open(device) } ?: run { error = sdrOpenError(); return@launch }
                 val lna = lnaGain
                 val vga = vgaGain
@@ -189,7 +191,19 @@ class PocsagController(private val repo: SdrRepository, private val scope: Corou
         radio = null
         running = false
         listening = emptyList()
-        if (r != null) scope.launch(Dispatchers.IO) { r.close() }
+        if (r != null) closing = scope.launch(Dispatchers.IO) { r.close() }
+    }
+
+    /** The close of the radio stopped last, which a new start waits for. */
+    private var closing: kotlinx.coroutines.Job? = null
+
+    /** Applies a setting that needs the radio opened again; when it was receiving, it starts again by itself (GitHub issue 32). */
+    fun restartWith(device: SdrDevice?, change: () -> Unit) {
+        if (starting) return
+        val was = running
+        if (was) stop()
+        change()
+        if (was && device != null) start(device)
     }
 
     internal fun setForTest(list: List<PocsagMessage>) { messages = list; listening = PocsagNetworks.France.channelsHz; running = true }
@@ -288,11 +302,11 @@ fun PocsagTool(vm: MainViewModel) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         (PocsagNetworks.all + listOf(null)).forEach { net ->
                             AntFilterChip(net?.name ?: S(R.string.pocsag_custom), !c.scan && c.network == net, {
-                                if ((c.scan || c.network != net) && !c.starting) { if (c.running) c.stop(); c.scan = false; c.network = net }
+                                if ((c.scan || c.network != net) && !c.starting) { c.restartWith(device) { c.scan = false; c.network = net } }
                             })
                         }
                         AntFilterChip(S(R.string.pocsag_scan), c.scan, {
-                            if (!c.scan && !c.starting) { if (c.running) c.stop(); c.scan = true; c.network = null }
+                            if (!c.scan && !c.starting) { c.restartWith(device) { c.scan = true; c.network = null } }
                         })
                     }
                     if (c.scan) Text(S(R.string.pocsag_scan_hint), style = rf(12, 16), color = cs.onSurfaceVariant)
