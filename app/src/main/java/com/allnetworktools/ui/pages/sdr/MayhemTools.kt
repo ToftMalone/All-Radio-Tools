@@ -549,7 +549,8 @@ class GlassController(private val repo: SdrRepository, private val scope: Corout
             try {
                 if (!repo.hasPermission(device) && !repo.requestPermission(device)) { error = S(R.string.usb_access_to_the_hackrf_refused); return@launch }
                 val r = withContext(Dispatchers.IO) { repo.open(device) } ?: run { error = sdrOpenError(); return@launch }
-                val h = r as? HackRf ?: run { withContext(Dispatchers.IO) { r.close() }; error = S(R.string.glass_needs_hackrf); return@launch }
+                // open() hands back the radio wrapped (ManagedRadio): the HackRF is inside it.
+                val h = (r as? com.allnetworktools.data.sdr.ManagedRadio)?.hackRf ?: r as? HackRf ?: run { withContext(Dispatchers.IO) { r.close() }; error = S(R.string.glass_needs_hackrf); return@launch }
                 if (g != gen) { withContext(Dispatchers.IO) { r.close() }; return@launch }
                 val (lo, hi) = SweepSpectrum.plan(range.loMhz, range.hiMhz)
                 swept = lo to minOf(hi, 6000)

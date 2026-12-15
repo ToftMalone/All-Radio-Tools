@@ -104,6 +104,9 @@ object SdrSettings {
  * tools send; the bias tee is applied as soon as the radio is open.
  */
 internal class ManagedRadio(private val inner: SdrRadio, private val kind: SdrKind) : SdrRadio by inner {
+    /** The HackRF itself, for what only it can do (a hardware sweep); null for another radio. */
+    val hackRf: HackRf? get() = inner as? HackRf
+
     private fun native(): Boolean? =
         if (kind.gainSteps != null && !SdrSettings.nativeAuto) inner.setNativeGain(SdrSettings.nativeGain) else null
 
