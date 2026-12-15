@@ -4353,6 +4353,7 @@
     <string name="sdr_cat_wifi_bt">"Wi-Fi &amp; Bluetooth"</string>
     <string name="sdr_cat_hunt">"Hitta sändare"</string>
     <string name="sdr_cat_broadcast">"Rundradio"</string>
+    <string name="sdr_cat_ham">"Amatörradio"</string>
     <string name="ws_open">"Öppet"</string>
     <string name="ws_none">"Ingen attack sedd"</string>
     <string name="ws_under_attack">"Attack pågår"</string>

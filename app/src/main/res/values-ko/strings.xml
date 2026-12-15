@@ -4176,6 +4176,7 @@
     <string name="sdr_cat_wifi_bt">"Wi-Fi·블루투스"</string>
     <string name="sdr_cat_hunt">"송신기 찾기"</string>
     <string name="sdr_cat_broadcast">"방송"</string>
+    <string name="sdr_cat_ham">"아마추어 무선"</string>
     <string name="ws_open">"개방"</string>
     <string name="ws_none">"감지된 공격 없음"</string>
     <string name="ws_under_attack">"공격 진행 중"</string>

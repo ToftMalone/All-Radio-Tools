@@ -4176,6 +4176,7 @@
     <string name="sdr_cat_wifi_bt">"Wi-Fi &amp; Bluetooth"</string>
     <string name="sdr_cat_hunt">"Cari pemancar"</string>
     <string name="sdr_cat_broadcast">"Radio siaran"</string>
+    <string name="sdr_cat_ham">"Radio amatir"</string>
     <string name="ws_open">"Terbuka"</string>
     <string name="ws_none">"Tidak ada serangan terlihat"</string>
     <string name="ws_under_attack">"Serangan sedang berlangsung"</string>

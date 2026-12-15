@@ -4531,6 +4531,7 @@
     <string name="sdr_cat_wifi_bt">"Wi-Fi și Bluetooth"</string>
     <string name="sdr_cat_hunt">"Căutarea emițătoarelor"</string>
     <string name="sdr_cat_broadcast">"Radiodifuziune"</string>
+    <string name="sdr_cat_ham">"Radioamatori"</string>
     <string name="ws_open">"Deschisă"</string>
     <string name="ws_none">"Niciun atac detectat"</string>
     <string name="ws_under_attack">"Atac în curs"</string>

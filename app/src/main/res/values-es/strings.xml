@@ -4531,6 +4531,7 @@
     <string name="sdr_cat_wifi_bt">"Wi-Fi y Bluetooth"</string>
     <string name="sdr_cat_hunt">"Buscar emisores"</string>
     <string name="sdr_cat_broadcast">"Radiodifusión"</string>
+    <string name="sdr_cat_ham">"Radioaficionados"</string>
     <string name="ws_open">"Abierta"</string>
     <string name="ws_none">"Ningún ataque detectado"</string>
     <string name="ws_under_attack">"Ataque en curso"</string>

@@ -4176,6 +4176,7 @@
     <string name="sdr_cat_wifi_bt">"Wi-Fi 与蓝牙"</string>
     <string name="sdr_cat_hunt">"查找发射机"</string>
     <string name="sdr_cat_broadcast">"广播"</string>
+    <string name="sdr_cat_ham">"业余无线电"</string>
     <string name="ws_open">"开放"</string>
     <string name="ws_none">"未发现攻击"</string>
     <string name="ws_under_attack">"正在遭受攻击"</string>

@@ -4353,6 +4353,7 @@
     <string name="sdr_cat_wifi_bt">"Wifi &amp; Bluetooth"</string>
     <string name="sdr_cat_hunt">"Zenders opsporen"</string>
     <string name="sdr_cat_broadcast">"Omroep"</string>
+    <string name="sdr_cat_ham">"Zendamateurs"</string>
     <string name="ws_open">"Open"</string>
     <string name="ws_none">"Geen aanval gezien"</string>
     <string name="ws_under_attack">"Aanval bezig"</string>

@@ -4176,6 +4176,7 @@
     <string name="sdr_cat_wifi_bt">"Wi-Fi และบลูทูธ"</string>
     <string name="sdr_cat_hunt">"ค้นหาเครื่องส่ง"</string>
     <string name="sdr_cat_broadcast">"วิทยุกระจายเสียง"</string>
+    <string name="sdr_cat_ham">"วิทยุสมัครเล่น"</string>
     <string name="ws_open">"เปิด"</string>
     <string name="ws_none">"ไม่พบการโจมตี"</string>
     <string name="ws_under_attack">"กำลังถูกโจมตี"</string>

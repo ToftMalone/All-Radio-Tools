@@ -4709,6 +4709,7 @@
     <string name="sdr_cat_wifi_bt">"Wi-Fi и Bluetooth"</string>
     <string name="sdr_cat_hunt">"Поиск передатчиков"</string>
     <string name="sdr_cat_broadcast">"Радиовещание"</string>
+    <string name="sdr_cat_ham">"Любительская радиосвязь"</string>
     <string name="ws_open">"Открытая"</string>
     <string name="ws_none">"Атак не обнаружено"</string>
     <string name="ws_under_attack">"Идёт атака"</string>

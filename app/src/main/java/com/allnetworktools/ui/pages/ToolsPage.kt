@@ -171,13 +171,15 @@ private fun themed(net: Network, connectedDevice: String?, servingLabel: String?
             ),
         ),
     )
+    // One category per kind of use: General first, then the others in alphabetical order (in the phone's language);
+    // inside each, the tools named after the protocol, in alphabetical order too.
     Network.Sdr -> listOf(
-        // One category per kind of use; inside each, named after the protocol, in alphabetical order (in the phone's language).
         sdrGroup(
             R.string.sdr_cat_general, Sym.Headphones,
             ToolEntry(Tool.Listen, S(R.string.listen_title), S(R.string.listen_subtitle)),
             ToolEntry(Tool.Glass, "Looking Glass", S(R.string.glass_subtitle)),
         ),
+    ) + listOf(
         // Finding where a signal comes from.
         sdrGroup(
             R.string.sdr_cat_hunt, Sym.LocationSearching,
@@ -224,18 +226,17 @@ private fun themed(net: Network, connectedDevice: String?, servingLabel: String?
             ToolEntry(Tool.MeshCore, "MeshCore", S(R.string.meshcore_subtitle)),
             ToolEntry(Tool.LoraAprs, "LoRa APRS", S(R.string.lora_aprs_subtitle)),
             ToolEntry(Tool.Lpwan, "LoRaWAN / Sigfox", S(R.string.lpwan_subtitle)),
-            ToolEntry(Tool.Aprs, "APRS", S(R.string.beacons_on_144_800_mhz)),
         ),
         sdrGroup(
             R.string.sdr_cat_space, Sym.SatelliteAlt,
             ToolEntry(Tool.Meteor, "Meteor-M", S(R.string.lrpt_images_on_137_mhz)),
             ToolEntry(Tool.Apt, "NOAA APT", S(R.string.apt_subtitle)),
-            ToolEntry(Tool.Sstv, "SSTV", S(R.string.sstv_subtitle)),
             ToolEntry(Tool.Cubesat, "CubeSat", S(R.string.cubesat_subtitle)),
             ToolEntry(Tool.Iridium, "Iridium", S(R.string.iridium_subtitle)),
             ToolEntry(Tool.Sonde, S(R.string.radiosondes), S(R.string.rs41_m10_and_m20_sondes_around)),
             ToolEntry(Tool.Ssdv, "SSDV", S(R.string.ssdv_subtitle)),
             ToolEntry(Tool.Sferics, "Sferics", S(R.string.sferics_subtitle)),
+            ToolEntry(Tool.Wefax, S(R.string.wefax_title), S(R.string.wefax_subtitle)),
         ),
         sdrGroup(
             R.string.sdr_cat_home, Sym.Thermostat,
@@ -248,20 +249,25 @@ private fun themed(net: Network, connectedDevice: String?, servingLabel: String?
             ToolEntry(Tool.Wisun, "Wi-SUN", S(R.string.wisun_subtitle)),
             ToolEntry(Tool.AntPlus, "ANT+", S(R.string.ant_subtitle)),
         ),
+        // Amateur radio: its digital modes, its beacons, its pictures and the bands open now.
         sdrGroup(
-            R.string.sdr_cat_voice, Sym.SettingsInputAntenna,
-            ToolEntry(Tool.Pmr, "PMR446", S(R.string.pmr_subtitle)),
+            R.string.sdr_cat_ham, Sym.SettingsInputAntenna,
+            ToolEntry(Tool.Aprs, "APRS", S(R.string.beacons_on_144_800_mhz)),
             ToolEntry(Tool.Hf, "FT8 / JS8 / WSPR", S(R.string.hf_entry)),
-            ToolEntry(Tool.Propagation, S(R.string.prop_title), S(R.string.prop_subtitle)),
-            ToolEntry(Tool.Wefax, S(R.string.wefax_title), S(R.string.wefax_subtitle)),
-            ToolEntry(Tool.Rtty, "RTTY", S(R.string.rtty_subtitle)),
             ToolEntry(Tool.HfText, "CW / PSK31 / MT63", S(R.string.hftext_subtitle)),
+            ToolEntry(Tool.Propagation, S(R.string.prop_title), S(R.string.prop_subtitle)),
+            ToolEntry(Tool.Rtty, "RTTY", S(R.string.rtty_subtitle)),
+            ToolEntry(Tool.Sstv, "SSTV", S(R.string.sstv_subtitle)),
+        ),
+        sdrGroup(
+            R.string.sdr_cat_voice, Sym.Forum,
+            ToolEntry(Tool.Pmr, "PMR446", S(R.string.pmr_subtitle)),
             ToolEntry(Tool.Pocsag, "POCSAG / FLEX", S(R.string.pagers_e_message_dapnet)),
             ToolEntry(Tool.Dect, "DECT", S(R.string.dect_subtitle)),
             ToolEntry(Tool.Tetra, "TETRA", S(R.string.tetra_subtitle)),
             ToolEntry(Tool.Tetrapol, "TETRAPOL", S(R.string.tetrapol_subtitle)),
         ),
-    )
+    ).sortedWith(compareBy(java.text.Collator.getInstance()) { it.title })
     Network.Nfc -> listOf(
         ToolGroup(
             S(R.string.nfc_g_tags),

@@ -4353,6 +4353,7 @@
     <string name="sdr_cat_wifi_bt">"Wi-Fi ve Bluetooth"</string>
     <string name="sdr_cat_hunt">"Verici bulma"</string>
     <string name="sdr_cat_broadcast">"Radyo yayını"</string>
+    <string name="sdr_cat_ham">"Amatör telsiz"</string>
     <string name="ws_open">"Açık"</string>
     <string name="ws_none">"Saldırı görülmedi"</string>
     <string name="ws_under_attack">"Saldırı sürüyor"</string>

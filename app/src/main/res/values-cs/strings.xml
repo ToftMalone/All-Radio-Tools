@@ -4709,6 +4709,7 @@
     <string name="sdr_cat_wifi_bt">"Wi-Fi a Bluetooth"</string>
     <string name="sdr_cat_hunt">"Hledání vysílačů"</string>
     <string name="sdr_cat_broadcast">"Rozhlas"</string>
+    <string name="sdr_cat_ham">"Radioamatéři"</string>
     <string name="ws_open">"Otevřená"</string>
     <string name="ws_none">"Žádný útok nezjištěn"</string>
     <string name="ws_under_attack">"Probíhá útok"</string>

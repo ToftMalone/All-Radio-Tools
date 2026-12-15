@@ -4353,6 +4353,7 @@
     <string name="sdr_cat_wifi_bt">"WLAN &amp; Bluetooth"</string>
     <string name="sdr_cat_hunt">"Sender aufspüren"</string>
     <string name="sdr_cat_broadcast">"Rundfunk"</string>
+    <string name="sdr_cat_ham">"Amateurfunk"</string>
     <string name="ws_open">"Offen"</string>
     <string name="ws_none">"Kein Angriff erkannt"</string>
     <string name="ws_under_attack">"Angriff läuft"</string>
