@@ -109,7 +109,7 @@ Quand un appareil est connecté, le tableau de bord prévient si le Bluetooth ri
 
 Rien n'est conservé une fois l'application fermée.
 
-### 📻 SDR (HackRF et autres, en réception uniquement)
+### 📻 SDR (HackRF et autres)
 
 Une bonne partie des décodeurs SDR sont portés d'[OnAir](https://on-air.dev), de Kristijonas Adomaitis et des [contributeurs d'OnAir](https://github.com/adswill/OnAir-SDR/blob/main/CONTRIBUTORS.md) (GPL-3.0-or-later) : capteurs ISM, FLARM, Wireless M-Bus, ASN, VDL Mode 2, DECT, DMR / dPMR, Sigfox, Horus, Mode A/C, CubeSat, balises 406 MHz, Z-Wave, SSTV, Zigbee, ANT+, stéréo FM et RDS, détecteur d'émissions GSM / 4G, registres Comm-B de l'ADS-B, NAVTEX, HFDL, NXDN, YSF, P25, D-STAR, M17, SSDV, FLEX, Wi-SUN, Thread, WirelessHART, TETRAPOL, Iridium, GSM-R, détecteur d'éclairs et modes texte CW, PSK31, MT63 et JS8. TETRA, le fax météo, le RTTY, NOAA APT, ProtoView et le détecteur nRF24 viennent du firmware [PortaPack Mayhem](https://github.com/portapack-mayhem/mayhem-firmware) (GPL-3.0).
 
@@ -169,7 +169,18 @@ Une bonne partie des décodeurs SDR sont portés d'[OnAir](https://on-air.dev), 
 | CW / PSK31 / MT63 | Les modes texte de la HF : morse (tonalité et vitesse trouvées seules), PSK31 (le signal le plus fort suivi, CAF) et MT63 (500, 1000 ou 2000 Hz de large, entrelacement court ou long trouvé seul) ; le JS8 est décodé dans l'outil FT8 / WSPR |
 | Propagation HF | Des mesures réelles, sans radio : les ionosondes les plus proches (GIRO, via prop.kc2g.com) avec leur foF2, leur MUF sur 3000 km et la hauteur de la couche F2, chaque bande HF de 80 m à 6 m affichée ouverte, en sauts courts seulement (NVIS) ou fermée d'après la station récente la plus proche, l'indice Kp planétaire (calme, agité, orage avec son échelle G) et le flux solaire à 10,7 cm (NOAA SWPC) ; rien sur le téléphone n'est envoyé |
 
-Chaque gain a un **mode automatique**, choisi par défaut, qui règle le LNA et le VGA d'après le niveau du signal ; la valeur utilisée s'affiche dans sa propre couleur.
+#### 📡 Émettre (HackRF seulement)
+
+Le HackRF peut aussi émettre, seulement quand vous le demandez et seulement là où c'est permis :
+
+- **Bandes radioamateurs** (les trois régions UIT réunies), avec votre **indicatif** et la case confirmant que vous êtes titulaire d'une **licence radioamateur**, tous deux dans les réglages d'émission de chaque outil :
+  - **Écoute** : maintenez **Parler** pour envoyer le micro en NFM, AM, USB ou LSB (jamais en WFM) ; la réception se met en pause pendant que vous parlez.
+  - **APRS** : votre propre **balise de position** (AX.25, AFSK 1200 bauds, FM) avec SSID, symbole et commentaire, une fois ou toutes les 10 à 30 minutes.
+  - **SSTV** : une **photo** du téléphone, avec votre indicatif écrit dessus, en Robot 36, Martin M1, Scottie S1 ou PD120, sur 144,500 MHz en FM ou 14,230 / 7,171 / 3,735 MHz en BLU.
+
+Chaque émission est vérifiée par rapport à ces bandes avant de commencer (et de nouveau dans le pilote de la radio), ne passe jamais par un convertisseur, et chaque émetteur a été vérifié dans les tests par les propres récepteurs de l'app. Le gain d'émission et l'amplificateur de 14 dB se règlent dans les réglages d'émission.
+
+Chaque gain a un **mode automatique**, choisi par défaut, inspiré du guide de gain automatique d'[OnAir](https://on-air.dev) : il parcourt toute la plage de la radio (le LNA d'abord pour le meilleur facteur de bruit, puis le VGA par pas de 2 dB) pour garder le bruit du récepteur bien au-dessus de celui du convertisseur 8 bits, baisse aussitôt en cas d'écrêtage et remonte lentement, avec un profil par outil (signaux étroits, canaux larges, impulsions ADS-B, radio FM qui ménage le LNA). Il a été réglé dans les tests sur un étage d'entrée de HackRF simulé ; les valeurs utilisées s'affichent sous les puces de gain.
 
 **Conseils** : tant qu'un outil tient la radio, une carte dit ce qui ne va pas : échantillons perdus sur le lien USB, radio qui manque d'alimentation (moins de la moitié des échantillons : hub alimenté ou câble en Y), téléphone qui ne suit pas, trames captées mais non décodées.
 
@@ -228,12 +239,14 @@ Aucun compte, aucune publicité, aucun traceur. Internet sert aux mises à jour,
 
 ## ⚖️ Usage responsable
 
-- Le wardriving enregistre où se trouvent les réseaux ; une fois envoyés à WiGLE.net, ils sont publics. Excluez les adresses que vous ne voulez pas y voir.
-- Le SDR est utilisé **en réception seulement**. Respectez la législation de votre pays sur l'écoute des fréquences.
+- Le SDR n'émet **que par les trois fonctions d'émission ci-dessus**, sur les bandes radioamateurs avec votre indicatif et votre licence. Vous répondez de ce que vous émettez : respectez le plan de bandes, les limites de puissance et de temps d'émission de votre pays, et utilisez une antenne ou un filtre adaptés, car le HackRF émet aussi des harmoniques. Brouillage, leurrage (GPS, ADS-B, AIS), balises de détresse, radiodiffusion et rejeu des télécommandes des autres ne sont pas proposés et ne le seront jamais.
+- Respectez la législation de votre pays sur l'écoute des fréquences.
 - Les outils de sécurité Wi-Fi (audit du réseau, audit des appareils, scan de ports) sont faits pour **vos propres réseaux** ou ceux que vous avez l'autorisation de tester : l'audit des appareils tente des connexions anonymes, comme le ferait un intrus. De même pour l'audit des appareils Bluetooth, qui se connecte aux appareils que vous choisissez.
 - Les messages de pagers (POCSAG) et les conversations de talkies-walkies (PMR446) sont des **correspondances privées** : dans de nombreux pays, dont la France, il est interdit de divulguer ou d'utiliser ce que vous entendez.
 - Le lecteur de carte bancaire NFC n'affiche que ce que lit n'importe quel terminal sans le code, jamais le numéro complet, et ne garde rien. Lire, écrire ou copier une carte qui n'est pas la vôtre, ou un badge que vous n'avez pas le droit de copier, n'est pas son but.
 - Verrouiller un badge est **définitif** : plus aucun téléphone ne pourra y écrire.
+- Le wardriving enregistre où se trouvent les réseaux ; une fois envoyés à WiGLE.net, ils sont publics. Excluez les adresses que vous ne voulez pas y voir.
+- Le détecteur de lunettes connectées dit que des lunettes équipées d'une caméra sont à portée, pas qu'elles filment ni qui les porte : n'importunez jamais personne à cause d'une alerte.
 - « Traqueurs à proximité » et « Brouillage et leurrage » servent à **vous protéger**, pas à pister ou gêner les autres.
 
 ---
@@ -248,6 +261,10 @@ Aucun compte, aucune publicité, aucun traceur. Internet sert aux mises à jour,
 
 Il faut un JDK récent et le SDK Android (API 37). Les scripts `scripts/` servent à récupérer les polices et à générer la carte du monde.
 
+### 🌍 Traductions
+
+L'anglais est la langue par défaut (`app/src/main/res/values/strings.xml`) ; chaque traduction a son propre dossier, comme `values-fr/`. Tous les textes affichés par l'app passent par ces fichiers, pluriels compris.
+
 ### 🚀 Publier une version
 
 1. Mettre à jour `versionCode` et `versionName` dans `app/build.gradle.kts`.
@@ -255,7 +272,7 @@ Il faut un JDK récent et le SDK Android (API 37). Les scripts `scripts/` serven
    Les notes sont en anglais (c'est ce qu'affiche GitHub), suivies de chaque traduction dans un commentaire HTML : `<!-- fr`, les notes en français, puis `-->`. L'application montre celle qui correspond à la langue du téléphone, sinon l'anglais.
 3. Lancer le workflow GitHub Actions « Release » : à la main (Actions → Release → Run workflow), en poussant un tag `v*`, ou par un push qui **modifie `.github/release-version`** (sur **n'importe quelle** branche, pas seulement `main` : ne touchez ce fichier que pour publier). Il construit l'APK signé et crée la release avec `AllRadioTools-v1.3.apk`. Un tag qui existe déjà reste sur son commit : supprimez-le avant de publier à nouveau.
 
-Le workflow a besoin des secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` et `KEY_PASSWORD`.
+Le workflow a besoin des secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` et `KEY_PASSWORD`. Modifier un fichier de notes plus tard met à jour automatiquement la release publiée.
 
 ---
 

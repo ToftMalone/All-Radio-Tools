@@ -239,7 +239,7 @@ No account, no ads, no trackers. Internet is used for updates, the speed test (S
 
 ## ⚖️ Responsible use
 
-- The SDR transmits **only from the four transmit features above**, on the amateur bands with your call sign and licence, or on the licence-free mesh band. You answer for what you transmit: follow your country's band plan, power and time-on-air limits, and use a suitable antenna or filter, as the HackRF also emits harmonics. Jamming, spoofing (GPS, ADS-B, AIS), distress beacons, broadcast and replaying other people's remotes are not offered and never will be.
+- The SDR transmits **only from the three transmit features above**, on the amateur bands with your call sign and licence. You answer for what you transmit: follow your country's band plan, power and time-on-air limits, and use a suitable antenna or filter, as the HackRF also emits harmonics. Jamming, spoofing (GPS, ADS-B, AIS), distress beacons, broadcast and replaying other people's remotes are not offered and never will be.
 - Follow your country's laws on listening to radio frequencies.
 - The Wi-Fi security tools (network audit, devices audit, port scan) are meant for **your own networks** or those you are allowed to test: the devices audit tries anonymous logins, as an intruder would. The same goes for the Bluetooth devices audit, which connects to the devices you pick.
 - Pager messages (POCSAG) and walkie-talkie conversations (PMR446) are **private correspondence**: in many countries, France included, you may not pass on or use what you hear.
