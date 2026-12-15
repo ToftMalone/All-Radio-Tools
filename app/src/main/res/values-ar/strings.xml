@@ -5063,6 +5063,8 @@
     <string name="ws_title">"هجمات Wi-Fi"</string>
     <string name="ws_subtitle">"إلغاء المصادقة، التوائم الشريرة، Karma: ما لا يراه هاتفك"</string>
     <string name="sdr_cat_wifi_bt">"Wi-Fi وبلوتوث"</string>
+    <string name="sdr_cat_hunt">"البحث عن المرسلات"</string>
+    <string name="sdr_cat_broadcast">"البث الإذاعي"</string>
     <string name="ws_open">"مفتوحة"</string>
     <string name="ws_none">"لم يُرصد أي هجوم"</string>
     <string name="ws_under_attack">"هجوم جارٍ"</string>

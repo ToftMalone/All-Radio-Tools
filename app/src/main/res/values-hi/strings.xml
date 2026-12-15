@@ -4351,6 +4351,8 @@
     <string name="ws_title">"Wi-Fi हमले"</string>
     <string name="ws_subtitle">"डीऑथेंटिकेशन, ईविल ट्विन, Karma: जो आपका फ़ोन नहीं देख पाता"</string>
     <string name="sdr_cat_wifi_bt">"Wi-Fi और ब्लूटूथ"</string>
+    <string name="sdr_cat_hunt">"ट्रांसमीटर खोजें"</string>
+    <string name="sdr_cat_broadcast">"प्रसारण रेडियो"</string>
     <string name="ws_open">"खुला"</string>
     <string name="ws_none">"कोई हमला नहीं दिखा"</string>
     <string name="ws_under_attack">"हमला जारी है"</string>

@@ -4174,6 +4174,8 @@
     <string name="ws_title">"Tấn công Wi-Fi"</string>
     <string name="ws_subtitle">"Hủy xác thực, song sinh độc ác, Karma: những gì điện thoại không thấy"</string>
     <string name="sdr_cat_wifi_bt">"Wi-Fi &amp; Bluetooth"</string>
+    <string name="sdr_cat_hunt">"Tìm máy phát"</string>
+    <string name="sdr_cat_broadcast">"Phát thanh"</string>
     <string name="ws_open">"Mở"</string>
     <string name="ws_none">"Không thấy cuộc tấn công nào"</string>
     <string name="ws_under_attack">"Đang bị tấn công"</string>

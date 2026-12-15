@@ -4174,6 +4174,8 @@
     <string name="ws_title">"Wi-Fi 공격"</string>
     <string name="ws_subtitle">"인증 해제, 이블 트윈, Karma: 휴대폰이 보지 못하는 것"</string>
     <string name="sdr_cat_wifi_bt">"Wi-Fi·블루투스"</string>
+    <string name="sdr_cat_hunt">"송신기 찾기"</string>
+    <string name="sdr_cat_broadcast">"방송"</string>
     <string name="ws_open">"개방"</string>
     <string name="ws_none">"감지된 공격 없음"</string>
     <string name="ws_under_attack">"공격 진행 중"</string>

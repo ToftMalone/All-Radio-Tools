@@ -4529,6 +4529,8 @@
     <string name="ws_title">"Attaques Wi-Fi"</string>
     <string name="ws_subtitle">"Désauthentification, jumeaux maléfiques, Karma : ce que le téléphone ne voit pas"</string>
     <string name="sdr_cat_wifi_bt">"Wi-Fi et Bluetooth"</string>
+    <string name="sdr_cat_hunt">"Recherche d'émetteurs"</string>
+    <string name="sdr_cat_broadcast">"Radiodiffusion"</string>
     <string name="ws_open">"Ouvert"</string>
     <string name="ws_none">"Aucune attaque vue"</string>
     <string name="ws_under_attack">"Attaque en cours"</string>

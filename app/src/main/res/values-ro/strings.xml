@@ -4529,6 +4529,8 @@
     <string name="ws_title">"Atacuri Wi-Fi"</string>
     <string name="ws_subtitle">"Deautentificare, gemeni malefici, Karma: ce nu vede telefonul"</string>
     <string name="sdr_cat_wifi_bt">"Wi-Fi și Bluetooth"</string>
+    <string name="sdr_cat_hunt">"Căutarea emițătoarelor"</string>
+    <string name="sdr_cat_broadcast">"Radiodifuziune"</string>
     <string name="ws_open">"Deschisă"</string>
     <string name="ws_none">"Niciun atac detectat"</string>
     <string name="ws_under_attack">"Atac în curs"</string>

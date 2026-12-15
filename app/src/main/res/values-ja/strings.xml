@@ -4174,6 +4174,8 @@
     <string name="ws_title">"Wi-Fi 攻撃"</string>
     <string name="ws_subtitle">"認証解除、偽アクセスポイント、Karma：スマホには見えないもの"</string>
     <string name="sdr_cat_wifi_bt">"Wi-Fi・Bluetooth"</string>
+    <string name="sdr_cat_hunt">"送信機の探索"</string>
+    <string name="sdr_cat_broadcast">"放送"</string>
     <string name="ws_open">"オープン"</string>
     <string name="ws_none">"攻撃は見つかっていません"</string>
     <string name="ws_under_attack">"攻撃を受けています"</string>

@@ -4351,6 +4351,8 @@
     <string name="ws_title">"WLAN-Angriffe"</string>
     <string name="ws_subtitle">"Deauthentifizierung, böse Zwillinge, Karma: was das Handy nicht sieht"</string>
     <string name="sdr_cat_wifi_bt">"WLAN &amp; Bluetooth"</string>
+    <string name="sdr_cat_hunt">"Sender aufspüren"</string>
+    <string name="sdr_cat_broadcast">"Rundfunk"</string>
     <string name="ws_open">"Offen"</string>
     <string name="ws_none">"Kein Angriff erkannt"</string>
     <string name="ws_under_attack">"Angriff läuft"</string>

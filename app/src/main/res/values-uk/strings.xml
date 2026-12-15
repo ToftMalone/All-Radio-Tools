@@ -4707,6 +4707,8 @@
     <string name="ws_title">"Атаки на Wi-Fi"</string>
     <string name="ws_subtitle">"Деаутентифікація, злі двійники, Karma: те, чого не бачить телефон"</string>
     <string name="sdr_cat_wifi_bt">"Wi-Fi і Bluetooth"</string>
+    <string name="sdr_cat_hunt">"Пошук передавачів"</string>
+    <string name="sdr_cat_broadcast">"Радіомовлення"</string>
     <string name="ws_open">"Відкрита"</string>
     <string name="ws_none">"Атак не виявлено"</string>
     <string name="ws_under_attack">"Триває атака"</string>

@@ -4707,6 +4707,8 @@
     <string name="ws_title">"Ataki na Wi-Fi"</string>
     <string name="ws_subtitle">"Deautentykacja, złe bliźniaki, Karma: czego telefon nie widzi"</string>
     <string name="sdr_cat_wifi_bt">"Wi-Fi i Bluetooth"</string>
+    <string name="sdr_cat_hunt">"Szukanie nadajników"</string>
+    <string name="sdr_cat_broadcast">"Radiofonia"</string>
     <string name="ws_open">"Otwarta"</string>
     <string name="ws_none">"Nie wykryto ataku"</string>
     <string name="ws_under_attack">"Trwa atak"</string>

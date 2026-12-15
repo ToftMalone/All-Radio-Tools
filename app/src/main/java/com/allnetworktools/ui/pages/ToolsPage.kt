@@ -176,11 +176,17 @@ private fun themed(net: Network, connectedDevice: String?, servingLabel: String?
         sdrGroup(
             R.string.sdr_cat_general, Sym.Headphones,
             ToolEntry(Tool.Listen, S(R.string.listen_title), S(R.string.listen_subtitle)),
-            ToolEntry(Tool.Dab, "DAB+", S(R.string.dab_subtitle)),
-            ToolEntry(Tool.TxHunt, S(R.string.hunt_title), S(R.string.hunt_entry)),
             ToolEntry(Tool.Glass, "Looking Glass", S(R.string.glass_subtitle)),
+        ),
+        // Finding where a signal comes from.
+        sdrGroup(
+            R.string.sdr_cat_hunt, Sym.LocationSearching,
+            ToolEntry(Tool.TxHunt, S(R.string.hunt_title), S(R.string.hunt_entry)),
             ToolEntry(Tool.Locate, S(R.string.locate_title), S(R.string.locate_subtitle)),
-            ToolEntry(Tool.Sferics, "Sferics", S(R.string.sferics_subtitle)),
+        ),
+        sdrGroup(
+            R.string.sdr_cat_broadcast, Sym.Radio,
+            ToolEntry(Tool.Dab, "DAB+", S(R.string.dab_subtitle)),
         ),
         // Phones and the networks they use: the emission detector now, more to come.
         sdrGroup(
@@ -229,6 +235,7 @@ private fun themed(net: Network, connectedDevice: String?, servingLabel: String?
             ToolEntry(Tool.Iridium, "Iridium", S(R.string.iridium_subtitle)),
             ToolEntry(Tool.Sonde, S(R.string.radiosondes), S(R.string.rs41_m10_and_m20_sondes_around)),
             ToolEntry(Tool.Ssdv, "SSDV", S(R.string.ssdv_subtitle)),
+            ToolEntry(Tool.Sferics, "Sferics", S(R.string.sferics_subtitle)),
         ),
         sdrGroup(
             R.string.sdr_cat_home, Sym.Thermostat,
