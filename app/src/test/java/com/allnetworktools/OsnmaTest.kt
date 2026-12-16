@@ -8,6 +8,7 @@ import com.allnetworktools.data.osnma.Osnma
 import com.allnetworktools.data.osnma.OsnmaCrypto
 import com.allnetworktools.data.osnma.OsnmaPublicKey
 import com.allnetworktools.data.osnma.OsnmaReport
+import com.allnetworktools.data.osnma.OsnmaVerdict
 import com.allnetworktools.data.osnma.TrustAnchors
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -141,11 +142,17 @@ class OsnmaTest {
     /** How the pages reach the engine: as decoded pages, or as Android's bytes, with or without the 4 padding bits. */
     private enum class Layout { Pages, Android, Padded }
 
+    /** The phone's clock (UTC, ms) reading [gstSeconds] of Galileo time. */
+    private fun utcOf(gstSeconds: Double) = Math.round((gstSeconds + 1024 * Gst.Week - 18) * 1000) + 315_964_800_000L
+
     /**
      * Twelve subframes (six minutes) of all four satellites, from 10:01:30: each page as it ends, or with [bursts],
-     * each satellite's whole subframe at once, as some chips hand them over.
+     * each satellite's whole subframe at once, as some chips hand them over. The phone's clock reads Galileo time
+     * [delayS] seconds after each page went out (a replay of the signal that late), or nothing when null.
      */
-    private fun listen(g: Galileo, osnma: Osnma = Osnma(g.anchors), layout: Layout = Layout.Pages, bursts: Boolean = false): OsnmaReport {
+    private fun listen(
+        g: Galileo, osnma: Osnma = Osnma(g.anchors), layout: Layout = Layout.Pages, bursts: Boolean = false, delayS: Double? = 0.0,
+    ): OsnmaReport {
         val start = g.gst0 + 90
         for (n in 0 until 12) {
             val sf = start + 30L * n
@@ -155,11 +162,12 @@ class OsnmaTest {
                 val p = g.page(s, sf, i)
                 val at = if (bursts) (sf - start + 30) * 1000 + 1150 + k * 40L + i else (sf - start + 2 * i + 1) * 1000 + 1150 + k * 20L
                 val android = p.bits.sub(0, 114) + p.bits.sub(120, 114)
+                val utc = delayS?.let { utcOf(start.seconds + at / 1000.0 + it) }
                 when (layout) {
-                    Layout.Pages -> osnma.page(s, p, at)
+                    Layout.Pages -> osnma.page(s, p, at, utc)
                     // A page that reads two ways before the chip's layout is known is dropped.
-                    Layout.Android -> osnma.androidPage(s, android.bytes(), at)
-                    Layout.Padded -> osnma.androidPage(s, (Bits.uint(0, 4) + android).bytes(), at)
+                    Layout.Android -> osnma.androidPage(s, android.bytes(), at, utc)
+                    Layout.Padded -> osnma.androidPage(s, (Bits.uint(0, 4) + android).bytes(), at, utc)
                 }
             }
         }
@@ -186,6 +194,52 @@ class OsnmaTest {
             assertTrue(sat.vouchedBy.size > 1)
         }
         assertEquals(1300, r.gst!!.wn)
+        assertTrue(r.clockSynced)
+        assertEquals(0, r.tagsLate)
+        assertEquals(OsnmaVerdict.Authentic, r.verdict)
+    }
+
+    @Test fun replayedSignalIsNotAuthentic() {
+        // A spoofer replays the genuine signal 40 s late: by then each 30 s key is out, so it could forge the
+        // ephemerides and their tags. Those tags reach the phone after their key: none of them counts.
+        val r = listen(Galileo(), delayS = 40.0)
+        assertTrue(r.krootVerified)
+        assertEquals(0, r.tagsFailed)
+        assertTrue("late ${r.tagsLate}", r.tagsLate > 100)
+        r.satellites.forEach { assertEquals(0, it.timeOk) }
+        // Only slow-MAC tags (key out 5 min later) still came in time; the phone's clock is 40 s off anyway.
+        assertFalse(r.clockSynced)
+        assertEquals(OsnmaVerdict.Unverified, r.verdict)
+    }
+
+    @Test fun replayLongAfterCountsNoTag() {
+        val r = listen(Galileo(), delayS = 600.0)
+        assertTrue(r.krootVerified)
+        assertEquals(0, r.tagsOk)
+        assertTrue(r.tagsLate > 100)
+        r.satellites.forEach { assertEquals(0, it.navOk + it.timeOk) }
+        assertEquals(OsnmaVerdict.Unverified, r.verdict)
+    }
+
+    @Test fun unknownPhoneTimeIsNotAuthentic() {
+        val r = listen(Galileo(), delayS = null)
+        assertTrue(r.krootVerified)
+        assertEquals(0, r.tagsOk)
+        assertFalse(r.clockSynced)
+        assertEquals(OsnmaVerdict.Unverified, r.verdict)
+    }
+
+    @Test fun slightlyOffClockStillAuthentic() {
+        // A phone clock 8 s off stays within the tolerance.
+        val r = listen(Galileo(), delayS = 8.0)
+        assertTrue(r.clockSynced)
+        assertTrue("tags ${r.tagsOk}", r.tagsOk > 100)
+        assertEquals(OsnmaVerdict.Authentic, r.verdict)
+        // A chip handing each subframe over whole, once it ended: the clocks' gap is read on the freshest page.
+        val b = listen(Galileo(), delayS = 1.0, bursts = true)
+        assertTrue("offset ${b.clockOffsetS}", b.clockSynced)
+        assertTrue("tags ${b.tagsOk}", b.tagsOk > 100)
+        assertEquals(OsnmaVerdict.Authentic, b.verdict)
     }
 
     @Test fun pagesHandedOverInBurstsAreTimedByTheirOrder() {

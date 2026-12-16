@@ -4464,6 +4464,8 @@
         <item quantity="many">"%1$d družice potvrzené podpisem Galilea"</item>
         <item quantity="other">"%1$d družic potvrzených podpisem Galilea"</item>
     </plurals>
+    <string name="osnma_unverified">"Pravost nelze potvrdit"</string>
+    <string name="osnma_unverified_detail">"Kódy Galileo souhlasí, ale hodiny telefonu nejsou známé nebo se od času Galileo liší o více než 15 s: prošly by i pravé signály přehrané se zpožděním. Zapněte automatický čas."</string>
     <string name="osnma_suspect">"Podezřelé signály Galileo"</string>
     <plurals name="p_osnma_suspect_detail">
         <item quantity="one">"%1$d kontrola selhala: tato data nepocházejí z Galilea (podvržení nebo špatný příjem)."</item>
@@ -4546,7 +4548,7 @@
     <string name="osnma_maclt">"Tabulka MAC"</string>
     <string name="osnma_gst">"Čas Galileo (GST)"</string>
     <string name="osnma_gst_value">"Týden %1$d · %2$s"</string>
-    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo podepisuje své zprávy. Předem známý veřejný klíč ověřuje podpis kořenového klíče, z něhož vychází řetězec klíčů; každý klíč se odhalí až 30 s po kódech (tagech), které ověřuje, takže podvržení nemůže vytvořit falešné zprávy, které projdou. Ověřují se data (dráhy, hodiny, čas), ne vzdálenost k družicím: pravé signály přehrané později jsou stále možné, proto kontrola hodin telefonu."</string>
+    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo podepisuje své zprávy. Předem známý veřejný klíč ověřuje podpis kořenového klíče, z něhož vychází řetězec klíčů; každý klíč se odhalí až 30 s po kódech (tagech), které ověřuje, takže podvržení nemůže vytvořit falešné zprávy, které projdou. Ověřují se data (dráhy, hodiny, čas), ne vzdálenost k družicím: pravé signály přehrané později jsou stále možné. Kód se proto počítá jen tehdy, když podle hodin telefonu dorazil dřív, než byl odhalen jeho klíč, a když se tyto hodiny liší od času Galileo o více než 15 s, signály se nikdy neoznačí za pravé."</string>
     <string name="update_checking">"Hledají se aktualizace…"</string>
     <string name="update_up_to_date">"Aktuální (verze %1$s)"</string>
     <string name="update_check_again">"Zkontrolovat aktualizace"</string>

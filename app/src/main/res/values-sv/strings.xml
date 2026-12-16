@@ -4134,6 +4134,8 @@
         <item quantity="one">"%1$d satellit garanterad av Galileos signatur"</item>
         <item quantity="other">"%1$d satelliter garanterade av Galileos signatur"</item>
     </plurals>
+    <string name="osnma_unverified">"Äktheten kan inte bekräftas"</string>
+    <string name="osnma_unverified_detail">"Galileos koder stämmer, men telefonens klocka är okänd eller avviker mer än 15 s från Galileo-tiden: äkta signaler som spelas upp med fördröjning skulle också gå igenom. Slå på automatisk tid."</string>
     <string name="osnma_suspect">"Misstänkta Galileo-signaler"</string>
     <plurals name="p_osnma_suspect_detail">
         <item quantity="one">"%1$d kontroll misslyckades: dessa data kommer inte från Galileo (förfalskning eller dålig mottagning)."</item>
@@ -4202,7 +4204,7 @@
     <string name="osnma_maclt">"MAC-tabell"</string>
     <string name="osnma_gst">"Galileo-tid (GST)"</string>
     <string name="osnma_gst_value">"Vecka %1$d · %2$s"</string>
-    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo signerar sina meddelanden. En publik nyckel som är känd i förväg kontrollerar signaturen på en rotnyckel, ur vilken en nyckelkedja följer; varje nyckel avslöjas först 30 s efter de koder (taggar) den kontrollerar, så en förfalskare kan inte skapa falska meddelanden som går igenom. Det autentiserar data (banor, klockor, tid), inte avståndet till satelliterna: äkta signaler som spelas upp senare är fortfarande möjliga, därav kontrollen av telefonens klocka."</string>
+    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo signerar sina meddelanden. En publik nyckel som är känd i förväg kontrollerar signaturen på en rotnyckel, ur vilken en nyckelkedja följer; varje nyckel avslöjas först 30 s efter de koder (taggar) den kontrollerar, så en förfalskare kan inte skapa falska meddelanden som går igenom. Det autentiserar data (banor, klockor, tid), inte avståndet till satelliterna: äkta signaler som spelas upp senare är fortfarande möjliga. En kod räknas därför bara om den enligt telefonens klocka kom fram innan dess nyckel avslöjades, och om klockan avviker mer än 15 s från Galileo-tiden kallas signalerna aldrig äkta."</string>
     <string name="update_checking">"Söker efter uppdateringar…"</string>
     <string name="update_up_to_date">"Uppdaterad (version %1$s)"</string>
     <string name="update_check_again">"Sök efter uppdateringar"</string>

@@ -4299,6 +4299,8 @@
         <item quantity="other">"%1$d satellites garantis par la signature de Galileo"</item>
         <item quantity="many">"%1$d satellites garantis par la signature de Galileo"</item>
     </plurals>
+    <string name="osnma_unverified">"Authenticité impossible à confirmer"</string>
+    <string name="osnma_unverified_detail">"Les codes de Galileo sont bons, mais l\'horloge du téléphone est inconnue ou à plus de 15 s de l\'heure Galileo : de vrais signaux rejoués avec du retard passeraient aussi. Activez l\'heure automatique."</string>
     <string name="osnma_suspect">"Signaux Galileo suspects"</string>
     <plurals name="p_osnma_suspect_detail">
         <item quantity="one">"%1$d vérification a échoué : ces données ne viennent pas de Galileo (leurre ou réception défectueuse)."</item>
@@ -4374,7 +4376,7 @@
     <string name="osnma_maclt">"Table des MAC"</string>
     <string name="osnma_gst">"Heure Galileo (GST)"</string>
     <string name="osnma_gst_value">"Semaine %1$d · %2$s"</string>
-    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication) : Galileo signe ses messages. Une clé publique connue d\'avance vérifie la signature d\'une clé racine, d\'où découle une chaîne de clés ; chaque clé n\'est dévoilée que 30 s après les codes (tags) qu\'elle vérifie, si bien qu\'un leurre ne peut pas fabriquer de faux messages acceptés. Cela authentifie les données (orbites, horloges, heure), pas la distance aux satellites : de vrais signaux rejoués plus tard restent possibles, d\'où la vérification de l\'horloge du téléphone."</string>
+    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication) : Galileo signe ses messages. Une clé publique connue d\'avance vérifie la signature d\'une clé racine, d\'où découle une chaîne de clés ; chaque clé n\'est dévoilée que 30 s après les codes (tags) qu\'elle vérifie, si bien qu\'un leurre ne peut pas fabriquer de faux messages acceptés. Cela authentifie les données (orbites, horloges, heure), pas la distance aux satellites : de vrais signaux rejoués plus tard restent possibles. Un code ne compte donc que s\'il est arrivé, d\'après l\'horloge du téléphone, avant que sa clé soit dévoilée, et avec une horloge à plus de 15 s de l\'heure Galileo, les signaux ne sont jamais déclarés authentiques."</string>
     <string name="update_checking">"Recherche de mises à jour…"</string>
     <string name="update_up_to_date">"À jour (version %1$s)"</string>
     <string name="update_check_again">"Rechercher une mise à jour"</string>

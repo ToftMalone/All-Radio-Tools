@@ -4134,6 +4134,8 @@
         <item quantity="one">"Galileo imzasıyla doğrulanan %1$d uydu"</item>
         <item quantity="other">"Galileo imzasıyla doğrulanan %1$d uydu"</item>
     </plurals>
+    <string name="osnma_unverified">"Gerçeklik doğrulanamıyor"</string>
+    <string name="osnma_unverified_detail">"Galileo kodları tutuyor, ancak telefonun saati bilinmiyor ya da Galileo saatinden 15 saniyeden fazla farklı: gecikmeyle yeniden yayınlanan gerçek sinyaller de geçerdi. Otomatik saati açın."</string>
     <string name="osnma_suspect">"Şüpheli Galileo sinyalleri"</string>
     <plurals name="p_osnma_suspect_detail">
         <item quantity="one">"%1$d doğrulama başarısız: bu veriler Galileo\'dan gelmiyor (sahte yayın veya kusurlu alım)."</item>
@@ -4202,7 +4204,7 @@
     <string name="osnma_maclt">"MAC tablosu"</string>
     <string name="osnma_gst">"Galileo zamanı (GST)"</string>
     <string name="osnma_gst_value">"Hafta %1$d · %2$s"</string>
-    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo mesajlarını imzalar. Önceden bilinen bir açık anahtar, bir kök anahtarın imzasını doğrular ve bu kökten bir anahtar zinciri türer; her anahtar, doğruladığı kodlardan (etiketlerden) ancak 30 saniye sonra açıklanır, böylece sahte yayın yapan biri geçerli sayılacak sahte mesajlar üretemez. Doğrulanan şey verilerdir (yörüngeler, saatler, zaman), uydulara olan mesafe değil: gerçek sinyallerin daha sonra yeniden yayınlanması hâlâ mümkündür, telefon saatinin kontrol edilmesi bu yüzdendir."</string>
+    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo mesajlarını imzalar. Önceden bilinen bir açık anahtar, bir kök anahtarın imzasını doğrular ve bu kökten bir anahtar zinciri türer; her anahtar, doğruladığı kodlardan (etiketlerden) ancak 30 saniye sonra açıklanır, böylece sahte yayın yapan biri geçerli sayılacak sahte mesajlar üretemez. Doğrulanan şey verilerdir (yörüngeler, saatler, zaman), uydulara olan mesafe değil: gerçek sinyallerin daha sonra yeniden yayınlanması hâlâ mümkündür. Bu yüzden bir kod ancak telefonun saatine göre anahtarı açıklanmadan önce geldiyse sayılır ve bu saat Galileo saatinden 15 saniyeden fazla farklıysa sinyaller asla gerçek sayılmaz."</string>
     <string name="update_checking">"Güncellemeler aranıyor…"</string>
     <string name="update_up_to_date">"Güncel (sürüm %1$s)"</string>
     <string name="update_check_again">"Güncellemeleri denetle"</string>

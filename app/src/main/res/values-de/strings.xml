@@ -4134,6 +4134,8 @@
         <item quantity="one">"%1$d Satellit durch die Signatur von Galileo bestätigt"</item>
         <item quantity="other">"%1$d Satelliten durch die Signatur von Galileo bestätigt"</item>
     </plurals>
+    <string name="osnma_unverified">"Echtheit nicht bestätigbar"</string>
+    <string name="osnma_unverified_detail">"Die Codes von Galileo stimmen, aber die Uhr des Telefons ist unbekannt oder weicht um mehr als 15 s von der Galileo-Zeit ab: Echte, verzögert wiederholte Signale kämen ebenfalls durch. Aktivieren Sie die automatische Uhrzeit."</string>
     <string name="osnma_suspect">"Verdächtige Galileo-Signale"</string>
     <plurals name="p_osnma_suspect_detail">
         <item quantity="one">"%1$d Prüfung fehlgeschlagen: Diese Daten stammen nicht von Galileo (Spoofer oder fehlerhafter Empfang)."</item>
@@ -4202,7 +4204,7 @@
     <string name="osnma_maclt">"MAC-Tabelle"</string>
     <string name="osnma_gst">"Galileo-Zeit (GST)"</string>
     <string name="osnma_gst_value">"Woche %1$d · %2$s"</string>
-    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo signiert seine Nachrichten. Ein vorab bekannter öffentlicher Schlüssel prüft die Signatur eines Wurzelschlüssels, aus dem eine Schlüsselkette folgt; jeder Schlüssel wird erst 30 s nach den Codes (Tags) offengelegt, die er prüft, sodass ein Spoofer keine gefälschten Nachrichten erzeugen kann, die durchgehen. Authentifiziert werden die Daten (Bahnen, Uhren, Zeit), nicht die Entfernung zu den Satelliten: Echte, später wiederholte Signale bleiben möglich, daher die Prüfung der Telefonuhr."</string>
+    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo signiert seine Nachrichten. Ein vorab bekannter öffentlicher Schlüssel prüft die Signatur eines Wurzelschlüssels, aus dem eine Schlüsselkette folgt; jeder Schlüssel wird erst 30 s nach den Codes (Tags) offengelegt, die er prüft, sodass ein Spoofer keine gefälschten Nachrichten erzeugen kann, die durchgehen. Authentifiziert werden die Daten (Bahnen, Uhren, Zeit), nicht die Entfernung zu den Satelliten: Echte, später wiederholte Signale bleiben möglich. Ein Code zählt daher nur, wenn er laut Telefonuhr vor der Offenlegung seines Schlüssels ankam, und weicht diese Uhr um mehr als 15 s von der Galileo-Zeit ab, gelten die Signale nie als echt."</string>
     <string name="update_checking">"Suche nach Updates…"</string>
     <string name="update_up_to_date">"Aktuell (Version %1$s)"</string>
     <string name="update_check_again">"Nach Updates suchen"</string>

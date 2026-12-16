@@ -32,6 +32,7 @@ import com.allnetworktools.data.osnma.NmaStatus
 import com.allnetworktools.data.osnma.Osnma
 import com.allnetworktools.data.osnma.OsnmaReport
 import com.allnetworktools.data.osnma.OsnmaSat
+import com.allnetworktools.data.osnma.OsnmaVerdict
 import com.allnetworktools.ui.components.EmptyStateCard
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.InfoList
@@ -113,13 +114,14 @@ fun OsnmaContent(r: OsnmaReport, supported: Boolean?, quiet: Boolean) {
 @Composable
 private fun Verdict(r: OsnmaReport, quiet: Boolean) {
     val authentic = r.satellites.count { it.navOk + it.timeOk > 0 }
-    val (level, title, detail) = when {
-        r.alert -> Triple(CheckLevel.Bad, S(R.string.osnma_alert), S(R.string.osnma_alert_detail))
-        r.tagsFailed > 0 -> Triple(CheckLevel.Bad, S(R.string.osnma_suspect), P(R.plurals.p_osnma_suspect_detail, r.tagsFailed, r.tagsFailed))
-        r.tagsOk > 0 -> Triple(CheckLevel.Good, S(R.string.osnma_authentic), P(R.plurals.p_osnma_authentic_detail, authentic, authentic))
-        r.krootVerified -> Triple(CheckLevel.Info, S(R.string.osnma_key_ok), S(R.string.osnma_key_ok_detail))
-        r.started -> Triple(CheckLevel.Info, S(R.string.osnma_collecting), S(R.string.osnma_collecting_detail))
-        else -> Triple(CheckLevel.Info, S(R.string.osnma_waiting), S(if (quiet) R.string.osnma_quiet_detail else R.string.osnma_waiting_detail))
+    val (level, title, detail) = when (r.verdict) {
+        OsnmaVerdict.Alert -> Triple(CheckLevel.Bad, S(R.string.osnma_alert), S(R.string.osnma_alert_detail))
+        OsnmaVerdict.Suspect -> Triple(CheckLevel.Bad, S(R.string.osnma_suspect), P(R.plurals.p_osnma_suspect_detail, r.tagsFailed, r.tagsFailed))
+        OsnmaVerdict.Unverified -> Triple(CheckLevel.Warn, S(R.string.osnma_unverified), S(R.string.osnma_unverified_detail))
+        OsnmaVerdict.Authentic -> Triple(CheckLevel.Good, S(R.string.osnma_authentic), P(R.plurals.p_osnma_authentic_detail, authentic, authentic))
+        OsnmaVerdict.KeyOk -> Triple(CheckLevel.Info, S(R.string.osnma_key_ok), S(R.string.osnma_key_ok_detail))
+        OsnmaVerdict.Collecting -> Triple(CheckLevel.Info, S(R.string.osnma_collecting), S(R.string.osnma_collecting_detail))
+        OsnmaVerdict.Waiting -> Triple(CheckLevel.Info, S(R.string.osnma_waiting), S(if (quiet) R.string.osnma_quiet_detail else R.string.osnma_waiting_detail))
     }
     HeroCard {
         Text(title, style = gs(28, 34, 500), color = if (level == CheckLevel.Bad) cs.error else androidx.compose.ui.graphics.Color.Unspecified)
@@ -132,7 +134,7 @@ private fun Verdict(r: OsnmaReport, quiet: Boolean) {
         }
     }
     val offset = r.clockOffsetS
-    if (offset != null && abs(offset) > 15) {
+    if (offset != null && abs(offset) > Osnma.ClockToleranceS) {
         StepCard(listOf(Step(CheckLevel.Warn, S(R.string.osnma_clock), S(R.string.osnma_clock_bad, signedSeconds(offset)))))
     }
 }

@@ -4794,6 +4794,8 @@
         <item quantity="many">"%1$d من الأقمار الصناعية مضمونة بتوقيع Galileo"</item>
         <item quantity="other">"%1$d من الأقمار الصناعية مضمونة بتوقيع Galileo"</item>
     </plurals>
+    <string name="osnma_unverified">"تعذّر تأكيد الأصالة"</string>
+    <string name="osnma_unverified_detail">"رموز Galileo صحيحة، لكن ساعة الهاتف غير معروفة أو تختلف عن وقت Galileo بأكثر من 15 ثانية: إشارات أصلية أُعيد بثّها بتأخير ستجتاز التحقق أيضًا. فعّل الوقت التلقائي."</string>
     <string name="osnma_suspect">"إشارات Galileo مشبوهة"</string>
     <plurals name="p_osnma_suspect_detail">
         <item quantity="zero">"فشل %1$d من عمليات التحقق: هذه البيانات لا تأتي من Galileo (انتحال أو استقبال معيب)."</item>
@@ -4890,7 +4892,7 @@
     <string name="osnma_maclt">"جدول رموز MAC"</string>
     <string name="osnma_gst">"وقت Galileo ‏(GST)"</string>
     <string name="osnma_gst_value">"الأسبوع %1$d · %2$s"</string>
-    <string name="osnma_note">"‏OSNMA ‏(Open Service Navigation Message Authentication): يوقّع Galileo رسائله. مفتاح عام معروف مسبقًا يتحقق من توقيع مفتاح جذر تنبثق منه سلسلة مفاتيح؛ ولا يُكشف كل مفتاح إلا بعد 30 ثانية من الرموز (الوسوم) التي يتحقق منها، فلا يستطيع المنتحل صنع رسائل مزيفة تجتاز التحقق. هذا يصادق على البيانات (المدارات والساعات والوقت) لا على المسافة إلى الأقمار: تبقى إعادة بثّ إشارات أصلية لاحقًا ممكنة، ومن هنا التحقق من ساعة الهاتف."</string>
+    <string name="osnma_note">"‏OSNMA ‏(Open Service Navigation Message Authentication): يوقّع Galileo رسائله. مفتاح عام معروف مسبقًا يتحقق من توقيع مفتاح جذر تنبثق منه سلسلة مفاتيح؛ ولا يُكشف كل مفتاح إلا بعد 30 ثانية من الرموز (الوسوم) التي يتحقق منها، فلا يستطيع المنتحل صنع رسائل مزيفة تجتاز التحقق. هذا يصادق على البيانات (المدارات والساعات والوقت) لا على المسافة إلى الأقمار: تبقى إعادة بثّ إشارات أصلية لاحقًا ممكنة. لذلك لا يُحتسب الرمز إلا إذا وصل، بحسب ساعة الهاتف، قبل كشف مفتاحه، وإذا اختلفت هذه الساعة عن وقت Galileo بأكثر من 15 ثانية فلا تُعدّ الإشارات أصلية أبدًا."</string>
     <string name="update_checking">"جارٍ البحث عن تحديثات…"</string>
     <string name="update_up_to_date">"محدَّث (الإصدار %1$s)"</string>
     <string name="update_check_again">"البحث عن تحديثات"</string>

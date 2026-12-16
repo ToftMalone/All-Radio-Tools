@@ -3970,6 +3970,8 @@
     <plurals name="p_osnma_authentic_detail">
         <item quantity="other">"%1$d vệ tinh được chữ ký của Galileo bảo đảm"</item>
     </plurals>
+    <string name="osnma_unverified">"Không thể xác nhận tính xác thực"</string>
+    <string name="osnma_unverified_detail">"Các mã của Galileo khớp, nhưng đồng hồ điện thoại không xác định hoặc lệch hơn 15 giây so với giờ Galileo: tín hiệu thật bị phát lại có độ trễ cũng sẽ qua được. Hãy bật giờ tự động."</string>
     <string name="osnma_suspect">"Tín hiệu Galileo đáng ngờ"</string>
     <plurals name="p_osnma_suspect_detail">
         <item quantity="other">"%1$d lần kiểm tra thất bại: dữ liệu này không đến từ Galileo (giả mạo hoặc thu kém)."</item>
@@ -4031,7 +4033,7 @@
     <string name="osnma_maclt">"Bảng MAC"</string>
     <string name="osnma_gst">"Giờ Galileo (GST)"</string>
     <string name="osnma_gst_value">"Tuần %1$d · %2$s"</string>
-    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo ký các thông điệp của mình. Một khóa công khai biết trước kiểm tra chữ ký của khóa gốc, từ đó sinh ra một chuỗi khóa; mỗi khóa chỉ được công bố 30 giây sau các mã (thẻ) mà nó kiểm tra, nên kẻ giả mạo không thể tạo thông điệp giả được chấp nhận. Thứ được xác thực là dữ liệu (quỹ đạo, đồng hồ, thời gian), không phải khoảng cách tới vệ tinh: tín hiệu thật bị phát lại sau đó vẫn có thể xảy ra, vì vậy đồng hồ điện thoại cũng được kiểm tra."</string>
+    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo ký các thông điệp của mình. Một khóa công khai biết trước kiểm tra chữ ký của khóa gốc, từ đó sinh ra một chuỗi khóa; mỗi khóa chỉ được công bố 30 giây sau các mã (thẻ) mà nó kiểm tra, nên kẻ giả mạo không thể tạo thông điệp giả được chấp nhận. Thứ được xác thực là dữ liệu (quỹ đạo, đồng hồ, thời gian), không phải khoảng cách tới vệ tinh: tín hiệu thật bị phát lại sau đó vẫn có thể xảy ra. Vì vậy một mã chỉ được tính nếu, theo đồng hồ điện thoại, nó đến trước khi khóa của nó được công bố, và khi đồng hồ đó lệch hơn 15 giây so với giờ Galileo thì tín hiệu không bao giờ được coi là thật."</string>
     <string name="update_checking">"Đang tìm bản cập nhật…"</string>
     <string name="update_up_to_date">"Đã cập nhật (phiên bản %1$s)"</string>
     <string name="update_check_again">"Tìm bản cập nhật"</string>

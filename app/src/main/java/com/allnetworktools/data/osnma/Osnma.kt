@@ -93,12 +93,15 @@ data class OsnmaSat(
     val vouchedBy: Set<Int>,
 )
 
+/** The overall verdict, most serious first. */
+enum class OsnmaVerdict { Alert, Suspect, Unverified, Authentic, KeyOk, Collecting, Waiting }
+
 /** Where the authentication stands, step by step. */
 data class OsnmaReport(
     val pages: Int = 0,
     val badPages: Int = 0,
     val gst: Gst? = null,
-    /** Signal time minus the phone's clock, s; OSNMA needs them within 15 s of each other. */
+    /** Signal time minus the phone's clock, s; OSNMA needs them within [Osnma.ClockToleranceS] of each other. */
     val clockOffsetS: Double? = null,
     val nmaStatus: NmaStatus? = null,
     val chainId: Int? = null,
@@ -120,11 +123,28 @@ data class OsnmaReport(
     val lastKey: Gst? = null,
     val tagsOk: Int = 0,
     val tagsFailed: Int = 0,
+    /** Tags that matched but reached the phone when their key may already have been out: they prove nothing. */
+    val tagsLate: Int = 0,
     val macseqFailed: Int = 0,
     val alert: Boolean = false,
     val satellites: List<OsnmaSat> = emptyList(),
 ) {
     val started: Boolean get() = pages > 0
+    /**
+     * The phone's clock agrees with the signal's: without it, genuine signals replayed later than the keys'
+     * disclosure would pass every check, so nothing can be called authentic.
+     */
+    val clockSynced: Boolean get() = clockOffsetS.let { it != null && abs(it) <= Osnma.ClockToleranceS }
+
+    val verdict: OsnmaVerdict get() = when {
+        alert -> OsnmaVerdict.Alert
+        tagsFailed > 0 -> OsnmaVerdict.Suspect
+        tagsOk + tagsLate > 0 && !clockSynced -> OsnmaVerdict.Unverified
+        tagsOk > 0 -> OsnmaVerdict.Authentic
+        krootVerified -> OsnmaVerdict.KeyOk
+        started -> OsnmaVerdict.Collecting
+        else -> OsnmaVerdict.Waiting
+    }
 }
 
 /**
@@ -134,13 +154,17 @@ data class OsnmaReport(
  * Four links: a public key known in advance (or sent over the air and checked against the Merkle root) signs the
  * root key of a TESLA chain (DSM-KROOT, spread over the HKROOT bits of many subframes); each subframe then discloses
  * the next key of the chain, which hashes down to the root; and each key, once disclosed, checks the tags (truncated
- * MACs) sent 30 s earlier over the navigation data. A spoofer cannot forge a tag before the key that makes it is out.
+ * MACs) sent 30 s earlier over the navigation data. A spoofer cannot forge a tag before the key that makes it is out,
+ * so a tag only counts when the phone's own clock shows it arrived before that key was disclosed (the loose time
+ * synchronisation of TESLA): a replay of the genuine signal a while later would otherwise pass.
  */
 class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
-    private class Arrival(val svid: Int, val page: InavPage, val atMs: Long)
+    /** [phoneS]: when the page reached the phone, by the phone's own clock (GST seconds), null if unknown. */
+    private class Arrival(val svid: Int, val page: InavPage, val atMs: Long, val phoneS: Double?)
     private class Anchor(val gst: Gst, val atMs: Long)
     private class Subframe(val svid: Int, val gst: Gst) {
         val fields = arrayOfNulls<Bits>(15)
+        val phoneS = arrayOfNulls<Double>(15)
     }
     private class Collect {
         val blocks = HashMap<Int, Bits>()
@@ -149,10 +173,10 @@ class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
     }
     private class Tag(
         val prnD: Int, val prnA: Int, val adkd: Int, val cop: Int, val ctr: Int, val tag: Bits, val sf: Gst, val nmas: Bits,
-        val tag0: Boolean, val keyIndex: Int,
+        val tag0: Boolean, val keyIndex: Int, val receivedS: Double?,
     )
     private class Macseq(val prnA: Int, val sf: Gst, val value: Int, val flx: List<Tag>, val keyIndex: Int)
-    private class StoredMack(val prnA: Int, val sf: Gst, val chunks: List<Bits?>, val nmas: Bits?, val cid: Int?)
+    private class StoredMack(val prnA: Int, val sf: Gst, val chunks: List<Bits?>, val phoneS: List<Double?>, val nmas: Bits?, val cid: Int?)
     private class SatState {
         var sendsOsnma: Boolean? = null
         var navOk = 0
@@ -173,6 +197,10 @@ class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
 
         fun gstOf(index: Int) = d.gst0 + (30L * index - 30)
         fun indexOf(sf: Gst) = Math.floorDiv(sf - d.gst0, 30L).toInt() + 1
+        /** Where a MACK's tags end and its key begins, in bits. */
+        val keyFrom = (480 - d.ks) / (d.ts + 16) * (d.ts + 16)
+        /** When key [index] starts going out (GST seconds): the start of the page that carries its first bits. */
+        fun disclosedAt(index: Int) = gstOf(index).seconds + 2L * (keyFrom / 32)
         private fun previous(key: ByteArray, index: Int): ByteArray? =
             OsnmaCrypto.hash(d.hf, key + gstOf(index - 1).bits.bytes() + alpha)?.copyOf(d.ks / 8)
 
@@ -224,6 +252,8 @@ class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
     private var pages = 0
     private var badPages = 0
     private var clockOffsetS: Double? = null
+    /** Recent (steady time, clock offset) readings: a page the chip held back looks late, the freshest tells. */
+    private val offsets = ArrayDeque<Pair<Long, Double>>()
     private var krootFailed = 0
     private var publicKeyMissing: Int? = null
     private var keysOk = 0
@@ -231,6 +261,7 @@ class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
     private var lastKey: Gst? = null
     private var tagsOk = 0
     private var tagsFailed = 0
+    private var tagsLate = 0
     private var macseqFailed = 0
     private var alertMessage = false
     private var lastGst: Gst? = null
@@ -258,13 +289,14 @@ class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
         if (page.isAlert) return
         pages++
         page.time?.let { anchorWith(it, atMs, phoneUtcMs) }
+        val arrival = Arrival(svid, page, atMs, phoneUtcMs?.let { phoneGstSeconds(it) })
         if (anchor == null) {
-            waiting.addLast(Arrival(svid, page, atMs))
+            waiting.addLast(arrival)
             while (waiting.size > 600) waiting.removeFirst()
             return
         }
         while (waiting.isNotEmpty()) arrive(waiting.removeFirst())
-        arrive(Arrival(svid, page, atMs))
+        arrive(arrival)
     }
 
     // ---- Time ---------------------------------------------------------------------------------------------------
@@ -315,7 +347,7 @@ class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
 
     private fun timedAt(p: Arrival, gst: Gst) {
         lastOf[p.svid] = gst to p.atMs
-        timed(p.svid, p.page, gst)
+        timed(p.svid, p.page, gst, p.phoneS)
     }
 
     private fun anchorWith(time: Pair<Int?, Int>, atMs: Long, phoneUtcMs: Long?) {
@@ -332,13 +364,21 @@ class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
         val gst = Gst(wn, tow)
         anchor = Anchor(gst, atMs)
         lastGst = maxOf(lastGst ?: gst, gst)
-        // The page ends about a second after the time it carries.
-        if (phoneUtcMs != null) clockOffsetS = (gst.seconds + 1) - phoneGstSeconds(phoneUtcMs)
+        // The page ends about a second after the time it carries. A chip may hand pages over up to a subframe late:
+        // the least late of the last half minute shows the clocks' gap; a replay delays them all alike.
+        if (phoneUtcMs == null) {
+            offsets.clear()
+            clockOffsetS = null
+            return
+        }
+        offsets.addLast(atMs to (gst.seconds + 1) - phoneGstSeconds(phoneUtcMs))
+        while (offsets.first().first < atMs - 32_000 || offsets.first().first > atMs) offsets.removeFirst()
+        clockOffsetS = offsets.maxOf { it.second }
     }
 
     // ---- Pages into subframes -----------------------------------------------------------------------------------
 
-    private fun timed(svid: Int, page: InavPage, gst: Gst) {
+    private fun timed(svid: Int, page: InavPage, gst: Gst, phoneS: Double?) {
         lastGst = maxOf(lastGst ?: gst, gst)
         val sat = sats.getOrPut(svid) { SatState() }
         sat.nav.add(page.wordType, page.word, gst.seconds)
@@ -353,6 +393,7 @@ class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
         val buf = open.getOrPut(svid) { Subframe(svid, sf) }
         val index = (gst.tow % 30) / 2
         buf.fields[index] = page.osnma
+        buf.phoneS[index] = phoneS
         if (index == 14) {
             open.remove(svid)
             process(buf)
@@ -377,7 +418,7 @@ class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
             dsmBlock(dsmHeader.int(0, 4), dsmHeader.int(4, 4), Bits.concat((2..14).map { f[it]!!.sub(0, 8) }), header ?: lastHeader)
         }
         val h = header ?: lastHeader
-        mack(StoredMack(sf.svid, sf.gst, f.map { it?.sub(8, 32) }, h?.sub(0, 2), h?.int(2, 2)))
+        mack(StoredMack(sf.svid, sf.gst, f.map { it?.sub(8, 32) }, sf.phoneS.toList(), h?.sub(0, 2), h?.int(2, 2)))
     }
 
     // ---- Digital signature messages -----------------------------------------------------------------------------
@@ -465,6 +506,8 @@ class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
             if ((first..last).any { m.chunks[it] == null }) return null
             return Bits.concat((first..last).map { m.chunks[it]!! }).sub(from - first * 32, len)
         }
+        /** When the pages carrying these bits had all reached the phone, by its clock. */
+        fun receivedAt(from: Int, len: Int): Double? = (from / 32..(from + len - 1) / 32).map { m.phoneS[it] ?: return null }.max()
         bitsAt(nt * unit, ks)?.let { key ->
             when (chain.add(chain.indexOf(m.sf), key.bytes())) {
                 true -> { keysOk++; lastKey = maxOf(lastKey ?: m.sf, m.sf) }
@@ -488,7 +531,10 @@ class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
                 val prnD = if (t == 0) m.prnA else b.int(ts, 8)
                 val adkd = if (t == 0) 0 else b.int(ts + 8, 4)
                 if (t == 0) macseq = b.int(ts, 12)
-                val tag = Tag(prnD, m.prnA, adkd, b.int(ts + 12, 4), t + 1, b.sub(0, ts), m.sf, nmas, t == 0, base + if (adkd == 12) 11 else 1)
+                val tag = Tag(
+                    prnD, m.prnA, adkd, b.int(ts + 12, 4), t + 1, b.sub(0, ts), m.sf, nmas, t == 0, base + if (adkd == 12) 11 else 1,
+                    receivedAt(t * unit, unit),
+                )
                 when {
                     slot == "FLX" -> flx += tag
                     slot != null && Maclt.fits(slot, prnD, m.prnA, adkd) -> schedule(chain, tag)
@@ -523,6 +569,11 @@ class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
             when (check(chain, t, key)) {
                 true -> {
                     chain.tags.remove(t)
+                    // A tag that came in once its key may have been out could have been made by anyone: it proves nothing.
+                    if (!timely(chain, t)) {
+                        tagsLate++
+                        return@forEach
+                    }
                     tagsOk++
                     val s = sats.getOrPut(t.prnD) { SatState() }
                     if (t.adkd == 4) s.timeOk++ else s.navOk++
@@ -538,6 +589,15 @@ class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
                 null -> if (now != null && now - t.sf > 120 + if (t.adkd == 12) 300 else 0) chain.tags.remove(t)
             }
         }
+    }
+
+    /**
+     * Whether the tag reached the phone before its key started going out, by the phone's clock, with
+     * [ClockToleranceS] to spare for that clock's own error. A genuine signal replayed later fails this.
+     */
+    private fun timely(chain: TeslaChain, t: Tag): Boolean {
+        val received = t.receivedS ?: return false
+        return received + ClockToleranceS < chain.disclosedAt(t.keyIndex)
     }
 
     private fun check(chain: TeslaChain, t: Tag, key: ByteArray): Boolean? {
@@ -589,6 +649,7 @@ class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
             lastKey = lastKey,
             tagsOk = tagsOk,
             tagsFailed = tagsFailed,
+            tagsLate = tagsLate,
             macseqFailed = macseqFailed,
             alert = alertMessage || header != null && (header.int(0, 2) == 3 || header.int(4, 3) == 7),
             satellites = sats.entries.filter { (_, s) -> s.sendsOsnma != null || s.navOk + s.timeOk + s.fails > 0 }
@@ -604,6 +665,11 @@ class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
         private const val MaxHashes = 90_000
         private const val GpsEpochMs = 315_964_800_000L
         private const val LeapSeconds = 18
+        /**
+         * The most the phone's clock may be off Galileo time for a tag to count: tags must arrive this long before
+         * their key goes out, and beyond it the verdict cannot be "authentic".
+         */
+        const val ClockToleranceS = 15.0
 
         /** The phone's clock as Galileo System Time, s (GST counts weeks from GPS week 1024). */
         fun phoneGstSeconds(utcMs: Long): Double = (utcMs - GpsEpochMs) / 1000.0 + LeapSeconds - 1024 * Gst.Week

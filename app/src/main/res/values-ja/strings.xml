@@ -3970,6 +3970,8 @@
     <plurals name="p_osnma_authentic_detail">
         <item quantity="other">"%1$d 機の衛星が Galileo の署名で保証されています"</item>
     </plurals>
+    <string name="osnma_unverified">"本物かどうか確認できません"</string>
+    <string name="osnma_unverified_detail">"Galileo のコードは一致していますが、端末の時計が不明か Galileo 時刻と15秒を超えてずれています。遅れて再送された本物の信号も検証を通ってしまいます。自動時刻をオンにしてください。"</string>
     <string name="osnma_suspect">"不審な Galileo 信号"</string>
     <plurals name="p_osnma_suspect_detail">
         <item quantity="other">"%1$d 件の確認に失敗：このデータは Galileo から来ていません（なりすましまたは受信不良）。"</item>
@@ -4031,7 +4033,7 @@
     <string name="osnma_maclt">"MAC テーブル"</string>
     <string name="osnma_gst">"Galileo 時刻（GST）"</string>
     <string name="osnma_gst_value">"第 %1$d 週 · %2$s"</string>
-    <string name="osnma_note">"OSNMA（Open Service Navigation Message Authentication）：Galileo は自身のメッセージに署名します。事前に知られた公開鍵がルート鍵の署名を確認し、そこから鍵の連鎖が続きます。各鍵は、それが確認するコード（タグ）の30秒後にしか公開されないため、なりすましは検証を通る偽メッセージを作れません。認証されるのはデータ（軌道、時計、時刻）であり、衛星までの距離ではありません。本物の信号を後から再送することは依然として可能なので、端末の時計も確認します。"</string>
+    <string name="osnma_note">"OSNMA（Open Service Navigation Message Authentication）：Galileo は自身のメッセージに署名します。事前に知られた公開鍵がルート鍵の署名を確認し、そこから鍵の連鎖が続きます。各鍵は、それが確認するコード（タグ）の30秒後にしか公開されないため、なりすましは検証を通る偽メッセージを作れません。認証されるのはデータ（軌道、時計、時刻）であり、衛星までの距離ではありません。本物の信号を後から再送することは依然として可能です。そのため、端末の時計で見て鍵の公開より前に届いたコードだけを数え、その時計が Galileo 時刻と15秒を超えてずれているときは、信号を本物とは表示しません。"</string>
     <string name="update_checking">"アップデートを確認中…"</string>
     <string name="update_up_to_date">"最新です（バージョン %1$s）"</string>
     <string name="update_check_again">"アップデートを確認"</string>

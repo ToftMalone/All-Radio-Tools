@@ -4156,6 +4156,8 @@
         <item quantity="one">"%1$d satellite vouched for by Galileo\'s signature"</item>
         <item quantity="other">"%1$d satellites vouched for by Galileo\'s signature"</item>
     </plurals>
+    <string name="osnma_unverified">"Authenticity cannot be confirmed"</string>
+    <string name="osnma_unverified_detail">"Galileo\'s codes check out, but the phone\'s clock is unknown or more than 15 s away from Galileo time: genuine signals replayed with a delay would pass too. Turn on automatic time."</string>
     <string name="osnma_suspect">"Suspicious Galileo signals"</string>
     <plurals name="p_osnma_suspect_detail">
         <item quantity="one">"%1$d check failed: this data does not come from Galileo (spoofer or faulty reception)."</item>
@@ -4224,7 +4226,7 @@
     <string name="osnma_maclt">"MAC look-up table"</string>
     <string name="osnma_gst">"Galileo time (GST)"</string>
     <string name="osnma_gst_value">"Week %1$d · %2$s"</string>
-    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo signs its messages. A public key known in advance checks the signature of a root key, from which a chain of keys follows; each key is disclosed only 30 s after the codes (tags) it checks, so a spoofer cannot make fake messages that pass. It authenticates the data (orbits, clocks, time), not the distance to the satellites: genuine signals replayed later remain possible, hence the check on the phone\'s clock."</string>
+    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo signs its messages. A public key known in advance checks the signature of a root key, from which a chain of keys follows; each key is disclosed only 30 s after the codes (tags) it checks, so a spoofer cannot make fake messages that pass. It authenticates the data (orbits, clocks, time), not the distance to the satellites: genuine signals replayed later remain possible. So a code only counts if, by the phone\'s clock, it arrived before its key was disclosed, and with that clock more than 15 s away from Galileo time the signals are never called authentic."</string>
     <string name="update_checking">"Checking for updates…"</string>
     <string name="update_up_to_date">"Up to date (version %1$s)"</string>
     <string name="update_check_again">"Check for updates"</string>

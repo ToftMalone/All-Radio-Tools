@@ -4464,6 +4464,8 @@
         <item quantity="many">"%1$d satelitów potwierdzonych podpisem Galileo"</item>
         <item quantity="other">"%1$d satelity potwierdzone podpisem Galileo"</item>
     </plurals>
+    <string name="osnma_unverified">"Nie można potwierdzić autentyczności"</string>
+    <string name="osnma_unverified_detail">"Kody Galileo się zgadzają, ale zegar telefonu jest nieznany lub różni się od czasu Galileo o ponad 15 s: prawdziwe sygnały odtworzone z opóźnieniem też by przeszły. Włącz automatyczny czas."</string>
     <string name="osnma_suspect">"Podejrzane sygnały Galileo"</string>
     <plurals name="p_osnma_suspect_detail">
         <item quantity="one">"%1$d kontrola nie powiodła się: te dane nie pochodzą z Galileo (podszywanie lub zły odbiór)."</item>
@@ -4546,7 +4548,7 @@
     <string name="osnma_maclt">"Tabela MAC"</string>
     <string name="osnma_gst">"Czas Galileo (GST)"</string>
     <string name="osnma_gst_value">"Tydzień %1$d · %2$s"</string>
-    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo podpisuje swoje komunikaty. Znany z góry klucz publiczny sprawdza podpis klucza głównego, z którego wynika łańcuch kluczy; każdy klucz jest ujawniany dopiero 30 s po kodach (tagach), które sprawdza, więc podszywający się nie może tworzyć fałszywych komunikatów, które przejdą. Uwierzytelniane są dane (orbity, zegary, czas), a nie odległość do satelitów: prawdziwe sygnały odtworzone później wciąż są możliwe, stąd kontrola zegara telefonu."</string>
+    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo podpisuje swoje komunikaty. Znany z góry klucz publiczny sprawdza podpis klucza głównego, z którego wynika łańcuch kluczy; każdy klucz jest ujawniany dopiero 30 s po kodach (tagach), które sprawdza, więc podszywający się nie może tworzyć fałszywych komunikatów, które przejdą. Uwierzytelniane są dane (orbity, zegary, czas), a nie odległość do satelitów: prawdziwe sygnały odtworzone później wciąż są możliwe. Dlatego kod liczy się tylko wtedy, gdy według zegara telefonu dotarł przed ujawnieniem swojego klucza, a gdy ten zegar różni się od czasu Galileo o ponad 15 s, sygnały nigdy nie są uznawane za autentyczne."</string>
     <string name="update_checking">"Szukanie aktualizacji…"</string>
     <string name="update_up_to_date">"Aktualna (wersja %1$s)"</string>
     <string name="update_check_again">"Sprawdź aktualizacje"</string>

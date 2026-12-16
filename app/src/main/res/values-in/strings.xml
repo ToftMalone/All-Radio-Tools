@@ -3970,6 +3970,8 @@
     <plurals name="p_osnma_authentic_detail">
         <item quantity="other">"%1$d satelit dijamin oleh tanda tangan Galileo"</item>
     </plurals>
+    <string name="osnma_unverified">"Keaslian tidak dapat dipastikan"</string>
+    <string name="osnma_unverified_detail">"Kode Galileo cocok, tetapi jam ponsel tidak diketahui atau berselisih lebih dari 15 detik dari waktu Galileo: sinyal asli yang diputar ulang dengan jeda juga akan lolos. Aktifkan waktu otomatis."</string>
     <string name="osnma_suspect">"Sinyal Galileo mencurigakan"</string>
     <plurals name="p_osnma_suspect_detail">
         <item quantity="other">"%1$d pemeriksaan gagal: data ini tidak berasal dari Galileo (pemalsuan atau penerimaan yang buruk)."</item>
@@ -4031,7 +4033,7 @@
     <string name="osnma_maclt">"Tabel MAC"</string>
     <string name="osnma_gst">"Waktu Galileo (GST)"</string>
     <string name="osnma_gst_value">"Minggu %1$d · %2$s"</string>
-    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo menandatangani pesannya. Kunci publik yang diketahui sebelumnya memeriksa tanda tangan kunci akar, yang menurunkan rantai kunci; setiap kunci baru dibuka 30 detik setelah kode (tag) yang diperiksanya, sehingga pemalsu tidak bisa membuat pesan palsu yang lolos. Yang diautentikasi adalah datanya (orbit, jam, waktu), bukan jarak ke satelit: sinyal asli yang diputar ulang belakangan masih mungkin, karena itu jam ponsel ikut diperiksa."</string>
+    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo menandatangani pesannya. Kunci publik yang diketahui sebelumnya memeriksa tanda tangan kunci akar, yang menurunkan rantai kunci; setiap kunci baru dibuka 30 detik setelah kode (tag) yang diperiksanya, sehingga pemalsu tidak bisa membuat pesan palsu yang lolos. Yang diautentikasi adalah datanya (orbit, jam, waktu), bukan jarak ke satelit: sinyal asli yang diputar ulang belakangan masih mungkin. Karena itu sebuah kode hanya dihitung jika, menurut jam ponsel, kode itu tiba sebelum kuncinya dibuka, dan bila jam itu berselisih lebih dari 15 detik dari waktu Galileo, sinyal tidak pernah dinyatakan asli."</string>
     <string name="update_checking">"Mencari pembaruan…"</string>
     <string name="update_up_to_date">"Terbaru (versi %1$s)"</string>
     <string name="update_check_again">"Cari pembaruan"</string>

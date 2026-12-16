@@ -3970,6 +3970,8 @@
     <plurals name="p_osnma_authentic_detail">
         <item quantity="other">"ดาวเทียม %1$d ดวงได้รับการรับรองจากลายเซ็นของ Galileo"</item>
     </plurals>
+    <string name="osnma_unverified">"ยืนยันความแท้ไม่ได้"</string>
+    <string name="osnma_unverified_detail">"รหัสของ Galileo ถูกต้อง แต่ไม่ทราบเวลานาฬิกาโทรศัพท์หรือต่างจากเวลา Galileo เกิน 15 วินาที สัญญาณจริงที่ถูกเล่นซ้ำแบบหน่วงเวลาก็จะผ่านการตรวจได้เช่นกัน โปรดเปิดเวลาอัตโนมัติ"</string>
     <string name="osnma_suspect">"สัญญาณ Galileo น่าสงสัย"</string>
     <plurals name="p_osnma_suspect_detail">
         <item quantity="other">"การตรวจล้มเหลว %1$d ครั้ง: ข้อมูลนี้ไม่ได้มาจาก Galileo (การปลอมสัญญาณหรือรับสัญญาณผิดพลาด)"</item>
@@ -4031,7 +4033,7 @@
     <string name="osnma_maclt">"ตาราง MAC"</string>
     <string name="osnma_gst">"เวลา Galileo (GST)"</string>
     <string name="osnma_gst_value">"สัปดาห์ %1$d · %2$s"</string>
-    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo ลงลายเซ็นข้อความของตน กุญแจสาธารณะที่รู้ล่วงหน้าใช้ตรวจลายเซ็นของกุญแจราก ซึ่งต่อยอดเป็นห่วงโซ่กุญแจ กุญแจแต่ละดอกจะเปิดเผยหลังรหัส (แท็ก) ที่มันตรวจ 30 วินาที ผู้ปลอมสัญญาณจึงสร้างข้อความปลอมที่ผ่านการตรวจไม่ได้ สิ่งที่ยืนยันคือข้อมูล (วงโคจร นาฬิกา เวลา) ไม่ใช่ระยะทางถึงดาวเทียม การเล่นซ้ำสัญญาณจริงภายหลังยังเป็นไปได้ จึงต้องตรวจนาฬิกาโทรศัพท์ด้วย"</string>
+    <string name="osnma_note">"OSNMA (Open Service Navigation Message Authentication): Galileo ลงลายเซ็นข้อความของตน กุญแจสาธารณะที่รู้ล่วงหน้าใช้ตรวจลายเซ็นของกุญแจราก ซึ่งต่อยอดเป็นห่วงโซ่กุญแจ กุญแจแต่ละดอกจะเปิดเผยหลังรหัส (แท็ก) ที่มันตรวจ 30 วินาที ผู้ปลอมสัญญาณจึงสร้างข้อความปลอมที่ผ่านการตรวจไม่ได้ สิ่งที่ยืนยันคือข้อมูล (วงโคจร นาฬิกา เวลา) ไม่ใช่ระยะทางถึงดาวเทียม การเล่นซ้ำสัญญาณจริงภายหลังยังเป็นไปได้ ดังนั้นจะนับเฉพาะรหัสที่มาถึงก่อนกุญแจของมันถูกเปิดเผยตามนาฬิกาโทรศัพท์ และหากนาฬิกานั้นต่างจากเวลา Galileo เกิน 15 วินาที จะไม่ถือว่าสัญญาณเป็นของจริงเลย"</string>
     <string name="update_checking">"กำลังค้นหาการอัปเดต…"</string>
     <string name="update_up_to_date">"เป็นเวอร์ชันล่าสุด (%1$s)"</string>
     <string name="update_check_again">"ค้นหาการอัปเดต"</string>
