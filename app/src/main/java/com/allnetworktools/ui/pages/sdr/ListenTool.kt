@@ -211,7 +211,7 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
 
     fun setSquelchLevel(v: Float) { squelch = v; wantSquelch = if (v <= SQUELCH_MIN) null else v.toDouble() }
 
-    /** Loudness boost after the demodulator, 0 to [MAX_BOOST_DB] dB, with a soft limiter. */
+    /** Loudness boost after the demodulator, 0 to [MAX_BOOST_DB] dB, held under full scale by a look-ahead limiter (issue #39). */
     var boostDb by mutableFloatStateOf(0f)
         private set
     @Volatile private var wantBoost = 0f

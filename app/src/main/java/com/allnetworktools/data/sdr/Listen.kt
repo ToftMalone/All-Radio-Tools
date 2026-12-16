@@ -56,8 +56,8 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
     /** The IF power under which the sound is muted, in dB; null for no squelch. */
     @Volatile var squelchDb: Double? = null
     /**
-     * Extra loudness after the demodulator, in dB (0 to 24), for a signal still too quiet at full volume; a soft limiter
-     * rounds off the peaks instead of clipping them.
+     * Extra loudness after the demodulator, in dB (0 to 24), for a signal still too quiet at full volume; a look-ahead
+     * limiter ([Loudness]) turns the gain down ahead of the peaks instead of bending the waveform (issue #39).
      */
     @Volatile var boostDb = 0f
     /** Clicks blanked before the filters (ignition, fences, switching supplies). */
@@ -188,8 +188,7 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
     private var outN = 0
     private val outS = FloatArray(4096)
     private var outSN = 0
-    private var boostKey = 0f
-    private var boostGain = 1f
+    private val loudness = Loudness(AUDIO_RATE)
 
     // Digital voice: the DMR and dPMR decoders of the PMR446 tool, fed with this receiver's discriminator; their 8 kHz
     // voice is brought to the 50 kS/s audio and queued, then played in step with the samples coming in.
@@ -325,31 +324,34 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         }
     }
 
-    /** The squelch and the boost on one sample. */
-    private fun level(x: Float): Float {
+    /** Whether the squelch shuts the sound. */
+    private fun squelched(): Boolean {
         val sq = squelchDb
-        if (sq != null && levelDb < sq) return 0f
-        val b = boostDb
-        if (b <= 0f) return x
-        if (b != boostKey) { boostKey = b; boostGain = dbGain(b) }
-        return softLimit(x * boostGain)
+        return sq != null && levelDb < sq
     }
 
+    /**
+     * Every mode's sound goes out here (mono, stereo, digital voice): the squelch, then the boost, which works on whole
+     * frames so both sides of a stereo frame get the same gain.
+     */
     private fun emit(x: Float) {
-        val v = level(x)
+        val v = if (squelched()) 0f else x
+        loudness.process(v, v, boostDb)
         val so = stereoOut
         if (so != null) {
-            outS[outSN++] = v; outS[outSN++] = v
+            outS[outSN++] = loudness.left; outS[outSN++] = loudness.right
             if (outSN == outS.size) { so(outS, outSN / 2); outSN = 0 }
             return
         }
-        out[outN++] = v
+        out[outN++] = loudness.left
         if (outN == out.size) { onAudio(out, outN); outN = 0 }
     }
 
     private fun emitStereo(l: Float, r: Float) {
         val so = stereoOut ?: return emit((l + r) * 0.5f)
-        outS[outSN++] = level(l); outS[outSN++] = level(r)
+        val q = squelched()
+        loudness.process(if (q) 0f else l, if (q) 0f else r, boostDb)
+        outS[outSN++] = loudness.left; outS[outSN++] = loudness.right
         if (outSN == outS.size) { so(outS, outSN / 2); outSN = 0 }
     }
 
@@ -437,14 +439,6 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         private const val DV_AFC_MAX = 5_000.0
 
         fun dbGain(db: Float): Float = Math.pow(10.0, db / 20.0).toFloat()
-
-        /** Linear up to 0.7, then a tanh knee towards 1: loud peaks are rounded, never clipped hard. */
-        fun softLimit(x: Float): Float {
-            val a = kotlin.math.abs(x)
-            if (a <= 0.7f) return x
-            val y = 0.7f + 0.3f * kotlin.math.tanh((a - 0.7f) / 0.3f)
-            return if (x < 0) -y else y
-        }
 
         const val SAMPLE_RATE = 2_000_000
         /** Broadcast FM's channel filter: ±110 kHz keeps the stereo separation near 34 dB; wider, the 250 kS/s fold it back. */
