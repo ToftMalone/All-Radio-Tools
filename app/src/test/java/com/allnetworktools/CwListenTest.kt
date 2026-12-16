@@ -105,6 +105,20 @@ class CwListenTest {
         assertEquals(7_074_000L, OpenWith.nearestDial(com.allnetworktools.data.sdr.HfMode.Ft8, 7_030_000L).dialHz)
     }
 
+    @Test fun theDigitalModesToolStaysOnTheBand() {
+        // Its own mode when the band has a dial for it.
+        assertEquals(7_038_600L, OpenWith.dialFor(com.allnetworktools.data.sdr.HfMode.Wspr, 7_030_000L).dialHz)
+        // 60 m has FT8 only: WSPR or JS8 switch to FT8 there rather than jump to 40 m.
+        for (m in listOf(com.allnetworktools.data.sdr.HfMode.Wspr, com.allnetworktools.data.sdr.HfMode.Js8)) {
+            val b = OpenWith.dialFor(m, 5_357_000L)
+            assertEquals(com.allnetworktools.data.sdr.HfMode.Ft8, b.mode)
+            assertEquals(5_357_000L, b.dialHz)
+        }
+        // 2 m is offered too, on its own dials.
+        assertTrue(Tool.Hf in OpenWith.tools(144_174_000L))
+        assertEquals(144_489_000L, OpenWith.dialFor(com.allnetworktools.data.sdr.HfMode.Wspr, 144_489_000L).dialHz)
+    }
+
     @Test fun openWithKeepsHfDecodersOffUhf() {
         val tools = OpenWith.tools(433_920_000L)
         assertFalse(tools.toString(), Tool.HfText in tools)

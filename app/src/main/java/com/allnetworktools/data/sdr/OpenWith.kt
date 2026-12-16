@@ -16,12 +16,12 @@ object OpenWith {
 
     /**
      * FT8, JS8 and WSPR are decoded on their dial frequencies only, so that tool is offered on the amateur bands that
-     * hold them, from 160 m to 6 m; it then opens on the band's dial nearest the frequency.
+     * hold them, from 160 m to 2 m; it then opens on the dial nearest the frequency (see [dialFor]).
      */
     private val DigitalBands = listOf(
         1_800_000L..2_000_000L, 3_500_000L..3_800_000L, 5_350_000L..5_367_000L, 7_000_000L..7_200_000L,
         10_100_000L..10_150_000L, 14_000_000L..14_350_000L, 18_068_000L..18_168_000L, 21_000_000L..21_450_000L,
-        24_890_000L..24_990_000L, 28_000_000L..29_700_000L, 50_000_000L..52_000_000L,
+        24_890_000L..24_990_000L, 28_000_000L..29_700_000L, 50_000_000L..52_000_000L, 144_000_000L..144_500_000L,
     )
 
     /** Kinds whose devices ProtoView (any on-off keyed remote) also reads. */
@@ -40,6 +40,19 @@ object OpenWith {
         return out.toList()
     }
 
-    /** The FT8, JS8 or WSPR dial of [mode] nearest [hz], for the FT8 tool opened on it. */
+    /** The FT8, JS8 or WSPR dial of [mode] nearest [hz]. */
     fun nearestDial(mode: HfMode, hz: Long): HfBand = HfBands.of(mode).minBy { kotlin.math.abs(it.dialHz - hz) }
+
+    /**
+     * The dial the FT8 / JS8 / WSPR tool opens on for [hz]: its current [mode]'s nearest dial when that one is on the
+     * same band, else the nearest dial of any mode (60 m has FT8 only: WSPR or JS8 would have gone to another band).
+     */
+    fun dialFor(mode: HfMode, hz: Long): HfBand {
+        val own = nearestDial(mode, hz)
+        if (kotlin.math.abs(own.dialHz - hz) <= SAME_BAND_HZ) return own
+        return HfMode.entries.flatMap { HfBands.of(it) }.minBy { kotlin.math.abs(it.dialHz - hz) }
+    }
+
+    /** Within a band: the widest gap between a frequency of the band and a dial on it (80 m, 3.5 to 3.8 MHz). */
+    private const val SAME_BAND_HZ = 500_000L
 }

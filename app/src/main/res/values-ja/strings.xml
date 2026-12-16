@@ -2827,7 +2827,7 @@
     <string name="sig_too_narrow">"%1$s より狭い:幅を測るにはズームしてください"</string>
     <string name="sig_no_signal">"ここには目立つ信号がありません:周波数のみからの推定"</string>
     <string name="sig_open">"%1$s を開く"</string>
-    <string name="sig_open_with">"アプリで開く…"</string>
+    <string name="sig_open_with">"ツールで開く…"</string>
     <string name="sig_note">"周波数割当と信号幅からの推定であり、確実ではありません:誰でもどこでも何でも送信できます。"</string>
     <string name="sig_unknown">"この周波数には既知のものがありません。"</string>
     <string name="wifi_chip_channel">"チャンネル %1$d"</string>

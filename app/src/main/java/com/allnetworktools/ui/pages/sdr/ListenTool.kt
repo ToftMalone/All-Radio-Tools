@@ -551,7 +551,7 @@ fun ListenTool(vm: MainViewModel) {
             )
             val name = c.rds?.ps?.trim().orEmpty()
             if (fmHeard && name.isNotEmpty()) Text(name, Modifier.padding(top = 4.dp), style = rf(20, 26, 700))
-            if (c.mode == ListenMode.Cw) {
+            if (c.mode == ListenMode.Cw && (c.running || c.cwText.isNotEmpty())) {
                 // The decoded Morse as one line that scrolls: its latest characters, cut on the left when too long (issue #42).
                 Text(
                     c.cwText.takeLast(CW_LINE).ifEmpty { S(R.string.listen_cw_waiting) },
