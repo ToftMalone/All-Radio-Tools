@@ -44,7 +44,7 @@ class IiodClient(private val read: (ByteArray, Int) -> Int, private val write: (
         return true
     }
 
-    /** The next integer line, skipping blank lines; null when the pipe fails. */
+    /** The next integer line, skipping blank lines; null when the pipe fails or sends an overlong line. */
     private fun readInteger(): Int? {
         while (true) {
             var i = start
@@ -57,6 +57,8 @@ class IiodClient(private val read: (ByteArray, Int) -> Int, private val write: (
                 start = j + 1
                 return s.toIntOrNull()
             }
+            // A device that never ends its line must not make the buffer grow without end.
+            if (end - start > MAX_LINE) return null
             if (!fill()) return null
         }
     }
@@ -88,7 +90,8 @@ class IiodClient(private val read: (ByteArray, Int) -> Int, private val write: (
     /** The XML description of the context (`PRINT`). */
     fun print(): String? {
         val n = exec("PRINT") ?: return null
-        if (n <= 0) return null
+        // The size comes from the device: a Pluto's context is some 30 KB, anything past the cap is not one.
+        if (n <= 0 || n > MAX_XML) return null
         val b = ByteArray(n)
         return if (readBytes(n, b, 0)) String(b, Charsets.UTF_8) else null
     }
@@ -124,6 +127,11 @@ class IiodClient(private val read: (ByteArray, Int) -> Int, private val write: (
     }
 
     companion object {
+        /** The longest context XML taken from a device (a real PlutoSDR's is a few tens of KB). */
+        const val MAX_XML = 1 shl 20
+        /** The longest integer line taken from a device. */
+        const val MAX_LINE = 4096
+
         /** Device ids and names from the XML of `PRINT`. */
         fun devices(xml: String): Map<String, String> =
             Regex("""<device id="([^"]+)" name="([^"]+)"""").findAll(xml).associate { it.groupValues[2] to it.groupValues[1] }

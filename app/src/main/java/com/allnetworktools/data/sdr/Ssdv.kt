@@ -16,6 +16,13 @@ import kotlin.math.roundToInt
 object Ssdv {
     const val PKT = 256
     const val HEADER = 15
+    /**
+     * The largest picture taken, in pixels: the header allows 4080 × 4080 (117 MB to decode), balloons send 320 × 240 to
+     * 1920 × 1080. A picture costs 7 bytes a pixel while it is received.
+     */
+    const val MAX_PIXELS = 2048 * 1536
+    /** The pixels of all the pictures kept at once (some 44 MB). */
+    const val MAX_KEPT_PIXELS = 2 * MAX_PIXELS
     private val DQT_SCALES = intArrayOf(5000, 357, 172, 116, 100, 58, 28, 0)
     private val DQT0 = intArrayOf(
         0x10, 0x0C, 0x0C, 0x0E, 0x0C, 0x0A, 0x10, 0x0E, 0x0E, 0x0E, 0x12, 0x12, 0x10, 0x14, 0x18,
@@ -124,9 +131,24 @@ object Ssdv {
         }
         if (!ok) return null
         val h = header(p)
-        if (h.width == 0 || h.height == 0) return null
+        if (h.width == 0 || h.height == 0 || h.width * h.height > MAX_PIXELS) return null
         if (h.mcuId != 0xFFFF && (h.mcuId >= h.mcuCount || h.mcuOffset >= h.payload)) return null
         return h
+    }
+
+    /**
+     * The picture [h] belongs to in [images] (oldest first), made if new: the oldest are let go so that at most [max]
+     * pictures and [MAX_KEPT_PIXELS] pixels are kept. Null for a packet whose size disagrees with its picture's.
+     */
+    fun imageFor(images: LinkedHashMap<String, Image>, h: Info, max: Int): Image? {
+        val key = "${h.callsign}/${h.imageId}"
+        images[key]?.let { return if (it.width == h.width && it.height == h.height) it else null }
+        if (h.width * h.height > MAX_PIXELS) return null
+        val need = h.width * h.height
+        while (images.isNotEmpty() && (images.size >= max || images.values.sumOf { it.width * it.height } + need > MAX_KEPT_PIXELS)) {
+            images.remove(images.keys.first())
+        }
+        return Image(h.callsign, h.imageId, h.width, h.height, h.quality, h.mcuMode).also { images[key] = it }
     }
 
     private fun jpegInt(bits: Int, width: Int) = if (width == 0) 0 else if (bits < (1 shl (width - 1))) bits - (1 shl width) + 1 else bits

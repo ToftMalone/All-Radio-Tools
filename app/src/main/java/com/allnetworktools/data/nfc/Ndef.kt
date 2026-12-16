@@ -56,7 +56,13 @@ object Ndef {
         append("END:VCARD\r\n")
     }
 
-    fun parse(m: NdefMessage?): List<NdefContent> = m?.records.orEmpty().map(::parse)
+    /**
+     * Each record on its own: what a tag holds is not trusted, and a malformed record is shown as unknown rather than
+     * losing the ones around it.
+     */
+    fun parse(m: NdefMessage?): List<NdefContent> = m?.records.orEmpty().map { r ->
+        runCatching { parse(r) }.getOrElse { NdefContent.Other(r.tnf.toInt(), runCatching { String(r.type, Charsets.US_ASCII) }.getOrDefault(""), r.payload?.size ?: 0) }
+    }
 
     fun parse(r: NdefRecord): NdefContent {
         val type = String(r.type, Charsets.US_ASCII)
@@ -163,7 +169,7 @@ object Wsc {
         val cred = find(p, CREDENTIAL) ?: return null
         val ssid = find(cred, SSID)?.let { String(it, Charsets.UTF_8) } ?: return null
         val key = find(cred, NETWORK_KEY)?.let { String(it, Charsets.UTF_8) }.orEmpty()
-        val auth = find(cred, AUTH_TYPE)?.let { ((it[0].toInt() and 0xFF) shl 8) or (it[1].toInt() and 0xFF) } ?: AUTH_OPEN
+        val auth = find(cred, AUTH_TYPE)?.takeIf { it.size >= 2 }?.let { ((it[0].toInt() and 0xFF) shl 8) or (it[1].toInt() and 0xFF) } ?: AUTH_OPEN
         val a = when {
             auth and AUTH_WPA3_SAE != 0 -> WifiAuth.Wpa3
             auth and (AUTH_WPA2_PSK or 0x0002 or 0x0008 or 0x0010) != 0 -> WifiAuth.Wpa2

@@ -68,4 +68,19 @@ class PlutoSdrTest {
         val pipe = Pipe(emptyList())
         assertFalse(IiodClient(pipe::read, pipe::write).readBuffer("d", 8, ByteArray(8)))
     }
+
+    @Test fun aHugeContextSizeIsRefused() {
+        // A fake device announcing a 2 GB context: no allocation, a clean failure.
+        val pipe = Pipe(listOf(bytes("2000000000\n")))
+        assertEquals(null, IiodClient(pipe::read, pipe::write).print())
+        assertEquals(null, IiodClient(Pipe(listOf(bytes("${IiodClient.MAX_XML + 1}\n")))::read, pipe::write).print())
+    }
+
+    @Test fun aLineWithoutEndIsRefused() {
+        // A fake device that streams bytes and never ends its answer line: the buffer must not grow without end.
+        var reads = 0
+        val c = IiodClient({ b, n -> reads++; b.fill('1'.code.toByte(), 0, n); n }, { _, n -> n })
+        assertEquals(null, c.exec("PRINT"))
+        assertTrue(reads < 10)
+    }
 }

@@ -4,6 +4,8 @@ import com.allnetworktools.data.sdr.Ssdv
 import com.allnetworktools.data.sdr.SsdvReceiver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.abs
@@ -54,5 +56,41 @@ class SsdvTest {
         }
         assertEquals(pk.size, got.size)
         assertEquals("F4ABC", got[0].callsign)
+    }
+
+    /** A first packet re-signed (no-FEC type, fresh CRC) after its size bytes are set to [w16] × [h16] units of 16. */
+    private fun sized(w16: Int, h16: Int, id: Int = 7): ByteArray {
+        val p = Ssdv.encode("F4ABC", id, w, h, picture)[0].copyOf()
+        p[1] = 0x67; p[9] = w16.toByte(); p[10] = h16.toByte()
+        val n = Ssdv.PKT - 4 - 1
+        val c = Ssdv.crc32(p, 1, n)
+        p[1 + n] = (c ushr 24).toByte(); p[2 + n] = (c ushr 16).toByte(); p[3 + n] = (c ushr 8).toByte(); p[4 + n] = c.toByte()
+        return p
+    }
+
+    @Test
+    fun aHugePictureIsRefused() {
+        // 4080 × 4080, the most the header can say: 117 MB to decode, an OutOfMemoryError on the first packet.
+        assertNull(Ssdv.check(sized(255, 255)))
+        // A real size still passes.
+        assertEquals(1920, Ssdv.check(sized(120, 68))!!.width)
+    }
+
+    @Test
+    fun thePicturesKeptStayWithinTheirMemory() {
+        val images = LinkedHashMap<String, Ssdv.Image>()
+        for (id in 0 until 20) {
+            val h = Ssdv.check(sized(128, 96, id))!!
+            assertNotNull(Ssdv.imageFor(images, h, 12))
+            assertTrue(images.values.sumOf { it.width * it.height } <= Ssdv.MAX_KEPT_PIXELS)
+        }
+        // The newest is kept, the same picture comes back for its next packets, a packet of another size is left out.
+        val last = Ssdv.check(sized(128, 96, 19))!!
+        assertSame(images["F4ABC/19"], Ssdv.imageFor(images, last, 12))
+        assertNull(Ssdv.imageFor(images, Ssdv.check(sized(4, 3, 19))!!, 12))
+        // Small pictures: at most [max] of them.
+        images.clear()
+        for (id in 0 until 20) Ssdv.imageFor(images, Ssdv.check(sized(4, 3, id))!!, 12)
+        assertEquals(12, images.size)
     }
 }

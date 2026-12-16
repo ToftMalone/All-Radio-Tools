@@ -92,6 +92,20 @@ class NfcTest {
     }
 
     @Test
+    fun craftedWifiRecordKeepsTheRestOfTheTag() {
+        // A credential whose AUTH_TYPE holds 0 or 1 byte instead of 2: it used to abort the whole tag read.
+        fun attr(t: Int, v: ByteArray) = byteArrayOf((t shr 8).toByte(), t.toByte(), (v.size shr 8).toByte(), v.size.toByte()) + v
+        for (auth in listOf(ByteArray(0), byteArrayOf(0x20))) {
+            val p = attr(0x100E, attr(0x1045, "AB".toByteArray()) + attr(0x1003, auth))
+            assertEquals(NdefContent.Wifi("AB", "", WifiAuth.Open), Wsc.parse(p))
+            val m = android.nfc.NdefMessage(arrayOf(android.nfc.NdefRecord.createMime(Ndef.WSC_MIME, p), android.nfc.NdefRecord.createUri("https://example.org")))
+            val got = Ndef.parse(m)
+            assertEquals(2, got.size)
+            assertEquals(NdefContent.Url("https://example.org"), got[1])
+        }
+    }
+
+    @Test
     fun tlvNested() {
         val t = Emv.parse(hex("6F1A840E325041592E5359532E4444463031A508BF0C0561034F0101"))
         assertEquals(0x6F, t.single().tag)

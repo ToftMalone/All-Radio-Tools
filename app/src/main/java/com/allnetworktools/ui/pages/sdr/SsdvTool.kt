@@ -96,14 +96,13 @@ class SsdvController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -
         val changed = HashSet<String>()
         var count = 0
         val rx = SsdvReceiver { p, h ->
-            val key = "${h.callsign}/${h.imageId}"
-            val img = images.getOrPut(key) { Ssdv.Image(h.callsign, h.imageId, h.width, h.height, h.quality, h.mcuMode) }
-            if (img.width == h.width && img.height == h.height) { img.feed(p, h); changed += key; count++ }
-            while (images.size > MAX) images.remove(images.keys.first())
+            val img = Ssdv.imageFor(images, h, MAX)
+            if (img != null) { img.feed(p, h); changed += "${h.callsign}/${h.imageId}"; count++ }
         }
         val front = HfAudioFront { r, i, n -> rx.feed(r, i, n) }
         return object : SdrSink {
             override fun feed(buf: ByteArray, len: Int) = front.feed(buf, len)
+            override fun outOfMemory() { images.clear(); changed.clear() }
             override fun tick(nowMs: Long) {
                 // The pictures are drawn only for the page on screen, or once complete (B: battery).
                 val shown = com.allnetworktools.data.sdr.ScreenShown.shows(com.allnetworktools.model.Tool.Ssdv)
@@ -113,7 +112,7 @@ class SsdvController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -
                 val n = count
                 post {
                     packets = n
-                    if (made.isNotEmpty()) pictures = (made + pictures.filter { p -> made.none { it.key == p.key } }).take(MAX)
+                    if (made.isNotEmpty()) pictures = keep(made + pictures.filter { p -> made.none { it.key == p.key } })
                 }
             }
         }
@@ -122,6 +121,12 @@ class SsdvController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -
     private fun picture(img: Ssdv.Image, now: Long): SsdvPicture {
         val b = Bitmap.createBitmap(img.pixels.copyOf(), img.width, img.height, Bitmap.Config.ARGB_8888)
         return SsdvPicture(img.callsign, img.imageId, img.packets.size, img.complete, now, b.asImageBitmap(), b)
+    }
+
+    /** The newest pictures, at most [MAX] and [Ssdv.MAX_KEPT_PIXELS] pixels of bitmaps (the newest always). */
+    private fun keep(list: List<SsdvPicture>): List<SsdvPicture> {
+        var px = 0L
+        return list.take(MAX).filterIndexed { i, p -> px += p.bitmap.width.toLong() * p.bitmap.height; i == 0 || px <= Ssdv.MAX_KEPT_PIXELS }
     }
 
     internal fun setForTest(list: List<SsdvPicture>) { pictures = list; packets = list.sumOf { it.packets }; markRunningForTest() }

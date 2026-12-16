@@ -22,6 +22,8 @@ interface SdrSink {
     fun tick(nowMs: Long) {}
     /** Once reception has stopped, on the DSP thread. */
     fun close() {}
+    /** A decoder ran out of memory on what it heard: let go of what it holds, reception goes on. */
+    fun outOfMemory() {}
 }
 
 /** How many times a decoder failed on what it was given, this session (shown in the debug journal). */
@@ -46,12 +48,18 @@ object DspFaults {
  * One turn of a receive loop. What a radio hears is not trusted: a malformed or hostile frame that trips a decoder
  * loses that buffer, not the tool, and never the app (an exception leaving a thread ends the whole process).
  */
-internal inline fun dspStep(block: () -> Unit) {
+internal inline fun dspStep(onOutOfMemory: () -> Unit = {}, block: () -> Unit) {
     try {
         block()
     } catch (e: Exception) {
         DspFaults.report(e)
         // Not a busy loop if the fault comes before the wait for samples.
+        try { Thread.sleep(5) } catch (_: InterruptedException) { Thread.currentThread().interrupt() }
+    } catch (e: OutOfMemoryError) {
+        // A size read from the air that the decoder could not allocate: the allocation failed, the heap is whole. The
+        // decoder lets go of what it holds and the next buffer goes on, rather than the process ending.
+        onOutOfMemory()
+        DspFaults.report(e)
         try { Thread.sleep(5) } catch (_: InterruptedException) { Thread.currentThread().interrupt() }
     }
 }
@@ -149,11 +157,11 @@ abstract class SdrRxController(
         dspRunning = true
         Thread({
             var last = 0L
-            while (dspRunning) dspStep {
+            while (dspRunning) dspStep({ sink.outOfMemory() }) {
                 val item = full.poll(200, TimeUnit.MILLISECONDS)
                 if (item != null) {
-                    sink.feed(item.first, item.second)
-                    free.offer(item.first)
+                    // Back to the pool even when the decoder fails on it, or the pool runs dry.
+                    try { sink.feed(item.first, item.second) } finally { free.offer(item.first) }
                 }
                 val now = System.currentTimeMillis()
                 if (now - last >= 1000) { last = now; sink.tick(now) }
