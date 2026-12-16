@@ -134,7 +134,7 @@ abstract class MeshController(repo: SdrRepository, scope: CoroutineScope, onAcqu
 
     fun csv(): String = buildString {
         val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }
-        fun q(s: String?) = s?.let { if (it.any { c -> c == ',' || c == '"' || c == '\n' }) "\"" + it.replace("\"", "\"\"") + "\"" else it } ?: ""
+        fun q(s: String?) = s?.let { if (it.any { c -> c == ',' || c == '"' || c == '\n' || c == '\r' || c == ';' || c == '\t' }) "\"" + it.replace("\"", "\"\"") + "\"" else it } ?: ""
         append("heure_utc,de,vers,type,detail,chiffre,frequence_mhz,sf,bande_khz,snr_db,sauts,octets\r\n")
         snapshot.packets.asReversed().forEach { p ->
             append(

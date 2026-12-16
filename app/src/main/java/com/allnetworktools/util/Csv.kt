@@ -29,7 +29,12 @@ object Csv {
             if (at < f.size && (at < end || start == 0) && f[at].toInt().toChar() in (if (start == 0) TRIGGERS else CELL_TRIGGERS)) {
                 var stop = end
                 while (stop > at && f[stop - 1] == '"'.code.toByte()) stop--
-                if (!Number.matches(String(f, at, stop - at, Charsets.ISO_8859_1))) {
+                // The first cell is also checked whole: a comma-only reader sees `-1;=1+1` as one cell, not a number.
+                var whole = f.size
+                while (whole > at && f[whole - 1] == '"'.code.toByte()) whole--
+                if (!Number.matches(String(f, at, stop - at, Charsets.ISO_8859_1)) ||
+                    (start == 0 && !Number.matches(String(f, at, whole - at, Charsets.ISO_8859_1)))
+                ) {
                     out.write(f, start, at - start)
                     out.write('\''.code)
                     out.write(f, at, end - at)

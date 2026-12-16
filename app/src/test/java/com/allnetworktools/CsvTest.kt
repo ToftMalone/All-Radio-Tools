@@ -40,6 +40,14 @@ class CsvTest {
         assertEquals(plain, Csv.guard(plain))
     }
 
+    /** A comma reader sees `-1;=1+1` as one cell starting with '-' that is not a number: it gets the apostrophe as before. */
+    @Test fun aNumberBeforeASemicolonDoesNotHideTheWholeCell() {
+        assertEquals("'-1;'=1+1\n", Csv.guard("-1;=1+1\n"))
+        assertEquals("'-1\t'+x'!A1\n", Csv.guard("-1\t+x'!A1\n"))
+        assertEquals("a,\"'-12;'=1+1\"\n", Csv.guard("a,\"-12;=1+1\"\n"))
+        assertEquals("-12,5\n", Csv.guard("-12,5\n"))
+    }
+
     @Test fun aQuoteInsideAnUnquotedCellIsText() {
         // The spreadsheet opens quotes only at the start of a cell: the comma after a"b still starts a new one.
         assertEquals("a\"b,'=1+1\n", Csv.guard("a\"b,=1+1\n"))
