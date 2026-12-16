@@ -130,6 +130,27 @@ class P25Test {
         assertEquals(36, hear(call(4, algId = 0x80)).voice.size)
     }
 
+    /**
+     * A call whose TDU was lost, then seconds later the same radio on the same talkgroup: a new call, with its own
+     * encryption check, not the old one carried on.
+     */
+    @Test
+    fun lostTerminatorEndsCallAfterGap() {
+        val gap = List(4800 * 3) { 0 }
+        fun noTdu(sym: List<Int>) = sym.dropLast(P25Air.tdu(0x293).size)
+        // Clear, then encrypted in its LDU2 alone: the second call's first LDU1 is held back and dropped, not played.
+        val h = hear(noTdu(call(4)) + gap + call(4, algId = 0x84))
+        assertEquals(36, h.voice.size)
+        // The new call is shown by its LDU1, then shown encrypted by its LDU2.
+        assertEquals(3, h.calls.size)
+        assertTrue(h.calls.last().encrypted)
+        assertEquals(2, h.ev.count { it is P25Event.End })
+        // Encrypted, then clear: the second call is heard whole.
+        val back = hear(noTdu(call(4, algId = 0x84)) + gap + call(4))
+        assertEquals(36, back.voice.size)
+        assertFalse(back.calls.last().encrypted)
+    }
+
     /** (d) Through the Listen tool in DV mode, [errHz] off: voice from start to end of the call, with no gap. */
     @Test
     fun listenPlaysP25Voice() {

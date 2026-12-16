@@ -339,6 +339,14 @@ class P25Reader(
     }
 
     private fun ldu(at: Double, dl: FloatArray, duid: Int, nac: Int) {
+        // A call whose TDU was lost (the signal faded): after a longer silence than an LDU gap the call is over, so a
+        // new call on the same talkgroup with the same link control gets a fresh decoder, encryption check and
+        // hold-back, and is shown, rather than taking on the old call's state (issue #40).
+        if (!lastAt.isNaN() && at - lastAt > (MAX_MISSED + 1.5) * lduSamples) {
+            val was = lastLc != null
+            endCall()
+            if (was) onEvent(P25Event.End(nac))
+        }
         if (callHold > 0 && !lastAt.isNaN()) {
             // Whole LDUs the sync search missed in the call: their 180 ms filled by the decoder's repeat, which fades
             // out after four frames, so the sound keeps its time and does not chop (issue #40).
