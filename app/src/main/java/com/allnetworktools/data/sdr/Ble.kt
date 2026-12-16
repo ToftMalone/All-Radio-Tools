@@ -478,8 +478,27 @@ class BleWatch {
     private class Scan(val address: Long, val random: Boolean) {
         var requests = 0
         val targets = HashSet<Long>()
-        /** Targets beyond [MAX_TARGETS], counted but not kept. */
-        var moreTargets = 0
+        /** Targets beyond [MAX_TARGETS], not kept: one bit per hashed address, so a repeat is not counted twice. */
+        var moreTargets: LongArray? = null
+
+        fun addMore(tk: Long) {
+            val bits = moreTargets ?: LongArray(OVERFLOW_BITS / 64).also { moreTargets = it }
+            // SplitMix64 finaliser: random-like spread, which linear counting assumes.
+            var z = tk + -0x61c8864680b583ebL
+            z = (z xor (z ushr 30)) * -0x40a7b892e31b1a47L
+            z = (z xor (z ushr 27)) * -0x6b2fb644ecceee15L
+            z = z xor (z ushr 31)
+            val h = (z ushr (64 - OVERFLOW_LOG2)).toInt()
+            bits[h ushr 6] = bits[h ushr 6] or (1L shl (h and 63))
+        }
+
+        /** Distinct targets beyond the kept ones, estimated by linear counting on the bitmap. */
+        fun moreCount(): Int {
+            val bits = moreTargets ?: return 0
+            val empty = OVERFLOW_BITS - bits.sumOf { java.lang.Long.bitCount(it) }
+            val m = OVERFLOW_BITS.toDouble()
+            return Math.round(m * Math.log(m / maxOf(empty, 1))).toInt()
+        }
         var level = -99f
         var lastMs = 0L
     }
@@ -509,7 +528,7 @@ class BleWatch {
                 s.requests++; s.level = levelDb; s.lastMs = nowMs
                 p.peer?.let { t ->
                     val tk = key(t, p.peerRandom)
-                    if (s.targets.size < MAX_TARGETS) s.targets += tk else if (tk !in s.targets) s.moreTargets++
+                    if (s.targets.size < MAX_TARGETS) s.targets += tk else if (tk !in s.targets) s.addMore(tk)
                     devs[tk]?.scanners?.let { if (it.size < MAX_TARGETS) it += sk }
                 }
                 return
@@ -574,7 +593,7 @@ class BleWatch {
         )
     }
 
-    fun scanners(): List<BleScanner> = scans.values.map { BleScanner(it.address, it.random, BleLink.addrKind(it.address, it.random), it.requests, it.targets.size + it.moreTargets, it.level, it.lastMs) }
+    fun scanners(): List<BleScanner> = scans.values.map { BleScanner(it.address, it.random, BleLink.addrKind(it.address, it.random), it.requests, it.targets.size + it.moreCount(), it.level, it.lastMs) }
 
     fun connections(): List<BleConnection> = conns.toList()
 
@@ -590,5 +609,8 @@ class BleWatch {
         const val MAX_DEVICES = 2_000
         /** Targets kept per scanner, and scanners per device. */
         const val MAX_TARGETS = 64
+        private const val OVERFLOW_LOG2 = 11
+        /** Bits of the per-scanner bitmap counting targets beyond [MAX_TARGETS] (256 bytes). */
+        private const val OVERFLOW_BITS = 1 shl OVERFLOW_LOG2
     }
 }

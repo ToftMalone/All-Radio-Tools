@@ -336,6 +336,32 @@ class BleSniffTest {
         }
         val s = one.scanners().single()
         assertEquals(1_000, s.requests)
-        assertEquals(1_000, s.targets)
+        // Beyond the kept targets the count is an estimate, within a few percent.
+        assertTrue("${s.targets}", s.targets in 970..1_030)
+        // The same targets asked again are not counted twice.
+        repeat(5) {
+            repeat(1_000) { i ->
+                val req = BleLink.parse(BleLink.pdu(BleLink.SCAN_REQ, BleLink.addrBytes(phone) + BleLink.addrBytes(0x4A_00_00_00_00_00L + i), txRandom = true, rxRandom = true))!!
+                one.packet(req, -50f, i * 1_000L, 1_000L + i)
+            }
+        }
+        val again = one.scanners().single()
+        assertEquals(6_000, again.requests)
+        assertEquals(s.targets, again.targets)
+    }
+
+    @Test
+    fun aBusyPhoneScanningRepeatedlyKeepsItsDistinctTargetCount() {
+        val w = BleWatch()
+        // A real phone in a busy place asks 70 advertisers, again and again.
+        repeat(50) {
+            repeat(70) { i ->
+                val req = BleLink.parse(BleLink.pdu(BleLink.SCAN_REQ, BleLink.addrBytes(phone) + BleLink.addrBytes(0x4A_00_00_00_00_00L + i), txRandom = true, rxRandom = true))!!
+                w.packet(req, -50f, i * 1_000L, 1_000L + i)
+            }
+        }
+        val s = w.scanners().single()
+        assertEquals(3_500, s.requests)
+        assertEquals(70, s.targets)
     }
 }
