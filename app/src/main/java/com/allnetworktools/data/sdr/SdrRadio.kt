@@ -19,6 +19,12 @@ interface SdrRadio {
 
     /** [filterHz] is the baseband filter a HackRF wants; other radios choose theirs. */
     fun setSampleRate(hz: Int, filterHz: Int): Boolean
+
+    /**
+     * The rate the radio really runs at since the last [setSampleRate], in samples per second, when the driver knows it
+     * (an RTL-SDR's resampler makes a rate a little off the one asked); 0 when unknown, which means the rate asked.
+     */
+    val actualRate: Double get() = 0.0
     fun setFrequency(hz: Long): Boolean
 
     /** The gains use the HackRF scale (LNA 0-40 dB, VGA 0-62 dB, amplifier 14 dB); drivers map it to their own. */

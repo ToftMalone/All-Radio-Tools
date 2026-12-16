@@ -21,14 +21,25 @@ class SdrSettingsTest {
     }
 
     @Test fun spectrumWidthsFollowTheRadio() {
-        assertEquals(listOf(1, 2, 3), SdrKind.RtlSdr.spectrumSpans("Blog V4"))
+        // Issue #38: an RTL-SDR loses samples at 3 MS/s, so the analyser stops at 2 MHz on it.
+        assertEquals(listOf(1, 2), SdrKind.RtlSdr.spectrumSpans("Blog V4"))
+        assertEquals(listOf(1, 2), SdrKind.RtlSdr.spectrumSpans(null))
         assertEquals(listOf(2, 10), SdrKind.Airspy.spectrumSpans("AIRSPY"))
         assertEquals(listOf(2, 3, 6), SdrKind.Airspy.spectrumSpans("AIRSPY MINI"))
-        // 20 MHz asked of an RTL-SDR: its widest, 3 MHz. 5 asked of an Airspy R2: 2 (10 is wider than asked).
-        assertEquals(3, fitSpan(20, SdrKind.RtlSdr.spectrumSpans(null)))
+        // 20 MHz asked of an RTL-SDR: its widest, 2 MHz; a 3 MHz picked before falls back to 2 as well. 5 asked of an
+        // Airspy R2: 2 (10 is wider than asked).
+        assertEquals(2, fitSpan(20, SdrKind.RtlSdr.spectrumSpans(null)))
+        assertEquals(2, fitSpan(3, SdrKind.RtlSdr.spectrumSpans("Blog V4")))
+        assertEquals(2, fitSpan(10, SdrKind.RtlSdr.spectrumSpans("Blog V4")))
         assertEquals(2, fitSpan(5, SdrKind.Airspy.spectrumSpans(null)))
         assertEquals(10, fitSpan(20, SdrKind.Airspy.spectrumSpans(null)))
         assertEquals(1, fitSpan(0, SdrKind.RtlSdr.spectrumSpans(null)))
+    }
+
+    @Test fun theManagedRadioPassesTheRealRateOn() {
+        val f = object : SdrRadio by Fake() { override val actualRate = 2_000_000.053 }
+        assertEquals(2_000_000.053, ManagedRadio(f, SdrKind.RtlSdr).actualRate, 0.0)
+        assertEquals(0.0, ManagedRadio(Fake(), SdrKind.HackRf).actualRate, 0.0)
     }
 
     @Test fun aPickedNativeGainReplacesTheHackRfScale() {

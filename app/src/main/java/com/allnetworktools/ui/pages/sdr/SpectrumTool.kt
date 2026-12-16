@@ -120,7 +120,8 @@ internal fun Modifier.pinchZoom(zoom: Int, onZoom: (Int) -> Unit): Modifier = po
 fun SpectrumTool(vm: MainViewModel) {
     val c = vm.tools.spectrum
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
-    // The width follows the radio plugged in: an RTL-SDR shows at most 3 MHz.
+    // The width follows the radio plugged in: an RTL-SDR shows at most 2 MHz (issue #38), so a 3 MHz
+    // picked before falls back to 2.
     androidx.compose.runtime.LaunchedEffect(device) { device?.let { if (!c.running && !c.starting) c.spanMhz = fitSpan(c.spanMhz, it.spectrumSpans) } }
     val db = c.spectrum
     val center = if (c.running) c.tunedHz.toDouble() else (c.parsedCenterHz() ?: 0L).toDouble()

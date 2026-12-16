@@ -38,6 +38,8 @@ class RtlSdr private constructor(
     @Volatile private var running = false
     private var thread: Thread? = null
     private var rate = 0
+    @Volatile private var realRate = 0.0
+    override val actualRate: Double get() = realRate
     private var freq = 0L
     private var lna = 0
     private var vga = 0
@@ -52,6 +54,7 @@ class RtlSdr private constructor(
         val real = rtl.setSampleRate(hz)
         if (real <= 0.0) { DebugLog.w("RTL-SDR", "Sample rate $hz refused by the RTL2832U resampler"); return false }
         rate = real.toInt()
+        realRate = real
         // The tuner filter follows the rate; the IF it picks goes to the demodulator.
         val ifFreq = tuned { tuner.setBandwidth(rate) }
         DebugLog.i("RTL-SDR", "Rate ${real.toInt()} Hz, tuner IF $ifFreq Hz")

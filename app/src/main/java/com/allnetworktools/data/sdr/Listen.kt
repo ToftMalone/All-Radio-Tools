@@ -80,7 +80,9 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
     private var stIm = 0.0
 
     // Stage 1: 2 MS/s down to 250 kS/s, about ±100 kHz wide.
-    private val d1 = sampleRate / 250_000
+    // Rounded, not truncated: a rate a hair under a multiple of 250 kS/s (2 999 999) must not decimate by one less, which
+    // would play the sound about 9 % too high (issue #38).
+    private val d1 = ((sampleRate + 125_000) / 250_000).coerceAtLeast(1)
     private val h1Narrow = lowPass(96, 100_000.0 / sampleRate)
     // Broadcast FM: flat further out (the stereo subcarrier and RDS ride on the outer part of the deviation).
     private val h1Wide = kaiserLowPass(96, WFM_CUT_HZ / sampleRate)

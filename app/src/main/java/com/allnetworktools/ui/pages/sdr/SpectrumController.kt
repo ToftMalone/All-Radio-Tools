@@ -36,6 +36,17 @@ enum class SpectrumPreset(val label: String, val centerMhz: Double, val spanMhz:
 }
 
 /**
+ * The rate the analyser's sound is demodulated at: the one the radio really runs at when its driver knows it (an
+ * RTL-SDR's resampler is a little off the rate asked), else [asked] (issue #38).
+ */
+internal fun soundRate(radio: SdrRadio, asked: Int): Int =
+    radio.actualRate.takeIf { it > 0 }?.let { Math.round(it).toInt() } ?: asked
+
+/** The stereo frames of sound that [bytes] of I/Q (two bytes a sample) at [rate] samples per second would have made. */
+internal fun silenceFrames(bytes: Long, rate: Int): Int =
+    if (bytes <= 0 || rate <= 0) 0 else (bytes / 2 * com.allnetworktools.data.sdr.ListenReceiver.AUDIO_RATE / rate).toInt()
+
+/**
  * Live spectrum and waterfall from the HackRF. Only a few FFTs per USB transfer are computed: the display needs
  * an average, not every sample, which keeps wide spans cheap on a phone.
  */
@@ -307,7 +318,7 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
             }
         }, "sdr-spectrum").apply { start() }
         gain.attach { applyGains() }
-        val sound = startSound(spanMhz * 1_000_000)
+        val sound = startSound(soundRate(r, spanMhz * 1_000_000))
         r.startRx(
             onSamples = { data, len ->
                 gain.feed(data, len)
@@ -323,55 +334,81 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
 
     /**
      * The sound's own thread: every transfer (not only the spare ones the picture takes) goes through Listen's receiver
-     * at the analyser's rate, the channel [markerHz] − [tunedHz] away from the middle; the speaker is opened while the
+     * at the radio's real rate, the channel [markerHz] − [tunedHz] away from the middle; the speaker is opened while the
      * sound is on. Returns what the USB thread calls with each transfer.
+     *
+     * When the phone falls behind and a transfer has no free buffer, it is dropped, counted for the advice
+     * ([com.allnetworktools.data.sdr.SdrHealth]), and the next transfer queued carries how much was lost: the sound
+     * thread plays that much silence in its place. The speaker then keeps time, a short gap instead of the sound sped up
+     * and running dry over and over (issue #38).
      */
     private fun startSound(rate: Int): (ByteArray, Int) -> Unit {
         val free = ArrayBlockingQueue<ByteArray>(POOL)
-        val full = ArrayBlockingQueue<Pair<ByteArray, Int>>(POOL)
+        val full = ArrayBlockingQueue<SoundChunk>(POOL)
         repeat(POOL) { free.add(ByteArray(131072)) }
         soundRunning = true
         Thread({
             val rx = com.allnetworktools.data.sdr.ListenReceiver(rate) { _, _ -> }
             var track: android.media.AudioTrack? = null
+            // Frames written since the speaker opened: it starts playing only with some sound ahead of it, so the
+            // first second does not stutter on an empty buffer.
+            var primed = 0
             val scaled = FloatArray(8192)
+            val silence = FloatArray(8192)
+            fun play(b: FloatArray, n: Int) {
+                val t = track ?: return
+                t.write(b, 0, 2 * n, android.media.AudioTrack.WRITE_NON_BLOCKING)
+                if (primed < PRIME_FRAMES) { primed += n; if (primed >= PRIME_FRAMES) runCatching { t.play() } }
+            }
             rx.stereoOut = { b, n ->
                 val v = volume * volume
                 for (i in 0 until 2 * n) scaled[i] = b[i] * v
-                track?.write(scaled, 0, 2 * n, android.media.AudioTrack.WRITE_NON_BLOCKING)
+                play(scaled, n)
             }
             rx.fm.deemphasisUs = if (java.util.Locale.getDefault().country in com.allnetworktools.data.sdr.FmMpx.DEEMPHASIS_75) 75.0 else 50.0
             var lastLevel = 0L
             while (soundRunning) {
                 val item = full.poll(200, TimeUnit.MILLISECONDS) ?: continue
-                val (buf, len) = item
                 val m = markerHz
                 if (demodOn && m != null && kotlin.math.abs(m - tunedHz) < rate / 2) {
-                    if (track == null) track = openTrack()
+                    if (track == null) { track = openTrack(); primed = 0 }
+                    var gap = silenceFrames(item.lostBefore, rate)
+                    while (gap > 0) { val n = minOf(gap, silence.size / 2); play(silence, n); gap -= n }
                     rx.mode = demodMode
                     rx.offsetHz = (m - tunedHz).toDouble()
                     rx.stationHz = m
                     val sq = squelch
                     rx.squelchDb = if (sq <= ListenController.SQUELCH_MIN) null else sq.toDouble()
-                    rx.feed(buf, len)
+                    rx.feed(item.buf, item.len)
                     val now = System.currentTimeMillis()
                     if (now - lastLevel >= 200) { lastLevel = now; val l = rx.levelDb.toFloat(); scope.launch { demodLevelDb = l } }
                 } else if (track != null) {
                     runCatching { track.stop(); track.release() }
                     track = null
                 }
-                free.offer(buf)
+                free.offer(item.buf)
             }
             runCatching { track?.stop(); track?.release() }
         }, "sdr-spectrum-sound").apply { start() }
-        return { data, len -> if (demodOn) free.poll()?.let { b -> System.arraycopy(data, 0, b, 0, len); full.offer(b to len) } }
+        // Only the USB thread touches it: the bytes dropped since the last transfer queued.
+        var lost = 0L
+        return { data, len ->
+            if (!demodOn) lost = 0L
+            else {
+                val b = free.poll()
+                if (b == null) { lost += len; com.allnetworktools.data.sdr.SdrHealth.dropped(len) }
+                else { System.arraycopy(data, 0, b, 0, len); full.offer(SoundChunk(b, len, lost)); lost = 0L }
+            }
+        }
     }
+
+    /** A transfer for the sound, with the bytes dropped just before it (played as silence). */
+    private class SoundChunk(val buf: ByteArray, val len: Int, val lostBefore: Long)
 
     private fun openTrack(): android.media.AudioTrack = android.media.AudioTrack.Builder()
         .setAudioAttributes(android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC).build())
         .setAudioFormat(android.media.AudioFormat.Builder().setEncoding(android.media.AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(com.allnetworktools.data.sdr.ListenReceiver.AUDIO_RATE).setChannelMask(android.media.AudioFormat.CHANNEL_OUT_STEREO).build())
         .setTransferMode(android.media.AudioTrack.MODE_STREAM).setBufferSizeInBytes(com.allnetworktools.data.sdr.ListenReceiver.AUDIO_RATE * 8 / 2).build()
-        .apply { play() }
 
     /** Runs on the DSP thread: waterfall row first, then the new frame for Compose. */
     private fun publish(db: FloatArray) {
@@ -445,6 +482,8 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
         const val WIDTH = 512
         const val HEIGHT = 160
         private const val POOL = 16
+        /** The sound ahead of the speaker before it starts playing: 100 ms. */
+        private const val PRIME_FRAMES = com.allnetworktools.data.sdr.ListenReceiver.AUDIO_RATE / 10
         private const val FRAME_NS = 66_000_000L
         /** At most this many FFTs per transfer in long averaging (half-overlapping across 64 Ki samples at 1 Ki points). */
         private const val DEEP_BLOCKS = 128

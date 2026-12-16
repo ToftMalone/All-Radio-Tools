@@ -51,10 +51,14 @@ enum class SdrKind(
     fun canRun(rate: Int, bands: List<LongRange>, product: String?): Boolean =
         canRate(rate, product) && (bands.isEmpty() || bands.any { b -> SdrSettings.tunable(this, product).let { b.first >= it.first && b.last <= it.last } })
 
-    /** The spectrum widths, in MHz, this radio can show without resampling a wide stream on the phone. */
+    /**
+     * The spectrum widths, in MHz, this radio can show without resampling a wide stream on the phone. An RTL-SDR stops
+     * at 2: the RTL2832U loses samples over about 2.4 MS/s (worse on a phone's USB), and at 3 MS/s the analyser's sound
+     * came out at the wrong pitch, then in bursts (issue #38). The Listen tool runs it at 2 MS/s too.
+     */
     fun spectrumSpans(product: String?): List<Int> = when (this) {
         HackRf -> listOf(2, 5, 10, 20)
-        RtlSdr -> listOf(1, 2, 3)
+        RtlSdr -> listOf(1, 2)
         Airspy -> if (product?.contains("mini", ignoreCase = true) == true) listOf(2, 3, 6) else listOf(2, 10)
         Pluto -> listOf(2, 3, 4, 5)
     }
