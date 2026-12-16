@@ -77,23 +77,25 @@ class AmbeDecoder(private val uvQuality: Int = 3) {
 
     /**
      * A frame that never came (stolen by signalling, or missed): the last one played again, as mbelib does for a frame
-     * with too many errors, up to three times, then silence and the decoder started over. Keeps the sound going, and
-     * the gain the next frame is coded against, across a short gap (issue #40).
+     * with too many errors, three times, then once more fading out, then silence. Unlike a corrupt frame, the decoder
+     * is not started over: the next frame is coded against the gain heard before the gap, and started from nothing it
+     * took 180 ms to come back up, the pulse of issue #40 again after every gap longer than three frames.
      */
     fun conceal(out: FloatArray, outAt: Int = 0) {
         lastErrors = 0
+        if (prev.repeat >= 4) {
+            for (n in 0 until 160) out[outAt + n] = 0f
+            prev.repeat++
+            return
+        }
         prev.copyTo(cur)
         cur.ml[0] = 0f
         cur.repeat++
-        if (cur.repeat <= 3) {
-            cur.copyTo(prev)
-            enhance()
-            synthesize(out, outAt)
-            cur.copyTo(prevEnh)
-        } else {
-            for (n in 0 until 160) out[outAt + n] = 0f
-            initParms()
-        }
+        cur.copyTo(prev)
+        enhance()
+        synthesize(out, outAt)
+        cur.copyTo(prevEnh)
+        if (cur.repeat == 4) for (n in 0 until 160) out[outAt + n] *= 1f - n / 160f
     }
 
     // ---- error correction (ecc.c)

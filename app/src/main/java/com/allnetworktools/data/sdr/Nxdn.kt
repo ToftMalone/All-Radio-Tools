@@ -272,6 +272,12 @@ class NxdnReader(
     /** Where the last traffic frame started (samples) and its symbol rate, to see frames the sync search missed. */
     private var lastAt = Double.NaN
     private var lastRate = 0
+    /**
+     * Voice slots (20 ms) of air time in the call not yet given sound. NXDN48 frames last 80 ms, four slots; NXDN96
+     * frames 40 ms, two, though a voice frame carries four voice frames there too and the next frame none. Lost or stolen
+     * slots are filled only while sound lags the air, so NXDN96 is not played at twice its speed (issue #40).
+     */
+    private var owed = 0
     @Volatile var frames = 0; private set
     @Volatile var goodFrames = 0; private set
 
@@ -291,15 +297,20 @@ class NxdnReader(
         ambe = AmbeDecoder()
         voiced = false
         callSrc = -1; callDst = -1
+        owed = 0
     }
 
-    /** [n] voice frames that did not come during a call: the decoder's repeat, so the sound does not chop (issue #40). */
+    /**
+     * Up to [n] voice frames that did not come during a call, as far as the sound lags the air: the decoder's repeat, so
+     * the sound does not chop (issue #40).
+     */
     private fun conceal(n: Int) {
-        if (callHold <= 0 || encrypted || !voiced) return
-        repeat(n) {
+        if (callHold <= 0 || encrypted || !voiced) { owed = 0; return }
+        repeat(minOf(n, owed)) {
             val pcm = FloatArray(160)
             ambe.conceal(pcm)
             onEvent(NxdnEvent.Voice(pcm))
+            owed--
         }
     }
 
@@ -335,15 +346,18 @@ class NxdnReader(
         // rate, is the sync pattern turning up by chance in the voice bits; with a LICH that passes its single parity
         // bit half the time, it played frames of noise into the call. Kept only if its SACCH passes its CRC too.
         if (callHold > 0 && symRate != lastRate && lastRate != 0 && sacch == null) return
+        val slots = if (symRate == 2400) 4 else 2
         val frameLen = Nxdn.FRAME * searches[if (symRate == 2400) 0 else 1].samplesPerSymbol
         if (callHold > 0 && symRate == lastRate && !lastAt.isNaN()) {
             val d = (f.first - lastAt) / frameLen
             val k = Math.round(d).toInt()
-            if (k <= MAX_MISSED + 1 && (k == 0 || abs(d - k) > 0.1) && sacch == null) return
-            // Whole frames the sync search missed in the call: their four voice frames filled in.
-            if (k - 1 in 1..MAX_MISSED && abs(d - k) <= 0.1) { conceal(4 * (k - 1)); callHold = (callHold - (k - 1)).coerceAtLeast(0) }
+            val maxMissed = MAX_MISSED * 4 / slots
+            if (k <= maxMissed + 1 && (k == 0 || abs(d - k) > 0.1) && sacch == null) return
+            // Whole frames the sync search missed in the call: their air time filled in.
+            if (k - 1 in 1..maxMissed && abs(d - k) <= 0.1) { owed += slots * (k - 1); conceal(owed); callHold = (callHold - (k - 1)).coerceAtLeast(0) }
         }
         lastAt = f.first; lastRate = symRate
+        owed += slots
         if (sacch != null) {
             goodFrames++
             if (l.fct == Nxdn.FCT_SACCH_SF) {
@@ -364,7 +378,11 @@ class NxdnReader(
                 }
             }
         } else sfOk.fill(false)
+        // FACCH2, UDCH (function 1) and the SACCH-only frame of a traffic channel (function 3) hold neither voice nor
+        // FACCH1: their bits were played as voice frames. Type-D (IDAS) codes its voice frames under function 3.
+        val vch = l.fct != 1 && (l.fct != 3 || l.rfct == 3)
         for (h in 0..1) {
+            if (!vch) break
             val at = 60 + 144 * h
             val facch = l.opt == 0 || (l.opt == 1 && h == 0) || (l.opt == 2 && h == 1)
             if (facch) {
@@ -374,17 +392,22 @@ class NxdnReader(
                     Nxdn.TX_REL -> { callHold = 0; newCall() }
                 }
                 if (m != null) onEvent(NxdnEvent.Message(m, sacch?.let(::ran) ?: -1, symRate))
-                // The two voice frames this half held during the call, taken by signalling (or lost): filled in.
-                conceal(2)
+                // The two voice frames this half held during the call, taken by signalling (or lost): filled in, but for
+                // the voice frames still to come in this frame.
+                conceal(minOf(2, owed - (if (h == 0 && l.opt == 1) 2 else 0)))
             } else if (callHold > 0 && !encrypted) {
                 for (vf in 0..1) {
                     val vb = IntArray(72) { if (sb[at + 72 * vf + it] > 0) 1 else 0 }
                     val pcm = FloatArray(160)
                     try { ambe.decode(vb, 0, pcm); voiced = true } catch (e: Exception) { pcm.fill(0f); ambe = AmbeDecoder() }
                     onEvent(NxdnEvent.Voice(pcm))
+                    owed--
                 }
             }
         }
+        // An NXDN96 frame without voice after one that held 80 ms of it, or a missed voice frame there: what is still owed.
+        conceal(owed)
+        owed = owed.coerceAtLeast(-4)
         if (sacch == null && callHold > 0) callHold--
         if (goodFrames > good0) onCarrierOffset?.invoke(f.b)
     }
@@ -394,7 +417,7 @@ class NxdnReader(
     companion object {
         /** The deviation of the outer symbol (±3), Hz. */
         fun outerHz(symRate: Int) = if (symRate == 2400) 1050.0 else 2400.0
-        /** Frames in a row the sync search may miss in a call and still have their voice filled in (240 ms in NXDN48). */
+        /** NXDN48 frames in a row the sync search may miss in a call and still have their voice filled in (240 ms). */
         private const val MAX_MISSED = 3
     }
 }

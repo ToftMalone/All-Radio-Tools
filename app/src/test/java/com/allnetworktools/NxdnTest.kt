@@ -72,8 +72,12 @@ class NxdnTest {
 
     // ---- issue #40: the sound pulsing ("vibrato") in NXDN calls
 
-    /** Builds a traffic channel frame by frame: a preamble, then FACCH1 headers and voice frames as asked. */
-    private class Air(val ran: Int = 5) {
+    /**
+     * Builds a traffic channel frame by frame: a preamble, then FACCH1 headers and voice frames as asked. At [rate] 4800
+     * (NXDN96) a frame lasts 40 ms but its four voice frames 80 ms, so each voice frame is followed by one without voice
+     * (a SACCH-only frame), as dsd-fme sees voice and data frames mixed in NXDN96.
+     */
+    private class Air(val rate: Int = 2400, val ran: Int = 5) {
         val sym = ArrayList<Int>().apply { repeat(24) { add(if (it % 2 == 1) -3 else 3) } }
         private var sfPart = 0
 
@@ -89,10 +93,25 @@ class NxdnTest {
             var p = Nxdn.encode(Nxdn.Ch.Sacch, Nxdn.sacchInfo(3 - f, ran, Nxdn.build(call, 72), 18 * f))
             if (steal) { p += Nxdn.encode(Nxdn.Ch.Facch1, Nxdn.build(call, 80)); p += v; p += v } else repeat(4) { p += v }
             sym += Nxdn.frame(Nxdn.Lich(Nxdn.RTCH, Nxdn.FCT_SACCH_SF, if (steal) 1 else 3, 1), p).toList()
+            pad()
         }
 
-        /** A frame's worth of nothing: a frame the receiver misses. */
-        fun gap() { repeat(Nxdn.FRAME) { sym += 0 }; sfPart++ }
+        /** A frame's worth of nothing: a voice frame the receiver misses. */
+        fun gap() { repeat(Nxdn.FRAME) { sym += 0 }; sfPart++; pad() }
+
+        /** A frame of user data (UDCH, LICH function 1) in place of a voice frame: no SACCH, no voice. */
+        fun udch(rnd: Random) {
+            sym += Nxdn.frame(Nxdn.Lich(Nxdn.RTCH, 1, 3, 1), IntArray(348) { rnd.nextInt(2) }).toList()
+            sfPart++; pad()
+        }
+
+        private val fill = Random(11)
+
+        private fun pad() {
+            if (rate != 4800) return
+            val p = Nxdn.encode(Nxdn.Ch.Sacch, Nxdn.sacchInfo(0, ran, null)) + IntArray(288) { fill.nextInt(2) }
+            sym += Nxdn.frame(Nxdn.Lich(Nxdn.RTCH, 3, 0, 1), p).toList()
+        }
     }
 
     private fun decodeAir(sym: List<Int>, rate: Int, offset: (Double) -> Unit = {}): FloatArray {
@@ -115,7 +134,7 @@ class NxdnTest {
     fun voiceStaysLevelThroughFacchSteals() {
         for (rate in intArrayOf(2400, 4800)) {
             val call = Nxdn.Msg(Nxdn.VCALL, callType = 1, src = 1001, dst = 200)
-            val air = Air()
+            val air = Air(rate)
             air.facch(call)
             repeat(40) { f -> air.voice(call, steady, steal = f % 4 == 0 && f > 0) }
             air.facch(call.copy(type = Nxdn.TX_REL))
@@ -124,24 +143,48 @@ class NxdnTest {
             val median = body.sorted()[body.size / 2]
             val min = body.minOrNull()!!
             assertTrue("rate $rate: min %.3f median %.3f".format(min, median), median > 0.01 && min / median > 0.5)
-            // Every voice slot comes out, stolen ones included: 40 frames of four.
+            // Every voice slot comes out, stolen ones included: 40 frames of four, 3.2 s of sound for 3.2 s of air. Not
+            // more at 4800: four voice frames to an NXDN96 frame of 40 ms used to come out at twice the speed.
             assertEquals("rate $rate", 160, e.size)
         }
     }
 
-    /** A frame the sync search misses during a call: its four voice frames are filled in, so the sound stays in step. */
+    /**
+     * Frames the sync search misses during a call: their voice frames are filled in, so the sound stays in step. The
+     * first three repeat the last frame heard, then the sound fades and mutes; the voice after the gap comes back at its
+     * level at once, the decoder not started over (it took 180 ms to climb back, the pulse of issue #40).
+     */
     @Test
     fun missedFrameIsFilledIn() {
-        for (rate in intArrayOf(2400, 4800)) {
+        for (rate in intArrayOf(2400, 4800)) for (missed in 1..3) {
             val call = Nxdn.Msg(Nxdn.VCALL, callType = 1, src = 1001, dst = 200)
-            val air = Air()
+            val air = Air(rate)
             air.facch(call)
-            repeat(12) { f -> if (f == 6) air.gap() else air.voice(call, steady) }
+            repeat(12 + missed - 1) { f -> if (f in 6 until 6 + missed) air.gap() else air.voice(call, steady) }
             air.facch(call.copy(type = Nxdn.TX_REL))
             val e = rms20(decodeAir(air.sym, rate))
-            assertEquals("rate $rate", 48, e.size)
-            // The first three repeat the last frame heard; past that the decoder mutes, as mbelib does.
-            for (k in 24 until 27) assertTrue("rate $rate frame $k: ${e[k]}", e[k] > 0.5 * e[23])
+            val what = "rate $rate missed $missed"
+            assertEquals(what, 4 * (12 + missed - 1), e.size)
+            for (k in 24 until 27) assertTrue("$what frame $k: ${e[k]}", e[k] > 0.5 * e[23])
+            val after = 24 + 4 * missed
+            for (k in after until e.size) assertTrue("$what frame $k: ${e[k]}", e[k] > 0.5 * e[23])
+        }
+    }
+
+    /** A data frame (UDCH) inside a call is not played as voice: it is filled in as a frame missed would be. */
+    @Test
+    fun dataFrameIsNotVoice() {
+        for (rate in intArrayOf(2400, 4800)) {
+            val call = Nxdn.Msg(Nxdn.VCALL, callType = 1, src = 1001, dst = 200)
+            fun air(data: Boolean) = Air(rate).apply {
+                facch(call)
+                repeat(10) { f -> if (f == 5) { if (data) udch(Random(7)) else gap() } else voice(call, steady) }
+                facch(call.copy(type = Nxdn.TX_REL))
+            }.sym
+            val got = decodeAir(air(true), rate)
+            val want = decodeAir(air(false), rate)
+            assertEquals("rate $rate", want.size, got.size)
+            for (i in want.indices) assertEquals("rate $rate sample $i", want[i], got[i], 1e-6f)
         }
     }
 
@@ -161,7 +204,7 @@ class NxdnTest {
         val a = Nxdn.Msg(Nxdn.VCALL, callType = 1, src = 1001, dst = 200)
         val b = Nxdn.Msg(Nxdn.VCALL, callType = 1, src = 1002, dst = 200)
         for (released in listOf(false, true)) for (rate in intArrayOf(2400, 4800)) {
-            val air = Air()
+            val air = Air(rate)
             air.facch(a)
             repeat(4) { air.voice(a, loud) }
             if (released) air.facch(a.copy(type = Nxdn.TX_REL))
@@ -197,7 +240,7 @@ class NxdnTest {
         rx.mode = ListenMode.Dv
         rx.offsetHz = 0.0
         val call = Nxdn.Msg(Nxdn.VCALL, callType = 1, src = 1001, dst = 200)
-        val air = Air()
+        val air = Air(rate)
         air.facch(call)
         repeat(24) { f -> air.voice(call, steady, steal = steals && f % 4 == 0 && f > 0) }
         air.facch(call.copy(type = Nxdn.TX_REL))
