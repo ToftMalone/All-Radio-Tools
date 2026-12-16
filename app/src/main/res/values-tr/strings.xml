@@ -4656,7 +4656,6 @@
     <string name="tetra_call_data">"Veri"</string>
     <string name="tetra_call_duplex">"Çift yönlü"</string>
     <string name="tetra_call_clear">"Açık"</string>
-    <string name="tetra_call_air">"Radyoda şifreli"</string>
     <string name="tetra_call_e2e">"Uçtan uca şifreli"</string>
     <string name="tetra_call_timeslots">"Zaman dilimi %1$s"</string>
     <string name="tetra_call_carrier">"Taşıyıcı %1$s"</string>

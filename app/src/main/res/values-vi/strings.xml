@@ -4456,7 +4456,6 @@
     <string name="tetra_call_data">"Dữ liệu"</string>
     <string name="tetra_call_duplex">"Song công"</string>
     <string name="tetra_call_clear">"Không mã hóa"</string>
-    <string name="tetra_call_air">"Mã hóa vô tuyến"</string>
     <string name="tetra_call_e2e">"Mã hóa đầu cuối"</string>
     <string name="tetra_call_timeslots">"Khe thời gian %1$s"</string>
     <string name="tetra_call_carrier">"Sóng mang %1$s"</string>

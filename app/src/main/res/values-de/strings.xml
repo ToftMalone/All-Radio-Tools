@@ -4656,7 +4656,6 @@
     <string name="tetra_call_data">"Daten"</string>
     <string name="tetra_call_duplex">"Duplex"</string>
     <string name="tetra_call_clear">"Unverschlüsselt"</string>
-    <string name="tetra_call_air">"Luftschnittstelle verschlüsselt"</string>
     <string name="tetra_call_e2e">"Ende-zu-Ende verschlüsselt"</string>
     <string name="tetra_call_timeslots">"Zeitschlitz %1$s"</string>
     <string name="tetra_call_carrier">"Träger %1$s"</string>

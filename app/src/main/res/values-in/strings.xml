@@ -4456,7 +4456,6 @@
     <string name="tetra_call_data">"Data"</string>
     <string name="tetra_call_duplex">"Dupleks"</string>
     <string name="tetra_call_clear">"Tidak terenkripsi"</string>
-    <string name="tetra_call_air">"Terenkripsi di udara"</string>
     <string name="tetra_call_e2e">"Terenkripsi ujung ke ujung"</string>
     <string name="tetra_call_timeslots">"Slot waktu %1$s"</string>
     <string name="tetra_call_carrier">"Pembawa %1$s"</string>

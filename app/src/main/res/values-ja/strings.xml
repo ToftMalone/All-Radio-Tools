@@ -4456,7 +4456,6 @@
     <string name="tetra_call_data">"データ"</string>
     <string name="tetra_call_duplex">"全二重"</string>
     <string name="tetra_call_clear">"暗号化なし"</string>
-    <string name="tetra_call_air">"無線区間で暗号化"</string>
     <string name="tetra_call_e2e">"エンドツーエンド暗号化"</string>
     <string name="tetra_call_timeslots">"タイムスロット %1$s"</string>
     <string name="tetra_call_carrier">"キャリア %1$s"</string>

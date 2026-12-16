@@ -4857,7 +4857,6 @@
     <string name="tetra_call_data">"Date"</string>
     <string name="tetra_call_duplex">"Duplex"</string>
     <string name="tetra_call_clear">"În clar"</string>
-    <string name="tetra_call_air">"Criptat radio"</string>
     <string name="tetra_call_e2e">"Criptat cap la cap"</string>
     <string name="tetra_call_timeslots">"Interval %1$s"</string>
     <string name="tetra_call_carrier">"Purtătoare %1$s"</string>

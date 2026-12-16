@@ -494,8 +494,11 @@ object Tetra {
 /** What a TETRA receiver reports. */
 sealed interface TetraEvent {
     data class Cell(val sync: Tetra.Sync) : TetraEvent
-    /** A signalling block, intact or not, with the MAC PDUs it holds. */
-    data class Block(val ok: Boolean, val macs: List<Tetra.Mac>) : TetraEvent {
+    /**
+     * A signalling block, intact or not, with the MAC PDUs it holds. [counted] is false for a half slot's second half:
+     * it is only passed on when intact (it may be traffic), so it must stay out of the error rate (issue #41).
+     */
+    data class Block(val ok: Boolean, val macs: List<Tetra.Mac>, val counted: Boolean = true) : TetraEvent {
         constructor(ok: Boolean, mac: Tetra.Mac?) : this(ok, listOfNotNull(mac))
         val mac: Tetra.Mac? get() = macs.firstOrNull()
     }
@@ -579,8 +582,9 @@ internal class TetraBits(private val onEvent: (Long, TetraEvent, Int) -> Unit) {
             val a = Tetra.decodeBlock(Tetra.SCH_HD, b1, sc)
             onEvent(t, TetraEvent.Block(a != null, a?.let(Tetra::parseMacs).orEmpty()), 0)
             // The second half: signalling too (SCH/HD, BNCH), or traffic when a traffic slot's first half was stolen,
-            // so only counted when intact.
-            Tetra.decodeBlock(Tetra.SCH_HD, b2, sc)?.let { onEvent(t, TetraEvent.Block(true, Tetra.parseMacs(it)), 1) }
+            // so only passed on when intact, for its PDUs, and kept out of the error rate: a failure there is not
+            // known to be a damaged block, so counting the successes alone would lower the rate.
+            Tetra.decodeBlock(Tetra.SCH_HD, b2, sc)?.let { onEvent(t, TetraEvent.Block(true, Tetra.parseMacs(it), counted = false), 1) }
         } else {
             val f = Tetra.decodeBlock(Tetra.SCH_F, b1 + b2, sc)
             // Training 1 is also a traffic slot (speech or circuit data): not a signalling block, so not counted as
@@ -809,8 +813,12 @@ data class TetraCall(
     val transmitting: Boolean,
 ) {
     enum class Kind { INDIVIDUAL, GROUP, BROADCAST }
-    /** Clear, encrypted on the air interface (the cell or the message said so), or end to end (the call said so). */
-    enum class Cipher { CLEAR, AIR, END_TO_END }
+    /**
+     * Clear, or end to end (the call said so). There is no air-encrypted call: a call is only listed when its call
+     * control was read, that is received with MAC encryption mode 00, and the cell's SYSINFO bit only says that the
+     * cell offers air interface encryption, not that this call uses it (issue #41).
+     */
+    enum class Cipher { CLEAR, END_TO_END }
 }
 
 /**
@@ -825,7 +833,6 @@ class TetraCallTracker {
         var kind: TetraCall.Kind? = null
         var speech: Boolean? = null
         var endToEnd = false
-        var air = false
         var duplex: Boolean? = null
         var priority: Int? = null
         var timeslots = emptyList<Int>()
@@ -857,7 +864,6 @@ class TetraCallTracker {
             if (b.endToEnd) c.endToEnd = true
         }
         if (m.endToEnd == true) c.endToEnd = true
-        if (r.encrypted) c.air = true
         m.duplex?.let { c.duplex = it }
         m.priority?.takeIf { it > 0 }?.let { c.priority = it }
         r.alloc?.let { a ->
@@ -886,7 +892,7 @@ class TetraCallTracker {
     fun calls(nowMs: Long): List<TetraCall> = live.values.reversed().map { c ->
         TetraCall(
             kind = c.kind, speech = c.speech,
-            cipher = when { c.endToEnd -> TetraCall.Cipher.END_TO_END; c.air || cell?.airEncryption == true -> TetraCall.Cipher.AIR; else -> TetraCall.Cipher.CLEAR },
+            cipher = if (c.endToEnd) TetraCall.Cipher.END_TO_END else TetraCall.Cipher.CLEAR,
             duplex = c.duplex, priority = c.priority, timeslots = c.timeslots, carrier = c.carrier, frequencyHz = frequencyHz(c),
             onThisCarrier = onThisCarrier(c), startMs = c.startMs, durationMs = (nowMs - c.startMs).coerceAtLeast(0), transmitting = c.transmitting,
         )
@@ -900,14 +906,18 @@ class TetraCallTracker {
         return Tetra.downlinkHz(band, carrier, offset)
     }
 
-    /** The cell's broadcast comes from the tuned carrier, its main carrier; else the frequency against the tuning. */
+    /**
+     * The call's frequency against the tuning, nearest carrier (carriers are 25 kHz apart): the radio may be on a
+     * secondary carrier, which hears the cell's SYSINFO too, and it names the main carrier. Only without a tuning is
+     * the tuned carrier taken to be the main one.
+     */
     private fun onThisCarrier(c: Live): Boolean? {
         val carrier = c.carrier ?: return null
-        val s = cell
-        if (s != null && (c.band == null || c.band == s.band)) return carrier == s.mainCarrier
-        val hz = frequencyHz(c) ?: return null
-        val tuned = tunedHz ?: return null
-        return kotlin.math.abs(hz - tuned) <= 6_250
+        val hz = frequencyHz(c)
+        val tuned = tunedHz
+        if (hz != null && tuned != null) return kotlin.math.abs(hz - tuned) < 12_500
+        val s = cell ?: return null
+        return if (c.band == null || c.band == s.band) carrier == s.mainCarrier else null
     }
 
     companion object {

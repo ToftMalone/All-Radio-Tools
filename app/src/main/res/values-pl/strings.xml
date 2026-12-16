@@ -5058,7 +5058,6 @@
     <string name="tetra_call_data">"Dane"</string>
     <string name="tetra_call_duplex">"Dupleks"</string>
     <string name="tetra_call_clear">"Jawne"</string>
-    <string name="tetra_call_air">"Szyfrowane radiowo"</string>
     <string name="tetra_call_e2e">"Szyfrowane end-to-end"</string>
     <string name="tetra_call_timeslots">"Szczelina %1$s"</string>
     <string name="tetra_call_carrier">"Nośna %1$s"</string>

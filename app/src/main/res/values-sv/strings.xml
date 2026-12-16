@@ -4656,7 +4656,6 @@
     <string name="tetra_call_data">"Data"</string>
     <string name="tetra_call_duplex">"Duplex"</string>
     <string name="tetra_call_clear">"Okrypterat"</string>
-    <string name="tetra_call_air">"Radiokrypterat"</string>
     <string name="tetra_call_e2e">"Krypterat från ände till ände"</string>
     <string name="tetra_call_timeslots">"Tidslucka %1$s"</string>
     <string name="tetra_call_carrier">"Bärvåg %1$s"</string>

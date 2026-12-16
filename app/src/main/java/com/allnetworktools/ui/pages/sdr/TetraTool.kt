@@ -111,7 +111,7 @@ class TetraController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () 
                         c = if (c?.mcc == s.mcc && c?.mnc == s.mnc && c?.colour == s.colour) c else TetraCell(s.mcc, s.mnc, s.colour)
                     }
                     is TetraEvent.Block -> {
-                        window.addLast(now to e.ok)
+                        if (e.counted) window.addLast(now to e.ok)
                         for (m in e.macs) when (m) {
                             is Tetra.Mac.SysInfo -> { c = c?.copy(locationArea = m.locationArea, airEncryption = m.airEncryption); tracker.sysInfo(m) }
                             is Tetra.Mac.Resource -> {
@@ -284,7 +284,6 @@ private fun TetraCallsCard(calls: List<TetraCall>, signallingEncrypted: Boolean)
                     FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         when (call.cipher) {
                             TetraCall.Cipher.CLEAR -> StatusChip(S(R.string.tetra_call_clear), AntTheme.net.fair)
-                            TetraCall.Cipher.AIR -> StatusChip(S(R.string.tetra_call_air), cs.onSurfaceVariant)
                             TetraCall.Cipher.END_TO_END -> StatusChip(S(R.string.tetra_call_e2e), cs.onSurfaceVariant)
                         }
                         if (call.transmitting) StatusChip(S(R.string.tetra_call_on_air), AntTheme.net.good, blink = true)

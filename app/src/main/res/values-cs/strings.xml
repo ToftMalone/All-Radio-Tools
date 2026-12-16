@@ -5058,7 +5058,6 @@
     <string name="tetra_call_data">"Data"</string>
     <string name="tetra_call_duplex">"Duplex"</string>
     <string name="tetra_call_clear">"Nešifrovaný"</string>
-    <string name="tetra_call_air">"Šifrovaný na rádiovém rozhraní"</string>
     <string name="tetra_call_e2e">"Šifrovaný end-to-end"</string>
     <string name="tetra_call_timeslots">"Časový slot %1$s"</string>
     <string name="tetra_call_carrier">"Nosná %1$s"</string>

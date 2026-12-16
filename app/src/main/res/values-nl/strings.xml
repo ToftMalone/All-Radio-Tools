@@ -4656,7 +4656,6 @@
     <string name="tetra_call_data">"Data"</string>
     <string name="tetra_call_duplex">"Duplex"</string>
     <string name="tetra_call_clear">"Onversleuteld"</string>
-    <string name="tetra_call_air">"Radio-versleuteld"</string>
     <string name="tetra_call_e2e">"End-to-end versleuteld"</string>
     <string name="tetra_call_timeslots">"Tijdslot %1$s"</string>
     <string name="tetra_call_carrier">"Draaggolf %1$s"</string>

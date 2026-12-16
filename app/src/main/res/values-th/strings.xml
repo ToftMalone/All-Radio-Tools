@@ -4456,7 +4456,6 @@
     <string name="tetra_call_data">"ข้อมูล"</string>
     <string name="tetra_call_duplex">"ดูเพล็กซ์"</string>
     <string name="tetra_call_clear">"ไม่เข้ารหัส"</string>
-    <string name="tetra_call_air">"เข้ารหัสทางวิทยุ"</string>
     <string name="tetra_call_e2e">"เข้ารหัสต้นทางถึงปลายทาง"</string>
     <string name="tetra_call_timeslots">"ช่วงเวลา %1$s"</string>
     <string name="tetra_call_carrier">"คลื่นพาห์ %1$s"</string>

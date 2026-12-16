@@ -4678,7 +4678,6 @@
     <string name="tetra_call_data">"Data"</string>
     <string name="tetra_call_duplex">"Duplex"</string>
     <string name="tetra_call_clear">"Clear"</string>
-    <string name="tetra_call_air">"Air encrypted"</string>
     <string name="tetra_call_e2e">"End-to-end encrypted"</string>
     <string name="tetra_call_timeslots">"Timeslot %1$s"</string>
     <string name="tetra_call_carrier">"Carrier %1$s"</string>

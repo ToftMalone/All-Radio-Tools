@@ -134,20 +134,35 @@ class TetraTest {
 
     /** D-SETUP (14.7.1.12) without optional elements. */
     private fun dSetup(id: Int, basic: Int, grant: Int = 3, priority: Int = 5, duplex: Boolean = false) = Bits()
-        .put(5, Tetra.D_SETUP).put(14, id).put(4, 3).put(1, 0).put(1, if (duplex) 1 else 0).put(8, basic).put(2, grant).put(1, 1).put(4, priority).put(1, 0)
+        .put(5, 7).put(14, id).put(4, 3).put(1, 0).put(1, if (duplex) 1 else 0).put(8, basic).put(2, grant).put(1, 1).put(4, priority).put(1, 0)
 
     /** D-CONNECT (14.7.1.4) with its optional call priority and basic service information. */
     private fun dConnect(id: Int, grant: Int, priority: Int, basic: Int) = Bits()
-        .put(5, Tetra.D_CONNECT).put(14, id).put(4, 3).put(1, 0).put(1, 0).put(2, grant).put(1, 1).put(1, 1)
+        .put(5, 2).put(14, id).put(4, 3).put(1, 0).put(1, 0).put(2, grant).put(1, 1).put(1, 1)
         .put(1, 1).put(1, 1).put(4, priority).put(1, 1).put(8, basic).put(1, 0).put(1, 0).put(1, 0).put(1, 0)
 
     private fun dTxGranted(id: Int, grant: Int, e2e: Boolean = false) = Bits()
-        .put(5, Tetra.D_TX_GRANTED).put(14, id).put(2, grant).put(1, 1).put(1, if (e2e) 1 else 0).put(1, 0).put(1, 0)
-    private fun dTxCeased(id: Int) = Bits().put(5, Tetra.D_TX_CEASED).put(14, id).put(1, 1).put(1, 0)
-    private fun dRelease(id: Int) = Bits().put(5, Tetra.D_RELEASE).put(14, id).put(5, 1).put(1, 0)
+        .put(5, 11).put(14, id).put(2, grant).put(1, 1).put(1, if (e2e) 1 else 0).put(1, 0).put(1, 0)
+    private fun dTxCeased(id: Int) = Bits().put(5, 9).put(14, id).put(1, 1).put(1, 0)
+    private fun dRelease(id: Int) = Bits().put(5, 6).put(14, id).put(5, 1).put(1, 0)
 
     /** MLE (18.5.21): the protocol discriminator, then the PDU. */
     private fun mle(pd: Int, pdu: Bits) = Bits().put(3, pd).put(pdu)
+
+    /** MLE protocol discriminators written as the spec numbers them (18.5.21), not from the parser's constants. */
+    private val MM = 1
+    private val CMCE = 2
+
+    @Test fun protocolNumbersAreTheSpecs() {
+        // EN 300 392-2 18.5.21 and 14.8.28, as osmo-tetra has them: the encoder above writes these literals.
+        assertEquals(1, Tetra.MLE_MM)
+        assertEquals(2, Tetra.MLE_CMCE)
+        assertEquals(
+            listOf(0, 1, 2, 3, 4, 6, 7, 9, 11, 12, 13, 15),
+            listOf(Tetra.D_ALERT, Tetra.D_CALL_PROCEEDING, Tetra.D_CONNECT, Tetra.D_CONNECT_ACK, Tetra.D_DISCONNECT, Tetra.D_RELEASE,
+                Tetra.D_SETUP, Tetra.D_TX_CEASED, Tetra.D_TX_GRANTED, Tetra.D_TX_WAIT, Tetra.D_TX_INTERRUPT, Tetra.D_SDS_DATA),
+        )
+    }
 
     /** An LLC PDU (21.2.1) of [type]: its N(R) / N(S) set to 1 so a wrong skip shows, and the FCS of types 4-7. */
     private fun llc(type: Int, sdu: Bits): Bits {
@@ -198,19 +213,19 @@ class TetraTest {
     private fun only(b: IntArray) = Tetra.parseMacs(b).single() as Tetra.Mac.Resource
 
     @Test fun callControlIsDiscriminatorTwoNotMobilityManagement() {
-        val setup = only(block(resource(llc(2, mle(Tetra.MLE_CMCE, dSetup(1234, basic(0, false, 1)))))))
-        assertEquals(Tetra.MLE_CMCE, setup.mle)
-        assertEquals(Tetra.D_SETUP, setup.cmce!!.type)
+        val setup = only(block(resource(llc(2, mle(2, dSetup(1234, basic(0, false, 1)))))))
+        assertEquals(2, setup.mle)
+        assertEquals(7, setup.cmce!!.type)
         assertEquals(1234, setup.cmce.callId)
         // A mobility management message of type 7 is not a call set-up.
-        val mm = only(block(resource(llc(2, mle(Tetra.MLE_MM, Bits().put(4, 7).put(20, 0))))))
-        assertEquals(Tetra.MLE_MM, mm.mle)
+        val mm = only(block(resource(llc(2, mle(1, Bits().put(4, 7).put(20, 0))))))
+        assertEquals(1, mm.mle)
         assertNull(mm.cmce)
     }
 
     @Test fun everyBasicLinkPduTypeFindsItsSdu() {
         for (type in 0..7) {
-            val r = only(block(resource(llc(type, mle(Tetra.MLE_CMCE, dSetup(77, basic(0, false, 1), priority = 9))))))
+            val r = only(block(resource(llc(type, mle(CMCE, dSetup(77, basic(0, false, 1), priority = 9))))))
             assertEquals("LLC type $type", 77, r.cmce?.callId)
             assertEquals("LLC type $type", 9, r.cmce?.priority)
         }
@@ -220,19 +235,19 @@ class TetraTest {
 
     @Test fun everyAddressTypeIsSkippedAndNeverKept() {
         for (t in 1..7) {
-            val r = only(block(resource(llc(1, mle(Tetra.MLE_CMCE, dSetup(300 + t, basic(0, false, 1)))), addrType = t)))
+            val r = only(block(resource(llc(1, mle(CMCE, dSetup(300 + t, basic(0, false, 1)))), addrType = t)))
             assertEquals("address type $t", 300 + t, r.cmce?.callId)
             assertFalse(r.toString().contains(ssi.toString()))
         }
     }
 
     @Test fun channelAllocationIsReadAndTheSduFollows() {
-        val plain = only(block(resource(llc(0, mle(Tetra.MLE_CMCE, dSetup(5, basic(0, false, 1)))), alloc(0b0100, 1234))))
+        val plain = only(block(resource(llc(0, mle(CMCE, dSetup(5, basic(0, false, 1)))), alloc(0b0100, 1234))))
         assertEquals(Tetra.ChannelAlloc(0, 0b0100, 3, false, false, 1234, monitoring = 1), plain.alloc)
         assertEquals(listOf(2), plain.alloc!!.slots)
         assertEquals(5, plain.cmce?.callId)
         // Another band, frame 18 monitoring and the augmented allocation, without power control or slot granting.
-        val ext = only(block(resource(llc(0, mle(Tetra.MLE_CMCE, dSetup(6, basic(0, false, 1)))), alloc(0b0011, 600, Triple(4, 2, 3), monitoring = 0, upDown = 0), powerControl = false, slotGranting = false)))
+        val ext = only(block(resource(llc(0, mle(CMCE, dSetup(6, basic(0, false, 1)))), alloc(0b0011, 600, Triple(4, 2, 3), monitoring = 0, upDown = 0), powerControl = false, slotGranting = false)))
         val a = ext.alloc!!
         assertEquals(listOf(3, 4), a.slots)
         assertEquals(600, a.carrier); assertEquals(4, a.band); assertEquals(2, a.offset); assertEquals(3, a.duplexSpacing)
@@ -241,35 +256,35 @@ class TetraTest {
     }
 
     @Test fun encryptedResourceIsFlaggedAndNotRead() {
-        val r = only(block(resource(llc(0, mle(Tetra.MLE_CMCE, dSetup(5, basic(0, false, 1)))), enc = 2)))
+        val r = only(block(resource(llc(0, mle(CMCE, dSetup(5, basic(0, false, 1)))), enc = 2)))
         assertTrue(r.encrypted)
         assertNull(r.cmce); assertNull(r.alloc)
     }
 
     @Test fun associatedPdusInOneBlock() {
         val macs = Tetra.parseMacs(block(
-            resource(llc(1, mle(Tetra.MLE_CMCE, dTxCeased(10)))),
-            resource(llc(2, mle(Tetra.MLE_CMCE, dSetup(11, basic(0, false, 1))))),
+            resource(llc(1, mle(CMCE, dTxCeased(10)))),
+            resource(llc(2, mle(CMCE, dSetup(11, basic(0, false, 1))))),
         ))
         assertEquals(listOf(Tetra.D_TX_CEASED, Tetra.D_SETUP), macs.map { (it as Tetra.Mac.Resource).cmce?.type })
         assertEquals(listOf(10, 11), macs.map { (it as Tetra.Mac.Resource).cmce?.callId })
     }
 
     @Test fun callControlFields() {
-        val s = only(block(resource(llc(1, mle(Tetra.MLE_CMCE, dSetup(42, basic(1, true, 0), grant = 0, priority = 12, duplex = true)))))).cmce!!
+        val s = only(block(resource(llc(1, mle(CMCE, dSetup(42, basic(1, true, 0), grant = 0, priority = 12, duplex = true)))))).cmce!!
         assertEquals(Tetra.Cmce(Tetra.D_SETUP, 42, true, Tetra.BasicService(1, true, 0), 0, 12), s)
         assertFalse(s.basic!!.speech)
-        val c = only(block(resource(llc(1, mle(Tetra.MLE_CMCE, dConnect(43, 0, 7, basic(0, false, 1))))))).cmce!!
+        val c = only(block(resource(llc(1, mle(CMCE, dConnect(43, 0, 7, basic(0, false, 1))))))).cmce!!
         assertEquals(7, c.priority); assertEquals(Tetra.BasicService(0, false, 1), c.basic); assertEquals(0, c.txGrant)
-        val g = only(block(resource(llc(1, mle(Tetra.MLE_CMCE, dTxGranted(44, 3, e2e = true)))))).cmce!!
+        val g = only(block(resource(llc(1, mle(CMCE, dTxGranted(44, 3, e2e = true)))))).cmce!!
         assertEquals(3, g.txGrant); assertEquals(true, g.endToEnd)
         // Short data is counted by type, with no call and nothing of its content.
-        val sds = only(block(resource(llc(1, mle(Tetra.MLE_CMCE, Bits().put(5, Tetra.D_SDS_DATA).put(2, 1).put(24, ssi).put(40, 0x1234567890L)))))).cmce!!
+        val sds = only(block(resource(llc(1, mle(CMCE, Bits().put(5, 15).put(2, 1).put(24, ssi).put(40, 0x1234567890L)))))).cmce!!
         assertEquals(Tetra.Cmce(Tetra.D_SDS_DATA), sds)
     }
 
     @Test fun halfSlotPduWithFillBits() {
-        val b = block(resource(llc(2, mle(Tetra.MLE_CMCE, dTxCeased(99))), powerControl = false, slotGranting = false), size = Tetra.SCH_HD.type1)
+        val b = block(resource(llc(2, mle(CMCE, dTxCeased(99))), powerControl = false, slotGranting = false), size = Tetra.SCH_HD.type1)
         assertEquals(99, only(b).cmce?.callId)
     }
 
@@ -286,7 +301,7 @@ class TetraTest {
         assertEquals(420_012_500L, Tetra.downlinkHz(4, 800, 3))
     }
 
-    private fun res(pdu: Bits, alloc: Bits? = null) = only(block(resource(llc(1, mle(Tetra.MLE_CMCE, pdu)), alloc)))
+    private fun res(pdu: Bits, alloc: Bits? = null) = only(block(resource(llc(1, mle(CMCE, pdu)), alloc)))
 
     @Test fun callTrackerLifecycle() {
         val t = TetraCallTracker()
@@ -349,10 +364,38 @@ class TetraTest {
         assertEquals(TetraCall.Cipher.END_TO_END, t.calls(0).first().cipher)
         t.resource(res(dSetup(3, basic(0, false, 3))), 0)
         assertEquals(TetraCall.Kind.BROADCAST, t.calls(0).first().kind)
-        // The cell says its air interface is encrypted.
+        // The cell offers air interface encryption: that says nothing of a call whose call control came in the clear.
         t.sysInfo(Tetra.Mac.SysInfo(1, true))
-        assertEquals(TetraCall.Cipher.AIR, t.calls(0).first().cipher)
+        assertEquals(TetraCall.Cipher.CLEAR, t.calls(0).first().cipher)
         assertEquals(TetraCall.Cipher.END_TO_END, t.calls(0).last().cipher)
+    }
+
+    @Test fun anEncryptedResourceAddsNoCall() {
+        val t = TetraCallTracker()
+        val r = only(block(resource(llc(1, mle(CMCE, dSetup(7, basic(0, false, 1)))), alloc(0b0100, 3600), enc = 1)))
+        assertTrue(r.encrypted)
+        t.resource(r, 0)
+        // Neither its call identifier nor its channel allocation can be read: nothing to show.
+        assertTrue(t.calls(0).isEmpty())
+    }
+
+    @Test fun thisCarrierFollowsTheTuningNotTheMainCarrier() {
+        val t = TetraCallTracker()
+        // Main carrier 3600 (390.000 MHz), the radio tuned to the secondary carrier 3604 (390.100 MHz), 3 kHz off.
+        t.sysInfo(Tetra.Mac.SysInfo(1, false, mainCarrier = 3600, band = 3, offset = 0))
+        t.tunedHz = 390_103_000L
+        t.resource(res(dSetup(1, basic(0, false, 1), grant = 1), alloc(0b0100, 3604)), 0)
+        t.resource(res(dSetup(2, basic(0, false, 1), grant = 1), alloc(0b0010, 3600)), 0)
+        assertEquals(listOf(false, true), t.calls(0).map { it.onThisCarrier })
+        // Traffic on timeslot 2 of the tuned carrier keeps the call there, not the one on the main carrier.
+        t.traffic(2, 25_000)
+        t.expire(40_000)
+        assertEquals(listOf(listOf(2)), t.calls(40_000).map { it.timeslots })
+        // With no tuning known, the cell's main carrier is taken as the tuned one.
+        val u = TetraCallTracker()
+        u.sysInfo(Tetra.Mac.SysInfo(1, false, mainCarrier = 3600, band = 3, offset = 0))
+        u.resource(res(dSetup(3, basic(0, false, 1)), alloc(0b0100, 3600)), 0)
+        assertEquals(true, u.calls(0).single().onThisCarrier)
     }
 
     @Test fun noIdentityReachesTheCalls() {
@@ -371,7 +414,7 @@ class TetraTest {
     @Test fun demodulatorNumbersTrafficSlotsAndReadsSecondHalves() {
         val s2 = Tetra.Sync(colour = 5, timeslot = 1, frame = 17, multiframe = 2, mcc = 208, mnc = 77)
         val sc = Tetra.cellScrambling(s2.mcc, s2.mnc, s2.colour)
-        val second = block(resource(llc(1, mle(Tetra.MLE_CMCE, dTxCeased(321))), powerControl = false, slotGranting = false), size = Tetra.SCH_HD.type1)
+        val second = block(resource(llc(1, mle(CMCE, dTxCeased(321))), powerControl = false, slotGranting = false), size = Tetra.SCH_HD.type1)
         val bits = ArrayList<Int>()
         val slots = 32
         for (s in 0 until slots) {
@@ -393,8 +436,13 @@ class TetraTest {
         // After the synchronisation burst (frame 17, timeslot 1): slot k is timeslot k mod 4 + 1; frame 18 carries none.
         val expected = (4 until slots).filter { it != 5 }.map { it - 3 }.filter { k -> (16 * 4 + k) / 4 % 18 != 17 }.map { k -> k % 4 + 1 }
         assertEquals(expected, events.filterIsInstance<TetraEvent.Traffic>().map { it.timeslot })
-        val ceased = events.filterIsInstance<TetraEvent.Block>().flatMap { it.macs }.filterIsInstance<Tetra.Mac.Resource>().mapNotNull { it.cmce }
+        val blocks = events.filterIsInstance<TetraEvent.Block>()
+        val ceased = blocks.flatMap { it.macs }.filterIsInstance<Tetra.Mac.Resource>().mapNotNull { it.cmce }
         assertEquals(listOf(321), ceased.map { it.callId })
+        // Second halves are passed on for their PDUs only, kept out of the error rate; the first halves count.
+        assertTrue(blocks.filter { !it.counted }.all { b -> b.macs.any { (it as? Tetra.Mac.Resource)?.cmce?.callId == 321 } })
+        assertEquals(1, blocks.count { !it.counted })
+        assertTrue(blocks.any { it.counted && it.ok && it.mac is Tetra.Mac.SysInfo })
         // In the order of the bursts: the cell before its blocks.
         assertTrue(events.indexOfFirst { it is TetraEvent.Cell } < events.indexOfFirst { it is TetraEvent.Traffic })
     }

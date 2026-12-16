@@ -5058,7 +5058,6 @@
     <string name="tetra_call_data">"Дані"</string>
     <string name="tetra_call_duplex">"Дуплекс"</string>
     <string name="tetra_call_clear">"Відкритий"</string>
-    <string name="tetra_call_air">"Шифрування радіоінтерфейсу"</string>
     <string name="tetra_call_e2e">"Наскрізне шифрування"</string>
     <string name="tetra_call_timeslots">"Слот %1$s"</string>
     <string name="tetra_call_carrier">"Несуча %1$s"</string>

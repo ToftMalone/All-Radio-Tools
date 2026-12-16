@@ -4456,7 +4456,6 @@
     <string name="tetra_call_data">"데이터"</string>
     <string name="tetra_call_duplex">"전이중"</string>
     <string name="tetra_call_clear">"암호화 안 됨"</string>
-    <string name="tetra_call_air">"무선 구간 암호화"</string>
     <string name="tetra_call_e2e">"종단 간 암호화"</string>
     <string name="tetra_call_timeslots">"타임슬롯 %1$s"</string>
     <string name="tetra_call_carrier">"반송파 %1$s"</string>

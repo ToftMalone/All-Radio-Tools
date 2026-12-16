@@ -5460,7 +5460,6 @@
     <string name="tetra_call_data">"بيانات"</string>
     <string name="tetra_call_duplex">"ثنائي الاتجاه"</string>
     <string name="tetra_call_clear">"غير مشفّرة"</string>
-    <string name="tetra_call_air">"مشفّرة لاسلكيًا"</string>
     <string name="tetra_call_e2e">"مشفّرة من طرف إلى طرف"</string>
     <string name="tetra_call_timeslots">"الفاصل الزمني %1$s"</string>
     <string name="tetra_call_carrier">"الحامل %1$s"</string>

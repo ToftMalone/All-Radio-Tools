@@ -4857,7 +4857,6 @@
     <string name="tetra_call_data">"Données"</string>
     <string name="tetra_call_duplex">"Duplex"</string>
     <string name="tetra_call_clear">"En clair"</string>
-    <string name="tetra_call_air">"Chiffré radio"</string>
     <string name="tetra_call_e2e">"Chiffré de bout en bout"</string>
     <string name="tetra_call_timeslots">"Intervalle %1$s"</string>
     <string name="tetra_call_carrier">"Porteuse %1$s"</string>

@@ -4656,7 +4656,6 @@
     <string name="tetra_call_data">"डेटा"</string>
     <string name="tetra_call_duplex">"डुप्लेक्स"</string>
     <string name="tetra_call_clear">"बिना एन्क्रिप्शन"</string>
-    <string name="tetra_call_air">"रेडियो पर एन्क्रिप्टेड"</string>
     <string name="tetra_call_e2e">"एंड-टू-एंड एन्क्रिप्टेड"</string>
     <string name="tetra_call_timeslots">"टाइमस्लॉट %1$s"</string>
     <string name="tetra_call_carrier">"कैरियर %1$s"</string>

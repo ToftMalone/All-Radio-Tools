@@ -5058,7 +5058,6 @@
     <string name="tetra_call_data">"Данные"</string>
     <string name="tetra_call_duplex">"Дуплекс"</string>
     <string name="tetra_call_clear">"Открытый"</string>
-    <string name="tetra_call_air">"Шифрование радиоинтерфейса"</string>
     <string name="tetra_call_e2e">"Сквозное шифрование"</string>
     <string name="tetra_call_timeslots">"Слот %1$s"</string>
     <string name="tetra_call_carrier">"Несущая %1$s"</string>
