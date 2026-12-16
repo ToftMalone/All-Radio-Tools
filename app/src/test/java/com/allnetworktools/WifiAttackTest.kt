@@ -336,4 +336,59 @@ class WifiAttackTest {
         val list = (0 until 40).map { k -> beacon(0x02_00_00_00_00_00L or rnd.nextLong(0, 0xFFFFFFFFFFL), "free-$k", k, 0L, secure = false) to 1_000L + k * 50 }
         assertNotNull(watch(list).alerts().firstOrNull { it.kind == WifiAlert.Kind.BeaconFlood })
     }
+
+    @Test
+    fun aBeaconSpamIsBoundedAndStillFlagged() {
+        // An ESP32 beacon spammer: thousands of made-up access points, open and secured under a few names.
+        val w = WifiWatch()
+        for (k in 0 until 6_000) {
+            val b = beacon(0x02_00_00_00_00_00L + k, "spam-${k % 50}", k and 0xFFF, 0L, secure = (k / 50) % 2 == 0)
+            w.frame(Wifi80211.parse(b)!!, -40f, k * 1_000L, 1_000L + k)
+        }
+        assertTrue(w.networks().size <= WifiWatch.MAX_APS)
+        val alerts = w.alerts()
+        assertTrue(alerts.size <= WifiWatch.MAX_ALERTS)
+        assertNotNull(alerts.firstOrNull { it.kind == WifiAlert.Kind.BeaconFlood })
+        // One evil-twin alert per name, not one per open and secured pair.
+        val twins = alerts.filter { it.kind == WifiAlert.Kind.EvilTwin }
+        assertEquals(50, twins.size)
+        assertEquals(twins.size, twins.map { it.ssid }.distinct().size)
+    }
+
+    @Test
+    fun manyTwinNamesKeepTheAlertsBounded() {
+        val w = WifiWatch()
+        for (k in 0 until 1_000) {
+            w.frame(Wifi80211.parse(beacon(0x02_00_00_00_00_00L + 2 * k, "n$k", 1, 0L))!!, -40f, 0L, 1_000L + k)
+            w.frame(Wifi80211.parse(beacon(0x02_00_00_00_00_01L + 2 * k, "n$k", 1, 0L, secure = false))!!, -40f, 0L, 1_000L + k)
+        }
+        val alerts = w.alerts()
+        assertEquals(WifiWatch.MAX_ALERTS, alerts.size)
+        // The newest are kept.
+        assertTrue(alerts.any { it.ssid == "n999" })
+    }
+
+    @Test
+    fun accessPointsNotHeardForLongAreDropped() {
+        val old = 0x00_AA_00_00_00_03L
+        val w = WifiWatch()
+        w.frame(Wifi80211.parse(beacon(old, "Ancien", 1, 0L))!!, -40f, 0L, 1_000L)
+        w.frame(Wifi80211.parse(beacon(ap, "Maison", 1, 0L))!!, -40f, 0L, 1_000L + WifiWatch.AP_TTL_MS + 10_000)
+        assertEquals(listOf(ap), w.networks().map { it.bssid })
+        // A twin of a dropped access point is no twin.
+        w.frame(Wifi80211.parse(beacon(old + 1, "Ancien", 1, 0L, secure = false))!!, -40f, 0L, 1_000L + WifiWatch.AP_TTL_MS + 11_000)
+        assertTrue(w.alerts().none { it.kind == WifiAlert.Kind.EvilTwin })
+    }
+
+    @Test
+    fun aMeshOfOneNameIsNoTwinUntilAnOpenOneComes() {
+        val w = WifiWatch()
+        for (k in 0 until 20) w.frame(Wifi80211.parse(beacon(0x00_AA_00_00_01_00L + k, "Bureau", 1, 0L))!!, -40f, 0L, 1_000L + k)
+        assertTrue(w.alerts().isEmpty())
+        val open = 0x02_DE_AD_BE_EF_02L
+        w.frame(Wifi80211.parse(beacon(open, "Bureau", 1, 0L, secure = false))!!, -40f, 0L, 2_000L)
+        val a = w.alerts().single()
+        assertEquals(WifiAlert.Kind.EvilTwin, a.kind)
+        assertTrue(open == a.bssid || open == a.other)
+    }
 }

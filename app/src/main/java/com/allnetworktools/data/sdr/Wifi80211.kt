@@ -221,12 +221,19 @@ class WifiWatch {
         /** Clock offsets (TSF − arrival, µs) of the beacons, up to two devices: offset, count, last seen. */
         val clocks = ArrayList<DoubleArray>()
         val probeNames = LinkedHashMap<String, Long>()
+        /** Where this access point sits in [bySsid]. */
+        var indexed: String? = null
     }
 
     private val aps = LinkedHashMap<Long, Ap>()
+    /** The access point last heard for each name and security, to find twins without scanning every access point. */
+    private val bySsid = HashMap<String, HashMap<WifiSec, Ap>>()
     private val alerts = LinkedHashMap<String, WifiAlert>()
     private val deauths = ArrayDeque<Triple<Long, Long, Long>>()
     private val auths = ArrayDeque<Triple<Long, Long, Long>>()
+    /** When each access point heard within the window sent its first beacon. */
+    private val newAps = ArrayDeque<Long>()
+    private var purgedMs = 0L
     var frames = 0
         private set
 
@@ -236,11 +243,31 @@ class WifiWatch {
 
     fun alerts(): List<WifiAlert> = alerts.values.sortedByDescending { it.lastMs }
 
-    fun clear() { aps.clear(); alerts.clear(); deauths.clear(); auths.clear(); frames = 0 }
+    fun clear() { aps.clear(); bySsid.clear(); alerts.clear(); deauths.clear(); auths.clear(); newAps.clear(); purgedMs = 0; frames = 0 }
 
     private fun raise(key: String, a: WifiAlert) {
         val old = alerts[key]
         alerts[key] = if (old == null) a else a.copy(firstMs = old.firstMs, forged = a.forged || old.forged)
+        if (old == null && alerts.size > MAX_ALERTS) alerts.entries.minByOrNull { it.value.lastMs }?.let { alerts.remove(it.key) }
+    }
+
+    private fun unindex(ap: Ap) {
+        val name = ap.indexed ?: return
+        ap.indexed = null
+        val m = bySsid[name] ?: return
+        m.entries.removeAll { it.value === ap }
+        if (m.isEmpty()) bySsid.remove(name)
+    }
+
+    private fun forget(ap: Ap) { aps.remove(ap.bssid); unindex(ap) }
+
+    /** Access points not heard for a while go, and the oldest when a beacon spam brings too many. */
+    private fun purge(nowMs: Long, adding: Boolean) {
+        if (nowMs - purgedMs >= 5_000 || nowMs < purgedMs) {
+            purgedMs = nowMs
+            aps.values.filter { nowMs - it.lastMs > AP_TTL_MS }.forEach { forget(it) }
+        }
+        if (adding) while (aps.size >= MAX_APS) forget(aps.values.minByOrNull { it.lastMs } ?: break)
     }
 
     /** One frame with a right FCS; [atUs] is its arrival on the sample clock. */
@@ -256,10 +283,15 @@ class WifiWatch {
     private fun bss(f: WifiFrame, level: Float, atUs: Long, nowMs: Long) {
         val b = Wifi80211.bss(f) ?: return
         val id = f.addr3 ?: f.addr2 ?: return
+        purge(nowMs, id !in aps)
         val ap = aps.getOrPut(id) { Ap(id).also { it.firstMs = nowMs } }
         ap.lastMs = nowMs
         ap.level = level
         if (f.isBeacon) {
+            if (ap.beacons == 0 && nowMs - ap.firstMs < WINDOW_MS) {
+                newAps.addLast(ap.firstMs)
+                if (newAps.size > MAX_APS) newAps.removeFirst()
+            }
             ap.beacons++
             ap.hidden = b.hidden
             if (!b.hidden) ap.ssid = b.ssid
@@ -276,8 +308,10 @@ class WifiWatch {
                 raise("hidden/$id", WifiAlert(WifiAlert.Kind.HiddenRevealed, nowMs, nowMs, id, name, null, 1))
             }
             if (ap.ssid == null && !ap.hidden) ap.ssid = name
+            ap.probeNames.remove(name)
             ap.probeNames[name] = nowMs
             ap.probeNames.entries.removeAll { nowMs - it.value > 120_000 }
+            while (ap.probeNames.size > MAX_PROBE_NAMES) ap.probeNames.remove(ap.probeNames.keys.first())
             val names = ap.probeNames.keys.toList()
             if (names.size >= KARMA_NAMES) raise("karma/$id", WifiAlert(WifiAlert.Kind.Karma, nowMs, nowMs, id, ap.ssid, null, names.size, names = names.takeLast(8)))
         }
@@ -297,20 +331,26 @@ class WifiWatch {
         if (live.size >= 2) raise("clone/${ap.bssid}", WifiAlert(WifiAlert.Kind.ClonedBssid, nowMs, nowMs, ap.bssid, ap.ssid, null, live.sumOf { it[1].toInt() }))
     }
 
+    /** One name with another security (open against secured, or two different securities): one alert per name. */
     private fun twins(ap: Ap, nowMs: Long) {
-        val name = ap.ssid ?: return
-        for (o in aps.values) {
-            if (o === ap || o.ssid != name || nowMs - o.lastMs > 60_000) continue
-            val openVsSecured = (ap.security == WifiSec.Open) != (o.security == WifiSec.Open)
-            if (openVsSecured || (ap.security != o.security && ap.security != WifiSec.Open && o.security != WifiSec.Open)) {
-                val (a, b) = if (ap.bssid < o.bssid) ap to o else o to ap
-                raise("twin/${a.bssid}/${b.bssid}", WifiAlert(WifiAlert.Kind.EvilTwin, nowMs, nowMs, a.bssid, name, b.bssid, 1))
-            }
+        val name = ap.ssid
+        if (ap.indexed != null && (ap.indexed != name || bySsid[ap.indexed]?.get(ap.security) !== ap)) unindex(ap)
+        if (name == null) return
+        val m = bySsid.getOrPut(name) { HashMap() }
+        for ((sec, o) in m) {
+            if (o === ap || sec == ap.security || o.ssid != name || o.security != sec || aps[o.bssid] !== o || nowMs - o.lastMs > 60_000) continue
+            val (a, b) = if (ap.bssid < o.bssid) ap to o else o to ap
+            raise("twin/$name", WifiAlert(WifiAlert.Kind.EvilTwin, nowMs, nowMs, a.bssid, name, b.bssid, 1))
+            break
         }
+        m[ap.security]?.takeIf { it !== ap && it.indexed == name }?.indexed = null
+        m[ap.security] = ap
+        ap.indexed = name
     }
 
     private fun flood(nowMs: Long) {
-        val fresh = aps.values.count { nowMs - it.firstMs < 10_000 && it.beacons > 0 }
+        while (newAps.isNotEmpty() && nowMs - newAps.first() >= WINDOW_MS) newAps.removeFirst()
+        val fresh = newAps.size
         if (fresh >= FLOOD_NEW) raise("flood", WifiAlert(WifiAlert.Kind.BeaconFlood, nowMs, nowMs, null, null, null, fresh))
     }
 
@@ -350,6 +390,12 @@ class WifiWatch {
         const val KARMA_NAMES = 3
         const val FLOOD_NEW = 25
         const val AUTH_SOURCES = 10
+        /** Access points kept: a beacon spam brings thousands of made-up ones. */
+        const val MAX_APS = 2_000
+        /** An access point not heard for this long is dropped. */
+        const val AP_TTL_MS = 10 * 60_000L
+        const val MAX_ALERTS = 200
+        const val MAX_PROBE_NAMES = 32
         /** Beacons of one device keep their clock offset within this, the arrival measured to the microsecond. */
         const val CLOCK_TOL_US = 3_000.0
     }
