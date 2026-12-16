@@ -26,7 +26,8 @@ enum class ListenMode(val label: String, val stepHz: Long, val bandwidthHz: Int)
      */
     Cw("CW", 100, 500),
     /**
-     * Digital voice: DMR, dPMR, NXDN and YSF with their AMBE+2 voice decoded and played, P25, D-STAR and M17 calls named.
+     * Digital voice: DMR, dPMR, NXDN and YSF with their AMBE+2 voice decoded and played, P25 phase 1 with its IMBE
+     * voice (issue #40), D-STAR and M17 calls named.
      * A call its header marks as encrypted stays silent; receive only.
      */
     Dv("DV", 6_250, 12_500);

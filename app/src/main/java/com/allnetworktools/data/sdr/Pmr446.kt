@@ -238,8 +238,8 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
     private val toneSig = ToneSignalling({ s, d -> onEvent(PmrEvent.Tones(hz, s, d)) }, { d -> onEvent(PmrEvent.Tones(hz, "DTMF", d)) })
     // AMBE+2 decoders: one per DMR time slot (0 when the slot is not known), one for dPMR.
     private val ambe = Array(3) { AmbeDecoder() }
-    // The other digital voice systems, for the Listen tool only (not used on PMR446): NXDN and YSF with their voice,
-    // D-STAR, M17 and P25 named.
+    // The other digital voice systems, for the Listen tool only (not used on PMR446): NXDN, YSF and P25 with their
+    // voice, D-STAR and M17 named.
     // NXDN's syncs feed the receiver's AFC as DMR's do (issue #40): without them the carrier was never learnt and the
     // channel filter stayed wide through an NXDN call.
     private val nxdn = if (!allDigital) null else NxdnReader(onCarrierOffset = { hz -> onCarrierOffset?.invoke(hz) }) { e ->
@@ -271,11 +271,13 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
         }
     }
 
-    private val p25 = if (!allDigital) null else P25Reader { e ->
+    // P25 phase 1 voice is IMBE, played like NXDN's (issue #40), and its NIDs feed the AFC as NXDN's syncs do.
+    private val p25 = if (!allDigital) null else P25Reader(onCarrierOffset = { hz -> onCarrierOffset?.invoke(hz) }) { e ->
         digitalUntil = nOut + 50_000
         when (e) {
-            is P25Event.Call -> onEvent(PmrEvent.DigitalCall(hz, "P25", e.lc.src.toString(), e.lc.dst.toString(), e.lc.group, e.lc.encrypted, false))
+            is P25Event.Call -> onEvent(PmrEvent.DigitalCall(hz, "P25", e.lc.src.toString(), e.lc.dst.toString(), e.lc.group, e.encrypted, false))
             is P25Event.End -> onEvent(PmrEvent.DigitalCall(hz, "P25", "", null, true, false, true))
+            is P25Event.Voice -> onEvent(PmrEvent.Voice(hz, 0, e.pcm))
         }
     }
 
@@ -461,7 +463,7 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
         return out
     }
 
-    /** The carrier's offset (Hz) measured on each DMR or NXDN sync: the middle of its four levels. For a receiver's AFC. */
+    /** The carrier's offset (Hz) measured on each DMR, NXDN or P25 sync: the middle of its four levels. For a receiver's AFC. */
     var onCarrierOffset: ((Double) -> Unit)? = null
 
     private fun dmrFrame(f: FourFskSync.Frame) {

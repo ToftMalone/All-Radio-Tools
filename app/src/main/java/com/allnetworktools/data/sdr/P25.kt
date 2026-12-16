@@ -4,7 +4,9 @@ package com.allnetworktools.data.sdr
  * APCO P25 phase 1 (TIA-102), C4FM at 4800 symbol/s (±1800 Hz outer): a 48-bit frame sync, the NID (NAC and data
  * unit id, BCH(63,16)), a status symbol every 36 dibits. LDU1 frames carry the link control between the voice
  * frames: 12 hexbits with RS(24,12,13) parity, each hexbit Hamming(10,6,3) coded: group or unit call, talkgroup or
- * destination, source, emergency and encryption flags. The IMBE voice is not decoded. Ported from OnAir (GPL-3).
+ * destination, source, emergency and encryption flags; LDU2 frames the encryption sync the same way with RS(24,16,9):
+ * the algorithm, 0x80 for clear voice. Both carry nine IMBE voice frames of 144 bits, decoded by [ImbeDecoder] and
+ * played unless the call is encrypted (issue #40). Ported from OnAir (GPL-3).
  */
 object P25 {
     val SYNC = intArrayOf(3, 3, 3, 3, 3, -3, 3, 3, -3, -3, 3, 3, -3, -3, -3, -3, 3, -3, 3, -3, -3, -3, -3, -3)
@@ -19,6 +21,14 @@ object P25 {
     const val LC_UNIT = 0x03
     const val LDU_LEN = 864
     private val HEX_OFF = intArrayOf(144, 236, 328, 420, 512, 604)
+    /**
+     * Where the nine voice frames (72 dibits each) start in an LDU after the NID, status symbols out: two, then one
+     * after each of the six link control or encryption sync pieces (20 dibits), the eighth followed by the 16 dibits of
+     * low speed data, then the ninth (dsd, p25p1_ldu1.c and p25p1_ldu2.c).
+     */
+    val VOICE_OFF = intArrayOf(0, 72, 164, 256, 348, 440, 532, 624, 712)
+    /** The encryption algorithm of clear voice; 0 is also taken as clear, as DSD-FME does, for radios that send none. */
+    const val ALGID_CLEAR = 0x80
 
     fun isStatus(p: Int) = p % 36 == 35
 
@@ -186,36 +196,131 @@ object P25 {
         return out.toIntArray()
     }
 
-    /** LDU1 from the data dibits (status symbols out), levels normalised: the link control, or null. */
-    fun ldu1Lc(dl: FloatArray, at: Int): Lc? {
+    /** The 24 hexbits between an LDU's voice frames, each its best Hamming (10,6,3) fit, not yet Reed-Solomon checked. */
+    private fun lduHex(dl: FloatArray, at: Int): IntArray {
         val sb = FloatArray(240); var n = 0
         for (piece in 0 until 6) for (i in 0 until 20) { val x = dl[at + HEX_OFF[piece] + i]; sb[n++] = -x; sb[n++] = kotlin.math.abs(x) - 2f }
-        val s = IntArray(24) { hexSoft(sb, 10 * it) }
+        return IntArray(24) { hexSoft(sb, 10 * it) }
+    }
+
+    /** LDU1 from the data dibits (status symbols out), levels normalised: the link control, or null. */
+    fun ldu1Lc(dl: FloatArray, at: Int): Lc? {
+        val s = lduHex(dl, at)
         if (!rsDecode(s, 24, 12)) return null
         return lcParse(s.copyOf(12))
+    }
+
+    /** The encryption sync of an LDU2: algorithm and key; the 72-bit message indicator before them is not kept. */
+    data class Es(val algId: Int, val keyId: Int) {
+        val encrypted get() = algId != ALGID_CLEAR && algId != 0
+    }
+
+    /** LDU2 from the data dibits (status symbols out), levels normalised: its encryption sync, or null. */
+    fun ldu2Es(dl: FloatArray, at: Int): Es? {
+        val s = lduHex(dl, at)
+        if (!rsDecode(s, 24, 16)) return null
+        // 16 hexbits: the message indicator (12), then the algorithm (8 bits) and the key (16).
+        val alg = (s[12] shl 2) or (s[13] shr 4)
+        val key = ((s[13] and 15) shl 12) or (s[14] shl 6) or s[15]
+        return Es(alg, key)
+    }
+
+    /** The 144 bits of voice frame [v] (0 to 8) of an LDU, hard decisions, each dibit's high bit first. */
+    fun lduVoice(dl: FloatArray, at: Int, v: Int, out: IntArray) {
+        val from = at + VOICE_OFF[v]
+        for (j in 0 until 72) {
+            val d = Dmr.symbolToDibit(FourFskSync.hard(dl[from + j]))
+            out[2 * j] = d shr 1; out[2 * j + 1] = d and 1
+        }
     }
 }
 
 /** What a P25 reader heard. */
 sealed class P25Event {
-    class Call(val nac: Int, val lc: P25.Lc) : P25Event()
+    /** A call named by its link control; [encrypted] by the link control or by the LDU2 encryption sync. */
+    class Call(val nac: Int, val lc: P25.Lc, val encrypted: Boolean = lc.encrypted) : P25Event()
     class End(val nac: Int) : P25Event()
+    /** 20 ms of a call's voice, 160 samples at 8 kHz: nine to an LDU, 180 ms of air. */
+    class Voice(val pcm: FloatArray) : P25Event()
 }
 
-/** P25 phase 1 from an FM discriminator (Hz) at [rate]. */
-class P25Reader(rate: Double = 50_000.0, private val onEvent: (P25Event) -> Unit) {
+/** P25 phase 1 from an FM discriminator (Hz) at [rate]. Each NID read tells the carrier's offset, for an AFC. */
+class P25Reader(
+    rate: Double = 50_000.0,
+    private val onCarrierOffset: ((Double) -> Unit)? = null,
+    private val onEvent: (P25Event) -> Unit,
+) {
     private val sync = FourFskSync(rate, 4800.0, listOf(P25.SYNC), 0, intArrayOf(P25.LDU_LEN - 24), threshold = 0.88f) { frame(it) }
     private var knownNac = -1
     private var lastNac = -1
     private var nacCount = 0
     private var lastLc: P25.Lc? = null
+    private var imbe = ImbeDecoder()
+    /** LDUs left in which voice is played after the last good link control or encryption sync. */
+    private var callHold = 0
+    private var lcEncrypted = false
+    private var esEncrypted = false
+    /** Where the last encryption sync was read (samples): one older than the call it would belong to is forgotten. */
+    private var esAt = Double.NaN
+    /** Voice has been decoded in this call: an LDU the sync search missed is then filled rather than left silent. */
+    private var voiced = false
+    /** Where the last LDU started (samples), to see LDUs the sync search missed. */
+    private var lastAt = Double.NaN
+    private val lduSamples = P25.LDU_LEN * sync.samplesPerSymbol
+    private val vb = IntArray(144)
 
     fun push(hz: Float) = sync.push(hz)
 
+    private val encrypted get() = lcEncrypted || esEncrypted
+
+    /**
+     * Whether this call's encryption sync has been read: until then its voice is held back, not played. A radio may
+     * flag encryption in the LDU2 alone (algorithm not 0x80) and not in the link control, and the first LDU1's nine
+     * frames of cipher played as noise. Held 180 ms at the start of a call, at most.
+     */
+    private var esKnown = false
+    private val pending = ArrayList<FloatArray>()
+
+    /**
+     * The IMBE amplitudes are coded against the previous frame's, so a decoder is made anew for each call (issue #40),
+     * as for NXDN: not one carried over from the last call, and not again on every LDU of the same call.
+     */
+    private fun newCall(at: Double) {
+        imbe = ImbeDecoder()
+        voiced = false
+        lcEncrypted = false
+        pending.clear()
+        // An LDU2 read just before the call's first link control (a call joined late) is this call's.
+        esKnown = !esAt.isNaN() && at - esAt <= 1.5 * lduSamples
+        if (!esKnown) esEncrypted = false
+    }
+
+    private fun endCall() {
+        // A call over before its LDU2 came: what it said is played, as its link control said it was clear.
+        if (!encrypted) { esKnown = true; flush() }
+        pending.clear()
+        callHold = 0
+        lastLc = null
+        voiced = false
+        lcEncrypted = false; esEncrypted = false; esAt = Double.NaN; esKnown = false
+        lastAt = Double.NaN
+    }
+
+    private fun voice(pcm: FloatArray) {
+        if (esKnown) onEvent(P25Event.Voice(pcm)) else pending += pcm
+    }
+
+    private fun flush() {
+        if (!esKnown) return
+        for (pcm in pending) onEvent(P25Event.Voice(pcm))
+        pending.clear()
+    }
+
     private fun frame(f: FourFskSync.Frame) {
         val sym = f.symbols
-        val dl = ArrayList<Float>(840)
-        for (p in sym.indices) if (!P25.isStatus(p)) dl += sym[p]
+        val dl = FloatArray(840)
+        var n = 0
+        for (p in sym.indices) if (!P25.isStatus(p) && n < dl.size) dl[n++] = sym[p]
         val nidBits = IntArray(64)
         for (k in 0 until 32) {
             val d = Dmr.symbolToDibit(FourFskSync.hard(dl[24 + k]))
@@ -224,12 +329,70 @@ class P25Reader(rate: Double = 50_000.0, private val onEvent: (P25Event) -> Unit
         val (nac, duid) = P25.nidDecode(nidBits, knownNac) ?: return
         if (nac == lastNac) { if (++nacCount >= 3) knownNac = nac } else nacCount = 1
         lastNac = nac
+        // The NID passed its code: the sync was P25's, and its levels tell where the carrier is (issue #40), as DMR's
+        // and NXDN's do for the Listen tool's AFC.
+        onCarrierOffset?.invoke(f.b)
         when (duid) {
-            P25.LDU1 -> {
-                val lc = P25.ldu1Lc(dl.toFloatArray(), 56) ?: return
-                if (lc != lastLc) { lastLc = lc; onEvent(P25Event.Call(nac, lc)) }
-            }
-            P25.TDU, P25.TDULC -> if (lastLc != null) { lastLc = null; onEvent(P25Event.End(nac)) }
+            P25.LDU1, P25.LDU2 -> ldu(f.first, dl, duid, nac)
+            P25.TDU, P25.TDULC -> if (lastLc != null || callHold > 0) { val was = lastLc != null; endCall(); if (was) onEvent(P25Event.End(nac)) }
         }
+    }
+
+    private fun ldu(at: Double, dl: FloatArray, duid: Int, nac: Int) {
+        if (callHold > 0 && !lastAt.isNaN()) {
+            // Whole LDUs the sync search missed in the call: their 180 ms filled by the decoder's repeat, which fades
+            // out after four frames, so the sound keeps its time and does not chop (issue #40).
+            val d = (at - lastAt) / lduSamples
+            val k = Math.round(d).toInt()
+            if (k - 1 in 1..MAX_MISSED && kotlin.math.abs(d - k) <= 0.1) {
+                if (voiced && !encrypted) repeat(9 * (k - 1)) { val pcm = FloatArray(160); imbe.conceal(pcm); voice(pcm) }
+                callHold = (callHold - (k - 1)).coerceAtLeast(0)
+            }
+        }
+        lastAt = at
+        if (duid == P25.LDU1) {
+            val lc = P25.ldu1Lc(dl, 56)
+            if (lc != null) {
+                val was = lastLc
+                if (callHold == 0 || was == null || lc.lco != was.lco || lc.src != was.src || lc.dst != was.dst) newCall(at)
+                callHold = HOLD
+                lcEncrypted = lc.encrypted
+                if (lc != was) { lastLc = lc; onEvent(P25Event.Call(nac, lc, encrypted)) }
+            } else if (callHold > 0) callHold--
+            // Voice held for an LDU2 that was lost: no longer waited for.
+            if (callHold > 0 && pending.isNotEmpty()) esKnown = true
+        } else {
+            val es = P25.ldu2Es(dl, 56)
+            if (es != null) {
+                val before = encrypted
+                esEncrypted = es.encrypted; esAt = at
+                if (callHold > 0) {
+                    callHold = HOLD
+                    esKnown = true
+                    // Encrypted though the link control did not say so: the call shown as such.
+                    lastLc?.let { if (encrypted != before) onEvent(P25Event.Call(nac, it, encrypted)) }
+                }
+            } else if (callHold > 0) {
+                callHold--
+                // Its encryption sync unreadable: the link control's word is taken.
+                esKnown = true
+            }
+        }
+        // Voice only in a call named by its link control, and never an encrypted one: its frames decode as noise.
+        if (callHold == 0 || lastLc == null || encrypted) { pending.clear(); return }
+        flush()
+        for (v in 0 until 9) {
+            P25.lduVoice(dl, 56, v, vb)
+            val pcm = FloatArray(160)
+            try { imbe.decode(vb, 0, pcm); voiced = true } catch (e: Exception) { pcm.fill(0f); imbe = ImbeDecoder() }
+            voice(pcm)
+        }
+    }
+
+    companion object {
+        /** LDUs (180 ms each) a call is held without a good link control or encryption sync. */
+        private const val HOLD = 3
+        /** LDUs in a row the sync search may miss in a call and still have their voice filled in (360 ms). */
+        private const val MAX_MISSED = 2
     }
 }
