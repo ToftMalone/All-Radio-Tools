@@ -9,6 +9,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import com.allnetworktools.R
 import com.allnetworktools.util.S
+import kotlin.math.roundToInt
 
 /** The four French mobile network operators, with their name in the ANFR database. */
 enum class FrOperator(val label: String, val anfr: String, val mncs: Set<String>) {
@@ -99,6 +100,16 @@ data class TowerQuery(val operator: FrOperator, val lat: Double, val lon: Double
     companion object {
         fun area(op: FrOperator, south: Double, west: Double, north: Double, east: Double, fromLat: Double, fromLon: Double) =
             TowerQuery(op, fromLat, fromLon, 0, doubleArrayOf(south, west, north, east))
+
+        /** Half the diagonal of a 0.01° square, at most (a degree of latitude, or of longitude on the equator, is about 111.2 km). */
+        const val SquareHalfDiagonalM = 800
+
+        /**
+         * A search within [radiusM] of a fix, without sending the fix: the centre of its 0.01° square (about 1 km) is
+         * sent instead, the radius widened by half the square's diagonal so that nothing within [radiusM] is lost.
+         */
+        fun approximate(op: FrOperator, lat: Double, lon: Double, radiusM: Int) =
+            TowerQuery(op, (lat * 100).roundToInt() / 100.0, (lon * 100).roundToInt() / 100.0, radiusM + SquareHalfDiagonalM)
     }
 }
 
@@ -113,12 +124,7 @@ data class TowerResult(val query: TowerQuery, val sites: List<TowerSite>, val em
  */
 open class TowerRepository {
     open suspend fun fetch(q: TowerQuery): TowerResult = withContext(Dispatchers.IO) {
-        val url = Endpoint + "?dataset=observatoire_2g_3g_4g" +
-            "&rows=$MaxRows" +
-            "&refine.adm_lb_nom=" + URLEncoder.encode(q.operator.anfr, "UTF-8") +
-            (q.box?.let { (s, w, n, e) -> "&geofilter.polygon=($s,$w),($s,$e),($n,$e),($n,$w)" } ?: "&geofilter.distance=${q.lat},${q.lon},${q.radiusM}") +
-            "&fields=" + Fields.joinToString(",")
-        val c = URL(url).openConnection() as HttpURLConnection
+        val c = URL(urlOf(q)).openConnection() as HttpURLConnection
         c.connectTimeout = 10_000
         c.readTimeout = 30_000
         c.setRequestProperty("User-Agent", "AllRadioTools")
@@ -132,6 +138,13 @@ open class TowerRepository {
 
     companion object {
         const val Endpoint = "https://data.anfr.fr/d4c/api/records/1.0/search/"
+
+        /** The request for [q]: its point (or box) is what the ANFR sees of the position. */
+        fun urlOf(q: TowerQuery): String = Endpoint + "?dataset=observatoire_2g_3g_4g" +
+            "&rows=$MaxRows" +
+            "&refine.adm_lb_nom=" + URLEncoder.encode(q.operator.anfr, "UTF-8") +
+            (q.box?.let { (s, w, n, e) -> "&geofilter.polygon=($s,$w),($s,$e),($n,$e),($n,$w)" } ?: "&geofilter.distance=${q.lat},${q.lon},${q.radiusM}") +
+            "&fields=" + Fields.joinToString(",")
         const val MaxRows = 10_000
         private val Fields = listOf(
             "sup_id", "sta_nm_anfr", "emr_lb_systeme", "generation", "statut", "emr_dt", "coordonnees", "list_azimut",

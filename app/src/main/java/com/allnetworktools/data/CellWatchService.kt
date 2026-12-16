@@ -27,7 +27,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 data class CellWatchState(
     val running: Boolean = false,
@@ -138,10 +137,14 @@ class CellWatchService : Service() {
         return START_NOT_STICKY
     }
 
-    /** Sites of the operator within 3 km, cached per ~1 km square; offline or on error, nothing is concluded. */
+    /**
+     * Sites of the operator within 3 km, cached per ~1 km square; offline or on error, nothing is concluded.
+     * Only the centre of that square goes to the ANFR, never the fix itself.
+     */
     private suspend fun checkAnfr(app: AntApplication, n: CellWatch.NewCell) {
-        val key = "${n.operator}-${(n.lat * 100).roundToInt()}-${(n.lon * 100).roundToInt()}"
-        val sites = anfrCache[key] ?: runCatching { app.towers.fetch(TowerQuery(n.operator, n.lat, n.lon, 3_000)).sites }.getOrNull()?.also { anfrCache[key] = it } ?: return
+        val q = TowerQuery.approximate(n.operator, n.lat, n.lon, 3_000)
+        val key = "${n.operator}-${q.lat}-${q.lon}"
+        val sites = anfrCache[key] ?: runCatching { app.towers.fetch(q).sites }.getOrNull()?.also { anfrCache[key] = it } ?: return
         if (sites.isEmpty()) return
         if (sites.none { s -> s.emitters.any { n.generation in it.generation } }) {
             CellWatchHub.watch.anfrMissing(n, System.currentTimeMillis())?.let { CellWatchHub.add(it); alert(it) }

@@ -6,6 +6,7 @@ import com.allnetworktools.data.EvilTwin
 import com.allnetworktools.data.FrOperator
 import com.allnetworktools.data.TowerQuery
 import com.allnetworktools.data.TowerRepository
+import com.allnetworktools.data.TowerSite
 import com.allnetworktools.data.TrackerDetect
 import com.allnetworktools.data.TrackerNet
 import com.allnetworktools.data.TwinRisk
@@ -243,6 +244,22 @@ class NewToolsTest {
         val q = TowerQuery.area(FrOperator.Free, 48.85, 2.34, 48.86, 2.36, 48.855, 2.35)
         assertEquals(listOf(48.85, 2.34, 48.86, 2.36), q.box!!.toList())
         assertEquals(q, TowerQuery.area(FrOperator.Free, 48.85, 2.34, 48.86, 2.36, 48.855, 2.35))
+    }
+
+    @Test fun cellWatchSendsOnlyTheCentreOfItsSquare() {
+        val q = TowerQuery.approximate(FrOperator.Orange, 48.856613, 2.352222, 3_000)
+        assertEquals(48.86, q.lat, 0.0)
+        assertEquals(2.35, q.lon, 0.0)
+        assertEquals(3_800, q.radiusM)
+        val url = TowerRepository.urlOf(q)
+        assertTrue(url, url.contains("&geofilter.distance=48.86,2.35,3800&"))
+        assertFalse(url, url.contains("48.8566") || url.contains("2.3522"))
+        // Any point within 3 km of the fix is still within the widened circle, at any latitude.
+        for (lat in listOf(0.004999, 43.296, 48.856613, 60.17)) {
+            val a = TowerQuery.approximate(FrOperator.Free, lat, 2.354999, 3_000)
+            val centre = TowerSite(0, a.lat, a.lon, null, "", emptyList(), emptyList(), null)
+            assertTrue("$lat", centre.distanceTo(lat, 2.354999) + 3_000 <= a.radiusM)
+        }
     }
 
     // ---- Wi-Fi security --------------------------------------------------------------------------
