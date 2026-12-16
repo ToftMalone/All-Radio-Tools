@@ -31,6 +31,9 @@ internal fun ByteArray.u16be(i: Int) = (u8(i) shl 8) or u8(i + 1)
 internal fun ByteArray.hex(from: Int = 0, to: Int = size) = (from until to).joinToString(" ") { "%02X".format(this[it]) }
 
 object Ad {
+    /** Structures kept per device, and UUIDs per merged list: a spoofer's ever new ones would otherwise pile up. */
+    const val MAX_MERGED = 32
+    const val MAX_UUIDS = 32
     const val FLAGS = 0x01
     const val UUID16_PARTIAL = 0x02
     const val UUID16 = 0x03
@@ -97,19 +100,33 @@ object Ad {
         for (s in incoming) {
             val k = key(s)
             val old = into[k]
-            into[k] = if (old != null && s.type in UuidLists) unionUuids(old, s) else s
+            // A device made up of ever new structures (service data under random UUIDs) keeps only the newest.
+            if (old == null && into.size >= MAX_MERGED) into.keys.iterator().let { it.next(); it.remove() }
+            into[k] = if (s.type in UuidLists) unionUuids(old, s) else s
         }
     }
 
-    private fun unionUuids(a: AdStructure, b: AdStructure): AdStructure {
-        val size = when (a.type) {
+    /** The UUIDs of [a] then the new ones of [b], at most [MAX_UUIDS]: the oldest go first. */
+    private fun unionUuids(a: AdStructure?, b: AdStructure): AdStructure {
+        val size = when (b.type) {
             UUID16_PARTIAL, UUID16, SOLICIT16 -> 2
             UUID32_PARTIAL, UUID32 -> 4
             else -> 16
         }
-        val chunks = LinkedHashSet<List<Byte>>()
-        for (d in listOf(a.data, b.data)) for (i in 0 until d.size / size) chunks += d.copyOfRange(i * size, (i + 1) * size).toList()
-        return AdStructure(a.type, chunks.flatten().toByteArray())
+        val old = a?.data ?: ByteArray(0)
+        val n = old.size / size
+        val chunks = ArrayList<IntRange>()
+        fun has(d: ByteArray, at: Int) = (0 until n).any { i -> (0 until size).all { old[i * size + it] == d[at + it] } } ||
+            chunks.any { r -> (0 until size).all { b.data[r.first + it] == d[at + it] } }
+        for (i in 0 until b.data.size / size) if (!has(b.data, i * size)) chunks += i * size until (i + 1) * size
+        if (a != null && chunks.isEmpty() && old.size == n * size && n <= MAX_UUIDS) return a
+        val all = ArrayList<ByteArray>(n + chunks.size)
+        for (i in 0 until n) all += old.copyOfRange(i * size, (i + 1) * size)
+        for (r in chunks) all += b.data.copyOfRange(r.first, r.last + 1)
+        val kept = all.takeLast(MAX_UUIDS)
+        val out = ByteArray(kept.size * size)
+        kept.forEachIndexed { i, c -> c.copyInto(out, i * size) }
+        return AdStructure(b.type, out)
     }
 
     fun name(ads: List<AdStructure>): String? {

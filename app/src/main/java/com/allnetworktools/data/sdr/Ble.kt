@@ -478,6 +478,8 @@ class BleWatch {
     private class Scan(val address: Long, val random: Boolean) {
         var requests = 0
         val targets = HashSet<Long>()
+        /** Targets beyond [MAX_TARGETS], counted but not kept. */
+        var moreTargets = 0
         var level = -99f
         var lastMs = 0L
     }
@@ -501,9 +503,15 @@ class BleWatch {
         when (p.type) {
             BleLink.SCAN_REQ -> {
                 val from = p.sender ?: return
-                val s = scans.getOrPut(key(from, p.senderRandom)) { Scan(from, p.senderRandom) }
+                val sk = key(from, p.senderRandom)
+                if (sk !in scans && scans.size >= MAX_DEVICES) scans.entries.minByOrNull { it.value.lastMs }?.let { scans.remove(it.key) }
+                val s = scans.getOrPut(sk) { Scan(from, p.senderRandom) }
                 s.requests++; s.level = levelDb; s.lastMs = nowMs
-                p.peer?.let { t -> s.targets += key(t, p.peerRandom); devs[key(t, p.peerRandom)]?.scanners?.add(key(from, p.senderRandom)) }
+                p.peer?.let { t ->
+                    val tk = key(t, p.peerRandom)
+                    if (s.targets.size < MAX_TARGETS) s.targets += tk else if (tk !in s.targets) s.moreTargets++
+                    devs[tk]?.scanners?.let { if (it.size < MAX_TARGETS) it += sk }
+                }
                 return
             }
             BleLink.CONNECT_IND -> {
@@ -530,7 +538,7 @@ class BleWatch {
             d.lastAdvUs = atUs
         }
         popup(p, k, nowMs, fresh)
-        if (devs.size > 2_000) devs.entries.minByOrNull { it.value.lastMs }?.let { devs.remove(it.key) }
+        if (devs.size > MAX_DEVICES) devs.entries.minByOrNull { it.value.lastMs }?.let { devs.remove(it.key) }
     }
 
     /** Pairing pop-ups from many addresses at once, or a flood of new ones. */
@@ -566,7 +574,7 @@ class BleWatch {
         )
     }
 
-    fun scanners(): List<BleScanner> = scans.values.map { BleScanner(it.address, it.random, BleLink.addrKind(it.address, it.random), it.requests, it.targets.size, it.level, it.lastMs) }
+    fun scanners(): List<BleScanner> = scans.values.map { BleScanner(it.address, it.random, BleLink.addrKind(it.address, it.random), it.requests, it.targets.size + it.moreTargets, it.level, it.lastMs) }
 
     fun connections(): List<BleConnection> = conns.toList()
 
@@ -578,5 +586,9 @@ class BleWatch {
         const val POPUP_ADDRESSES = 6
         /** New devices within the window. */
         const val FLOOD_NEW = 40
+        /** Devices and scanners kept: an advert or scan-request spam brings thousands of made-up addresses. */
+        const val MAX_DEVICES = 2_000
+        /** Targets kept per scanner, and scanners per device. */
+        const val MAX_TARGETS = 64
     }
 }

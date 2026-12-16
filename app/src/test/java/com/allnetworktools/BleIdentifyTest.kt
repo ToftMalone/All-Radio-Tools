@@ -162,4 +162,23 @@ class BleIdentifyTest {
         assertFalse(BleVendor.Google in pods.vendors)
         assertEquals("AirPods Pro", pods.title)
     }
+
+    @Test fun mergingEverNewStructuresIsBounded() {
+        val map = LinkedHashMap<String, AdStructure>()
+        Ad.merge(map, ads("0A094D7920446576696365"))
+        // Service data under 500 random 128-bit UUIDs, then 500 different 16-bit UUIDs in lists.
+        for (i in 0 until 500) Ad.merge(map, listOf(AdStructure(Ad.SERVICE_DATA128, ByteArray(17) { if (it < 4) (i ushr (8 * it)).toByte() else 0x11 })))
+        assertEquals(Ad.MAX_MERGED, map.size)
+        // The newest are kept.
+        assertTrue(map.keys.any { it.startsWith("21:F3 01 00 00") })
+        for (i in 0 until 500) Ad.merge(map, listOf(AdStructure(Ad.UUID16, byteArrayOf(i.toByte(), (i ushr 8).toByte()))))
+        val list = map.values.toList()
+        assertEquals(Ad.MAX_UUIDS, Ad.uuids16(list).size)
+        assertTrue(499 in Ad.uuids16(list))
+        assertFalse(0 in Ad.uuids16(list))
+        // A UUID heard again is not added twice.
+        Ad.merge(map, listOf(AdStructure(Ad.UUID16, byteArrayOf(0xF3.toByte(), 0x01, 0xF2.toByte(), 0x01))))
+        assertEquals(Ad.MAX_UUIDS * 2, map.values.single { it.type == Ad.UUID16 }.data.size)
+        assertEquals(499, Ad.uuids16(map.values.toList()).last())
+    }
 }

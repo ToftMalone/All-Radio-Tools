@@ -316,4 +316,26 @@ class BleSniffTest {
         assertNull(BleLink.parse(BleLink.pdu(BleLink.ADV_EXT_IND, byteArrayOf(3, 0x01, 0, 0), txRandom = true)))
         assertNotNull(BleLink.parse(BleLink.pdu(BleLink.ADV_EXT_IND, byteArrayOf(0))))
     }
+
+    @Test
+    fun aScanRequestSpamIsBounded() {
+        val w = BleWatch()
+        // Scan requests from ever new random addresses.
+        repeat(5_000) { i ->
+            val req = BleLink.parse(BleLink.pdu(BleLink.SCAN_REQ, BleLink.addrBytes(0x5A_00_00_00_00_00L + i) + BleLink.addrBytes(advA), txRandom = true, rxRandom = true))!!
+            w.packet(req, -50f, i * 1_000L, 1_000L + i)
+        }
+        assertEquals(BleWatch.MAX_DEVICES, w.scanners().size)
+        // The newest are kept.
+        assertTrue(w.scanners().any { it.address == 0x5A_00_00_00_00_00L + 4_999 })
+        // One scanner asking ever new targets: they are still counted.
+        val one = BleWatch()
+        repeat(1_000) { i ->
+            val req = BleLink.parse(BleLink.pdu(BleLink.SCAN_REQ, BleLink.addrBytes(phone) + BleLink.addrBytes(0x4A_00_00_00_00_00L + i), txRandom = true, rxRandom = true))!!
+            one.packet(req, -50f, i * 1_000L, 1_000L + i)
+        }
+        val s = one.scanners().single()
+        assertEquals(1_000, s.requests)
+        assertEquals(1_000, s.targets)
+    }
 }
