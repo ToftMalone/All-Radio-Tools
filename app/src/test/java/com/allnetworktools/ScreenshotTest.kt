@@ -523,7 +523,10 @@ class ScreenshotTest {
         ), sweeps = 9, running = true, progress = 0.4f, kinds = mapOf(1_204_000_000L to com.allnetworktools.data.sdr.HuntKind.Tetra))
     }
     @Test fun tetra() = shot("Z1_tetra", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Tetra))) { vm ->
-        vm.tools.tetra.setForTest(com.allnetworktools.ui.pages.sdr.TetraCell(208, 16383, 13, 1042, true), 412, 9, 3, 1, 27, -58.0)
+        vm.tools.tetra.setForTest(com.allnetworktools.ui.pages.sdr.TetraCell(208, 16383, 13, 1042, true), 412, 9, 3, 1, 27, -58.0, listOf(
+            com.allnetworktools.data.sdr.TetraCall(com.allnetworktools.data.sdr.TetraCall.Kind.GROUP, true, com.allnetworktools.data.sdr.TetraCall.Cipher.CLEAR, false, 5, listOf(2), 3600, 390_000_000L, true, 0L, 83_000L, true),
+            com.allnetworktools.data.sdr.TetraCall(com.allnetworktools.data.sdr.TetraCall.Kind.INDIVIDUAL, true, com.allnetworktools.data.sdr.TetraCall.Cipher.END_TO_END, true, null, listOf(3), 3612, 390_300_000L, false, 0L, 12_000L, false),
+        ), traffic = 640)
     }
     @Test fun tetrapol() = shot("Z1_tetrapol", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Tetrapol))) { vm ->
         vm.tools.tetrapol.setForTest(listOf(
