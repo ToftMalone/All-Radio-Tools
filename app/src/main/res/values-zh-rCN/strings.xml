@@ -2626,6 +2626,7 @@
     <string name="sdr_bias_tee_warning">"仅用于通过电缆供电的有源天线或前置放大器:短路或以短路方式连接的无源天线可能会损坏。"</string>
     <string name="tx_mic_failed">"无法打开麦克风。"</string>
     <string name="tx_not_in_wfm">"WFM(广播)下无法发射:请选择 NFM、AM、USB 或 LSB。"</string>
+    <string name="tx_not_in_cw">"此处无法以 CW 发射:请选择 NFM、AM、USB 或 LSB。"</string>
     <string name="tx_talk_title">"讲话"</string>
     <string name="tx_talk_hold">"按住讲话"</string>
     <string name="tx_talk_release">"松开收听"</string>
@@ -2826,6 +2827,7 @@
     <string name="sig_too_narrow">"窄于 %1$s:放大以测量宽度"</string>
     <string name="sig_no_signal">"此处没有突出的信号:仅根据频率推测"</string>
     <string name="sig_open">"打开%1$s"</string>
+    <string name="sig_open_with">"打开方式…"</string>
     <string name="sig_note">"根据频率规划和信号宽度推测,并非确定:任何人都可以在任何地方发射任何信号。"</string>
     <string name="sig_unknown">"此频率上没有已知信号。"</string>
     <string name="wifi_chip_channel">"信道 %1$d"</string>
@@ -2861,6 +2863,7 @@
     <string name="sdr_free_note">"在 %1$s MHz 而非 %2$s MHz 接收；工具的其他信道随之平移同样的量。下次启动时生效。"</string>
     <string name="tx_not_in_dv">"数字语音仅接收：发射请选择 NFM、AM、USB 或 LSB。"</string>
     <string name="listen_dv_waiting">"等待数字呼叫（DMR, dPMR, NXDN, YSF, P25, D-STAR, M17）"</string>
+    <string name="listen_cw_waiting">"正在收听摩尔斯电码…"</string>
     <string name="listen_dv_encrypted">"已加密，不播放"</string>
     <string name="ism_tapo_note">"TP-Link Tapo 传感器（868.35 MHz，在 868.3 MHz 频段收听）仅凭其无线电特征识别：其格式未公开，因此没有 ID，也没有读数。"</string>
     <string name="cen_title">"审查测试"</string>

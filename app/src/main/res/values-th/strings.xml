@@ -2626,6 +2626,7 @@
     <string name="sdr_bias_tee_warning">"ใช้เฉพาะกับเสาอากาศแอกทีฟหรือปรีแอมป์ที่รับไฟผ่านสาย: การลัดวงจร หรือเสาอากาศพาสซีฟที่ต่อแบบลัดวงจร อาจเสียหาย"</string>
     <string name="tx_mic_failed">"ไม่สามารถเปิดไมโครโฟนได้"</string>
     <string name="tx_not_in_wfm">"ไม่สามารถส่งใน WFM (กระจายเสียง): เลือก NFM, AM, USB หรือ LSB"</string>
+    <string name="tx_not_in_cw">"ไม่สามารถส่งในโหมด CW ที่นี่: เลือก NFM, AM, USB หรือ LSB"</string>
     <string name="tx_talk_title">"พูด"</string>
     <string name="tx_talk_hold">"กดค้างเพื่อพูด"</string>
     <string name="tx_talk_release">"ปล่อยเพื่อฟัง"</string>
@@ -2826,6 +2827,7 @@
     <string name="sig_too_narrow">"แคบกว่า %1$s: ซูมเข้าเพื่อวัดความกว้าง"</string>
     <string name="sig_no_signal">"ไม่มีสัญญาณเด่นที่นี่: คาดเดาจากความถี่เท่านั้น"</string>
     <string name="sig_open">"เปิด %1$s"</string>
+    <string name="sig_open_with">"เปิดด้วย…"</string>
     <string name="sig_note">"คาดเดาจากแผนความถี่และความกว้างสัญญาณ ไม่ใช่ความแน่นอน: ใครก็ส่งอะไรก็ได้ที่ไหนก็ได้"</string>
     <string name="sig_unknown">"ไม่มีข้อมูลที่รู้จักบนความถี่นี้"</string>
     <string name="wifi_chip_channel">"ช่อง %1$d"</string>
@@ -2861,6 +2863,7 @@
     <string name="sdr_free_note">"ฟังที่ %1$s MHz แทน %2$s MHz ช่องอื่นของเครื่องมือเลื่อนตามเท่ากัน มีผลเมื่อเริ่มครั้งถัดไป"</string>
     <string name="tx_not_in_dv">"เสียงดิจิทัลรับอย่างเดียว: เลือก NFM, AM, USB หรือ LSB เพื่อส่ง"</string>
     <string name="listen_dv_waiting">"กำลังรอการเรียกดิจิทัล (DMR, dPMR, NXDN, YSF, P25, D-STAR, M17)"</string>
+    <string name="listen_cw_waiting">"กำลังรอฟังรหัสมอร์ส…"</string>
     <string name="listen_dv_encrypted">"เข้ารหัส ไม่เล่น"</string>
     <string name="ism_tapo_note">"เซนเซอร์ TP-Link Tapo (868.35 MHz ได้ยินในย่าน 868.3 MHz) รู้จักได้จากลายเซ็นวิทยุเท่านั้น: รูปแบบไม่เปิดเผย จึงไม่มี ID และค่าที่วัด"</string>
     <string name="cen_title">"ทดสอบการเซ็นเซอร์"</string>

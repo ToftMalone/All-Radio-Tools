@@ -2626,6 +2626,7 @@
     <string name="sdr_bias_tee_warning">"케이블로 전원을 받는 액티브 안테나나 프리앰프에만 사용하세요: 단락이나 단락처럼 연결된 패시브 안테나는 손상될 수 있습니다."</string>
     <string name="tx_mic_failed">"마이크를 열 수 없습니다."</string>
     <string name="tx_not_in_wfm">"WFM(방송)에서는 송신할 수 없습니다: NFM, AM, USB 또는 LSB를 선택하세요."</string>
+    <string name="tx_not_in_cw">"여기서는 CW로 송신할 수 없습니다: NFM, AM, USB 또는 LSB를 선택하세요."</string>
     <string name="tx_talk_title">"말하기"</string>
     <string name="tx_talk_hold">"길게 눌러 말하기"</string>
     <string name="tx_talk_release">"떼면 수신"</string>
@@ -2826,6 +2827,7 @@
     <string name="sig_too_narrow">"%1$s보다 좁음: 폭을 재려면 확대하세요"</string>
     <string name="sig_no_signal">"여기서는 두드러진 신호가 없습니다: 주파수만으로 추정"</string>
     <string name="sig_open">"%1$s 열기"</string>
+    <string name="sig_open_with">"다음으로 열기…"</string>
     <string name="sig_note">"주파수 분배표와 신호 폭으로 추정한 것이며 확실하지 않습니다: 누구나 어디서든 무엇이든 송신할 수 있습니다."</string>
     <string name="sig_unknown">"이 주파수에 알려진 것이 없습니다."</string>
     <string name="wifi_chip_channel">"채널 %1$d"</string>
@@ -2861,6 +2863,7 @@
     <string name="sdr_free_note">"%2$s MHz 대신 %1$s MHz에서 수신합니다. 도구의 다른 채널도 같은 만큼 이동합니다. 다음 시작부터 적용됩니다."</string>
     <string name="tx_not_in_dv">"디지털 음성은 수신 전용입니다: 송신하려면 NFM, AM, USB 또는 LSB를 선택하세요."</string>
     <string name="listen_dv_waiting">"디지털 통화 대기 중 (DMR, dPMR, NXDN, YSF, P25, D-STAR, M17)"</string>
+    <string name="listen_cw_waiting">"모스 부호 수신 대기 중…"</string>
     <string name="listen_dv_encrypted">"암호화됨, 재생 안 함"</string>
     <string name="ism_tapo_note">"TP-Link Tapo 센서(868.35 MHz, 868.3 MHz 대역에서 수신)는 무선 신호 특성으로만 식별됩니다. 형식이 공개되지 않아 ID도 측정값도 없습니다."</string>
     <string name="cen_title">"검열 테스트"</string>

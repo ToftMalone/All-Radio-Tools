@@ -2688,6 +2688,7 @@
     <string name="sdr_bias_tee_warning">"केवल केबल से पावर लेने वाले सक्रिय एंटीना या प्रीएम्प के साथ: शॉर्ट सर्किट, या शॉर्ट की तरह जुड़ा पैसिव एंटीना, खराब हो सकता है।"</string>
     <string name="tx_mic_failed">"माइक्रोफ़ोन नहीं खुल सका।"</string>
     <string name="tx_not_in_wfm">"WFM (प्रसारण) में ट्रांसमिट नहीं कर सकते: NFM, AM, USB या LSB चुनें।"</string>
+    <string name="tx_not_in_cw">"यहाँ CW में प्रसारण नहीं: NFM, AM, USB या LSB चुनें।"</string>
     <string name="tx_talk_title">"बोलें"</string>
     <string name="tx_talk_hold">"बोलने के लिए दबाए रखें"</string>
     <string name="tx_talk_release">"सुनने के लिए छोड़ें"</string>
@@ -2888,6 +2889,7 @@
     <string name="sig_too_narrow">"%1$s से संकीर्ण: चौड़ाई मापने के लिए ज़ूम करें"</string>
     <string name="sig_no_signal">"यहाँ कोई सिग्नल अलग नहीं दिखता: अनुमान केवल आवृत्ति से"</string>
     <string name="sig_open">"%1$s खोलें"</string>
+    <string name="sig_open_with">"इसके साथ खोलें…"</string>
     <string name="sig_note">"आवृत्ति योजनाओं और सिग्नल चौड़ाई से अनुमान, निश्चितता नहीं: कोई भी कहीं भी कुछ भी प्रसारित कर सकता है।"</string>
     <string name="sig_unknown">"इस आवृत्ति पर कुछ ज्ञात नहीं।"</string>
     <string name="wifi_chip_channel">"चैनल %1$d"</string>
@@ -2930,6 +2932,7 @@
     <string name="sdr_free_note">"%2$s MHz की जगह %1$s MHz पर सुनता है; टूल के अन्य चैनल उतने ही खिसकते हैं। अगली शुरुआत से लागू।"</string>
     <string name="tx_not_in_dv">"डिजिटल आवाज़ केवल प्राप्ति है: ट्रांसमिट करने के लिए NFM, AM, USB या LSB चुनें।"</string>
     <string name="listen_dv_waiting">"डिजिटल कॉल की प्रतीक्षा (DMR, dPMR, NXDN, YSF, P25, D-STAR, M17)"</string>
+    <string name="listen_cw_waiting">"मोर्स की प्रतीक्षा…"</string>
     <string name="listen_dv_encrypted">"एन्क्रिप्टेड, नहीं चलाया गया"</string>
     <string name="ism_tapo_note">"TP-Link Tapo सेंसर (868.35 MHz, 868.3 MHz बैंड पर सुनाई देते हैं) केवल अपने रेडियो सिग्नेचर से पहचाने जाते हैं: उनका फ़ॉर्मेट सार्वजनिक नहीं है, इसलिए न ID न रीडिंग।"</string>
     <string name="cen_title">"सेंसरशिप टेस्ट"</string>

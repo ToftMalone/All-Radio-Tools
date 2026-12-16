@@ -10,8 +10,12 @@ import kotlin.math.sqrt
 /**
  * The strongest steady line of the HF audio (12 kS/s complex, upper sideband) between [loHz] and [hiHz]: where a CW
  * or PSK signal sits. Averaged spectra, one estimate a second; null when nothing stands [minDb] over the median.
+ * [rate] is the audio's sample rate (the Listen tool's CW mode feeds 10 kS/s).
  */
-class TonePicker(private val loHz: Double = 300.0, private val hiHz: Double = 2_700.0, private val minDb: Double = 8.0, private val smoothHz: Double = 0.0) {
+class TonePicker(
+    private val loHz: Double = 300.0, private val hiHz: Double = 2_700.0, private val minDb: Double = 8.0, private val smoothHz: Double = 0.0,
+    private val rate: Int = HfAudioFront.RATE,
+) {
     private val n = 4096
     private val fft = Fft(n)
     private val r = FloatArray(n); private val i = FloatArray(n)
@@ -35,7 +39,7 @@ class TonePicker(private val loHz: Double = 300.0, private val hiHz: Double = 2_
     }
 
     private fun pick() {
-        val bin = HfAudioFront.RATE.toDouble() / n
+        val bin = rate.toDouble() / n
         val lo = (loHz / bin).toInt(); val hi = (hiHz / bin).toInt()
         val half = (smoothHz / bin).toInt()
         val sm = DoubleArray(hi - lo + 1) { k -> var s = 0.0; for (d in -half..half) s += acc[(lo + k + d).coerceIn(0, n / 2)]; s }
@@ -75,12 +79,15 @@ object Morse {
  * CW (Morse) from the HF audio: the strongest tone found by itself, narrowed to ±60 Hz, its envelope against a threshold
  * half way between the quiet and the keyed level; marks and gaps measured, the dot length learnt from them (the
  * shortest marks), elements, letters and words cut by the gaps (2 and 5 dots). Also gives the speed in words a minute.
+ * [rate] is the audio's sample rate, a multiple of 1 kHz: 12 kS/s from the HF text tool, 10 kS/s from Listen's CW mode.
  */
-class CwDecoder(private val onChar: (Char) -> Unit) {
-    private val picker = TonePicker(300.0, 1_500.0, 10.0)
+class CwDecoder(private val rate: Int = HfAudioFront.RATE, private val onChar: (Char) -> Unit) {
+    private val picker = TonePicker(300.0, 1_500.0, 10.0, rate = rate)
     private var toneHz = 700.0
     private var phase = 0.0
-    private val dec1 = FloatDecimator(12, 150.0 / HfAudioFront.RATE, 96)
+    // Down to 1 kS/s: the envelope is then read a millisecond at a time.
+    private val decim = rate / 1_000
+    private val dec1 = FloatDecimator(decim, 150.0 / rate, 96)
     private var mr = FloatArray(0); private var mi = FloatArray(0)
     private val br = FloatArray(4096); private val bi = FloatArray(4096)
     private var env = 0.0
@@ -99,7 +106,7 @@ class CwDecoder(private val onChar: (Char) -> Unit) {
         picker.feed(re, im, n)
         picker.hz?.let { if (kotlin.math.abs(it - toneHz) > 15) toneHz = it }
         if (mr.size < n) { mr = FloatArray(n); mi = FloatArray(n) }
-        val step = -2 * PI * toneHz / HfAudioFront.RATE
+        val step = -2 * PI * toneHz / rate
         for (k in 0 until n) {
             val c = cos(phase).toFloat(); val s = sin(phase).toFloat()
             mr[k] = re[k] * c - im[k] * s; mi[k] = re[k] * s + im[k] * c
@@ -107,7 +114,7 @@ class CwDecoder(private val onChar: (Char) -> Unit) {
         }
         var off = 0
         while (off < n) {
-            val m = minOf(n - off, 12 * (br.size - 1))
+            val m = minOf(n - off, decim * (br.size - 1))
             val k = dec1.process(mr.copyOfRange(off, off + m), mi.copyOfRange(off, off + m), m, br, bi)
             for (j in 0 until k) sample(hypot(br[j], bi[j]).toDouble())
             off += m

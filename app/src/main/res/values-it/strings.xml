@@ -2750,6 +2750,7 @@
     <string name="sdr_bias_tee_warning">"Solo con un\'antenna attiva o un preamplificatore alimentato dal cavo: un cortocircuito o un\'antenna passiva cablata in corto possono danneggiarsi."</string>
     <string name="tx_mic_failed">"Impossibile aprire il microfono."</string>
     <string name="tx_not_in_wfm">"Nessuna trasmissione in WFM (radiodiffusione): scegli NFM, AM, USB o LSB."</string>
+    <string name="tx_not_in_cw">"Nessuna trasmissione in CW qui: scegli NFM, AM, USB o LSB."</string>
     <string name="tx_talk_title">"Parla"</string>
     <string name="tx_talk_hold">"Tieni premuto per parlare"</string>
     <string name="tx_talk_release">"Rilascia per ascoltare"</string>
@@ -2950,6 +2951,7 @@
     <string name="sig_too_narrow">"Più stretto di %1$s: ingrandisci per misurarne la larghezza"</string>
     <string name="sig_no_signal">"Qui non spicca alcun segnale: ipotesi basata solo sulla frequenza"</string>
     <string name="sig_open">"Apri %1$s"</string>
+    <string name="sig_open_with">"Apri con…"</string>
     <string name="sig_note">"Un\'ipotesi basata sui piani di frequenza e sulla larghezza del segnale, non una certezza: chiunque può trasmettere qualsiasi cosa ovunque."</string>
     <string name="sig_unknown">"Nulla di noto su questa frequenza."</string>
     <string name="wifi_chip_channel">"canale %1$d"</string>
@@ -2999,6 +3001,7 @@
     <string name="sdr_free_note">"Ascolta su %1$s MHz invece di %2$s MHz; gli altri canali dello strumento si spostano di altrettanto. Vale dal prossimo avvio."</string>
     <string name="tx_not_in_dv">"La voce digitale è solo in ricezione: scegli NFM, AM, USB o LSB per trasmettere."</string>
     <string name="listen_dv_waiting">"In attesa di una chiamata digitale (DMR, dPMR, NXDN, YSF, P25, D-STAR, M17)"</string>
+    <string name="listen_cw_waiting">"In ascolto del Morse…"</string>
     <string name="listen_dv_encrypted">"cifrata, non riprodotta"</string>
     <string name="ism_tapo_note">"I sensori TP-Link Tapo (868,35 MHz, ricevuti sulla banda 868,3 MHz) sono riconosciuti solo dalla loro firma radio: il formato non è pubblico, quindi niente ID né letture."</string>
     <string name="cen_title">"Test di censura"</string>

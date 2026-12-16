@@ -1,0 +1,102 @@
+package com.allnetworktools
+
+import com.allnetworktools.data.sdr.ListenMode
+import com.allnetworktools.data.sdr.ListenReceiver
+import com.allnetworktools.data.sdr.Morse
+import com.allnetworktools.data.sdr.OpenWith
+import com.allnetworktools.model.Tool
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Morse in Listen's CW mode, and the decoders the spectrum offers by hand (issue #42). */
+class CwListenTest {
+    /**
+     * A keyed carrier [offHz] + [carrierHz] off the middle of 8-bit I/Q at Listen's rate, sending [text] at [wpm], with a
+     * little noise; fed to a receiver in CW mode tuned on [offHz]. Returns the receiver and its sound.
+     */
+    private fun listen(text: String, wpm: Double, offHz: Double, carrierHz: Double): Pair<ListenReceiver, FloatArray> {
+        val fs = ListenReceiver.SAMPLE_RATE.toDouble()
+        val got = ArrayList<Float>()
+        val rx = ListenReceiver { b, n -> for (i in 0 until n) got += b[i] }
+        rx.mode = ListenMode.Cw
+        rx.offsetHz = offHz
+        val keying = listOf(false to 300.0) + Morse.timing(text, wpm) + listOf(false to 600.0)
+        val rnd = java.util.Random(42)
+        val buf = ByteArray(2 * 65536)
+        var k = 0
+        var n = 0L
+        var env = 0.0
+        for ((on, ms) in keying) {
+            repeat((ms * fs / 1000).toInt()) {
+                // 5 ms rise and fall, as a real keyer shapes them (no clicks).
+                env += ((if (on) 1.0 else 0.0) - env) * (1.0 / (0.005 * fs))
+                val p = 2 * PI * (offHz + carrierHz) * n / fs
+                buf[2 * k] = (60 * env * cos(p) + 3 * rnd.nextGaussian()).toInt().coerceIn(-127, 127).toByte()
+                buf[2 * k + 1] = (60 * env * sin(p) + 3 * rnd.nextGaussian()).toInt().coerceIn(-127, 127).toByte()
+                n++
+                if (++k == 65536) { rx.feed(buf, 2 * k); k = 0 }
+            }
+        }
+        if (k > 0) rx.feed(buf, 2 * k)
+        return rx to got.toFloatArray()
+    }
+
+    @Test fun cwModeDecodesAKeyedCarrierOffTheMarker() {
+        // The carrier 120 Hz above where Listen is tuned, as a marker set by eye on the spectrum leaves it.
+        val (rx, audio) = listen("VVV CQ TEST", 20.0, 300_000.0, 120.0)
+        assertTrue("decoded: '${rx.cwText}'", rx.cwText.contains("CQ TEST"))
+        assertEquals(20.0, rx.cwWpm!!, 4.0)
+        // And it is heard as a tone: the beat oscillator's 700 Hz plus the 120 Hz.
+        var best = 0.0; var bestF = 0.0
+        for (f in 400..1_300 step 10) {
+            var cr = 0.0; var ci = 0.0
+            for (i in audio.indices step 2) { val w = 2 * PI * f * i / ListenReceiver.AUDIO_RATE; cr += audio[i] * cos(w); ci += audio[i] * sin(w) }
+            val p = cr * cr + ci * ci
+            if (p > best) { best = p; bestF = f.toDouble() }
+        }
+        assertEquals(ListenMode.CW_TONE_HZ + 120, bestF, 20.0)
+    }
+
+    @Test fun cwTextIsClearedInAnotherMode() {
+        val (rx, _) = listen("CQ", 20.0, 200_000.0, 0.0)
+        rx.mode = ListenMode.Usb
+        rx.feed(ByteArray(20_000), 20_000)
+        assertEquals("", rx.cwText)
+    }
+
+    /** CW keeps the usual default modes of the band plan: it is picked by hand. */
+    @Test fun cwIsNeverTheGuessedMode() {
+        for (hz in listOf(3_560_000L, 7_030_000L, 10_120_000L, 14_050_000L, 145_500_000L)) assertFalse(ListenMode.guess(hz) == ListenMode.Cw)
+    }
+
+    @Test fun openWithOffersTheHfDecodersOnHf() {
+        for (hz in listOf(7_030_000L, 14_074_000L)) {
+            val tools = OpenWith.tools(hz)
+            assertTrue("$hz: $tools", Tool.HfText in tools)
+            assertTrue("$hz: $tools", Tool.Hf in tools)
+            assertTrue("$hz: $tools", Tool.Rtty in tools)
+            assertEquals(Tool.Listen, tools.last())
+        }
+        // The FT8 tool opens on the band's dial.
+        assertEquals(7_074_000L, OpenWith.nearestDial(com.allnetworktools.data.sdr.HfMode.Ft8, 7_030_000L).dialHz)
+    }
+
+    @Test fun openWithKeepsHfDecodersOffUhf() {
+        val tools = OpenWith.tools(433_920_000L)
+        assertFalse(tools.toString(), Tool.HfText in tools)
+        assertFalse(tools.toString(), Tool.Hf in tools)
+        assertFalse(tools.toString(), Tool.Rtty in tools)
+        assertTrue(tools.toString(), Tool.Ism in tools)
+        assertTrue(tools.toString(), Tool.Tpms in tools)
+        assertTrue(tools.toString(), Tool.ProtoView in tools)
+        assertTrue(tools.toString(), Tool.Listen in tools)
+        // A tool with its own fixed band is offered only in it.
+        assertFalse(Tool.Adsb in OpenWith.tools(433_920_000L))
+        assertTrue(Tool.Adsb in OpenWith.tools(1_090_000_000L))
+    }
+}

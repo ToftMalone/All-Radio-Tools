@@ -2812,6 +2812,7 @@
     <string name="sdr_bias_tee_warning">"Tylko z anteną aktywną lub przedwzmacniaczem zasilanym przez kabel: zwarcie lub antena pasywna podłączona jako zwarcie mogą ulec uszkodzeniu."</string>
     <string name="tx_mic_failed">"Nie udało się otworzyć mikrofonu."</string>
     <string name="tx_not_in_wfm">"Brak nadawania w WFM (radiofonia): wybierz NFM, AM, USB lub LSB."</string>
+    <string name="tx_not_in_cw">"Brak nadawania w CW tutaj: wybierz NFM, AM, USB lub LSB."</string>
     <string name="tx_talk_title">"Mów"</string>
     <string name="tx_talk_hold">"Przytrzymaj, aby mówić"</string>
     <string name="tx_talk_release">"Puść, aby słuchać"</string>
@@ -3012,6 +3013,7 @@
     <string name="sig_too_narrow">"Węższy niż %1$s: przybliż, aby zmierzyć szerokość"</string>
     <string name="sig_no_signal">"Żaden sygnał się tu nie wyróżnia: przypuszczenie tylko na podstawie częstotliwości"</string>
     <string name="sig_open">"Otwórz %1$s"</string>
+    <string name="sig_open_with">"Otwórz za pomocą…"</string>
     <string name="sig_note">"Przypuszczenie na podstawie planów częstotliwości i szerokości sygnału, nie pewność: każdy może nadawać cokolwiek gdziekolwiek."</string>
     <string name="sig_unknown">"Nic nie wiadomo o tej częstotliwości."</string>
     <string name="wifi_chip_channel">"kanał %1$d"</string>
@@ -3068,6 +3070,7 @@
     <string name="sdr_free_note">"Słucha na %1$s MHz zamiast %2$s MHz; pozostałe kanały narzędzia przesuwają się o tyle samo. Działa od następnego uruchomienia."</string>
     <string name="tx_not_in_dv">"Głos cyfrowy jest tylko odbierany: wybierz NFM, AM, USB lub LSB, aby nadawać."</string>
     <string name="listen_dv_waiting">"Czekam na połączenie cyfrowe (DMR, dPMR, NXDN, YSF, P25, D-STAR, M17)"</string>
+    <string name="listen_cw_waiting">"Nasłuchiwanie Morse\'a…"</string>
     <string name="listen_dv_encrypted">"zaszyfrowane, nie odtwarzane"</string>
     <string name="ism_tapo_note">"Czujniki TP-Link Tapo (868,35 MHz, słyszalne w paśmie 868,3 MHz) są rozpoznawane tylko po sygnaturze radiowej: ich format nie jest publiczny, więc brak ID i odczytów."</string>
     <string name="cen_title">"Test cenzury"</string>

@@ -1285,6 +1285,22 @@ class ScreenshotTest {
         c.markerHz = 145_500_000L + (600 - 512) * 10_000_000L / 1024
         c.chooseDemodMode(com.allnetworktools.data.sdr.ListenMode.Nfm, 145_500_000L)
     }
+    @Test fun spectrumCw() = shot("H5_spectrum_cw", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.Spectrum))) { vm ->
+        // issue 42: a CW signal on 20 m listened to in the analyser, the Morse decoded in place of the peak
+        val db = FloatArray(1024) { i -> val d = (i - 540) / 1.5f; maxOf(-96f + ((i * 37) % 7) * 0.8f, -48f - 8 * d * d) }
+        val c = vm.tools.spectrum
+        c.setForTest(db, 14_050_000L)
+        c.markerHz = 14_050_000L + (540 - 512) * 10_000_000L / 1024
+        c.chooseDemodMode(com.allnetworktools.data.sdr.ListenMode.Cw, 14_050_000L)
+        c.setCwForTest("CQ CQ DE F4XYZ F4XYZ PSE K")
+    }
+    @Test fun listenCw() = shot("L1c_listen_cw", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.Listen))) { vm ->
+        // issue 42: Listen in CW, the Morse decoded under the frequency
+        val db = FloatArray(1024) { i -> val x = kotlin.math.abs(i - 640); (if (x < 2) -40f - x * 6f else -96f) + (if (i % 7 == 0) 3f else 0f) }
+        vm.tools.listen.chooseMode(com.allnetworktools.data.sdr.ListenMode.Cw)
+        vm.tools.listen.tune(7_030_000L)
+        vm.tools.listen.setForTest(db, -41f, morse = "CQ CQ DE F4XYZ F4XYZ PSE K", morseWpm = 18.0)
+    }
     @Test fun adsb() = adsbShot("H6_adsb")
     private fun adsbShot(name: String) = shot(name, nav = NavState(Network.Sdr, Page.ToolPage(Tool.Adsb))) { vm ->
         vm.tools.adsb.setForTest(

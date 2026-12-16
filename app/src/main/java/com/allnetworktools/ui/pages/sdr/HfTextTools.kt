@@ -182,8 +182,11 @@ fun NavtexTool(vm: MainViewModel) {
     }
 }
 
-/** The text modes of the HF text tool. */
-enum class HfTextMode(val label: String) { Cw("CW"), Psk31("PSK31"), Mt63("MT63") }
+/**
+ * The text modes of the HF text tool, with where each signal sits in the audio when found (the tone, the carrier or
+ * the middle): a frequency from the spectrum puts the dial this far below it.
+ */
+enum class HfTextMode(val label: String, val audioHz: Long) { Cw("CW", 700), Psk31("PSK31", 1_000), Mt63("MT63", 1_500) }
 
 /** Dial frequencies (USB) where each mode is heard. */
 val HfTextPresets: Map<HfTextMode, List<Pair<String, Long>>> = mapOf(
@@ -233,7 +236,7 @@ class HfTextController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         var psk: com.allnetworktools.data.sdr.Psk31Decoder? = null
         var mt: com.allnetworktools.data.sdr.Mt63Decoder? = null
         when (mode) {
-            HfTextMode.Cw -> cw = com.allnetworktools.data.sdr.CwDecoder(add)
+            HfTextMode.Cw -> cw = com.allnetworktools.data.sdr.CwDecoder(onChar = add)
             HfTextMode.Psk31 -> psk = com.allnetworktools.data.sdr.Psk31Decoder(add)
             HfTextMode.Mt63 -> mt = com.allnetworktools.data.sdr.Mt63Decoder(mt63Bw, add)
         }
@@ -263,6 +266,8 @@ class HfTextController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
 fun HfTextTool(vm: MainViewModel) {
     val c = vm.tools.hfText
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
+    // Opened from the spectrum (issue #42): the signal lands where the decoder looks for it in the audio.
+    TakeHandoff(com.allnetworktools.model.Tool.HfText) { hz -> if (!c.starting) c.choose(c.mode, hz - c.mode.audioHz, device) }
     val actions = LocalActions.current
     if (c.text.isNotEmpty()) TopBarAction(Sym.Download) {
         val t = c.text

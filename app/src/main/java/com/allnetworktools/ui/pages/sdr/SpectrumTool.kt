@@ -195,6 +195,9 @@ fun SpectrumTool(vm: MainViewModel) {
                     val (label, tint) = when {
                         c.error != null -> c.error!! to AntTheme.net.poor
                         c.starting -> S(R.string.starting_the_hackrf) to AntTheme.net.fair
+                        // Listening in CW: the Morse decoded takes the place of the peak (issue #42).
+                        c.running && c.demodOn && c.demodMode == com.allnetworktools.data.sdr.ListenMode.Cw ->
+                            c.cwText.takeLast(CW_LINE).ifEmpty { S(R.string.listen_cw_waiting) } to cs.onSurface
                         c.running && peakHz != null ->
                             S(R.string.peak_mhz_dbfs, mhzLabel(peakHz)).format(Locale.getDefault(), db[peakIdx]) to cs.onSurfaceVariant
                         device == null -> S(R.string.no_hackrf_plugged_in) to AntTheme.net.poor
@@ -637,36 +640,64 @@ private fun SignalGuess(vm: MainViewModel, c: SpectrumController, db: FloatArray
             },
             style = rf(12, 16), color = cs.onSurfaceVariant,
         )
-        if (guesses.isEmpty()) {
-            Text(S(R.string.sig_unknown), style = rf(13, 18))
-            return@Column
+        // The tool opens on the signal: its centre as measured, else the marker (issue #21).
+        val hz = if (m.present) m.hz else marker
+        val open: (com.allnetworktools.model.Tool) -> Unit = { tool ->
+            onOpen()
+            if (c.running || c.starting) c.stop()
+            if (tool == com.allnetworktools.model.Tool.Listen) {
+                // Listen in the sound's mode (picked by hand, else the band's), as the sound window's own button does.
+                val mode = c.demodMode
+                c.setDemod(false, center.toLong())
+                vm.tools.listen.chooseMode(mode)
+                vm.tools.listen.tune(hz)
+            } else SdrHandoff.offer(tool, hz)
+            vm.navigate { it.copy(page = com.allnetworktools.Page.ToolPage(tool)) }
         }
-        Text(S(R.string.sig_title), style = rf(13, 18, 600), color = AntTheme.accent.accent)
-        guesses.forEach { g ->
-            val t = SignalTexts[g.kind.key]
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-                Column(Modifier.weight(1f)) {
-                    Text(t?.let { S(it.first) } ?: g.kind.name, style = rf(14, 20, 600))
-                    t?.let { Text(S(it.second), style = rf(12, 16), color = cs.onSurfaceVariant) }
+        if (guesses.isEmpty()) Text(S(R.string.sig_unknown), style = rf(13, 18))
+        else {
+            Text(S(R.string.sig_title), style = rf(13, 18, 600), color = AntTheme.accent.accent)
+            guesses.forEach { g ->
+                val t = SignalTexts[g.kind.key]
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
+                    Column(Modifier.weight(1f)) {
+                        Text(t?.let { S(it.first) } ?: g.kind.name, style = rf(14, 20, 600))
+                        t?.let { Text(S(it.second), style = rf(12, 16), color = cs.onSurfaceVariant) }
+                    }
+                    Text("%.0f %%".format(Locale.getDefault(), g.confidence * 100), style = rf(13, 18, 600, tnum = true))
                 }
-                Text("%.0f %%".format(Locale.getDefault(), g.confidence * 100), style = rf(13, 18, 600, tnum = true))
             }
         }
         // The decoder of the likeliest kind, when the app has one (the Listen tool has its own button above).
-        val best = guesses.first()
-        val tool = best.kind.tool
+        val tool = guesses.firstOrNull()?.kind?.tool
         if (tool != null && tool != com.allnetworktools.model.Tool.Listen) {
-            ToolButtons(
-                ToolButton(S(R.string.sig_open, tool.title), Sym.OpenInNew, BtnKind.Outline) {
-                    // The tool opens on the signal: its centre as measured, else the marker (issue #21).
-                    SdrHandoff.offer(tool, if (m.present) m.hz else marker)
-                    onOpen()
-                    if (c.running || c.starting) c.stop()
-                    vm.navigate { it.copy(page = com.allnetworktools.Page.ToolPage(tool)) }
-                },
-            )
+            ToolButtons(ToolButton(S(R.string.sig_open, tool.title), Sym.OpenInNew, BtnKind.Outline) { open(tool) })
         }
+        OpenWithMenu(vm, hz, open)
         Text(S(R.string.sig_note), style = rf(11, 14), color = cs.onSurfaceVariant)
+    }
+}
+
+/**
+ * Any decoder that makes sense at [hz], picked by hand (issue #42): the guess cannot tell CW or FT8 by their width.
+ * A button opening a menu of the tools [com.allnetworktools.data.sdr.OpenWith] gives, those the radio cannot run left out.
+ */
+@Composable
+private fun OpenWithMenu(vm: MainViewModel, hz: Long, open: (com.allnetworktools.model.Tool) -> Unit) {
+    val device by vm.sdrDevice.collectAsStateWithLifecycle()
+    val tools = remember(hz, device) { com.allnetworktools.data.sdr.OpenWith.tools(hz).filter { sdrCompatible(it, device) } }
+    var menu by remember { androidx.compose.runtime.mutableStateOf(false) }
+    Box {
+        ToolButtons(ToolButton(S(R.string.sig_open_with), Sym.MoreVert, BtnKind.Outline) { menu = true })
+        androidx.compose.material3.DropdownMenu(menu, { menu = false }, containerColor = cs.surfaceContainer) {
+            tools.forEach { t ->
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { Text(t.title, style = rf(15, 20)) },
+                    onClick = { menu = false; open(t) },
+                    leadingIcon = { Symbol(t.icon, size = 20.dp, tint = cs.onSurfaceVariant) },
+                )
+            }
+        }
     }
 }
 
@@ -715,7 +746,7 @@ internal fun demodBand(mode: com.allnetworktools.data.sdr.ListenMode, hz: Long, 
 private fun SoundDialog(vm: MainViewModel, c: SpectrumController, centerHz: Long, onDismiss: () -> Unit) {
     val modes = listOf(
         com.allnetworktools.data.sdr.ListenMode.Wfm, com.allnetworktools.data.sdr.ListenMode.Nfm, com.allnetworktools.data.sdr.ListenMode.Am,
-        com.allnetworktools.data.sdr.ListenMode.Usb, com.allnetworktools.data.sdr.ListenMode.Lsb,
+        com.allnetworktools.data.sdr.ListenMode.Usb, com.allnetworktools.data.sdr.ListenMode.Lsb, com.allnetworktools.data.sdr.ListenMode.Cw,
     )
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
@@ -731,6 +762,11 @@ private fun SoundDialog(vm: MainViewModel, c: SpectrumController, centerHz: Long
                     modes.forEach { m -> AntFilterChip(m.label, c.demodPick == m || (c.demodPick == null && c.demodOn && c.demodMode == m), { c.chooseDemodMode(m, centerHz) }) }
                 }
                 Text(c.demodLabel() + " kHz" + (if (c.demodOn) " · %.0f dBFS".format(Locale.getDefault(), c.demodLevelDb) else ""), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
+                // In CW, the Morse decoded as it comes (issue #42).
+                if (c.demodOn && c.demodMode == com.allnetworktools.data.sdr.ListenMode.Cw) Text(
+                    c.cwText.takeLast(CW_LINE).ifEmpty { S(R.string.listen_cw_waiting) }, style = rf(13, 18, 600), fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                    maxLines = 1, overflow = TextOverflow.StartEllipsis,
+                )
                 if (!c.running) Text(S(R.string.sp_sound_not_running), style = rf(12, 16), color = cs.onSurfaceVariant)
                 Text(S(R.string.listen_volume), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
                 androidx.compose.material3.Slider(c.volume, { c.setVolumeLevel(it) }, valueRange = 0f..1f)

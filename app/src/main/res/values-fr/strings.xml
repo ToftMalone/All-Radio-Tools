@@ -2769,6 +2769,7 @@
     <string name="tx_on_air">"● En émission"</string>
     <string name="tx_mic_failed">"Le micro n\'a pas pu être ouvert."</string>
     <string name="tx_not_in_wfm">"Pas d\'émission en WFM (radiodiffusion) : choisissez NFM, AM, USB ou LSB."</string>
+    <string name="tx_not_in_cw">"Pas d\'émission en CW ici : choisissez NFM, AM, USB ou LSB."</string>
     <string name="tx_talk_title">"Parler"</string>
     <string name="tx_talk_hold">"Maintenir pour parler"</string>
     <string name="tx_talk_release">"Relâcher pour écouter"</string>
@@ -2990,6 +2991,7 @@
     <string name="sig_too_narrow">"Plus étroit que %1$s : zoomez pour mesurer sa largeur"</string>
     <string name="sig_no_signal">"Aucun signal ne ressort ici : supposition d\'après la fréquence seule"</string>
     <string name="sig_open">"Ouvrir %1$s"</string>
+    <string name="sig_open_with">"Ouvrir avec…"</string>
     <string name="sig_note">"Une supposition d\'après les plans de fréquences et la largeur du signal, pas une certitude : n\'importe qui peut émettre n\'importe quoi n\'importe où."</string>
     <string name="sig_unknown">"Rien de connu à cette fréquence."</string>
     <string name="wifi_chip_channel">"canal %1$d"</string>
@@ -2999,6 +3001,7 @@
     <string name="sdr_free_note">"Écoute sur %1$s MHz au lieu de %2$s MHz ; les autres canaux de l\'outil se décalent d\'autant. Pris en compte au prochain démarrage."</string>
     <string name="tx_not_in_dv">"La voix numérique est en réception seule : choisissez NFM, AM, USB ou LSB pour émettre."</string>
     <string name="listen_dv_waiting">"En attente d\'un appel numérique (DMR, dPMR, NXDN, YSF, P25, D-STAR, M17)"</string>
+    <string name="listen_cw_waiting">"À l\'écoute du morse…"</string>
     <string name="listen_dv_encrypted">"chiffré, non joué"</string>
     <string name="ism_tapo_note">"Les capteurs TP-Link Tapo (868,35 MHz, captés sur la bande 868,3 MHz) sont reconnus à leur seule signature radio : leur format n\'est pas public, donc ni identifiant ni mesure."</string>
     <string name="cen_title">"Test de censure"</string>

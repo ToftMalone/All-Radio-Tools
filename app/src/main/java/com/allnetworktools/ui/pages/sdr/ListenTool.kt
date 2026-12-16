@@ -117,6 +117,11 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         private set
     var levelDb by mutableFloatStateOf(-120f)
         private set
+    /** The Morse decoded in CW mode (issue #42), its last characters, and its speed in words a minute. */
+    var cwText by mutableStateOf("")
+        private set
+    var cwWpm by mutableStateOf<Double?>(null)
+        private set
     /** Where the radio is tuned (the middle of the 2 MHz window). */
     var centerHz by mutableLongStateOf(99_750_000L)
         private set
@@ -202,6 +207,7 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
 
     fun chooseMode(m: ListenMode) {
         dvCall = null
+        if (m != mode) { cwText = ""; cwWpm = null }
         mode = m
         wantMode = m
         gain.profile = if (m == ListenMode.Wfm) com.allnetworktools.data.sdr.GainProfile.Strong else com.allnetworktools.data.sdr.GainProfile.Narrow
@@ -368,14 +374,17 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
                     val st = fmOn && rx.fm.stereo
                     if (!fmOn || wantStation != fmStation) { fmStation = if (fmOn) wantStation else -1L; fmSinceMs = now }
                     val silent = fmOn && info == null && now - fmSinceMs > 8_000
-                    post { if (f != null) { spectrum = f; frameOffsetHz = view }; levelDb = level; rds = info; stereo = st; rdsSilent = silent }
+                    // The Morse decoded, read here with the level (ten times a second) rather than letter by letter.
+                    val morse = rx.cwText
+                    val speed = rx.cwWpm
+                    post { if (f != null) { spectrum = f; frameOffsetHz = view }; levelDb = level; rds = info; stereo = st; rdsSilent = silent; cwText = morse; cwWpm = speed }
                 }
             }
 
             override fun close() {
                 if (audioOut === track) audioOut = null
                 runCatching { track.stop(); track.release() }
-                post { spectrum = null; dvCall = null; rds = null; stereo = false; rdsSilent = false }
+                post { spectrum = null; dvCall = null; rds = null; stereo = false; rdsSilent = false; cwWpm = null }
             }
         }
     }
@@ -389,7 +398,8 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         ListenMode.Am -> com.allnetworktools.data.sdr.TxMode.Am
         ListenMode.Usb -> com.allnetworktools.data.sdr.TxMode.Usb
         ListenMode.Lsb -> com.allnetworktools.data.sdr.TxMode.Lsb
-        ListenMode.Wfm, ListenMode.Dv -> null
+        // CW is receive only here: keying a carrier by hand is not what push to talk does.
+        ListenMode.Wfm, ListenMode.Dv, ListenMode.Cw -> null
     }
 
     /** Push to talk: the microphone goes out on the tuned frequency, in the tuned mode, until [releaseTalk]. */
@@ -420,8 +430,8 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
 
     fun releaseTalk() { talkTimer?.cancel(); talkTimer = null; mic?.close(); mic = null }
 
-    internal fun setForTest(db: FloatArray, level: Float, rdsInfo: com.allnetworktools.data.sdr.RdsInfo? = null, inStereo: Boolean = false) {
-        spectrum = db; levelDb = level; rds = rdsInfo; stereo = inStereo; markRunningForTest()
+    internal fun setForTest(db: FloatArray, level: Float, rdsInfo: com.allnetworktools.data.sdr.RdsInfo? = null, inStereo: Boolean = false, morse: String = "", morseWpm: Double? = null) {
+        spectrum = db; levelDb = level; rds = rdsInfo; stereo = inStereo; cwText = morse; cwWpm = morseWpm; markRunningForTest()
     }
 
     companion object {
@@ -464,6 +474,9 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         const val EDGE_MS = 700L
     }
 }
+
+/** Characters of decoded Morse shown on one line. */
+internal const val CW_LINE = 40
 
 private fun presets(): List<ListenPreset> {
     val ham = ListenBand.Ham
@@ -538,6 +551,15 @@ fun ListenTool(vm: MainViewModel) {
             )
             val name = c.rds?.ps?.trim().orEmpty()
             if (fmHeard && name.isNotEmpty()) Text(name, Modifier.padding(top = 4.dp), style = rf(20, 26, 700))
+            if (c.mode == ListenMode.Cw) {
+                // The decoded Morse as one line that scrolls: its latest characters, cut on the left when too long (issue #42).
+                Text(
+                    c.cwText.takeLast(CW_LINE).ifEmpty { S(R.string.listen_cw_waiting) },
+                    style = rf(15, 20, 600), fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.StartEllipsis,
+                )
+                c.cwWpm?.let { Text(S(R.string.hftext_wpm, "%.0f".format(Locale.getDefault(), it)), style = rf(12, 16, tnum = true)) }
+            }
             if (c.mode == ListenMode.Dv) {
                 val call = c.dvCall
                 Text(
@@ -821,7 +843,7 @@ private fun SpectrumPicker(c: ListenController) {
 private fun TalkCard(c: ListenController, device: com.allnetworktools.data.sdr.SdrDevice, gate: LicenceGate) {
     val vmPerms = com.allnetworktools.ui.LocalActions.current
     val e = com.allnetworktools.data.sdr.Emission.around(c.frequencyHz, 3_000, 3_000, com.allnetworktools.data.sdr.TxUse.Amateur)
-    val why = if (c.txMode == null) S(if (c.mode == ListenMode.Dv) R.string.tx_not_in_dv else R.string.tx_not_in_wfm) else com.allnetworktools.data.sdr.TxPolicy.refuse(e, ignoreLicence = true)
+    val why = if (c.txMode == null) S(when (c.mode) { ListenMode.Dv -> R.string.tx_not_in_dv; ListenMode.Cw -> R.string.tx_not_in_cw; else -> R.string.tx_not_in_wfm }) else com.allnetworktools.data.sdr.TxPolicy.refuse(e, ignoreLicence = true)
     val red = cs.error
     SectionCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -881,7 +903,7 @@ private fun FrequencyCard(c: ListenController, transmit: Boolean) {
             }
             Text(S(R.string.listen_mode), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ListenMode.entries.filter { !transmit || (it != ListenMode.Wfm && it != ListenMode.Dv) }.forEach { m -> AntFilterChip(m.label, c.mode == m, { c.chooseMode(m) }) }
+                ListenMode.entries.filter { !transmit || (it != ListenMode.Wfm && it != ListenMode.Dv && it != ListenMode.Cw) }.forEach { m -> AntFilterChip(m.label, c.mode == m, { c.chooseMode(m) }) }
             }
         }
     }
@@ -892,7 +914,7 @@ private fun FrequencyCard(c: ListenController, transmit: Boolean) {
 private fun ListenTxPage(c: ListenController, device: com.allnetworktools.data.sdr.SdrDevice?) {
     val gate = rememberLicenceGate()
     val e = com.allnetworktools.data.sdr.Emission.around(c.frequencyHz, 3_000, 3_000, com.allnetworktools.data.sdr.TxUse.Amateur)
-    val why = if (c.txMode == null) S(if (c.mode == ListenMode.Dv) R.string.tx_not_in_dv else R.string.tx_not_in_wfm) else com.allnetworktools.data.sdr.TxPolicy.refuse(e, ignoreLicence = true)
+    val why = if (c.txMode == null) S(when (c.mode) { ListenMode.Dv -> R.string.tx_not_in_dv; ListenMode.Cw -> R.string.tx_not_in_cw; else -> R.string.tx_not_in_wfm }) else com.allnetworktools.data.sdr.TxPolicy.refuse(e, ignoreLicence = true)
     TxHero("%.4f MHz".format(Locale.getDefault(), c.frequencyHz / 1e6), c.mode.label + " · " + S(R.string.tx_talk_title), c.tx, device, why)
     FrequencyCard(c, transmit = true)
     if (canTransmitWith(device)) {

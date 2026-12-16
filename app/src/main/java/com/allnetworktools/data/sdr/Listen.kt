@@ -21,6 +21,11 @@ enum class ListenMode(val label: String, val stepHz: Long, val bandwidthHz: Int)
     /** Lower sideband (radio amateurs below 10 MHz). */
     Lsb("LSB", 500, 2_400),
     /**
+     * Morse (issue #42): a 500 Hz channel around the carrier, which a beat oscillator makes heard as a [CW_TONE_HZ]
+     * tone, and the Morse decoder run on it.
+     */
+    Cw("CW", 100, 500),
+    /**
      * Digital voice: DMR, dPMR, NXDN and YSF with their AMBE+2 voice decoded and played, P25, D-STAR and M17 calls named.
      * A call its header marks as encrypted stays silent; receive only.
      */
@@ -42,6 +47,9 @@ enum class ListenMode(val label: String, val stepHz: Long, val bandwidthHz: Int)
             hz in 108_000_000L..137_000_000L -> Am
             else -> Nfm
         }
+
+        /** The pitch a CW carrier is heard at, Hz above the beat oscillator (the usual 700 Hz of a CW receiver). */
+        const val CW_TONE_HZ = 700.0
     }
 }
 
@@ -132,6 +140,41 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
     private val histSRe = FloatArray(2 * SSB_TAPS)
     private val histSIm = FloatArray(2 * SSB_TAPS)
     private var posS = 0
+
+    // CW (issue #42): the 50 kS/s channel down to 10 kS/s, cut to ±CW_HALF_HZ around the carrier (a sharp filter is
+    // cheap at that rate), then the beat oscillator lifts the carrier to CW_TONE_HZ: the tone played, and the one the
+    // Morse decoder reads.
+    private val hCwDec = lowPass(CW_DEC_TAPS, 2_000.0 / AUDIO_RATE)
+    private val hCw = lowPass(CW_TAPS, CW_HALF_HZ / CW_RATE)
+    private val histCdRe = FloatArray(2 * CW_DEC_TAPS)
+    private val histCdIm = FloatArray(2 * CW_DEC_TAPS)
+    private var posCd = 0
+    private var phaseCw = 0
+    private val histCwRe = FloatArray(2 * CW_TAPS)
+    private val histCwIm = FloatArray(2 * CW_TAPS)
+    private var posCw = 0
+    private var bfoRe = 1.0
+    private var bfoIm = 0.0
+    private var bfoNorm = 0
+    private val bfoStRe = cos(2 * PI * ListenMode.CW_TONE_HZ / CW_RATE)
+    private val bfoStIm = sin(2 * PI * ListenMode.CW_TONE_HZ / CW_RATE)
+    // The tone at 10 kS/s played at 50 kS/s: drawn as a line from the last sample to the new one.
+    private var cwLast = 0f
+    private var cwNow = 0f
+    private val cwRe = FloatArray(CW_BLOCK)
+    private val cwIm = FloatArray(CW_BLOCK)
+    private var cwN = 0
+    private var cw: CwDecoder? = null
+    private val cwSb = StringBuilder()
+    /**
+     * The Morse decoded in CW mode, its last [CW_KEEP] characters; empty in the other modes. Written on the receiver's
+     * thread as a new string each time, so a screen may read it from any thread.
+     */
+    @Volatile var cwText = ""
+        private set
+    /** The CW speed, words a minute, once letters have come; null otherwise. */
+    @Volatile var cwWpm: Double? = null
+        private set
 
     // Notch state: one pole-zero pair per notch, at 250 kS/s, set again when a notch or the tuning moves.
     private var notchKey: DoubleArray? = null
@@ -314,6 +357,9 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         // Voice queued in DMR/dPMR mode is not for another mode (nor for a later return to it).
         dvQueued = 0; dvRead = 0; dvWrite = 0
         dvAfcHz = 0.0; dvLockCount = 0
+        // A new decoder, its text started over, each time CW is chosen; none in the other modes.
+        cw = if (m == ListenMode.Cw) CwDecoder(CW_RATE) { ch -> cwChar(ch) } else null
+        cwSb.setLength(0); cwText = ""; cwWpm = null; cwN = 0
         if (m == ListenMode.Usb || m == ListenMode.Lsb) {
             // A low-pass moved to the middle of the sideband (1.5 kHz above or below the carrier).
             val w = 2 * PI * 1_500.0 / 50_000 * (if (m == ListenMode.Usb) 1 else -1)
@@ -322,6 +368,51 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
             histSRe.fill(0f); histSIm.fill(0f); posS = 0
             ssbMode = m
         }
+    }
+
+    private fun cwChar(ch: Char) {
+        // No run of spaces: a pause between overs shows as one.
+        if (ch == ' ' && (cwSb.isEmpty() || cwSb.last() == ' ')) return
+        cwSb.append(ch)
+        if (cwSb.length > 2 * CW_KEEP) cwSb.delete(0, cwSb.length - CW_KEEP)
+        cwText = if (cwSb.length > CW_KEEP) cwSb.substring(cwSb.length - CW_KEEP) else cwSb.toString()
+        cwWpm = cw?.wpm
+    }
+
+    /**
+     * CW on one 50 kS/s sample of the channel: every fifth one makes a 10 kS/s sample, filtered, moved up by the beat
+     * oscillator and handed to the decoder; the sound is drawn between the 10 kS/s samples, one per 50 kS/s sample.
+     */
+    private fun cwSample(re: Float, im: Float) {
+        histCdRe[posCd] = re; histCdRe[posCd + CW_DEC_TAPS] = re
+        histCdIm[posCd] = im; histCdIm[posCd + CW_DEC_TAPS] = im
+        if (++posCd == CW_DEC_TAPS) posCd = 0
+        if (++phaseCw == AUDIO_RATE / CW_RATE) {
+            phaseCw = 0
+            var dr = 0f
+            var di = 0f
+            for (k in 0 until CW_DEC_TAPS) { dr += hCwDec[k] * histCdRe[posCd + k]; di += hCwDec[k] * histCdIm[posCd + k] }
+            histCwRe[posCw] = dr; histCwRe[posCw + CW_TAPS] = dr
+            histCwIm[posCw] = di; histCwIm[posCw + CW_TAPS] = di
+            if (++posCw == CW_TAPS) posCw = 0
+            var cr = 0f
+            var ci = 0f
+            for (k in 0 until CW_TAPS) { cr += hCw[k] * histCwRe[posCw + k]; ci += hCw[k] * histCwIm[posCw + k] }
+            // The beat oscillator: the carrier, at 0 Hz here, comes out at CW_TONE_HZ.
+            val tr = (cr * bfoRe - ci * bfoIm).toFloat()
+            val ti = (cr * bfoIm + ci * bfoRe).toFloat()
+            val nr = bfoRe * bfoStRe - bfoIm * bfoStIm
+            bfoIm = bfoRe * bfoStIm + bfoIm * bfoStRe; bfoRe = nr
+            if (++bfoNorm == 4096) { bfoNorm = 0; val g = 1.0 / hypot(bfoRe, bfoIm); bfoRe *= g; bfoIm *= g }
+            cwRe[cwN] = tr; cwIm[cwN] = ti
+            if (++cwN == CW_BLOCK) { cw?.feed(cwRe, cwIm, cwN); cwN = 0 }
+            cwLast = cwNow; cwNow = tr
+        }
+        val y = cwLast + (cwNow - cwLast) * phaseCw / (AUDIO_RATE / CW_RATE).toFloat()
+        // As in SSB: fast attack, slow release.
+        if (kotlin.math.abs(y * agc) > 0.6f) agc *= 0.9f else agc *= 1.00003f
+        agc = agc.coerceIn(1f, 50_000f)
+        emit((y * agc).coerceIn(-1f, 1f))
     }
 
     /** Whether the squelch shuts the sound. */
@@ -409,6 +500,7 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
                 // Between voice frames, silence: digital signalling played as FM is only a buzz.
                 if (dvQueued <= 0) emit(0f) else { emit(dvBuf[dvRead] * dvGain); dvRead = (dvRead + 1) % dvBuf.size; dvQueued-- }
             }
+            ListenMode.Cw -> cwSample(ar, ai)
             ListenMode.Am -> {
                 val env = sqrt(ar * ar + ai * ai)
                 amAvg += 0.002f * (env - amAvg)
@@ -445,5 +537,14 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         private const val WFM_CUT_HZ = 110_000.0
         const val AUDIO_RATE = 50_000
         private const val SSB_TAPS = 255
+        /** CW: the rate it is filtered and decoded at, its half width, and the filters' lengths. */
+        private const val CW_RATE = 10_000
+        private const val CW_HALF_HZ = 250.0
+        private const val CW_DEC_TAPS = 48
+        private const val CW_TAPS = 255
+        /** 10 kS/s samples handed to the decoder at a time (about 50 ms). */
+        private const val CW_BLOCK = 512
+        /** Characters of decoded Morse kept for the screens. */
+        const val CW_KEEP = 200
     }
 }

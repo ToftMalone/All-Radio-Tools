@@ -119,6 +119,9 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
     /** The level of the demodulated channel, dB of full scale. */
     var demodLevelDb by androidx.compose.runtime.mutableFloatStateOf(-120f)
         private set
+    /** The Morse decoded while the sound is in CW (issue #42): shown in place of the peak under the spectrum. */
+    var cwText by mutableStateOf("")
+        private set
 
     /** The mode the sound is made in: the one picked, else the band's usual one at the marker. */
     val demodMode: com.allnetworktools.data.sdr.ListenMode
@@ -139,6 +142,7 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
 
     /** A mode by hand (null: the band's own), which turns the sound on. */
     fun chooseDemodMode(m: com.allnetworktools.data.sdr.ListenMode?, centerHz: Long) {
+        if (m != demodPick) cwText = ""
         demodPick = m
         setDemod(true, centerHz)
     }
@@ -381,7 +385,12 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
                     rx.squelchDb = if (sq <= ListenController.SQUELCH_MIN) null else sq.toDouble()
                     rx.feed(item.buf, item.len)
                     val now = System.currentTimeMillis()
-                    if (now - lastLevel >= 200) { lastLevel = now; val l = rx.levelDb.toFloat(); scope.launch { demodLevelDb = l } }
+                    if (now - lastLevel >= 200) {
+                        lastLevel = now
+                        val l = rx.levelDb.toFloat()
+                        val t = rx.cwText
+                        scope.launch { demodLevelDb = l; cwText = t }
+                    }
                 } else if (track != null) {
                     runCatching { track.stop(); track.release() }
                     track = null
@@ -470,6 +479,9 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
         tunedHz = centerHz
         running = true
     }
+
+    /** For screenshots: Morse as if decoded by the sound in CW. */
+    internal fun setCwForTest(text: String) { cwText = text }
 
     companion object {
         const val FFT = 1024

@@ -136,6 +136,8 @@ private val utc = DateTimeFormatter.ofPattern("HH:mm:ss").withZone(ZoneOffset.UT
 fun HfTool(vm: MainViewModel) {
     val c = vm.tools.hf
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
+    // Opened from the spectrum (issue #42): its decoders read a dial frequency, so the band's nearest one in this mode.
+    TakeHandoff(com.allnetworktools.model.Tool.Hf) { hz -> if (!c.starting) c.choose(c.mode, com.allnetworktools.data.sdr.OpenWith.nearestDial(c.mode, hz), device) }
     // The countdown to the next decode, once a second.
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(c.running) { while (c.running) { now = System.currentTimeMillis(); delay(1000) } }

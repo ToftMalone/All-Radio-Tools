@@ -2936,6 +2936,7 @@
     <string name="sdr_bias_tee_warning">"فقط مع هوائي نشط أو مضخم مسبق يُغذّى عبر الكابل: قد يتضرر قصر في الدائرة أو هوائي سلبي متصل كقصر."</string>
     <string name="tx_mic_failed">"تعذّر فتح الميكروفون."</string>
     <string name="tx_not_in_wfm">"لا يمكن الإرسال في WFM (البث): اختر NFM أو AM أو USB أو LSB."</string>
+    <string name="tx_not_in_cw">"لا إرسال بنمط CW هنا: اختر NFM أو AM أو USB أو LSB."</string>
     <string name="tx_talk_title">"تحدث"</string>
     <string name="tx_talk_hold">"اضغط مطولًا للتحدث"</string>
     <string name="tx_talk_release">"أفلت للاستماع"</string>
@@ -3136,6 +3137,7 @@
     <string name="sig_too_narrow">"أضيق من %1$s: كبّر لقياس عرضه"</string>
     <string name="sig_no_signal">"لا تبرز أي إشارة هنا: التخمين من التردد وحده"</string>
     <string name="sig_open">"فتح %1$s"</string>
+    <string name="sig_open_with">"فتح باستخدام…"</string>
     <string name="sig_note">"تخمين من خطط الترددات وعرض الإشارة، لا يقين: يمكن لأي أحد أن يبث أي شيء في أي مكان."</string>
     <string name="sig_unknown">"لا شيء معروف على هذا التردد."</string>
     <string name="wifi_chip_channel">"القناة %1$d"</string>
@@ -3206,6 +3208,7 @@
     <string name="sdr_free_note">"يستمع على %1$s ميغاهرتز بدلًا من %2$s ميغاهرتز؛ تنتقل قنوات الأداة الأخرى بالمقدار نفسه. يسري عند البدء التالي."</string>
     <string name="tx_not_in_dv">"الصوت الرقمي للاستقبال فقط: اختر NFM أو AM أو USB أو LSB للإرسال."</string>
     <string name="listen_dv_waiting">"في انتظار مكالمة رقمية (DMR, dPMR, NXDN, YSF, P25, D-STAR, M17)"</string>
+    <string name="listen_cw_waiting">"في انتظار إشارات مورس…"</string>
     <string name="listen_dv_encrypted">"مشفرة، لا تُشغَّل"</string>
     <string name="ism_tapo_note">"تُعرف مستشعرات TP-Link Tapo (868.35 ميغاهرتز، تُسمع على نطاق 868.3 ميغاهرتز) من بصمتها الراديوية فقط: صيغتها غير علنية، فلا معرّف ولا قراءة."</string>
     <string name="cen_title">"اختبار الرقابة"</string>

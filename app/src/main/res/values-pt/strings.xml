@@ -2750,6 +2750,7 @@
     <string name="sdr_bias_tee_warning">"Só com uma antena ativa ou um pré-amplificador que recebe energia pelo cabo: um curto ou uma antena passiva ligada em curto pode ser danificada."</string>
     <string name="tx_mic_failed">"Não foi possível abrir o microfone."</string>
     <string name="tx_not_in_wfm">"Não há transmissão em WFM (radiodifusão): escolha NFM, AM, USB ou LSB."</string>
+    <string name="tx_not_in_cw">"Sem transmissão em CW aqui: escolha NFM, AM, USB ou LSB."</string>
     <string name="tx_talk_title">"Falar"</string>
     <string name="tx_talk_hold">"Segure para falar"</string>
     <string name="tx_talk_release">"Solte para ouvir"</string>
@@ -2950,6 +2951,7 @@
     <string name="sig_too_narrow">"Mais estreito que %1$s: amplie para medir a largura"</string>
     <string name="sig_no_signal">"Nenhum sinal se destaca aqui: palpite só pela frequência"</string>
     <string name="sig_open">"Abrir %1$s"</string>
+    <string name="sig_open_with">"Abrir com…"</string>
     <string name="sig_note">"Um palpite a partir dos planos de frequência e da largura do sinal, não uma certeza: qualquer um pode transmitir qualquer coisa em qualquer lugar."</string>
     <string name="sig_unknown">"Nada conhecido nesta frequência."</string>
     <string name="wifi_chip_channel">"canal %1$d"</string>
@@ -2999,6 +3001,7 @@
     <string name="sdr_free_note">"Ouve em %1$s MHz em vez de %2$s MHz; os outros canais da ferramenta se deslocam o mesmo tanto. Vale a partir do próximo início."</string>
     <string name="tx_not_in_dv">"A voz digital é só recepção: escolha NFM, AM, USB ou LSB para transmitir."</string>
     <string name="listen_dv_waiting">"À espera de uma chamada digital (DMR, dPMR, NXDN, YSF, P25, D-STAR, M17)"</string>
+    <string name="listen_cw_waiting">"À escuta de Morse…"</string>
     <string name="listen_dv_encrypted">"criptografada, não reproduzida"</string>
     <string name="ism_tapo_note">"Os sensores TP-Link Tapo (868,35 MHz, ouvidos na banda de 868,3 MHz) são reconhecidos apenas pela sua assinatura de rádio: o formato não é público, por isso não há ID nem leitura."</string>
     <string name="cen_title">"Teste de censura"</string>

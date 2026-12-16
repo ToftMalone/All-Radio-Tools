@@ -2688,6 +2688,7 @@
     <string name="sdr_bias_tee_warning">"Alleen met een actieve antenne of een voorversterker die zijn stroom via de kabel krijgt: een kortsluiting of een passieve antenne die als kortsluiting is bedraad kan beschadigd raken."</string>
     <string name="tx_mic_failed">"De microfoon kon niet worden geopend."</string>
     <string name="tx_not_in_wfm">"Niet zenden in WFM (omroep): kies NFM, AM, USB of LSB."</string>
+    <string name="tx_not_in_cw">"Hier niet zenden in CW: kies NFM, AM, USB of LSB."</string>
     <string name="tx_talk_title">"Spreken"</string>
     <string name="tx_talk_hold">"Ingedrukt houden om te spreken"</string>
     <string name="tx_talk_release">"Loslaten om te luisteren"</string>
@@ -2888,6 +2889,7 @@
     <string name="sig_too_narrow">"Smaller dan %1$s: zoom in om de breedte te meten"</string>
     <string name="sig_no_signal">"Hier valt geen signaal op: een gok op basis van alleen de frequentie"</string>
     <string name="sig_open">"%1$s openen"</string>
+    <string name="sig_open_with">"Openen met…"</string>
     <string name="sig_note">"Een gok op basis van frequentieplannen en signaalbreedte, geen zekerheid: iedereen kan overal alles uitzenden."</string>
     <string name="sig_unknown">"Niets bekend op deze frequentie."</string>
     <string name="wifi_chip_channel">"kanaal %1$d"</string>
@@ -2930,6 +2932,7 @@
     <string name="sdr_free_note">"Luistert op %1$s MHz in plaats van %2$s MHz; de andere kanalen van de tool schuiven evenveel op. Geldt vanaf de volgende start."</string>
     <string name="tx_not_in_dv">"Digitale spraak is alleen ontvangst: kies NFM, AM, USB of LSB om te zenden."</string>
     <string name="listen_dv_waiting">"Wachten op een digitale oproep (DMR, dPMR, NXDN, YSF, P25, D-STAR, M17)"</string>
+    <string name="listen_cw_waiting">"Luisteren naar morse…"</string>
     <string name="listen_dv_encrypted">"versleuteld, niet afgespeeld"</string>
     <string name="ism_tapo_note">"TP-Link Tapo-sensoren (868,35 MHz, te horen op de 868,3 MHz-band) worden alleen aan hun radiosignatuur herkend: hun formaat is niet openbaar, dus geen ID en geen meting."</string>
     <string name="cen_title">"Censuurtest"</string>

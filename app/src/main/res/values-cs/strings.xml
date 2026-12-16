@@ -2812,6 +2812,7 @@
     <string name="sdr_bias_tee_warning">"Jen s aktivní anténou nebo předzesilovačem napájeným po kabelu: zkrat nebo pasivní anténa zapojená jako zkrat se mohou poškodit."</string>
     <string name="tx_mic_failed">"Mikrofon nešlo otevřít."</string>
     <string name="tx_not_in_wfm">"Ve WFM (rozhlas) se nevysílá: zvolte NFM, AM, USB nebo LSB."</string>
+    <string name="tx_not_in_cw">"V CW se zde nevysílá: zvolte NFM, AM, USB nebo LSB."</string>
     <string name="tx_talk_title">"Mluvit"</string>
     <string name="tx_talk_hold">"Podržte pro mluvení"</string>
     <string name="tx_talk_release">"Pusťte pro poslech"</string>
@@ -3012,6 +3013,7 @@
     <string name="sig_too_narrow">"Užší než %1$s: přibližte pro změření šířky"</string>
     <string name="sig_no_signal">"Žádný signál zde nevyčnívá: odhad jen podle frekvence"</string>
     <string name="sig_open">"Otevřít %1$s"</string>
+    <string name="sig_open_with">"Otevřít pomocí…"</string>
     <string name="sig_note">"Odhad podle kmitočtových plánů a šířky signálu, ne jistota: kdokoli může vysílat cokoli kdekoli."</string>
     <string name="sig_unknown">"Na této frekvenci není nic známo."</string>
     <string name="wifi_chip_channel">"kanál %1$d"</string>
@@ -3068,6 +3070,7 @@
     <string name="sdr_free_note">"Poslouchá na %1$s MHz místo %2$s MHz; ostatní kanály nástroje se posunou o stejně. Platí od příštího spuštění."</string>
     <string name="tx_not_in_dv">"Digitální hlas se pouze přijímá: pro vysílání zvolte NFM, AM, USB nebo LSB."</string>
     <string name="listen_dv_waiting">"Čekám na digitální hovor (DMR, dPMR, NXDN, YSF, P25, D-STAR, M17)"</string>
+    <string name="listen_cw_waiting">"Poslech Morseovky…"</string>
     <string name="listen_dv_encrypted">"šifrováno, nepřehráváno"</string>
     <string name="ism_tapo_note">"Senzory TP-Link Tapo (868,35 MHz, slyšitelné v pásmu 868,3 MHz) se poznají jen podle rádiového podpisu: jejich formát není veřejný, takže bez ID a bez měření."</string>
     <string name="cen_title">"Test cenzury"</string>

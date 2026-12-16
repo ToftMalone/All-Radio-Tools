@@ -2702,6 +2702,7 @@
     <string name="tx_on_air">"● On air"</string>
     <string name="tx_mic_failed">"The microphone could not be opened."</string>
     <string name="tx_not_in_wfm">"No transmitting in WFM (broadcast): pick NFM, AM, USB or LSB."</string>
+    <string name="tx_not_in_cw">"No transmitting in CW here: pick NFM, AM, USB or LSB."</string>
     <string name="tx_talk_title">"Talk"</string>
     <string name="tx_talk_hold">"Hold to talk"</string>
     <string name="tx_talk_release">"Release to listen"</string>
@@ -2943,6 +2944,7 @@
     <string name="sig_too_narrow">"Narrower than %1$s: zoom in to measure its width"</string>
     <string name="sig_no_signal">"No signal stands out here: a guess from the frequency alone"</string>
     <string name="sig_open">"Open %1$s"</string>
+    <string name="sig_open_with">"Open with…"</string>
     <string name="sig_note">"A guess from the band plans and the signal\'s width, not a certainty: anyone can transmit anything anywhere."</string>
     <string name="sig_unknown">"Nothing known at this frequency."</string>
     <string name="wifi_chip_channel">"ch. %1$d"</string>
@@ -2952,6 +2954,7 @@
     <string name="sdr_free_note">"Listens on %1$s MHz instead of %2$s MHz; the tool\'s other channels move by as much. Takes effect at the next start."</string>
     <string name="tx_not_in_dv">"Digital voice is received only: choose NFM, AM, USB or LSB to transmit."</string>
     <string name="listen_dv_waiting">"Waiting for a digital call (DMR, dPMR, NXDN, YSF, P25, D-STAR, M17)"</string>
+    <string name="listen_cw_waiting">"Listening for Morse…"</string>
     <string name="listen_dv_encrypted">"encrypted, not played"</string>
     <string name="ism_tapo_note">"TP-Link Tapo sensors (868.35 MHz, heard on the 868.3 MHz band) are recognised by their radio signature only: their format is not public, so no ID and no reading."</string>
     <string name="cen_title">"Censorship test"</string>

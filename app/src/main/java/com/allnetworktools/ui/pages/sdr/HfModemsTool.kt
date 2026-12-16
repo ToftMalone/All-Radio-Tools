@@ -281,6 +281,8 @@ class RttyController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -
 @Composable
 fun RttyTool(vm: MainViewModel) {
     val c = vm.tools.rtty
+    // Opened from the spectrum (issue #42): the frequency is the tones' middle, as the tool's own.
+    TakeHandoff(com.allnetworktools.model.Tool.Rtty) { c.free.set(it) }
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
     val actions = LocalActions.current
     if (c.text.isNotEmpty()) TopBarAction(Sym.Download) {

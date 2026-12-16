@@ -2812,6 +2812,7 @@
     <string name="sdr_bias_tee_warning">"Только с активной антенной или предусилителем, получающим питание по кабелю: короткое замыкание или пассивная антенна, включённая как короткое замыкание, могут пострадать."</string>
     <string name="tx_mic_failed">"Не удалось открыть микрофон."</string>
     <string name="tx_not_in_wfm">"В WFM (вещание) передача невозможна: выберите NFM, AM, USB или LSB."</string>
+    <string name="tx_not_in_cw">"Здесь нет передачи в CW: выберите NFM, AM, USB или LSB."</string>
     <string name="tx_talk_title">"Говорить"</string>
     <string name="tx_talk_hold">"Удерживайте, чтобы говорить"</string>
     <string name="tx_talk_release">"Отпустите, чтобы слушать"</string>
@@ -3012,6 +3013,7 @@
     <string name="sig_too_narrow">"Уже, чем %1$s: увеличьте масштаб, чтобы измерить ширину"</string>
     <string name="sig_no_signal">"Здесь не выделяется ни один сигнал: догадка только по частоте"</string>
     <string name="sig_open">"Открыть %1$s"</string>
+    <string name="sig_open_with">"Открыть с помощью…"</string>
     <string name="sig_note">"Догадка по планам частот и ширине сигнала, а не уверенность: кто угодно может передавать что угодно где угодно."</string>
     <string name="sig_unknown">"На этой частоте ничего не известно."</string>
     <string name="wifi_chip_channel">"канал %1$d"</string>
@@ -3068,6 +3070,7 @@
     <string name="sdr_free_note">"Приём на %1$s МГц вместо %2$s МГц; остальные каналы инструмента сдвигаются на столько же. Действует со следующего запуска."</string>
     <string name="tx_not_in_dv">"Цифровой голос только принимается: для передачи выберите NFM, AM, USB или LSB."</string>
     <string name="listen_dv_waiting">"Ожидание цифрового вызова (DMR, dPMR, NXDN, YSF, P25, D-STAR, M17)"</string>
+    <string name="listen_cw_waiting">"Ожидание морзянки…"</string>
     <string name="listen_dv_encrypted">"зашифровано, не воспроизводится"</string>
     <string name="ism_tapo_note">"Датчики TP-Link Tapo (868,35 МГц, слышны в диапазоне 868,3 МГц) распознаются только по радиосигнатуре: их формат не публичен, поэтому нет ни ID, ни показаний."</string>
     <string name="cen_title">"Тест цензуры"</string>
