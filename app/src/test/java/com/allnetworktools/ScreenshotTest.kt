@@ -763,7 +763,7 @@ class ScreenshotTest {
         fun sat(id: Int, osnma: Boolean, nav: Int, time: Int, fails: Int, by: Set<Int>) =
             com.allnetworktools.data.osnma.OsnmaSat(id, osnma, nav, time, fails, if (nav + time > 0) gst else null, by)
         return com.allnetworktools.data.osnma.OsnmaReport(
-            pages = 1843, gst = gst + 11, clockOffsetS = 0.4, nmaStatus = com.allnetworktools.data.osnma.NmaStatus.Operational, chainId = 1,
+            pages = 1843, gst = gst + 11, clockOffsetS = 0.4, clockChecked = true, nmaStatus = com.allnetworktools.data.osnma.NmaStatus.Operational, chainId = 1,
             chainStatus = com.allnetworktools.data.osnma.ChainStatus.Nominal, publicKeyId = 2, krootBlocks = 8, krootTotal = 8, krootVerified = true,
             keySize = 128, tagSize = 40, maclt = 34, keysOk = 214, lastKey = gst, tagsOk = 1032, tagsFailed = if (spoofed) 17 else 0,
             satellites = listOf(

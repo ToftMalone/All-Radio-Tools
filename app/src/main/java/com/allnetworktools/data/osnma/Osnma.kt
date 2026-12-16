@@ -103,6 +103,11 @@ data class OsnmaReport(
     val gst: Gst? = null,
     /** Signal time minus the phone's clock, s; OSNMA needs them within [Osnma.ClockToleranceS] of each other. */
     val clockOffsetS: Double? = null,
+    /**
+     * [clockOffsetS] was read on keys the TESLA chain has just verified, whose time a spoofer cannot move ahead,
+     * rather than on the time the pages claim, which anyone can forge.
+     */
+    val clockChecked: Boolean = false,
     val nmaStatus: NmaStatus? = null,
     val chainId: Int? = null,
     val chainStatus: ChainStatus? = null,
@@ -134,7 +139,7 @@ data class OsnmaReport(
      * The phone's clock agrees with the signal's: without it, genuine signals replayed later than the keys'
      * disclosure would pass every check, so nothing can be called authentic.
      */
-    val clockSynced: Boolean get() = clockOffsetS.let { it != null && abs(it) <= Osnma.ClockToleranceS }
+    val clockSynced: Boolean get() = clockChecked && clockOffsetS.let { it != null && abs(it) <= Osnma.ClockToleranceS }
 
     val verdict: OsnmaVerdict get() = when {
         alert -> OsnmaVerdict.Alert
@@ -254,6 +259,14 @@ class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
     private var clockOffsetS: Double? = null
     /** Recent (steady time, clock offset) readings: a page the chip held back looks late, the freshest tells. */
     private val offsets = ArrayDeque<Pair<Long, Double>>()
+    /**
+     * (phone time, offset) read on each verified key: the end of its last page, by the authenticated time of its
+     * subframe, minus when that page reached the phone. A key only exists once Galileo discloses it, so no forged
+     * or replayed page can make the signal look earlier than it is; a page the chip held back only looks later.
+     */
+    private val keyOffsets = ArrayDeque<Pair<Double, Double>>()
+    /** The phone's time on the latest page, GST seconds, null when it is unknown. */
+    private var phoneNowS: Double? = null
     private var krootFailed = 0
     private var publicKeyMissing: Int? = null
     private var keysOk = 0
@@ -290,6 +303,7 @@ class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
         pages++
         page.time?.let { anchorWith(it, atMs, phoneUtcMs) }
         val arrival = Arrival(svid, page, atMs, phoneUtcMs?.let { phoneGstSeconds(it) })
+        phoneNowS = arrival.phoneS
         if (anchor == null) {
             waiting.addLast(arrival)
             while (waiting.size > 600) waiting.removeFirst()
@@ -365,7 +379,8 @@ class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
         anchor = Anchor(gst, atMs)
         lastGst = maxOf(lastGst ?: gst, gst)
         // The page ends about a second after the time it carries. A chip may hand pages over up to a subframe late:
-        // the least late of the last half minute shows the clocks' gap; a replay delays them all alike.
+        // the least late of the last half minute shows the clocks' gap. Nothing authenticates that time: it is only
+        // shown until verified keys give the gap (keyOffsets), and never decides the verdict.
         if (phoneUtcMs == null) {
             offsets.clear()
             clockOffsetS = null
@@ -509,8 +524,16 @@ class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
         /** When the pages carrying these bits had all reached the phone, by its clock. */
         fun receivedAt(from: Int, len: Int): Double? = (from / 32..(from + len - 1) / 32).map { m.phoneS[it] ?: return null }.max()
         bitsAt(nt * unit, ks)?.let { key ->
-            when (chain.add(chain.indexOf(m.sf), key.bytes())) {
-                true -> { keysOk++; lastKey = maxOf(lastKey ?: m.sf, m.sf) }
+            val index = chain.indexOf(m.sf)
+            when (chain.add(index, key.bytes())) {
+                true -> {
+                    keysOk++
+                    lastKey = maxOf(lastKey ?: m.sf, m.sf)
+                    receivedAt(nt * unit, ks)?.let { at ->
+                        keyOffsets.addLast(at to chain.gstOf(index).seconds + 2.0 * ((nt * unit + ks - 1) / 32 + 1) - at)
+                        while (keyOffsets.size > 200) keyOffsets.removeFirst()
+                    }
+                }
                 false -> keysFailed++
                 null -> Unit
             }
@@ -626,11 +649,15 @@ class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
         val chain = header?.let { chains[it.int(2, 2)] } ?: chains.values.maxByOrNull { it.lastIndex }
         val krootCollect = dsms.filterKeys { it < 12 }.values.maxByOrNull { it.blocks.size }
         val pk = chain?.d?.pkid ?: publicKeys.keys.maxOrNull()
+        // The least late verified key of the last subframe or so: every satellite discloses one each 30 s.
+        val now = phoneNowS
+        val keyOffset = now?.let { n -> keyOffsets.filter { it.first in n - KeyOffsetWindowS..n + 5.0 }.maxOfOrNull { it.second } }
         return OsnmaReport(
             pages = pages,
             badPages = badPages,
             gst = lastGst,
-            clockOffsetS = clockOffsetS,
+            clockOffsetS = keyOffset ?: clockOffsetS,
+            clockChecked = keyOffset != null,
             nmaStatus = header?.let { NmaStatus.entries[it.int(0, 2)] },
             chainId = header?.int(2, 2),
             chainStatus = header?.let { ChainStatus.entries[it.int(4, 3)] },
@@ -670,6 +697,8 @@ class Osnma(private val anchors: TrustAnchors = TrustAnchors.Galileo) {
          * their key goes out, and beyond it the verdict cannot be "authentic".
          */
         const val ClockToleranceS = 15.0
+        /** How long a clock reading on a verified key stands, s: a key comes from each satellite every 30 s. */
+        private const val KeyOffsetWindowS = 40.0
 
         /** The phone's clock as Galileo System Time, s (GST counts weeks from GPS week 1024). */
         fun phoneGstSeconds(utcMs: Long): Double = (utcMs - GpsEpochMs) / 1000.0 + LeapSeconds - 1024 * Gst.Week
