@@ -196,6 +196,16 @@ val HfTextPresets: Map<HfTextMode, List<Pair<String, Long>>> = mapOf(
 )
 
 /**
+ * The dial when the mode goes from [from] to [to], the dial at [dialHz] ([byHand]: set by hand or from the spectrum).
+ * A frequency of the user's, not one of [from]'s presets, keeps the signal heard where it is, moved to where [to]
+ * looks for it in the audio (issue #42: a signal opened from the spectrum in the wrong mode is not lost by switching).
+ * Otherwise [to]'s first preset.
+ */
+fun hfTextDialOnSwitch(from: HfTextMode, to: HfTextMode, dialHz: Long, byHand: Boolean): Long =
+    if (byHand && HfTextPresets.getValue(from).none { it.second == dialHz }) dialHz + from.audioHz - to.audioHz
+    else HfTextPresets.getValue(to).first().second
+
+/**
  * Text modes of the HF amateurs and services: CW (Morse, the tone and speed found by themselves), PSK31 (the
  * strongest signal of the passband) and MT63 (500, 1000 or 2000 Hz wide, the interleave found by itself).
  */
@@ -299,7 +309,9 @@ fun HfTextTool(vm: MainViewModel) {
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            HfTextMode.entries.forEach { m -> AntFilterChip(m.label, c.mode == m, { if (c.mode != m && !c.starting) c.choose(m, HfTextPresets.getValue(m).first().second, d) }) }
+            HfTextMode.entries.forEach { m ->
+                AntFilterChip(m.label, c.mode == m, { if (c.mode != m && !c.starting) c.choose(m, hfTextDialOnSwitch(c.mode, m, c.free.effectiveHz, c.free.on), d) })
+            }
         }
         val tab = ToolTabRow("HfTextTool0", map = false)
         if (tab == ToolTab.Main) {

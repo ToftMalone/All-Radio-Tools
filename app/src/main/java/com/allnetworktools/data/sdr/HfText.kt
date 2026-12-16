@@ -80,10 +80,14 @@ object Morse {
  * half way between the quiet and the keyed level; marks and gaps measured, the dot length learnt from them (the
  * shortest marks), elements, letters and words cut by the gaps (2 and 5 dots). Also gives the speed in words a minute.
  * [rate] is the audio's sample rate, a multiple of 1 kHz: 12 kS/s from the HF text tool, 10 kS/s from Listen's CW mode.
+ * The tone is looked for between [loHz] and [hiHz], and taken to be at [startHz] until one is found.
  */
-class CwDecoder(private val rate: Int = HfAudioFront.RATE, private val onChar: (Char) -> Unit) {
-    private val picker = TonePicker(300.0, 1_500.0, 10.0, rate = rate)
-    private var toneHz = 700.0
+class CwDecoder(
+    private val rate: Int = HfAudioFront.RATE, loHz: Double = 300.0, hiHz: Double = 1_500.0, startHz: Double = 700.0,
+    private val onChar: (Char) -> Unit,
+) {
+    private val picker = TonePicker(loHz, hiHz, 10.0, rate = rate)
+    private var toneHz = startHz
     private var phase = 0.0
     // Down to 1 kS/s: the envelope is then read a millisecond at a time.
     private val decim = rate / 1_000

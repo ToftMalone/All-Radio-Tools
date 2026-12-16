@@ -142,9 +142,10 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
     private var posS = 0
 
     // CW (issue #42): the 50 kS/s channel down to 10 kS/s, cut to ±CW_HALF_HZ around the carrier (a sharp filter is
-    // cheap at that rate), then the beat oscillator lifts the carrier to CW_TONE_HZ: the tone played, and the one the
-    // Morse decoder reads.
-    private val hCwDec = lowPass(CW_DEC_TAPS, 2_000.0 / AUDIO_RATE)
+    // cheap at that rate), then the beat oscillator lifts the carrier to CW_TONE_HZ: the tone played. The Morse decoder
+    // reads the wider 10 kS/s channel instead, moved up by CW_DEC_SHIFT_HZ, and finds the carrier in it by itself up to
+    // CW_REACH_HZ away: a marker set on the analyser's spectrum is rarely within the 500 Hz heard.
+    private val hCwDec = lowPass(CW_DEC_TAPS, 2_600.0 / AUDIO_RATE)
     private val hCw = lowPass(CW_TAPS, CW_HALF_HZ / CW_RATE)
     private val histCdRe = FloatArray(2 * CW_DEC_TAPS)
     private val histCdIm = FloatArray(2 * CW_DEC_TAPS)
@@ -158,6 +159,10 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
     private var bfoNorm = 0
     private val bfoStRe = cos(2 * PI * ListenMode.CW_TONE_HZ / CW_RATE)
     private val bfoStIm = sin(2 * PI * ListenMode.CW_TONE_HZ / CW_RATE)
+    private var decRe = 1.0
+    private var decIm = 0.0
+    private val decStRe = cos(2 * PI * CW_DEC_SHIFT_HZ / CW_RATE)
+    private val decStIm = sin(2 * PI * CW_DEC_SHIFT_HZ / CW_RATE)
     // The tone at 10 kS/s played at 50 kS/s: drawn as a line from the last sample to the new one.
     private var cwLast = 0f
     private var cwNow = 0f
@@ -358,7 +363,9 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         dvQueued = 0; dvRead = 0; dvWrite = 0
         dvAfcHz = 0.0; dvLockCount = 0
         // A new decoder, its text started over, each time CW is chosen; none in the other modes.
-        cw = if (m == ListenMode.Cw) CwDecoder(CW_RATE) { ch -> cwChar(ch) } else null
+        cw = if (m == ListenMode.Cw) {
+            CwDecoder(CW_RATE, CW_DEC_SHIFT_HZ - CW_REACH_HZ, CW_DEC_SHIFT_HZ + CW_REACH_HZ, CW_DEC_SHIFT_HZ) { ch -> cwChar(ch) }
+        } else null
         cwSb.setLength(0); cwText = ""; cwWpm = null; cwN = 0
         if (m == ListenMode.Usb || m == ListenMode.Lsb) {
             // A low-pass moved to the middle of the sideband (1.5 kHz above or below the carrier).
@@ -380,8 +387,8 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
     }
 
     /**
-     * CW on one 50 kS/s sample of the channel: every fifth one makes a 10 kS/s sample, filtered, moved up by the beat
-     * oscillator and handed to the decoder; the sound is drawn between the 10 kS/s samples, one per 50 kS/s sample.
+     * CW on one 50 kS/s sample of the channel: every fifth one makes a 10 kS/s sample, handed to the decoder, then
+     * filtered and moved up by the beat oscillator for the sound, drawn between the 10 kS/s samples, one per 50 kS/s sample.
      */
     private fun cwSample(re: Float, im: Float) {
         histCdRe[posCd] = re; histCdRe[posCd + CW_DEC_TAPS] = re
@@ -395,17 +402,23 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
             histCwRe[posCw] = dr; histCwRe[posCw + CW_TAPS] = dr
             histCwIm[posCw] = di; histCwIm[posCw + CW_TAPS] = di
             if (++posCw == CW_TAPS) posCw = 0
+            // The decoder's copy: the carrier, at 0 Hz here, comes out at CW_DEC_SHIFT_HZ.
+            cwRe[cwN] = (dr * decRe - di * decIm).toFloat(); cwIm[cwN] = (dr * decIm + di * decRe).toFloat()
+            val dn = decRe * decStRe - decIm * decStIm
+            decIm = decRe * decStIm + decIm * decStRe; decRe = dn
+            if (++cwN == CW_BLOCK) { cw?.feed(cwRe, cwIm, cwN); cwN = 0 }
             var cr = 0f
             var ci = 0f
             for (k in 0 until CW_TAPS) { cr += hCw[k] * histCwRe[posCw + k]; ci += hCw[k] * histCwIm[posCw + k] }
             // The beat oscillator: the carrier, at 0 Hz here, comes out at CW_TONE_HZ.
             val tr = (cr * bfoRe - ci * bfoIm).toFloat()
-            val ti = (cr * bfoIm + ci * bfoRe).toFloat()
             val nr = bfoRe * bfoStRe - bfoIm * bfoStIm
             bfoIm = bfoRe * bfoStIm + bfoIm * bfoStRe; bfoRe = nr
-            if (++bfoNorm == 4096) { bfoNorm = 0; val g = 1.0 / hypot(bfoRe, bfoIm); bfoRe *= g; bfoIm *= g }
-            cwRe[cwN] = tr; cwIm[cwN] = ti
-            if (++cwN == CW_BLOCK) { cw?.feed(cwRe, cwIm, cwN); cwN = 0 }
+            if (++bfoNorm == 4096) {
+                bfoNorm = 0
+                val g = 1.0 / hypot(bfoRe, bfoIm); bfoRe *= g; bfoIm *= g
+                val gd = 1.0 / hypot(decRe, decIm); decRe *= gd; decIm *= gd
+            }
             cwLast = cwNow; cwNow = tr
         }
         val y = cwLast + (cwNow - cwLast) * phaseCw / (AUDIO_RATE / CW_RATE).toFloat()
@@ -540,7 +553,10 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         /** CW: the rate it is filtered and decoded at, its half width, and the filters' lengths. */
         private const val CW_RATE = 10_000
         private const val CW_HALF_HZ = 250.0
-        private const val CW_DEC_TAPS = 48
+        private const val CW_DEC_TAPS = 128
+        /** Where the decoder's copy puts the carrier, and how far from it the decoder looks for one (Hz). */
+        private const val CW_DEC_SHIFT_HZ = 2_500.0
+        private const val CW_REACH_HZ = 2_000.0
         private const val CW_TAPS = 255
         /** 10 kS/s samples handed to the decoder at a time (about 50 ms). */
         private const val CW_BLOCK = 512

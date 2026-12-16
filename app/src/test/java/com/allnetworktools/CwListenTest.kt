@@ -5,6 +5,8 @@ import com.allnetworktools.data.sdr.ListenReceiver
 import com.allnetworktools.data.sdr.Morse
 import com.allnetworktools.data.sdr.OpenWith
 import com.allnetworktools.model.Tool
+import com.allnetworktools.ui.pages.sdr.HfTextMode
+import com.allnetworktools.ui.pages.sdr.hfTextDialOnSwitch
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -60,6 +62,23 @@ class CwListenTest {
             if (p > best) { best = p; bestF = f.toDouble() }
         }
         assertEquals(ListenMode.CW_TONE_HZ + 120, bestF, 20.0)
+    }
+
+    @Test fun cwModeDecodesACarrierOutsideTheChannelHeard() {
+        // On the analyser the marker lands on a spectrum bin, often kHz from the carrier: the decoder still finds it,
+        // above or below, though the 500 Hz heard does not hold it.
+        for (off in listOf(1_400.0, -1_600.0)) {
+            val (rx, _) = listen("VVV CQ TEST", 20.0, 300_000.0, off)
+            assertTrue("$off Hz: decoded '${rx.cwText}'", rx.cwText.contains("CQ TEST"))
+        }
+    }
+
+    @Test fun hfTextModeSwitchKeepsTheSignalHandedOver() {
+        // A CW signal at 7.030 MHz opened in PSK31: the dial 1000 Hz below it; switching to CW keeps the signal.
+        assertEquals(7_029_300L, hfTextDialOnSwitch(HfTextMode.Psk31, HfTextMode.Cw, 7_029_000L, true))
+        // From a preset, the new mode's own first preset, as before.
+        assertEquals(3_559_000L, hfTextDialOnSwitch(HfTextMode.Psk31, HfTextMode.Cw, 7_040_000L, true))
+        assertEquals(3_559_000L, hfTextDialOnSwitch(HfTextMode.Mt63, HfTextMode.Cw, 14_049_000L, false))
     }
 
     @Test fun cwTextIsClearedInAnotherMode() {
