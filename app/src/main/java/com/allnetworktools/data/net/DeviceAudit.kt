@@ -9,6 +9,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Everything the audit learnt about one device. [done] is false while its ports are still being checked. */
 data class DeviceReport(
@@ -81,11 +82,34 @@ data class DeviceReport(
 
 /** Checks all the TCP ports of a device, then every open one, its SNMP, its DNS server and its UPnP description. */
 object DeviceAuditor {
+    /**
+     * The longest the open ports of one device are probed. Each probe has its own limit, but a device (or a tarpit)
+     * that opens thousands of ports and answers a byte at a time would otherwise hold the audit for hours.
+     */
+    const val DEVICE_PROBES_MS = 180_000L
+
+    /**
+     * Probes [ports] of [ip] six at a time, within [budgetMs] in all: when it passes, the probes not yet done are
+     * cancelled (a running one ends at the latest when its own deadline closes its sockets) and only the finished
+     * ones are kept.
+     */
+    internal suspend fun probeAll(
+        ip: String,
+        ports: Collection<Int>,
+        budgetMs: Long = DEVICE_PROBES_MS,
+        probe: suspend (String, Int) -> ServiceResult = ServiceProbes::probe,
+    ): List<ServiceResult> = coroutineScope {
+        val done = java.util.concurrent.ConcurrentLinkedQueue<ServiceResult>()
+        val probeGate = Semaphore(6)
+        val tcp = ports.sorted().map { p -> async { probeGate.withPermit { done += probe(ip, p) } } }
+        if (withTimeoutOrNull(budgetMs) { tcp.awaitAll() } == null) tcp.forEach { it.cancel() }
+        done.sortedBy { it.port }
+    }
+
     /** [onPorts]: the share of its 65,535 ports checked so far, 0 to 1. */
     suspend fun audit(device: LanDevice, ssdp: List<SsdpReply>, forwards: List<PortMapping> = emptyList(), onPorts: (Float) -> Unit = {}): DeviceReport = coroutineScope {
         val ports = PortSweep.open(device.ip, onProgress = onPorts) + device.openPorts
-        val probeGate = Semaphore(6)
-        val tcp = ports.sorted().map { p -> async { probeGate.withPermit { ServiceProbes.probe(device.ip, p) } } }
+        val tcp = async { probeAll(device.ip, ports) }
         val snmp = async(Dispatchers.IO) { ServiceProbes.snmp(device.ip) }
         val dns = async(Dispatchers.IO) { if (53 in ports || device.isGateway) ServiceProbes.dnsVersion(device.ip) else null }
         val mine = ssdp.filter { it.ip == device.ip }
@@ -93,7 +117,7 @@ object DeviceAuditor {
         val upnp = async(Dispatchers.IO) {
             com.allnetworktools.util.Deadline.run(ServiceProbes.PROBE_MS) { mine.firstNotNullOfOrNull { r -> r.location?.let { ServiceProbes.upnp(device.ip, it) } } }
         }
-        val services = tcp.awaitAll().toMutableList()
+        val services = tcp.await().toMutableList()
         snmp.await()?.let { services += it }
         dns.await()?.let { d ->
             val i = services.indexOfFirst { it.port == 53 }

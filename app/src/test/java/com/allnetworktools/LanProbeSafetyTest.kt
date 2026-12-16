@@ -1,5 +1,6 @@
 package com.allnetworktools
 
+import com.allnetworktools.data.net.DeviceAuditor
 import com.allnetworktools.data.net.ServiceProbes
 import com.allnetworktools.data.net.SsdpReply
 import com.allnetworktools.data.net.UpnpMappings
@@ -11,6 +12,9 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.runInterruptible
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -195,5 +199,28 @@ class LanProbeSafetyTest {
             assertTrue(failed)
             assertTrue(System.currentTimeMillis() - t0 < 3000)
         }
+    }
+
+    @Test fun aTarpitWithThousandsOfPortsCannotStallTheAudit() {
+        loopback().use { server ->
+            dripping(server)
+            // 1,000 "open" ports that all drip: 1,000 / 6 x 1.5 s would be over 4 min without a limit for the device.
+            val t0 = System.currentTimeMillis()
+            val got = runBlocking {
+                DeviceAuditor.probeAll("127.0.0.1", (1..1000).toList(), budgetMs = 2000) { ip, p ->
+                    runInterruptible(Dispatchers.IO) { ServiceProbes.probeNow(ip, server.localPort, ms = 1500).copy(port = p) }
+                }
+            }
+            val took = System.currentTimeMillis() - t0
+            assertTrue("took $took ms", took < 6000)
+            // The probes finished in time are kept.
+            assertTrue("${got.size} kept", got.size in 6..60)
+            assertEquals(got.map { it.port }.sorted(), got.map { it.port })
+        }
+    }
+
+    @Test fun probesWithinTheDeviceLimitAreAllKept() {
+        val got = runBlocking { DeviceAuditor.probeAll("127.0.0.1", listOf(443, 22, 80), budgetMs = 5000) { _, p -> com.allnetworktools.data.net.ServiceResult(p, "x") } }
+        assertEquals(listOf(22, 80, 443), got.map { it.port })
     }
 }
