@@ -168,7 +168,7 @@ class AcarsController(private val repo: SdrRepository, private val scope: Corout
 
     fun csv(): String = buildString {
         val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }
-        fun cell(v: Any?): String { val s = v?.toString() ?: ""; return if (s.any { it == ',' || it == '"' || it == '\n' }) "\"" + s.replace("\"", "\"\"") + "\"" else s }
+        fun cell(v: Any?): String { val s = v?.toString() ?: ""; return if (s.any { it == ',' || it == ';' || it == '\t' || it == '"' || it == '\n' }) "\"" + s.replace("\"", "\"\"") + "\"" else s }
         append("heure_utc,frequence_mhz,immatriculation,vol,label,bloc,numero,sens,texte\r\n")
         messages.reversed().forEach { m ->
             append(listOf(fmt.format(Date(m.timeMs)), m.freqMhz, m.registration, m.flight, m.label, m.blockId, m.msgNo, if (m.downlink) S(R.string.aircraftground) else S(R.string.groundaircraft), m.text).joinToString(",") { cell(it) })

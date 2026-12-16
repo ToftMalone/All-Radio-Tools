@@ -26,7 +26,7 @@ object Export {
             is Double -> if (v.isNaN()) "" else String.format(Locale.ROOT, "%.6f", v).trimEnd('0').trimEnd('.')
             else -> v.toString()
         }
-        return if (s.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"" + s.replace("\"", "\"\"") + "\"" else s
+        return if (s.any { it == ',' || it == ';' || it == '\t' || it == '"' || it == '\n' || it == '\r' }) "\"" + s.replace("\"", "\"\"") + "\"" else s
     }
 
     private fun csv(header: List<String>, rows: List<List<Any?>>): String = buildString {

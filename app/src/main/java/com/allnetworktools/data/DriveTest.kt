@@ -130,7 +130,7 @@ object DriveQualities {
     fun csv(points: List<DrivePoint>): String = buildString {
         fun cell(v: Any?): String {
             val s = when (v) { null -> ""; is Double -> String.format(Locale.ROOT, "%.6f", v); is Float -> String.format(Locale.ROOT, "%.1f", v); else -> v.toString() }
-            return if (s.any { it == ',' || it == '"' || it == '\n' }) "\"" + s.replace("\"", "\"\"") + "\"" else s
+            return if (s.any { it == ',' || it == ';' || it == '\t' || it == '"' || it == '\n' }) "\"" + s.replace("\"", "\"\"") + "\"" else s
         }
         append("time_utc,latitude,longitude,accuracy_m,speed_kmh,operator,network,cell,band,pci,arfcn,rsrp_dbm,rsrq_db,sinr_db,rssi_dbm,level_dbm,quality,handover\r\n")
         points.forEach { p ->

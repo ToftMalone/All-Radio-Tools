@@ -74,6 +74,9 @@ class WardriveTest {
             "e4:9e:12:12:eb:55,\"Chez \"\"moi\"\", 2e\",[WPA2-PSK-CCMP][ESS],2023-11-14 22:13:20,6,2437,-66,48.85660000,2.35000000,35.0,4.0,,,WIFI\n",
             row,
         )
+        // A ';' or a tab is quoted too, so a spreadsheet with that list separator keeps the SSID in one cell.
+        assertTrue(WigleCsv.row(s("e4:9e:12:12:eb:55", -66, 48.8566, name = "x;=cmd|'/c calc'!A1")).startsWith("e4:9e:12:12:eb:55,\"x;=cmd|'/c calc'!A1\",[WPA2"))
+        assertEquals("\"a\t=1\"", WigleCsv.escape("a\t=1"))
         val ble = WigleCsv.row(s("dc:23:50:75:9c:27", -48, 48.8566, NetType.Ble, "TY"))
         assertTrue(ble, ble.startsWith("dc:23:50:75:9c:27,TY,Misc [LE],2023-11-14 22:13:20,0,7936,-48,"))
         assertTrue(ble.endsWith(",,,BLE\n"))

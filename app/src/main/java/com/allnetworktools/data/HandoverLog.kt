@@ -100,7 +100,7 @@ object HandoverLog {
 
     private fun cell(v: Any?): String {
         val s = when (v) { null -> ""; is Double -> String.format(Locale.ROOT, "%.6f", v); else -> v.toString() }
-        return if (s.any { it == ',' || it == '"' }) "\"" + s.replace("\"", "\"\"") + "\"" else s
+        return if (s.any { it == ',' || it == ';' || it == '\t' || it == '"' }) "\"" + s.replace("\"", "\"\"") + "\"" else s
     }
 
     fun csv(list: List<HandoverEvent> = _events.value): String = buildString {

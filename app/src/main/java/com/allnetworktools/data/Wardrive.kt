@@ -129,9 +129,9 @@ object WigleCsv {
 
     private fun clean(s: String?) = s.orEmpty().replace(',', ' ')
 
-    /** A field with a comma, a quote or a line break goes between quotes, its quotes doubled. */
+    /** A field with a comma, a semicolon, a tab, a quote or a line break goes between quotes, its quotes doubled. */
     fun escape(s: String): String =
-        if (s.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"" + s.replace("\"", "\"\"") + "\"" else s
+        if (s.any { it == ',' || it == ';' || it == '\t' || it == '"' || it == '\n' || it == '\r' }) "\"" + s.replace("\"", "\"\"") + "\"" else s
 
     fun row(s: NetSighting): String = buildString {
         append(s.mac).append(',')

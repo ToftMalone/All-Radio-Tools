@@ -66,6 +66,10 @@ class DronesTest {
         assertEquals(2, lines.size)
         assertTrue(lines[0].startsWith("dernier_message_utc,icao,indicatif"))
         assertEquals("2023-11-14T22:13:20Z,3C6444,\"DLH4AB, X\",48.5,2.25,36000,450,90,0,42,-12.5", lines[1])
+        val q = Plane(0x3C6444, "3C6444", "x;=cmd|'/c calc'!A1", 36000, 450.0, 90.0, 0, 48.5, 2.25, 10, 42, -12.5)
+        assertTrue(Export.planes(listOf(q), 1_700_000_010_000).contains(",\"x;=cmd|'/c calc'!A1\","))
+        val t = Plane(0x3C6444, "3C6444", "x\t=1", 36000, 450.0, 90.0, 0, 48.5, 2.25, 10, 42, -12.5)
+        assertTrue(Export.planes(listOf(t), 1_700_000_010_000).contains(",\"x\t=1\","))
         assertNotNull(Export.stamp(0))
     }
 }

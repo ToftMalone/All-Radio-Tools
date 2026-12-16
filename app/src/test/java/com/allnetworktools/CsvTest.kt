@@ -26,4 +26,22 @@ class CsvTest {
         assertEquals(s, Csv.guard(s))
         assertEquals("'=é\n", Csv.guard("=é\n"))
     }
+
+    /** A spreadsheet with ';' (French locale) or a tab as list separator starts a cell after each of them, in or out of quotes. */
+    @Test fun semicolonAndTabStartACellToo() {
+        assertEquals("x;'=cmd|'/c calc'!A1\n", Csv.guard("x;=cmd|'/c calc'!A1\n"))
+        assertEquals("x\t'=cmd|'/c calc'!A1\n", Csv.guard("x\t=cmd|'/c calc'!A1\n"))
+        assertEquals("a,\"x;'=cmd|'/c calc'!A1\",b\r\n", Csv.guard("a,\"x;=cmd|'/c calc'!A1\",b\r\n"))
+        assertEquals("a,\"x\t'@SUM(A1)\"\n", Csv.guard("a,\"x\t@SUM(A1)\"\n"))
+        assertEquals("a;\"'+1+1\";b\n", Csv.guard("a;\"+1+1\";b\n"))
+        // A ';' reader sees a,"b on one side and =1+1 on the other.
+        assertEquals("a,\"b;'=1+1;\"\"\"\n", Csv.guard("a,\"b;=1+1;\"\"\"\n"))
+        val plain = "a;-12,5;\"-7\";b=c\t+3\tx\n"
+        assertEquals(plain, Csv.guard(plain))
+    }
+
+    @Test fun aQuoteInsideAnUnquotedCellIsText() {
+        // The spreadsheet opens quotes only at the start of a cell: the comma after a"b still starts a new one.
+        assertEquals("a\"b,'=1+1\n", Csv.guard("a\"b,=1+1\n"))
+    }
 }
