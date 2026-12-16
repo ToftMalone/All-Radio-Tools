@@ -240,7 +240,9 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
     private val ambe = Array(3) { AmbeDecoder() }
     // The other digital voice systems, for the Listen tool only (not used on PMR446): NXDN and YSF with their voice,
     // D-STAR, M17 and P25 named.
-    private val nxdn = if (!allDigital) null else NxdnReader { e ->
+    // NXDN's syncs feed the receiver's AFC as DMR's do (issue #40): without them the carrier was never learnt and the
+    // channel filter stayed wide through an NXDN call.
+    private val nxdn = if (!allDigital) null else NxdnReader(onCarrierOffset = { hz -> onCarrierOffset?.invoke(hz) }) { e ->
         digitalUntil = nOut + 50_000
         when (e) {
             is NxdnEvent.Voice -> onEvent(PmrEvent.Voice(hz, 0, e.pcm))
@@ -459,7 +461,7 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
         return out
     }
 
-    /** The carrier's offset (Hz) measured on each DMR sync: the middle of its four levels. For a receiver's AFC. */
+    /** The carrier's offset (Hz) measured on each DMR or NXDN sync: the middle of its four levels. For a receiver's AFC. */
     var onCarrierOffset: ((Double) -> Unit)? = null
 
     private fun dmrFrame(f: FourFskSync.Frame) {

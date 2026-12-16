@@ -1,5 +1,8 @@
 package com.allnetworktools
 
+import com.allnetworktools.data.sdr.AmbeDecoder
+import com.allnetworktools.data.sdr.ListenMode
+import com.allnetworktools.data.sdr.ListenReceiver
 import com.allnetworktools.data.sdr.Nxdn
 import com.allnetworktools.data.sdr.NxdnEvent
 import com.allnetworktools.data.sdr.NxdnReader
@@ -7,6 +10,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlin.random.Random
 
 class NxdnTest {
@@ -60,6 +67,193 @@ class NxdnTest {
             assertEquals(200, vc.first().dst)
             assertNotNull(msgs.firstOrNull { it.type == Nxdn.TX_REL })
             assertEquals(3 * 4 * 4, voice)
+        }
+    }
+
+    // ---- issue #40: the sound pulsing ("vibrato") in NXDN calls
+
+    /** Builds a traffic channel frame by frame: a preamble, then FACCH1 headers and voice frames as asked. */
+    private class Air(val ran: Int = 5) {
+        val sym = ArrayList<Int>().apply { repeat(24) { add(if (it % 2 == 1) -3 else 3) } }
+        private var sfPart = 0
+
+        fun facch(m: Nxdn.Msg) {
+            val p = Nxdn.encode(Nxdn.Ch.Sacch, Nxdn.sacchInfo(0, ran, null)) + Nxdn.encode(Nxdn.Ch.Facch1, Nxdn.build(m, 80)) + Nxdn.encode(Nxdn.Ch.Facch1, Nxdn.build(m, 80))
+            sym += Nxdn.frame(Nxdn.Lich(Nxdn.RTCH, 0, 0, 1), p).toList()
+            sfPart = 0
+        }
+
+        /** One superframe frame of [call] with four voice frames, or with its first half stolen by a FACCH1 VCALL. */
+        fun voice(call: Nxdn.Msg, v: IntArray, steal: Boolean = false) {
+            val f = sfPart++ % 4
+            var p = Nxdn.encode(Nxdn.Ch.Sacch, Nxdn.sacchInfo(3 - f, ran, Nxdn.build(call, 72), 18 * f))
+            if (steal) { p += Nxdn.encode(Nxdn.Ch.Facch1, Nxdn.build(call, 80)); p += v; p += v } else repeat(4) { p += v }
+            sym += Nxdn.frame(Nxdn.Lich(Nxdn.RTCH, Nxdn.FCT_SACCH_SF, if (steal) 1 else 3, 1), p).toList()
+        }
+
+        /** A frame's worth of nothing: a frame the receiver misses. */
+        fun gap() { repeat(Nxdn.FRAME) { sym += 0 }; sfPart++ }
+    }
+
+    private fun decodeAir(sym: List<Int>, rate: Int, offset: (Double) -> Unit = {}): FloatArray {
+        val out = ArrayList<Float>()
+        val rx = NxdnReader(onCarrierOffset = offset) { e -> if (e is NxdnEvent.Voice) e.pcm.forEach { out += it } }
+        for (x in fm(sym.toIntArray(), rate, Random(rate))) rx.push(x)
+        return out.toFloatArray()
+    }
+
+    private fun rms20(a: FloatArray) = DoubleArray(a.size / 160) { w -> sqrt((0 until 160).sumOf { (a[w * 160 + it] * a[w * 160 + it]).toDouble() } / 160) }
+
+    private val steady = AmbeFrames.frame(AmbeFrames.params(40, 0, 20, Random(1)))
+
+    /**
+     * A FACCH1 VCALL steals half a frame once a superframe, as radios do during a call: the decoder used to be made anew
+     * on it, its gain back to nothing and climbing for 160 ms, and the voice pulsed at 3 Hz (NXDN48) or 6 Hz (NXDN96).
+     * Now the 20 ms loudness stays level through the call, the stolen frames filled in.
+     */
+    @Test
+    fun voiceStaysLevelThroughFacchSteals() {
+        for (rate in intArrayOf(2400, 4800)) {
+            val call = Nxdn.Msg(Nxdn.VCALL, callType = 1, src = 1001, dst = 200)
+            val air = Air()
+            air.facch(call)
+            repeat(40) { f -> air.voice(call, steady, steal = f % 4 == 0 && f > 0) }
+            air.facch(call.copy(type = Nxdn.TX_REL))
+            val e = rms20(decodeAir(air.sym, rate))
+            val body = e.drop(10)
+            val median = body.sorted()[body.size / 2]
+            val min = body.minOrNull()!!
+            assertTrue("rate $rate: min %.3f median %.3f".format(min, median), median > 0.01 && min / median > 0.5)
+            // Every voice slot comes out, stolen ones included: 40 frames of four.
+            assertEquals("rate $rate", 160, e.size)
+        }
+    }
+
+    /** A frame the sync search misses during a call: its four voice frames are filled in, so the sound stays in step. */
+    @Test
+    fun missedFrameIsFilledIn() {
+        for (rate in intArrayOf(2400, 4800)) {
+            val call = Nxdn.Msg(Nxdn.VCALL, callType = 1, src = 1001, dst = 200)
+            val air = Air()
+            air.facch(call)
+            repeat(12) { f -> if (f == 6) air.gap() else air.voice(call, steady) }
+            air.facch(call.copy(type = Nxdn.TX_REL))
+            val e = rms20(decodeAir(air.sym, rate))
+            assertEquals("rate $rate", 48, e.size)
+            // The first three repeat the last frame heard; past that the decoder mutes, as mbelib does.
+            for (k in 24 until 27) assertTrue("rate $rate frame $k: ${e[k]}", e[k] > 0.5 * e[23])
+        }
+    }
+
+    /** Voice of a call as a decoder made for it alone would give it, for [n] frames of [v]. */
+    private fun fresh(v: IntArray, n: Int): FloatArray {
+        val d = AmbeDecoder()
+        val out = FloatArray(160 * n)
+        repeat(n) { d.decode(v, 0, out, 160 * it) }
+        return out
+    }
+
+    /** A new call does start from a decoder of its own: another source without a release between, or after one. */
+    @Test
+    fun newCallStartsFreshDecoder() {
+        val loud = AmbeFrames.frame(AmbeFrames.params(40, 0, 30, Random(2)))
+        val quiet = AmbeFrames.frame(AmbeFrames.params(60, 0, 4, Random(3)))
+        val a = Nxdn.Msg(Nxdn.VCALL, callType = 1, src = 1001, dst = 200)
+        val b = Nxdn.Msg(Nxdn.VCALL, callType = 1, src = 1002, dst = 200)
+        for (released in listOf(false, true)) for (rate in intArrayOf(2400, 4800)) {
+            val air = Air()
+            air.facch(a)
+            repeat(4) { air.voice(a, loud) }
+            if (released) air.facch(a.copy(type = Nxdn.TX_REL))
+            val second = if (released) a else b
+            air.facch(second)
+            repeat(4) { air.voice(second, quiet) }
+            air.facch(second.copy(type = Nxdn.TX_REL))
+            val got = decodeAir(air.sym, rate)
+            assertEquals("released $released rate $rate", 32 * 160, got.size)
+            val want = fresh(quiet, 16)
+            for (i in want.indices) assertEquals("released $released rate $rate sample $i", want[i], got[16 * 160 + i], 1e-6f)
+        }
+    }
+
+    /** Each NXDN frame read tells the carrier's offset, for the receiver's AFC (issue #40): [fm] puts it at +300 Hz. */
+    @Test
+    fun syncsGiveCarrierOffset() {
+        for (rate in intArrayOf(2400, 4800)) {
+            val got = ArrayList<Double>()
+            val call = Nxdn.Msg(Nxdn.VCALL, callType = 1, src = 1001, dst = 200)
+            decodeAir(Nxdn.callSymbols(call, 5, 2) { steady }.toList(), rate) { got += it }
+            assertEquals("rate $rate", 2 * 4 + 2, got.size)
+            for (hz in got) assertEquals("rate $rate", 300.0, hz, 60.0)
+        }
+    }
+
+    private class Heard(val audio: FloatArray, val rx: ListenReceiver, val locked: Boolean)
+
+    /** An NXDN call heard through the Listen tool, [errHz] off the tuned frequency, and whether the AFC locked. */
+    private fun listen(rate: Int, errHz: Double, steals: Boolean): Heard {
+        val got = ArrayList<Float>()
+        val rx = ListenReceiver { b, k -> for (i in 0 until k) got += b[i] }
+        rx.mode = ListenMode.Dv
+        rx.offsetHz = 0.0
+        val call = Nxdn.Msg(Nxdn.VCALL, callType = 1, src = 1001, dst = 200)
+        val air = Air()
+        air.facch(call)
+        repeat(24) { f -> air.voice(call, steady, steal = steals && f % 4 == 0 && f > 0) }
+        air.facch(call.copy(type = Nxdn.TX_REL))
+        val sym = air.sym
+        val fs = 2_000_000.0
+        val sps = fs / rate
+        val unit = NxdnReader.outerHz(rate) / 3
+        val lead = 200_000
+        val tot = lead + (sym.size * sps).toInt() + 400_000
+        val buf = ByteArray(2 * 65536)
+        var ph = 0.0
+        var fsm = 0.0
+        var i = 0
+        var locked = false
+        while (i < tot) {
+            val c = minOf(65536, tot - i)
+            for (k in 0 until c) {
+                val j = i + k
+                val s = ((j - lead) / sps).toInt()
+                val f = if (j >= lead && s < sym.size) sym[s] * unit else 0.0
+                fsm += (f - fsm) * 0.01
+                ph += 2 * PI * (fsm + errHz) / fs
+                buf[2 * k] = (100 * cos(ph)).toInt().toByte(); buf[2 * k + 1] = (100 * sin(ph)).toInt().toByte()
+            }
+            rx.feed(buf, 2 * c)
+            i += c
+            if (i > lead && i < lead + sym.size * sps) locked = locked || rx.dvLocked
+        }
+        return Heard(got.toFloatArray(), rx, locked)
+    }
+
+    /** NXDN's syncs now feed the Listen tool's AFC: a radio 1.5 kHz off is followed and the narrow filter used. */
+    @Test
+    fun listenAfcFollowsNxdn() {
+        for (rate in intArrayOf(2400, 4800)) {
+            val h = listen(rate, 1_500.0, steals = false)
+            assertEquals("rate $rate", 1_500.0, h.rx.dvAfcHz, 150.0)
+            assertTrue("rate $rate: never locked", h.locked)
+        }
+    }
+
+    /**
+     * Through the Listen tool, voice that comes a frame at a time is held [ListenReceiver.DV_PREBUF] samples before it
+     * is played: no gap in the sound from the first voice sample to the last, steals included.
+     */
+    @Test
+    fun listenVoiceHasNoGaps() {
+        for (rate in intArrayOf(2400, 4800)) {
+            val a = listen(rate, 0.0, steals = true).audio
+            val first = a.indexOfFirst { it != 0f }
+            val last = a.indexOfLast { it != 0f }
+            assertTrue("rate $rate: no voice", first >= 0)
+            var run = 0
+            var longest = 0
+            for (k in first..last) { if (a[k] == 0f) { run++; longest = maxOf(longest, run) } else run = 0 }
+            assertTrue("rate $rate: $longest samples of silence in the call", longest < 20)
         }
     }
 }

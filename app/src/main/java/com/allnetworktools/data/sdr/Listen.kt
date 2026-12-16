@@ -270,6 +270,13 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
     private var dvRead = 0
     private var dvQueued = 0
     private val dvGain = 1.6f
+    /**
+     * Voice comes in bursts (a whole NXDN or dPMR frame, 40 to 80 ms, at once) and is played sample by sample: started
+     * the instant the first burst lands, the queue runs dry just before each next one and the sound gaps. So after
+     * each time it ran dry, playing waits [DV_PREBUF] samples for a cushion (issue #40).
+     */
+    private var dvPlaying = false
+    private var dvWait = 0
 
     private var dvDropped = 0
     private var dvDropLogMs = 0L
@@ -361,6 +368,7 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         amAvg = 0f; agc = 1f
         // Voice queued in DMR/dPMR mode is not for another mode (nor for a later return to it).
         dvQueued = 0; dvRead = 0; dvWrite = 0
+        dvPlaying = false; dvWait = 0
         dvAfcHz = 0.0; dvLockCount = 0
         // A new decoder, its text started over, each time CW is chosen; none in the other modes.
         cw = if (m == ListenMode.Cw) {
@@ -511,7 +519,11 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
                 // The discriminator in Hz goes to the DMR and dPMR decoders, which hand back voice (see [voice]).
                 digital.pushFm(atan2(di, dr) * (50_000f / (2 * PI.toFloat())))
                 // Between voice frames, silence: digital signalling played as FM is only a buzz.
-                if (dvQueued <= 0) emit(0f) else { emit(dvBuf[dvRead] * dvGain); dvRead = (dvRead + 1) % dvBuf.size; dvQueued-- }
+                if (!dvPlaying && dvQueued > 0 && ++dvWait >= DV_PREBUF) dvPlaying = true
+                if (!dvPlaying || dvQueued <= 0) {
+                    if (dvQueued <= 0) { dvPlaying = false; dvWait = 0 }
+                    emit(0f)
+                } else { emit(dvBuf[dvRead] * dvGain); dvRead = (dvRead + 1) % dvBuf.size; dvQueued-- }
             }
             ListenMode.Cw -> cwSample(ar, ai)
             ListenMode.Am -> {
@@ -542,6 +554,8 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         private const val DV_CUT = 4_500.0
         private const val DV_CUT_WIDE = 6_500.0
         private const val DV_AFC_MAX = 5_000.0
+        /** Digital voice held back before it is played, samples at 50 kS/s: 60 ms (issue #40). */
+        internal const val DV_PREBUF = 3_000
 
         fun dbGain(db: Float): Float = Math.pow(10.0, db / 20.0).toFloat()
 

@@ -247,8 +247,14 @@ sealed class NxdnEvent {
  * NXDN from an FM discriminator (Hz) at [rate]: both NXDN48 and NXDN96 sync searches run, so the rate needs no
  * setting. Each frame found is descrambled, its LICH read, its channels Viterbi-decoded with their CRCs; the
  * superframe SACCH gives a call joined late; voice frames go through AMBE+2 while a call holds.
+ * [onCarrierOffset] gets the carrier's offset (Hz, the middle of the four levels) measured on each sync of a frame
+ * with a good CRC, for a receiver's AFC.
  */
-class NxdnReader(rate: Double = 50_000.0, private val onEvent: (NxdnEvent) -> Unit) {
+class NxdnReader(
+    rate: Double = 50_000.0,
+    private val onCarrierOffset: ((Double) -> Unit)? = null,
+    private val onEvent: (NxdnEvent) -> Unit,
+) {
     private val searches = listOf(2400.0, 4800.0).map { sr ->
         FourFskSync(rate, sr, listOf(Nxdn.FSW), 0, intArrayOf(Nxdn.PAYLOAD), threshold = 0.9f) { frame(it, sr.toInt()) }
     }
@@ -258,13 +264,48 @@ class NxdnReader(rate: Double = 50_000.0, private val onEvent: (NxdnEvent) -> Un
     /** Frames left in which voice is played after the last good SACCH or call header. */
     private var callHold = 0
     private var encrypted = false
+    /** The call being heard (source, destination), -1 before its VCALL is read. */
+    private var callSrc = -1
+    private var callDst = -1
+    /** Voice has been decoded in this call: a lost voice slot is then filled rather than left silent. */
+    private var voiced = false
+    /** Where the last traffic frame started (samples) and its symbol rate, to see frames the sync search missed. */
+    private var lastAt = Double.NaN
+    private var lastRate = 0
     @Volatile var frames = 0; private set
     @Volatile var goodFrames = 0; private set
 
     fun push(hz: Float) { for (s in searches) s.push(hz) }
 
+    /**
+     * Issue #40: the AMBE+2 gain is coded against the previous frame's, so a decoder made anew starts from silence and
+     * takes some 160 ms to come back up. Made anew only for a new call: none was holding, or another radio or
+     * destination; not for the VCALL a FACCH1 steals voice for during the call, which made the sound pulse at 3 to 6 Hz.
+     */
+    private fun callSeen(src: Int, dst: Int) {
+        if (callHold == 0 || (callSrc >= 0 && (src != callSrc || dst != callDst))) newCall()
+        callSrc = src; callDst = dst
+    }
+
+    private fun newCall() {
+        ambe = AmbeDecoder()
+        voiced = false
+        callSrc = -1; callDst = -1
+    }
+
+    /** [n] voice frames that did not come during a call: the decoder's repeat, so the sound does not chop (issue #40). */
+    private fun conceal(n: Int) {
+        if (callHold <= 0 || encrypted || !voiced) return
+        repeat(n) {
+            val pcm = FloatArray(160)
+            ambe.conceal(pcm)
+            onEvent(NxdnEvent.Voice(pcm))
+        }
+    }
+
     private fun frame(f: FourFskSync.Frame, symRate: Int) {
         frames++
+        val good0 = goodFrames
         val pn = Nxdn.pn9(Nxdn.PAYLOAD)
         val s = FloatArray(Nxdn.PAYLOAD) { val x = f.symbols[Nxdn.FSW.size + it]; if (pn[it] != 0) -x else x }
         var lb = 0
@@ -285,13 +326,29 @@ class NxdnReader(rate: Double = 50_000.0, private val onEvent: (NxdnEvent) -> Un
         if (l.rfct == Nxdn.RCCH) {
             val info = Nxdn.decode(Nxdn.Ch.Cac, sb, 0) ?: return
             goodFrames++
+            onCarrierOffset?.invoke(f.b)
             Nxdn.parse(info, 8, 147)?.let { onEvent(NxdnEvent.Message(it, ran(info), symRate)) }
             return
         }
         val sacch = Nxdn.decode(Nxdn.Ch.Sacch, sb, 0)
+        // In a call frames follow each other every 192 symbols, at one rate. One found off that step, or at the other
+        // rate, is the sync pattern turning up by chance in the voice bits; with a LICH that passes its single parity
+        // bit half the time, it played frames of noise into the call. Kept only if its SACCH passes its CRC too.
+        if (callHold > 0 && symRate != lastRate && lastRate != 0 && sacch == null) return
+        val frameLen = Nxdn.FRAME * searches[if (symRate == 2400) 0 else 1].samplesPerSymbol
+        if (callHold > 0 && symRate == lastRate && !lastAt.isNaN()) {
+            val d = (f.first - lastAt) / frameLen
+            val k = Math.round(d).toInt()
+            if (k <= MAX_MISSED + 1 && (k == 0 || abs(d - k) > 0.1) && sacch == null) return
+            // Whole frames the sync search missed in the call: their four voice frames filled in.
+            if (k - 1 in 1..MAX_MISSED && abs(d - k) <= 0.1) { conceal(4 * (k - 1)); callHold = (callHold - (k - 1)).coerceAtLeast(0) }
+        }
+        lastAt = f.first; lastRate = symRate
         if (sacch != null) {
             goodFrames++
             if (l.fct == Nxdn.FCT_SACCH_SF) {
+                // A call joined late, or after its header was lost: a decoder of its own.
+                if (callHold == 0) newCall()
                 callHold = 8
                 val part = 3 - ((sacch[0] shl 1) or sacch[1])
                 if (part == 0) sfOk.fill(false)
@@ -300,7 +357,7 @@ class NxdnReader(rate: Double = 50_000.0, private val onEvent: (NxdnEvent) -> Un
                     val mb = IntArray(72)
                     for (q in 0 until 4) System.arraycopy(sf[q], 0, mb, 18 * q, 18)
                     Nxdn.parse(mb, 0, 72)?.let { m ->
-                        if (m.type == Nxdn.VCALL) encrypted = m.cipher != 0
+                        if (m.type == Nxdn.VCALL) { callSeen(m.src, m.dst); encrypted = m.cipher != 0 }
                         onEvent(NxdnEvent.Message(m, ran(sacch), symRate))
                     }
                     sfOk.fill(false)
@@ -311,24 +368,25 @@ class NxdnReader(rate: Double = 50_000.0, private val onEvent: (NxdnEvent) -> Un
             val at = 60 + 144 * h
             val facch = l.opt == 0 || (l.opt == 1 && h == 0) || (l.opt == 2 && h == 1)
             if (facch) {
-                val fi = Nxdn.decode(Nxdn.Ch.Facch1, sb, at) ?: continue
-                goodFrames++
-                val m = Nxdn.parse(fi, 0, 80) ?: continue
-                when (m.type) {
-                    Nxdn.VCALL -> { callHold = 8; encrypted = m.cipher != 0; ambe = AmbeDecoder() }
-                    Nxdn.TX_REL -> callHold = 0
+                val m = Nxdn.decode(Nxdn.Ch.Facch1, sb, at)?.let { fi -> goodFrames++; Nxdn.parse(fi, 0, 80) }
+                when (m?.type) {
+                    Nxdn.VCALL -> { callSeen(m.src, m.dst); callHold = 8; encrypted = m.cipher != 0 }
+                    Nxdn.TX_REL -> { callHold = 0; newCall() }
                 }
-                onEvent(NxdnEvent.Message(m, sacch?.let(::ran) ?: -1, symRate))
+                if (m != null) onEvent(NxdnEvent.Message(m, sacch?.let(::ran) ?: -1, symRate))
+                // The two voice frames this half held during the call, taken by signalling (or lost): filled in.
+                conceal(2)
             } else if (callHold > 0 && !encrypted) {
                 for (vf in 0..1) {
                     val vb = IntArray(72) { if (sb[at + 72 * vf + it] > 0) 1 else 0 }
                     val pcm = FloatArray(160)
-                    try { ambe.decode(vb, 0, pcm) } catch (e: Exception) { pcm.fill(0f); ambe = AmbeDecoder() }
+                    try { ambe.decode(vb, 0, pcm); voiced = true } catch (e: Exception) { pcm.fill(0f); ambe = AmbeDecoder() }
                     onEvent(NxdnEvent.Voice(pcm))
                 }
             }
         }
         if (sacch == null && callHold > 0) callHold--
+        if (goodFrames > good0) onCarrierOffset?.invoke(f.b)
     }
 
     private fun ran(info: IntArray): Int { var r = 0; for (i in 2 until 8) r = (r shl 1) or info[i]; return r }
@@ -336,5 +394,7 @@ class NxdnReader(rate: Double = 50_000.0, private val onEvent: (NxdnEvent) -> Un
     companion object {
         /** The deviation of the outer symbol (±3), Hz. */
         fun outerHz(symRate: Int) = if (symRate == 2400) 1050.0 else 2400.0
+        /** Frames in a row the sync search may miss in a call and still have their voice filled in (240 ms in NXDN48). */
+        private const val MAX_MISSED = 3
     }
 }
