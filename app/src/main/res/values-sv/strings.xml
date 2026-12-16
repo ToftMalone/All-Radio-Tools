@@ -4634,7 +4634,9 @@
     <string name="tetra_network_code">"Nätkod (MNC)"</string>
     <string name="tetra_colour_code">"Färgkod"</string>
     <string name="tetra_location_area">"Lokaliseringsområde"</string>
-    <string name="tetra_air_encryption">"Radiogränssnitt"</string>
+    <string name="tetra_air_encryption">"Kryptering av luftgränssnittet"</string>
+    <string name="tetra_air_offered">"Erbjuds"</string>
+    <string name="tetra_air_not_offered">"Erbjuds inte"</string>
     <string name="tetra_encrypted_yes">"Krypterat"</string>
     <string name="tetra_encrypted_no">"Okrypterat"</string>
     <string name="tetra_reception">"Mottagning under 20 s"</string>

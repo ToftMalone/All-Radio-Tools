@@ -5036,7 +5036,9 @@
     <string name="tetra_network_code">"Kod sieci (MNC)"</string>
     <string name="tetra_colour_code">"Kod koloru"</string>
     <string name="tetra_location_area">"Obszar lokalizacji"</string>
-    <string name="tetra_air_encryption">"Interfejs radiowy"</string>
+    <string name="tetra_air_encryption">"Szyfrowanie interfejsu radiowego"</string>
+    <string name="tetra_air_offered">"Oferowane"</string>
+    <string name="tetra_air_not_offered">"Nieoferowane"</string>
     <string name="tetra_encrypted_yes">"Szyfrowany"</string>
     <string name="tetra_encrypted_no">"Nieszyfrowany"</string>
     <string name="tetra_reception">"Odbiór z 20 s"</string>

@@ -5036,7 +5036,9 @@
     <string name="tetra_network_code">"Kód sítě (MNC)"</string>
     <string name="tetra_colour_code">"Barevný kód"</string>
     <string name="tetra_location_area">"Lokační oblast"</string>
-    <string name="tetra_air_encryption">"Rádiové rozhraní"</string>
+    <string name="tetra_air_encryption">"Šifrování rádiového rozhraní"</string>
+    <string name="tetra_air_offered">"Nabízeno"</string>
+    <string name="tetra_air_not_offered">"Nenabízeno"</string>
     <string name="tetra_encrypted_yes">"Šifrované"</string>
     <string name="tetra_encrypted_no">"Nešifrované"</string>
     <string name="tetra_reception">"Příjem za 20 s"</string>

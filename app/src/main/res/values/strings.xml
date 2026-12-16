@@ -4656,7 +4656,9 @@
     <string name="tetra_network_code">"Network code (MNC)"</string>
     <string name="tetra_colour_code">"Colour code"</string>
     <string name="tetra_location_area">"Location area"</string>
-    <string name="tetra_air_encryption">"Air interface"</string>
+    <string name="tetra_air_encryption">"Air encryption"</string>
+    <string name="tetra_air_offered">"Offered"</string>
+    <string name="tetra_air_not_offered">"Not offered"</string>
     <string name="tetra_encrypted_yes">"Encrypted"</string>
     <string name="tetra_encrypted_no">"Not encrypted"</string>
     <string name="tetra_reception">"Reception over 20 s"</string>

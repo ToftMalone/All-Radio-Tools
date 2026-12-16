@@ -4434,7 +4434,9 @@
     <string name="tetra_network_code">"网络码 (MNC)"</string>
     <string name="tetra_colour_code">"色码"</string>
     <string name="tetra_location_area">"位置区"</string>
-    <string name="tetra_air_encryption">"空中接口"</string>
+    <string name="tetra_air_encryption">"空口加密"</string>
+    <string name="tetra_air_offered">"提供"</string>
+    <string name="tetra_air_not_offered">"不提供"</string>
     <string name="tetra_encrypted_yes">"已加密"</string>
     <string name="tetra_encrypted_no">"未加密"</string>
     <string name="tetra_reception">"20 秒内的接收"</string>

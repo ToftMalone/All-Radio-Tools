@@ -4634,7 +4634,9 @@
     <string name="tetra_network_code">"नेटवर्क कोड (MNC)"</string>
     <string name="tetra_colour_code">"कलर कोड"</string>
     <string name="tetra_location_area">"स्थान क्षेत्र"</string>
-    <string name="tetra_air_encryption">"एयर इंटरफ़ेस"</string>
+    <string name="tetra_air_encryption">"एयर इंटरफ़ेस एन्क्रिप्शन"</string>
+    <string name="tetra_air_offered">"उपलब्ध"</string>
+    <string name="tetra_air_not_offered">"उपलब्ध नहीं"</string>
     <string name="tetra_encrypted_yes">"एन्क्रिप्टेड"</string>
     <string name="tetra_encrypted_no">"एन्क्रिप्टेड नहीं"</string>
     <string name="tetra_reception">"20 सेकंड में रिसेप्शन"</string>

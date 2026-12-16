@@ -4434,7 +4434,9 @@
     <string name="tetra_network_code">"네트워크 코드 (MNC)"</string>
     <string name="tetra_colour_code">"컬러 코드"</string>
     <string name="tetra_location_area">"위치 영역"</string>
-    <string name="tetra_air_encryption">"무선 인터페이스"</string>
+    <string name="tetra_air_encryption">"무선 구간 암호화"</string>
+    <string name="tetra_air_offered">"제공됨"</string>
+    <string name="tetra_air_not_offered">"제공 안 됨"</string>
     <string name="tetra_encrypted_yes">"암호화됨"</string>
     <string name="tetra_encrypted_no">"암호화 안 됨"</string>
     <string name="tetra_reception">"20초 동안의 수신"</string>

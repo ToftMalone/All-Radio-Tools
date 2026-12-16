@@ -203,7 +203,8 @@ fun TetraTool(vm: MainViewModel) {
                     InfoRow(S(R.string.tetra_network_code), cell.mnc.toString())
                     InfoRow(S(R.string.tetra_colour_code), cell.colour.toString())
                     cell.locationArea?.let { InfoRow(S(R.string.tetra_location_area), it.toString()) }
-                    cell.airEncryption?.let { InfoRow(S(R.string.tetra_air_encryption), if (it) S(R.string.tetra_encrypted_yes) else S(R.string.tetra_encrypted_no)) }
+                    // SYSINFO only says the cell offers air encryption, not that a given call uses it (issue #41).
+                    cell.airEncryption?.let { InfoRow(S(R.string.tetra_air_encryption), if (it) S(R.string.tetra_air_offered) else S(R.string.tetra_air_not_offered)) }
                 }
                 TetraCallsCard(c.currentCalls, signallingEncrypted = c.encrypted > 0 && c.calls == 0)
                 SectionTitle(S(R.string.tetra_reception))

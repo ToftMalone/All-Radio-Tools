@@ -4634,7 +4634,9 @@
     <string name="tetra_network_code">"Netwerkcode (MNC)"</string>
     <string name="tetra_colour_code">"Kleurcode"</string>
     <string name="tetra_location_area">"Locatiegebied"</string>
-    <string name="tetra_air_encryption">"Radio-interface"</string>
+    <string name="tetra_air_encryption">"Versleuteling luchtinterface"</string>
+    <string name="tetra_air_offered">"Aangeboden"</string>
+    <string name="tetra_air_not_offered">"Niet aangeboden"</string>
     <string name="tetra_encrypted_yes">"Versleuteld"</string>
     <string name="tetra_encrypted_no">"Niet versleuteld"</string>
     <string name="tetra_reception">"Ontvangst over 20 s"</string>

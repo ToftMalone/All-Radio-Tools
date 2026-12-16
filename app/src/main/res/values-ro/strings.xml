@@ -4835,7 +4835,9 @@
     <string name="tetra_network_code">"Cod de rețea (MNC)"</string>
     <string name="tetra_colour_code">"Cod de culoare"</string>
     <string name="tetra_location_area">"Zonă de localizare"</string>
-    <string name="tetra_air_encryption">"Interfață radio"</string>
+    <string name="tetra_air_encryption">"Criptarea interfeței radio"</string>
+    <string name="tetra_air_offered">"Oferită"</string>
+    <string name="tetra_air_not_offered">"Neoferită"</string>
     <string name="tetra_encrypted_yes">"Criptată"</string>
     <string name="tetra_encrypted_no">"Necriptată"</string>
     <string name="tetra_reception">"Recepție pe 20 s"</string>

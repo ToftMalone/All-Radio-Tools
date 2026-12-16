@@ -4634,7 +4634,9 @@
     <string name="tetra_network_code">"Netzcode (MNC)"</string>
     <string name="tetra_colour_code">"Farbcode"</string>
     <string name="tetra_location_area">"Aufenthaltsbereich"</string>
-    <string name="tetra_air_encryption">"Luftschnittstelle"</string>
+    <string name="tetra_air_encryption">"Luftschnittstellen-Verschlüsselung"</string>
+    <string name="tetra_air_offered">"Angeboten"</string>
+    <string name="tetra_air_not_offered">"Nicht angeboten"</string>
     <string name="tetra_encrypted_yes">"Verschlüsselt"</string>
     <string name="tetra_encrypted_no">"Unverschlüsselt"</string>
     <string name="tetra_reception">"Empfang über 20 s"</string>

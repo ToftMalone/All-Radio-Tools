@@ -4434,7 +4434,9 @@
     <string name="tetra_network_code">"รหัสเครือข่าย (MNC)"</string>
     <string name="tetra_colour_code">"รหัสสี"</string>
     <string name="tetra_location_area">"พื้นที่ตำแหน่ง"</string>
-    <string name="tetra_air_encryption">"อินเทอร์เฟซวิทยุ"</string>
+    <string name="tetra_air_encryption">"การเข้ารหัสทางอากาศ"</string>
+    <string name="tetra_air_offered">"มีให้ใช้"</string>
+    <string name="tetra_air_not_offered">"ไม่มีให้ใช้"</string>
     <string name="tetra_encrypted_yes">"เข้ารหัส"</string>
     <string name="tetra_encrypted_no">"ไม่เข้ารหัส"</string>
     <string name="tetra_reception">"การรับในช่วง 20 วินาที"</string>

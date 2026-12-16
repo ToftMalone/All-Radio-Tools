@@ -4434,7 +4434,9 @@
     <string name="tetra_network_code">"Kode jaringan (MNC)"</string>
     <string name="tetra_colour_code">"Kode warna"</string>
     <string name="tetra_location_area">"Area lokasi"</string>
-    <string name="tetra_air_encryption">"Antarmuka udara"</string>
+    <string name="tetra_air_encryption">"Enkripsi antarmuka udara"</string>
+    <string name="tetra_air_offered">"Ditawarkan"</string>
+    <string name="tetra_air_not_offered">"Tidak ditawarkan"</string>
     <string name="tetra_encrypted_yes">"Terenkripsi"</string>
     <string name="tetra_encrypted_no">"Tidak terenkripsi"</string>
     <string name="tetra_reception">"Penerimaan selama 20 dtk"</string>

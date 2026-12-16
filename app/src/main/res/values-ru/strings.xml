@@ -5036,7 +5036,9 @@
     <string name="tetra_network_code">"Код сети (MNC)"</string>
     <string name="tetra_colour_code">"Цветовой код"</string>
     <string name="tetra_location_area">"Зона местоположения"</string>
-    <string name="tetra_air_encryption">"Радиоинтерфейс"</string>
+    <string name="tetra_air_encryption">"Шифрование радиоинтерфейса"</string>
+    <string name="tetra_air_offered">"Предлагается"</string>
+    <string name="tetra_air_not_offered">"Не предлагается"</string>
     <string name="tetra_encrypted_yes">"Зашифрован"</string>
     <string name="tetra_encrypted_no">"Не зашифрован"</string>
     <string name="tetra_reception">"Приём за 20 с"</string>

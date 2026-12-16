@@ -4434,7 +4434,9 @@
     <string name="tetra_network_code">"ネットワークコード (MNC)"</string>
     <string name="tetra_colour_code">"カラーコード"</string>
     <string name="tetra_location_area">"位置登録エリア"</string>
-    <string name="tetra_air_encryption">"無線インターフェース"</string>
+    <string name="tetra_air_encryption">"無線区間の暗号化"</string>
+    <string name="tetra_air_offered">"提供あり"</string>
+    <string name="tetra_air_not_offered">"提供なし"</string>
     <string name="tetra_encrypted_yes">"暗号化"</string>
     <string name="tetra_encrypted_no">"暗号化なし"</string>
     <string name="tetra_reception">"20 秒間の受信"</string>

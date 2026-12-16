@@ -4634,7 +4634,9 @@
     <string name="tetra_network_code">"Şebeke kodu (MNC)"</string>
     <string name="tetra_colour_code">"Renk kodu"</string>
     <string name="tetra_location_area">"Konum alanı"</string>
-    <string name="tetra_air_encryption">"Hava arayüzü"</string>
+    <string name="tetra_air_encryption">"Hava arayüzü şifrelemesi"</string>
+    <string name="tetra_air_offered">"Sunuluyor"</string>
+    <string name="tetra_air_not_offered">"Sunulmuyor"</string>
     <string name="tetra_encrypted_yes">"Şifreli"</string>
     <string name="tetra_encrypted_no">"Şifresiz"</string>
     <string name="tetra_reception">"20 sn\'lik alım"</string>

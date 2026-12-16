@@ -4434,7 +4434,9 @@
     <string name="tetra_network_code">"Mã mạng (MNC)"</string>
     <string name="tetra_colour_code">"Mã màu"</string>
     <string name="tetra_location_area">"Vùng định vị"</string>
-    <string name="tetra_air_encryption">"Giao diện vô tuyến"</string>
+    <string name="tetra_air_encryption">"Mã hóa giao diện vô tuyến"</string>
+    <string name="tetra_air_offered">"Có cung cấp"</string>
+    <string name="tetra_air_not_offered">"Không cung cấp"</string>
     <string name="tetra_encrypted_yes">"Đã mã hóa"</string>
     <string name="tetra_encrypted_no">"Không mã hóa"</string>
     <string name="tetra_reception">"Thu trong 20 giây"</string>

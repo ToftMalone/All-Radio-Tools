@@ -5438,7 +5438,9 @@
     <string name="tetra_network_code">"رمز الشبكة (MNC)"</string>
     <string name="tetra_colour_code">"رمز اللون"</string>
     <string name="tetra_location_area">"منطقة الموقع"</string>
-    <string name="tetra_air_encryption">"الواجهة الهوائية"</string>
+    <string name="tetra_air_encryption">"تشفير الواجهة اللاسلكية"</string>
+    <string name="tetra_air_offered">"متاح"</string>
+    <string name="tetra_air_not_offered">"غير متاح"</string>
     <string name="tetra_encrypted_yes">"مشفّرة"</string>
     <string name="tetra_encrypted_no">"غير مشفّرة"</string>
     <string name="tetra_reception">"الاستقبال خلال 20 ث"</string>
