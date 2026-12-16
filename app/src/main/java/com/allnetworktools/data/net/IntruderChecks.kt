@@ -15,7 +15,7 @@ import java.net.SocketTimeoutException
 object IntruderChecks {
     private const val TIMEOUT = 3000
 
-    private fun connect(ip: String, port: Int) = Socket().apply {
+    private fun connect(ip: String, port: Int) = com.allnetworktools.util.Deadline.track(Socket()).apply {
         connect(InetSocketAddress(InetAddress.getByName(ip), port), TIMEOUT)
         soTimeout = TIMEOUT
     }
@@ -119,7 +119,7 @@ object IntruderChecks {
             c.connectTimeout = TIMEOUT; c.readTimeout = TIMEOUT; c.instanceFollowRedirects = false
             c.setRequestProperty("Authorization", "Basic " + Base64.encodeToString("$u:$p".toByteArray(), Base64.NO_WRAP))
             c.setRequestProperty("User-Agent", "AllRadioTools")
-            try { c.responseCode in 200..399 } finally { c.disconnect() }
+            try { com.allnetworktools.util.Deadline.connect(c).responseCode in 200..399 } finally { c.disconnect() }
         }.getOrDefault(false)
     }
 

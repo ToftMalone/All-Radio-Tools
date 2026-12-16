@@ -89,7 +89,10 @@ object DeviceAuditor {
         val snmp = async(Dispatchers.IO) { ServiceProbes.snmp(device.ip) }
         val dns = async(Dispatchers.IO) { if (53 in ports || device.isGateway) ServiceProbes.dnsVersion(device.ip) else null }
         val mine = ssdp.filter { it.ip == device.ip }
-        val upnp = async(Dispatchers.IO) { mine.firstNotNullOfOrNull { r -> r.location?.let { ServiceProbes.upnp(device.ip, it) } } }
+        // However many descriptions the device announces, they are read within one probe's time.
+        val upnp = async(Dispatchers.IO) {
+            com.allnetworktools.util.Deadline.run(ServiceProbes.PROBE_MS) { mine.firstNotNullOfOrNull { r -> r.location?.let { ServiceProbes.upnp(device.ip, it) } } }
+        }
         val services = tcp.awaitAll().toMutableList()
         snmp.await()?.let { services += it }
         dns.await()?.let { d ->

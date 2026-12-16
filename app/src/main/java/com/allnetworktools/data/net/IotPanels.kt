@@ -23,6 +23,7 @@ object IotPanels {
         c.connectTimeout = 2500; c.readTimeout = 3000; c.instanceFollowRedirects = false
         c.setRequestProperty("User-Agent", "AllRadioTools")
         try {
+            com.allnetworktools.util.Deadline.connect(c)
             val code = c.responseCode
             code to ((if (code < 400) c.inputStream else c.errorStream)?.use { it.readAtMost(32_768) }?.toString(Charsets.UTF_8) ?: "")
         } finally {

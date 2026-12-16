@@ -1,5 +1,6 @@
 package com.allnetworktools.data.net
 
+import com.allnetworktools.util.Deadline
 import com.allnetworktools.util.readAtMost
 import java.net.HttpURLConnection
 import java.net.URL
@@ -29,6 +30,10 @@ object UpnpMappings {
         "urn:schemas-upnp-org:service:WANPPPConnection:1",
     )
 
+    /** The most one request may take, and the whole list, however slowly the router answers. */
+    const val REQUEST_MS = 10_000L
+    const val LIST_MS = 60_000L
+
     /** The control URL and service type of the router's WAN connection, from its description at [location]. */
     fun control(location: String, gateway: String): Pair<String, String>? = runCatching {
         val url = URL(location)
@@ -47,11 +52,12 @@ object UpnpMappings {
         null
     }.getOrNull()
 
-    private fun get(url: URL): String? {
+    /** A redirect is not followed: it could send the phone to another address than the router's. */
+    private fun get(url: URL): String? = Deadline.run(REQUEST_MS) {
         val c = url.openConnection() as HttpURLConnection
-        c.connectTimeout = 2500; c.readTimeout = 3000
-        return try {
-            if (c.responseCode != 200) null else c.inputStream.use { it.readAtMost(131_072) }.toString(Charsets.UTF_8)
+        c.connectTimeout = 2500; c.readTimeout = 3000; c.instanceFollowRedirects = false
+        try {
+            if (Deadline.connect(c).responseCode != 200) null else c.inputStream.use { it.readAtMost(131_072) }.toString(Charsets.UTF_8)
         } finally {
             c.disconnect()
         }
@@ -77,23 +83,29 @@ object UpnpMappings {
     }
 
     /** Every forward the router lists, at most 128; null when it has no UPnP gateway service or refuses. */
-    fun list(gateway: String, replies: List<SsdpReply>): List<PortMapping>? {
+    fun list(gateway: String, replies: List<SsdpReply>, ms: Long = LIST_MS): List<PortMapping>? = Deadline.run(ms) { listBlocking(gateway, replies) }
+
+    private fun listBlocking(gateway: String, replies: List<SsdpReply>): List<PortMapping>? {
         val (ctl, type) = replies.filter { it.ip == gateway }.mapNotNull { it.location }.distinct()
             .firstNotNullOfOrNull { control(it, gateway) } ?: return null
         val out = mutableListOf<PortMapping>()
         for (i in 0 until 128) {
+            if (System.currentTimeMillis() >= Deadline.at()) return out.takeIf { i > 0 }
             val answer = runCatching {
-                val c = URL(ctl).openConnection() as HttpURLConnection
-                c.connectTimeout = 2500; c.readTimeout = 3000
-                c.requestMethod = "POST"; c.doOutput = true
-                c.setRequestProperty("Content-Type", "text/xml; charset=\"utf-8\"")
-                c.setRequestProperty("SOAPAction", "\"$type#GetGenericPortMappingEntry\"")
-                try {
-                    c.outputStream.use { it.write(envelope(type, i).toByteArray()) }
-                    val code = c.responseCode
-                    code to ((if (code == 200) c.inputStream else c.errorStream)?.use { it.readAtMost(16_384) }?.toString(Charsets.UTF_8).orEmpty())
-                } finally {
-                    c.disconnect()
+                Deadline.run(REQUEST_MS) {
+                    val c = URL(ctl).openConnection() as HttpURLConnection
+                    c.connectTimeout = 2500; c.readTimeout = 3000; c.instanceFollowRedirects = false
+                    c.requestMethod = "POST"; c.doOutput = true
+                    c.setRequestProperty("Content-Type", "text/xml; charset=\"utf-8\"")
+                    c.setRequestProperty("SOAPAction", "\"$type#GetGenericPortMappingEntry\"")
+                    try {
+                        Deadline.connect(c)
+                        c.outputStream.use { it.write(envelope(type, i).toByteArray()) }
+                        val code = c.responseCode
+                        code to ((if (code == 200) c.inputStream else c.errorStream)?.use { it.readAtMost(16_384) }?.toString(Charsets.UTF_8).orEmpty())
+                    } finally {
+                        c.disconnect()
+                    }
                 }
             }.getOrNull()
             val m = answer?.takeIf { it.first == 200 }?.let { parse(it.second) }

@@ -52,7 +52,7 @@ data class TlsSupport(
 object Handshakes {
     private const val TIMEOUT = 2500
 
-    private fun connect(ip: String, port: Int) = Socket().apply {
+    private fun connect(ip: String, port: Int) = com.allnetworktools.util.Deadline.track(Socket()).apply {
         connect(InetSocketAddress(InetAddress.getByName(ip), port), TIMEOUT)
         soTimeout = TIMEOUT
     }

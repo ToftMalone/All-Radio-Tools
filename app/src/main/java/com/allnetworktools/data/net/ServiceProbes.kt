@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import com.allnetworktools.R
 import com.allnetworktools.data.CheckLevel
 import com.allnetworktools.data.SecCheck
+import com.allnetworktools.util.Deadline
 import com.allnetworktools.util.S
 import com.allnetworktools.util.readAtMost
 import java.io.ByteArrayOutputStream
@@ -49,11 +50,16 @@ data class UpnpInfo(val friendlyName: String?, val manufacturer: String?, val mo
 object ServiceProbes {
     private const val CONNECT_MS = 1500
     private const val READ_MS = 1500
+    /** The most one probe may take, however slowly the device answers: its connections are closed then. */
+    const val PROBE_MS = 20_000L
 
     val TlsPorts = setOf(443, 4443, 5001, 8443, 9443, 10443)
     private val HttpPorts = Net.HttpPorts + setOf(1400, 1880, 2869, 5357, 7547, 8001, 8123, 49152, 49153, 49154, 49155, 49156, 49157) - TlsPorts
 
-    suspend fun probe(ip: String, port: Int): ServiceResult = runInterruptible(Dispatchers.IO) {
+    suspend fun probe(ip: String, port: Int): ServiceResult = runInterruptible(Dispatchers.IO) { probeNow(ip, port) }
+
+    /** [probe] on this thread, within [PROBE_MS]. */
+    fun probeNow(ip: String, port: Int, ms: Long = PROBE_MS): ServiceResult = Deadline.run(ms) {
         runCatching { probeBlocking(ip, port) }.getOrElse { ServiceResult(port, Services.name(port)) }
     }
 
@@ -87,7 +93,7 @@ object ServiceProbes {
 
     // ---- sockets ---------------------------------------------------------------------------------
 
-    private fun connect(ip: String, port: Int): Socket = Socket().apply {
+    private fun connect(ip: String, port: Int): Socket = Deadline.track(Socket()).apply {
         connect(InetSocketAddress(InetAddress.getByName(ip), port), CONNECT_MS)
         soTimeout = READ_MS
     }
@@ -97,7 +103,7 @@ object ServiceProbes {
         val out = ByteArrayOutputStream()
         val buf = ByteArray(2048)
         try {
-            while (out.size() < max) {
+            while (out.size() < max && System.currentTimeMillis() < Deadline.at()) {
                 val n = getInputStream().read(buf, 0, minOf(buf.size, max - out.size()))
                 if (n < 0) break
                 out.write(buf, 0, n)
@@ -267,12 +273,12 @@ object ServiceProbes {
         )
     }
 
-    /** Reads until the peer closes, [max] bytes, or nothing more comes for a moment. */
+    /** Reads until the peer closes, [max] bytes, nothing more comes for a moment, or the probe's time is up. */
     private fun java.io.InputStream.readUntilQuiet(max: Int): ByteArray {
         val out = ByteArrayOutputStream()
         val buf = ByteArray(4096)
         try {
-            while (out.size() < max) {
+            while (out.size() < max && System.currentTimeMillis() < Deadline.at()) {
                 val n = read(buf, 0, minOf(buf.size, max - out.size()))
                 if (n < 0) break
                 out.write(buf, 0, n)
@@ -371,7 +377,7 @@ object ServiceProbes {
     private fun vnc(ip: String, port: Int): ServiceResult = connect(ip, port).use { s ->
         val hello = ascii(s.readSome(12))
         if (!hello.startsWith("RFB ")) return@use ServiceResult(port, "vnc", firstLine(hello.toByteArray(Charsets.ISO_8859_1)))
-        val minor = hello.substring(8, 11).toIntOrNull() ?: 3
+        val minor = hello.drop(8).take(3).toIntOrNull() ?: 3
         val reply = if (minor >= 8) "RFB 003.008\n" else if (minor >= 7) "RFB 003.007\n" else "RFB 003.003\n"
         s.send(reply)
         val r = s.readSome(64)
@@ -435,7 +441,7 @@ object ServiceProbes {
     // ---- UDP ---------------------------------------------------------------------------------------
 
     private fun udp(ip: String, port: Int, query: ByteArray, timeoutMs: Int = 1200): ByteArray? = runCatching {
-        DatagramSocket().use { s ->
+        Deadline.track(DatagramSocket()).use { s ->
             s.soTimeout = timeoutMs
             val addr = InetAddress.getByName(ip)
             repeat(2) {
@@ -476,16 +482,20 @@ object ServiceProbes {
         var len = r.getOrNull(i)?.toInt()?.and(0xFF) ?: return ""
         i++
         if (len and 0x80 != 0) {
+            // Long form: a sysDescr never needs more than 2 length bytes; more could make the length negative.
             val n = len and 0x7F
+            if (n !in 1..2) return ""
             len = 0
-            repeat(n) { len = (len shl 8) or (r.getOrNull(i)?.toInt()?.and(0xFF) ?: 0); i++ }
+            repeat(n) { len = (len shl 8) or (r.getOrNull(i)?.toInt()?.and(0xFF) ?: return ""); i++ }
         }
-        if (i + len > r.size) return ""
+        if (len < 0 || len > r.size - i) return ""
         return String(r, i, len, Charsets.UTF_8).filter { it.code >= 32 || it == ' ' }.trim()
     }
 
     /** Whether the device answers SNMP to the community "public", and its description if so. */
-    fun snmp(ip: String): ServiceResult? {
+    fun snmp(ip: String): ServiceResult? = runCatching { Deadline.run(PROBE_MS) { snmpBlocking(ip) } }.getOrNull()
+
+    private fun snmpBlocking(ip: String): ServiceResult? {
         val pub = udp(ip, 161, SnmpGetSysDescr)?.let(::snmpSysDescr)
         // "private" is the community usually allowed to change settings; only read with it, never written.
         val priv = udp(ip, 161, snmpGet("private"))?.let(::snmpSysDescr)
@@ -531,20 +541,26 @@ object ServiceProbes {
     }
 
     /** The DNS server of [ip], when it says what it is. */
-    fun dnsVersion(ip: String): ServiceResult? {
-        val txt = udp(ip, 53, VersionBind)?.let(::txtAnswer) ?: return null
-        return ServiceResult(53, "domain", txt, listOfNotNull(Fingerprint.dns(txt)))
-    }
+    fun dnsVersion(ip: String): ServiceResult? = runCatching {
+        Deadline.run(PROBE_MS) {
+            udp(ip, 53, VersionBind)?.let(::txtAnswer)?.let { txt -> ServiceResult(53, "domain", txt, listOfNotNull(Fingerprint.dns(txt))) }
+        }
+    }.getOrNull()
 
     // ---- UPnP --------------------------------------------------------------------------------------
 
-    /** Fetches a UPnP description, only from the device itself (a private address it gave on the network). */
-    fun upnp(ip: String, location: String): UpnpInfo? = runCatching {
+    /**
+     * Fetches a UPnP description, only from the device itself (a private address it gave on the network): a redirect is
+     * not followed, it could send the phone anywhere else (itself, the router).
+     */
+    fun upnp(ip: String, location: String, ms: Long = PROBE_MS): UpnpInfo? = runCatching {
         val url = java.net.URL(location)
         if (url.protocol != "http" || url.host != ip) return null
-        val c = url.openConnection() as java.net.HttpURLConnection
-        c.connectTimeout = 2000; c.readTimeout = 2500
-        val xml = try { c.inputStream.use { it.readAtMost(65_536) }.toString(Charsets.UTF_8) } finally { c.disconnect() }
+        val xml = Deadline.run(ms) {
+            val c = url.openConnection() as java.net.HttpURLConnection
+            c.connectTimeout = 2000; c.readTimeout = 2500; c.instanceFollowRedirects = false
+            try { if (Deadline.connect(c).responseCode != 200) null else c.inputStream.use { it.readAtMost(65_536) }.toString(Charsets.UTF_8) } finally { c.disconnect() }
+        } ?: return null
         fun tag(t: String) = Regex("<$t>\\s*([^<]{1,100}?)\\s*</$t>").find(xml)?.groupValues?.get(1)?.let(::unescape)?.ifEmpty { null }
         UpnpInfo(tag("friendlyName"), tag("manufacturer"), tag("modelName"), tag("modelNumber")).takeIf { it.manufacturer != null || it.modelName != null || it.friendlyName != null }
     }.getOrNull()
