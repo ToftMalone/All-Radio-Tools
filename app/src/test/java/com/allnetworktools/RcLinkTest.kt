@@ -257,4 +257,26 @@ class RcLinkTest {
         assertTrue(bursts.isEmpty())
         assertTrue(links.isEmpty())
     }
+
+    /**
+     * A weak link (amplitude 0.008 against 0.02 of noise over 20 MHz): its packets dip under the 10 dB threshold and
+     * used to break into pieces, losing ExpressLRS and splitting Crossfire into two links. A packet already open is
+     * now followed down to 7 dB: each is heard whole, as one link.
+     */
+    @Test fun weakLinksAreHeardWhole() {
+        val (_, elrs) = run(2430e6, ism24, 1 / 250.0, 1.6, { lora(812.5e3, 6, 14, it) }, amp = 0.008)
+        assertEquals("250 Hz", elrs.single().variant)
+        val ch = (0 until 20).map { 860.2e6 + it * 0.5e6 }
+        val (_, xf) = run(868e6, ch, 1 / 150.0, 1.5, { fsk(85e3, 50e3, 100, it) }, amp = 0.008)
+        assertEquals("TBS Crossfire", xf.single().protocol)
+    }
+
+    /** Noise alone: following packets lower opens none. */
+    @Test fun noiseAloneGivesNoBursts() {
+        for (seed in 1L..2L) {
+            val (bursts, links) = run(2430e6, ism24, 0.01, 1.0, { null }, seed = seed)
+            assertTrue("seed $seed: ${bursts.size}", bursts.isEmpty())
+            assertTrue(links.isEmpty())
+        }
+    }
 }

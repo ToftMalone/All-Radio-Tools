@@ -47,6 +47,7 @@ class RcBurstDetector(private val rate: Double, private val centreHz: Double, pr
     private val prev = FloatArray(n)
     private val floor = FloatArray(n) // mean noise power per bin, linear
     private val above = BooleanArray(n)
+    private val lit = BooleanArray(n)
     private val binHz = rate / n
     private val frameS = n / rate
     private var fill = 0
@@ -68,6 +69,8 @@ class RcBurstDetector(private val rate: Double, private val centreHz: Double, pr
         var np = 0
         /** Strongest power seen in each bin, relative to the floor. */
         val maxRatio = FloatArray(n)
+        /** Strongest of [maxRatio]. */
+        var top = 0f
         /** This frame's strongest bin among the runs that joined, or −1. */
         var framePeak = -1
     }
@@ -124,15 +127,25 @@ class RcBurstDetector(private val rate: Double, private val centreHz: Double, pr
         for (k in 0 until n) {
             val dc = abs(k - n / 2) <= 1 // the HackRF's DC spike
             above[k] = !dc && frame > WARMUP && pow[k] > floor[k] * THRESHOLD && pow[k] > strongest * 1e-3f
+            lit[k] = above[k]
         }
         if (frame <= WARMUP) return
+        // A weak packet already open is followed down to [SUSTAIN] over its span: it dips under the threshold now and
+        // then, and would otherwise break into pieces of the wrong length. Such bins only carry it on: they open
+        // nothing, and its width is still measured on the bins above the threshold.
+        for (o in open) {
+            if (o.top >= STRONG) continue // a strong packet does not dip: only its skirts would be followed
+            for (b in maxOf(0, o.lo - SLACK)..minOf(n - 1, o.hi + SLACK)) {
+                if (!lit[b] && abs(b - n / 2) > 1 && pow[b] > floor[b] * SUSTAIN && pow[b] > strongest * 1e-3f) lit[b] = true
+            }
+        }
         // Runs of lit bins; gaps of a few bins are bridged, since a strong packet's sidelobes are broken by nulls.
         var k = 0
         while (k < n) {
-            if (!above[k]) { k++; continue }
+            if (!lit[k]) { k++; continue }
             var e = k
             var g = k + 1
-            while (g < n && g - e <= GAP_BINS) { if (above[g]) e = g; g++ }
+            while (g < n && g - e <= GAP_BINS) { if (lit[g]) e = g; g++ }
             run(k, e)
             k = e + 1
         }
@@ -163,12 +176,20 @@ class RcBurstDetector(private val rate: Double, private val centreHz: Double, pr
 
     private fun run(lo: Int, hi: Int) {
         var pk = lo
-        for (k in lo..hi) if (pow[k] / floor[k] > pow[pk] / floor[pk]) pk = k
+        // The part of the run above the threshold: bins only followed down to [SUSTAIN] neither open nor widen.
+        var aLo = -1
+        var aHi = -1
+        for (k in lo..hi) {
+            if (pow[k] / floor[k] > pow[pk] / floor[pk]) pk = k
+            if (above[k]) { if (aLo < 0) aLo = k; aHi = k }
+        }
         val o = open.firstOrNull { lo <= it.hi + SLACK && hi >= it.lo - SLACK }
-            ?: Open(lo, hi, frame, frameAt, n).also { open += it }
-        o.lo = min(o.lo, lo); o.hi = max(o.hi, hi); o.last = frame; o.lastAt = frameAt
+            ?: (if (aLo >= 0) Open(aLo, aHi, frame, frameAt, n).also { open += it } else return)
+        o.last = frame; o.lastAt = frameAt
         if (o.framePeak < 0 || pow[pk] / floor[pk] > pow[o.framePeak] / floor[o.framePeak]) o.framePeak = pk
-        for (k in lo..hi) o.maxRatio[k] = max(o.maxRatio[k], pow[k] / floor[k])
+        if (aLo < 0) return
+        o.lo = min(o.lo, aLo); o.hi = max(o.hi, aHi)
+        for (k in aLo..aHi) { o.maxRatio[k] = max(o.maxRatio[k], pow[k] / floor[k]); o.top = max(o.top, o.maxRatio[k]) }
     }
 
     private fun close(o: Open) {
@@ -215,6 +236,13 @@ class RcBurstDetector(private val rate: Double, private val centreHz: Double, pr
         const val NFFT = 256
         private const val WARMUP = 1000
         private const val THRESHOLD = 10f // 10 dB
+        /**
+         * Level (7 dB over the noise, on two frames averaged) down to which a weak packet already open is followed:
+         * noise reaches it in a bin once in 2000 frames, against once in 2·10⁷ for [THRESHOLD].
+         */
+        private const val SUSTAIN = 5f
+        /** A packet this far over the noise (30 dB) is not followed below the threshold. */
+        private const val STRONG = 1000f
         private const val SLACK = 4
         private const val GAP_FRAMES = 3
         private const val GAP_BINS = 6
