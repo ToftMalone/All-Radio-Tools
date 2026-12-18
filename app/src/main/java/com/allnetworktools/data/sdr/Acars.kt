@@ -1,5 +1,6 @@
 package com.allnetworktools.data.sdr
 
+import java.util.Arrays
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -86,9 +87,10 @@ object Acars {
      * [mend], then, for three to [MAX_SOFT] characters with a wrong parity, the soft decisions: [conf] holds how clearly
      * each bit was read (8 per character, first received first), and each bad character has one of its two least clear
      * bits flipped, every combination tried (at most 64 BCS checks, as for two characters). A frame mended this way must
-     * also have a printable header (mode, address, label, block), which noise read as a frame rarely has.
+     * also have a printable header (mode, address, label, block), which noise read as a frame rarely has. A [budget]
+     * shared by the readings of one frame skips the frames already checked and stops when it runs out.
      */
-    fun mendSoft(buf: ByteArray, end: Int, conf: FloatArray): Boolean {
+    fun mendSoft(buf: ByteArray, end: Int, conf: FloatArray, budget: SoftBudget? = null): Boolean {
         if (mend(buf, end)) return true
         val bad = (0 until end).filter { !oddParity(buf[it].toInt()) }
         if (bad.size < 3 || bad.size > MAX_SOFT) return false
@@ -108,6 +110,13 @@ object Acars {
         val keep = bad.map { buf[it] }
         for (combo in 0 until (1 shl bad.size)) {
             bad.forEachIndexed { k, at -> buf[at] = (keep[k].toInt() xor (1 shl (if ((combo shr k) and 1 == 0) first[k] else second[k]))).toByte() }
+            if (budget != null) {
+                // Another reading of the frame may already have tried these very bytes: that costs nothing more.
+                var h = -0x340d631b7bdddcdbL
+                for (i in 0 until end + 2) h = (h xor (buf[i].toLong() and 0xFF)) * 0x100000001b3L
+                if (!budget.seen.add(h)) continue
+                if (budget.left-- <= 0) break
+            }
             if (crc(buf, 0, end) == got && printableHeader(buf)) return true
         }
         bad.forEachIndexed { k, at -> buf[at] = keep[k] }
@@ -121,6 +130,14 @@ object Acars {
             if ((buf[i].toInt() and 0x7F) !in 0x20..0x7E) return false
         }
         return true
+    }
+
+    /**
+     * How many more different frames [mendSoft] may check against the BCS, over all the readings of one frame: each is a
+     * chance in 65536 for a wrong one to pass, so the readings together get no more than two readings' worth.
+     */
+    class SoftBudget(var left: Int) {
+        val seen = HashSet<Long>()
     }
 
     /** Characters with a wrong parity that [mendSoft] still takes on. */
@@ -245,6 +262,70 @@ class AcarsDecoder(private val audioRate: Double, private val freqMhz: Double, p
             val slot = (n % spb).toInt()
             n++
             if (n > LPF_TAPS) bit(slot, r, i)
+            if (softCount > 0 && n >= softDue) {
+                val k = softCount
+                softCount = 0
+                val budget = Acars.SoftBudget(SOFT_TRIES)
+                for (j in 0 until k) {
+                    val c = soft[j]
+                    if (Acars.mendSoft(c.buf, c.len, c.conf, budget)) { emit(c.buf, c.len); break }
+                    if (budget.left <= 0) break
+                }
+            }
+        }
+    }
+
+    private class Candidate {
+        val buf = ByteArray(260)
+        val conf = FloatArray(260 * 8)
+        var len = 0
+        var bad = 0
+        var score = 0f
+    }
+
+    /**
+     * The frames that wait for the soft mending: the sampling phases that read one frame end it within a bit of each
+     * other, and their different readings are tried clearest first (fewest bad characters, then the clearest bits) with
+     * [SOFT_TRIES] different frames checked against the BCS in all. Some ten readers each trying on their own would give
+     * a wrong frame its 64 chances in 65536 ten times over: about one weak frame in a hundred would come out wrong.
+     */
+    private val soft = Array(SOFT_READS) { Candidate() }
+    private var softCount = 0
+    private var softDue = 0L
+
+    private fun offerSoft(r: Reader) {
+        var bad = 0
+        for (i in 0 until r.tail) if (!Acars.oddParity(r.buf[i].toInt())) bad++
+        if (bad < 3 || bad > Acars.MAX_SOFT) return
+        var score = 0f
+        for (i in 0 until 8 * r.tail) score += r.conf[i]
+        fun better(c: Candidate) = bad < c.bad || (bad == c.bad && score > c.score)
+        if (softCount == 0) softDue = n + spb
+        // The same bytes read by another phase: only the clearer of the two is kept.
+        val same = (0 until softCount).firstOrNull { j ->
+            val c = soft[j]
+            c.len == r.tail && (0 until r.tail + 2).all { c.buf[it] == r.buf[it] }
+        }
+        val slot = when {
+            same != null -> if (better(soft[same])) same else return
+            softCount < SOFT_READS -> softCount++
+            else -> (0 until softCount).maxWith(compareBy<Int>({ soft[it].bad }, { -soft[it].score })).takeIf { better(soft[it]) } ?: return
+        }
+        val c = soft[slot]
+        System.arraycopy(r.buf, 0, c.buf, 0, r.tail + 2)
+        System.arraycopy(r.conf, 0, c.conf, 0, 8 * r.tail)
+        c.len = r.tail; c.bad = bad; c.score = score
+        // Clearest first.
+        Arrays.sort(soft, 0, softCount, compareBy<Candidate>({ it.bad }, { -it.score }))
+    }
+
+    private fun emit(buf: ByteArray, len: Int) {
+        Acars.parse(buf, len, freqMhz, System.currentTimeMillis())?.let { m ->
+            // The neighbouring phases read the same frame: drop their copies.
+            for (ps in readers) for (o in ps) o.inFrame = false
+            softCount = 0
+            SdrHealth.good()
+            onMessage(m)
         }
     }
 
@@ -287,17 +368,19 @@ class AcarsDecoder(private val audioRate: Double, private val freqMhz: Double, p
         if (r.tail < 0 && r.len > 12 && (c == Acars.ETX || c == Acars.ETB)) r.tail = r.len
         if (r.tail >= 0 && r.len == r.tail + 2) {
             r.inFrame = false
-            if (Acars.mendSoft(r.buf, r.tail, r.conf)) Acars.parse(r.buf, r.tail, freqMhz, System.currentTimeMillis())?.let { m ->
-                // The neighbouring phases read the same frame: drop their copies.
-                for (ps in readers) for (o in ps) o.inFrame = false
-                SdrHealth.good()
-                onMessage(m)
-            }
+            if (Acars.mend(r.buf, r.tail)) emit(r.buf, r.tail) else offerSoft(r)
         }
     }
 
     private companion object {
         const val LPF_TAPS = 48
+        /** Different readings of one frame tried for the soft mending. */
+        const val SOFT_READS = 12
+        /**
+         * Different frames checked against the BCS for one frame's soft mending, over all its readings: two readings'
+         * worth. A wrong frame then passes about once in 500 weak frames, before the printable header turns most away.
+         */
+        const val SOFT_TRIES = 128
 
         /** `SYN SYN SOH` with parity, least significant bit first, as it ends in the top 24 bits of the shift register. */
         val SYNC: Long = run {
