@@ -230,8 +230,45 @@ class M17Reader(rate: Double = 50_000.0, private val onEvent: (M17Event) -> Unit
     private val lich = arrayOfNulls<IntArray>(6)
     private var current: M17.Lsf? = null
     private val text = arrayOfNulls<String>(4)
+    private val frameLen = 192 * search.samplesPerSymbol
+    /** Where the last LICH taken lay (samples) and its part number: the stream's frame clock. */
+    private var clockAt = Double.NaN
+    private var clockCnt = 0
+    /** A LICH off that clock, kept to see whether the next one follows it (a new stream) rather than the clock. */
+    private var otherAt = Double.NaN
+    private var otherCnt = 0
+    private var otherPart: IntArray? = null
+    private var otherSoft: FloatArray? = null
+    /** The soft LICH bits of each part heard on the clock: this cycle's, and the earlier ones' added up. */
+    private val cur = Array(6) { FloatArray(96) }
+    private val curOn = BooleanArray(6)
+    private val prev = Array(6) { FloatArray(96) }
+    private val prevOn = BooleanArray(6)
 
     fun push(hz: Float) = search.push(hz)
+
+    /** How many frames after the one at [at0] the one at [at] lies, when it is on that frame clock; else null. */
+    private fun framesAfter(at: Double, at0: Double): Int? {
+        if (at0.isNaN()) return null
+        val k = Math.round((at - at0) / frameLen).toInt()
+        return k.takeIf { it in 1..MAX_GAP && kotlin.math.abs(at - at0 - it * frameLen) < 2 * search.samplesPerSymbol }
+    }
+
+    private fun startOver() {
+        lich.fill(null); curOn.fill(false); prevOn.fill(false)
+    }
+
+    /** The soft LICH of part [cnt], heard on the clock: kept for this cycle (the last one's moved back when it repeats). */
+    private fun keepSoft(cnt: Int, soft: FloatArray) {
+        if (curOn[cnt]) {
+            for (i in 0 until 6) if (curOn[i]) {
+                if (prevOn[i]) for (j in 0 until 96) prev[i][j] = DECAY * prev[i][j] + cur[i][j] else cur[i].copyInto(prev[i])
+                prevOn[i] = true
+            }
+            curOn.fill(false)
+        }
+        soft.copyInto(cur[cnt], 0, 0, 96); curOn[cnt] = true
+    }
 
     private fun frame(f: FourFskSync.Frame) {
         val soft = M17.softBits(f.symbols, 8)
@@ -239,14 +276,57 @@ class M17Reader(rate: Double = 50_000.0, private val onEvent: (M17Event) -> Unit
             M17.decodeLsf(soft)?.let { got(it, false) }
             return
         }
-        val (cnt, b) = M17.decodeLich(soft) ?: return
-        lich[cnt] = b
-        if (cnt == 5 && lich.all { it != null }) {
-            val all = IntArray(30)
-            for (i in 0 until 6) System.arraycopy(lich[i]!!, 0, all, 5 * i, 5)
-            M17.lsfUnpack(all)?.let { got(it, true) }
-            lich.fill(null)
+        val dec = M17.decodeLich(soft)
+        // The 8-symbol stream sync turns up by chance in the payload and in noise, and a quarter of what follows then
+        // passes the four Golay words: such a part, stored, spoilt the LSF being gathered, and a weak stream was never
+        // named. A part is taken when it falls on the frame clock of the last one (192 symbols a frame, its number one
+        // up); one off it is held until the next one follows it, then the clock starts over from them (a new stream).
+        // A frame on the clock whose LICH does not decode still gives its soft bits, to be added to the others.
+        val at = f.first
+        // A second sync peak in the frame just taken.
+        if (kotlin.math.abs(at - clockAt) < frameLen / 2) return
+        val k = framesAfter(at, clockAt)
+        val cnt: Int
+        if (k != null) {
+            cnt = (clockCnt + k) % 6
+            if (dec != null && dec.first == cnt) lich[cnt] = dec.second
+        } else {
+            if (dec == null) return
+            val ko = framesAfter(at, otherAt)
+            when {
+                clockAt.isNaN() || at - clockAt > MAX_GAP * frameLen + frameLen / 2 -> startOver()
+                ko != null && (otherCnt + ko) % 6 == dec.first -> { startOver(); lich[otherCnt] = otherPart; keepSoft(otherCnt, otherSoft!!) }
+                else -> { otherAt = at; otherCnt = dec.first; otherPart = dec.second; otherSoft = soft.copyOf(96); return }
+            }
+            cnt = dec.first
+            lich[cnt] = dec.second
         }
+        clockAt = at; clockCnt = cnt; otherAt = Double.NaN
+        keepSoft(cnt, soft)
+        if (cnt == 5) assemble()
+    }
+
+    /**
+     * Once a cycle, when the sixth part comes: the parts as read, then (should one be missing or wrong) each part's
+     * soft bits added up over the cycles heard, the older ones weighing less, and decoded again. A part read
+     * wrong is kept until a better one comes, rather than all six thrown away. The LSF's CRC decides either way; a
+     * META that changed between the cycles only fails it.
+     */
+    private fun assemble() {
+        val all = IntArray(30)
+        if (lich.all { it != null }) {
+            for (i in 0 until 6) System.arraycopy(lich[i]!!, 0, all, 5 * i, 5)
+            M17.lsfUnpack(all)?.let { got(it, true); startOver(); return }
+        }
+        val sum = FloatArray(96)
+        for (i in 0 until 6) {
+            if (!curOn[i] && !prevOn[i]) return
+            for (j in 0 until 96) sum[j] = (if (curOn[i]) cur[i][j] else 0f) + (if (prevOn[i]) prev[i][j] else 0f)
+            val (c, b) = M17.decodeLich(sum) ?: return
+            if (c != i) return
+            System.arraycopy(b, 0, all, 5 * i, 5)
+        }
+        M17.lsfUnpack(all)?.let { got(it, true); startOver() }
     }
 
     private fun got(l: M17.Lsf, late: Boolean) {
@@ -265,3 +345,8 @@ class M17Reader(rate: Double = 50_000.0, private val onEvent: (M17Event) -> Unit
         }
     }
 }
+
+/** Stream frames (40 ms each) the sync search may miss between two LICH parts of one gathering. */
+private const val MAX_GAP = 12
+/** How much of the earlier cycles' soft LICH is kept when a new cycle's is added: slowly forgotten, for a fading carrier. */
+private const val DECAY = 0.7f
