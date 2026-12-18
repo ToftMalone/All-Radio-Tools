@@ -305,6 +305,34 @@ class PocsagTest {
         }
     }
 
+    /** Two wrong bits allowed in the sync word that opens a transmission, instead of one. */
+    @Test fun syncToleranceAtFallingSignal() {
+        for (ber in listOf(0.02, 0.03, 0.04, 0.05)) {
+            val (o, ow) = pagesAtBer(ber, 1, 3)
+            val (n, nw) = pagesAtBer(ber, 2, 3)
+            println("POCSAG at BER $ber: $o/900 pages whole ($ow to no one) before, $n/900 ($nw) now")
+            assertTrue("ber=$ber whole $o -> $n", n >= o + if (ber >= 0.03) 30 else 10)
+            // More transmissions read, so a few more misread: never more for each page read.
+            assertTrue("ber=$ber wrong $ow -> $nw", nw.toDouble() / n <= ow.toDouble() / o * 1.15 + 0.002)
+        }
+    }
+
+    /** The preamble running into the sync word never matches it one bit early or late, even with two wrong bits allowed. */
+    @Test fun preambleNeverLocksTheSyncOffByAFewBits() {
+        val bits = ArrayList<Boolean>()
+        repeat(64) { bits += it % 2 == 0 }
+        for (k in 31 downTo 0) bits += (Pocsag.SYNC ushr k) and 1 == 1
+        for (phase in 0..1) {
+            val b = if (phase == 0) bits else bits.drop(1)
+            var reg = 0
+            for (i in b.indices) {
+                reg = (reg shl 1) or (if (b[i]) 1 else 0)
+                if (i < 31 || i == b.size - 1) continue
+                assertTrue("at $i", minOf(Integer.bitCount(reg xor Pocsag.SYNC), Integer.bitCount(reg.inv() xor Pocsag.SYNC)) > 4)
+            }
+        }
+    }
+
     /** Pages read whole by the whole receiver (HackRF bytes, one channel, 1200 bit/s) at signal level [amp] in noise. */
     private fun receiverPagesWhole(amp: Double, trials: Int, seed: Int, clockGain: Double? = null): Pair<Int, Int> {
         val channel = PocsagNetworks.France.channelsHz[2]

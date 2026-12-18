@@ -130,8 +130,12 @@ object Pocsag {
  * transmission. A message runs from its address codeword to the next address or idle codeword.
  */
 class PocsagFramer(private val baud: Int, private val freqMhz: Double, private val onMessage: (PocsagMessage) -> Unit) {
-    /** Wrong bits allowed in the sync word that opens a transmission. */
-    internal var syncErrors = 1
+    /**
+     * Wrong bits allowed in the sync word that opens a transmission: two, as in the codewords. Noise matches that
+     * often enough to start a batch now and then, but a lone batch is only let out if the next sync word follows or
+     * every codeword of it read; and the preamble running into the sync never comes within four bits of it.
+     */
+    internal var syncErrors = 2
     /** Wrong bits allowed in the sync word between batches. */
     internal var nextSyncErrors = 3
     /** Take a codeword four bits from idle for idle (off only to measure what it saves). */
