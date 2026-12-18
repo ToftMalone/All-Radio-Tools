@@ -147,7 +147,7 @@ object Meteomodem {
 
 /**
  * Demodulator for Meteomodem sondes from complex baseband at [sampleRate] (100 kS/s in the sonde tool). The channel is
- * centred on the sonde (this radio's error and the sonde's drift) and narrowed to ±12 kHz; each symbol (9615 Bd for the
+ * centred on the sonde (this radio's error and the sonde's drift) and narrowed to ±10 kHz; each symbol (9615 Bd for the
  * M10, 9600 Bd for the M20, two symbols a bit) is one of two tones, about ±4.3 kHz, and the energy of each tone's
  * correlation over the last symbol is compared (no threshold at low signal, as an FM discriminator has, about 3 dB
  * further). Frames are found by correlation
@@ -325,7 +325,11 @@ class MeteomodemDemodulator(private val sampleRate: Double, private val onFrame:
 
     private companion object {
         const val THRESHOLD = 0.7f
-        const val CHANNEL_HZ = 12_000.0
+        /**
+         * Half the channel kept around the centred sonde: ±10 kHz holds the ±4.3–5.8 kHz shift at 9615 Bd, with a sixth
+         * less noise than ±12 kHz.
+         */
+        const val CHANNEL_HZ = 10_000.0
         /** The tones looked for: between ±4.3 kHz (modulation index 0.9) and ±5.8 kHz (1.2), both quoted by rs1729. */
         const val TONE_HZ = 5_000.0
         /** How much of its timing error each change of level corrects, in phase and in rate. */

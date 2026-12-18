@@ -169,4 +169,15 @@ class SondeSensitivityTest {
         val (std, _) = SondeAir.dfm(8.5, 60)
         assertTrue("DFM ±2.4 kHz at 8.5 dB: $std blocks of 180", std >= 52)
     }
+
+    /** M10 in its ±10 kHz channel (±12 kHz before), at 11 dB per bit: frames of 60. */
+    @Test fun m10NarrowChannel() {
+        // Before: 43, 32 and 12.
+        val n = SondeAir.m10(11.0, 60)
+        assertTrue("M10 at 11 dB: $n of 60", n >= 49)
+        val wide = SondeAir.m10(11.0, 60, dev = 5_800.0, offHz = 6_000.0)
+        assertTrue("M10 ±5.8 kHz 6 kHz off at 11 dB: $wide of 60", wide >= 33)
+        val narrow = SondeAir.m10(11.0, 60, dev = 3_500.0)
+        assertTrue("M10 ±3.5 kHz at 11 dB: $narrow of 60", narrow >= 18)
+    }
 }
