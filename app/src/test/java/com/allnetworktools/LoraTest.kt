@@ -9,6 +9,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -176,5 +177,51 @@ class LoraTest {
     /** The start of frame found on two agreeing downchirps: at -8.5 dB (−5.5 dB in the channel) nearly every frame. */
     @Test fun weakFramesStillSynchronise() {
         assertTrue(goodAt(7, -8.5, 30) >= 25)
+    }
+
+    /** Bins of [sym] with data bit 0 of payload nibble [t] flipped (SF7, CR 4/5, no LDRO: 7 nibbles per 5-symbol block). */
+    private fun flipNibbleBit0(sym: IntArray, t: Int): IntArray {
+        val sf = 7
+        val n = 1 shl sf
+        val out = sym.copyOf()
+        val i = 8 + 5 * (t / 7) // column 0 of the block: the codeword's first bit, the nibble's bit 0
+        val r = t % 7
+        val j = Math.floorMod(0 - r - 1, sf)
+        val v = LoraPhy.binToValue(out[i], sf, reduced = false) xor (1 shl (sf - 1 - j))
+        var g = v
+        for (k in 1 until sf) g = g xor (v shr k)
+        out[i] = Math.floorMod(g + 1, n)
+        return out
+    }
+
+    /**
+     * LoRa's CRC is XORed with the last two payload bytes: the same error in the last byte and in the CRC goes unseen.
+     * The Hamming parity sees both, so such a frame is refused; seen at SF7 −9 dB about once in 300 frames before.
+     */
+    @Test fun crcBlindSpotIsNotTakenForAGoodFrame() {
+        val p = ByteArray(20) { (it * 29 + 3).toByte() }
+        val sym = LoraTx.symbols(p, 7, 1)
+        val len = p.size
+        // p[n-1] low nibble (2·len − 2) and the CRC's low nibble (2·len).
+        val forged = flipNibbleBit0(flipNibbleBit0(sym, 2 * len - 2), 2 * len)
+        val d = LoraPhy.decode(forged.toList(), 7, ldro = false)!!
+        assertEquals((p[len - 1].toInt() xor 1).toByte(), d.payload[len - 1])
+        // The raw CRC matches: the forgery is real.
+        val crcField = LoraPhy.payloadCrc(p) xor 1
+        assertEquals(crcField, LoraPhy.payloadCrc(d.payload))
+        assertFalse(d.crcOk)
+        // A single seen error in the CRC alone is not that pattern: still refused by the CRC itself, not by the guard.
+        val one = LoraPhy.decode(flipNibbleBit0(sym, 2 * len).toList(), 7, ldro = false)!!
+        assertFalse(one.crcOk)
+        // And a frame read cleanly passes.
+        assertTrue(LoraPhy.decode(sym.toList(), 7, ldro = false)!!.crcOk)
+    }
+
+    @Test fun hammingEncoderInvertsTheDecoder() {
+        for (cr in 1..4) for (x in 0 until 16) {
+            val cw = LoraPhy.hammingEncode(x, cr)
+            assertEquals(x, LoraPhy.hammingDecode(cw, cr))
+            assertTrue(LoraPhy.hammingClean(cw, x, cr))
+        }
     }
 }

@@ -64,6 +64,50 @@ object LoraPhy {
         return (d[0] shl 3) or (d[1] shl 2) or (d[2] shl 1) or d[3]
     }
 
+    /** The codeword of 4 + [cr] bits (MSB first, as [deinterleave] gives them) carrying [nibble] (gr-lora_sdr hamming_enc). */
+    fun hammingEncode(nibble: Int, cr: Int): Int {
+        val d0 = (nibble shr 3) and 1
+        val d1 = (nibble shr 2) and 1
+        val d2 = (nibble shr 1) and 1
+        val d3 = nibble and 1
+        if (cr == 1) return (d3 shl 4) or (d2 shl 3) or (d1 shl 2) or (d0 shl 1) or (d0 xor d1 xor d2 xor d3)
+        val p0 = d3 xor d2 xor d1
+        val p1 = d2 xor d1 xor d0
+        val p2 = d3 xor d2 xor d0
+        val p3 = d3 xor d1 xor d0
+        return ((d3 shl 7) or (d2 shl 6) or (d1 shl 5) or (d0 shl 4) or (p0 shl 3) or (p1 shl 2) or (p2 shl 1) or p3) shr (4 - cr)
+    }
+
+    /**
+     * Whether [codeword] decodes to [nibble] without an error the code saw and could not fix: CR 4/5 and 4/6 only
+     * detect, CR 4/8 corrects one error and detects two, CR 4/7 always corrects (so never says).
+     */
+    fun hammingClean(codeword: Int, nibble: Int, cr: Int): Boolean {
+        val diff = Integer.bitCount(codeword xor hammingEncode(nibble, cr))
+        return when (cr) {
+            1, 2 -> diff == 0
+            4 -> diff <= 1
+            else -> true
+        }
+    }
+
+    /**
+     * LoRa's payload CRC is XORed with the last two payload bytes, so an error in one of those bytes and the same
+     * error in the CRC cancel out: the CRC cannot vouch for them. A frame passes only if the code did not see errors in
+     * both a nibble of those bytes and the matching CRC nibble, the pattern such a forgery leaves. [dirty] flags the
+     * nibbles (payload then CRC, low nibble first) where the code saw an error it did not fix.
+     */
+    fun crcTailTrusted(dirty: BooleanArray, payloadLen: Int): Boolean {
+        val c = 2 * payloadLen
+        if (payloadLen < 2) return true
+        for (k in 0 until 4) {
+            // p[n-1] pairs with the CRC's low byte (nibbles c, c+1), p[n-2] with its high byte (c+2, c+3).
+            val data = if (k < 2) c - 2 + k else c - 4 + (k - 2)
+            if (dirty[data] && dirty[c + k]) return false
+        }
+        return true
+    }
+
     data class Header(val payloadLen: Int, val cr: Int, val hasCrc: Boolean)
 
     /** Explicit header from its 5 nibbles; null when the checksum does not match. */
@@ -132,14 +176,26 @@ object LoraPhy {
     fun decode(bins: List<Int>, sf: Int, ldro: Boolean): Decoded? {
         val (h, first) = readHeader(bins, sf) ?: return null
         val nibbles = ArrayList(first)
+        // The header block's own nibbles are CR 4/8 and passed the header checksum; only payload blocks are judged.
+        val dirty = ArrayList<Boolean>()
+        repeat(first.size) { dirty += false }
         val block = h.cr + 4
         val rows = if (ldro) sf - 2 else sf
         var i = 8
         while (i + block <= bins.size) {
             val vals = IntArray(block) { binToValue(bins[i + it], sf, reduced = ldro) }
-            deinterleave(vals, rows, block).forEach { nibbles += hammingDecode(it, h.cr) }
+            deinterleave(vals, rows, block).forEach { cw ->
+                val x = hammingDecode(cw, h.cr)
+                nibbles += x
+                dirty += !hammingClean(cw, x, h.cr)
+            }
             i += block
         }
+        return assemble(h, nibbles, dirty.toBooleanArray())
+    }
+
+    /** Payload and CRC check from the frame's nibbles (after the header's 5), with [dirty] as [crcTailTrusted] reads it. */
+    private fun assemble(h: Header, nibbles: List<Int>, dirty: BooleanArray): Decoded? {
         val len = h.payloadLen
         if (nibbles.size < 2 * len + (if (h.hasCrc) 4 else 0)) return null
         val payload = ByteArray(len) { k ->
@@ -150,7 +206,7 @@ object LoraPhy {
         }
         val crcOk = if (h.hasCrc) {
             val got = nibbles[2 * len] or (nibbles[2 * len + 1] shl 4) or (nibbles[2 * len + 2] shl 8) or (nibbles[2 * len + 3] shl 12)
-            got == payloadCrc(payload)
+            got == payloadCrc(payload) && crcTailTrusted(dirty, len)
         } else true
         return Decoded(h, payload, crcOk)
     }
