@@ -204,8 +204,13 @@ class LocateTest {
         assertEquals(10, l.size)
         assertTrue("by peak ${l.count { it.peakDb - it.noiseDb >= 3f }}", l.count { it.peakDb - it.noiseDb >= 3f } <= 6)
         assertEquals(10, l.count { it.overDb >= 3f })
-        // The level kept is the noise floor plus that.
-        l.forEach { assertEquals(it.noiseDb + it.overDb, it.levelDb, 1e-4f) }
+        // The level kept is the mean's noise floor plus that: for a steady carrier, its own mean, never above its peak.
+        l.forEach {
+            assertEquals(it.meanNoiseDb + it.overDb, it.levelDb, 1e-4f)
+            assertEquals(it.overDb, it.levelDb - it.floorDb, 1e-4f)
+            assertTrue("level ${it.levelDb} over peak ${it.peakDb}", it.levelDb <= it.peakDb + 1e-4f)
+        }
+        steady(5_000, 30.0).forEach { assertTrue("level ${it.levelDb} over peak ${it.peakDb}", it.levelDb <= it.peakDb + 1e-4f) }
         assertTrue(steady(25_000, 0.0).count { it.overDb >= 3f } > steady(25_000, 0.0).count { it.peakDb - it.noiseDb >= 3f })
     }
 

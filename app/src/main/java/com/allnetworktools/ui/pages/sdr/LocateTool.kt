@@ -206,7 +206,8 @@ class LocateController(private val context: Context, private val gnss: GnssRepos
         // By its peak or its mean, whichever stands further over the noise (see LocateLevel.levelDb).
         val lvl = l.levelDb
         windowMax = maxOf(windowMax ?: lvl, lvl)
-        windowNoise = l.noiseDb
+        // The noise on the same scale as that level, so a sample's level minus noise is its overDb.
+        windowNoise = l.floorDb
         val over = l.overDb
         trace = (trace + over).takeLast(TRACE)
         if (over >= 3f) best = maxOf(best ?: lvl, lvl)
@@ -270,6 +271,8 @@ class LocateController(private val context: Context, private val gnss: GnssRepos
 
     fun csv(): String = buildString {
         val utc = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        // niveau_db and bruit_db are on one scale (LocateLevel.levelDb, floorDb): the noise floor of the channel's
+        // mean and the excess over it, not the channel's peak in dBFS.
         append("heure_utc,latitude,longitude,precision_m,niveau_db,bruit_db\r\n")
         samples.forEach { s -> append("${utc.format(Date(s.timeMs))},${"%.6f".format(Locale.ROOT, s.lat)},${"%.6f".format(Locale.ROOT, s.lon)},${"%.0f".format(Locale.ROOT, s.accuracyM)},${"%.1f".format(Locale.ROOT, s.levelDb)},${"%.1f".format(Locale.ROOT, s.noiseDb)}\r\n") }
     }

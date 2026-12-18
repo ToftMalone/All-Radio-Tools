@@ -262,8 +262,18 @@ data class LocateLevel(val peakDb: Float, val meanDb: Float, val noiseDb: Float,
      */
     val overDb: Float get() = if (meanNoiseDb.isNaN()) peakDb - noiseDb else maxOf(peakDb - noiseDb, meanDb - meanNoiseDb)
 
-    /** The level to keep: [overDb] over the noise floor as the peak reads it ([noiseDb]). */
-    val levelDb: Float get() = noiseDb + overDb
+    /**
+     * The noise floor the kept level stands on: the floor of the mean ([meanNoiseDb]), or of the peak when the mean
+     * floor is not known. Samples keep this as their noise, so that level minus noise is still [overDb].
+     */
+    val floorDb: Float get() = if (meanNoiseDb.isNaN()) noiseDb else meanNoiseDb
+
+    /**
+     * The level to keep (samples, CSV export, fit, heat map): [overDb] over [floorDb], one scale whichever of peak or
+     * mean wins. A steady carrier reads its measured mean; a burst its peak lowered by the floor's peak-to-mean gap
+     * (some 5 to 8 dB), so it never reads above the channel's own peak nor above full scale.
+     */
+    val levelDb: Float get() = floorDb + overDb
 }
 
 /**
