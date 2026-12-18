@@ -103,13 +103,17 @@ class CwDecoder(
     private var dotMs = 60.0
     private val code = StringBuilder()
     private var spaced = true
+    // Milliseconds of envelope so far, and when the tone picker last found a tone standing out of the noise.
+    private var nowMs = 0L
+    private var heardMs = -HEARD_MS - 1
     /** The tone heard (Hz in the audio) and the speed (words a minute). */
     val tone: Double get() = toneHz
     val wpm: Double get() = 1200.0 / dotMs
 
     fun feed(re: FloatArray, im: FloatArray, n: Int) {
         picker.feed(re, im, n)
-        picker.hz?.let { if (kotlin.math.abs(it - toneHz) > 15) toneHz = it }
+        // Kept within a few hertz: the half-dot sum below is coherent.
+        picker.hz?.let { if (kotlin.math.abs(it - toneHz) > 4) toneHz = it; heardMs = nowMs }
         if (mr.size < n) { mr = FloatArray(n); mi = FloatArray(n) }
         val step = -2 * PI * toneHz / rate
         for (k in 0 until n) {
@@ -121,13 +125,40 @@ class CwDecoder(
         while (off < n) {
             val m = minOf(n - off, decim * (br.size - 1))
             val k = dec1.process(mr.copyOfRange(off, off + m), mi.copyOfRange(off, off + m), m, br, bi)
-            for (j in 0 until k) sample(hypot(br[j], bi[j]).toDouble())
+            for (j in 0 until k) sample(integrate(br[j], bi[j]))
             off += m
         }
     }
 
+    // The tone summed over half a dot before its level is taken (a filter matched to the element, some 10 to 40 Hz
+    // wide where the decimator leaves several hundred): the envelope of a weak keyed tone stands out of the noise.
+    private val ringR = FloatArray(MAX_SUM); private val ringI = FloatArray(MAX_SUM)
+    private var ringPos = 0
+    private var sumLen = 0
+    private var sumR = 0.0; private var sumI = 0.0
+
+    private fun integrate(x: Float, y: Float): Double {
+        val want = (dotMs / 2).toInt().coerceIn(MIN_SUM, MAX_SUM)
+        ringR[ringPos] = x; ringI[ringPos] = y
+        if (want != sumLen) {
+            // A new length (the speed changed): summed afresh over the samples already held.
+            sumLen = want
+            sumR = 0.0; sumI = 0.0
+            for (q in 0 until sumLen) { val p = (ringPos - q + MAX_SUM) % MAX_SUM; sumR += ringR[p]; sumI += ringI[p] }
+        } else {
+            val old = (ringPos - sumLen + MAX_SUM) % MAX_SUM
+            sumR += x - ringR[old]; sumI += y - ringI[old]
+        }
+        if (++ringPos == MAX_SUM) ringPos = 0
+        return hypot(sumR, sumI) / sumLen
+    }
+
+    /** A character out, while a tone has been heard lately: noise alone, keyed by nothing, prints nothing. */
+    private fun emit(c: Char) { if (nowMs - heardMs <= HEARD_MS) onChar(c) }
+
     /** One envelope sample at 1 kHz (a millisecond). */
     fun sample(a: Double) {
+        nowMs++
         env += (a - env) * 0.3
         // The keyed level follows the peaks, the quiet the troughs; the threshold between them.
         hi = if (env > hi) env else hi + (env - hi) * 0.0005
@@ -152,11 +183,16 @@ class CwDecoder(
     }
 
     private fun gap(ms: Double) {
-        if (ms >= 2 * dotMs && code.isNotEmpty()) { onChar(Morse.CODES[code.toString()] ?: '*'); code.setLength(0) }
-        if (ms >= 5 * dotMs && !spaced) { onChar(' '); spaced = true }
+        if (ms >= 2 * dotMs && code.isNotEmpty()) { emit(Morse.CODES[code.toString()] ?: '*'); code.setLength(0) }
+        if (ms >= 5 * dotMs && !spaced) { emit(' '); spaced = true }
     }
 
     companion object {
+        private const val MIN_SUM = 4
+        private const val MAX_SUM = 64
+        /** How long after the last tone found the text still goes out: a fade, a pause between overs. */
+        private const val HEARD_MS = 6_000L
+
         /** Complex 12 kS/s of keyed [text] at [wpm] on a [toneHz] tone (for the tests). */
         fun modulate(text: String, wpm: Double, toneHz: Double = 700.0): Pair<FloatArray, FloatArray> {
             val t = listOf(false to 500.0) + Morse.timing(text, wpm) + listOf(false to 800.0)

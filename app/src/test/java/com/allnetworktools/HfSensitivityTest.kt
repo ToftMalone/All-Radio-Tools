@@ -1,5 +1,6 @@
 package com.allnetworktools
 
+import com.allnetworktools.data.sdr.CwDecoder
 import com.allnetworktools.data.sdr.Psk31Decoder
 import com.allnetworktools.data.sdr.RttyDecoder
 import com.allnetworktools.data.sdr.RttyMode
@@ -85,6 +86,38 @@ class HfSensitivityTest {
             val out = StringBuilder()
             run(RttyDecoder(mode) { out.append(it) }::feed, re, im)
             assertTrue("$mode noise $sd gave [$out]", out.isEmpty())
+        }
+    }
+
+    /**
+     * −8.6 dB in 3 kHz (a keyed tone of power ½): the half-dot sum before the envelope copies 15 and 25 wpm with a few
+     * errors at most, where the envelope of the wide decimator lost all of it (below −5 dB already).
+     */
+    @Test fun cwCopiesAtMinus8Db() {
+        val text = "CQ CQ DE F4ABC F4ABC K"
+        for (wpm in listOf(15.0, 25.0)) {
+            var e = 0; var total = 0
+            for (seed in 1L..3L) {
+                val want = "$text $text $text"
+                val (re, im) = CwDecoder.modulate("VVV $want", wpm, 650.0)
+                WefaxSignal.noisy(re, im, 2.7f, seed)
+                val out = StringBuilder()
+                val d = CwDecoder { out.append(it) }
+                run(d::feed, re, im)
+                val o = out.toString().trim().let { t -> t.indexOf("CQ").let { if (it < 0) t else t.substring(it) } }
+                e += minOf(errors(o, want), want.length); total += want.length
+            }
+            assertTrue("$wpm wpm: $e errors in $total", e <= total / 20)
+        }
+    }
+
+    /** A minute of noise used to print some 200 random letters; now nothing comes out until a tone is found. */
+    @Test fun cwNoiseGivesNoText() {
+        for (sd in listOf(0.1f, 1f, 3f)) for (seed in 1L..2L) {
+            val (re, im) = noiseOnly(60, sd, seed)
+            val out = StringBuilder()
+            run(CwDecoder { out.append(it) }::feed, re, im)
+            assertTrue("noise $sd gave [$out]", out.isEmpty())
         }
     }
 }
