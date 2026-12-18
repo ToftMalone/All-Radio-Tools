@@ -290,6 +290,8 @@ class ZigbeeReceiver(@Volatile var channel: Int, private val onFrame: (ZigbeeHea
         var reg = 0
         val pending = ArrayList<Long>()
         var until = 0L
+        /** The chip count the first pending start next needs: nothing is decoded again before it is reached. */
+        var need = 0L
 
         fun push(c: Int, v: Float) {
             val b = if (inv) c xor 1 else c
@@ -356,22 +358,22 @@ class ZigbeeReceiver(@Volatile var channel: Int, private val onFrame: (ZigbeeHea
             var zeros = 0
             while (true) {
                 val e = k + 32
-                if (e > count) return -1
+                if (e > count) { need = e; return -1 }
                 val s = sym(e)
                 if (s == 0 && zeros < 12) { zeros++; k = e; continue }
                 if (s != 7 || zeros < MIN_ZEROS) return 0
-                if (e + 32 > count) return -1
+                if (e + 32 > count) { need = e + 32; return -1 }
                 if (sym(e + 32) != 0xA) return 0
                 k = e + 32
                 break
             }
-            if (k + 64 > count) return -1
+            if (k + 64 > count) { need = k + 64; return -1 }
             val lo = sym(k + 32); val hi = sym(k + 64)
             if (lo < 0 || hi < 0) return 0
             val len = (lo or (hi shl 4)) and 0x7F
             if (len < 5) return 0
             val end = k + 64 + 64L * len
-            if (end > count) return -1
+            if (end > count) { need = end; return -1 }
             if (count - end > ringBits - 1000) return 0
             val psdu = ByteArray(len)
             // Each symbol: the closest pattern, the runner-up, and how much closer the first was (its margin).
@@ -401,8 +403,9 @@ class ZigbeeReceiver(@Volatile var channel: Int, private val onFrame: (ZigbeeHea
             val it = pending.iterator()
             while (it.hasNext()) {
                 val c = it.next()
-                if (c < until) { it.remove(); continue }
-                when (attempt(c)) { -1 -> return; else -> it.remove() }
+                if (c < until) { it.remove(); need = 0; continue }
+                if (count < need) return
+                when (attempt(c)) { -1 -> return; else -> { it.remove(); need = 0 } }
             }
         }
     }
