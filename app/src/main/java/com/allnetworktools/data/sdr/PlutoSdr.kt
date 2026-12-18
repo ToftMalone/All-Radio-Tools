@@ -162,6 +162,11 @@ class PlutoSdr private constructor(
     private var resampler: IqResampler? = null
     private var lna = 0
     private var vga = 0
+    /** The tuned frequency: the AD9361's highest gain depends on the band. 0 until the first tune (lowest band). */
+    private var freqHz = 0L
+    /** The last gain asked for: LNA + VGA (null) or a native value in dB; re-sent when a retune lowers the band's maximum. */
+    private var nativeDb: Int? = null
+    private var gainSet = false
 
     private fun attr(channel: String, kind: String, name: String, value: String) =
         synchronized(lock) { iiod.writeAttr(phy, kind, channel, name, value) }
@@ -177,17 +182,25 @@ class PlutoSdr private constructor(
             attr("voltage0", "INPUT", "rf_bandwidth", minOf(radioRate, maxOf(hz, 200_000)).toString())
     }
 
-    override fun setFrequency(hz: Long): Boolean = hz in caps.minHz..caps.maxHz && attr("altvoltage0", "OUTPUT", "frequency", hz.toString())
+    /** Tunes; when the new band has another highest gain, the gain is spread again over it (the driver refuses more). */
+    override fun setFrequency(hz: Long): Boolean {
+        if (hz !in caps.minHz..caps.maxHz || !attr("altvoltage0", "OUTPUT", "frequency", hz.toString())) return false
+        val bandChanged = maxGainDb(hz) != maxGainDb(freqHz)
+        freqHz = hz
+        return !bandChanged || !gainSet || writeGain()
+    }
 
-    /** The HackRF gain scale (LNA + VGA, 0 to 102 dB; the Pluto has no amplifier) spread over the AD9363's 0 to 73 dB; manual gain. */
-    private fun applyGain(): Boolean {
-        val db = gainDb(lna, vga)
+    private fun writeGain(): Boolean {
+        val max = maxGainDb(freqHz)
+        val db = nativeDb?.coerceIn(0, max) ?: gainDb(lna, vga, max)
         return attr("voltage0", "INPUT", "gain_control_mode", "manual") && attr("voltage0", "INPUT", "hardwaregain", db.toString())
     }
 
-    /** [value] in dB, 0 to 73, manual. */
-    override fun setNativeGain(value: Int): Boolean =
-        attr("voltage0", "INPUT", "gain_control_mode", "manual") && attr("voltage0", "INPUT", "hardwaregain", value.coerceIn(0, 73).toString())
+    /** The HackRF gain scale (LNA + VGA, 0 to 102 dB; the Pluto has no amplifier) spread over the band's 0 to 62-73 dB; manual gain. */
+    private fun applyGain(): Boolean { nativeDb = null; gainSet = true; return writeGain() }
+
+    /** [value] in dB, 0 to the band's highest (73, 71 or 62), manual. */
+    override fun setNativeGain(value: Int): Boolean { nativeDb = value; gainSet = true; return writeGain() }
 
     override fun setLnaGain(db: Int): Boolean { lna = db.coerceIn(0, 40); return applyGain() }
     override fun setVgaGain(db: Int): Boolean { vga = db.coerceIn(0, 62); return applyGain() }
@@ -234,8 +247,18 @@ class PlutoSdr private constructor(
     companion object {
         const val VID = 0x0456
 
-        /** The AD9363's manual gain, 0 to 73 dB, for HackRF-scale [lna] + [vga]. */
-        fun gainDb(lna: Int, vga: Int): Int = Math.round(nativeGainShare(lna, vga) * 73).toInt().coerceIn(0, 73)
+        /**
+         * The AD9361 driver's highest manual gain at [hz] (its full gain tables): 73 dB below 1.3 GHz, 71 dB below
+         * 4 GHz, 62 dB above. It refuses a higher hardwaregain with -EINVAL.
+         */
+        fun maxGainDb(hz: Long): Int = when {
+            hz < 1_300_000_000L -> 73
+            hz < 4_000_000_000L -> 71
+            else -> 62
+        }
+
+        /** The manual gain, 0 to [max] dB (the band's highest), for HackRF-scale [lna] + [vga]. */
+        fun gainDb(lna: Int, vga: Int, max: Int = 73): Int = Math.round(nativeGainShare(lna, vga) * max).toInt().coerceIn(0, max)
         private const val SAMPLES = 32768
         private const val READ_TIMEOUT_MS = 5000
         private const val TYPE_PIPE = UsbConstants.USB_TYPE_VENDOR or 0x01 // recipient: interface

@@ -47,6 +47,23 @@ class NativeGainRangeTest {
         assertEquals(0, PlutoSdr.gainDb(0, 0))
     }
 
+    @Test fun thePlutoStaysWithinTheBandHighestGain() {
+        val (lna, vga) = AutoGain.split(102, 40)
+        assertEquals(73, PlutoSdr.maxGainDb(433_000_000))
+        assertEquals(73, PlutoSdr.maxGainDb(1_299_999_999))
+        assertEquals(71, PlutoSdr.maxGainDb(1_300_000_000))
+        assertEquals(71, PlutoSdr.maxGainDb(2_400_000_000))
+        assertEquals(62, PlutoSdr.maxGainDb(5_800_000_000))
+        for (hz in longArrayOf(100_000_000, 2_400_000_000, 5_800_000_000)) {
+            val max = PlutoSdr.maxGainDb(hz)
+            assertEquals(max, PlutoSdr.gainDb(lna, vga, max))
+            for (t in 0..102 step 2) {
+                val (l, v) = AutoGain.split(t, 40)
+                assertTrue("$hz $t", PlutoSdr.gainDb(l, v, max) in 0..max)
+            }
+        }
+    }
+
     @Test fun theMappingRisesWithTheGain() {
         var last = -1
         for (t in 0..102 step 2) {
@@ -58,8 +75,9 @@ class NativeGainRangeTest {
     }
 
     /**
-     * An RTL-SDR: the tuner's gain [g] (tenths of a dB) in front of an 8-bit converter, receiver noise whose figure
-     * improves as the gain rises, a weak tone. At 49.6 dB the noise stands about 2.5 steps of the converter.
+     * A model RTL-SDR, not a measured one: the tuner's gain [g] (tenths of a dB) in front of an 8-bit converter,
+     * receiver noise whose figure improves as the gain rises, a weak tone. At 49.6 dB the noise stands about 2.5 steps
+     * of the converter. It shows that the loop now reaches the top gain, not how many dB a real stick gains from it.
      */
     private class FakeRtl(seed: Long) {
         var g = 300
