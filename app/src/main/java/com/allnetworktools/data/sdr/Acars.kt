@@ -1,6 +1,7 @@
 package com.allnetworktools.data.sdr
 
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -80,6 +81,50 @@ object Acars {
         bad.forEachIndexed { k, at -> buf[at] = keep[k] }
         return false
     }
+
+    /**
+     * [mend], then, for three to [MAX_SOFT] characters with a wrong parity, the soft decisions: [conf] holds how clearly
+     * each bit was read (8 per character, first received first), and each bad character has one of its two least clear
+     * bits flipped, every combination tried (at most 64 BCS checks, as for two characters). A frame mended this way must
+     * also have a printable header (mode, address, label, block), which noise read as a frame rarely has.
+     */
+    fun mendSoft(buf: ByteArray, end: Int, conf: FloatArray): Boolean {
+        if (mend(buf, end)) return true
+        val bad = (0 until end).filter { !oddParity(buf[it].toInt()) }
+        if (bad.size < 3 || bad.size > MAX_SOFT) return false
+        val got = (buf[end].toInt() and 0xFF) or ((buf[end + 1].toInt() and 0xFF) shl 8)
+        // The two least clear bits of each bad character.
+        val first = IntArray(bad.size)
+        val second = IntArray(bad.size)
+        bad.forEachIndexed { k, at ->
+            var a = -1
+            var b = -1
+            for (i in 0 until 8) {
+                val c = conf[8 * at + i]
+                if (a < 0 || c < conf[8 * at + a]) { b = a; a = i } else if (b < 0 || c < conf[8 * at + b]) b = i
+            }
+            first[k] = a; second[k] = b
+        }
+        val keep = bad.map { buf[it] }
+        for (combo in 0 until (1 shl bad.size)) {
+            bad.forEachIndexed { k, at -> buf[at] = (keep[k].toInt() xor (1 shl (if ((combo shr k) and 1 == 0) first[k] else second[k]))).toByte() }
+            if (crc(buf, 0, end) == got && printableHeader(buf)) return true
+        }
+        bad.forEachIndexed { k, at -> buf[at] = keep[k] }
+        return false
+    }
+
+    /** Mode, address, label and block (the acknowledgement may be NAK) are printable characters. */
+    private fun printableHeader(buf: ByteArray): Boolean {
+        for (i in 0 until 12) {
+            if (i == 8) continue
+            if ((buf[i].toInt() and 0x7F) !in 0x20..0x7E) return false
+        }
+        return true
+    }
+
+    /** Characters with a wrong parity that [mendSoft] still takes on. */
+    const val MAX_SOFT = 6
 
     /** Common labels, for the list (ARINC 620 and usual airline use). */
     val Labels = mapOf(
@@ -175,6 +220,8 @@ class AcarsDecoder(private val audioRate: Double, private val freqMhz: Double, p
         val buf = ByteArray(260)
         var len = 0
         var tail = -1
+        /** How clearly each bit of the frame was read. */
+        val conf = FloatArray(260 * 8)
     }
 
     /** For each sampling phase: the bits as read, and inverted. */
@@ -216,11 +263,12 @@ class AcarsDecoder(private val audioRate: Double, private val freqMhz: Double, p
         val am = sqrt(ar * ar + ai * ai)
         if (am > 1e-6f) { ar /= am; ai /= am } else { ar = wr / mag; ai = wi / mag }
         axisR[p] = ar; axisI[p] = ai
-        step(readers[p][0], b)
-        step(readers[p][1], 1 - b)
+        val c = abs(dot)
+        step(readers[p][0], b, c)
+        step(readers[p][1], 1 - b, c)
     }
 
-    private fun step(r: Reader, b: Int) {
+    private fun step(r: Reader, b: Int, conf: Float) {
         // Least significant bit first: each new bit enters at the top of the byte.
         r.reg = ((r.reg ushr 1) or (b.toLong() shl 39)) and 0xFF_FFFF_FFFFL
         if (!r.inFrame) {
@@ -229,6 +277,7 @@ class AcarsDecoder(private val audioRate: Double, private val freqMhz: Double, p
             if ((r.reg ushr 16) == SYNC) { r.inFrame = true; r.len = 0; r.bits = 0; r.tail = -1 }
             return
         }
+        if (r.len < r.buf.size) r.conf[8 * r.len + r.bits] = conf
         if (++r.bits < 8) return
         r.bits = 0
         val byte = ((r.reg ushr 32) and 0xFF).toInt()
@@ -238,7 +287,7 @@ class AcarsDecoder(private val audioRate: Double, private val freqMhz: Double, p
         if (r.tail < 0 && r.len > 12 && (c == Acars.ETX || c == Acars.ETB)) r.tail = r.len
         if (r.tail >= 0 && r.len == r.tail + 2) {
             r.inFrame = false
-            if (Acars.mend(r.buf, r.tail)) Acars.parse(r.buf, r.tail, freqMhz, System.currentTimeMillis())?.let { m ->
+            if (Acars.mendSoft(r.buf, r.tail, r.conf)) Acars.parse(r.buf, r.tail, freqMhz, System.currentTimeMillis())?.let { m ->
                 // The neighbouring phases read the same frame: drop their copies.
                 for (ps in readers) for (o in ps) o.inFrame = false
                 SdrHealth.good()
