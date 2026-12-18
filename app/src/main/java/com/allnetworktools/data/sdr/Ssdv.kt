@@ -477,6 +477,8 @@ class SsdvReceiver(private val onPacket: (ByteArray, Ssdv.Info) -> Unit) {
         private val buf = ByteArray(Ssdv.PKT)
         private var n = -1
         private var last = 0
+        /** Inside a packet: its sync read, its bytes not all yet. */
+        val busy get() = n >= 0
         fun byte(b: Int) {
             if (n < 0) {
                 if (last == 0x55 && (b == 0x66 || b == 0x67)) { buf[0] = 0x55; buf[1] = b.toByte(); n = 2 }
@@ -501,7 +503,8 @@ class SsdvReceiver(private val onPacket: (ByteArray, Ssdv.Info) -> Unit) {
         val mr = DoubleArray(len); val mi = DoubleArray(len); val sr = DoubleArray(len); val si = DoubleArray(len)
         var pos = 0
         var amr = 0.0; var ami = 0.0; var asr = 0.0; var asi = 0.0
-        val readers = listOf(false, true).map { inv -> val f = Framer(::emit); AsyncBytes(rate / baud, inv) { f.byte(it) } }
+        val framers = listOf(Framer(::emit), Framer(::emit))
+        val readers = listOf(false, true).mapIndexed { i, inv -> AsyncBytes(rate / baud, inv) { framers[i].byte(it) } }
 
         fun push(xr: Double, xi: Double, yr: Double, yi: Double) {
             amr += xr - mr[pos]; ami += xi - mi[pos]; asr += yr - sr[pos]; asi += yi - si[pos]
@@ -550,6 +553,75 @@ class SsdvReceiver(private val onPacket: (ByteArray, Ssdv.Info) -> Unit) {
     private var disagree = 0
     private var pmr = 0.0; private var pmi = 0.0; private var psr = 0.0; private var psi = 0.0
     private var accMr = 0.0; private var accMi = 0.0; private var accSr = 0.0; private var accSi = 0.0
+    /**
+     * A filter on each line the spectrum shows (summed over half a bit at 300 baud), its magnitude compared with every
+     * other's: the two tones of an FSK signal take turns, one strong while the other is weak, where a steady carrier
+     * (a spur, the DC line, another station) stays on through both. It is the pair that alternates that is taken.
+     */
+    private inner class Probe {
+        var hz = 0.0
+        var cr = 1.0; var ci = 0.0; var c = 1.0; var s = 0.0
+        val br = DoubleArray(PROBE_LEN); val bi = DoubleArray(PROBE_LEN)
+        var pos = 0; var ar = 0.0; var ai = 0.0
+        var mag = 0.0
+        fun tune(f: Double) { hz = f; val w = -2 * PI * f / rate; c = cos(w); s = sin(w) }
+        fun start(f: Double) { tune(f); br.fill(0.0); bi.fill(0.0); ar = 0.0; ai = 0.0; pos = 0 }
+        fun push(yr: Float, yi: Float) {
+            val xr = yr * cr - yi * ci; val xi = yr * ci + yi * cr
+            ar += xr - br[pos]; ai += xi - bi[pos]; br[pos] = xr; bi[pos] = xi
+            if (++pos == PROBE_LEN) { pos = 0; ar = br.sum(); ai = bi.sum(); val g = 1 / sqrt(cr * cr + ci * ci); cr *= g; ci *= g }
+            mag = sqrt(ar * ar + ai * ai)
+            val n = cr * c - ci * s; ci = cr * s + ci * c; cr = n
+        }
+    }
+    private val probes = Array(PROBES) { Probe() }
+    private val live = BooleanArray(PROBES)
+    // Per pair of probes (i < j, at i * PROBES + j), decaying sums: weight, x, y, x², y², xy.
+    private val pairSums = Array(PROBES * PROBES) { DoubleArray(6) }
+
+    private fun probe(yr: Float, yi: Float) {
+        for (i in 0 until PROBES) if (live[i]) probes[i].push(yr, yi)
+        for (i in 0 until PROBES) {
+            if (!live[i]) continue
+            val x = probes[i].mag
+            for (j in i + 1 until PROBES) {
+                if (!live[j]) continue
+                val y = probes[j].mag
+                val q = pairSums[i * PROBES + j]
+                q[0] = q[0] * DECAY + 1; q[1] = q[1] * DECAY + x; q[2] = q[2] * DECAY + y
+                q[3] = q[3] * DECAY + x * x; q[4] = q[4] * DECAY + y * y; q[5] = q[5] * DECAY + x * y
+            }
+        }
+    }
+
+    /** How the magnitudes of probes [i] and [j] go together (-1: always one or the other), null if too short a look. */
+    private fun correlation(i: Int, j: Int): Double? {
+        val q = pairSums[minOf(i, j) * PROBES + maxOf(i, j)]
+        if (q[0] < PROBE_MIN) return null
+        val w = q[0]
+        val vx = q[3] / w - (q[1] / w) * (q[1] / w); val vy = q[4] / w - (q[2] / w) * (q[2] / w)
+        if (vx <= 0 || vy <= 0) return 0.0
+        return (q[5] / w - (q[1] / w) * (q[2] / w)) / sqrt(vx * vy)
+    }
+
+    /** The probes set on [lines] (hertz): one already near a line follows it and keeps what it has seen. */
+    private fun placeProbes(lines: DoubleArray): IntArray {
+        val keep = BooleanArray(PROBES)
+        val at = IntArray(lines.size) { -1 }
+        for ((n, f) in lines.withIndex()) {
+            var best = -1; var bd = PROBE_SNAP
+            for (i in 0 until PROBES) if (live[i] && !keep[i] && abs(probes[i].hz - f) < bd) { bd = abs(probes[i].hz - f); best = i }
+            if (best >= 0) { keep[best] = true; at[n] = best; probes[best].tune(f) }
+        }
+        for ((n, f) in lines.withIndex()) {
+            if (at[n] >= 0) continue
+            val i = (0 until PROBES).first { !keep[it] }
+            keep[i] = true; at[n] = i; probes[i].start(f)
+            for (j in 0 until PROBES) if (j != i) pairSums[minOf(i, j) * PROBES + maxOf(i, j)].fill(0.0)
+        }
+        for (i in 0 until PROBES) live[i] = keep[i]
+        return at
+    }
     @Volatile var levelDb = -120.0; private set
 
     fun feed(re: FloatArray, im: FloatArray, n: Int) {
@@ -644,9 +716,11 @@ class SsdvReceiver(private val onPacket: (ByteArray, Ssdv.Info) -> Unit) {
 
     /**
      * The spectrum averaged over about a second (half-overlapped Hann blocks), searched each block for the two tones:
-     * the strongest line, and the strongest one between 150 Hz and 2 kHz from it, both well over the median.
+     * of its strongest lines well over the median, two 150 Hz to 2 kHz apart with a dip between them, and of several
+     * such pairs the one whose lines take turns most clearly (a steady carrier is often the strongest line of all).
      */
     private fun spectrum(yr: Float, yi: Float) {
+        probe(yr, yi)
         bufR[fill] = yr; bufI[fill] = yi
         if (++fill < NFFT) return
         for (k in 0 until NFFT) { wr[k] = bufR[k] * win[k]; wi[k] = bufI[k] * win[k] }
@@ -663,32 +737,48 @@ class SsdvReceiver(private val onPacket: (ByteArray, Ssdv.Info) -> Unit) {
         fun sm(k: Int) = at(k - 1) + at(k) + at(k + 1)
         val sorted = FloatArray(2 * maxBin + 1) { sm(it - maxBin) }.also { it.sort() }
         val median = sorted[sorted.size / 2]
-        var p1 = 0; var v1 = 0f
-        for (k in -maxBin..maxBin) { val v = sm(k); if (v > v1) { v1 = v; p1 = k } }
-        val minSep = (150 / bin).toInt(); val maxSep = (2_000 / bin).toInt()
-        var p2 = 0; var v2 = 0f
-        for (k in -maxBin..maxBin) {
-            val d = abs(k - p1)
-            if (d < minSep || d > maxSep) continue
-            val v = sm(k); if (v > v2 && v >= sm(k - 1) && v >= sm(k + 1)) { v2 = v; p2 = k }
-        }
-        if (v1 < LINE * median || v2 < LINE * median) return
-        // A line of its own, not the skirt of the first: the spectrum dips well between them.
-        var valley = Float.MAX_VALUE
-        for (k in minOf(p1, p2) + 1 until maxOf(p1, p2)) valley = minOf(valley, sm(k))
-        if (valley > 0.5f * v2) return
+        // The strongest lines (peaks of their own, none within a few bins of a stronger one).
+        val peaks = (-maxBin..maxBin).filter { k -> val v = sm(k); v >= LINE * median && v >= sm(k - 1) && v > sm(k + 1) }
+            .sortedByDescending { sm(it) }
+        val lines = ArrayList<Int>()
+        val apart = (PROBE_SNAP / bin).toInt() + 1
+        for (k in peaks) { if (lines.size == PROBES) break; if (lines.none { abs(it - k) <= apart }) lines += k }
         fun peak(k: Int): Double {
             val a = sm(k - 1).toDouble(); val b = sm(k).toDouble(); val c = sm(k + 1).toDouble()
             val den = a - 2 * b + c
             return (k + if (den < 0) (0.5 * (a - c) / den).coerceIn(-0.5, 0.5) else 0.0) * bin
         }
-        val f1 = peak(p1).toFloat(); val f2 = peak(p2).toFloat()
+        val hz = DoubleArray(lines.size) { peak(lines[it]) }
+        val slot = placeProbes(hz)
+        val minSep = (150 / bin).toInt(); val maxSep = (2_000 / bin).toInt()
+        var p1 = -1; var p2 = -1; var pairs = 0; var bestCorr = CORR_MAX
+        var lone1 = -1; var lone2 = -1
+        for (a in lines.indices) for (b in a + 1 until lines.size) {
+            val d = abs(lines[a] - lines[b])
+            if (d < minSep || d > maxSep) continue
+            // A line of its own, not the skirt of the other: the spectrum dips well between them.
+            var valley = Float.MAX_VALUE
+            for (k in minOf(lines[a], lines[b]) + 1 until maxOf(lines[a], lines[b])) valley = minOf(valley, sm(k))
+            if (valley > 0.5f * minOf(sm(lines[a]), sm(lines[b]))) continue
+            pairs++; lone1 = a; lone2 = b
+            val r = correlation(slot[a], slot[b]) ?: continue
+            if (r < bestCorr) { bestCorr = r; p1 = a; p2 = b }
+        }
+        if (p1 < 0) {
+            // Too short a look to tell which lines take turns: a single pair is taken as it is (a signal starting).
+            if (pairs != 1 || correlation(slot[lone1], slot[lone2]) != null) return
+            p1 = lone1; p2 = lone2
+        }
+        val f1 = hz[p1].toFloat(); val f2 = hz[p2].toFloat()
         val m = maxOf(f1, f2); val sp = minOf(f1, f2)
         val moved = abs(m - markHz) > REPLAY_HZ || abs(sp - spaceHz) > REPLAY_HZ
         // Once the tones are followed, a look that disagrees is taken only if it keeps disagreeing (another signal).
         val far = !tonesKnown || abs(m - markHz) > FAR_HZ || abs(sp - spaceHz) > FAR_HZ
         disagree = if (far) disagree + 1 else 0
-        val first = !tonesKnown || disagree >= 8
+        // Not while a packet is being read on the tones followed (a passing burst of another signal would end it),
+        // unless for longer than a packet lasts.
+        val busy = banks.any { b -> b.framers.any { it.busy } }
+        val first = !tonesKnown || (disagree >= 8 && (!busy || disagree >= HOLD_LOOKS))
         if (!first && !(sinceFound < HIST && replays < 3)) return
         // Tones first found (a signal starting, or another one): what came meanwhile is read again with them, and again
         // if they move in the moments after (the first look may have caught the idle mark before any space). Not when
@@ -716,6 +806,20 @@ class SsdvReceiver(private val onPacket: (ByteArray, Ssdv.Info) -> Unit) {
         private const val AFC_STEP = 30.0
         /** A tone stands this far over the spectrum's median (three-bin sums). */
         private const val LINE = 4f
+        /** Lines given a probe, the most (each pair of them is compared). */
+        private const val PROBES = 5
+        /** A probe's filter: half a bit at 300 baud, so that it sees a tone of 300 or 600 baud come and go. */
+        private const val PROBE_LEN = 20
+        /** A probe follows a line that moved by less than this (hertz) and keeps what it has seen. */
+        private const val PROBE_SNAP = 40.0
+        /** Samples (weighted) two probes must have run together before their pair is judged (a quarter of a second). */
+        private const val PROBE_MIN = 3_000.0
+        /** The probes' memory: about a second. */
+        private const val DECAY = 1 - 1.0 / 12_000
+        /** Two lines whose magnitudes go together no less than this do not take turns: not the two tones. */
+        private const val CORR_MAX = -0.15
+        /** Looks at the spectrum (each 43 ms) of disagreement before a packet being read is given up: over 9.4 s. */
+        private const val HOLD_LOOKS = 240
 
         fun modulate(bytes: ByteArray, baud: Int, shiftHz: Double = 800.0, centreHz: Double = 1500.0, lead: Double = 0.3): Pair<FloatArray, FloatArray> {
             val sps = HfAudioFront.RATE.toDouble() / baud
