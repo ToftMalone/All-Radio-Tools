@@ -304,4 +304,51 @@ class PocsagTest {
             assertTrue("ber=$ber whole $o -> $n", n >= o)
         }
     }
+
+    /** Pages read whole by the whole receiver (HackRF bytes, one channel, 1200 bit/s) at signal level [amp] in noise. */
+    private fun receiverPagesWhole(amp: Double, trials: Int, seed: Int, clockGain: Double? = null): Pair<Int, Int> {
+        val channel = PocsagNetworks.France.channelsHz[2]
+        val texts = listOf("Intervention 12 rue des Lilas, 2e etage", "0612345678", "")
+        val rnd = java.util.Random(seed.toLong())
+        var whole = 0
+        var wrong = 0
+        repeat(trials) {
+            val rx = ArrayList<PocsagMessage>()
+            val receiver = PocsagReceiver(listOf(channel), PocsagReceiver.centre(listOf(channel))) { rx += it }
+            clockGain?.let { receiver.setClockGain(it) }
+            val rate = PocsagReceiver.SAMPLE_RATE.toDouble()
+            val f = (channel - receiver.centerHz).toDouble() + 800.0
+            val bits = transmission(pages)
+            val spb = rate / 1200
+            val lead = 100_000
+            val n = (bits.size * spb).roundToInt() + 2 * lead
+            val bytes = ByteArray(n * 2)
+            var ph = rnd.nextDouble() * 2 * PI
+            for (i in 0 until n) {
+                val k = ((i - lead) / spb).toInt()
+                val on = i >= lead && k < bits.size
+                if (on) ph += 2 * PI * (f + if (bits[k]) 4500.0 else -4500.0) / rate
+                val a = if (on) amp else 0.0
+                bytes[2 * i] = (a * cos(ph) + rnd.nextGaussian() * 12).roundToInt().coerceIn(-127, 127).toByte()
+                bytes[2 * i + 1] = (a * sin(ph) + rnd.nextGaussian() * 12).roundToInt().coerceIn(-127, 127).toByte()
+            }
+            var i = 0
+            while (i < bytes.size) { val k = minOf(131072, bytes.size - i); receiver.feed(bytes.copyOfRange(i, i + k), k); i += k }
+            for ((k, page) in pages.withIndex()) if (rx.any { it.ric == page.first && it.text == texts[k] && !it.flex }) whole++
+            wrong += rx.count { m -> pages.none { it.first == m.ric } }
+        }
+        return whole to wrong
+    }
+
+    /**
+     * Weak pages through the whole receiver: the clock pulled gently to each transition no longer slips, so pages read
+     * whole where they did not, and the shifted codewords a slip left (pages to no one) are gone.
+     */
+    @Test fun gentleClockReadsWeakPages() {
+        val (o, ow) = receiverPagesWhole(1.2, 25, 5, clockGain = 0.25)
+        val (n, nw) = receiverPagesWhole(1.2, 25, 5)
+        println("POCSAG receiver, weak pages: $o/75 whole and $ow to no one with the clock pulled by 0.25, $n/75 and $nw by 0.05")
+        assertTrue("whole $o -> $n", n >= o + 25)
+        assertTrue("to no one $ow -> $nw", nw * 3 <= ow)
+    }
 }

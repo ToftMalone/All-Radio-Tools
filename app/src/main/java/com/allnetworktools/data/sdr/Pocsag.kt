@@ -240,6 +240,8 @@ class PocsagFramer(private val baud: Int, private val freqMhz: Double, private v
  * slicer level follows the signal's mean, and a clock nudged at every transition integrates each bit.
  */
 class PocsagBitClock(sampleRate: Double, baud: Int, private val onBit: (Boolean) -> Unit) {
+    /** How far each transition pulls the clock to it (internal: the tests measure the old 0.25 against it). */
+    internal var gain = 0.05
     private val step = baud / sampleRate
     private val meanRate = (baud / sampleRate / 64).toFloat()
     private var phase = 0.0
@@ -253,11 +255,14 @@ class PocsagBitClock(sampleRate: Double, baud: Int, private val onBit: (Boolean)
             mean += (x[i] - mean) * meanRate
             val v = x[i] - mean
             if ((v > 0) != (prev > 0) && !nudged) {
-                // Transitions belong on bit edges: pull the clock a quarter of the way there, once per bit. On noise
-                // the level crosses zero at nearly every sample, and unlimited pulls would hold the clock still: no
-                // bits then, and the end of a transmission would never be seen.
+                // Transitions belong on bit edges: pull the clock a twentieth of the way there, once per bit. On
+                // noise the level crosses zero at nearly every sample, and unlimited pulls would hold the clock still:
+                // no bits then, and the end of a transmission would never be seen. A weak page's noise crossings pull
+                // it too: by a quarter, as it was, the clock slipped a bit now and then, and the codewords after a slip
+                // (the BCH code being cyclic) often still read, shifted: pages to no one, digits out of place. The 576
+                // bits of preamble leave time to lock this gently.
                 val err = if (phase < 0.5) phase else phase - 1
-                phase -= err * 0.25
+                phase -= err * gain
                 nudged = true
             }
             prev = v
@@ -372,6 +377,9 @@ class PocsagReceiver(channelsHz: List<Long>, val centerHz: Long = centre(channel
     }
     private val re = FloatArray(131072)
     private val im = FloatArray(131072)
+
+    /** Every bit clock's pull (for the tests). */
+    internal fun setClockGain(g: Double) { channels.forEach { c -> c.clocks.forEach { it.gain = g } } }
 
     fun feed(buf: ByteArray, len: Int) {
         val n = len / 2
