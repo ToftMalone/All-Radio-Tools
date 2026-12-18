@@ -1,5 +1,8 @@
 package com.allnetworktools
 
+import com.allnetworktools.data.sdr.Dsc
+import com.allnetworktools.data.sdr.DscCall
+import com.allnetworktools.data.sdr.DscReceiver
 import com.allnetworktools.data.sdr.Navtex
 import com.allnetworktools.data.sdr.Sarsat
 import com.allnetworktools.data.sdr.SarsatBurst
@@ -102,5 +105,71 @@ class MaritimeSensitivityTest {
             val b = sarsat(cn0, 300L + it)
             assertTrue("$cn0 dB-Hz: ${b?.hexId}", b == null || b.hexId == sarsatId)
         }
+    }
+
+    /** A DSC all-ships call on channel 70 as HackRF bytes at 2 MS/s tuned 500 kHz below, FM ±3 kHz, [offsetHz] off tune. */
+    private fun dscSignal(amp: Double, rnd: java.util.Random, offsetHz: Double, from: String = "227123450"): ByteArray {
+        val bits = Dsc.frameBits(Dsc.allShips(from, 108, 100, 16), Dsc.EOS_OTHER)
+        val rate = 2_000_000.0
+        val spb = rate / 1200
+        val gap = 100_000
+        val n = gap * 2 + (bits.size * spb).toInt()
+        val out = ByteArray(2 * n)
+        var carrier = rnd.nextDouble() * 2 * PI
+        var tone = 0.0
+        for (i in 0 until n) {
+            val k = i - gap
+            var dev = 0.0
+            var a = 0.0
+            if (k >= 0 && k < bits.size * spb) {
+                tone += 2 * PI * (if (bits[(k / spb).toInt()] == 1) 1300.0 else 2100.0) / rate
+                dev = 3000.0 * sin(tone)
+                a = amp
+            }
+            carrier += 2 * PI * (500_000.0 + offsetHz + dev) / rate
+            out[2 * i] = Math.round(cos(carrier) * a + rnd.nextGaussian() * 30).toInt().coerceIn(-127, 127).toByte()
+            out[2 * i + 1] = Math.round(sin(carrier) * a + rnd.nextGaussian() * 30).toInt().coerceIn(-127, 127).toByte()
+        }
+        return out
+    }
+
+    private fun feedDsc(rx: DscReceiver, out: ByteArray) {
+        var o = 0
+        while (o < out.size) { val k = minOf(131072, out.size - o); rx.feed(out.copyOfRange(o, o + k), k); o += k }
+    }
+
+    /** The weak call, after a strong one from another ship when [learnt] (the radio's offset learnt from it). */
+    private fun dsc(amp: Double, seed: Long, offsetHz: Double = 1_500.0, learnt: Boolean = false): List<DscCall> {
+        val rnd = java.util.Random(seed)
+        val calls = ArrayList<DscCall>()
+        val rx = DscReceiver { calls += it }
+        if (learnt) { feedDsc(rx, dscSignal(60.0, rnd, offsetHz, "244660001")); calls.clear() }
+        feedDsc(rx, dscSignal(amp, rnd, offsetHz))
+        return calls
+    }
+
+    /**
+     * Measured before (one discriminator on the whole channel, which clicks well before the tones fade): 1.5 kHz off tune,
+     * 17 of 20 calls at amplitude 10, 12 at 9, 2 at 8, none at 7; 4 kHz off, 9 of 20 at 10, 1 at 9. Now, 1.5 kHz off: 33 of
+     * 40 at 7, 23 at 6.5, 7 at 6 (about 2.6 dB further); 4 kHz off once a stronger call taught the offset: 38 of 40 at 8, 24
+     * at 7, 11 at 6.5 (about 3.3 dB further); no wrong call in 560 weak ones.
+     */
+    @Test fun dscWeakCall() {
+        assertTrue((0 until 20).count { s -> dsc(7.0, 500L + s).any { it.from == "227123450" && it.channel == "VHF 16" } } >= 14)
+        assertTrue((0 until 20).count { s -> dsc(8.0, 500L + s, 4_000.0, learnt = true).any { it.from == "227123450" } } >= 16)
+    }
+
+    @Test fun dscWeakCallsAreNeverWrong() {
+        for (amp in listOf(7.0, 6.0, 5.5)) repeat(15) { s ->
+            dsc(amp, 900L + s, 4_000.0).forEach { assertTrue("${it.symbols}", it.from == "227123450" && it.channel == "VHF 16") }
+        }
+    }
+
+    @Test fun dscNoiseAloneGivesNoCall() {
+        val rnd = java.util.Random(3)
+        val calls = ArrayList<DscCall>()
+        val rx = DscReceiver { calls += it }
+        repeat(10) { feedDsc(rx, ByteArray(4_000_000) { Math.round(rnd.nextGaussian() * 30).toInt().coerceIn(-127, 127).toByte() }) }
+        assertEquals(emptyList<DscCall>(), calls)
     }
 }

@@ -371,77 +371,158 @@ class DscDecoder(private val onCall: (DscCall) -> Unit) {
             }
         }
         abort()
-        if (body != null) { good++; onCall(Dsc.parse(body, eos, true)) } else bad++
+        val call = body?.let { Dsc.parse(it, eos, true) }
+        // The check character is one 7-bit parity, and the copies that disagree can be paired many ways: a call is only taken
+        // when what it says is possible (a known format, a full calling MMSI), which turns away most wrong pairings.
+        if (call != null && plausible(call)) { good++; onCall(call) } else bad++
+    }
+
+    private fun plausible(c: DscCall): Boolean {
+        if (c.format !in FORMATS) return false
+        if (c.from == null || c.from.length != 9 || c.from.any { !it.isDigit() }) return false
+        if (c.format == Dsc.INDIVIDUAL || c.format == Dsc.GROUP || c.format == Dsc.AUTOMATIC) {
+            if (c.to == null || c.to.any { !it.isDigit() }) return false
+        }
+        return true
+    }
+
+    private companion object {
+        val FORMATS = setOf(Dsc.DISTRESS, Dsc.ALL_SHIPS, Dsc.GROUP, Dsc.INDIVIDUAL, Dsc.AREA, Dsc.AUTOMATIC)
     }
 }
 
 /**
- * VHF DSC from FM-discriminated baseband: tone correlators for 1300 and 2100 Hz over one bit, then a bit clock that
- * re-centres on each transition (the dot pattern gives plenty).
+ * VHF DSC from the 50 kS/s channel, two ways side by side (a call heard on both is kept once), like the AIS demodulator:
+ * - wide: an FM discriminator on the whole channel, which takes any carrier offset;
+ * - narrow: the channel brought back onto its carrier by the offset learned from the calls heard (this radio's frequency
+ *   error), then narrowed to the ±5 kHz an FM signal of ±3 kHz deviation and 2.1 kHz tones fills, before its discriminator:
+ *   a discriminator clicks once noise rivals the carrier in its bandwidth, and that band is less than half as wide.
+ * On each, tone correlators for 1300 and 2100 Hz over one bit, then a bit clock that re-centres on each transition (the
+ * dot pattern gives plenty).
  */
 class DscDemodulator(private val sampleRate: Double, private val onCall: (DscCall) -> Unit) {
-    private val len = (sampleRate / BAUD).roundToInt()
-    private val spb = sampleRate / BAUD
-    private val yre = FloatArray(len)
-    private val yim = FloatArray(len)
-    private val bre = FloatArray(len)
-    private val bim = FloatArray(len)
-    private var sYr = 0.0
-    private var sYi = 0.0
-    private var sBr = 0.0
-    private var sBi = 0.0
-    private var phY = 0.0
-    private var phB = 0.0
-    private val incY = 2 * PI * 1300 / sampleRate
-    private val incB = 2 * PI * 2100 / sampleRate
-    private var pr = 0f
-    private var pi = 0f
-    private var mean = 0f
-    private var n = 0L
-    private var next = spb / 2
-    private var lastLevel = 0
-    private val decoder = DscDecoder(onCall)
-    val dsc get() = decoder
+    private inner class Path {
+        private val len = (sampleRate / BAUD).roundToInt()
+        private val spb = sampleRate / BAUD
+        private val yre = FloatArray(len)
+        private val yim = FloatArray(len)
+        private val bre = FloatArray(len)
+        private val bim = FloatArray(len)
+        private var sYr = 0.0
+        private var sYi = 0.0
+        private var sBr = 0.0
+        private var sBi = 0.0
+        private var phY = 0.0
+        private var phB = 0.0
+        private val incY = 2 * PI * 1300 / sampleRate
+        private val incB = 2 * PI * 2100 / sampleRate
+        private var mean = 0f
+        private var n = 0L
+        private var next = spb / 2
+        private var lastLevel = 0
+        val decoder = DscDecoder { emit(it) }
 
-    fun feed(re: FloatArray, im: FloatArray, count: Int) {
-        for (i in 0 until count) {
-            val a = re[i] * pr + im[i] * pi
-            val b = im[i] * pr - re[i] * pi
-            pr = re[i]; pi = im[i]
-            step(atan2(b, a))
+        fun step(f: Float) {
+            mean += (f - mean) / 400f
+            val x = f - mean
+            val k = (n % len).toInt()
+            val cy = (x * cos(phY)).toFloat(); val sy = (-x * sin(phY)).toFloat()
+            val cb = (x * cos(phB)).toFloat(); val sb = (-x * sin(phB)).toFloat()
+            sYr += cy - yre[k]; sYi += sy - yim[k]; yre[k] = cy; yim[k] = sy
+            sBr += cb - bre[k]; sBi += sb - bim[k]; bre[k] = cb; bim[k] = sb
+            phY += incY; if (phY > 2 * PI) phY -= 2 * PI
+            phB += incB; if (phB > 2 * PI) phB -= 2 * PI
+            val ey = sYr * sYr + sYi * sYi
+            val eb = sBr * sBr + sBi * sBi
+            val soft = ((ey - eb) / (ey + eb + 1e-12)).toFloat()
+            val level = if (soft > 0) 1 else 0
+            // The correlators sum the last bit's worth of samples: they cross over half a bit after a boundary, and see the
+            // whole next bit half a bit later still, where it is decided. Nudged, not snapped, to ride over noise.
+            if (level != lastLevel) {
+                val err = (n + spb / 2) - next
+                next += err * 0.3
+                lastLevel = level
+            }
+            if (n >= next) {
+                decoder.bit(soft)
+                next += spb
+            }
+            n++
         }
     }
 
-    private fun step(f: Float) {
-        mean += (f - mean) / 400f
-        val x = f - mean
-        val k = (n % len).toInt()
-        val cy = (x * cos(phY)).toFloat(); val sy = (-x * sin(phY)).toFloat()
-        val cb = (x * cos(phB)).toFloat(); val sb = (-x * sin(phB)).toFloat()
-        sYr += cy - yre[k]; sYi += sy - yim[k]; yre[k] = cy; yim[k] = sy
-        sBr += cb - bre[k]; sBi += sb - bim[k]; bre[k] = cb; bim[k] = sb
-        phY += incY; if (phY > 2 * PI) phY -= 2 * PI
-        phB += incB; if (phB > 2 * PI) phB -= 2 * PI
-        val ey = sYr * sYr + sYi * sYi
-        val eb = sBr * sBr + sBi * sBi
-        val soft = ((ey - eb) / (ey + eb + 1e-12)).toFloat()
-        val level = if (soft > 0) 1 else 0
-        // The correlators sum the last bit's worth of samples: they cross over half a bit after a boundary, and see the
-        // whole next bit half a bit later still, where it is decided. Nudged, not snapped, to ride over noise.
-        if (level != lastLevel) {
-            val err = (n + spb / 2) - next
-            next += err * 0.3
-            lastLevel = level
+    private val wide = Path()
+    private val narrow = Path()
+    private var pr = 0f
+    private var pi = 0f
+
+    // The carrier offset learned (radians per sample), only while a signal stands over the noise.
+    private var power = 0f
+    private var floor = 0f
+    private var offset = 0.0
+    private var ncoPhase = 0.0
+    private val hCh = kaiserLowPass(CH_TAPS, CH_CUT / sampleRate)
+    private val hRe = FloatArray(2 * CH_TAPS)
+    private val hIm = FloatArray(2 * CH_TAPS)
+    private var hPos = 0
+    private var qr = 0f
+    private var qi = 0f
+
+    private var count = 0L
+    private var lastCall: List<Int>? = null
+    private var lastAt = 0L
+
+    val dsc get() = wide.decoder
+
+    /** The carrier offset learned, Hz. */
+    val offsetHz: Double get() = offset * sampleRate / (2 * PI)
+
+    private fun emit(c: DscCall) {
+        // The same call from the other path, a few samples apart.
+        if (c.symbols == lastCall && count - lastAt < sampleRate.toLong()) return
+        lastCall = c.symbols; lastAt = count
+        onCall(c)
+    }
+
+    fun feed(re: FloatArray, im: FloatArray, count: Int) {
+        for (i in 0 until count) {
+            val xr = re[i]
+            val xi = im[i]
+            val a = xr * pr + xi * pi
+            val b = xi * pr - xr * pi
+            pr = xr; pi = xi
+            val f = atan2(b, a)
+            wide.step(f)
+            // The offset: followed while a signal stands 6 dB over the floor, kept between calls.
+            val p2 = xr * xr + xi * xi
+            power += (p2 - power) * 0.01f
+            floor = if (floor == 0f || power < floor) power else floor + (power - floor) * 2e-6f
+            if (power > 4 * floor) offset += (f - offset) * LEARN
+            val c = cos(ncoPhase).toFloat()
+            val s = sin(ncoPhase).toFloat()
+            ncoPhase -= offset
+            if (ncoPhase < -PI) ncoPhase += 2 * PI else if (ncoPhase > PI) ncoPhase -= 2 * PI
+            val mr = xr * c - xi * s
+            val mi = xr * s + xi * c
+            hRe[hPos] = mr; hRe[hPos + CH_TAPS] = mr
+            hIm[hPos] = mi; hIm[hPos + CH_TAPS] = mi
+            if (++hPos == CH_TAPS) hPos = 0
+            var yr = 0f
+            var yi = 0f
+            for (k in 0 until CH_TAPS) { val h = hCh[k]; yr += h * hRe[hPos + k]; yi += h * hIm[hPos + k] }
+            narrow.step(atan2(yi * qr - yr * qi, yr * qr + yi * qi))
+            qr = yr; qi = yi
+            this.count++
         }
-        if (n >= next) {
-            decoder.bit(soft)
-            next += spb
-        }
-        n++
     }
 
     companion object {
         const val BAUD = 1200.0
+        private const val CH_TAPS = 49
+        /** ±3 kHz of deviation and tones up to 2.1 kHz, ships within about 1 kHz of the channel once the radio's error is out. */
+        private const val CH_CUT = 6_500.0
+        /** Per sample over the noise: settles within a call. */
+        private const val LEARN = 1e-4
     }
 }
 
