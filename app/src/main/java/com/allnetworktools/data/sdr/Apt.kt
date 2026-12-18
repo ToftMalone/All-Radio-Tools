@@ -102,10 +102,11 @@ class AptDecoder(private val clock: () -> Long = System::currentTimeMillis, priv
         // A line can be cut once its next sync is in.
         while (true) {
             if (next < 0) {
-                if (nWords < 2 * AptImage.WIDTH) return
+                // A line is locked to once its syncs are seen, and seen again one line later.
+                if (nWords < 3 * AptImage.WIDTH) return
                 val (at, r) = bestSync(0, AptImage.WIDTH)
+                if (r < LOCK || bestSync(at + AptImage.WIDTH - SEARCH, at + AptImage.WIDTH + SEARCH).second < TRACK) { drop(AptImage.WIDTH); continue }
                 next = at
-                if (r < LOCK) { drop(AptImage.WIDTH); next = -1; continue }
             }
             if (nWords < next + AptImage.WIDTH + SEARCH + SYNC_A.size) return
             val (at, r) = bestSync(maxOf(0, next - SEARCH), next + SEARCH)
@@ -121,17 +122,23 @@ class AptDecoder(private val clock: () -> Long = System::currentTimeMillis, priv
 
     private fun drop(n: Int) { System.arraycopy(words, n, words, 0, nWords - n); nWords -= n }
 
-    /** The best match of sync A starting in [from, to): where, and how well (correlation 0 to 1). */
+    /**
+     * The best match of the line's two syncs, A starting in [from, to) and B half a line later: where, and how well
+     * (correlation 0 to 1). Both syncs together are twice the evidence of A alone: noise matches them less (the spread of
+     * its correlation 1/√78 instead of 1/√39), so a weaker line is still found, and less often a wrong one.
+     */
     private fun bestSync(from: Int, to: Int): Pair<Int, Double> {
         var best = -2.0; var at = from
         val m = SYNC_A.size
-        for (s in from until minOf(to, nWords - m)) {
-            var mean = 0.0
-            for (k in 0 until m) mean += words[s + k]
-            mean /= m
+        for (s in from until minOf(to, nWords - SYNC_B_AT - m)) {
             var dot = 0.0; var e = 0.0
-            for (k in 0 until m) { val x = words[s + k] - mean; dot += x * SYNC_A[k]; e += x * x }
-            val r = if (e > 0) dot / sqrt(e * m) else 0.0
+            for ((off, pat) in SYNCS) {
+                var mean = 0.0
+                for (k in 0 until m) mean += words[s + off + k]
+                mean /= m
+                for (k in 0 until m) { val x = words[s + off + k] - mean; dot += x * pat[k]; e += x * x }
+            }
+            val r = if (e > 0) dot / sqrt(e * 2 * m) else 0.0
             if (r > best) { best = r; at = s }
         }
         return at to best
@@ -161,11 +168,15 @@ class AptDecoder(private val clock: () -> Long = System::currentTimeMillis, priv
         val DEV_RAD = (2 * PI * 17_000 / IN_RATE).toFloat()
         const val LP_TAPS = 95
         const val SEARCH = 12
-        const val LOCK = 0.6
-        const val TRACK = 0.45
+        const val LOCK = 0.45
+        const val TRACK = 0.35
         const val MAX_LINES = 2_400
         /** Sync A: four black words, seven cycles of 2 white and 2 black, seven black: as ±1. */
         val SYNC_A: DoubleArray = DoubleArray(39) { k -> if (k in 4 until 32 && (k - 4) % 4 < 2) 1.0 else -1.0 }
+        /** Sync B, half a line after A: four black words, seven cycles of 3 white and 2 black: as ±1. */
+        val SYNC_B: DoubleArray = DoubleArray(39) { k -> if (k in 4 until 39 && (k - 4) % 5 < 3) 1.0 else -1.0 }
+        private const val SYNC_B_AT = AptImage.WIDTH / 2
+        private val SYNCS = listOf(0 to SYNC_A, SYNC_B_AT to SYNC_B)
 
         /** One APT line from picture levels (0 to 1) of channels A and B (for the tests). */
         fun line(a: (Int) -> Float, b: (Int) -> Float): FloatArray {
@@ -175,7 +186,7 @@ class AptDecoder(private val clock: () -> Long = System::currentTimeMillis, priv
             for (x in 0 until 909) out[86 + x] = a(x)
             for (k in 0 until 45) out[995 + k] = 0.5f
             // Sync B: four black, seven cycles of 3 white and 2 black.
-            for (k in 0 until 39) out[1040 + k] = if (k in 4 until 39 && (k - 4) % 5 < 3) 1f else 0f
+            for (k in 0 until 39) out[1040 + k] = if (SYNC_B[k] > 0) 1f else 0f
             for (k in 0 until 47) out[1079 + k] = 1f
             for (x in 0 until 909) out[1126 + x] = b(x)
             for (k in 0 until 45) out[2035 + k] = 0.5f
