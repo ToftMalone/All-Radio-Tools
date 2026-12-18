@@ -275,7 +275,7 @@ class Rs41Demodulator(private val sampleRate: Double, private val onFrame: (Byte
     var frames = 0
         private set
 
-    private fun samplesFor(bytes: Int) = ((bytes * 8 + 1) * sps).toInt() + win
+    private fun samplesFor(bytes: Int) = ((bytes * 8 + 1) * sps * (1 + MAX_CLOCK)).toInt() + win + 2
 
     fun feed(re: FloatArray, im: FloatArray, n: Int) {
         for (i in 0 until n) {
@@ -321,11 +321,37 @@ class Rs41Demodulator(private val sampleRate: Double, private val onFrame: (Byte
         return (if (norm > 0) c / norm else 0f) to mean
     }
 
+    /** The smoothed discriminator between samples, at [x]. */
+    private fun y(x: Double): Float {
+        val i = x.toInt()
+        val f = (x - i).toFloat()
+        return s[i] + f * (s[i + 1] - s[i])
+    }
+
+    /**
+     * [len] bytes of the frame whose header starts at sample [start], descrambled. The bits are read at their centres
+     * with the sonde's own bit clock: where the level changes, the value halfway between two bits is midway between
+     * their levels when they are read on time, nearer the later one when read late.
+     */
     private fun bytes(start: Int, mean: Float, pol: Int, len: Int): ByteArray {
+        // The size of a bit's level, from the header.
+        var amp = 0f
+        for (k in 0 until 64) amp += abs(s[start + offsets[k]] - mean)
+        amp /= 64
         val frame = ByteArray(len)
+        var x = start + 0.5 * sps
+        var period = sps
+        var prev = 0f
         for (k in 0 until len * 8) {
-            val v = (s[start + ((k + 0.5) * sps).roundToInt()] - mean) * pol
-            if (v > 0) frame[k / 8] = (frame[k / 8].toInt() or (1 shl (k % 8))).toByte()
+            val v = y(x) - mean
+            if (v * pol > 0) frame[k / 8] = (frame[k / 8].toInt() or (1 shl (k % 8))).toByte()
+            if (k > 0 && amp > 0f && (v > 0) != (prev > 0)) {
+                val e = ((y(x - period / 2) - mean - (prev + v) / 2) * (if (v > prev) 1f else -1f) / amp).coerceIn(-1f, 1f)
+                x -= KP * e * period / 2
+                period = (period - KI * e * period / 2).coerceIn(sps * (1 - MAX_CLOCK), sps * (1 + MAX_CLOCK))
+            }
+            prev = v
+            x += period
         }
         for (i in frame.indices) frame[i] = (frame[i].toInt() xor Rs41.MASK[i % 64]).toByte()
         return frame
@@ -364,6 +390,11 @@ class Rs41Demodulator(private val sampleRate: Double, private val onFrame: (Byte
 
     companion object {
         private const val HEADER_MIN = 0.8f
+        /** How much of its timing error each change of level corrects, in phase and in rate. */
+        private const val KP = 0.05
+        private const val KI = 0.001
+        /** How far the sonde's bit clock may be off (this radio's clock error included): 0.1 %. */
+        private const val MAX_CLOCK = 1e-3
     }
 }
 

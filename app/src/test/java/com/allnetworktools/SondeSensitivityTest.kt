@@ -1,0 +1,149 @@
+package com.allnetworktools
+
+import java.util.Random
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Radiosondes (RS41, M10, DFM) through the sonde tool's chain at the radio: how weak a signal still decodes. */
+object SondeAir {
+    fun chunks(iq: ByteArray, feed: (ByteArray, Int) -> Unit) {
+        var i = 0
+        while (i < iq.size) { val k = minOf(131_072, iq.size - i); feed(iq.copyOfRange(i, i + k), k); i += k }
+    }
+    fun rs41Frame(nb: Int): ByteArray {
+        val R = com.allnetworktools.data.sdr.Rs41
+        val f = ByteArray(R.STD_LEN)
+        intArrayOf(0x86, 0x35, 0xf4, 0x40, 0x93, 0xdf, 0x1a, 0x60).forEachIndexed { i, b -> f[i] = b.toByte() }
+        f[0x38] = 0x0F
+        fun putBlock(pos: Int, id: Int, data: ByteArray): Int {
+            f[pos] = id.toByte(); f[pos + 1] = data.size.toByte()
+            data.copyInto(f, pos + 2)
+            val crc = R.crc16(f, pos + 2, data.size)
+            f[pos + 2 + data.size] = crc.toByte(); f[pos + 3 + data.size] = (crc shr 8).toByte()
+            return pos + 4 + data.size
+        }
+        val status = ByteArray(40)
+        status[0] = nb.toByte(); status[1] = (nb shr 8).toByte()
+        "V3420117".toByteArray().copyInto(status, 2)
+        status[10] = 29
+        val p = putBlock(0x39, 0x79, status)
+        val gps = ByteArray(21)
+        fun put32(o: Int, v: Int) { for (k in 0 until 4) gps[o + k] = (v shr (8 * k)).toByte() }
+        put32(0, 419_500_000); put32(4, 15_400_000); put32(8, 479_300_000)
+        gps[18] = 9
+        putBlock(p + 0x2C, 0x7B, gps)
+        val buf = f.copyOf(R.EXT_LEN)
+        for (w in 0..1) {
+            val par = R.rsParity(IntArray(231) { buf[0x38 + 2 * it + w].toInt() and 0xFF })
+            for (i in 0 until 24) f[0x08 + 24 * w + i] = par[i].toByte()
+        }
+        return f
+    }
+    fun rs41(ebN0: Double, count: Int, seed: Long = 4, offHz: Double = 1_300.0, baudErr: Double = 0.0, dev: Double = 2_400.0, narrow: Double = 6_000.0): Int {
+        val rnd = Random(seed)
+        val R = com.allnetworktools.data.sdr.Rs41
+        val got = HashSet<Int>()
+        val cb: (ByteArray) -> Unit = { f -> R.parse(f)?.let { if (it.lat != null && it.serial != null) got += it.frameNumber ?: -1 } }
+        val demod = com.allnetworktools.data.sdr.Rs41Demodulator(50_000.0, cb)
+        val d1 = com.allnetworktools.data.sdr.Decimator(4, 0.07, taps = 48)
+        val d2 = com.allnetworktools.data.sdr.FloatDecimator(10, 0.024)
+        val aRe = FloatArray(32768); val aIm = FloatArray(32768)
+        val bRe = FloatArray(4096); val bIm = FloatArray(4096)
+        val cRe = FloatArray(4096); val cIm = FloatArray(4096)
+        val centre = com.allnetworktools.data.sdr.CarrierCentre(50_000.0, narrow, bursty = false)
+        repeat(count) { k ->
+            val f = rs41Frame(100 + k)
+            val bits = ArrayList<Int>()
+            repeat(80) { bits += it % 2 }
+            for (i in f.indices) { val raw = (f[i].toInt() and 0xFF) xor R.MASK[i % 64]; for (b in 0 until 8) bits += (raw shr b) and 1 }
+            repeat(40) { bits += it % 2 }
+            val iq = Air.fsk(bits.toIntArray(), 2_000_000.0, 4_800.0 * (1 + baudErr), dev, 0.5, 500_000.0 + offHz, ebN0, rnd, lead = 4_000)
+            chunks(iq) { b, n ->
+                val m = d1.process(b, n, aRe, aIm, 0)
+                val q = d2.process(aRe, aIm, m, bRe, bIm)
+                centre.process(bRe, bIm, q, cRe, cIm); demod.feed(cRe, cIm, q)
+            }
+        }
+        return (0 until count).count { 100 + it in got }
+    }
+    fun m10(ebN0: Double, count: Int, seed: Long = 7, dev: Double = 4_300.0, offHz: Double = 3_000.0, bt: Double = 1.8): Int {
+        val rnd = Random(seed)
+        val M = com.allnetworktools.data.sdr.Meteomodem
+        val sent = ArrayList<List<Byte>>()
+        val got = ArrayList<List<Byte>>()
+        val demod = com.allnetworktools.data.sdr.MeteomodemDemodulator(100_000.0) { got += it.toList() }
+        val d1 = com.allnetworktools.data.sdr.Decimator(4, 0.07, taps = 48)
+        val d3 = com.allnetworktools.data.sdr.FloatDecimator(5, 0.05)
+        val aRe = FloatArray(32768); val aIm = FloatArray(32768)
+        val cRe = FloatArray(8192); val cIm = FloatArray(8192)
+        repeat(count) {
+            val f = ByteArray(M.M10_LEN)
+            f[0] = 0x64; f[1] = 0x9F.toByte(); f[2] = 0x20
+            for (i in 3 until f.size - 2) f[i] = rnd.nextInt(256).toByte()
+            val cs = M.check(f, f.size - 2)
+            f[f.size - 2] = (cs shr 8).toByte(); f[f.size - 1] = cs.toByte()
+            sent += f.toList()
+            val bits = ArrayList<Int>()
+            repeat(48) { bits += 0 }
+            for (b in f) for (i in 7 downTo 0) bits += (b.toInt() shr i) and 1
+            repeat(16) { bits += 0 }
+            val sym = ArrayList<Int>()
+            var level = 1
+            for (bit in bits) { val s1 = -level; val s2 = if (bit == 1) -s1 else s1; sym += (s1 + 1) / 2; sym += (s2 + 1) / 2; level = s2 }
+            val iq = Air.fsk(sym.toIntArray(), 2_000_000.0, M.M10_BAUD * (1 + 5e-5), dev, bt, 500_000.0 + offHz, ebN0 - 3.0, rnd, lead = 4_000)
+            chunks(iq) { b, n ->
+                val m = d1.process(b, n, aRe, aIm, 0)
+                val q = d3.process(aRe, aIm, m, cRe, cIm)
+                demod.feed(cRe, cIm, q)
+            }
+        }
+        return sent.count { it in got }
+    }
+    /** Returns blocks decoded right, blocks decoded wrong, of 3*count. */
+    fun dfm(ebN0: Double, count: Int, seed: Long = 8, offHz: Double = 2_000.0, dev: Double = 2_400.0, bt: Double = 0.5): Pair<Int, Int> {
+        val rnd = Random(seed)
+        val D = com.allnetworktools.data.sdr.Dfm
+        val sent = ArrayList<List<List<Int>>>()
+        val got = ArrayList<IntArray>()
+        val demod = com.allnetworktools.data.sdr.DfmDemodulator(50_000.0) { f -> got += f }
+        val d1 = com.allnetworktools.data.sdr.Decimator(4, 0.07, taps = 48)
+        val d2 = com.allnetworktools.data.sdr.FloatDecimator(10, 0.024)
+        val aRe = FloatArray(32768); val aIm = FloatArray(32768)
+        val bRe = FloatArray(4096); val bIm = FloatArray(4096)
+        repeat(count) { k ->
+            val conf = intArrayOf(0xB, 0xC, rnd.nextInt(16), rnd.nextInt(16), rnd.nextInt(16), rnd.nextInt(16), k % 2)
+            val a = IntArray(12) { rnd.nextInt(16) } + intArrayOf(k % 9)
+            val b = IntArray(12) { rnd.nextInt(16) } + intArrayOf((k + 1) % 9)
+            sent += listOf(D.nibbleBits(conf).toList(), D.nibbleBits(a).toList(), D.nibbleBits(b).toList())
+            val chips = ArrayList<Int>()
+            repeat(48) { chips += it % 2 }
+            for (bit in D.frame(conf, a, b)) { if (bit == 1) { chips += 0; chips += 1 } else { chips += 1; chips += 0 } }
+            repeat(8) { chips += it % 2 }
+            val iq = Air.fsk(chips.toIntArray(), 2_000_000.0, D.BAUD * (1 + 2e-4), dev, bt, 500_000.0 + offHz, ebN0 - 3.0, rnd, lead = 4_000)
+            chunks(iq) { buf, n ->
+                val m = d1.process(buf, n, aRe, aIm, 0)
+                val q = d2.process(aRe, aIm, m, bRe, bIm)
+                demod.feed(bRe, bIm, q)
+            }
+        }
+        val all = sent.flatten().toSet()
+        var right = 0; var wrong = 0
+        for (f in got) {
+            val (c, x, y) = D.blocks(f)
+            for (blk in listOf(c, x, y)) if (blk != null) { if (blk.toList() in all) right++ else wrong++ }
+        }
+        return right to wrong
+    }
+
+}
+
+class SondeSensitivityTest {
+    /** RS41 with the sonde's bit clock 100 ppm off (the radio's error included): the bit clock is followed. */
+    @Test fun rs41FollowsTheSondeClock() {
+        val fast = SondeAir.rs41(9.5, 40, baudErr = 1e-4, narrow = 4_500.0)
+        val slow = SondeAir.rs41(9.5, 40, baudErr = -1e-4, narrow = 4_500.0)
+        // Before, read at the nominal rate: 14 of 40 (slow); the end of each frame had drifted a quarter of a bit.
+        assertTrue("RS41 at 9.5 dB, clock 100 ppm fast: $fast of 40", fast >= 34)
+        assertTrue("RS41 at 9.5 dB, clock 100 ppm slow: $slow of 40", slow >= 34)
+    }
+}
