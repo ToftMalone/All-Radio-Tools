@@ -500,11 +500,11 @@ class TpmsDemodulator(private val sampleRate: Double = 250_000.0, private val on
         }
     }
 
-    /** [count] samples in [freq], of which the first [head] and the last [tail] are from outside the squelch. */
     /** Bursts the squelch cut out, read or not. */
     var bursts = 0
         private set
 
+    /** [count] samples in [freq], of which the first [head] and the last [tail] are from outside the squelch. */
     private fun burst(count: Int, head: Int, tail: Int) {
         bursts++
         val core = count - head - tail

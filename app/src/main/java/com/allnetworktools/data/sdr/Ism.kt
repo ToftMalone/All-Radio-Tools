@@ -1533,6 +1533,10 @@ class IsmDemodulator(
     private val mask = ringSize - 1
     private var total = 0L
     private var power = 0f
+    /** The power averaged over some 40 µs, as the squelch had it before it opened lower: tells a strong burst. */
+    private var power40 = 0f
+    /** The loudest [power40] of the current burst. */
+    private var bPeak = 0f
     private var floor = -1f
     private var inBurst = false
     private var bStart = 0L
@@ -1552,15 +1556,18 @@ class IsmDemodulator(
             total++
             val p = r * r + q * q
             power += (p - power) * POWER_ALPHA
+            power40 += (p - power40) * 0.05f
             if (floor < 0) floor = power
             if (total < WARMUP) { floor += (power - floor) * 0.05f; continue }
             if (!inBurst) floor += (power - floor) * 2e-4f
             val loud = power > floor * SQUELCH && power > 1e-7f
             if (loud) {
-                if (!inBurst) { inBurst = true; bStart = total }
+                if (!inBurst) { inBurst = true; bStart = total; bPeak = 0f }
                 bLast = total
                 if (bLast - bStart > maxBurst) { inBurst = false; floor = power } // a carrier that came up: into the floor
-            } else if (inBurst && total - bLast > hang) {
+            }
+            if (inBurst) bPeak = maxOf(bPeak, power40)
+            if (!loud && inBurst && total - bLast > hang) {
                 inBurst = false
                 burst()
             }
@@ -1600,11 +1607,20 @@ class IsmDemodulator(
             ph += w
         }
         noiseFloor = floor
+        // A burst the old squelch (13 dB over the floor) would have opened on already had its best reading from the
+        // first pass: only the weaker ones get the slower passes, which a strong unknown remote, re-sliced and
+        // repeated, could otherwise make into a repeat-only device (Nexus, Auriol). Those weak ones, which nothing
+        // reported before, are not counted as unknown signals either.
+        weak = bPeak < floor * STRONG && m <= maxExtra
         demod(yr, yi, m)
     }
 
     /** The noise floor's power when the burst began. */
     private var noiseFloor = 0f
+    /** The current burst is under the old squelch: it gets the extra passes, and is never an unknown signal. */
+    private var weak = false
+    /** The longest burst the extra passes are tried on (they allocate some 15 arrays its length). */
+    private val maxExtra = (0.4 * rd).toInt()
 
     private fun demod(yr: FloatArray, yi: FloatArray, m: Int) {
         val w1 = maxOf(2, (rd * 20e-6).roundToInt())
@@ -1667,10 +1683,11 @@ class IsmDemodulator(
         }
 
         val stW = slice(magW)
-        if (stW != null && readFsk(yr, yi, m, stW, us, unknown = true)) return
+        if (stW != null && readFsk(yr, yi, m, stW, us, unknown = !weak, extra = weak)) return
         // OOK
         val st = slice(magN)
-        if (st != null && handle(ookTrain(st, m, us), unknown = true)) return
+        if (st != null && handle(ookTrain(st, m, us), unknown = !weak)) return
+        if (!weak) return
         // Nothing read: the carrier averaged over longer, for the slower senders (a 500 µs pulse needs no 20 µs filter,
         // and each doubling of the filter halves the noise in it), once the burst is centred on its carrier's own
         // spectral line, which a narrow filter cannot miss by much. Each train still has to pass its device's checks.
@@ -1696,7 +1713,7 @@ class IsmDemodulator(
         }
         val thr = noiseFloor * FSK_FLOOR
         val stL = ByteArray(m) { if (it + dt < m && it >= wl && pw[it + dt] > thr) 1 else 0 }
-        readFsk(yr, yi, m, stL, us, unknown = false)
+        readFsk(yr, yi, m, stL, us, unknown = false, extra = true)
     }
 
     /** The carrier averaged over [w1] samples, then its magnitude over [w2]. */
@@ -1773,9 +1790,10 @@ class IsmDemodulator(
 
     /**
      * The burst read as FSK, when its carrier stays up ([stW], over 90 % of the time from its first sample to its last)
-     * while the frequency takes two values: the discriminator sliced between them. Returns whether it was FSK.
+     * while the frequency takes two values: the discriminator sliced between them, then, with [extra] and nothing read,
+     * the tones' energies. Returns whether it was FSK.
      */
-    private fun readFsk(yr: FloatArray, yi: FloatArray, m: Int, stW: ByteArray, us: Double, unknown: Boolean): Boolean {
+    private fun readFsk(yr: FloatArray, yi: FloatArray, m: Int, stW: ByteArray, us: Double, unknown: Boolean, extra: Boolean): Boolean {
         var first = m; var last = 0; var nOn = 0
         for (k in 0 until m) if (stW[k].toInt() != 0) { first = minOf(first, k); last = k; nOn++ }
         if (nOn >= 10 && nOn.toDouble() / (last - first + 1) >= 0.9) {
@@ -1794,10 +1812,13 @@ class IsmDemodulator(
                 fr = FloatArray(m)
                 var acc = 0.0
                 for (k in 0 until m) { acc += f0[k]; if (k >= fw) acc -= f0[k - fw]; fr[k] = (acc / fw).toFloat() }
-                val v = ArrayList<Float>()
-                for (k in first + fw..last) if (stW[k].toInt() != 0) v += fr[k]
-                if (v.size <= 20) break
-                val sv = v.sorted()
+                var nv = 0
+                for (k in first + fw..last) if (stW[k].toInt() != 0) nv++
+                if (nv <= 20) break
+                val v = FloatArray(nv)
+                nv = 0
+                for (k in first + fw..last) if (stW[k].toInt() != 0) v[nv++] = fr[k]
+                val sv = v.copyOf().also { it.sort() }
                 var c1 = sv[sv.size / 10]; var c2 = sv[sv.size * 9 / 10]
                 repeat(12) {
                     val md = 0.5f * (c1 + c2)
@@ -1824,7 +1845,7 @@ class IsmDemodulator(
             }
             if (fsk) {
                 val dl = fw / 2
-                if (trains(first, last, stW, us, unknown) { j -> fr[minOf(m - 1, j + dl)] > mid }) return true
+                if (trains(first, last, stW, us, unknown) { j -> fr[minOf(m - 1, j + dl)] > mid } || !extra) return true
                 // Nothing read: each tone's energy over most of a chip, compared, as a non-coherent FSK receiver does
                 // (the discriminator's noise grows with the whole channel's; this one only with a chip's bandwidth).
                 // The chip length, measured above among noise, may be short of the truth: a few filter lengths are tried
@@ -1921,7 +1942,8 @@ class IsmDemodulator(
 
     companion object {
         private const val WARMUP = 2048L
-        /** 13 dB over the floor. */
+        /** 13 dB over the floor, on [power40]: the old squelch, over which a burst is strong. */
+        private const val STRONG = 20f
         /** The longer carrier filters tried on an OOK burst nothing was read from, in µs. */
         private val LONG_FILTERS_US = intArrayOf(60, 180)
         private const val FFT_N = 256

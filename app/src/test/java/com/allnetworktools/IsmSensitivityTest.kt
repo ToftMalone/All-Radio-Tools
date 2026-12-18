@@ -111,4 +111,30 @@ class IsmSensitivityTest {
             assertTrue(got.toString(), got.isEmpty())
         }
     }
+
+    /**
+     * Strong remotes of no known make, a random row repeated 4 times as PPM or PWM: the extra passes, which would
+     * re-slice every repeat alike and could so pass a repeat-only check (Nexus, Auriol), are not tried on them.
+     */
+    @Test fun strongRepeatedUnknownRowsGiveNothing() {
+        val rnd = Random(9)
+        for (t in 0 until 16) {
+            val short = rnd.nextInt(150, 600).toFloat()
+            val long = short * (2 + rnd.nextInt(3))
+            val ppm = t % 2 == 0
+            val row = List(rnd.nextInt(24, 64)) { rnd.nextInt(2) }
+            val segs = ArrayList<Pair<Float, Int>>()
+            repeat(4) { r ->
+                row.forEach { b ->
+                    if (ppm) { segs += short to 1; segs += (if (b == 1) long * 2 else long) to 0 }
+                    else { segs += (if (b == 1) long else short) to 1; segs += (if (b == 1) short else long) to 0 }
+                }
+                segs += short to 1; segs += (if (r == 3) 20_000f else long * 4) to 0
+            }
+            for (amp in doubleArrayOf(25.0, 60.0)) {
+                val got = receive(capture(segs, false, amp, 8.0, 900L + t))
+                assertTrue("$t at $amp: $got", got.isEmpty())
+            }
+        }
+    }
 }
