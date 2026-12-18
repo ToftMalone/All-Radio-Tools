@@ -120,4 +120,26 @@ class AdsbSensitivityTest {
     @Test fun oneMendedFrameAloneIsHeldBack() {
         for (seed in 1L..5L) assertEquals(0, heard(70.0, 1, known = false, seed = seed) { r -> listOf(5 + r.nextInt(107)) })
     }
+
+    /** Weak frames over noise: the curve where frames start to come out, never a wrong one. */
+    @Test fun weakFramesInNoise() {
+        val got = listOf(40.0, 45.0, 50.0, 60.0).associateWith { amp -> (1..10L).sumOf { heard(amp, 40, it % 2 == 0L, it) } }
+        println("ADSB weak frames in noise (of 400): $got")
+        assertTrue("$got", got.getValue(45.0) >= 55)
+        assertTrue("$got", got.getValue(50.0) >= 105)
+    }
+
+    /** Seconds of noise at several levels give no message, though weaker preambles are now read. */
+    @Test fun noiseDecodesNothing() {
+        for ((seed, sigma) in listOf(1L to 3.0, 2L to 10.0, 3L to 30.0)) {
+            val rnd = Random(seed)
+            val d = AdsbDemodulator { msg, _ -> throw AssertionError("noise gave ${ModeS.hex(msg)}") }
+            val buf = ByteArray(1 shl 20)
+            repeat(4) {
+                for (i in buf.indices) buf[i] = Math.round(rnd.nextGaussian() * sigma).toInt().coerceIn(-128, 127).toByte()
+                d.feed(buf, buf.size)
+            }
+            assertEquals(0, d.decoded)
+        }
+    }
 }

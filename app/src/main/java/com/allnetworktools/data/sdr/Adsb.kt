@@ -437,8 +437,12 @@ class AdsbDemodulator(private val onMessage: (ByteArray, Double) -> Unit) {
         private const val WEAK = 10
         /** Bits read before the downlink format is judged: five, and three more for the Viterbi to settle them. */
         private const val DF_LOOKAHEAD = 7
-        /** A preamble's pulses must stand this far over the quiet samples, in units of the noise's mean magnitude. */
-        private const val DETECT = 0.9f
+        /**
+         * A preamble's pulses must stand this far over the quiet samples, in units of the noise's mean magnitude. The
+         * CRC decides what is kept, so this only bounds the work: from 0.9 down to 0.6 about 40 % more frames come out
+         * near the noise, for some 25 times more preambles found in noise, most turned away by their downlink format.
+         */
+        private const val DETECT = 0.6f
         /** A mended message is kept for an aircraft heard cleanly within the last minute. */
         private const val KNOWN = 60L * 2_000_000
         /** Two mended messages from a new address make it known when they come within this (10 s). */
