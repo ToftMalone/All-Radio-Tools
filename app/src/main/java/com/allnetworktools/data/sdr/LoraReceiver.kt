@@ -466,11 +466,12 @@ class LoraReceiver(
                 val bins = List(8) { readSymbol(symbolAt(it) + shift.toDouble() * symLen * rho, reduced = true).also { soft += lastSoft } }
                 bins to soft
             }
-            // Hard decisions first at each place, then soft ones (the header checksum decides either way).
+            // Hard decisions first at each place, then soft ones (the header checksum decides either way). A header found
+            // only by soft decisions must announce a payload CRC: a frame without one would have nothing else to check it.
             for (pass in 0 until 2) for (t in tries.indices) {
                 if (header != null) break
                 val (bins, soft) = read[t]
-                val h = (if (pass == 0) LoraPhy.readHeader(bins, sf) else if (softDecisions) LoraPhy.readHeaderSoft(soft, sf) else null)?.first ?: continue
+                val h = (if (pass == 0) LoraPhy.readHeader(bins, sf) else if (softDecisions) LoraPhy.readHeaderSoft(soft, sf)?.takeIf { it.first.hasCrc } else null)?.first ?: continue
                 val shift = tries[t]
                 start += shift.toDouble() * symLen * rho
                 // The frame starts a slot off from where the downchirps put it: so do the sync symbols.
