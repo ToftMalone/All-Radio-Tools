@@ -41,6 +41,23 @@ object ModeS {
         return crc(msg, 11) == pi
     }
 
+    /** CRC of the first 88 bits XOR the parity field: 0 for a good extended squitter, else the error's fingerprint. */
+    fun syndrome(msg: ByteArray): Int =
+        crc(msg, 11) xor (((msg[11].toInt() and 0xFF) shl 16) or ((msg[12].toInt() and 0xFF) shl 8) or (msg[13].toInt() and 0xFF))
+
+    /** The syndrome of each single-bit error of a 112-bit message, to the bit. */
+    private val single: Map<Int, Int> = HashMap<Int, Int>().also { t ->
+        val m = ByteArray(14)
+        for (i in 0 until 112) {
+            m[i / 8] = (0x80 ushr (i % 8)).toByte()
+            t[syndrome(m)] = i
+            m[i / 8] = 0
+        }
+    }
+
+    /** The bit whose error alone gives [syndrome], or null. */
+    fun singleBit(syndrome: Int): Int? = single[syndrome]
+
     fun df(msg: ByteArray) = (msg[0].toInt() and 0xFF) shr 3
 
     fun icao(msg: ByteArray) = ((msg[1].toInt() and 0xFF) shl 16) or ((msg[2].toInt() and 0xFF) shl 8) or (msg[3].toInt() and 0xFF)
@@ -184,9 +201,10 @@ object Cpr {
 /**
  * PPM demodulator for interleaved signed 8-bit I/Q at 2 MS/s (two samples per bit): finds the four-pulse
  * preamble on the magnitude, slices 112 bits by comparing each bit's two half-samples, and keeps messages whose
- * CRC is valid. At 2 MS/s a pulse edge can fall on a sample, leaving a few bits uncertain; when the CRC fails, the
- * least certain bits are flipped, one or two at a time, and a message mended this way is kept only for an aircraft
- * already heard without mending, so noise cannot invent one.
+ * CRC is valid. When the CRC fails, one wrong bit anywhere is found from the CRC syndrome (as dump1090 does) and two
+ * among the least certain bits are tried (at 2 MS/s a pulse edge can fall on a sample and leave a few bits uncertain).
+ * A message mended this way is kept for an aircraft already heard without mending, or once a second mended message
+ * agrees on a new address, so noise cannot invent one.
  */
 class AdsbDemodulator(private val onMessage: (ByteArray, Double) -> Unit) {
     // Magnitude look-up for every (I, Q) byte pair, DC is removed beforehand.
@@ -198,6 +216,8 @@ class AdsbDemodulator(private val onMessage: (ByteArray, Double) -> Unit) {
     private var clock = 0L
     /** Aircraft heard in a message that needed no mending, and when (in samples). */
     private val clean = HashMap<Int, Long>()
+    /** Addresses read only in a mended message so far, and when (in samples). */
+    private val pending = HashMap<Int, Long>()
     private val conf = FloatArray(112)
     private val order = IntArray(112)
 
@@ -280,6 +300,15 @@ class AdsbDemodulator(private val onMessage: (ByteArray, Double) -> Unit) {
     private val back1 = BooleanArray(112)
     private val bits = BooleanArray(112)
 
+    /** The bits up to [last] along the best path that ends at [last] in state [end]. */
+    private fun trace(last: Int, end: Boolean) {
+        var state = end
+        for (k in last downTo 0) {
+            bits[k] = state
+            state = if (state) back1[k] else back0[k]
+        }
+    }
+
     /**
      * The 112 bits from [start], as the most likely sequence of half-bit pulses (a Viterbi search over the previous bit).
      * At 2 MS/s each sample is half a bit; a pulse of height [amp] spills [phase] of itself into the next sample, so a
@@ -323,12 +352,16 @@ class AdsbDemodulator(private val onMessage: (ByteArray, Double) -> Unit) {
             conf[k] = abs(alt0 - alt1) / (alt0 + alt1 + 1e-3f)
             c1 = new1; c0 = new0
             if (k % 16 == 15) { val m = minOf(c0, c1); c0 -= m; c1 -= m }
+            // Most preambles found in noise have no frame after them: once a few bits past the downlink format are read,
+            // the format alone turns most of them away before the costlier rest.
+            if (k == DF_LOOKAHEAD) {
+                trace(k, c1 <= c0)
+                var df = 0
+                for (i in 0 until 5) df = (df shl 1) or (if (bits[i]) 1 else 0)
+                if (df != 17 && df != 18 && df != 20 && df != 21) return null
+            }
         }
-        var state = c1 <= c0
-        for (k in 111 downTo 0) {
-            bits[k] = state
-            state = if (state) back1[k] else back0[k]
-        }
+        trace(111, c1 <= c0)
         val msg = ByteArray(14)
         for (bit in 0 until 112) if (bits[bit]) msg[bit / 8] = (msg[bit / 8].toInt() or (0x80 ushr (bit % 8))).toByte()
         val df = (msg[0].toInt() and 0xFF) shr 3
@@ -339,22 +372,28 @@ class AdsbDemodulator(private val onMessage: (ByteArray, Double) -> Unit) {
             val at = clean[ModeS.apAddress(msg)] ?: return null
             return if (clock - at <= KNOWN) msg else null
         }
-        if (ModeS.parityOk(msg)) {
-            clean[ModeS.icao(msg)] = clock
-            if (clean.size > 2000) clean.entries.removeAll { clock - it.value > KNOWN }
+        val syndrome = ModeS.syndrome(msg)
+        if (syndrome == 0) {
+            heardClean(ModeS.icao(msg))
             return msg
         }
-        // The least certain bits after the downlink format, weakest first.
+        fun flip(i: Int) { msg[i / 8] = (msg[i / 8].toInt() xor (0x80 ushr (i % 8))).toByte() }
+        // One wrong bit anywhere after the downlink format: its syndrome says which (the code tells every one-bit and
+        // two-bit error apart, so this never picks a wrong bit for a frame with one or two errors).
+        ModeS.singleBit(syndrome)?.takeIf { it >= 5 }?.let { i ->
+            flip(i)
+            if (trusted(msg)) return msg
+            flip(i)
+        }
+        // Two wrong bits: the pairs among the least certain bits after the downlink format.
         var k = 0
         for (i in 5 until 112) order[k++] = i
         val weak = order.copyOf(k).sortedBy { conf[it] }.take(WEAK)
-        fun flip(i: Int) { msg[i / 8] = (msg[i / 8].toInt() xor (0x80 ushr (i % 8))).toByte() }
         for (x in weak.indices) {
             flip(weak[x])
-            if (ModeS.parityOk(msg) && known(msg)) return msg
             for (y in x + 1 until weak.size) {
                 flip(weak[y])
-                if (ModeS.parityOk(msg) && known(msg)) return msg
+                if (ModeS.parityOk(msg) && trusted(msg)) return msg
                 flip(weak[y])
             }
             flip(weak[x])
@@ -362,11 +401,33 @@ class AdsbDemodulator(private val onMessage: (ByteArray, Double) -> Unit) {
         return null
     }
 
-    private fun known(msg: ByteArray): Boolean {
-        val at = clean[ModeS.icao(msg)] ?: return false
-        if (clock - at > KNOWN) return false
-        mended++
-        return true
+    private fun heardClean(icao: Int) {
+        clean[icao] = clock
+        if (clean.size > 2000) clean.entries.removeAll { clock - it.value > KNOWN }
+        pending.remove(icao)
+    }
+
+    /**
+     * Whether a mended message can be kept: its aircraft was heard cleanly within the last minute, or an earlier mended
+     * message gave the same address within [CONFIRM] (two wrong mendings agreeing on one address of 2^24 does not
+     * happen), which then counts the aircraft as heard. A first mended message from a new address is held back.
+     */
+    private fun trusted(msg: ByteArray): Boolean {
+        val icao = ModeS.icao(msg)
+        val at = clean[icao]
+        if (at != null && clock - at <= KNOWN) {
+            mended++
+            return true
+        }
+        val first = pending[icao]
+        if (first != null && clock - first <= CONFIRM) {
+            heardClean(icao)
+            mended++
+            return true
+        }
+        pending[icao] = clock
+        if (pending.size > 2000) pending.entries.removeAll { clock - it.value > CONFIRM }
+        return false
     }
 
     companion object {
@@ -374,10 +435,14 @@ class AdsbDemodulator(private val onMessage: (ByteArray, Double) -> Unit) {
         /** Preamble (16 samples) and 112 bits (224 samples). */
         private const val FRAME = 16 + 224 + 2
         private const val WEAK = 10
+        /** Bits read before the downlink format is judged: five, and three more for the Viterbi to settle them. */
+        private const val DF_LOOKAHEAD = 7
         /** A preamble's pulses must stand this far over the quiet samples, in units of the noise's mean magnitude. */
         private const val DETECT = 0.9f
         /** A mended message is kept for an aircraft heard cleanly within the last minute. */
         private const val KNOWN = 60L * 2_000_000
+        /** Two mended messages from a new address make it known when they come within this (10 s). */
+        private const val CONFIRM = 10L * 2_000_000
     }
 }
 
