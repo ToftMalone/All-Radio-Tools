@@ -116,6 +116,13 @@ class LoraReceiver(
     private var firstDown = -1
     private var firstDownBin = 0
     private var firstDownRatio = 0.0
+    private var firstDownPow = 0.0
+    private var firstDownUp = 0.0
+    // The previous slot's downchirp spectrum (power per bin), to add to the next one.
+    private val prevDown = FloatArray(n)
+    private var prevDownValid = false
+    /** Combined peak of two noise spectra (one bin of drift allowed) over their mean, reached once in 10⁵ slots. */
+    private val sfdPairRatio = sfdPairThreshold(n)
 
     // Frame.
     private var cfo = 0.0           // total frequency offset, bins
@@ -284,6 +291,7 @@ class LoraReceiver(
         grid = last - signed(pkBin) * OS
         slot = 1
         firstDown = -1
+        prevDownValid = false
         stage = Stage.Seek
     }
 
@@ -302,21 +310,56 @@ class LoraReceiver(
         dechirp(at, frac, down = false)
         val up = pkPow
         dechirp(at, frac, down = true)
-        // A weak signal's downchirp may miss the detection threshold on its own. Each slot need only look like one
-        // (stronger as a down- than as an upchirp, clearly above the noise); the pair must then agree: the two
-        // downchirps peak on the same bin (twice the frequency offset), which noise does not, and together they must
-        // stand as far out as one detection.
+        // A weak signal's downchirp may miss the detection threshold on its own, and one of the two slots may straddle
+        // the sync word. Two ways to find the pair:
+        // - each slot peaks on its own, on the same bin (twice the frequency offset), which noise does not; together
+        //   they are clearly stronger dechirped down than up and stand as far out as one detection;
+        // - or, when neither peak clears the noise alone, the two spectra added (the earlier one allowed a bin of
+        //   drift) peak far enough out that noise does so about once in 10⁵ slots ([sfdPairRatio]).
         val r = ratio()
-        val isDown = pkPow > SFD_DOWN_OVER_UP * up && r > SFD_SLOT_RATIO
-        if (isDown && firstDown >= 0 && slot == firstDown + 1 && circ(pkBin, firstDownBin) <= 1 && r + firstDownRatio > 2 * DETECT_RATIO) {
+        val pairBin = if (prevDownValid) pairPeak() else -1
+        if (firstDown >= 0 && slot == firstDown + 1 && r > SFD_SLOT_RATIO && circ(pkBin, firstDownBin) <= 1 &&
+            pkPow + firstDownPow > SFD_DOWN_OVER_UP * (up + firstDownUp) && r + firstDownRatio > 2 * DETECT_RATIO
+        ) {
+            firstDown = slot - 1
             synchronise(pkBin)
             return true
         }
-        firstDown = if (isDown) slot else -1
+        if (pairBin >= 0) {
+            firstDown = slot - 1
+            synchronise(pairBin)
+            return true
+        }
+        firstDown = if (r > SFD_SLOT_RATIO) slot else -1
         firstDownBin = pkBin
         firstDownRatio = r
+        firstDownPow = pkPow
+        firstDownUp = up
+        for (k in 0 until n) prevDown[k] = wRe[k] * wRe[k] + wIm[k] * wIm[k]
+        prevDownValid = true
         if (++slot > SEEK_SLOTS) { sfdLost++; restart(at.toLong()) }
         return true
+    }
+
+    /**
+     * The current downchirp spectrum (in [wRe]/[wIm]) added to the previous slot's: the bin where the sum peaks when it
+     * stands [sfdPairRatio] above the sum's mean, else -1.
+     */
+    private fun pairPeak(): Int {
+        var best = -1
+        var bestS = -1.0
+        var bestPrev = 0.0
+        var sum = 0.0
+        for (k in 0 until n) {
+            val prev = maxOf(prevDown[k], prevDown[(k + 1) and (n - 1)], prevDown[(k - 1) and (n - 1)]).toDouble()
+            val sk = wRe[k].toDouble() * wRe[k] + wIm[k].toDouble() * wIm[k] + prev
+            sum += sk
+            if (sk > bestS) { bestS = sk; best = k; bestPrev = prev }
+        }
+        val mean = ((sum - bestS) / (n - 1)).coerceAtLeast(1e-20)
+        // Both slots must hold a good part of a downchirp: a strong first downchirp alone, after the sync word, would
+        // otherwise pass a slot early.
+        return if (bestS / mean > sfdPairRatio && bestPrev > SFD_PAIR_BALANCE * (bestS - bestPrev)) best else -1
     }
 
     private fun restart(from: Long) {
@@ -332,7 +375,15 @@ class LoraReceiver(
         var cInt = (signed(downBin) / 2.0).roundToInt()
         rho = 1 - ((cInt + frac) * bw / n) / centerHz
         dechirp(grid + (firstDown + 1).toDouble() * symLen * rho, frac, down = true)
-        cInt = (signed(pkBin) / 2.0).roundToInt()
+        // Near the bin already found: a faint downchirp read again may otherwise peak on noise elsewhere.
+        var b = downBin
+        var bp = -1.0
+        for (d in -2..2) {
+            val k = (downBin + d) and (n - 1)
+            val p = wRe[k].toDouble() * wRe[k] + wIm[k].toDouble() * wIm[k]
+            if (p > bp) { bp = p; b = k }
+        }
+        cInt = (signed(b) / 2.0).roundToInt()
         cfo = cInt + frac
         rho = 1 - (cfo * bw / n) / centerHz
         val d1 = grid + firstDown.toDouble() * symLen * rho + cInt * OS
@@ -436,6 +487,32 @@ class LoraReceiver(
     }
 
     companion object {
+        /**
+         * Threshold on (P₁[k] + max(P₀[k−1..k+1])) over its mean, for two spectra of [n] bins of pure noise (each bin's
+         * power exponential), so that the largest of the n sums passes once in 10⁵: its tail is solved numerically.
+         */
+        internal fun sfdPairThreshold(n: Int): Double {
+            // P(E + M > x) with E ~ Exp(1) and M the largest of 3 Exp(1); the sum's mean is 1 + 11/6.
+            fun tail(x: Double): Double {
+                val steps = 2000
+                val dm = x / steps
+                var acc = 0.0
+                for (i in 0 until steps) {
+                    val m = (i + 0.5) * dm
+                    val e = kotlin.math.exp(-m)
+                    acc += 3 * (1 - e) * (1 - e) * e * kotlin.math.exp(-(x - m)) * dm
+                }
+                val c = 1 - kotlin.math.exp(-x)
+                return acc + 1 - c * c * c
+            }
+            var lo = 1.0
+            var hi = 80.0
+            repeat(50) { val mid = (lo + hi) / 2; if (n * tail(mid) > SFD_PAIR_FALSE) lo = mid else hi = mid }
+            return hi / (1 + 11.0 / 6)
+        }
+        private const val SFD_PAIR_FALSE = 1e-5
+        private const val SFD_PAIR_BALANCE = 0.25
+
         /** Samples per chip expected on input. */
         const val OS = 2
         private const val INTERP = 64

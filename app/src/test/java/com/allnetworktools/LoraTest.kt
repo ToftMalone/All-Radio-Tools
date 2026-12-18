@@ -224,4 +224,79 @@ class LoraTest {
             assertTrue(LoraPhy.hammingClean(cw, x, cr))
         }
     }
+
+    /** Good frames out of [trials], the crystal error, delay and noise changing with the seed; a wrong frame fails. */
+    private fun goodSpread(sf: Int, bw: Double, cr: Int, snrDb: Double, trials: Int): Int {
+        var ok = 0
+        for (seed in 1L..trials.toLong()) {
+            val ppm = -10.0 + seed * 0.93
+            val f = receive(meshLike, sf = sf, bw = bw, cr = cr, ppm = ppm, delayChips = 1234.37 + seed * 17.3, snrDb = snrDb, seed = seed)
+                .filter { it.crcOk }
+            f.forEach { assertArrayEquals(meshLike, it.payload) }
+            if (f.isNotEmpty()) ok++
+        }
+        return ok
+    }
+
+    /**
+     * At high spreading factors the start of frame was what failed first: one of the two downchirps peaking below
+     * the noise. Judged as a pair (and added up when neither stands out alone), SF11 at −19 dB went from 23 to 30
+     * frames out of 30, SF12 (LongSlow) at −22.5 dB from 18 to 27.
+     */
+    @Test fun weakHighSpreadingFactorsFindTheirStartOfFrame() {
+        val sf11 = goodSpread(11, 250_000.0, 1, -19.0, 30)
+        val sf12 = goodSpread(12, 125_000.0, 4, -22.5, 30)
+        println("SFD SF11 -19 dB: $sf11/30, SF12 -22.5 dB: $sf12/30")
+        assertTrue("SF11 $sf11", sf11 >= 28)
+        assertTrue("SF12 $sf12", sf12 >= 25)
+    }
+
+    /** The added-up pair threshold: two spectra of pure noise pass it about once in 10⁵ slots, not more. */
+    @Test fun downchirpPairThresholdHoldsOnNoise() {
+        val rnd = Random(21)
+        for (sf in listOf(7, 9)) {
+            val n = 1 shl sf
+            val t = LoraReceiver.sfdPairThreshold(n)
+            var pass = 0
+            val trials = 200_000 shr (sf - 7)
+            val prev = DoubleArray(n)
+            val cur = DoubleArray(n)
+            repeat(trials) {
+                for (k in 0 until n) { prev[k] = -kotlin.math.ln(1 - rnd.nextDouble()); cur[k] = -kotlin.math.ln(1 - rnd.nextDouble()) }
+                var best = -1.0
+                var sum = 0.0
+                for (k in 0 until n) {
+                    val s = cur[k] + maxOf(prev[k], prev[(k + 1) and (n - 1)], prev[(k - 1) and (n - 1)])
+                    sum += s
+                    if (s > best) best = s
+                }
+                if (best / ((sum - best) / (n - 1)) > t) pass++
+            }
+            // 10⁻⁵ expected: 2 out of 200 000 at SF7.
+            assertTrue("sf$sf: $pass of $trials", pass <= 8)
+        }
+    }
+
+    /** A preamble with no start of frame after it (only noise): the search gives up, nothing is decoded. */
+    @Test fun preambleWithoutDownchirpsGivesNoFrame() {
+        val sf = 11
+        val bw = 250_000.0
+        for (seed in 1L..6L) {
+            val sym = LoraTx.symbols(meshLike, sf, 1)
+            val (re, im) = LoraTx.waveform(sym, sf, bw, LoraReceiver.OS * bw, delayChips = 900.0 + seed * 31, ppm = 4.0, cfoHz = 4.0 * 869.525)
+            val n = 1 shl sf
+            // Silence from the end of the sync word on.
+            val cut = ((900.0 + seed * 31 + 18 * n) * LoraReceiver.OS).toInt()
+            val rnd = Random(seed)
+            val sigma = sqrt(Math.pow(10.0, 12.0 / 10) / 2) // −12 dB
+            val fr = FloatArray(re.size) { ((if (it < cut) re[it] else 0.0) + sigma * rnd.nextGaussian()).toFloat() }
+            val fi = FloatArray(im.size) { ((if (it < cut) im[it] else 0.0) + sigma * rnd.nextGaussian()).toFloat() }
+            val got = ArrayList<LoraFrame>()
+            val rx = LoraReceiver(sf, bw, 869.525e6) { got += it }
+            rx.feed(fr, fi, fr.size)
+            assertTrue("seed $seed", got.isEmpty())
+            assertEquals("seed $seed", rx.preambles, rx.sfdLost)
+            assertTrue("seed $seed", rx.preambles >= 1)
+        }
+    }
 }
