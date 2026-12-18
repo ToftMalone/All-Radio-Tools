@@ -2,6 +2,7 @@ package com.allnetworktools.data.sdr
 
 import java.math.BigInteger
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.log10
 import kotlin.math.sin
@@ -58,6 +59,178 @@ class MixedFft(val n: Int) {
                 }
                 outRe[oo + k + s * m] = sr
                 outIm[oo + k + s * m] = si
+            }
+        }
+    }
+}
+
+/**
+ * The second look at an FT8 or JS8 candidate, after WSJT-X (ft8_downsample, sync8d, ft8b): the slot's spectrum taken
+ * once, each candidate's 60 Hz cut out of it and brought to 200 S/s (32 samples a symbol), the Costas arrays sought
+ * again to 5 ms and 0.5 Hz, then each symbol's eight tones correlated over exactly its 0.16 s (the waterfall's
+ * window spans two symbols and its grid is 80 ms and 3.1 Hz). Soft bits four ways, as WSJT-X tries them: from one
+ * symbol, from two and three symbols taken together coherently (the tones are continuous in phase), and one symbol
+ * scaled by the larger tone.
+ */
+internal class Ft8Fine(re: FloatArray, im: FloatArray, n: Int, private val costas: IntArray, private val gray: IntArray) {
+    private val n1 = size(n)
+    private val m = n1 / 60
+    private val specR = FloatArray(n1)
+    private val specI = FloatArray(n1)
+    private val fftM = MixedFft(m)
+    private val cdR = FloatArray(m)
+    private val cdI = FloatArray(m)
+    // Twiddles of the eight tones at each trial frequency offset, over one symbol.
+    private val tw = Array(DF.size) { d -> Array(8) { t -> FloatArray(64) { k -> val a = -2 * PI * (t * Ft8.TONE_HZ + DF[d]) * (k / 2) / RATE; (if (k % 2 == 0) cos(a) else sin(a)).toFloat() } } }
+    private val csR = Array(8) { FloatArray(Ft8.NN) }
+    private val csI = Array(8) { FloatArray(Ft8.NN) }
+
+    init {
+        for (i in 0 until n) { specR[i] = re[i]; specI[i] = im[i] }
+        MixedFft(n1).forward(specR, specI)
+    }
+
+    class Result(val llrs: List<FloatArray>, val freqHz: Float, val startS: Float)
+
+    /** The candidate with tone 0 near [f0] Hz and its first symbol near sample [start] (12 kS/s). */
+    fun demod(f0: Float, start: Int): Result? {
+        // The band from 1.5 tones below tone 0 to 1.5 above tone 7, tapered at its edges, tone 0 at 0 Hz.
+        val df1 = Ft8.SAMPLE_RATE.toDouble() / n1
+        val i0 = Math.round(f0 / df1).toInt()
+        val lo = -Math.round(1.5 * Ft8.TONE_HZ / df1).toInt()
+        val hi = Math.round(8.5 * Ft8.TONE_HZ / df1).toInt()
+        val taper = minOf(100, (hi - lo) / 4)
+        cdR.fill(0f); cdI.fill(0f)
+        for (j in lo..hi) {
+            val b = i0 + j
+            if (b < 0 || b >= n1 / 2) continue
+            val w = when {
+                j - lo < taper -> 0.5f - 0.5f * cos(PI.toFloat() * (j - lo) / taper)
+                hi - j < taper -> 0.5f - 0.5f * cos(PI.toFloat() * (hi - j) / taper)
+                else -> 1f
+            }
+            val o = ((j % m) + m) % m
+            // Inverse transform by conjugation: conj(FFT(conj(x))).
+            cdR[o] = specR[b] * w; cdI[o] = -specI[b] * w
+        }
+        fftM.forward(cdR, cdI)
+        for (k in 0 until m) cdI[k] = -cdI[k]
+        // Fine sync: ±50 ms and ±2 Hz (the waterfall's grid is 80 ms and 3.1 Hz), first in 10 ms steps, then to 5 ms
+        // and 0.5 Hz around the best.
+        val s0 = start / 60
+        var best = -1.0; var bs = s0; var bd = 0
+        fun trySync(d: Int, s: Int) {
+            var sync = 0.0
+            for (arr in 0 until 3) for (k in 0 until 7) {
+                val p = s + 32 * (36 * arr + k)
+                if (p < 0 || p + 32 > m) continue
+                sync += power(p, tw[d][costas[k]])
+            }
+            if (sync > best) { best = sync; bs = s; bd = d }
+        }
+        for (d in DF.indices) for (s in s0 - 10..s0 + 10 step 2) trySync(d, s)
+        val cs = bs; val cd = bd
+        for (d in maxOf(0, cd - 1)..minOf(DF.size - 1, cd + 1)) for (s in cs - 1..cs + 1) if (d != cd || s != cs) trySync(d, s)
+        if (best <= 0) return null
+        // The sync's quality: how many times their share of the eight tones' power the Costas tones carry. Noise
+        // gives about 2 (the best of the trials), a signal that decodes 2.7 and more.
+        var all = 0.0
+        for (arr in 0 until 3) for (k in 0 until 7) {
+            val p = bs + 32 * (36 * arr + k)
+            if (p < 0 || p + 32 > m) continue
+            for (tone in 0 until 8) all += power(p, tw[bd][tone])
+        }
+        if (all <= 0 || best * 8 / all < MIN_SYNC) return null
+        // Every symbol's tones; the frequency offset taken out over the whole frame, so successive symbols cohere.
+        val t = tw[bd]
+        for (k in 0 until Ft8.NN) {
+            val p = bs + 32 * k
+            val a = -2 * PI * DF[bd] * p / RATE
+            val rr = cos(a).toFloat(); val ri = sin(a).toFloat()
+            for (tone in 0 until 8) {
+                var ar = 0f; var ai = 0f
+                if (p >= 0 && p + 32 <= m) {
+                    val w = t[tone]
+                    for (q in 0 until 32) {
+                        val xr = cdR[p + q]; val xi = cdI[p + q]; val c = w[2 * q]; val sn = w[2 * q + 1]
+                        ar += xr * c - xi * sn; ai += xr * sn + xi * c
+                    }
+                }
+                csR[tone][k] = ar * rr - ai * ri; csI[tone][k] = ar * ri + ai * rr
+            }
+        }
+        val a = FloatArray(174); val b = FloatArray(174); val c = FloatArray(174); val dd = FloatArray(174)
+        for (nsym in 1..3) {
+            val nt = 1 shl (3 * nsym)
+            val s2 = FloatArray(nt)
+            for (half in 0 until 2) {
+                var k = 0
+                while (k < 29) {
+                    val ks = (if (half == 0) 7 else 43) + k
+                    for (i in 0 until nt) {
+                        var zr = 0f; var zi = 0f
+                        for (j in 0 until nsym) {
+                            val sym = ks + j
+                            if (sym >= Ft8.NN) continue
+                            val tone = gray[(i shr (3 * (nsym - 1 - j))) and 7]
+                            zr += csR[tone][sym]; zi += csI[tone][sym]
+                        }
+                        s2[i] = sqrt(zr * zr + zi * zi)
+                    }
+                    for (ib in 0 until 3 * nsym) {
+                        val pos = 3 * (29 * half + k) + ib
+                        if (pos >= 87 * (half + 1)) break
+                        var m1 = 0f; var m0 = 0f
+                        val sh = 3 * nsym - 1 - ib
+                        for (i in 0 until nt) { val v = s2[i]; if ((i shr sh) and 1 == 1) { if (v > m1) m1 = v } else if (v > m0) m0 = v }
+                        val bm = m1 - m0
+                        when (nsym) {
+                            1 -> { a[pos] = bm; dd[pos] = if (maxOf(m1, m0) > 0f) bm / maxOf(m1, m0) else 0f }
+                            2 -> b[pos] = bm
+                            else -> c[pos] = bm
+                        }
+                    }
+                    k += nsym
+                }
+            }
+        }
+        val out = listOf(a, b, c, dd).mapNotNull { normalise(it) }
+        if (out.isEmpty()) return null
+        return Result(out, f0 + DF[bd].toFloat(), bs / RATE.toFloat())
+    }
+
+    private fun power(p: Int, w: FloatArray): Double {
+        var ar = 0f; var ai = 0f
+        for (q in 0 until 32) {
+            val xr = cdR[p + q]; val xi = cdI[p + q]; val c = w[2 * q]; val sn = w[2 * q + 1]
+            ar += xr * c - xi * sn; ai += xr * sn + xi * c
+        }
+        return (ar * ar + ai * ai).toDouble()
+    }
+
+    /** To unit spread and WSJT-X's scale; null when there is nothing in it. */
+    private fun normalise(x: FloatArray): FloatArray? {
+        var s = 0.0; var s2 = 0.0
+        for (v in x) { s += v; s2 += v.toDouble() * v }
+        val variance = s2 / x.size - (s / x.size) * (s / x.size)
+        if (variance <= 0) return null
+        val k = (2.83 / sqrt(variance)).toFloat()
+        return FloatArray(x.size) { x[it] * k }
+    }
+
+    companion object {
+        const val RATE = 200
+        private const val MIN_SYNC = 2.5
+        private val DF = DoubleArray(9) { -2.0 + 0.5 * it }
+
+        /** The FFT length: at least [n], a multiple of 60 whose 60th part has only the factors 2, 3 and 5. */
+        fun size(n: Int): Int {
+            var m = (n + 59) / 60
+            while (true) {
+                var x = m
+                for (p in intArrayOf(2, 3, 5)) while (x % p == 0) x /= p
+                if (x == 1) return m * 60
+                m++
             }
         }
     }
@@ -440,6 +613,8 @@ object Ft8 {
         val noise = mag.copyOf().also { it.sort() }[mag.size / 2]
         val out = LinkedHashMap<String, Ft8Decode>()
         val llr = FloatArray(174)
+        var finer: Ft8Fine? = null
+        val fineTried = ArrayList<Pair<Int, Int>>()
         // A few passes: each takes the signals it decoded off the waterfall, so weaker ones under them come out.
         for (pass in 0 until 3) {
         val decoded = ArrayList<Pair<Cand, IntArray>>()
@@ -478,16 +653,33 @@ object Ft8 {
             var sum2 = 0f
             for (v in llr) { sum += v; sum2 += v * v }
             val variance = (sum2 - sum * sum / 174) / 174
-            if (variance <= 0f) continue
-            val norm = sqrt(24f / variance)
-            for (i in llr.indices) llr[i] *= norm
-            val (plain, errors) = bpDecode(llr)
-            if (errors > 0) continue
-            val payload = payloadIfValid(plain) ?: continue
+            var freq = (bin0 + c.f + c.fs / 2f) * TONE_HZ
+            var start = ((2 * c.t + c.ts) * step + block / 2) / SAMPLE_RATE.toFloat()
+            var payload: ByteArray? = null
+            if (variance > 0f) {
+                val norm = sqrt(24f / variance)
+                for (i in llr.indices) llr[i] *= norm
+                val (plain, errors) = bpDecode(llr)
+                if (errors == 0) payload = payloadIfValid(plain)
+            }
+            if (payload == null) {
+                // Not from the waterfall: a second, finer look (once per spot of the grid, over all the passes).
+                val tt = 2 * c.t + c.ts; val ff = 2 * c.f + c.fs
+                if (fineTried.any { abs(it.first - tt) <= 1 && abs(it.second - ff) <= 1 }) continue
+                fineTried += tt to ff
+                val fine = (finer ?: Ft8Fine(re, im, n, COSTAS, GRAY).also { finer = it }).demod(freq, tt * step + block / 2)
+                    ?: continue
+                for (l in fine.llrs) {
+                    val (plain, errors) = bpDecode(l)
+                    if (errors > 0) continue
+                    payload = payloadIfValid(plain) ?: continue
+                    freq = fine.freqHz; start = fine.startS
+                    break
+                }
+            }
+            if (payload == null) continue
             val text = unpack(payload, hashes) ?: continue
             if (text in out) continue
-            val freq = (bin0 + c.f + c.fs / 2f) * TONE_HZ
-            val start = ((2 * c.t + c.ts) * step + block / 2) / SAMPLE_RATE.toFloat()
             // Signal over noise in 2.5 kHz, as WSJT-X reports it.
             val snr = (if (sigN > 0) sig / sigN - noise else 0f) - 26f
             out[text] = Ft8Decode(text, freq, start - 0.5f, Math.round(snr).coerceIn(-30, 40))

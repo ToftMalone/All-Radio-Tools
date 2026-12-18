@@ -151,8 +151,9 @@ class Ft8Test {
             val strangers = got.filter { g -> want.none { same(g.text, it) } }
             println("$name: ${found}/${want.size} found; extra ${strangers.map { it.text }}; missed ${want.filter { w -> got.none { same(it.text, w) } }}")
             assertTrue("$name: only $found of ${want.size}", found >= (want.size * 0.75).toInt())
-            // Decodes WSJT-X did not list are real stations with real callsigns (a false one would be random letters).
-            assertTrue("$name: unexpected $strangers", strangers.size <= 3 && strangers.all { Regex("^[A-Z0-9/<>. +-]+$").matches(it.text) })
+            // Decodes WSJT-X did not list are real stations with real callsigns (a false one would be random letters):
+            // the finer second look also hears CQ OZ5VO JO45 at -22 dB, a Danish call from a Danish square.
+            assertTrue("$name: unexpected $strangers", strangers.size <= 4 && strangers.all { Regex("^[A-Z0-9/<>. +-]+$").matches(it.text) })
         }
     }
 
@@ -166,5 +167,33 @@ class Ft8Test {
     @Test fun aShortBufferIsNotDecoded() {
         assertNotNull(Ft8.decode(FloatArray(100), FloatArray(100), 100))
         assertTrue(Ft8.decode(FloatArray(100), FloatArray(100), 100).isEmpty())
+    }
+
+    /** Random frequencies and start times at −20 dB: the finer second look decodes most (the waterfall alone, 2 of 20). */
+    @Test fun finerLookDecodesAtMinus20Db() {
+        val msgs = listOf("CQ F4ABC JN18", "K1ABC F4ABC -12", "F4XYZ K1ABC RR73", "CQ 9A1A JN75", "W9XYZ K1ABC R EN37")
+        val r = Random(42)
+        var ok = 0
+        repeat(10) { t ->
+            val m = msgs[t % msgs.size]
+            val f = 400f + r.nextFloat() * 2000f
+            val dt = 0.2f + r.nextFloat() * 1.2f
+            val (re, im) = Ft8Synth.slot(listOf(Triple(m, f, dt)), -20f, seed = 3000L + t)
+            val got = Ft8.decode(re, im, re.size)
+            assertTrue("false decode ${got.map { it.text }}", got.all { it.text == m })
+            if (got.isNotEmpty()) {
+                ok++
+                assertEquals(f, got[0].freqHz, 1.6f)
+                assertEquals(dt - 0.5f, got[0].dtS, 0.05f)
+            }
+        }
+        assertTrue("$ok of 10", ok >= 5)
+    }
+
+    @Test fun moreNoiseDecodesNothing() {
+        for (seed in 200L..211L) {
+            val (re, im) = Ft8Synth.slot(emptyList(), 0f, seed)
+            assertTrue(Ft8.decode(re, im, re.size).isEmpty())
+        }
     }
 }
