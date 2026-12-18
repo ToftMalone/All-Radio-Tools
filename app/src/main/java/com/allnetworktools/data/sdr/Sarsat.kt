@@ -538,7 +538,8 @@ object Sarsat {
             val nr = lr * cr - li * ci; li = lr * ci + li * cr; lr = nr
             if (i and 1023 == 1023) { val g = 1 / hypot(lr, li); lr *= g; li *= g }
         }
-        val slicers = listOf(DiffSlicer(pr, pi, n), CoherentSlicer(re, im, n, carrierHz))
+        // The coherent slicer is only built when the differential read is not clean.
+        val slicers = sequence<Slicer> { yield(DiffSlicer(pr, pi, n)); yield(CoherentSlicer(re, im, n, carrierHz)) }
         val spb0 = FS / BIT_RATE
         var best: Beacon? = null
         var bestCorr = 99
@@ -576,8 +577,8 @@ class SarsatBurst(val beacon: Sarsat.Beacon, val carrierHz: Double, val snrDb: D
  * The burst finder: the stream is mixed and averaged down to 128 kHz and cut into 32 ms blocks; a Hann-windowed FFT of
  * each block is searched for one line that stands out from the median and was not there a moment before (the 160 ms
  * unmodulated preamble; DC spikes and steady carriers do not count). A burst runs from the first block with a line to
- * six blocks without one, then is mixed to zero, averaged to 32 kHz and demodulated. ±46 kHz around the centre is
- * searched, the band 406.0 to 406.1 MHz from a centre of 406.05 MHz.
+ * six blocks without one (but, once 4 blocks had it like a preamble, to at least 0.6 s from its start), then is mixed
+ * to zero, averaged to 32 kHz and demodulated. ±46 kHz around the centre is searched, the band 406.0 to 406.1 MHz from a centre of 406.05 MHz.
  */
 class SarsatReceiver(private val inputRate: Double, private val onBurst: (SarsatBurst) -> Unit) {
     private val det = 128_000.0
@@ -670,9 +671,11 @@ class SarsatReceiver(private val inputRate: Double, private val onBurst: (Sarsat
             peaks += f
             peakSnr = maxOf(peakSnr, snr)
         } else if (active) miss++
-        // A weak beacon's line may only stand out in its 160 ms preamble: the burst is still read to its end (0.52 s for a long
-        // message) before it is demodulated.
-        if (active && ((miss >= 6 && n32 - firstStart >= (BURST_S * det).toLong()) || n32 - firstStart > (0.9 * det).toLong())) finish()
+        // A weak beacon's line may only stand out in its 160 ms preamble (5 blocks): once 4 blocks had the line, the
+        // burst is still read to its end (0.52 s for a long message) before it is demodulated. A shorter trigger closes after
+        // six blocks without a line, so a stray block does not swallow the start of a real burst.
+        val held = dets >= 4 && n32 - firstStart < (BURST_S * det).toLong()
+        if (active && ((miss >= 6 && !held) || n32 - firstStart > (0.9 * det).toLong())) finish()
         if (!active && !found) {
             for (k in 0 until block) bg[k] = if (warm == 0) minOf(p[k], 4 * med) else bg[k] * 0.98f + minOf(p[k], 4 * med) * 0.02f
             if (warm < 1000) warm++
