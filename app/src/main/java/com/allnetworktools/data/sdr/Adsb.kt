@@ -277,7 +277,7 @@ class AdsbDemodulator(private val onMessage: (ByteArray, Double) -> Unit) {
                 // Where in the sample period the pulses fall (the share that spills into the next sample), and their height.
                 val phase = (spill / (on + spill)).coerceIn(0f, 1f)
                 val amp = ((on + spill) / 4 - quiet).coerceAtLeast(1e-3f)
-                val msg = slice(p + 16, amp, phase)
+                val msg = slice(p + 16, amp, phase, score > COMM_B_DETECT * noise)
                 if (msg != null) {
                     decoded++
                     SdrHealth.good()
@@ -315,7 +315,7 @@ class AdsbDemodulator(private val onMessage: (ByteArray, Double) -> Unit) {
      * sample mixes two halves, and half way between samples (phase 1/2) the two halves of a bit read the same: only the
      * bit before tells them apart.
      */
-    private fun slice(start: Int, amp: Float, phase: Float): ByteArray? {
+    private fun slice(start: Int, amp: Float, phase: Float, strong: Boolean): ByteArray? {
         val own = amp * (1 - phase)
         val spill = amp * phase
         val nz = noise * noise
@@ -358,7 +358,7 @@ class AdsbDemodulator(private val onMessage: (ByteArray, Double) -> Unit) {
                 trace(k, c1 <= c0)
                 var df = 0
                 for (i in 0 until 5) df = (df shl 1) or (if (bits[i]) 1 else 0)
-                if (df != 17 && df != 18 && df != 20 && df != 21) return null
+                if (df != 17 && df != 18 && (!strong || (df != 20 && df != 21))) return null
             }
         }
         trace(111, c1 <= c0)
@@ -367,8 +367,11 @@ class AdsbDemodulator(private val onMessage: (ByteArray, Double) -> Unit) {
         val df = (msg[0].toInt() and 0xFF) shr 3
         if (df != 17 && df != 18 && df != 20 && df != 21) return null
         // A Comm-B reply (DF20 / DF21) carries its address in the parity: it is kept when that address is an aircraft heard
-        // cleanly within the last minute. It is never mended: nothing else would vouch for the flipped bits.
+        // cleanly within the last minute. It is never mended: nothing else would vouch for the flipped bits. With no CRC of
+        // its own, it is only read behind a preamble over [COMM_B_DETECT]: the lower [DETECT] would find some 23 times more
+        // preambles in noise, and as many random frames whose parity happens to name a known aircraft.
         if (ModeS.df(msg) >= 20) {
+            if (!strong) return null
             val at = clean[ModeS.apAddress(msg)] ?: return null
             return if (clock - at <= KNOWN) msg else null
         }
@@ -439,10 +442,13 @@ class AdsbDemodulator(private val onMessage: (ByteArray, Double) -> Unit) {
         private const val DF_LOOKAHEAD = 7
         /**
          * A preamble's pulses must stand this far over the quiet samples, in units of the noise's mean magnitude. The
-         * CRC decides what is kept, so this only bounds the work: from 0.9 down to 0.6 about 40 % more frames come out
-         * near the noise, for some 25 times more preambles found in noise, most turned away by their downlink format.
+         * CRC decides what is kept for DF17 / DF18 (Comm-B, with no CRC, has [COMM_B_DETECT]), so this only bounds the
+         * work: from 0.9 down to 0.6 about 40 % more frames come out near the noise, for some 25 times more preambles
+         * found in noise, most turned away by their downlink format.
          */
         private const val DETECT = 0.6f
+        /** The preamble a Comm-B reply (DF20 / DF21) needs, which no CRC of its own checks: the earlier 0.9. */
+        private const val COMM_B_DETECT = 0.9f
         /** A mended message is kept for an aircraft heard cleanly within the last minute. */
         private const val KNOWN = 60L * 2_000_000
         /** Two mended messages from a new address make it known when they come within this (10 s). */

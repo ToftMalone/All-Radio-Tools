@@ -142,4 +142,27 @@ class AdsbSensitivityTest {
             assertEquals(0, d.decoded)
         }
     }
+
+    /**
+     * A Comm-B reply (DF20 / DF21) has no CRC of its own: it is kept when its parity names an aircraft heard cleanly, so
+     * noise gives one now and then, more with more aircraft known. With 20000 known (to make it countable), 16 s of noise
+     * give about one, as before preambles were read down to 0.6 of the noise; read there for Comm-B too, they gave five.
+     */
+    @Test fun noiseGivesNoCommBForKnownAircraft() {
+        val rnd = Random(7)
+        val known = (0 until 20000).map { df17(0x100000 + it * 37, rnd) to 80.0 }
+        var commB = 0
+        var clean = 0
+        val d = AdsbDemodulator { msg, _ -> if (ModeS.df(msg) >= 20) commB++ else clean++ }
+        val iq = waveform(known, 10.0, rnd)
+        var i = 0
+        while (i < iq.size) { val len = minOf(65536, iq.size - i); d.feed(iq.copyOfRange(i, i + len), len); i += len }
+        assertTrue("$clean clean frames", clean >= 10000)
+        val buf = ByteArray(1 shl 20)
+        repeat(64) {
+            for (k in buf.indices) buf[k] = Math.round(rnd.nextGaussian() * 10.0).toInt().coerceIn(-128, 127).toByte()
+            d.feed(buf, buf.size)
+        }
+        println("ADSB Comm-B from 16 s of noise, 20000 known: $commB"); assertTrue("$commB", commB <= 2)
+    }
 }
