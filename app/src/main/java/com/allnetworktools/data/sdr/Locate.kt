@@ -252,16 +252,26 @@ object Locate {
 /**
  * What the meter reports about ten times a second, in dB of full scale: the channel's peak and mean, and the noise
  * floor in the same terms as the peak (what the peak of an empty channel of that width reads), so that nothing
- * heard reads 0 dB over the noise.
+ * heard reads 0 dB over the noise; and in the same terms as the mean ([meanNoiseDb], what the mean of an empty channel
+ * reads).
  */
-data class LocateLevel(val peakDb: Float, val meanDb: Float, val noiseDb: Float, val clipped: Boolean)
+data class LocateLevel(val peakDb: Float, val meanDb: Float, val noiseDb: Float, val clipped: Boolean, val meanNoiseDb: Float = Float.NaN) {
+    /**
+     * How far the channel stands over the noise: by its peak (a burst), or by its mean (a steady carrier, whose mean
+     * is read much more steadily than any peak, and so stands out of the noise a couple of dB weaker).
+     */
+    val overDb: Float get() = if (meanNoiseDb.isNaN()) peakDb - noiseDb else maxOf(peakDb - noiseDb, meanDb - meanNoiseDb)
+
+    /** The level to keep: [overDb] over the noise floor as the peak reads it ([noiseDb]). */
+    val levelDb: Float get() = noiseDb + overDb
+}
 
 /**
  * The level of one channel in signed 8-bit I/Q: the power of the FFT bins within [bandwidthHz] of [offsetHz] from the
  * tuned frequency, its peak and mean over each report. The noise floor is read the same way on bands of the same
  * width elsewhere in the spectrum: the median of their peaks, which other signals do not move as long as most of the
- * spectrum is quiet. Every other block of [FFT] samples is analysed: a burst of a few tens of milliseconds is still
- * caught.
+ * spectrum is quiet; the same median of their means is the floor for the channel's mean. Every other block of [FFT]
+ * samples is analysed: a burst of a few tens of milliseconds is still caught.
  */
 class LocateMeter(private val sampleRate: Int, offsetHz: Int, bandwidthHz: Int, private val onLevel: (LocateLevel) -> Unit) {
     private val fft = Fft(FFT)
@@ -274,6 +284,7 @@ class LocateMeter(private val sampleRate: Int, offsetHz: Int, bandwidthHz: Int, 
     /** First bin of each reference band (same width as the channel), clear of it, of 0 Hz and of the edges. */
     private val refs: IntArray
     private val refPeak: FloatArray
+    private val refSum: DoubleArray
     private val sortBuf: FloatArray
     private var fill = 0
     private var skip = false
@@ -302,6 +313,7 @@ class LocateMeter(private val sampleRate: Int, offsetHz: Int, bandwidthHz: Int, 
         }
         refs = out.toIntArray()
         refPeak = FloatArray(refs.size)
+        refSum = DoubleArray(refs.size)
         sortBuf = FloatArray(refs.size)
     }
 
@@ -338,6 +350,7 @@ class LocateMeter(private val sampleRate: Int, offsetHz: Int, bandwidthHz: Int, 
             val f = refs[r]
             for (j in 0 until width) p += power[Math.floorMod(f + j, FFT)]
             if (p > refPeak[r]) refPeak[r] = p
+            refSum[r] += p
         }
         frames++
     }
@@ -350,9 +363,15 @@ class LocateMeter(private val sampleRate: Int, offsetHz: Int, bandwidthHz: Int, 
             sortBuf.sort()
             sortBuf[refs.size / 2]
         }
-        onLevel(LocateLevel(db(peak.toDouble()), db(sum / frames), db(noise.toDouble()), clip > reportEvery / 200))
+        val meanNoise = if (refs.isEmpty()) Float.NaN else {
+            for (r in refs.indices) sortBuf[r] = (refSum[r] / frames).toFloat()
+            sortBuf.sort()
+            db(sortBuf[refs.size / 2].toDouble())
+        }
+        onLevel(LocateLevel(db(peak.toDouble()), db(sum / frames), db(noise.toDouble()), clip > reportEvery / 200, meanNoise))
         peak = 0f; sum = 0.0; frames = 0; clip = 0
         refPeak.fill(0f)
+        refSum.fill(0.0)
     }
 
     companion object {

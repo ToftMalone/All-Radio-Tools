@@ -178,4 +178,42 @@ class LocateTest {
         // The mean, over the whole tenth of a second, is well under the peak.
         assertTrue(l.meanDb < l.peakDb - 5)
     }
+
+    /** Ten reports of a steady tone [snrDb] over the noise of a [bw] channel (noise of 4 per component, seed 7). */
+    private fun steady(bw: Int, snrDb: Double): List<LocateLevel> {
+        val rnd = java.util.Random(7)
+        val noise = 4.0
+        val amp = if (snrDb.isNaN()) 0.0 else sqrt(2 * noise * noise * (bw + 2 * 1953.0) / 2e6 * Math.pow(10.0, snrDb / 10))
+        val out = ArrayList<LocateLevel>()
+        val m = LocateMeter(2_000_000, 400_000, bw) { out += it }
+        val b = ByteArray(4_000_000)
+        for (i in 0 until 2_000_000) {
+            val p = 2 * PI * 401_000.0 * i / 2e6
+            b[2 * i] = (amp * cos(p) + noise * rnd.nextGaussian()).roundToInt().coerceIn(-127, 127).toByte()
+            b[2 * i + 1] = (amp * sin(p) + noise * rnd.nextGaussian()).roundToInt().coerceIn(-127, 127).toByte()
+        }
+        m.feed(b, b.size)
+        return out
+    }
+
+    @Test
+    fun aSteadyCarrierIsHeardByItsMean() {
+        // 2 dB over the noise of a 5 kHz channel: by the peak alone (as before) half the reports reach the 3 dB of
+        // "heard", by the mean all of them (measured: some 1.5 dB gained at 5 kHz, 1 dB at 25 and 200 kHz).
+        val l = steady(5_000, 2.0)
+        assertEquals(10, l.size)
+        assertTrue("by peak ${l.count { it.peakDb - it.noiseDb >= 3f }}", l.count { it.peakDb - it.noiseDb >= 3f } <= 6)
+        assertEquals(10, l.count { it.overDb >= 3f })
+        // The level kept is the noise floor plus that.
+        l.forEach { assertEquals(it.noiseDb + it.overDb, it.levelDb, 1e-4f) }
+        assertTrue(steady(25_000, 0.0).count { it.overDb >= 3f } > steady(25_000, 0.0).count { it.peakDb - it.noiseDb >= 3f })
+    }
+
+    @Test
+    fun noiseAloneIsNotHeardByItsMean() {
+        for (bw in listOf(5_000, 25_000, 200_000)) {
+            val l = steady(bw, Double.NaN)
+            l.forEach { assertEquals("bw $bw", 0f, it.meanDb - it.meanNoiseDb, 0.8f); assertTrue(it.overDb < 3f) }
+        }
+    }
 }

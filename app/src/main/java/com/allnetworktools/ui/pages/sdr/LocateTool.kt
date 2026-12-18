@@ -203,12 +203,14 @@ class LocateController(private val context: Context, private val gnss: GnssRepos
 
     private fun onLevel(l: LocateLevel) {
         level = l
-        windowMax = maxOf(windowMax ?: l.peakDb, l.peakDb)
+        // By its peak or its mean, whichever stands further over the noise (see LocateLevel.levelDb).
+        val lvl = l.levelDb
+        windowMax = maxOf(windowMax ?: lvl, lvl)
         windowNoise = l.noiseDb
-        val over = l.peakDb - l.noiseDb
+        val over = l.overDb
         trace = (trace + over).takeLast(TRACE)
-        if (over >= 3f) best = maxOf(best ?: l.peakDb, l.peakDb)
-        if (turning != null) addTurn(l.peakDb)
+        if (over >= 3f) best = maxOf(best ?: lvl, lvl)
+        if (turning != null) addTurn(lvl)
     }
 
     // ---- Bearings ----
@@ -324,7 +326,7 @@ fun LocateTool(vm: MainViewModel, permitted: Boolean, onGrant: () -> Unit) {
         }
         val l = c.level
         HeroCard {
-            val over = l?.let { it.peakDb - it.noiseDb }
+            val over = l?.overDb
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(if (over != null && c.running) "%+.0f".format(Locale.getDefault(), over) else "—", style = gs(56, 60, 500, -1.5f, tnum = true))
                 Text(S(R.string.locate_db_over_noise), Modifier.padding(bottom = 8.dp), style = rf(16, 22, 500))
@@ -334,7 +336,7 @@ fun LocateTool(vm: MainViewModel, permitted: Boolean, onGrant: () -> Unit) {
                 listOfNotNull(
                     c.frequencyHz()?.let { "%.4f MHz".format(Locale.getDefault(), it / 1e6) },
                     bwLabel(c.bandwidthHz),
-                    if (l != null && b != null && c.running) S(R.string.locate_from_best, "%.0f".format(Locale.getDefault(), l.peakDb - b)) else null,
+                    if (l != null && b != null && c.running) S(R.string.locate_from_best, "%.0f".format(Locale.getDefault(), l.levelDb - b)) else null,
                 ).joinToString(" · "),
                 style = rf(14, 20, tnum = true),
             )
