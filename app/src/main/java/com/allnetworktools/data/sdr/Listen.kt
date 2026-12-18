@@ -133,10 +133,10 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
     private var posD = 0
     private var afcNorm = 0
 
-    // NFM and AM: the channel cut sharply at 50 kS/s (stage 2 alone, 64 taps at 250 kS/s, rolls off over some 20 kHz and lets
-    // the noise beside the channel, and in AM the next 8.33 kHz airband channel, into the demodulator).
-    private val hNfm = kaiserLowPass(CH_TAPS, NFM_CUT_HZ / AUDIO_RATE)
-    private val hAm = kaiserLowPass(CH_TAPS, AM_CUT_HZ / AUDIO_RATE)
+    // NFM and AM: the channel cut at 50 kS/s (stage 2 alone, 64 taps at 250 kS/s, rolls off over some 20 kHz and lets the
+    // stations beside the channel, in AM the next 8.33 kHz airband channel, into the demodulator).
+    private val hNfm = kaiserLowPass(CH_TAPS, NFM_CUT_HZ / AUDIO_RATE, CH_STOP_DB)
+    private val hAm = kaiserLowPass(CH_TAPS, AM_CUT_HZ / AUDIO_RATE, CH_STOP_DB)
     private val histCRe = FloatArray(2 * CH_TAPS)
     private val histCIm = FloatArray(2 * CH_TAPS)
     private var posC = 0
@@ -608,10 +608,16 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         private const val WFM_CUT_HZ = 110_000.0
         const val AUDIO_RATE = 50_000
         private const val SSB_TAPS = 255
-        /** NFM and AM channel filters at 50 kS/s: their length and half widths (-6 dB), and NFM's sound low-pass. */
-        private const val CH_TAPS = 127
-        private const val NFM_CUT_HZ = 8_000.0
-        private const val AM_CUT_HZ = 5_000.0
+        /**
+         * NFM and AM channel filters at 50 kS/s: their length, stop band (dB) and half widths (-6 dB), and NFM's sound low-pass.
+         * Wide enough for a radio a few kHz off tune, without AFC (a dongle or HackRF 20-40 ppm off is 3-5 kHz at 156 or
+         * 446 MHz): ±12 kHz keeps 5 kHz of deviation clean 6 kHz off; ±7 kHz keeps AM clean 5 kHz off and still shuts out the
+         * carrier of the next 8.33 kHz airband channel.
+         */
+        private const val CH_TAPS = 63
+        private const val CH_STOP_DB = 50.0
+        private const val NFM_CUT_HZ = 12_000.0
+        private const val AM_CUT_HZ = 7_000.0
         private const val NFM_AUDIO_HZ = 3_400.0
         /** CW: the rate it is filtered and decoded at, its half width, and the filters' lengths. */
         private const val CW_RATE = 10_000
