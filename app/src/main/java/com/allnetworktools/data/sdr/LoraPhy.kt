@@ -210,4 +210,120 @@ object LoraPhy {
         } else true
         return Decoded(h, payload, crcOk)
     }
+
+    // ---- soft decisions -------------------------------------------------------------------------------------
+
+    /** For each FFT bin, the sfApp-bit label it carries (the value [binToValue] gives, before deinterleaving). */
+    fun labels(sf: Int, reduced: Boolean): IntArray = IntArray(1 shl sf) { binToValue(it, sf, reduced) }
+
+    /**
+     * Soft information of one symbol from its dechirped spectrum [power] (|Y|² per bin), as max-log needs it: for each
+     * of the [bits] label bits (MSB first), the largest magnitude among bins whose label has that bit at 1, then at 0,
+     * then the peak magnitude, all over the noise rms ([noise] is the mean power of a bin without signal).
+     * Layout: [0, bits) ones, [bits, 2·bits) zeros, [2·bits] peak.
+     */
+    fun softSymbol(power: FloatArray, label: IntArray, bits: Int, noise: Double): FloatArray {
+        val one = FloatArray(bits)
+        val zero = FloatArray(bits)
+        var peak = 0f
+        for (k in label.indices) {
+            val p = power[k]
+            if (p > peak) peak = p
+            val lab = label[k]
+            for (j in 0 until bits) {
+                if ((lab shr (bits - 1 - j)) and 1 == 1) { if (p > one[j]) one[j] = p } else if (p > zero[j]) zero[j] = p
+            }
+        }
+        val g = 1 / kotlin.math.sqrt(noise.coerceAtLeast(1e-30))
+        val out = FloatArray(2 * bits + 1)
+        for (j in 0 until bits) {
+            out[j] = (kotlin.math.sqrt(one[j].toDouble()) * g).toFloat()
+            out[bits + j] = (kotlin.math.sqrt(zero[j].toDouble()) * g).toFloat()
+        }
+        out[2 * bits] = (kotlin.math.sqrt(peak.toDouble()) * g).toFloat()
+        return out
+    }
+
+    /** ln I₀(x), the log-likelihood of a non-coherent tone (series below 3, the asymptotic form above). */
+    private fun lnI0(x: Double): Double {
+        if (x < 3.0) {
+            val q = x * x / 4
+            var term = 1.0
+            var sum = 1.0
+            for (k in 1..12) { term *= q / (k.toDouble() * k); sum += term }
+            return kotlin.math.ln(sum)
+        }
+        return x - 0.5 * kotlin.math.ln(2 * Math.PI * x) + kotlin.math.ln(1 + 1 / (8 * x) + 9 / (128 * x * x))
+    }
+
+    /** The signal's amplitude over the noise rms, median over the frame's symbols (the peak's power less the noise). */
+    private fun amplitude(soft: List<FloatArray>): Double {
+        val a = DoubleArray(soft.size) { val pk = soft[it].last().toDouble(); kotlin.math.sqrt((pk * pk - 1).coerceAtLeast(0.0)) }
+        a.sort()
+        return if (a.isEmpty()) 0.0 else a[a.size / 2]
+    }
+
+    /** Log-likelihood ratios (positive: 1) of the label bits of [s], a signal of amplitude [amp] over the noise. */
+    private fun llrs(s: FloatArray, amp: Double): DoubleArray {
+        val bits = (s.size - 1) / 2
+        return DoubleArray(bits) { lnI0(2 * amp * s[it]) - lnI0(2 * amp * s[bits + it]) }
+    }
+
+    /**
+     * One interleaving block decoded by maximum likelihood: each codeword is the one of the 16 that agrees best with
+     * the bit reliabilities. Returns (nibble, whether the choice overrode a hard decision) per row.
+     */
+    private fun softBlock(llr: List<DoubleArray>, sfApp: Int, cr: Int, out: MutableList<Int>, dirty: MutableList<Boolean>) {
+        val cwLen = cr + 4
+        val l = DoubleArray(cwLen)
+        for (r in 0 until sfApp) {
+            for (i in 0 until cwLen) l[i] = llr[i][Math.floorMod(i - r - 1, sfApp)]
+            var best = 0
+            var bestScore = Double.NEGATIVE_INFINITY
+            var bestCw = 0
+            for (x in 0 until 16) {
+                val cw = hammingEncode(x, cr)
+                var sc = 0.0
+                for (i in 0 until cwLen) sc += if ((cw shr (cwLen - 1 - i)) and 1 == 1) l[i] else -l[i]
+                if (sc > bestScore) { bestScore = sc; best = x; bestCw = cw }
+            }
+            var hard = 0
+            for (i in 0 until cwLen) if (l[i] > 0) hard = hard or (1 shl (cwLen - 1 - i))
+            out += best
+            dirty += hard != bestCw
+        }
+    }
+
+    /** The explicit header from the soft information of its 8 symbols (reduced labels), with its block's other nibbles. */
+    fun readHeaderSoft(soft: List<FloatArray>, sf: Int): Pair<Header, List<Int>>? {
+        if (soft.size < 8) return null
+        val amp = amplitude(soft.subList(0, 8))
+        val nib = ArrayList<Int>()
+        softBlock(List(8) { llrs(soft[it], amp) }, sf - 2, 4, nib, ArrayList())
+        val h = header(nib.take(5).toIntArray()) ?: return null
+        return h to nib.drop(5)
+    }
+
+    /**
+     * The frame decoded from soft decisions, its header [h] already known: [soft] holds one entry per symbol (header
+     * symbols with reduced labels, payload symbols with reduced labels only under [ldro]), as [softSymbol] gives them.
+     */
+    fun decodeSoft(h: Header, soft: List<FloatArray>, sf: Int, ldro: Boolean): Decoded? {
+        if (soft.size < 8) return null
+        val amp = amplitude(soft)
+        val nibbles = ArrayList<Int>()
+        val dirty = ArrayList<Boolean>()
+        val headNib = ArrayList<Int>()
+        val headDirty = ArrayList<Boolean>()
+        softBlock(List(8) { llrs(soft[it], amp) }, sf - 2, 4, headNib, headDirty)
+        nibbles += headNib.drop(5); dirty += headDirty.drop(5)
+        val block = h.cr + 4
+        val rows = if (ldro) sf - 2 else sf
+        var i = 8
+        while (i + block <= soft.size) {
+            softBlock(List(block) { llrs(soft[i + it], amp) }, rows, h.cr, nibbles, dirty)
+            i += block
+        }
+        return assemble(h, nibbles, dirty.toBooleanArray())
+    }
 }

@@ -141,6 +141,15 @@ class LoraReceiver(
 
     /** Frames whose payload CRC passed only once mended. */
     @Volatile var framesMended = 0; private set
+    /** Frames whose payload CRC passed only with soft decisions. */
+    @Volatile var framesSoft = 0; private set
+
+    // Soft decisions, one entry per symbol of the frame (see [LoraPhy.softSymbol]).
+    private val softs = ArrayList<FloatArray>()
+    private var lastSoft = FloatArray(0)
+    private val power = FloatArray(n)
+    private val labelsFull = LoraPhy.labels(sf, reduced = false)
+    private val labelsReduced = LoraPhy.labels(sf, reduced = true)
 
     fun feed(re: FloatArray, im: FloatArray, count: Int) {
         // In pieces well under the ring, so nothing waiting is overwritten before it is read.
@@ -405,19 +414,22 @@ class LoraReceiver(
 
     private fun symbolAt(i: Int): Double = start + i.toDouble() * symLen * rho
 
-    private fun readSymbol(at: Double): Int {
+    /** Reads the symbol at [at]; its soft information (labels [reduced] or not) is left in [lastSoft]. */
+    private fun readSymbol(at: Double, reduced: Boolean): Int {
         dechirp(at, cfo, down = false)
         snrs += 10 * log10(ratio() / n)
         // The runner-up, away from the peak's own skirt (its neighbours only leak from it).
         var b2 = -1
         var p2 = -1.0
         for (k in 0 until n) {
-            if (circ(k, pkBin) <= 1) continue
             val p = wRe[k].toDouble() * wRe[k] + wIm[k].toDouble() * wIm[k]
+            power[k] = p.toFloat()
+            if (circ(k, pkBin) <= 1) continue
             if (p > p2) { p2 = p; b2 = k }
         }
         altBin = b2
         altMargin = kotlin.math.ln(pkPow / maxOf(p2, 1e-20)).toFloat()
+        lastSoft = if (reduced) LoraPhy.softSymbol(power, labelsReduced, sf - 2, pkMean) else LoraPhy.softSymbol(power, labelsFull, sf, pkMean)
         return pkBin
     }
 
@@ -427,17 +439,26 @@ class LoraReceiver(
             val last = symbolAt(8) + symLen
             if (!available(last)) return false
             if (tooOld(symbolAt(0) - symLen)) { restart(total - symLen); return true }
-            for (shift in intArrayOf(0, 1, -1)) {
-                val bins = List(8) { readSymbol(symbolAt(it) + shift.toDouble() * symLen * rho) }
-                val h = LoraPhy.readHeader(bins, sf)?.first ?: continue
+            val tries = intArrayOf(0, 1, -1)
+            val read = tries.map { shift ->
+                val soft = ArrayList<FloatArray>(8)
+                val bins = List(8) { readSymbol(symbolAt(it) + shift.toDouble() * symLen * rho, reduced = true).also { soft += lastSoft } }
+                bins to soft
+            }
+            // Hard decisions first at each place, then soft ones (the header checksum decides either way).
+            for (pass in 0 until 2) for (t in tries.indices) {
+                if (header != null) break
+                val (bins, soft) = read[t]
+                val h = (if (pass == 0) LoraPhy.readHeader(bins, sf) else if (softDecisions) LoraPhy.readHeaderSoft(soft, sf) else null)?.first ?: continue
+                val shift = tries[t]
                 start += shift.toDouble() * symLen * rho
                 header = h
+                softs.clear(); softs.addAll(soft)
                 symbols.clear(); symbols.addAll(bins)
                 // The header passed its own checksum: it is never mended.
                 alts.clear(); margins.clear()
                 repeat(bins.size) { k -> alts += bins[k]; margins += Float.MAX_VALUE }
                 needed = 8 + LoraPhy.payloadSymbols(sf, h.payloadLen, h.cr, h.hasCrc, ldro)
-                break
             }
             if (header == null) {
                 headerErrors++
@@ -453,14 +474,23 @@ class LoraReceiver(
         val at = symbolAt(symbols.size)
         if (!available(at)) return false
         if (tooOld(at)) { restart(total - symLen); return true }
-        symbols += readSymbol(at)
+        symbols += readSymbol(at, reduced = ldro)
+        softs += lastSoft
         alts += altBin
         margins += altMargin
         return true
     }
 
     private fun finish() {
-        var d = LoraPhy.decode(symbols, sf, ldro) ?: return
+        val h = header ?: return
+        // Hard decisions as a chip makes them; then soft ones, every codeword chosen by maximum likelihood from the bit
+        // reliabilities; then the hard decisions mended. The payload CRC-16 decides each time.
+        val hard = LoraPhy.decode(symbols, sf, ldro)
+        val soft = if (softDecisions && (hard == null || (!hard.crcOk && h.hasCrc))) LoraPhy.decodeSoft(h, softs, sf, ldro) else null
+        var d = when {
+            soft != null && soft.crcOk -> soft.also { framesSoft++ }
+            else -> hard ?: soft ?: return
+        }
         if (!d.crcOk && d.header.hasCrc && symbols.size > 8) mend()?.let { d = it; framesMended++ }
         if (d.crcOk) { framesOk++; SdrHealth.good() } else { framesBad++; SdrHealth.bad() }
         val snr = snrs.sorted()[snrs.size / 2]
@@ -487,6 +517,9 @@ class LoraReceiver(
     }
 
     companion object {
+        /** Off only to measure what soft decisions win, in tests. */
+        @Volatile internal var softDecisions = true
+
         /**
          * Threshold on (P₁[k] + max(P₀[k−1..k+1])) over its mean, for two spectra of [n] bins of pure noise (each bin's
          * power exponential), so that the largest of the n sums passes once in 10⁵: its tail is solved numerically.

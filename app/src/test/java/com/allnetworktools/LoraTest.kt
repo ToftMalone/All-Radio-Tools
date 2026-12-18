@@ -169,9 +169,53 @@ class LoraTest {
         return ok
     }
 
-    /** Near the threshold, mending runner-up symbols wins frames whose payload CRC failed; never a wrong one. */
+    /**
+     * Near the threshold, mending runner-up symbols wins frames whose payload CRC failed; never a wrong one. Soft
+     * decisions now win most of those first, so mending is measured with them off.
+     */
     @Test fun softMendingWinsFramesNeverForgesOne() {
-        SoftGain.measure("LoRa SF7 -10 dB", 3) { goodAt(7, -10.0, 30) }
+        LoraReceiver.softDecisions = false
+        try {
+            SoftGain.measure("LoRa SF7 -10 dB", 3) { goodAt(7, -10.0, 30) }
+        } finally {
+            LoraReceiver.softDecisions = true
+        }
+        // With soft decisions too, mending still never forges a frame.
+        goodAt(7, -10.0, 30)
+    }
+
+    /** Good frames out of [trials] with soft decisions on and off, mending on. */
+    private fun softGain(sf: Int, bw: Double, cr: Int, snrDb: Double, trials: Int): Pair<Int, Int> {
+        LoraReceiver.softDecisions = false
+        val hard = try { goodSpread(sf, bw, cr, snrDb, trials) } finally { LoraReceiver.softDecisions = true }
+        val soft = goodSpread(sf, bw, cr, snrDb, trials)
+        println("SOFT sf$sf cr$cr $snrDb dB: $hard hard, $soft soft of $trials")
+        return hard to soft
+    }
+
+    /**
+     * Soft decisions: each codeword chosen by maximum likelihood from the bit reliabilities that the dechirped spectrum
+     * gives (max-log, non-coherent ln I₀ metric), as gr-lora_sdr's soft decoding does. CR 4/5, which hard decisions
+     * cannot correct at all, gains most: SF7 at −10 dB went from 12 to 18 frames of 30 (mending included).
+     */
+    @Test fun softDecisionsWinWeakFrames() {
+        val (hard7, soft7) = softGain(7, 250_000.0, 1, -10.0, 30)
+        assertTrue("SF7 CR4/5 $hard7 → $soft7", soft7 >= hard7 + 4)
+        val (hard11, soft11) = softGain(11, 250_000.0, 1, -21.0, 30)
+        assertTrue("SF11 CR4/5 $hard11 → $soft11", soft11 >= hard11)
+    }
+
+    /** Noise alone through a receiver that soft-decodes: no frame, no preamble. */
+    @Test fun softDecisionsStayQuietOnNoise() {
+        for (sf in listOf(7, 12)) {
+            val rnd = Random(40L + sf)
+            val got = ArrayList<LoraFrame>()
+            val rx = LoraReceiver(sf, 125_000.0, 869.525e6) { got += it }
+            val k = 400_000
+            repeat(5) { rx.feed(FloatArray(k) { rnd.nextGaussian().toFloat() }, FloatArray(k) { rnd.nextGaussian().toFloat() }, k) }
+            assertTrue(got.none { it.crcOk })
+            assertEquals(0, rx.framesSoft)
+        }
     }
 
     /** The start of frame found on two agreeing downchirps: at -8.5 dB (−5.5 dB in the channel) nearly every frame. */
