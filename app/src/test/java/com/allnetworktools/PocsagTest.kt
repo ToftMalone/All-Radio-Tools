@@ -379,4 +379,76 @@ class PocsagTest {
         assertTrue("whole $o -> $n", n >= o + 25)
         assertTrue("to no one $ow -> $nw", nw * 3 <= ow)
     }
+
+    /** A scan of one weak pager (Gaussian noise, as the receiver tests): (carriers found, pages read whole). */
+    private fun scanWeak(amp: Double, minSnrDb: Float, seed: Int, noiseOnly: Boolean = false, seconds: Double = 0.0): Pair<List<Long>, Int> {
+        val centre = 466_200_000L
+        val f1 = 466_025_000L
+        var now = 0L
+        val rx = ArrayList<PocsagMessage>()
+        var carriers = emptyList<com.allnetworktools.data.sdr.PagerCarrier>()
+        val scanner = com.allnetworktools.data.sdr.PocsagScanner(centre, { rx += it }, { carriers = it }, clock = { now })
+        scanner.minSnrDb = minSnrDb
+        val rate = PocsagReceiver.SAMPLE_RATE.toDouble()
+        val a = if (noiseOnly) emptyList() else transmission(pages).let { it + it + it }
+        val spb = rate / 1200
+        val n = if (noiseOnly) (seconds * rate).toInt() else (a.size * spb).roundToInt() + 40_000
+        val rnd = java.util.Random(seed.toLong())
+        var ph = 0.0
+        val chunk = 65_536
+        val bytes = ByteArray(chunk * 2)
+        var i = 0
+        while (i < n) {
+            val k = minOf(chunk, n - i)
+            for (j in 0 until k) {
+                val ia = ((i + j) / spb).toInt()
+                val on = ia < a.size
+                if (on) ph += 2 * PI * ((f1 - centre) + if (a[ia]) 4500.0 else -4500.0) / rate
+                val s = if (on) amp else 0.0
+                bytes[2 * j] = (s * cos(ph) + rnd.nextGaussian() * 12).roundToInt().coerceIn(-127, 127).toByte()
+                bytes[2 * j + 1] = (s * sin(ph) + rnd.nextGaussian() * 12).roundToInt().coerceIn(-127, 127).toByte()
+            }
+            scanner.feed(bytes, 2 * k)
+            now += k * 1000L / PocsagReceiver.SAMPLE_RATE
+            i += k
+        }
+        now += 2_000
+        scanner.feed(ByteArray(131072), 131072)
+        val texts = listOf("Intervention 12 rue des Lilas, 2e etage", "0612345678")
+        return carriers.map { it.hz } to rx.map { it.text }.toSet().count { it in texts }
+    }
+
+    /**
+     * A weak pager on a scan: its two tones, seen apart, make one carrier on its channel (not two 4.5 kHz off it,
+     * whose decoders heard nothing), and 6 dB over the floor finds it where 12 dB did not.
+     */
+    @Test fun scanFindsWeakPagers() {
+        val (old, oldPages) = scanWeak(3.0, 12f, 3)
+        val (now, pages) = scanWeak(3.0, com.allnetworktools.data.sdr.PocsagScanner.MIN_SNR_DB, 3)
+        println("POCSAG scan, weak pager: $old ($oldPages pages) at 12 dB, $now ($pages pages) now")
+        assertEquals(listOf(466_025_000L), now)
+        assertEquals(2, pages)
+        assertTrue(old.isEmpty())
+    }
+
+    /** Noise alone, 40 s of it: no carrier, even 2 dB under the threshold. */
+    @Test fun scanOfNoiseFindsNothing() {
+        val (c, _) = scanWeak(0.0, com.allnetworktools.data.sdr.PocsagScanner.MIN_SNR_DB - 2, 4, noiseOnly = true, seconds = 40.0)
+        assertTrue(c.toString(), c.isEmpty())
+    }
+
+    /** One tone alone (a carrier, or half of a pager too weak to show both) is not a pager: none is listed. */
+    @Test fun scanIgnoresALoneTone() {
+        val db = FloatArray(1024) { -90f }
+        db[300] = -60f
+        db[301] = -66f
+        assertEquals(emptyList<Long>(), com.allnetworktools.data.sdr.PocsagScanner.carriers(db, 466_000_000L))
+        // Two such tones 9 kHz apart, the floor between them: one pager midway.
+        val centre = 466_000_000L
+        val bin = { hz: Long -> ((hz - centre) / (2_000_000.0 / 1024) + 512).roundToInt() }
+        val db2 = FloatArray(1024) { -90f }
+        db2[bin(466_300_000L - 4_500)] = -80f; db2[bin(466_300_000L - 4_500) - 1] = -83f
+        db2[bin(466_300_000L + 4_500)] = -80f; db2[bin(466_300_000L + 4_500) + 1] = -83f
+        assertEquals(listOf(466_300_000L), com.allnetworktools.data.sdr.PocsagScanner.carriers(db2, centre))
+    }
 }

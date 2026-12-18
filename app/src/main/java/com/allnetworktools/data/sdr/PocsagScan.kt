@@ -30,6 +30,8 @@ class PocsagScanner(
 ) {
     private class Tracked(val hz: Long, var peakDb: Float, val first: Long, var last: Long, val byBaud: HashMap<Int, Int> = HashMap(), var rx: PocsagReceiver? = null)
 
+    /** How far over the floor a carrier must stand (internal: the tests measure the old 12 dB against it). */
+    internal var minSnrDb = MIN_SNR_DB
     private val analyzer = SpectrumAnalyzer(FFT)
     private val tracked = LinkedHashMap<Long, Tracked>()
     private val recent = HashMap<String, Long>()
@@ -49,7 +51,7 @@ class PocsagScanner(
 
     /** Carriers in one averaged frame: local peaks [MIN_SNR_DB] over the median floor, away from the DC spike. */
     internal fun look(db: FloatArray, now: Long) {
-        for (hz in carriers(db, centerHz)) {
+        for (hz in carriers(db, centerHz, minSnrDb)) {
             // A centroid that wobbles by one raster step is the same carrier.
             val t = tracked.values.firstOrNull { abs(it.hz - hz) <= RASTER_HZ } ?: Tracked(hz, -200f, now, now).also { tracked[hz] = it }
             t.last = now
@@ -84,7 +86,11 @@ class PocsagScanner(
         const val FFT = 1024
         const val SAMPLE_RATE = PocsagReceiver.SAMPLE_RATE
         private const val LOOK_MS = 250L
-        const val MIN_SNR_DB = 12f
+        /**
+         * A pager this far over the floor (averaged over a quarter of a second) is one its decoder still reads; at 12 dB,
+         * as it was, the scan missed pagers some 5 dB stronger than that. Noise alone stays under 4 dB.
+         */
+        const val MIN_SNR_DB = 6f
         const val MAX_DECODERS = 8
         /** The DC spike and the band edges, where nothing is trusted. */
         private const val DC_GUARD_HZ = 20_000
@@ -92,34 +98,63 @@ class PocsagScanner(
         const val RASTER_HZ = 6_250L
         /** Wider than this is not a pager (broadcast, digital TV, a wideband burst). */
         const val MAX_WIDTH_HZ = 30_000.0
+        /** Narrower than this is a single tone, not the two of a pager. */
+        const val MIN_WIDTH_HZ = 6_000.0
+        /** How far from the 9 kHz between a pager's two tones two peaks may be and still be taken for them. */
+        private const val TONE_PAIR_SLACK_HZ = 2_500.0
 
         internal fun binOf(hz: Long, centerHz: Long): Int =
             ((hz - centerHz).toDouble() / SAMPLE_RATE * FFT + FFT / 2).toInt().coerceIn(0, FFT - 1)
 
         /**
-         * The carriers of one frame (lowest frequency first), on the paging raster: each run of bins [MIN_SNR_DB] over
+         * The carriers of one frame (lowest frequency first), on the paging raster: each run of bins [minSnrDb] over
          * the median floor is one carrier at its power centroid (an FSK pager shows two peaks, one per tone), if it is
-         * no wider than [MAX_WIDTH_HZ].
+         * no wider than [MAX_WIDTH_HZ]. A weak pager's two tones stand out as two runs with the floor between them:
+         * two runs 9 kHz apart (give or take 2.5) are its two tones, one carrier between them. A run narrower than
+         * [MIN_WIDTH_HZ] left alone is one tone (of a pager too weak to show the other in this frame, or no pager at
+         * all): taken for a carrier it sat 4.5 kHz off the channel, its decoder heard nothing, and the real channel,
+         * one raster step away, was then taken for it.
          */
-        fun carriers(db: FloatArray, centerHz: Long): List<Long> {
+        fun carriers(db: FloatArray, centerHz: Long, minSnrDb: Float = MIN_SNR_DB): List<Long> {
             val floor = db.sorted()[db.size / 2]
             val binHz = SAMPLE_RATE.toDouble() / db.size
-            val out = LinkedHashSet<Long>()
+            // Runs over the threshold: first bin, end bin, power, power-weighted bin.
+            val runs = ArrayList<DoubleArray>()
             var i = 0
             while (i < db.size) {
-                if (db[i] < floor + MIN_SNR_DB) { i++; continue }
+                if (db[i] < floor + minSnrDb) { i++; continue }
                 val start = i
                 var sumP = 0.0
                 var sumPi = 0.0
                 // A gap of one bin between the two tones of an FSK carrier does not end the run.
-                while (i < db.size && (db[i] >= floor + MIN_SNR_DB || (i + 1 < db.size && db[i + 1] >= floor + MIN_SNR_DB && i > start))) {
+                while (i < db.size && (db[i] >= floor + minSnrDb || (i + 1 < db.size && db[i + 1] >= floor + minSnrDb && i > start))) {
                     val p = Math.pow(10.0, (db[i] - floor) / 10.0)
                     sumP += p; sumPi += p * i
                     i++
                 }
-                val width = (i - start) * binHz
-                if (width > MAX_WIDTH_HZ) continue
-                val off = (sumPi / sumP - db.size / 2) * binHz
+                runs += doubleArrayOf(start.toDouble(), i.toDouble(), sumP, sumPi)
+            }
+            val merged = ArrayList<DoubleArray>()
+            var k = 0
+            while (k < runs.size) {
+                val r = runs[k]
+                val next = runs.getOrNull(k + 1)
+                if (next != null) {
+                    val gapHz = (next[3] / next[2] - r[3] / r[2]) * binHz
+                    if (abs(gapHz - 2 * PocsagTones.DEVIATION_HZ) <= TONE_PAIR_SLACK_HZ && (next[1] - r[0]) * binHz <= MAX_WIDTH_HZ) {
+                        merged += doubleArrayOf(r[0], next[1], r[2] + next[2], r[3] + next[3])
+                        k += 2
+                        continue
+                    }
+                }
+                merged += r
+                k++
+            }
+            val out = LinkedHashSet<Long>()
+            for (r in merged) {
+                val width = (r[1] - r[0]) * binHz
+                if (width > MAX_WIDTH_HZ || width < MIN_WIDTH_HZ) continue
+                val off = (r[3] / r[2] - db.size / 2) * binHz
                 if (abs(off) < DC_GUARD_HZ || abs(off) > EDGE_HZ) continue
                 out += ((centerHz + off) / RASTER_HZ).roundToLong() * RASTER_HZ
             }
