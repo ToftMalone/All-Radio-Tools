@@ -10,11 +10,12 @@ import kotlin.math.sqrt
 /**
  * The strongest steady line of the HF audio (12 kS/s complex, upper sideband) between [loHz] and [hiHz]: where a CW
  * or PSK signal sits. Averaged spectra, one estimate a second; null when nothing stands [minDb] over the median.
- * [rate] is the audio's sample rate (the Listen tool's CW mode feeds 10 kS/s).
+ * [rate] is the audio's sample rate (the Listen tool's CW mode feeds 10 kS/s). [average] spectra of 4096 points go into
+ * each estimate.
  */
 class TonePicker(
     private val loHz: Double = 300.0, private val hiHz: Double = 2_700.0, private val minDb: Double = 8.0, private val smoothHz: Double = 0.0,
-    private val rate: Int = HfAudioFront.RATE,
+    private val rate: Int = HfAudioFront.RATE, private val average: Int = 3,
 ) {
     private val n = 4096
     private val fft = Fft(n)
@@ -33,7 +34,7 @@ class TonePicker(
                 fill = 0
                 fft.forward(r, i)
                 for (j in 0 until n) acc[j] += (r[j] * r[j] + i[j] * i[j]).toDouble()
-                if (++blocks == 3) { blocks = 0; pick() }
+                if (++blocks == average) { blocks = 0; pick() }
             }
         }
     }
@@ -204,19 +205,27 @@ object Varicode {
 
 /**
  * PSK31 (BPSK at 31.25 Bd, varicode) on the strongest signal of the audio: the signal brought to 0 Hz and down to
- * 500 S/s (16 samples a symbol), the symbol clock where the envelope is strongest, the phase change from one symbol
- * to the next (none = 1, a reversal = 0) and the carrier's drift pulled out of it.
+ * 500 S/s (16 samples a symbol), through the filter matched to the symbol's raised-cosine pulse (two symbols long,
+ * as fldigi does), the symbol clock kept by a Gardner timing detector (carrier-phase blind, so it holds through the
+ * drift), the phase change from one symbol to the next (none = 1, a reversal = 0) and the carrier's drift pulled out
+ * of it.
  */
 class Psk31Decoder(private val onChar: (Char) -> Unit) {
-    private val picker = TonePicker(300.0, 2_700.0, 10.0, 16.0)
+    // Six spectra (two seconds) a pick: a weak signal still stands out of the averaged noise.
+    private val picker = TonePicker(300.0, 2_700.0, 7.0, 16.0, average = 6)
     private var carrier = 1_000.0
     private var phase = 0.0
     private val dec = FloatDecimator(24, 40.0 / HfAudioFront.RATE, 192)
     private var mr = FloatArray(0); private var mi = FloatArray(0)
     private val br = FloatArray(4096); private val bi = FloatArray(4096)
-    private val ring = Array(SPS) { FloatArray(2) }
-    private val power = DoubleArray(SPS)
-    private var k = 0L
+    // The matched filter: the PSK31 pulse, sin² over two symbols.
+    private val mf = FloatArray(2 * SPS) { val s = sin(PI * (it + 0.5) / (2 * SPS)); (s * s).toFloat() }
+    private val mfR = FloatArray(4 * SPS); private val mfI = FloatArray(4 * SPS)
+    private var mfPos = 0
+    // The last matched-filter outputs, for the sample half a symbol back.
+    private val histR = FloatArray(SPS); private val histI = FloatArray(SPS)
+    private var histPos = 0
+    private var clk = 0.0
     private var pr = 0f; private var pi = 0f
     private val bits = StringBuilder()
     private var zeros = 0
@@ -244,14 +253,25 @@ class Psk31Decoder(private val onChar: (Char) -> Unit) {
         }
     }
 
-    private fun sample(x: Float, y: Float) {
-        val p = (k % SPS).toInt()
-        power[p] += (x * x + y * y - power[p]) * 0.05
-        k++
-        // The symbol's middle: the sample phase with the most power (reversals dip between symbols).
-        var best = 0
-        for (q in 0 until SPS) if (power[q] > power[best]) best = q
-        if (p != best) return
+    private fun sample(x0: Float, y0: Float) {
+        // Matched filter (a ring written twice, so the taps run over one stretch).
+        val L = mf.size
+        mfR[mfPos] = x0; mfR[mfPos + L] = x0; mfI[mfPos] = y0; mfI[mfPos + L] = y0
+        if (++mfPos == L) mfPos = 0
+        var x = 0f; var y = 0f
+        for (j in 0 until L) { x += mf[j] * mfR[mfPos + j]; y += mf[j] * mfI[mfPos + j] }
+        histR[histPos] = x; histI[histPos] = y
+        if (++histPos == SPS) histPos = 0
+        clk += 1.0
+        if (clk < SPS) return
+        clk -= SPS
+        // The sample half a symbol back is the one written SPS / 2 samples ago.
+        val hm = (histPos + SPS / 2 - 1) % SPS
+        val mR = histR[hm]; val mI = histI[hm]
+        // Gardner: the middle between two symbols leans towards the later one when the clock is late.
+        val e = (mR * (x - pr) + mI * (y - pi)).toDouble()
+        val p = (x * x + y * y + pr * pr + pi * pi).toDouble() + 1e-20
+        clk += (e / p).coerceIn(-1.0, 1.0) * 0.6
         val dr = x * pr + y * pi
         val di = y * pr - x * pi
         pr = x; pi = y
