@@ -39,4 +39,36 @@ class Js8Test {
         assertTrue(texts.toString(), "DL1XYZ: F4ABC SNR +05" in texts)
         assertEquals(1_200f, got.first { it.from == "F4ABC" }.freqHz, 7f)
     }
+
+    /** A heartbeat at [snrDb] in 2.5 kHz, random frequency and start. */
+    private fun weak(snrDb: Double, t: Int, r: java.util.Random): Pair<FloatArray, FloatArray> {
+        val (re, im) = Js8.modulate(Js8.frameBits(Js8.packHeartbeat("F4ABC", "JN18"), 0), 400.0 + r.nextDouble() * 2000.0, 0.2 + r.nextDouble() * 1.2)
+        val rnd = java.util.Random(5000L + t)
+        val amp = Math.sqrt((2500.0 / 12000.0) * Math.pow(10.0, snrDb / 10.0)).toFloat()
+        for (i in re.indices) { re[i] = re[i] * amp + (rnd.nextGaussian() * Math.sqrt(0.5)).toFloat(); im[i] = im[i] * amp + (rnd.nextGaussian() * Math.sqrt(0.5)).toFloat() }
+        return re to im
+    }
+
+    /** −19.5 dB: FT8's finer second look decodes 11 of these 12 heartbeats (the waterfall alone, 3). */
+    @Test fun finerLookDecodesWeakFrames() {
+        val r = java.util.Random(44)
+        var ok = 0
+        repeat(12) { t ->
+            val (re, im) = weak(-19.5, t, r)
+            val got = Js8.decode(re, im, re.size)
+            assertTrue("false ${got.map { it.text }}", got.all { it.from == "F4ABC" })
+            if (got.isNotEmpty()) ok++
+        }
+        println("JS8 at -19.5 dB: $ok of 12")
+        assertTrue("$ok of 12", ok >= 8)
+    }
+
+    @Test fun noiseDecodesNothing() {
+        for (seed in 300L..315L) {
+            val rnd = java.util.Random(seed)
+            val re = FloatArray(15 * 12_000) { (rnd.nextGaussian() * Math.sqrt(0.5)).toFloat() }
+            val im = FloatArray(re.size) { (rnd.nextGaussian() * Math.sqrt(0.5)).toFloat() }
+            assertTrue(Js8.decode(re, im, re.size).isEmpty())
+        }
+    }
 }
