@@ -1,6 +1,8 @@
 package com.allnetworktools
 
 import com.allnetworktools.data.sdr.Psk31Decoder
+import com.allnetworktools.data.sdr.RttyDecoder
+import com.allnetworktools.data.sdr.RttyMode
 import com.allnetworktools.data.sdr.WefaxSignal
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -54,6 +56,35 @@ class HfSensitivityTest {
             val out = StringBuilder()
             run(Psk31Decoder { out.append(it) }::feed, re, im)
             assertTrue("noise $sd gave [$out]", out.isBlank())
+        }
+    }
+
+    /**
+     * −5.9 dB in 3 kHz: the tones' filters matched to a bit keep the character errors under 10 % (the FM discriminator
+     * lost about half the text of 45 Bd and four fifths of 50 Bd there).
+     */
+    @Test fun rttyCopiesAtMinus6Db() {
+        val text = "WX FORECAST GERMAN BIGHT 5 TO 6 CQ DE DDK9 "
+        for (mode in listOf(RttyMode.Ham, RttyMode.Weather)) {
+            var e = 0; var total = 0
+            for (seed in 1L..3L) {
+                val want = text.repeat(4)
+                val (re, im) = RttyDecoder.modulate(want, mode, 1_500.0, idleBits = 60)
+                WefaxSignal.noisy(re, im, 2.8f, seed)
+                val out = StringBuilder()
+                run(RttyDecoder(mode) { out.append(it) }::feed, re, im)
+                e += errors(out.toString().trim(), want.trim()); total += want.length
+            }
+            assertTrue("$mode: $e errors in $total", e < total / 10)
+        }
+    }
+
+    @Test fun rttyNoiseGivesNoText() {
+        for (mode in RttyMode.values()) for (sd in listOf(0.3f, 1f, 3f)) {
+            val (re, im) = noiseOnly(60, sd, 7)
+            val out = StringBuilder()
+            run(RttyDecoder(mode) { out.append(it) }::feed, re, im)
+            assertTrue("$mode noise $sd gave [$out]", out.isEmpty())
         }
     }
 }

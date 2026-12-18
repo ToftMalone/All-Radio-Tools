@@ -278,13 +278,25 @@ enum class RttyMode(val label: String, val baud: Double, val shiftHz: Double) {
 
 /**
  * RTTY: two-tone FSK, start bit, five Baudot bits, 1.5 stop bits. The pair of tones is found by itself anywhere in the
- * passband (the two strongest lines [RttyMode.shiftHz] apart), moved to 0 Hz and discriminated; mark is the higher
- * tone (the upper sideband), unless [reverse].
+ * passband (the two strongest lines [RttyMode.shiftHz] apart) and moved to 0 Hz; each tone then has its own filter
+ * matched to one bit (a sum over the bit's length, as fldigi and 2Tone do rather than an FM discriminator, which
+ * breaks up well above the noise), and the louder tone is the bit. Mark is the higher tone (the upper sideband),
+ * unless [reverse].
  */
 class RttyDecoder(val mode: RttyMode, var reverse: Boolean = false, private val onChar: (Char) -> Unit) {
     private var centre = 1_500.0
-    private val disc = ToneDiscriminator(centre, mode.shiftHz / 2 + mode.baud * 1.5)
-    private val freq = FloatArray(8192)
+    private val front = FloatDecimator(4, (mode.shiftHz / 2 + mode.baud * 1.5) / HfAudioFront.RATE, 96)
+    private var mixPhase = 0.0
+    private var mr = FloatArray(0); private var mi = FloatArray(0)
+    private val ar = FloatArray(8192); private val ai = FloatArray(8192)
+    // The two tones' matched filters at 3 kS/s: each tone brought to 0 Hz and summed over one bit.
+    private val bitLen = Math.round(DISC_RATE / mode.baud).toInt()
+    private val markRing = FloatArray(2 * bitLen); private val spaceRing = FloatArray(2 * bitLen)
+    private var ringPos = 0
+    private var mR = 0.0; private var mI = 0.0; private var sR = 0.0; private var sI = 0.0
+    private var tonePhase = 0.0
+    private val toneStep = 2 * PI * (mode.shiftHz / 2) / DISC_RATE
+    private var sinceExact = 0
     private val fftN = 2048
     private val fft = Fft(fftN)
     private val fr = FloatArray(fftN); private val fi = FloatArray(fftN)
@@ -293,7 +305,6 @@ class RttyDecoder(val mode: RttyMode, var reverse: Boolean = false, private val 
     private var fftBlocks = 0
     private val baudot = Baudot()
     private val spb = DISC_RATE / mode.baud
-    private var smooth = 0f
     private var state = 0
     private var pos = 0.0
     private var bits = 0
@@ -308,13 +319,44 @@ class RttyDecoder(val mode: RttyMode, var reverse: Boolean = false, private val 
             fr[fftFill] = r[k]; fi[fftFill] = i[k]
             if (++fftFill == fftN) { fftFill = 0; spectrum() }
         }
+        if (mr.size < n) { mr = FloatArray(n); mi = FloatArray(n) }
+        val step = -2 * PI * centre / HfAudioFront.RATE
+        for (k in 0 until n) {
+            val c = cos(mixPhase).toFloat(); val s = sin(mixPhase).toFloat()
+            mr[k] = r[k] * c - i[k] * s; mi[k] = r[k] * s + i[k] * c
+            mixPhase += step
+            if (mixPhase < -PI) mixPhase += 2 * PI else if (mixPhase > PI) mixPhase -= 2 * PI
+        }
         var off = 0
         while (off < n) {
-            val m = minOf(n - off, 4 * (freq.size - 1))
-            val c = disc.process(r.copyOfRange(off, off + m), i.copyOfRange(off, off + m), m, freq)
-            for (j in 0 until c) bit(freq[j])
+            val m = minOf(n - off, 4 * (ar.size - 1))
+            val c = front.process(mr.copyOfRange(off, off + m), mi.copyOfRange(off, off + m), m, ar, ai)
+            for (j in 0 until c) bit(tones(ar[j], ai[j]))
             off += m
         }
+    }
+
+    /** One baseband sample at 3 kS/s: how much louder the mark is than the space over the last bit. */
+    private fun tones(x: Float, y: Float): Float {
+        val c = cos(tonePhase); val s = sin(tonePhase)
+        tonePhase += toneStep
+        if (tonePhase > PI) tonePhase -= 2 * PI
+        // Mark at +shift/2 (turned by −θ), space at −shift/2 (turned by +θ).
+        val mx = x * c + y * s; val my = y * c - x * s
+        val sx = x * c - y * s; val sy = y * c + x * s
+        val p = 2 * ringPos
+        mR += mx - markRing[p]; mI += my - markRing[p + 1]; markRing[p] = mx.toFloat(); markRing[p + 1] = my.toFloat()
+        sR += sx - spaceRing[p]; sI += sy - spaceRing[p + 1]; spaceRing[p] = sx.toFloat(); spaceRing[p + 1] = sy.toFloat()
+        if (++ringPos == bitLen) {
+            ringPos = 0
+            // The running sums drift by rounding: summed afresh now and then.
+            if (++sinceExact >= 64) {
+                sinceExact = 0
+                mR = 0.0; mI = 0.0; sR = 0.0; sI = 0.0
+                for (q in 0 until bitLen) { mR += markRing[2 * q]; mI += markRing[2 * q + 1]; sR += spaceRing[2 * q]; sI += spaceRing[2 * q + 1] }
+            }
+        }
+        return (sqrt(mR * mR + mI * mI) - sqrt(sR * sR + sI * sI)).toFloat()
     }
 
     private fun spectrum() {
@@ -337,15 +379,16 @@ class RttyDecoder(val mode: RttyMode, var reverse: Boolean = false, private val 
             val v = minOf(pa, pb)
             if (v > best) { best = v; at = (a + gap / 2) * bin }
         }
-        locked = at > 0 && best > 8 * floor
-        if (locked && kotlin.math.abs(at - centre) > 8) { centre = at; disc.retune(centre) }
+        // Six spectra of noise averaged stay under four times their median (by far: about one bin pair in a million);
+        // a pair already held needs only three.
+        locked = at > 0 && best > (if (locked) 3 else 4) * floor
+        if (locked && kotlin.math.abs(at - centre) > 8) centre = at
         acc.fill(0.0)
     }
 
-    /** One frequency at 3 kS/s: the UART. */
-    private fun bit(hz: Float) {
-        smooth += (hz - smooth) * 0.25f
-        val mark = (smooth > 0) != reverse
+    /** One decision at 3 kS/s (> 0: mark louder): the UART. */
+    private fun bit(v: Float) {
+        val mark = (v > 0) != reverse
         when (state) {
             0 -> if (last && !mark) { state = 1; pos = 0.0 } // a mark to space edge: perhaps a start bit
             1 -> {
