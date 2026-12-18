@@ -46,8 +46,13 @@ object Mdc1200 {
         return c.inv() and 0xFFFF
     }
 
-    /** The 112 bits after the sync word as a message, when its CRC checks out. */
-    fun decode(bits: IntArray): Message? {
+    /**
+     * The 112 bits after the sync word as a message, when its CRC checks out. The second half of the block is a
+     * convolutional parity of the first (taps 0, 2, 5 and 6, a self-orthogonal code): each data bit is in four parity
+     * checks, and one that fails three or four of them is flipped, as the reference decoder does ([ecc] false reads
+     * the data bits as they came). That mends up to two wrong bits in every 14 or so, the CRC still has the last word.
+     */
+    fun decode(bits: IntArray, ecc: Boolean = true): Message? {
         if (bits.size < FRAME_BITS) return null
         val data = IntArray(14)
         var idx = 0
@@ -55,9 +60,30 @@ object Mdc1200 {
             if (bits[j * 16 + i] and 1 != 0) data[idx / 8] = data[idx / 8] or (1 shl (idx % 8))
             idx++
         }
+        if (ecc) mend(data)
         val rx = data[4] or (data[5] shl 8)
         if (crc(data) != rx) return null
         return Message(data[0], data[1], (data[2] shl 8) or data[3])
+    }
+
+    /** Majority-logic decoding of the convolutional parity in bytes 7 to 13 over the data bytes 0 to 6, in place. */
+    private fun mend(data: IntArray) {
+        var csr = 0 // the last seven data bits, newest in bit 0
+        var syn = 0 // the parity checks, newest in bit 0
+        for (i in 0 until 7) for (j in 0 until 8) {
+            csr = ((csr shl 1) or ((data[i] ushr j) and 1)) and 0x7F
+            val parity = (csr xor (csr ushr 2) xor (csr ushr 5) xor (csr ushr 6)) and 1
+            syn = ((syn shl 1) or (parity xor ((data[i + 7] ushr j) and 1))) and 0xFF
+            // The four checks that hold the bit sent seven bits ago.
+            if (Integer.bitCount(syn and 0xA6) >= 3) {
+                syn = syn xor 0xA6
+                var fi = i
+                var fj = j - 7
+                if (fj < 0) { fi--; fj += 8 }
+                // That bit has left the register: its checks still to come are none.
+                if (fi >= 0) data[fi] = data[fi] xor (1 shl fj)
+            }
+        }
     }
 
     // ---- Encoder, for the tests --------------------------------------------------------------------------------
@@ -68,7 +94,7 @@ object Mdc1200 {
         data[0] = op; data[1] = arg; data[2] = (unit ushr 8) and 0xFF; data[3] = unit and 0xFF
         val c = crc(data)
         data[4] = c and 0xFF; data[5] = c ushr 8
-        // Redundancy: a convolutional parity of the first seven bytes (the decoder here does not need it).
+        // Redundancy: a convolutional parity of the first seven bytes, which the decoder mends errors with.
         val csr = IntArray(7)
         for (i in 0 until 7) for (j in 0 until 8) {
             for (k in 6 downTo 1) csr[k] = csr[k - 1]
@@ -93,6 +119,8 @@ object Mdc1200 {
  * so the sync word or its complement (four wrong bits at most) starts a block, read inverted in the second case.
  */
 class Mdc1200Framer(private val onMessage: (Mdc1200.Message) -> Unit) {
+    /** Mend with the block's convolutional parity (off only to measure what it gains). */
+    internal var ecc = true
     private var data = 0
     private var reg = 0L
     private var capturing = false
@@ -105,7 +133,7 @@ class Mdc1200Framer(private val onMessage: (Mdc1200.Message) -> Unit) {
         data = data xor (1 - (t and 1))
         if (capturing) {
             block[n++] = data xor invert
-            if (n == block.size) { capturing = false; Mdc1200.decode(block)?.let(onMessage) }
+            if (n == block.size) { capturing = false; Mdc1200.decode(block, ecc)?.let(onMessage) }
             return
         }
         reg = ((reg shl 1) or data.toLong()) and 0xFF_FFFF_FFFFL

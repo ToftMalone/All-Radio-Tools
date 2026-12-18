@@ -22,7 +22,9 @@ class Mdc1200Test {
         }
         val b = blockOf(Mdc1200.burst(0x01, 0x80, 0x1234))
         b[3] = b[3] xor 1
-        assertNull(Mdc1200.decode(b))
+        // One wrong bit: the CRC alone catches it, the convolutional parity mends it.
+        assertNull(Mdc1200.decode(b, ecc = false))
+        assertEquals(Mdc1200.Message(0x01, 0x80, 0x1234), Mdc1200.decode(b))
         assertEquals(Mdc1200.Operation.PttEnd, Mdc1200.label(0x01, 0x00))
         assertEquals(Mdc1200.Operation.Ptt, Mdc1200.label(0x01, 0x80))
         assertEquals(Mdc1200.Operation.Emergency, Mdc1200.label(0x00, 0x80))
@@ -88,5 +90,35 @@ class Mdc1200Test {
         run(FfskDemodulator(48_000.0) { framer.tone(it) }, "mdc1200_ref_01_80_1234_48k.s16", false)
         assertTrue("${got.size} bursts", got.isNotEmpty())
         assertTrue(got.toString(), got.all { it == Mdc1200.Message(0x01, 0x80, 0x1234) })
+    }
+
+    /** Random wrong bits in the block: the convolutional parity mends most frames the CRC alone would lose. */
+    @Test fun paritySavesFramesWithWrongBits() {
+        val rnd = java.util.Random(42)
+        val trials = 2_000
+        for ((ber, minGain) in listOf(0.01 to 400, 0.02 to 600)) {
+            var raw = 0
+            var mended = 0
+            var wrong = 0
+            repeat(trials) {
+                val unit = rnd.nextInt(0x10000)
+                val want = Mdc1200.Message(0x01, 0x80, unit)
+                val b = blockOf(Mdc1200.burst(0x01, 0x80, unit))
+                for (k in b.indices) if (rnd.nextDouble() < ber) b[k] = b[k] xor 1
+                if (Mdc1200.decode(b, ecc = false) == want) raw++
+                when (Mdc1200.decode(b)) { want -> mended++; null -> {}; else -> wrong++ }
+            }
+            println("MDC-1200 at BER $ber: $raw/$trials frames without the parity, $mended/$trials with it")
+            assertTrue("ber=$ber raw=$raw mended=$mended", mended - raw >= minGain)
+            assertEquals(0, wrong)
+        }
+    }
+
+    /** Random blocks: mending never makes a CRC pass more often than chance (1 in 65536). */
+    @Test fun parityOnNoiseBlocksGivesNothing() {
+        val rnd = java.util.Random(7)
+        var hits = 0
+        repeat(200_000) { if (Mdc1200.decode(IntArray(Mdc1200.FRAME_BITS) { rnd.nextInt(2) }) != null) hits++ }
+        assertTrue("$hits", hits <= 10)
     }
 }
