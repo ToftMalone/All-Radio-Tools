@@ -196,7 +196,7 @@ class TxHuntTest {
         val rnd = Random(seed)
 
         fun step(h: CarrierHunter, amp: Double, withBurstLevel: Boolean, len: Int = 16_000): List<com.allnetworktools.data.sdr.HuntEmitter> {
-            val from = rnd.nextInt(n - len)
+            val from = if (len >= n) 0 else rnd.nextInt(n - len)
             for (i in 0 until n) {
                 val a = if (i in from until from + len) amp else 0.0
                 val p = 2 * Math.PI * (433_920_000.0 - c) * i / rate
@@ -231,5 +231,20 @@ class TxHuntTest {
         val t = IqHunt(12)
         val h = t.learnt(true)
         repeat(150) { assertTrue("noise flagged at sweep $it", t.step(h, 0.0, true).isEmpty()) }
+    }
+
+    @Test fun aWeakNewCarrierIsNotFirstABurst() {
+        // A steady carrier 15 to 18 dB over the noise (the whole step): its burst level rises with its mean, so it is
+        // not flagged as a burst in the first sweep it is on, then reported as a carrier seen in 2 sweeps.
+        // (Some 20 dB over and up, its single-FFT peak flags it at once, as it always did.)
+        for (amp in listOf(1.4, 1.8)) {
+            val t = IqHunt(13)
+            val h = t.learnt(true)
+            val first = t.step(h, amp, true, len = t.n)
+            assertTrue("amp $amp first sweep $first", first.none { it.bursty })
+            val e = t.step(h, amp, true, len = t.n).single()
+            assertTrue("amp $amp", !e.bursty)
+            assertEquals(2, e.sweeps)
+        }
     }
 }

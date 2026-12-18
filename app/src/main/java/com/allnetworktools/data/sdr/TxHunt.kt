@@ -150,7 +150,9 @@ class CarrierHunter(
                     burst[c] = v - base >= riseDb && v - floor[c] >= floorDb
                 }
                 val b = burstNow[c]
-                if (!burst[c] && v != Float.NEGATIVE_INFINITY && b != Float.NEGATIVE_INFINITY) {
+                // Not when the mean is up as well: a steady carrier lifts its mean and its burst level alike, and is
+                // told by the carrier test (in confirmSweeps sweeps), not flagged as a burst in the first.
+                if (!burst[c] && !hot[c] && v != Float.NEGATIVE_INFINITY && b != Float.NEGATIVE_INFINITY) {
                     val base = if (burstBase[c] == Float.NEGATIVE_INFINITY) floor[c] + NOISE_BURST_DB else burstBase[c]
                     byLevel[c] = b - base >= riseDb && b - floor[c] >= floorDb
                     burst[c] = byLevel[c]
