@@ -396,18 +396,39 @@ class LoraReceiver(
         cfo = cInt + frac
         rho = 1 - (cfo * bw / n) / centerHz
         val d1 = grid + firstDown.toDouble() * symLen * rho + cInt * OS
-        // The two sync symbols just before the downchirps carry the network id, 8 bins per nibble.
-        dechirp(d1 - 2 * symLen * rho, cfo, down = false)
-        val s1 = pkBin
-        dechirp(d1 - symLen * rho, cfo, down = false)
-        val s2 = pkBin
-        syncWord = ((((s1 + 4) / 8) and 0x0F) shl 4) or (((s2 + 4) / 8) and 0x0F)
-        lastSyncWord = syncWord
+        readSyncWord(d1)
         start = d1 + 2.25 * symLen * rho
         header = null
         needed = 8
         symbols.clear(); snrs.clear()
         stage = Stage.Payload
+    }
+
+    /** The two sync symbols just before the first downchirp at [d1] carry the network id, 8 bins per nibble. */
+    private fun readSyncWord(d1: Double) {
+        dechirp(d1 - 2 * symLen * rho, cfo, down = false)
+        val s1 = syncNibble()
+        dechirp(d1 - symLen * rho, cfo, down = false)
+        val s2 = syncNibble()
+        syncWord = (s1 shl 4) or s2
+        lastSyncWord = syncWord
+    }
+
+    /**
+     * The nibble a sync symbol carries, from the spectrum just dechirped: it sits on bin 8·nibble, so only those 16
+     * places (a bin either side for residual timing) compete, not every bin; noise elsewhere cannot win.
+     */
+    private fun syncNibble(): Int {
+        var best = 0
+        var bestP = -1.0
+        for (v in 0 until 16) {
+            for (d in -1..1) {
+                val k = (8 * v + d) and (n - 1)
+                val p = wRe[k].toDouble() * wRe[k] + wIm[k].toDouble() * wIm[k]
+                if (p > bestP) { bestP = p; best = v }
+            }
+        }
+        return best
     }
 
     // ---- 3. header and payload --------------------------------------------------------------------------
@@ -452,6 +473,8 @@ class LoraReceiver(
                 val h = (if (pass == 0) LoraPhy.readHeader(bins, sf) else if (softDecisions) LoraPhy.readHeaderSoft(soft, sf) else null)?.first ?: continue
                 val shift = tries[t]
                 start += shift.toDouble() * symLen * rho
+                // The frame starts a slot off from where the downchirps put it: so do the sync symbols.
+                if (shift != 0) readSyncWord(start - 2.25 * symLen * rho)
                 header = h
                 softs.clear(); softs.addAll(soft)
                 symbols.clear(); symbols.addAll(bins)

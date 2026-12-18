@@ -52,12 +52,12 @@ class LoraTest {
 
     private fun receive(
         payload: ByteArray, sf: Int = 11, bw: Double = 250_000.0, cr: Int = 1, ppm: Double = 0.0, extraCfoHz: Double = 0.0,
-        delayChips: Double = 1234.37, snrDb: Double? = null, seed: Long = 1, centerHz: Double = 869.525e6,
+        delayChips: Double = 1234.37, snrDb: Double? = null, seed: Long = 1, centerHz: Double = 869.525e6, syncWord: Int = 0x2B,
     ): List<LoraFrame> {
         val ldro = LoraPhy.lowDataRate(sf, bw)
         val sym = LoraTx.symbols(payload, sf, cr, ldro = ldro)
         val cfo = ppm * 1e-6 * centerHz + extraCfoHz
-        val (re, im) = LoraTx.waveform(sym, sf, bw, LoraReceiver.OS * bw, delayChips = delayChips, cfoHz = cfo, ppm = ppm)
+        val (re, im) = LoraTx.waveform(sym, sf, bw, LoraReceiver.OS * bw, syncWord = syncWord, delayChips = delayChips, cfoHz = cfo, ppm = ppm)
         val rnd = Random(seed)
         val sigma = snrDb?.let { sqrt(Math.pow(10.0, -it / 10) / 2) } ?: 0.0
         val got = ArrayList<LoraFrame>()
@@ -342,5 +342,25 @@ class LoraTest {
             assertEquals("seed $seed", rx.preambles, rx.sfdLost)
             assertTrue("seed $seed", rx.preambles >= 1)
         }
+    }
+
+    /**
+     * MeshCore and Meshtastic trackers drop a frame whose sync word reads wrong, CRC or not. The sync symbols are read
+     * among their 16 possible bins only, and again a slot off when the header was found a slot off: of the frames
+     * with a good CRC here (SF7, SF9, SF11 near their limit, two sync words), 7 of 92 had a wrong sync word before, 2 now.
+     */
+    @Test fun weakFramesKeepTheirSyncWord() {
+        var good = 0
+        var wrong = 0
+        for ((sf, snr) in listOf(7 to -10.0, 9 to -15.0, 11 to -20.0)) for (sw in listOf(0x2B, 0x12)) for (seed in 1L..20L) {
+            val ppm = -10.0 + seed * 0.93
+            for (f in receive(meshLike, sf = sf, ppm = ppm, delayChips = 1234.37 + seed * 17.3, snrDb = snr, seed = seed, syncWord = sw)) {
+                if (!f.crcOk) continue
+                assertArrayEquals(meshLike, f.payload)
+                if (f.syncWord == sw) good++ else wrong++
+            }
+        }
+        println("SYNC $good right, $wrong wrong")
+        assertTrue("$good right, $wrong wrong", wrong <= good / 30)
     }
 }
