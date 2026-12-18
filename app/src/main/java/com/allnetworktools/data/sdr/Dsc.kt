@@ -420,11 +420,15 @@ class DscDemodulator(private val sampleRate: Double, private val onCall: (DscCal
         private var n = 0L
         private var next = spb / 2
         private var lastLevel = 0
+        private var xvar = 0f
+        /** The audio is mostly the DSC tones: their correlators hold a good share of its power (noise gives about 1/len). */
+        var toneLike = false; private set
         val decoder = DscDecoder { emit(it) }
 
         fun step(f: Float) {
             mean += (f - mean) / 400f
             val x = f - mean
+            xvar += (x * x - xvar) / 400f
             val k = (n % len).toInt()
             val cy = (x * cos(phY)).toFloat(); val sy = (-x * sin(phY)).toFloat()
             val cb = (x * cos(phB)).toFloat(); val sb = (-x * sin(phB)).toFloat()
@@ -435,6 +439,7 @@ class DscDemodulator(private val sampleRate: Double, private val onCall: (DscCal
             val ey = sYr * sYr + sYi * sYi
             val eb = sBr * sBr + sBi * sBi
             val soft = ((ey - eb) / (ey + eb + 1e-12)).toFloat()
+            toneLike = ey + eb > 0.15 * len * len * xvar
             val level = if (soft > 0) 1 else 0
             // The correlators sum the last bit's worth of samples: they cross over half a bit after a boundary, and see the
             // whole next bit half a bit later still, where it is decided. Nudged, not snapped, to ride over noise.
@@ -460,6 +465,7 @@ class DscDemodulator(private val sampleRate: Double, private val onCall: (DscCal
     private var power = 0f
     private var floor = 0f
     private var offset = 0.0
+    private val maxOffset = 2 * PI * MAX_OFFSET_HZ / sampleRate
     private var ncoPhase = 0.0
     private val hCh = kaiserLowPass(CH_TAPS, CH_CUT / sampleRate)
     private val hRe = FloatArray(2 * CH_TAPS)
@@ -493,11 +499,12 @@ class DscDemodulator(private val sampleRate: Double, private val onCall: (DscCal
             pr = xr; pi = xi
             val f = atan2(b, a)
             wide.step(f)
-            // The offset: followed while a signal stands 6 dB over the floor, kept between calls.
+            // The offset: followed while a signal stands 6 dB over the floor and its audio is DSC tones, kept between calls, and
+            // never beyond a radio's error (HackRF ±20 ppm is ±3 kHz here), so a spur or splatter cannot teach it.
             val p2 = xr * xr + xi * xi
             power += (p2 - power) * 0.01f
             floor = if (floor == 0f || power < floor) power else floor + (power - floor) * 2e-6f
-            if (power > 4 * floor) offset += (f - offset) * LEARN
+            if (power > 4 * floor && wide.toneLike) offset = (offset + (f - offset) * LEARN).coerceIn(-maxOffset, maxOffset)
             val c = cos(ncoPhase).toFloat()
             val s = sin(ncoPhase).toFloat()
             ncoPhase -= offset
@@ -523,6 +530,8 @@ class DscDemodulator(private val sampleRate: Double, private val onCall: (DscCal
         private const val CH_CUT = 6_500.0
         /** Per sample over the noise: settles within a call. */
         private const val LEARN = 1e-4
+        /** The most a radio's frequency error is taken to be. */
+        private const val MAX_OFFSET_HZ = 5_000.0
     }
 }
 
