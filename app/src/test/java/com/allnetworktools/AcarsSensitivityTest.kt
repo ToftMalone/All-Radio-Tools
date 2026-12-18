@@ -87,18 +87,49 @@ class AcarsSensitivityTest {
         }
     }
 
-    /** Noise read as frames: neither the hard nor the soft mending passes one, nor does the decoder. */
+    /**
+     * A random frame of [len] characters with good parity, the 12 header characters printable when [header], then
+     * [bad] characters (after the header when [header]) with their parity broken, a random BCS and soft decisions.
+     */
+    private fun randomFrame(rnd: Random, len: Int, bad: Int, header: Boolean): Pair<ByteArray, FloatArray> {
+        val buf = ByteArray(len + 2) { rnd.nextInt(256).toByte() }
+        for (i in 0 until len - 1) {
+            val c = if (header && i < 12) 0x20 + rnd.nextInt(0x5F) else rnd.nextInt(128)
+            buf[i] = Acars.withParity(c).toByte()
+        }
+        buf[len - 1] = Acars.withParity(Acars.ETX).toByte()
+        val from = if (header) 12 else 0
+        val at = (from until len - 1).shuffled(rnd).take(bad)
+        for (i in at) buf[i] = (buf[i].toInt() xor (1 shl rnd.nextInt(8))).toByte()
+        return buf to FloatArray(buf.size * 8) { rnd.nextFloat() }
+    }
+
+    /**
+     * Random frames with three to six bad characters, the ones the soft mending takes on. With a printable header (the
+     * bad characters in the text) a frame passes about 64 times in 65536, the most combinations tried; with a random
+     * header the printable check turns away all but about one in 27 of those.
+     */
+    @Test fun softMendingOfRandomFrames() {
+        val rnd = Random(4)
+        val n = 100_000
+        var printable = 0
+        var random = 0
+        repeat(n) {
+            val (b1, c1) = randomFrame(rnd, 19 + rnd.nextInt(20), 3 + rnd.nextInt(4), header = true)
+            if (Acars.mendSoft(b1, b1.size - 2, c1)) printable++
+            val (b2, c2) = randomFrame(rnd, 19 + rnd.nextInt(20), 3 + rnd.nextInt(4), header = false)
+            if (Acars.mendSoft(b2, b2.size - 2, c2)) random++
+        }
+        // Up to 64 combinations (fewer for 3 to 5 characters: 8 to 32), each passing one time in 65536.
+        val most = n * 64.0 / 65536
+        println("ACARS random frames soft-mended of $n: printable header $printable, random header $random (at most ${most.toInt()} tried)")
+        assertTrue("$printable", printable in 10..(most * 1.5).toInt())
+        assertTrue("$random", random <= most * 0.1)
+    }
+
+    /** Noise read by the decoder gives no message. */
     @Test fun noiseNeverMended() {
         val rnd = Random(4)
-        var passed = 0
-        repeat(20_000) {
-            val len = 13 + rnd.nextInt(60)
-            val buf = ByteArray(len + 2) { rnd.nextInt(256).toByte() }
-            buf[len - 1] = Acars.withParity(Acars.ETX).toByte()
-            val conf = FloatArray(buf.size * 8) { rnd.nextFloat() }
-            if (Acars.mendSoft(buf, len, conf)) passed++
-        }
-        assertEquals(0, passed)
         val a = FloatArray(48_000 * 60) { (rnd.nextGaussian() * 0.5).toFloat() }
         assertTrue(decode(a).isEmpty())
     }
