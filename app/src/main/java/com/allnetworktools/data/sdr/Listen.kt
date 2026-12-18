@@ -62,7 +62,7 @@ enum class ListenMode(val label: String, val stepHz: Long, val bandwidthHz: Int)
 class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudio: (FloatArray, Int) -> Unit) {
     @Volatile var mode: ListenMode = ListenMode.Wfm
     @Volatile var offsetHz: Double = 0.0
-    /** The IF power under which the sound is muted, in dB; null for no squelch. */
+    /** The channel power ([levelDb]) under which the sound is muted, in dB; null for no squelch. */
     @Volatile var squelchDb: Double? = null
     /**
      * Extra loudness after the demodulator, in dB (0 to 24), for a signal still too quiet at full volume; a look-ahead
@@ -356,7 +356,7 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
                 var ar = 0f
                 var ai = 0f
                 for (k in h1.indices) { ar += h1[k] * hist1Re[pos1 + k]; ai += h1[k] * hist1Im[pos1 + k] }
-                measure(ar * ar + ai * ai, 2_500)
+                if (m == ListenMode.Wfm) measure(ar * ar + ai * ai, 2_500)
                 if (nRe.isEmpty()) stage2(ar, ai, m) else { notch(ar, ai, notched); stage2(notched[0], notched[1], m) }
             }
         }
@@ -364,7 +364,11 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         if (outSN > 0) { stereoOut?.invoke(outS, outSN / 2); outSN = 0 }
     }
 
-    /** The level shown and squelched on, [every] samples (10 ms) at a time. */
+    /**
+     * The level shown and squelched on: the power of the channel as demodulated, [every] samples (10 ms) at a time. Broadcast
+     * FM's channel is stage 1's; the narrow modes are measured after their own channel filter, so a weak narrow signal lifts
+     * it above the noise instead of being lost in the 200 kHz around it.
+     */
     private fun measure(p: Float, every: Int) {
         power += p
         if (++powerN >= every) {
@@ -373,7 +377,7 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         }
     }
 
-    /** One 50 kS/s sample through the NFM or AM channel filter [h], into [chOut]. */
+    /** One 50 kS/s sample through the NFM or AM channel filter [h], into [chOut]; its power measured. */
     private fun channel(re: Float, im: Float, h: FloatArray) {
         histCRe[posC] = re; histCRe[posC + CH_TAPS] = re
         histCIm[posC] = im; histCIm[posC + CH_TAPS] = im
@@ -382,6 +386,7 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         var ci = 0f
         for (k in 0 until CH_TAPS) { val c = h[k]; cr += c * histCRe[posC + k]; ci += c * histCIm[posC + k] }
         chOut[0] = cr; chOut[1] = ci
+        measure(cr * cr + ci * ci, 500)
     }
     private val chOut = FloatArray(2)
 
@@ -393,6 +398,7 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         hist2Re.fill(0f); hist2Im.fill(0f)
         fm.reset()
         amAvg = 0f; agc = 1f
+        power = 0.0; powerN = 0
         histCRe.fill(0f); histCIm.fill(0f); posC = 0
         nfmAudio = Biquad.butterworth(AUDIO_RATE.toDouble(), NFM_AUDIO_HZ, 4, false)
         // Voice queued in DMR/dPMR mode is not for another mode (nor for a later return to it).
@@ -447,6 +453,7 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
             var cr = 0f
             var ci = 0f
             for (k in 0 until CW_TAPS) { cr += hCw[k] * histCwRe[posCw + k]; ci += hCw[k] * histCwIm[posCw + k] }
+            measure(cr * cr + ci * ci, 100)
             // The beat oscillator: the carrier, at 0 Hz here, comes out at CW_TONE_HZ.
             val tr = (cr * bfoRe - ci * bfoIm).toFloat()
             val nr = bfoRe * bfoStRe - bfoIm * bfoStIm
@@ -546,6 +553,7 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
                 var cr = 0f
                 var ci = 0f
                 for (k in h.indices) { cr += h[k] * histDRe[posD + k]; ci += h[k] * histDIm[posD + k] }
+                measure(cr * cr + ci * ci, 500)
                 val dr = cr * prevRe + ci * prevIm
                 val di = ci * prevRe - cr * prevIm
                 prevRe = cr; prevIm = ci
@@ -573,6 +581,8 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
                 // Real part of the filtered analytic signal: the sideband, not shifted.
                 var y = 0f
                 for (k in 0 until SSB_TAPS) y += ssbRe[k] * histSRe[posS + SSB_TAPS - 1 - k] - ssbIm[k] * histSIm[posS + SSB_TAPS - 1 - k]
+                // The real part holds half the power of the sideband.
+                measure(2 * y * y, 500)
                 // Fast attack, slow release: the loudest voices do not clip and the quiet ones come up.
                 if (kotlin.math.abs(y * agc) > 0.6f) agc *= 0.9f else agc *= 1.00003f
                 agc = agc.coerceIn(1f, 50_000f)

@@ -111,4 +111,25 @@ class ListenSensitivityTest {
         assertTrue("AM SINAD ${sinad(a, 1000.0)} dB", sinad(a, 1000.0) > 25)
     }
 
+    /**
+     * The level (and the squelch) of a narrow mode is the channel's, not the 200 kHz around it: a weak NFM carrier (12 dB over
+     * the noise in 16 kHz) stood 3.8 dB over the noise alone before, lost in its swings; 12 dB now. A squelch set 5 dB over
+     * the noise stays shut on noise and opens on it.
+     */
+    @Test fun squelchOpensOnAWeakNarrowSignal() {
+        val off = 200_000.0
+        fun level(amp: Double, squelch: Double?): Pair<Double, Float> {
+            val got = ArrayList<Float>()
+            val rx = receiver(ListenMode.Nfm, off, got)
+            rx.squelchDb = squelch
+            val a = run(rx, got, 0.4, 4.0, 4) { n -> val p = 2 * PI * off * n / fs; amp * cos(p) to amp * sin(p) }
+            return rx.levelDb to a.drop(10_000).maxOf { kotlin.math.abs(it) }
+        }
+        val noise = level(0.0, null).first
+        val weak = level(2.0, null).first
+        assertTrue("noise $noise dB, signal $weak dB", weak - noise > 9)
+        val sq = noise + 5
+        assertEquals(0f, level(0.0, sq).second)
+        assertTrue(level(2.0, sq).second > 0f)
+    }
 }
