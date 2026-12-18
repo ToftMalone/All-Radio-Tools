@@ -180,4 +180,30 @@ class SondeSensitivityTest {
         val narrow = SondeAir.m10(11.0, 60, dev = 3_500.0)
         assertTrue("M10 ±3.5 kHz at 11 dB: $narrow of 60", narrow >= 18)
     }
+
+    /** DFM code words decided on the soft values: more blocks, fewer wrong ones, of 180 at 8 dB per bit. */
+    @Test fun dfmSoftDecisions() {
+        // The hard decision (one wrong bit mended, two refused): 32 blocks and 5 wrong; 59 and 6.
+        val (n, bad) = SondeAir.dfm(8.0, 60)
+        assertTrue("DFM at 8 dB: $n blocks of 180, $bad wrong", n >= 40 && bad <= 4)
+        val (off, offBad) = SondeAir.dfm(8.0, 60, dev = 3_000.0, offHz = 3_000.0)
+        assertTrue("DFM ±3 kHz 3 kHz off at 8 dB: $off blocks of 180, $offBad wrong", off >= 78 && offBad <= 4)
+    }
+
+    /** Two minutes of noise: no DFM block comes out of it. */
+    @Test fun dfmNoiseDecodesNothing() {
+        val rnd = Random(21)
+        var blocks = 0
+        val demod = com.allnetworktools.data.sdr.DfmDemodulator(50_000.0) { f ->
+            val (c, a, b) = com.allnetworktools.data.sdr.Dfm.blocks(f)
+            blocks += listOf(c, a, b).count { it != null }
+        }
+        val re = FloatArray(50_000)
+        val im = FloatArray(50_000)
+        repeat(120) {
+            for (i in re.indices) { re[i] = rnd.nextGaussian().toFloat(); im[i] = rnd.nextGaussian().toFloat() }
+            demod.feed(re, im, re.size)
+        }
+        assertTrue("$blocks blocks from noise", blocks == 0)
+    }
 }
