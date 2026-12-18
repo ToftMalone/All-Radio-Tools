@@ -231,6 +231,9 @@ class ZwaveReceiver(private val inputRate: Double = 2_000_000.0, private val cen
         private var nz = 0f
         private var nzInit = 0
         private var above = 0
+        private var fastAbove = 0
+        /** The burst was opened by the slow detector alone: only then does the slow power hold it open. */
+        private var slowOpened = false
         private var below = 0
         private var inBurst = false
         private val histR = FloatArray(512)
@@ -272,9 +275,11 @@ class ZwaveReceiver(private val inputRate: Double = 2_000_000.0, private val cen
             if (!inBurst) {
                 if (pe < 3 * nz) nz += 0.002f * (pe - nz)
                 histR[hpos] = re; histI[hpos] = im; hpos = (hpos + 1) % histR.size; hfill = minOf(hfill + 1, histR.size)
+                if (nzInit >= 2000 && pe > 6 * nz) fastAbove++ else fastAbove = 0
                 if (nzInit >= 2000 && (pe > 6 * nz || ps > START * nz)) above++ else above = 0
                 if (above >= 6) {
                     inBurst = true; below = 0; nzAtStart = nz
+                    slowOpened = fastAbove < 6
                     val pre = minOf(hfill, 206)
                     curN = 0
                     for (j in 0 until pre) { val k = (hpos + histR.size - pre + j) % histR.size; push(histR[k], histI[k]) }
@@ -282,9 +287,13 @@ class ZwaveReceiver(private val inputRate: Double = 2_000_000.0, private val cen
                 }
             } else {
                 push(re, im)
-                if (pe < 2.5f * nzAtStart && ps < END * nzAtStart) below++ else below = 0
+                // A burst the quick detector opened closes on it as before: the slow power, still high a millisecond
+                // after a strong frame, would draw a quick ACK or reply into the same burst, which yields one frame.
+                if (pe < 2.5f * nzAtStart && (!slowOpened || ps < END * nzAtStart)) below++ else below = 0
                 if (below >= 160 || curN > (0.25 * chanRate).toInt()) {
-                    inBurst = false; above = 0; hfill = 0
+                    inBurst = false; above = 0; fastAbove = 0; hfill = 0
+                    // The slow power starts again from what is heard now, so its tail does not reopen a burst at once.
+                    ps = pe
                     done()
                     curN = 0
                 }
