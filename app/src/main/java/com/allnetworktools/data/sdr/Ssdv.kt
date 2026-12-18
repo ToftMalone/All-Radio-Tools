@@ -3,7 +3,10 @@ package com.allnetworktools.data.sdr
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * SSDV (Slow Scan Digital Video, Philip Heron): the pictures of high-altitude balloons and small satellites. A
@@ -405,29 +408,42 @@ object Ssdv {
     }
 }
 
-/** The bytes of 8N2 async FSK (RTTY style, least significant bit first) at one baud rate and one polarity. */
+/**
+ * The bytes of 8N2 async FSK (RTTY style, least significant bit first) at one baud rate and one polarity. The level is
+ * first averaged over half a bit, so that a single noisy sample cannot pass for a start bit; a start bit must still be
+ * there at its middle, and each bit is the sum of the level over its middle 70 % (an integrate-and-dump), not a vote of
+ * its samples.
+ */
 internal class AsyncBytes(private val sps: Double, private val invert: Boolean, private val onByte: (Int) -> Unit) {
+    private val box = FloatArray(maxOf(1, (sps / 2).toInt()))
+    private var boxPos = 0
+    private var boxSum = 0f
     private var prev = 1
     private var countdown = 0.0
     private var active = false
+    private var checked = false
     private var bitIdx = 0
     private var byte = 0
     private var acc = 0.0
-    private var accN = 0
 
-    /** One sliced level: positive is mark (1) before [invert]. */
+    /** One level: positive is mark (1) before [invert]. */
     fun push(level: Float) {
-        val b = if ((level > 0) != invert) 1 else 0
+        boxSum += level - box[boxPos]; box[boxPos] = level
+        if (++boxPos == box.size) boxPos = 0
+        val v = if (invert) -boxSum else boxSum
+        val b = if (v > 0) 1 else 0
         if (!active) {
-            if (prev == 1 && b == 0) { active = true; countdown = sps * 1.5; bitIdx = 0; byte = 0; acc = 0.0; accN = 0 }
+            if (prev == 1 && b == 0) { active = true; checked = false; countdown = sps * 1.5; bitIdx = 0; byte = 0; acc = 0.0 }
         } else {
             countdown -= 1.0
-            if (countdown <= sps * 0.35 && countdown > -sps * 0.35) { acc += if (b == 1) 1.0 else -1.0; accN++ }
+            // The middle of the start bit: still a space, or it was noise.
+            if (!checked && countdown <= sps) { checked = true; if (b == 1) { active = false; prev = b; return } }
+            if (countdown <= sps * 0.35 && countdown > -sps * 0.35) acc += v
             if (countdown <= -sps * 0.35) {
                 val bit = if (acc >= 0) 1 else 0
                 if (bitIdx < 8) byte = byte or (bit shl bitIdx)
                 bitIdx++
-                acc = 0.0; accN = 0
+                acc = 0.0
                 if (bitIdx == 9) {
                     if (bit == 1) onByte(byte)
                     active = false
@@ -439,16 +455,24 @@ internal class AsyncBytes(private val sps: Double, private val invert: Boolean, 
 }
 
 /**
- * SSDV from the radio: 12 kS/s complex upper sideband (HfAudioFront) around an FSK carrier, FM-discriminated, sliced
- * against its running middle, read as 8N2 bytes at 300, 600 and 1200 baud in both polarities. A 0x55 0x66/0x67 opens
- * a packet of 256 bytes; the CRC and the Reed-Solomon code decide.
+ * SSDV from the radio: 12 kS/s complex upper sideband (HfAudioFront) around an FSK carrier, read as 8N2 bytes at 300,
+ * 600 and 1200 baud in both polarities, two ways: by a filter on each tone (the tones found in the averaged spectrum,
+ * then followed), which reads far weaker signals, and by an FM discriminator sliced against its running middle, which
+ * reads a strong signal of any shift. A 0x55 0x66/0x67 opens a packet of 256 bytes; the CRC and the Reed-Solomon code
+ * decide, and a packet read both ways is given once.
  */
 class SsdvReceiver(private val onPacket: (ByteArray, Ssdv.Info) -> Unit) {
     private val rate = HfAudioFront.RATE.toDouble()
     private val lp = kaiserLowPass(63, 4_500.0 / rate)
     private val hr = FloatArray(lp.size); private val hi = FloatArray(lp.size); private var hp = 0
-    private var lr = 0f; private var li = 0f
-    private var hiAvg = 0f; private var loAvg = 0f
+    // The tones from the averaged spectrum (a discriminator's view of them fails in noise near its threshold).
+    private val fft = Fft(NFFT)
+    private val win = FloatArray(NFFT) { (0.5 - 0.5 * cos(2 * PI * it / NFFT)).toFloat() }
+    private val bufR = FloatArray(NFFT); private val bufI = FloatArray(NFFT)
+    private val wr = FloatArray(NFFT); private val wi = FloatArray(NFFT)
+    private val psd = FloatArray(NFFT)
+    private var fill = 0
+    private var blocks = 0
     private class Framer(val onPacket: (ByteArray, Ssdv.Info) -> Unit) {
         private val buf = ByteArray(Ssdv.PKT)
         private var n = -1
@@ -467,9 +491,65 @@ class SsdvReceiver(private val onPacket: (ByteArray, Ssdv.Info) -> Unit) {
             }
         }
     }
-    private val readers = listOf(300.0, 600.0, 1200.0).flatMap { baud ->
-        listOf(false, true).map { inv -> val f = Framer(onPacket); AsyncBytes(rate / baud, inv) { f.byte(it) } }
+    /**
+     * One baud rate: the signal mixed down by each tone and summed over half a bit (a filter that rate's bits pass
+     * whole), the level the two magnitudes' difference over their sum, read in both polarities. Noncoherent FSK with a
+     * filter per tone, as RTTY decoders do: a wide discriminator in noise near its threshold clicks, these do not.
+     */
+    private inner class Bank(baud: Double) {
+        val len = maxOf(1, (rate / baud / 2).toInt())
+        val mr = DoubleArray(len); val mi = DoubleArray(len); val sr = DoubleArray(len); val si = DoubleArray(len)
+        var pos = 0
+        var amr = 0.0; var ami = 0.0; var asr = 0.0; var asi = 0.0
+        val readers = listOf(false, true).map { inv -> val f = Framer(::emit); AsyncBytes(rate / baud, inv) { f.byte(it) } }
+
+        fun push(xr: Double, xi: Double, yr: Double, yi: Double) {
+            amr += xr - mr[pos]; ami += xi - mi[pos]; asr += yr - sr[pos]; asi += yi - si[pos]
+            mr[pos] = xr; mi[pos] = xi; sr[pos] = yr; si[pos] = yi
+            if (++pos == len) {
+                pos = 0
+                // The running sums from scratch now and then, against rounding.
+                amr = mr.sum(); ami = mi.sum(); asr = sr.sum(); asi = si.sum()
+            }
+            val a = sqrt(amr * amr + ami * ami); val b = sqrt(asr * asr + asi * asi)
+            val lv = if (a + b > 0) ((a - b) / (a + b)).toFloat() else 0f
+            for (r in readers) r.push(lv)
+        }
     }
+    private val fmReaders = listOf(300.0, 600.0, 1200.0).flatMap { baud ->
+        listOf(false, true).map { inv -> val f = Framer(::emit); AsyncBytes(rate / baud, inv) { f.byte(it) } }
+    }
+    private var lr = 0f; private var li = 0f
+    private var hiAvg = 0f; private var loAvg = 0f
+    private val sBox = FloatArray(4); private var sPos = 0; private var sSum = 0f
+    private var banks = newBanks()
+    private fun newBanks() = listOf(300.0, 600.0, 1200.0).map { Bank(it) }
+    // The last samples, read again once the tones are found: the packet that showed them is not lost.
+    private val histR = FloatArray(HIST); private val histI = FloatArray(HIST)
+    private var histPos = 0
+    private var histN = 0
+    private var replay = false
+    private var sinceFound = HIST
+    private var replays = 0
+    // Packets just given, so that one read again is not given twice.
+    // (By picture and number: a packet whose CRC passed may still differ in its Reed-Solomon bytes, which it does not cover.)
+    private val recent = ArrayDeque<String>()
+    private fun emit(p: ByteArray, h: Ssdv.Info) {
+        val key = "${h.callsign}/${h.imageId}/${h.packetId}"
+        if (key in recent) return
+        recent.addLast(key); if (recent.size > 32) recent.removeFirst()
+        onPacket(p, h)
+    }
+    // The tones' frequencies and the oscillators at them.
+    private var markHz = 0f; private var spaceHz = 0f
+    private var mcr = 1.0; private var mci = 0.0; private var scr = 1.0; private var sci = 0.0
+    private var c1 = 1.0; private var s1 = 0.0; private var c2 = 1.0; private var s2 = 0.0
+    private var renorm = 0
+    private var retune = 0
+    private var tonesKnown = false
+    private var disagree = 0
+    private var pmr = 0.0; private var pmi = 0.0; private var psr = 0.0; private var psi = 0.0
+    private var accMr = 0.0; private var accMi = 0.0; private var accSr = 0.0; private var accSi = 0.0
     @Volatile var levelDb = -120.0; private set
 
     fun feed(re: FloatArray, im: FloatArray, n: Int) {
@@ -477,19 +557,166 @@ class SsdvReceiver(private val onPacket: (ByteArray, Ssdv.Info) -> Unit) {
             hr[hp] = re[j]; hi[hp] = im[j]; hp = (hp + 1) % lp.size
             var yr = 0f; var yi = 0f; var k = hp
             for (q in lp.indices) { yr += hr[k] * lp[q]; yi += hi[k] * lp[q]; k++; if (k == lp.size) k = 0 }
-            val zr = yr * lr + yi * li; val zi = yi * lr - yr * li
-            lr = yr; li = yi
-            val f = (atan2(zi, zr) * rate / (2 * PI)).toFloat()
-            // the two tones: a fast attack, slow decay on each side, the slicer in the middle
-            if (f > hiAvg) hiAvg += (f - hiAvg) * 0.05f else hiAvg += (f - hiAvg) * 0.0005f
-            if (f < loAvg) loAvg += (f - loAvg) * 0.05f else loAvg += (f - loAvg) * 0.0005f
-            val lv = f - 0.5f * (hiAvg + loAvg)
-            for (r in readers) r.push(lv)
+            histR[histPos] = yr; histI[histPos] = yi
+            if (++histPos == HIST) histPos = 0
+            if (histN < HIST) histN++
+            sinceFound++
+            spectrum(yr, yi)
+            if (replay) {
+                replay = false
+                banks = newBanks()
+                for (m in 0 until histN) { val at = Math.floorMod(histPos - histN + m, HIST); tone(histR[at], histI[at]) }
+            } else tone(yr, yi)
+            refine()
+            discriminate(yr, yi)
         }
+    }
+
+    /**
+     * The second reading, kept from before the tone filters: FM-discriminated and sliced against the middle of the two
+     * tones, followed by a fast attack and slow decay on each side. It wants a strong signal, but reads any shift,
+     * even one too narrow for the bit rate to show two lines in the spectrum. Its packets join the others (once each).
+     */
+    private fun discriminate(yr: Float, yi: Float) {
+        val zr = yr * lr + yi * li; val zi = yi * lr - yr * li
+        lr = yr; li = yi
+        val f = (atan2(zi, zr) * rate / (2 * PI)).toFloat()
+        // The trackers follow the frequency averaged over a few samples, and no sample may pull them further than half
+        // the shift past where they are: a click of the discriminator would otherwise throw one far out, and the slicer
+        // with it. Each side decays faster with the samples on its own side, so a long idle mark leaves the space where
+        // it was.
+        sSum += f - sBox[sPos]; sBox[sPos] = f
+        if (++sPos == sBox.size) sPos = 0
+        val sm = sSum / sBox.size
+        val lim = maxOf(MIN_LIM, 0.5f * (hiAvg - loAvg))
+        val t = sm.coerceIn(loAvg - lim, hiAvg + lim)
+        val mid = 0.5f * (hiAvg + loAvg)
+        if (t > hiAvg) hiAvg += (t - hiAvg) * 0.05f else hiAvg += (t - hiAvg) * (if (t > mid) 0.0005f else 0.0001f)
+        if (t < loAvg) loAvg += (t - loAvg) * 0.05f else loAvg += (t - loAvg) * (if (t < mid) 0.0005f else 0.0001f)
+        val half = maxOf(MIN_LIM, 0.5f * (hiAvg - loAvg))
+        val lv = (f - 0.5f * (hiAvg + loAvg)).coerceIn(-2 * half, 2 * half)
+        for (r in fmReaders) r.push(lv)
+    }
+
+    /**
+     * The tones followed between two looks at the spectrum (whose lines of a fast keyed FSK signal sit a little off its
+     * tones): each tone's filter output, summed over the longest window, turns at what is left of that tone's offset;
+     * its turn from one sample to the next, weighted by its power and taken while that tone is clearly the one sent,
+     * corrects the tone.
+     */
+    private fun refine() {
+        val b = banks[0]
+        if (tonesKnown) {
+            // Only while that tone clearly dominates: the other one leaks into the window, turning at the shift.
+            val pm = b.amr * b.amr + b.ami * b.ami; val ps = b.asr * b.asr + b.asi * b.asi
+            if (pm > 9 * ps) { accMr += b.amr * pmr + b.ami * pmi; accMi += b.ami * pmr - b.amr * pmi }
+            if (ps > 9 * pm) { accSr += b.asr * psr + b.asi * psi; accSi += b.asi * psr - b.asr * psi }
+        }
+        pmr = b.amr; pmi = b.ami; psr = b.asr; psi = b.asi
+        if (++retune < 256) return
+        retune = 0
+        if (!tonesKnown) return
+        val k = rate / (2 * PI)
+        markHz += (0.5 * atan2(accMi, accMr) * k).coerceIn(-AFC_STEP, AFC_STEP).toFloat()
+        spaceHz += (0.5 * atan2(accSi, accSr) * k).coerceIn(-AFC_STEP, AFC_STEP).toFloat()
+        accMr = 0.0; accMi = 0.0; accSr = 0.0; accSi = 0.0
+        steps()
+    }
+
+    private fun steps() {
+        val am = -2 * PI * markHz / rate; val asp = -2 * PI * spaceHz / rate
+        c1 = cos(am); s1 = sin(am); c2 = cos(asp); s2 = sin(asp)
+    }
+
+    /** One sample mixed down by each tone (the oscillators turn at minus the tone), then each baud rate's filters. */
+    private fun tone(yr: Float, yi: Float) {
+        val xr = yr * mcr - yi * mci; val xi = yr * mci + yi * mcr
+        val vr = yr * scr - yi * sci; val vi = yr * sci + yi * scr
+        for (b in banks) b.push(xr, xi, vr, vi)
+        val n1 = mcr * c1 - mci * s1; mci = mcr * s1 + mci * c1; mcr = n1
+        val n2 = scr * c2 - sci * s2; sci = scr * s2 + sci * c2; scr = n2
+        if (++renorm == 1024) {
+            renorm = 0
+            val g1 = 1 / sqrt(mcr * mcr + mci * mci); mcr *= g1; mci *= g1
+            val g2 = 1 / sqrt(scr * scr + sci * sci); scr *= g2; sci *= g2
+        }
+    }
+
+    /**
+     * The spectrum averaged over about a second (half-overlapped Hann blocks), searched each block for the two tones:
+     * the strongest line, and the strongest one between 150 Hz and 2 kHz from it, both well over the median.
+     */
+    private fun spectrum(yr: Float, yi: Float) {
+        bufR[fill] = yr; bufI[fill] = yi
+        if (++fill < NFFT) return
+        for (k in 0 until NFFT) { wr[k] = bufR[k] * win[k]; wi[k] = bufI[k] * win[k] }
+        System.arraycopy(bufR, NFFT / 2, bufR, 0, NFFT / 2); System.arraycopy(bufI, NFFT / 2, bufI, 0, NFFT / 2)
+        fill = NFFT / 2
+        fft.forward(wr, wi)
+        val alpha = if (blocks < 8) 1f / (blocks + 1) else 0.1f
+        blocks++
+        for (k in 0 until NFFT) psd[k] += alpha * (wr[k] * wr[k] + wi[k] * wi[k] - psd[k])
+        val bin = rate / NFFT
+        val maxBin = (4_200 / bin).toInt()
+        fun at(k: Int) = psd[Math.floorMod(k, NFFT)]
+        // Each tone spreads over a few bins (a bit is short): the search runs on three-bin sums.
+        fun sm(k: Int) = at(k - 1) + at(k) + at(k + 1)
+        val sorted = FloatArray(2 * maxBin + 1) { sm(it - maxBin) }.also { it.sort() }
+        val median = sorted[sorted.size / 2]
+        var p1 = 0; var v1 = 0f
+        for (k in -maxBin..maxBin) { val v = sm(k); if (v > v1) { v1 = v; p1 = k } }
+        val minSep = (150 / bin).toInt(); val maxSep = (2_000 / bin).toInt()
+        var p2 = 0; var v2 = 0f
+        for (k in -maxBin..maxBin) {
+            val d = abs(k - p1)
+            if (d < minSep || d > maxSep) continue
+            val v = sm(k); if (v > v2 && v >= sm(k - 1) && v >= sm(k + 1)) { v2 = v; p2 = k }
+        }
+        if (v1 < LINE * median || v2 < LINE * median) return
+        // A line of its own, not the skirt of the first: the spectrum dips well between them.
+        var valley = Float.MAX_VALUE
+        for (k in minOf(p1, p2) + 1 until maxOf(p1, p2)) valley = minOf(valley, sm(k))
+        if (valley > 0.5f * v2) return
+        fun peak(k: Int): Double {
+            val a = sm(k - 1).toDouble(); val b = sm(k).toDouble(); val c = sm(k + 1).toDouble()
+            val den = a - 2 * b + c
+            return (k + if (den < 0) (0.5 * (a - c) / den).coerceIn(-0.5, 0.5) else 0.0) * bin
+        }
+        val f1 = peak(p1).toFloat(); val f2 = peak(p2).toFloat()
+        val m = maxOf(f1, f2); val sp = minOf(f1, f2)
+        val moved = abs(m - markHz) > REPLAY_HZ || abs(sp - spaceHz) > REPLAY_HZ
+        // Once the tones are followed, a look that disagrees is taken only if it keeps disagreeing (another signal).
+        val far = !tonesKnown || abs(m - markHz) > FAR_HZ || abs(sp - spaceHz) > FAR_HZ
+        disagree = if (far) disagree + 1 else 0
+        val first = !tonesKnown || disagree >= 8
+        if (!first && !(sinceFound < HIST && replays < 3)) return
+        // Tones first found (a signal starting, or another one): what came meanwhile is read again with them, and again
+        // if they move in the moments after (the first look may have caught the idle mark before any space). Not when
+        // they merely move later, which would throw away the bytes being read.
+        if (first) { replay = true; sinceFound = 0; replays = 1 }
+        else if (moved) { replay = true; replays++ }
+        disagree = 0
+        tonesKnown = true
+        markHz = m; spaceHz = sp
+        steps()
     }
 
     /** One burst for the tests: the bytes as 8N2 FSK at [baud] with [shiftHz], 12 kS/s complex, tones around [centreHz]. */
     companion object {
+        private const val NFFT = 1024
+        /** Hertz the discriminator's tone trackers may always move by: a new signal is caught within milliseconds. */
+        private const val MIN_LIM = 150f
+        /** Samples kept to be read again (0.68 s). */
+        private const val HIST = 8192
+        /** Tones found this far (hertz) from the last ones known make the kept samples be read again with them. */
+        private const val REPLAY_HZ = 60f
+        /** A look at the spectrum this far (hertz) from the tones followed disagrees with them. */
+        private const val FAR_HZ = 150f
+        /** The most a tone is corrected by between two looks (hertz). */
+        private const val AFC_STEP = 30.0
+        /** A tone stands this far over the spectrum's median (three-bin sums). */
+        private const val LINE = 4f
+
         fun modulate(bytes: ByteArray, baud: Int, shiftHz: Double = 800.0, centreHz: Double = 1500.0, lead: Double = 0.3): Pair<FloatArray, FloatArray> {
             val sps = HfAudioFront.RATE.toDouble() / baud
             val bits = ArrayList<Int>()
