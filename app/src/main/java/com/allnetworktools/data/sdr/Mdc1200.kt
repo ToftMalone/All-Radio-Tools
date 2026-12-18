@@ -54,22 +54,57 @@ object Mdc1200 {
      */
     fun decode(bits: IntArray, ecc: Boolean = true): Message? {
         if (bits.size < FRAME_BITS) return null
+        val data = deinterleave(bits)
+        if (ecc) mend(data)
+        return message(data)
+    }
+
+    /**
+     * The block when one tone in it was wrong. A wrong tone turns every data bit after it over (they are the tones'
+     * running XOR), which no parity mends; so each place is tried, the bits after it turned back, and the one place
+     * whose block both checks out and needs at most two more bits mended gives the message. Random bits need some
+     * twenty: their odds of passing are those of the CRC alone, and far smaller.
+     */
+    fun decodeOneWrongTone(bits: IntArray): Message? {
+        if (bits.size < FRAME_BITS) return null
+        val b = bits.copyOf(FRAME_BITS)
+        var found: Message? = null
+        for (k in FRAME_BITS - 1 downTo 0) {
+            b[k] = b[k] xor 1
+            val data = deinterleave(b)
+            if (mend(data) > 2) continue
+            val m = message(data) ?: continue
+            if (found != null && found != m) return null
+            found = m
+        }
+        return found
+    }
+
+    private fun deinterleave(bits: IntArray): IntArray {
         val data = IntArray(14)
         var idx = 0
         for (i in 0 until 16) for (j in 0 until 7) {
             if (bits[j * 16 + i] and 1 != 0) data[idx / 8] = data[idx / 8] or (1 shl (idx % 8))
             idx++
         }
-        if (ecc) mend(data)
+        return data
+    }
+
+    private fun message(data: IntArray): Message? {
         val rx = data[4] or (data[5] shl 8)
         if (crc(data) != rx) return null
         return Message(data[0], data[1], (data[2] shl 8) or data[3])
     }
 
-    /** Majority-logic decoding of the convolutional parity in bytes 7 to 13 over the data bytes 0 to 6, in place. */
-    private fun mend(data: IntArray) {
+    /**
+     * Majority-logic decoding of the convolutional parity in bytes 7 to 13 over the data bytes 0 to 6, in place; how
+     * many bits were wrong, as far as it can tell: those it mended and the checks still failing after.
+     */
+    private fun mend(data: IntArray): Int {
         var csr = 0 // the last seven data bits, newest in bit 0
         var syn = 0 // the parity checks, newest in bit 0
+        var fixed = 0
+        var failing = 0
         for (i in 0 until 7) for (j in 0 until 8) {
             csr = ((csr shl 1) or ((data[i] ushr j) and 1)) and 0x7F
             val parity = (csr xor (csr ushr 2) xor (csr ushr 5) xor (csr ushr 6)) and 1
@@ -81,9 +116,12 @@ object Mdc1200 {
                 var fj = j - 7
                 if (fj < 0) { fi--; fj += 8 }
                 // That bit has left the register: its checks still to come are none.
-                if (fi >= 0) data[fi] = data[fi] xor (1 shl fj)
+                if (fi >= 0) { data[fi] = data[fi] xor (1 shl fj); fixed++ }
             }
+            // A check leaving the window still failing: a wrong parity bit, or more errors than it could mend.
+            if (syn and 0x80 != 0) failing++
         }
+        return fixed + failing + Integer.bitCount(syn and 0x7F)
     }
 
     // ---- Encoder, for the tests --------------------------------------------------------------------------------
@@ -138,7 +176,10 @@ class Mdc1200Framer(private val onMessage: (Mdc1200.Message) -> Unit) {
         data = data xor (1 - (t and 1))
         if (capturing) {
             block[n++] = data xor invert
-            if (n == block.size) { capturing = false; Mdc1200.decode(block, ecc)?.let(onMessage) }
+            if (n == block.size) {
+                capturing = false
+                (Mdc1200.decode(block, ecc) ?: if (ecc) Mdc1200.decodeOneWrongTone(block) else null)?.let(onMessage)
+            }
             return
         }
         reg = ((reg shl 1) or data.toLong()) and 0xFF_FFFF_FFFFL

@@ -122,6 +122,34 @@ class Mdc1200Test {
         assertTrue("$hits", hits <= 10)
     }
 
+    /** One wrong tone in the block turns every data bit after it over: found and turned back, wherever it is. */
+    @Test fun oneWrongToneIsFound() {
+        val rnd = java.util.Random(9)
+        var raw = 0
+        var found = 0
+        for (k in 0 until Mdc1200.FRAME_BITS) {
+            val unit = rnd.nextInt(0x10000)
+            val want = Mdc1200.Message(0x01, 0x80, unit)
+            val b = blockOf(Mdc1200.burst(0x01, 0x80, unit))
+            for (m in k until b.size) b[m] = b[m] xor 1
+            // and one plain wrong bit elsewhere, for the parity to mend
+            val e = (k + 37) % b.size
+            b[e] = b[e] xor 1
+            if (Mdc1200.decode(b) == want) raw++
+            if ((Mdc1200.decode(b) ?: Mdc1200.decodeOneWrongTone(b)) == want) found++
+        }
+        println("MDC-1200, one wrong tone and one wrong bit: $raw/112 read straight, $found/112 with the search")
+        assertTrue("raw=$raw found=$found", found >= 105)
+    }
+
+    /** Random blocks through the wrong-tone search too: nothing. */
+    @Test fun oneWrongToneSearchOnNoiseGivesNothing() {
+        val rnd = java.util.Random(13)
+        var hits = 0
+        repeat(30_000) { if (Mdc1200.decodeOneWrongTone(IntArray(Mdc1200.FRAME_BITS) { rnd.nextInt(2) }) != null) hits++ }
+        assertEquals(0, hits)
+    }
+
     /** Whole bursts at falling levels through the FFSK demodulator, as before (data-bit sync, no mending, clock pulled by 0.3) and now. */
     @Test fun weakBurstsThroughTheDemodulator() {
         fun count(ecc: Boolean, noise: Double): Int {
