@@ -58,6 +58,15 @@ interface SdrRadio {
     fun stopStreaming() {}
 }
 
+/**
+ * For a radio without the HackRF's amplifier (RTL-SDR, Airspy, PlutoSDR): the HackRF-scale LNA + VGA the tools send, as
+ * a share of the radio's own gain range, 0 to 1. The automatic gain moves LNA + VGA over 0 to 102 dB, so that is the
+ * whole range. The amplifier flag is left out: these radios have none, and counting it in (out of 116) kept the top of
+ * their range out of reach of every tool that leaves it off (ADS-B, radiosondes, APRS, the spectrum): 43.4 dB of an
+ * RTL-SDR's 49.6, Airspy preset 18 of 21, 64 dB of a PlutoSDR's 73.
+ */
+fun nativeGainShare(lna: Int, vga: Int): Double = (lna.coerceIn(0, 40) + vga.coerceIn(0, 62)) / 102.0
+
 /** The most bytes of samples a driver hands the tools at once: the size of the buffers they prepare. */
 const val SDR_MAX_CHUNK = 131_072
 

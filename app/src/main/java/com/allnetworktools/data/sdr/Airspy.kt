@@ -133,7 +133,6 @@ class Airspy private constructor(
     private var resampler: IqResampler? = null
     private var lna = 0
     private var vga = 0
-    private var amp = false
 
     private fun outReq(request: Int, value: Int, index: Int, data: ByteArray? = null): Boolean =
         conn.controlTransfer(TYPE_OUT, request, value, index, data, data?.size ?: 0, TIMEOUT_MS) >= (data?.size ?: 0)
@@ -161,11 +160,9 @@ class Airspy private constructor(
         return outReq(REQ_SET_FREQ, 0, 0, byteArrayOf(hz.toByte(), (hz shr 8).toByte(), (hz shr 16).toByte(), (hz shr 24).toByte()))
     }
 
-    /** The HackRF gain scale (up to 116 dB in all) spread over the Airspy's 22 sensitivity-optimised steps. */
+    /** The HackRF gain scale (LNA + VGA, 0 to 102 dB; the Airspy has no amplifier) spread over its 22 sensitivity-optimised steps. */
     private fun applyGain(): Boolean {
-        val total = lna + vga + (if (amp) 14 else 0)
-        val step = (total * (GAIN_COUNT - 1) / 116).coerceIn(0, GAIN_COUNT - 1)
-        val i = GAIN_COUNT - 1 - step
+        val i = GAIN_COUNT - 1 - presetFor(lna, vga)
         return inReq(REQ_SET_MIXER_AGC, 0, 0, 1) != null && inReq(REQ_SET_LNA_AGC, 0, 0, 1) != null &&
             inReq(REQ_SET_VGA_GAIN, 0, SENS_VGA[i], 1) != null &&
             inReq(REQ_SET_MIXER_GAIN, 0, SENS_MIXER[i], 1) != null &&
@@ -174,7 +171,8 @@ class Airspy private constructor(
 
     override fun setLnaGain(db: Int): Boolean { lna = db.coerceIn(0, 40); return applyGain() }
     override fun setVgaGain(db: Int): Boolean { vga = db.coerceIn(0, 62); return applyGain() }
-    override fun setAmp(on: Boolean): Boolean { amp = on; return applyGain() }
+    /** No amplifier to switch: the whole gain range is reached through the LNA and VGA values. */
+    override fun setAmp(on: Boolean): Boolean = true
     /** The bias tee is GPIO 13 of port 1 (libairspy's airspy_set_rf_bias). */
     override fun setAntennaPower(on: Boolean): Boolean = outReq(REQ_GPIO_WRITE, if (on) 1 else 0, (1 shl 5) or 13)
 
@@ -272,6 +270,9 @@ class Airspy private constructor(
         private val SENS_VGA = intArrayOf(13, 12, 11, 10, 9, 8, 7, 6, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 4, 4)
         private val SENS_MIXER = intArrayOf(12, 12, 12, 12, 11, 10, 10, 9, 9, 8, 7, 4, 4, 4, 3, 2, 2, 1, 0, 0, 0, 0)
         private val SENS_LNA = intArrayOf(14, 14, 14, 14, 14, 14, 14, 14, 14, 13, 12, 12, 9, 9, 8, 7, 6, 5, 3, 2, 1, 0)
+
+        /** libairspy's sensitivity preset, 0 to 21, for HackRF-scale [lna] + [vga]. */
+        fun presetFor(lna: Int, vga: Int): Int = Math.round(nativeGainShare(lna, vga) * (GAIN_COUNT - 1)).toInt().coerceIn(0, GAIN_COUNT - 1)
 
         fun isAirspy(d: UsbDevice) = d.vendorId == VID && d.productId == PID
 

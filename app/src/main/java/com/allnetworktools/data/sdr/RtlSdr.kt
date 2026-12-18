@@ -43,7 +43,6 @@ class RtlSdr private constructor(
     private var freq = 0L
     private var lna = 0
     private var vga = 0
-    private var amp = false
 
     private inline fun <T> tuned(block: () -> T): T {
         rtl.setI2cRepeater(true)
@@ -72,14 +71,9 @@ class RtlSdr private constructor(
         return r >= 0
     }
 
-    /** The HackRF gain scale (LNA + VGA + amplifier, up to 116 dB) spread over the tuner's 0 to 49.6 dB. */
+    /** The HackRF gain scale (LNA + VGA, 0 to 102 dB; the stick has no amplifier) spread over the tuner's whole range. */
     private fun applyGain(): Boolean {
-        val total = lna + vga + (if (amp) 14 else 0)
-        val steps = tuner.gains
-        val lo = steps.first()
-        val hi = steps.last()
-        val wanted = (lo + total * (hi - lo) / 116).coerceIn(lo, hi)
-        val g = steps.minByOrNull { Math.abs(it - wanted) } ?: 0
+        val g = gainStep(tuner.gains, lna, vga)
         return tuned { tuner.setGain(g) } >= 0
     }
 
@@ -91,7 +85,8 @@ class RtlSdr private constructor(
 
     override fun setLnaGain(db: Int): Boolean { lna = db.coerceIn(0, 40); return applyGain() }
     override fun setVgaGain(db: Int): Boolean { vga = db.coerceIn(0, 62); return applyGain() }
-    override fun setAmp(on: Boolean): Boolean { amp = on; return applyGain() }
+    /** No amplifier to switch: the whole gain range is reached through the LNA and VGA values. */
+    override fun setAmp(on: Boolean): Boolean = true
 
     /** The bias tee of the RTL-SDR Blog dongles (GPIO 0). */
     override fun setAntennaPower(on: Boolean): Boolean {
@@ -201,6 +196,14 @@ class RtlSdr private constructor(
             DebugLog.i("RTL-SDR", "FC0012 tuner init: $rc (xtal ${rtl.rtlXtal} Hz)")
             if (rc < 0) { conn.releaseInterface(iface); conn.close(); return null }
             return RtlSdr(conn, iface, ep, rtl, tuner, R82xx.Model.Generic, "FC0012")
+        }
+
+        /** The tuner step, in tenths of a dB, nearest to HackRF-scale [lna] + [vga] spread over [steps] (lowest first). */
+        fun gainStep(steps: IntArray, lna: Int, vga: Int): Int {
+            val lo = steps.first()
+            val hi = steps.last()
+            val wanted = lo + nativeGainShare(lna, vga) * (hi - lo)
+            return steps.minByOrNull { Math.abs(it - wanted) } ?: 0
         }
 
         /** In place: the dongle's unsigned samples (0 to 255, centred on 127.5) become signed ones. */

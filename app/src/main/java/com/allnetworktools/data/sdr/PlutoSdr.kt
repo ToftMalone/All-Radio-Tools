@@ -162,7 +162,6 @@ class PlutoSdr private constructor(
     private var resampler: IqResampler? = null
     private var lna = 0
     private var vga = 0
-    private var amp = false
 
     private fun attr(channel: String, kind: String, name: String, value: String) =
         synchronized(lock) { iiod.writeAttr(phy, kind, channel, name, value) }
@@ -180,10 +179,9 @@ class PlutoSdr private constructor(
 
     override fun setFrequency(hz: Long): Boolean = hz in caps.minHz..caps.maxHz && attr("altvoltage0", "OUTPUT", "frequency", hz.toString())
 
-    /** The HackRF gain scale (up to 116 dB) spread over the AD9363's 0 to 73 dB; manual gain. */
+    /** The HackRF gain scale (LNA + VGA, 0 to 102 dB; the Pluto has no amplifier) spread over the AD9363's 0 to 73 dB; manual gain. */
     private fun applyGain(): Boolean {
-        val total = lna + vga + (if (amp) 14 else 0)
-        val db = (total * 73 / 116).coerceIn(0, 73)
+        val db = gainDb(lna, vga)
         return attr("voltage0", "INPUT", "gain_control_mode", "manual") && attr("voltage0", "INPUT", "hardwaregain", db.toString())
     }
 
@@ -193,7 +191,8 @@ class PlutoSdr private constructor(
 
     override fun setLnaGain(db: Int): Boolean { lna = db.coerceIn(0, 40); return applyGain() }
     override fun setVgaGain(db: Int): Boolean { vga = db.coerceIn(0, 62); return applyGain() }
-    override fun setAmp(on: Boolean): Boolean { amp = on; return applyGain() }
+    /** No amplifier to switch: the whole gain range is reached through the LNA and VGA values. */
+    override fun setAmp(on: Boolean): Boolean = true
     override fun setAntennaPower(on: Boolean): Boolean = false
 
     override fun startRx(onSamples: (ByteArray, Int) -> Unit, onError: (String) -> Unit) {
@@ -234,6 +233,9 @@ class PlutoSdr private constructor(
 
     companion object {
         const val VID = 0x0456
+
+        /** The AD9363's manual gain, 0 to 73 dB, for HackRF-scale [lna] + [vga]. */
+        fun gainDb(lna: Int, vga: Int): Int = Math.round(nativeGainShare(lna, vga) * 73).toInt().coerceIn(0, 73)
         private const val SAMPLES = 32768
         private const val READ_TIMEOUT_MS = 5000
         private const val TYPE_PIPE = UsbConstants.USB_TYPE_VENDOR or 0x01 // recipient: interface
