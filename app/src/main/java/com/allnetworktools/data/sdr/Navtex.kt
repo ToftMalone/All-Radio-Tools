@@ -255,45 +255,93 @@ class NavtexDecoder(private val invert: Boolean = false, private val clock: () -
 }
 
 /**
- * Bits of a two-tone FSK signal from its instantaneous frequency (Hz from the middle, 3 kS/s): the sum over each bit
- * as a soft value, the bit clock pulled towards the transitions (a slow early/late loop).
+ * Bits of a two-tone FSK signal from matched filters, after fldigi and multimon-ng: the complex signal (3 kS/s, the tones
+ * at ±[shiftHz]/2) correlated with each tone over the last bit, the soft bit their energies' normalised difference. Its
+ * sign turns half a bit after each bit boundary, which pulls the bit clock. Unlike integrating a discriminator's output,
+ * which clicks once noise rivals the signal in its bandwidth, the correlators only see the noise in a bit's bandwidth:
+ * some 3 dB more sensitive on NAVTEX.
  */
-class FskBits(private val rate: Double, baud: Double, private val shiftHz: Double, private val onBit: (Float) -> Unit) {
+internal class ToneFskBits(rate: Double, baud: Double, shiftHz: Double, private val tracking: () -> Boolean = { false }, private val onBit: (Float) -> Unit) {
     private val spb = rate / baud
-    private var phase = 0.0
-    private var acc = 0.0
-    private var n = 0
-    private var last = 0f
+    private val len = Math.round(spb).toInt()
+    private val incM = 2 * PI * (shiftHz / 2) / rate
+    private val afcMax = 2 * PI * AFC_MAX_HZ / rate
+    private val mr = FloatArray(len); private val mi = FloatArray(len)
+    private val sr = FloatArray(len); private val si = FloatArray(len)
+    private var sMr = 0.0; private var sMi = 0.0; private var sSr = 0.0; private var sSi = 0.0
+    private var phM = 0.0
+    private var phS = 0.0
+    private var n = 0L
+    private var next = spb
+    private var lastSign = false
+    // The tones' offset (radians per sample), learned from how a tone's phase turns from one bit to the next.
+    private var afc = 0.0
+    private var pRe = 0.0; private var pIm = 0.0
+    private var lastSoft = 0f
+    private var lmr = 0.0; private var lmi = 0.0; private var lsr = 0.0; private var lsi = 0.0
 
-    fun push(hz: Float) {
-        // A transition: where it falls tells whether the clock is early or late.
-        // Transitions belong where a bit starts (phase 0): one seen later or earlier pulls the clock by a little.
-        if ((hz > 0) != (last > 0)) {
-            val err = if (phase < spb / 2) phase else phase - spb
-            phase -= err * 0.1
+    /** The tones' offset from where they were expected, Hz. */
+    val offsetHz: Double get() = afc * spb * 100.0 / (2 * PI) // spb samples a bit at 100 Bd: rate = 100 spb
+
+    fun push(re: Float, im: Float) {
+        val cm = cos(phM).toFloat(); val sm = sin(phM).toFloat()
+        val cs = cos(phS).toFloat(); val ss = sin(phS).toFloat()
+        phM += incM + afc; if (phM > PI) phM -= 2 * PI else if (phM < -PI) phM += 2 * PI
+        phS += -incM + afc; if (phS > PI) phS -= 2 * PI else if (phS < -PI) phS += 2 * PI
+        val k = (n % len).toInt()
+        // Each tone brought to 0 Hz: mark (+shift/2) and space (−shift/2).
+        val ar = re * cm + im * sm; val ai = im * cm - re * sm
+        val br = re * cs + im * ss; val bi = im * cs - re * ss
+        sMr += ar - mr[k]; sMi += ai - mi[k]; mr[k] = ar; mi[k] = ai
+        sSr += br - sr[k]; sSi += bi - si[k]; sr[k] = br; si[k] = bi
+        if (k == len - 1) { // the sums, recomputed now and then so rounding never builds up
+            sMr = 0.0; sMi = 0.0; sSr = 0.0; sSi = 0.0
+            for (j in 0 until len) { sMr += mr[j]; sMi += mi[j]; sSr += sr[j]; sSi += si[j] }
         }
-        last = hz
-        acc += hz; n++
-        phase += 1.0
-        if (phase >= spb) {
-            phase -= spb
-            onBit(((acc / n) / (shiftHz / 2)).toFloat().coerceIn(-1f, 1f))
-            acc = 0.0; n = 0
+        val em = sMr * sMr + sMi * sMi
+        val es = sSr * sSr + sSi * sSi
+        val soft = ((em - es) / (em + es + 1e-20)).toFloat()
+        val sign = soft > 0
+        if (sign != lastSign) { // half a bit after a boundary; the bit is whole half a bit later
+            val err = (n + spb / 2) - next
+            next += err * 0.1
+            lastSign = sign
         }
+        if (n >= next) {
+            onBit(soft)
+            next += spb
+            // Two bits on the same tone: its phase turned by 2π × offset × one bit between them (unambiguous within ±50 Hz).
+            if (tracking() && (soft > 0) == (lastSoft > 0)) {
+                val xr: Double; val xi: Double
+                if (soft > 0) { xr = sMr * lmr + sMi * lmi; xi = sMi * lmr - sMr * lmi }
+                else { xr = sSr * lsr + sSi * lsi; xi = sSi * lsr - sSr * lsi }
+                pRe += (xr - pRe) * 0.05; pIm += (xi - pIm) * 0.05
+                afc = (afc + 0.05 * kotlin.math.atan2(pIm, pRe) / spb).coerceIn(-afcMax, afcMax)
+            }
+            lastSoft = soft
+            lmr = sMr; lmi = sMi; lsr = sSr; lsi = sSi
+        }
+        n++
+    }
+
+    private companion object {
+        const val AFC_MAX_HZ = 45.0
     }
 }
 
 /**
- * NAVTEX from the radio: the HF audio front, the tones (170 Hz apart) moved from [audioHz] to 0 and discriminated,
- * bits at 100 Bd, and two decoders (each sense of the shift: the one that locks wins).
+ * NAVTEX from the radio: the HF audio front, the tones (170 Hz apart) moved from [audioHz] to 0 and narrowed to 3 kS/s,
+ * bits at 100 Bd from matched filters on the two tones, and two decoders (each sense of the shift: the one that locks wins).
  */
 class NavtexReceiver(private val audioHz: Double = AUDIO_HZ, private val onChar: (Char, Boolean) -> Unit = { _, _ -> }, onMessage: (NavtexMessage) -> Unit) {
-    private val disc = ToneDiscriminator(audioHz, 85.0 + 100.0)
-    private val freq = FloatArray(8192)
+    private val dec = FloatDecimator(4, (85.0 + 100.0) / HfAudioFront.RATE, 96)
+    private var phase = 0.0
+    private var mr = FloatArray(0); private var mi = FloatArray(0)
+    private var ar = FloatArray(0); private var ai = FloatArray(0)
     private val decoders = listOf(false, true).map { inv ->
         NavtexDecoder(inv, onChar = { c, e -> if (activeIs(inv)) onChar(c, e) }, onMessage = onMessage)
     }
-    private val bits = FskBits(3_000.0, 100.0, 170.0) { b -> decoders.forEach { it.pushBit(b) } }
+    private val bits = ToneFskBits(3_000.0, 100.0, 170.0, { decoders.any { it.locked } }) { b -> decoders.forEach { it.pushBit(b) } }
     val front = HfAudioFront { r, i, n -> feed12k(r, i, n) }
 
     /** The decoder whose sense reads more good characters speaks. */
@@ -308,13 +356,17 @@ class NavtexReceiver(private val audioHz: Double = AUDIO_HZ, private val onChar:
     fun feed(buf: ByteArray, len: Int) = front.feed(buf, len)
 
     fun feed12k(r: FloatArray, i: FloatArray, n: Int) {
-        var off = 0
-        while (off < n) {
-            val m = minOf(n - off, 4 * (freq.size - 1))
-            val k = disc.process(r.copyOfRange(off, off + m), i.copyOfRange(off, off + m), m, freq)
-            for (j in 0 until k) bits.push(freq[j])
-            off += m
+        if (mr.size < n) { mr = FloatArray(n); mi = FloatArray(n); ar = FloatArray(n / 4 + 2); ai = FloatArray(n / 4 + 2) }
+        val step = -2 * PI * audioHz / HfAudioFront.RATE
+        for (k in 0 until n) {
+            val c = cos(phase).toFloat(); val s = sin(phase).toFloat()
+            mr[k] = r[k] * c - i[k] * s
+            mi[k] = r[k] * s + i[k] * c
+            phase += step
+            if (phase < -PI) phase += 2 * PI else if (phase > PI) phase -= 2 * PI
         }
+        val m = dec.process(mr, mi, n, ar, ai)
+        for (j in 0 until m) bits.push(ar[j], ai[j])
     }
 
     fun flush() = decoders.forEach { it.flush() }
