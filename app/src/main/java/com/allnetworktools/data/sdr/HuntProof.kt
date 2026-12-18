@@ -132,7 +132,12 @@ object HuntProof {
         return or to oi
     }
 
-    /** DMR: the channel low-passed to 6.9 kHz, FM-discriminated, at 24 kHz (5 samples a symbol), against the syncs. */
+    /**
+     * DMR: the channel low-passed to 6.9 kHz, FM-discriminated, at 24 kHz (5 samples a symbol), against the syncs; then,
+     * if that finds none, the same averaged over each symbol (the matched filter of its 4FSK symbols), which leaves the
+     * syncs whole and takes away most of the discriminator's noise, the strongest at high frequencies: proven some
+     * 3 dB weaker.
+     */
     fun dmr(re: FloatArray, im: FloatArray, n: Int): Boolean {
         val (lr, li) = lowpass(re, im, n, 0.55 * 12_500)
         val m = n / 3
@@ -143,6 +148,20 @@ object HuntProof {
             f[k] = atan2((xi * pr - xr * pi).toDouble(), (xr * pr + xi * pi).toDouble()).toFloat()
             pr = xr; pi = xi
         }
+        if (dmrSyncs(f, m)) return true
+        val sps = 5
+        val g = FloatArray(m)
+        var acc = 0f
+        for (k in 0 until m) {
+            acc += f[k]
+            if (k >= sps) acc -= f[k - sps]
+            // Centred on the symbol: the mean of k-4..k lands at k-2.
+            if (k >= sps - 1) g[k - sps / 2] = acc / sps
+        }
+        return dmrSyncs(g, m)
+    }
+
+    private fun dmrSyncs(f: FloatArray, m: Int): Boolean {
         val sps = 5
         val len = 24 * sps
         val patterns = Dmr.SYNC.indices.map { s -> val sy = Dmr.syncSymbols(s); FloatArray(len) { sy[it / sps].toFloat() } }
