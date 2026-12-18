@@ -333,11 +333,25 @@ object Sarsat {
     /** The rate bursts are demodulated at. */
     const val FS = 32_000.0
 
-    private class Cand(val matches: Int, val conf: Double, val t0: Double, val r: Double, val inv: Boolean, val test: Boolean)
+    private class Cand(val matches: Int, val conf: Double, val t0: Double, val r: Double, val inv: Boolean, val test: Boolean, val s: Slicer)
+
+    private abstract class Slicer(val n: Int) {
+        /** The soft bit (about ±1) of the bit period from [b0]; null past either end. */
+        abstract fun soft(b0: Double, spb: Double): Double?
+
+        /** Whether the [count] bit periods before [t0] carry the bare carrier of a burst's preamble. */
+        abstract fun preamble(t0: Double, spb: Double, count: Int): Boolean
+
+        fun bits(t0: Double, spb: Double, count: Int): DoubleArray {
+            val out = ArrayList<Double>(count)
+            for (k in 0 until count) out += soft(t0 + k * spb, spb) ?: break
+            return out.toDoubleArray()
+        }
+    }
 
     /** Prefix sums of the burst rotated to zero frequency: a half-bit sum is a difference of two of them. */
-    private class Slicer(val pr: DoubleArray, val pi: DoubleArray, val n: Int) {
-        fun soft(b0: Double, spb: Double): Double? {
+    private class DiffSlicer(val pr: DoubleArray, val pi: DoubleArray, n: Int) : Slicer(n) {
+        override fun soft(b0: Double, spb: Double): Double? {
             val b1 = b0 + spb
             if (b0 < 0 || b1 > n) return null
             val i0 = b0.roundToInt(); val im = (b0 + spb * 0.5).roundToInt(); val i1 = minOf(n, b1.roundToInt())
@@ -359,10 +373,94 @@ object Sarsat {
             return if (m > 1e-12) (ar * br + ai * bi) / m else null
         }
 
-        fun bits(t0: Double, spb: Double, count: Int): DoubleArray {
-            val out = ArrayList<Double>(count)
-            for (k in 0 until count) out += soft(t0 + k * spb, spb) ?: break
-            return out.toDoubleArray()
+        // A real burst starts with 160 ms of bare carrier: the two halves of the bit periods before the sync point the same way.
+        override fun preamble(t0: Double, spb: Double, count: Int): Boolean {
+            var cs = 0.0
+            var cnt = 0
+            for (k in 1..count) { cosHalves(t0 - k * spb, spb)?.let { cs += it; cnt++ } }
+            return cnt >= count * 4 / 5 && cs / cnt >= 0.35
+        }
+    }
+
+    /**
+     * Coherent detection, as SatDump and the ground stations do it: the modulation (±1.1 rad, Manchester) leaves a carrier of
+     * cos 1.1 in every whole bit, so the burst averaged over 16 bits is a clean phase reference wherever the bits fall. Against
+     * it, the quadrature part of each half bit is the data, without the second noisy half bit a differential detector uses
+     * as its reference: some 3 dB more sensitive.
+     */
+    private class CoherentSlicer(re: FloatArray, im: FloatArray, n: Int, carrierHz: Double) : Slicer(n) {
+        /** Prefix sums of the quadrature part against the reference, scaled to ±1 a sample in the data. */
+        private val q = DoubleArray(n + 1)
+        /** And of its square, to tell the preamble (no modulation) from data. */
+        private val e = DoubleArray(n + 1)
+
+        init {
+            val w0 = -2 * PI * carrierHz / FS
+            // The carrier offset left: how the 20 ms sums turn from one to the next (unambiguous within ±25 Hz).
+            val blk = 640
+            var dr = 0.0; var di = 0.0
+            var lr = 0.0; var li = 0.0
+            run {
+                var cr = 1.0; var ci = 0.0
+                val c1 = cos(w0); val s1 = sin(w0)
+                var sr = 0.0; var si = 0.0
+                for (i in 0 until n) {
+                    sr += re[i] * cr - im[i] * ci; si += re[i] * ci + im[i] * cr
+                    val nr = cr * c1 - ci * s1; ci = cr * s1 + ci * c1; cr = nr
+                    if ((i + 1) % blk == 0) {
+                        dr += sr * lr + si * li; di += si * lr - sr * li
+                        lr = sr; li = si; sr = 0.0; si = 0.0
+                    }
+                }
+            }
+            val w = w0 - kotlin.math.atan2(di, dr) / blk
+            val yr = DoubleArray(n); val yi = DoubleArray(n)
+            var cr = 1.0; var ci = 0.0
+            val c1 = cos(w); val s1 = sin(w)
+            for (i in 0 until n) {
+                yr[i] = re[i] * cr - im[i] * ci; yi[i] = re[i] * ci + im[i] * cr
+                val nr = cr * c1 - ci * s1; ci = cr * s1 + ci * c1; cr = nr
+                if (i and 1023 == 1023) { val g = 1 / hypot(cr, ci); cr *= g; ci *= g }
+            }
+            val pr = DoubleArray(n + 1); val pi = DoubleArray(n + 1)
+            for (i in 0 until n) { pr[i + 1] = pr[i] + yr[i]; pi[i + 1] = pi[i] + yi[i] }
+            val half = REF / 2
+            val k = 1 / kotlin.math.tan(1.1)
+            for (i in 0 until n) {
+                val a = maxOf(0, i - half); val b = minOf(n, i + half)
+                val rr = (pr[b] - pr[a]) / (b - a); val ri = (pi[b] - pi[a]) / (b - a)
+                val m2 = rr * rr + ri * ri
+                val v = if (m2 > 1e-24) (yi[i] * rr - yr[i] * ri) / m2 * k else 0.0
+                q[i + 1] = q[i] + v
+                e[i + 1] = e[i] + v * v
+            }
+        }
+
+        override fun soft(b0: Double, spb: Double): Double? {
+            val b1 = b0 + spb
+            if (b0 < 0 || b1 > n) return null
+            val i0 = b0.roundToInt(); val im = (b0 + spb * 0.5).roundToInt(); val i1 = minOf(n, b1.roundToInt())
+            return ((q[i1] - q[im]) - (q[im] - q[i0])) / (i1 - i0)
+        }
+
+        // Bare carrier: the half-bit means sit near zero, where data has them near ±1.
+        override fun preamble(t0: Double, spb: Double, count: Int): Boolean {
+            var s2 = 0.0
+            var cnt = 0
+            for (k in 1..count) {
+                val b0 = t0 - k * spb
+                if (b0 < 0) continue
+                val i0 = b0.roundToInt(); val im = (b0 + spb * 0.5).roundToInt(); val i1 = (b0 + spb).roundToInt()
+                val h = (im - i0).toDouble()
+                val a = (q[im] - q[i0]) / h; val b = (q[i1] - q[im]) / (i1 - im)
+                s2 += a * a + b * b; cnt += 2
+            }
+            return cnt >= count * 8 / 5 && s2 / cnt <= 0.4
+        }
+
+        private companion object {
+            /** The reference: 16 bits at 32 kHz. */
+            const val REF = 1280
         }
     }
 
@@ -382,21 +480,18 @@ object Sarsat {
                 conf += want * d[k]
             }
             val b = best
-            if (b == null || m > b.matches || (m == b.matches && conf > b.conf)) best = Cand(m, conf, t0, r, inv != 0, test != 0)
+            if (b == null || m > b.matches || (m == b.matches && conf > b.conf)) best = Cand(m, conf, t0, r, inv != 0, test != 0, s)
         }
         return best
     }
 
-    private fun tryDecode(s: Slicer, c: Cand): Beacon? {
+    private fun tryDecode(c: Cand): Beacon? {
+        val s = c.s
         val spb = FS / BIT_RATE * (1 + c.r)
         val d = s.bits(c.t0, spb, LONG_BITS)
         if (d.size < SHORT_BITS) return null
         val b = IntArray(d.size) { if ((d[it] > 0) != c.inv) 1 else 0 }
-        // A real burst starts with 160 ms of bare carrier: the two halves of the 20 bit periods before the sync point the same way.
-        var cs = 0.0
-        var cnt = 0
-        for (k in 1..20) { s.cosHalves(c.t0 - k * spb, spb)?.let { cs += it; cnt++ } }
-        if (cnt < 16 || cs / cnt < 0.35) return null
+        if (!s.preamble(c.t0, spb, 20)) return null
         val ref = syncRef[if (c.test) 1 else 0]
         var matches = 0
         for (k in 0 until SYNC_BITS) if (b[k] == ref[k]) matches++
@@ -407,8 +502,27 @@ object Sarsat {
         if (o.country == null) return null
         if (o.corrected >= 3 && matches < SYNC_BITS) return null
         if (o.corrected >= 2 && o.longMsg && !o.bch2Ok) return null
+        // Noise flips the bits it nearly cancelled: a repair that changes a bit read with confidence is far likelier a wrong
+        // codeword than the right one (as Dire Wolf and the AIS decoders reason), so with two or more repairs every bit
+        // changed must be among the least certain of its field.
+        if (o.corrected >= 2 && !weakOnly(b, d, 25, 106, bch1, WEAK1)) return null
+        if (o.longMsg && o.bch2Ok && d.size >= LONG_BITS && !weakOnly(b, d, 107, 144, bch2, WEAK2)) return null
         return o.copy(selfTest = c.test)
     }
+
+    /** Bits [first]..[last] after their BCH repair: whether every bit changed is among the [weak] least certain of them. */
+    private fun weakOnly(b: IntArray, d: DoubleArray, first: Int, last: Int, code: Bch, weak: Int): Boolean {
+        val fixed = b.copyOf()
+        if (code.correct(fixed, first) < 2) return true
+        val mags = DoubleArray(last - first + 1) { abs(d[first - 1 + it]) }.sorted()
+        val limit = mags[weak - 1]
+        for (i in first..last) if (fixed[i - 1] != b[i - 1] && abs(d[i - 1]) > limit) return false
+        return true
+    }
+
+    /** Of the 82 bits of the first field and the 38 of the second, how many count as uncertain. */
+    private const val WEAK1 = 16
+    private const val WEAK2 = 8
 
     /** A burst at [FS] with its carrier at [carrierHz]: the message when a sync pattern and the first check pass. */
     fun demodBurst(re: FloatArray, im: FloatArray, n: Int, carrierHz: Double): Beacon? {
@@ -424,29 +538,32 @@ object Sarsat {
             val nr = lr * cr - li * ci; li = lr * ci + li * cr; lr = nr
             if (i and 1023 == 1023) { val g = 1 / hypot(lr, li); lr *= g; li *= g }
         }
-        val s = Slicer(pr, pi, n)
+        val slicers = listOf(DiffSlicer(pr, pi, n), CoherentSlicer(re, im, n, carrierHz))
         val spb0 = FS / BIT_RATE
-        val cands = ArrayList<Cand>()
-        for (r in doubleArrayOf(-0.01, -0.0075, -0.005, -0.0025, 0.0, 0.0025, 0.005, 0.0075, 0.01)) {
-            val spb = spb0 * (1 + r)
-            var t0 = 0.0
-            while (t0 + SYNC_BITS * spb < n) {
-                score(s, t0, r)?.takeIf { it.matches >= 22 }?.let { cands += it }
-                t0 += 4
-            }
-        }
-        if (cands.isEmpty()) return null
-        cands.sortWith(compareByDescending<Cand> { it.matches }.thenByDescending { it.conf })
         var best: Beacon? = null
         var bestCorr = 99
         var bestConf = -1.0
-        for (c0 in cands.take(10)) {
-            for (dt in -4..4) for (dr in doubleArrayOf(-0.0025, 0.0, 0.0025)) {
-                val c = score(s, c0.t0 + dt, c0.r + dr) ?: continue
-                if (c.matches < 23) continue
-                val o = tryDecode(s, c) ?: continue
-                if (o.corrected < bestCorr || (o.corrected == bestCorr && c.conf > bestConf)) { bestCorr = o.corrected; bestConf = c.conf; best = o }
+        for (s in slicers) {
+            val cands = ArrayList<Cand>()
+            for (r in doubleArrayOf(-0.01, -0.0075, -0.005, -0.0025, 0.0, 0.0025, 0.005, 0.0075, 0.01)) {
+                val spb = spb0 * (1 + r)
+                var t0 = 0.0
+                while (t0 + SYNC_BITS * spb < n) {
+                    score(s, t0, r)?.takeIf { it.matches >= 22 }?.let { cands += it }
+                    t0 += 4
+                }
             }
+            cands.sortWith(compareByDescending<Cand> { it.matches }.thenByDescending { it.conf })
+            for (c0 in cands.take(10)) {
+                for (dt in -4..4) for (dr in doubleArrayOf(-0.0025, 0.0, 0.0025)) {
+                    val c = score(s, c0.t0 + dt, c0.r + dr) ?: continue
+                    if (c.matches < 23) continue
+                    val o = tryDecode(c) ?: continue
+                    if (o.corrected < bestCorr || (o.corrected == bestCorr && c.conf > bestConf)) { bestCorr = o.corrected; bestConf = c.conf; best = o }
+                }
+            }
+            // A clean read needs no second look.
+            if (bestCorr == 0) break
         }
         return best
     }
