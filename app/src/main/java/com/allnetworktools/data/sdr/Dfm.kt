@@ -51,15 +51,18 @@ object Dfm {
     /** The 16 code words, bit j of word d at bit j. */
     private val WORDS = IntArray(16) { d -> var w = 0; for (r in 0 until 8) { var v = 0; for (j in 0 until 4) v = v xor (G[r][j] and ((d shr (3 - j)) and 1)); w = w or (v shl r) }; w }
 
-    /** How much better than any other the nearest code word must match the soft values, in clean bits' worth. */
-    private const val MARGIN = 0.5f
+    /**
+     * How much better than any other the nearest code word must match the soft values, in the size of the bits around
+     * it: a little over half, as the bits' mean size in noise falls short of a clean bit's.
+     */
+    private const val MARGIN = 0.65f
 
     /**
      * Soft decision on the code words of a 280-bit [frame], from how sure each bit was ([soft]: positive for a 1, ±1 for
-     * a clean bit). Each word becomes the code word that best matches the soft values when it beats every other by
-     * [MARGIN]: two weak wrong bits are mended (the hard decision refuses them) and three no longer turn into a wrong
-     * nibble. A word with no clear winner is left with two wrong bits, so that [block] refuses it. At 8 dB per bit, a
-     * third more blocks than the hard decision and half as many wrong ones.
+     * a bit of the mean size around it). Each word becomes the code word that best matches the soft values when it
+     * beats every other by [MARGIN]: two weak wrong bits are mended (the hard decision refuses them) and three no longer
+     * turn into a wrong nibble. A word with no clear winner is left with two wrong bits, so that [block] refuses it. At
+     * 8 dB per bit, a fifth more blocks than the hard decision and fewer wrong ones (39 of 180 and 3 wrong, against 32 and 5).
      */
     fun mend(frame: IntArray, soft: FloatArray) {
         for ((at, l) in arrayOf(CONF to 7, DAT1 to 13, DAT2 to 13)) for (i in 0 until l) {
@@ -236,6 +239,7 @@ class DfmDemodulator(sampleRate: Double, private val onFrame: (IntArray) -> Unit
     private val rs = kotlin.math.sin(2 * kotlin.math.PI * TONE_HZ / rate).toFloat()
     private var renorm = 0
     private val soft = FloatArray(Dfm.FRAME_BITS)
+    private val sizes = FloatArray(Dfm.FRAME_BITS + 1)
 
     fun feed(re: FloatArray, im: FloatArray, n: Int) {
         var m = n
@@ -300,6 +304,23 @@ class DfmDemodulator(sampleRate: Double, private val onFrame: (IntArray) -> Unit
         return s[i] + f * (s[i + 1] - s[i])
     }
 
+    /**
+     * The tones' energy differences in [soft] divided by the mean size of the bits around each
+     * ([SOFT_SPAN] either side): the energy follows the signal's power, which may fade or rise within the frame (a
+     * spinning sonde, multipath), and the code words' margin must not follow it.
+     */
+    private fun normalise() {
+        val n = Dfm.FRAME_BITS
+        sizes[0] = 0f
+        for (k in 0 until n) sizes[k + 1] = sizes[k] + abs(soft[k])
+        for (k in 0 until n) {
+            val lo = maxOf(0, k - SOFT_SPAN)
+            val hi = minOf(n, k + SOFT_SPAN + 1)
+            val mean = (sizes[hi] - sizes[lo]) / (hi - lo)
+            soft[k] = if (mean > 0f) soft[k] / mean else 0f
+        }
+    }
+
     private fun scan() {
         var at = scanFrom
         // The frame may start up to three bits after the first match.
@@ -322,9 +343,13 @@ class DfmDemodulator(sampleRate: Double, private val onFrame: (IntArray) -> Unit
                 var amp = 0f
                 for (o in headerAt) amp += abs(s[best + o] - mean)
                 amp /= headerAt.size
-                var x = best + 0.5 * chip
+                val x0 = best + 0.5 * chip
+                var x = x0
                 var period = chip
                 val bits = IntArray(Dfm.FRAME_BITS) { k ->
+                    // The phase steps kept within a chip of where the clamped rate could have taken the bit, so that
+                    // a frame of noise does not walk the reads past the samples waited for.
+                    x = x.coerceIn(x0 + 2 * k * chip * 0.997 - chip, x0 + 2 * k * chip * 1.003 + chip)
                     val a = y(x)
                     val b = y(x + period)
                     // Halfway through the bit's change of tone the energy difference is midway: read late, it is
@@ -335,9 +360,10 @@ class DfmDemodulator(sampleRate: Double, private val onFrame: (IntArray) -> Unit
                         period = (period - KI * e * period / 2).coerceIn(chip * 0.997, chip * 1.003)
                     }
                     x += 2 * period
-                    soft[k] = if (amp > 0f) (b - a) * sign / (2 * amp) else 0f
+                    soft[k] = (b - a) * sign
                     if ((b - a) * sign > 0) 1 else 0
                 }
+                normalise()
                 Dfm.mend(bits, soft)
                 val (c, d1, d2) = Dfm.blocks(bits)
                 if (c == null && d1 == null && d2 == null) { at = best + 1; continue }
@@ -368,5 +394,7 @@ class DfmDemodulator(sampleRate: Double, private val onFrame: (IntArray) -> Unit
         /** How much of its timing error each bit corrects, in phase and in rate. */
         const val KP = 0.05
         const val KI = 0.001
+        /** The bits either side of each whose mean size scales its soft value: 26 ms in all, short beside a fade. */
+        const val SOFT_SPAN = 16
     }
 }

@@ -106,4 +106,43 @@ class DfmTest {
             assertEquals(48.8566, got.last().lat!!, 1e-6)
         }
     }
+
+    /**
+     * A strong sonde whose power steps 12 dB down (or up) right after the header, as a spinning sonde or multipath does:
+     * the code words' soft margin follows the bits' own size, not the header's, and every block still comes through.
+     */
+    @Test fun demodulatorKeepsBlocksThroughAPowerStep() {
+        for (stepDb in listOf(-12.0, -10.0, 12.0)) {
+            val rate = 50_000.0
+            val chip = rate / Dfm.BAUD
+            val rnd = java.util.Random(9)
+            val frames = cycle()
+            val blocks = ArrayList<List<Int>>()
+            val demod = DfmDemodulator(rate) { f -> Dfm.blocks(f).toList().forEach { b -> if (b != null) blocks += b.toList() } }
+            val re = ArrayList<Float>()
+            val im = ArrayList<Float>()
+            var ph = 0.0
+            val noise = 0.03 // 30 dB below the header's power per sample
+            fun tone(dev: Double, n: Int, g: Double) = repeat(n) {
+                ph += 2 * PI * dev / rate
+                re += (g * cos(ph) + rnd.nextGaussian() * noise).toFloat(); im += (g * sin(ph) + rnd.nextGaussian() * noise).toFloat()
+            }
+            val g = Math.pow(10.0, stepDb / 20)
+            frames.forEach { frame ->
+                tone(0.0, 10_000, 0.0)
+                val chips = frame.flatMap { b -> if (b == 1) listOf(0, 1) else listOf(1, 0) }
+                var t = 0.0
+                chips.forEachIndexed { k, c ->
+                    val n = ((t + chip).toInt() - t.toInt()); t += chip
+                    tone(if (c == 1) 2400.0 else -2400.0, n, if (k < 2 * Dfm.HEADER.size) 1.0 else g)
+                }
+            }
+            tone(0.0, 30_000, 0.0)
+            val r = re.toFloatArray(); val i = im.toFloatArray()
+            var k = 0
+            while (k < r.size) { val n = minOf(4096, r.size - k); demod.feed(r.copyOfRange(k, k + n), i.copyOfRange(k, k + n), n); k += n }
+            val sent = frames.flatMap { f -> Dfm.blocks(f).toList().map { it!!.toList() } }
+            assertEquals("step $stepDb dB: blocks", sent, blocks)
+        }
+    }
 }
