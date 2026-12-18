@@ -137,7 +137,7 @@ object PulseAnalysis {
 
 /**
  * Pulses of an on-off keyed transmitter from the radio's bytes: 2 MS/s tuned a quarter below, the channel narrowed to
- * 250 kS/s (4 µs a sample), its envelope against a threshold 9 dB over the noise; a burst ends after 20 ms quiet.
+ * 250 kS/s (4 µs a sample), its power over 64 µs against a threshold 4.8 dB over the noise; a burst ends after 20 ms quiet.
  */
 class PulseReceiver(private val hz: Long, private val clock: () -> Long = System::currentTimeMillis, private val onBurst: (PulseBurst) -> Unit) {
     private val dec = Decimator(8, 120_000.0 / SAMPLE_RATE, 48)
@@ -149,7 +149,7 @@ class PulseReceiver(private val hz: Long, private val clock: () -> Long = System
     private var peak = 0.0
     private var quiet = 0
     private var seen = 0L
-    private val smooth = DoubleArray(5)
+    private val smooth = DoubleArray(SMOOTH)
     private var smoothAt = 0
     private var smoothSum = 0.0
 
@@ -166,7 +166,7 @@ class PulseReceiver(private val hz: Long, private val clock: () -> Long = System
     /** Complex samples at 250 kS/s. */
     fun samples(re: FloatArray, im: FloatArray, n: Int) {
         for (k in 0 until n) {
-            // The power over 5 samples (20 µs): noise alone then seldom crosses the threshold.
+            // The power over 16 samples (64 µs): noise alone then never crosses the threshold.
             val p1 = (re[k] * re[k] + im[k] * im[k]).toDouble()
             smoothSum += p1 - smooth[smoothAt]; smooth[smoothAt] = p1; smoothAt = (smoothAt + 1) % smooth.size
             val p = maxOf(0.0, smoothSum / smooth.size)
@@ -190,9 +190,15 @@ class PulseReceiver(private val hz: Long, private val clock: () -> Long = System
         // Drop the trailing gap that is being counted, keep the last high.
         val p = pulses.toIntArray()
         pulses.clear(); quiet = 0; run = 0
-        val db = 10 * log10(peak / floor)
+        val ratio = peak / floor
+        val db = 10 * log10(ratio)
         peak = 0.0
         if (p.size < MIN_PULSES) return
+        // The averaged power ramps up and down over SMOOTH samples at each edge: it crosses the on threshold early in the
+        // ramp and falls under the off one late, so every high comes out longer by the part of the ramp above both, and
+        // every low shorter by as much. Put back from the burst's own level (a strong signal: nearly the whole ramp).
+        val stretch = (SMOOTH * US * (1 - (ON_RATIO - 1) / (ratio - 1) - (OFF_RATIO - 1) / (ratio - 1))).coerceAtLeast(0.0).roundToInt()
+        if (stretch > 0) for (k in p.indices) p[k] = if (k % 2 == 0) maxOf(US.toInt(), p[k] - stretch) else p[k] + stretch
         val (coding, unit, bits) = PulseAnalysis.analyse(p)
         onBurst(PulseBurst(clock(), hz, p, db, coding, unit, bits, PulseAnalysis.repeats(p)))
     }
@@ -200,8 +206,11 @@ class PulseReceiver(private val hz: Long, private val clock: () -> Long = System
     companion object {
         const val SAMPLE_RATE = 2_000_000
         const val US = 4.0
-        const val ON_RATIO = 8.0
-        const val OFF_RATIO = 4.0
+        /** Samples the power is averaged over (64 µs). */
+        const val SMOOTH = 16
+        /** 4.8 dB over the floor turns the carrier on, 2.6 dB keeps it on: averaged over 64 µs, noise alone never gets there. */
+        const val ON_RATIO = 3.0
+        const val OFF_RATIO = 1.8
         const val END_GAP_US = 20_000
         const val MIN_PULSES = 12
         /** Samples the floor is first learnt over (4 ms). */
