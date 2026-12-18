@@ -126,6 +126,24 @@ class SstvTest {
         }
     }
 
+    /**
+     * The header read through the noise (sd 0.25), its leader followed on a 20 ms mean: measured 7 or 8 of 8 against
+     * 3 or 4 before; never a wrong mode from it.
+     */
+    @Test fun headerReadInTheNoise() {
+        for (name in listOf("Robot 12", "Martin M1", "PD120")) {
+            val m = Sstv.modes.first { it.name == name }
+            val pic = SstvTx.picture(m.width, m.height)
+            var read = 0
+            for (seed in 1L..8L) {
+                val got = decode(noisy(m, pic, 0.25, seed))
+                assertTrue("$name seed $seed: ${got.map { it.mode }}", got.none { it.vis && it.mode != name })
+                if (got.any { it.vis && it.mode == name }) read++
+            }
+            assertTrue("$name: header read $read of 8", read >= 6)
+        }
+    }
+
     /** Ten minutes of noise, weak to strong: no picture, and no header taken from it. */
     @Test fun noiseGivesNoPicture() {
         for (sd in listOf(0.05, 0.2, 0.5, 1.0)) {

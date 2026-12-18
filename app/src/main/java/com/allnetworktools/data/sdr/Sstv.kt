@@ -122,7 +122,7 @@ class SstvDecoder(private val onUpdate: (SstvImage) -> Unit) {
     private val ph = DoubleArray(ring)
     private var n = 0L
 
-    private enum class Vs { Idle, Lead1, Break, Lead2, Bits }
+    private enum class Vs { Idle, Lead1, Break, Lead2, Start, Bits }
     private var vs = Vs.Idle
     private var leadCount = 0
     private var trans = 0
@@ -164,6 +164,8 @@ class SstvDecoder(private val onUpdate: (SstvImage) -> Unit) {
         const val PIXEL_SD_HZ = 25.0
         /** The longest window a pixel is read through, samples (8 ms). */
         const val MAX_WIN = 64.0
+        /** The leader's mean, samples (20 ms). */
+        const val LONG = 160
     }
 
     /** The mode of the picture being received, null when idle. */
@@ -199,39 +201,48 @@ class SstvDecoder(private val onUpdate: (SstvImage) -> Unit) {
 
     private fun resetLead() { vs = Vs.Idle; leadCount = 0; leadSum = 0.0; leadMean = centre }
 
+    /** The mean tone over the last 20 ms: what the leader tests look at, steady through the noise a 4 ms mean has. */
+    private fun longF(i: Long) = if (i < LONG) boxF(i) else centre + (ph[(i and (ring - 1).toLong()).toInt()] - ph[((i - LONG) and (ring - 1).toLong()).toInt()]) * fs / (2 * PI * LONG)
+
     private fun idle() {
         val i = n - 1
         val f = boxF(i)
+        val fl = longF(i)
         pulseLog(i, f)
         val dev = f - leadMean
+        val devL = fl - leadMean
         when (vs) {
             Vs.Idle -> {
-                if (abs(f - centre) < 130) { leadCount++; leadSum += f; leadMean = leadSum / leadCount } else { leadCount = 0; leadSum = 0.0; leadMean = centre }
+                if (abs(fl - centre) < 130) { leadCount++; leadSum += fl; leadMean = leadSum / leadCount } else { leadCount = 0; leadSum = 0.0; leadMean = centre }
                 if (leadCount >= 800) { vs = Vs.Lead1; trans = 0 }
             }
             Vs.Lead1 -> when {
-                abs(dev) < 130 -> { trans = 0; leadCount++; leadSum += f; leadMean = leadSum / leadCount }
                 dev < -350 -> { edge1 = i - box / 2.0; vs = Vs.Break }
-                dev < -130 -> if (++trans > 48) vs = Vs.Idle
+                abs(devL) < 130 -> { trans = 0; leadCount++; leadSum += fl; leadMean = leadSum / leadCount }
+                devL < -130 -> if (++trans > 48) vs = Vs.Idle
                 else -> vs = Vs.Idle
             }
             Vs.Break -> if (dev > -350) {
                 edge2 = i - box / 2.0
                 val d = edge2 - edge1
-                vs = if (d in 56.0..104.0) { trans = 0; Vs.Lead2 } else Vs.Idle
+                // A dip of a few milliseconds is noise on the leader, not the 10 ms break.
+                vs = if (d in 56.0..104.0) { trans = 0; Vs.Lead2 } else if (d < 40) Vs.Lead1 else Vs.Idle
             } else if (i - edge1 > 128) vs = Vs.Idle
             Vs.Lead2 -> {
                 val since = i - edge2
-                if (since >= 40) {
-                    when {
-                        abs(dev) < 130 -> trans = 0
-                        dev < -350 && since > 960 -> { edge3 = i - box / 2.0; vs = if (edge3 - edge2 <= 4800) Vs.Bits else Vs.Idle }
-                        dev < -130 && since > 960 -> if (++trans > 48) vs = Vs.Idle
-                        else -> vs = Vs.Idle
-                    }
-                    if (since > 5600) vs = Vs.Idle
+                when {
+                    since > 5600 -> vs = Vs.Idle
+                    since < 40 -> {}
+                    dev < -350 && since > 960 -> { edge3 = i - box / 2.0; vs = if (edge3 - edge2 <= 4800) Vs.Start else Vs.Idle }
+                    // The 20 ms mean is clear of the break 25 ms after it.
+                    since < 200 -> {}
+                    abs(devL) < 130 -> trans = 0
+                    devL < -130 && since > 960 -> if (++trans > 48) vs = Vs.Idle
+                    else -> vs = Vs.Idle
                 }
             }
+            // The start bit must hold 1200 Hz for 10 ms: a noise dip goes back to the leader.
+            Vs.Start -> if (i >= edge3 + 88) vs = if (meanF(edge3 + 16, edge3 + 80) < leadMean - 450) Vs.Bits else Vs.Lead2
             Vs.Bits -> if (i >= edge3 + 2400 + 8) { decodeVis(); if (!active) resetLead() }
         }
         if (vs == Vs.Idle && leadCount == 0) leadMean = centre
@@ -242,9 +253,11 @@ class SstvDecoder(private val onUpdate: (SstvImage) -> Unit) {
         var code = 0
         var ones = 0
         for (j in 0 until 10) {
-            val f = meanF(edge3 + (30 * j + 6) * 8, edge3 + (30 * j + 24) * 8)
-            if (j == 0) { if (abs(f - (1200 + o)) > 110) return; continue }
-            if (j == 9) break
+            val f = meanF(edge3 + (30 * j + 4) * 8, edge3 + (30 * j + 26) * 8)
+            // The start and stop bits at 1200 Hz; each data bit clearly 1100 or 1300 Hz (a doubtful one could be a
+            // wrong mode: the picture is then found by its line rhythm instead).
+            if (j == 0 || j == 9) { if (abs(f - (1200 + o)) > 75) return; continue }
+            if (abs(f - (1200 + o)) < 25) return
             val b = if (f < 1200 + o) 1 else 0
             ones += b
             if (j <= 7) code = code or (b shl (j - 1))
