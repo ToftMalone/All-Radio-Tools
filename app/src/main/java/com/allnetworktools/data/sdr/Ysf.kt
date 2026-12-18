@@ -204,13 +204,39 @@ sealed class YsfEvent {
 
 /** YSF from an FM discriminator (Hz) at [rate]. */
 class YsfReader(rate: Double = 50_000.0, private val onEvent: (YsfEvent) -> Unit) {
-    private val sync = FourFskSync(rate, 4800.0, listOf(Ysf.SYNC), 0, intArrayOf(Ysf.FRAME_SYM - 20)) { frame(it) }
+    private val sync = FourFskSync(rate, 4800.0, listOf(Ysf.SYNC), 0, intArrayOf(Ysf.FRAME_SYM - 20)) { due = 0; frame(it, false) }.also { s ->
+        s.onRead = { dueFrame(it) }
+    }
     private var ambe = AmbeDecoder()
     @Volatile var frames = 0; private set
+    private val frameLen = Ysf.FRAME_SYM * sync.samplesPerSymbol
+    /** The last communication frame's FICH and where it was (samples): the transmission's frame clock. */
+    private var lastFich: Ysf.Fich? = null
+    private var lastAt = Double.NaN
+    /** Frames in a row read where they were due (sync not found), and taken on the last FICH (theirs unreadable). */
+    private var due = 0
+    private var guessed = 0
 
     fun push(hz: Float) = sync.push(hz)
 
-    private fun frame(f: FourFskSync.Frame) {
+    /**
+     * A frame read where the last one said it would be, its sync missed by the search: taken while its sync field
+     * still looks like the sync, at most [MAX_DUE] in a row, as DMR's and P25's flywheels do.
+     */
+    private fun dueFrame(f: FourFskSync.Frame) {
+        if (++due > MAX_DUE) return
+        val t = Ysf.SYNC
+        val tm = t.average()
+        var sm = 0.0
+        for (k in 0 until 20) sm += f.symbols[k]
+        sm /= 20
+        var sxt = 0.0; var sxx = 0.0; var stt = 0.0
+        for (k in 0 until 20) { val x = f.symbols[k] - sm; val y = t[k] - tm; sxt += x * y; sxx += x * x; stt += y * y }
+        if (sxx <= 0 || sxt / kotlin.math.sqrt(sxx * stt) < DUE_RHO) return
+        frame(f, true)
+    }
+
+    private fun frame(f: FourFskSync.Frame, wasDue: Boolean) {
         val n = 460
         val soft = FloatArray(2 * n)
         for (k in 0 until n) {
@@ -218,8 +244,22 @@ class YsfReader(rate: Double = 50_000.0, private val onEvent: (YsfEvent) -> Unit
             soft[2 * k] = (-x).coerceIn(-3f, 3f)
             soft[2 * k + 1] = ((abs(x) - 2f) * 2f).coerceIn(-3f, 3f)
         }
-        val fich = Ysf.fichDecode(soft, 0) ?: return
+        // On the frame clock of a communication: due, or found a whole number of frames (up to three) after the last.
+        val k = if (lastAt.isNaN()) 0 else Math.round((f.first - lastAt) / frameLen).toInt()
+        val onClock = lastFich != null && (wasDue || (k in 1..MAX_DUE && abs(f.first - lastAt - k * frameLen) < 2 * sync.samplesPerSymbol))
+        var fich = Ysf.fichDecode(soft, 0)
+        if (fich != null) guessed = 0
+        // A voice frame whose FICH (Golay, K=5 code, CRC) did not decode, on the clock of a communication: its voice
+        // is the same kind as the last frame's, so it is played rather than lost (as MMDVM regenerates a FICH), two in
+        // a row at most. Headers and terminators are only ever taken on their own FICH.
+        if (fich == null && onClock && ++guessed <= MAX_GUESSED) fich = lastFich
+        if (fich == null) return
         frames++
+        if (fich.fi == 1) {
+            sync.cancelReads()
+            lastFich = fich; lastAt = f.first
+            sync.schedule(0, f.first + frameLen, Ysf.FRAME_SYM, f.a, f.b, Ysf.SYNC)
+        } else { lastFich = null; lastAt = Double.NaN; sync.cancelReads() }
         val p = 200
         if (fich.fi == 0 || fich.fi == 2) {
             val a = FloatArray(360); val b = FloatArray(360)
@@ -245,5 +285,14 @@ class YsfReader(rate: Double = 50_000.0, private val onEvent: (YsfEvent) -> Unit
                 onEvent(YsfEvent.Voice(pcm))
             }
         }
+    }
+
+    private companion object {
+        /** Frames (100 ms each) read in a row where they were due, without their sync found by the search. */
+        const val MAX_DUE = 3
+        /** How alike the sync field must still be, at the time it is due (the search asks 0.86 anywhere). */
+        const val DUE_RHO = 0.55
+        /** Voice frames in a row played on the last FICH, theirs unreadable. */
+        const val MAX_GUESSED = 2
     }
 }
