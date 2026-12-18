@@ -5,6 +5,7 @@
 package com.allnetworktools.data.sdr
 
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.ceil
 import kotlin.math.cos
@@ -14,6 +15,7 @@ import kotlin.math.log10
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * VDL Mode 2, the digital datalink of airliners on 136.725 to 136.975 MHz: D8PSK at 10.5 ksymbol/s, bursts with a
@@ -106,6 +108,9 @@ object Vdl2 {
     private fun div(a: Int, b: Int) = if (a != 0) exp[(log[a] + 255 - log[b]) % 255] else 0
     private fun pw(e0: Int): Int { var e = e0 % 255; if (e < 0) e += 255; return exp[e] }
     private const val FCR = 120
+    private val NONE = IntArray(0)
+    /** The least reliable octets of a block, two of them erased, where the other errors must lie. */
+    private const val WEAK_OCTETS = 10
     private const val ROOTS = 6
     private val gen: IntArray = run {
         var p = IntArray(ROOTS + 1).also { it[0] = 1 }
@@ -128,8 +133,11 @@ object Vdl2 {
         return r
     }
 
-    /** Corrects [cw] in place with [nParity] parity octets present (the rest erased): octets fixed, or -1. */
-    fun rsDecode(cw: IntArray, nParity0: Int): Int {
+    /**
+     * Corrects [cw] in place with [nParity] parity octets present (the rest erased), and the octets at [erased] (indices
+     * in [cw]) taken as erased too: octets fixed, or -1.
+     */
+    fun rsDecode(cw: IntArray, nParity0: Int, erased: IntArray = NONE): Int {
         val nParity = nParity0.coerceIn(0, ROOTS)
         val n = RS_N
         val s = IntArray(ROOTS)
@@ -141,11 +149,13 @@ object Vdl2 {
             s[i] = v
             if (v != 0) zero = false
         }
-        val nEr = ROOTS - nParity
+        val nEr = ROOTS - nParity + erased.size
+        if (nEr > ROOTS) return -1
         if (zero && nEr == 0) return 0
         var lam = IntArray(ROOTS + 1).also { it[0] = 1 }
         for (e in 0 until nEr) {
-            val x = pw(n - 1 - (RS_K + nParity + e))
+            val j = if (e < ROOTS - nParity) RS_K + nParity + e else erased[e - (ROOTS - nParity)]
+            val x = pw(n - 1 - j)
             for (k in ROOTS downTo 1) lam[k] = lam[k] xor mul(x, lam[k - 1])
         }
         var b = lam.copyOf()
@@ -175,6 +185,7 @@ object Vdl2 {
         val om = IntArray(ROOTS)
         for (i in 0 until ROOTS) for (k in 0..minOf(i, deg)) om[i] = om[i] xor mul(lam[k], s[i - k])
         var fixed = 0
+        var errors = 0
         for (q in 0 until nr) {
             val j = pos[q]
             val e = n - 1 - j
@@ -187,10 +198,10 @@ object Vdl2 {
             while (k <= deg) { dl = dl xor mul(lam[k], pw(-e * (k - 1))); k += 2 }
             if (dl == 0) return -1
             val v = mul(div(o, dl), pw(e * (1 - FCR)))
-            if (v != 0 && j < RS_K + nParity) fixed++
+            if (v != 0 && j < RS_K + nParity) { fixed++; if (j !in erased) errors++ }
             cw[j] = cw[j] xor v
         }
-        if (2 * fixed + nEr > ROOTS) return -1
+        if (2 * errors + nEr > ROOTS) return -1
         return fixed
     }
 
@@ -214,19 +225,52 @@ object Vdl2 {
         return out.toIntArray().also { scramble(it) }
     }
 
-    /** Descrambled bits after the header → the data bits, every block corrected; null when one cannot be. */
-    fun burstData(bits: IntArray, from: Int, l: Layout, lenBits: Int): IntArray? {
+    /**
+     * Descrambled bits after the header → the data bits, every block corrected; null when one cannot be. With [rel], how
+     * reliably each bit was read, a block with too many errors is decoded again with its two least reliable octets taken
+     * as erasures (an erasure costs half an error, so up to four octets are mended instead of three).
+     */
+    fun burstData(bits: IntArray, from: Int, l: Layout, lenBits: Int, rel: FloatArray? = null): IntArray? {
         if (l.blocks > 70) return null
         fun octet(at: Int): Int { var v = 0; for (b in 0 until 8) v = v or ((bits.getOrElse(from + at + b) { 0 } and 1) shl b); return v }
+        fun octetRel(at: Int): Float { var m = Float.MAX_VALUE; for (b in 0 until 8) m = minOf(m, rel!!.getOrElse(from + at + b) { 0f }); return m }
         val rows = Array(l.blocks) { IntArray(RS_N) }
+        val rowRel = if (rel != null) Array(l.blocks) { FloatArray(RS_N) { Float.MAX_VALUE } } else null
         var k = 0
-        for (c in 0 until RS_K) for (r in 0 until l.blocks) { if (r == l.blocks - 1 && c >= l.lastLen) continue; rows[r][c] = octet(8 * k++) }
+        for (c in 0 until RS_K) for (r in 0 until l.blocks) {
+            if (r == l.blocks - 1 && c >= l.lastLen) continue
+            rowRel?.let { it[r][c] = octetRel(8 * k) }
+            rows[r][c] = octet(8 * k++)
+        }
         val fecRows = if (l.lastFec != 0) l.blocks else l.blocks - 1
-        for (c in 0 until RS_N - RS_K) for (r in 0 until fecRows) { if (r == l.blocks - 1 && c >= l.lastFec) continue; rows[r][RS_K + c] = octet(8 * k++) }
+        for (c in 0 until RS_N - RS_K) for (r in 0 until fecRows) {
+            if (r == l.blocks - 1 && c >= l.lastFec) continue
+            rowRel?.let { it[r][RS_K + c] = octetRel(8 * k) }
+            rows[r][RS_K + c] = octet(8 * k++)
+        }
         for (r in 0 until l.blocks) {
             val np = if (r == l.blocks - 1) l.lastFec else 6
             if (np == 0) continue
-            if (rsDecode(rows[r], np) < 0) return null
+            // The short last block's unsent octets are zeros: a decoding that changes one is wrong.
+            val sent = if (r == l.blocks - 1) l.lastLen else RS_K
+            fun fits(row: IntArray): Boolean { for (c in sent until RS_K) if (row[c] != 0) return false; return true }
+            val raw = rows[r].copyOf()
+            if (rsDecode(rows[r], np) >= 0 && fits(rows[r])) continue
+            val rr = rowRel?.get(r)
+            var ok = false
+            if (rr != null) {
+                val present = ((0 until sent) + (RS_K until RS_K + np)).sortedBy { rr[it] }
+                if (np >= 4) {
+                    val row = raw.copyOf()
+                    val weak = present.take(WEAK_OCTETS)
+                    // Two erasures leave two errors to correct; both must fall among the least reliable octets too, as
+                    // real errors do, which a wrong decoding (its changes spread over the block) seldom does.
+                    if (rsDecode(row, np, weak.take(2).toIntArray()) >= 0 && fits(row) &&
+                        (0 until RS_K + np).all { it in weak || row[it] == raw[it] }
+                    ) { row.copyInto(rows[r]); ok = true }
+                }
+            }
+            if (!ok) return null
         }
         val out = IntArray(lenBits)
         var n = 0
@@ -511,7 +555,7 @@ class Vdl2Channel(val freqHz: Long, private val fs: Double, private val onMessag
             val len = Vdl2.headerDecode(w)
             val l = if (len > 0) Vdl2.layout(len) else null
             if (l == null || bits.size < Vdl2.HEADER_BITS + 8 * (l.dataOct + l.fecOct)) { fail(); return }
-            val data = Vdl2.burstData(bits, Vdl2.HEADER_BITS, l, len) ?: run { fail(); return }
+            val data = Vdl2.burstData(bits, Vdl2.HEADER_BITS, l, len, o.rel) ?: run { fail(); return }
             var any = false
             val now = System.currentTimeMillis()
             for (f in Vdl2.hdlcFrames(data)) {
@@ -591,7 +635,8 @@ class Vdl2Channel(val freqHz: Long, private val fs: Double, private val onMessag
         }
     }
 
-    private class Demod(val bits: IntArray, val snrDb: Double)
+    /** The bits, how reliably each was read (its symbols' distance to a decision edge), and the burst's SNR. */
+    private class Demod(val bits: IntArray, val rel: FloatArray, val snrDb: Double)
 
     /** [nSym] symbols after the training sequence, carrier- and timing-tracked; null when the training does not fit. */
     private fun demod(nSym: Int): Demod? {
@@ -657,6 +702,8 @@ class Vdl2Channel(val freqHz: Long, private val fs: Double, private val onMessag
         var err2 = 0.0
         var prev = interp(tau - t)
         val bits = IntArray(nSym * 3)
+        val rel = FloatArray(nSym * 3)
+        var prevRel = Float.MAX_VALUE
         var nb = 0
         for (q in 0 until Vdl2.PREAMBLE + nSym) {
             val tq = tau + q * t
@@ -677,11 +724,16 @@ class Vdl2Channel(val freqHz: Long, private val fs: Double, private val onMessag
             prev = sv
             if (q >= Vdl2.PREAMBLE) {
                 val b = Vdl2.grayBits[((idx - prevIdx) % 8 + 8) % 8]
+                // A step's bits are as reliable as the less clear of its two symbols.
+                val r = ((PI / 8 - abs(pe)) * sqrt(rr * rr + ri * ri)).toFloat()
+                val m = minOf(r, prevRel)
+                rel[nb] = m; rel[nb + 1] = m; rel[nb + 2] = m
                 bits[nb++] = (b shr 2) and 1; bits[nb++] = (b shr 1) and 1; bits[nb++] = b and 1
+                prevRel = r
             }
             prevIdx = idx
         }
-        return Demod(bits, 10 * log10(maxOf(1e-12, sig) / maxOf(1e-12, err2)))
+        return Demod(bits, rel, 10 * log10(maxOf(1e-12, sig) / maxOf(1e-12, err2)))
     }
 
     companion object {
