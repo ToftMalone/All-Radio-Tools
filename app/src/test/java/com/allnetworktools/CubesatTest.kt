@@ -108,6 +108,6 @@ class CubesatTest {
     /** Mending through the descrambler wins 9600 baud frames near the threshold, never a wrong one. */
     @Test
     fun softMendingWinsFramesNeverForgesOne() {
-        SoftGain.measure("G3RUH", 4) { g3ruhHeard(1.05, 30) }
+        SoftGain.measure("G3RUH", 4) { g3ruhHeard(1.4, 30) }
     }
 }

@@ -62,7 +62,7 @@ object Cubesat {
 }
 
 /**
- * 9600 baud G3RUH from FM-discriminated baseband: the level (carrier offset taken off), sliced at eight clock phases
+ * 9600 baud G3RUH from FM-discriminated baseband: the level (carrier offset taken off) averaged over a bit, sliced at eight clock phases
  * one eighth of a bit apart, each with its own NRZI decoder, descrambler and HDLC reader; the FCS decides.
  */
 class G3ruhDemodulator(private val rate: Double, private val onFrame: (ByteArray) -> Unit) {
@@ -71,7 +71,9 @@ class G3ruhDemodulator(private val rate: Double, private val onFrame: (ByteArray
     private var n = 0L
     private var pr = 0f
     private var pi = 0f
-    private val box = FloatArray(maxOf(1, (spb * 0.6).toInt()))
+    // The level averaged over a whole bit (an integrate-and-dump, matched to the bit): the discriminator's noise rises
+    // with frequency, and a box 0.6 bit long let much more of it through (some 2 dB lost near the threshold).
+    private val box = FloatArray(maxOf(1, spb.toInt()))
     private var boxPos = 0
     private var boxSum = 0f
     private val next = DoubleArray(PHASES) { spb + it * spb / PHASES }
