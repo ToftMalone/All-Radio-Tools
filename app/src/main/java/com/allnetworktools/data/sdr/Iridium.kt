@@ -571,6 +571,7 @@ class IridiumReceiver(private val centerHz: Long, private val onFrame: (IridiumH
     /** Symbols at 4 samples each: timing, residual carrier turn, the unique word, then the bits in the toolkit's order. */
     private fun demodSymbols(zr: FloatArray, zi: FloatArray): ByteArray? {
         var bestPh = 0; var bestMag = -1.0; var bestRot = 0.0
+        val mags = DoubleArray(4)
         for (ph in 0 until 4) {
             var sr = 0.0; var si = 0.0
             var k = ph + 4
@@ -582,18 +583,71 @@ class IridiumReceiver(private val centerHz: Long, private val onFrame: (IridiumH
                 k += 4
             }
             val mag = hypot(sr, si)
+            mags[ph] = mag
             if (mag > bestMag) { bestMag = mag; bestPh = ph; bestRot = atan2(si, sr) / 4 }
         }
-        val ns = (zr.size - bestPh) / 4
+        // Between the four phases: the peak of a parabola through the best one and its neighbours.
+        val ma = mags[(bestPh + 3) and 3]; val mc = mags[(bestPh + 1) and 3]
+        val den = ma - 2 * bestMag + mc
+        val frac = if (den < 0) (0.5 * (ma - mc) / den).coerceIn(-0.5, 0.5) else 0.0
+        val t0 = bestPh + frac + (if (bestPh + frac < 0) 4 else 0)
+        val ns = ((zr.size - 1 - t0) / 4).toInt()
+        val sr0 = FloatArray(maxOf(0, ns)); val si0 = FloatArray(sr0.size)
+        for (s in sr0.indices) {
+            val t = t0 + 4 * s; val i = t.toInt(); val mu = (t - i).toFloat()
+            sr0[s] = zr[i] + (zr[i + 1] - zr[i]) * mu; si0[s] = zi[i] + (zi[i + 1] - zi[i]) * mu
+        }
         if (ns < 40) return null
         val steps = IntArray(ns)
         val pow = FloatArray(ns)
-        for (s in 1 until ns) {
-            val k = bestPh + 4 * s
-            val dr = zr[k] * zr[k - 4] + zi[k] * zi[k - 4]; val di = zi[k] * zr[k - 4] - zr[k] * zi[k - 4]
-            val a = atan2(di, dr) - bestRot
-            steps[s] = (((a / (PI / 2)).roundToInt() % 4) + 4) % 4
-            pow[s] = zr[k] * zr[k] + zi[k] * zi[k]
+        // Coherent decisions, then the steps between them: the symbols with the carrier's turn taken off, their phase
+        // from the fourth power over [PHASE_WINDOW] symbols around each (Viterbi and Viterbi, unwrapped from one window
+        // to the next). Each symbol is so judged against a phase averaged over many, not against the noisy symbol before
+        // it as differential detection does: some 2 dB less signal for the same errors. A slip of the quarter-turn
+        // estimate costs one step, as a wrong step would.
+        val yr = FloatArray(ns); val yi = FloatArray(ns)
+        val qr = DoubleArray(ns + 1); val qi = DoubleArray(ns + 1)
+        // The turn per symbol measured again, finer: from the fourth powers of symbols eight apart, after the first estimate.
+        var rot = bestRot
+        run {
+            val pr = DoubleArray(ns); val pi = DoubleArray(ns)
+            for (s in 0 until ns) {
+                val c = cos(-rot * s); val sn = sin(-rot * s)
+                val a = sr0[s] * c - si0[s] * sn; val b = sr0[s] * sn + si0[s] * c
+                val m = sqrt(a * a + b * b) + 1e-20
+                val ur = a / m; val ui = b / m
+                val u2r = ur * ur - ui * ui; val u2i = 2 * ur * ui
+                pr[s] = m * (u2r * u2r - u2i * u2i); pi[s] = m * (2 * u2r * u2i)
+            }
+            var sr = 0.0; var si = 0.0
+            for (s in FINE_LAG until ns) { sr += pr[s] * pr[s - FINE_LAG] + pi[s] * pi[s - FINE_LAG]; si += pi[s] * pr[s - FINE_LAG] - pr[s] * pi[s - FINE_LAG] }
+            rot += atan2(si, sr) / (4 * FINE_LAG)
+        }
+        for (s in 0 until ns) {
+            val c = cos(-rot * s); val sn = sin(-rot * s)
+            val a = (sr0[s] * c - si0[s] * sn).toFloat(); val b = (sr0[s] * sn + si0[s] * c).toFloat()
+            yr[s] = a; yi[s] = b
+            pow[s] = a * a + b * b
+            // The fourth power with the size of the symbol kept (|y|·(y/|y|)⁴): strong symbols count more, not quartically.
+            val m = sqrt(pow[s].toDouble()) + 1e-20
+            val ur = a / m; val ui = b / m
+            val u2r = ur * ur - ui * ui; val u2i = 2 * ur * ui
+            qr[s + 1] = qr[s] + m * (u2r * u2r - u2i * u2i); qi[s + 1] = qi[s] + m * (2 * u2r * u2i)
+        }
+        var prevPhi = Double.NaN
+        var prevQ = 0
+        for (s in 0 until ns) {
+            val lo = maxOf(0, s - PHASE_WINDOW / 2); val hi = minOf(ns, s + PHASE_WINDOW / 2 + 1)
+            // Constellation points at 45° + 90° m: their fourth power points to 180°, so the angle is taken off that.
+            var phi = (atan2(-(qi[hi] - qi[lo]), -(qr[hi] - qr[lo]))) / 4
+            if (!prevPhi.isNaN()) {
+                while (phi - prevPhi > PI / 4) phi -= PI / 2
+                while (phi - prevPhi < -PI / 4) phi += PI / 2
+            }
+            prevPhi = phi
+            val q = Math.floorMod((atan2(yi[s].toDouble(), yr[s].toDouble()) - phi - PI / 4).let { (it / (PI / 2)).roundToInt() }, 4)
+            if (s > 0) steps[s] = Math.floorMod(q - prevQ, 4)
+            prevQ = q
         }
         // the unique word as steps: from the preamble's index 0 into UW[0], then UW[i] − UW[i−1]
         val uw = IntArray(12) { if (it == 0) Iridium.UW_DL[0] else (Iridium.UW_DL[it] - Iridium.UW_DL[it - 1] + 4) % 4 }
@@ -628,6 +682,9 @@ class IridiumReceiver(private val centerHz: Long, private val onFrame: (IridiumH
         private const val RING = 1 shl 20
         private const val MASK = (RING - 1).toLong()
         private const val MAX_BURST = 70_000L
+        /** Symbols the carrier phase is averaged over (about 1.3 ms). */
+        private const val PHASE_WINDOW = 32
+        private const val FINE_LAG = 8
 
         /** Root raised cosine taps, unit energy. */
         fun rrcTaps(sps: Double, alpha: Double, halfSpan: Int): FloatArray {
