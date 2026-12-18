@@ -108,6 +108,19 @@ class LoraReceiver(
     private var next = 0L
     private class Win(val pos: Long, val bins: IntArray, val pows: DoubleArray)
     private val run = ArrayList<Win>()
+    // The last ACC_WINDOWS windows' power spectra, per sample phase, and their running sum.
+    private val accRing = Array(OS) { Array(ACC_WINDOWS) { FloatArray(n) } }
+    private val accSum = Array(OS) { DoubleArray(n) }
+    private val accWins = arrayOfNulls<Win>(ACC_WINDOWS)
+    private var accHead = 0
+    private var accCount = 0
+    private val accThreshold = accumulatedThreshold(n)
+    // A preamble found on the sum, while its windows are still followed.
+    private var accBestWins: List<Win>? = null
+    private var accBest = 0.0
+    private var accBestBin = 0
+    private var accBestPhase = 0
+    private var accExtra = 0
 
     // Synchronisation.
     private var frac = 0.0          // fractional frequency offset, bins
@@ -243,35 +256,90 @@ class LoraReceiver(
     // ---- 1. preamble ------------------------------------------------------------------------------------
 
     private fun detect(): Boolean {
-        if (next < total - cap + 4L * symLen) { next = total - symLen; run.clear() }
+        if (next < total - cap + 4L * symLen) { next = total - symLen; run.clear(); accCount = 0; accBestWins = null }
         if (!available(next.toDouble() + OS)) return false
         val bins = IntArray(OS)
         val pows = DoubleArray(OS)
         var bestP = -1.0
         var bestBin = 0
         var bestRatio = 0.0
+        val slot = accHead
         for (p in 0 until OS) {
             dechirp((next + p).toDouble(), 0.0, down = false)
             bins[p] = pkBin; pows[p] = pkPow
             if (pkPow > bestP) { bestP = pkPow; bestBin = pkBin; bestRatio = ratio() }
+            accumulate(p, slot)
         }
         val w = Win(next, bins, pows)
+        accWins[slot] = w
+        accHead = (slot + 1) % ACC_WINDOWS
+        if (accCount < ACC_WINDOWS) accCount++
         next += symLen
-        if (bestRatio < DETECT_RATIO) { run.clear(); return true }
-        if (run.isNotEmpty() && circ(bestBin, run.last().bins[run.last().pows.indices.maxBy { run.last().pows[it] }]) > BIN_TOLERANCE) run.clear()
-        run += w
-        if (run.size >= PREAMBLE_MIN) lock()
+        if (bestRatio >= DETECT_RATIO) {
+            if (run.isNotEmpty() && circ(bestBin, run.last().bins[run.last().pows.indices.maxBy { run.last().pows[it] }]) > BIN_TOLERANCE) run.clear()
+            run += w
+            if (run.size >= PREAMBLE_MIN) { lock(run.takeLast(PREAMBLE_MIN), -1, -1); return true }
+        } else run.clear()
+        if (accCount == ACC_WINDOWS) accumulated()
         return true
     }
 
-    private fun lock() {
+    /** Adds the spectrum just dechirped (sample phase [p]) to the running sum of the last [ACC_WINDOWS] windows. */
+    private fun accumulate(p: Int, slot: Int) {
+        val ring = accRing[p][slot]
+        val sum = accSum[p]
+        val full = accCount == ACC_WINDOWS
+        if (accCount == 0) java.util.Arrays.fill(sum, 0.0)
+        for (k in 0 until n) {
+            val pw = wRe[k] * wRe[k] + wIm[k] * wIm[k]
+            sum[k] += if (full) (pw - ring[k]).toDouble() else pw.toDouble()
+            ring[k] = pw
+        }
+    }
+
+    /**
+     * A preamble too faint for each window to peak on its own: the last [ACC_WINDOWS] windows' spectra added up (the
+     * preamble's upchirps all land on the same bin) peak far enough out that noise does so once in 10⁷ windows.
+     */
+    private fun accumulated() {
+        var bestRatio = 0.0
+        var bestBin = 0
+        var bestPhase = 0
+        for (p in 0 until OS) {
+            val sum = accSum[p]
+            var pk = 0
+            var tot = 0.0
+            for (k in 0 until n) { tot += sum[k]; if (sum[k] > sum[pk]) pk = k }
+            val r = sum[pk] / ((tot - sum[pk]) / (n - 1)).coerceAtLeast(1e-30)
+            if (r > bestRatio) { bestRatio = r; bestBin = pk; bestPhase = p }
+        }
+        // Found, the windows are followed while the sum still grows on the same bin (fewer of them reach before the
+        // preamble), so the estimates of the lock come from windows wholly inside it.
+        val pending = accBestWins != null
+        if (pending && bestRatio > accBest && circ(bestBin, accBestBin) <= 1 && accExtra < ACC_WINDOWS) {
+            accBest = bestRatio; accBestBin = bestBin; accBestPhase = bestPhase; accExtra++
+            accBestWins = List(ACC_WINDOWS) { accWins[(accHead + it) % ACC_WINDOWS]!! }
+            return
+        }
+        if (pending) {
+            lock(accBestWins!!, accBestPhase, accBestBin)
+            return
+        }
+        if (bestRatio <= accThreshold) return
+        accBest = bestRatio; accBestBin = bestBin; accBestPhase = bestPhase; accExtra = 0
+        accBestWins = List(ACC_WINDOWS) { accWins[(accHead + it) % ACC_WINDOWS]!! }
+    }
+
+    /** [phase] and [ref] (the preamble's bin) when already known, else -1: they are read from [wins]. */
+    private fun lock(wins: List<Win>, knownPhase: Int, knownRef: Int) {
         preambles++
-        val wins = run.takeLast(PREAMBLE_MIN)
         run.clear()
+        accCount = 0
+        accBestWins = null
         // Sample phase with the most preamble energy, then the fractional frequency offset: the peak turns by
         // 2π·frac from one symbol to the next.
-        val phase = (0 until OS).maxBy { p -> wins.sumOf { it.pows[p] } }
-        val ref = wins.map { it.bins[phase] }.groupingBy { it }.eachCount().maxBy { it.value }.key
+        val phase = if (knownPhase >= 0) knownPhase else (0 until OS).maxBy { p -> wins.sumOf { it.pows[p] } }
+        val ref = if (knownRef >= 0) knownRef else wins.map { it.bins[phase] }.groupingBy { it }.eachCount().maxBy { it.value }.key
         var accRe = 0.0
         var accIm = 0.0
         var prevRe = 0.0
@@ -285,23 +353,38 @@ class LoraReceiver(
             prevRe = pkRe; prevIm = pkIm
         }
         frac = atan2(accIm, accRe) / (2 * PI)
-        // Fine timing: the sub-sample start where the last windows concentrate the most energy.
+        // Fine timing: the sub-sample start where the last windows concentrate the most energy on the preamble's bin
+        // (with the fractional offset removed it is ref or a neighbour; a faint window's strongest bin may be noise).
         var bestOff = 0.0
         var bestE = -1.0
         var off = -0.5
         while (off <= 0.5 + 1e-9) {
             var e = 0.0
-            for (w in wins.takeLast(3)) { dechirp(w.pos + phase + off, frac, down = false); e += pkPow }
+            for (w in wins.takeLast(3)) { dechirp(w.pos + phase + off, frac, down = false); e += powerNear(ref) }
             if (e > bestE) { bestE = e; bestOff = off }
             off += 0.125
         }
         val last = wins.last().pos + phase + bestOff
         dechirp(last, frac, down = false)
-        grid = last - signed(pkBin) * OS
+        powerNear(ref)
+        grid = last - signed(nearBin) * OS
         slot = 1
         firstDown = -1
         prevDownValid = false
         stage = Stage.Seek
+    }
+
+    private var nearBin = 0
+
+    /** The strongest of [bin] and its two neighbours in the spectrum just dechirped: its power, its bin in [nearBin]. */
+    private fun powerNear(bin: Int): Double {
+        var best = -1.0
+        for (d in -1..1) {
+            val k = (bin + d) and (n - 1)
+            val p = wRe[k].toDouble() * wRe[k] + wIm[k].toDouble() * wIm[k]
+            if (p > best) { best = p; nearBin = k }
+        }
+        return best
     }
 
     /** Dechirps at [at] and reads the complex value of bin [bin] instead of the strongest one. */
@@ -375,6 +458,8 @@ class LoraReceiver(
         stage = Stage.Detect
         next = from
         run.clear()
+        accCount = 0
+        accBestWins = null
     }
 
     /** [downBin] is the second downchirp read on the preamble-aligned grid: twice the integer frequency offset. */
@@ -567,6 +652,24 @@ class LoraReceiver(
             repeat(50) { val mid = (lo + hi) / 2; if (n * tail(mid) > SFD_PAIR_FALSE) lo = mid else hi = mid }
             return hi / (1 + 11.0 / 6)
         }
+        /**
+         * Threshold on the peak of [ACC_WINDOWS] noise spectra of [n] bins added up, over their mean, passed by both
+         * sample phases together once in 10⁷ windows: each bin's sum is Gamma(ACC_WINDOWS), its tail solved numerically.
+         */
+        internal fun accumulatedThreshold(n: Int): Double {
+            fun tail(x: Double): Double {
+                var term = 1.0
+                var acc = 1.0
+                for (i in 1 until ACC_WINDOWS) { term *= x / i; acc += term }
+                return kotlin.math.exp(-x) * acc
+            }
+            var lo = 1.0
+            var hi = 200.0
+            repeat(60) { val mid = (lo + hi) / 2; if (OS * n * tail(mid) > ACC_FALSE) lo = mid else hi = mid }
+            return hi / ACC_WINDOWS
+        }
+        private const val ACC_WINDOWS = 4
+        private const val ACC_FALSE = 1e-7
         private const val SFD_PAIR_FALSE = 1e-5
         private const val SFD_PAIR_BALANCE = 0.25
 

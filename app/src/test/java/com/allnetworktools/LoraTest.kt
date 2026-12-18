@@ -53,11 +53,12 @@ class LoraTest {
     private fun receive(
         payload: ByteArray, sf: Int = 11, bw: Double = 250_000.0, cr: Int = 1, ppm: Double = 0.0, extraCfoHz: Double = 0.0,
         delayChips: Double = 1234.37, snrDb: Double? = null, seed: Long = 1, centerHz: Double = 869.525e6, syncWord: Int = 0x2B,
+        preamble: Int = 16,
     ): List<LoraFrame> {
         val ldro = LoraPhy.lowDataRate(sf, bw)
         val sym = LoraTx.symbols(payload, sf, cr, ldro = ldro)
         val cfo = ppm * 1e-6 * centerHz + extraCfoHz
-        val (re, im) = LoraTx.waveform(sym, sf, bw, LoraReceiver.OS * bw, syncWord = syncWord, delayChips = delayChips, cfoHz = cfo, ppm = ppm)
+        val (re, im) = LoraTx.waveform(sym, sf, bw, LoraReceiver.OS * bw, syncWord = syncWord, preamble = preamble, delayChips = delayChips, cfoHz = cfo, ppm = ppm)
         val rnd = Random(seed)
         val sigma = snrDb?.let { sqrt(Math.pow(10.0, -it / 10) / 2) } ?: 0.0
         val got = ArrayList<LoraFrame>()
@@ -362,5 +363,53 @@ class LoraTest {
         }
         println("SYNC $good right, $wrong wrong")
         assertTrue("$good right, $wrong wrong", wrong <= good / 30)
+    }
+
+    /**
+     * LoRaWAN sends 8 preamble symbols: too few at low SNR for five windows in a row to peak on their own. The last
+     * four windows' spectra added up find the preamble there: SF12 at −23.5 dB went from 17 to 22 frames of 30.
+     */
+    @Test fun shortPreamblesAreFoundOnFourWindowsAddedUp() {
+        var ok = 0
+        for (seed in 1L..30L) {
+            val ppm = -10.0 + seed * 0.63
+            val f = receive(meshLike, sf = 12, bw = 125_000.0, cr = 1, ppm = ppm, delayChips = 1234.37 + seed * 17.3, snrDb = -23.5, seed = seed, preamble = 8)
+                .filter { it.crcOk }
+            f.forEach { assertArrayEquals(meshLike, it.payload) }
+            if (f.isNotEmpty()) ok++
+        }
+        println("ACC SF12 8-symbol preamble -23.5 dB: $ok/30")
+        assertTrue("$ok", ok >= 19)
+    }
+
+    /** The added-up threshold: four spectra of pure noise, both sample phases, pass it less than once in 10⁶ windows. */
+    @Test fun accumulatedThresholdHoldsOnNoise() {
+        val rnd = Random(33)
+        val n = 128
+        val t = LoraReceiver.accumulatedThreshold(n)
+        var pass = 0
+        val trials = 400_000
+        val sum = DoubleArray(n)
+        repeat(trials) {
+            java.util.Arrays.fill(sum, 0.0)
+            repeat(4) { for (k in 0 until n) sum[k] += -kotlin.math.ln(1 - rnd.nextDouble()) }
+            var best = 0.0
+            var tot = 0.0
+            for (k in 0 until n) { tot += sum[k]; if (sum[k] > best) best = sum[k] }
+            if (best / ((tot - best) / (n - 1)) > t) pass++
+        }
+        // 5·10⁻⁸ per phase expected: 0.02 out of 400 000.
+        assertTrue("$pass of $trials", pass <= 1)
+    }
+
+    /** Long stretches of noise at SF7 (31 000 windows): no preamble is ever found. */
+    @Test fun noPreambleInLongNoise() {
+        val rnd = Random(77)
+        val got = ArrayList<LoraFrame>()
+        val rx = LoraReceiver(7, 250_000.0, 869.525e6) { got += it }
+        val k = 500_000
+        repeat(16) { rx.feed(FloatArray(k) { rnd.nextGaussian().toFloat() }, FloatArray(k) { rnd.nextGaussian().toFloat() }, k) }
+        assertEquals(0, rx.preambles)
+        assertTrue(got.isEmpty())
     }
 }
