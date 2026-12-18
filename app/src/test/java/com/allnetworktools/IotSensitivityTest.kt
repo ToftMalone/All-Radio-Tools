@@ -79,6 +79,35 @@ class IotSensitivityTest {
         assertEquals(0, got.size)
     }
 
+    /** Two packets [gap] bits apart, strong, decoded. */
+    private fun nrfPair(p1: ByteArray, gap: Int, p2: ByteArray, seed: Long): Int {
+        val rnd = java.util.Random(seed)
+        var got = 0
+        val d = Nrf24Demod { got++ }
+        val (r1, i1) = Nrf24.modulate(Nrf24.airBits(addr, p1, 1), leadBits = 0)
+        val (r2, i2) = Nrf24.modulate(Nrf24.airBits(addr, p2, 2), leadBits = 0)
+        val lead = 4 * 600; val g = 4 * gap
+        val n = lead + r1.size + g + r2.size + 4 * 800
+        val re = FloatArray(n); val im = FloatArray(n)
+        for (i in r1.indices) { re[lead + i] = r1[i]; im[lead + i] = i1[i] }
+        for (i in r2.indices) { re[lead + r1.size + g + i] = r2[i]; im[lead + r1.size + g + i] = i2[i] }
+        for (i in 0 until n) { re[i] += (0.05 * rnd.nextGaussian()).toFloat(); im[i] += (0.05 * rnd.nextGaussian()).toFloat() }
+        d.feed(re, im, n)
+        return got
+    }
+
+    /** An ACK 130 us (260 bits) after a packet, or closer, and a packet after one with alternating bytes, are both heard. */
+    @Test fun nrf24HearsTheAck() {
+        val short = byteArrayOf(1, 2, 3, 4)
+        val long = ByteArray(32) { (it * 13 + 1).toByte() }
+        for (gap in intArrayOf(100, 260, 300)) {
+            assertEquals("short, gap $gap", 2, nrfPair(short, gap, ByteArray(0), gap.toLong()))
+            assertEquals("32 bytes, gap $gap", 2, nrfPair(long, gap, ByteArray(0), gap.toLong()))
+            assertEquals("0x55, gap $gap", 2, nrfPair(ByteArray(10) { 0x55 }, gap, short, gap.toLong()))
+            assertEquals("0xAA, gap $gap", 2, nrfPair(ByteArray(32) { 0xAA.toByte() }, gap, short, gap.toLong()))
+        }
+    }
+
     /** O-QPSK as IEEE 802.15.4 defines it: even chips on I, odd chips on Q one chip later, half-sine pulses two chips long. */
     private fun oqpsk(psdu: ByteArray, cfoHz: Double, delay: Int): Pair<DoubleArray, DoubleArray> {
         val fs = 4_000_000.0
@@ -286,5 +315,42 @@ class IotSensitivityTest {
         }
         assertEquals(0, got)
         return rx.bursts
+    }
+
+    /** Two frames at [rate], the second 10 dB weaker, [gapMs] apart with little noise: the frames decoded. */
+    private fun zwaveTwo(rate: Int, amp: Double, gapMs: Double, seed: Long): Int {
+        val fs = 2_000_000.0
+        val rnd = java.util.Random(seed)
+        var got = 0
+        val rx = ZwaveReceiver { if (it.rate == rate) got++ }
+        val re = FloatArray(65536); val im = FloatArray(65536)
+        var phase = 0.0
+        val sig = ArrayList<Double>()
+        repeat((0.012 * fs).toInt()) { sig += 0.0; sig += 0.0 }
+        for ((idx, a) in listOf(amp, amp / 3.162).withIndex()) {
+            val mpdu = Zwave.build(0x0A0B0C0DL, 9 + idx, 1, byteArrayOf(0x25, 0x03, idx.toByte(), 1, 2, 3, 4, 5, 6, 7), rate)
+            val bytes = ByteArray(if (rate == 3) 24 else 10) { 0x55 } + byteArrayOf(Zwave.sof(rate).toByte()) + mpdu
+            val bits = bytes.flatMap { b -> (7 downTo 0).map { (b.toInt() shr it) and 1 } }
+            val chips = if (rate == 1) bits.flatMap { if (it == 1) listOf(1, 0) else listOf(0, 1) } else bits
+            val spc = fs / Zwave.chipRate(rate)
+            val hz = when (rate) { 1 -> 868_420_000L; 2 -> 868_400_000L; else -> 869_850_000L }
+            val off = (hz - Zwave.EU_CENTRE_HZ).toDouble() + 5_000.0
+            val dev = if (rate == 3) 29_000.0 else 20_000.0
+            val n = ((chips.size + 2) * spc).toInt()
+            for (i in 0 until n) {
+                val c = chips[minOf((i / spc).toInt(), chips.size - 1)]
+                phase += 2 * PI * (off + dev * (if (c == 1) 1 else -1)) / fs
+                sig += a * cos(phase); sig += a * sin(phase)
+            }
+            repeat((if (idx == 0) gapMs * 1e-3 * fs else 0.012 * fs).toInt()) { sig += 0.0; sig += 0.0 }
+        }
+        val buf = ByteArray(sig.size) { (sig[it] + 2 * rnd.nextGaussian()).toInt().coerceIn(-127, 127).toByte() }
+        rx.feedBytes(buf, buf.size, re, im)
+        return got
+    }
+
+    /** A frame and a quick weaker reply 1 to 1.5 ms later land in two bursts, both decoded. */
+    @Test fun zwaveHearsTheReply() {
+        for (r in 1..3) for (amp in doubleArrayOf(40.0, 110.0)) for (g in doubleArrayOf(1.0, 1.5)) assertEquals("R$r amp $amp gap $g ms", 2, zwaveTwo(r, amp, g, 1))
     }
 }

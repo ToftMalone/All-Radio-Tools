@@ -166,6 +166,9 @@ class Nrf24Demod(private val onPacket: (Nrf24Packet) -> Unit) {
         val last = IntArray(PENDING)
         val level = FloatArray(PENDING)
         var pending = 0
+        /** The bit of the last preamble match, and whether the run of matches it ends was taken. */
+        private var lastMatch = -10L
+        private var runTaken = false
         private val bits = IntArray(MAX_BITS + SLACK)
         private val margin = FloatArray(MAX_BITS + SLACK)
 
@@ -173,15 +176,31 @@ class Nrf24Demod(private val onPacket: (Nrf24Packet) -> Unit) {
             sums[(n and (RING - 1).toLong()).toInt()] = sum
             n++
             while (pending > 0 && n - at[0] >= MAX_BITS + SLACK) {
-                read(at[0], bias[0], last[0], level[0])
+                val a = at[0]; val b = bias[0]; val l = last[0]; val lv = level[0]
                 pending--
                 for (j in 0 until pending) { at[j] = at[j + 1]; bias[j] = bias[j + 1]; last[j] = last[j + 1]; level[j] = level[j + 1] }
+                read(a, b, l, lv)
             }
         }
 
         fun trigger(b: Float, lastBit: Int, lv: Float) {
-            if (pending == PENDING || n < until) return
+            // A longer alternation matches on every bit: its first match, read a few bits on, covers the rest of it.
+            val more = n == lastMatch + 1
+            lastMatch = n
+            if (more && runTaken) return
+            runTaken = false
+            if (n < until) return
+            // Full: the youngest start (most likely alternating bits inside a packet still to be read) gives way.
+            if (pending == PENDING) pending--
             at[pending] = n; bias[pending] = b; last[pending] = lastBit; level[pending] = lv; pending++
+            runTaken = true
+        }
+
+        /** Starts inside a packet already found are dropped at once, so that they leave room for the next one. */
+        fun prune() {
+            var w = 0
+            for (j in 0 until pending) if (at[j] >= until) { at[w] = at[j]; bias[w] = bias[j]; last[w] = last[j]; level[w] = level[j]; w++ }
+            pending = w
         }
 
         private fun read(from: Long, b: Float, lastBit: Int, lv: Float) {
@@ -200,8 +219,10 @@ class Nrf24Demod(private val onPacket: (Nrf24Packet) -> Unit) {
                 val pkt = Nrf24.parse(bits.copyOfRange(s, s + MAX_BITS), MAX_BITS, channel, lv) ?: continue
                 val used = pkt.address.size * 8 + 9 + pkt.payload.size * 8 + 16
                 if (!clear(margin, s, used)) continue
-                // The other sample phases hear the same packet.
-                for (o in slots) o.until = o.n + used
+                // The packet ends at from + s + used; the other sample phases hear the same packet (their bit counts
+                // differ from this one's by at most one).
+                val end = from + s + used
+                for (o in slots) { o.until = end + (o.n - n); o.prune() }
                 SdrHealth.good(); onPacket(pkt)
                 return
             }
