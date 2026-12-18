@@ -445,9 +445,13 @@ class TpmsDemodulator(private val sampleRate: Double = 250_000.0, private val on
     private var quiet = 0
     private val freq = FloatArray(MAX_BURST)
     private val level = FloatArray(MAX_BURST)
+    private val sre = FloatArray(MAX_BURST)
+    private val sim = FloatArray(MAX_BURST)
     private var len = 0
     private val hist = FloatArray(PRE)
     private val histP = FloatArray(PRE)
+    private val histR = FloatArray(PRE)
+    private val histI = FloatArray(PRE)
     private var histPos = 0
     private var head = 0
     private val recent = HashMap<String, Long>()
@@ -458,7 +462,7 @@ class TpmsDemodulator(private val sampleRate: Double = 250_000.0, private val on
             val r = re[i]
             val q = im[i]
             val p = r * r + q * q
-            power += (p - power) * 0.25f
+            power += (p - power) * POWER_ALPHA
             // Noise floor: the average power between bursts, frozen while one lasts; it settles fast while the filters fill.
             if (floor < 0) floor = power
             if (!inBurst) floor += (power - floor) * (if (n < WARMUP) 0.05f else 1e-3f)
@@ -471,16 +475,18 @@ class TpmsDemodulator(private val sampleRate: Double = 250_000.0, private val on
                     inBurst = true
                     len = 0
                     val k = minOf(PRE, n.toInt())
-                    for (j in k downTo 1) { val h = ((histPos - j) % PRE + PRE) % PRE; level[len] = histP[h]; freq[len++] = hist[h] }
+                    for (j in k downTo 1) { val h = ((histPos - j) % PRE + PRE) % PRE; level[len] = histP[h]; sre[len] = histR[h]; sim[len] = histI[h]; freq[len++] = hist[h] }
                     head = k
                 }
                 quiet = 0
             }
             hist[histPos] = f
             histP[histPos] = p
+            histR[histPos] = r
+            histI[histPos] = q
             histPos = (histPos + 1) % PRE
             if (inBurst) {
-                if (len < MAX_BURST) { level[len] = p; freq[len++] = f }
+                if (len < MAX_BURST) { level[len] = p; sre[len] = r; sim[len] = q; freq[len++] = f }
                 if (!loud && ++quiet > END_GAP || len == MAX_BURST) {
                     inBurst = false
                     // Likewise it closes a little before the end: keep a short tail, or the last bits come out cut.
@@ -495,42 +501,82 @@ class TpmsDemodulator(private val sampleRate: Double = 250_000.0, private val on
     }
 
     /** [count] samples in [freq], of which the first [head] and the last [tail] are from outside the squelch. */
+    /** Bursts the squelch cut out, read or not. */
+    var bursts = 0
+        private set
+
     private fun burst(count: Int, head: Int, tail: Int) {
+        bursts++
         val core = count - head - tail
         if (core < 200) return
         val now = System.currentTimeMillis()
         ook(count, head, core).forEach { emit(it, now) }
-        // The two tones from the burst itself: the samples around it are noise, any frequency.
-        val sorted = freq.copyOfRange(head, head + core).also { it.sort() }
-        val lo = sorted[core / 10]
-        val hi = sorted[core * 9 / 10]
-        if (hi - lo < 0.05f) return
-        val mid = (lo + hi) / 2
-        // Runs of one level, then rows of bits at each bit time.
+        for (us in Tpms.bitTimesUs) {
+            val spb = sampleRate * us / 1e6
+            val w = maxOf(1, (spb * SMOOTH).roundToInt())
+            val fq = if (w == 1) freq else FloatArray(count).also { o ->
+                var acc = 0.0
+                for (i in 0 until count) { acc += freq[i]; if (i >= w) acc -= freq[i - w]; o[i] = (acc / minOf(i + 1, w)).toFloat() }
+                // Centred, so that a run keeps its place.
+                val dt = (w - 1) / 2
+                for (i in 0 until count) o[i] = o[minOf(count - 1, i + dt)]
+            }
+            // The two tones from the burst itself: the samples around it are noise, any frequency.
+            val sorted = fq.copyOfRange(head, head + core).also { it.sort() }
+            val lo = sorted[core / 10]
+            val hi = sorted[core * 9 / 10]
+            if (hi - lo < 0.05f) continue
+            val mid = (lo + hi) / 2
+            // Runs of one level, then rows of bits at each bit time.
+            if (decodeLevels(count, spb, us, now) { fq[it] > mid }) continue
+            // Nothing read: each tone's energy over most of a bit, compared, as a non-coherent FSK receiver does.
+            // The tones are where the discriminator found them, a little inside the truth when noise pulls them in.
+            val l = maxOf(2, (spb * 0.8).roundToInt())
+            val soft = FloatArray(count)
+            var ur = 0.0; var ui = 0.0; var dr = 0.0; var di = 0.0
+            var cu = 1.0; var su = 0.0; var cd = 1.0; var sd = 0.0
+            val ch = kotlin.math.cos(hi.toDouble()); val sh = kotlin.math.sin(hi.toDouble())
+            val cl = kotlin.math.cos(lo.toDouble()); val sl = kotlin.math.sin(lo.toDouble())
+            val bur = FloatArray(count); val bui = FloatArray(count); val bdr = FloatArray(count); val bdi = FloatArray(count)
+            for (k in 0 until count) {
+                bur[k] = (sre[k] * cu + sim[k] * su).toFloat(); bui[k] = (sim[k] * cu - sre[k] * su).toFloat()
+                bdr[k] = (sre[k] * cd + sim[k] * sd).toFloat(); bdi[k] = (sim[k] * cd - sre[k] * sd).toFloat()
+                ur += bur[k]; ui += bui[k]; dr += bdr[k]; di += bdi[k]
+                if (k >= l) { ur -= bur[k - l]; ui -= bui[k - l]; dr -= bdr[k - l]; di -= bdi[k - l] }
+                soft[k] = ((ur * ur + ui * ui) - (dr * dr + di * di)).toFloat()
+                val nu = cu * ch - su * sh; su = su * ch + cu * sh; cu = nu
+                val nd = cd * cl - sd * sl; sd = sd * cl + cd * sl; cd = nd
+            }
+            val dt = (l - 1) / 2
+            decodeLevels(count, spb, us, now) { soft[minOf(count - 1, it + dt)] > 0f }
+        }
+        if (recent.size > 256) recent.entries.removeAll { n - it.value > sampleRate * 10 }
+    }
+
+    /** Rows of bits at [spb] samples a bit from the levels [high] tells, decoded; whether one gave a reading. */
+    private fun decodeLevels(count: Int, spb: Double, us: Int, now: Long, high: (Int) -> Boolean): Boolean {
         val levels = ArrayList<Int>()
         val lengths = ArrayList<Int>()
         for (i in 0 until count) {
-            val l = if (freq[i] > mid) 1 else 0
+            val l = if (high(i)) 1 else 0
             if (levels.isNotEmpty() && levels.last() == l) lengths[lengths.lastIndex]++ else { levels += l; lengths += 1 }
         }
-        for (us in Tpms.bitTimesUs) {
-            val spb = sampleRate * us / 1e6
-            // A run much shorter than a bit is a noise spike on the discriminator: it belongs to the run it interrupts,
-            // which would otherwise come out as two short runs and lose a bit when they are rounded.
-            val mv = ArrayList<Int>()
-            val ml = ArrayList<Int>()
-            for (k in levels.indices) {
-                when {
-                    mv.isNotEmpty() && lengths[k] < spb * GLITCH -> ml[ml.lastIndex] += lengths[k]
-                    mv.isNotEmpty() && mv.last() == levels[k] -> ml[ml.lastIndex] += lengths[k]
-                    else -> { mv += levels[k]; ml += lengths[k] }
-                }
+        // A run much shorter than a bit is a noise spike on the discriminator: it belongs to the run it interrupts,
+        // which would otherwise come out as two short runs and lose a bit when they are rounded.
+        val mv = ArrayList<Int>()
+        val ml = ArrayList<Int>()
+        for (k in levels.indices) {
+            when {
+                mv.isNotEmpty() && lengths[k] < spb * GLITCH -> ml[ml.lastIndex] += lengths[k]
+                mv.isNotEmpty() && mv.last() == levels[k] -> ml[ml.lastIndex] += lengths[k]
+                else -> { mv += levels[k]; ml += lengths[k] }
             }
-            val row = ArrayList<Byte>()
-            for (k in mv.indices) repeat((ml[k] / spb).roundToInt().coerceAtMost(64)) { row += mv[k].toByte() }
-            for (r in Tpms.decodeRow(row.toByteArray(), us)) emit(r, now)
         }
-        if (recent.size > 256) recent.entries.removeAll { n - it.value > sampleRate * 10 }
+        val row = ArrayList<Byte>()
+        for (k in mv.indices) repeat((ml[k] / spb).roundToInt().coerceAtMost(64)) { row += mv[k].toByte() }
+        val rs = Tpms.decodeRow(row.toByteArray(), us)
+        rs.forEach { emit(it, now) }
+        return rs.isNotEmpty()
     }
 
     private fun emit(r: TpmsReading, now: Long) {
@@ -553,7 +599,7 @@ class TpmsDemodulator(private val sampleRate: Double = 250_000.0, private val on
         System.arraycopy(pw, 0, level, 0, count)
         val sorted = level.copyOfRange(head, head + core).also { it.sort() }
         val strong = sorted[core * 9 / 10]
-        if (strong < floor * SQUELCH) return emptyList()
+        if (strong < floor * OOK_MIN) return emptyList()
         val thr = kotlin.math.sqrt(strong.toDouble() * maxOf(floor, 1e-12f)).toFloat()
         val pulses = ArrayList<Int>()
         val gaps = ArrayList<Int>()
@@ -573,14 +619,22 @@ class TpmsDemodulator(private val sampleRate: Double = 250_000.0, private val on
     }
 
     companion object {
-        /** Power over the noise floor that opens the squelch (10 dB). */
-        private const val SQUELCH = 10f
+        /**
+         * Power over the noise floor that opens the squelch (3 dB), on the power averaged over some 0.4 ms
+         * ([POWER_ALPHA]): noise alone, so averaged, never gets there, and a sensor's packet lasts 5 to 15 ms.
+         */
+        private const val SQUELCH = 2f
+        private const val POWER_ALPHA = 0.01f
+        /** An on/off keyed burst is only read 10 dB over the floor, as before: one sensor's check is but 2 bits. */
+        private const val OOK_MIN = 10f
+        /** The discriminator averaged over this part of a bit before it is sliced. */
+        private const val SMOOTH = 0.6
         /** Samples (2 ms) the filters and the noise floor need to settle before the squelch may open. */
         private const val WARMUP = 512
         /** Quiet samples that end a burst (about 0.3 ms). */
         private const val END_GAP = 80
-        /** Samples kept from before the squelch opened (0.25 ms at 250 kS/s), and after it closed. */
-        private const val PRE = 64
+        /** Samples kept from before the squelch opened (1 ms at 250 kS/s: a weak burst opens it late), and after it closed. */
+        private const val PRE = 256
         /** Runs shorter than this many bit times are spikes. */
         private const val GLITCH = 0.4
         private const val TAIL = 32
