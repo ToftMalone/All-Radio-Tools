@@ -286,10 +286,24 @@ class M17Reader(rate: Double = 50_000.0, private val onEvent: (M17Event) -> Unit
         // A second sync peak in the frame just taken.
         if (kotlin.math.abs(at - clockAt) < frameLen / 2) return
         val k = framesAfter(at, clockAt)
-        val cnt: Int
+        var cnt: Int
+        var held = false
         if (k != null) {
             cnt = (clockCnt + k) % 6
             if (dec != null && dec.first == cnt) lich[cnt] = dec.second
+            else if (dec != null) {
+                // On the clock but numbered otherwise: a part read wrong, or a new stream that happens to keep the
+                // last one's frame timing (a repeater's, back to back). Held like one off the clock: when the next
+                // one follows it rather than the clock, the clock starts over from them.
+                val ko = framesAfter(at, otherAt)
+                if (ko != null && (otherCnt + ko) % 6 == dec.first) {
+                    startOver(); lich[otherCnt] = otherPart; keepSoft(otherCnt, otherSoft!!)
+                    cnt = dec.first
+                    lich[cnt] = dec.second
+                } else {
+                    otherAt = at; otherCnt = dec.first; otherPart = dec.second; otherSoft = soft.copyOf(96); held = true
+                }
+            }
         } else {
             if (dec == null) return
             val ko = framesAfter(at, otherAt)
@@ -301,7 +315,8 @@ class M17Reader(rate: Double = 50_000.0, private val onEvent: (M17Event) -> Unit
             cnt = dec.first
             lich[cnt] = dec.second
         }
-        clockAt = at; clockCnt = cnt; otherAt = Double.NaN
+        clockAt = at; clockCnt = cnt
+        if (!held) otherAt = Double.NaN
         keepSoft(cnt, soft)
         if (cnt == 5) assemble()
     }

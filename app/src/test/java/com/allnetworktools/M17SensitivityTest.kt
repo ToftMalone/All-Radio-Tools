@@ -25,7 +25,7 @@ class M17SensitivityTest {
     }
 
     /**
-     * Amplitude 1.1 (C/N about 3.8 dB in 12.5 kHz): 4 of 10 were named before, 10 now; 0.95 (2.6 dB): none before, 5
+     * Amplitude 1.1 (C/N about 3.8 dB in 12.5 kHz): 4 of 10 were named before, 10 now; 0.95 (2.6 dB): none before, 6
      * now. The sync found by chance in the payload no longer puts wrong parts in, a part read wrong no longer throws the
      * other five away, and each part's soft bits are added up over the cycles: about 1.6 dB.
      */
@@ -35,6 +35,25 @@ class M17SensitivityTest {
         println("M17 named: amplitude 1.1 $at11 of 10, 0.95 $at095 of 10")
         assertTrue("1.1: $at11", at11 >= 9)
         assertTrue("0.95: $at095", at095 >= 4)
+    }
+
+    /**
+     * Two streams back to back on the same frame timing (a repeater's), the second joined after its LSF: its LICH
+     * numbering differs from the first one's clock, and once two of its frames follow each other the clock starts over
+     * from them, so it is named too.
+     */
+    @Test fun backToBackStreamsOnTheSameClockAreBothNamed() {
+        for (gap in intArrayOf(1, 2, 5)) {
+            val a = M17.Lsf("@ALL", "F4AAA", M17.makeType(true, 2, 0, 0, 3))
+            val b = M17.Lsf("@ALL", "F4BBB", M17.makeType(true, 2, 0, 0, 3))
+            val sa = M17.streamSymbols(a, 36).let { it.copyOf(it.size - 8) }
+            val sb = M17.streamSymbols(b, 36).let { it.copyOfRange(40 + 192, it.size) }
+            val sym = sa + IntArray(gap * 192) + sb
+            val calls = ArrayList<String>()
+            val rx = M17Reader { if (it is M17Event.Call) calls += it.lsf.src }
+            for (x in FskAir.hz(sym, 4800.0, 800.0, 3.0, gap.toLong())) rx.push(x)
+            assertEquals("gap $gap", listOf("F4AAA", "F4BBB"), calls)
+        }
     }
 
     /** Noise alone, and a stream's frames mixed with noise bursts, never name a call that was not sent. */
