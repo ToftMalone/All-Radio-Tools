@@ -263,8 +263,10 @@ object Vdl2 {
                 if (np >= 4) {
                     val row = raw.copyOf()
                     val weak = present.take(WEAK_OCTETS)
-                    // Two erasures leave two errors to correct; both must fall among the least reliable octets too, as
-                    // real errors do, which a wrong decoding (its changes spread over the block) seldom does.
+                    // Two erasures leave room for two errors in a full block (four octets mended), but only one in the
+                    // short last block with four or five parity octets, whose unsent ones are erasures already (three
+                    // mended). The errors must fall among the least reliable octets too, as real errors do, which a wrong
+                    // decoding (its changes spread over the block) seldom does.
                     if (rsDecode(row, np, weak.take(2).toIntArray()) >= 0 && fits(row) &&
                         (0 until RS_K + np).all { it in weak || row[it] == raw[it] }
                     ) { row.copyInto(rows[r]); ok = true }
