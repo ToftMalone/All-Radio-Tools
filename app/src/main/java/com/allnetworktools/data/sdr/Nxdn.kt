@@ -260,7 +260,9 @@ class NxdnReader(
     }
     private var ambe = AmbeDecoder()
     private val sf = Array(4) { IntArray(18) }
-    private val sfOk = BooleanArray(4)
+    /** Where each superframe part was read (samples), NaN when none is held, and the RAN it came with. */
+    private val sfAt = DoubleArray(4) { Double.NaN }
+    private val sfRan = IntArray(4)
     /** Frames left in which voice is played after the last good SACCH or call header. */
     private var callHold = 0
     private var encrypted = false
@@ -294,6 +296,7 @@ class NxdnReader(
     }
 
     private fun newCall() {
+        sfAt.fill(Double.NaN)
         ambe = AmbeDecoder()
         voiced = false
         callSrc = -1; callDst = -1
@@ -364,20 +367,24 @@ class NxdnReader(
                 // A call joined late, or after its header was lost: a decoder of its own.
                 if (callHold == 0) newCall()
                 callHold = 8
+                // The four parts of the call's message, each with its own CRC. They were taken from one superframe
+                // only, so a weak call needed four good SACCHs in a row to be named; the message stays the same through
+                // the call, so the parts of the last two superframes (same RAN, same call) are put together.
                 val part = 3 - ((sacch[0] shl 1) or sacch[1])
-                if (part == 0) sfOk.fill(false)
-                System.arraycopy(sacch, 8, sf[part], 0, 18); sfOk[part] = true
-                if (part == 3 && sfOk.all { it }) {
+                val r = ran(sacch)
+                System.arraycopy(sacch, 8, sf[part], 0, 18); sfAt[part] = f.first; sfRan[part] = r
+                val fresh = (0 until 4).all { q -> !sfAt[q].isNaN() && f.first - sfAt[q] < 8.5 * frameLen && sfRan[q] == r }
+                if (part == 3 && fresh) {
                     val mb = IntArray(72)
                     for (q in 0 until 4) System.arraycopy(sf[q], 0, mb, 18 * q, 18)
                     Nxdn.parse(mb, 0, 72)?.let { m ->
                         if (m.type == Nxdn.VCALL) { callSeen(m.src, m.dst); encrypted = m.cipher != 0 }
-                        onEvent(NxdnEvent.Message(m, ran(sacch), symRate))
+                        onEvent(NxdnEvent.Message(m, r, symRate))
                     }
-                    sfOk.fill(false)
+                    sfAt.fill(Double.NaN)
                 }
             }
-        } else sfOk.fill(false)
+        }
         // FACCH2, UDCH (function 1) and the SACCH-only frame of a traffic channel (function 3) hold neither voice nor
         // FACCH1: their bits were played as voice frames. Type-D (IDAS) codes its voice frames under function 3.
         val vch = l.fct != 1 && (l.fct != 3 || l.rfct == 3)
