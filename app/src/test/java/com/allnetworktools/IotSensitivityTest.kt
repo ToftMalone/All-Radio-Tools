@@ -3,6 +3,9 @@ package com.allnetworktools
 import com.allnetworktools.data.sdr.Nrf24
 import com.allnetworktools.data.sdr.Nrf24Demod
 import com.allnetworktools.data.sdr.Nrf24Packet
+import com.allnetworktools.data.sdr.Wisun
+import com.allnetworktools.data.sdr.WisunHeard
+import com.allnetworktools.data.sdr.WisunReceiver
 import com.allnetworktools.data.sdr.Zigbee
 import com.allnetworktools.data.sdr.ZigbeeHeard
 import com.allnetworktools.data.sdr.ZigbeeReceiver
@@ -142,6 +145,69 @@ class IotSensitivityTest {
             val sd = 4.0 + 6 * (round % 7)
             for (i in buf.indices) buf[i] = (sd * rnd.nextGaussian()).toInt().coerceIn(-127, 127).toByte()
             rx.feedBytes(buf, buf.size, fr, fi)
+        }
+        assertEquals(0, got)
+    }
+
+    /**
+     * Wi-SUN PAN advertisements decoded out of [count]: 2-FSK at [bitRate] with modulation index [h], amplitude 0.5,
+     * 300 kHz above 868 MHz and [cfoHz] off, over complex noise of [sigma] per component at 2 MS/s.
+     */
+    private fun wisunHeard(sigma: Double, bitRate: Int, count: Int, seed: Long, h: Double = 0.5, cfoHz: Double = 0.0): Int {
+        val rnd = java.util.Random(seed)
+        val got = ArrayList<WisunHeard>()
+        val rx = WisunReceiver(868_000_000L) { got += it }
+        val rate = 2_000_000.0
+        val sps = rate / bitRate
+        val dev = bitRate * h / 2
+        var ph = 0.0
+        val names = (0 until count).map { "Lumieres-%03d".format(it) }
+        for (k in 0 until count) {
+            val bits = Wisun.ppduBits(Wisun.panAdvert(0x0011223344556677L + k, 0xBEEF, names[k], 42, 128))
+            val lead = 30_000 + rnd.nextInt(1000)
+            val n = lead + (bits.size * sps).toInt() + 30_000
+            val re = FloatArray(n); val im = FloatArray(n)
+            for (i in 0 until n) {
+                val b = ((i - lead) / sps).toInt()
+                val on = i >= lead && b < bits.size
+                ph += 2 * PI * (300_000.0 + cfoHz + if (on) (if (bits[b] == 1) dev else -dev) else 0.0) / rate
+                val a = if (on) 0.5 else 0.0
+                re[i] = (a * cos(ph) + sigma * rnd.nextGaussian()).toFloat(); im[i] = (a * sin(ph) + sigma * rnd.nextGaussian()).toFloat()
+            }
+            rx.feedComplex(re, im, n)
+        }
+        got.forEach { g -> assertTrue("a wrong frame", g.frame.netName in names) }
+        return got.size
+    }
+
+    /**
+     * Measured before the per-rate filters and the mending: 100 kbit/s at sigma 0.5, 1/20; 50 kbit/s with index 1 and
+     * 15 kHz off at sigma 0.5, 1/20; 50 kbit/s with index 0.5 at sigma 0.8, 2/20. Now 17, 19 and 10.
+     */
+    @Test fun wisunHearsFurther() {
+        val a = wisunHeard(0.5, 100_000, 20, 4)
+        val b = wisunHeard(0.5, 50_000, 20, 4, 1.0, 15_000.0)
+        val c = wisunHeard(0.8, 50_000, 20, 4)
+        println("WS 100k sigma 0.5: $a/20, 50k index 1 sigma 0.5: $b/20, 50k sigma 0.8: $c/20")
+        assertTrue("$a", a >= 14)
+        assertTrue("$b", b >= 16)
+        assertTrue("$c", c >= 7)
+    }
+
+    /** Noise, with louder stretches that open bursts on every channel, gives no frame. */
+    @Test fun wisunNoiseGivesNothing() {
+        var got = 0
+        val rx = WisunReceiver(868_000_000L) { got++ }
+        val rnd = java.util.Random(8)
+        val n = 1 shl 16
+        val re = FloatArray(n); val im = FloatArray(n)
+        for (round in 0 until 120) {
+            for (i in 0 until n) {
+                // Every 4 ms or so, 1 ms 12 dB louder.
+                val sd = if ((i / 2000) % 4 == 3) 0.4f else 0.1f
+                re[i] = rnd.nextGaussian().toFloat() * sd; im[i] = rnd.nextGaussian().toFloat() * sd
+            }
+            rx.feedComplex(re, im, n)
         }
         assertEquals(0, got)
     }

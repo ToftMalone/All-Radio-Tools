@@ -225,7 +225,13 @@ class WisunReceiver(private val centerHz: Long, private val spacingHz: Int = 100
     private val quiet = IntArray(nCh)
     private val peakDb = DoubleArray(nCh)
     private val recent = HashMap<Int, Long>()
-    private val lp = kaiserLowPass(63, 0.35 * spacingHz / rate)
+    private val lp = kaiserLowPass(63, WIDE_HZ / rate)
+    /**
+     * Each rate's channel filter at 400 kS/s, as wide as 2-FSK needs: 50 kbit/s with an index of 0.5 (±37 kHz) and of 1
+     * with a carrier offset (±50 kHz), 100 kbit/s with an index of 0.5 (±75 kHz). A filter fitted to the signal, not
+     * the channel spacing, gained 2 to 3 dB on the wider ones and 1.5 dB on the narrowest.
+     */
+    private val rates = listOf(35_000.0 to 50_000, 50_000.0 to 50_000, 80_000.0 to 100_000).map { (hz, br) -> br to kaiserLowPass(41, hz / (rate / DEC)) }
     @Volatile var frames = 0; private set
 
     fun feed(buf: ByteArray, len: Int) {
@@ -271,27 +277,43 @@ class WisunReceiver(private val centerHz: Long, private val spacingHz: Int = 100
 
     private fun burst(c: Int, from: Long, to: Long, db: Double) {
         if (to - from < 2000 || from < n - RING) return
-        // to 0 Hz, filtered, every 5th sample: 400 kS/s
+        // To 0 Hz, filtered wide enough for the fastest rate, every 5th sample: 400 kS/s.
         val len = (to - from).toInt()
         val hr = FloatArray(lp.size); val hi = FloatArray(lp.size); var hp = 0
         val w = -2 * PI * chOff[c] / rate
-        val out = ArrayList<Float>(len / DEC + 1)
-        var lr = 0f; var li = 0f
-        var p = 0.0
+        val m = len / DEC + 1
+        val br = FloatArray(m); val bi = FloatArray(m)
+        var nb = 0
+        // The mixer: a phasor turned by w each sample, set right again every 1024.
+        val wr = cos(w); val wi = sin(w)
+        var or = 1.0; var oi = 0.0
         for (k in 0 until len) {
             val idx = ((from + k) and MASK).toInt()
-            val cr = cos(p).toFloat(); val sn = sin(p).toFloat(); p += w
+            val cr = or.toFloat(); val sn = oi.toFloat()
+            val nr = or * wr - oi * wi; oi = or * wi + oi * wr; or = nr
+            if (k and 1023 == 1023) { val g = 1 / kotlin.math.hypot(or, oi); or *= g; oi *= g }
             hr[hp] = ringR[idx] * cr - ringI[idx] * sn; hi[hp] = ringR[idx] * sn + ringI[idx] * cr
             hp = (hp + 1) % lp.size
             if (k % DEC != 0) continue
             var yr = 0f; var yi = 0f; var q = hp
             for (t in lp.indices) { yr += hr[q] * lp[t]; yi += hi[q] * lp[t]; q++; if (q == lp.size) q = 0 }
-            val zr = yr * lr + yi * li; val zi = yi * lr - yr * li
-            lr = yr; li = yi
-            out += atan2(zi, zr)
+            br[nb] = yr; bi[nb] = yi; nb++
         }
-        val disc = out.toFloatArray()
-        for (br in intArrayOf(50_000, 100_000)) if (read(disc, br, chOff[c], db)) return
+        // Then for each rate the channel it fills (2-FSK with an index up to 1, and a carrier offset), FM-demodulated.
+        for ((bitRate, f) in rates) {
+            val fr = FloatArray(f.size); val fi = FloatArray(f.size); var fp = 0
+            val disc = FloatArray(nb)
+            var lr = 0f; var li = 0f
+            for (k in 0 until nb) {
+                fr[fp] = br[k]; fi[fp] = bi[k]; fp = (fp + 1) % f.size
+                var yr = 0f; var yi = 0f; var q = fp
+                for (t in f.indices) { yr += fr[q] * f[t]; yi += fi[q] * f[t]; q++; if (q == f.size) q = 0 }
+                val zr = yr * lr + yi * li; val zi = yi * lr - yr * li
+                lr = yr; li = yi
+                disc[k] = atan2(zi, zr)
+            }
+            if (read(disc, bitRate, chOff[c], db)) return
+        }
     }
 
     /** Looks for the SFD at [bitRate] in both polarities and every sample phase; true when a frame was read. */
@@ -316,9 +338,20 @@ class WisunReceiver(private val centerHz: Long, private val spacingHz: Int = 100
                         val h = Wisun.phr(phr)
                         if (h.length < 5 || h.length > 2047 || b + 16 + h.length * 8 >= nb) continue
                         val psdu = ByteArray(h.length)
-                        for (i in 0 until h.length) { var x = 0; for (k in 0 until 8) x = x or ((if ((v[b + 17 + 8 * i + k] > mean) != inv) 1 else 0) shl k); psdu[i] = x.toByte() }
-                        if (h.whitened) Wisun.whiten(psdu)
-                        if (!Wisun.fcsOk(psdu, h.fcs2)) continue
+                        val nbits = 8 * h.length
+                        val hard = ByteArray(nbits) { if ((v[b + 17 + it] > mean) != inv) 1 else 0 }
+                        fun build() {
+                            SoftMend.packLsb(hard, 0, psdu, h.length)
+                            if (h.whitened) Wisun.whiten(psdu)
+                        }
+                        build()
+                        if (!Wisun.fcsOk(psdu, h.fcs2)) {
+                            if (h.fcs2) continue
+                            // The SFD matched: a frame that fails its FCS is mended from its least clear bits (the
+                            // whitening flips the same bits whatever they are).
+                            val margin = FloatArray(nbits) { kotlin.math.abs(v[b + 17 + it] - mean) }
+                            if (SoftMend.mend(hard, margin, 0, nbits, SoftMend.Gate.Synced) { build(); Wisun.fcsOk(psdu, h.fcs2) } == 0) continue
+                        }
                         val f = Wisun.parse(psdu.copyOf(psdu.size - if (h.fcs2) 2 else 4)) ?: continue
                         val key = psdu.contentHashCode()
                         recent.entries.removeAll { n - it.value > SAMPLE_RATE }
@@ -337,6 +370,8 @@ class WisunReceiver(private val centerHz: Long, private val spacingHz: Int = 100
         const val SAMPLE_RATE = 2_000_000
         private const val FFT = 512
         private const val DEC = 5
+        /** The first filter, at 2 MS/s before the decimation: wide enough for the fastest rate, it only keeps aliases out. */
+        private const val WIDE_HZ = 110_000.0
         private const val RING = 1 shl 20
         private const val MASK = (RING - 1).toLong()
     }
