@@ -57,11 +57,19 @@ class TetraSensitivityTest {
         assertTrue("0.30: $at30", at30 >= 155)
     }
 
-    /** Once the slot timing is known, a second of noise alone gives no block and no cell. */
+    /**
+     * Once the slot timing is known, ten seconds of noise alone give no block, no cell and no traffic, and hardly any
+     * damaged block: the looser training check is off once nothing decodes, and a burst it let through is passed on
+     * only when its block decodes (it gave some 40 traffic events and 55 damaged blocks before).
+     */
     @Test fun noiseAfterTheCellGivesNothing() {
         for (seed in 1..3L) {
-            val e = events(40, 0.05f, seed, tail = 72_000 * 3)
+            val e = events(40, 0.05f, seed, tail = 72_000 * 10)
             val blocks = e.filterIsInstance<TetraEvent.Block>()
+            val bad = blocks.count { !it.ok && it.counted }
+            println("TETRA noise, seed $seed: ${e.count { it is TetraEvent.Traffic }} traffic, $bad damaged")
+            assertEquals(0, e.count { it is TetraEvent.Traffic })
+            assertTrue("damaged $bad", bad <= 20)
             // 40 slots: three synchronisation bursts; what comes after the carrier is gone is nothing that passes a CRC.
             assertEquals(3, e.count { it is TetraEvent.Cell })
             assertTrue("intact ${blocks.count { it.ok }}", blocks.count { it.ok } <= 40)

@@ -567,6 +567,10 @@ internal class TetraBits(private val onEvent: (Long, TetraEvent, Int) -> Unit) {
     private var pendingSb = -1L
     private var pendingNb = -1L
     private var pendingNbP = false
+    /** Whether the pending normal burst's training sequence was only taken through the looser check. */
+    private var pendingNbLoose = false
+    /** The bit after the last block that passed its CRC (synchronisation included): the cell is still being heard. */
+    private var lastGood = -1L
     var scrambling: Int? = null
     /** The first bit of the last synchronisation burst's slot, with its timeslot (1-4) and frame (1-18) numbers. */
     var anchor: Triple<Long, Int, Int>? = null
@@ -593,10 +597,10 @@ internal class TetraBits(private val onEvent: (Long, TetraEvent, Int) -> Unit) {
             val n = java.lang.Long.bitCount(t xor N)
             val p = java.lang.Long.bitCount(t xor P)
             val e = minOf(n, p)
-            if (e <= 1 || (e <= T_LOOSE && inSlot(count - 22 - N_AT))) { pendingNb = count - 22; pendingNbP = p < n }
+            if (e <= 1 || (e <= T_LOOSE && inSlot(count - 22 - N_AT))) { pendingNb = count - 22; pendingNbP = p < n; pendingNbLoose = e > 1 }
         }
         if (pendingSb >= 0 && count >= pendingSb + 38 + 30 + 216) { sync(pendingSb); pendingSb = -1 }
-        if (pendingNb >= 0 && count >= pendingNb + 22 + 16 + 216) { normal(pendingNb, pendingNbP); pendingNb = -1 }
+        if (pendingNb >= 0 && count >= pendingNb + 22 + 16 + 216) { normal(pendingNb, pendingNbP, pendingNbLoose); pendingNb = -1 }
     }
 
     private fun take(from: Long, n: Int): FloatArray? {
@@ -609,6 +613,7 @@ internal class TetraBits(private val onEvent: (Long, TetraEvent, Int) -> Unit) {
         val s = Tetra.decodeBlockSoft(Tetra.BSCH, b1, Tetra.SCRAMB_BSCH)?.let(Tetra::parseSync) ?: return
         scrambling = Tetra.cellScrambling(s.mcc, s.mnc, s.colour)
         anchor = Triple(y - Y_AT, s.timeslot, s.frame)
+        lastGood = count
         onEvent(y, TetraEvent.Cell(s), 0)
         val b2 = take(y + 38 + 30, 216) ?: return
         val hd = Tetra.decodeBlockSoft(Tetra.SCH_HD, b2, scrambling!!)
@@ -631,30 +636,41 @@ internal class TetraBits(private val onEvent: (Long, TetraEvent, Int) -> Unit) {
         return (total % 4).toInt() + 1
     }
 
-    /** Whether a slot of the cell starts at bit [start], give or take [SLACK], after the last synchronisation burst. */
+    /**
+     * Whether a slot of the cell starts at bit [start], give or take [SLACK], after the last synchronisation burst, and
+     * a block passed its CRC within the last [RECENT] bits: once the carrier is gone, the timing is no longer trusted,
+     * or noise would pass the looser check at some slot or other.
+     */
     private fun inSlot(start: Long): Boolean {
         val at = anchor?.first ?: return false
+        if (lastGood < 0 || count - lastGood > RECENT) return false
         val r = Math.floorMod(start - at, Tetra.SLOT_BITS.toLong())
         return r <= SLACK || r >= Tetra.SLOT_BITS - SLACK
     }
 
-    private fun normal(t: Long, half: Boolean) {
+    /**
+     * The blocks of a normal burst whose training sequence ends before bit [t]. One taken only through the looser
+     * check ([loose]) is passed on only when a block of it decodes: noise passes that check now and then, and would
+     * otherwise be counted as damaged blocks or as traffic.
+     */
+    private fun normal(t: Long, half: Boolean, loose: Boolean) {
         val sc = scrambling ?: return
         val b1 = take(t - 14 - 216, 216) ?: return
         val b2 = take(t + 22 + 16, 216) ?: return
         if (half) {
             val a = Tetra.decodeBlockSoft(Tetra.SCH_HD, b1, sc)
-            onEvent(t, TetraEvent.Block(a != null, a?.let(Tetra::parseMacs).orEmpty()), 0)
+            if (a != null) lastGood = count
+            if (a != null || !loose) onEvent(t, TetraEvent.Block(a != null, a?.let(Tetra::parseMacs).orEmpty()), 0)
             // The second half: signalling too (SCH/HD, BNCH), or traffic when a traffic slot's first half was stolen,
             // so only passed on when intact, for its PDUs, and kept out of the error rate: a failure there is not
             // known to be a damaged block, so counting the successes alone would lower the rate.
-            Tetra.decodeBlockSoft(Tetra.SCH_HD, b2, sc)?.let { onEvent(t, TetraEvent.Block(true, Tetra.parseMacs(it), counted = false), 1) }
+            Tetra.decodeBlockSoft(Tetra.SCH_HD, b2, sc)?.let { lastGood = count; onEvent(t, TetraEvent.Block(true, Tetra.parseMacs(it), counted = false), 1) }
         } else {
             val f = Tetra.decodeBlockSoft(Tetra.SCH_F, b1 + b2, sc)
             // Training 1 is also a traffic slot (speech or circuit data): not a signalling block, so not counted as
             // damaged when it fails, but as traffic when it falls on a slot (issue #41).
-            if (f != null) onEvent(t, TetraEvent.Block(true, Tetra.parseMacs(f)), 0)
-            else timeslotAt(t - N_AT)?.let { onEvent(t, TetraEvent.Traffic(it), 0) }
+            if (f != null) { lastGood = count; onEvent(t, TetraEvent.Block(true, Tetra.parseMacs(f)), 0) }
+            else if (!loose) timeslotAt(t - N_AT)?.let { onEvent(t, TetraEvent.Traffic(it), 0) }
         }
     }
 
@@ -673,6 +689,8 @@ internal class TetraBits(private val onEvent: (Long, TetraEvent, Int) -> Unit) {
         /** Errors allowed in a training sequence found where a slot's lies (22 bits, 38 for the synchronisation one). */
         const val T_LOOSE = 4
         const val Y_LOOSE = 7
+        /** How long after the last intact block the looser check still applies: two multiframes, bits. */
+        const val RECENT = 2L * 18 * 4 * Tetra.SLOT_BITS
     }
 }
 
