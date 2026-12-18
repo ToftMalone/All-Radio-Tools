@@ -553,7 +553,9 @@ class SarsatReceiver(private val inputRate: Double, private val onBurst: (Sarsat
             peaks += f
             peakSnr = maxOf(peakSnr, snr)
         } else if (active) miss++
-        if (active && (miss >= 6 || n32 - firstStart > (0.9 * det).toLong())) finish()
+        // A weak beacon's line may only stand out in its 160 ms preamble: the burst is still read to its end (0.52 s for a long
+        // message) before it is demodulated.
+        if (active && ((miss >= 6 && n32 - firstStart >= (BURST_S * det).toLong()) || n32 - firstStart > (0.9 * det).toLong())) finish()
         if (!active && !found) {
             for (k in 0 until block) bg[k] = if (warm == 0) minOf(p[k], 4 * med) else bg[k] * 0.98f + minOf(p[k], 4 * med) * 0.02f
             if (warm < 1000) warm++
@@ -597,6 +599,9 @@ class SarsatReceiver(private val inputRate: Double, private val onBurst: (Sarsat
     }
 
     companion object {
+        /** A long burst (160 ms of carrier and 144 bits at 400 bit/s) with a block either side. */
+        private const val BURST_S = 0.6
+
         /** The centre the receiver expects its input on: the middle of the 406.0 to 406.1 MHz band. */
         const val CENTRE_HZ = 406_050_000L
     }
