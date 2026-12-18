@@ -196,7 +196,8 @@ class ZwaveHeard(val frame: Zwave.Frame, val rate: Int, val hz: Long, val snrDb:
  * The European channels from one tuning at 2 MS/s centred on 869.13 MHz: each channel group is mixed to zero, filtered
  * (110 kHz) and decimated to 400 kS/s; a power detector cuts bursts, which are FM-demodulated, cleared of their frequency
  * offset (from the preamble), sliced at each rate's chip rate (Manchester for R1, both polarities) and searched for the
- * start-of-frame byte; the first frame whose length and check agree is kept.
+ * start-of-frame byte; the first frame whose length and check agree is kept. R1 and R2 are first read by two tone
+ * filters (noncoherent 2-FSK), which hear them several dB under the discriminator's FM threshold.
  */
 class ZwaveReceiver(private val inputRate: Double = 2_000_000.0, private val centreHz: Long = Zwave.EU_CENTRE_HZ, groups: List<Pair<Long, List<Int>>> = Zwave.EU_GROUPS, private val onFrame: (ZwaveHeard) -> Unit) {
     @Volatile var bursts = 0; private set
@@ -226,6 +227,7 @@ class ZwaveReceiver(private val inputRate: Double = 2_000_000.0, private val cen
         private var hp = 0
         private var dcount = 0
         private var pe = 0f
+        private var ps = 0f
         private var nz = 0f
         private var nzInit = 0
         private var above = 0
@@ -265,11 +267,12 @@ class ZwaveReceiver(private val inputRate: Double = 2_000_000.0, private val cen
         private fun sample(re: Float, im: Float) {
             val p = re * re + im * im
             pe += 0.2f * (p - pe)
+            ps += SLOW * (p - ps)
             if (nzInit < 2000) nz += (pe - nz) / (++nzInit)
             if (!inBurst) {
                 if (pe < 3 * nz) nz += 0.002f * (pe - nz)
                 histR[hpos] = re; histI[hpos] = im; hpos = (hpos + 1) % histR.size; hfill = minOf(hfill + 1, histR.size)
-                if (nzInit >= 2000 && pe > 6 * nz) above++ else above = 0
+                if (nzInit >= 2000 && (pe > 6 * nz || ps > START * nz)) above++ else above = 0
                 if (above >= 6) {
                     inBurst = true; below = 0; nzAtStart = nz
                     val pre = minOf(hfill, 206)
@@ -279,7 +282,7 @@ class ZwaveReceiver(private val inputRate: Double = 2_000_000.0, private val cen
                 }
             } else {
                 push(re, im)
-                if (pe < 2.5f * nzAtStart) below++ else below = 0
+                if (pe < 2.5f * nzAtStart && ps < END * nzAtStart) below++ else below = 0
                 if (below >= 160 || curN > (0.25 * chanRate).toInt()) {
                     inBurst = false; above = 0; hfill = 0
                     done()
@@ -311,11 +314,46 @@ class ZwaveReceiver(private val inputRate: Double = 2_000_000.0, private val cen
             val snr = 10 * log10(maxOf(1e-3, pw / maxOf(1e-20, nzAtStart.toDouble()) - 1))
             var sawSof = false
             for (r in rates) {
+                // R1 and R2 swing ±20 kHz, a deviation as wide as the chip rate or more: two tone filters over a chip
+                // hear them far under the FM threshold the discriminator has. The discriminator is still tried next.
+                if (r != 3) {
+                    val (f, saw) = decodeRate(tones(len, cfo, r, fs), a, r, fs, presummed = true)
+                    if (f != null) { SdrHealth.good(); onFrame(ZwaveHeard(f, r, hz, snr)); return }
+                    if (saw) sawSof = true
+                }
                 val (f, saw) = decodeRate(dd, a, r, fs)
                 if (f != null) { SdrHealth.good(); onFrame(ZwaveHeard(f, r, hz, snr)); return }
                 if (saw) sawSof = true
             }
             if (sawSof) bad++
+        }
+
+        /**
+         * For each sample, the energy over the chip that ends there of the upper tone less that of the lower one (±20
+         * kHz from the carrier, [cfo] taken off): noncoherent 2-FSK detection, the sign the chip.
+         */
+        private fun tones(len: Int, cfo: Double, rate: Int, fs: Double): FloatArray {
+            val w = maxOf(1, (fs / Zwave.chipRate(rate)).roundToInt())
+            val up = DoubleArray(2 * (len + 1)); val dn = DoubleArray(2 * (len + 1))
+            val su = 2 * PI * (cfo + DEV) / fs; val sd = 2 * PI * (cfo - DEV) / fs
+            val ur = cos(su); val ui = -sin(su); val dr = cos(sd); val di = -sin(sd)
+            var ar = 1.0; var ai = 0.0; var br = 1.0; var bi = 0.0
+            for (i in 0 until len) {
+                val x = curR[i].toDouble(); val y = curI[i].toDouble()
+                up[2 * i + 2] = up[2 * i] + x * ar - y * ai; up[2 * i + 3] = up[2 * i + 1] + x * ai + y * ar
+                dn[2 * i + 2] = dn[2 * i] + x * br - y * bi; dn[2 * i + 3] = dn[2 * i + 1] + x * bi + y * br
+                var t = ar * ur - ai * ui; ai = ar * ui + ai * ur; ar = t
+                t = br * dr - bi * di; bi = br * di + bi * dr; br = t
+                if (i and 1023 == 1023) { var g = 1 / kotlin.math.hypot(ar, ai); ar *= g; ai *= g; g = 1 / kotlin.math.hypot(br, bi); br *= g; bi *= g }
+            }
+            val e = FloatArray(len)
+            for (i in w - 1 until len) {
+                val j = i + 1 - w
+                val pr = up[2 * i + 2] - up[2 * j]; val pi = up[2 * i + 3] - up[2 * j + 1]
+                val qr = dn[2 * i + 2] - dn[2 * j]; val qi = dn[2 * i + 3] - dn[2 * j + 1]
+                e[i] = (pr * pr + pi * pi - qr * qr - qi * qi).toFloat()
+            }
+            return e
         }
     }
 
@@ -335,11 +373,24 @@ class ZwaveReceiver(private val inputRate: Double = 2_000_000.0, private val cen
     }
 
     companion object {
+        /**
+         * A burst also opens when the power averaged over some 50 samples (125 µs) stands 2.6 dB over the floor, and
+         * stays open while it is 1.8 dB over: R1 and R2 are read far under the 7.8 dB the quick detector needs.
+         */
+        private const val SLOW = 0.02f
+        private const val START = 1.8f
+        private const val END = 1.5f
         /** A demodulated burst read at one rate: the frame, and whether a start of frame was seen at all. */
-        fun decodeRate(d: FloatArray, a: Int, rate: Int, chanRate: Double): Pair<Zwave.Frame?, Boolean> {
+        private const val FAINT = 0.25f
+        private const val FAINT_SHARE = 0.08
+        /** R1 and R2's deviation. */
+        private const val DEV = 20_000.0
+
+        /** [presummed]: each entry of [d] already stands for the chip that ends there (the tone detector's output). */
+        fun decodeRate(d: FloatArray, a: Int, rate: Int, chanRate: Double, presummed: Boolean = false): Pair<Zwave.Frame?, Boolean> {
             val spc = chanRate / Zwave.chipRate(rate)
-            val w = maxOf(1, spc.roundToInt())
-            if (d.size < a + 40 * spc + w) return null to false
+            val w = if (presummed) 1 else maxOf(1, spc.roundToInt())
+            if (d.size < a + 40 * spc + maxOf(1, spc.roundToInt())) return null to false
             val ps = DoubleArray(d.size + 1)
             for (i in d.indices) ps[i + 1] = ps[i] + d[i]
             fun m(pos: Double): Double {
@@ -356,32 +407,30 @@ class ZwaveReceiver(private val inputRate: Double = 2_000_000.0, private val cen
                 if (s > best) { best = s; bphi = phi }
                 phi += 0.5
             }
-            val chips = ArrayList<Int>()
-            val margins = ArrayList<Float>()
+            val vals = ArrayList<Float>()
             var k = 0
             while (true) {
                 val pos = a + bphi + k * spc
                 if (pos >= d.size - 1) break
-                val v = m(pos)
-                chips += if (v > 0) 1 else 0
-                margins += abs(v).toFloat()
+                vals += m(pos).toFloat()
                 k++
             }
             var saw = false
             for (inv in 0..1) {
+                val sg = if (inv == 0) 1f else -1f
                 if (rate == 1) {
                     for (al in 0..1) {
+                        // Manchester: the bit is which of its two chips stood higher, as clear as their difference.
                         val bits = ArrayList<Int>()
+                        val margins = ArrayList<Float>()
                         var j = al
-                        while (j + 1 < chips.size) { bits += if ((chips[j] xor inv) > (chips[j + 1] xor inv)) 1 else 0; j += 2 }
-                        val (f, s) = search(bits, rate)
+                        while (j + 1 < vals.size) { val v = sg * (vals[j] - vals[j + 1]); bits += if (v > 0) 1 else 0; margins += abs(v); j += 2 }
+                        val (f, s) = search(bits, rate, margins.toFloatArray())
                         if (s) saw = true
                         if (f != null) return f to true
                     }
                 } else {
-                    // R3 closes with a CRC-16, strong enough to mend a frame from its least clear chips; R2's 8-bit
-                    // checksum is not.
-                    val (f, s) = search(chips.map { it xor inv }, rate, if (rate == 3) margins.toFloatArray() else null)
+                    val (f, s) = search(vals.map { if (sg * it > 0) 1 else 0 }, rate, FloatArray(vals.size) { abs(vals[it]) })
                     if (s) saw = true
                     if (f != null) return f to true
                 }
@@ -389,7 +438,21 @@ class ZwaveReceiver(private val inputRate: Double = 2_000_000.0, private val cen
             return null to saw
         }
 
-        private fun search(bits: List<Int>, rate: Int, margins: FloatArray? = null): Pair<Zwave.Frame?, Boolean> {
+        /**
+         * R1 and R2 close with an 8-bit checksum, which one corrupt frame in 256 passes: theirs must also have a valid header
+         * type and source node, and bits standing clear of the threshold as a frame's do, not a noisy reading's.
+         */
+        private fun plausible(f: Zwave.Frame, margins: FloatArray, from: Int, n: Int): Boolean {
+            if (f.headerType != Zwave.HDR_SINGLECAST && f.headerType != Zwave.HDR_MULTICAST && f.headerType != Zwave.HDR_ACK && f.headerType != Zwave.HDR_ROUTED) return false
+            if (f.src !in 1..232) return false
+            val sorted = margins.copyOfRange(from, from + n).also { it.sort() }
+            val median = sorted[n / 2]
+            var faint = 0
+            for (v in sorted) if (v < FAINT * median) faint++ else break
+            return faint <= n * FAINT_SHARE
+        }
+
+        private fun search(bits: List<Int>, rate: Int, margins: FloatArray): Pair<Zwave.Frame?, Boolean> {
             val sof = Zwave.sof(rate)
             val chk = Zwave.checkOctets(rate)
             var saw = false
@@ -409,8 +472,10 @@ class ZwaveReceiver(private val inputRate: Double = 2_000_000.0, private val cen
                             saw = true
                             val mp = ByteArray(len) { byteAt(it).toByte() }
                             val f = Zwave.parse(mp, rate)
-                            if (f != null && f.checkOk) return f to true
-                            if (margins != null) {
+                            if (f != null && f.checkOk && (rate == 3 || plausible(f, margins, q, len * 8))) return f to true
+                            // R3 closes with a CRC-16, strong enough to mend a frame from its least clear chips; R2's
+                            // 8-bit checksum is not.
+                            if (rate == 3) {
                                 val soft = ByteArray(len * 8) { bits[q + it].toByte() }
                                 val mg = FloatArray(len * 8) { margins[q + it] }
                                 var got: Zwave.Frame? = null

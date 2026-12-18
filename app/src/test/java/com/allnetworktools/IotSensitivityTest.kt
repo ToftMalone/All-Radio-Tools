@@ -7,6 +7,9 @@ import com.allnetworktools.data.sdr.Wisun
 import com.allnetworktools.data.sdr.WisunHeard
 import com.allnetworktools.data.sdr.WisunReceiver
 import com.allnetworktools.data.sdr.Zigbee
+import com.allnetworktools.data.sdr.Zwave
+import com.allnetworktools.data.sdr.ZwaveHeard
+import com.allnetworktools.data.sdr.ZwaveReceiver
 import com.allnetworktools.data.sdr.ZigbeeHeard
 import com.allnetworktools.data.sdr.ZigbeeReceiver
 import org.junit.Assert.assertEquals
@@ -210,5 +213,78 @@ class IotSensitivityTest {
             rx.feedComplex(re, im, n)
         }
         assertEquals(0, got)
+    }
+
+    /** Z-Wave frames at [rate] decoded out of [count]: amplitude 40 in HackRF bytes at 2 MS/s over noise of [noise] per component. */
+    private fun zwaveHeard(rate: Int, noise: Double, count: Int, seed: Long): Int {
+        val fs = 2_000_000.0
+        val rnd = java.util.Random(seed)
+        val got = ArrayList<ZwaveHeard>()
+        val rx = ZwaveReceiver { got += it }
+        val re = FloatArray(65536); val im = FloatArray(65536)
+        var phase = 0.0
+        val sent = (0 until count).map { k -> Zwave.build(0x0A0B0C0DL, 9 + k, 1, byteArrayOf(0x25, 0x03, k.toByte(), 1, 2, 3, 4, 5, 6, 7), rate) }
+        for (mpdu in sent) {
+            val sig = ArrayList<Double>()
+            repeat((0.012 * fs).toInt() + rnd.nextInt(500)) { sig += 0.0; sig += 0.0 }
+            val bytes = ByteArray(if (rate == 3) 24 else 10) { 0x55 } + byteArrayOf(Zwave.sof(rate).toByte()) + mpdu
+            val bits = bytes.flatMap { b -> (7 downTo 0).map { (b.toInt() shr it) and 1 } }
+            val chips = if (rate == 1) bits.flatMap { if (it == 1) listOf(1, 0) else listOf(0, 1) } else bits
+            val spc = fs / (Zwave.chipRate(rate) * (1 + 30e-6))
+            val hz = when (rate) { 1 -> 868_420_000L; 2 -> 868_400_000L; else -> 869_850_000L }
+            val off = (hz - Zwave.EU_CENTRE_HZ).toDouble() + 5_000.0
+            val dev = if (rate == 3) 29_000.0 else 20_000.0
+            val n = ((chips.size + 2) * spc).toInt()
+            for (i in 0 until n) {
+                val c = chips[minOf((i / spc).toInt(), chips.size - 1)]
+                phase += 2 * PI * (off + dev * (if (c == 1) 1 else -1)) / fs
+                sig += 40 * cos(phase); sig += 40 * sin(phase)
+            }
+            repeat((0.012 * fs).toInt()) { sig += 0.0; sig += 0.0 }
+            val buf = ByteArray(sig.size) { (sig[it] + noise * rnd.nextGaussian()).toInt().coerceIn(-127, 127).toByte() }
+            rx.feedBytes(buf, buf.size, re, im)
+        }
+        got.forEach { g -> assertTrue("a wrong frame", g.frame.src in 9 until 9 + count && g.frame.homeId == 0x0A0B0C0DL) }
+        return got.count { it.rate == rate }
+    }
+
+    /**
+     * Measured before the tone detector, the soft Manchester bits and the slow burst detector: R1 at noise 70, 0/20
+     * (50 % at about 47); R2 at noise 60, 0/20 (50 % at about 45). Now R1 20/20 at 70 (50 % at about 88: 5 dB) and R2
+     * 14/20 at 60 (50 % at about 63: 3 dB). R3 (100 kbit/s, ±29 kHz, read by the discriminator) is unchanged.
+     */
+    @Test fun zwaveHearsFurther() {
+        val r1 = zwaveHeard(1, 70.0, 20, 6)
+        val r1b = zwaveHeard(1, 80.0, 20, 6)
+        val r2 = zwaveHeard(2, 60.0, 20, 6)
+        val r3 = zwaveHeard(3, 40.0, 20, 6)
+        println("ZW R1 noise 70: $r1/20, 80: $r1b/20, R2 noise 60: $r2/20, R3 noise 40: $r3/20")
+        assertTrue("$r1", r1 >= 18)
+        assertTrue("$r1b", r1b >= 14)
+        assertTrue("$r2", r2 >= 10)
+        assertTrue("$r3", r3 >= 18)
+    }
+
+    /** Frames at the edge (where most fail their 8-bit checksum) give no wrong one; nor does noise. */
+    @Test fun zwaveNoWrongFrame() {
+        for (r in 1..2) for (s in doubleArrayOf(80.0, 90.0, 100.0)) zwaveHeard(r, s, 30, 20 + s.toLong())
+        zwaveNoise()
+    }
+
+    /** False bursts that 10 s of noise opens; no frame may come out of them. */
+    private fun zwaveNoise(): Int {
+        var got = 0
+        val rx = ZwaveReceiver { got++ }
+        val rnd = java.util.Random(12)
+        val n = 1 shl 17
+        val buf = ByteArray(2 * n)
+        val re = FloatArray(65536); val im = FloatArray(65536)
+        for (round in 0 until 150) {
+            val sd = 10.0 + 20 * (round / 30)
+            for (i in buf.indices) buf[i] = (sd * rnd.nextGaussian()).toInt().coerceIn(-127, 127).toByte()
+            rx.feedBytes(buf, buf.size, re, im)
+        }
+        assertEquals(0, got)
+        return rx.bursts
     }
 }
