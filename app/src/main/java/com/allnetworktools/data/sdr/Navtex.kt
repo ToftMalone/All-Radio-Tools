@@ -95,6 +95,12 @@ class NavtexDecoder(private val invert: Boolean = false, private val clock: () -
     private val hvalid = Array(7) { BooleanArray(32) }
     private val hpos = IntArray(7)
     var locked = false; private set
+
+    /**
+     * Locked and reading good characters: at most 2 of the last 8 slots invalid. Once a message ends, noise breaks this
+     * within some 0.3 s, long before the lock itself drops, so the tones' AFC does not learn from noise.
+     */
+    val tracking: Boolean get() = locked && Integer.bitCount(recentMask and 0xFF) <= 2
     private var lockPhase = 0
     private val slots = ArrayList<Slot>()
     private var slotBase = 0L
@@ -341,7 +347,7 @@ class NavtexReceiver(private val audioHz: Double = AUDIO_HZ, private val onChar:
     private val decoders = listOf(false, true).map { inv ->
         NavtexDecoder(inv, onChar = { c, e -> if (activeIs(inv)) onChar(c, e) }, onMessage = onMessage)
     }
-    private val bits = ToneFskBits(3_000.0, 100.0, 170.0, { decoders.any { it.locked } }) { b -> decoders.forEach { it.pushBit(b) } }
+    private val bits = ToneFskBits(3_000.0, 100.0, 170.0, { decoders.any { it.tracking } }) { b -> decoders.forEach { it.pushBit(b) } }
     val front = HfAudioFront { r, i, n -> feed12k(r, i, n) }
 
     /** The decoder whose sense reads more good characters speaks. */
