@@ -121,4 +121,44 @@ class Mdc1200Test {
         repeat(200_000) { if (Mdc1200.decode(IntArray(Mdc1200.FRAME_BITS) { rnd.nextInt(2) }) != null) hits++ }
         assertTrue("$hits", hits <= 10)
     }
+
+    /** Whole bursts at falling levels through the FFSK demodulator, as before (data-bit sync, no mending, clock pulled by 0.3) and now. */
+    @Test fun weakBurstsThroughTheDemodulator() {
+        fun count(ecc: Boolean, noise: Double): Int {
+            val rnd = java.util.Random(3)
+            var ok = 0
+            repeat(60) { trial ->
+                val got = ArrayList<Mdc1200.Message>()
+                val framer = Mdc1200Framer { got += it }
+                framer.ecc = ecc
+                framer.toneSync = ecc
+                val demod = FfskDemodulator(50_000.0) { framer.tone(it) }
+                if (!ecc) demod.gain = 0.3
+                val unit = 0x1000 + trial
+                val tones = Mdc1200.precode(Mdc1200.burst(0x01, 0x80, unit))
+                val rate = 50_000.0
+                var ph = rnd.nextDouble() * 2 * PI
+                repeat(5_000) { demod.push((rnd.nextGaussian() * noise).toFloat()) }
+                val spb = rate / 1200
+                for (i in 0 until (tones.size * spb).toInt()) {
+                    ph += 2 * PI * (if (tones[(i / spb).toInt()] == 1) 1200.0 else 1800.0) / rate
+                    demod.push((3000 * sin(ph) + rnd.nextGaussian() * noise).toFloat())
+                }
+                repeat(5_000) { demod.push((rnd.nextGaussian() * noise).toFloat()) }
+                if (got == listOf(Mdc1200.Message(0x01, 0x80, unit))) ok++
+                assertTrue(got.toString(), got.all { it == Mdc1200.Message(0x01, 0x80, unit) })
+            }
+            return ok
+        }
+        var old = 0
+        var new = 0
+        for (noise in listOf(1_400.0, 1_600.0, 1_800.0, 2_000.0, 2_200.0)) {
+            val o = count(false, noise)
+            val n = count(true, noise)
+            println("MDC-1200 noise $noise: $o/60 as before, $n/60 now")
+            assertTrue("noise=$noise old=$o new=$n", n >= o)
+            old += o; new += n
+        }
+        assertTrue("old=$old new=$new", new >= old + 60)
+    }
 }

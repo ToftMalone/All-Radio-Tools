@@ -115,14 +115,19 @@ object Mdc1200 {
 }
 
 /**
- * The MDC-1200 sync hunt on tone decisions (1 for 1200 Hz): the data bits are their running XOR, whose start is unknown,
- * so the sync word or its complement (four wrong bits at most) starts a block, read inverted in the second case.
+ * The MDC-1200 sync hunt on tone decisions (1 for 1200 Hz). The data bits are their running XOR, whose start is unknown;
+ * the sync word is looked for among the tones themselves (each says whether a data bit repeats the one before, the
+ * same whichever way round the data is), four wrong at most, so one wrong tone costs one bit of the sync, not every bit
+ * after it. The last data bit of the sync then says whether the block reads straight or inverted.
  */
 class Mdc1200Framer(private val onMessage: (Mdc1200.Message) -> Unit) {
     /** Mend with the block's convolutional parity (off only to measure what it gains). */
     internal var ecc = true
+    /** Find the sync among the tones (off: among the data bits, as before, only to measure what it gains). */
+    internal var toneSync = true
     private var data = 0
     private var reg = 0L
+    private var tones = 0L
     private var capturing = false
     private var invert = 0
     private val block = IntArray(Mdc1200.FRAME_BITS)
@@ -137,7 +142,11 @@ class Mdc1200Framer(private val onMessage: (Mdc1200.Message) -> Unit) {
             return
         }
         reg = ((reg shl 1) or data.toLong()) and 0xFF_FFFF_FFFFL
-        invert = when {
+        tones = ((tones shl 1) or (t and 1).toLong()) and SYNC_TONES_MASK
+        invert = if (toneSync) {
+            if (java.lang.Long.bitCount(tones xor SYNC_TONES) > 4) return
+            data xor (Mdc1200.SYNC and 1).toInt()
+        } else when {
             java.lang.Long.bitCount(reg xor Mdc1200.SYNC) <= 4 -> 0
             java.lang.Long.bitCount(reg xor (Mdc1200.SYNC xor 0xFF_FFFF_FFFFL)) <= 4 -> 1
             else -> return
@@ -146,3 +155,7 @@ class Mdc1200Framer(private val onMessage: (Mdc1200.Message) -> Unit) {
         n = 0
     }
 }
+
+private const val SYNC_TONES_MASK = 0x7F_FFFF_FFFFL
+/** The 39 tones inside the sync word: 1 where its data bit repeats the one before (the first depends on the leader). */
+private val SYNC_TONES = (Mdc1200.SYNC xor (Mdc1200.SYNC ushr 1)).inv() and SYNC_TONES_MASK
