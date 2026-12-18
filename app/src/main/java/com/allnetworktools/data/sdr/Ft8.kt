@@ -73,22 +73,39 @@ class MixedFft(val n: Int) {
  * scaled by the larger tone.
  */
 internal class Ft8Fine(re: FloatArray, im: FloatArray, n: Int, private val costas: IntArray, private val gray: IntArray) {
-    private val n1 = size(n)
-    private val m = n1 / 60
-    private val specR = FloatArray(n1)
-    private val specI = FloatArray(n1)
-    private val fftM = MixedFft(m)
-    private val cdR = FloatArray(m)
-    private val cdI = FloatArray(m)
-    // Twiddles of the eight tones at each trial frequency offset, over one symbol.
-    private val tw = Array(DF.size) { d -> Array(8) { t -> FloatArray(64) { k -> val a = -2 * PI * (t * Ft8.TONE_HZ + DF[d]) * (k / 2) / RATE; (if (k % 2 == 0) cos(a) else sin(a)).toFloat() } } }
-    private val csR = Array(8) { FloatArray(Ft8.NN) }
-    private val csI = Array(8) { FloatArray(Ft8.NN) }
+    /** The buffers of one slot's second look: the full-slot FFT alone is 180000 points, so they are kept between slots. */
+    private class Work(val n1: Int) {
+        val m = n1 / 60
+        val fft = MixedFft(n1)
+        val specR = FloatArray(n1)
+        val specI = FloatArray(n1)
+        val fftM = MixedFft(m)
+        val cdR = FloatArray(m)
+        val cdI = FloatArray(m)
+        val csR = Array(8) { FloatArray(Ft8.NN) }
+        val csI = Array(8) { FloatArray(Ft8.NN) }
+    }
+
+    private val work = POOL.getAndSet(null)?.takeIf { it.n1 == size(n) } ?: Work(size(n))
+    private val n1 = work.n1
+    private val m = work.m
+    private val specR = work.specR
+    private val specI = work.specI
+    private val fftM = work.fftM
+    private val cdR = work.cdR
+    private val cdI = work.cdI
+    private val tw = TW
+    private val csR = work.csR
+    private val csI = work.csI
 
     init {
         for (i in 0 until n) { specR[i] = re[i]; specI[i] = im[i] }
-        MixedFft(n1).forward(specR, specI)
+        specR.fill(0f, n, n1); specI.fill(0f, n, n1)
+        work.fft.forward(specR, specI)
     }
+
+    /** Hands the buffers back for the next slot; this look must not be used after. */
+    fun release() { POOL.set(work) }
 
     class Result(val llrs: List<FloatArray>, val freqHz: Float, val startS: Float)
 
@@ -222,6 +239,10 @@ internal class Ft8Fine(re: FloatArray, im: FloatArray, n: Int, private val costa
         const val RATE = 200
         private const val MIN_SYNC = 2.5
         private val DF = DoubleArray(9) { -2.0 + 0.5 * it }
+        // Twiddles of the eight tones at each trial frequency offset, over one symbol.
+        private val TW = Array(DF.size) { d -> Array(8) { t -> FloatArray(64) { k -> val a = -2 * PI * (t * Ft8.TONE_HZ + DF[d]) * (k / 2) / RATE; (if (k % 2 == 0) cos(a) else sin(a)).toFloat() } } }
+        // One set of buffers kept between slots (FT8 and JS8 share it); a decode running alongside makes its own.
+        private val POOL = java.util.concurrent.atomic.AtomicReference<Work?>(null)
 
         /** The FFT length: at least [n], a multiple of 60 whose 60th part has only the factors 2, 3 and 5. */
         fun size(n: Int): Int {
@@ -697,6 +718,7 @@ object Ft8 {
             }
         }
         }
+        finer?.release()
         return out.values.toList()
     }
 }

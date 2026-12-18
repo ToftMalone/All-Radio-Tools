@@ -422,6 +422,7 @@ object Js8 {
             val snr = (if (sigN > 0) sig / sigN - noise else 0f) - 26f
             out[fr2.text] = Js8Decode(fr2.text, freq, start - 0.5f, Math.round(snr).coerceIn(-30, 40), fr2.from, fr2.grid)
         }
+        finer?.release()
         return out.values.toList()
     }
 }
