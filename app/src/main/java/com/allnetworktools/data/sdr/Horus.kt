@@ -172,6 +172,76 @@ object Horus {
         return out to fixes
     }
 
+    /** The MSB-first position of the bit an LSB-first index [i] names (the interleaver counts LSB first, the words MSB first). */
+    private fun msbPos(i: Int) = (i and 7.inv()) or (7 - (i and 7))
+
+    /**
+     * [decodeFrame] with soft decisions: [rel] holds how sure each bit of [body] is (MSB-first positions, any positive
+     * scale, e.g. the tone amplitudes' difference). Each Golay word is decoded Chase-style: its [CHASE_BITS] least sure
+     * bits are flipped in every combination, each trial is decoded (up to three errors), and the codeword the least sure
+     * bits disagree with least is kept; the padding bits of a short last word are known zeros. One codeword per word, so
+     * one payload per frame, which the CRC16 still decides: as many chances for a false frame as hard decoding gives,
+     * while patterns of four to about seven errors, sitting on the weakest bits, are mended too.
+     */
+    fun decodeFrameSoft(body: ByteArray, rel: FloatArray, n: Int): Pair<ByteArray, Int> {
+        val nb = frameBytes(n) - 2
+        val cw = (8 * n + 11) / 12
+        val d = body.copyOf(nb)
+        scramble(d, 0, nb)
+        interleave(d, 0, nb, true)
+        // The reliabilities follow the bits through the de-interleaver.
+        val nbits = nb * 8
+        val step = interleaverStep(nb)
+        val r = FloatArray(nbits)
+        for (i in 0 until nbits) r[msbPos(i)] = rel.getOrElse(msbPos(((step.toLong() * i) % nbits).toInt())) { 0f }
+        val out = ByteArray(n)
+        var fixes = 0
+        var pbit = n * 8
+        val wrel = FloatArray(23)
+        val order = IntArray(23)
+        for (c in 0 until cw) {
+            val rr = minOf(12, 8 * n - 12 * c)
+            var w = dataWord(d, n, c)
+            // Word bit b (22 = first data bit) and its reliability; the zeros a short word is padded with are certain.
+            wrel.fill(Float.MAX_VALUE)
+            for (k in 0 until rr) wrel[if (rr == 12) 22 - k else rr - k + 11] = r[c * 12 + k]
+            for (k in 0 until 11) { w = (w shl 1) or bitMsb(d, pbit); wrel[10 - k] = r[pbit]; pbit++ }
+            var known = 0
+            if (rr < 12) for (b in 11..22) if (b > rr + 11 || b == 11) known = known or (1 shl b)
+            for (b in 0 until 23) order[b] = b
+            // The least sure bits first (a partial selection sort: only the first CHASE_BITS are needed).
+            for (a in 0 until CHASE_BITS) {
+                var m = a
+                for (b in a + 1 until 23) if (wrel[order[b]] < wrel[order[m]]) m = b
+                val t = order[a]; order[a] = order[m]; order[m] = t
+            }
+            var best = -1; var bestCost = Float.MAX_VALUE
+            for (t in 0 until (1 shl CHASE_BITS)) {
+                var x = w
+                for (a in 0 until CHASE_BITS) if ((t shr a) and 1 != 0) x = x xor (1 shl order[a])
+                val cand = x xor golayErr[syndrome(x)]
+                val diff = (cand xor w) and 0x7FFFFF
+                if (diff and known != 0) continue
+                var cost = 0f
+                var dd = diff
+                while (dd != 0) { val b = Integer.numberOfTrailingZeros(dd); cost += wrel[b]; dd = dd and (dd - 1) }
+                if (cost < bestCost) { bestCost = cost; best = cand }
+            }
+            if (best < 0) best = w xor golayErr[syndrome(w)]
+            fixes += Integer.bitCount((best xor w) and 0x7FFFFF)
+            val dat = (best and 0x7FFFFF) ushr 11
+            for (k in 0 until rr) {
+                val bi = c * 12 + k
+                val shift = if (rr == 12) 11 - k else rr - k
+                if ((dat shr shift) and 1 != 0) out[bi shr 3] = (out[bi shr 3].toInt() or (0x80 ushr (bi and 7))).toByte()
+            }
+        }
+        return out to fixes
+    }
+
+    /** Bits of a Golay word a soft decode tries flipping: 64 trials a word. */
+    private const val CHASE_BITS = 6
+
     private fun u8(p: ByteArray, i: Int) = p[i].toInt() and 0xFF
     private fun le16(p: ByteArray, i: Int) = u8(p, i) or (u8(p, i + 1) shl 8)
     private fun lef(p: ByteArray, i: Int) = Float.fromBits(u8(p, i) or (u8(p, i + 1) shl 8) or (u8(p, i + 2) shl 16) or (u8(p, i + 3) shl 24)).toDouble()
@@ -250,6 +320,8 @@ class HorusDemodulator(private val fs: Double = 10_000.0, private val onPacket: 
 
     // Deframer.
     private val syms = ArrayDeque<Int>()
+    // The four tone amplitudes of each symbol, for the soft decisions.
+    private val amps = ArrayDeque<FloatArray>()
     private var base = 0L
     private val reg = IntArray(4)
     private var nbits = 0L
@@ -269,7 +341,7 @@ class HorusDemodulator(private val fs: Double = 10_000.0, private val onPacket: 
             timing[phase] += (metric - timing[phase]) / 24f
             if (timing[phase] > timing[best]) best = phase
             sinceEmit++
-            if (phase == best && sinceEmit > len / 2) { sinceEmit = 0; symbol(m) }
+            if (phase == best && sinceEmit > len / 2) { sinceEmit = 0; symbol(m, e) }
             if (++phase == len) phase = 0
         }
     }
@@ -375,21 +447,46 @@ class HorusDemodulator(private val fs: Double = 10_000.0, private val onPacket: 
         return if (bit and 1L == 1L) second else first
     }
 
+    /**
+     * How sure bit [bit] is under variant [v]: the strongest tone that would make it a 1 against the strongest that
+     * would make it a 0 (amplitudes; the max-log likelihood ratio of noncoherent 4FSK, up to the noise's scale).
+     */
+    private fun relOf(v: Int, bit: Long): Float {
+        val si = (bit / 2 - base).toInt()
+        if (si < 0 || si >= amps.size) return 0f
+        val a = amps[si]
+        var one = 0f; var zero = 0f
+        for (s0 in 0 until 4) {
+            val s = if (v and 1 != 0) 3 - s0 else s0
+            val first = if (v and 2 != 0) s and 1 else s shr 1
+            val second = if (v and 2 != 0) s shr 1 else s and 1
+            val b = if (bit and 1L == 1L) second else first
+            if (b == 1) { if (a[s0] > one) one = a[s0] } else if (a[s0] > zero) zero = a[s0]
+        }
+        return abs(one - zero)
+    }
+
     private fun tryDecode(p: Pend, bytes: Int): HorusPacket? {
         val payload = if (bytes == Horus.frameBytes(Horus.V1_BYTES) - 2) Horus.V1_BYTES else Horus.V2_BYTES
         for (lsb in 0..1) {
             val body = ByteArray(bytes)
-            for (i in 0 until bytes * 8) if (bitOf(p.variant, p.start + i) == 1) {
-                body[i shr 3] = (body[i shr 3].toInt() or (if (lsb == 1) 1 shl (i and 7) else 0x80 ushr (i and 7))).toByte()
+            val rel = FloatArray(bytes * 8)
+            for (i in 0 until bytes * 8) {
+                val at = if (lsb == 1) (i and 7.inv()) or (7 - (i and 7)) else i
+                rel[at] = relOf(p.variant, p.start + i)
+                if (bitOf(p.variant, p.start + i) == 1) {
+                    body[i shr 3] = (body[i shr 3].toInt() or (if (lsb == 1) 1 shl (i and 7) else 0x80 ushr (i and 7))).toByte()
+                }
             }
-            val (pl, fx) = Horus.decodeFrame(body, payload)
+            val (pl, fx) = Horus.decodeFrameSoft(body, rel, payload)
             Horus.parse(pl, fx)?.let { return it }
         }
         return null
     }
 
-    private fun symbol(sym: Int) {
+    private fun symbol(sym: Int, e: FloatArray) {
         syms.addLast(sym)
+        amps.addLast(FloatArray(4) { kotlin.math.sqrt(e[it]) })
         val need = (Horus.frameBytes(Horus.V2_BYTES) - 2) * 8L
         val v1Need = (Horus.frameBytes(Horus.V1_BYTES) - 2) * 8L
         for (b in 0..1) {
@@ -428,7 +525,7 @@ class HorusDemodulator(private val fs: Double = 10_000.0, private val onPacket: 
                 }
             } else i++
         }
-        while (syms.size > 1200) { syms.removeFirst(); base++ }
+        while (syms.size > 1200) { syms.removeFirst(); amps.removeFirst(); base++ }
         if (pend.size > 64) repeat(32) { pend.removeAt(0) }
     }
 }
