@@ -372,6 +372,12 @@ class NxdnReader(
                 // the call, so the parts of the last two superframes (same RAN, same call) are put together.
                 val part = 3 - ((sacch[0] shl 1) or sacch[1])
                 val r = ran(sacch)
+                // No part for longer than the search may miss frames within a call: a break in the traffic, and the
+                // parts held may be another call's (one that ended with its release lost), not to be put together with
+                // this one's. Timed from the parts, not from the frames found, as the sync turns up by chance in the
+                // noise between two calls.
+                val newest = sfAt.filter { !it.isNaN() }.maxOrNull()
+                if (newest != null && f.first - newest > (MAX_MISSED * 4 / slots + 1.5) * frameLen) sfAt.fill(Double.NaN)
                 System.arraycopy(sacch, 8, sf[part], 0, 18); sfAt[part] = f.first; sfRan[part] = r
                 val fresh = (0 until 4).all { q -> !sfAt[q].isNaN() && f.first - sfAt[q] < 8.5 * frameLen && sfRan[q] == r }
                 if (part == 3 && fresh) {

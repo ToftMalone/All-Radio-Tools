@@ -30,7 +30,7 @@ class NxdnSensitivityTest {
 
     /**
      * Amplitude 1.1 (C/N about 3.8 dB in 12.5 kHz), 40 calls of 6 superframes at each rate: 29 (NXDN48) and 20 (NXDN96)
-     * were named before, 34 and 34 now, as the parts of two superframes are put together; none named wrong.
+     * were named before, 33 and 34 now, as the parts of two superframes are put together; none named wrong.
      */
     @Test fun lateCallIsNamed() {
         wrong = 0
@@ -39,6 +39,30 @@ class NxdnSensitivityTest {
         println("NXDN named at 1.1: NXDN48 $n48, NXDN96 $n96 of 40, wrong $wrong")
         assertTrue("$n48 + $n96", n48 + n96 >= 60)
         assertEquals(0, wrong)
+    }
+
+    /**
+     * A call ending with its release lost, and from 320 ms later another on the same channel joined at the last part of
+     * its first superframe: the first call's parts 0-2 are not put together with the second's part 3. (A break shorter
+     * than the frames the search may miss within a call is not told from a fade.)
+     */
+    @Test fun twoCallsAreNotMixed() {
+        for (gap in intArrayOf(4, 5, 6)) {
+            val a = Nxdn.Msg(Nxdn.VCALL, callType = 1, src = 1001, dst = 100)
+            val b = Nxdn.Msg(Nxdn.VCALL, callType = 1, src = 2002, dst = 200)
+            val voice = { f: Int -> IntArray(72) { (f * 7 + it * 13) % 2 } }
+            val sa = Nxdn.callSymbols(a, 5, 4, voice).let { it.copyOfRange(0, 24 + Nxdn.FRAME * (1 + 4 * 3 + 3)) }
+            val sb = Nxdn.callSymbols(b, 5, 4, voice).let { it.copyOfRange(24 + Nxdn.FRAME * 4, it.size - Nxdn.FRAME) }
+            val sym = sa + IntArray(gap * Nxdn.FRAME) + sb
+            val msgs = ArrayList<Nxdn.Msg>()
+            val rx = NxdnReader { e -> if (e is NxdnEvent.Message) msgs += e.msg }
+            for (x in FskAir.hz(sym, 2400.0, NxdnReader.outerHz(2400) / 3, 3.0, gap.toLong())) rx.push(x)
+            val calls = msgs.filter { it.type == Nxdn.VCALL }.map { it.src to it.dst }.distinct()
+            assertTrue("gap $gap: $calls", calls.all { it == 1001 to 100 || it == 2002 to 200 })
+            // The first call's header (twice) and its three whole superframes; a mixed message reads as the first call.
+            assertTrue("gap $gap: $calls", msgs.count { it.type == Nxdn.VCALL && it.src == 1001 } <= 5)
+            assertTrue("gap $gap: $calls", (2002 to 200) in calls)
+        }
     }
 
     @Test fun noiseNamesNothing() {
