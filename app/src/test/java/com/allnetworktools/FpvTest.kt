@@ -155,6 +155,34 @@ class FpvTest {
         assertEquals(0.0, d2.stats.syncQuality, 0.01)
     }
 
+    /**
+     * A weak link, 0.5 dB of carrier over the noise in 16 MHz: the discriminator's noise and clicks broke the sync
+     * pulses (sync quality 0, below 3 dB before). Found on the demodulated signal smoothed under a microsecond, with
+     * the polarity chosen on pulses a line apart, they are seen again (better than 0.6); between 3 and 0.5 dB about
+     * 2.5 dB was won.
+     */
+    @Test fun weakVideoIsStillFound() {
+        val fs = 16e6
+        val video = composite(fs, 4)
+        for ((noise, minQ) in listOf(30.0 to 0.9, 40.0 to 0.6)) {
+            val (d, _, _) = decode(fmModulate(video, fs, 1, offsetHz = 300e3, noise = noise, seed = 3), fs)
+            assertEquals("noise $noise", 1, d.stats.polarity)
+            assertEquals("noise $noise", "PAL", d.stats.standard)
+            assertTrue("noise $noise: quality ${d.stats.syncQuality}", d.stats.syncQuality >= minQ && d.stats.hPulses >= 40)
+        }
+    }
+
+    /** Noise alone, at any level, is still not video. */
+    @Test fun noiseAtAnyLevelIsNotVideo() {
+        val fs = 16e6
+        for ((i, sigma) in listOf(3.0, 12.0, 40.0, 90.0).withIndex()) {
+            val rnd = Random(20L + i)
+            val noise = ByteArray(2 * 4_000_000) { (rnd.nextGaussian() * sigma).toInt().coerceIn(-127, 127).toByte() }
+            val (d, _, _) = decode(noise, fs)
+            assertTrue("sigma $sigma: quality ${d.stats.syncQuality}", d.stats.syncQuality < 0.3)
+        }
+    }
+
     // ---- DJI DroneID presence ------------------------------------------------------------------------------------
 
     private val fs = 20e6

@@ -126,6 +126,7 @@ class AnalogVideoDecoder(
 
     // The 8 MS/s demodulated stream is analysed in blocks; the tail is kept so a line is never cut.
     private val block = FloatArray(BLOCK + KEEP + 1024)
+    private val sync = FloatArray(block.size)
     private var fill = 0
     private var scanPos = 0
     private var absStart = 0L // absolute index of block[0]
@@ -167,11 +168,31 @@ class AnalogVideoDecoder(
         }
     }
 
+    /**
+     * The demodulated block smoothed over [SMOOTH] samples (under a microsecond), for finding the sync pulses only: on
+     * a weak link the FM discriminator's noise, strongest at high frequencies, and its clicks break a 4.7 µs pulse into
+     * pieces; smoothed they are gone, and a pulse widens by only 2/3 of the window. The picture is read unsmoothed.
+     */
+    private fun smoothSync(n: Int) {
+        val h = SMOOTH / 2
+        var acc = 0f
+        var lo = 0
+        var hi = -1
+        for (i in 0 until n) {
+            val a = maxOf(0, i - h)
+            val b = minOf(n - 1, i + h)
+            while (hi < b) acc += block[++hi]
+            while (lo < a) acc -= block[lo++]
+            sync[i] = acc / (b - a + 1)
+        }
+    }
+
     private fun analyse() {
         val n = fill
+        smoothSync(n)
         var k = 0
         var j = 0
-        while (j < n && k < sortBuf.size) { sortBuf[k++] = block[j]; j += 8 }
+        while (j < n && k < sortBuf.size) { sortBuf[k++] = sync[j]; j += 8 }
         java.util.Arrays.sort(sortBuf, 0, k)
         val p2 = sortBuf[(k * 0.02).toInt()]
         val p98 = sortBuf[(k * 0.98).toInt().coerceAtMost(k - 1)]
@@ -186,9 +207,9 @@ class AnalogVideoDecoder(
         var idx = scanPos
         val limit = n - KEEP // the pixels of a line are read up to 600 samples after its pulse
         while (idx < limit) {
-            if (sgn * block[idx] < thr) {
+            if (sgn * sync[idx] < thr) {
                 var e = idx
-                while (e < n && sgn * block[e] < thr) e++
+                while (e < n && sgn * sync[e] < thr) e++
                 if (e >= n) break
                 pulse(idx, e - idx, sgn, sHi)
                 idx = e
@@ -212,13 +233,18 @@ class AnalogVideoDecoder(
             val sLo = if (sg > 0) p2 else -p98
             val sHi = if (sg > 0) p98 else -p2
             val thr = sLo + 0.25f * (sHi - sLo)
+            // Line syncs come a line apart; pieces of the picture's extremes broken up by noise do not.
             var count = 0
             var idx = 0
+            var last = -1
             while (idx < n) {
-                if (sg * block[idx] < thr) {
+                if (sg * sync[idx] < thr) {
                     var e = idx
-                    while (e < n && sg * block[e] < thr) e++
-                    if ((e - idx) / 8.0 in 3.3..6.5) count++
+                    while (e < n && sg * sync[e] < thr) e++
+                    if ((e - idx) / 8.0 in 3.3..6.5) {
+                        if (last >= 0 && (idx - last) / 8.0 in 62.0..66.0) count++
+                        last = idx
+                    }
                     idx = e
                 } else idx++
             }
@@ -292,6 +318,7 @@ class AnalogVideoDecoder(
         const val WIDTH = 416 // 52 µs of picture at 8 MS/s
         private const val KEEP = 1024
         private const val BLOCK = 32768 // 4 ms
+        private const val SMOOTH = 7 // 0.875 µs at 8 MS/s
     }
 }
 
