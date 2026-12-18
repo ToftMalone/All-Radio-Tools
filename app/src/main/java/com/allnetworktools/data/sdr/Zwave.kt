@@ -443,7 +443,8 @@ class ZwaveReceiver(private val inputRate: Double = 2_000_000.0, private val cen
          * type and source node, and bits standing clear of the threshold as a frame's do, not a noisy reading's.
          */
         private fun plausible(f: Zwave.Frame, margins: FloatArray, from: Int, n: Int): Boolean {
-            if (f.headerType != Zwave.HDR_SINGLECAST && f.headerType != Zwave.HDR_MULTICAST && f.headerType != Zwave.HDR_ACK && f.headerType != Zwave.HDR_ROUTED) return false
+            // Singlecast, multicast, ack, the two Z-Wave adds (4, and 5 for explorer frames), routed.
+            if (f.headerType !in 1..5 && f.headerType != Zwave.HDR_ROUTED) return false
             if (f.src !in 1..232) return false
             val sorted = margins.copyOfRange(from, from + n).also { it.sort() }
             val median = sorted[n / 2]
