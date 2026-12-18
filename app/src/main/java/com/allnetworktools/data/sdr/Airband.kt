@@ -54,7 +54,10 @@ class AirbandScanner(
     }
 
     fun feed(buf: ByteArray, len: Int) {
-        analyzer.accumulate(buf, len, 2)
+        // An FFT every 4 of them, whatever the buffer's size (two a buffer took only 6 % of the samples of a large one): averaged
+        // over some 24 a frame, the noise floor wavers within 4 dB instead of 7, so [OPEN_DB] opens on a carrier 3 dB weaker
+        // with the same margin over the noise.
+        analyzer.accumulate(buf, len, maxOf(1, len / 2 / (4 * FFT)))
         val now = clock()
         if (now - lastFrameMs >= FRAME_MS) {
             val dt = if (lastFrameMs == 0L) 0L else now - lastFrameMs
@@ -115,7 +118,8 @@ class AirbandScanner(
     companion object {
         const val FFT = 2048
         private const val FRAME_MS = 100L
-        const val OPEN_DB = 12f
+        /** Over the median of the spectrum, dB: some 5 dB above the highest the noise alone reaches on any channel. */
+        const val OPEN_DB = 9f
         const val IDLE_MS = 30_000L
         /** A reply comes within this after the carrier drops: the channel is held. */
         const val HANG_MS = 2_000L

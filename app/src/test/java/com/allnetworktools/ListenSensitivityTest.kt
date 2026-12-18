@@ -1,5 +1,6 @@
 package com.allnetworktools
 
+import com.allnetworktools.data.sdr.AirbandScanner
 import com.allnetworktools.data.sdr.ListenMode
 import com.allnetworktools.data.sdr.ListenReceiver
 import kotlin.math.PI
@@ -131,5 +132,43 @@ class ListenSensitivityTest {
         val sq = noise + 5
         assertEquals(0f, level(0.0, sq).second)
         assertTrue(level(2.0, sq).second > 0f)
+    }
+
+    private fun airband(amp: Double, seconds: Int, samples: Int, seed: Long): Int {
+        val centre = 120_700_000L
+        val ch = 120_350_000L
+        var now = 1_000L
+        val sc = AirbandScanner(centre, onAudio = { _, _ -> }, clock = { now })
+        var opened = 0
+        sc.onOpen = { opened++ }
+        val rnd = java.util.Random(seed)
+        val buf = ByteArray(2 * samples)
+        var t = 0L
+        repeat((seconds * fs / samples).toInt()) {
+            for (i in 0 until samples) {
+                val tt = (t + i) / fs
+                val env = amp * (1 + 0.6 * sin(2 * PI * 1000 * tt)); val ph = 2 * PI * (ch - centre) * tt
+                buf[2 * i] = (rnd.nextGaussian() * 4.0 + env * cos(ph)).roundToInt().coerceIn(-127, 127).toByte()
+                buf[2 * i + 1] = (rnd.nextGaussian() * 4.0 + env * sin(ph)).roundToInt().coerceIn(-127, 127).toByte()
+            }
+            sc.feed(buf, buf.size)
+            t += samples
+            now += samples * 1000L / 2_000_000
+        }
+        return opened
+    }
+
+    /**
+     * The airband scanner opens on a carrier 4 dB weaker than before (0.5 out of 127 in noise of 4: about 9 dB over the noise
+     * of an FFT bin; it took 0.8 before), its spectrum averaged over a quarter of the samples instead of 6 %.
+     */
+    @Test fun airbandOpensOnAWeakerCarrier() {
+        assertEquals(1, airband(0.5, 3, 65_536, 7))
+    }
+
+    /** Noise alone opens nothing, with large buffers or small ones. */
+    @Test fun airbandNoiseOpensNothing() {
+        assertEquals(0, airband(0.0, 40, 65_536, 8))
+        assertEquals(0, airband(0.0, 15, 8_192, 9))
     }
 }
