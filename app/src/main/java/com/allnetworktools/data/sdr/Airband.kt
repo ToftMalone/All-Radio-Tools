@@ -72,11 +72,17 @@ class AirbandScanner(
     internal fun look(db: FloatArray, now: Long, dtMs: Long) {
         val floor = db.sorted()[db.size / 2]
         val binHz = sampleRate.toDouble() / db.size
-        for (hz in raster) {
+        fun peak(hz: Long): Float {
             val c = ((hz - centerHz) / binHz + db.size / 2).roundToLong().toInt()
             var p = -200f
             for (k in (c - SPREAD_BINS)..(c + SPREAD_BINS)) if (k in db.indices && db[k] > p) p = db[k]
-            val on = p > floor + OPEN_DB
+            return p
+        }
+        for (hz in raster) {
+            val p = peak(hz)
+            // The window's centre is on the raster, so a zero-IF tuner's mirror image of a strong station (2 x centre - hz)
+            // lands on another channel: a carrier far weaker than the one at its mirror is that image, not a station.
+            val on = p > floor + OPEN_DB && p > peak(2 * centerHz - hz) - MIRROR_DB
             val st = states[hz]
             if (!on) { if (st != null) { st.keyed = false; st.keyedFrames = 0 }; continue }
             val s = st ?: State(hz, now).also { states[hz] = it }
@@ -120,6 +126,8 @@ class AirbandScanner(
         private const val FRAME_MS = 100L
         /** Over the median of the spectrum, dB: some 5 dB above the highest the noise alone reaches on any channel. */
         const val OPEN_DB = 9f
+        /** A carrier this much weaker than the one at its mirror frequency is its image (tuners reject it by 25-40 dB). */
+        private const val MIRROR_DB = 20f
         const val IDLE_MS = 30_000L
         /** A reply comes within this after the carrier drops: the channel is held. */
         const val HANG_MS = 2_000L
