@@ -115,6 +115,7 @@ class LoraReceiver(
     private var accHead = 0
     private var accCount = 0
     private val accThreshold = accumulatedThreshold(n)
+    private val accCap = ACC_CAP * accThreshold
     // A preamble found on the sum, while its windows are still followed.
     private var accBestWins: List<Win>? = null
     private var accBest = 0.0
@@ -284,15 +285,20 @@ class LoraReceiver(
         return true
     }
 
-    /** Adds the spectrum just dechirped (sample phase [p]) to the running sum of the last [ACC_WINDOWS] windows. */
+    /**
+     * Adds the spectrum just dechirped (sample phase [p]) to the running sum of the last [ACC_WINDOWS] windows, each
+     * over its own mean and capped at [accCap]: no single window, a strong data symbol say, can carry the sum alone.
+     */
     private fun accumulate(p: Int, slot: Int) {
         val ring = accRing[p][slot]
         val sum = accSum[p]
         val full = accCount == ACC_WINDOWS
         if (accCount == 0) java.util.Arrays.fill(sum, 0.0)
+        val g = (1 / pkMean).toFloat()
+        val cap = accCap.toFloat()
         for (k in 0 until n) {
-            val pw = wRe[k] * wRe[k] + wIm[k] * wIm[k]
-            sum[k] += if (full) (pw - ring[k]).toDouble() else pw.toDouble()
+            val pw = (wRe[k] * wRe[k] + wIm[k] * wIm[k]) * g
+            sum[k] += if (full) (minOf(pw, cap) - minOf(ring[k], cap)).toDouble() else minOf(pw, cap).toDouble()
             ring[k] = pw
         }
     }
@@ -311,7 +317,7 @@ class LoraReceiver(
             var tot = 0.0
             for (k in 0 until n) { tot += sum[k]; if (sum[k] > sum[pk]) pk = k }
             val r = sum[pk] / ((tot - sum[pk]) / (n - 1)).coerceAtLeast(1e-30)
-            if (r > bestRatio) { bestRatio = r; bestBin = pk; bestPhase = p }
+            if (r > bestRatio && agreed(p, pk)) { bestRatio = r; bestBin = pk; bestPhase = p }
         }
         // Found, the windows are followed while the sum still grows on the same bin (fewer of them reach before the
         // preamble), so the estimates of the lock come from windows wholly inside it.
@@ -328,6 +334,22 @@ class LoraReceiver(
         if (bestRatio <= accThreshold) return
         accBest = bestRatio; accBestBin = bestBin; accBestPhase = bestPhase; accExtra = 0
         accBestWins = List(ACC_WINDOWS) { accWins[(accHead + it) % ACC_WINDOWS]!! }
+    }
+
+    /**
+     * Whether the windows summed at sample phase [p] agree on bin [k]: none of them peaks clearly on its own elsewhere.
+     * A faint preamble's windows peak hardly above the noise, or on its bin; a stretch of strong data symbols, each
+     * window on its own bin, could otherwise carry the sum over its threshold with a single window.
+     */
+    private fun agreed(p: Int, k: Int): Boolean {
+        for (w in accRing[p]) {
+            var pk = 0
+            var tot = 0.0
+            for (b in 0 until n) { tot += w[b]; if (w[b] > w[pk]) pk = b }
+            val r = w[pk] / ((tot - w[pk]) / (n - 1)).coerceAtLeast(1e-30)
+            if (r > ACC_LONE * accThreshold && circ(pk, k) > 1) return false
+        }
+        return true
     }
 
     /** [phase] and [ref] (the preamble's bin) when already known, else -1: they are read from [wins]. */
@@ -670,6 +692,13 @@ class LoraReceiver(
         }
         private const val ACC_WINDOWS = 4
         private const val ACC_FALSE = 1e-7
+        /** A window peaking this far over the summed threshold stands on its own: it must agree with the sum's bin. */
+        private const val ACC_LONE = 1.5
+        /**
+         * Cap of one window's bin (over its mean) in the sum, against the summed threshold: two windows holding the same
+         * strong symbol (it straddles them) then stay below it with the other two windows' noise.
+         */
+        private const val ACC_CAP = 1.25
         private const val SFD_PAIR_FALSE = 1e-5
         private const val SFD_PAIR_BALANCE = 0.25
 

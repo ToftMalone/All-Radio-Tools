@@ -412,4 +412,33 @@ class LoraTest {
         assertEquals(0, rx.preambles)
         assertTrue(got.isEmpty())
     }
+
+    /**
+     * A frame's payload alone (heard after a header failure, or joined late): strong data symbols, each on its own bin,
+     * are no preamble. One strong window alone must not carry the four windows' sum over its threshold.
+     */
+    @Test fun payloadSymbolsAreNoPreamble() {
+        for (seed in 1..3) for ((sf, bw) in listOf(7 to 250_000.0, 11 to 250_000.0, 12 to 125_000.0)) for (snrDb in listOf(20.0, 0.0, -5.0)) {
+            val payload = ByteArray(200) { (it * 53 + 7 * seed).toByte() }
+            val ldro = LoraPhy.lowDataRate(sf, bw)
+            val n = 1 shl sf
+            val sym = LoraTx.symbols(payload, sf, 1, ldro = ldro)
+            val delay = 1234.37 + seed * 41.3
+            val ppm = -6.0 + 4 * seed
+            val (re, im) = LoraTx.waveform(sym, sf, bw, LoraReceiver.OS * bw, delayChips = delay, ppm = ppm, cfoHz = ppm * 1e-6 * 869.525e6)
+            // Preamble, sync word and downchirps cut off: only the payload (and the tail of silence) is fed.
+            val from = ((delay + (16 + 4.25) * n) * LoraReceiver.OS).toInt() + 3
+            val rnd = Random(seed * 1000L + sf * 100L + snrDb.toLong())
+            val sigma = sqrt(Math.pow(10.0, -snrDb / 10) / 2)
+            val fr = FloatArray(re.size - from) { (re[from + it] + sigma * rnd.nextGaussian()).toFloat() }
+            val fi = FloatArray(im.size - from) { (im[from + it] + sigma * rnd.nextGaussian()).toFloat() }
+            val got = ArrayList<LoraFrame>()
+            val rx = LoraReceiver(sf, bw, 869.525e6) { got += it }
+            var i = 0
+            while (i < fr.size) { val k = minOf(16384, fr.size - i); rx.feed(fr.copyOfRange(i, i + k), fi.copyOfRange(i, i + k), k); i += k }
+            println("PAYLOAD ONLY seed $seed SF$sf ${snrDb} dB: ${sym.size} symbols, ${rx.preambles} preambles, ${rx.sfdLost} sfdLost")
+            assertEquals("seed $seed SF$sf $snrDb dB", 0, rx.preambles)
+            assertTrue(got.isEmpty())
+        }
+    }
 }
