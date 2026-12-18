@@ -268,4 +268,40 @@ class PocsagTest {
         db[512] = -20f
         assertEquals(listOf(466_300_000L), com.allnetworktools.data.sdr.PocsagScanner.carriers(db, centre))
     }
+
+    /** Pages through a channel making random bit errors, the framer's sync tolerances given: (pages read whole, wrong). */
+    private fun pagesAtBer(ber: Double, syncErrors: Int, nextSyncErrors: Int, trials: Int = 300, guard: Boolean = true): Pair<Int, Int> {
+        val rnd = java.util.Random(21)
+        val clean = transmission(pages)
+        var whole = 0
+        var wrong = 0
+        repeat(trials) {
+            val got = ArrayList<PocsagMessage>()
+            val framer = PocsagFramer(1200, 466.075) { got += it }
+            framer.syncErrors = syncErrors
+            framer.nextSyncErrors = nextSyncErrors
+            framer.idleGuard = guard
+            // Noise before, so the sync hunt runs on a clean register.
+            repeat(200) { framer.bit(rnd.nextBoolean()) }
+            clean.forEach { framer.bit(it != rnd.nextDouble() < ber) }
+            repeat(200) { framer.bit(rnd.nextBoolean()) }
+            val texts = listOf("Intervention 12 rue des Lilas, 2e etage", "0612345678", "")
+            for ((k, page) in pages.withIndex()) {
+                if (got.any { it.ric == page.first && it.function == page.second && it.text == texts[k] }) whole++
+            }
+            wrong += got.count { m -> pages.none { it.first == m.ric } }
+        }
+        return whole to wrong
+    }
+
+    /** Idle with three or four wrong bits was read as a tone page to a pager no one sent to; now as idle. */
+    @Test fun idleWithWrongBitsIsNoPage() {
+        for (ber in listOf(0.03, 0.04)) {
+            val (o, ow) = pagesAtBer(ber, 1, 3, guard = false)
+            val (n, nw) = pagesAtBer(ber, 1, 3)
+            println("POCSAG at BER $ber: $o/900 pages whole and $ow to no one before, $n/900 and $nw with idle kept idle")
+            assertTrue("ber=$ber wrong $ow -> $nw", nw * 3 <= ow)
+            assertTrue("ber=$ber whole $o -> $n", n >= o)
+        }
+    }
 }

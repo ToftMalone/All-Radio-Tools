@@ -130,6 +130,12 @@ object Pocsag {
  * transmission. A message runs from its address codeword to the next address or idle codeword.
  */
 class PocsagFramer(private val baud: Int, private val freqMhz: Double, private val onMessage: (PocsagMessage) -> Unit) {
+    /** Wrong bits allowed in the sync word that opens a transmission. */
+    internal var syncErrors = 1
+    /** Wrong bits allowed in the sync word between batches. */
+    internal var nextSyncErrors = 3
+    /** Take a codeword four bits from idle for idle (off only to measure what it saves). */
+    internal var idleGuard = true
     private var reg = 0
     private var inverted = false
     private var synced = false
@@ -151,8 +157,8 @@ class PocsagFramer(private val baud: Int, private val freqMhz: Double, private v
         reg = (reg shl 1) or (if (b) 1 else 0)
         if (!synced) {
             when {
-                Integer.bitCount(reg xor Pocsag.SYNC) <= 1 -> { synced = true; inverted = false; startBatch(first = true) }
-                Integer.bitCount(reg.inv() xor Pocsag.SYNC) <= 1 -> { synced = true; inverted = true; startBatch(first = true) }
+                Integer.bitCount(reg xor Pocsag.SYNC) <= syncErrors -> { synced = true; inverted = false; startBatch(first = true) }
+                Integer.bitCount(reg.inv() xor Pocsag.SYNC) <= syncErrors -> { synced = true; inverted = true; startBatch(first = true) }
             }
             return
         }
@@ -160,7 +166,7 @@ class PocsagFramer(private val baud: Int, private val freqMhz: Double, private v
         bitCount = 0
         val cw = if (inverted) reg.inv() else reg
         if (expectSync) {
-            if (Integer.bitCount(cw xor Pocsag.SYNC) <= 3) { release(); startBatch(first = false) } else end()
+            if (Integer.bitCount(cw xor Pocsag.SYNC) <= nextSyncErrors) { release(); startBatch(first = false) } else end()
             return
         }
         codeword(cw)
@@ -173,6 +179,11 @@ class PocsagFramer(private val baud: Int, private val freqMhz: Double, private v
     }
 
     private fun codeword(raw: Int) {
+        // Four bits or fewer from the idle word: idle with three or four wrong bits, which the BCH code would otherwise
+        // take for the nearest address (a tone page to no one) or text. Every other codeword is at least six bits from
+        // idle: one with a wrong bit is never this close, one with two only if it is one of the few hundred (of two
+        // million) exactly six from idle and both wrong bits go its way. Idle fills most batches: idle it is.
+        if (idleGuard && Integer.bitCount(raw xor Pocsag.IDLE) <= 4) { flush(); return }
         val fixed = Pocsag.correct(raw)
         if (fixed == null) {
             batchBad++
