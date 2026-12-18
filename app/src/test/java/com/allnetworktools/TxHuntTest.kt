@@ -179,4 +179,57 @@ class TxHuntTest {
         assertEquals(1, e.size)
         assertEquals(829_300_000.0, e[0].hz.toDouble(), 25_000.0)
     }
+
+    /**
+     * 40 ms steps at 2 MS/s of 8-bit I/Q, noise of 4 per component, with an 8 ms burst at 433.92 MHz of [amp] (0: none),
+     * through spectra and the hunter, as the tool does.
+     */
+    private class IqHunt(seed: Long) {
+        val rate = 2_000_000
+        val plan = SweepPlan(433_500_000, 434_500_000, rate)
+        val c = plan.centers.single()
+        val fft = Fft(1024)
+        val mean = FloatArray(1024); val peak = FloatArray(1024); val burst = FloatArray(1024)
+        val n = rate / 25
+        val stride = maxOf(2048, 2 * n / 128 / 2 * 2)
+        val buf = ByteArray(2 * n)
+        val rnd = Random(seed)
+
+        fun step(h: CarrierHunter, amp: Double, withBurstLevel: Boolean, len: Int = 16_000): List<com.allnetworktools.data.sdr.HuntEmitter> {
+            val from = rnd.nextInt(n - len)
+            for (i in 0 until n) {
+                val a = if (i in from until from + len) amp else 0.0
+                val p = 2 * Math.PI * (433_920_000.0 - c) * i / rate
+                buf[2 * i] = Math.round(a * Math.cos(p) + 4 * rnd.nextGaussian()).toInt().coerceIn(-127, 127).toByte()
+                buf[2 * i + 1] = Math.round(a * Math.sin(p) + 4 * rnd.nextGaussian()).toInt().coerceIn(-127, 127).toByte()
+            }
+            CarrierHunter.spectra(buf, buf.size, fft, mean, peak, stride, burst)
+            h.step(c, rate / 1024.0, mean, plan.stepHz, peak, if (withBurstLevel) burst else null)
+            return h.endSweep()
+        }
+
+        fun learnt(withBurstLevel: Boolean) = CarrierHunter(plan.startHz, plan.stopHz).also { h -> repeat(3) { step(h, 0.0, withBurstLevel) } }
+    }
+
+    @Test fun burstLevelCatchesWeakerBursts() {
+        val t = IqHunt(11)
+        // A burst some 16 dB over the noise of its bin: the peaks alone (as before) never caught it, the burst level
+        // does nearly every time. Measured: half caught at an amplitude of 1.68 before, 1.15 now (3.3 dB).
+        var before = 0
+        var now = 0
+        repeat(20) {
+            if (t.step(t.learnt(false), 1.4, false).any { it.bursty && !it.gone }) before++
+            if (t.step(t.learnt(true), 1.4, true).any { it.bursty && !it.gone }) now++
+        }
+        assertEquals(0, before)
+        assertTrue("caught $now of 20", now >= 18)
+        // A burst under 1 ms (one FFT and a half) is still caught by its peak.
+        assertTrue(t.step(t.learnt(true), 6.0, true, len = 1_500).single().bursty)
+    }
+
+    @Test fun burstLevelFlagsNoNoise() {
+        val t = IqHunt(12)
+        val h = t.learnt(true)
+        repeat(150) { assertTrue("noise flagged at sweep $it", t.step(h, 0.0, true).isEmpty()) }
+    }
 }

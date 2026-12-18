@@ -44,7 +44,9 @@ class SweepPlan(val startHz: Long, val stopHz: Long, val rate: Int, val usable: 
  * - a cell whose mean is [riseDb] above what it held and [floorDb] above the noise of its step, in [confirmSweeps]
  *   sweeps in a row, is a new carrier;
  * - a cell whose peak is [riseDb] above the peaks it held, and [floorDb] above the noise, is a burst, flagged at once
- *   (a remote pressed, a walkie-talkie keyed up), and counted each sweep it is caught in again.
+ *   (a remote pressed, a walkie-talkie keyed up), and counted each sweep it is caught in again. The same test runs on
+ *   the burst level too (the peak of [BURST_FRAMES] FFTs in a row averaged, when given): noise's own peak stands some
+ *   4 dB lower there, so a burst of a millisecond or more is caught 3 to 4 dB weaker.
  * Neighbouring cells are one transmitter, reported at its peak.
  */
 class CarrierHunter(
@@ -63,6 +65,8 @@ class CarrierHunter(
     private val peakBase = FloatArray(cells) { Float.NEGATIVE_INFINITY }
     private val peak = FloatArray(cells) { Float.NEGATIVE_INFINITY }
     private val floor = FloatArray(cells) { Float.NEGATIVE_INFINITY }
+    private val burstBase = FloatArray(cells) { Float.NEGATIVE_INFINITY }
+    private val burstNow = FloatArray(cells) { Float.NEGATIVE_INFINITY }
     private val hits = IntArray(cells)
     private val tracked = LinkedHashMap<Int, HuntEmitter>()
 
@@ -73,9 +77,10 @@ class CarrierHunter(
 
     /**
      * One tuning step measured: [powerDb] (the mean) and [peakDb] (the highest over the step, when known) per FFT bin,
-     * low to high, centred on [centerHz], [binHz] apart. The DC bin and the edges outside [usableHz] are skipped.
+     * low to high, centred on [centerHz], [binHz] apart, and [burstDb] (the burst level, see [spectra]) when known. The
+     * DC bin and the edges outside [usableHz] are skipped.
      */
-    fun step(centerHz: Long, binHz: Double, powerDb: FloatArray, usableHz: Long, peakDb: FloatArray? = null) {
+    fun step(centerHz: Long, binHz: Double, powerDb: FloatArray, usableHz: Long, peakDb: FloatArray? = null, burstDb: FloatArray? = null) {
         val n = powerDb.size
         val sorted = powerDb.copyOf().also { it.sort() }
         // The floor is the quietest quarter, not the middle: a steady wide signal (LTE, DVB-T, a busy TETRA span) over
@@ -90,6 +95,7 @@ class CarrierHunter(
             val c = cellOf(hz)
             if (powerDb[k] > current[c]) current[c] = powerDb[k]
             if (peakDb != null && peakDb[k] > peak[c]) peak[c] = peakDb[k]
+            if (burstDb != null && burstDb[k] > burstNow[c]) burstNow[c] = burstDb[k]
             floor[c] = noise
         }
     }
@@ -101,6 +107,7 @@ class CarrierHunter(
             for (c in 0 until cells) {
                 if (current[c] > baseline[c]) baseline[c] = current[c]
                 if (peak[c] > peakBase[c]) peakBase[c] = peak[c]
+                if (burstNow[c] > burstBase[c]) burstBase[c] = burstNow[c]
             }
         } else {
             val hot = BooleanArray(cells)
@@ -131,13 +138,23 @@ class CarrierHunter(
                 }
                 c = e + 1
             }
-            // Bursts: a peak well over the peaks this cell had, caught once is enough.
+            // Bursts: a peak well over the peaks this cell had, caught once is enough; or a burst level well over the burst
+            // levels it had (then that is what the rise is told against).
             val burst = BooleanArray(cells)
+            val byLevel = BooleanArray(cells)
             for (c in 0 until cells) {
+                if (floor[c] == Float.NEGATIVE_INFINITY) continue
                 val v = peak[c]
-                if (v == Float.NEGATIVE_INFINITY || floor[c] == Float.NEGATIVE_INFINITY) continue
-                val base = if (peakBase[c] == Float.NEGATIVE_INFINITY) floor[c] + NOISE_PEAK_DB else peakBase[c]
-                burst[c] = v - base >= riseDb && v - floor[c] >= floorDb
+                if (v != Float.NEGATIVE_INFINITY) {
+                    val base = if (peakBase[c] == Float.NEGATIVE_INFINITY) floor[c] + NOISE_PEAK_DB else peakBase[c]
+                    burst[c] = v - base >= riseDb && v - floor[c] >= floorDb
+                }
+                val b = burstNow[c]
+                if (!burst[c] && v != Float.NEGATIVE_INFINITY && b != Float.NEGATIVE_INFINITY) {
+                    val base = if (burstBase[c] == Float.NEGATIVE_INFINITY) floor[c] + NOISE_BURST_DB else burstBase[c]
+                    byLevel[c] = b - base >= riseDb && b - floor[c] >= floorDb
+                    burst[c] = byLevel[c]
+                }
             }
             c = 0
             while (c < cells) {
@@ -149,12 +166,20 @@ class CarrierHunter(
                 if ((c - 1..e + 1).none { it in seen }) {
                     val key = tracked.keys.firstOrNull { it in c - 1..e + 1 } ?: top
                     val old = tracked.remove(key)
-                    val base = if (peakBase[top] == Float.NEGATIVE_INFINITY) floor[top] + NOISE_PEAK_DB else peakBase[top]
+                    val level: Float
+                    val base: Float
+                    if (byLevel[top]) {
+                        level = burstNow[top]
+                        base = if (burstBase[top] == Float.NEGATIVE_INFINITY) floor[top] + NOISE_BURST_DB else burstBase[top]
+                    } else {
+                        level = peak[top]
+                        base = if (peakBase[top] == Float.NEGATIVE_INFINITY) floor[top] + NOISE_PEAK_DB else peakBase[top]
+                    }
                     tracked[top] = if (old != null && !old.bursty) {
                         old.copy(lastSeenMs = now, gone = false, bursts = old.bursts + 1)
                     } else {
                         HuntEmitter(
-                            startHz + top * cellHz + cellHz / 2, peak[top], base, old?.firstSeenMs ?: now, now, old?.sweeps ?: 0, false,
+                            startHz + top * cellHz + cellHz / 2, level, base, old?.firstSeenMs ?: now, now, old?.sweeps ?: 0, false,
                             bursty = true, bursts = (old?.bursts ?: 0) + 1,
                         )
                     }
@@ -167,6 +192,7 @@ class CarrierHunter(
         sweepsDone++
         current.fill(Float.NEGATIVE_INFINITY)
         peak.fill(Float.NEGATIVE_INFINITY)
+        burstNow.fill(Float.NEGATIVE_INFINITY)
         return emitters()
     }
 
@@ -176,6 +202,7 @@ class CarrierHunter(
     fun relearn() {
         baseline.fill(Float.NEGATIVE_INFINITY)
         peakBase.fill(Float.NEGATIVE_INFINITY)
+        burstBase.fill(Float.NEGATIVE_INFINITY)
         hits.fill(0)
         tracked.clear()
         sweepsDone = 0
@@ -188,15 +215,22 @@ class CarrierHunter(
          */
         const val NOISE_PEAK_DB = 9f
 
+        /** The same for the burst level: [BURST_FRAMES] FFTs averaged, noise peaks some 5 dB over its mean. */
+        const val NOISE_BURST_DB = 5f
+
+        /** FFTs in a row averaged for the burst level. */
+        const val BURST_FRAMES = 4
+
         /** Power per bin, dB, of the FFTs of [fft]'s size over 8-bit I/Q, averaged, shifted so the centre is in the middle. */
         fun spectrum(buf: ByteArray, len: Int, fft: Fft, out: FloatArray): Int = spectra(buf, len, fft, out, null, 2 * fft.n)
 
         /**
          * The mean power per bin, dB, into [mean], and the highest over the FFTs, into [peak], of FFTs taken every
          * [stride] bytes over 8-bit I/Q (a burst a few FFTs long between two of them is missed), shifted so the centre is
-         * in the middle. Returns how many FFTs were taken.
+         * in the middle; and into [burst], the burst level: the highest mean of [BURST_FRAMES] FFTs in a row (a burst
+         * that long stands as high there, noise much less). Returns how many FFTs were taken.
          */
-        fun spectra(buf: ByteArray, len: Int, fft: Fft, mean: FloatArray, peak: FloatArray?, stride: Int): Int {
+        fun spectra(buf: ByteArray, len: Int, fft: Fft, mean: FloatArray, peak: FloatArray?, stride: Int, burst: FloatArray? = null): Int {
             val n = fft.n
             val re = FloatArray(n)
             val im = FloatArray(n)
@@ -206,6 +240,10 @@ class CarrierHunter(
             var off = 0
             val win = FloatArray(n) { (0.5 - 0.5 * kotlin.math.cos(2 * Math.PI * it / n)).toFloat() }
             val step = maxOf(stride, 2 * n)
+            // The last BURST_FRAMES FFTs' power per bin, and their sum.
+            val ring = if (burst != null) Array(BURST_FRAMES) { FloatArray(n) } else null
+            val run = if (burst != null) DoubleArray(n) else null
+            val runTop = if (burst != null) DoubleArray(n) else null
             while (off + 2 * n <= len) {
                 for (k in 0 until n) { re[k] = buf[off + 2 * k] / 128f * win[k]; im[k] = buf[off + 2 * k + 1] / 128f * win[k] }
                 fft.forward(re, im)
@@ -214,6 +252,15 @@ class CarrierHunter(
                     acc[k] += p.toDouble()
                     if (p > top[k]) top[k] = p
                 }
+                if (ring != null && run != null && runTop != null) {
+                    val slot = ring[frames % BURST_FRAMES]
+                    for (k in 0 until n) {
+                        val p = re[k] * re[k] + im[k] * im[k]
+                        run[k] += p - slot[k]
+                        slot[k] = p
+                        if (frames >= BURST_FRAMES - 1 && run[k] > runTop[k]) runTop[k] = run[k]
+                    }
+                }
                 frames++
                 off += step
             }
@@ -221,6 +268,11 @@ class CarrierHunter(
             for (k in 0 until n) {
                 mean[(k + n / 2) % n] = (10 * log10(acc[k] / frames / (n * n) + 1e-14)).toFloat()
                 if (peak != null) peak[(k + n / 2) % n] = (10 * log10(top[k].toDouble() / (n * n) + 1e-14)).toFloat()
+                if (burst != null && runTop != null) {
+                    // Fewer FFTs than that: their mean.
+                    val v = if (frames >= BURST_FRAMES) runTop[k] / BURST_FRAMES else acc[k] / frames
+                    burst[(k + n / 2) % n] = (10 * log10(maxOf(0.0, v) / (n * n) + 1e-14)).toFloat()
+                }
             }
             return frames
         }

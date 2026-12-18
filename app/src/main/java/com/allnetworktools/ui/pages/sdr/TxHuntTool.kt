@@ -169,6 +169,7 @@ class TxHuntController(private val repo: SdrRepository, private val scope: Corou
             val fft = Fft(FFT)
             val power = FloatArray(FFT)
             val peak = FloatArray(FFT)
+            val burst = FloatArray(FFT)
             val usable = plan.stepHz
             val binHz = plan.rate.toDouble() / FFT
             // Each step listens for DWELL_MS, long enough to catch a burst (a remote, a walkie-talkie keyed up), and
@@ -196,7 +197,7 @@ class TxHuntController(private val repo: SdrRepository, private val scope: Corou
                         got += m
                         free.offer(b)
                     }
-                    if (CarrierHunter.spectra(take, got, fft, power, peak, stride) > 0) hunter.step(c, binHz, power, usable, peak)
+                    if (CarrierHunter.spectra(take, got, fft, power, peak, stride, burst) > 0) hunter.step(c, binHz, power, usable, peak, burst)
                     // One steady carrier of this step not proven yet (tried again every 5 sweeps): 150 ms more of it.
                     val sweep = hunter.sweepsDone
                     val e = known.firstOrNull { e ->
