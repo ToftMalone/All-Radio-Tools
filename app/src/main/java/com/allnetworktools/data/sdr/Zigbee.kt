@@ -257,11 +257,12 @@ object Zigbee {
 class ZigbeeHeard(val frame: Zigbee.Frame, val raw: ByteArray, val channel: Int, val snrDb: Double)
 
 /**
- * The 2.4 GHz O-QPSK PHY at 4 MS/s (two samples a chip), one channel centred: O-QPSK with half-sine shaping is MSK, so
- * the sign of the phase turn over each chip (the imaginary part of x[k]·conj(x[k−2])) is one bit of a known 32-chip
- * pattern per symbol. Both sample phases and both spectral orientations are tried. The preamble (eight symbols 0) is
- * found with up to 4 chip errors; then symbols are read 32 chips apart (closest pattern, chip 0 ignored since it depends
- * on the previous symbol) through the start-of-frame delimiter (7, A), the length and the PSDU, whose FCS decides.
+ * The 2.4 GHz O-QPSK PHY at 4 MS/s (two samples a chip), one channel centred and filtered to ±1 MHz: O-QPSK with
+ * half-sine shaping is MSK, so the phase turn over each chip (the imaginary part of x[k]·conj(x[k−2])) is one soft chip
+ * of a known 32-chip pattern per symbol. Both sample phases and both spectral orientations are tried. The preamble
+ * (eight symbols 0) is found with up to 4 chip errors and must go on for one more symbol; then symbols are read 32
+ * chips apart (the pattern with the highest soft correlation, chip 0 ignored since it depends on the previous symbol)
+ * through the start-of-frame delimiter (7, A), the length and the PSDU, whose FCS decides.
  */
 class ZigbeeReceiver(@Volatile var channel: Int, private val onFrame: (ZigbeeHeard) -> Unit) {
     private val pat = Array(16) { s ->
@@ -276,19 +277,25 @@ class ZigbeeReceiver(@Volatile var channel: Int, private val onFrame: (ZigbeeHea
         r
     }
     private val mask = 0x7FFFFFFF
+    /** Each pattern's chips 1 to 31 as ±1, chip 1 first: the soft correlation's weights. */
+    private val patSign = Array(16) { s -> FloatArray(31) { n -> if ((pat[s] ushr (30 - n)) and 1 == 1) 1f else -1f } }
     private val ringBits = 1 shl 15
 
     /** One chip stream: a sample phase and an orientation. */
     private inner class Stream(val inv: Boolean) {
         val chips = ByteArray(ringBits)
+        /** Each chip's soft value: the phase turn over it, positive for a 1. */
+        val soft = FloatArray(ringBits)
         var count = 0L
         var reg = 0
         val pending = ArrayList<Long>()
         var until = 0L
 
-        fun push(c: Int) {
+        fun push(c: Int, v: Float) {
             val b = if (inv) c xor 1 else c
-            chips[(count and (ringBits - 1).toLong()).toInt()] = b.toByte()
+            val at = (count and (ringBits - 1).toLong()).toInt()
+            chips[at] = b.toByte()
+            soft[at] = if (inv) -v else v
             count++
             reg = (reg shl 1) or b
             if (count >= until && Integer.bitCount((reg xor pat[0]) and mask) <= 4 && (pending.isEmpty() || count - pending.last() > 32)) pending += count
@@ -304,16 +311,29 @@ class ZigbeeReceiver(@Volatile var channel: Int, private val onFrame: (ZigbeeHea
 
         private fun pick(j: Int) = if (choice[j].toInt() == 0) first[j] else second[j]
 
-        private fun symSoft(end: Long, j: Int) {
-            val w = word(end)
-            var b1 = -1; var d1 = 99; var b2 = -1; var d2 = 99
-            for (s in 0 until 16) {
-                val d = Integer.bitCount((w xor pat[s]) and mask)
-                if (d < d1) { b2 = b1; d2 = d1; b1 = s; d1 = d } else if (d < d2) { b2 = s; d2 = d }
+        private val corr = FloatArray(16)
+
+        /** The soft correlation of the 31 chips before [end] (chip 0 left out) with each pattern, in [corr]; their mean size. */
+        private fun correlate(end: Long): Float {
+            val from = end - 31
+            var mag = 0f
+            for (s in 0 until 16) corr[s] = 0f
+            for (n in 0 until 31) {
+                val v = soft[((from + n) and (ringBits - 1).toLong()).toInt()]
+                mag += kotlin.math.abs(v)
+                for (s in 0 until 16) corr[s] += patSign[s][n] * v
             }
+            return mag / 31
+        }
+
+        private fun symSoft(end: Long, j: Int) {
+            val mag = correlate(end)
+            var b1 = 0; var b2 = -1
+            for (s in 1 until 16) if (corr[s] > corr[b1]) { b2 = b1; b1 = s } else if (b2 < 0 || corr[s] > corr[b2]) b2 = s
+            val d1 = Integer.bitCount((word(end) xor pat[b1]) and mask)
             first[j] = b1; second[j] = b2; dist[j] = d1
-            // A symbol beyond 9 chip errors is the least clear of all.
-            gap[j] = if (d1 > 9) 0.01f else (d2 - d1).toFloat() + 0.5f
+            // How much closer the best pattern was than the runner-up; a symbol beyond 12 chip errors is the least clear of all.
+            gap[j] = if (d1 > 12) 0.01f else (corr[b1] - corr[b2]) / (mag + 1e-20f) + 0.5f
         }
 
         private fun word(end: Long): Int {
@@ -322,11 +342,12 @@ class ZigbeeReceiver(@Volatile var channel: Int, private val onFrame: (ZigbeeHea
             return w
         }
 
+        /** The pattern whose soft correlation is highest, -1 when its chips are more than 11 off. */
         private fun sym(end: Long): Int {
-            val w = word(end)
-            var best = -1; var bd = 99
-            for (s in 0 until 16) { val d = Integer.bitCount((w xor pat[s]) and mask); if (d < bd) { bd = d; best = s } }
-            return if (bd <= 9) best else -1
+            correlate(end)
+            var best = 0
+            for (s in 1 until 16) if (corr[s] > corr[best]) best = s
+            return if (Integer.bitCount((word(end) xor pat[best]) and mask) <= 11) best else -1
         }
 
         /** -1: needs more chips, 0: not a frame, 1: done. */
@@ -338,7 +359,7 @@ class ZigbeeReceiver(@Volatile var channel: Int, private val onFrame: (ZigbeeHea
                 if (e > count) return -1
                 val s = sym(e)
                 if (s == 0 && zeros < 12) { zeros++; k = e; continue }
-                if (s != 7) return 0
+                if (s != 7 || zeros < MIN_ZEROS) return 0
                 if (e + 32 > count) return -1
                 if (sym(e + 32) != 0xA) return 0
                 k = e + 32
@@ -358,7 +379,7 @@ class ZigbeeReceiver(@Volatile var channel: Int, private val onFrame: (ZigbeeHea
             for (j in 0 until 2 * len) {
                 symSoft(k + 64 + 32L * (j + 1), j)
                 if (first[j] < 0) return 0
-                if (dist[j] > 9) unsure++
+                if (dist[j] > 12) unsure++
             }
             // A symbol too far from every pattern counts as unsure; more than two and the frame is not one.
             if (unsure > 2) return 0
@@ -388,6 +409,17 @@ class ZigbeeReceiver(@Volatile var channel: Int, private val onFrame: (ZigbeeHea
 
     private val streams = Array(2) { ph -> Array(2) { Stream(it == 1) } }
     private val hist = FloatArray(4)
+    private val taps = FloatArray(NT).also { t ->
+        val v = DoubleArray(NT) { i ->
+            val m = i - (NT - 1) / 2.0
+            (if (m == 0.0) 2 * FC else kotlin.math.sin(2 * Math.PI * FC * m) / (Math.PI * m)) * (0.54 - 0.46 * kotlin.math.cos(2 * Math.PI * i / (NT - 1)))
+        }
+        val sum = v.sum()
+        for (i in 0 until NT) t[i] = (v[i] / sum).toFloat()
+    }
+    private val fr = FloatArray(2 * NT)
+    private val fi = FloatArray(2 * NT)
+    private var fp = 0
     private var k = 0L
     private var dcR = 0.0
     private var dcI = 0.0
@@ -420,7 +452,11 @@ class ZigbeeReceiver(@Volatile var channel: Int, private val onFrame: (ZigbeeHea
             // Quick at first (an average of what came so far), then slow.
             val a = if (k < 10_000) 1.0 / (k + 1) else 1e-4
             dcR += a * (re[i] - dcR); dcI += a * (im[i] - dcI)
-            val xr = (re[i] - dcR).toFloat(); val xi = (im[i] - dcI).toFloat()
+            val ur = (re[i] - dcR).toFloat(); val ui = (im[i] - dcI).toFloat()
+            fr[fp] = ur; fr[fp + NT] = ur; fi[fp] = ui; fi[fp + NT] = ui
+            fp = (fp + 1) % NT
+            var xr = 0f; var xi = 0f
+            for (j in 0 until NT) { xr += taps[j] * fr[fp + j]; xi += taps[j] * fi[fp + j] }
             val slot = (k and 1L).toInt()
             val pr = hist[2 * slot]; val pi = hist[2 * slot + 1]
             hist[2 * slot] = xr; hist[2 * slot + 1] = xi
@@ -429,7 +465,7 @@ class ZigbeeReceiver(@Volatile var channel: Int, private val onFrame: (ZigbeeHea
             sig += 0.001 * (p - sig)
             if (p < 3 * noise || noise < 1e-5) noise += 0.0002 * (p - noise)
             val c = if (v > 0) 1 else 0
-            for (s in streams[slot]) s.push(c)
+            for (s in streams[slot]) s.push(c, v)
             k++
         }
     }
@@ -446,6 +482,12 @@ class ZigbeeReceiver(@Volatile var channel: Int, private val onFrame: (ZigbeeHea
     }
 
     companion object {
+        /** The channel filter: 15 taps, ±1 MHz (the O-QPSK main lobe is ±1.5 MHz, but the differential product squares
+         *  the noise: halving the band before it gained 4 dB, more than the edges of the chips lost). */
+        private const val NT = 15
+        private const val FC = 0.25
+        /** Preamble symbols read as 0 after the one that started the search: one more cuts the starts that noise makes 16-fold. */
+        private const val MIN_ZEROS = 1
         const val SAMPLE_RATE = 4_000_000
     }
 }

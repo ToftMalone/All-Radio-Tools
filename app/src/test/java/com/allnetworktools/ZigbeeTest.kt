@@ -94,6 +94,6 @@ class ZigbeeTest {
     }
 
     @Test fun softMendingWinsFramesNeverForgesOne() {
-        SoftGain.measure("Zigbee", 2) { heardAt(26.0, 20, 3) }
+        SoftGain.measure("Zigbee", 2) { heardAt(40.0, 20, 3) }
     }
 }

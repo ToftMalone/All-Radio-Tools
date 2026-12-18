@@ -3,6 +3,9 @@ package com.allnetworktools
 import com.allnetworktools.data.sdr.Nrf24
 import com.allnetworktools.data.sdr.Nrf24Demod
 import com.allnetworktools.data.sdr.Nrf24Packet
+import com.allnetworktools.data.sdr.Zigbee
+import com.allnetworktools.data.sdr.ZigbeeHeard
+import com.allnetworktools.data.sdr.ZigbeeReceiver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -68,5 +71,78 @@ class IotSensitivityTest {
             d.feed(re, im, n)
         }
         assertEquals(0, got.size)
+    }
+
+    /** O-QPSK as IEEE 802.15.4 defines it: even chips on I, odd chips on Q one chip later, half-sine pulses two chips long. */
+    private fun oqpsk(psdu: ByteArray, cfoHz: Double, delay: Int): Pair<DoubleArray, DoubleArray> {
+        val fs = 4_000_000.0
+        val bytes = byteArrayOf(0, 0, 0, 0, 0xA7.toByte(), psdu.size.toByte()) + psdu
+        val syms = bytes.flatMap { listOf(it.toInt() and 15, (it.toInt() shr 4) and 15) }
+        val chips = syms.flatMap { s -> (0 until 32).map { n -> if ((Zigbee.CHIPS[s] ushr (31 - n)) and 1 == 1) 1.0 else -1.0 } }
+        val tc = fs / 2_000_000.0
+        val n = ((chips.size + 4) * tc).toInt() + delay + 2000
+        val re = DoubleArray(n); val im = DoubleArray(n)
+        for (i in delay until n) {
+            val t = (i - delay) / tc
+            var a = 0.0; var b = 0.0
+            val m = t.toInt()
+            for (c in maxOf(0, m - 2)..minOf(chips.size - 1, m)) {
+                val u = t - c
+                if (u in 0.0..2.0) { val p = sin(PI * u / 2); if (c % 2 == 0) a += chips[c] * p else b += chips[c] * p }
+            }
+            val ph = 2 * PI * cfoHz * i / fs
+            re[i] = a * cos(ph) - b * sin(ph); im[i] = a * sin(ph) + b * cos(ph)
+        }
+        return re to im
+    }
+
+    /** Zigbee frames of 30 bytes decoded out of [count]: amplitude 40 in HackRF bytes over noise of [noise] per component. */
+    private fun zigbeeHeard(noise: Double, cfoHz: Double, count: Int, seed: Long): Int {
+        val rnd = java.util.Random(seed)
+        val got = ArrayList<ZigbeeHeard>()
+        val rx = ZigbeeReceiver(15) { got += it }
+        val sent = (0 until count).map { k -> Zigbee.buildMac(Zigbee.DATA, k, 0x1A62, 0x0000, 0x4321, ByteArray(30) { (it * 7 + k).toByte() }) }
+        val fr = FloatArray(65536); val fi = FloatArray(65536)
+        for (psdu in sent) {
+            val (re, im) = oqpsk(psdu, cfoHz, 700 + rnd.nextInt(50))
+            val buf = ByteArray(2 * re.size)
+            for (i in re.indices) {
+                buf[2 * i] = (40 * re[i] + noise * rnd.nextGaussian()).toInt().coerceIn(-127, 127).toByte()
+                buf[2 * i + 1] = (40 * im[i] + noise * rnd.nextGaussian()).toInt().coerceIn(-127, 127).toByte()
+            }
+            rx.feedBytes(buf, buf.size, fr, fi)
+        }
+        got.forEach { g -> assertTrue("a wrong frame", sent.any { it.contentEquals(g.raw) }) }
+        return got.size
+    }
+
+    /**
+     * Measured before the channel filter and the soft chip correlation (noise 38 per component, amplitude 40, 20 kHz
+     * off): 0/30; 50 % of frames were lost at noise 25. Now 50 % at about 40: 4 dB.
+     */
+    @Test fun zigbeeHearsFurther() {
+        val a = zigbeeHeard(34.0, 20_000.0, 30, 3)
+        val b = zigbeeHeard(38.0, 20_000.0, 30, 3)
+        val c = zigbeeHeard(34.0, 100_000.0, 30, 3)
+        println("ZB noise 34: $a/30, noise 38: $b/30, noise 34 at 100 kHz: $c/30")
+        assertTrue("$a", a >= 28)
+        assertTrue("$b", b >= 18)
+        assertTrue("$c", c >= 22)
+    }
+
+    /** Ten seconds of noise at several levels, as HackRF bytes, give no frame. */
+    @Test fun zigbeeNoiseGivesNothing() {
+        var got = 0
+        val rx = ZigbeeReceiver(15) { got++ }
+        val rnd = java.util.Random(21)
+        val n = 1 shl 16
+        val buf = ByteArray(2 * n)
+        val fr = FloatArray(n); val fi = FloatArray(n)
+        for (round in 0 until 600) {
+            val sd = 4.0 + 6 * (round % 7)
+            for (i in buf.indices) buf[i] = (sd * rnd.nextGaussian()).toInt().coerceIn(-127, 127).toByte()
+            rx.feedBytes(buf, buf.size, fr, fi)
+        }
+        assertEquals(0, got)
     }
 }
