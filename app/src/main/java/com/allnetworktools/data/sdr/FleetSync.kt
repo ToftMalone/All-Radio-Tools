@@ -155,9 +155,13 @@ class FleetSyncFramer(private val onMessage: (FleetSync.Message) -> Unit) {
 
 /**
  * FFSK at 1200 bit/s (1200 Hz mark for 1, 1800 Hz space for 0) from an FM discriminator at [sampleRate]: one-bit tone
- * correlators, an amplitude-normalised decision, and a bit clock pulled to each tone change.
+ * correlators, an amplitude-normalised decision, and a bit clock pulled an eighth of the way to each tone change. In
+ * noise the decision flickers, and every flicker pulls the clock too: pulled by 0.3 it slipped nine times as often,
+ * and a slipped bit loses the frame (or, early in a FleetSync frame, can shift it into a wrong identity).
  */
 class FfskDemodulator(sampleRate: Double = 50_000.0, private val onBit: (Int) -> Unit) {
+    /** How far the clock is pulled to each tone change (internal: the tests measure the old 0.3 against it). */
+    internal var gain = 0.12
     private val len = (sampleRate / 1200).roundToInt()
     private val step = 1200 / sampleRate
     private val mre = FloatArray(len)
@@ -209,7 +213,7 @@ class FfskDemodulator(sampleRate: Double = 50_000.0, private val onBit: (Int) ->
         peakM = maxOf(em, peakM * 0.99998)
         peakS = maxOf(es, peakS * 0.99998)
         val level = if (em / peakM - es / peakS > 0) 1 else 0
-        if (level != last) { val err = if (clock < 0.5) clock else clock - 1; clock -= 0.3 * err; if (clock < 0) clock += 1 }
+        if (level != last) { val err = if (clock < 0.5) clock else clock - 1; clock -= gain * err; if (clock < 0) clock += 1 }
         last = level
         val before = clock
         clock += step

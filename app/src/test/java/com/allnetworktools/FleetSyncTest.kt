@@ -89,4 +89,92 @@ class FleetSyncTest {
             assertTrue(got.toString(), got.all { it.fleet == 107 && it.unit == 1772 && it.fs2 == fs2 })
         }
     }
+
+    /**
+     * Weak bursts (FleetSync I and II, clock 0.2 % off): the gentler clock pull loses fewer of them to a slipped bit.
+     * A slip in the bits before the data shifts the frame by one, and the block check, being cyclic, can pass the
+     * shifted frame: a wrong fleet and unit. Fewer slips, fewer of those too.
+     */
+    @Test fun weakBurstsThroughTheDemodulator() {
+        fun count(gain: Double, noise: Double, fs2: Boolean): Pair<Int, Int> {
+            val rnd = java.util.Random(17)
+            var ok = 0
+            var wrong = 0
+            repeat(60) { trial ->
+                val got = ArrayList<FleetSync.Message>()
+                val framer = FleetSyncFramer { got += it }
+                val demod = FfskDemodulator(50_000.0) { framer.bit(it) }
+                demod.gain = gain
+                val unit = 1000 + trial
+                val bits = FleetSync.burst(120, unit, fs2)
+                val rate = 50_000.0
+                var ph = rnd.nextDouble() * 2 * PI
+                repeat(5_000) { demod.push((rnd.nextGaussian() * noise).toFloat()) }
+                val spb = rate / (1200 * 1.002)
+                for (i in 0 until (bits.size * spb).toInt()) {
+                    ph += 2 * PI * (if (bits[(i / spb).toInt()] == 1) 1200.0 else 1800.0) / rate
+                    demod.push((3000 * sin(ph) + rnd.nextGaussian() * noise).toFloat())
+                }
+                repeat(5_000) { demod.push((rnd.nextGaussian() * noise).toFloat()) }
+                if (got.any { it.fleet == 120 && it.unit == unit }) ok++
+                wrong += got.count { it.fleet != 120 || it.unit != unit }
+            }
+            return ok to wrong
+        }
+        var old = 0
+        var new = 0
+        var oldWrong = 0
+        var newWrong = 0
+        for (fs2 in listOf(false, true)) for (noise in listOf(1_600.0, 2_000.0, 2_400.0)) {
+            val o = count(0.3, noise, fs2)
+            val n = count(0.12, noise, fs2)
+            println("FleetSync ${if (fs2) "II" else "I"} noise $noise: ${o.first}/60 (${o.second} wrong) with the clock pulled by 0.3, ${n.first}/60 (${n.second} wrong) by 0.12")
+            old += o.first; new += n.first; oldWrong += o.second; newWrong += n.second
+        }
+        assertTrue("old=$old new=$new", new >= old + 20)
+        assertTrue("wrong: old=$oldWrong new=$newWrong", newWrong <= oldWrong)
+    }
+
+    /** Random tones in noise: the bit clock's flicker pulls make it slip; the gentler pull slips far less. */
+    @Test fun gentlerClockSlipsLess() {
+        fun slips(gain: Double): Pair<Int, Int> {
+            val rnd = java.util.Random(3)
+            var slips = 0
+            var errors = 0
+            repeat(30) {
+                val out = ArrayList<Int>()
+                val demod = FfskDemodulator(50_000.0) { out += it }
+                demod.gain = gain
+                val tones = IntArray(400) { rnd.nextInt(2) }
+                val rate = 50_000.0
+                var ph = rnd.nextDouble() * 2 * PI
+                repeat(5_000) { demod.push((rnd.nextGaussian() * 2_000).toFloat()) }
+                val pre = out.size
+                val spb = rate / 1200
+                for (i in 0 until (tones.size * spb).toInt()) {
+                    ph += 2 * PI * (if (tones[(i / spb).toInt()] == 1) 1200.0 else 1800.0) / rate
+                    demod.push((3000 * sin(ph) + rnd.nextGaussian() * 2_000).toFloat())
+                }
+                // The best alignment of each 50-bit stretch: a change from one to the next is a slipped bit.
+                var lastOff = Int.MIN_VALUE
+                for (seg in 1 until 7) {
+                    var best = Int.MAX_VALUE
+                    var bestOff = 0
+                    for (off in -6..6) {
+                        var e = 0
+                        for (k in seg * 50 until seg * 50 + 50) { val j = pre + k + off; if (j !in out.indices || out[j] != tones[k]) e++ }
+                        if (e < best) { best = e; bestOff = off }
+                    }
+                    if (lastOff != Int.MIN_VALUE && bestOff != lastOff) slips++
+                    lastOff = bestOff
+                    errors += best
+                }
+            }
+            return slips to errors
+        }
+        val old = slips(0.3)
+        val new = slips(0.12)
+        println("FFSK at noise 2000, 30 runs of 300 bits: ${old.first} slips and ${old.second} wrong bits pulled by 0.3, ${new.first} and ${new.second} by 0.12")
+        assertTrue("$old $new", new.first * 4 <= old.first && new.second < old.second)
+    }
 }
