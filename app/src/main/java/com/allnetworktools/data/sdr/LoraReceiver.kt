@@ -144,6 +144,8 @@ class LoraReceiver(
     private var start = 0.0         // first header symbol
     private var syncWord = -1
     private var header: LoraPhy.Header? = null
+    // The header block's nibbles after the header's 5, as accepted (by hard or soft decisions).
+    private var headerRest: List<Int> = emptyList()
     private var needed = 8
     private val symbols = ArrayList<Int>()
     private val snrs = ArrayList<Double>()
@@ -567,28 +569,36 @@ class LoraReceiver(
             val last = symbolAt(8) + symLen
             if (!available(last)) return false
             if (tooOld(symbolAt(0) - symLen)) { restart(total - symLen); return true }
+            // Shift 0 first: the slots a step off are read only when its hard decisions fail.
             val tries = intArrayOf(0, 1, -1)
-            val read = tries.map { shift ->
+            class Read(val bins: List<Int>, val soft: List<FloatArray>, val snrs: List<Double>)
+            val read = arrayOfNulls<Read>(tries.size)
+            fun readAt(t: Int): Read = read[t] ?: run {
+                snrs.clear()
                 val soft = ArrayList<FloatArray>(8)
-                val bins = List(8) { readSymbol(symbolAt(it) + shift.toDouble() * symLen * rho, reduced = true).also { soft += lastSoft } }
-                bins to soft
+                val bins = List(8) { readSymbol(symbolAt(it) + tries[t].toDouble() * symLen * rho, reduced = true).also { soft += lastSoft } }
+                Read(bins, soft, ArrayList(snrs)).also { read[t] = it }
             }
             // Hard decisions first at each place, then soft ones (the header checksum decides either way). A header found
             // only by soft decisions must announce a payload CRC: a frame without one would have nothing else to check it.
             for (pass in 0 until 2) for (t in tries.indices) {
                 if (header != null) break
-                val (bins, soft) = read[t]
-                val h = (if (pass == 0) LoraPhy.readHeader(bins, sf) else if (softDecisions) LoraPhy.readHeaderSoft(soft, sf)?.takeIf { it.first.hasCrc } else null)?.first ?: continue
+                val r = readAt(t)
+                val found = (if (pass == 0) LoraPhy.readHeader(r.bins, sf) else if (softDecisions) LoraPhy.readHeaderSoft(r.soft, sf)?.takeIf { it.first.hasCrc } else null) ?: continue
+                val h = found.first
                 val shift = tries[t]
                 start += shift.toDouble() * symLen * rho
                 // The frame starts a slot off from where the downchirps put it: so do the sync symbols.
                 if (shift != 0) readSyncWord(start - 2.25 * symLen * rho)
                 header = h
-                softs.clear(); softs.addAll(soft)
-                symbols.clear(); symbols.addAll(bins)
+                headerRest = found.second
+                softs.clear(); softs.addAll(r.soft)
+                symbols.clear(); symbols.addAll(r.bins)
+                // The SNR from the accepted place only.
+                snrs.clear(); snrs.addAll(r.snrs)
                 // The header passed its own checksum: it is never mended.
                 alts.clear(); margins.clear()
-                repeat(bins.size) { k -> alts += bins[k]; margins += Float.MAX_VALUE }
+                repeat(r.bins.size) { k -> alts += r.bins[k]; margins += Float.MAX_VALUE }
                 needed = 8 + LoraPhy.payloadSymbols(sf, h.payloadLen, h.cr, h.hasCrc, ldro)
             }
             if (header == null) {
@@ -616,7 +626,7 @@ class LoraReceiver(
         val h = header ?: return
         // Hard decisions as a chip makes them; then soft ones, every codeword chosen by maximum likelihood from the bit
         // reliabilities; then the hard decisions mended. The payload CRC-16 decides each time.
-        val hard = LoraPhy.decode(symbols, sf, ldro)
+        val hard = LoraPhy.decode(symbols, sf, ldro, h, headerRest)
         val soft = if (softDecisions && (hard == null || (!hard.crcOk && h.hasCrc))) LoraPhy.decodeSoft(h, softs, sf, ldro) else null
         var d = when {
             soft != null && soft.crcOk -> soft.also { framesSoft++ }
@@ -634,6 +644,7 @@ class LoraReceiver(
      * header checksum already showed the frame is real.
      */
     private fun mend(): LoraPhy.Decoded? {
+        val h = header ?: return null
         val count = symbols.size
         val choice = ByteArray(count)
         val margin = FloatArray(count) { margins.getOrElse(it) { Float.MAX_VALUE } }
@@ -641,7 +652,8 @@ class LoraReceiver(
         var got: LoraPhy.Decoded? = null
         SoftMend.mend(choice, margin, 8, count, SoftMend.Gate.Synced) {
             for (i in 8 until count) trial[i] = if (choice[i].toInt() == 0) symbols[i] else alts[i]
-            got = LoraPhy.decode(trial, sf, ldro)?.takeIf { it.crcOk }
+            // The header as accepted: one found only by soft decisions would not read again from the hard bins.
+            got = LoraPhy.decode(trial, sf, ldro, h, headerRest)?.takeIf { it.crcOk }
             got != null
         }
         return got

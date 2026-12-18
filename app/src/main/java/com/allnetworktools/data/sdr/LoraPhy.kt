@@ -175,6 +175,14 @@ object LoraPhy {
     /** A whole frame from its symbols (FFT bins relative to the preamble); null when the header does not check out. */
     fun decode(bins: List<Int>, sf: Int, ldro: Boolean): Decoded? {
         val (h, first) = readHeader(bins, sf) ?: return null
+        return decode(bins, sf, ldro, h, first)
+    }
+
+    /**
+     * A whole frame from its symbols, its header [h] and the other nibbles of the header block ([first]) already read,
+     * by hard or soft decisions: only the payload blocks (symbols from 8 on) are decoded from [bins].
+     */
+    fun decode(bins: List<Int>, sf: Int, ldro: Boolean, h: Header, first: List<Int>): Decoded? {
         val nibbles = ArrayList(first)
         // The header block's own nibbles are CR 4/8 and passed the header checksum; only payload blocks are judged.
         val dirty = ArrayList<Boolean>()
