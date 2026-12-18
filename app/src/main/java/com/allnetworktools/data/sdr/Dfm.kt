@@ -168,7 +168,7 @@ class DfmDecoder(private val onFrame: (SondeFrame) -> Unit) {
 
 /**
  * The DFM bit stream from complex baseband at [sampleRate]: brought down to about 50 kS/s, centred on the sonde (this
- * radio's error and the sonde's drift) and narrowed to ±6 kHz. Each chip (2500 a second, two a bit) is one of two tones,
+ * radio's error and the sonde's drift) and narrowed to ±4.5 kHz. Each chip (2500 a second, two a bit) is one of two tones,
  * about ±2.25 kHz, and the energy of each tone's correlation over the last chip is compared (no threshold at low signal,
  * as an FM discriminator has: some 2 dB further). The Manchester header (1 as "01", 0 as "10") is found by correlation at either polarity,
  * then the 280 bits are read chip pair by chip pair, the bit clock following the sonde's: each bit changes tone halfway,
@@ -178,7 +178,7 @@ class DfmDemodulator(sampleRate: Double, private val onFrame: (IntArray) -> Unit
     private val decim = maxOf(1, (sampleRate / 50_000.0).roundToInt())
     private val lp = if (decim > 1) FloatDecimator(decim, 20_000.0 / sampleRate, 48) else null
     private val rate = sampleRate / decim
-    private val centre = CarrierCentre(rate, 6_000.0, taps = (rate * 1.6e-3).roundToInt() or 1, bursty = false)
+    private val centre = CarrierCentre(rate, CHANNEL_HZ, taps = (rate * 1.6e-3).roundToInt() or 1, bursty = false)
     private var dRe = FloatArray(0)
     private var dIm = FloatArray(0)
     private var cRe = FloatArray(0)
@@ -316,6 +316,12 @@ class DfmDemodulator(sampleRate: Double, private val onFrame: (IntArray) -> Unit
     }
 
     private companion object {
+        /**
+         * Half the channel kept around the centred sonde: the ±2.4–3.5 kHz shift and the chips' 2500 Bd fit in ±4.5 kHz,
+         * which lets in a quarter less noise than ±6 kHz did (at 8.5 dB per bit, a ±3 kHz sonde 3 kHz off: 86 blocks of
+         * 180 instead of 51).
+         */
+        const val CHANNEL_HZ = 4_500.0
         /** Header correlation that starts a closer look, and the one a frame start needs. */
         const val TRIGGER = 0.6f
         const val MATCH = 0.7f

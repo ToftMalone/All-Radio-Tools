@@ -158,4 +158,15 @@ class SondeSensitivityTest {
         val narrow = SondeAir.rs41(9.5, 40, dev = 2_000.0)
         assertTrue("RS41 ±2.0 kHz at 9.5 dB: $narrow of 40", narrow >= 28)
     }
+
+    /** DFM in its ±4.5 kHz channel (±6 kHz before), at 8.5 dB per bit: blocks decoded of 180. */
+    @Test fun dfmNarrowChannel() {
+        // Before: 51 (and 9 wrong ones), 82, 50.
+        val (wide, wideBad) = SondeAir.dfm(8.5, 60, dev = 3_000.0, offHz = 3_000.0)
+        assertTrue("DFM ±3 kHz 3 kHz off at 8.5 dB: $wide blocks of 180 ($wideBad wrong)", wide >= 75 && wideBad <= 6)
+        val (wider, _) = SondeAir.dfm(8.5, 60, dev = 3_500.0, offHz = -1_000.0)
+        assertTrue("DFM ±3.5 kHz at 8.5 dB: $wider blocks of 180", wider >= 85)
+        val (std, _) = SondeAir.dfm(8.5, 60)
+        assertTrue("DFM ±2.4 kHz at 8.5 dB: $std blocks of 180", std >= 52)
+    }
 }
