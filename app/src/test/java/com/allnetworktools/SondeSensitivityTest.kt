@@ -39,7 +39,7 @@ object SondeAir {
         }
         return f
     }
-    fun rs41(ebN0: Double, count: Int, seed: Long = 4, offHz: Double = 1_300.0, baudErr: Double = 0.0, dev: Double = 2_400.0, narrow: Double = 6_000.0): Int {
+    fun rs41(ebN0: Double, count: Int, seed: Long = 4, offHz: Double = 1_300.0, baudErr: Double = 0.0, dev: Double = 2_400.0, narrow: Double = com.allnetworktools.data.sdr.Rs41.CHANNEL_HZ): Int {
         val rnd = Random(seed)
         val R = com.allnetworktools.data.sdr.Rs41
         val got = HashSet<Int>()
@@ -145,5 +145,17 @@ class SondeSensitivityTest {
         // Before, read at the nominal rate: 14 of 40 (slow); the end of each frame had drifted a quarter of a bit.
         assertTrue("RS41 at 9.5 dB, clock 100 ppm fast: $fast of 40", fast >= 34)
         assertTrue("RS41 at 9.5 dB, clock 100 ppm slow: $slow of 40", slow >= 34)
+    }
+
+    /** RS41 in the tool's ±4.5 kHz channel: at 9.5 dB per bit 10 of 40 came through the ±6 kHz one (38 now). */
+    @Test fun rs41NarrowChannel() {
+        val n = SondeAir.rs41(9.5, 40)
+        assertTrue("RS41 at 9.5 dB: $n of 40", n >= 34)
+        // A sonde with a wider shift, 3 kHz off once the radio is tuned: 4 of 40 before.
+        val wide = SondeAir.rs41(9.5, 40, dev = 2_800.0, offHz = 3_000.0)
+        assertTrue("RS41 ±2.8 kHz at 9.5 dB: $wide of 40", wide >= 34)
+        // And a narrower one: 2 of 40 before.
+        val narrow = SondeAir.rs41(9.5, 40, dev = 2_000.0)
+        assertTrue("RS41 ±2.0 kHz at 9.5 dB: $narrow of 40", narrow >= 28)
     }
 }

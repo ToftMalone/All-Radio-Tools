@@ -214,7 +214,7 @@ class SondeController(private val repo: SdrRepository, private val scope: Corout
         val bRe = FloatArray(4096)
         val bIm = FloatArray(4096)
         // RS41: the channel centred on the sonde (this radio's error and the sonde's drift) and narrowed to it, 2 dB won.
-        val centre = com.allnetworktools.data.sdr.CarrierCentre(50_000.0, 6_000.0, bursty = false)
+        val centre = com.allnetworktools.data.sdr.CarrierCentre(50_000.0, Rs41.CHANNEL_HZ, bursty = false)
         val nRe = FloatArray(4096)
         val nIm = FloatArray(4096)
         dspRunning = true
