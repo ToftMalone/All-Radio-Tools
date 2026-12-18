@@ -57,7 +57,7 @@ class MaritimeSensitivityTest {
     }
 
     /** One long-message burst at 1 MS/s (as the app feeds the receiver), 22 kHz below the centre, [cn0] dB-Hz. */
-    private fun sarsat(cn0: Double, seed: Long, driftHz: Double = 0.0): Sarsat.Beacon? {
+    private fun sarsat(cn0: Double, seed: Long): Sarsat.Beacon? {
         val bits = Sarsat.encode(true, 227, 7, (123L shl 14) or 4567, 43.6047, 1.4442)
         val fs = 1_000_000.0
         val pad = 500_000
@@ -77,7 +77,7 @@ class MaritimeSensitivityTest {
                 val b = bits[t.toInt()]
                 mod = if ((t - t.toInt() < 0.5) == (b == 1)) 1.1 else -1.1
             }
-            ph += 2 * PI * (-22_000.0 + 7.0 + driftHz * k / fs) / fs
+            ph += 2 * PI * (-22_000.0 + 7.0) / fs
             val a = if (k in 0 until len) 1.0 else 0.0
             re[i] = (a * cos(ph + mod) + sd * rnd.nextGaussian()).toFloat()
             im[i] = (a * sin(ph + mod) + sd * rnd.nextGaussian()).toFloat()
