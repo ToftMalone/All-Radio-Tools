@@ -345,10 +345,14 @@ class Rs41Demodulator(private val sampleRate: Double, private val onFrame: (Byte
         for (k in 0 until 64) amp += abs(s[start + offsets[k]] - mean)
         amp /= 64
         val frame = ByteArray(len)
-        var x = start + 0.5 * sps
+        val x0 = start + 0.5 * sps
+        var x = x0
         var period = sps
         var prev = 0f
         for (k in 0 until len * 8) {
+            // The phase steps kept within a bit of where the clamped rate could have taken it: on a frame of noise
+            // they would random-walk the reads past the samples waited for ([samplesFor]), even past the buffer.
+            x = x.coerceIn(x0 + k * sps * (1 - MAX_CLOCK) - sps, x0 + k * sps * (1 + MAX_CLOCK) + sps)
             val v = y(x) - mean
             if (v * pol > 0) frame[k / 8] = (frame[k / 8].toInt() or (1 shl (k % 8))).toByte()
             if (k > 0 && amp > 0f && (v > 0) != (prev > 0)) {
