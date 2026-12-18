@@ -91,4 +91,34 @@ class WsprTest {
         for (c in listOf("W3HH", "WD4LHT", "ND6P", "W5BIT", "KI7CI")) assertTrue("$c missing from $calls", c in calls)
         assertEquals("EL89", got.first { it.call == "W3HH" }.grid)
     }
+
+    private val calls = listOf(Triple("F4ABC", "JN18", 30), Triple("K1ABC", "FN42", 37), Triple("G4XYZ", "IO91", 23), Triple("W1AW", "FN31", 0))
+
+    /**
+     * −29.5 dB at random frequencies and start times: Fano's decoder searching longer, and candidates taken from 1.3
+     * times the noise, decode 10 of these 16 (the stack decoder with its 60 000 nodes and the 1.5 gate, 6).
+     */
+    @Test fun decodesNearTheLimit() {
+        var ok = 0
+        for (t in 0 until 16) {
+            val r = Random(600L + t); val c = calls[t % 4]
+            val (re, im) = slot(listOf(Triple(Wspr.pack(c.first, c.second, c.third)!!, -80.0 + r.nextDouble() * 160.0, 0.5 + r.nextDouble() * 1.5)), -29.5, 9000L + t)
+            val got = Wspr.decode(re, im)
+            assertTrue("false ${got.map { it.text }}", got.all { it.call == c.first })
+            if (got.isNotEmpty()) ok++
+        }
+        println("WSPR at -29.5 dB: $ok of 16")
+        assertTrue("$ok of 16", ok >= 9)
+    }
+
+    /** Below the limit (−31 to −33 dB) the candidates are searched to the end and give up: nothing false comes out. */
+    @Test fun tooWeakGivesNothingFalse() {
+        for (t in 0 until 12) {
+            val r = Random(500L + t); val c = calls[t % 4]
+            val (re, im) = slot(listOf(Triple(Wspr.pack(c.first, c.second, c.third)!!, -80.0 + r.nextDouble() * 160.0, 0.5 + r.nextDouble() * 1.5)), -31.0 - t % 3, 8000L + t)
+            val got = Wspr.decode(re, im)
+            assertTrue("false ${got.map { it.text }}", got.all { it.call == c.first })
+        }
+        for (seed in 20L..31L) assertTrue(Wspr.decode(slot(emptyList(), 0.0, seed).first, slot(emptyList(), 0.0, seed).second).isEmpty())
+    }
 }

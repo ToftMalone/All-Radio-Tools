@@ -1,6 +1,5 @@
 package com.allnetworktools.data.sdr
 
-import java.util.PriorityQueue
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.exp
@@ -20,7 +19,7 @@ data class WsprSpot(val call: String, val grid: String, val dbm: Int, val freqHz
  * WSPR (K1JT): 50 bits (callsign, 4-character locator, power) through a rate 1/2, K = 32 convolutional code,
  * interleaved by bit reversal, on 162 symbols of 4-FSK 1.4648 Hz apart, 0.683 s each (110.6 s), the low bit of each
  * symbol a known sync vector. Two-minute slots from the even minute. Received at 375 S/s complex, the 200 Hz window
- * at 0; decoded with a stack sequential decoder (as good as Fano for 81 bits, and simpler).
+ * at 0; decoded with Fano's sequential decoder, as wsprd does.
  */
 object Wspr {
     const val RATE = 375
@@ -29,6 +28,7 @@ object Wspr {
     const val SYMBOLS = 162
     private const val POLY1 = 0xF2D05351.toInt()
     private const val POLY2 = 0xE4613C47.toInt()
+    private const val NBITS = 81
 
     val SYNC = intArrayOf(
         1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1,
@@ -134,42 +134,68 @@ object Wspr {
 
     // ---- decoding ----
 
-    private class Node(val depth: Int, val state: Int, val metric: Float, val parent: Node?, val bit: Int)
-
     /**
-     * Stack decoding of the 81 bits (50 and the 31-bit zero tail) from [llr], the 162 deinterleaved soft symbols
-     * (positive: a 1). Null when the search gives up.
+     * Fano sequential decoding (Phil Karn's algorithm, as wsprd runs it) of the 81 bits (50 and the 31-bit zero tail)
+     * from [llr], the 162 deinterleaved soft symbols (positive: a 1). Fano's metric per coded bit, log2(2 p(bit | soft))
+     * minus the code rate, against a threshold moved in steps of [delta]; no memory beyond one node a bit, so it can
+     * search long ([maxCycles], 125 000 a bit: twelve times wsprd's usual, a few tens of milliseconds). Null when the search gives up.
      */
-    fun sequentialDecode(llr: FloatArray, maxNodes: Int = 60_000): ByteArray? {
-        // Fano's metric per coded bit: log2(2 p(bit | soft)) minus the code rate.
+    fun sequentialDecode(llr: FloatArray, maxCycles: Int = 125_000 * NBITS, delta: Float = 6f): ByteArray? {
         fun bm(bit: Int, l: Float): Float {
             val x = if (bit == 1) l else -l
             val p = 1.0 / (1.0 + exp(-x.toDouble()))
             return ((ln(2 * p + 1e-12) / ln(2.0)) - 0.5).toFloat()
         }
-        val queue = PriorityQueue<Node>(1024, compareByDescending { it.metric })
-        queue += Node(0, 0, 0f, null, 0)
-        var expanded = 0
-        while (queue.isNotEmpty()) {
-            val n = queue.poll()!!
-            if (n.depth == 81) {
-                val out = ByteArray(11)
-                var p: Node? = n
-                while (p?.parent != null) {
-                    val i = p.depth - 1
-                    if (p.bit == 1) out[i shr 3] = (out[i shr 3].toInt() or (0x80 shr (i and 7))).toByte()
-                    p = p.parent
-                }
-                return out
+        // The four branch metrics of each depth, by the two coded bits (first in bit 1).
+        val metrics = Array(NBITS) { d -> FloatArray(4) { c -> bm(c shr 1, llr[2 * d]) + bm(c and 1, llr[2 * d + 1]) } }
+        val state = IntArray(NBITS + 1)
+        val gamma = FloatArray(NBITS + 1)
+        val tm = Array(NBITS) { FloatArray(2) }
+        val branch = IntArray(NBITS)
+        val tail = NBITS - 31
+        // The coded bits for a 0 at depth d from [st] (the register with the new bit in its lowest place).
+        fun lsym(st: Int) = (parity(st and POLY1) shl 1) or parity(st and POLY2)
+        fun sortBranches(d: Int) {
+            val s0 = state[d]
+            val l = lsym(s0)
+            val m0 = metrics[d][l]
+            if (d >= tail) { tm[d][0] = m0; tm[d][1] = Float.NEGATIVE_INFINITY; return }
+            // A 1 flips both coded bits (both polynomials take the newest bit).
+            val m1 = metrics[d][3 xor l]
+            if (m0 >= m1) { tm[d][0] = m0; tm[d][1] = m1 } else { tm[d][0] = m1; tm[d][1] = m0; state[d] = s0 or 1 }
+        }
+        var d = 0
+        state[0] = 0; gamma[0] = 0f
+        sortBranches(0); branch[0] = 0
+        var t = 0f
+        var cycles = 0
+        while (true) {
+            if (++cycles > maxCycles) return null
+            val ng = gamma[d] + tm[d][branch[d]]
+            if (ng >= t) {
+                // Forward; on a first visit the threshold is tightened as far as it goes.
+                if (gamma[d] < t + delta) while (ng >= t + delta) t += delta
+                gamma[d + 1] = ng
+                state[d + 1] = state[d] shl 1
+                if (++d == NBITS) break
+                sortBranches(d)
+                branch[d] = 0
+                continue
             }
-            if (++expanded > maxNodes) return null
-            for (b in if (n.depth < 50) intArrayOf(0, 1) else intArrayOf(0)) {
-                val s = (n.state shl 1) or b
-                val m = n.metric + bm(parity(s and POLY1), llr[2 * n.depth]) + bm(parity(s and POLY2), llr[2 * n.depth + 1])
-                queue += Node(n.depth + 1, s, m, n, b)
+            // Cannot go forward: back up to try the other branch, or loosen the threshold.
+            while (true) {
+                if (d == 0 || gamma[d - 1] < t) {
+                    t -= delta
+                    if (branch[d] != 0) { branch[d] = 0; state[d] = state[d] xor 1 }
+                    break
+                }
+                d--
+                if (d < tail && branch[d] != 1) { branch[d] = 1; state[d] = state[d] xor 1; break }
             }
         }
-        return null
+        val out = ByteArray(11)
+        for (i in 0 until 50) if (state[i] and 1 == 1) out[i shr 3] = (out[i shr 3].toInt() or (0x80 shr (i and 7))).toByte()
+        return out
     }
 
     /** Powers of the 4 tones of symbol [k] at [f0] (Hz, tone 0), the signal starting at sample [start]. */
@@ -236,11 +262,13 @@ object Wspr {
         val window = (0 until nfft).filter { kotlin.math.abs(hz(it)) <= 110 }
         val sorted = window.map { avg[it] }.sorted()
         val noise = sorted[(sorted.size * 0.3).toInt()].coerceAtLeast(1e-30)
-        // A signal is four tones, 1.5 Hz apart: smooth over them, and keep the peaks well above the noise.
+        // A signal is four tones, 1.5 Hz apart: smooth over them, and keep the peaks above the noise. Averaged over some
+        // 330 spectra and seven bins, the noise stays within a few hundredths of its level: 1.3 times is far above it,
+        // and a −30 dB signal reaches about 1.5.
         val smooth = window.associateWith { b -> (0..6).sumOf { avg[(b + it) and (nfft - 1)] } / 7 }
         val peaks = window.filter { b ->
             val v = smooth.getValue(b)
-            v > 1.5 * noise && (b - 2..b + 2).all { o -> smooth[o and (nfft - 1)]?.let { it <= v } ?: true }
+            v > 1.3 * noise && (b - 2..b + 2).all { o -> smooth[o and (nfft - 1)]?.let { it <= v } ?: true }
         }.sortedByDescending { smooth.getValue(it) }.take(maxCandidates)
 
         val out = LinkedHashMap<String, WsprSpot>()
