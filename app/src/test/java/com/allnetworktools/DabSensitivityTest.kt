@@ -101,16 +101,13 @@ class DabSensitivityTest {
         if (play) rx.play(sid)
         val (r, i) = sig
         var p = 0
-        var good = 0
-        var bad = 0
         while (p < r.size) {
             val n = minOf(65_536, r.size - p)
             rx.feed(r.copyOfRange(p, p + n), i.copyOfRange(p, p + n), n)
             p += n
         }
         val st = rx.stats()
-        val f = ficOf(rx)
-        good = f.first; bad = f.second
+        val (good, bad) = ficOf(rx)
         return Result(st.locked, ens?.label, good, bad, aus, st.ausBad)
     }
 
@@ -134,7 +131,7 @@ class DabSensitivityTest {
         }
     }
 
-    /** Noise alone, Gaussian or as an 8-bit stick hands it over, never locks (nor costs a phase reference search). */
+    /** Noise alone, Gaussian or as an 8-bit stick hands it over, never locks. */
     @Test
     fun noiseAloneNeverLocks() {
         val g = java.util.Random(77)
@@ -148,6 +145,34 @@ class DabSensitivityTest {
             for (k in buf.indices) buf[k] = (g.nextGaussian() * 20).toInt().coerceIn(-127, 127).toByte()
             rx.feed(buf, buf.size)
             assertFalse(rx.locked)
+        }
+    }
+
+    /**
+     * The soft bits out of the OFDM demodulator carry as much as differential detection of π/4-DQPSK can in white
+     * noise (0.456 bit at 3 dB a carrier, 0.643 at 5 dB, from a simulation of the detector alone): nothing is lost
+     * to synchronisation, the frequency error or the normalisation.
+     */
+    @Test
+    fun softBitsAreAsGoodAsDifferentialDetectionAllows() {
+        val ficBits = ByteArray(Dab.FIC_SYMBOLS * Dab.BITS_PER_SYMBOL)
+        val f = fibs()
+        for (b in 0 until 4) DabTx.ficBlock(f.subList(b * 3, b * 3 + 3)).copyInto(ficBits, b * Dab.FIC_BLOCK)
+        for ((snr, bound) in listOf(1.75 to 0.456, 3.75 to 0.643)) {
+            val all = ArrayList<Float>()
+            val ofdm = com.allnetworktools.data.sdr.DabOfdm { fr -> for (i in fr.fic.indices) all += if (ficBits[i].toInt() == 0) fr.fic[i] else -fr.fic[i] }
+            ofdm.wantMsc = false
+            val (r, i) = channel(snr, 3_210.0, 5)
+            var p = 0
+            while (p < r.size) { val n = minOf(65_536, r.size - p); ofdm.feed(r.copyOfRange(p, p + n), i.copyOfRange(p, p + n), n); p += n }
+            var best = 0.0
+            for (a in 1..80) {
+                val sc = a * 0.05
+                var acc = 0.0
+                for (v in all) acc += Math.log1p(Math.exp(-sc * v)) / Math.log(2.0)
+                best = maxOf(best, 1 - acc / all.size)
+            }
+            assertTrue("SNR $snr: $best bit of ${all.size}", best > bound - 0.01)
         }
     }
 
