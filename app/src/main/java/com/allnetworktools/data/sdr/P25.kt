@@ -65,6 +65,35 @@ object P25 {
         return if (best > 10) null else (bm shr 4) to (bm and 0xF)
     }
 
+    /**
+     * The NID of an LDU of a call on [nac], from the 32 soft symbols at [at] (levels normalised): of the two codewords
+     * (LDU1, LDU2), the one the soft values correlate best with, if its hard decisions are within [NID_SOFT_MAX] bits
+     * of it. For an LDU whose NID is too damaged for [nidDecode] in a call already heard.
+     */
+    fun nidSoftLdu(dl: FloatArray, at: Int, nac: Int): Pair<Int, Int>? {
+        var best = Float.NEGATIVE_INFINITY
+        var bd = -1
+        var bdist = 99
+        for (d in intArrayOf(LDU1, LDU2)) {
+            val m = (nac shl 4) or d
+            val c = HIGH[m shr 8] xor LOW[m and 255]
+            var corr = 0f
+            var dist = 0
+            for (k in 0 until 32) {
+                val x = dl[at + k]
+                val hi = ((c ushr (63 - 2 * k)) and 1L).toInt()
+                val lo = ((c ushr (62 - 2 * k)) and 1L).toInt()
+                val sh = -x; val sl = kotlin.math.abs(x) - 2f
+                corr += (if (hi == 1) sh else -sh) + (if (lo == 1) sl else -sl)
+                if ((sh > 0) != (hi == 1)) dist++
+                if ((sl > 0) != (lo == 1)) dist++
+            }
+            if (corr > best) { best = corr; bd = d; bdist = dist }
+        }
+        return if (bdist <= NID_SOFT_MAX) nac to bd else null
+    }
+    private const val NID_SOFT_MAX = 16
+
     // ---- Hamming (10,6,3)
     private val HAM_PAR = intArrayOf(0xE, 0xD, 0xB, 0x7, 0x3, 0xC)
     fun hamming10(hex: Int): Int {
@@ -196,16 +225,24 @@ object P25 {
         return out.toIntArray()
     }
 
-    /** The 24 hexbits between an LDU's voice frames, each its best Hamming (10,6,3) fit, not yet Reed-Solomon checked. */
-    private fun lduHex(dl: FloatArray, at: Int): IntArray {
+    /** The 240 soft bits (positive = 1) of the 24 Hamming-coded hexbits between an LDU's voice frames. */
+    fun lduSoft(dl: FloatArray, at: Int): FloatArray {
         val sb = FloatArray(240); var n = 0
         for (piece in 0 until 6) for (i in 0 until 20) { val x = dl[at + HEX_OFF[piece] + i]; sb[n++] = -x; sb[n++] = kotlin.math.abs(x) - 2f }
-        return IntArray(24) { hexSoft(sb, 10 * it) }
+        return sb
     }
 
+    /** The 24 hexbits between an LDU's voice frames, each its best Hamming (10,6,3) fit, not yet Reed-Solomon checked. */
+    private fun lduHex(dl: FloatArray, at: Int): IntArray = hexes(lduSoft(dl, at))
+
+    private fun hexes(sb: FloatArray) = IntArray(24) { hexSoft(sb, 10 * it) }
+
     /** LDU1 from the data dibits (status symbols out), levels normalised: the link control, or null. */
-    fun ldu1Lc(dl: FloatArray, at: Int): Lc? {
-        val s = lduHex(dl, at)
+    fun ldu1Lc(dl: FloatArray, at: Int): Lc? = lcOfSoft(lduSoft(dl, at))
+
+    /** The link control from the 240 soft bits of an LDU1 ([lduSoft]), or of several added up; null when it fails. */
+    fun lcOfSoft(sb: FloatArray): Lc? {
+        val s = hexes(sb)
         if (!rsDecode(s, 24, 12)) return null
         return lcParse(s.copyOf(12))
     }
@@ -250,7 +287,11 @@ class P25Reader(
     private val onCarrierOffset: ((Double) -> Unit)? = null,
     private val onEvent: (P25Event) -> Unit,
 ) {
-    private val sync = FourFskSync(rate, 4800.0, listOf(P25.SYNC), 0, intArrayOf(P25.LDU_LEN - 24), threshold = 0.88f) { frame(it) }
+    private val sync = FourFskSync(rate, 4800.0, listOf(P25.SYNC), 0, intArrayOf(P25.LDU_LEN - 24), threshold = 0.88f) { flywheel = 0; frame(it) }.also { s ->
+        s.onRead = { due(it) }
+    }
+    /** LDUs in a row read where the last one said the next would be, their sync not found by the search. */
+    private var flywheel = 0
     private var knownNac = -1
     private var lastNac = -1
     private var nacCount = 0
@@ -295,7 +336,15 @@ class P25Reader(
         if (!esKnown) esEncrypted = false
     }
 
+    /**
+     * The soft link control bits of this call's LDU1s added up, the older ones weighing less: the link control stays
+     * the same through a call, so an LDU1 too damaged to read alone is read with the ones before it.
+     */
+    private val lcSum = FloatArray(240)
+    private var lcSumOn = false
+
     private fun endCall() {
+        lcSumOn = false
         // A call over before its LDU2 came: what it said is played, as its link control said it was clear.
         if (!encrypted) { esKnown = true; flush() }
         pending.clear()
@@ -326,16 +375,39 @@ class P25Reader(
             val d = Dmr.symbolToDibit(FourFskSync.hard(dl[24 + k]))
             nidBits[2 * k] = d shr 1; nidBits[2 * k + 1] = d and 1
         }
-        val (nac, duid) = P25.nidDecode(nidBits, knownNac) ?: return
+        val (nac, duid) = P25.nidDecode(nidBits, knownNac) ?: (if (callHold > 0 && knownNac >= 0) P25.nidSoftLdu(dl, 24, knownNac) else null) ?: return
+        sync.cancelReads()
         if (nac == lastNac) { if (++nacCount >= 3) knownNac = nac } else nacCount = 1
         lastNac = nac
         // The NID passed its code: the sync was P25's, and its levels tell where the carrier is (issue #40), as DMR's
         // and NXDN's do for the Listen tool's AFC.
         onCarrierOffset?.invoke(f.b)
         when (duid) {
-            P25.LDU1, P25.LDU2 -> ldu(f.first, dl, duid, nac)
+            P25.LDU1, P25.LDU2 -> {
+                // LDUs follow back to back: the next one is read where it is due, with this one's timing and levels,
+                // should its sync be lost in the noise (the search asks 0.88 of it); the search, finding it, comes first.
+                ldu(f.first, dl, duid, nac)
+                sync.schedule(0, f.first + lduSamples, P25.LDU_LEN, f.a, f.b, P25.SYNC)
+            }
             P25.TDU, P25.TDULC -> if (lastLc != null || callHold > 0) { val was = lastLc != null; endCall(); if (was) onEvent(P25Event.End(nac)) }
         }
+    }
+
+    /**
+     * An LDU read where it was due: taken when its sync field still looks like the sync (as DMR's flywheel asks) and
+     * its NID passes, at most [FLYWHEEL_MAX] in a row.
+     */
+    private fun due(f: FourFskSync.Frame) {
+        if (++flywheel > FLYWHEEL_MAX) return
+        val t = P25.SYNC
+        val tm = t.average()
+        var sm = 0.0
+        for (k in 0 until 24) sm += f.symbols[k]
+        sm /= 24
+        var sxt = 0.0; var sxx = 0.0; var stt = 0.0
+        for (k in 0 until 24) { val x = f.symbols[k] - sm; val y = t[k] - tm; sxt += x * y; sxx += x * x; stt += y * y }
+        if (sxx <= 0 || sxt / kotlin.math.sqrt(sxx * stt) < FLYWHEEL_RHO) return
+        frame(f)
     }
 
     private fun ldu(at: Double, dl: FloatArray, duid: Int, nac: Int) {
@@ -359,7 +431,12 @@ class P25Reader(
         }
         lastAt = at
         if (duid == P25.LDU1) {
-            val lc = P25.ldu1Lc(dl, 56)
+            val sb = P25.lduSoft(dl, 56)
+            var lc = P25.lcOfSoft(sb)
+            if (lc == null && lcSumOn) {
+                for (i in 0 until 240) lcSum[i] = LC_DECAY * lcSum[i] + sb[i]
+                lc = P25.lcOfSoft(lcSum)
+            } else { sb.copyInto(lcSum); lcSumOn = true }
             if (lc != null) {
                 val was = lastLc
                 if (callHold == 0 || was == null || lc.lco != was.lco || lc.src != was.src || lc.dst != was.dst) newCall(at)
@@ -402,5 +479,11 @@ class P25Reader(
         private const val HOLD = 3
         /** LDUs in a row the sync search may miss in a call and still have their voice filled in (360 ms). */
         private const val MAX_MISSED = 2
+        /** LDUs (180 ms each) read in a row where they were due, without their sync found by the search. */
+        private const val FLYWHEEL_MAX = 3
+        /** How alike the sync field must still be, at the time it is due (the search asks 0.88 anywhere). */
+        private const val FLYWHEEL_RHO = 0.55
+        /** How much of the earlier LDU1s' soft link control is kept when the next one's is added. */
+        private const val LC_DECAY = 0.7f
     }
 }
