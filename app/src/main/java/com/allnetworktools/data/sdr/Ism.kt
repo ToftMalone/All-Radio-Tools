@@ -1497,6 +1497,9 @@ class IsmReceiver(
     private val inIm = FloatArray(32768)
     private val demod = IsmDemodulator(RATE, onReading, onUnknown, if (tunedHz > 0) tunedHz + SAMPLE_RATE / 4 else 0.0)
 
+    /** Bursts the squelch opened on. */
+    val bursts: Int get() = demod.bursts
+
     fun feed(buf: ByteArray, len: Int) {
         // In pieces the decimator's output holds.
         var off = 0
@@ -1538,6 +1541,7 @@ class IsmDemodulator(
     private val pre = (0.001 * rd).toLong()
     private val post = (0.0005 * rd).toLong()
     private val maxBurst = (ringSize * 0.75).toLong()
+    private val fftN = Fft(FFT_N)
 
     fun feed(re: FloatArray, im: FloatArray, n: Int) {
         for (i in 0 until n) {
@@ -1547,7 +1551,7 @@ class IsmDemodulator(
             ringIm[(total and mask.toLong()).toInt()] = q
             total++
             val p = r * r + q * q
-            power += (p - power) * 0.05f
+            power += (p - power) * POWER_ALPHA
             if (floor < 0) floor = power
             if (total < WARMUP) { floor += (power - floor) * 0.05f; continue }
             if (!inBurst) floor += (power - floor) * 2e-4f
@@ -1563,7 +1567,12 @@ class IsmDemodulator(
         }
     }
 
+    /** Bursts the squelch cut out, read or not. */
+    var bursts = 0
+        private set
+
     private fun burst() {
+        bursts++
         var s0 = maxOf(0L, bStart - pre)
         val s1 = minOf(total, bLast + post)
         if (s0 < total - ringSize) s0 = total - ringSize
@@ -1590,8 +1599,12 @@ class IsmDemodulator(
             yi[k] = yr[k] * s + yi[k] * c; yr[k] = a
             ph += w
         }
+        noiseFloor = floor
         demod(yr, yi, m)
     }
+
+    /** The noise floor's power when the burst began. */
+    private var noiseFloor = 0f
 
     private fun demod(yr: FloatArray, yi: FloatArray, m: Int) {
         val w1 = maxOf(2, (rd * 20e-6).roundToInt())
@@ -1623,7 +1636,7 @@ class IsmDemodulator(
         if (head < skip + 16) return
         val us = 1e6 / rd
 
-        fun slice(mag: FloatArray): ByteArray? {
+        fun slice(mag: FloatArray, skip: Int = 12 + w1): ByteArray? {
             fun stats(a: Int, b: Int): Pair<Double, Double> {
                 var s1 = 0.0; var s2 = 0.0
                 for (k in a until b) { s1 += mag[k]; s2 += mag[k].toDouble() * mag[k] }
@@ -1654,85 +1667,97 @@ class IsmDemodulator(
         }
 
         val stW = slice(magW)
-        if (stW != null) {
-            var first = m; var last = 0; var nOn = 0
-            for (k in 0 until m) if (stW[k].toInt() != 0) { first = minOf(first, k); last = k; nOn++ }
-            if (nOn >= 10 && nOn.toDouble() / (last - first + 1) >= 0.9) {
-                val f0 = FloatArray(m)
-                for (k in 1 until m) f0[k] = kotlin.math.atan2(yi[k] * yr[k - 1] - yr[k] * yi[k - 1], yr[k] * yr[k - 1] + yi[k] * yi[k - 1])
-                run { // median of three: discriminator clicks are single samples
-                    val g = f0.copyOf()
-                    for (k in 1 until m - 1) f0[k] = maxOf(minOf(g[k - 1], g[k]), minOf(maxOf(g[k - 1], g[k]), g[k + 1]))
-                }
-                var fr = FloatArray(m)
-                var mid = 0f
-                var fsk = false
-                var fw = 3
-                for (pass in 0..1) {
-                    fr = FloatArray(m)
-                    var acc = 0.0
-                    for (k in 0 until m) { acc += f0[k]; if (k >= fw) acc -= f0[k - fw]; fr[k] = (acc / fw).toFloat() }
-                    val v = ArrayList<Float>()
-                    for (k in first + fw..last) if (stW[k].toInt() != 0) v += fr[k]
-                    if (v.size <= 20) break
-                    val sv = v.sorted()
-                    var c1 = sv[sv.size / 10]; var c2 = sv[sv.size * 9 / 10]
-                    repeat(12) {
-                        val md = 0.5f * (c1 + c2)
-                        var a = 0.0; var b = 0.0; var na = 0; var nb = 0
-                        for (q in v) if (q < md) { a += q; na++ } else { b += q; nb++ }
-                        if (na > 0) c1 = (a / na).toFloat()
-                        if (nb > 0) c2 = (b / nb).toFloat()
-                    }
-                    mid = 0.5f * (c1 + c2)
-                    val devHz = (c2 - c1) * rd / (4 * Math.PI)
-                    fsk = devHz > 4e3
-                    if (!fsk || pass == 1) break
-                    val runs = ArrayList<Int>()
-                    var a = first
-                    for (k in first + 1..last) if ((fr[k] > mid) != (fr[k - 1] > mid)) { runs += k - a; a = k }
-                    if (runs.size < 8) break
-                    runs.sort()
-                    val big = runs.filter { it * 10 >= runs[runs.size / 2] }
-                    val chip = if (big.isEmpty()) 3 else big[big.size / 4]
-                    val nfw = (chip / 3).coerceIn(1, 64)
-                    if (nfw == fw) break
-                    fw = nfw
-                }
-                if (fsk) {
-                    val dl = fw / 2
-                    fun mark(j: Int) = fr[minOf(m - 1, j + dl)] > mid
-                    val split = (200e-6 * rd).toInt()
-                    var k = first
-                    while (k <= last) {
-                        var e = k
-                        var offRun = 0
-                        while (e <= last) { if (stW[e].toInt() == 0) { if (++offRun > split) break } else offRun = 0; e++ }
-                        val end = e - offRun
-                        val p = ArrayList<IsmPulse>()
-                        var j = k
-                        while (j < end && !mark(j)) j++
-                        while (j < end) {
-                            var a = j
-                            while (j < end && mark(j)) j++
-                            val pl = j - a
-                            a = j
-                            while (j < end && !mark(j)) j++
-                            p += IsmPulse((pl * us).toFloat(), ((j - a) * us).toFloat())
-                        }
-                        handle(IsmTrain(true, fold(p)))
-                        k = e
-                        while (k <= last && stW[k].toInt() == 0) k++
-                    }
-                    return
-                }
-            }
-        }
+        if (stW != null && readFsk(yr, yi, m, stW, us, unknown = true)) return
         // OOK
-        val st = slice(magN) ?: return
+        val st = slice(magN)
+        if (st != null && handle(ookTrain(st, m, us), unknown = true)) return
+        // Nothing read: the carrier averaged over longer, for the slower senders (a 500 µs pulse needs no 20 µs filter,
+        // and each doubling of the filter halves the noise in it), once the burst is centred on its carrier's own
+        // spectral line, which a narrow filter cannot miss by much. Each train still has to pass its device's checks.
+        val (fr, fi) = recentre(yr, yi, m) ?: return
+        for (wUs in LONG_FILTERS_US) {
+            val lw1 = maxOf(2, (rd * wUs * 1e-6).roundToInt())
+            if (head < 12 + lw1 + 16) break
+            val lst = slice(envelope(fr, fi, m, lw1, maxOf(1, lw1 * 2 / 5)), 12 + lw1) ?: continue
+            if (handle(ookTrain(lst, m, us), unknown = false)) return
+        }
+        // Nor as OOK: a weak FSK burst whose carrier the 8 µs envelope saw come and go with the noise. Its carrier
+        // stays up, so its power may be averaged over 100 µs and held against the noise floor the squelch measured
+        // before the burst (2.5 dB over it: averaged so, noise alone stays under but for 1 in 10⁵ samples).
+        val wl = maxOf(2, (rd * 100e-6).roundToInt())
+        if (m < 4 * wl) return
+        val dt = (wl - 1) / 2
+        val pw = FloatArray(m)
+        var acc = 0.0
+        for (k in 0 until m) {
+            acc += yr[k] * yr[k] + yi[k] * yi[k]
+            if (k >= wl) acc -= yr[k - wl] * yr[k - wl] + yi[k - wl] * yi[k - wl]
+            pw[k] = (acc / minOf(k + 1, wl)).toFloat()
+        }
+        val thr = noiseFloor * FSK_FLOOR
+        val stL = ByteArray(m) { if (it + dt < m && it >= wl && pw[it + dt] > thr) 1 else 0 }
+        readFsk(yr, yi, m, stL, us, unknown = false)
+    }
+
+    /** The carrier averaged over [w1] samples, then its magnitude over [w2]. */
+    private fun envelope(yr: FloatArray, yi: FloatArray, m: Int, w1: Int, w2: Int): FloatArray {
+        val a = FloatArray(m)
+        var car = 0.0; var cai = 0.0
+        for (k in 0 until m) {
+            car += yr[k]; cai += yi[k]
+            if (k >= w1) { car -= yr[k - w1]; cai -= yi[k - w1] }
+            a[k] = (kotlin.math.sqrt(car * car + cai * cai) / minOf(k + 1, w1)).toFloat()
+        }
+        val out = FloatArray(m)
+        var acc = 0.0
+        for (k in 0 until m) {
+            acc += a[k]
+            if (k >= w2) acc -= a[k - w2]
+            out[k] = (acc / minOf(k + 1, w2)).toFloat()
+        }
+        return out
+    }
+
+    /**
+     * The burst moved so that its strongest spectral line (an OOK carrier) sits at 0 Hz: the power spectrum summed over
+     * 256-sample pieces, its peak refined between bins. Unlike the mean phase turn, noise does not pull it towards zero.
+     */
+    private fun recentre(yr: FloatArray, yi: FloatArray, m: Int): Pair<FloatArray, FloatArray>? {
+        val n = FFT_N
+        if (m < n) return null
+        val fft = fftN
+        val ps = DoubleArray(n)
+        val br = FloatArray(n); val bi = FloatArray(n)
+        var o = 0
+        while (o + n <= m) {
+            for (k in 0 until n) { br[k] = yr[o + k] * hann[k]; bi[k] = yi[o + k] * hann[k] }
+            fft.forward(br, bi)
+            for (k in 0 until n) ps[k] += (br[k] * br[k] + bi[k] * bi[k]).toDouble()
+            o += n / 2
+        }
+        var best = 0
+        for (k in 1 until n) if (ps[k] > ps[best]) best = k
+        val l = ps[(best - 1 + n) % n]; val c = ps[best]; val r = ps[(best + 1) % n]
+        val den = l - 2 * c + r
+        val frac = if (den < 0) (0.5 * (l - r) / den).coerceIn(-0.5, 0.5) else 0.0
+        val bin = (if (best >= n / 2) best - n else best) + frac
+        val w = -2 * Math.PI * bin / n
+        val outR = FloatArray(m); val outI = FloatArray(m)
+        var ph = 0.0
+        for (k in 0 until m) {
+            val cs = kotlin.math.cos(ph).toFloat(); val sn = kotlin.math.sin(ph).toFloat()
+            outR[k] = yr[k] * cs - yi[k] * sn
+            outI[k] = yr[k] * sn + yi[k] * cs
+            ph += w
+            if (ph > Math.PI) ph -= 2 * Math.PI else if (ph < -Math.PI) ph += 2 * Math.PI
+        }
+        return outR to outI
+    }
+
+    private fun ookTrain(st: ByteArray, m: Int, us: Double): IsmTrain {
         var first = m; var last = 0; var nOn = 0
         for (k in 0 until m) if (st[k].toInt() != 0) { first = minOf(first, k); last = k; nOn++ }
-        if (nOn < 10) return
+        if (nOn < 10) return IsmTrain(false, emptyList())
         val p = ArrayList<IsmPulse>()
         var j = first
         while (j <= last) {
@@ -1743,7 +1768,125 @@ class IsmDemodulator(
             while (j <= last && st[j].toInt() == 0) j++
             p += IsmPulse((pl * us).toFloat(), if (j > last) 1e6f else ((j - a) * us).toFloat())
         }
-        handle(IsmTrain(false, fold(p)))
+        return IsmTrain(false, fold(p))
+    }
+
+    /**
+     * The burst read as FSK, when its carrier stays up ([stW], over 90 % of the time from its first sample to its last)
+     * while the frequency takes two values: the discriminator sliced between them. Returns whether it was FSK.
+     */
+    private fun readFsk(yr: FloatArray, yi: FloatArray, m: Int, stW: ByteArray, us: Double, unknown: Boolean): Boolean {
+        var first = m; var last = 0; var nOn = 0
+        for (k in 0 until m) if (stW[k].toInt() != 0) { first = minOf(first, k); last = k; nOn++ }
+        if (nOn >= 10 && nOn.toDouble() / (last - first + 1) >= 0.9) {
+            val f0 = FloatArray(m)
+            for (k in 1 until m) f0[k] = kotlin.math.atan2(yi[k] * yr[k - 1] - yr[k] * yi[k - 1], yr[k] * yr[k - 1] + yi[k] * yi[k - 1])
+            run { // median of three: discriminator clicks are single samples
+                val g = f0.copyOf()
+                for (k in 1 until m - 1) f0[k] = maxOf(minOf(g[k - 1], g[k]), minOf(maxOf(g[k - 1], g[k]), g[k + 1]))
+            }
+            var fr = FloatArray(m)
+            var mid = 0f
+            var fsk = false
+            var fw = 3
+            var lo = 0f; var hi = 0f; var chip = 0
+            for (pass in 0..1) {
+                fr = FloatArray(m)
+                var acc = 0.0
+                for (k in 0 until m) { acc += f0[k]; if (k >= fw) acc -= f0[k - fw]; fr[k] = (acc / fw).toFloat() }
+                val v = ArrayList<Float>()
+                for (k in first + fw..last) if (stW[k].toInt() != 0) v += fr[k]
+                if (v.size <= 20) break
+                val sv = v.sorted()
+                var c1 = sv[sv.size / 10]; var c2 = sv[sv.size * 9 / 10]
+                repeat(12) {
+                    val md = 0.5f * (c1 + c2)
+                    var a = 0.0; var b = 0.0; var na = 0; var nb = 0
+                    for (q in v) if (q < md) { a += q; na++ } else { b += q; nb++ }
+                    if (na > 0) c1 = (a / na).toFloat()
+                    if (nb > 0) c2 = (b / nb).toFloat()
+                }
+                mid = 0.5f * (c1 + c2)
+                lo = c1; hi = c2
+                val devHz = (c2 - c1) * rd / (4 * Math.PI)
+                fsk = devHz > 4e3
+                if (!fsk || pass == 1) break
+                val runs = ArrayList<Int>()
+                var a = first
+                for (k in first + 1..last) if ((fr[k] > mid) != (fr[k - 1] > mid)) { runs += k - a; a = k }
+                if (runs.size < 8) break
+                runs.sort()
+                val big = runs.filter { it * 10 >= runs[runs.size / 2] }
+                chip = if (big.isEmpty()) 3 else big[big.size / 4]
+                val nfw = (chip / 3).coerceIn(1, 64)
+                if (nfw == fw) break
+                fw = nfw
+            }
+            if (fsk) {
+                val dl = fw / 2
+                if (trains(first, last, stW, us, unknown) { j -> fr[minOf(m - 1, j + dl)] > mid }) return true
+                // Nothing read: each tone's energy over most of a chip, compared, as a non-coherent FSK receiver does
+                // (the discriminator's noise grows with the whole channel's; this one only with a chip's bandwidth).
+                // The chip length, measured above among noise, may be short of the truth: a few filter lengths are tried
+                // (the shortest chips first), each at most a chip long.
+                val bur = FloatArray(m); val bui = FloatArray(m); val bdr = FloatArray(m); val bdi = FloatArray(m)
+                // The two tones' phasors, turned on sample by sample and set back on the unit circle now and then.
+                var cu = 1.0; var su = 0.0; var cd = 1.0; var sd = 0.0
+                val ch = kotlin.math.cos(hi.toDouble()); val sh = kotlin.math.sin(hi.toDouble())
+                val cl = kotlin.math.cos(lo.toDouble()); val sl = kotlin.math.sin(lo.toDouble())
+                for (k in 0 until m) {
+                    bur[k] = (yr[k] * cu + yi[k] * su).toFloat(); bui[k] = (yi[k] * cu - yr[k] * su).toFloat()
+                    bdr[k] = (yr[k] * cd + yi[k] * sd).toFloat(); bdi[k] = (yi[k] * cd - yr[k] * sd).toFloat()
+                    val nu = cu * ch - su * sh; su = su * ch + cu * sh; cu = nu
+                    val nd = cd * cl - sd * sl; sd = sd * cl + cd * sl; cd = nd
+                    if (k and 1023 == 1023) {
+                        val gu = 1 / kotlin.math.sqrt(cu * cu + su * su); cu *= gu; su *= gu
+                        val gd = 1 / kotlin.math.sqrt(cd * cd + sd * sd); cd *= gd; sd *= gd
+                    }
+                }
+                val soft = FloatArray(m)
+                for (l in TONE_FILTERS) {
+                    var ur = 0.0; var ui = 0.0; var dr = 0.0; var di = 0.0
+                    for (k in 0 until m) {
+                        ur += bur[k]; ui += bui[k]; dr += bdr[k]; di += bdi[k]
+                        if (k >= l) { ur -= bur[k - l]; ui -= bui[k - l]; dr -= bdr[k - l]; di -= bdi[k - l] }
+                        soft[k] = ((ur * ur + ui * ui) - (dr * dr + di * di)).toFloat()
+                    }
+                    val dt = (l - 1) / 2
+                    if (trains(first, last, stW, us, false) { j -> soft[minOf(m - 1, j + dt)] > 0f }) break
+                }
+                return true
+            }
+        }
+        return false
+    }
+
+    /** The FSK trains between [first] and [last], cut where the carrier ([stW]) drops for 200 µs; whether one gave a reading. */
+    private fun trains(first: Int, last: Int, stW: ByteArray, us: Double, unknown: Boolean, mark: (Int) -> Boolean): Boolean {
+        val split = (200e-6 * rd).toInt()
+        var any = false
+        var k = first
+        while (k <= last) {
+            var e = k
+            var offRun = 0
+            while (e <= last) { if (stW[e].toInt() == 0) { if (++offRun > split) break } else offRun = 0; e++ }
+            val end = e - offRun
+            val p = ArrayList<IsmPulse>()
+            var j = k
+            while (j < end && !mark(j)) j++
+            while (j < end) {
+                var a = j
+                while (j < end && mark(j)) j++
+                val pl = j - a
+                a = j
+                while (j < end && !mark(j)) j++
+                p += IsmPulse((pl * us).toFloat(), ((j - a) * us).toFloat())
+            }
+            if (handle(IsmTrain(true, fold(p)), unknown)) any = true
+            k = e
+            while (k <= last && stW[k].toInt() == 0) k++
+        }
+        return any
     }
 
     /** Noise splits a pulse or a gap: anything under a third of the shortest real element joins its neighbours. */
@@ -1766,17 +1909,31 @@ class IsmDemodulator(
         return (0 until d.size / 2).map { IsmPulse(d[2 * it], d[2 * it + 1]) }
     }
 
-    private fun handle(t: IsmTrain) {
-        if (t.p.size < 3) return
+    /** Whether the train gave a reading; [unknown]: one that gives none goes to [onUnknown]. */
+    private fun handle(t: IsmTrain, unknown: Boolean = true): Boolean {
+        if (t.p.size < 3) return false
         val rs = Ism.decode(t).ifEmpty { listOfNotNull(if (centerHz > 0) Tapo.match(t, centerHz + burstHz) else null) }
-        if (rs.isEmpty()) { if (t.p.size >= 8) onUnknown(t); return }
+        if (rs.isEmpty()) { if (unknown && t.p.size >= 8) onUnknown(t); return false }
         val now = System.currentTimeMillis().toDouble()
         rs.forEach { onReading(it, now) }
+        return true
     }
 
     companion object {
         private const val WARMUP = 2048L
         /** 13 dB over the floor. */
-        private const val SQUELCH = 20f
+        /** The longer carrier filters tried on an OOK burst nothing was read from, in µs. */
+        private val LONG_FILTERS_US = intArrayOf(60, 180)
+        private const val FFT_N = 256
+        private const val FSK_FLOOR = 1.8f
+        /** The tone filters tried on an FSK burst the discriminator read nothing from, in samples (16 to 128 µs). */
+        private val TONE_FILTERS = intArrayOf(8, 16, 32, 64)
+        private val hann = FloatArray(FFT_N) { (0.5 - 0.5 * kotlin.math.cos(2 * Math.PI * it / FFT_N)).toFloat() }
+        /**
+         * 4.8 dB over the floor, on the power averaged over some 100 µs ([POWER_ALPHA]): noise alone, so averaged,
+         * crosses it about never, and a burst too weak for it would be too weak to read.
+         */
+        private const val SQUELCH = 3f
+        private const val POWER_ALPHA = 0.02f
     }
 }
