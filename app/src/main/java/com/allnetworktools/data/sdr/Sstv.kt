@@ -147,6 +147,8 @@ class SstvDecoder(private val onUpdate: (SstvImage) -> Unit) {
     private var sk = 0.0; private var sc = 0.0; private var skk = 0.0; private var skc = 0.0
     private var fa = 0.0; private var fb = 0.0
     private var missed = 0
+    private var noiseVar = 0.0
+    private var noiseLines = 0
     private var slant = 0.0
     private var rgb = IntArray(0)
     private var rows = 0
@@ -156,6 +158,13 @@ class SstvDecoder(private val onUpdate: (SstvImage) -> Unit) {
     private var id = 0L
     private var t0 = 0L
     private var dirty = false
+
+    private companion object {
+        /** The noise wanted on a pixel's tone, Hz (800 Hz from black to white: about 8 grey levels). */
+        const val PIXEL_SD_HZ = 25.0
+        /** The longest window a pixel is read through, samples (8 ms). */
+        const val MAX_WIN = 64.0
+    }
 
     /** The mode of the picture being received, null when idle. */
     val receiving: String? get() = if (active) sp.name else null
@@ -266,6 +275,7 @@ class SstvDecoder(private val onUpdate: (SstvImage) -> Unit) {
         sp = s; vis = withVis; c0 = c; off = o
         periodS = s.lineMs * 8
         detect = 0; extract = 0; nFit = 0; sk = 0.0; sc = 0.0; skk = 0.0; skc = 0.0; fa = 0.0; fb = 0.0; missed = 0; slant = 0.0
+        noiseVar = 0.0; noiseLines = 0
         rgb = IntArray(s.width * s.height)
         rows = 0; pendLine = -1
         id++
@@ -325,6 +335,7 @@ class SstvDecoder(private val onUpdate: (SstvImage) -> Unit) {
         if (!found || gated) { if (++missed >= 12) finish(false); return }
         missed = 0
         if (!vis) off = if (nFit == 0) mv - 1212 else 0.9 * off + 0.1 * (mv - 1212)
+        noiseFrom(tb, w)
         val cc = cm - c0
         nFit++; sk += k; sc += cc; skk += k.toDouble() * k; skc += k * cc
         val nn = nFit.toDouble()
@@ -336,13 +347,44 @@ class SstvDecoder(private val onUpdate: (SstvImage) -> Unit) {
         } else fa = (sc - periodS * sk) / nn
     }
 
+    /**
+     * The noise of the tone, from the steady 1200 Hz of a sync pulse: the spread of its 1 ms means, followed over the
+     * lines. A noisy picture is then read through a longer window per pixel (as slowrx does from its SNR): a softer
+     * picture instead of one lost in speckle.
+     */
+    private fun noiseFrom(tb: Double, w: Double) {
+        val n = ((w - 16) / 8).toInt()
+        if (n < 2) return
+        var sum = 0.0; var sum2 = 0.0
+        for (j in 0 until n) { val f = meanF(tb + 8 + 8 * j, tb + 16 + 8 * j); sum += f; sum2 += f * f }
+        val v = ((sum2 - sum * sum / n) / (n - 1)).coerceAtLeast(0.0)
+        noiseVar = if (noiseLines == 0) v else noiseVar + (v - noiseVar) * maxOf(0.05, 1.0 / (noiseLines + 1))
+        noiseLines++
+    }
+
+    /** Samples to average a pixel over: enough that the noise of its mean stays near [PIXEL_SD_HZ], up to [MAX_WIN]. */
+    private fun window(): Double {
+        if (noiseLines < 4) return 0.0
+        return (8 * noiseVar / (PIXEL_SD_HZ * PIXEL_SD_HZ)).coerceAtMost(MAX_WIN)
+    }
+
     private fun value(f: Double) = Sstv.clamp8((f - off - 1500.0) * 255.0 / 800.0).toDouble()
 
     private fun meanOver(c: Double, r: Double, startMs: Double, lenMs: Double) = meanF(c + startMs * 8 * r, c + (startMs + lenMs) * 8 * r)
 
     private fun scan(c: Double, r: Double, s: Sstv.Scan): DoubleArray {
         val px = s.lenMs / s.px
-        return DoubleArray(s.px) { value(meanOver(c, r, s.startMs + it * px, px)) }
+        val win = window()
+        val a = c + s.startMs * 8 * r; val b = c + (s.startMs + s.lenMs) * 8 * r
+        val pxS = px * 8 * r
+        return DoubleArray(s.px) {
+            if (win <= pxS) value(meanOver(c, r, s.startMs + it * px, px)) else {
+                // The pixel's centre, the window kept within the scan.
+                val mid = a + (it + 0.5) * pxS
+                val lo = maxOf(a, mid - win / 2); val hi = minOf(b, mid + win / 2)
+                value(meanF(lo, hi))
+            }
+        }
     }
 
     private fun extractLine(k: Int) {

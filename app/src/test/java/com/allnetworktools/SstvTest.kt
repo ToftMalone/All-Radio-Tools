@@ -99,6 +99,45 @@ class SstvTest {
         return e / n
     }
 
+    /** A picture in the noise ([sd] on a tone of amplitude 0.5). */
+    private fun noisy(m: Sstv.Mode, pic: IntArray, sd: Double, seed: Long): FloatArray {
+        val audio = SstvTx.audio(m, pic, withVis = true, offHz = 35.0, ppm = 150.0)
+        val rnd = Random(seed)
+        return FloatArray(audio.size + 16_000) { i ->
+            (if (i >= 8_000 && i - 8_000 < audio.size) audio[i - 8_000] else 0f) + (rnd.nextGaussian() * sd).toFloat()
+        }
+    }
+
+    /**
+     * Each pixel read through a window as wide as the noise asks for: in noise the picture is much cleaner
+     * (measured mean error at sd 0.3: Martin M1 35 -> 11, Scottie S1 34 -> 10, Robot 36 60 -> 36).
+     */
+    @Test fun cleanerPicturesInTheNoise() {
+        for ((name, most) in listOf("Martin M1" to 20.0, "Scottie S1" to 20.0, "Robot 36" to 48.0)) {
+            val m = Sstv.modes.first { it.name == name }
+            val pic = SstvTx.picture(m.width, m.height)
+            var sum = 0.0
+            for (seed in 1L..3L) {
+                val img = decode(noisy(m, pic, 0.3, seed)).filter { it.mode == name }.maxByOrNull { it.lines }
+                assertTrue("$name seed $seed: no picture", img != null && img.lines > m.height * 3 / 4)
+                sum += meanError(pic, img!!.rgb, m.width, minOf(m.height, img.lines))
+            }
+            assertTrue("$name: mean error ${sum / 3}", sum / 3 < most)
+        }
+    }
+
+    /** Ten minutes of noise, weak to strong: no picture, and no header taken from it. */
+    @Test fun noiseGivesNoPicture() {
+        for (sd in listOf(0.05, 0.2, 0.5, 1.0)) {
+            val rnd = Random(77)
+            val got = ArrayList<SstvImage>()
+            val d = SstvDecoder { got += it }
+            val a = FloatArray(8_000 * 60)
+            repeat(10) { for (i in a.indices) a[i] = (rnd.nextGaussian() * sd).toFloat(); d.feed(a, a.size) }
+            assertEquals("sd $sd: ${got.map { it.mode }}", 0, got.size)
+        }
+    }
+
     @Test fun decodesTheIssModesAndOthers() {
         for (name in listOf("Robot 36", "Martin M1", "Scottie S1", "PD120", "PD180")) {
             val m = Sstv.modes.first { it.name == name }
