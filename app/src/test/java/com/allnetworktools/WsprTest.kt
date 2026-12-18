@@ -63,6 +63,18 @@ class WsprTest {
         assertEquals("F4ABC JN18 30", Wspr.unpack(Wspr.sequentialDecode(llr)!!)!!.text)
     }
 
+    /** Fano's decoder searching its whole budget on soft bits of noise alone, at the scale [Wspr.decode] gives them. */
+    @Test fun sequentialDecoderFindsNothingInNoise() {
+        for (t in 0 until 50) {
+            val r = Random(700L + t)
+            val rms = if (t % 2 == 0) 3.5f else 2f
+            val llr = FloatArray(176)
+            for (q in 0 until 162) llr[q] = r.nextGaussian().toFloat() * rms
+            val data = Wspr.sequentialDecode(llr)
+            assertTrue("noise $t gave ${data?.let { Wspr.unpack(it)?.text }}", data == null)
+        }
+    }
+
     @Test fun decodesSignalsInNoise() {
         val (re, im) = slot(listOf(Triple(Wspr.pack("F4ABC", "JN18", 30)!!, -42.0, 1.0), Triple(Wspr.pack("K1ABC", "FN42", 37)!!, 61.3, 2.0)), snrDb = -24.0, seed = 3)
         val got = Wspr.decode(re, im)

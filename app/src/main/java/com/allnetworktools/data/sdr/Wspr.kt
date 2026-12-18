@@ -29,6 +29,8 @@ object Wspr {
     private const val POLY1 = 0xF2D05351.toInt()
     private const val POLY2 = 0xE4613C47.toInt()
     private const val NBITS = 81
+    private const val FULL_SEARCH = 125_000 * NBITS
+    private const val SLOT_CYCLES = 4 * FULL_SEARCH
 
     val SYNC = intArrayOf(
         1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 1,
@@ -138,9 +140,10 @@ object Wspr {
      * Fano sequential decoding (Phil Karn's algorithm, as wsprd runs it) of the 81 bits (50 and the 31-bit zero tail)
      * from [llr], the 162 deinterleaved soft symbols (positive: a 1). Fano's metric per coded bit, log2(2 p(bit | soft))
      * minus the code rate, against a threshold moved in steps of [delta]; no memory beyond one node a bit, so it can
-     * search long ([maxCycles], 125 000 a bit: twelve times wsprd's usual, a few tens of milliseconds). Null when the search gives up.
+     * search long ([maxCycles], 125 000 a bit: twelve times wsprd's usual; a search that gives up takes about 0.1 s on a
+     * desktop). The cycles run are added to [spent][0] when given. Null when the search gives up.
      */
-    fun sequentialDecode(llr: FloatArray, maxCycles: Int = 125_000 * NBITS, delta: Float = 6f): ByteArray? {
+    fun sequentialDecode(llr: FloatArray, maxCycles: Int = FULL_SEARCH, delta: Float = 6f, spent: IntArray? = null): ByteArray? {
         fun bm(bit: Int, l: Float): Float {
             val x = if (bit == 1) l else -l
             val p = 1.0 / (1.0 + exp(-x.toDouble()))
@@ -170,7 +173,7 @@ object Wspr {
         var t = 0f
         var cycles = 0
         while (true) {
-            if (++cycles > maxCycles) return null
+            if (++cycles > maxCycles) { if (spent != null) spent[0] += cycles - 1; return null }
             val ng = gamma[d] + tm[d][branch[d]]
             if (ng >= t) {
                 // Forward; on a first visit the threshold is tightened as far as it goes.
@@ -193,6 +196,7 @@ object Wspr {
                 if (d < tail && branch[d] != 1) { branch[d] = 1; state[d] = state[d] xor 1; break }
             }
         }
+        if (spent != null) spent[0] += cycles
         val out = ByteArray(11)
         for (i in 0 until 50) if (state[i] and 1 == 1) out[i shr 3] = (out[i shr 3].toInt() or (0x80 shr (i and 7))).toByte()
         return out
@@ -273,6 +277,9 @@ object Wspr {
 
         val out = LinkedHashMap<String, WsprSpot>()
         val p = DoubleArray(4)
+        // The cycles of Fano's searches over the whole slot: on a busy band most candidates can be weak spots that each
+        // search to the end, so all of them together get four full searches (the strongest peaks come first).
+        val spent = IntArray(1)
         for (pk in peaks) {
             val fGuess = hz(pk)
             // Coarse: time (−1…+3 s around the nominal 1 s start, quarter symbols) and frequency (±1.5 Hz, quarter tones).
@@ -313,7 +320,9 @@ object Wspr {
             if (rms <= 0f) continue
             val llr = FloatArray(176)
             for (q in 0 until SYMBOLS) llr[q] = soft[INTERLEAVE[q]] / rms * 3.5f
-            val data = sequentialDecode(llr) ?: continue
+            val left = SLOT_CYCLES - spent[0]
+            if (left <= 0) break
+            val data = sequentialDecode(llr, minOf(FULL_SEARCH, left), spent = spent) ?: continue
             // The tail must be zero and the message must make sense.
             val spot = unpack(data) ?: continue
             if (spot.text in out) continue
