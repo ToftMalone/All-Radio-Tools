@@ -148,7 +148,9 @@ class DabOfdm(private val onFrame: (DabFrame) -> Unit) {
             val e = p[b + w] - p[b]
             if (e < bestE) { bestE = e; best = b }
         }
-        if (best < 0 || bestE > 0.4 * mean * w) {
+        // 0.6 of the mean: a null still stands out with the signal 1.8 dB under the noise, below where the FIC decodes
+        // (noise alone stays within a few percent of the mean); the phase reference then has the last word.
+        if (best < 0 || bestE > 0.6 * mean * w) {
             // No gap that deep: keep a null's length in case one is starting at the end.
             dropBefore(base + len - Dab.T_NULL - Dab.T_S)
             return false
