@@ -133,6 +133,16 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
     private var posD = 0
     private var afcNorm = 0
 
+    // NFM and AM: the channel cut sharply at 50 kS/s (stage 2 alone, 64 taps at 250 kS/s, rolls off over some 20 kHz and lets
+    // the noise beside the channel, and in AM the next 8.33 kHz airband channel, into the demodulator).
+    private val hNfm = kaiserLowPass(CH_TAPS, NFM_CUT_HZ / AUDIO_RATE)
+    private val hAm = kaiserLowPass(CH_TAPS, AM_CUT_HZ / AUDIO_RATE)
+    private val histCRe = FloatArray(2 * CH_TAPS)
+    private val histCIm = FloatArray(2 * CH_TAPS)
+    private var posC = 0
+    // NFM's sound cut above the voice band: the discriminator's noise grows with its frequency, so most of the hiss is above it.
+    private var nfmAudio = Biquad.butterworth(AUDIO_RATE.toDouble(), NFM_AUDIO_HZ, 4, false)
+
     // SSB: the 50 kS/s channel goes through a band-pass made from a low-pass shifted to the middle of the sideband.
     private val hSsb = lowPass(SSB_TAPS, 1_200.0 / 50_000)
     private var ssbMode: ListenMode? = null
@@ -346,18 +356,34 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
                 var ar = 0f
                 var ai = 0f
                 for (k in h1.indices) { ar += h1[k] * hist1Re[pos1 + k]; ai += h1[k] * hist1Im[pos1 + k] }
-                power += ar * ar + ai * ai
-                powerN++
+                measure(ar * ar + ai * ai, 2_500)
                 if (nRe.isEmpty()) stage2(ar, ai, m) else { notch(ar, ai, notched); stage2(notched[0], notched[1], m) }
             }
         }
         if (outN > 0) { onAudio(out, outN); outN = 0 }
         if (outSN > 0) { stereoOut?.invoke(outS, outSN / 2); outSN = 0 }
-        if (powerN >= 2500) {
+    }
+
+    /** The level shown and squelched on, [every] samples (10 ms) at a time. */
+    private fun measure(p: Float, every: Int) {
+        power += p
+        if (++powerN >= every) {
             levelDb = 10 * log10((power / powerN).coerceAtLeast(1e-12))
             power = 0.0; powerN = 0
         }
     }
+
+    /** One 50 kS/s sample through the NFM or AM channel filter [h], into [chOut]. */
+    private fun channel(re: Float, im: Float, h: FloatArray) {
+        histCRe[posC] = re; histCRe[posC + CH_TAPS] = re
+        histCIm[posC] = im; histCIm[posC + CH_TAPS] = im
+        if (++posC == CH_TAPS) posC = 0
+        var cr = 0f
+        var ci = 0f
+        for (k in 0 until CH_TAPS) { val c = h[k]; cr += c * histCRe[posC + k]; ci += c * histCIm[posC + k] }
+        chOut[0] = cr; chOut[1] = ci
+    }
+    private val chOut = FloatArray(2)
 
     private fun retuneStage2(m: ListenMode) {
         h2Mode = m
@@ -367,6 +393,8 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         hist2Re.fill(0f); hist2Im.fill(0f)
         fm.reset()
         amAvg = 0f; agc = 1f
+        histCRe.fill(0f); histCIm.fill(0f); posC = 0
+        nfmAudio = Biquad.butterworth(AUDIO_RATE.toDouble(), NFM_AUDIO_HZ, 4, false)
         // Voice queued in DMR/dPMR mode is not for another mode (nor for a later return to it).
         dvQueued = 0; dvRead = 0; dvWrite = 0
         dvPlaying = false; dvWait = 0
@@ -489,11 +517,15 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         for (k in h2.indices) { ar += h2[k] * hist2Re[pos2 + k]; ai += h2[k] * hist2Im[pos2 + k] }
         when (m) {
             ListenMode.Nfm -> {
-                val dr = ar * prevRe + ai * prevIm
-                val di = ai * prevRe - ar * prevIm
-                prevRe = ar; prevIm = ai
-                // ±5 kHz of deviation to full scale; a 300 Hz high-pass takes the sub-audible tones out.
-                val f = atan2(di, dr) * (50_000f / (2 * PI.toFloat() * 5_000f))
+                channel(ar, ai, hNfm)
+                val cr = chOut[0]
+                val ci = chOut[1]
+                val dr = cr * prevRe + ci * prevIm
+                val di = ci * prevRe - cr * prevIm
+                prevRe = cr; prevIm = ci
+                // ±5 kHz of deviation to full scale; a 300 Hz high-pass takes the sub-audible tones out, the low-pass the hiss.
+                var f = atan2(di, dr) * (50_000f / (2 * PI.toFloat() * 5_000f))
+                for (b in nfmAudio) f = b.filter(f)
                 hpOut = 0.96f * (hpOut + f - hpIn); hpIn = f
                 emit((hpOut * 0.8f).coerceIn(-1f, 1f))
             }
@@ -528,7 +560,8 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
             }
             ListenMode.Cw -> cwSample(ar, ai)
             ListenMode.Am -> {
-                val env = sqrt(ar * ar + ai * ai)
+                channel(ar, ai, hAm)
+                val env = sqrt(chOut[0] * chOut[0] + chOut[1] * chOut[1])
                 amAvg += 0.002f * (env - amAvg)
                 // The carrier level sets the gain: a constant loudness whatever the signal strength.
                 emit(((env - amAvg) / amAvg.coerceAtLeast(1e-4f) * 0.7f).coerceIn(-1f, 1f))
@@ -565,6 +598,11 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         private const val WFM_CUT_HZ = 110_000.0
         const val AUDIO_RATE = 50_000
         private const val SSB_TAPS = 255
+        /** NFM and AM channel filters at 50 kS/s: their length and half widths (-6 dB), and NFM's sound low-pass. */
+        private const val CH_TAPS = 127
+        private const val NFM_CUT_HZ = 8_000.0
+        private const val AM_CUT_HZ = 5_000.0
+        private const val NFM_AUDIO_HZ = 3_400.0
         /** CW: the rate it is filtered and decoded at, its half width, and the filters' lengths. */
         private const val CW_RATE = 10_000
         private const val CW_HALF_HZ = 250.0

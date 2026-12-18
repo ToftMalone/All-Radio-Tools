@@ -1,0 +1,114 @@
+package com.allnetworktools
+
+import com.allnetworktools.data.sdr.ListenMode
+import com.allnetworktools.data.sdr.ListenReceiver
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.log10
+import kotlin.math.pow
+import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.sqrt
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * Weak analog signals through the listening chain, with Gaussian noise (fixed seeds): the sound's SINAD, the level the squelch
+ * reads, and the airband scanner's carrier detection.
+ */
+class ListenSensitivityTest {
+    private val fs = 2_000_000.0
+
+    /** [sec] of 2 MS/s I/Q of [sig] (I and Q for sample n, out of 127) plus noise of [sigma] on each, through [rx]; the sound. */
+    private fun run(rx: ListenReceiver, got: ArrayList<Float>, sec: Double, sigma: Double, seed: Long, sig: (Int) -> Pair<Double, Double>): FloatArray {
+        val rnd = java.util.Random(seed)
+        val n = (fs * sec).toInt()
+        val buf = ByteArray(2 * 65536)
+        var i = 0
+        while (i < n) {
+            val c = minOf(65536, n - i)
+            for (k in 0 until c) {
+                val (re, im) = sig(i + k)
+                buf[2 * k] = (re + sigma * rnd.nextGaussian()).roundToInt().coerceIn(-127, 127).toByte()
+                buf[2 * k + 1] = (im + sigma * rnd.nextGaussian()).roundToInt().coerceIn(-127, 127).toByte()
+            }
+            rx.feed(buf, 2 * c)
+            i += c
+        }
+        return got.toFloatArray()
+    }
+
+    private fun receiver(mode: ListenMode, off: Double, got: ArrayList<Float>) =
+        ListenReceiver { b, n -> for (i in 0 until n) got += b[i] }.also { it.mode = mode; it.offsetHz = off }
+
+    /** The tone at [f] against everything else in the sound (noise and distortion), dB. */
+    private fun sinad(a: FloatArray, f: Double, skip: Int = 10_000): Double {
+        var cr = 0.0; var ci = 0.0; var tot = 0.0
+        for (k in skip until a.size) { val w = 2 * PI * f * k / 50_000; cr += a[k] * cos(w); ci += a[k] * sin(w); tot += a[k].toDouble() * a[k] }
+        val n = (a.size - skip).toDouble()
+        val tone = 2 * (cr * cr + ci * ci) / (n * n)
+        return 10 * log10(tone / (tot / n - tone).coerceAtLeast(1e-15))
+    }
+
+    /** Noise of each of I and Q for a carrier of [amp] at [cnrDb] in [bwHz]. */
+    private fun sigma(amp: Double, cnrDb: Double, bwHz: Double) = amp / sqrt(2 * bwHz / fs * 10.0.pow(cnrDb / 10))
+
+    /**
+     * NFM, a 1 kHz tone at 3 kHz of deviation, 9 dB of carrier to noise in 16 kHz: the sharp channel filter and the voice-band
+     * low-pass take the noise beside the channel and the discriminator's hiss above 3.4 kHz out. Measured 2.8 dB of SINAD
+     * before, 15 dB now; the usual 12 dB SINAD point moved from about 17.5 to 7.5 dB of carrier to noise.
+     */
+    @Test fun narrowFmIsClearAtLowCarrierToNoise() {
+        val off = 200_000.0
+        var ph = 0.0
+        val got = ArrayList<Float>()
+        val a = run(receiver(ListenMode.Nfm, off, got), got, 1.0, sigma(40.0, 9.0, 16_000.0), 1) { n ->
+            ph += 2 * PI * (off + 3000 * sin(2 * PI * 1000 * n / fs)) / fs
+            40 * cos(ph) to 40 * sin(ph)
+        }
+        val s = sinad(a, 1000.0)
+        assertTrue("NFM SINAD $s dB", s > 13)
+    }
+
+    /** A strong NFM signal is not changed by it: the tone comes out clean. */
+    @Test fun narrowFmStrongSignalUntouched() {
+        val off = -150_000.0
+        var ph = 0.0
+        val got = ArrayList<Float>()
+        val a = run(receiver(ListenMode.Nfm, off, got), got, 0.6, 0.0, 1) { n ->
+            ph += 2 * PI * (off + 4500 * sin(2 * PI * 2500 * n / fs)) / fs
+            100 * cos(ph) to 100 * sin(ph)
+        }
+        assertTrue("NFM SINAD ${sinad(a, 2500.0)} dB", sinad(a, 2500.0) > 20)
+    }
+
+    /** AM at 9 dB of carrier to noise in 10 kHz: 3.6 dB of SINAD before, 4.8 now (less noise beside the channel). */
+    @Test fun amWeakSignal() {
+        val off = 200_000.0
+        val got = ArrayList<Float>()
+        val a = run(receiver(ListenMode.Am, off, got), got, 1.0, sigma(40.0, 9.0, 10_000.0), 2) { n ->
+            val e = 40 * (1 + 0.6 * sin(2 * PI * 1000 * n / fs)); val p = 2 * PI * off * n / fs
+            e * cos(p) to e * sin(p)
+        }
+        assertTrue("AM SINAD ${sinad(a, 1000.0)} dB", sinad(a, 1000.0) > 4.3)
+    }
+
+    /**
+     * Airband: the next 8.33 kHz channel, 10 dB stronger, is shut out. It came through the old filter and drowned the wanted
+     * station (-8 dB of SINAD); now 35 dB.
+     */
+    @Test fun amShutsOutTheNextAirbandChannel() {
+        val off = 200_000.0
+        val got = ArrayList<Float>()
+        val a = run(receiver(ListenMode.Am, off, got), got, 1.0, 1.0, 3) { n ->
+            val p = 2 * PI * off * n / fs
+            val q = 2 * PI * (off + 25_000.0 / 3) * n / fs
+            val e = 10 * (1 + 0.6 * sin(2 * PI * 1000 * n / fs))
+            val g = 31.6 * (1 + 0.6 * sin(2 * PI * 400 * n / fs))
+            e * cos(p) + g * cos(q) to e * sin(p) + g * sin(q)
+        }
+        assertTrue("AM SINAD ${sinad(a, 1000.0)} dB", sinad(a, 1000.0) > 25)
+    }
+
+}
