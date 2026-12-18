@@ -510,38 +510,23 @@ class WmbusDemodulator(private val onTelegram: (WmbusTelegram) -> Unit) {
         var mended = 0
         // A 3-of-6 code word with one chip wrong has two or four ones: the least certain chip of the wrong level is
         // turned over, and the frame's CRCs say whether that was right.
-        fun sixlet(from: Int): Int {
-            val v = bits(from, 6)
-            Wmbus.decode36(v).let { if (it >= 0) return it }
-            val ones = Integer.bitCount(v)
-            if (ones != 2 && ones != 4) return -1
-            var weakest = -1
-            var least = Float.MAX_VALUE
-            for (j in 0 until 6) {
-                val bit = (v shr (5 - j)) and 1
-                if ((ones == 4) != (bit == 1)) continue
-                val m = margin.getOrElse(from + j) { 0f }
-                if (m < least) { least = m; weakest = j }
-            }
-            if (weakest < 0) return -1
-            val fixed = Wmbus.decode36(v xor (1 shl (5 - weakest)))
-            if (fixed >= 0) mended++
-            return fixed
-        }
         fun byteAt(i: Int): Int {
             if (mode != Wmbus.Mode.T1) return bits(start + 8 * i, 8)
-            val hi = sixlet(start + 12 * i)
-            val lo = sixlet(start + 12 * i + 6)
-            return if (hi < 0 || lo < 0) -1 else (hi shl 4) or lo
+            for (h in 0..1) if (Wmbus.decode36(bits(12 * i + 6 * h, 6)) < 0 && sixlet(12 * i + 6 * h) >= 0) mended++
+            return t1Byte(i)
         }
         val l = byteAt(0)
         if (l < 10) return false
         val formatB = mode == Wmbus.Mode.C1B
         val total = Wmbus.airLength(l, formatB)
         if (mode != Wmbus.Mode.T1 && start + 8 * total > dec.size) return false
-        for (i in 0 until total) { val b = byteAt(i); if (b < 0) return false; bytes += b }
+        // In T1 a code word with two chips wrong or more is left to the block's mending, below.
+        for (i in 0 until total) { val b = byteAt(i); if (b < 0 && mode != Wmbus.Mode.T1) return false; bytes += b }
         var air = bytes.toIntArray()
-        if (mode != Wmbus.Mode.T1 && Wmbus.parse(air, formatB) == null) mended += mendBlocks(air, l, formatB, start)
+        if (air.any { it < 0 } || Wmbus.parse(air, formatB) == null) {
+            mended += if (mode == Wmbus.Mode.T1) mendBlocks(air, l, formatB, 0, 12) { t1Byte(it) } else mendBlocks(air, l, formatB, start, 8) { bits(start + 8 * it, 8) }
+        }
+        if (air.any { it < 0 }) return false
         val f = Wmbus.parse(air, formatB) ?: return false
         val chipsUsed = start + total * (if (mode == Wmbus.Mode.T1) 12 else 8)
         var pwr = 0.0
@@ -552,11 +537,39 @@ class WmbusDemodulator(private val onTelegram: (WmbusTelegram) -> Unit) {
         return true
     }
 
+    /** A T1 byte from its two code words, each put right by its least certain chip when one chip is wrong; -1 if not. */
+    private fun t1Byte(i: Int): Int {
+        val hi = sixlet(12 * i)
+        val lo = sixlet(12 * i + 6)
+        return if (hi < 0 || lo < 0) -1 else (hi shl 4) or lo
+    }
+
+    private fun sixlet(from: Int): Int {
+        val v = bits(from, 6)
+        Wmbus.decode36(v).let { if (it >= 0) return it }
+        val ones = Integer.bitCount(v)
+        if (ones != 2 && ones != 4) return -1
+        var weakest = -1
+        var least = Float.MAX_VALUE
+        for (j in 0 until 6) {
+            val bit = (v shr (5 - j)) and 1
+            if ((ones == 4) != (bit == 1)) continue
+            val m = margin.getOrElse(from + j) { 0f }
+            if (m < least) { least = m; weakest = j }
+        }
+        if (weakest < 0) return -1
+        return Wmbus.decode36(v xor (1 shl (5 - weakest)))
+    }
+
     /**
-     * C mode sends plain bytes, each block closed by its own CRC-16: a block that fails is mended on its own, from its
-     * least clear chips (see [SoftMend]); the length byte must not change. Returns the chips flipped; [air] is updated.
+     * Each block closed by its own CRC-16 that fails is mended on its own, from its least clear chips (see [SoftMend]);
+     * the length byte must not change. C mode sends plain bytes ([chipsPerByte] 8); T1 sends 3-of-6 code words (12),
+     * where flipping a chip may also undo the wrong guess of a code word put right by one chip, or put right one with
+     * two chips wrong. [byteAt] reads byte i from the chips. Returns the chips flipped; [air] is updated. The frame
+     * followed 24 chips of preamble and sync word, at most one wrong (and in C mode a 16-chip format marker): a real
+     * one, whose weak chips may be many, so the gate is [SoftMend.Gate.Synced]; the tries, and so the risk, are the same.
      */
-    private fun mendBlocks(air: IntArray, l: Int, formatB: Boolean, start: Int): Int {
+    private fun mendBlocks(air: IntArray, l: Int, formatB: Boolean, start: Int, chipsPerByte: Int, byteAt: (Int) -> Int): Int {
         val sizes = ArrayList<Int>()
         val total = l + 1
         if (!formatB) { var left = total; var b = minOf(10, left); sizes += b; left -= b; while (left > 0) { b = minOf(16, left); sizes += b; left -= b } }
@@ -565,16 +578,17 @@ class WmbusDemodulator(private val onTelegram: (WmbusTelegram) -> Unit) {
         else return 0
         var pos = 0
         var flips = 0
+        fun good(b: IntArray, from: Int, n: Int) = (from until from + n + 2).all { b[it] >= 0 } && Wmbus.crc16(b, from, n) == (b[from + n] shl 8 or b[from + n + 1])
         for (n in sizes) {
             if (pos + n + 2 > air.size) return flips
-            val good = Wmbus.crc16(air, pos, n) == (air[pos + n] shl 8 or air[pos + n + 1])
-            if (!good) {
-                val from = start + 8 * pos
-                val to = start + 8 * (pos + n + 2)
+            if (!good(air, pos, n)) {
+                val from = start + chipsPerByte * pos
+                val to = start + chipsPerByte * (pos + n + 2)
                 val blk = IntArray(n + 2)
-                val f = SoftMend.mend(dec, margin, from, to) {
-                    for (j in 0 until n + 2) blk[j] = bits(from + 8 * j, 8)
-                    (pos > 0 || blk[0] == l) && Wmbus.crc16(blk, 0, n) == (blk[n] shl 8 or blk[n + 1])
+                val p0 = pos
+                val f = SoftMend.mend(dec, margin, from, to, SoftMend.Gate.Synced) {
+                    for (j in 0 until n + 2) blk[j] = byteAt(p0 + j)
+                    (p0 > 0 || blk[0] == l) && good(blk, 0, n)
                 }
                 if (f == 0) return flips
                 for (j in 0 until n + 2) air[pos + j] = blk[j]
