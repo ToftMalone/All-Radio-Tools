@@ -103,6 +103,40 @@ object Tetra {
         return out
     }
 
+    /**
+     * Soft type-3 values (positive = 1, larger = surer) back to [n] type-2 bits: the same trellis as [decode23], each
+     * branch weighed by how sure its received bits are rather than by how many disagree, punctured bits weighing
+     * nothing. Some 2 dB better than hard decisions on the noise of a π/4-DQPSK carrier; the CRC still decides.
+     */
+    fun decode23Soft(type3: FloatArray, n: Int): IntArray {
+        val mother = FloatArray(4 * n)
+        for (j in type3.indices) { val k = 8 * (j / 3) + KEEP[j % 3] - 1; if (k < mother.size) mother[k] = type3[j] }
+        val ninf = -1e30f
+        var cost = FloatArray(16) { if (it == 0) 0f else ninf }
+        var nc = FloatArray(16)
+        val prev = Array(n) { ByteArray(16) }
+        for (step in 0 until n) {
+            nc.fill(ninf)
+            val m0 = mother[4 * step]; val m1 = mother[4 * step + 1]; val m2 = mother[4 * step + 2]; val m3 = mother[4 * step + 3]
+            for (s in 0 until 16) {
+                val c = cost[s]
+                if (c <= ninf) continue
+                for (u in 0..1) {
+                    val o = OUT[2 * s + u]
+                    val m = c + (if (o and 8 != 0) m0 else -m0) + (if (o and 4 != 0) m1 else -m1) + (if (o and 2 != 0) m2 else -m2) + (if (o and 1 != 0) m3 else -m3)
+                    val ns = ((s shl 1) or u) and 15
+                    if (m > nc[ns]) { nc[ns] = m; prev[step][ns] = s.toByte() }
+                }
+            }
+            val t = cost; cost = nc; nc = t
+        }
+        var s = 0
+        val out = IntArray(n)
+        for (step in n - 1 downTo 0) { out[step] = s and 1; s = prev[step][s].toInt() }
+        return out
+    }
+    private val OUT = IntArray(32) { outputs(it shr 1, it and 1) }
+
     /** CRC-16 (ITU-T) over bits, from all ones. */
     fun crc16(b: IntArray, n: Int): Int {
         var crc = 0xFFFF
@@ -131,6 +165,16 @@ object Tetra {
     fun decodeBlock(t: BlockType, type5: IntArray, scrambling: Int): IntArray? {
         val type3 = deinterleave(scramble(type5, scrambling), t.type5, t.a)
         val type2 = decode23(type3, t.type2)
+        if (crc16(type2, t.type1 + 16) != CRC_GOOD) return null
+        return type2.copyOf(t.type1)
+    }
+
+    /** A received block from soft values (positive = 1), or null when its CRC fails: [decodeBlock] with soft decisions. */
+    fun decodeBlockSoft(t: BlockType, type5: FloatArray, scrambling: Int): IntArray? {
+        val sc = scramble(IntArray(t.type5), scrambling)
+        val k = t.type5
+        val type3 = FloatArray(k) { val j = ((t.a.toLong() * (it + 1)) % k).toInt(); if (sc[j] != 0) -type5[j] else type5[j] }
+        val type2 = decode23Soft(type3, t.type2)
         if (crc16(type2, t.type1 + 16) != CRC_GOOD) return null
         return type2.copyOf(t.type1)
     }
@@ -516,6 +560,8 @@ sealed interface TetraEvent {
  */
 internal class TetraBits(private val onEvent: (Long, TetraEvent, Int) -> Unit) {
     private val ring = IntArray(RING)
+    /** How sure each bit was (positive = 1), for the soft-decision Viterbi. */
+    private val soft = FloatArray(RING)
     private var count = 0L
     private var reg = 0L
     private var pendingSb = -1L
@@ -525,36 +571,47 @@ internal class TetraBits(private val onEvent: (Long, TetraEvent, Int) -> Unit) {
     /** The first bit of the last synchronisation burst's slot, with its timeslot (1-4) and frame (1-18) numbers. */
     var anchor: Triple<Long, Int, Int>? = null
 
-    fun push(d: Int) { bit((d shr 1) and 1); bit(d and 1) }
+    /** One dibit, with the soft value of each of its bits (positive = 1). */
+    fun push(d: Int, hi: Float, lo: Float) { bit((d shr 1) and 1, hi); bit(d and 1, lo) }
 
-    private fun bit(v: Int) {
+    fun push(d: Int) = push(d, if (d and 2 != 0) 1f else -1f, if (d and 1 != 0) 1f else -1f)
+
+    private fun bit(v: Int, sv: Float) {
         ring[(count % RING).toInt()] = v
+        soft[(count % RING).toInt()] = sv
         count++
         reg = ((reg shl 1) or v.toLong())
-        if (count >= 38 && pendingSb < 0 && java.lang.Long.bitCount((reg and Y_MASK) xor Y) <= 3) pendingSb = count - 38
+        // Anywhere, a training sequence is taken with few errors; where the last synchronisation burst says a slot's
+        // sequence lies, with more: the sequences differ from themselves shifted by 6 bits or more, so this only lets
+        // a weak burst through, and its blocks still have to pass their CRC.
+        if (count >= 38 && pendingSb < 0) {
+            val e = java.lang.Long.bitCount((reg and Y_MASK) xor Y)
+            if (e <= 3 || (e <= Y_LOOSE && inSlot(count - 38 - Y_AT))) pendingSb = count - 38
+        }
         if (count >= 22 && pendingNb < 0) {
             val t = reg and T_MASK
             val n = java.lang.Long.bitCount(t xor N)
             val p = java.lang.Long.bitCount(t xor P)
-            if (n <= 1 || p <= 1) { pendingNb = count - 22; pendingNbP = p < n }
+            val e = minOf(n, p)
+            if (e <= 1 || (e <= T_LOOSE && inSlot(count - 22 - N_AT))) { pendingNb = count - 22; pendingNbP = p < n }
         }
         if (pendingSb >= 0 && count >= pendingSb + 38 + 30 + 216) { sync(pendingSb); pendingSb = -1 }
         if (pendingNb >= 0 && count >= pendingNb + 22 + 16 + 216) { normal(pendingNb, pendingNbP); pendingNb = -1 }
     }
 
-    private fun take(from: Long, n: Int): IntArray? {
+    private fun take(from: Long, n: Int): FloatArray? {
         if (from < 0 || from < count - RING) return null
-        return IntArray(n) { ring[((from + it) % RING).toInt()] }
+        return FloatArray(n) { soft[((from + it) % RING).toInt()] }
     }
 
     private fun sync(y: Long) {
         val b1 = take(y - 120, 120) ?: return
-        val s = Tetra.decodeBlock(Tetra.BSCH, b1, Tetra.SCRAMB_BSCH)?.let(Tetra::parseSync) ?: return
+        val s = Tetra.decodeBlockSoft(Tetra.BSCH, b1, Tetra.SCRAMB_BSCH)?.let(Tetra::parseSync) ?: return
         scrambling = Tetra.cellScrambling(s.mcc, s.mnc, s.colour)
         anchor = Triple(y - Y_AT, s.timeslot, s.frame)
         onEvent(y, TetraEvent.Cell(s), 0)
         val b2 = take(y + 38 + 30, 216) ?: return
-        val hd = Tetra.decodeBlock(Tetra.SCH_HD, b2, scrambling!!)
+        val hd = Tetra.decodeBlockSoft(Tetra.SCH_HD, b2, scrambling!!)
         onEvent(y, TetraEvent.Block(hd != null, hd?.let(Tetra::parseMacs).orEmpty()), 0)
     }
 
@@ -574,19 +631,26 @@ internal class TetraBits(private val onEvent: (Long, TetraEvent, Int) -> Unit) {
         return (total % 4).toInt() + 1
     }
 
+    /** Whether a slot of the cell starts at bit [start], give or take [SLACK], after the last synchronisation burst. */
+    private fun inSlot(start: Long): Boolean {
+        val at = anchor?.first ?: return false
+        val r = Math.floorMod(start - at, Tetra.SLOT_BITS.toLong())
+        return r <= SLACK || r >= Tetra.SLOT_BITS - SLACK
+    }
+
     private fun normal(t: Long, half: Boolean) {
         val sc = scrambling ?: return
         val b1 = take(t - 14 - 216, 216) ?: return
         val b2 = take(t + 22 + 16, 216) ?: return
         if (half) {
-            val a = Tetra.decodeBlock(Tetra.SCH_HD, b1, sc)
+            val a = Tetra.decodeBlockSoft(Tetra.SCH_HD, b1, sc)
             onEvent(t, TetraEvent.Block(a != null, a?.let(Tetra::parseMacs).orEmpty()), 0)
             // The second half: signalling too (SCH/HD, BNCH), or traffic when a traffic slot's first half was stolen,
             // so only passed on when intact, for its PDUs, and kept out of the error rate: a failure there is not
             // known to be a damaged block, so counting the successes alone would lower the rate.
-            Tetra.decodeBlock(Tetra.SCH_HD, b2, sc)?.let { onEvent(t, TetraEvent.Block(true, Tetra.parseMacs(it), counted = false), 1) }
+            Tetra.decodeBlockSoft(Tetra.SCH_HD, b2, sc)?.let { onEvent(t, TetraEvent.Block(true, Tetra.parseMacs(it), counted = false), 1) }
         } else {
-            val f = Tetra.decodeBlock(Tetra.SCH_F, b1 + b2, sc)
+            val f = Tetra.decodeBlockSoft(Tetra.SCH_F, b1 + b2, sc)
             // Training 1 is also a traffic slot (speech or circuit data): not a signalling block, so not counted as
             // damaged when it fails, but as traffic when it falls on a slot (issue #41).
             if (f != null) onEvent(t, TetraEvent.Block(true, Tetra.parseMacs(f)), 0)
@@ -606,6 +670,9 @@ internal class TetraBits(private val onEvent: (Long, TetraEvent, Int) -> Unit) {
         const val N_AT = Tetra.NB_BLOCK1 + 216 + 14
         /** Bits a slot may be off its place: the phases differ by a symbol, and the clocks drift between bursts. */
         const val SLACK = 4L
+        /** Errors allowed in a training sequence found where a slot's lies (22 bits, 38 for the synchronisation one). */
+        const val T_LOOSE = 4
+        const val Y_LOOSE = 7
     }
 }
 
@@ -682,7 +749,12 @@ class TetraDemod(private val onEvent: (TetraEvent) -> Unit) {
             val th = atan2(-accI, -accR) / 4
             val c = cos(th).toFloat()
             val s = sin(th).toFloat()
-            phases[p].push(Tetra.dibit(dr * c + di * s, di * c - dr * s))
+            val x = dr * c + di * s
+            val y = di * c - dr * s
+            // Soft values in amplitude units (the step's length is the square of the carrier's): the high bit is set
+            // by a negative imaginary part, the low by a negative real one.
+            val g = 1f / sqrt(sqrt(mag))
+            phases[p].push(Tetra.dibit(x, y), -y * g, -x * g)
         }
         flushBefore(n / SPS - SAME - 300)
     }
