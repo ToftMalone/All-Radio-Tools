@@ -1,7 +1,6 @@
 package com.allnetworktools.data.sdr
 
 import kotlin.math.PI
-import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.log10
 import kotlin.math.sin
@@ -112,61 +111,152 @@ object Nrf24 {
         return re to im
     }
 }
-
 /**
- * Enhanced ShockBurst at 2 Mbit/s from 8 MS/s with the channel centred: the phase turn summed over a bit for each of
- * four sample phases, its sign a bit; a preamble (10 alternating bits) with the signal over the noise starts a packet,
- * read for as long as the longest one can be, then [Nrf24.parse] keeps it if its CRC holds.
+ * Enhanced ShockBurst at 2 Mbit/s from 8 MS/s with the channel centred. A 15-tap filter keeps the channel (about
+ * ±1.4 MHz: the GFSK main lobe and a carrier offset of some 100 kHz) so that the 8 MHz of noise around it does not reach
+ * the discriminator; the sine of the phase turn summed over a bit, for each of four sample phases, against the
+ * power-weighted mean turn of the last 8 bits (the carrier offset), gives the bit. A preamble (8 alternating bits) with
+ * the signal over the noise floor starts a packet, read for as long as the longest one can be with the offset frozen;
+ * [Nrf24.parse] keeps it if its CRC holds and its bits stand clear of the threshold as a packet's do (noise that passed
+ * a 16-bit CRC by chance does not).
  */
 class Nrf24Demod(private val onPacket: (Nrf24Packet) -> Unit) {
     var channel = 0
-    private var pr = 0f; private var pi = 0f
+    private var dcR = 0.0
+    private var dcI = 0.0
+    private val nt = 15
+    private val taps = FloatArray(nt).also { t ->
+        val fc = 0.18
+        val v = DoubleArray(nt) { i ->
+            val m = i - (nt - 1) / 2.0
+            (if (m == 0.0) 2 * fc else sin(2 * PI * fc * m) / (PI * m)) * (0.54 - 0.46 * cos(2 * PI * i / (nt - 1)))
+        }
+        val s = v.sum()
+        for (i in 0 until nt) t[i] = (v[i] / s).toFloat()
+    }
+    private val hr = FloatArray(2 * nt)
+    private val hi = FloatArray(2 * nt)
+    private var hp = 0
+    private var pr = 0f; private var pi = 0f; private var pp = 0f
     private val dLast = FloatArray(SPS)
     private var dsum = 0f
+    private val wRing = FloatArray(BIAS_BITS * SPS)
+    private val qRing = FloatArray(BIAS_BITS * SPS)
+    private var wPos = 0
+    private var sumW = 0.0
+    private var sumQ = 0.0
     private var k = 0L
-    private var noise = 0.0
     private var power = 0.0
+    // The noise floor: the quietest of the last block means of the filtered power.
+    private var blockSum = 0.0
+    private var blockN = 0
+    private val blocks = DoubleArray(NOISE_BLOCKS) { Double.MAX_VALUE }
+    private var blockPos = 0
+    private var noise = Double.MAX_VALUE
     private val regs = IntArray(SPS)
-    private val collecting = arrayOfNulls<IntArray>(SPS)
-    private val count = IntArray(SPS)
-    private val level = FloatArray(SPS)
-    private var lastFoundK = -1_000_000L
+
+    /** One sample phase: its bit sums kept a while, and the preambles found in them still to be read. */
+    private inner class Slot {
+        val sums = FloatArray(RING)
+        var n = 0L
+        /** Bits up to here belong to a packet already found. */
+        var until = 0L
+        val at = LongArray(PENDING)
+        val bias = FloatArray(PENDING)
+        val last = IntArray(PENDING)
+        val level = FloatArray(PENDING)
+        var pending = 0
+        private val bits = IntArray(MAX_BITS + SLACK)
+        private val margin = FloatArray(MAX_BITS + SLACK)
+
+        fun push(sum: Float) {
+            sums[(n and (RING - 1).toLong()).toInt()] = sum
+            n++
+            while (pending > 0 && n - at[0] >= MAX_BITS + SLACK) {
+                read(at[0], bias[0], last[0], level[0])
+                pending--
+                for (j in 0 until pending) { at[j] = at[j + 1]; bias[j] = bias[j + 1]; last[j] = last[j + 1]; level[j] = level[j + 1] }
+            }
+        }
+
+        fun trigger(b: Float, lastBit: Int, lv: Float) {
+            if (pending == PENDING || n < until) return
+            at[pending] = n; bias[pending] = b; last[pending] = lastBit; level[pending] = lv; pending++
+        }
+
+        private fun read(from: Long, b: Float, lastBit: Int, lv: Float) {
+            if (from < until) return
+            for (j in 0 until MAX_BITS + SLACK) {
+                val v = sums[((from + j) and (RING - 1).toLong()).toInt()] - b
+                bits[j] = if (v > 0) 1 else 0
+                margin[j] = kotlin.math.abs(v)
+            }
+            // The preamble alternates into the address's first bit: a start a few bits on must keep alternating. Noise
+            // just before the preamble can look like its first bits, so the packet may start a few bits on.
+            var prev = lastBit
+            for (s in 0..SLACK) {
+                if (bits[s] == prev) break
+                prev = bits[s]
+                val pkt = Nrf24.parse(bits.copyOfRange(s, s + MAX_BITS), MAX_BITS, channel, lv) ?: continue
+                val used = pkt.address.size * 8 + 9 + pkt.payload.size * 8 + 16
+                if (!clear(margin, s, used)) continue
+                // The other sample phases hear the same packet.
+                for (o in slots) o.until = o.n + used
+                SdrHealth.good(); onPacket(pkt)
+                return
+            }
+        }
+    }
+
+    private val slots = Array(SPS) { Slot() }
 
     fun feed(re: FloatArray, im: FloatArray, n: Int) {
         for (i in 0 until n) {
-            val xr = re[i]; val xi = im[i]
+            // The HackRF's DC spike, taken away slowly: quick at first, then a notch the 2 MHz signal hardly feels.
+            val a = if (k < 10_000) 1.0 / (k + 1) else 1e-4
+            dcR += a * (re[i] - dcR); dcI += a * (im[i] - dcI)
+            val ur = (re[i] - dcR).toFloat(); val ui = (im[i] - dcI).toFloat()
+            hr[hp] = ur; hr[hp + nt] = ur; hi[hp] = ui; hi[hp + nt] = ui
+            hp = (hp + 1) % nt
+            var xr = 0f; var xi = 0f
+            for (j in 0 until nt) { xr += taps[j] * hr[hp + j]; xi += taps[j] * hi[hp + j] }
             val p = xr * xr + xi * xi
-            power += (p - power) * 0.1
-            if (k < 2_000) noise += (p - noise) / (k + 1) else if (p < 2 * noise) noise += 1e-3 * (p - noise) else noise += 1e-6 * (p - noise)
-            val d = atan2((xi * pr - xr * pi).toDouble(), (xr * pr + xi * pi).toDouble()).toFloat()
-            pr = xr; pi = xi
+            power += (p - power) * 0.05
+            blockSum += p
+            if (++blockN == NOISE_BLOCK) {
+                blocks[blockPos] = blockSum / NOISE_BLOCK; blockPos = (blockPos + 1) % NOISE_BLOCKS
+                blockSum = 0.0; blockN = 0
+                noise = blocks.min()
+            }
+            val cross = xi * pr - xr * pi
+            // The sine of the phase turn, bounded so that the silence between packets cannot swamp anything.
+            val d = (cross / ((p + pp) * 0.5f + 1e-12f)).coerceIn(-1f, 1f)
+            pr = xr; pi = xi; pp = p
             val slot = (k and 3).toInt()
             dsum += d - dLast[slot]; dLast[slot] = d
-            val bit = if (dsum > 0) 1 else 0
-            val c = collecting[slot]
-            if (c != null) {
-                c[count[slot]++] = bit
-                if (count[slot] == MAX_BITS + SLACK) {
-                    collecting[slot] = null
-                    // Noise just before the preamble can look like its first bits: the packet may start a few bits on.
-                    if (k - lastFoundK > 200) {
-                        for (s in 0..SLACK) {
-                            val pkt = Nrf24.parse(c.copyOfRange(s, s + MAX_BITS), MAX_BITS, channel, level[slot]) ?: continue
-                            lastFoundK = k; onPacket(pkt); break
-                        }
-                    }
-                }
-            } else {
-                regs[slot] = ((regs[slot] shl 1) or bit) and 0xFF
-                val loud = power > 6 * noise
-                if (loud && (regs[slot] == 0xAA || regs[slot] == 0x55)) {
-                    collecting[slot] = IntArray(MAX_BITS + SLACK)
-                    count[slot] = 0
-                    level[slot] = (10 * log10(maxOf(power, 1e-12))).toFloat()
-                }
+            sumW += cross - wRing[wPos]; wRing[wPos] = cross
+            sumQ += p - qRing[wPos]; qRing[wPos] = p
+            wPos = (wPos + 1) % wRing.size
+            val sl = slots[slot]
+            sl.push(dsum)
+            val bias = (sumW / maxOf(sumQ, 1e-12) * SPS).toFloat()
+            regs[slot] = ((regs[slot] shl 1) or (if (dsum > bias) 1 else 0)) and 0xFF
+            if ((regs[slot] == 0xAA || regs[slot] == 0x55) && k > NOISE_BLOCK && power > LOUD * noise) {
+                // The preamble's 8 bits hold as many ones as zeros: their mean turn is the carrier offset, frozen for the packet.
+                sl.trigger(bias, regs[slot] and 1, (10 * log10(maxOf(power, 1e-12))).toFloat())
             }
             k++
         }
+    }
+
+    /** A packet's bits stand clear of the threshold; noise's often fall near it, even when they passed a CRC by chance. */
+    private fun clear(m: FloatArray, from: Int, n: Int): Boolean {
+        val s = m.copyOfRange(from, from + n)
+        s.sort()
+        val median = s[n / 2]
+        var faint = 0
+        for (v in s) if (v < FAINT * median) faint++ else break
+        return faint <= n * FAINT_SHARE
     }
 
     /** Signed 8-bit IQ pairs. */
@@ -186,5 +276,16 @@ class Nrf24Demod(private val onPacket: (Nrf24Packet) -> Unit) {
         /** 5-byte address, control field, 32 bytes, CRC. */
         const val MAX_BITS = 40 + 9 + 256 + 16
         const val SLACK = 8
+        private const val RING = 1024
+        /** Preambles a sample phase may have waiting to be read. */
+        private const val PENDING = 8
+        private const val BIAS_BITS = 8
+        /** The noise floor: the quietest mean over 512 samples (64 µs) in the last 2 ms. */
+        private const val NOISE_BLOCK = 512
+        private const val NOISE_BLOCKS = 32
+        /** A preamble must stand this far over the noise floor (4.8 dB). */
+        private const val LOUD = 3.0
+        private const val FAINT = 0.25f
+        private const val FAINT_SHARE = 0.08
     }
 }
