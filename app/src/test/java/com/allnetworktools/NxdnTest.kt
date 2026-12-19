@@ -299,4 +299,33 @@ class NxdnTest {
             assertTrue("rate $rate: $longest samples of silence in the call", longest < 20)
         }
     }
+
+    /**
+     * A call joined late whose SACCHs never came two on one frame clock (each followed by a frame with a SACCH of another
+     * RAN), so that the SACCH opening a call that may be was also the last part of the call's message: the call named
+     * then was made anew, its voice lost and the next SACCH left to open it again. It is confirmed and played at once.
+     */
+    @Test
+    fun lateCallNamedByItsOpeningSacchPlays() {
+        val call = Nxdn.Msg(Nxdn.VCALL, callType = 1, src = 1001, dst = 200)
+        val sf = Nxdn.build(call, 72)
+        val sym = ArrayList<Int>().apply { repeat(24) { add(if (it % 2 == 1) -3 else 3) } }
+        fun frame(part: Int, ran: Int) {
+            var p = Nxdn.encode(Nxdn.Ch.Sacch, Nxdn.sacchInfo(3 - part, ran, sf, 18 * part))
+            repeat(4) { p += steady }
+            sym += Nxdn.frame(Nxdn.Lich(Nxdn.RTCH, Nxdn.FCT_SACCH_SF, 3, 1), p).toList()
+        }
+        frame(0, 5)
+        for (part in 1..3) { frame(part, 9); frame(part, 5) }
+        for (f in 0 until 4) frame(f, 5)
+        val p = Nxdn.encode(Nxdn.Ch.Sacch, Nxdn.sacchInfo(0, 5, null)) + Nxdn.encode(Nxdn.Ch.Facch1, Nxdn.build(call.copy(type = Nxdn.TX_REL), 80)).let { it + it }
+        sym += Nxdn.frame(Nxdn.Lich(Nxdn.RTCH, 0, 0, 1), p).toList()
+        var named = 0
+        var voice = 0
+        val rx = NxdnReader { e -> when (e) { is NxdnEvent.Message -> if (e.msg.type == Nxdn.VCALL) named++; is NxdnEvent.Voice -> voice++ } }
+        for (x in fm(sym.toIntArray(), 2400, Random(7))) rx.push(x)
+        assertTrue("$named", named >= 1)
+        // The frame that named it and the four after it: 20 voice frames (16 before).
+        assertEquals(20, voice)
+    }
 }

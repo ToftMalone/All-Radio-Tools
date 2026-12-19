@@ -425,7 +425,18 @@ class NxdnReader(
                     val mb = IntArray(72)
                     for (q in 0 until 4) System.arraycopy(sf[q], 0, mb, 18 * q, 18)
                     Nxdn.parse(mb, 0, 72)?.let { m ->
-                        if (m.type == Nxdn.VCALL) { callSeen(m.src, m.dst); encrypted = m.cipher != 0 }
+                        if (m.type == Nxdn.VCALL) {
+                            // The SACCH that opened the call that may be completed its message: four parts, each with
+                            // its CRC and the same RAN, confirm it. Its voice held is played and this frame's decoded,
+                            // rather than the call made anew (and its voice lost) by [callSeen].
+                            if (callHold == 0 && !tentAt.isNaN()) {
+                                tentAt = Double.NaN
+                                callHold = 8
+                                for (pcm in held) onEvent(NxdnEvent.Voice(pcm))
+                                held.clear()
+                            }
+                            callSeen(m.src, m.dst); encrypted = m.cipher != 0
+                        }
                         onEvent(NxdnEvent.Message(m, r, symRate))
                     }
                     sfAt.fill(Double.NaN)

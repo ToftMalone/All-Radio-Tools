@@ -204,6 +204,14 @@ object Ysf {
         return symbols(Fich(fi = 1, dt = 2, fn = fn, ft = 6), p.toIntArray())
     }
 
+    /** A V/D mode 1 communication frame: a 20-byte DCH, 72 bits ahead of each of the five 72-bit AMBE+2 frames. */
+    fun vd1Frame(fn: Int, ft: Int, csd: ByteArray, voice: (Int) -> IntArray): IntArray {
+        val u = dchEncode(csd)
+        val p = ArrayList<Int>()
+        for (i in 0 until 5) { p += u.copyOfRange(72 * i, 72 * (i + 1)).toList(); p += voice(i).toList() }
+        return symbols(Fich(fi = 1, dt = 0, fn = fn, ft = ft), p.toIntArray())
+    }
+
     /** A Voice FR mode communication frame: five 144-bit IMBE frames as sent ([voice] i, i = 0 to 4). */
     fun vwFrame(fn: Int, ft: Int, voice: (Int) -> IntArray): IntArray {
         val p = ArrayList<Int>()
@@ -240,8 +248,6 @@ class YsfReader(rate: Double = 50_000.0, private val onEvent: (YsfEvent) -> Unit
     }
     private var ambe = AmbeDecoder()
     private var imbe = ImbeDecoder()
-    /** The last frame was a header: in Voice FR mode the next one carries the CSD3 and two voice frames only. */
-    private var afterHeader = false
     @Volatile var frames = 0; private set
     private val frameLen = Ysf.FRAME_SYM * sync.samplesPerSymbol
     /** The last communication frame's FICH and where it was (samples): the transmission's frame clock. */
@@ -293,11 +299,19 @@ class YsfReader(rate: Double = 50_000.0, private val onEvent: (YsfEvent) -> Unit
         val p = 200
         if (guess) {
             // The terminator, its FICH lost: its callsigns still read, and it was played as five voice frames of noise
-            // (issue #40, sounds with no voice on the air). Taken as the end.
-            if (Ysf.dchDecode(FloatArray(360) { soft[p + 144 * (it / 72) + it % 72] }) != null) fich = fich.copy(fi = 2)
+            // (issue #40, sounds with no voice on the air). Taken as the end. In V/D mode 1 every voice frame carries a
+            // DCH where the terminator has its CSD1, so there its CSD2 must read too: a voice frame has AMBE there.
+            val csd1 = Ysf.dchDecode(FloatArray(360) { soft[p + 144 * (it / 72) + it % 72] }) != null
+            if (csd1 && (fich.dt != 0 || Ysf.dchDecode(FloatArray(360) { soft[p + 144 * (it / 72) + 72 + it % 72] }) != null)) fich = fich.copy(fi = 2)
             // Nor is it played when its bits do not look like voice: the repeats of V/D mode 2 disagreeing, or the IMBE
-            // codes of Voice FR mode putting many bits right in most frames. The transmission's clock is kept.
-            else if (!looksLikeVoice(fich.dt, soft, p)) { lastAt = f.first; return }
+            // codes of Voice FR mode putting many bits right in most frames. The transmission's clock is kept, the next
+            // frame still read where it is due (the limits on frames due and guessed still apply).
+            else if (!looksLikeVoice(fich.dt, soft, p)) {
+                sync.cancelReads()
+                lastAt = f.first
+                sync.schedule(0, f.first + frameLen, Ysf.FRAME_SYM, f.a, f.b, Ysf.SYNC)
+                return
+            }
         }
         frames++
         if (fich.fi == 1) {
@@ -306,7 +320,6 @@ class YsfReader(rate: Double = 50_000.0, private val onEvent: (YsfEvent) -> Unit
             sync.schedule(0, f.first + frameLen, Ysf.FRAME_SYM, f.a, f.b, Ysf.SYNC)
         } else { lastFich = null; lastAt = Double.NaN; sync.cancelReads() }
         if (fich.fi == 0 || fich.fi == 2) {
-            afterHeader = fich.fi == 0
             val a = FloatArray(360); val b = FloatArray(360)
             for (i in 0 until 5) for (j in 0 until 72) { a[72 * i + j] = soft[p + 144 * i + j]; b[72 * i + j] = soft[p + 144 * i + 72 + j] }
             val u0 = Ysf.dchDecode(a) ?: return
@@ -316,8 +329,6 @@ class YsfReader(rate: Double = 50_000.0, private val onEvent: (YsfEvent) -> Unit
             return
         }
         if (fich.fi != 1) return
-        val first = afterHeader
-        afterHeader = false
         when (fich.dt) {
             0 -> for (i in 0 until 5) {
                 val vb = IntArray(72) { if (soft[p + 144 * i + 72 + it] > 0) 1 else 0 }
@@ -331,10 +342,12 @@ class YsfReader(rate: Double = 50_000.0, private val onEvent: (YsfEvent) -> Unit
                 try { ambe.decode49(Ysf.vd2Decode(vb), pcm) } catch (e: Exception) { pcm.fill(0f); ambe = AmbeDecoder() }
                 onEvent(YsfEvent.Voice(pcm))
             }
-            // Voice FR mode: the frame after the header (MMDVMHost knows it by frame 0 of 1, DSDcc by its place) starts
-            // with the CSD3; a frame 0 whose first 360 bits pass as a DCH is taken as it too, should the header be lost.
+            // Voice FR mode: the frame after the header starts with the CSD3, known by its own FICH, frame 0 of 1, as
+            // MMDVMHost and dsd-fme know it; a frame 0 whose first 360 bits pass as a DCH is taken as it too. Never on a
+            // guessed FICH (the guess after the CSD3 frame carries its 1 frame on), nor by its place alone: a CSD3 frame
+            // missed after the header would cost the next frame its first three voice frames.
             3 -> {
-                val sub = fich.fn == 0 && (first || fich.ft == 1 || Ysf.dchDecode(soft.copyOfRange(p, p + 360)) != null)
+                val sub = !guess && fich.fn == 0 && (fich.ft == 1 || Ysf.dchDecode(soft.copyOfRange(p, p + 360)) != null)
                 for (i in (if (sub) 3 else 0) until 5) {
                     val vb = IntArray(144) { if (soft[p + 144 * i + it] > 0) 1 else 0 }
                     val pcm = FloatArray(160)

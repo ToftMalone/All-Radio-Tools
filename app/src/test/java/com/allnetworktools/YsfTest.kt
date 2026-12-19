@@ -133,4 +133,83 @@ class YsfTest {
         println("YSF VW voice frames at amplitude 1.1: $n of 320")
         assertTrue("$n", n in 280..320)
     }
+
+    // ---- reviews of issue #40: frames taken on the last FICH
+
+    /** The FICH of a frame's symbols made unreadable (its 100 symbols turned over), its sync and payload kept. */
+    private fun lostFich(sym: IntArray) = sym.copyOf().also { for (k in 20 until 120) it[k] = -it[k] }
+
+    /**
+     * V/D mode 1 carries a DCH in each voice frame where a terminator has its CSD1: a frame whose FICH failed was taken
+     * as the end of the call, its voice dropped. It is played, and the call ends on its terminator only.
+     */
+    @Test
+    fun voiceMode1LostFichIsNotTheEnd() {
+        val amb = List(30) { AmbeFrames.frame(AmbeFrames.params(40 + it, 0, 20, Random(it))) }
+        val sym = ArrayList<Int>()
+        sym += Ysf.headerFrame(0, "ALL", "F4ABC", dt = 0).toList()
+        for (f in 0 until 6) {
+            val fr = Ysf.vd1Frame(f, 5, "ALL       F4ABC     ".toByteArray()) { i -> amb[5 * f + i] }
+            sym += (if (f == 2 || f == 3) lostFich(fr) else fr).toList()
+        }
+        sym += Ysf.headerFrame(2, "ALL", "F4ABC", dt = 0).toList()
+        val (hdr, voice) = hear(sym)
+        assertEquals(2, hdr.size)
+        assertTrue(!hdr[0].end && hdr[1].end)
+        assertEquals(30, voice.size)
+    }
+
+    /**
+     * The two frames after the CSD3 frame with their FICH lost: guessed from the CSD3 frame (frame 0 of 1), the second
+     * came out as frame 0 of 1 again and lost its first three voice frames. All 32 are played.
+     */
+    @Test
+    fun voiceFullRateGuessIsNeverTheCsd3Frame() {
+        val sym = ArrayList<Int>()
+        sym += Ysf.headerFrame(0, "ALL", "F4ABC", dt = 3).toList()
+        sym += Ysf.vwSubFrame("**12345678ABCDEFGHIJ".toByteArray()) { i -> vw[i - 3] }.toList()
+        for (f in 0 until 6) {
+            val fr = Ysf.vwFrame((f + 1) % 7, 6) { i -> vw[2 + 5 * f + i] }
+            sym += (if (f < 2) lostFich(fr) else fr).toList()
+        }
+        sym += Ysf.headerFrame(2, "ALL", "F4ABC", dt = 3).toList()
+        val (_, voice) = hear(sym)
+        assertEquals(32, voice.size)
+        reference().forEachIndexed { i, want -> assertArrayEquals("frame $i", want, voice[i], 0f) }
+    }
+
+    /** The CSD3 frame missed after the header: the next frame, numbered 0 of 6, still plays its five voice frames. */
+    @Test
+    fun voiceFullRateFrame0AfterHeaderIsVoice() {
+        val sym = ArrayList<Int>()
+        sym += Ysf.headerFrame(0, "ALL", "F4ABC", dt = 3).toList()
+        for (f in 0 until 6) sym += Ysf.vwFrame(f % 7, 6) { i -> vw[2 + 5 * f + i] }.toList()
+        sym += Ysf.headerFrame(2, "ALL", "F4ABC", dt = 3).toList()
+        val (_, voice) = hear(sym)
+        assertEquals(30, voice.size)
+        val dec = ImbeDecoder()
+        val got = vw.drop(2).map { f -> FloatArray(160).also { dec.decode(f, 0, it) } }
+        for (i in 0 until 30) assertArrayEquals("frame $i", got[i], voice[i], 0f)
+    }
+
+    /**
+     * A frame on the clock whose FICH failed and whose bits are not voice is dropped, but the clock still reads the next
+     * one where it is due: there its sync is too damaged for the search, and its voice used to be lost with it.
+     */
+    @Test
+    fun rejectedGuessKeepsTheClock() {
+        val rnd = Random(5)
+        val sym = ArrayList<Int>()
+        sym += Ysf.headerFrame(0, "ALL", "F4ABC", dt = 3).toList()
+        sym += Ysf.vwSubFrame("**12345678ABCDEFGHIJ".toByteArray()) { i -> vw[i - 3] }.toList()
+        for (f in 0 until 6) {
+            var fr = Ysf.vwFrame((f + 1) % 7, 6) { i -> vw[2 + 5 * f + i] }
+            if (f == 2) fr = lostFich(fr).also { for (k in 120 until it.size) it[k] = intArrayOf(-3, -1, 1, 3)[rnd.nextInt(4)] }
+            if (f == 3) fr = fr.copyOf().also { for (k in intArrayOf(1, 9, 17)) it[k] = -it[k] }
+            sym += fr.toList()
+        }
+        sym += Ysf.headerFrame(2, "ALL", "F4ABC", dt = 3).toList()
+        val (_, voice) = hear(sym)
+        assertEquals(27, voice.size)
+    }
 }
