@@ -7,6 +7,12 @@ import kotlin.math.abs
  * symbols at 4800 symbol/s (±2700 Hz outer): 40-bit sync, the FICH (frame type, call mode, data type; Golay, K=5
  * code, CRC) and a payload of DCH units (callsigns; whitened, K=5 code, CRC) and voice: AMBE+2 frames in V/D mode 1,
  * 49 voice bits repeated and whitened in V/D mode 2. Ported from OnAir (GPL-3).
+ *
+ * Voice FR mode ("VW", data type 3, issue #40): the 720-bit payload is five IMBE 7200x4400 frames of 144 bits back to
+ * back, each as P25 phase 1 sends it (Golay and Hamming code words interleaved, [ImbeDecoder]); the first frame after
+ * the header holds a 20-byte DCH (CSD3) in its first 360 bits, 72 reserved bits, then two IMBE frames only. Layout
+ * from MMDVMHost (YSFPayload processVoiceFRModeData/Audio2/Audio5, YSFControl; G4KLX, GPL-2) and DSDcc (ysf.cpp
+ * processVFRSubHeader/FullIMBE, whose IMBE interleave is the one [ImbeDecoder] takes; F4EXB, GPL-3).
  */
 object Ysf {
     const val SYNC_WORD = 0xD471C9634DL
@@ -166,6 +172,15 @@ object Ysf {
         return IntArray(49) { if (it < 27) (if (b[3 * it] + b[3 * it + 1] + b[3 * it + 2] >= 2) 1 else 0) else b[81 + it - 27] }
     }
 
+    /** Of the 27 bits a V/D mode 2 frame sends three times, how many came with their copies not all alike. */
+    fun vd2Disagree(bits104: IntArray): Int {
+        val b = deinterleaveBits(bits104, 26, 1)
+        whiten(b, 0, 104)
+        var n = 0
+        for (i in 0 until 27) { val s = b[3 * i] + b[3 * i + 1] + b[3 * i + 2]; if (s == 1 || s == 2) n++ }
+        return n
+    }
+
     fun field(b: ByteArray, from: Int, n: Int) =
         (from until from + n).map { val c = b[it].toInt() and 0xFF; if (c in 32..126) c.toChar() else if (c == 0) ' ' else '.' }.joinToString("").trimEnd()
 
@@ -189,6 +204,22 @@ object Ysf {
         return symbols(Fich(fi = 1, dt = 2, fn = fn, ft = 6), p.toIntArray())
     }
 
+    /** A Voice FR mode communication frame: five 144-bit IMBE frames as sent ([voice] i, i = 0 to 4). */
+    fun vwFrame(fn: Int, ft: Int, voice: (Int) -> IntArray): IntArray {
+        val p = ArrayList<Int>()
+        for (i in 0 until 5) p += voice(i).toList()
+        return symbols(Fich(fi = 1, dt = 3, fn = fn, ft = ft), p.toIntArray())
+    }
+
+    /** The first Voice FR mode frame after the header: the 20-byte CSD3 as a DCH, 72 reserved bits, IMBE frames 3 and 4. */
+    fun vwSubFrame(csd3: ByteArray, voice: (Int) -> IntArray): IntArray {
+        val p = ArrayList<Int>()
+        p += dchEncode(csd3).toList()
+        repeat(72) { p += 0 }
+        for (i in 3 until 5) p += voice(i).toList()
+        return symbols(Fich(fi = 1, dt = 3, fn = 0, ft = 1), p.toIntArray())
+    }
+
     private fun symbols(f: Fich, payload: IntArray): IntArray {
         val bits = fichEncode(f) + payload
         return SYNC + IntArray(bits.size / 2) { Nxdn.dibitToSym((bits[2 * it] shl 1) or bits[2 * it + 1]) }
@@ -208,6 +239,9 @@ class YsfReader(rate: Double = 50_000.0, private val onEvent: (YsfEvent) -> Unit
         s.onRead = { dueFrame(it) }
     }
     private var ambe = AmbeDecoder()
+    private var imbe = ImbeDecoder()
+    /** The last frame was a header: in Voice FR mode the next one carries the CSD3 and two voice frames only. */
+    private var afterHeader = false
     @Volatile var frames = 0; private set
     private val frameLen = Ysf.FRAME_SYM * sync.samplesPerSymbol
     /** The last communication frame's FICH and where it was (samples): the transmission's frame clock. */
@@ -251,26 +285,39 @@ class YsfReader(rate: Double = 50_000.0, private val onEvent: (YsfEvent) -> Unit
         if (fich != null) guessed = 0
         // A voice frame whose FICH (Golay, K=5 code, CRC) did not decode, on the clock of a communication: its voice
         // is the same kind as the last frame's, so it is played rather than lost (as MMDVM regenerates a FICH), two in
-        // a row at most. Headers and terminators are only ever taken on their own FICH.
-        if (fich == null && onClock && ++guessed <= MAX_GUESSED) fich = lastFich
+        // a row at most. Headers are only ever taken on their own FICH, terminators on theirs or on their callsigns.
+        // Its frame number is the next one: in Voice FR mode only the first frame (number 0) is laid out differently.
+        var guess = false
+        if (fich == null && onClock && ++guessed <= MAX_GUESSED) { fich = lastFich?.let { l -> l.copy(fn = if (l.ft > 0) (l.fn + 1) % (l.ft + 1) else 0) }; guess = true }
         if (fich == null) return
+        val p = 200
+        if (guess) {
+            // The terminator, its FICH lost: its callsigns still read, and it was played as five voice frames of noise
+            // (issue #40, sounds with no voice on the air). Taken as the end.
+            if (Ysf.dchDecode(FloatArray(360) { soft[p + 144 * (it / 72) + it % 72] }) != null) fich = fich.copy(fi = 2)
+            // Nor is it played when its bits do not look like voice: the repeats of V/D mode 2 disagreeing, or the IMBE
+            // codes of Voice FR mode putting many bits right in most frames. The transmission's clock is kept.
+            else if (!looksLikeVoice(fich.dt, soft, p)) { lastAt = f.first; return }
+        }
         frames++
         if (fich.fi == 1) {
             sync.cancelReads()
             lastFich = fich; lastAt = f.first
             sync.schedule(0, f.first + frameLen, Ysf.FRAME_SYM, f.a, f.b, Ysf.SYNC)
         } else { lastFich = null; lastAt = Double.NaN; sync.cancelReads() }
-        val p = 200
         if (fich.fi == 0 || fich.fi == 2) {
+            afterHeader = fich.fi == 0
             val a = FloatArray(360); val b = FloatArray(360)
             for (i in 0 until 5) for (j in 0 until 72) { a[72 * i + j] = soft[p + 144 * i + j]; b[72 * i + j] = soft[p + 144 * i + 72 + j] }
             val u0 = Ysf.dchDecode(a) ?: return
             val u1 = Ysf.dchDecode(b)
-            if (fich.fi == 0) ambe = AmbeDecoder()
+            if (fich.fi == 0) { ambe = AmbeDecoder(); imbe = ImbeDecoder() }
             onEvent(YsfEvent.Header(Ysf.field(u0, 0, 10), Ysf.field(u0, 10, 10), fich.dt, fich.fi == 2, u1?.let { Ysf.field(it, 0, 10) } ?: "", u1?.let { Ysf.field(it, 10, 10) } ?: ""))
             return
         }
         if (fich.fi != 1) return
+        val first = afterHeader
+        afterHeader = false
         when (fich.dt) {
             0 -> for (i in 0 until 5) {
                 val vb = IntArray(72) { if (soft[p + 144 * i + 72 + it] > 0) 1 else 0 }
@@ -284,10 +331,40 @@ class YsfReader(rate: Double = 50_000.0, private val onEvent: (YsfEvent) -> Unit
                 try { ambe.decode49(Ysf.vd2Decode(vb), pcm) } catch (e: Exception) { pcm.fill(0f); ambe = AmbeDecoder() }
                 onEvent(YsfEvent.Voice(pcm))
             }
+            // Voice FR mode: the frame after the header (MMDVMHost knows it by frame 0 of 1, DSDcc by its place) starts
+            // with the CSD3; a frame 0 whose first 360 bits pass as a DCH is taken as it too, should the header be lost.
+            3 -> {
+                val sub = fich.fn == 0 && (first || fich.ft == 1 || Ysf.dchDecode(soft.copyOfRange(p, p + 360)) != null)
+                for (i in (if (sub) 3 else 0) until 5) {
+                    val vb = IntArray(144) { if (soft[p + 144 * i + it] > 0) 1 else 0 }
+                    val pcm = FloatArray(160)
+                    try { imbe.decode(vb, 0, pcm) } catch (e: Exception) { pcm.fill(0f); imbe = ImbeDecoder() }
+                    onEvent(YsfEvent.Voice(pcm))
+                }
+            }
         }
     }
 
+    /**
+     * Whether a frame taken on the last FICH holds voice, from its five voice frames together: the bits of V/D mode 2
+     * sent three times that disagree, the bits the IMBE codes of Voice FR mode put right. Weak voice frames whose FICH
+     * failed gave 21 to 53 and 16 to 35, noise (or a terminator) some 100 and 44.
+     */
+    private fun looksLikeVoice(dt: Int, soft: FloatArray, p: Int): Boolean {
+        var sum = 0
+        when (dt) {
+            2 -> for (i in 0 until 5) sum += Ysf.vd2Disagree(IntArray(104) { if (soft[p + 144 * i + 40 + it] > 0) 1 else 0 })
+            3 -> { val bits = IntArray(720) { if (soft[p + it] > 0) 1 else 0 }; for (i in 0 until 5) sum += imbe.errors(bits, 144 * i) }
+            else -> return true
+        }
+        return sum <= if (dt == 2) VD2_DISAGREE else IMBE_ERRORS
+    }
+
     private companion object {
+        /** Of the 5 × 27 bits sent three times, how many may disagree in a frame of voice (noise: about 101 ± 5). */
+        const val VD2_DISAGREE = 65
+        /** Bits the IMBE codes may put right in the five frames of a frame of voice (noise: about 44 ± 4). */
+        const val IMBE_ERRORS = 36
         /** Frames (100 ms each) read in a row where they were due, without their sync found by the search. */
         const val MAX_DUE = 3
         /** How alike the sync field must still be, at the time it is due (the search asks 0.86 anywhere). */

@@ -33,21 +33,36 @@ class ImbeDecoder(uvQuality: Int = 3) {
 
     /** One 144-bit frame in the order it is sent (each dibit's high bit first) → 160 samples at 8 kHz, about ±1. */
     fun decode(bits: IntArray, from: Int, out: FloatArray, outAt: Int = 0) {
-        for (j in 0 until 72) {
-            fr[IW[j]][IX[j]] = bits[from + 2 * j] and 1
-            fr[IY[j]][IZ[j]] = bits[from + 2 * j + 1] and 1
-        }
+        load(bits, from)
         // Some radios send this first code word instead of a voice frame (dsd issue 24): it decodes as a wild frame, so
         // it is taken as one that did not come.
         if (fr[0].indices.all { fr[0][it] == (if (it in 15..17) 1 else 0) }) { conceal(out, outAt); return }
-        var errs = MbeEcc.golay2312(fr[0], gout)
-        gout.copyInto(fr[0])
-        demodulate()
-        errs += eccData()
+        val errs = correct()
         lastErrors = errs
         val bad = decodeParms()
         if (bad || errs > 5) mbe.repeatLast() else cur.repeat = 0
         if (cur.repeat <= 3) mbe.play(out, outAt) else mbe.mute(out, outAt)
+    }
+
+    /**
+     * The bits the codes would put right in this frame, nothing decoded nor played: whether bits taken for a voice frame
+     * are one (a few) or something else (noise, data: some ten), for a frame read without its own header.
+     */
+    fun errors(bits: IntArray, from: Int): Int { load(bits, from); return correct() }
+
+    private fun load(bits: IntArray, from: Int) {
+        for (j in 0 until 72) {
+            fr[IW[j]][IX[j]] = bits[from + 2 * j] and 1
+            fr[IY[j]][IZ[j]] = bits[from + 2 * j + 1] and 1
+        }
+    }
+
+    private fun correct(): Int {
+        var errs = MbeEcc.golay2312(fr[0], gout)
+        gout.copyInto(fr[0])
+        demodulate()
+        errs += eccData()
+        return errs
     }
 
     /** A frame that never came (an LDU the sync search missed): see [MbeSynth.conceal]. */

@@ -29,7 +29,10 @@ class YsfSensitivityTest {
     /**
      * Amplitude 1.1 (C/N about 3.8 dB in 12.5 kHz): 170 of the 300 voice frames were played before, 250 now; 0.95
      * (2.6 dB): 110 before, 225 now. A frame whose sync the search missed is read where it is due, and a voice frame
-     * whose FICH fails on the frame clock is played with the last FICH.
+     * whose FICH fails on the frame clock is played with the last FICH. Of those 225, 15 were not voice (issue #40,
+     * sounds with no voice on the air): two terminators whose FICH failed, played as five frames of noise each, and a
+     * frame of noise; the terminator is now read as such, and a frame taken on the last FICH whose repeated bits
+     * disagree as noise's do is not played: 210 now.
      */
     @Test fun weakVoiceIsPlayed() {
         val (_, v11) = heard(1.1)
