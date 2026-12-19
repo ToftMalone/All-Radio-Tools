@@ -1154,13 +1154,11 @@
     <string name="not_roaming">"not roaming"</string>
     <string name="band">"Band"</string>
     <string name="width">"Width"</string>
-    <string name="rsrp_history">"RSRP history"</string>
     <string name="cell_identity">"Cell identity"</string>
     <string name="detail">"Detail"</string>
     <string name="allow_location_to_read_the_identifiers">"Allow location to read the identifiers"</string>
     <string name="roaming_2">"Roaming"</string>
     <string name="dual_sim">"Dual SIM"</string>
-    <string name="estimated">"%1$s (estimated)"</string>
     <string name="cell_2">"Cell"</string>
     <string name="cell_lost">"Cell lost"</string>
     <string name="this_cell_is_no_longer_detected">"This cell is no longer detected. Changes stay in the log."</string>

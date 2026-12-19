@@ -28,6 +28,20 @@ class CellLogicTest {
         assertNull(com.allnetworktools.data.nrRssi(null, -11))
     }
 
+    @Test fun downlinkFrequencyOfTheChannelNumber() {
+        assertEquals(20 to 806.0, com.allnetworktools.data.earfcnDownlink(6300))
+        assertEquals(3 to 1870.0, com.allnetworktools.data.earfcnDownlink(1850))
+        assertEquals(7, com.allnetworktools.data.earfcnDownlink(3100)!!.first)
+        assertEquals(2655.0, com.allnetworktools.data.earfcnDownlink(3100)!!.second, 1e-9)
+        assertEquals(28, com.allnetworktools.data.earfcnDownlink(9460)!!.first)
+        assertNull(com.allnetworktools.data.earfcnDownlink(10400))
+        assertEquals(2112.4, com.allnetworktools.data.uarfcnDownlinkMhz(10562)!!, 1e-9)
+        assertEquals(942.6, com.allnetworktools.data.uarfcnDownlinkMhz(3013)!!, 1e-9)
+        assertEquals(959.8, com.allnetworktools.data.gsmDownlinkMhz(124, "208")!!, 1e-9)
+        assertEquals(1805.2, com.allnetworktools.data.gsmDownlinkMhz(512, "208")!!, 1e-9)
+        assertEquals(1930.2, com.allnetworktools.data.gsmDownlinkMhz(512, "310")!!, 1e-9)
+    }
+
     @Test fun decodesGattValues() {
         assertEquals("80 %", GattNames.decode(GattNames.uuid(0x2A19), byteArrayOf(80)))
         assertEquals("72 bpm", GattNames.decode(GattNames.uuid(0x2A37), byteArrayOf(0, 72)))

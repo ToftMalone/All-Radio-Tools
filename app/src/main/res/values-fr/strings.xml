@@ -1153,13 +1153,11 @@
     <string name="not_roaming">"pas d'itinérance"</string>
     <string name="band">"Bande"</string>
     <string name="width">"Largeur"</string>
-    <string name="rsrp_history">"Historique RSRP"</string>
     <string name="cell_identity">"Identité de la cellule"</string>
     <string name="detail">"Détail"</string>
     <string name="allow_location_to_read_the_identifiers">"Autoriser la position pour lire les identifiants"</string>
     <string name="roaming_2">"Itinérance"</string>
     <string name="dual_sim">"Double SIM"</string>
-    <string name="estimated">"%1$s (estimé)"</string>
     <string name="cell_2">"Cellule"</string>
     <string name="cell_lost">"Cellule perdue"</string>
     <string name="this_cell_is_no_longer_detected">"Cette cellule n'est plus détectée. Les changements restent consignés dans le journal."</string>

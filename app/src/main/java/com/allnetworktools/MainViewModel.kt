@@ -325,10 +325,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         var state: CellState? = null
         var hist = emptyList<Float>()
         launch {
-            cellLive.sampledHistory(rate, 300) { it?.serving?.level?.toFloat() }.collect { hist = it; send(CellUi(state, hist)) }
+            cellLive.sampledHistory(rate, 60) { it?.serving?.rsrp?.toFloat() }.collect { hist = it; send(CellUi(state, hist)) }
         }
         cellLive.collect { state = it; send(CellUi(state, hist)) }
     }.stateIn(viewModelScope, sharing, CellUi(null, emptyList()))
+
+    /** The cellular data network's rate estimates and addresses, only while the mobile dashboard watches them. */
+    val cellLink: StateFlow<com.allnetworktools.data.CellLink?> = whenAvailable<com.allnetworktools.data.CellLink?>(Network.Cellular, null) {
+        g.cell.dataLink()
+    }.stateIn(viewModelScope, sharing, null)
 
     val sims: StateFlow<List<SimInfo>> = whenAvailable(Network.Cellular, emptyList()) {
         cellLive.filterNotNull().map { g.cell.sims() }.distinctUntilChanged()

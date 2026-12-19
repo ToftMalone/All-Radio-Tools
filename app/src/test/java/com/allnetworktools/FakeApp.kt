@@ -240,6 +240,13 @@ private fun Context.fakeCell() = object : CellRepository(this@fakeCell) {
 
     override fun plmns(): Pair<String?, String?> = "20801" to "20801"
 
+    override fun dataLink(): Flow<com.allnetworktools.data.CellLink?> = flowOf(
+        com.allnetworktools.data.CellLink(
+            upKbps = 38_400, downKbps = 412_000, ipv4 = "10.164.82.37", prefix = 30, gateway = "10.164.82.38",
+            dns = listOf("80.10.246.2", "80.10.246.129"), ipv6 = "2a01:cb1c:812:4f00:1c3a:9e2f:5b10:7d4",
+        ),
+    ).onStart { Scenario.cellStarted = true }
+
     override fun sims() = listOf(
         SimInfo(1, 1, "Orange F", listOf("Données mobiles", "Appels", "SMS"), false, "5G", 3, true),
         SimInfo(2, 2, "Free Mobile", emptyList(), true, "4G+", 2, false),

@@ -1151,13 +1151,11 @@
     <string name="not_roaming">"ไม่โรมมิ่ง"</string>
     <string name="band">"ย่านความถี่"</string>
     <string name="width">"ความกว้าง"</string>
-    <string name="rsrp_history">"ประวัติ RSRP"</string>
     <string name="cell_identity">"รหัสเซลล์"</string>
     <string name="detail">"รายละเอียด"</string>
     <string name="allow_location_to_read_the_identifiers">"อนุญาตตำแหน่งเพื่ออ่านตัวระบุ"</string>
     <string name="roaming_2">"โรมมิ่ง"</string>
     <string name="dual_sim">"สองซิม"</string>
-    <string name="estimated">"%1$s (ประมาณ)"</string>
     <string name="cell_2">"เซลล์"</string>
     <string name="cell_lost">"เซลล์หายไป"</string>
     <string name="this_cell_is_no_longer_detected">"ตรวจไม่พบเซลล์นี้แล้ว การเปลี่ยนแปลงยังอยู่ในบันทึก"</string>

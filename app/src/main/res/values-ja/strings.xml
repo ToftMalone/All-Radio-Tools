@@ -1151,13 +1151,11 @@
     <string name="not_roaming">"ローミングなし"</string>
     <string name="band">"バンド"</string>
     <string name="width">"帯域幅"</string>
-    <string name="rsrp_history">"RSRP履歴"</string>
     <string name="cell_identity">"セルID"</string>
     <string name="detail">"詳細"</string>
     <string name="allow_location_to_read_the_identifiers">"識別子を読み取るには位置情報を許可してください"</string>
     <string name="roaming_2">"ローミング"</string>
     <string name="dual_sim">"デュアルSIM"</string>
-    <string name="estimated">"%1$s（推定）"</string>
     <string name="cell_2">"セル"</string>
     <string name="cell_lost">"セルを見失いました"</string>
     <string name="this_cell_is_no_longer_detected">"このセルは検出されなくなりました。変更はログに残ります。"</string>

@@ -1151,13 +1151,11 @@
     <string name="not_roaming">"रोमिंग में नहीं"</string>
     <string name="band">"बैंड"</string>
     <string name="width">"चौड़ाई"</string>
-    <string name="rsrp_history">"RSRP इतिहास"</string>
     <string name="cell_identity">"सेल पहचान"</string>
     <string name="detail">"विवरण"</string>
     <string name="allow_location_to_read_the_identifiers">"पहचानकर्ता पढ़ने के लिए स्थान की अनुमति दें"</string>
     <string name="roaming_2">"रोमिंग"</string>
     <string name="dual_sim">"ड्यूल SIM"</string>
-    <string name="estimated">"%1$s (अनुमानित)"</string>
     <string name="cell_2">"सेल"</string>
     <string name="cell_lost">"सेल खो गया"</string>
     <string name="this_cell_is_no_longer_detected">"यह सेल अब पहचाना नहीं जा रहा। बदलाव लॉग में रहते हैं।"</string>

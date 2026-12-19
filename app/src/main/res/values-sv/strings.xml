@@ -1153,13 +1153,11 @@
     <string name="not_roaming">"ingen roaming"</string>
     <string name="band">"Band"</string>
     <string name="width">"Bredd"</string>
-    <string name="rsrp_history">"RSRP-historik"</string>
     <string name="cell_identity">"Cellidentitet"</string>
     <string name="detail">"Detalj"</string>
     <string name="allow_location_to_read_the_identifiers">"Tillåt plats för att läsa identifierarna"</string>
     <string name="roaming_2">"Roaming"</string>
     <string name="dual_sim">"Dubbla SIM"</string>
-    <string name="estimated">"%1$s (uppskattad)"</string>
     <string name="cell_2">"Cell"</string>
     <string name="cell_lost">"Cell förlorad"</string>
     <string name="this_cell_is_no_longer_detected">"Den här cellen upptäcks inte längre. Ändringarna finns kvar i loggen."</string>

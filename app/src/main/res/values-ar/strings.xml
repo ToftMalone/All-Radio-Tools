@@ -1151,13 +1151,11 @@
     <string name="not_roaming">"بلا تجوال"</string>
     <string name="band">"النطاق"</string>
     <string name="width">"العرض"</string>
-    <string name="rsrp_history">"سجل RSRP"</string>
     <string name="cell_identity">"هوية الخلية"</string>
     <string name="detail">"التفاصيل"</string>
     <string name="allow_location_to_read_the_identifiers">"اسمح بالموقع لقراءة المعرّفات"</string>
     <string name="roaming_2">"التجوال"</string>
     <string name="dual_sim">"شريحتان"</string>
-    <string name="estimated">"%1$s (مقدّر)"</string>
     <string name="cell_2">"الخلية"</string>
     <string name="cell_lost">"فُقدت الخلية"</string>
     <string name="this_cell_is_no_longer_detected">"لم تعد هذه الخلية مكتشفة. تبقى التغييرات في السجل."</string>

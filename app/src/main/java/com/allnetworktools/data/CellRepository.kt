@@ -2,6 +2,11 @@ package com.allnetworktools.data
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.LinkProperties
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.os.Build
 import android.telephony.CellIdentityGsm
 import android.telephony.CellIdentityNr
@@ -102,6 +107,74 @@ data class CellState(
 internal fun nrRssi(rsrp: Int?, rsrq: Int?): Int? =
     if (rsrp == null || rsrq == null) null else Math.round(rsrp + 10 * Math.log10(20.0) - rsrq).toInt()
 
+/**
+ * The mobile data link: the modem's own estimate of the uplink and downlink rates (kb/s), and the addresses of the
+ * cellular network. Null rates when the modem gives no estimate.
+ */
+data class CellLink(
+    val upKbps: Int?,
+    val downKbps: Int?,
+    val ipv4: String?,
+    val prefix: Int?,
+    val gateway: String?,
+    val dns: List<String>,
+    val ipv6: String?,
+)
+
+internal fun cellLinkOf(caps: NetworkCapabilities?, lp: LinkProperties?): CellLink {
+    val v4 = lp?.linkAddresses?.firstOrNull { it.address is java.net.Inet4Address }
+    val v6 = lp?.linkAddresses?.firstOrNull { it.address is java.net.Inet6Address && !it.address.isLinkLocalAddress }
+    return CellLink(
+        upKbps = caps?.linkUpstreamBandwidthKbps?.takeIf { it > 0 },
+        downKbps = caps?.linkDownstreamBandwidthKbps?.takeIf { it > 0 },
+        ipv4 = v4?.address?.hostAddress,
+        prefix = v4?.prefixLength,
+        gateway = Gateways.of(lp),
+        dns = lp?.dnsServers?.mapNotNull { it.hostAddress?.substringBefore('%') }.orEmpty(),
+        ipv6 = v6?.address?.hostAddress?.substringBefore('%'),
+    )
+}
+
+/** LTE downlink bands of 3GPP TS 36.101: band, lowest downlink MHz, first EARFCN, last EARFCN. */
+private val lteBands = listOf(
+    intArrayOf(1, 21100, 0, 599), intArrayOf(2, 19300, 600, 1199), intArrayOf(3, 18050, 1200, 1949),
+    intArrayOf(4, 21100, 1950, 2399), intArrayOf(5, 8690, 2400, 2649), intArrayOf(7, 26200, 2750, 3449),
+    intArrayOf(8, 9250, 3450, 3799), intArrayOf(9, 18449, 3800, 4149), intArrayOf(10, 21100, 4150, 4749),
+    intArrayOf(11, 14759, 4750, 4949), intArrayOf(12, 7290, 5010, 5179), intArrayOf(13, 7460, 5180, 5279),
+    intArrayOf(14, 7580, 5280, 5379), intArrayOf(17, 7340, 5730, 5849), intArrayOf(18, 8600, 5850, 5999),
+    intArrayOf(19, 8750, 6000, 6149), intArrayOf(20, 7910, 6150, 6449), intArrayOf(21, 14959, 6450, 6599),
+    intArrayOf(22, 35100, 6600, 7399), intArrayOf(24, 15250, 7700, 8039), intArrayOf(25, 19300, 8040, 8689),
+    intArrayOf(26, 8590, 8690, 9039), intArrayOf(27, 8520, 9040, 9209), intArrayOf(28, 7580, 9210, 9659),
+    intArrayOf(29, 7170, 9660, 9769), intArrayOf(30, 23500, 9770, 9869), intArrayOf(31, 4625, 9870, 9919),
+    intArrayOf(32, 14520, 9920, 10359), intArrayOf(33, 19000, 36000, 36199), intArrayOf(34, 20100, 36200, 36349),
+    intArrayOf(35, 18500, 36350, 36949), intArrayOf(36, 19300, 36950, 37549), intArrayOf(37, 19100, 37550, 37749),
+    intArrayOf(38, 25700, 37750, 38249), intArrayOf(39, 18800, 38250, 38649), intArrayOf(40, 23000, 38650, 39649),
+    intArrayOf(41, 24960, 39650, 41589), intArrayOf(42, 34000, 41590, 43589), intArrayOf(43, 36000, 43590, 45589),
+    intArrayOf(46, 51500, 46790, 54539), intArrayOf(48, 35500, 55240, 56739), intArrayOf(66, 21100, 66436, 67335),
+    intArrayOf(71, 6170, 68586, 68935),
+)
+
+/** The LTE band and downlink frequency (MHz) of an EARFCN; null when it is in no known band. */
+internal fun earfcnDownlink(earfcn: Int): Pair<Int, Double>? =
+    lteBands.firstOrNull { earfcn in it[2]..it[3] }?.let { b -> b[0] to (b[1] + (earfcn - b[2])) / 10.0 }
+
+/** The downlink frequency (MHz) of a UMTS UARFCN in the common bands (I, II, III, V, VIII); null otherwise. */
+internal fun uarfcnDownlinkMhz(n: Int): Double? = when (n) {
+    in 10562..10838, in 9662..9938, in 4357..4458 -> n / 5.0
+    in 1162..1513 -> 1575 + n / 5.0
+    in 2937..3088 -> 340 + n / 5.0
+    else -> null
+}
+
+/** The downlink frequency (MHz) of a GSM ARFCN; 512–810 is DCS 1800, or PCS 1900 in the Americas ([mcc] 3xx). */
+internal fun gsmDownlinkMhz(n: Int, mcc: String?): Double? = when (n) {
+    in 0..124 -> 935 + 0.2 * n
+    in 975..1023 -> 935 + 0.2 * (n - 1024)
+    in 512..810 -> if (mcc?.startsWith("3") == true) 1930.2 + 0.2 * (n - 512) else 1805.2 + 0.2 * (n - 512)
+    in 811..885 -> 1805.2 + 0.2 * (n - 512)
+    else -> null
+}
+
 private fun nrArfcnToMhz(n: Int): Double = when {
     n < 600000 -> 0.005 * n
     n < 2016667 -> 3000 + 0.015 * (n - 600000)
@@ -141,10 +214,12 @@ private fun measure(info: CellInfo): CellMeasure? = when (info) {
         val id = info.cellIdentity
         val ss = info.cellSignalStrength
         val ci = id.ci.validOr()?.toLong()
+        val earfcn = id.earfcn.validOr()
+        val dl = earfcn?.let(::earfcnDownlink)
         CellMeasure(
             tech = RadioTech.LTE, registered = info.isRegistered,
-            band = id.bands.firstOrNull()?.let { "B$it" },
-            arfcnLabel = "EARFCN", arfcn = id.earfcn.validOr(),
+            band = (id.bands.firstOrNull() ?: dl?.first)?.let { "B$it" },
+            arfcnLabel = "EARFCN", arfcn = earfcn,
             pci = id.pci.validOr(), tac = id.tac.validOr(), cellId = ci,
             nodeId = ci?.shr(8), sector = ci?.and(0xFF)?.toInt(),
             mcc = id.mccString, mnc = id.mncString,
@@ -152,7 +227,7 @@ private fun measure(info: CellInfo): CellMeasure? = when (info) {
             sinr = ss.rssnr.validOr()?.let { if (it > 60 || it < -30) it / 10 else it },
             rssi = ss.rssi.validOr(), cqi = ss.cqi.validOr(), timingAdvance = ss.timingAdvance.validOr(),
             bandwidthKhz = id.bandwidth.validOr(),
-            downlinkMhz = null,
+            downlinkMhz = dl?.second,
             csg = id.closedSubscriberGroupInfo?.csgIdentity,
             csgName = id.closedSubscriberGroupInfo?.homeNodebName?.takeIf { it.isNotBlank() },
         )
@@ -165,7 +240,8 @@ private fun measure(info: CellInfo): CellMeasure? = when (info) {
             arfcnLabel = "UARFCN", arfcn = id.uarfcn.validOr(), pci = id.psc.validOr(), tac = id.lac.validOr(),
             cellId = id.cid.validOr()?.toLong(), nodeId = id.cid.validOr()?.toLong()?.shr(16), sector = null,
             mcc = id.mccString, mnc = id.mncString, rsrp = null, rsrq = ss.ecNo.validOr(),
-            sinr = null, rssi = ss.dbm.validOr(), cqi = null, timingAdvance = null, bandwidthKhz = null, downlinkMhz = null,
+            sinr = null, rssi = ss.dbm.validOr(), cqi = null, timingAdvance = null, bandwidthKhz = null,
+            downlinkMhz = id.uarfcn.validOr()?.let(::uarfcnDownlinkMhz),
             csg = id.closedSubscriberGroupInfo?.csgIdentity,
             csgName = id.closedSubscriberGroupInfo?.homeNodebName?.takeIf { it.isNotBlank() },
         )
@@ -178,7 +254,8 @@ private fun measure(info: CellInfo): CellMeasure? = when (info) {
             arfcnLabel = "ARFCN", arfcn = id.arfcn.validOr(), pci = id.bsic.validOr(), tac = id.lac.validOr(),
             cellId = id.cid.validOr()?.toLong(), nodeId = null, sector = null,
             mcc = id.mccString, mnc = id.mncString, rsrp = null, rsrq = null, sinr = null,
-            rssi = ss.dbm.validOr(), cqi = null, timingAdvance = ss.timingAdvance.validOr(), bandwidthKhz = null, downlinkMhz = null,
+            rssi = ss.dbm.validOr(), cqi = null, timingAdvance = ss.timingAdvance.validOr(), bandwidthKhz = null,
+            downlinkMhz = id.arfcn.validOr()?.let { gsmDownlinkMhz(it, id.mccString) },
         )
     }
     else -> null
@@ -320,6 +397,44 @@ open class CellRepository(private val context: Context) {
             simReady = runCatching { tm.simState == TelephonyManager.SIM_STATE_READY }.getOrDefault(true),
             voiceNetworkType = runCatching { tm.voiceNetworkType }.getOrNull()?.takeIf { it != TelephonyManager.NETWORK_TYPE_UNKNOWN },
         )
+    }
+
+    /**
+     * The cellular data network's link (modem rate estimates, addresses), while Android keeps it up: also when Wi-Fi is
+     * the default network if mobile data stays on. Null when there is no cellular data network. Needs only
+     * ACCESS_NETWORK_STATE; the callback is registered only while the flow is collected.
+     */
+    open fun dataLink(): Flow<CellLink?> = callbackFlow {
+        val cm = context.getSystemService(ConnectivityManager::class.java)
+        if (cm == null) {
+            trySend(null); awaitClose { }; return@callbackFlow
+        }
+        val caps = LinkedHashMap<Network, NetworkCapabilities>()
+        val links = LinkedHashMap<Network, LinkProperties>()
+        fun emit() = synchronized(caps) {
+            val n = caps.keys.firstOrNull { it in links } ?: caps.keys.firstOrNull() ?: links.keys.firstOrNull()
+            trySend(n?.let { cellLinkOf(caps[it], links[it]) })
+        }
+        val cb = object : ConnectivityManager.NetworkCallback() {
+            override fun onCapabilitiesChanged(network: Network, nc: NetworkCapabilities) {
+                synchronized(caps) { caps[network] = nc }; emit()
+            }
+
+            override fun onLinkPropertiesChanged(network: Network, lp: LinkProperties) {
+                synchronized(caps) { links[network] = lp }; emit()
+            }
+
+            override fun onLost(network: Network) {
+                synchronized(caps) { caps.remove(network); links.remove(network) }; emit()
+            }
+        }
+        val request = NetworkRequest.Builder()
+            .addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            .build()
+        trySend(null)
+        val ok = runCatching { cm.registerNetworkCallback(request, cb) }.isSuccess
+        awaitClose { if (ok) runCatching { cm.unregisterNetworkCallback(cb) } }
     }
 
     /** The cause the mobile network gave for refusing the SIM (Android 15+ only): 0 and unknown are not refusals. */

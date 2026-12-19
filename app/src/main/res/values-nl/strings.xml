@@ -1153,13 +1153,11 @@
     <string name="not_roaming">"geen roaming"</string>
     <string name="band">"Band"</string>
     <string name="width">"Breedte"</string>
-    <string name="rsrp_history">"RSRP-geschiedenis"</string>
     <string name="cell_identity">"Celidentiteit"</string>
     <string name="detail">"Detail"</string>
     <string name="allow_location_to_read_the_identifiers">"Sta locatie toe om de identificaties te lezen"</string>
     <string name="roaming_2">"Roaming"</string>
     <string name="dual_sim">"Dual sim"</string>
-    <string name="estimated">"%1$s (geschat)"</string>
     <string name="cell_2">"Cel"</string>
     <string name="cell_lost">"Cel verloren"</string>
     <string name="this_cell_is_no_longer_detected">"Deze cel wordt niet meer gedetecteerd. De wijzigingen blijven in het logboek."</string>

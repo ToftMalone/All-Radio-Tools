@@ -1151,13 +1151,11 @@
     <string name="not_roaming">"không chuyển vùng"</string>
     <string name="band">"Băng tần"</string>
     <string name="width">"Độ rộng"</string>
-    <string name="rsrp_history">"Lịch sử RSRP"</string>
     <string name="cell_identity">"Mã ô"</string>
     <string name="detail">"Chi tiết"</string>
     <string name="allow_location_to_read_the_identifiers">"Cho phép vị trí để đọc mã định danh"</string>
     <string name="roaming_2">"Chuyển vùng"</string>
     <string name="dual_sim">"Hai SIM"</string>
-    <string name="estimated">"%1$s (ước tính)"</string>
     <string name="cell_2">"Ô mạng"</string>
     <string name="cell_lost">"Mất ô mạng"</string>
     <string name="this_cell_is_no_longer_detected">"Ô này không còn được phát hiện. Các thay đổi vẫn được lưu trong nhật ký."</string>

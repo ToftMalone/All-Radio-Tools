@@ -1153,13 +1153,11 @@
     <string name="not_roaming">"kein Roaming"</string>
     <string name="band">"Band"</string>
     <string name="width">"Breite"</string>
-    <string name="rsrp_history">"RSRP-Verlauf"</string>
     <string name="cell_identity">"Zellidentität"</string>
     <string name="detail">"Detail"</string>
     <string name="allow_location_to_read_the_identifiers">"Erlaube den Standort, um die Kennungen zu lesen"</string>
     <string name="roaming_2">"Roaming"</string>
     <string name="dual_sim">"Dual-SIM"</string>
-    <string name="estimated">"%1$s (geschätzt)"</string>
     <string name="cell_2">"Zelle"</string>
     <string name="cell_lost">"Zelle verloren"</string>
     <string name="this_cell_is_no_longer_detected">"Diese Zelle wird nicht mehr erkannt. Die Änderungen bleiben im Protokoll."</string>

@@ -1151,13 +1151,11 @@
     <string name="not_roaming">"未漫游"</string>
     <string name="band">"频段"</string>
     <string name="width">"带宽"</string>
-    <string name="rsrp_history">"RSRP 历史"</string>
     <string name="cell_identity">"小区标识"</string>
     <string name="detail">"详情"</string>
     <string name="allow_location_to_read_the_identifiers">"请允许位置信息以读取标识符"</string>
     <string name="roaming_2">"漫游"</string>
     <string name="dual_sim">"双卡"</string>
-    <string name="estimated">"%1$s（估算）"</string>
     <string name="cell_2">"小区"</string>
     <string name="cell_lost">"小区丢失"</string>
     <string name="this_cell_is_no_longer_detected">"此小区已不再被检测到。变化保留在日志中。"</string>

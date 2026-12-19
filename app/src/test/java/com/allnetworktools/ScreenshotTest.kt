@@ -327,6 +327,9 @@ class ScreenshotTest {
     @Test fun changelog() = shot("52_changelog", nav = NavState(page = Page.Changelog))
     @Test fun settingsDark() = shot("51_settings_dark", dark = true, nav = NavState(page = Page.Settings))
     @Test fun cellDashboardDark() = shot("32_cell_dashboard_dark", dark = true, nav = NavState(Network.Cellular, Page.Dashboard))
+    @Test fun cellDashboardTiles() = shot("33a_cell_dashboard_tiles", nav = NavState(Network.Cellular, Page.Dashboard), scrollTo = 1300)
+    @Test fun cellDashboardIp() = shot("33_cell_dashboard_ip", nav = NavState(Network.Cellular, Page.Dashboard), scrollTo = 3000)
+    @Test fun cellDashboardIpDark() = shot("34_cell_dashboard_ip_dark", dark = true, nav = NavState(Network.Cellular, Page.Dashboard), scrollTo = 3000)
 
     private fun tool(t: Tool, arg: String? = null) = NavState(Network.Wifi, Page.ToolPage(t, arg))
 

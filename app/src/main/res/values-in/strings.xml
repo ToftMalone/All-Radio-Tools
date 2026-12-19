@@ -1151,13 +1151,11 @@
     <string name="not_roaming">"tidak roaming"</string>
     <string name="band">"Pita"</string>
     <string name="width">"Lebar"</string>
-    <string name="rsrp_history">"Riwayat RSRP"</string>
     <string name="cell_identity">"Identitas sel"</string>
     <string name="detail">"Detail"</string>
     <string name="allow_location_to_read_the_identifiers">"Izinkan lokasi untuk membaca pengenal"</string>
     <string name="roaming_2">"Roaming"</string>
     <string name="dual_sim">"Dual SIM"</string>
-    <string name="estimated">"%1$s (perkiraan)"</string>
     <string name="cell_2">"Sel"</string>
     <string name="cell_lost">"Sel hilang"</string>
     <string name="this_cell_is_no_longer_detected">"Sel ini tidak lagi terdeteksi. Perubahan tetap ada di log."</string>

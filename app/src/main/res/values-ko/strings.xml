@@ -1151,13 +1151,11 @@
     <string name="not_roaming">"로밍 아님"</string>
     <string name="band">"대역"</string>
     <string name="width">"대역폭"</string>
-    <string name="rsrp_history">"RSRP 기록"</string>
     <string name="cell_identity">"셀 ID"</string>
     <string name="detail">"세부 정보"</string>
     <string name="allow_location_to_read_the_identifiers">"식별자를 읽으려면 위치를 허용하세요"</string>
     <string name="roaming_2">"로밍"</string>
     <string name="dual_sim">"듀얼 SIM"</string>
-    <string name="estimated">"%1$s (추정)"</string>
     <string name="cell_2">"셀"</string>
     <string name="cell_lost">"셀 손실"</string>
     <string name="this_cell_is_no_longer_detected">"이 셀은 더 이상 감지되지 않습니다. 변경 사항은 로그에 남습니다."</string>

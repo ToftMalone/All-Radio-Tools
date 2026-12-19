@@ -1153,13 +1153,11 @@
     <string name="not_roaming">"не в роуминге"</string>
     <string name="band">"Диапазон"</string>
     <string name="width">"Ширина"</string>
-    <string name="rsrp_history">"История RSRP"</string>
     <string name="cell_identity">"Идентификатор соты"</string>
     <string name="detail">"Подробно"</string>
     <string name="allow_location_to_read_the_identifiers">"Разрешите местоположение, чтобы читать идентификаторы"</string>
     <string name="roaming_2">"Роуминг"</string>
     <string name="dual_sim">"Две SIM"</string>
-    <string name="estimated">"%1$s (оценка)"</string>
     <string name="cell_2">"Сота"</string>
     <string name="cell_lost">"Сота потеряна"</string>
     <string name="this_cell_is_no_longer_detected">"Эта сота больше не обнаруживается. Изменения остаются в журнале."</string>

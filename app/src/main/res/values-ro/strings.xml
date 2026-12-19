@@ -1153,13 +1153,11 @@
     <string name="not_roaming">"fără roaming"</string>
     <string name="band">"Bandă"</string>
     <string name="width">"Lățime"</string>
-    <string name="rsrp_history">"Istoric RSRP"</string>
     <string name="cell_identity">"Identitatea celulei"</string>
     <string name="detail">"Detaliu"</string>
     <string name="allow_location_to_read_the_identifiers">"Permite locația ca să citești identificatorii"</string>
     <string name="roaming_2">"Roaming"</string>
     <string name="dual_sim">"Dual SIM"</string>
-    <string name="estimated">"%1$s (estimat)"</string>
     <string name="cell_2">"Celulă"</string>
     <string name="cell_lost">"Celulă pierdută"</string>
     <string name="this_cell_is_no_longer_detected">"Această celulă nu mai este detectată. Modificările rămân în jurnal."</string>

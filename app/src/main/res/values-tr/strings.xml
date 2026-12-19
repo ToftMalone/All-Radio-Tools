@@ -1153,13 +1153,11 @@
     <string name="not_roaming">"dolaşımda değil"</string>
     <string name="band">"Bant"</string>
     <string name="width">"Genişlik"</string>
-    <string name="rsrp_history">"RSRP geçmişi"</string>
     <string name="cell_identity">"Hücre kimliği"</string>
     <string name="detail">"Ayrıntı"</string>
     <string name="allow_location_to_read_the_identifiers">"Tanımlayıcıları okumak için konuma izin verin"</string>
     <string name="roaming_2">"Dolaşım"</string>
     <string name="dual_sim">"Çift SIM"</string>
-    <string name="estimated">"%1$s (tahmini)"</string>
     <string name="cell_2">"Hücre"</string>
     <string name="cell_lost">"Hücre kaybedildi"</string>
     <string name="this_cell_is_no_longer_detected">"Bu hücre artık algılanmıyor. Değişiklikler günlükte kalır."</string>

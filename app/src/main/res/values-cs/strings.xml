@@ -1153,13 +1153,11 @@
     <string name="not_roaming">"bez roamingu"</string>
     <string name="band">"Pásmo"</string>
     <string name="width">"Šířka"</string>
-    <string name="rsrp_history">"Historie RSRP"</string>
     <string name="cell_identity">"Identita buňky"</string>
     <string name="detail">"Podrobnosti"</string>
     <string name="allow_location_to_read_the_identifiers">"Povolte polohu pro čtení identifikátorů"</string>
     <string name="roaming_2">"Roaming"</string>
     <string name="dual_sim">"Dual SIM"</string>
-    <string name="estimated">"%1$s (odhad)"</string>
     <string name="cell_2">"Buňka"</string>
     <string name="cell_lost">"Buňka ztracena"</string>
     <string name="this_cell_is_no_longer_detected">"Tato buňka už není detekována. Změny zůstávají v záznamu."</string>

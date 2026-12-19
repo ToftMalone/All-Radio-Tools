@@ -1153,13 +1153,11 @@
     <string name="not_roaming">"bez roamingu"</string>
     <string name="band">"Pasmo"</string>
     <string name="width">"Szerokość"</string>
-    <string name="rsrp_history">"Historia RSRP"</string>
     <string name="cell_identity">"Tożsamość komórki"</string>
     <string name="detail">"Szczegóły"</string>
     <string name="allow_location_to_read_the_identifiers">"Zezwól na lokalizację, aby odczytać identyfikatory"</string>
     <string name="roaming_2">"Roaming"</string>
     <string name="dual_sim">"Dual SIM"</string>
-    <string name="estimated">"%1$s (szacunkowo)"</string>
     <string name="cell_2">"Komórka"</string>
     <string name="cell_lost">"Utracona komórka"</string>
     <string name="this_cell_is_no_longer_detected">"Ta komórka nie jest już wykrywana. Zmiany pozostają w dzienniku."</string>
