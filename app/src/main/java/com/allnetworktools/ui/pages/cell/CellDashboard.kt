@@ -143,7 +143,8 @@ fun CellDashboard(vm: MainViewModel) {
                     Text(rateLabel(settings.refreshSeconds), style = rf(12, 16), color = cs.onSurfaceVariant)
                 }
             }
-            LiveChart(ui.history, RSRP_FLOOR, RSRP_CEILING, 20f, roles.accent, Modifier.padding(top = 10.dp), capacity = 60, morphMs = settings.refreshMillis.toInt())
+            // Without RSRP (2G/3G, no service) the history is empty rather than a frozen curve under an Unavailable gauge.
+            LiveChart(if (serving?.rsrp == null) emptyList() else ui.history, RSRP_FLOOR, RSRP_CEILING, 20f, roles.accent, Modifier.padding(top = 10.dp), capacity = 60, morphMs = settings.refreshMillis.toInt())
         }
         val l = link
         TileGrid(
@@ -174,7 +175,8 @@ fun CellDashboard(vm: MainViewModel) {
         InfoList(S(R.string.ip_network), roles.accent) {
             InfoRow("IPv4", l?.ipv4 ?: "—", l?.ipv4?.let { { actions.copy("IPv4", it) } })
             l?.prefix?.let { InfoRow(S(R.string.mask), "${prefixToMask(it)} (/$it)") }
-            InfoRow(S(R.string.gateway), l?.gateway ?: "—", l?.gateway?.let { { actions.copy(S(R.string.gateway), it) } })
+            // A point-to-point modem link routes without a gateway address: its interface stands in for it.
+            InfoRow(S(R.string.gateway), l?.gateway ?: l?.gatewayInterface ?: "—", l?.gateway?.let { { actions.copy(S(R.string.gateway), it) } })
             InfoRow("DNS", l?.dns.orEmpty().take(2).joinToString(" · ").ifEmpty { "—" })
             l?.ipv6?.let { InfoRow("IPv6", it) { actions.copy("IPv6", it) } }
         }

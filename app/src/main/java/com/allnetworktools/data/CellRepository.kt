@@ -7,6 +7,7 @@ import android.net.LinkProperties
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
+import android.net.TelephonyNetworkSpecifier
 import android.os.Build
 import android.telephony.CellIdentityGsm
 import android.telephony.CellIdentityNr
@@ -119,17 +120,27 @@ data class CellLink(
     val gateway: String?,
     val dns: List<String>,
     val ipv6: String?,
+    /** The interface the default route goes out of when it has no gateway address (a point-to-point modem link). */
+    val gatewayInterface: String? = null,
 )
 
-internal fun cellLinkOf(caps: NetworkCapabilities?, lp: LinkProperties?): CellLink {
+/**
+ * [clatV4] is the IPv4 address and prefix of the 464XLAT interface (v4-<interface>) of an IPv6-only network: Android
+ * keeps it on a stacked link that [LinkProperties.getLinkAddresses] leaves out.
+ */
+internal fun cellLinkOf(caps: NetworkCapabilities?, lp: LinkProperties?, clatV4: Pair<String, Int>? = null): CellLink {
     val v4 = lp?.linkAddresses?.firstOrNull { it.address is java.net.Inet4Address }
     val v6 = lp?.linkAddresses?.firstOrNull { it.address is java.net.Inet6Address && !it.address.isLinkLocalAddress }
+    val gateway = Gateways.of(lp)
+    // rmnet links are point-to-point: their default route often has no gateway, which is not a fault.
+    val iface = lp?.interfaceName?.takeIf { gateway == null && lp.routes.any { it.isDefaultRoute } }
     return CellLink(
         upKbps = caps?.linkUpstreamBandwidthKbps?.takeIf { it > 0 },
         downKbps = caps?.linkDownstreamBandwidthKbps?.takeIf { it > 0 },
-        ipv4 = v4?.address?.hostAddress,
-        prefix = v4?.prefixLength,
-        gateway = Gateways.of(lp),
+        ipv4 = v4?.address?.hostAddress ?: clatV4?.first,
+        prefix = v4?.prefixLength ?: clatV4?.second,
+        gateway = gateway,
+        gatewayInterface = iface?.let { if (v4 == null && clatV4 != null) "v4-$it" else it },
         dns = lp?.dnsServers?.mapNotNull { it.hostAddress?.substringBefore('%') }.orEmpty(),
         ipv6 = v6?.address?.hostAddress?.substringBefore('%'),
     )
@@ -412,8 +423,16 @@ open class CellRepository(private val context: Context) {
         val caps = LinkedHashMap<Network, NetworkCapabilities>()
         val links = LinkedHashMap<Network, LinkProperties>()
         fun emit() = synchronized(caps) {
-            val n = caps.keys.firstOrNull { it in links } ?: caps.keys.firstOrNull() ?: links.keys.firstOrNull()
-            trySend(n?.let { cellLinkOf(caps[it], links[it]) })
+            // Only the default data SIM's network: the rest of the dashboard describes that SIM's cell. With automatic
+            // data switching or data during a call, the other SIM's network is left out rather than shown as this one.
+            val dataId = SubscriptionManager.getDefaultDataSubscriptionId()
+            fun subOf(n: Network) = (caps[n]?.networkSpecifier as? TelephonyNetworkSpecifier)?.subscriptionId
+            val mine = (caps.keys + links.keys).distinct().filter { n ->
+                val sub = subOf(n)
+                sub == null || dataId == SubscriptionManager.INVALID_SUBSCRIPTION_ID || sub == dataId
+            }
+            val n = mine.firstOrNull { it in caps && it in links } ?: mine.firstOrNull()
+            trySend(n?.let { cellLinkOf(caps[it], links[it], clatV4(links[it])) })
         }
         val cb = object : ConnectivityManager.NetworkCallback() {
             override fun onCapabilitiesChanged(network: Network, nc: NetworkCapabilities) {
@@ -435,6 +454,17 @@ open class CellRepository(private val context: Context) {
         trySend(null)
         val ok = runCatching { cm.registerNetworkCallback(request, cb) }.isSuccess
         awaitClose { if (ok) runCatching { cm.unregisterNetworkCallback(cb) } }
+    }
+
+    /** The IPv4 address and prefix of the 464XLAT interface of an IPv6-only network, when there is one. */
+    private fun clatV4(lp: LinkProperties?): Pair<String, Int>? {
+        val iface = lp?.interfaceName ?: return null
+        if (lp.linkAddresses.any { it.address is java.net.Inet4Address }) return null
+        return runCatching {
+            java.net.NetworkInterface.getByName("v4-$iface")?.interfaceAddresses
+                ?.firstOrNull { it.address is java.net.Inet4Address }
+                ?.let { it.address.hostAddress!! to it.networkPrefixLength.toInt() }
+        }.getOrNull()
     }
 
     /** The cause the mobile network gave for refusing the SIM (Android 15+ only): 0 and unknown are not refusals. */

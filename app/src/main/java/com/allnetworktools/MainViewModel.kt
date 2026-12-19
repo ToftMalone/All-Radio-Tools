@@ -87,17 +87,24 @@ private fun tickerFlow(periodMs: Long): Flow<Long> = flow {
     }
 }
 
-/** Samples [value] of the latest upstream item every [rate] ms into a sliding window. */
-private fun <T> Flow<T>.sampledHistory(rate: Flow<Long>, capacity: Int, value: (T) -> Float?): Flow<List<Float>> = channelFlow {
+/**
+ * Samples [value] of the latest upstream item every [rate] ms into a sliding window. With [resetOnNull], a null value
+ * empties the window (a measure that is gone, not just a missed sample).
+ */
+private fun <T> Flow<T>.sampledHistory(rate: Flow<Long>, capacity: Int, resetOnNull: Boolean = false, value: (T) -> Float?): Flow<List<Float>> = channelFlow {
     var latest: T? = null
     val buffer = ArrayDeque<Float>()
     launch { this@sampledHistory.collect { latest = it } }
     rate.collectLatest { period ->
         while (true) {
-            latest?.let(value)?.let {
-                buffer.addLast(it)
+            val v = latest?.let(value)
+            if (v != null) {
+                buffer.addLast(v)
                 while (buffer.size > capacity) buffer.removeFirst()
                 send(buffer.toList())
+            } else if (resetOnNull && buffer.isNotEmpty()) {
+                buffer.clear()
+                send(emptyList())
             }
             delay(period)
         }
@@ -325,7 +332,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         var state: CellState? = null
         var hist = emptyList<Float>()
         launch {
-            cellLive.sampledHistory(rate, 60) { it?.serving?.rsrp?.toFloat() }.collect { hist = it; send(CellUi(state, hist)) }
+            cellLive.sampledHistory(rate, 60, resetOnNull = true) { it?.serving?.rsrp?.toFloat() }.collect { hist = it; send(CellUi(state, hist)) }
         }
         cellLive.collect { state = it; send(CellUi(state, hist)) }
     }.stateIn(viewModelScope, sharing, CellUi(null, emptyList()))
