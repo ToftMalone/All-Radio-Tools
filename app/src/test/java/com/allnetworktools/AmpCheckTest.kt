@@ -56,4 +56,13 @@ class AmpCheckTest {
         assertTrue(actions.isEmpty())
         assertFalse(AmpHealth.dead)
     }
+
+    /** A working amplifier seen lifting the level is probed far less often: each probe costs 14 dB for half a second. */
+    @Test fun healthyAmplifierIsProbedRarely() {
+        val fe = FakeFrontEnd(5).apply { lna = 32; vga = 20; tones += -100.0 to 0.1 }
+        val actions = run(fe, 125.0)
+        assertFalse(AmpHealth.dead)
+        val probes = actions.count { it == AmpCheck.Action.ProbeOff }
+        assertTrue("$probes probes", probes in 1..3)
+    }
 }

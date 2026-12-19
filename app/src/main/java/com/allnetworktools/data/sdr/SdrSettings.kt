@@ -133,15 +133,22 @@ internal class ManagedRadio(private val inner: SdrRadio, private val kind: SdrKi
         return transmitting
     }
 
-    /** When the radio last took a gain or the amplifier (System.nanoTime): the automatic gain measures only after it. */
+    /**
+     * When the radio last took a whole gain setting (System.nanoTime): the automatic gain measures only after it. Every
+     * tool sets the LNA, the VGA, then the amplifier, so it is stamped once the amplifier is in, the last of the three:
+     * a stamp at the LNA opened the measuring before an amplifier-only change (the amplifier's test) had reached it.
+     */
     @Volatile var gainAppliedNs = 0L
         private set
 
-    private fun took(ok: Boolean): Boolean { if (ok) gainAppliedNs = System.nanoTime(); return ok }
+    /** The frequency the radio itself is tuned to (converter included), 0 before the first; for the amplifier's test. */
+    @Volatile var tunedHz = 0L
+        private set
 
-    override fun setLnaGain(db: Int): Boolean = if (held("LNA gain")) false else took(native() ?: inner.setLnaGain(db))
-    override fun setVgaGain(db: Int): Boolean = if (held("VGA gain")) false else took(native() ?: inner.setVgaGain(db))
-    override fun setAmp(on: Boolean): Boolean = if (held("amplifier")) false else took(native() ?: inner.setAmp(on))
+    override fun setLnaGain(db: Int): Boolean = if (held("LNA gain")) false else native() ?: inner.setLnaGain(db)
+    override fun setVgaGain(db: Int): Boolean = if (held("VGA gain")) false else native() ?: inner.setVgaGain(db)
+    override fun setAmp(on: Boolean): Boolean =
+        if (held("amplifier")) false else (native() ?: inner.setAmp(on)).also { if (it) gainAppliedNs = System.nanoTime() }
 
     override fun setSampleRate(hz: Int, filterHz: Int): Boolean = if (held("sample rate")) false else
         inner.setSampleRate(hz, filterHz).also { DebugLog.i("SDR", "${inner.caps.name}: sample rate $hz -> $it"); if (it) rate = hz }
@@ -181,7 +188,7 @@ internal class ManagedRadio(private val inner: SdrRadio, private val kind: SdrKi
         if (held("frequency $hz")) return false
         lastHz = hz
         val tuned = hz + SdrSettings.converterHz
-        return inner.setFrequency(tuned).also { if (!it) DebugLog.w("SDR", "${inner.caps.name}: frequency $tuned refused") }
+        return inner.setFrequency(tuned).also { if (!it) DebugLog.w("SDR", "${inner.caps.name}: frequency $tuned refused") else tunedHz = tuned }
     }
 
     override fun startRx(onSamples: (ByteArray, Int) -> Unit, onError: (String) -> Unit) {

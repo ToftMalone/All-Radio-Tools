@@ -56,6 +56,19 @@ class SdrSettingsTest {
         assertEquals(listOf("lna 32"), f.calls)
     }
 
+    /** The radio's word for a gain setting comes with the amplifier, the last of the three a tool sends. */
+    @Test fun gainAcknowledgedOnceTheAmplifierIsIn() {
+        val r = ManagedRadio(Fake(), SdrKind.HackRf)
+        assertEquals(0L, r.gainAppliedNs)
+        r.setLnaGain(40); r.setVgaGain(30)
+        assertEquals(0L, r.gainAppliedNs)
+        val before = System.nanoTime()
+        r.setAmp(true)
+        assertTrue(r.gainAppliedNs >= before)
+        assertTrue(r.setFrequency(433_920_000L))
+        assertEquals(433_920_000L + SdrSettings.converterHz, r.tunedHz)
+    }
+
     @Test fun theHackRfKeepsItsOwnGains() {
         val f = Fake()
         val r = ManagedRadio(f, SdrKind.HackRf)

@@ -13,8 +13,10 @@ import org.junit.Before
 import org.junit.Test
 
 /**
- * A HackRF as the tools drive it: 2 MS/s in 128 KB transfers, a setting that reaches the radio after the UI thread and
- * a coroutine ([uiS], random), then [pipe] transfers already queued with the old setting.
+ * A HackRF as the tools drive it: [rate] samples per second in 128 KB transfers, a setting that reaches the radio after
+ * the UI thread and a coroutine ([uiS], random), then [pipe] transfers already queued with the old setting. The LNA and
+ * VGA land first, the amplifier [ampLagS] later (two more control transfers), and the radio's word comes with the
+ * amplifier, the last of the three (ManagedRadio).
  */
 class HackRfRig(
     val fe: FakeFrontEnd,
@@ -26,7 +28,9 @@ class HackRfRig(
     seed: Long = 1,
     profile: GainProfile = GainProfile.Narrow,
     /** False: the radio never confirms a setting (held during a transmission). */
-    private val acks: Boolean = true,
+    var acks: Boolean = true,
+    private val rate: Double = RATE,
+    private val ampLagS: Double = 0.0,
 ) {
     val session = GainSession(profile, hasAmp = true, pipelineBytes = 4L * BYTES, confirmed = true)
     var auto = true
@@ -41,6 +45,7 @@ class HackRfRig(
     private val rnd = Random(seed * 31 + 7)
     private val fifo = ArrayDeque<ByteArray>()
     private val pending = ArrayList<Pair<Double, GainSession.Step>>()
+    private val ampDue = ArrayList<Double>()
     private var ack = 0L
 
     init {
@@ -59,16 +64,22 @@ class HackRfRig(
             pending.removeAll(due)
             for ((_, s) in due) {
                 if (s.gains && auto) { lna = s.lna; vga = s.vga }
-                fe.lna = lna; fe.vga = vga; fe.amp = session.ampOn(wish)
-                if (acks) ack = (t * 1e9).toLong()
+                fe.lna = lna; fe.vga = vga
+                ampDue += t + ampLagS
                 if (totals.last().second != lna + vga) totals += t to lna + vga
+            }
+            val amps = ampDue.filter { it <= t }
+            if (amps.isNotEmpty()) {
+                ampDue.removeAll(amps)
+                fe.amp = session.ampOn(wish)
+                if (acks) ack = (t * 1e9).toLong()
             }
             fifo.addLast(fe.buffer(PAIRS))
             if (fifo.size > pipe) {
                 val b = fifo.removeFirst()
                 session.feed(b, b.size, (t * 1e9).toLong(), auto, wish, lna, vga, ack)?.let { pending += (t + uiS(rnd)) to it }
             }
-            t += PAIRS / RATE
+            t += PAIRS / rate
         }
     }
 
@@ -233,6 +244,83 @@ class AmpTestTest {
                 ns += 32_768_000L
             }
             assertEquals(t.log, if (dead) AmpTest.Verdict.Dead else AmpTest.Verdict.Working, t.verdict)
+        }
+    }
+
+    /**
+     * At 20 MS/s (Spectrum) a look lasts a few ms, so an amplifier that lands 5 ms after the LNA and VGA would leave the
+     * "on" looks full of amplifier-off samples if the measuring opened on the LNA: a working one is never called dead.
+     */
+    @Test fun workingAmplifierAt20MspsWithALateAmplifier() {
+        for ((name, band) in bands.take(3)) for (seed in 1L..2L) {
+            AmpHealth.reset()
+            val rig = HackRfRig(FakeFrontEnd(seed).apply { band() }, seed = seed, rate = 20e6, ampLagS = 0.005)
+            rig.run(2.0)
+            assertFalse("$name seed $seed: ${rig.log}", AmpHealth.dead)
+            assertTrue("$name seed $seed: ${rig.log}", rig.log.any { it.endsWith(": working") })
+        }
+    }
+
+    /**
+     * A transmitter nearby that keys up every 12 s and overloads the front end: the amplifier is checked again at most
+     * once a minute, and the automatic gain carries on through that check with its memory of the overloads.
+     */
+    @Test fun repeatedOverloadsDoNotRetestOverAndOver() {
+        val rig = HackRfRig(FakeFrontEnd(11).apply { tones += -70.0 to 0.1 })
+        val burst = -20.0 to 0.3
+        rig.run(5.0)
+        val first = rig.session.loop
+        rig.run(125.0) { val on = (t % 12.0) < 1.0; if (on && burst !in fe.tones) fe.tones += burst else if (!on) fe.tones -= burst }
+        val tests = rig.log.count { it.startsWith("Amplifier test") }
+        assertTrue("$tests tests: ${rig.log}", tests in 2..3)
+        assertTrue("the automatic gain kept", rig.session.loop === first)
+        assertFalse(AmpHealth.dead)
+    }
+
+    /** A test with no answer (settings not confirmed at first) is tried again a few seconds later: a dead amplifier is found. */
+    @Test fun unknownIsTriedAgain() {
+        val rig = HackRfRig(FakeFrontEnd(12).apply { ampDead = true; tones += -70.0 to 0.1 }, acks = false)
+        rig.run(2.5)
+        assertTrue(rig.log.toString(), rig.log.any { "unknown" in it })
+        assertFalse(AmpHealth.dead)
+        rig.acks = true
+        rig.run(10.0)
+        assertTrue(rig.log.toString(), AmpHealth.dead)
+    }
+
+    /** Too strong even at the lowest gains: no verdict, and the amplifier is never switched on into it. */
+    @Test fun tooStrongToTestIsUnknown() {
+        val fe = FakeFrontEnd(13).apply { tones += -5.0 to 0.2 }
+        val t = AmpTest(com.allnetworktools.data.sdr.GainFence())
+        var s: AmpTest.Setting? = t.start(0)
+        var ns = 0L
+        while (t.verdict == null && ns < 5_000_000_000L) {
+            s?.let { fe.lna = it.lna; fe.vga = it.vga; fe.amp = it.amp; assertFalse("amplifier on at ${it.lna}/${it.vga}", it.amp) }
+            val b = fe.buffer(HackRfRig.PAIRS)
+            s = t.feed(b, b.size, ns)
+            ns += 32_768_000L
+        }
+        assertEquals(t.log, AmpTest.Verdict.Unknown, t.verdict)
+    }
+
+    /** At the band's edges a working amplifier may add little: "adds nothing" is no proof there, a fall still is. */
+    @Test fun bandEdgesNeedAFall() {
+        assertTrue(AmpTest.edge(7_000_000L))
+        assertTrue(AmpTest.edge(5_800_000_000L))
+        assertFalse(AmpTest.edge(0L))
+        assertFalse(AmpTest.edge(433_000_000L))
+        for ((ampDb, dead) in listOf(1.0 to false, 14.0 to true)) {
+            val fe = FakeFrontEnd(14).apply { if (dead) ampDead = true else this.ampDb = ampDb; tones += -60.0 to 0.1 }
+            val t = AmpTest(com.allnetworktools.data.sdr.GainFence(), edge = true)
+            var s: AmpTest.Setting? = t.start(0)
+            var ns = 0L
+            while (t.verdict == null && ns < 5_000_000_000L) {
+                s?.let { fe.lna = it.lna; fe.vga = it.vga; fe.amp = it.amp }
+                val b = fe.buffer(HackRfRig.PAIRS)
+                s = t.feed(b, b.size, ns)
+                ns += 32_768_000L
+            }
+            assertEquals(t.log, if (dead) AmpTest.Verdict.Dead else AmpTest.Verdict.Unknown, t.verdict)
         }
     }
 }

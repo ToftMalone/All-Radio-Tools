@@ -129,8 +129,9 @@ class GainMeter(var windowNs: Long = 200_000_000L) {
  * Keeps the measuring shut until the radio really runs a new setting. A change goes through the UI thread, a coroutine
  * and a USB control transfer, then the buffers already queued (the HackRF's four 128 KB transfers, the RTL-SDR's 2 MB)
  * still carry the old one. [applied] is the radio's word that the setting reached it; [pipelineBytes] is what was
- * queued by then. Without a word ([confirmed] false, as in the tests) only the bytes count. A word that never comes
- * (the setting held during a transmission) gives up after [timeoutNs], with [timedOut] set.
+ * queued by then, and [AFTER_ACK_NS] more pass after the word (a transfer in flight, a buffer handed over late).
+ * Without a word ([confirmed] false, as in the tests) only the bytes count. A word that never comes (the setting held
+ * during a transmission) gives up after [timeoutNs], with [timedOut] set.
  */
 class GainFence(private val pipelineBytes: Long = 0, private val confirmed: Boolean = false, private val timeoutNs: Long = 600_000_000L) {
     private var armed = false
@@ -160,8 +161,14 @@ class GainFence(private val pipelineBytes: Long = 0, private val confirmed: Bool
         val before = after
         after += len
         if (before < pipelineBytes) return true
+        if (confirmed && !timedOut && nowNs - ack < AFTER_ACK_NS) return true
         armed = false
         return false
+    }
+
+    companion object {
+        /** Least time after the radio's word before a buffer counts as the new setting's. */
+        const val AFTER_ACK_NS = 20_000_000L
     }
 }
 

@@ -118,11 +118,17 @@ class SdrGain(
      * What the radio's amplifier must be: the user's choice, unless found dead, briefly off for a check, or set by the
      * amplifier's test while it runs.
      */
-    val ampOn: Boolean get() = session?.ampOn(amp) ?: (amp == true && !com.allnetworktools.data.sdr.AmpHealth.dead)
+    val ampOn: Boolean get() = session?.takeIf { attachedTo != null && attachedTo === com.allnetworktools.data.sdr.SdrSettings.active }
+        ?.ampOn(amp) ?: (amp == true && !com.allnetworktools.data.sdr.AmpHealth.dead)
 
     private val main = Handler(Looper.getMainLooper())
     /** The gain on the radio's thread, made for the radio opened at [attach]. */
     @Volatile private var session: com.allnetworktools.data.sdr.GainSession? = null
+    /**
+     * The radio [session] was made for: once it is closed (the tool stopped), the session's test or probe no longer
+     * says what the amplifier is, so a tool opening the radio again starts from the user's choice.
+     */
+    @Volatile private var attachedTo: com.allnetworktools.data.sdr.SdrRadio? = null
     private var onAdjust: () -> Unit = {}
     private val advisor = com.allnetworktools.data.sdr.GainAdvisor(profile)
     /** With the gain set by hand: too strong, too weak or right, from the samples (null until known, and in Auto). */
@@ -134,6 +140,7 @@ class SdrGain(
         this.onAdjust = onAdjust
         val kind = com.allnetworktools.data.sdr.SdrSettings.kind
         val radio = com.allnetworktools.data.sdr.SdrSettings.active
+        attachedTo = radio
         session = com.allnetworktools.data.sdr.GainSession(
             profile,
             hasAmp = kind == null || kind == com.allnetworktools.data.sdr.SdrKind.HackRf,
@@ -155,9 +162,9 @@ class SdrGain(
     fun feed(buf: ByteArray, len: Int) {
         val s = session ?: return
         val now = System.nanoTime()
-        val ack = (com.allnetworktools.data.sdr.SdrSettings.active as? com.allnetworktools.data.sdr.ManagedRadio)?.gainAppliedNs ?: 0L
+        val radio = com.allnetworktools.data.sdr.SdrSettings.active as? com.allnetworktools.data.sdr.ManagedRadio
         val auto = auto
-        val step = s.feed(buf, len, now, auto, amp, lna, vga, ack)
+        val step = s.feed(buf, len, now, auto, amp, lna, vga, radio?.gainAppliedNs ?: 0L, radio?.tunedHz ?: 0L)
         if (step != null) {
             main.post {
                 // Moved to manual meanwhile: the gains are the user's now.

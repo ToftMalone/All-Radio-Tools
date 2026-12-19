@@ -38,7 +38,8 @@ object AmpHealth {
  * - the comparison uses what the user did (switching it), and when the amplifier is on and the level is close to
  *   nothing, a short probe: the amplifier off for one measuring window, then back on;
  * - a comparison where the level is [DEAD_DB] or more lower with the amplifier on is one strike; [STRIKES] strikes
- *   (several tries, each at least [PROBE_GAP_S] apart) and it is declared dead; a comparison where it helps clears them.
+ *   (several tries, each at least [PROBE_GAP_S] apart) and it is declared dead; a comparison where it helps clears them
+ *   and spaces the probes out to [HEALTHY_GAP_S] (each one costs 14 dB for half a second); [FIRST_GAP_S] otherwise.
  *
  * It is the slow watch, for a gain set by hand. In Auto, [AmpTest] does the job in about a second.
  */
@@ -57,6 +58,8 @@ class AmpCheck {
     private val levels = HashMap<Triple<Boolean, Int, Int>, Pair<Double, Double>>()
     private var probing = false
     private var lastProbe = -1e9
+    /** The last comparison found it lifting the level: probes are spaced out, a probe costs signal. */
+    private var healthy = false
     var strikes = 0
         private set
 
@@ -86,14 +89,16 @@ class AmpCheck {
             val off = if (ampOn) other.first else rms
             if (on - off <= -DEAD_DB) {
                 strikes++
+                healthy = false
                 // Forget this pair so the next strike needs a new try.
                 levels.remove(Triple(true, lna, vga)); levels.remove(Triple(false, lna, vga))
                 if (strikes >= STRIKES) { AmpHealth.markDead(); probing = false; return Action.Dead }
-            } else if (on - off >= HEALTHY_DB) strikes = 0
+            } else if (on - off >= HEALTHY_DB) { strikes = 0; healthy = true }
         }
         if (probing && !ampOn) { probing = false; return Action.Restore }
         // The amplifier is on and almost nothing comes through: is it the amplifier?
-        if (mayProbe && ampOn && !probing && rms < QUIET_DBFS && nowS - lastProbe >= PROBE_GAP_S) {
+        val gap = if (strikes > 0) PROBE_GAP_S else if (healthy) HEALTHY_GAP_S else FIRST_GAP_S
+        if (mayProbe && ampOn && !probing && rms < QUIET_DBFS && nowS - lastProbe >= gap) {
             probing = true
             lastProbe = nowS
             return Action.ProbeOff
@@ -111,7 +116,12 @@ class AmpCheck {
         const val DEAD_DB = 6.0
         const val HEALTHY_DB = 2.0
         const val STRIKES = 3
+        /** Between probes once a strike is counted. */
         const val PROBE_GAP_S = 8.0
+        /** Between probes with no strike and no proof either way. */
+        const val FIRST_GAP_S = 15.0
+        /** Between probes once the amplifier was seen lifting the level. */
+        const val HEALTHY_GAP_S = 60.0
     }
 }
 
@@ -129,14 +139,19 @@ class AmpCheck {
  *   lowers the level at the same gains, and three alternations are no burst).
  * - All three [DEAD_RISE_DB] or less, the level no more than the receiver's noise: dead too, as long as the level with
  *   it off stood well above the converter's own noise, so the amplifier had something to raise: at [SURE_DBFS] or
- *   more, or [FLOOR_GAP_DB] over a look at the lowest gains.
- * - Anything else gets one more on / off round, then is left unknown (the slow check of [AmpCheck] stays).
+ *   more, or [FLOOR_GAP_DB] over a look at the lowest gains. Not at the band's edges ([edge]: under 50 MHz, over
+ *   5.5 GHz), where a working amplifier may add little: there only a fall is dead.
+ * - A dead verdict needs looks where the converter was not driven to full scale (it does not rise then, whatever
+ *   comes in); short bursts that clip a little do not count.
+ * - Anything else gets one more on / off round, then is left unknown ([GainSession] tries again later).
+ * - A level that still clips at the lowest gains it may use ends the test as unknown, with the amplifier never
+ *   switched on into it.
  *
  * Each look waits behind a [GainFence] for samples taken at the new setting, then takes the 30th percentile of short
  * block powers: a burst that fills less than 70 % of the look does not move it. A setting the radio never confirms
  * ends the test as unknown, never as dead.
  */
-class AmpTest(private val fence: GainFence) {
+class AmpTest(private val fence: GainFence, private val edge: Boolean = false) {
     enum class Verdict { Working, Dead, Unknown }
     data class Setting(val lna: Int, val vga: Int, val amp: Boolean)
 
@@ -164,6 +179,8 @@ class AmpTest(private val fence: GainFence) {
     private var phaseAt = 0L
     private val readings = ArrayList<Double>()
     private var clipOn = false
+    /** Some look had the converter near full scale: no dead verdict from these. */
+    private var clipAny = false
     private val blocks = DoubleArray(MAX_BLOCKS)
     private var nb = 0
     private var bn = 0
@@ -214,6 +231,8 @@ class AmpTest(private val fence: GainFence) {
         return next(sorted[(nb * 3) / 10], clipped.toDouble() / counted, nowNs)
     }
 
+    private fun saturated(level: Double, clip: Double) = clip > HEAVY_CLIP || level > TARGET_DBFS + 12
+
     private fun next(level: Double, clip: Double, nowNs: Long): Setting? {
         val s = setting
         when (phase) {
@@ -226,25 +245,33 @@ class AmpTest(private val fence: GainFence) {
                     tries++
                     return go(Setting(l, v.coerceIn(0, 62), false), nowNs)
                 }
+                // Still too strong at the lowest gains it may use: no amplifier on into that, and no verdict.
+                if (clip > HEAVY_CLIP || level > TARGET_DBFS + 6) {
+                    lna = s.lna; vga = s.vga
+                    readings += level; levelOff = level
+                    return finish(Verdict.Unknown, "too strong to test")
+                }
                 if (level < TARGET_DBFS - 6 && s.vga < 62 && tries < 3) {
                     tries++
                     return go(Setting(s.lna, min(62, s.vga + Math.ceil((TARGET_DBFS - level) / 2).toInt() * 2), false), nowNs)
                 }
                 lna = s.lna; vga = s.vga
                 readings += level; levelOff = level
+                if (saturated(level, clip)) clipAny = true
                 phase = Phase.Toggle
                 return go(s.copy(amp = true), nowNs)
             }
             Phase.Toggle -> {
                 readings += level
                 if (s.amp) { levelOn = level; if (clip > CLIP) clipOn = true } else levelOff = level
+                if (saturated(level, clip)) clipAny = true
                 if (readings.size % 2 == 1 || readings.size < 4) return go(s.copy(amp = !s.amp), nowNs)
                 // The last four looks, off / on / off / on: three neighbouring comparisons.
                 val r = readings.takeLast(4)
                 val d = listOf(r[1] - r[0], r[1] - r[2], r[3] - r[2])
                 if (d.min() >= WORKING_DB || (clipOn && d.min() >= 0)) return finish(Verdict.Working, "")
-                if (d.max() <= -GONE_DB) return finish(Verdict.Dead, "the level falls with it on")
-                if (d.max() <= DEAD_RISE_DB) {
+                if (d.max() <= -GONE_DB && !clipAny) return finish(Verdict.Dead, "the level falls with it on")
+                if (d.max() <= DEAD_RISE_DB && !clipAny && !edge) {
                     // Far above any converter's own noise, the level had room to rise: no need to look at the floor.
                     if (min(r[0], r[2]) >= SURE_DBFS) return finish(Verdict.Dead, "it adds nothing")
                     phase = Phase.Floor
@@ -279,5 +306,11 @@ class AmpTest(private val fence: GainFence) {
         const val MIN_BLOCKS = 64
         const val MAX_BLOCKS = 256
         const val PHASE_TIMEOUT_NS = 1_500_000_000L
+
+        /**
+         * Where the HackRF's amplifier (specified from 100 MHz to 6 GHz) may add only a few dB while working: the test
+         * calls it dead there only when the level falls. [hz] 0: unknown.
+         */
+        fun edge(hz: Long): Boolean = hz in 1 until 50_000_000L || hz > 5_500_000_000L
     }
 }
