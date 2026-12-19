@@ -473,6 +473,15 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
         digitalUntil = nOut + 50_000
         val slot = Dmr.syncSlot(s)
         if (Dmr.syncIsVoice(s)) {
+            // Out of a call, a voice sync opens one only when its burst's three frames read as AMBE+2: one in a
+            // minute or so turns up by chance in the noise (or in other 4FSK), and played its superframe of noise,
+            // 360 ms, as voice (issue #40, sounds with no voice on the air). In a call, or after its header, as before.
+            val inCall = nOut - voiceAt[slot] < IN_CALL || nOut - headerAt[slot] < IN_CALL
+            if (!inCall) {
+                val vs = bits.copyOfRange(0, 108) + bits.copyOfRange(156, 264)
+                if ((0 until 3).count { ambe[slot].looksLikeVoice(vs, 72 * it) } < 2) return
+            }
+            voiceAt[slot] = nOut
             dmrStats[0]++
             // A gap in the voice syncs of a call (one every 360 ms): the time it lasted, to see where voice stops.
             if (lastVoiceSyncN >= 0 && nOut - lastVoiceSyncN > 50_000L * 3 / 4 && nOut - lastVoiceSyncN < 50_000L * 10)
@@ -491,6 +500,7 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
             when (b) {
                 is Dmr.Burst.Header -> {
                     dmrStats[4]++
+                    headerAt[slot] = nOut
                     if (b.lc.privacy != privacy[slot]) com.allnetworktools.util.DebugLog.i("DMR", "Header slot $slot: ${b.lc.src} -> ${b.lc.dst}, FLCO ${b.lc.flco}, private ${b.lc.privacy}")
                     privacy[slot] = b.lc.privacy
                 }
@@ -517,6 +527,10 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
         dmr.schedule(FLYWHEEL + 10 * sync + slot, first + 288 * 6 * dmr.samplesPerSymbol, 132, a, b)
     }
 
+    /** When (samples) each slot last had a voice burst taken, and a voice header: a call is going on. */
+    private val voiceAt = LongArray(3) { -IN_CALL }
+    private val headerAt = LongArray(3) { -IN_CALL }
+
     /** Superframes in a row taken on the flywheel, without their sync seen by the search. */
     private var flywheel = 0
 
@@ -534,6 +548,7 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
             for (k in 0 until 24) { val x = f.symbols[54 + k] - sm; val y = t[k] - tm; sxt += x * y; sxx += x * x; stt += y * y }
             val rho = if (sxx > 0) sxt / sqrt(sxx * stt) else 0.0
             if (rho < FLYWHEEL_RHO || ++flywheel > FLYWHEEL_MAX) return
+            voiceAt[slot] = nOut
             dmrStats[0]++
             digitalUntil = nOut + 50_000
             scheduleSuperframe(slot, sync, f.first, f.a, f.b)
@@ -542,6 +557,7 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
         }
         dmrStats[1]++
         digitalUntil = nOut + 50_000
+        voiceAt[f.sync] = nOut
         dmrVoice(f.sync, dibits(f.symbols, 0, 132))
     }
 
@@ -597,6 +613,8 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
         const val AFC_GAIN = 2e-5
         const val AFC_MAX_HZ = 4_000.0
         const val FLYWHEEL = 1000
+        /** Samples (50 kS/s) after a voice burst or header in which a voice sync is taken as the call's: 750 ms. */
+        const val IN_CALL = 37_500L
         /** How alike the sync field must still be, at the time it is due (the search asks 0.86 anywhere). */
         const val FLYWHEEL_RHO = 0.55
         /** Superframes (360 ms each) taken in a row without a sync found by the search. */

@@ -38,6 +38,20 @@ class AmbeDecoder(uvQuality: Int = 3) {
         processData(errs2, out, outAt)
     }
 
+    /**
+     * Whether a 72-bit frame reads as AMBE+2 rather than noise, nothing decoded nor played: its first Golay word within
+     * one bit of a code word (1 frame of noise in 85).
+     */
+    fun looksLikeVoice(bits: IntArray, from: Int): Boolean {
+        val w = IntArray(23)
+        for (j in 0 until 36) {
+            // Bit 0 of the first word is its extra parity bit, outside the (23,12) code.
+            if (W[j] == 0 && X[j] > 0) w[X[j] - 1] = bits[from + 2 * j] and 1
+            if (Y[j] == 0 && Z[j] > 0) w[Z[j] - 1] = bits[from + 2 * j + 1] and 1
+        }
+        return MbeEcc.golayWeight(w) <= 1
+    }
+
     /** 49 voice bits already error-corrected (YSF V/D mode 2) → 160 samples at 8 kHz. */
     fun decode49(bits: IntArray, out: FloatArray, outAt: Int = 0) {
         for (i in 0 until 49) d[i] = bits[i] and 1

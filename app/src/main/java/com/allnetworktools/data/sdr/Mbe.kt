@@ -206,6 +206,22 @@ internal object MbeEcc {
         return e
     }
 
+    /**
+     * How many bits a Golay (23,12) word (as [golay2312] takes it) lies from the nearest code word, parity included: 0
+     * or 1 for a word sent and received fairly well, 3 for most words of noise (the code is perfect: every word lies
+     * within three of one).
+     */
+    fun golayWeight(inp: IntArray): Int {
+        val out = IntArray(23)
+        val e = golay2312(inp, out)
+        var mask = 0x400000
+        var expected = 0
+        var block = 0
+        for (i in 22 downTo 0) block = (block shl 1) or out[i]
+        for (i in 0 until 12) { if (block and mask != 0) expected = expected xor AmbeTables.golayGenerator[i]; mask = mask shr 1 }
+        return e + Integer.bitCount((expected xor block) and 0x7ff)
+    }
+
     private val HAMMING_GEN = intArrayOf(0x7f08, 0x78e4, 0x66d2, 0x55b1)
     private fun hammingSyndrome(block: Int): Int {
         var s = 0
