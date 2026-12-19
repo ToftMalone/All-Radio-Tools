@@ -75,6 +75,9 @@ class HackRf private constructor(
     /** The 14 dB RF front-end amplifier. */
     override fun setAmp(on: Boolean): Boolean = out(REQ_AMP_ENABLE, if (on) 1 else 0, 0)
 
+    /** The queued transfers: done and waiting while the thread was busy, or filling when the setting came. */
+    override val pipelineBytes: Long get() = TRANSFERS.toLong() * TRANSFER_SIZE
+
     /** 3.3 V on the antenna port (bias tee), to power an active antenna such as a GNSS one. */
     override fun setAntennaPower(on: Boolean): Boolean = out(REQ_ANTENNA_ENABLE, if (on) 1 else 0, 0)
 

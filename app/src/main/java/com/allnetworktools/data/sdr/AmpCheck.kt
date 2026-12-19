@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlin.math.log10
 import kotlin.math.max
+import kotlin.math.min
 
 /**
  * The HackRF's +14 dB amplifier, as found working or not this session. A dead amplifier (a common failure after a strong
@@ -15,10 +16,18 @@ object AmpHealth {
     var dead by mutableStateOf(false)
         internal set
 
-    /** The user wants to try it again (a new radio, or a doubt). */
-    fun reset() { dead = false }
+    /** Bumped by [reset]: the tools test the amplifier again at once. */
+    @Volatile var retries = 0
+        private set
 
-    internal fun markDead() { dead = true }
+    /** When it was last found working (seconds of System.nanoTime): a tool started again soon after need not retest it. */
+    @Volatile var workingAt = -1e9
+        internal set
+
+    /** The user wants to try it again (a new radio, or a doubt). */
+    fun reset() { dead = false; workingAt = -1e9; retries++ }
+
+    internal fun markDead() { dead = true; workingAt = -1e9 }
 }
 
 /**
@@ -30,6 +39,8 @@ object AmpHealth {
  *   nothing, a short probe: the amplifier off for one measuring window, then back on;
  * - a comparison where the level is [DEAD_DB] or more lower with the amplifier on is one strike; [STRIKES] strikes
  *   (several tries, each at least [PROBE_GAP_S] apart) and it is declared dead; a comparison where it helps clears them.
+ *
+ * It is the slow watch, for a gain set by hand. In Auto, [AmpTest] does the job in about a second.
  */
 class AmpCheck {
     /** What the caller must do with the amplifier now. */
@@ -50,7 +61,8 @@ class AmpCheck {
         private set
 
     /** Interleaved 8-bit I/Q, with the gains the radio has now. */
-    fun feed(buf: ByteArray, len: Int, nowS: Double, ampOn: Boolean, lna: Int, vga: Int): Action {
+    /** [mayProbe]: false where the amplifier is tested otherwise ([AmpTest] in Auto); what the user does is still compared. */
+    fun feed(buf: ByteArray, len: Int, nowS: Double, ampOn: Boolean, lna: Int, vga: Int, mayProbe: Boolean = true): Action {
         if (AmpHealth.dead) return Action.None
         val k = Triple(ampOn, lna, vga)
         if (k != key) { key = k; since = nowS; clear(nowS) }
@@ -81,7 +93,7 @@ class AmpCheck {
         }
         if (probing && !ampOn) { probing = false; return Action.Restore }
         // The amplifier is on and almost nothing comes through: is it the amplifier?
-        if (ampOn && !probing && rms < QUIET_DBFS && nowS - lastProbe >= PROBE_GAP_S) {
+        if (mayProbe && ampOn && !probing && rms < QUIET_DBFS && nowS - lastProbe >= PROBE_GAP_S) {
             probing = true
             lastProbe = nowS
             return Action.ProbeOff
@@ -99,6 +111,173 @@ class AmpCheck {
         const val DEAD_DB = 6.0
         const val HEALTHY_DB = 2.0
         const val STRIKES = 3
-        const val PROBE_GAP_S = 15.0
+        const val PROBE_GAP_S = 8.0
+    }
+}
+
+/**
+ * The amplifier's test at the start of the automatic gain, about a second long, on the samples (clock-free, so it is
+ * tested on a simulated front end). It sets its own gains, where the answer is clear:
+ *
+ * 1. Amplifier off, LNA 40 (its lowest noise figure) and a VGA that brings the level near [TARGET_DBFS], well above the
+ *    converter's own noise and far enough from full scale for the amplifier's 14 dB (a strong signal brings it down).
+ * 2. On, off, on at the same gains: three neighbouring comparisons. A working amplifier raises the level, by 7 to 14 dB
+ *    (its gain on the antenna's noise and signals, the receiver's own noise made after it staying the same). A dead one
+ *    passes nothing: the signals vanish and the level does not rise, it falls.
+ *
+ * - All three up by [WORKING_DB] or more: working. All three down by [GONE_DB] or more: dead (no working amplifier
+ *   lowers the level at the same gains, and three alternations are no burst).
+ * - All three [DEAD_RISE_DB] or less, the level no more than the receiver's noise: dead too, as long as the level with
+ *   it off stood well above the converter's own noise, so the amplifier had something to raise: at [SURE_DBFS] or
+ *   more, or [FLOOR_GAP_DB] over a look at the lowest gains.
+ * - Anything else gets one more on / off round, then is left unknown (the slow check of [AmpCheck] stays).
+ *
+ * Each look waits behind a [GainFence] for samples taken at the new setting, then takes the 30th percentile of short
+ * block powers: a burst that fills less than 70 % of the look does not move it. A setting the radio never confirms
+ * ends the test as unknown, never as dead.
+ */
+class AmpTest(private val fence: GainFence) {
+    enum class Verdict { Working, Dead, Unknown }
+    data class Setting(val lna: Int, val vga: Int, val amp: Boolean)
+
+    var verdict: Verdict? = null
+        private set
+    /** What the radio must be set to now. */
+    var setting = Setting(40, START_VGA, false)
+        private set
+    /** The gains of the on / off comparisons, and the last levels there (dBFS), to start the automatic gain from. */
+    var lna = 40
+        private set
+    var vga = START_VGA
+        private set
+    var levelOn: Double? = null
+        private set
+    var levelOff: Double? = null
+        private set
+    /** One line on what was seen, for the debug log. */
+    var log = ""
+        private set
+
+    private enum class Phase { Setup, Toggle, Floor }
+    private var phase = Phase.Setup
+    private var tries = 0
+    private var phaseAt = 0L
+    private val readings = ArrayList<Double>()
+    private var clipOn = false
+    private val blocks = DoubleArray(MAX_BLOCKS)
+    private var nb = 0
+    private var bn = 0
+    private var bi = 0.0
+    private var bq = 0.0
+    private var bsq = 0.0
+    private var clipped = 0L
+    private var counted = 0L
+
+    /** The first setting, at [nowNs]. */
+    fun start(nowNs: Long): Setting = go(Setting(40, START_VGA, false), nowNs)
+
+    private fun go(s: Setting, nowNs: Long): Setting {
+        setting = s
+        fence.arm(nowNs)
+        phaseAt = nowNs
+        nb = 0; bn = 0; bi = 0.0; bq = 0.0; bsq = 0.0; clipped = 0; counted = 0
+        return s
+    }
+
+    private fun finish(v: Verdict, why: String): Setting? {
+        verdict = v
+        val levels = readings.joinToString("/") { "%.1f".format(it) }
+        log = "Amplifier test at LNA $lna VGA $vga, off/on/off/on $levels dBFS: ${v.name.lowercase()}" + if (why.isEmpty()) "" else " ($why)"
+        return null
+    }
+
+    /** Interleaved 8-bit I/Q; the next setting to apply, or null. [verdict] is set once it is over. */
+    fun feed(buf: ByteArray, len: Int, nowNs: Long): Setting? {
+        if (verdict != null) return null
+        if (nowNs - phaseAt > PHASE_TIMEOUT_NS) return finish(Verdict.Unknown, "no samples")
+        if (fence.hold(len, nowNs)) return null
+        if (fence.timedOut) return finish(Verdict.Unknown, "setting not confirmed")
+        var i = 0
+        while (i + 1 < len && nb < MAX_BLOCKS) {
+            val a = buf[i].toInt(); val b = buf[i + 1].toInt()
+            bi += a; bq += b; bsq += a * a + b * b; bn++; counted++
+            if (a >= 127 || a <= -127 || b >= 127 || b <= -127) clipped++
+            if (bn == BLOCK) {
+                val mi = bi / bn; val mq = bq / bn
+                blocks[nb++] = 10 * log10(max(bsq / bn - mi * mi - mq * mq, 1e-6) / (128.0 * 128.0))
+                bn = 0; bi = 0.0; bq = 0.0; bsq = 0.0
+            }
+            i += 4
+        }
+        if (nb < MIN_BLOCKS) return null
+        val sorted = blocks.copyOf(nb).also { it.sort() }
+        return next(sorted[(nb * 3) / 10], clipped.toDouble() / counted, nowNs)
+    }
+
+    private fun next(level: Double, clip: Double, nowNs: Long): Setting? {
+        val s = setting
+        when (phase) {
+            Phase.Setup -> {
+                // Short bursts that clip do not matter (the percentile looks past them); a level that clips often does.
+                if ((clip > HEAVY_CLIP || level > TARGET_DBFS + 6) && tries < 3 && s.lna + s.vga > 0) {
+                    var v = s.vga - (Math.max(Math.ceil((level - TARGET_DBFS) / 2).toInt() * 2, 0) + if (clip > HEAVY_CLIP) 24 else 0)
+                    var l = s.lna
+                    while (v < 0 && l > 0) { l -= 8; v += 8 }
+                    tries++
+                    return go(Setting(l, v.coerceIn(0, 62), false), nowNs)
+                }
+                if (level < TARGET_DBFS - 6 && s.vga < 62 && tries < 3) {
+                    tries++
+                    return go(Setting(s.lna, min(62, s.vga + Math.ceil((TARGET_DBFS - level) / 2).toInt() * 2), false), nowNs)
+                }
+                lna = s.lna; vga = s.vga
+                readings += level; levelOff = level
+                phase = Phase.Toggle
+                return go(s.copy(amp = true), nowNs)
+            }
+            Phase.Toggle -> {
+                readings += level
+                if (s.amp) { levelOn = level; if (clip > CLIP) clipOn = true } else levelOff = level
+                if (readings.size % 2 == 1 || readings.size < 4) return go(s.copy(amp = !s.amp), nowNs)
+                // The last four looks, off / on / off / on: three neighbouring comparisons.
+                val r = readings.takeLast(4)
+                val d = listOf(r[1] - r[0], r[1] - r[2], r[3] - r[2])
+                if (d.min() >= WORKING_DB || (clipOn && d.min() >= 0)) return finish(Verdict.Working, "")
+                if (d.max() <= -GONE_DB) return finish(Verdict.Dead, "the level falls with it on")
+                if (d.max() <= DEAD_RISE_DB) {
+                    // Far above any converter's own noise, the level had room to rise: no need to look at the floor.
+                    if (min(r[0], r[2]) >= SURE_DBFS) return finish(Verdict.Dead, "it adds nothing")
+                    phase = Phase.Floor
+                    return go(Setting(0, 0, false), nowNs)
+                }
+                if (readings.size < 6) return go(s.copy(amp = false), nowNs)
+                return finish(Verdict.Unknown, "no clear answer")
+            }
+            Phase.Floor -> {
+                val off = readings.filterIndexed { k, _ -> k % 2 == 0 }.takeLast(2).min()
+                val floor = "floor %.1f dBFS".format(level)
+                return if (off >= level + FLOOR_GAP_DB) finish(Verdict.Dead, "it adds nothing, $floor") else finish(Verdict.Unknown, "too close to the $floor")
+            }
+        }
+    }
+
+    companion object {
+        /** Level aimed for with the amplifier off, dBFS. */
+        const val TARGET_DBFS = -28.0
+        const val START_VGA = 44
+        /** An amplifier-off level this high is far above the 8-bit converter's own noise (about -44 dBFS). */
+        const val SURE_DBFS = -32.0
+        const val WORKING_DB = 4.0
+        const val DEAD_RISE_DB = 2.0
+        const val GONE_DB = 5.0
+        const val FLOOR_GAP_DB = 8.0
+        /** Clipped share that counts as clipping. */
+        const val CLIP = 0.001
+        const val HEAVY_CLIP = 0.1
+        /** I/Q pairs per block (one pair in two is counted). */
+        const val BLOCK = 512
+        const val MIN_BLOCKS = 64
+        const val MAX_BLOCKS = 256
+        const val PHASE_TIMEOUT_NS = 1_500_000_000L
     }
 }

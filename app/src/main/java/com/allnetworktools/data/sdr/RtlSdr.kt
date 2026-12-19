@@ -88,6 +88,9 @@ class RtlSdr private constructor(
     /** No amplifier to switch: the whole gain range is reached through the LNA and VGA values. */
     override fun setAmp(on: Boolean): Boolean = true
 
+    /** The queued transfers: done and waiting while the thread was busy, or filling when the setting came. */
+    override val pipelineBytes: Long get() = TRANSFERS.toLong() * TRANSFER_SIZE
+
     /** The bias tee of the RTL-SDR Blog dongles (GPIO 0). */
     override fun setAntennaPower(on: Boolean): Boolean {
         rtl.setBiasTee(0, on)

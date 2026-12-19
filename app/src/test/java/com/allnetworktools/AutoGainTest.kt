@@ -23,8 +23,17 @@ class FakeFrontEnd(seed: Long = 1) {
     var lna = 24
     var vga = 20
     var amp = false
-    /** A dead amplifier: with it on, the receive path loses 40 dB instead of gaining 14. */
+    /**
+     * A dead amplifier: with it on, what comes from the antenna loses 40 dB instead of gaining [ampDb]. The receiver's
+     * own noise, made after it, is still there: on a quiet band the level hardly moves, only the signals vanish.
+     */
     var ampDead = false
+    /** The amplifier's gain and noise figure when it works. */
+    var ampDb = 14.0
+    var ampNf = 2.0
+    /** dB of gain per dB of LNA + VGA, and what is added: 1 and -10 for a HackRF, about 0.5 for an RTL-SDR. */
+    var scale = 1.0
+    var offsetDb = -10.0
     /** Antenna noise over the captured band, dBm (2 MHz at room temperature). */
     var noiseDbm = -111.0
     /** Tones: power in dBm and frequency as a share of the sample rate. */
@@ -36,22 +45,44 @@ class FakeFrontEnd(seed: Long = 1) {
     var pulseEvery = 4000
     private val rnd = Random(seed)
     private var n = 0L
+    /** Noise drawn from a shared table from a random place each buffer: much faster, for the long simulations. */
+    var fastNoise = false
+    private var pos = 0
+    private fun gauss(): Double = if (fastNoise) POOL[pos++ and POOL_MASK] else rnd.nextGaussian()
+
+    private companion object {
+        const val KTB = -111.0
+        const val POOL_MASK = (1 shl 20) - 1
+        val POOL = Random(12345).let { r -> DoubleArray(POOL_MASK + 1) { r.nextGaussian() } }
+    }
 
     /** Noise figure: the LNA's gain hides what comes after it. */
     fun nf() = 6 + 0.4 * (40 - lna)
 
     /** dBm at the antenna to dBFS at the converter. */
-    fun gainDb() = lna + vga + (if (amp) (if (ampDead) -40 else 14) else 0) - 10.0
+    fun gainDb() = (lna + vga) * scale + (if (amp) (if (ampDead) -40.0 else ampDb) else 0.0) + offsetDb
+
+    /** Noise at the converter, dBFS: the antenna's through everything, the receiver's own after the amplifier. */
+    fun noiseDbfs(): Double {
+        val rx = (lna + vga) * scale + offsetDb
+        if (!amp) return noiseDbm + nf() + rx
+        fun p(db: Double) = 10.0.pow(db / 10)
+        val ga = if (ampDead) -40.0 else ampDb
+        val front = p(noiseDbm + ga) + p(KTB + ga) * (p(if (ampDead) 0.0 else ampNf) - 1)
+        val own = p(KTB) * (p(nf()) - 1)
+        return 10 * log10(front + own) + rx
+    }
 
     fun buffer(samples: Int = 4096): ByteArray {
         val g = gainDb()
-        val sigma = 10.0.pow((noiseDbm + nf() + g) / 20) / sqrt(2.0) * 128
+        val sigma = 10.0.pow(noiseDbfs() / 20) / sqrt(2.0) * 128
         val amps = tones.map { (dbm, f) -> 10.0.pow((dbm + g) / 20) * 128 to f }
         val pa = pulse?.let { (dbm, f) -> 10.0.pow((dbm + g) / 20) * 128 to f }
         val out = ByteArray(2 * samples)
+        if (fastNoise) pos = rnd.nextInt() and POOL_MASK
         for (k in 0 until samples) {
-            var i = sigma * rnd.nextGaussian() + 0.5 * rnd.nextGaussian() + dc
-            var q = sigma * rnd.nextGaussian() + 0.5 * rnd.nextGaussian() - dc / 2
+            var i = sigma * gauss() + 0.5 * gauss() + dc
+            var q = sigma * gauss() + 0.5 * gauss() - dc / 2
             for ((a, f) in amps) { val ph = 2 * PI * f * n; i += a * cos(ph); q += a * sin(ph) }
             if (pa != null && n % pulseEvery < pulseOn) { val ph = 2 * PI * pa.second * n; i += pa.first * cos(ph); q += pa.first * sin(ph) }
             out[2 * k] = Math.round(i).toInt().coerceIn(-127, 127).toByte()

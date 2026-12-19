@@ -173,6 +173,9 @@ class Airspy private constructor(
     override fun setVgaGain(db: Int): Boolean { vga = db.coerceIn(0, 62); return applyGain() }
     /** No amplifier to switch: the whole gain range is reached through the LNA and VGA values. */
     override fun setAmp(on: Boolean): Boolean = true
+
+    /** The queued transfers and the one being handed over, as the 8-bit I/Q they become after the resampler. */
+    override val pipelineBytes: Long get() = resampler?.let { (TRANSFERS + 1L) * (TRANSFER_SIZE / 2) * it.up / it.down } ?: super.pipelineBytes
     /** The bias tee is GPIO 13 of port 1 (libairspy's airspy_set_rf_bias). */
     override fun setAntennaPower(on: Boolean): Boolean = outReq(REQ_GPIO_WRITE, if (on) 1 else 0, (1 shl 5) or 13)
 

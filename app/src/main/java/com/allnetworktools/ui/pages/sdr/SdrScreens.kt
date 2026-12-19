@@ -107,22 +107,22 @@ class SdrGain(
 ) {
     /** What the tool's signals ask of the automatic gain; a tool whose mode changes (Listen) sets it again. */
     var profile = profile
-        set(v) { field = v; loop?.reprofile(v); advisor.profile = v }
+        set(v) { field = v; session?.profile = v; advisor.profile = v }
     var auto by mutableStateOf(true)
     var lna by mutableIntStateOf(lna)
     var vga by mutableIntStateOf(vga)
     /** Null when the tool does not offer the amplifier. */
     var amp by mutableStateOf(amp)
 
-    /** Off for a moment while [AmpCheck] measures without it. */
-    @Volatile private var probeOff = false
-
-    /** What the radio's amplifier must be: the user's choice, unless found dead or briefly off for a check. */
-    val ampOn: Boolean get() = amp == true && !probeOff && !com.allnetworktools.data.sdr.AmpHealth.dead
+    /**
+     * What the radio's amplifier must be: the user's choice, unless found dead, briefly off for a check, or set by the
+     * amplifier's test while it runs.
+     */
+    val ampOn: Boolean get() = session?.ampOn(amp) ?: (amp == true && !com.allnetworktools.data.sdr.AmpHealth.dead)
 
     private val main = Handler(Looper.getMainLooper())
-    @Volatile private var loop: AutoGain? = null
-    private val ampCheck = com.allnetworktools.data.sdr.AmpCheck()
+    /** The gain on the radio's thread, made for the radio opened at [attach]. */
+    @Volatile private var session: com.allnetworktools.data.sdr.GainSession? = null
     private var onAdjust: () -> Unit = {}
     private val advisor = com.allnetworktools.data.sdr.GainAdvisor(profile)
     /** With the gain set by hand: too strong, too weak or right, from the samples (null until known, and in Auto). */
@@ -132,46 +132,47 @@ class SdrGain(
     /** Called when reception starts: from then on, in automatic mode, [onAdjust] pushes each new step to the radio. */
     fun attach(onAdjust: () -> Unit) {
         this.onAdjust = onAdjust
-        loop = AutoGain(profile, lna, vga)
+        val kind = com.allnetworktools.data.sdr.SdrSettings.kind
+        val radio = com.allnetworktools.data.sdr.SdrSettings.active
+        session = com.allnetworktools.data.sdr.GainSession(
+            profile,
+            hasAmp = kind == null || kind == com.allnetworktools.data.sdr.SdrKind.HackRf,
+            scale = kind?.dbPerUnit ?: 1.0,
+            pipelineBytes = radio?.pipelineBytes ?: 0L,
+            confirmed = radio is com.allnetworktools.data.sdr.ManagedRadio,
+        ).also {
+            it.log = { line -> com.allnetworktools.util.DebugLog.i("SDR", line) }
+            it.start(lna, vga)
+        }
         advisor.reset()
         advice = null
     }
 
+    /** Back from a transmission: a mishap there is a classic way to kill the amplifier, so it is tested again. */
+    fun retest() { session?.retest() }
+
     /** Samples as they arrive from the radio, on its thread. */
     fun feed(buf: ByteArray, len: Int) {
-        // The amplifier check runs whatever the gain mode, on the HackRF only (the other radios have no such switch).
-        val kind = com.allnetworktools.data.sdr.SdrSettings.kind
-        if (amp != null && (kind == null || kind == com.allnetworktools.data.sdr.SdrKind.HackRf)) {
-            val nowS = System.nanoTime() / 1e9
-            when (ampCheck.feed(buf, len, nowS, ampOn, lna, vga)) {
-                com.allnetworktools.data.sdr.AmpCheck.Action.ProbeOff -> { probeOff = true; main.post { onAdjust() } }
-                com.allnetworktools.data.sdr.AmpCheck.Action.Restore -> { probeOff = false; main.post { onAdjust() } }
-                com.allnetworktools.data.sdr.AmpCheck.Action.Dead -> {
-                    probeOff = false
-                    com.allnetworktools.util.DebugLog.w("SDR", "Amplifier found dead: much less signal with it on than off, ${com.allnetworktools.data.sdr.AmpCheck.STRIKES} times")
-                    main.post { onAdjust() }
-                }
-                com.allnetworktools.data.sdr.AmpCheck.Action.None -> Unit
+        val s = session ?: return
+        val now = System.nanoTime()
+        val ack = (com.allnetworktools.data.sdr.SdrSettings.active as? com.allnetworktools.data.sdr.ManagedRadio)?.gainAppliedNs ?: 0L
+        val auto = auto
+        val step = s.feed(buf, len, now, auto, amp, lna, vga, ack)
+        if (step != null) {
+            main.post {
+                // Moved to manual meanwhile: the gains are the user's now.
+                if (step.gains && this.auto) { lna = step.lna; vga = step.vga }
+                onAdjust()
             }
         }
-        if (!auto) {
-            if (advisor.feed(buf, len, System.nanoTime())) { val a = advisor.advice; main.post { if (!auto) advice = a } }
-            return
-        }
-        val l = loop ?: return
-        val step = l.feed(buf, len, System.nanoTime()) ?: return
-        main.post {
-            if (!auto) return@post
-            lna = step.first; vga = step.second
-            onAdjust()
-        }
+        if (!auto && advisor.feed(buf, len, now)) { val a = advisor.advice; main.post { if (!this.auto) advice = a } }
     }
 
     fun setAuto() {
         auto = true
         advice = null
         advisor.reset()
-        loop = AutoGain(profile, lna, vga)
+        session?.start(lna, vga)
     }
 }
 

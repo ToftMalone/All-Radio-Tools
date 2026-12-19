@@ -32,6 +32,12 @@ interface SdrRadio {
     fun setVgaGain(db: Int): Boolean
     fun setAmp(on: Boolean): Boolean
 
+    /**
+     * Bytes of samples that may still be queued between the radio and the tools when a setting reaches it: what still
+     * carries the old gains. Too many only costs time; too few would let the automatic gain judge old samples.
+     */
+    val pipelineBytes: Long get() = 1L shl 21
+
     /** Power on the antenna port (bias tee), when the radio has one. */
     fun setAntennaPower(on: Boolean): Boolean
 

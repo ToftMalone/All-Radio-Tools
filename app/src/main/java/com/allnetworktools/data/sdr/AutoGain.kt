@@ -38,7 +38,7 @@ data class GainMeasure(val rmsDbfs: Double, val peak: Double, val clip: Double, 
  * not signal), the peak and the clipped share (on one pair in three), and the noise floor of a short averaged spectrum
  * (the quarter-quantile bin away from DC and the filter's roll-off) against the converter's quantisation noise.
  */
-class GainMeter(private val windowNs: Long = 200_000_000L) {
+class GainMeter(var windowNs: Long = 200_000_000L) {
     private var start = Long.MIN_VALUE
     private var n = 0L
     private var sumI = 0.0
@@ -88,7 +88,7 @@ class GainMeter(private val windowNs: Long = 200_000_000L) {
             for (k in 0 until FFT) acc[k] += re[k].toDouble() * re[k] + im[k].toDouble() * im[k]
             blocks++
         }
-        if (nowNs - start < windowNs || n == 0L) return null
+        if (nowNs - start < windowNs || n < MIN_PAIRS) return null
         val mI = sumI / n
         val mQ = sumQ / n
         val ac = max(sumSq / n - mI * mI - mQ * mQ, 1e-6)
@@ -120,6 +120,48 @@ class GainMeter(private val windowNs: Long = 200_000_000L) {
         const val FFT = 1024
         const val MAX_BLOCKS = 4
         const val STRIDE = 3
+        /** Pairs counted before a window may close: very low rates still get real statistics. */
+        const val MIN_PAIRS = 1024L
+    }
+}
+
+/**
+ * Keeps the measuring shut until the radio really runs a new setting. A change goes through the UI thread, a coroutine
+ * and a USB control transfer, then the buffers already queued (the HackRF's four 128 KB transfers, the RTL-SDR's 2 MB)
+ * still carry the old one. [applied] is the radio's word that the setting reached it; [pipelineBytes] is what was
+ * queued by then. Without a word ([confirmed] false, as in the tests) only the bytes count. A word that never comes
+ * (the setting held during a transmission) gives up after [timeoutNs], with [timedOut] set.
+ */
+class GainFence(private val pipelineBytes: Long = 0, private val confirmed: Boolean = false, private val timeoutNs: Long = 600_000_000L) {
+    private var armed = false
+    private var decided = 0L
+    private var ack = Long.MIN_VALUE
+    private var acked = false
+    private var after = 0L
+    /** The last fence opened without the radio's word. */
+    var timedOut = false
+        private set
+
+    /** A new setting was decided at [nowNs]: what arrives from now on is suspect. */
+    fun arm(nowNs: Long) { armed = true; decided = nowNs; after = 0; acked = !confirmed; timedOut = false }
+
+    /** The radio took a setting at [ns] (its clock is the caller's). */
+    fun applied(ns: Long) { ack = ns }
+
+    /** True while a buffer of [len] bytes arriving at [nowNs] may still carry the old setting. */
+    fun hold(len: Int, nowNs: Long): Boolean {
+        if (!armed) return false
+        if (!acked) {
+            if (ack >= decided) acked = true
+            else if (nowNs - decided < timeoutNs) return true
+            else { acked = true; timedOut = true }
+        }
+        // Whole buffers only: one that straddles the queued bytes still holds some of the old setting.
+        val before = after
+        after += len
+        if (before < pipelineBytes) return true
+        armed = false
+        return false
     }
 }
 
@@ -127,24 +169,41 @@ class GainMeter(private val windowNs: Long = 200_000_000L) {
  * The control loop, on one overall gain (LNA + VGA in dB, the amplifier left as the user set it). Clock-free: the
  * caller passes the time, so it is tested against a simulated front end.
  *
- * - Overload (clipping or a full-scale peak) cuts at once, by 6 to 20 dB depending on how bad, then a ceiling keeps the
- *   gain from climbing straight back (10 s, or 90 s after three overloads in 30 s).
+ * - Overload (clipping or a full-scale peak) cuts at once, by 6 to 20 dB depending on how bad (30 while acquiring),
+ *   then a ceiling keeps the gain from climbing straight back (10 s, or 90 s after three overloads in 30 s).
  * - The level and the noise margin decide otherwise: up when the RMS is under the dead band or the noise is too close
  *   to the converter's own (gain then buys sensitivity), down when the RMS or the peaks are too high, or a little when
  *   the margin is far more than needed.
- * - Slow up, fast down: up steps at most 6 dB every 2.5 s, down steps up to 10 dB every 0.8 s; 0.8 s of settling after
- *   every change; a reversal within 8 s needs a clearly larger error, so steady input brings no hunting.
- * - The first 8 s after a start are an acquisition with faster, bigger steps (up to 24 dB).
+ * - The start is an acquisition: each fresh measurement (the caller keeps old-gain samples out) gives the gain needed
+ *   at once, a dB at the gain stage being a dB at the converter, up to 30 dB a step. It ends once two looks in a row
+ *   ask for nothing, or after 6 s (3 s from a seeded start, already close).
+ * - Then tracking, slow up and fast down: up steps at most 6 dB every 2.5 s, down steps up to 10 dB every 0.8 s; 0.8 s
+ *   of settling after every change; a reversal within 8 s needs a clearly larger error, so steady input brings no
+ *   hunting.
+ * - Going up looks at the strongest clean level of the last [HOLD_S] seconds (referred to the antenna), so a signal that
+ *   comes and goes does not pull the gain up in its gaps, only to clip it on its return.
  * - After a burst, the gain climbs back to where it stood before (4 dB per 1.2 s).
+ * - [scale] is the radio's dB per unit of the loop's gain: 1 on the HackRF, about 0.5 on an RTL-SDR whose 50 dB are
+ *   spread over the loop's 102. Needs in dB become steps in units, so every radio gets there in as few steps.
  */
-class GainLoop(val profile: GainProfile, private val minTotal: Int = 0, private val maxTotal: Int = 102, private val step: Int = 2) {
+class GainLoop(
+    val profile: GainProfile, private val minTotal: Int = 0, val maxTotal: Int = 102, private val step: Int = 2,
+    private val scale: Double = 1.0,
+) {
     var total = 0
         private set
     var reason = "start"
         private set
+    /** True during the start's fast steps. */
+    var acquiring = false
+        private set
+    /** dB cut by the last overload, for a caller that worries about what a strong signal does to the front end. */
+    var lastCutDb = 0.0
+        private set
     private var changedAt = -1e9
     private var movedAt = -1e9
     private var acquireUntil = 0.0
+    private var holds = 0
     private var dir = 0
     private var init = false
     private var last = 0.0
@@ -158,26 +217,32 @@ class GainLoop(val profile: GainProfile, private val minTotal: Int = 0, private 
     private val overloads = ArrayDeque<Double>()
     private var preAttack = -1
     private var steady = -1
+    /** Clean looks of the recent past: when, RMS and peak in dB less the gain at the time (referred to the antenna). */
+    private val held = ArrayDeque<Triple<Double, Double, Double>>()
 
-    fun begin(now: Double, current: Int) {
+    /** [seeded]: the start gain was worked out from a measurement, so the acquisition is short. */
+    fun begin(now: Double, current: Int, seeded: Boolean = false) {
         total = snap(current)
         changedAt = now - 10
         movedAt = -1e9
-        acquireUntil = now + 8
+        acquireUntil = now + if (seeded) 3.0 else 6.0
+        acquiring = true
+        holds = 0
         dir = 0
         init = false
         ceilUntil = 0.0
         preAttack = -1
         overloads.clear()
+        held.clear()
         reason = "acquire"
     }
 
-    private fun floorStep(db: Double): Int = (minTotal + Math.floor((db - minTotal) / step).toInt() * step).coerceIn(minTotal, maxTotal)
+    private fun floorStep(units: Double): Int = (minTotal + Math.floor((units - minTotal) / step).toInt() * step).coerceIn(minTotal, maxTotal)
 
-    private fun snap(db: Int): Int = (minTotal + Math.round((db - minTotal).toDouble() / step).toInt() * step).coerceIn(minTotal, maxTotal)
+    private fun snap(units: Int): Int = (minTotal + Math.round((units - minTotal).toDouble() / step).toInt() * step).coerceIn(minTotal, maxTotal)
 
     private fun set(now: Double, t: Int, why: String): Int {
-        total = t; changedAt = now; init = false; reason = why
+        total = t; changedAt = now; init = false; reason = why; holds = 0
         return t
     }
 
@@ -193,13 +258,23 @@ class GainLoop(val profile: GainProfile, private val minTotal: Int = 0, private 
         peak = if (m.peak > peak) m.peak else peak + ks * (m.peak - peak)
         clip = if (m.clip > clip) m.clip else clip + ks * (m.clip - clip)
         m.marginDb?.let { v -> margin = margin?.let { it + kf * (v - it) } ?: v }
-        val acquiring = now < acquireUntil
+        if (acquiring && now >= acquireUntil) acquiring = false
         if (now - changedAt > 5) steady = total
         val p = profile
+        val gainDb = total * scale
+        // A clean look that the antenna's input dominates (not the converter's own noise) is remembered for a while.
+        val mPk = 20 * log10(max(m.peak, 1e-6))
+        if (m.clip < 0.002 && m.peak < 0.99 && ((m.marginDb ?: 0.0) >= 12 || m.rmsDbfs > CONV_FLOOR + 10)) held.addLast(Triple(now, m.rmsDbfs - gainDb, mPk - gainDb))
+        while (held.isNotEmpty() && now - held.first().first > HOLD_S) held.removeFirst()
 
         // 1. Overload: fast attack, whatever the settle time or rate limits.
-        if ((clip > 0.002 || peak >= 0.99) && now - changedAt >= 0.25) {
-            val amount = when { clip > 0.2 || rms > -4 -> 20; clip > 0.05 || rms > -8 -> 12; clip > 0.01 -> 8; else -> 6 }
+        if ((clip > 0.002 || peak >= 0.99) && now - changedAt >= (if (acquiring) 0.0 else 0.25)) {
+            val amount = when {
+                clip > 0.2 || rms > -4 -> if (acquiring) 30.0 else 20.0
+                clip > 0.05 || rms > -8 -> 12.0
+                clip > 0.01 -> 8.0
+                else -> 6.0
+            }
             if (now - lastOverload > 20) preAttack = if (!acquiring && now - changedAt > 5 && total == steady) total else -1
             // One burst cuts several times in a row: that is one episode, not several.
             val episode = now - lastOverload > 2
@@ -207,17 +282,20 @@ class GainLoop(val profile: GainProfile, private val minTotal: Int = 0, private 
             if (episode) overloads.addLast(now)
             while (overloads.isNotEmpty() && now - overloads.first() > 30) overloads.removeFirst()
             val repeated = overloads.size >= 3
-            ceil = if (episode || now >= ceilUntil) total - (if (repeated) 6 else 2) else min(ceil, total - 2)
+            val margin2 = Math.round(2 / scale).toInt()
+            ceil = if (episode || now >= ceilUntil) total - (if (repeated) 3 * margin2 else margin2) else min(ceil, total - margin2)
             ceilUntil = now + if (repeated) 90 else 10
-            val t = snap(total - amount)
+            val t = snap(total - Math.round(amount / scale).toInt())
             if (t >= total) { reason = "at the limit"; return null }
             dir = -1; movedAt = now
+            lastCutDb = amount
             // Judge the new level afresh, and forget the clipping that caused the cut.
             peak = 0.0; clip = 0.0
+            held.clear()
             return set(now, t, "overload")
         }
-        // 2. Settling after a change.
-        if (now - changedAt < if (acquiring) 0.45 else 0.8) { reason = "settling"; return null }
+        // 2. Settling after a change (while acquiring, the caller hands over only samples taken at the new gain).
+        if (now - changedAt < if (acquiring) 0.0 else 0.8) { reason = "settling"; return null }
 
         // 3. What the level, the peaks and the noise margin ask for.
         val lo = p.targetRms - p.window
@@ -233,24 +311,32 @@ class GainLoop(val profile: GainProfile, private val minTotal: Int = 0, private 
         if (down <= 0 && mg != null && mg > p.marginGoal + 14 && rms > lo + 1) { down = min(min(4.0, mg - (p.marginGoal + 8)), rms - (lo + 1)); why = "gain not needed" }
         var up = 0.0
         if (down <= 0) {
-            if (rms < lo) { up = p.targetRms - rms; why = "too low" }
-            if (mg != null && mg < p.marginGoal - 1.5 && rms < hi - 2 && p.marginGoal - mg > up) { up = p.marginGoal - mg; why = "noise near the converter's" }
+            // Up is judged on the loudest of the recent past: what came back in the last seconds will come again.
+            val r = max(rms, held.maxOfOrNull { it.second }?.plus(gainDb) ?: -200.0)
+            val pk = max(pkDb, held.maxOfOrNull { it.third }?.plus(gainDb) ?: -200.0)
+            // Nothing but the converter's own noise: the input is somewhere below, so a big step finds it.
+            val unseen = acquiring && (mg == null || mg < 8) && r < CONV_FLOOR + 8
+            if (unseen) { up = MAX_ACQ_STEP; why = "too low" }
+            if (r < lo && !unseen) { up = p.targetRms - r; why = "too low" }
+            if (mg != null && mg < p.marginGoal - 1.5 && r < hi - 2 && p.marginGoal - mg > up) { up = p.marginGoal - mg; why = "noise near the converter's" }
             if (up > 0) {
                 // Never into a limit: the peaks, the top of the dead band, the ceiling after an overload.
-                var room = hi - rms
-                if (pkDb < pkMax) room = min(room, pkMax - pkDb - 1) else room = 0.0
-                if (now < ceilUntil) room = min(room, (ceil - total).toDouble())
+                var room = if (unseen) MAX_ACQ_STEP else hi - r
+                if (pk < pkMax) room = min(room, pkMax - pk - 1) else room = 0.0
+                if (now < ceilUntil) room = min(room, (ceil - total) * scale)
                 if (room < 1) { up = 0.0; why = if (now < ceilUntil) "recovering" else "hold" } else up = min(up, room)
             }
         }
         // After a burst, back to where the gain stood before it.
         val recovering = preAttack >= 0 && total < preAttack && now - lastOverload < 90
         if (down <= 0 && up <= 0 && recovering && now - lastOverload > 2.5 && rms < p.targetRms - 1 && !(now < ceilUntil && total >= ceil)) {
-            up = min(min(4.0, (preAttack - total).toDouble()), p.targetRms - rms)
+            up = min(min(4.0, (preAttack - total) * scale), p.targetRms - rms)
             why = "recovering"
         }
         if (down <= 0 && up < 1) {
             if (preAttack >= 0 && (total >= preAttack || now - lastOverload > 90)) preAttack = -1
+            // Two looks in a row that ask for nothing: the start is over.
+            if (acquiring && ++holds >= 2) acquiring = false
             reason = why
             return null
         }
@@ -258,32 +344,51 @@ class GainLoop(val profile: GainProfile, private val minTotal: Int = 0, private 
         if (goingDown && down < 1) { reason = "hold"; return null }
 
         // 4. Rate limits and hysteresis.
-        val gap = if (goingDown) (if (acquiring) 0.3 else 0.8) else (if (acquiring) 0.5 else if (recovering) 1.2 else 2.5)
+        val gap = if (acquiring) 0.0 else if (goingDown) 0.8 else if (recovering) 1.2 else 2.5
         if (now - movedAt < gap) { reason = "settling"; return null }
         if (!acquiring && dir != 0 && (if (goingDown) -1 else 1) != dir && now - movedAt < 8 && (if (goingDown) down else up) < p.window * 1.5) {
             reason = "hold"; return null
         }
-        val maxStep = if (acquiring) 24.0 else if (goingDown) 10.0 else 6.0
-        val delta = (if (goingDown) -1 else 1) * min(maxStep, if (goingDown) down else up)
+        val maxStep = if (acquiring) MAX_ACQ_STEP else if (goingDown) 10.0 else 6.0
+        val delta = (if (goingDown) -1 else 1) * min(maxStep, if (goingDown) down else up) / scale
         var t = if (goingDown) snap(Math.round(total + delta).toInt()) else floorStep(total + delta)
         if (t == total && abs(delta) >= step / 2.0) t = snap(total + if (goingDown) -step else step)
         // A step up must not carry the level past the top of the dead band, or the next look brings it straight down.
-        if (!goingDown && why != "recovering" && rms + (t - total) > hi - 0.5) t = maxOf(total, floorStep(total + (hi - 0.5 - rms)))
+        if (!goingDown && why != "recovering" && rms + (t - total) * scale > hi - 0.5) t = maxOf(total, floorStep(total + (hi - 0.5 - rms) / scale))
         if (t == total) { reason = if (goingDown) "at the limit" else "hold"; return null }
         dir = if (goingDown) -1 else 1
         movedAt = now
         return set(now, t, why)
+    }
+
+    companion object {
+        /** RMS of the 8-bit converter's own noise, dBFS (rounding and its analog noise): under it, the input is hidden. */
+        const val CONV_FLOOR = -46.0
+        /** How long a strong look holds the gain down. */
+        const val HOLD_S = 4.0
+        /** Biggest step of the acquisition, dB. */
+        const val MAX_ACQ_STEP = 30.0
     }
 }
 
 /**
  * Automatic gain for a tool: measures the samples, runs the [GainLoop] and turns its overall gain into the HackRF's
  * stages, LNA first (the best noise figure) up to the profile's limit, the VGA (2 dB steps) taking the rest. The other
- * radios get the same LNA + VGA pair, which their drivers turn into their own gain.
+ * radios get the same LNA + VGA pair, which their drivers turn into their own gain ([scale]: their dB per unit).
+ *
+ * After each change a [GainFence] keeps out what still carries the old gain ([pipelineBytes] queued, [confirmed]: the
+ * caller reports through [applied] when the radio took it), so every look is a clean one and the acquisition can move
+ * on each one. Measuring windows are 50 ms while acquiring, 200 ms after.
  */
-class AutoGain(profile: GainProfile, lna: Int, vga: Int) {
+class AutoGain(
+    profile: GainProfile, lna: Int, vga: Int,
+    private val scale: Double = 1.0, pipelineBytes: Long = 0, confirmed: Boolean = false,
+    /** The start gain was worked out from a measurement (the amplifier test): a short acquisition. */
+    private val seeded: Boolean = false,
+) {
     private val meter = GainMeter()
-    var loop = GainLoop(profile, 0, profile.lnaCap / 8 * 8 + 62)
+    private val fence = GainFence(pipelineBytes, confirmed)
+    var loop = newLoop(profile)
         private set
     private var begun = false
     private var t0 = Long.MIN_VALUE
@@ -297,34 +402,44 @@ class AutoGain(profile: GainProfile, lna: Int, vga: Int) {
 
     val current: Pair<Int, Int> get() = split(loop.total, loop.profile.lnaCap)
 
+    private fun newLoop(p: GainProfile) = GainLoop(p, 0, p.lnaCap / 8 * 8 + 62, scale = scale)
+
     /** A new profile (the tool's mode changed): a fresh acquisition from the gain in use. */
     fun reprofile(p: GainProfile) {
         if (p == loop.profile) return
         val now = loop.total
-        loop = GainLoop(p, 0, p.lnaCap / 8 * 8 + 62)
+        loop = newLoop(p)
         startTotal = now
         begun = false
         meter.reset()
     }
+
+    /** The radio took a setting at [ns] (System.nanoTime, or the caller's clock). */
+    fun applied(ns: Long) = fence.applied(ns)
+
+    /** Something else changed the front end at [nowNs] (an amplifier probe): measure afresh once it is in. */
+    fun hold(nowNs: Long) { meter.reset(); fence.arm(nowNs) }
 
     /** Interleaved 8-bit I/Q; the new LNA and VGA gains when they must change. */
     fun feed(buf: ByteArray, len: Int, nowNs: Long): Pair<Int, Int>? {
         if (t0 == Long.MIN_VALUE) t0 = nowNs
         val now = (nowNs - t0) / 1e9
         if (!begun) {
-            loop.begin(now, startTotal)
+            loop.begin(now, startTotal, seeded)
             begun = true
             // The stages for the start gain under this profile (another LNA limit splits it differently).
             val s = split(loop.total, loop.profile.lnaCap)
-            if (s != applied) { applied = s; meter.reset(); return s }
+            if (s != applied) { applied = s; hold(nowNs); return s }
         }
+        if (fence.hold(len, nowNs)) return null
+        meter.windowNs = if (loop.acquiring) 50_000_000L else 200_000_000L
         val m = meter.feed(buf, len, nowNs) ?: return null
         last = m
         val before = loop.total
         val t = loop.update(now, m) ?: return null
         if (t == before) return null
-        // What arrives next still carries the old gain: measure afresh.
-        meter.reset()
+        // What arrives next still carries the old gain: measure afresh once the new one is in.
+        hold(nowNs)
         return split(t, loop.profile.lnaCap).also { applied = it }
     }
 

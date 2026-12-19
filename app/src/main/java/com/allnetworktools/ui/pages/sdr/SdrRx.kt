@@ -103,6 +103,7 @@ abstract class SdrRxController(
         r.setSampleRate(rate, HackRf.filterFor(rate))
         r.setFrequency(tunedHz)
         r.setLnaGain(gain.lna); r.setVgaGain(gain.vga); r.setAmp(gain.ampOn)
+        gain.retest()
         val s = rxSamples ?: return
         val e = rxError ?: return
         r.startRx(s, e)

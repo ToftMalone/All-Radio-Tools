@@ -15,12 +15,19 @@ enum class SdrKind(
     /** Unit shown next to a gain step ("dB", or nothing for an index). */
     val gainUnit: String,
     val biasTee: Boolean,
+    /**
+     * dB of the radio's own gain per dB of the HackRF-scale LNA + VGA the tools send (0 to 102 spread over its range):
+     * the automatic gain turns what it needs into steps with it.
+     */
+    val dbPerUnit: Double,
 ) {
-    HackRf("HackRF", null, "dB", true),
-    RtlSdr("RTL-SDR", R82xx.GAINS.map { it / 10 }.distinct(), "dB", true),
-    /** libairspy's sensitivity presets, 0 (lowest) to 21 (highest). */
-    Airspy("Airspy", (0..21).toList(), "", true),
-    Pluto("PlutoSDR", (0..73 step 3).toList() + 73, "dB", false);
+    HackRf("HackRF", null, "dB", true, 1.0),
+    /** 0 to 49.6 dB over the 102. */
+    RtlSdr("RTL-SDR", R82xx.GAINS.map { it / 10 }.distinct(), "dB", true, 0.49),
+    /** libairspy's sensitivity presets, 0 (lowest) to 21 (highest): about 45 dB, not evenly spread. */
+    Airspy("Airspy", (0..21).toList(), "", true, 0.45),
+    /** 0 to 73 dB below 1.3 GHz (62 above 4 GHz). */
+    Pluto("PlutoSDR", (0..73 step 3).toList() + 73, "dB", false, 0.72);
 
     /** Lowest and highest frequency it tunes; the RTL-SDR Blog V4 up-converts the HF band. */
     fun minHz(product: String?): Long = when (this) {
@@ -126,9 +133,15 @@ internal class ManagedRadio(private val inner: SdrRadio, private val kind: SdrKi
         return transmitting
     }
 
-    override fun setLnaGain(db: Int): Boolean = if (held("LNA gain")) false else native() ?: inner.setLnaGain(db)
-    override fun setVgaGain(db: Int): Boolean = if (held("VGA gain")) false else native() ?: inner.setVgaGain(db)
-    override fun setAmp(on: Boolean): Boolean = if (held("amplifier")) false else native() ?: inner.setAmp(on)
+    /** When the radio last took a gain or the amplifier (System.nanoTime): the automatic gain measures only after it. */
+    @Volatile var gainAppliedNs = 0L
+        private set
+
+    private fun took(ok: Boolean): Boolean { if (ok) gainAppliedNs = System.nanoTime(); return ok }
+
+    override fun setLnaGain(db: Int): Boolean = if (held("LNA gain")) false else took(native() ?: inner.setLnaGain(db))
+    override fun setVgaGain(db: Int): Boolean = if (held("VGA gain")) false else took(native() ?: inner.setVgaGain(db))
+    override fun setAmp(on: Boolean): Boolean = if (held("amplifier")) false else took(native() ?: inner.setAmp(on))
 
     override fun setSampleRate(hz: Int, filterHz: Int): Boolean = if (held("sample rate")) false else
         inner.setSampleRate(hz, filterHz).also { DebugLog.i("SDR", "${inner.caps.name}: sample rate $hz -> $it"); if (it) rate = hz }

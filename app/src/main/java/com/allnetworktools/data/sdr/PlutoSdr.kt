@@ -206,6 +206,9 @@ class PlutoSdr private constructor(
     override fun setVgaGain(db: Int): Boolean { vga = db.coerceIn(0, 62); return applyGain() }
     /** No amplifier to switch: the whole gain range is reached through the LNA and VGA values. */
     override fun setAmp(on: Boolean): Boolean = true
+
+    /** libiio's four kernel buffers and the one being read, as the 8-bit I/Q they become after the resampler. */
+    override val pipelineBytes: Long get() = resampler?.let { 5L * SAMPLES * 2 * it.up / it.down } ?: super.pipelineBytes
     override fun setAntennaPower(on: Boolean): Boolean = false
 
     override fun startRx(onSamples: (ByteArray, Int) -> Unit, onError: (String) -> Unit) {

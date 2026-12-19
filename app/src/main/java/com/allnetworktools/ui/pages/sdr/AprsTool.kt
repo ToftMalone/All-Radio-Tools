@@ -209,6 +209,7 @@ class AprsController(private val repo: SdrRepository, private val scope: Corouti
         r.setSampleRate(rate, HackRf.filterFor(rate))
         r.setFrequency(hz - rate / 4)
         r.setLnaGain(lnaGain); r.setVgaGain(vgaGain); r.setAmp(amp)
+        gain.retest()
         val s = rxSamples ?: return
         val e = rxError ?: return
         r.startRx(s, e)
