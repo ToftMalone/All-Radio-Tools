@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -41,6 +42,7 @@ import com.allnetworktools.MainViewModel
 import com.allnetworktools.R
 import com.allnetworktools.data.sdr.AdsbTracker
 import com.allnetworktools.data.sdr.MeshBand
+import com.allnetworktools.data.sdr.MeshFrame
 import com.allnetworktools.data.sdr.MeshMessage
 import com.allnetworktools.data.sdr.MeshNode
 import com.allnetworktools.data.sdr.MeshPacketRow
@@ -104,9 +106,24 @@ abstract class MeshController(repo: SdrRepository, scope: CoroutineScope, onAcqu
     override val sampleRate = MeshRadio.SAMPLE_RATE
     override fun tuneHz() = band.loHz
 
+    /**
+     * How far the radio was tuned from the band's own channels at the last start (the free frequency, issue #43): the
+     * channels are heard there, so what is shown (the frequency listened on, each packet's) moves by as much.
+     */
+    var shiftHz by mutableLongStateOf(0L)
+        private set
+
+    /** The centre of what is listened to, as heard. */
+    val listeningHz: Long get() = band.centreHz + shiftHz
+
     override fun newSink(): SdrSink {
         val t = tracker
-        val radio = MeshRadio(band) { f -> synchronized(t) { t.update(f, System.currentTimeMillis()) } }
+        val shift = free?.shiftHz ?: 0L
+        shiftHz = shift
+        val radio = MeshRadio(band) { f ->
+            val heard = if (shift == 0L) f else MeshFrame(f.hz + shift, f.bwHz, f.sf, f.frame)
+            synchronized(t) { t.update(heard, System.currentTimeMillis()) }
+        }
         return object : SdrSink {
             override fun feed(buf: ByteArray, len: Int) = radio.feed(buf, len)
             override fun close() = radio.close()
@@ -176,7 +193,7 @@ fun MeshScreen(vm: MainViewModel, c: MeshController, fileName: String, emptyIcon
                 when {
                     c.error != null -> HeroChip(c.error!!, AntTheme.net.poor)
                     c.starting -> HeroChip(S(R.string.starting_the_hackrf), AntTheme.net.fair, blink = true)
-                    c.running -> HeroChip(S(R.string.mesh_listening, "%.3f".format(Locale.getDefault(), c.band.centreHz / 1e6)), AntTheme.net.good, blink = true)
+                    c.running -> HeroChip(S(R.string.mesh_listening, "%.3f".format(Locale.getDefault(), c.listeningHz / 1e6)), AntTheme.net.good, blink = true)
                     device == null -> HeroChip(S(R.string.no_hackrf_plugged_in), AntTheme.net.poor)
                     else -> HeroChip(S(R.string.ready, device!!.name), AntTheme.net.good)
                 }

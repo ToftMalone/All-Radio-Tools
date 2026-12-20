@@ -105,6 +105,20 @@ class CwListenTest {
         assertEquals(7_074_000L, OpenWith.nearestDial(com.allnetworktools.data.sdr.HfMode.Ft8, 7_030_000L).dialHz)
     }
 
+    /** Issue #44: the LoRa mesh tools on 433, 868 and 915 MHz and around them, never on other bands. */
+    @Test fun openWithOffersTheLoraToolsOnTheirBands() {
+        val lora = listOf(Tool.Meshtastic, Tool.MeshCore, Tool.LoraAprs)
+        for (hz in listOf(433_775_000L, 433_875_000L, 434_500_000L, 866_000_000L, 869_525_000L, 869_618_000L, 862_000_000L, 906_875_000L, 915_000_000L)) {
+            val tools = OpenWith.tools(hz)
+            assertTrue("$hz: $tools", tools.containsAll(lora))
+            assertEquals(Tool.Listen, tools.last())
+        }
+        for (hz in listOf(7_030_000L, 145_500_000L, 446_006_250L, 1_090_000_000L)) {
+            val tools = OpenWith.tools(hz)
+            assertTrue("$hz: $tools", lora.none { it in tools })
+        }
+    }
+
     @Test fun theDigitalModesToolStaysOnTheBand() {
         // Its own mode when the band has a dial for it.
         assertEquals(7_038_600L, OpenWith.dialFor(com.allnetworktools.data.sdr.HfMode.Wspr, 7_030_000L).dialHz)

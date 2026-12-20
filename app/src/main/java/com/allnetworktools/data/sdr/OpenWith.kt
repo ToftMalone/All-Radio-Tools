@@ -24,6 +24,12 @@ object OpenWith {
         24_890_000L..24_990_000L, 28_000_000L..29_700_000L, 50_000_000L..52_000_000L, 144_000_000L..144_500_000L,
     )
 
+    /**
+     * Where LoRa meshes and LoRa APRS live, with a margin around each band for the free frequency (issue #44): 433 MHz
+     * (LoRa APRS 433.775, Meshtastic 433.875), 868 MHz (Europe) and 915 MHz (Americas, Oceania).
+     */
+    private val LoraBands = listOf(430_000_000L..440_000_000L, 860_000_000L..875_000_000L, 900_000_000L..930_000_000L)
+
     /** Kinds whose devices ProtoView (any on-off keyed remote) also reads. */
     private val PulseKinds = setOf("ism433", "tpms", "srd868", "ism915")
 
@@ -34,6 +40,7 @@ object OpenWith {
         kinds.forEach { k -> k.tool?.takeIf { it != Tool.Listen }?.let(out::add) }
         if (kinds.any { it.key in PulseKinds }) out += Tool.ProtoView
         if (kinds.any { it.key == "tetra" }) out += Tool.Tetrapol
+        if (LoraBands.any { hz in it }) { out += Tool.Meshtastic; out += Tool.MeshCore; out += Tool.LoraAprs }
         if (hz in Hf) { out += Tool.HfText; out += Tool.Rtty }
         if (DigitalBands.any { hz in it }) out += Tool.Hf
         out += Tool.Listen
