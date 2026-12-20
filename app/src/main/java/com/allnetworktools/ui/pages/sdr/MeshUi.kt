@@ -113,8 +113,11 @@ abstract class MeshController(repo: SdrRepository, scope: CoroutineScope, onAcqu
     var shiftHz by mutableLongStateOf(0L)
         private set
 
-    /** The centre of what is listened to, as heard. */
-    val listeningHz: Long get() = band.centreHz + shiftHz
+    /**
+     * The band's main channel as heard (MeshCore 869.618 MHz, Meshtastic LongFast 869.525 MHz, or the free frequency
+     * typed): the frequency users know their network by, not the centre of the window the radio takes in.
+     */
+    val listeningHz: Long get() = band.channels.first().hz + shiftHz
 
     override fun newSink(): SdrSink {
         val t = tracker
