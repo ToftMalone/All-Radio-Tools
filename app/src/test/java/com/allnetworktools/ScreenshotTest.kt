@@ -705,6 +705,10 @@ class ScreenshotTest {
             ),
         )
     }
+    @Test fun nfcShare() = shot("X7_nfc_share", nav = NavState(Network.Nfc, Page.ToolPage(Tool.NfcShare)))
+    @Test fun nfcSharing() = shot("X7b_nfc_sharing", dark = true, nav = NavState(Network.Nfc, Page.ToolPage(Tool.NfcShare))) { vm ->
+        vm.tools.nfc.share(com.allnetworktools.data.nfc.Ndef.build(com.allnetworktools.data.nfc.NdefContent.Wifi("Maison", "motdepasse", com.allnetworktools.data.nfc.WifiAuth.Wpa2)))
+    }
     @Test fun nfcTransportIdle() = shot("X5b_nfc_transport_idle", dark = true, nav = NavState(Network.Nfc, Page.ToolPage(Tool.NfcTransport)))
     @Test fun cellCoverageIdle() = shot("X4b_cell_coverage_idle", nav = NavState(Network.Cellular, Page.ToolPage(Tool.CellCoverage))) { vm ->
         vm.tools.cellCoverage.support = com.allnetworktools.ui.pages.wifi.ArSupport(com.google.ar.core.ArCoreApk.Availability.UNSUPPORTED_DEVICE_NOT_CAPABLE, tofCamera = false)

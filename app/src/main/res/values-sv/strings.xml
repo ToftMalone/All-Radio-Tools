@@ -2189,6 +2189,14 @@
     <string name="nfc_write_sub">"Länk, Wi-Fi, kontakt, text, plats…"</string>
     <string name="nfc_copy">"Kopiera en tagg"</string>
     <string name="nfc_copy_sub">"Dess innehåll till en annan tagg"</string>
+    <string name="nfc_share">"Telefonen som tagg"</string>
+    <string name="nfc_share_sub">"Dela Wi-Fi, en kontakt eller en länk med en beröring"</string>
+    <string name="nfc_share_start">"Dela med beröring"</string>
+    <string name="nfc_share_hold">"Håll telefonerna rygg mot rygg"</string>
+    <string name="nfc_share_hold_text">"Den andra telefonen måste vara upplåst med NFC på. Håll den här sidan öppen."</string>
+    <string name="nfc_share_note">"Android-telefoner öppnar allt innehåll. iPhone öppnar länkar, telefonnummer, sms och e-post."</string>
+    <string name="nfc_share_privacy">"Alla telefoner som rör vid din kan läsa detta. Delningen upphör så snart du lämnar sidan."</string>
+    <string name="nfc_share_unsupported">"Den här telefonen kan inte vara en tagg: dess NFC saknar kortemulering."</string>
     <string name="nfc_erase_lock">"Radera eller lås"</string>
     <string name="nfc_erase_sub">"Töm en tagg eller gör den skrivskyddad"</string>
     <string name="nfc_bank">"Bankkort"</string>
@@ -2323,6 +2331,10 @@
     <plurals name="p_nfc_written">
         <item quantity="one">"Skrivet på %1$d tagg"</item>
         <item quantity="other">"Skrivet på %1$d taggar"</item>
+    </plurals>
+    <plurals name="p_nfc_shared">
+        <item quantity="one">"Läst %1$d gång"</item>
+        <item quantity="other">"Läst %1$d gånger"</item>
     </plurals>
     <plurals name="p_nfc_copies">
         <item quantity="one">"%1$d kopia gjord"</item>

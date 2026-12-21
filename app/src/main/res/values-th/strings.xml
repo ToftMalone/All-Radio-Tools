@@ -2138,6 +2138,14 @@
     <string name="nfc_write_sub">"ลิงก์ Wi-Fi ผู้ติดต่อ ข้อความ ตำแหน่ง…"</string>
     <string name="nfc_copy">"คัดลอกแท็ก"</string>
     <string name="nfc_copy_sub">"เนื้อหาไปยังแท็กอื่น"</string>
+    <string name="nfc_share">"ใช้โทรศัพท์เป็นแท็ก"</string>
+    <string name="nfc_share_sub">"แชร์ Wi-Fi ผู้ติดต่อ หรือลิงก์ด้วยการแตะ"</string>
+    <string name="nfc_share_start">"แชร์ด้วยการแตะ"</string>
+    <string name="nfc_share_hold">"นำด้านหลังโทรศัพท์มาแนบกัน"</string>
+    <string name="nfc_share_hold_text">"โทรศัพท์อีกเครื่องต้องปลดล็อกและเปิด NFC เปิดหน้านี้ค้างไว้"</string>
+    <string name="nfc_share_note">"โทรศัพท์ Android เปิดเนื้อหาได้ทุกชนิด iPhone เปิดลิงก์ หมายเลขโทรศัพท์ SMS และอีเมลได้"</string>
+    <string name="nfc_share_privacy">"โทรศัพท์ทุกเครื่องที่แตะเครื่องของคุณอ่านเนื้อหานี้ได้ การแชร์จะหยุดทันทีที่ออกจากหน้านี้"</string>
+    <string name="nfc_share_unsupported">"โทรศัพท์นี้ใช้เป็นแท็กไม่ได้ เพราะ NFC ไม่รองรับการจำลองบัตร"</string>
     <string name="nfc_erase_lock">"ลบหรือล็อก"</string>
     <string name="nfc_erase_sub">"ล้างแท็ก หรือทำให้อ่านได้อย่างเดียว"</string>
     <string name="nfc_bank">"บัตรธนาคาร"</string>
@@ -2271,6 +2279,9 @@
     <string name="nfc_exchanges">"การแลกเปลี่ยนที่สำเร็จ"</string>
     <plurals name="p_nfc_written">
         <item quantity="other">"เขียนลง %1$d แท็กแล้ว"</item>
+    </plurals>
+    <plurals name="p_nfc_shared">
+        <item quantity="other">"ถูกอ่าน %1$d ครั้ง"</item>
     </plurals>
     <plurals name="p_nfc_copies">
         <item quantity="other">"คัดลอกแล้ว %1$d ชุด"</item>

@@ -2138,6 +2138,14 @@
     <string name="nfc_write_sub">"Tautan, Wi-Fi, kontak, teks, lokasi…"</string>
     <string name="nfc_copy">"Salin tag"</string>
     <string name="nfc_copy_sub">"Isinya ke tag lain"</string>
+    <string name="nfc_share">"Ponsel sebagai tag"</string>
+    <string name="nfc_share_sub">"Bagikan Wi-Fi, kontak, atau tautan dengan sentuhan"</string>
+    <string name="nfc_share_start">"Bagikan lewat sentuhan"</string>
+    <string name="nfc_share_hold">"Tempelkan bagian belakang kedua ponsel"</string>
+    <string name="nfc_share_hold_text">"Ponsel lain harus tidak terkunci dengan NFC aktif. Biarkan halaman ini terbuka."</string>
+    <string name="nfc_share_note">"Ponsel Android membuka semua jenis konten. iPhone membuka tautan, nomor telepon, SMS, dan email."</string>
+    <string name="nfc_share_privacy">"Ponsel apa pun yang menyentuh ponsel Anda dapat membaca ini. Berbagi berhenti begitu Anda meninggalkan halaman ini."</string>
+    <string name="nfc_share_unsupported">"Ponsel ini tidak dapat menjadi tag: NFC-nya tidak memiliki emulasi kartu."</string>
     <string name="nfc_erase_lock">"Hapus atau kunci"</string>
     <string name="nfc_erase_sub">"Kosongkan tag atau jadikan hanya-baca"</string>
     <string name="nfc_bank">"Kartu bank"</string>
@@ -2271,6 +2279,9 @@
     <string name="nfc_exchanges">"Pertukaran berhasil"</string>
     <plurals name="p_nfc_written">
         <item quantity="other">"Ditulis ke %1$d tag"</item>
+    </plurals>
+    <plurals name="p_nfc_shared">
+        <item quantity="other">"Dibaca %1$d kali"</item>
     </plurals>
     <plurals name="p_nfc_copies">
         <item quantity="other">"%1$d salinan dibuat"</item>

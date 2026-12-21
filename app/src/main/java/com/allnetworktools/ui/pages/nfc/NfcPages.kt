@@ -333,30 +333,17 @@ private fun kindLabel(k: Kind) = when (k) {
     Kind.App -> S(R.string.nfc_t_app)
 }
 
-@Composable
-fun NfcWriteTool(vm: MainViewModel) {
-    val c = vm.tools.nfc
-    Listen(c, NfcMode.Write)
-    val conn = vm.wifi.collectAsStateWithLifecycle().value.connection
-    val positions by vm.positions.collectAsStateWithLifecycle()
-    var kind by remember { mutableStateOf(Kind.Url) }
-    var a by remember { mutableStateOf("") }
-    var b by remember { mutableStateOf("") }
-    var d by remember { mutableStateOf("") }
-    var e by remember { mutableStateOf("") }
-    var auth by remember { mutableStateOf(WifiAuth.Wpa2) }
-    fun reset(k: Kind) {
-        kind = k; a = ""; b = ""; d = ""; e = ""
-        when (k) {
-            Kind.Url -> a = "https://"
-            Kind.Wifi -> a = conn?.ssid.orEmpty()
-            Kind.Geo -> (positions.gnss ?: positions.fused ?: positions.network)?.let { a = "%.6f".format(Locale.US, it.latitude); b = "%.6f".format(Locale.US, it.longitude) }
-            Kind.App -> a = "com.allnetworktools"
-            else -> Unit
-        }
-        c.pending = null
-    }
-    val content: NdefContent? = when (kind) {
+/** The form's fields; what each holds depends on [kind]. */
+private class NdefDraft {
+    var kind by mutableStateOf(Kind.Url)
+    var a by mutableStateOf("")
+    var b by mutableStateOf("")
+    var d by mutableStateOf("")
+    var e by mutableStateOf("")
+    var auth by mutableStateOf(WifiAuth.Wpa2)
+
+    /** Null while a field is missing or wrong. */
+    val content: NdefContent? get() = when (kind) {
         Kind.Url -> a.takeIf { it.length > 8 || (it.isNotBlank() && !it.startsWith("https://")) }?.let { NdefContent.Url(it.trim()) }
         Kind.Text -> a.takeIf { it.isNotBlank() }?.let { NdefContent.Text(it, Locale.getDefault().language) }
         Kind.Wifi -> a.takeIf { it.isNotBlank() && (auth == WifiAuth.Open || b.length >= 8) }?.let { NdefContent.Wifi(it, b, auth) }
@@ -367,59 +354,111 @@ fun NfcWriteTool(vm: MainViewModel) {
         Kind.Geo -> { val la = a.replace(',', '.').toDoubleOrNull(); val lo = b.replace(',', '.').toDoubleOrNull(); if (la != null && lo != null && la in -90.0..90.0 && lo in -180.0..180.0) NdefContent.Geo(la, lo) else null }
         Kind.App -> a.takeIf { it.contains('.') }?.let { NdefContent.App(it.trim()) }
     }
-    val message = remember(content) { content?.let { runCatching { Ndef.build(it) }.getOrNull() } }
+}
+
+/** Kind of content and its fields, then [button] once they make a message of [maxBytes] at most. */
+@Composable
+private fun NdefForm(vm: MainViewModel, f: NdefDraft, button: String, maxBytes: Int = Int.MAX_VALUE, onReady: (android.nfc.NdefMessage) -> Unit) {
+    val conn = vm.wifi.collectAsStateWithLifecycle().value.connection
+    val positions by vm.positions.collectAsStateWithLifecycle()
+    fun reset(k: Kind) {
+        f.kind = k; f.a = ""; f.b = ""; f.d = ""; f.e = ""
+        when (k) {
+            Kind.Url -> f.a = "https://"
+            Kind.Wifi -> f.a = conn?.ssid.orEmpty()
+            Kind.Geo -> (positions.gnss ?: positions.fused ?: positions.network)?.let { f.a = "%.6f".format(Locale.US, it.latitude); f.b = "%.6f".format(Locale.US, it.longitude) }
+            Kind.App -> f.a = "com.allnetworktools"
+            else -> Unit
+        }
+    }
+    val content = f.content
+    val message = remember(content) { content?.let { runCatching { Ndef.build(it) }.getOrNull() }?.takeIf { it.byteArrayLength <= maxBytes } }
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Kind.entries.forEach { k -> AntFilterChip(kindLabel(k), k == f.kind, { reset(k) }) }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        when (f.kind) {
+            Kind.Url -> HostInputField(f.a, { f.a = it }, S(R.string.nfc_t_url), Sym.Link)
+            Kind.Text -> HostInputField(f.a, { f.a = it }, S(R.string.nfc_t_text), Sym.TextFields, keyboardType = KeyboardType.Text)
+            Kind.Wifi -> {
+                HostInputField(f.a, { f.a = it }, S(R.string.nfc_f_ssid), Sym.Wifi, keyboardType = KeyboardType.Text)
+                SegmentedRow(listOf(WifiAuth.Wpa2 to "WPA2", WifiAuth.Wpa3 to "WPA3", WifiAuth.Open to S(R.string.nfc_wifi_open)), f.auth, { f.auth = it }, Modifier.fillMaxWidth())
+                if (f.auth != WifiAuth.Open) HostInputField(f.b, { f.b = it }, S(R.string.nfc_f_password), Sym.Key, keyboardType = KeyboardType.Password)
+            }
+            Kind.Contact -> {
+                HostInputField(f.a, { f.a = it }, S(R.string.nfc_f_name), Sym.Contacts, keyboardType = KeyboardType.Text)
+                HostInputField(f.b, { f.b = it }, S(R.string.nfc_t_phone), Sym.Call, keyboardType = KeyboardType.Phone)
+                HostInputField(f.d, { f.d = it }, S(R.string.nfc_t_email), Sym.Mail, keyboardType = KeyboardType.Email)
+                HostInputField(f.e, { f.e = it }, S(R.string.nfc_f_org), Sym.Badge, keyboardType = KeyboardType.Text)
+            }
+            Kind.Phone -> HostInputField(f.a, { f.a = it }, S(R.string.nfc_t_phone), Sym.Call, keyboardType = KeyboardType.Phone)
+            Kind.Sms -> {
+                HostInputField(f.a, { f.a = it }, S(R.string.nfc_t_phone), Sym.Sms, keyboardType = KeyboardType.Phone)
+                HostInputField(f.b, { f.b = it }, S(R.string.nfc_f_message), Sym.TextFields, keyboardType = KeyboardType.Text)
+            }
+            Kind.Email -> {
+                HostInputField(f.a, { f.a = it }, S(R.string.nfc_f_to), Sym.Mail, keyboardType = KeyboardType.Email)
+                HostInputField(f.b, { f.b = it }, S(R.string.nfc_f_subject), Sym.TextFields, keyboardType = KeyboardType.Text)
+                HostInputField(f.d, { f.d = it }, S(R.string.nfc_f_message), Sym.TextFields, keyboardType = KeyboardType.Text)
+            }
+            Kind.Geo -> {
+                HostInputField(f.a, { f.a = it }, S(R.string.nfc_f_lat), Sym.LocationOn, keyboardType = KeyboardType.Decimal)
+                HostInputField(f.b, { f.b = it }, S(R.string.nfc_f_lon), Sym.LocationOn, keyboardType = KeyboardType.Decimal)
+            }
+            Kind.App -> HostInputField(f.a, { f.a = it }, S(R.string.nfc_f_package), Sym.Apps, keyboardType = KeyboardType.Text)
+        }
+    }
+    Text(
+        when (f.kind) {
+            Kind.Wifi -> S(R.string.nfc_help_wifi)
+            Kind.App -> S(R.string.nfc_help_app)
+            else -> message?.let { Ndef.sizeOnTag(it).let { n -> P(R.plurals.p_nfc_size_needed, n, n) } } ?: S(R.string.nfc_fill_fields)
+        },
+        style = rf(13, 18), color = cs.onSurfaceVariant,
+    )
+    PillButton(button, { message?.let(onReady) }, icon = Sym.Nfc, enabled = message != null)
+}
+
+@Composable
+fun NfcWriteTool(vm: MainViewModel) {
+    val c = vm.tools.nfc
+    Listen(c, NfcMode.Write)
+    val draft = remember { NdefDraft() }
     PageColumn {
-        val armed = c.pending
-        if (armed != null) {
+        if (c.pending != null) {
             HoldTag(S(R.string.nfc_hold_title), S(R.string.nfc_hold_write), c.working)
             ResultBanner(c.writeResult, P(R.plurals.p_nfc_written, c.written, c.written))
             PillButton(S(R.string.nfc_change_content), { c.pending = null; c.resetWrites() }, icon = Sym.Edit, height = 48.dp, outlined = true)
             return@PageColumn
         }
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Kind.entries.forEach { k -> AntFilterChip(kindLabel(k), k == kind, { reset(k) }) }
+        NdefForm(vm, draft, S(R.string.nfc_ready_to_write)) { c.resetWrites(); c.pending = it }
+    }
+}
+
+// ---- the phone as a tag -----------------------------------------------------------------------
+
+@Composable
+fun NfcShareTool(vm: MainViewModel) {
+    val c = vm.tools.nfc
+    Listen(c, NfcMode.Share)
+    val caps = remember { vm.nfcCaps() }
+    val draft = remember { NdefDraft() }
+    PageColumn {
+        if (!caps.hce) {
+            Text(S(R.string.nfc_share_unsupported), style = rf(14, 20), color = cs.onSurfaceVariant)
+            return@PageColumn
         }
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            when (kind) {
-                Kind.Url -> HostInputField(a, { a = it }, S(R.string.nfc_t_url), Sym.Link)
-                Kind.Text -> HostInputField(a, { a = it }, S(R.string.nfc_t_text), Sym.TextFields, keyboardType = KeyboardType.Text)
-                Kind.Wifi -> {
-                    HostInputField(a, { a = it }, S(R.string.nfc_f_ssid), Sym.Wifi, keyboardType = KeyboardType.Text)
-                    SegmentedRow(listOf(WifiAuth.Wpa2 to "WPA2", WifiAuth.Wpa3 to "WPA3", WifiAuth.Open to S(R.string.nfc_wifi_open)), auth, { auth = it }, Modifier.fillMaxWidth())
-                    if (auth != WifiAuth.Open) HostInputField(b, { b = it }, S(R.string.nfc_f_password), Sym.Key, keyboardType = KeyboardType.Password)
-                }
-                Kind.Contact -> {
-                    HostInputField(a, { a = it }, S(R.string.nfc_f_name), Sym.Contacts, keyboardType = KeyboardType.Text)
-                    HostInputField(b, { b = it }, S(R.string.nfc_t_phone), Sym.Call, keyboardType = KeyboardType.Phone)
-                    HostInputField(d, { d = it }, S(R.string.nfc_t_email), Sym.Mail, keyboardType = KeyboardType.Email)
-                    HostInputField(e, { e = it }, S(R.string.nfc_f_org), Sym.Badge, keyboardType = KeyboardType.Text)
-                }
-                Kind.Phone -> HostInputField(a, { a = it }, S(R.string.nfc_t_phone), Sym.Call, keyboardType = KeyboardType.Phone)
-                Kind.Sms -> {
-                    HostInputField(a, { a = it }, S(R.string.nfc_t_phone), Sym.Sms, keyboardType = KeyboardType.Phone)
-                    HostInputField(b, { b = it }, S(R.string.nfc_f_message), Sym.TextFields, keyboardType = KeyboardType.Text)
-                }
-                Kind.Email -> {
-                    HostInputField(a, { a = it }, S(R.string.nfc_f_to), Sym.Mail, keyboardType = KeyboardType.Email)
-                    HostInputField(b, { b = it }, S(R.string.nfc_f_subject), Sym.TextFields, keyboardType = KeyboardType.Text)
-                    HostInputField(d, { d = it }, S(R.string.nfc_f_message), Sym.TextFields, keyboardType = KeyboardType.Text)
-                }
-                Kind.Geo -> {
-                    HostInputField(a, { a = it }, S(R.string.nfc_f_lat), Sym.LocationOn, keyboardType = KeyboardType.Decimal)
-                    HostInputField(b, { b = it }, S(R.string.nfc_f_lon), Sym.LocationOn, keyboardType = KeyboardType.Decimal)
-                }
-                Kind.App -> HostInputField(a, { a = it }, S(R.string.nfc_f_package), Sym.Apps, keyboardType = KeyboardType.Text)
-            }
+        val shared = c.shared
+        if (shared != null) {
+            HoldTag(S(R.string.nfc_share_hold), S(R.string.nfc_share_hold_text))
+            if (c.sharedReads > 0) ResultBanner(WriteResult.Ok, P(R.plurals.p_nfc_shared, c.sharedReads, c.sharedReads))
+            InfoList(S(R.string.nfc_content)) { remember(shared) { Ndef.parse(shared) }.forEach { ContentRow(it) } }
+            Text(S(R.string.nfc_share_privacy), style = rf(13, 18), color = cs.onSurfaceVariant)
+            PillButton(S(R.string.nfc_change_content), { c.stopSharing() }, icon = Sym.Edit, height = 48.dp, outlined = true)
+            return@PageColumn
         }
-        Text(
-            when (kind) {
-                Kind.Wifi -> S(R.string.nfc_help_wifi)
-                Kind.App -> S(R.string.nfc_help_app)
-                else -> message?.let { Ndef.sizeOnTag(it).let { n -> P(R.plurals.p_nfc_size_needed, n, n) } } ?: S(R.string.nfc_fill_fields)
-            },
-            style = rf(13, 18), color = cs.onSurfaceVariant,
-        )
-        PillButton(S(R.string.nfc_ready_to_write), { c.resetWrites(); c.pending = message }, icon = Sym.Nfc, enabled = message != null)
+        NdefForm(vm, draft, S(R.string.nfc_share_start), com.allnetworktools.data.nfc.Type4Tag.MAX_MESSAGE) { c.share(it) }
+        Text(S(R.string.nfc_share_note), style = rf(13, 18), color = cs.onSurfaceVariant)
     }
 }
 

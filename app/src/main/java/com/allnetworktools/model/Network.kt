@@ -118,6 +118,7 @@ enum class Tool(
     NfcRead(Network.Nfc, { S(R.string.nfc_reader) }, Sym.Nfc, implemented = true),
     NfcWrite(Network.Nfc, { S(R.string.nfc_write) }, Sym.Edit),
     NfcCopy(Network.Nfc, { S(R.string.nfc_copy) }, Sym.ContentCopy),
+    NfcShare(Network.Nfc, { S(R.string.nfc_share) }, Sym.Smartphone),
     NfcErase(Network.Nfc, { S(R.string.nfc_erase_lock) }, Sym.Delete),
     NfcBank(Network.Nfc, { S(R.string.nfc_bank) }, Sym.CreditCard),
     NfcTransport(Network.Nfc, { S(R.string.transport_title) }, Sym.Train),

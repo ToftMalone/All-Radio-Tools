@@ -2291,6 +2291,14 @@
     <string name="nfc_write_sub">"Посилання, Wi-Fi, контакт, текст, місцезнаходження…"</string>
     <string name="nfc_copy">"Копіювати мітку"</string>
     <string name="nfc_copy_sub">"Її вміст на іншу мітку"</string>
+    <string name="nfc_share">"Телефон як мітка"</string>
+    <string name="nfc_share_sub">"Передати Wi-Fi, контакт або посилання дотиком"</string>
+    <string name="nfc_share_start">"Передати дотиком"</string>
+    <string name="nfc_share_hold">"Прикладіть телефони задніми панелями"</string>
+    <string name="nfc_share_hold_text">"Інший телефон має бути розблокований, з увімкненим NFC. Не закривайте цю сторінку."</string>
+    <string name="nfc_share_note">"Телефони Android відкривають будь-який вміст. iPhone відкривають посилання, номери телефонів, SMS і листи."</string>
+    <string name="nfc_share_privacy">"Це може прочитати будь-який телефон, що торкнеться вашого. Передавання припиняється, щойно ви залишите сторінку."</string>
+    <string name="nfc_share_unsupported">"Цей телефон не може бути міткою: його NFC не підтримує емуляцію картки."</string>
     <string name="nfc_erase_lock">"Стерти або заблокувати"</string>
     <string name="nfc_erase_sub">"Очистити мітку або зробити її лише для читання"</string>
     <string name="nfc_bank">"Банківська картка"</string>
@@ -2427,6 +2435,12 @@
         <item quantity="few">"Записано на %1$d мітки"</item>
         <item quantity="many">"Записано на %1$d міток"</item>
         <item quantity="other">"Записано на %1$d мітки"</item>
+    </plurals>
+    <plurals name="p_nfc_shared">
+        <item quantity="one">"Прочитано %1$d раз"</item>
+        <item quantity="few">"Прочитано %1$d рази"</item>
+        <item quantity="many">"Прочитано %1$d разів"</item>
+        <item quantity="other">"Прочитано %1$d раза"</item>
     </plurals>
     <plurals name="p_nfc_copies">
         <item quantity="one">"Зроблено %1$d копію"</item>

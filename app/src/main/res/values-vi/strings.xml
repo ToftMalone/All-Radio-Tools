@@ -2138,6 +2138,14 @@
     <string name="nfc_write_sub">"Liên kết, Wi-Fi, danh bạ, văn bản, vị trí…"</string>
     <string name="nfc_copy">"Sao chép thẻ"</string>
     <string name="nfc_copy_sub">"Nội dung sang thẻ khác"</string>
+    <string name="nfc_share">"Điện thoại làm thẻ"</string>
+    <string name="nfc_share_sub">"Chia sẻ Wi-Fi, danh bạ hoặc liên kết bằng một chạm"</string>
+    <string name="nfc_share_start">"Chia sẻ bằng chạm"</string>
+    <string name="nfc_share_hold">"Áp lưng hai điện thoại vào nhau"</string>
+    <string name="nfc_share_hold_text">"Điện thoại kia phải được mở khóa và bật NFC. Giữ trang này mở."</string>
+    <string name="nfc_share_note">"Điện thoại Android mở mọi loại nội dung. iPhone mở liên kết, số điện thoại, SMS và email."</string>
+    <string name="nfc_share_privacy">"Mọi điện thoại chạm vào máy của bạn đều đọc được nội dung này. Việc chia sẻ dừng ngay khi bạn rời trang."</string>
+    <string name="nfc_share_unsupported">"Điện thoại này không thể làm thẻ: NFC của máy không có mô phỏng thẻ."</string>
     <string name="nfc_erase_lock">"Xóa hoặc khóa"</string>
     <string name="nfc_erase_sub">"Làm trống thẻ hoặc đặt chỉ đọc"</string>
     <string name="nfc_bank">"Thẻ ngân hàng"</string>
@@ -2271,6 +2279,9 @@
     <string name="nfc_exchanges">"Lượt trao đổi thành công"</string>
     <plurals name="p_nfc_written">
         <item quantity="other">"Đã ghi lên %1$d thẻ"</item>
+    </plurals>
+    <plurals name="p_nfc_shared">
+        <item quantity="other">"Đã được đọc %1$d lần"</item>
     </plurals>
     <plurals name="p_nfc_copies">
         <item quantity="other">"Đã tạo %1$d bản sao"</item>

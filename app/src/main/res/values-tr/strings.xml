@@ -2189,6 +2189,14 @@
     <string name="nfc_write_sub">"Bağlantı, Wi-Fi, kişi, metin, konum…"</string>
     <string name="nfc_copy">"Etiket kopyala"</string>
     <string name="nfc_copy_sub">"İçeriğini başka bir etikete"</string>
+    <string name="nfc_share">"Telefon etiket olsun"</string>
+    <string name="nfc_share_sub">"Wi-Fi, kişi veya bağlantıyı dokunarak paylaşın"</string>
+    <string name="nfc_share_start">"Dokunarak paylaş"</string>
+    <string name="nfc_share_hold">"Telefonları sırt sırta tutun"</string>
+    <string name="nfc_share_hold_text">"Diğer telefonun kilidi ve NFC\'si açık olmalı. Bu sayfayı açık tutun."</string>
+    <string name="nfc_share_note">"Android telefonlar her içeriği açar. iPhone\'lar bağlantıları, telefon numaralarını, SMS\'leri ve e-postaları açar."</string>
+    <string name="nfc_share_privacy">"Telefonunuza dokunan her telefon bunu okuyabilir. Bu sayfadan çıktığınızda paylaşım durur."</string>
+    <string name="nfc_share_unsupported">"Bu telefon etiket olamaz: NFC\'sinde kart emülasyonu yok."</string>
     <string name="nfc_erase_lock">"Sil veya kilitle"</string>
     <string name="nfc_erase_sub">"Bir etiketi boşalt veya salt okunur yap"</string>
     <string name="nfc_bank">"Banka kartı"</string>
@@ -2323,6 +2331,10 @@
     <plurals name="p_nfc_written">
         <item quantity="one">"%1$d etikete yazıldı"</item>
         <item quantity="other">"%1$d etikete yazıldı"</item>
+    </plurals>
+    <plurals name="p_nfc_shared">
+        <item quantity="one">"%1$d kez okundu"</item>
+        <item quantity="other">"%1$d kez okundu"</item>
     </plurals>
     <plurals name="p_nfc_copies">
         <item quantity="one">"%1$d kopya yapıldı"</item>

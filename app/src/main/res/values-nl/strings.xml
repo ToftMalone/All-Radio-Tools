@@ -2189,6 +2189,14 @@
     <string name="nfc_write_sub">"Link, wifi, contact, tekst, locatie…"</string>
     <string name="nfc_copy">"Tag kopiëren"</string>
     <string name="nfc_copy_sub">"De inhoud naar een andere tag"</string>
+    <string name="nfc_share">"Telefoon als tag"</string>
+    <string name="nfc_share_sub">"Deel wifi, een contact of een link met een aanraking"</string>
+    <string name="nfc_share_start">"Delen door aanraken"</string>
+    <string name="nfc_share_hold">"Houd de telefoons rug aan rug"</string>
+    <string name="nfc_share_hold_text">"De andere telefoon moet ontgrendeld zijn, met NFC aan. Houd deze pagina open."</string>
+    <string name="nfc_share_note">"Android-telefoons openen elke inhoud. iPhones openen links, telefoonnummers, sms en e-mails."</string>
+    <string name="nfc_share_privacy">"Elke telefoon die de jouwe aanraakt, kan dit lezen. Het delen stopt zodra je deze pagina verlaat."</string>
+    <string name="nfc_share_unsupported">"Deze telefoon kan geen tag zijn: zijn NFC heeft geen kaartemulatie."</string>
     <string name="nfc_erase_lock">"Wissen of vergrendelen"</string>
     <string name="nfc_erase_sub">"Een tag leegmaken of alleen-lezen maken"</string>
     <string name="nfc_bank">"Bankpas"</string>
@@ -2323,6 +2331,10 @@
     <plurals name="p_nfc_written">
         <item quantity="one">"Geschreven op %1$d tag"</item>
         <item quantity="other">"Geschreven op %1$d tags"</item>
+    </plurals>
+    <plurals name="p_nfc_shared">
+        <item quantity="one">"%1$d keer gelezen"</item>
+        <item quantity="other">"%1$d keer gelezen"</item>
     </plurals>
     <plurals name="p_nfc_copies">
         <item quantity="one">"%1$d kopie gemaakt"</item>

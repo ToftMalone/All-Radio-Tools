@@ -2291,6 +2291,14 @@
     <string name="nfc_write_sub">"Ссылка, Wi-Fi, контакт, текст, местоположение…"</string>
     <string name="nfc_copy">"Копировать метку"</string>
     <string name="nfc_copy_sub">"Её содержимое на другую метку"</string>
+    <string name="nfc_share">"Телефон как метка"</string>
+    <string name="nfc_share_sub">"Передать Wi-Fi, контакт или ссылку касанием"</string>
+    <string name="nfc_share_start">"Передать касанием"</string>
+    <string name="nfc_share_hold">"Приложите телефоны задними сторонами"</string>
+    <string name="nfc_share_hold_text">"Другой телефон должен быть разблокирован, NFC включён. Не закрывайте эту страницу."</string>
+    <string name="nfc_share_note">"Телефоны Android открывают любое содержимое. iPhone открывают ссылки, номера телефонов, SMS и письма."</string>
+    <string name="nfc_share_privacy">"Это может прочитать любой телефон, коснувшийся вашего. Передача прекращается, как только вы покинете страницу."</string>
+    <string name="nfc_share_unsupported">"Этот телефон не может быть меткой: его NFC не поддерживает эмуляцию карты."</string>
     <string name="nfc_erase_lock">"Стереть или заблокировать"</string>
     <string name="nfc_erase_sub">"Очистить метку или сделать её только для чтения"</string>
     <string name="nfc_bank">"Банковская карта"</string>
@@ -2427,6 +2435,12 @@
         <item quantity="few">"Записано на %1$d метки"</item>
         <item quantity="many">"Записано на %1$d меток"</item>
         <item quantity="other">"Записано на %1$d метки"</item>
+    </plurals>
+    <plurals name="p_nfc_shared">
+        <item quantity="one">"Прочитано %1$d раз"</item>
+        <item quantity="few">"Прочитано %1$d раза"</item>
+        <item quantity="many">"Прочитано %1$d раз"</item>
+        <item quantity="other">"Прочитано %1$d раза"</item>
     </plurals>
     <plurals name="p_nfc_copies">
         <item quantity="one">"Сделана %1$d копия"</item>

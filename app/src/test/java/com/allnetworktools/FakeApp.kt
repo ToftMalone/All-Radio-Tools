@@ -308,6 +308,7 @@ class FakeApp : AntApplication() {
         object : com.allnetworktools.data.nfc.NfcRepository(this) {
             override val hasNfc = true
             override val enabled: kotlinx.coroutines.flow.Flow<Boolean> = kotlinx.coroutines.flow.flowOf(true)
+            override fun caps() = super.caps().copy(hce = true)
         }
     }
     override val gnss by lazy { fakeGnss() }

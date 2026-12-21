@@ -2240,6 +2240,14 @@
     <string name="nfc_write_sub">"Link, Wi-Fi, contatto, testo, posizione…"</string>
     <string name="nfc_copy">"Copia un tag"</string>
     <string name="nfc_copy_sub">"Il suo contenuto su un altro tag"</string>
+    <string name="nfc_share">"Telefono come tag"</string>
+    <string name="nfc_share_sub">"Condividi Wi-Fi, un contatto o un link con un tocco"</string>
+    <string name="nfc_share_start">"Condividi con un tocco"</string>
+    <string name="nfc_share_hold">"Avvicina i telefoni dorso contro dorso"</string>
+    <string name="nfc_share_hold_text">"L\'altro telefono deve essere sbloccato e con l\'NFC attivo. Tieni aperta questa pagina."</string>
+    <string name="nfc_share_note">"I telefoni Android aprono ogni contenuto. Gli iPhone aprono link, numeri di telefono, SMS ed e-mail."</string>
+    <string name="nfc_share_privacy">"Qualsiasi telefono che tocca il tuo può leggerlo. La condivisione finisce appena lasci questa pagina."</string>
+    <string name="nfc_share_unsupported">"Questo telefono non può fare da tag: il suo NFC non ha l\'emulazione carta."</string>
     <string name="nfc_erase_lock">"Cancella o blocca"</string>
     <string name="nfc_erase_sub">"Svuota un tag o rendilo di sola lettura"</string>
     <string name="nfc_bank">"Carta bancaria"</string>
@@ -2375,6 +2383,11 @@
         <item quantity="one">"Scritto su %1$d tag"</item>
         <item quantity="other">"Scritto su %1$d tag"</item>
         <item quantity="many">"Scritto su %1$d tag"</item>
+    </plurals>
+    <plurals name="p_nfc_shared">
+        <item quantity="one">"Letto %1$d volta"</item>
+        <item quantity="other">"Letto %1$d volte"</item>
+        <item quantity="many">"Letto %1$d volte"</item>
     </plurals>
     <plurals name="p_nfc_copies">
         <item quantity="one">"%1$d copia fatta"</item>

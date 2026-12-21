@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The phone as an NFC Forum type 4 tag: the NDEF tag application every phone looks for. -->
+<host-apdu-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/nfc_share"
+    android:requireDeviceUnlock="false">
+    <aid-group
+        android:category="other"
+        android:description="@string/nfc_share">
+        <aid-filter android:name="D2760000850101" />
+    </aid-group>
+</host-apdu-service>

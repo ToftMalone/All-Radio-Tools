@@ -375,6 +375,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
             Tool.NfcRead -> com.allnetworktools.ui.pages.nfc.NfcReadTool(vm)
             Tool.NfcWrite -> com.allnetworktools.ui.pages.nfc.NfcWriteTool(vm)
             Tool.NfcCopy -> com.allnetworktools.ui.pages.nfc.NfcCopyTool(vm)
+            Tool.NfcShare -> com.allnetworktools.ui.pages.nfc.NfcShareTool(vm)
             Tool.NfcErase -> com.allnetworktools.ui.pages.nfc.NfcEraseTool(vm)
             Tool.NfcBank -> com.allnetworktools.ui.pages.nfc.NfcBankTool(vm)
             Tool.NfcTransport -> com.allnetworktools.ui.pages.nfc.NfcTransportTool(vm)

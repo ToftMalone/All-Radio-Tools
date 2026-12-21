@@ -102,6 +102,7 @@ Quand un appareil est connecté, le tableau de bord prévient si le Bluetooth ri
 | Lecteur de badge | Puce, mémoire, contenu et identité de n'importe quel badge ou carte (lien, texte, contact, Wi-Fi, position, application… en NDEF), lisible ou verrouillé, et ce que le téléphone gère lui-même (lecteur, émulation de carte, élément sécurisé) |
 | Écrire un badge | Lien, Wi-Fi, contact, texte, position, téléphone, SMS, e-mail, application : chaque badge posé sur le téléphone tant que l'écriture est armée reçoit le contenu |
 | Copier un badge | Le contenu NDEF d'un badge sur un autre (pas l'identifiant, ni la mémoire protégée) |
+| Téléphone en tag | Le téléphone se comporte comme un badge NFC (émulation de carte) : touchez un autre téléphone pour lui donner un réseau Wi-Fi, un contact, un lien, un texte, une position… Les iPhone ouvrent les liens, numéros de téléphone, SMS et e-mails. Lecture seule, et uniquement tant que la page est ouverte |
 | Effacer ou verrouiller | Vider un badge, ou le passer en lecture seule pour toujours (demande une confirmation : c'est irréversible) |
 | Carte bancaire | Ce que votre carte sans contact dit à n'importe quel terminal, sans le code : réseau, application, date d'expiration, pays, devise et derniers paiements. Le numéro complet n'est jamais affiché ni conservé |
 | Mémoire | Chaque page et chaque secteur que le badge laisse lire ; les secteurs MIFARE Classic ne sont ouverts qu'avec les clés par défaut publiques des fabricants |

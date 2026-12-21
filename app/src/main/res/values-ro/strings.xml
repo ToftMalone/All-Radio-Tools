@@ -2240,6 +2240,14 @@
     <string name="nfc_write_sub">"Link, Wi-Fi, contact, text, locație…"</string>
     <string name="nfc_copy">"Copiază o etichetă"</string>
     <string name="nfc_copy_sub">"Conținutul ei pe altă etichetă"</string>
+    <string name="nfc_share">"Telefonul ca etichetă"</string>
+    <string name="nfc_share_sub">"Partajează Wi-Fi, un contact sau un link printr-o atingere"</string>
+    <string name="nfc_share_start">"Partajează prin atingere"</string>
+    <string name="nfc_share_hold">"Ține telefoanele spate în spate"</string>
+    <string name="nfc_share_hold_text">"Celălalt telefon trebuie să fie deblocat, cu NFC pornit. Păstrează această pagină deschisă."</string>
+    <string name="nfc_share_note">"Telefoanele Android deschid orice conținut. iPhone-urile deschid linkuri, numere de telefon, SMS-uri și e-mailuri."</string>
+    <string name="nfc_share_privacy">"Orice telefon care îl atinge pe al tău poate citi acest conținut. Partajarea se oprește când părăsești pagina."</string>
+    <string name="nfc_share_unsupported">"Acest telefon nu poate fi o etichetă: NFC-ul său nu are emulare de card."</string>
     <string name="nfc_erase_lock">"Șterge sau blochează"</string>
     <string name="nfc_erase_sub">"Golește o etichetă sau fă-o doar pentru citire"</string>
     <string name="nfc_bank">"Card bancar"</string>
@@ -2375,6 +2383,11 @@
         <item quantity="one">"Scris pe %1$d etichetă"</item>
         <item quantity="few">"Scris pe %1$d etichete"</item>
         <item quantity="other">"Scris pe %1$d de etichete"</item>
+    </plurals>
+    <plurals name="p_nfc_shared">
+        <item quantity="one">"Citit %1$d dată"</item>
+        <item quantity="few">"Citit de %1$d ori"</item>
+        <item quantity="other">"Citit de %1$d de ori"</item>
     </plurals>
     <plurals name="p_nfc_copies">
         <item quantity="one">"%1$d copie făcută"</item>

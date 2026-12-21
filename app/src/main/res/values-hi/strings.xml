@@ -2189,6 +2189,14 @@
     <string name="nfc_write_sub">"लिंक, Wi-Fi, संपर्क, टेक्स्ट, स्थान…"</string>
     <string name="nfc_copy">"टैग कॉपी करें"</string>
     <string name="nfc_copy_sub">"इसकी सामग्री दूसरे टैग पर"</string>
+    <string name="nfc_share">"फ़ोन बने टैग"</string>
+    <string name="nfc_share_sub">"छूकर Wi-Fi, संपर्क या लिंक साझा करें"</string>
+    <string name="nfc_share_start">"छूकर साझा करें"</string>
+    <string name="nfc_share_hold">"फ़ोनों को पीठ से पीठ मिलाकर रखें"</string>
+    <string name="nfc_share_hold_text">"दूसरा फ़ोन अनलॉक हो और उसका NFC चालू हो। यह पेज खुला रखें।"</string>
+    <string name="nfc_share_note">"Android फ़ोन हर तरह की सामग्री खोलते हैं। iPhone लिंक, फ़ोन नंबर, SMS और ईमेल खोलते हैं।"</string>
+    <string name="nfc_share_privacy">"आपके फ़ोन को छूने वाला कोई भी फ़ोन इसे पढ़ सकता है। यह पेज छोड़ते ही साझा करना बंद हो जाता है।"</string>
+    <string name="nfc_share_unsupported">"यह फ़ोन टैग नहीं बन सकता: इसके NFC में कार्ड इम्यूलेशन नहीं है।"</string>
     <string name="nfc_erase_lock">"मिटाएँ या लॉक करें"</string>
     <string name="nfc_erase_sub">"टैग खाली करें या केवल-पढ़ने योग्य बनाएँ"</string>
     <string name="nfc_bank">"बैंक कार्ड"</string>
@@ -2323,6 +2331,10 @@
     <plurals name="p_nfc_written">
         <item quantity="one">"%1$d टैग पर लिखा"</item>
         <item quantity="other">"%1$d टैग पर लिखा"</item>
+    </plurals>
+    <plurals name="p_nfc_shared">
+        <item quantity="one">"%1$d बार पढ़ा गया"</item>
+        <item quantity="other">"%1$d बार पढ़ा गया"</item>
     </plurals>
     <plurals name="p_nfc_copies">
         <item quantity="one">"%1$d कॉपी बनी"</item>

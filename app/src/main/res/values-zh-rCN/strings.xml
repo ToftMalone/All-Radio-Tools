@@ -2138,6 +2138,14 @@
     <string name="nfc_write_sub">"链接、Wi-Fi、联系人、文本、位置…"</string>
     <string name="nfc_copy">"复制标签"</string>
     <string name="nfc_copy_sub">"将其内容写到另一个标签"</string>
+    <string name="nfc_share">"手机当标签"</string>
+    <string name="nfc_share_sub">"轻触即可分享 Wi-Fi、联系人或链接"</string>
+    <string name="nfc_share_start">"轻触分享"</string>
+    <string name="nfc_share_hold">"将两部手机背靠背贴近"</string>
+    <string name="nfc_share_hold_text">"另一部手机需已解锁并开启 NFC。请保持此页面打开。"</string>
+    <string name="nfc_share_note">"Android 手机可打开所有类型的内容。iPhone 可打开链接、电话号码、短信和邮件。"</string>
+    <string name="nfc_share_privacy">"任何触碰您手机的手机都能读取此内容。离开此页面后立即停止分享。"</string>
+    <string name="nfc_share_unsupported">"此手机无法充当标签：其 NFC 不支持卡模拟。"</string>
     <string name="nfc_erase_lock">"擦除或锁定"</string>
     <string name="nfc_erase_sub">"清空标签，或设为只读"</string>
     <string name="nfc_bank">"银行卡"</string>
@@ -2271,6 +2279,9 @@
     <string name="nfc_exchanges">"成功交换"</string>
     <plurals name="p_nfc_written">
         <item quantity="other">"已写入 %1$d 个标签"</item>
+    </plurals>
+    <plurals name="p_nfc_shared">
+        <item quantity="other">"已被读取 %1$d 次"</item>
     </plurals>
     <plurals name="p_nfc_copies">
         <item quantity="other">"已复制 %1$d 份"</item>

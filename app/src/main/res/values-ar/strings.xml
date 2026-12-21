@@ -2393,6 +2393,14 @@
     <string name="nfc_write_sub">"رابط، Wi-Fi، جهة اتصال، نص، موقع…"</string>
     <string name="nfc_copy">"نسخ وسم"</string>
     <string name="nfc_copy_sub">"محتواه إلى وسم آخر"</string>
+    <string name="nfc_share">"الهاتف كوسم"</string>
+    <string name="nfc_share_sub">"شارك Wi-Fi أو جهة اتصال أو رابطًا بلمسة"</string>
+    <string name="nfc_share_start">"مشاركة باللمس"</string>
+    <string name="nfc_share_hold">"ضع الهاتفين ظهرًا لظهر"</string>
+    <string name="nfc_share_hold_text">"يجب أن يكون الهاتف الآخر غير مقفل وNFC مفعّلًا فيه. أبقِ هذه الصفحة مفتوحة."</string>
+    <string name="nfc_share_note">"تفتح هواتف Android كل أنواع المحتوى. تفتح هواتف iPhone الروابط وأرقام الهاتف والرسائل القصيرة والبريد الإلكتروني."</string>
+    <string name="nfc_share_privacy">"يمكن لأي هاتف يلمس هاتفك قراءة هذا المحتوى. تتوقف المشاركة فور مغادرة هذه الصفحة."</string>
+    <string name="nfc_share_unsupported">"لا يمكن لهذا الهاتف أن يعمل كوسم: لا يدعم NFC فيه محاكاة البطاقة."</string>
     <string name="nfc_erase_lock">"مسح أو قفل"</string>
     <string name="nfc_erase_sub">"إفراغ وسم أو جعله للقراءة فقط"</string>
     <string name="nfc_bank">"بطاقة مصرفية"</string>
@@ -2531,6 +2539,14 @@
         <item quantity="few">"كُتب على %1$d وسوم"</item>
         <item quantity="many">"كُتب على %1$d وسمًا"</item>
         <item quantity="other">"كُتب على %1$d وسم"</item>
+    </plurals>
+    <plurals name="p_nfc_shared">
+        <item quantity="zero">"قُرئ %1$d مرة"</item>
+        <item quantity="one">"قُرئ %1$d مرة"</item>
+        <item quantity="two">"قُرئ %1$d مرة"</item>
+        <item quantity="few">"قُرئ %1$d مرات"</item>
+        <item quantity="many">"قُرئ %1$d مرة"</item>
+        <item quantity="other">"قُرئ %1$d مرة"</item>
     </plurals>
     <plurals name="p_nfc_copies">
         <item quantity="zero">"%1$d نسخة"</item>

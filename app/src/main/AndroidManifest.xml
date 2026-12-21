@@ -32,6 +32,7 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.NFC" />
     <uses-feature android:name="android.hardware.nfc" android:required="false" />
+    <uses-feature android:name="android.hardware.nfc.hce" android:required="false" />
     <!-- Handover journal: keeps watching the serving cell while the app is closed, until stopped. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
@@ -123,6 +124,19 @@
             android:name=".data.WardriveService"
             android:exported="false"
             android:foregroundServiceType="location" />
+
+        <!-- The phone as an NFC tag. Exported to the system's NFC service alone; answers only while its page shares. -->
+        <service
+            android:name=".data.nfc.PhoneTagService"
+            android:exported="true"
+            android:permission="android.permission.BIND_NFC_SERVICE">
+            <intent-filter>
+                <action android:name="android.nfc.cardemulation.action.HOST_APDU_SERVICE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.nfc.cardemulation.host_apdu_service"
+                android:resource="@xml/nfc_phone_tag" />
+        </service>
 
         <receiver
             android:name=".update.InstallResultReceiver"

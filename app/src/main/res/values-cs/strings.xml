@@ -2291,6 +2291,14 @@
     <string name="nfc_write_sub">"Odkaz, Wi-Fi, kontakt, text, poloha…"</string>
     <string name="nfc_copy">"Kopírovat tag"</string>
     <string name="nfc_copy_sub">"Jeho obsah na jiný tag"</string>
+    <string name="nfc_share">"Telefon jako tag"</string>
+    <string name="nfc_share_sub">"Sdílejte Wi-Fi, kontakt nebo odkaz dotykem"</string>
+    <string name="nfc_share_start">"Sdílet dotykem"</string>
+    <string name="nfc_share_hold">"Přiložte telefony zády k sobě"</string>
+    <string name="nfc_share_hold_text">"Druhý telefon musí být odemčený a mít zapnuté NFC. Nechte tuto stránku otevřenou."</string>
+    <string name="nfc_share_note">"Telefony s Androidem otevřou každý obsah. iPhony otevřou odkazy, telefonní čísla, SMS a e-maily."</string>
+    <string name="nfc_share_privacy">"Obsah si může přečíst každý telefon, který se dotkne vašeho. Sdílení skončí, jakmile stránku opustíte."</string>
+    <string name="nfc_share_unsupported">"Tento telefon nemůže fungovat jako tag: jeho NFC nemá emulaci karty."</string>
     <string name="nfc_erase_lock">"Smazat nebo zamknout"</string>
     <string name="nfc_erase_sub">"Vyprázdnit tag nebo ho nastavit jen pro čtení"</string>
     <string name="nfc_bank">"Platební karta"</string>
@@ -2427,6 +2435,12 @@
         <item quantity="few">"Zapsáno na %1$d tagy"</item>
         <item quantity="many">"Zapsáno na %1$d tagu"</item>
         <item quantity="other">"Zapsáno na %1$d tagů"</item>
+    </plurals>
+    <plurals name="p_nfc_shared">
+        <item quantity="one">"Přečteno %1$d×"</item>
+        <item quantity="few">"Přečteno %1$d×"</item>
+        <item quantity="many">"Přečteno %1$d×"</item>
+        <item quantity="other">"Přečteno %1$d×"</item>
     </plurals>
     <plurals name="p_nfc_copies">
         <item quantity="one">"Vytvořena %1$d kopie"</item>

@@ -1,10 +1,13 @@
 package com.allnetworktools.data.nfc
 
 import android.app.Activity
+import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
+import android.nfc.NdefMessage
 import android.nfc.NfcAdapter
 import android.nfc.Tag
+import android.nfc.cardemulation.CardEmulation
 import android.os.Build
 import android.os.Bundle
 import com.allnetworktools.data.broadcastFlow
@@ -69,9 +72,41 @@ open class NfcRepository(private val context: Context) {
         update()
     }
 
+    private var shared: NdefMessage? = null
+    private var onSharedRead: () -> Unit = {}
+    private var emulating = false
+
+    /**
+     * The phone answers as a tag holding [m] while the app is in front, until called with null. No page may listen for
+     * tags meanwhile: reader mode turns card emulation off. [onRead] is called on the main thread. Main thread.
+     */
+    fun share(m: NdefMessage?, onRead: () -> Unit = {}) {
+        shared = m
+        onSharedRead = onRead
+        if (m == null) PhoneTag.clear()
+        update()
+    }
+
+    private fun updateSharing(a: Activity, nfc: NfcAdapter, off: Boolean) {
+        val m = shared?.takeIf { !off && resumed }
+        if (m != null) PhoneTag.show(m, onSharedRead) else PhoneTag.clear()
+        if ((m != null) == emulating) return
+        emulating = m != null
+        // Another installed app may answer for the same kind of tag: this one comes first while it is in front.
+        runCatching {
+            val ce = CardEmulation.getInstance(nfc)
+            if (emulating) ce.setPreferredService(a, ComponentName(context, PhoneTagService::class.java)) else ce.unsetPreferredService(a)
+        }
+        // Android 15: stop looking for tags, so that two phones back to back don't both try to be the reader.
+        if (Build.VERSION.SDK_INT >= 35) runCatching {
+            if (emulating) nfc.setDiscoveryTechnology(a, NfcAdapter.FLAG_READER_DISABLE, NfcAdapter.FLAG_LISTEN_KEEP) else nfc.resetDiscoveryTechnology(a)
+        }
+    }
+
     private fun update(off: Boolean = false) {
         val a = activity.get() ?: return
         val nfc = adapter ?: return
+        updateSharing(a, nfc, off)
         val want = !off && resumed && handler != null
         if (want == on) return
         on = want

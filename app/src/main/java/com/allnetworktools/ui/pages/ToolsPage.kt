@@ -274,6 +274,7 @@ private fun themed(net: Network, connectedDevice: String?, servingLabel: String?
             listOf(
                 ToolEntry(Tool.NfcWrite, S(R.string.nfc_write), S(R.string.nfc_write_sub)),
                 ToolEntry(Tool.NfcCopy, S(R.string.nfc_copy), S(R.string.nfc_copy_sub)),
+                ToolEntry(Tool.NfcShare, S(R.string.nfc_share), S(R.string.nfc_share_sub)),
                 ToolEntry(Tool.NfcErase, S(R.string.nfc_erase_lock), S(R.string.nfc_erase_sub)),
             ),
         ),

@@ -102,6 +102,7 @@ While a device is connected, the dashboard warns when Bluetooth may stutter: the
 | Tag reader | Chip, memory, content and identity of any tag or card (NDEF link, text, contact, Wi-Fi, location, app…), readable or locked, and what the phone itself supports (reader, card emulation, secure element) |
 | Write a tag | Link, Wi-Fi, contact, text, location, phone number, SMS, email, app: every tag held to the phone while it is armed receives the content |
 | Copy a tag | The NDEF content of one tag onto another (not the identifier, nor protected memory) |
+| Phone as a tag | The phone acts as an NFC tag (host card emulation): touch another phone to give it a Wi-Fi network, a contact, a link, a text, a location… iPhones open links, phone numbers, SMS and emails. Read only, and only while the page is open |
 | Erase or lock | Empty a tag, or make it read-only for good (asks for confirmation: it cannot be undone) |
 | Bank card | What a contactless card tells any terminal, without the PIN: network, application, expiry date, country, currency and the latest payments. The full card number is never shown nor kept |
 | Memory | Every page and sector the tag lets you read; MIFARE Classic sectors are opened only with the makers' public default keys |

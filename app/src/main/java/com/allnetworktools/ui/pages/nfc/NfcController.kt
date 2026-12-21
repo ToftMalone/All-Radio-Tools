@@ -25,7 +25,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /** What the open NFC page does with the next tag. */
-enum class NfcMode { Read, Write, Copy, Erase, Lock, Bank, Transport, Dump, Antenna }
+enum class NfcMode { Read, Write, Copy, Erase, Lock, Bank, Transport, Dump, Antenna, Share }
 
 /** Live figures of the antenna test while a tag is held. */
 data class AntennaStats(
@@ -93,10 +93,24 @@ class NfcController(private val context: Context, private val repo: NfcRepositor
     var antenna by mutableStateOf(AntennaStats())
         private set
 
-    /** The page [m] is open: tags go to it. */
+    /** What the phone shows as a tag right now, how many times it was read, and when last. */
+    var shared by mutableStateOf<NdefMessage?>(null)
+        private set
+    var sharedReads by mutableStateOf(0)
+        private set
+
+    fun share(m: NdefMessage) {
+        sharedReads = 0
+        shared = m
+        repo.share(m) { buzz(); post { sharedReads++ } }
+    }
+
+    fun stopSharing() { shared = null; repo.share(null) }
+
+    /** The page [m] is open: tags go to it (none when the phone is the tag: reader mode would turn that off). */
     fun open(m: NfcMode) {
         mode = m
-        repo.listen(::onTag)
+        repo.listen(if (m == NfcMode.Share) null else ::onTag)
     }
 
     fun close(m: NfcMode) {
@@ -104,6 +118,7 @@ class NfcController(private val context: Context, private val repo: NfcRepositor
         mode = null
         lockArmed = false
         repo.listen(null)
+        if (m == NfcMode.Share) stopSharing()
     }
 
     fun resetCopy() { copySource = null; writeResult = null }
@@ -179,6 +194,7 @@ class NfcController(private val context: Context, private val repo: NfcRepositor
                     post { dump = d; last = s }
                 }
                 NfcMode.Antenna -> antennaLoop(tag)
+                NfcMode.Share -> Unit
             }
         } finally {
             post { working = false }

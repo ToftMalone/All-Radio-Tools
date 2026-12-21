@@ -2138,6 +2138,14 @@
     <string name="nfc_write_sub">"リンク、Wi-Fi、連絡先、テキスト、位置情報…"</string>
     <string name="nfc_copy">"タグをコピー"</string>
     <string name="nfc_copy_sub">"内容を別のタグへ"</string>
+    <string name="nfc_share">"スマホをタグにする"</string>
+    <string name="nfc_share_sub">"Wi-Fi、連絡先、リンクをタッチで共有"</string>
+    <string name="nfc_share_start">"タッチで共有"</string>
+    <string name="nfc_share_hold">"スマホの背面同士を合わせてください"</string>
+    <string name="nfc_share_hold_text">"相手のスマホはロックを解除し、NFC をオンにしてください。このページは開いたままにしてください。"</string>
+    <string name="nfc_share_note">"Android スマホはすべての内容を開けます。iPhone はリンク、電話番号、SMS、メールを開けます。"</string>
+    <string name="nfc_share_privacy">"このスマホに触れたスマホは誰のものでも内容を読み取れます。このページを離れると共有は終了します。"</string>
+    <string name="nfc_share_unsupported">"このスマホはタグになれません。NFC がカードエミュレーションに対応していません。"</string>
     <string name="nfc_erase_lock">"消去またはロック"</string>
     <string name="nfc_erase_sub">"タグを空にする、または読み取り専用にする"</string>
     <string name="nfc_bank">"銀行カード"</string>
@@ -2271,6 +2279,9 @@
     <string name="nfc_exchanges">"成功した通信"</string>
     <plurals name="p_nfc_written">
         <item quantity="other">"%1$d 枚のタグに書き込みました"</item>
+    </plurals>
+    <plurals name="p_nfc_shared">
+        <item quantity="other">"%1$d 回読み取られました"</item>
     </plurals>
     <plurals name="p_nfc_copies">
         <item quantity="other">"%1$d 件コピーしました"</item>
