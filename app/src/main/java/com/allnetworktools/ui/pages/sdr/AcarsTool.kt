@@ -10,7 +10,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,11 +41,9 @@ import com.allnetworktools.ui.tools.HeroCard
 import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.StartButton
 import com.allnetworktools.util.Export
-import com.allnetworktools.util.plural
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
@@ -56,6 +53,8 @@ import kotlinx.coroutines.withContext
 import com.allnetworktools.R
 import com.allnetworktools.util.S
 import com.allnetworktools.util.P
+import com.allnetworktools.util.csvQuote
+import com.allnetworktools.util.isoUtc
 
 /**
  * ACARS messages from airliners on the three European channels at once (131.525, 131.725 and 131.825 MHz), from one
@@ -167,8 +166,8 @@ class AcarsController(private val repo: SdrRepository, private val scope: Corout
     internal fun setForTest(list: List<AcarsMessage>) { messages = list; running = true }
 
     fun csv(): String = buildString {
-        val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }
-        fun cell(v: Any?): String { val s = v?.toString() ?: ""; return if (s.any { it == ',' || it == ';' || it == '\t' || it == '"' || it == '\n' }) "\"" + s.replace("\"", "\"\"") + "\"" else s }
+        val fmt = isoUtc()
+        fun cell(v: Any?): String { val s = v?.toString() ?: ""; return csvQuote(s) }
         append("heure_utc,frequence_mhz,immatriculation,vol,label,bloc,numero,sens,texte\r\n")
         messages.reversed().forEach { m ->
             append(listOf(fmt.format(Date(m.timeMs)), m.freqMhz, m.registration, m.flight, m.label, m.blockId, m.msgNo, if (m.downlink) S(R.string.aircraftground) else S(R.string.groundaircraft), m.text).joinToString(",") { cell(it) })

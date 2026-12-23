@@ -40,7 +40,6 @@ import com.allnetworktools.ui.tools.HeroCard
 import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.ToolEmpty
 import com.allnetworktools.util.fmt
-import com.allnetworktools.util.plural
 import com.allnetworktools.R
 import com.allnetworktools.util.S
 import com.allnetworktools.util.P

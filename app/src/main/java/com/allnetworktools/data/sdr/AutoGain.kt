@@ -7,7 +7,6 @@ import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.PI
-import kotlin.math.sqrt
 
 /**
  * What a tool's signals ask of the front end. The figures follow the reasoning of OnAir's auto-gain guide

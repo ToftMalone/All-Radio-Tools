@@ -55,9 +55,7 @@ import com.allnetworktools.ui.theme.cs
 import com.allnetworktools.ui.theme.gs
 import com.allnetworktools.ui.theme.rf
 import com.allnetworktools.ui.tools.HeroCard
-import com.allnetworktools.ui.tools.ToolEmpty
 import com.allnetworktools.util.fmt
-import com.allnetworktools.util.plural
 import kotlin.math.roundToInt
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.BoundingBox

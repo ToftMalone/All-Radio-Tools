@@ -39,14 +39,12 @@ import com.allnetworktools.ui.theme.rf
 import com.allnetworktools.ui.tools.HeroCard
 import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.StartButton
-import com.allnetworktools.ui.tools.ToolEmpty
 import com.allnetworktools.util.Export
 import com.allnetworktools.util.P
 import com.allnetworktools.util.S
-import java.text.SimpleDateFormat
+import com.allnetworktools.util.isoUtc
 import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
 import kotlinx.coroutines.CoroutineScope
 
 data class ZwNode(val home: String, val id: Int, val sent: Int, val received: Int, val encrypted: Int, val last: String?, val rate: Int?, val snrDb: Double?, val lastMs: Long)
@@ -100,7 +98,7 @@ class ZwaveController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () 
     }
 
     fun csv(): String = buildString {
-        val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        val fmt = isoUtc()
         append("heure_utc,home_id,source,destination,debit,contenu,chiffre,octets\r\n")
         frames.asReversed().forEach { f -> append("${fmt.format(Date(f.timeMs))},${f.home},${f.src},\"${f.dst}\",${Zwave.rateName(f.rate)},\"${f.text}\",${if (f.encrypted) 1 else 0},${f.len}\r\n") }
     }

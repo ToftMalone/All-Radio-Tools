@@ -16,6 +16,7 @@ import com.allnetworktools.R
 import com.allnetworktools.data.CheckLevel
 import com.allnetworktools.data.net.VpnLeak
 import com.allnetworktools.data.net.VpnLeakResult
+import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
@@ -86,6 +87,6 @@ fun VpnLeakTool(c: VpnLeakController) {
             }
         }
         if (checks.isNotEmpty()) CheckList(S(R.string.vpn_checked), checks)
-        Note(S(R.string.vpn_note))
+        NoteCard(S(R.string.vpn_note))
     }
 }

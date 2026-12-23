@@ -36,7 +36,6 @@ import com.allnetworktools.data.TrackerSignal
 import com.allnetworktools.ui.components.PillButton
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.components.TechChip
 import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym

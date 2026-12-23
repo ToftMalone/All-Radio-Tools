@@ -80,7 +80,6 @@ import com.allnetworktools.ui.tools.ToolEmpty
 import com.allnetworktools.ui.tools.ToolError
 import com.allnetworktools.ui.tools.mono
 import com.allnetworktools.util.fmt
-import com.allnetworktools.util.plural
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

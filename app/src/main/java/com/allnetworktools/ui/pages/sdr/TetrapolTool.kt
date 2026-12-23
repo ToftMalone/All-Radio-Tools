@@ -25,6 +25,7 @@ import com.allnetworktools.data.sdr.TetrapolEvent
 import com.allnetworktools.data.sdr.TetrapolReceiver
 import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.Hairline
+import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
@@ -194,7 +195,7 @@ fun TetrapolTool(vm: MainViewModel) {
                     GainSettings(c.gain) { c.applyGains() }
                 }
             }
-            HowCard(S(R.string.tetrapol_how))
+            NoteCard(S(R.string.tetrapol_how))
         }
     }
 }

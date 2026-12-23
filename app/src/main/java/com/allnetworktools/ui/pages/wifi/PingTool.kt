@@ -14,7 +14,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -36,7 +35,6 @@ import com.allnetworktools.ui.components.CardHeader
 import com.allnetworktools.ui.components.Legend
 import com.allnetworktools.ui.components.MetricTile
 import com.allnetworktools.ui.components.SectionCard
-import com.allnetworktools.ui.components.SegmentedRow
 import com.allnetworktools.ui.components.TileGrid
 import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction

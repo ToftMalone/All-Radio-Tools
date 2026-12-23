@@ -44,22 +44,15 @@ import com.allnetworktools.ui.theme.rf
 import com.allnetworktools.ui.tools.HeroCard
 import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.StartButton
-import com.allnetworktools.ui.tools.ToolEmpty
 import com.allnetworktools.util.Export
 import com.allnetworktools.util.P
 import com.allnetworktools.util.S
-import java.text.SimpleDateFormat
+import com.allnetworktools.util.isoUtc
 import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
 import kotlinx.coroutines.CoroutineScope
 
-private fun ago(now: Long, t: Long): String {
-    val s = ((now - t) / 1000).coerceAtLeast(0)
-    return if (s <= 2) S(R.string.just_now) else if (s < 60) S(R.string.s_ago, s.toString()) else S(R.string.min_ago, (s / 60).toString())
-}
-
-private val utc = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }
+private val utc = isoUtc()
 
 // ---- Zigbee -------------------------------------------------------------------------------------------
 
@@ -183,7 +176,7 @@ fun ZigbeeTool(vm: MainViewModel) {
                         Text(S(R.string.zigbee_pan, Zigbee.short(n.pan), n.channel) + (n.extPan?.let { " · " + Zigbee.ext(it) } ?: ""), style = rf(13, 18, 600, tnum = true), color = cs.onSurfaceVariant)
                         Text(
                             listOfNotNull(P(R.plurals.p_n_frames, n.frames, n.frames), if (n.encrypted > 0) P(R.plurals.p_zwave_encrypted, n.encrypted, n.encrypted) else null,
-                                n.permitJoin?.let { S(if (it) R.string.zigbee_join_open else R.string.zigbee_join_closed) }, ago(now, n.lastMs)).joinToString(" · "),
+                                n.permitJoin?.let { S(if (it) R.string.zigbee_join_open else R.string.zigbee_join_closed) }, agoText(now, n.lastMs)).joinToString(" · "),
                             style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
                         )
                         c.devices.filter { it.pan == n.pan }.forEachIndexed { i, dv ->
@@ -194,7 +187,7 @@ fun ZigbeeTool(vm: MainViewModel) {
                                     Text(listOfNotNull(dv.short?.let { if (it == 0) S(R.string.zigbee_coordinator) else Zigbee.short(it) }, dv.ext?.let { Zigbee.ext(it) }).joinToString(" · "), style = rf(13, 18, 600, tnum = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     dv.ext?.let { Zigbee.vendor(it) }?.let { Text(it, style = rf(12, 16)) }
                                     Text(dv.last, style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                    Text(listOf("×${dv.frames}", "SNR %.0f dB".format(Locale.getDefault(), dv.snrDb), ago(now, dv.lastMs)).joinToString(" · "), style = rf(11, 16, tnum = true), color = cs.onSurfaceVariant)
+                                    Text(listOf("×${dv.frames}", "SNR %.0f dB".format(Locale.getDefault(), dv.snrDb), agoText(now, dv.lastMs)).joinToString(" · "), style = rf(11, 16, tnum = true), color = cs.onSurfaceVariant)
                                 }
                             }
                         }
@@ -209,7 +202,7 @@ fun ZigbeeTool(vm: MainViewModel) {
                             Column(Modifier.weight(1f)) {
                                 Text("${f.type} · ${f.src} → ${f.dst}", style = rf(13, 18, 600, tnum = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(f.info, style = rf(12, 16), maxLines = 3, overflow = TextOverflow.Ellipsis)
-                                Text(listOf(S(R.string.zigbee_channel_n, f.channel), "${f.len} o", ago(now, f.timeMs)).joinToString(" · "), style = rf(11, 16, tnum = true), color = cs.onSurfaceVariant)
+                                Text(listOf(S(R.string.zigbee_channel_n, f.channel), "${f.len} o", agoText(now, f.timeMs)).joinToString(" · "), style = rf(11, 16, tnum = true), color = cs.onSurfaceVariant)
                             }
                         }
                     }
@@ -341,7 +334,7 @@ fun AntTool(vm: MainViewModel) {
                         Column(Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("${Ant.typeName(s.type)} · ${s.number}", Modifier.weight(1f), style = rf(15, 20, 600, tnum = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(ago(now, s.lastMs), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
+                                Text(agoText(now, s.lastMs), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
                             }
                             val big = s.heartRate?.let { "$it bpm" } ?: s.powerW?.let { "$it W" + (s.cadence?.let { c2 -> " · $c2 rpm" } ?: "") } ?: s.temperature?.let { "%.1f °C".format(Locale.getDefault(), it) }
                             big?.let { Text(it, style = gs(22, 28, 500, tnum = true)) }

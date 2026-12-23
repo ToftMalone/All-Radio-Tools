@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import com.allnetworktools.data.net.Net
 import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.BlinkDot
-import com.allnetworktools.ui.components.SegmentedRow
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.rise
 import com.allnetworktools.ui.pages.PageColumn

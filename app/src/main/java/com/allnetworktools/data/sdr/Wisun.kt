@@ -56,9 +56,6 @@ object Wisun {
         val kind get() = if (utt >= 0) uttName(utt) else "802.15.4"
     }
 
-    private fun le16(d: ByteArray, o: Int) = (d[o].toInt() and 0xFF) or ((d[o + 1].toInt() and 0xFF) shl 8)
-    private fun le64(d: ByteArray, o: Int): Long { var v = 0L; for (i in 7 downTo 0) v = (v shl 8) or (d[o + i].toLong() and 0xFF); return v }
-
     /** An MPDU (FCS excluded): its header and IEs, or null when the header does not read. */
     fun parse(d: ByteArray): Frame? {
         val n = d.size

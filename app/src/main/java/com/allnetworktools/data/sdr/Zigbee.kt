@@ -100,9 +100,6 @@ object Zigbee {
         val pan get() = srcPan ?: destPan
     }
 
-    private fun le16(d: ByteArray, o: Int) = (d[o].toInt() and 0xFF) or ((d[o + 1].toInt() and 0xFF) shl 8)
-    private fun le64(d: ByteArray, o: Int): Long { var v = 0L; for (i in 7 downTo 0) v = (v shl 8) or (d[o + i].toLong() and 0xFF); return v }
-
     /** A PSDU with its FCS (already checked); null when its header cannot be read. */
     fun parse(d: ByteArray): Frame? {
         val total = d.size

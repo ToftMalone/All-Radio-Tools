@@ -49,10 +49,10 @@ import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.InfoRow
 import com.allnetworktools.ui.components.LeadingIcon
+import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.wifi.CheckList
-import com.allnetworktools.ui.pages.wifi.Note
 import com.allnetworktools.ui.pages.wifi.ProductCard
 import com.allnetworktools.ui.pages.wifi.levelColor
 import com.allnetworktools.ui.theme.AntTheme
@@ -83,7 +83,7 @@ private object Oui {
         runCatching { (table ?: OuiTable.of(context.applicationContext).also { table = it }).vendor(address) }.getOrNull()
 }
 
-private fun addrKindLabel(k: BleAddrKind) = S(
+internal fun addrKindLabel(k: BleAddrKind) = S(
     when (k) {
         BleAddrKind.Public -> R.string.bta_kind_public
         BleAddrKind.Static -> R.string.bta_kind_static
@@ -212,8 +212,8 @@ fun BleAuditTool(c: BleAuditController, devices: List<BleDevice>, bt: BluetoothS
             }
             ToolButtons(b, modifier = Modifier.padding(top = 16.dp))
         }
-        Note(S(R.string.bta_note))
-        if (c.nvdFailed) Note(S(R.string.da_nvd_failed))
+        NoteCard(S(R.string.bta_note))
+        if (c.nvdFailed) NoteCard(S(R.string.da_nvd_failed))
         if (!c.running && audited.isNotEmpty()) {
             val actions = LocalActions.current
             ToolButtons(
@@ -363,7 +363,7 @@ fun BleAuditDetail(c: BleAuditController, address: String?) {
                 }
             }
         }
-        Note(S(R.string.bta_note))
+        NoteCard(S(R.string.bta_note))
     }
 }
 
@@ -476,7 +476,7 @@ fun BleLeaksTool(devices: List<BleDevice>, bt: BluetoothSnapshot, phoneName: Str
         if (mine.isNotEmpty()) LeakSection(S(R.string.leak_mine_section), mine, onOpen)
         if (others.isNotEmpty()) LeakSection(S(R.string.leak_nearby_section), others, onOpen)
         if (list.isEmpty()) ToolEmpty(Sym.VerifiedUser, S(R.string.leak_none_title), S(R.string.leak_none_body), null)
-        Note(S(R.string.leak_note))
+        NoteCard(S(R.string.leak_note))
     }
 }
 
@@ -554,6 +554,6 @@ fun BleLeakDetail(devices: List<BleDevice>, c: BleLeaksController, address: Stri
             }
         }
         CheckList(S(R.string.leak_found), leaks)
-        Note(S(R.string.leak_note))
+        NoteCard(S(R.string.leak_note))
     }
 }

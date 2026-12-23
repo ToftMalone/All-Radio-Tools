@@ -43,7 +43,6 @@ import com.allnetworktools.data.Satellite
 import com.allnetworktools.data.Units
 import com.allnetworktools.ui.components.BlinkDot
 import com.allnetworktools.ui.components.CardHeader
-import com.allnetworktools.ui.components.EmptyStateCard
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.TileGrid
 import com.allnetworktools.ui.components.ValueTile

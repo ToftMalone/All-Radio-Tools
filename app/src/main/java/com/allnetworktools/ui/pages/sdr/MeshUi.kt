@@ -73,14 +73,13 @@ import com.allnetworktools.ui.tools.StartButton
 import com.allnetworktools.ui.tools.ToolButton
 import com.allnetworktools.ui.tools.ToolButtons
 import com.allnetworktools.ui.tools.BtnKind
-import com.allnetworktools.ui.tools.ToolEmpty
 import com.allnetworktools.util.Export
 import com.allnetworktools.util.P
 import com.allnetworktools.util.S
-import java.text.SimpleDateFormat
+import com.allnetworktools.util.csvQuote
+import com.allnetworktools.util.isoUtc
 import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
 import kotlinx.coroutines.CoroutineScope
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
@@ -153,8 +152,8 @@ abstract class MeshController(repo: SdrRepository, scope: CoroutineScope, onAcqu
     internal fun setForTest(s: MeshSnapshot) { snapshot = s; markRunningForTest() }
 
     fun csv(): String = buildString {
-        val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }
-        fun q(s: String?) = s?.let { if (it.any { c -> c == ',' || c == '"' || c == '\n' || c == '\r' || c == ';' || c == '\t' }) "\"" + it.replace("\"", "\"\"") + "\"" else it } ?: ""
+        val fmt = isoUtc()
+        fun q(s: String?) = s?.let { csvQuote(it) } ?: ""
         append("heure_utc,de,vers,type,detail,chiffre,frequence_mhz,sf,bande_khz,snr_db,sauts,octets\r\n")
         snapshot.packets.asReversed().forEach { p ->
             append(
@@ -264,15 +263,6 @@ fun MeshScreen(vm: MainViewModel, c: MeshController, fileName: String, emptyIcon
     }
 }
 
-private fun ago(now: Long, t: Long): String {
-    val s = ((now - t) / 1000).coerceAtLeast(0)
-    return when {
-        s <= 2 -> S(R.string.just_now)
-        s < 60 -> S(R.string.s_ago, s.toString())
-        else -> S(R.string.min_ago, (s / 60).toString())
-    }
-}
-
 private fun hopsText(h: Int?) = when (h) {
     null -> null
     0 -> S(R.string.mesh_direct)
@@ -294,7 +284,7 @@ private fun NodeRow(n: MeshNode, me: Pair<Double, Double>?, now: Long, selected:
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(n.title, Modifier.weight(1f), style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(ago(now, n.lastMs), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
+                Text(agoText(now, n.lastMs), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
             }
             Text(
                 listOfNotNull(
@@ -332,7 +322,7 @@ private fun MessageRow(m: MeshMessage, now: Long) {
     Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(m.fromName + (m.toName?.let { " → $it" } ?: ""), Modifier.weight(1f), style = rf(14, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(ago(now, m.timeMs), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
+            Text(agoText(now, m.timeMs), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
         }
         Text(m.text, style = rf(15, 21))
         Text(
@@ -349,7 +339,7 @@ private fun PacketRow(p: MeshPacketRow, now: Long) {
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("${p.kind} · ${p.from}" + (p.to?.let { " → $it" } ?: ""), Modifier.weight(1f), style = rf(13, 18, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(ago(now, p.timeMs), style = rf(11, 16, tnum = true), color = cs.onSurfaceVariant)
+                Text(agoText(now, p.timeMs), style = rf(11, 16, tnum = true), color = cs.onSurfaceVariant)
             }
             p.detail?.let { Text(it, style = rf(13, 18), maxLines = 3, overflow = TextOverflow.Ellipsis) }
             Text(

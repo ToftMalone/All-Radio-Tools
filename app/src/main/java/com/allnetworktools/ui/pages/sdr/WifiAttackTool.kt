@@ -47,7 +47,6 @@ import com.allnetworktools.ui.theme.rf
 import com.allnetworktools.ui.tools.HeroCard
 import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.StartButton
-import com.allnetworktools.ui.tools.ToolEmpty
 import com.allnetworktools.util.Cue
 import com.allnetworktools.util.P
 import com.allnetworktools.util.S
@@ -154,11 +153,6 @@ class WifiAttackController(private val context: Context, repo: SdrRepository, sc
     companion object {
         val MAIN = listOf(1, 6, 11)
     }
-}
-
-private fun agoText(now: Long, t: Long): String {
-    val s = ((now - t) / 1000).coerceAtLeast(0)
-    return if (s <= 2) S(R.string.just_now) else if (s < 60) S(R.string.s_ago, s.toString()) else S(R.string.min_ago, (s / 60).toString())
 }
 
 private fun secName(s: WifiSec) = when (s) {

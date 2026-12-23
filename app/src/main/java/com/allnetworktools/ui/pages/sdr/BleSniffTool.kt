@@ -43,6 +43,7 @@ import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.SegmentedRow
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.bt.addrKindLabel
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -158,21 +159,6 @@ class BleSniffController(repo: SdrRepository, scope: CoroutineScope, onAcquire: 
     }
 }
 
-private fun agoText(now: Long, t: Long): String {
-    val s = ((now - t) / 1000).coerceAtLeast(0)
-    return if (s <= 2) S(R.string.just_now) else if (s < 60) S(R.string.s_ago, s.toString()) else S(R.string.min_ago, (s / 60).toString())
-}
-
-private fun kindText(k: BleAddrKind) = S(
-    when (k) {
-        BleAddrKind.Public -> R.string.bta_kind_public
-        BleAddrKind.Static -> R.string.bta_kind_static
-        BleAddrKind.Resolvable -> R.string.bta_kind_private
-        BleAddrKind.NonResolvable -> R.string.bta_kind_anonymous
-        BleAddrKind.Unknown -> R.string.bta_kind_unknown
-    },
-)
-
 private fun mhz(ch: Int) = (BleLink.channelHz(ch) / 1_000_000).toString()
 
 @Composable
@@ -232,7 +218,7 @@ fun BleSniffTool(vm: MainViewModel) {
                             LeadingIcon(Sym.Search, AntTheme.accent.container, AntTheme.accent.onContainer, 36.dp, RoundedCornerShape(12.dp), 20.dp)
                             Column(Modifier.weight(1f)) {
                                 Text(BleLink.addrText(s.address), style = rf(15, 20, 600, tnum = true))
-                                Text(kindText(s.kind), style = rf(12, 16), color = cs.onSurfaceVariant)
+                                Text(addrKindLabel(s.kind), style = rf(12, 16), color = cs.onSurfaceVariant)
                                 Text(
                                     listOf(P(R.plurals.p_bs_requests, s.requests, s.requests), P(R.plurals.p_bs_asked, s.targets, s.targets), "%.0f dB".format(Locale.getDefault(), s.levelDb), agoText(now, s.lastMs)).joinToString(" · "),
                                     style = rf(11, 16, tnum = true), color = cs.onSurfaceVariant,
@@ -287,7 +273,7 @@ private fun DeviceRow(s: BleSniffed, all: List<BleSniffed>, now: Long) {
         Column(Modifier.weight(1f)) {
             Text(s.title, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                listOfNotNull(BleLink.addrText(d.address), kindText(d.kind), s.tracker?.let { "${S(R.string.tracker_2)} ${it.kind.label}" }).joinToString(" · "),
+                listOfNotNull(BleLink.addrText(d.address), addrKindLabel(d.kind), s.tracker?.let { "${S(R.string.tracker_2)} ${it.kind.label}" }).joinToString(" · "),
                 style = rf(12, 16, tnum = true), color = if (tag) AntTheme.net.fair else cs.onSurfaceVariant,
             )
             Text(

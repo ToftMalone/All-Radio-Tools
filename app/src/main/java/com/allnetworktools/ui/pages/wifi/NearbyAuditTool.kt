@@ -33,7 +33,6 @@ import com.allnetworktools.data.AuditReport
 import com.allnetworktools.data.CheckLevel
 import com.allnetworktools.data.NearbyAudit
 import com.allnetworktools.data.NearbyNetwork
-import com.allnetworktools.data.NearbyProtection
 import com.allnetworktools.data.NearbyTag
 import com.allnetworktools.data.WifiAp
 import com.allnetworktools.data.net.Nvd
@@ -41,6 +40,7 @@ import com.allnetworktools.data.net.Product
 import com.allnetworktools.data.net.ProductVulns
 import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.LeadingIcon
+import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.pages.PageColumn
@@ -207,7 +207,7 @@ fun NearbyAuditTool(c: NearbyAuditController, results: StateFlow<List<WifiAp>?>,
                 },
             )
         }
-        Note(S(R.string.na_note))
+        NoteCard(S(R.string.na_note))
     }
 }
 

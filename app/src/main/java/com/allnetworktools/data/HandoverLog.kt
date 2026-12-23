@@ -15,10 +15,8 @@ import androidx.core.content.ContextCompat
 import com.allnetworktools.AntApplication
 import com.allnetworktools.MainActivity
 import com.allnetworktools.R
-import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -30,6 +28,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import com.allnetworktools.util.S
+import com.allnetworktools.util.csvQuote
+import com.allnetworktools.util.isoUtc
 
 /** A change of serving cell (or of technology) during a session, with where it happened. */
 data class HandoverEvent(
@@ -96,11 +96,11 @@ object HandoverLog {
 
     internal fun setForTest(list: List<HandoverEvent>) { _events.value = list }
 
-    private fun utc(ms: Long): String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(ms))
+    private fun utc(ms: Long): String = isoUtc().format(Date(ms))
 
     private fun cell(v: Any?): String {
         val s = when (v) { null -> ""; is Double -> String.format(Locale.ROOT, "%.6f", v); else -> v.toString() }
-        return if (s.any { it == ',' || it == ';' || it == '\t' || it == '"' }) "\"" + s.replace("\"", "\"\"") + "\"" else s
+        return csvQuote(s)
     }
 
     fun csv(list: List<HandoverEvent> = _events.value): String = buildString {

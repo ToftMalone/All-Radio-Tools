@@ -26,10 +26,10 @@ import com.allnetworktools.data.CellWatchHub
 import com.allnetworktools.data.net.CarrierCheck
 import com.allnetworktools.data.net.CarrierResult
 import com.allnetworktools.ui.LocalActions
+import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.pages.wifi.CheckList
-import com.allnetworktools.ui.pages.wifi.Note
 import com.allnetworktools.ui.pages.wifi.summary
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -121,6 +121,6 @@ fun CellAuditTool(c: CellAuditController, state: CellState?, permitted: Boolean,
                 },
             )
         }
-        Note(S(R.string.ca_note))
+        NoteCard(S(R.string.ca_note))
     }
 }

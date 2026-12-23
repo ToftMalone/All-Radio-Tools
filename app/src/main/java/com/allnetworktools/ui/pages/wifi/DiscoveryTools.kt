@@ -44,7 +44,6 @@ import com.allnetworktools.ui.tools.StartButton
 import com.allnetworktools.ui.tools.ToolEmpty
 import com.allnetworktools.ui.tools.ToolError
 import com.allnetworktools.ui.tools.mono
-import com.allnetworktools.util.plural
 import java.io.IOException
 import java.net.UnknownHostException
 import kotlinx.coroutines.CoroutineScope

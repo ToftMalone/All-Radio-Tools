@@ -2,7 +2,6 @@ package com.allnetworktools.ui.pages.sdr
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,9 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
 import com.allnetworktools.R
@@ -36,9 +32,7 @@ import com.allnetworktools.data.sdr.SdrRepository
 import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.SectionCard
-import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.pages.PageColumn
-import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -46,9 +40,6 @@ import com.allnetworktools.ui.theme.rf
 import com.allnetworktools.ui.tools.HeroCard
 import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.StartButton
-import com.allnetworktools.ui.tools.ToolButton
-import com.allnetworktools.ui.tools.ToolButtons
-import com.allnetworktools.ui.tools.BtnKind
 import com.allnetworktools.util.Export
 import com.allnetworktools.util.P
 import com.allnetworktools.util.S
@@ -59,6 +50,7 @@ import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import com.allnetworktools.data.sdr.Ssdv
 import com.allnetworktools.data.sdr.SsdvReceiver
+import com.allnetworktools.ui.components.NoteCard
 
 /** A balloon picture as far as it has come. */
 class SsdvPicture(val callsign: String, val imageId: Int, val packets: Int, val complete: Boolean, val lastMs: Long, val bitmap: ImageBitmap, private val raw: Bitmap) {
@@ -191,7 +183,7 @@ fun SsdvTool(vm: MainViewModel) {
                     GainSettings(c.gain) { c.applyGains() }
                 }
             }
-            HowCard(S(R.string.ssdv_how))
+            NoteCard(S(R.string.ssdv_how))
         }
     }
 }

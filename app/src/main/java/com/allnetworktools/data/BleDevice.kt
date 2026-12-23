@@ -1,15 +1,12 @@
 package com.allnetworktools.data
 
 import android.content.Context
-import com.allnetworktools.ui.theme.Sym
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import org.json.JSONArray
-import org.json.JSONObject
 import com.allnetworktools.R
 import com.allnetworktools.util.S
 

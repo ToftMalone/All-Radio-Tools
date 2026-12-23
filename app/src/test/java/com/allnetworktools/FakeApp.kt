@@ -1,7 +1,6 @@
 package com.allnetworktools
 
 import android.content.Context
-import android.hardware.SensorManager
 import android.location.Location
 import android.location.LocationManager
 import android.net.wifi.ScanResult
@@ -237,8 +236,6 @@ private fun Context.fakeCell() = object : CellRepository(this@fakeCell) {
             servingBandwidthsKhz = listOf(90_000), signalLevel = 3, hasService = true,
         )
     }
-
-    override fun plmns(): Pair<String?, String?> = "20801" to "20801"
 
     override fun dataLink(): Flow<com.allnetworktools.data.CellLink?> = flowOf(
         com.allnetworktools.data.CellLink(

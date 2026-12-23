@@ -26,7 +26,6 @@ object Flarm {
     const val SYNC = 0xF531FAB6.toInt()
     const val PAYLOAD = 24
     const val FRAME = 26
-    const val CHIP_RATE = 100_000
 
     private val key1 = intArrayOf(0xe43276df.toInt(), 0xdca83759.toInt(), 0x9802b8ac.toInt(), 0x4675a56b, 0xfc78ea65.toInt(), 0x804b90ea.toInt(), 0xb76542cd.toInt(), 0x329dfa32)
     private const val KEY2 = 0x045d9f3b

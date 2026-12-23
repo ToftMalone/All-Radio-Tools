@@ -54,7 +54,6 @@ import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
 import com.allnetworktools.ui.theme.gs
 import com.allnetworktools.ui.theme.rf
-import com.allnetworktools.util.plural
 import kotlinx.coroutines.launch
 import com.allnetworktools.R
 import com.allnetworktools.util.S

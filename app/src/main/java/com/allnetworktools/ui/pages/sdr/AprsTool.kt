@@ -75,7 +75,6 @@ import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.HostInputField
 import com.allnetworktools.ui.tools.StartButton
 import com.allnetworktools.util.Export
-import com.allnetworktools.util.plural
 import java.util.Locale
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit

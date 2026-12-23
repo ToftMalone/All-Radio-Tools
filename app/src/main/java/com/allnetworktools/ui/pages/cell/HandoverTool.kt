@@ -35,7 +35,6 @@ import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.ToolButton
 import com.allnetworktools.ui.tools.ToolButtons
 import com.allnetworktools.util.Export
-import com.allnetworktools.util.plural
 import java.text.SimpleDateFormat
 import java.util.Locale
 import com.allnetworktools.R

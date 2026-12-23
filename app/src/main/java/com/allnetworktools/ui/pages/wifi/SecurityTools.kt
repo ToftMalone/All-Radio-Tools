@@ -67,6 +67,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import com.allnetworktools.R
+import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.util.P
 import com.allnetworktools.util.S
 
@@ -108,16 +109,6 @@ internal fun CheckList(title: String, checks: List<SecCheck>) {
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-internal fun Note(text: String) {
-    SectionCard {
-        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-            Text(text, style = rf(13, 18), color = cs.onSurfaceVariant)
         }
     }
 }
@@ -292,6 +283,6 @@ fun WifiAuditTool(c: WifiAuditController, conn: WifiConnection?, results: StateF
                 },
             )
         }
-        Note(S(R.string.wa_note, conn.gateway ?: "192.168.1.1"))
+        NoteCard(S(R.string.wa_note, conn.gateway ?: "192.168.1.1"))
     }
 }

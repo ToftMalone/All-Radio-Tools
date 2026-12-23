@@ -42,15 +42,13 @@ import com.allnetworktools.ui.theme.rf
 import com.allnetworktools.ui.tools.HeroCard
 import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.StartButton
-import com.allnetworktools.ui.tools.ToolEmpty
 import com.allnetworktools.util.Export
 import com.allnetworktools.util.P
 import com.allnetworktools.util.S
+import com.allnetworktools.util.isoUtc
 import java.text.DateFormat
-import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
 import kotlinx.coroutines.CoroutineScope
 
 /** One call as heard, with when. */
@@ -89,7 +87,7 @@ class DscController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () ->
     internal fun setForTest(list: List<DscHeard>) { calls = list; markRunningForTest() }
 
     fun csv(kinds: List<String>, natures: List<String>): String = buildString {
-        val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        val fmt = isoUtc()
         append("reception_utc,type,de,vers,nature,latitude,longitude,heure_utc,canal,en_detresse,symboles\r\n")
         calls.forEach { h ->
             val c = h.call

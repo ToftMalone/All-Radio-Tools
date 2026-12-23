@@ -37,6 +37,7 @@ import com.allnetworktools.ui.components.EmptyStateCard
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.InfoList
 import com.allnetworktools.ui.components.InfoRow
+import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.pages.PageColumn
@@ -100,14 +101,14 @@ fun OsnmaContent(r: OsnmaReport, supported: Boolean?, quiet: Boolean) {
     PageColumn {
         if (supported == false) {
             EmptyStateCard(Sym.GppMaybe, S(R.string.osnma_unsupported_title), S(R.string.osnma_unsupported_body))
-            Note(S(R.string.osnma_note))
+            NoteCard(S(R.string.osnma_note))
             return@PageColumn
         }
         Verdict(r, quiet)
         TrustChain(r)
         if (r.satellites.isNotEmpty()) Satellites(r.satellites)
         if (r.started) Details(r)
-        Note(S(R.string.osnma_note))
+        NoteCard(S(R.string.osnma_note))
     }
 }
 
@@ -266,16 +267,6 @@ private fun Details(r: OsnmaReport) {
             InfoRow(S(R.string.osnma_gst), S(R.string.osnma_gst_value, g.wn, String.format(java.util.Locale.ROOT, "%02d:%02d:%02d", t / 3600, t % 3600 / 60, t % 60)))
         }
         r.clockOffsetS?.let { InfoRow(S(R.string.osnma_clock), signedSeconds(it)) }
-    }
-}
-
-@Composable
-private fun Note(text: String) {
-    SectionCard {
-        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-            Text(text, style = rf(13, 18), color = cs.onSurfaceVariant)
-        }
     }
 }
 

@@ -14,14 +14,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
 import com.allnetworktools.R
 import com.allnetworktools.data.sdr.SdrRepository
-import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.SectionCard
@@ -41,6 +39,7 @@ import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import com.allnetworktools.data.sdr.WisunHeard
 import com.allnetworktools.data.sdr.WisunReceiver
+import com.allnetworktools.ui.components.NoteCard
 
 /**
  * Wi-SUN FAN: the smart meters, street lights and border routers of a 868 MHz mesh, every channel of a 1.7 MHz slice
@@ -143,7 +142,7 @@ fun WisunTool(vm: MainViewModel) {
                     GainSettings(c.gain) { c.applyGains() }
                 }
             }
-            HowCard(S(R.string.wisun_how))
+            NoteCard(S(R.string.wisun_how))
         }
     }
 }

@@ -288,7 +288,6 @@ object Ft8 {
     const val TONE_HZ = 6.25f
     const val SYMBOL_S = 0.16f
     const val SAMPLE_RATE = 12_000
-    const val SLOT_S = 15
 
     // ---- bits ----
 

@@ -237,9 +237,6 @@ object P25 {
 
     private fun hexes(sb: FloatArray) = IntArray(24) { hexSoft(sb, 10 * it) }
 
-    /** LDU1 from the data dibits (status symbols out), levels normalised: the link control, or null. */
-    fun ldu1Lc(dl: FloatArray, at: Int): Lc? = lcOfSoft(lduSoft(dl, at))
-
     /** The link control from the 240 soft bits of an LDU1 ([lduSoft]), or of several added up; null when it fails. */
     fun lcOfSoft(sb: FloatArray): Lc? {
         val s = hexes(sb)

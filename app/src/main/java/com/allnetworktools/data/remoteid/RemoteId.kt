@@ -9,7 +9,6 @@ import java.nio.ByteOrder
  * long range.
  */
 object RemoteId {
-    const val SERVICE_UUID16 = 0xFFFA
     const val SERVICE_UUID = "0000fffa-0000-1000-8000-00805f9b34fb"
     const val APP_CODE = 0x0D
     private const val MSG = 25

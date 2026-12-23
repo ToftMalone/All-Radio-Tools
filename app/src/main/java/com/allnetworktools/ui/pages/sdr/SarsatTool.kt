@@ -40,14 +40,12 @@ import com.allnetworktools.ui.theme.rf
 import com.allnetworktools.ui.tools.HeroCard
 import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.StartButton
-import com.allnetworktools.ui.tools.ToolEmpty
 import com.allnetworktools.util.Export
 import com.allnetworktools.util.P
 import com.allnetworktools.util.S
-import java.text.SimpleDateFormat
+import com.allnetworktools.util.isoUtc
 import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
 import kotlinx.coroutines.CoroutineScope
 
 /** A beacon heard, by its 15-hex identity, with its last message. */
@@ -102,7 +100,7 @@ class SarsatController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
     }
 
     fun csv(): String = buildString {
-        val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        val fmt = isoUtc()
         append("derniere_salve_utc,hex_id,type,pays,protocole,identification,latitude,longitude,auto_test,salves,frequence_mhz,message_hex\r\n")
         beacons.forEach { s ->
             val b = s.beacon

@@ -65,9 +65,6 @@ object GnssRaw {
     const val STATE_CODE_LOCK = 1
     const val STATE_TOW_DECODED = 8
     const val STATE_GLO_TOD_DECODED = 128
-    const val STATE_GAL_E1C_2ND_CODE_LOCK = 2048
-    const val STATE_TOW_KNOWN = 16384
-    const val STATE_GLO_TOD_KNOWN = 32768
 
     /** GPS time of the epoch in nanoseconds since the GPS epoch, or null without a full bias. */
     fun gpsNanos(clock: RawClock): Long? {

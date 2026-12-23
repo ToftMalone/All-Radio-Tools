@@ -51,7 +51,6 @@ import com.allnetworktools.ui.components.TileGrid
 import com.allnetworktools.ui.components.fadeUp
 import com.allnetworktools.data.bandOf
 import com.allnetworktools.data.channelOf
-import com.allnetworktools.util.plural
 import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym

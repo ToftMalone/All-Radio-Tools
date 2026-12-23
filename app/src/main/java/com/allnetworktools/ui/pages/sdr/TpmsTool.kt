@@ -43,12 +43,9 @@ import com.allnetworktools.ui.theme.rf
 import com.allnetworktools.ui.tools.HeroCard
 import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.StartButton
-import com.allnetworktools.ui.tools.ToolEmpty
 import com.allnetworktools.util.Export
-import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
@@ -58,6 +55,7 @@ import kotlinx.coroutines.withContext
 import com.allnetworktools.R
 import com.allnetworktools.util.S
 import com.allnetworktools.util.P
+import com.allnetworktools.util.isoUtc
 
 /** Immutable copy of a sensor for the UI. */
 data class TpmsInfo(val protocol: String, val id: String, val last: TpmsReading, val count: Int, val lastSeenMs: Long)
@@ -196,7 +194,7 @@ class TpmsController(private val repo: SdrRepository, private val scope: Corouti
     internal fun setForTest(list: List<TpmsInfo>, total: Int) { sensors = list; readings = total; running = true }
 
     fun csv(): String = buildString {
-        val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        val fmt = isoUtc()
         append("derniere_reception_utc,modele,identifiant,pression_kpa,temperature_c,pile_ok,receptions\r\n")
         sensors.forEach { s ->
             append(listOf(fmt.format(Date(s.lastSeenMs)), s.protocol, s.id, s.last.pressureKpa?.let { "%.1f".format(Locale.ROOT, it) }, s.last.temperatureC?.let { "%.0f".format(Locale.ROOT, it) }, s.last.batteryOk, s.count)

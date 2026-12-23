@@ -57,10 +57,6 @@ class FrameDecoder {
         }
         return null
     }
-
-    companion object {
-        const val DATA_BYTES = 4 * Rs255.K // 892
-    }
 }
 
 /** A CCSDS source packet cut out of the virtual channel stream. */

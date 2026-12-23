@@ -22,6 +22,7 @@ import com.allnetworktools.data.sdr.IridiumHeard
 import com.allnetworktools.data.sdr.IridiumReceiver
 import com.allnetworktools.data.sdr.SdrRepository
 import com.allnetworktools.ui.components.Hairline
+import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
@@ -156,7 +157,7 @@ fun IridiumTool(vm: MainViewModel) {
                     GainSettings(c.gain) { c.applyGains() }
                 }
             }
-            HowCard(S(R.string.iridium_how))
+            NoteCard(S(R.string.iridium_how))
         }
     }
 }

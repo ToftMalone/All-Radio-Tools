@@ -29,7 +29,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.ui.input.pointer.pointerInput
@@ -54,10 +53,7 @@ import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
-import com.allnetworktools.ui.theme.gs
 import com.allnetworktools.ui.theme.rf
-import com.allnetworktools.ui.tools.HeroCard
-import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.HostInputField
 import com.allnetworktools.ui.tools.StartButton
 import com.allnetworktools.ui.tools.BtnKind

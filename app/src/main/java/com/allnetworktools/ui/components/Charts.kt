@@ -1,6 +1,5 @@
 package com.allnetworktools.ui.components
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -194,19 +193,5 @@ fun SignalGauge(
         val endColor = androidx.compose.material3.LocalContentColor.current.copy(alpha = 0.75f)
         Text(fmt(range.start), Modifier.width(u * 52).offset(x = u * 0, y = u * 164), style = rf(11, 14), color = endColor, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Text(fmt(range.endInclusive), Modifier.width(u * 52).offset(x = u * 248, y = u * 164), style = rf(11, 14), color = endColor, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-    }
-}
-
-/** Small ring (7 dp stroke) colored by quality. */
-@Composable
-fun QualityRing(fraction: Float, color: Color, modifier: Modifier = Modifier, size: Dp = 56.dp, track: Color = cs.surfaceContainerHighest, stroke: Dp = 7.dp) {
-    val f by animateFloatAsState(fraction.coerceIn(0.05f, 1f), Motion.standard(), label = "ring")
-    val c by animateColorAsState(color, tween(300), label = "ringColor")
-    Canvas(modifier.size(size)) {
-        val sw = stroke.toPx() * (size.toPx() / 56.dp.toPx())
-        val r = this.size.minDimension * 22f / 56f
-        val tl = Offset(center.x - r, center.y - r)
-        drawCircle(track, r, style = Stroke(sw))
-        drawArc(c, -90f, 360f * f, false, tl, Size(r * 2, r * 2), style = Stroke(sw, cap = StrokeCap.Round))
     }
 }

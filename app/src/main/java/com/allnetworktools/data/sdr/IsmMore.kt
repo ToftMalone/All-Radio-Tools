@@ -939,7 +939,7 @@ internal object IsmMore {
             val s = bits.search(row, 0, pre, 24)
             if (s >= bits.n[row] || bits.n[row] - s < 24 + 64) continue
             val raw = bits.extract(row, s + 24, 64)
-            val b = IntArray(8) { davisReflect(raw[it]) }
+            val b = IntArray(8) { Ism.reflect8(raw[it]) }
             if (Ism.crc16(b, 6, 0x1021, 0) != ((b[6] shl 8) or b[7])) continue
             val r = Builder("Davis Vantage Pro2 / Vue", "Weather", "${(b[0] and 7) + 1}", "CRC")
             r.battery = b[0] and 0x08 == 0
@@ -958,8 +958,6 @@ internal object IsmMore {
             return
         }
     }
-
-    private fun davisReflect(x: Int): Int { var r = 0; for (i in 0 until 8) r = r or (((x shr i) and 1) shl (7 - i)); return r }
 
     val protos: List<Ism.Proto> = listOf(
         p("Chacon DIO / KlikAanKlikUit / Home Easy / Nexa / Proove", Mod.OokPpm, Timing(280f, 1300f, 3200f, sync = 2650f, tol = 250f), ::kaku),

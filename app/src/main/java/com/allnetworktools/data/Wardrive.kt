@@ -13,6 +13,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.allnetworktools.util.csvQuote
 import java.io.ByteArrayOutputStream
 import java.io.Writer
 import java.net.HttpURLConnection
@@ -131,7 +132,7 @@ object WigleCsv {
 
     /** A field with a comma, a semicolon, a tab, a quote or a line break goes between quotes, its quotes doubled. */
     fun escape(s: String): String =
-        if (s.any { it == ',' || it == ';' || it == '\t' || it == '"' || it == '\n' || it == '\r' }) "\"" + s.replace("\"", "\"\"") + "\"" else s
+        csvQuote(s)
 
     fun row(s: NetSighting): String = buildString {
         append(s.mac).append(',')

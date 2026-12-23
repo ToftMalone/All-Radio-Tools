@@ -43,12 +43,8 @@ import com.allnetworktools.ui.theme.rf
 import com.allnetworktools.ui.tools.HeroCard
 import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.StartButton
-import com.allnetworktools.ui.tools.ToolEmpty
 import com.allnetworktools.util.Export
-import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
@@ -58,6 +54,7 @@ import kotlinx.coroutines.withContext
 import com.allnetworktools.R
 import com.allnetworktools.util.S
 import com.allnetworktools.util.P
+import com.allnetworktools.util.isoUtc
 
 /** One device heard: its last reading, how often, and when. */
 data class IsmDevice(val key: String, val last: IsmReading, val count: Int, val lastSeenMs: Long)
@@ -206,7 +203,7 @@ class IsmController(private val repo: SdrRepository, private val scope: Coroutin
     internal fun setForTest(list: List<IsmDevice>, total: Int) { devices = list; readings = total; running = true }
 
     fun csv(): String = buildString {
-        val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        val fmt = isoUtc()
         append("derniere_reception_utc,modele,type,identifiant,canal,pile_ok,receptions,mesures\r\n")
         devices.forEach { d ->
             val r = d.last

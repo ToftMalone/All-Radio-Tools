@@ -33,6 +33,7 @@ import com.allnetworktools.data.sdr.SdrRepository
 import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.Hairline
+import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
@@ -177,7 +178,7 @@ fun NavtexTool(vm: MainViewModel) {
                     GainSettings(c.gain) { c.applyGains() }
                 }
             }
-            HowCard(S(R.string.navtex_how))
+            NoteCard(S(R.string.navtex_how))
         }
     }
 }
@@ -350,7 +351,7 @@ fun HfTextTool(vm: MainViewModel) {
                     GainSettings(c.gain) { c.applyGains() }
                 }
             }
-            HowCard(S(R.string.hftext_how))
+            NoteCard(S(R.string.hftext_how))
         }
     }
 }

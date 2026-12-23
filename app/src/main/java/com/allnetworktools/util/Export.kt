@@ -7,7 +7,6 @@ import com.allnetworktools.ui.pages.sdr.SondeInfo
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
 
 /**
  * Builds the files the receivers export when asked: comma-separated values with a header line, dots for decimals and
@@ -15,7 +14,7 @@ import java.util.TimeZone
  */
 object Export {
     private fun utc(ms: Long): String =
-        SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(ms))
+        isoUtc().format(Date(ms))
 
     /** File name stamp in local time, e.g. 2026-10-06_14-32. */
     fun stamp(ms: Long): String = SimpleDateFormat("yyyy-MM-dd_HH-mm", Locale.ROOT).format(Date(ms))
@@ -26,7 +25,7 @@ object Export {
             is Double -> if (v.isNaN()) "" else String.format(Locale.ROOT, "%.6f", v).trimEnd('0').trimEnd('.')
             else -> v.toString()
         }
-        return if (s.any { it == ',' || it == ';' || it == '\t' || it == '"' || it == '\n' || it == '\r' }) "\"" + s.replace("\"", "\"\"") + "\"" else s
+        return csvQuote(s)
     }
 
     private fun csv(header: List<String>, rows: List<List<Any?>>): String = buildString {

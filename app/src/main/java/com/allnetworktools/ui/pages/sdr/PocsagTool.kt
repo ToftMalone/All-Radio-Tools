@@ -12,7 +12,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,12 +46,10 @@ import com.allnetworktools.ui.tools.HeroCard
 import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.HostInputField
 import com.allnetworktools.ui.tools.StartButton
-import com.allnetworktools.ui.tools.ToolEmpty
 import com.allnetworktools.util.Export
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToLong
@@ -63,6 +60,8 @@ import kotlinx.coroutines.withContext
 import com.allnetworktools.R
 import com.allnetworktools.util.S
 import com.allnetworktools.util.P
+import com.allnetworktools.util.csvQuote
+import com.allnetworktools.util.isoUtc
 
 /**
  * POCSAG pagers: every channel of a paging network heard at once from one 2 MS/s capture, at the three bit rates.
@@ -209,8 +208,8 @@ class PocsagController(private val repo: SdrRepository, private val scope: Corou
     internal fun setForTest(list: List<PocsagMessage>) { messages = list; listening = PocsagNetworks.France.channelsHz; running = true }
 
     fun csv(): String = buildString {
-        val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }
-        fun cell(v: Any?): String { val s = v?.toString() ?: ""; return if (s.any { it == ',' || it == ';' || it == '\t' || it == '"' || it == '\n' }) "\"" + s.replace("\"", "\"\"") + "\"" else s }
+        val fmt = isoUtc()
+        fun cell(v: Any?): String { val s = v?.toString() ?: ""; return csvQuote(s) }
         append("heure_utc,frequence_mhz,bauds,ric,fonction,type,texte\r\n")
         messages.reversed().forEach { m ->
             append(listOf(fmt.format(Date(m.timeMs)), m.freqMhz, m.baud, m.ric, m.functionLetter, m.kind.name.lowercase(), m.text).joinToString(",") { cell(it) })

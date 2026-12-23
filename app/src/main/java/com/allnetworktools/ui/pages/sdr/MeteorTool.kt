@@ -27,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
@@ -70,7 +69,6 @@ import com.allnetworktools.ui.tools.StartButton
 import com.allnetworktools.ui.tools.ToolButton
 import com.allnetworktools.ui.tools.ToolButtons
 import com.allnetworktools.util.Export
-import com.allnetworktools.util.plural
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

@@ -12,8 +12,6 @@ package com.allnetworktools.data.sdr
  * DLPDU specifier (priority, key, packet type: ACK, Advertise, Keep-Alive, Disconnect, Data), a keyed MIC and the FCS.
  */
 object Thread15 {
-    private fun le16(d: ByteArray, o: Int) = (d[o].toInt() and 0xFF) or ((d[o + 1].toInt() and 0xFF) shl 8)
-    private fun le64(d: ByteArray, o: Int): Long { var v = 0L; for (i in 7 downTo 0) v = (v shl 8) or (d[o + i].toLong() and 0xFF); return v }
     private fun u(d: ByteArray, i: Int) = d[i].toInt() and 0xFF
     private fun hex(d: ByteArray, from: Int, n: Int) = (from until from + n).joinToString("") { "%02X".format(u(d, it)) }
 

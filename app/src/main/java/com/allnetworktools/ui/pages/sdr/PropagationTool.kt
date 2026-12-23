@@ -27,6 +27,7 @@ import com.allnetworktools.data.net.Ionosonde
 import com.allnetworktools.data.net.Propagation
 import com.allnetworktools.data.net.PropagationReport
 import com.allnetworktools.ui.components.Hairline
+import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
@@ -136,7 +137,7 @@ fun PropagationTool(vm: MainViewModel) {
             }
         }
         if (r == null && !c.loading) com.allnetworktools.ui.tools.ToolEmpty(Sym.Public, S(R.string.prop_failed), S(R.string.prop_failed_body), null)
-        HowCard(S(R.string.prop_how))
+        NoteCard(S(R.string.prop_how))
     }
 }
 

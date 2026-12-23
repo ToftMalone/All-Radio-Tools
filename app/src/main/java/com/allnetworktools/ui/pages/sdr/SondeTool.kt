@@ -48,7 +48,6 @@ import com.allnetworktools.MainViewModel
 import com.allnetworktools.data.sdr.AdsbTracker
 import com.allnetworktools.data.sdr.Decimator
 import com.allnetworktools.data.sdr.FloatDecimator
-import com.allnetworktools.data.sdr.HackRf
 import com.allnetworktools.data.sdr.HorusReceiver
 import com.allnetworktools.data.sdr.Landing
 import com.allnetworktools.data.sdr.SondeLanding
@@ -81,7 +80,6 @@ import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.HostInputField
 import com.allnetworktools.ui.tools.StartButton
 import com.allnetworktools.util.Export
-import com.allnetworktools.util.plural
 import java.util.Locale
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit

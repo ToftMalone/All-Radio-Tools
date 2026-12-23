@@ -28,17 +28,6 @@ enum class FrOperator(val label: String, val anfr: String, val mncs: Set<String>
     }
 }
 
-/** Which operator's sites to show, and why. */
-data class OperatorChoice(val operator: FrOperator, val plmn: String, val fromSim: Boolean)
-
-/**
- * The subscription's operator (SIM) wins: a Free customer wants Free sites. When the SIM belongs to
- * an MVNO its own code is not an operator with sites, so the network it is registered on is used.
- */
-fun chooseOperator(simPlmn: String?, networkPlmn: String?): OperatorChoice? =
-    FrOperator.ofPlmn(simPlmn)?.let { OperatorChoice(it, simPlmn!!, true) }
-        ?: FrOperator.ofPlmn(networkPlmn)?.let { OperatorChoice(it, networkPlmn!!, false) }
-
 /** One radio system of a site, as declared to the ANFR. */
 data class Emitter(
     val system: String,
@@ -69,16 +58,6 @@ data class TowerSite(
         val dl = Math.toRadians(lon - lon0)
         val a = kotlin.math.sin(dp / 2).let { it * it } + kotlin.math.cos(p1) * kotlin.math.cos(p2) * kotlin.math.sin(dl / 2).let { it * it }
         return 2 * 6_371_008.8 * kotlin.math.asin(kotlin.math.sqrt(a))
-    }
-
-    /** Initial bearing from the observer to the site, degrees clockwise from north. */
-    fun bearingFrom(lat0: Double, lon0: Double): Double {
-        val p1 = Math.toRadians(lat0)
-        val p2 = Math.toRadians(lat)
-        val dl = Math.toRadians(lon - lon0)
-        val y = kotlin.math.sin(dl) * kotlin.math.cos(p2)
-        val x = kotlin.math.cos(p1) * kotlin.math.sin(p2) - kotlin.math.sin(p1) * kotlin.math.cos(p2) * kotlin.math.cos(dl)
-        return (Math.toDegrees(kotlin.math.atan2(y, x)) + 360) % 360
     }
 
     companion object {
@@ -113,9 +92,7 @@ data class TowerQuery(val operator: FrOperator, val lat: Double, val lon: Double
     }
 }
 
-data class TowerResult(val query: TowerQuery, val sites: List<TowerSite>, val emitterCount: Int, val truncated: Boolean, val fetchedAtMs: Long) {
-    val dataUpdated: LocalDate? get() = sites.mapNotNull { it.updated }.maxOrNull()
-}
+data class TowerResult(val query: TowerQuery, val sites: List<TowerSite>, val emitterCount: Int, val truncated: Boolean, val fetchedAtMs: Long)
 
 /**
  * Radio sites declared to the ANFR (Agence nationale des fréquences), from its open data

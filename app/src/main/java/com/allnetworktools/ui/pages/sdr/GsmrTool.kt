@@ -20,6 +20,7 @@ import com.allnetworktools.data.sdr.GsmrCell
 import com.allnetworktools.data.sdr.GsmrReceiver
 import com.allnetworktools.data.sdr.SdrRepository
 import com.allnetworktools.ui.components.Hairline
+import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
@@ -139,7 +140,7 @@ fun GsmrTool(vm: MainViewModel) {
                     GainSettings(c.gain) { c.applyGains() }
                 }
             }
-            HowCard(S(R.string.gsmr_how))
+            NoteCard(S(R.string.gsmr_how))
         }
     }
 }

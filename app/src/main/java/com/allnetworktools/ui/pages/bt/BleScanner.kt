@@ -64,7 +64,6 @@ import com.allnetworktools.ui.theme.cs
 import com.allnetworktools.ui.theme.gs
 import com.allnetworktools.ui.theme.rf
 import com.allnetworktools.util.fmt
-import com.allnetworktools.util.plural
 import kotlin.math.cos
 import kotlin.math.sin
 import com.allnetworktools.R

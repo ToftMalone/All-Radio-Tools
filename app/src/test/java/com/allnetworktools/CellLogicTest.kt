@@ -1,7 +1,5 @@
 package com.allnetworktools
 
-import com.allnetworktools.data.CellMeasure
-import com.allnetworktools.data.RadioTech
 import com.allnetworktools.ui.pages.bt.heatOf
 import com.allnetworktools.ui.pages.bt.parsePayload
 import com.allnetworktools.ui.pages.bt.rssiToMeters
@@ -10,7 +8,6 @@ import com.allnetworktools.data.GattNames
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test

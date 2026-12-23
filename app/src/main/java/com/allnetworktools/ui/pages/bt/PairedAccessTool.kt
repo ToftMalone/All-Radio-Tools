@@ -30,10 +30,10 @@ import com.allnetworktools.data.PairedRight
 import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
+import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.pages.PageColumn
-import com.allnetworktools.ui.pages.wifi.Note
 import com.allnetworktools.ui.pages.wifi.levelColor
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -109,7 +109,7 @@ fun PairedAccessTool(bt: BluetoothSnapshot, onOpen: (String) -> Unit) {
                 }
             }
         }
-        Note(S(R.string.pa_note))
+        NoteCard(S(R.string.pa_note))
     }
 }
 

@@ -39,12 +39,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
-import com.allnetworktools.Page
 import com.allnetworktools.data.PermGroup
 import com.allnetworktools.data.WifiAp
 import com.allnetworktools.data.WifiBand
 import com.allnetworktools.data.channelOf
-import com.allnetworktools.model.Tool
 import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.EmptyStateCard
 import com.allnetworktools.ui.components.ErrorBanner
@@ -54,7 +52,6 @@ import com.allnetworktools.ui.components.PulseRing
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.SegmentedRow
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.components.TextAction
 import com.allnetworktools.ui.components.groupShape
 import com.allnetworktools.ui.components.rise
 import com.allnetworktools.ui.pages.PageColumn
@@ -66,7 +63,6 @@ import com.allnetworktools.ui.theme.cs
 import com.allnetworktools.ui.theme.gs
 import com.allnetworktools.ui.theme.rf
 import com.allnetworktools.util.fmt
-import com.allnetworktools.util.plural
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 import com.allnetworktools.R

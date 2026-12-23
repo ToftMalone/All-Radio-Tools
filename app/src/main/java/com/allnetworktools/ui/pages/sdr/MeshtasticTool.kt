@@ -30,7 +30,6 @@ import com.allnetworktools.ui.tools.ToolButtons
 import com.allnetworktools.util.S
 import kotlin.math.roundToLong
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 
 /**
  * Meshtastic nodes and messages on the default channels (EU 868 or EU 433). Channels the user adds with their key are

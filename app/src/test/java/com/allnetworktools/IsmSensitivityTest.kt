@@ -1,7 +1,6 @@
 package com.allnetworktools
 
 import com.allnetworktools.data.sdr.Ism
-import com.allnetworktools.data.sdr.IsmPulse
 import com.allnetworktools.data.sdr.IsmReading
 import com.allnetworktools.data.sdr.IsmReceiver
 import java.util.Random

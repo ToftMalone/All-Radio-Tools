@@ -79,10 +79,9 @@ import com.allnetworktools.ui.tools.ToolError
 import com.allnetworktools.util.Export
 import com.allnetworktools.util.P
 import com.allnetworktools.util.S
-import java.text.SimpleDateFormat
+import com.allnetworktools.util.isoUtc
 import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -270,7 +269,7 @@ class LocateController(private val context: Context, private val gnss: GnssRepos
     }
 
     fun csv(): String = buildString {
-        val utc = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        val utc = isoUtc()
         // niveau_db and bruit_db are on one scale (LocateLevel.levelDb, floorDb): the noise floor of the channel's
         // mean and the excess over it, not the channel's peak in dBFS.
         append("heure_utc,latitude,longitude,precision_m,niveau_db,bruit_db\r\n")

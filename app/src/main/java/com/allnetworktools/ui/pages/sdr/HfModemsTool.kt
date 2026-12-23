@@ -38,8 +38,8 @@ import com.allnetworktools.data.sdr.WefaxPicture
 import com.allnetworktools.data.sdr.WefaxStations
 import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.AntFilterChip
+import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
-import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
@@ -211,7 +211,7 @@ fun WefaxTool(vm: MainViewModel) {
                     GainSettings(c.gain) { c.applyGains() }
                 }
             }
-            HowCard(S(R.string.wefax_how))
+            NoteCard(S(R.string.wefax_how))
         }
     }
 }
@@ -351,17 +351,7 @@ fun RttyTool(vm: MainViewModel) {
                     GainSettings(c.gain) { c.applyGains() }
                 }
             }
-            HowCard(S(R.string.rtty_how))
-        }
-    }
-}
-
-@Composable
-internal fun HowCard(text: String) {
-    SectionCard {
-        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-            Text(text, style = rf(13, 18), color = cs.onSurfaceVariant)
+            NoteCard(S(R.string.rtty_how))
         }
     }
 }

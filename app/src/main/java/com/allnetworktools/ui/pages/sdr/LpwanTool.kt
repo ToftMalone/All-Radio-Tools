@@ -41,14 +41,12 @@ import com.allnetworktools.ui.theme.rf
 import com.allnetworktools.ui.tools.HeroCard
 import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.StartButton
-import com.allnetworktools.ui.tools.ToolEmpty
 import com.allnetworktools.util.Export
 import com.allnetworktools.util.P
 import com.allnetworktools.util.S
-import java.text.SimpleDateFormat
+import com.allnetworktools.util.isoUtc
 import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
 import kotlinx.coroutines.CoroutineScope
 
 /** A device heard, LoRaWAN, other LoRa or Sigfox, with what its last frame said in the clear. */
@@ -152,7 +150,7 @@ class LpwanController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () 
     internal fun setForTest(list: List<LpwanDevice>) { devices = list; markRunningForTest() }
 
     fun csv(): String = buildString {
-        val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        val fmt = isoUtc()
         append("derniere_reception_utc,reseau,identifiant,operateur,type,compteur,port,donnees,sf,frequence_mhz,receptions\r\n")
         devices.forEach { d ->
             append(

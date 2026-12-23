@@ -1329,7 +1329,7 @@ object Ism {
     }
 
     // hideki.c: Hideki TS04, TFA Nexus, Bresser 5CH, Cresta (DMC, inverted, a parity bit per byte, XOR and CRC-8 0x07)
-    private fun reflect8(x: Int): Int { var r = 0; for (i in 0 until 8) r = r or (((x shr i) and 1) shl (7 - i)); return r }
+    internal fun reflect8(x: Int): Int { var r = 0; for (i in 0 until 8) r = r or (((x shr i) and 1) shl (7 - i)); return r }
     private fun hideki(bits: IsmBits, out: Out) {
         for (row in 0 until bits.rows()) {
             var len = (bits.n[row] + 4) / 9

@@ -1,14 +1,5 @@
 package com.allnetworktools.ui.pages.bt
 
-import android.annotation.SuppressLint
-import android.bluetooth.BluetoothAdapter
-import android.bluetooth.BluetoothDevice
-import android.bluetooth.BluetoothManager
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,9 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -32,8 +21,8 @@ import com.allnetworktools.data.AuracastBroadcast
 import com.allnetworktools.data.BleDevice
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
+import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
-import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -45,18 +34,7 @@ import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.ToolEmpty
 import com.allnetworktools.util.P
 import com.allnetworktools.util.S
-import com.allnetworktools.util.fmt
 import java.util.Locale
-
-@Composable
-private fun InfoCard(text: String) {
-    SectionCard {
-        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-            Text(text, style = rf(13, 18), color = cs.onSurfaceVariant)
-        }
-    }
-}
 
 // ---- #7 Auracast ----------------------------------------------------------------------------------------------
 
@@ -80,7 +58,7 @@ fun AuracastTool(devices: List<BleDevice>) {
                 BroadcastRow(d, b)
             }
         }
-        InfoCard(S(R.string.auracast_info))
+        NoteCard(S(R.string.auracast_info))
     }
 }
 

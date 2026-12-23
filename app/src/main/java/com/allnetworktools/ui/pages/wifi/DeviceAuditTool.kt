@@ -52,6 +52,7 @@ import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.InfoRow
 import com.allnetworktools.ui.components.LeadingIcon
+import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
@@ -340,8 +341,8 @@ fun DeviceAuditTool(c: DeviceAuditController, conn: WifiConnection?, onDevice: (
             }
             ToolButtons(b, modifier = Modifier.padding(top = 16.dp))
         }
-        if (c.phase == DeviceAuditController.Phase.Idle) Note(S(R.string.da_attacks_note))
-        if (c.nvdFailed) Note(S(R.string.da_nvd_failed))
+        if (c.phase == DeviceAuditController.Phase.Idle) NoteCard(S(R.string.da_attacks_note))
+        if (c.nvdFailed) NoteCard(S(R.string.da_nvd_failed))
         if (c.phase == DeviceAuditController.Phase.Done && c.reports.isNotEmpty()) {
             val actions = LocalActions.current
             ToolButtons(
@@ -364,8 +365,8 @@ fun DeviceAuditTool(c: DeviceAuditController, conn: WifiConnection?, onDevice: (
         } else if (c.phase == DeviceAuditController.Phase.Done) {
             ToolEmpty(Sym.DevicesOther, S(R.string.no_other_device), S(R.string.only_this_device_answers_the_network), S(R.string.da_restart), start)
         }
-        Note(S(R.string.da_verify_note))
-        Note(S(R.string.da_note))
+        NoteCard(S(R.string.da_verify_note))
+        NoteCard(S(R.string.da_note))
     }
 }
 
@@ -462,8 +463,8 @@ fun DeviceAuditDetail(c: DeviceAuditController, ip: String?) {
         r.products.filter { it.lookable }.forEach { p ->
             key(p.key) { ProductCard(c.vulns[p.key], p, r.facts, c.running) }
         }
-        if (r.products.none { it.lookable } && r.services.isNotEmpty()) Note(S(R.string.da_no_version))
-        Note(S(R.string.da_note))
+        if (r.products.none { it.lookable } && r.services.isNotEmpty()) NoteCard(S(R.string.da_no_version))
+        NoteCard(S(R.string.da_note))
     }
 }
 

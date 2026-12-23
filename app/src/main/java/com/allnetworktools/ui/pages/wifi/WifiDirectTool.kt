@@ -37,7 +37,6 @@ import com.allnetworktools.ui.theme.rf
 import com.allnetworktools.ui.tools.HeroCard
 import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.ToolError
-import com.allnetworktools.util.plural
 import kotlinx.coroutines.flow.catch
 import com.allnetworktools.R
 import com.allnetworktools.util.S

@@ -19,7 +19,6 @@ import com.allnetworktools.model.Network
 import com.allnetworktools.model.Tool
 import com.allnetworktools.ui.AntApp
 import com.allnetworktools.ui.tools.Phase
-import com.allnetworktools.data.WifiBand
 import com.allnetworktools.data.net.DnsAnswer
 import com.allnetworktools.data.net.DnsRecord
 import com.allnetworktools.data.net.DnsType
@@ -44,7 +43,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.doubleClick
-import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performClick
 import org.junit.Assert.assertEquals
 import org.junit.Test

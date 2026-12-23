@@ -38,14 +38,11 @@ import com.allnetworktools.ui.theme.rf
 import com.allnetworktools.ui.tools.HeroCard
 import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.StartButton
-import com.allnetworktools.ui.tools.ToolEmpty
 import com.allnetworktools.util.Export
 import com.allnetworktools.util.P
 import com.allnetworktools.util.S
-import java.text.SimpleDateFormat
+import com.allnetworktools.util.isoUtc
 import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
 import kotlinx.coroutines.CoroutineScope
 
 /** One meter: its last frame, how it came, how often and when. */
@@ -86,7 +83,7 @@ class WmbusController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () 
     internal fun setForTest(list: List<WmbusMeter>, n: Int) { meters = list; telegrams = n; markRunningForTest() }
 
     fun csv(quantities: List<String>): String = buildString {
-        val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }
+        val fmt = isoUtc()
         append("derniere_reception_utc,fabricant,identifiant,type,mode,chiffre,receptions,releves\r\n")
         meters.forEach { m ->
             val f = m.frame

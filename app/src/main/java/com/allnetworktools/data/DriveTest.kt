@@ -18,10 +18,10 @@ import com.allnetworktools.AntApplication
 import com.allnetworktools.MainActivity
 import com.allnetworktools.R
 import com.allnetworktools.util.S
-import java.text.SimpleDateFormat
+import com.allnetworktools.util.csvQuote
+import com.allnetworktools.util.isoUtc
 import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -125,12 +125,12 @@ object DriveQualities {
         return 2 * r * Math.asin(Math.sqrt(h.coerceIn(0.0, 1.0)))
     }
 
-    private fun utc(ms: Long): String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }.format(Date(ms))
+    private fun utc(ms: Long): String = isoUtc().format(Date(ms))
 
     fun csv(points: List<DrivePoint>): String = buildString {
         fun cell(v: Any?): String {
             val s = when (v) { null -> ""; is Double -> String.format(Locale.ROOT, "%.6f", v); is Float -> String.format(Locale.ROOT, "%.1f", v); else -> v.toString() }
-            return if (s.any { it == ',' || it == ';' || it == '\t' || it == '"' || it == '\n' }) "\"" + s.replace("\"", "\"\"") + "\"" else s
+            return csvQuote(s)
         }
         append("time_utc,latitude,longitude,accuracy_m,speed_kmh,operator,network,cell,band,pci,arfcn,rsrp_dbm,rsrq_db,sinr_db,rssi_dbm,level_dbm,quality,handover\r\n")
         points.forEach { p ->

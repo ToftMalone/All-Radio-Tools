@@ -66,7 +66,6 @@ import com.allnetworktools.ui.tools.active
 import com.allnetworktools.ui.tools.form
 import com.allnetworktools.ui.tools.mono
 import com.allnetworktools.util.fmt
-import com.allnetworktools.util.plural
 import java.net.UnknownHostException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

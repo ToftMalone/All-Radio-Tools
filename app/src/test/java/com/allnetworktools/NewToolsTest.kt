@@ -11,10 +11,8 @@ import com.allnetworktools.data.TrackerDetect
 import com.allnetworktools.data.TrackerNet
 import com.allnetworktools.data.TwinRisk
 import com.allnetworktools.data.WifiAp
-import com.allnetworktools.data.chooseOperator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -145,16 +143,6 @@ class NewToolsTest {
 
     // ---- Operators and ANFR data -------------------------------------------------------------------
 
-    @Test fun operatorFollowsTheSimThenTheNetwork() {
-        assertEquals(FrOperator.Free, chooseOperator("20815", "20801")!!.operator)
-        assertTrue(chooseOperator("20815", "20801")!!.fromSim)
-        // MVNO SIM (Transatel 208 22) on Orange's network: Orange sites.
-        assertEquals(FrOperator.Orange, chooseOperator("20822", "20801")!!.operator)
-        assertEquals(FrOperator.Bouygues, chooseOperator(null, "20820")!!.operator)
-        assertEquals(FrOperator.Sfr, chooseOperator("20810", null)!!.operator)
-        assertNull(chooseOperator("23415", "23415"))
-    }
-
     @Test fun parsesAnfrRecordsIntoSites() {
         val json = javaClass.classLoader!!.getResource("anfr_free_paris.json")!!.readText()
         val q = TowerQuery(FrOperator.Free, 48.8566, 2.3522, 600)
@@ -169,7 +157,6 @@ class NewToolsTest {
         assertEquals(53.0, pompidou.heightM!!, 0.0)
         assertTrue(pompidou.emitters.any { it.system == "5G NR 700" })
         assertEquals(listOf(70, 160), pompidou.emitters.first { it.system == "5G NR 700" }.azimuths)
-        assertNotNull(r.dataUpdated)
     }
 
     @Test fun ignoresRecordsOfOtherOperators() {

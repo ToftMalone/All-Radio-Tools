@@ -11,7 +11,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -92,6 +91,12 @@ fun SdrDashboard(vm: MainViewModel) {
     }
 }
 
+/** "Just now", "12 s ago" or "3 min ago". */
+internal fun agoText(now: Long, t: Long): String {
+    val s = ((now - t) / 1000).coerceAtLeast(0)
+    return if (s <= 2) S(R.string.just_now) else if (s < 60) S(R.string.s_ago, s.toString()) else S(R.string.min_ago, (s / 60).toString())
+}
+
 @Composable
 internal fun Empty(text: String) {
     SectionCard { Text(text, style = rf(13, 18), color = cs.onSurfaceVariant) }
@@ -102,7 +107,7 @@ internal fun Empty(text: String) {
  * the automatic mode, on by default, which moves over the radio's whole range ([AutoGain]) for the tool's [profile].
  */
 class SdrGain(
-    val lnaSteps: List<Int>, lna: Int, val vgaSteps: List<Int>, vga: Int, amp: Boolean? = null,
+    lnaSteps: List<Int>, lna: Int, vgaSteps: List<Int>, vga: Int, amp: Boolean? = null,
     profile: com.allnetworktools.data.sdr.GainProfile = com.allnetworktools.data.sdr.GainProfile.Narrow,
 ) {
     /** What the tool's signals ask of the automatic gain; a tool whose mode changes (Listen) sets it again. */

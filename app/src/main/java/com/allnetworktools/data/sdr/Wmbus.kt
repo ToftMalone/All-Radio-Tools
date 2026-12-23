@@ -6,7 +6,6 @@ package com.allnetworktools.data.sdr
 
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.log10

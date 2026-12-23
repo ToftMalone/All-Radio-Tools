@@ -83,8 +83,8 @@ object Mdns {
 
     fun keyOf(labels: List<String>): String = labels.joinToString(".").lowercase()
 
-    /** "5.1.168.192.in-addr.arpa": the name a device answers with its host name. */
-    fun reverse(ip: String): String = ip.split('.').reversed().joinToString(".") + ".in-addr.arpa"
+    /** The name a device answers with its host name (see [DnsClient.reverseName]). */
+    fun reverse(ip: String): String = DnsClient.reverseName(ip)
 
     /** The address a reverse name stands for, or null. */
     fun ipOfReverse(name: String): String? {
