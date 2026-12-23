@@ -7,6 +7,7 @@ import android.hardware.usb.UsbEndpoint
 import android.hardware.usb.UsbInterface
 import android.hardware.usb.UsbManager
 import com.allnetworktools.R
+import com.allnetworktools.util.DebugLog
 import com.allnetworktools.util.S
 
 /**
@@ -80,20 +81,27 @@ class IiodClient(private val read: (ByteArray, Int) -> Int, private val write: (
     fun exec(command: String): Int? = if (send((command + "\r\n").toByteArray())) readInteger() else null
 
     /** `WRITE <device> [INPUT|OUTPUT <channel>] <attr> <len>` then the value; true when the device accepted it. */
-    fun writeAttr(device: String, channelKind: String?, channel: String?, attr: String, value: String): Boolean {
+    fun writeAttr(device: String, channelKind: String?, channel: String?, attr: String, value: String): Boolean =
+        (writeAttrCode(device, channelKind, channel, attr, value) ?: -1) >= 0
+
+    /** [writeAttr]'s answer: the bytes taken, a negative errno when the device refuses, null when the pipe fails. */
+    fun writeAttrCode(device: String, channelKind: String?, channel: String?, attr: String, value: String): Int? {
         val v = value.toByteArray()
         val head = if (channel != null) "WRITE $device $channelKind $channel $attr ${v.size}\r\n" else "WRITE $device $attr ${v.size}\r\n"
-        if (!send(head.toByteArray()) || !send(v)) return false
-        return (readInteger() ?: -1) >= 0
+        if (!send(head.toByteArray()) || !send(v)) return null
+        return readInteger()
     }
 
-    /** The XML description of the context (`PRINT`). */
+    /**
+     * The XML description of the context (`PRINT`), its closing line feed read too: iiod sends it in a transfer of its
+     * own and, over USB, takes no other command until that transfer is read (issue #45).
+     */
     fun print(): String? {
         val n = exec("PRINT") ?: return null
         // The size comes from the device: a Pluto's context is some 30 KB, anything past the cap is not one.
         if (n <= 0 || n > MAX_XML) return null
-        val b = ByteArray(n)
-        return if (readBytes(n, b, 0)) String(b, Charsets.UTF_8) else null
+        val b = ByteArray(n + 1)
+        return if (readBytes(n + 1, b, 0)) String(b, 0, n, Charsets.UTF_8) else null
     }
 
     /** `OPEN <device> <samples> <mask>`; true when the buffer is open. */
@@ -168,8 +176,12 @@ class PlutoSdr private constructor(
     private var nativeDb: Int? = null
     private var gainSet = false
 
-    private fun attr(channel: String, kind: String, name: String, value: String) =
-        synchronized(lock) { iiod.writeAttr(phy, kind, channel, name, value) }
+    private fun attr(channel: String, kind: String, name: String, value: String): Boolean {
+        val r = synchronized(lock) { iiod.writeAttrCode(phy, kind, channel, name, value) }
+        if (r != null && r >= 0) return true
+        DebugLog.w("SDR", "PlutoSDR: $name = $value ${if (r == null) "not answered (USB)" else "refused ($r)"}")
+        return false
+    }
 
     override fun setSampleRate(hz: Int, filterHz: Int): Boolean {
         // The lowest multiple of the tool's rate that the AD9363 can make.
@@ -289,7 +301,7 @@ class PlutoSdr private constructor(
         fun isPluto(d: UsbDevice) = d.vendorId == VID && (d.productId == PID || iioInterface(d) != null)
 
         fun open(manager: UsbManager, device: UsbDevice): PlutoSdr? {
-            fun log(m: String) = com.allnetworktools.util.DebugLog.i("SDR", "PlutoSDR: $m")
+            fun log(m: String) = DebugLog.i("SDR", "PlutoSDR: $m")
             log((0 until device.interfaceCount).map(device::getInterface).joinToString { i ->
                 "#${i.id} '${i.name}' class ${i.interfaceClass}/${i.interfaceSubclass} ${i.endpointCount} ep"
             })

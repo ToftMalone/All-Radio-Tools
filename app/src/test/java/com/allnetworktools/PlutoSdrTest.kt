@@ -44,6 +44,34 @@ class PlutoSdrTest {
         assertEquals("iio:device4", d["cf-ad9361-lpc"])
     }
 
+    @Test fun theLineFeedAfterTheContextIsReadBeforeTheNextCommand() {
+        // As iiod over USB (issue #45): the size, the XML and the line feed are three transfers, and no command is taken
+        // while one of them waits to be read.
+        val xml = """<context><device id="iio:device1" name="ad9361-phy"></device></context>"""
+        val waiting = ArrayDeque<ByteArray>()
+        fun read(b: ByteArray, n: Int): Int {
+            val a = waiting.removeFirstOrNull() ?: return -1
+            a.copyInto(b); return minOf(a.size, n)
+        }
+        fun write(b: ByteArray, n: Int): Int {
+            if (waiting.isNotEmpty()) return -1
+            when (String(b, 0, n, Charsets.ISO_8859_1)) {
+                "PRINT\r\n" -> { waiting += bytes("${xml.length}\n"); waiting += bytes(xml); waiting += bytes("\n") }
+                "3000000" -> waiting += bytes("7\n")
+            }
+            return n
+        }
+        assertEquals(xml, IiodClient(::read, ::write).print())
+        // The radio's own client, new on the same pipe, as PlutoSdr does.
+        assertTrue(IiodClient(::read, ::write).writeAttr("iio:device1", "INPUT", "voltage0", "sampling_frequency", "3000000"))
+    }
+
+    @Test fun aRefusalAndALostPipeAreToldApart() {
+        val refused = Pipe(listOf(bytes("-22\n")))
+        assertEquals(-22, IiodClient(refused::read, refused::write).writeAttrCode("d", null, null, "a", "1"))
+        assertEquals(null, IiodClient({ _, _ -> -1 }, { _, _ -> -1 }).writeAttrCode("d", null, null, "a", "1"))
+    }
+
     @Test fun openSendsTheChannelMask() {
         val pipe = Pipe(listOf(bytes("0\n")))
         assertTrue(IiodClient(pipe::read, pipe::write).open("iio:device4", 32768, 3))
