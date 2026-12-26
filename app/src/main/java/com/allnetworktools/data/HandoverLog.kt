@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import com.allnetworktools.util.P
 import com.allnetworktools.util.S
 import com.allnetworktools.util.csvQuote
 import com.allnetworktools.util.isoUtc
@@ -136,8 +137,8 @@ class HandoverService : Service() {
             scope = sc
             HandoverLog.setRunning(true)
             job = sc.launch {
-                combine(app.cell.cells(2_000), app.gnss.positions(5_000)) { c, p -> c to p }.collect { (c, p) ->
-                    if (HandoverLog.observe(c, p) != null) {
+                combine(app.cell.cells(2_000), app.gnss.positions(REFRESH_MS)) { c, p -> c to p }.collect { (c, p) ->
+                    if (HandoverLog.observe(c, p.fresh(REFRESH_MS)) != null) {
                         getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification(HandoverLog.events.value.count { !it.isStart }))
                     }
                 }
@@ -162,7 +163,7 @@ class HandoverService : Service() {
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(S(R.string.handover_log_running))
-            .setContentText(S(R.string.cell, handovers, if (handovers > 1) "changements" else "changement"))
+            .setContentText(P(R.plurals.p_n_cell_changes, handovers, handovers))
             .setOngoing(true)
             .setContentIntent(open)
             .addAction(Notification.Action.Builder(null, S(R.string.stop), stop).build())
@@ -172,6 +173,8 @@ class HandoverService : Service() {
     companion object {
         private const val CHANNEL = "handover"
         private const val NOTIFICATION_ID = 42
+        /** How often a position is asked for. */
+        private const val REFRESH_MS = 5_000L
         const val ACTION_STOP = "com.allnetworktools.HANDOVER_STOP"
     }
 }

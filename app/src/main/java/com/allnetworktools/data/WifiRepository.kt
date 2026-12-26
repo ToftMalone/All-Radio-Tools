@@ -40,6 +40,8 @@ data class WifiConnection(
     val dns: List<String>,
     val ipv6: String?,
     val connectedAtElapsed: Long?,
+    /** How the link is protected, from Android's security type; null when unknown. Rules use this, never the translated [security]. */
+    val protection: NearbyProtection? = null,
 ) {
     val band: WifiBand get() = bandOf(frequency)
     val channel: Int get() = channelOf(frequency)
@@ -68,6 +70,9 @@ data class WifiAp(
 ) {
     val band: WifiBand get() = bandOf(frequency)
     val channel: Int get() = channelOf(frequency)
+
+    /** How it is protected, from [caps] and [rsn]; null for WAPI. Rules use this, never the translated [security]. */
+    val protection: NearbyProtection? get() = if ("WAPI" in caps) null else NearbyAudit.protection(this)
 }
 
 fun bandOf(freq: Int): WifiBand = when {
@@ -123,6 +128,7 @@ private fun securityOfCapabilities(caps: String): String = when {
     "WPA2" in caps || "RSN" in caps -> "WPA2"
     "WPA" in caps -> "WPA"
     "WEP" in caps -> "WEP"
+    "WAPI" in caps -> "WAPI"
     else -> S(R.string.open)
 }
 
@@ -138,11 +144,24 @@ private fun securityOfType(type: Int): String? = when (type) {
     else -> null
 }
 
-fun shortSecurity(full: String?): String = when {
-    full == null -> "—"
-    "SAE" in full -> "WPA3"
-    "PSK" in full -> "WPA2"
-    else -> full.substringBefore(" ").substringBefore("-Pers")
+/** The same security type, for the rules. */
+internal fun protectionOfType(type: Int): NearbyProtection? = when (type) {
+    WifiInfo.SECURITY_TYPE_OPEN -> NearbyProtection.Open
+    WifiInfo.SECURITY_TYPE_WEP -> NearbyProtection.Wep
+    WifiInfo.SECURITY_TYPE_PSK -> NearbyProtection.Wpa2
+    WifiInfo.SECURITY_TYPE_EAP, WifiInfo.SECURITY_TYPE_EAP_WPA3_ENTERPRISE -> NearbyProtection.Enterprise
+    WifiInfo.SECURITY_TYPE_SAE -> NearbyProtection.Wpa3
+    WifiInfo.SECURITY_TYPE_EAP_WPA3_ENTERPRISE_192_BIT -> NearbyProtection.Enterprise192
+    WifiInfo.SECURITY_TYPE_OWE -> NearbyProtection.Owe
+    else -> null
+}
+
+/** The security of the link in one word, for a chip. */
+fun shortSecurity(c: WifiConnection): String = when (c.protection) {
+    NearbyProtection.Wpa3 -> "WPA3"
+    NearbyProtection.Wpa2 -> "WPA2"
+    NearbyProtection.Owe -> "OWE"
+    else -> c.security?.substringBefore(" ") ?: "—"
 }
 
 private fun cleanSsid(raw: String?): String? =
@@ -185,6 +204,7 @@ open class WifiRepository(context: Context) {
                     dns = link?.dnsServers?.mapNotNull { it.hostAddress }.orEmpty(),
                     ipv6 = v6?.address?.hostAddress?.substringBefore('%'),
                     connectedAtElapsed = since,
+                    protection = protectionOfType(i.currentSecurityType),
                 ),
             )
         }

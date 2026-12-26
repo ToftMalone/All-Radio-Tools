@@ -122,7 +122,7 @@ data class AprsInfo(
  * APRS beacons from amateur radio operators: 1200 baud packet radio on 144,800 MHz in Europe. The channel sits fs/4 above
  * the tuning, the HackRF's DC spike falls outside it. Text messages between operators are counted, never shown.
  */
-class AprsController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) : RxHost {
+class AprsController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) : RxHost, SdrErrorHolder {
     var frequencyMhz by mutableStateOf("144.800")
     val gain = SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = false)
     var lnaGain by gain::lna
@@ -143,6 +143,8 @@ class AprsController(private val repo: SdrRepository, private val scope: Corouti
     var selected by mutableStateOf<String?>(null)
     var listeningHz by mutableStateOf<Long?>(null)
         private set
+
+    override fun forgetError() { error = null; tx.error = null }
 
     private var radio: SdrRadio? = null
     @Volatile private var dspRunning = false
@@ -226,6 +228,8 @@ class AprsController(private val repo: SdrRepository, private val scope: Corouti
         scope.launch {
             try {
                 if (!repo.hasPermission(device) && !repo.requestPermission(device)) { error = S(R.string.usb_access_to_the_hackrf_refused); return@launch }
+                // Stopped while Android asked for USB access: the radio is not even opened.
+                if (gen != startGen) return@launch
                 // a restart: the radio this tool just let go must be closed before it is opened again
                 closing?.join()
                 val r = withContext(Dispatchers.IO) { repo.open(device) } ?: run { error = sdrOpenError(); return@launch }
@@ -237,13 +241,19 @@ class AprsController(private val repo: SdrRepository, private val scope: Corouti
                     r.setSampleRate(rate, HackRf.filterFor(rate)) && r.setFrequency(hz - rate / 4) &&
                         r.setLnaGain(lna) && r.setVgaGain(vga) && r.setAmp(withAmp)
                 }
-                if (!ok) { r.close(); if (gen == startGen) error = S(R.string.sdr_settings_refused); return@launch }
+                if (!ok) {
+                    val why = com.allnetworktools.data.sdr.sdrFailureText(r.lastFailure)
+                    withContext(Dispatchers.IO) { r.close() }
+                    if (gen == startGen) error = why
+                    return@launch
+                }
                 // Stopped (or another tool took over) while the radio was opening: this start is void.
                 if (gen != startGen) { withContext(Dispatchers.IO) { r.close() }; return@launch }
                 radio = r
                 listeningHz = hz
                 startPipeline(r)
-                running = true
+                // Null when the radio refused to start: the error has already stopped the tool.
+                running = radio != null
             } finally {
                 starting = false
             }
@@ -308,6 +318,13 @@ class AprsController(private val repo: SdrRepository, private val scope: Corouti
         running = false
         listeningHz = null
         if (r != null) closing = scope.launch(Dispatchers.IO) { r.close() }
+    }
+
+    /** Stops everything, the repeated beacon and a transmission included: the app was swiped away, or Stop in the notification. */
+    fun end() {
+        setAuto(0, null)
+        if (tx.transmitting) tx.stop()
+        stop()
     }
 
     /** The close of the radio stopped last, which a new start waits for. */

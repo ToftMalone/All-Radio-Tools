@@ -23,7 +23,11 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "fr")
 class NewToolsTest {
-    private fun ap(ssid: String, bssid: String, rssi: Int, sec: String) = WifiAp(ssid, bssid, rssi, 5180, 80, sec, ScanResult.WIFI_STANDARD_11AX, 5210)
+    private fun ap(ssid: String, bssid: String, rssi: Int, sec: String) = WifiAp(ssid, bssid, rssi, 5180, 80, sec, ScanResult.WIFI_STANDARD_11AX, 5210, caps.getValue(sec))
+    private val caps get() = mapOf(
+        "Ouvert" to "[ESS]", "WPA2" to "[RSN-PSK-CCMP][ESS]", "WPA2/3" to "[RSN-PSK+SAE-CCMP][ESS]",
+        "WPA3" to "[RSN-SAE-CCMP][MFPR][ESS]", "WPA2-EAP" to "[RSN-EAP/SHA1-CCMP][ESS]",
+    )
 
     // ---- Evil twin ----------------------------------------------------------------------------
 
@@ -267,7 +271,7 @@ class NewToolsTest {
     private val cleanLink = com.allnetworktools.data.LinkSnapshot(true, "192.168.1.254", emptyList(), listOf("192.168.1.254"), "192.168.1.254", false, null, true, false)
 
     @Test fun auditsTheConnectedNetwork() {
-        val conn = com.allnetworktools.data.WifiConnection("Box", "a4:3e:51:00:00:01", -50, 2437, null, null, 4, "WPA2-Personnel (PSK)", "192.168.1.2", 24, "192.168.1.254", emptyList(), null, null)
+        val conn = com.allnetworktools.data.WifiConnection("Box", "a4:3e:51:00:00:01", -50, 2437, null, null, 4, "WPA2-Personnel (PSK)", "192.168.1.2", 24, "192.168.1.254", emptyList(), null, null, com.allnetworktools.data.NearbyProtection.Wpa2)
         val c = com.allnetworktools.data.NetworkAudit.checks(conn, "[WPA2-PSK-TKIP+CCMP][RSN-PSK-CCMP][WPS][ESS]", cleanLink, setOf(80))
         val titles = c.map { it.title }
         assertTrue("WPS activé" in titles)
@@ -277,7 +281,7 @@ class NewToolsTest {
         assertTrue("Administration de la box en HTTP" in titles)
         val s = com.allnetworktools.data.NetworkAudit.score(c)
         assertTrue(s < 40)
-        val wpa3 = conn.copy(security = "WPA3-Personnel (SAE)")
+        val wpa3 = conn.copy(security = "WPA3-Personnel (SAE)", protection = com.allnetworktools.data.NearbyProtection.Wpa3)
         val good = com.allnetworktools.data.NetworkAudit.checks(wpa3, "[RSN-SAE-CCMP][MFPR][ESS]", cleanLink.copy(privateDns = true), setOf(443))
         assertEquals(100, com.allnetworktools.data.NetworkAudit.score(good))
     }

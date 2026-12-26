@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
+import com.allnetworktools.data.NearbyProtection
 import com.allnetworktools.data.PermGroup
 import com.allnetworktools.data.shortSecurity
 import com.allnetworktools.data.standardLabel
@@ -125,7 +126,7 @@ fun WifiDashboard(vm: MainViewModel) {
                     TextAction(S(R.string.allow_location_to_show_the_ssid), { actions.request(PermGroup.Location) }, color = roles.accent)
                 }
                 FlowRow(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    IconChip(Sym.Lock, shortSecurity(c.security), roles.accent)
+                    IconChip(if (c.protection == NearbyProtection.Open) Sym.LockOpen else Sym.Lock, shortSecurity(c), roles.accent)
                     IconChip(Sym.WifiChannel, "${c.band.label} GHz · ch ${c.channel}", roles.accent)
                     std?.let { IconChip(Sym.Router, it.first, roles.accent) }
                     ap?.let { IconChip(Sym.SwapCalls, "${it.widthMhz} MHz", roles.accent) }

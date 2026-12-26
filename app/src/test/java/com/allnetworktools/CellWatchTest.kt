@@ -90,6 +90,17 @@ class CellWatchTest {
         assertEquals(0, w.observe(state(cell(RadioTech.GSM, 5, 200, arfcn = 60)), here, 3_000).count { it.kind == CellAnomalyKind.Downgrade2G })
     }
 
+    @Test fun aCellHeardWithoutAPositionIsCheckedOnceOneComes() {
+        val w = CellWatch()
+        val s = state(cell(RadioTech.LTE, 1, 100))
+        w.observe(s, null, 0)
+        assertEquals(null, w.newCell)
+        w.observe(s, here, 3_000)
+        assertEquals(here.first, w.newCell!!.lat, 0.0)
+        w.observe(s, here, 6_000)
+        assertEquals("only once", null, w.newCell)
+    }
+
     @Test fun newCellIsOfferedForTheAnfrCheck() {
         val w = CellWatch()
         w.observe(state(cell(RadioTech.LTE, 1, 100)), here, 0)

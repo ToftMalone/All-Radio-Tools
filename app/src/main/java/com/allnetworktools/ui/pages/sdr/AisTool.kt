@@ -110,7 +110,7 @@ data class Ship(
 }
 
 /** AIS receiver on both channels, 161,975 and 162,025 MHz, from a single capture at 2,304 MS/s. */
-class AisController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) {
+class AisController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) : SdrErrorHolder {
     /** Channel A (161.975 MHz) moved, channel B following 50 kHz above. */
     val free = FreeFrequency(AisReceiver.CENTER_HZ - 25_000L, 100.0, 1000.0)
     val gain = SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = false)
@@ -131,6 +131,8 @@ class AisController(private val repo: SdrRepository, private val scope: Coroutin
         private set
     var selected by mutableStateOf<Int?>(null)
 
+    override fun forgetError() { error = null }
+
     private var radio: SdrRadio? = null
     @Volatile private var dspRunning = false
 
@@ -145,6 +147,8 @@ class AisController(private val repo: SdrRepository, private val scope: Coroutin
         scope.launch {
             try {
                 if (!repo.hasPermission(device) && !repo.requestPermission(device)) { error = S(R.string.usb_access_to_the_hackrf_refused); return@launch }
+                // Stopped while Android asked for USB access: the radio is not even opened.
+                if (gen != startGen) return@launch
                 val r = withContext(Dispatchers.IO) { repo.open(device) } ?: run { error = sdrOpenError(); return@launch }
                 val lna = lnaGain
                 val vga = vgaGain
@@ -155,12 +159,18 @@ class AisController(private val repo: SdrRepository, private val scope: Coroutin
                     r.setSampleRate(rate, HackRf.filterFor(rate)) && r.setFrequency(AisReceiver.CENTER_HZ + shift - rate / 4) &&
                         r.setLnaGain(lna) && r.setVgaGain(vga) && r.setAmp(withAmp)
                 }
-                if (!ok) { r.close(); if (gen == startGen) error = S(R.string.sdr_settings_refused); return@launch }
+                if (!ok) {
+                    val why = com.allnetworktools.data.sdr.sdrFailureText(r.lastFailure)
+                    withContext(Dispatchers.IO) { r.close() }
+                    if (gen == startGen) error = why
+                    return@launch
+                }
                 // Stopped (or another tool took over) while the radio was opening: this start is void.
                 if (gen != startGen) { withContext(Dispatchers.IO) { r.close() }; return@launch }
                 radio = r
                 startPipeline(r)
-                running = true
+                // Null when the radio refused to start: the error has already stopped the tool.
+                running = radio != null
             } finally {
                 starting = false
             }

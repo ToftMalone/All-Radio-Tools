@@ -54,6 +54,7 @@ import com.allnetworktools.data.IntegrityReport
 import com.allnetworktools.data.IntegritySample
 import com.allnetworktools.data.RawEpoch
 import com.allnetworktools.data.Satellite
+import com.allnetworktools.data.SignalLoss
 import com.allnetworktools.data.SkyMask
 import com.allnetworktools.data.Verdict
 import com.allnetworktools.ui.components.InfoList
@@ -103,6 +104,17 @@ class IntegrityController {
     var report by mutableStateOf<IntegrityReport?>(null)
     val cn0 = mutableStateListOf<Float>()
     var agc = emptyList<com.allnetworktools.data.RawAgc>()
+        private set
+    private var agcAtNanos = 0L
+
+    /** Keeps the last gain values with their time: an epoch without any does not erase them, their age does. */
+    fun gain(e: RawEpoch) {
+        if (e.agc.isEmpty()) return
+        agc = e.agc
+        agcAtNanos = e.receivedAtElapsedNanos
+    }
+
+    fun agcAgeMs(): Long = (SystemClock.elapsedRealtimeNanos() - agcAtNanos) / 1_000_000
 
     fun reset() { engine.reset(); report = null; cn0.clear() }
 
@@ -119,7 +131,7 @@ fun IntegrityTool(vm: MainViewModel) {
     val c = vm.tools.integrity
     val gnss by vm.gnss.collectAsStateWithLifecycle()
     val positions by vm.positions.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { vm.gnssRaw.collect { c.agc = it.agc } }
+    LaunchedEffect(Unit) { vm.gnssRaw.collect { c.gain(it) } }
     LaunchedEffect(gnss) {
         val l = gnss.location
         c.feed(
@@ -127,6 +139,7 @@ fun IntegrityTool(vm: MainViewModel) {
                 System.currentTimeMillis(), gnss.satellites.filter { it.elevation > 0f }, c.agc,
                 l?.latitude, l?.longitude, l?.altitude, l?.let { it.elapsedRealtimeNanos / 1_000_000 }, l?.isMock == true,
                 l?.let(::gnssMinusPhoneMs), positions.network?.latitude, positions.network?.longitude, positions.network?.accuracy,
+                c.agcAgeMs(),
             ),
         )
     }
@@ -137,18 +150,29 @@ fun IntegrityTool(vm: MainViewModel) {
             val jam = r?.jamming ?: Verdict.Unknown
             val spoof = r?.spoofing ?: Verdict.Unknown
             val worst = maxOf(jam, spoof)
+            val loss = r?.loss ?: SignalLoss.None
             Text(
                 when {
                     r == null -> S(R.string.analysing)
                     worst == Verdict.Alert && jam == Verdict.Alert -> S(R.string.jamming_likely)
                     worst == Verdict.Alert -> S(R.string.spoofing_possible)
+                    loss == SignalLoss.SkyBlocked -> S(R.string.integrity_sky_blocked)
+                    loss == SignalLoss.Unclear -> S(R.string.integrity_unclear)
                     worst == Verdict.Warn -> S(R.string.anomaly_to_watch)
-                    worst == Verdict.Ok -> S(R.string.no_anomaly)
+                    jam == Verdict.Ok -> S(R.string.no_anomaly)
                     else -> S(R.string.waiting_for_satellites)
                 },
                 style = gs(30, 36, 500),
             )
-            Text(S(R.string.the_gnss_receiver_is_watched_continuously), Modifier.padding(top = 4.dp), style = rf(14, 20))
+            Text(
+                when {
+                    worst == Verdict.Alert -> S(R.string.the_gnss_receiver_is_watched_continuously)
+                    loss == SignalLoss.SkyBlocked -> S(R.string.integrity_sky_blocked_body)
+                    loss == SignalLoss.Unclear -> S(R.string.integrity_unclear_body)
+                    else -> S(R.string.the_gnss_receiver_is_watched_continuously)
+                },
+                Modifier.padding(top = 4.dp), style = rf(14, 20),
+            )
             Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 HeroChip(S(R.string.jamming) + label(jam), verdictColor(jam))
                 HeroChip(S(R.string.spoofing) + label(spoof), verdictColor(spoof))
@@ -182,7 +206,12 @@ fun IntegrityTool(vm: MainViewModel) {
     }
 }
 
-private fun label(v: Verdict) = when (v) { Verdict.Ok -> "non"; Verdict.Warn -> "suspect"; Verdict.Alert -> "probable"; Verdict.Unknown -> "—" }
+private fun label(v: Verdict) = when (v) {
+    Verdict.Ok -> S(R.string.no)
+    Verdict.Warn -> S(R.string.integrity_possible)
+    Verdict.Alert -> S(R.string.integrity_likely)
+    Verdict.Unknown -> "—"
+}
 
 // ---- 4. Compass against GNSS course ----------------------------------------------------------------
 

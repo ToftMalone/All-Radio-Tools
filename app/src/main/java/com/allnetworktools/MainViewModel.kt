@@ -392,6 +392,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         tools.meteor.stop()
     }
 
+    /** The app swiped away or left for good, never a rotation: the SDR tools stop and the radio is closed. */
+    override fun onCleared() {
+        tools.release()
+        super.onCleared()
+    }
+
     init {
         val dbg = com.allnetworktools.util.DebugLog
         viewModelScope.launch { nav.collect { dbg.i("Nav", "network=${it.network} page=${it.page}") } }

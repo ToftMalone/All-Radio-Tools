@@ -17,7 +17,7 @@ import java.util.concurrent.TimeoutException
  * An RTL-SDR dongle (RTL2832U with an R820T, R820T2 or R828D tuner), receive only. The dongle sends unsigned 8-bit I/Q;
  * they are turned into signed 8-bit ones, the format of every other radio here. Ported from librtlsdr.
  */
-class RtlSdr private constructor(
+class RtlSdr internal constructor(
     private val conn: UsbDeviceConnection,
     private val iface: UsbInterface,
     private val epIn: UsbEndpoint?,
@@ -43,6 +43,8 @@ class RtlSdr private constructor(
     private var freq = 0L
     private var lna = 0
     private var vga = 0
+    private val failures = SettingFailures("RTL-SDR") { rtl.answers() }
+    override val lastFailure: SdrFailure? get() = failures.last
 
     private inline fun <T> tuned(block: () -> T): T {
         rtl.setI2cRepeater(true)
@@ -51,36 +53,36 @@ class RtlSdr private constructor(
 
     override fun setSampleRate(hz: Int, filterHz: Int): Boolean {
         val real = rtl.setSampleRate(hz)
-        if (real <= 0.0) { DebugLog.w("RTL-SDR", "Sample rate $hz refused by the RTL2832U resampler"); return false }
+        if (real <= 0.0) return failures.check("sample rate $hz", false, inRange = Rtl2832.canMake(hz))
         rate = real.toInt()
         realRate = real
         // The tuner filter follows the rate; the IF it picks goes to the demodulator.
         val ifFreq = tuned { tuner.setBandwidth(rate) }
         DebugLog.i("RTL-SDR", "Rate ${real.toInt()} Hz, tuner IF $ifFreq Hz")
-        if (ifFreq < 0) return false
+        if (ifFreq < 0) return failures.check("tuner filter for $hz", false)
         rtl.setIfFreq(ifFreq)
         if (freq != 0L) tuned { tuner.setFreq(freq) }
         return true
     }
 
     override fun setFrequency(hz: Long): Boolean {
-        if (hz < caps.minHz || hz > caps.maxHz) return false
+        if (hz < caps.minHz || hz > caps.maxHz) return failures.check("frequency $hz", false, inRange = false)
         val r = tuned { tuner.setFreq(hz) }
         if (r < 0) DebugLog.w("RTL-SDR", "Tuning to $hz Hz failed ($r): ${if (!tuner.locked) "PLL not locked" else "I2C error"}")
         freq = if (r >= 0) hz else 0L
-        return r >= 0
+        return failures.check("frequency $hz", r >= 0)
     }
 
     /** The HackRF gain scale (LNA + VGA, 0 to 102 dB; the stick has no amplifier) spread over the tuner's whole range. */
     private fun applyGain(): Boolean {
         val g = gainStep(tuner.gains, lna, vga)
-        return tuned { tuner.setGain(g) } >= 0
+        return failures.check("gain $g", tuned { tuner.setGain(g) } >= 0)
     }
 
     /** [value] in dB: the nearest step the tuner can make. */
     override fun setNativeGain(value: Int): Boolean {
         val g = tuner.gains.minByOrNull { Math.abs(it - value * 10) } ?: 0
-        return tuned { tuner.setGain(g) } >= 0
+        return failures.check("gain $g", tuned { tuner.setGain(g) } >= 0)
     }
 
     override fun setLnaGain(db: Int): Boolean { lna = db.coerceIn(0, 40); return applyGain() }

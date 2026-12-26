@@ -153,7 +153,12 @@ class ScreenshotTest {
         repeat(10) { compose.mainClock.advanceTimeBy(100); org.robolectric.shadows.ShadowLooper.idleMainLooper(100, java.util.concurrent.TimeUnit.MILLISECONDS) }
         assertEquals(Network.WifiBt, vm.nav.value.network)
     }
-    @Test fun listenTool() = shot("L1_listen", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.Listen))) { vm ->
+    @Test fun listenTool() = listenShot("L1_listen")
+    /** The spectrum, the tuning line and some settings must all fit on a small phone, and on its side. */
+    @Test @Config(qualifiers = "fr-w360dp-h640dp-xhdpi") fun listenSmallPhone() = listenShot("L1d_listen_small")
+    @Test @Config(qualifiers = "fr-w640dp-h360dp-land-xhdpi") fun listenLandscape() = listenShot("L1e_listen_landscape")
+    @Test fun listenStopped() = shot("L1f_listen_stopped", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Listen)))
+    private fun listenShot(name: String) = shot(name, dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.Listen))) { vm ->
         // A few stations over a noise floor, the channel at 250 kHz above the centre.
         val db = FloatArray(1024) { i ->
             val x = i - 512
@@ -162,7 +167,7 @@ class ScreenshotTest {
         }
         vm.tools.listen.setForTest(db, -28f)
     }
-    @Test fun listenRds() = shot("L1b_listen_rds", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Listen)), scrollTo = 700) { vm ->
+    @Test fun listenRds() = shot("L1b_listen_rds", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Listen))) { vm ->
         val db = FloatArray(1024) { i -> val x = kotlin.math.abs(i - 640); (if (x < 40) -38f - x * 0.6f else -96f) + (if (i % 7 == 0) 3f else 0f) }
         vm.tools.listen.setForTest(
             db, -31f,
@@ -1077,7 +1082,7 @@ class ScreenshotTest {
         Scenario.bleEmpty = true
         vm.tools.unknownTrackers.setForTest(emptyList())
     }
-    private val auditConn = com.allnetworktools.data.WifiConnection("Freebox-7A2C", "a4:3e:51:7c:2a:9f", -54, 5180, null, null, 6, "WPA3-Personnel (SAE)", "192.168.1.42", 24, "192.168.1.254", emptyList(), null, null)
+    private val auditConn = com.allnetworktools.data.WifiConnection("Freebox-7A2C", "a4:3e:51:7c:2a:9f", -54, 5180, null, null, 6, "WPA3-Personnel (SAE)", "192.168.1.42", 24, "192.168.1.254", emptyList(), null, null, com.allnetworktools.data.NearbyProtection.Wpa3)
 
     private fun wifiAuditGroups(): List<com.allnetworktools.data.AuditGroup> {
         val link = com.allnetworktools.data.LinkSnapshot(true, "192.168.1.254", listOf("fe80::1", "fe80::8e97:eaff:fe12:3456"), listOf("192.168.1.254"), "192.168.1.254", false, null, true, false)
@@ -1303,9 +1308,10 @@ class ScreenshotTest {
         c.setCwForTest("CQ CQ DE F4XYZ F4XYZ PSE K")
     }
     @Test fun listenCw() = shot("L1c_listen_cw", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.Listen))) { vm ->
-        // issue 42: Listen in CW, the Morse decoded under the frequency
+        // issue 42: Listen in CW, the Morse decoded at the foot of the spectrum
         val db = FloatArray(1024) { i -> val x = kotlin.math.abs(i - 640); (if (x < 2) -40f - x * 6f else -96f) + (if (i % 7 == 0) 3f else 0f) }
         vm.tools.listen.chooseMode(com.allnetworktools.data.sdr.ListenMode.Cw)
+        vm.tools.listen.markRunningForTest()
         vm.tools.listen.tune(7_030_000L)
         vm.tools.listen.setForTest(db, -41f, morse = "CQ CQ DE F4XYZ F4XYZ PSE K", morseWpm = 18.0)
     }

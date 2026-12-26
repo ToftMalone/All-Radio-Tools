@@ -187,4 +187,7 @@ enum class Tool(
 
     /** In the language the app shows now (read each time: the language can change while the app runs). */
     val title: String get() = titleOf()
+
+    /** Listens with the SDR radio plugged in over USB. HF propagation only reads the Internet: it opens without one. */
+    val needsSdrRadio: Boolean get() = network == Network.Sdr && this != Propagation
 }

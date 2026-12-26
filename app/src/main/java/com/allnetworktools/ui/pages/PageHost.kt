@@ -226,8 +226,9 @@ private fun PageBody(vm: MainViewModel, net: Network, page: Page) {
     val blocker = vm.blockers.collectAsStateWithLifecycle().value[net]
     // Mobile data tools need no access to the phone's state: if mobile data is not there, they say so themselves.
     val mobileInternet = page is Page.ToolPage && page.tool in InternetAvailability.MobileInternet && blocker == Blocker.PhonePermission
-    // Without a HackRF or a cable the dashboard and the tool list stay open; only the tools themselves are blocked.
-    if (blocker != null && !mobileInternet && (!blocker.soft || page is Page.ToolPage)) {
+    // Without a HackRF or a cable the dashboard and the tool list stay open; only the tools that listen with it are blocked.
+    val open = blocker?.soft == true && (page !is Page.ToolPage || !page.tool.needsSdrRadio)
+    if (blocker != null && !mobileInternet && !open) {
         BlockedPage(net, blocker)
         return
     }

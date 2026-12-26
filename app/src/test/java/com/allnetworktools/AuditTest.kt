@@ -5,6 +5,7 @@ import com.allnetworktools.data.CheckLevel
 import com.allnetworktools.data.DefaultSsid
 import com.allnetworktools.data.DnsVerdict
 import com.allnetworktools.data.LinkSnapshot
+import com.allnetworktools.data.NearbyProtection
 import com.allnetworktools.data.TlsVerdict
 import com.allnetworktools.data.WifiAp
 import com.allnetworktools.data.WifiAudit
@@ -36,7 +37,7 @@ import org.robolectric.annotation.Config
 class AuditTest {
     // ---- Wi-Fi network audit ------------------------------------------------------------------------
 
-    private val conn = WifiConnection("Maison", "a4:3e:51:00:00:01", -50, 5180, null, null, 6, "WPA3-Personnel (SAE)", "192.168.1.2", 24, "192.168.1.254", emptyList(), null, null)
+    private val conn = WifiConnection("Maison", "a4:3e:51:00:00:01", -50, 5180, null, null, 6, "WPA3-Personnel (SAE)", "192.168.1.2", 24, "192.168.1.254", emptyList(), null, null, NearbyProtection.Wpa3)
     private val link = LinkSnapshot(true, "192.168.1.254", emptyList(), listOf("192.168.1.254"), "192.168.1.254", true, "dns.google", true, false)
     private fun ap(ssid: String, bssid: String, rssi: Int, sec: String, caps: String) = WifiAp(ssid, bssid, rssi, 5180, 80, sec, 6, 5210, caps)
 
@@ -90,7 +91,7 @@ class AuditTest {
     }
 
     @Test fun seesAHiddenNetworkAndWpa1() {
-        val g = WifiAudit.groups(input(scan = listOf(ap("", "a4:3e:51:00:00:01", -50, "WPA", "[WPA-PSK-TKIP][ESS]")), c = conn.copy(security = "WPA2-Personnel (PSK)")))
+        val g = WifiAudit.groups(input(scan = listOf(ap("", "a4:3e:51:00:00:01", -50, "WPA", "[WPA-PSK-TKIP][ESS]")), c = conn.copy(security = "WPA2-Personnel (PSK)", protection = NearbyProtection.Wpa2)))
         val t = titles(g, AuditGroup.Kind.Encryption)
         assertTrue(S(R.string.wa_hidden_title) in t)
         assertTrue(S(R.string.wa_wpa1_title) in t)

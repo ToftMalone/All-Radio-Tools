@@ -67,7 +67,7 @@ import com.allnetworktools.util.isoUtc
  * POCSAG pagers: every channel of a paging network heard at once from one 2 MS/s capture, at the three bit rates.
  * Messages stay in memory for the session only.
  */
-class PocsagController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) {
+class PocsagController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) : SdrErrorHolder {
     /** A network from [PocsagNetworks], or null for the single frequency in [customMhz]. */
     var network by mutableStateOf<PocsagNetwork?>(PocsagNetworks.France)
     var customMhz by mutableStateOf("466.075")
@@ -92,6 +92,8 @@ class PocsagController(private val repo: SdrRepository, private val scope: Corou
         private set
     var listening by mutableStateOf<List<Long>>(emptyList())
         private set
+
+    override fun forgetError() { error = null }
 
     private var radio: SdrRadio? = null
     @Volatile private var dspRunning = false
@@ -118,6 +120,8 @@ class PocsagController(private val repo: SdrRepository, private val scope: Corou
         scope.launch {
             try {
                 if (!repo.hasPermission(device) && !repo.requestPermission(device)) { error = S(R.string.usb_access_to_the_hackrf_refused); return@launch }
+                // Stopped while Android asked for USB access: the radio is not even opened.
+                if (gen != startGen) return@launch
                 // a restart: the radio this tool just let go must be closed before it is opened again
                 closing?.join()
                 val r = withContext(Dispatchers.IO) { repo.open(device) } ?: run { error = sdrOpenError(); return@launch }
@@ -131,14 +135,20 @@ class PocsagController(private val repo: SdrRepository, private val scope: Corou
                     r.setSampleRate(rate, HackRf.filterFor(rate)) && r.setFrequency(centre) &&
                         r.setLnaGain(lna) && r.setVgaGain(vga) && r.setAmp(withAmp)
                 }
-                if (!ok) { r.close(); if (gen == startGen) error = S(R.string.sdr_settings_refused); return@launch }
+                if (!ok) {
+                    val why = com.allnetworktools.data.sdr.sdrFailureText(r.lastFailure)
+                    withContext(Dispatchers.IO) { r.close() }
+                    if (gen == startGen) error = why
+                    return@launch
+                }
                 // Stopped (or another tool took over) while the radio was opening: this start is void.
                 if (gen != startGen) { withContext(Dispatchers.IO) { r.close() }; return@launch }
                 radio = r
                 listening = chans
                 carriers = emptyList()
                 startPipeline(r, chans, if (scan) centre else null)
-                running = true
+                // Null when the radio refused to start: the error has already stopped the tool.
+                running = radio != null
             } finally {
                 starting = false
             }

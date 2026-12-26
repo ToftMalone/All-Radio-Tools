@@ -92,7 +92,7 @@ enum class FpvTab(val label: String) { Dji("DJI"), Analog(S(R.string.analog)), R
  * Drones, with the HackRF only: analogue FPV video (5.8 and 2.4 GHz, a drone is a channel carrying real video sync) and
  * DJI (the DroneID burst). Only drones are shown, never raw signals. Receive only; nothing is recorded.
  */
-class FpvController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) {
+class FpvController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) : SdrErrorHolder {
     var tab by mutableStateOf(FpvTab.Dji)
     val gain = SdrGain(listOf(0, 8, 16, 24, 32, 40), 24, listOf(10, 20, 30, 40), 24, amp = false, profile = com.allnetworktools.data.sdr.GainProfile.Wideband)
     var lnaGain by gain::lna
@@ -144,6 +144,8 @@ class FpvController(private val repo: SdrRepository, private val scope: Coroutin
     private val analog = AnalogDroneTracker()
     private val djiTracker = DjiTracker()
     private val rcTracker = RcLinkTracker()
+    override fun forgetError() { error = null }
+
     private var radio: SdrRadio? = null
     @Volatile private var dspRunning = false
     @Volatile private var mode: Any = Mode.Scan
@@ -180,6 +182,8 @@ class FpvController(private val repo: SdrRepository, private val scope: Coroutin
         scope.launch {
             try {
                 if (!repo.hasPermission(device) && !repo.requestPermission(device)) { error = S(R.string.usb_access_to_the_hackrf_refused); return@launch }
+                // Stopped while Android asked for USB access: the radio is not even opened.
+                if (gen != startGen) return@launch
                 // a restart: the radio this tool just let go must be closed before it is opened again
                 closing?.join()
                 val r = withContext(Dispatchers.IO) { repo.open(device) } ?: run { error = sdrOpenError(); return@launch }
@@ -190,7 +194,12 @@ class FpvController(private val repo: SdrRepository, private val scope: Coroutin
                 val ok = withContext(Dispatchers.IO) {
                     r.setSampleRate(rate, HackRf.filterFor(rate)) && r.setLnaGain(lna) && r.setVgaGain(vga) && r.setAmp(withAmp)
                 }
-                if (!ok) { r.close(); if (gen == startGen) error = S(R.string.sdr_settings_refused); return@launch }
+                if (!ok) {
+                    val why = com.allnetworktools.data.sdr.sdrFailureText(r.lastFailure)
+                    withContext(Dispatchers.IO) { r.close() }
+                    if (gen == startGen) error = why
+                    return@launch
+                }
                 // Stopped (or another tool took over) while the radio was opening: this start is void.
                 if (gen != startGen) { withContext(Dispatchers.IO) { r.close() }; return@launch }
                 radio = r
@@ -198,7 +207,8 @@ class FpvController(private val repo: SdrRepository, private val scope: Coroutin
                 watching = (m as? Watch)?.channel
                 frame = null
                 startPipeline(r, rate, m)
-                running = true
+                // Null when the radio refused to start: the error has already stopped the tool.
+                running = radio != null
             } finally {
                 starting = false
             }

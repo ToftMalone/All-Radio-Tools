@@ -19,19 +19,10 @@ data class SsidReport(val ssid: String, val aps: List<WifiAp>, val findings: Lis
  * lure its clients. Wi-Fi cannot prove an AP is fake from a scan, so each rule explains what it saw.
  */
 object EvilTwin {
-    /** Security family: an attacker usually drops encryption or swaps enterprise for a password. */
-    enum class SecClass { Open, Owe, Wep, Wpa, Wpa2, Wpa3, Enterprise }
+    private val Enterprise = setOf(NearbyProtection.Enterprise, NearbyProtection.Enterprise192)
 
-    fun secClass(sec: String): SecClass = when {
-        "EAP" in sec -> SecClass.Enterprise
-        sec == "OWE" -> SecClass.Owe
-        sec == "Ouvert" -> SecClass.Open
-        sec == "WEP" -> SecClass.Wep
-        sec == "WPA3" -> SecClass.Wpa3
-        sec == "WPA2" || sec == "WPA2/3" -> SecClass.Wpa2
-        sec == "WPA" -> SecClass.Wpa
-        else -> SecClass.Wpa2
-    }
+    /** Personal protections that still let an older protocol than WPA3 in. */
+    private val BelowWpa3 = setOf(NearbyProtection.Wpa1, NearbyProtection.Wpa2, NearbyProtection.Transition)
 
     fun bytes(bssid: String): List<Int>? = bssid.split(':').takeIf { it.size == 6 }?.map { it.toIntOrNull(16) ?: return null }
 
@@ -62,9 +53,8 @@ object EvilTwin {
         now: Long = 0L,
     ): List<SsidReport> = scan.filter { it.ssid.isNotBlank() }.groupBy { it.ssid }.map { (ssid, aps) ->
         val findings = mutableListOf<TwinFinding>()
-        val bySec = aps.groupBy { secClass(it.security) }
-        val protectedAps = aps.filter { secClass(it.security) in setOf(SecClass.Wpa, SecClass.Wpa2, SecClass.Wpa3, SecClass.Enterprise, SecClass.Wep) }
-        val open = bySec[SecClass.Open].orEmpty()
+        val protectedAps = aps.filter { it.protection != NearbyProtection.Open && it.protection != NearbyProtection.Owe }
+        val open = aps.filter { it.protection == NearbyProtection.Open }
         if (open.isNotEmpty() && protectedAps.isNotEmpty()) {
             findings += TwinFinding(
                 TwinRisk.High, S(R.string.same_name_no_password),
@@ -73,8 +63,8 @@ object EvilTwin {
                 open.map { it.bssid }.toSet(),
             )
         }
-        val ent = bySec[SecClass.Enterprise].orEmpty()
-        val personal = aps.filter { secClass(it.security) in setOf(SecClass.Wpa, SecClass.Wpa2, SecClass.Wpa3) }
+        val ent = aps.filter { it.protection in Enterprise }
+        val personal = aps.filter { it.protection in BelowWpa3 || it.protection == NearbyProtection.Wpa3 }
         if (ent.isNotEmpty() && personal.isNotEmpty()) {
             val minority = if (ent.size <= personal.size) ent else personal
             findings += TwinFinding(
@@ -84,9 +74,13 @@ object EvilTwin {
                 minority.map { it.bssid }.toSet(),
             )
         }
-        val wpa3Only = bySec[SecClass.Wpa3].orEmpty()
-        val weaker = aps.filter { secClass(it.security) in setOf(SecClass.Wpa2, SecClass.Wpa, SecClass.Wep) }
-        if (wpa3Only.isNotEmpty() && weaker.isNotEmpty()) {
+        // 6 GHz is compared apart: it only allows WPA3, so a normal box is WPA3-only there and WPA2 or WPA2/WPA3 on 2.4 and 5 GHz.
+        val downgraded = aps.groupBy { it.band == WifiBand.B6 }.values.map { same ->
+            same.filter { it.protection == NearbyProtection.Wpa3 } to same.filter { it.protection in BelowWpa3 || it.protection == NearbyProtection.Wep }
+        }.filter { (strict, weak) -> strict.isNotEmpty() && weak.isNotEmpty() }
+        val wpa3Only = downgraded.flatMap { it.first }
+        val weaker = downgraded.flatMap { it.second }
+        if (weaker.isNotEmpty()) {
             findings += TwinFinding(
                 TwinRisk.Medium, S(R.string.security_downgraded),
                 S(R.string.wpa3_an_older_protocol, wpa3Only.size, if (wpa3Only.size > 1) S(R.string.access_points_require) else S(R.string.access_point_requires), weaker.size, if (weaker.size > 1) S(R.string.access_points_accept) else S(R.string.access_point_accepts)) +
@@ -94,8 +88,8 @@ object EvilTwin {
                 weaker.map { it.bssid }.toSet(),
             )
         } else {
-            val legacy = aps.filter { secClass(it.security) in setOf(SecClass.Wep, SecClass.Wpa) }
-            if (legacy.isNotEmpty() && aps.any { secClass(it.security) in setOf(SecClass.Wpa2, SecClass.Wpa3) }) {
+            val legacy = aps.filter { it.protection == NearbyProtection.Wep || it.protection == NearbyProtection.Wpa1 }
+            if (legacy.isNotEmpty() && aps.any { it.protection in setOf(NearbyProtection.Wpa2, NearbyProtection.Transition, NearbyProtection.Wpa3) }) {
                 findings += TwinFinding(
                     TwinRisk.Medium, S(R.string.obsolete_encryption),
                     S(R.string.some_access_points_use_wep_or),

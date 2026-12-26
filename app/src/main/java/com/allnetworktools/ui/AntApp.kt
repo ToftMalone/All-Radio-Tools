@@ -197,7 +197,7 @@ private fun MainShell(vm: MainViewModel) {
     Box(Modifier.fillMaxSize().onSizeChanged { rootSize = it }) {
         val homeVisible = shown == null || progress.value < 1f || back.value > 0f || progress.isRunning
         if (homeVisible) {
-            val data = HomeData(blockers = vm.blockers.collectAsStateWithLifecycle().value)
+            val data = HomeData(blockers = vm.blockers.collectAsStateWithLifecycle().value, radio = vm.sdrDevice.collectAsStateWithLifecycle().value)
             val actions = LocalActions.current
             HomeScreen(
                 data = data,

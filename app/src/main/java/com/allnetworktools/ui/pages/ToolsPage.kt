@@ -414,26 +414,80 @@ fun ToolsPage(net: Network, vm: MainViewModel) {
 }
 
 /** One tool as the search of the home screen lists it: under the radio its tools page shows it on. */
-data class ToolHit(val network: Network, val tool: Tool, val title: String, val subtitle: String, val icon: String)
+data class ToolHit(val network: Network, val tool: Tool, val title: String, val subtitle: String, val icon: String, val keywords: List<String> = emptyList()) {
+    // Kept with the hit: the search reads them again at every letter typed.
+    internal val titleWords by lazy { words(title) }
+    internal val describedWords by lazy { titleWords + words("$subtitle ${network.label}") }
+    internal val keywordWords by lazy { keywords.map { words(it) } }
+}
 
 /** Every tool of every radio, featured ones first, for the search of the home screen. */
 fun allToolHits(): List<ToolHit> = Network.entries.flatMap { net ->
-    val featured = ToolHit(net, net.featured, net.featured.title, featuredSubtitle(net, null), net.featured.icon)
-    listOf(featured) + groups(net, null, null).flatMap { g -> g.items.map { ToolHit(net, it.tool, it.title, it.subtitle, it.icon) } }
+    val featured = ToolHit(net, net.featured, net.featured.title, featuredSubtitle(net, null), net.featured.icon, toolKeywords(net.featured))
+    listOf(featured) + groups(net, null, null).flatMap { g -> g.items.map { ToolHit(net, it.tool, it.title, it.subtitle, it.icon, toolKeywords(it.tool)) } }
 }.distinctBy { it.network to it.tool }
 
-private fun fold(s: String) = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase()
+/** Accents, Arabic vowel signs and the Hindi dot below; the other marks of Hindi and Thai are vowels, part of the word. */
+private val accents = Regex("[\\u0300-\\u036f\\u064b-\\u065f\\u0670\\u093c]+")
 
-private val splitter = Regex("[^\\p{L}\\p{N}]+")
+/** Letters often typed without their stroke, which Unicode does not split into a letter and an accent. */
+private val plainLetters = mapOf('ł' to "l", 'đ' to "d", 'ı' to "i", 'ø' to "o", 'ß' to "ss", 'æ' to "ae", 'œ' to "oe")
+
+private fun fold(s: String): String {
+    val base = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD).replace(accents, "").lowercase()
+    return buildString { base.forEach { c -> val plain = plainLetters[c]; if (plain != null) append(plain) else append(c) } }
+}
+
+private val splitter = Regex("[^\\p{L}\\p{N}\\p{M}]+")
 private fun words(s: String) = fold(s).split(splitter).filter { it.isNotEmpty() }
 
+private val unspacedScripts = setOf(
+    Character.UnicodeScript.HAN, Character.UnicodeScript.HIRAGANA, Character.UnicodeScript.KATAKANA, Character.UnicodeScript.THAI,
+)
+
+/** Chinese, Japanese and Thai put no space between words: there, a word is looked for anywhere in the text. */
+private fun matches(word: String, asked: String) =
+    if (asked.any { Character.UnicodeScript.of(it.code) in unspacedScripts }) asked in word else word.startsWith(asked)
+
+/** Keywords are in the singular: up to two letters more are let through ("voitures", "bateaux", "boats"). */
+private fun matchesKeyword(word: String, asked: String) =
+    matches(word, asked) || (word.length >= 3 && word.all { it.isLetter() } && asked.startsWith(word) && asked.length - word.length <= 2)
+
 /**
- * The tools where every word of [query] starts a word of their name, description or radio, accents and case aside
- * ("av" finds "avions", not "Z-Wave"); those matched on their name alone come first.
+ * How well [hit] answers the words [asked], lowest first; null when one of them is nowhere. The exact name first,
+ * then whole words: the first keyword, which says best what the tool finds, the name, the description or radio, the
+ * other keywords; then beginnings of words, in the same order: "car" is the tyres before a bank card.
+ */
+private fun searchRank(hit: ToolHit, asked: List<String>): Int? {
+    val keywords = hit.keywordWords.flatten()
+    // A plural in "s" is as good as the word itself.
+    fun List<String>.whole(q: String) = any { it == q || (it.length == q.length + 1 && it.endsWith('s') && it.startsWith(q)) }
+    fun List<String>.has(q: String) = any { matches(it, q) }
+    val level = when {
+        hit.titleWords.size <= asked.size && asked.all { hit.titleWords.whole(it) } -> 0
+        asked.all { hit.keywordWords.firstOrNull().orEmpty().whole(it) } -> 1
+        asked.all { hit.titleWords.whole(it) } -> 2
+        asked.all { hit.describedWords.whole(it) } -> 3
+        asked.all { hit.describedWords.whole(it) || keywords.whole(it) } -> 4
+        asked.all { hit.titleWords.has(it) } -> 5
+        asked.all { hit.describedWords.has(it) } -> 6
+        asked.all { q -> hit.describedWords.has(q) || keywords.any { matchesKeyword(it, q) } } -> 7
+        else -> return null
+    }
+    val place = when (level) {
+        4 -> hit.keywordWords.indexOfFirst { k -> asked.any { k.whole(it) } }
+        7 -> hit.keywordWords.indexOfFirst { k -> k.any { w -> asked.any { matchesKeyword(w, it) } } }
+        else -> 0
+    }.coerceIn(0, 99)
+    return level * 100 + place
+}
+
+/**
+ * The tools where every word of [query] starts a word of their name, description, radio or keywords, accents and case
+ * aside ("av" finds "avions", not "Z-Wave"); see [searchRank] for their order.
  */
 fun searchTools(all: List<ToolHit>, query: String): List<ToolHit> {
     val asked = words(query)
     if (asked.isEmpty()) return emptyList()
-    fun hits(text: String): Boolean { val w = words(text); return asked.all { q -> w.any { it.startsWith(q) } } }
-    return all.filter { hits("${it.title} ${it.subtitle} ${it.network.label}") }.sortedBy { if (hits(it.title)) 0 else 1 }
+    return all.mapNotNull { hit -> searchRank(hit, asked)?.let { hit to it } }.sortedBy { it.second }.map { it.first }
 }

@@ -175,12 +175,14 @@ class PlutoSdr private constructor(
     /** The last gain asked for: LNA + VGA (null) or a native value in dB; re-sent when a retune lowers the band's maximum. */
     private var nativeDb: Int? = null
     private var gainSet = false
+    // iiod says itself whether it refused or never answered: nothing to ask the radio after a failure.
+    private val failures = SettingFailures("PlutoSDR") { true }
+    override val lastFailure: SdrFailure? get() = failures.last
 
     private fun attr(channel: String, kind: String, name: String, value: String): Boolean {
         val r = synchronized(lock) { iiod.writeAttrCode(phy, kind, channel, name, value) }
-        if (r != null && r >= 0) return true
-        DebugLog.w("SDR", "PlutoSDR: $name = $value ${if (r == null) "not answered (USB)" else "refused ($r)"}")
-        return false
+        val why = failureOf(r) ?: return true
+        return failures.fail("$name = $value${r?.let { " (errno $it)" } ?: ""}", why)
     }
 
     override fun setSampleRate(hz: Int, filterHz: Int): Boolean {
@@ -188,7 +190,7 @@ class PlutoSdr private constructor(
         var k = 1
         while (hz * k < 2_100_000) k++
         val radioRate = hz * k
-        if (radioRate > 5_000_000 || !IqResampler.possible(radioRate, hz)) return false
+        if (radioRate > 5_000_000 || !IqResampler.possible(radioRate, hz)) return failures.check("sample rate $hz", false, inRange = false)
         resampler = IqResampler(radioRate, hz)
         return attr("voltage0", "INPUT", "sampling_frequency", radioRate.toString()) &&
             attr("voltage0", "INPUT", "rf_bandwidth", minOf(radioRate, maxOf(hz, 200_000)).toString())
@@ -196,7 +198,8 @@ class PlutoSdr private constructor(
 
     /** Tunes; when the new band has another highest gain, the gain is spread again over it (the driver refuses more). */
     override fun setFrequency(hz: Long): Boolean {
-        if (hz !in caps.minHz..caps.maxHz || !attr("altvoltage0", "OUTPUT", "frequency", hz.toString())) return false
+        if (hz !in caps.minHz..caps.maxHz) return failures.check("frequency $hz", false, inRange = false)
+        if (!attr("altvoltage0", "OUTPUT", "frequency", hz.toString())) return false
         val bandChanged = maxGainDb(hz) != maxGainDb(freqHz)
         freqHz = hz
         return !bandChanged || !gainSet || writeGain()
@@ -225,7 +228,7 @@ class PlutoSdr private constructor(
 
     override fun startRx(onSamples: (ByteArray, Int) -> Unit, onError: (String) -> Unit) {
         if (running) return
-        val rs = resampler ?: run { onError(S(R.string.sdr_settings_refused)); return }
+        val rs = resampler ?: run { onError(sdrFailureText(lastFailure)); return }
         val opened = synchronized(lock) { iiod.open(rx, SAMPLES, 0x3) }
         if (!opened) { onError(S(R.string.usb_error)); return }
         running = true
@@ -261,6 +264,13 @@ class PlutoSdr private constructor(
 
     companion object {
         const val VID = 0x0456
+
+        /** What iiod's answer to a write means: null when taken (the bytes written), else why not (an errno, or silence). */
+        internal fun failureOf(answer: Int?): SdrFailure? = when {
+            answer == null -> SdrFailure.NoAnswer
+            answer < 0 -> SdrFailure.Refused
+            else -> null
+        }
 
         /**
          * The AD9361 driver's highest manual gain at [hz] (its full gain tables): 73 dB below 1.3 GHz, 71 dB below

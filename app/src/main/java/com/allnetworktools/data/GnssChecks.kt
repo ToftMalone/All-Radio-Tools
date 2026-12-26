@@ -28,14 +28,32 @@ data class IntegritySample(
     val networkLat: Double?,
     val networkLon: Double?,
     val networkAccuracyM: Float?,
+    /** Age of [agc], which comes from the raw measurements and stops with them. */
+    val agcAgeMs: Long = 0,
 )
 
-data class IntegrityReport(val jamming: Verdict, val spoofing: Verdict, val checks: List<IntegrityCheck>, val baselineCn0: Double?, val cn0: Double?)
+/** Why the satellites are badly received, read from the input gain. */
+enum class SignalLoss {
+    /** They are received well enough, or nothing can be said yet. */
+    None,
+    /** The gain fell too: a transmitter drowns the satellites. */
+    Jammer,
+    /** The gain is steady: walls or a roof hide the sky. */
+    SkyBlocked,
+    /** No recent gain value: a wall and a jammer look the same. */
+    Unclear,
+}
+
+data class IntegrityReport(
+    val jamming: Verdict, val spoofing: Verdict, val checks: List<IntegrityCheck>, val baselineCn0: Double?, val cn0: Double?,
+    val loss: SignalLoss = SignalLoss.None,
+)
 
 /**
  * Jamming and spoofing clues, combined the way receiver-integrity monitors do: a jammer raises the noise floor (AGC
  * falls, every C/N0 falls together, satellites stay listed but untracked); a spoofer produces signals too alike (C/N0
  * all equal, unrelated to elevation), an impossible jump, a position far from the network's, or a shifted time.
+ * Walls lower the signals as a jammer does but leave the AGC alone, so jamming is only likely when the AGC falls too.
  */
 class GnssIntegrity {
     private val history = ArrayDeque<IntegritySample>()
@@ -50,11 +68,14 @@ class GnssIntegrity {
         history.addLast(s)
         while (history.size > 120) history.removeFirst()
         val strong = strongMean(s.sats)
+        val agc = if (s.agcAgeMs <= AGC_FRESH_MS) s.agc else emptyList()
+        // While signal and gain are down together, neither baseline goes down: a jammer that stays must not become normal.
+        val hold = (agcDrop(agc) ?: 0.0) >= GAIN_WARN_DB && baselineCn0?.let { strong == null || it - strong >= SIGNAL_WARN_DB } == true
         // The baseline follows the signal slowly upwards and only very slowly down, so a sudden drop stands out.
-        if (strong != null) baselineCn0 = baselineCn0?.let { if (strong > it) it + 0.2 * (strong - it) else it + 0.01 * (strong - it) } ?: strong
-        s.agc.forEach { a ->
-            val k = "${a.constellation}-${(a.carrierHz / 1e6).toInt()}"
-            agcBaseline[k] = agcBaseline[k]?.let { if (a.levelDb > it) it + 0.2 * (a.levelDb - it) else it + 0.005 * (a.levelDb - it) } ?: a.levelDb
+        if (strong != null) baselineCn0 = baselineCn0?.let { if (strong > it) it + 0.2 * (strong - it) else if (hold) it else it + 0.01 * (strong - it) } ?: strong
+        agc.forEach { a ->
+            val k = agcKey(a)
+            agcBaseline[k] = agcBaseline[k]?.let { if (a.levelDb > it) it + 0.2 * (a.levelDb - it) else if (hold) it else it + 0.005 * (a.levelDb - it) } ?: a.levelDb
         }
         if (s.lat != null && s.lon != null && s.fixElapsedMs != null) {
             lastFix?.let { p ->
@@ -63,10 +84,15 @@ class GnssIntegrity {
             }
             lastFix = s
         }
-        return report(s, strong)
+        return report(s, strong, agcDrop(agc))
     }
 
-    private fun report(s: IntegritySample, strong: Double?): IntegrityReport {
+    private fun agcKey(a: RawAgc) = "${a.constellation}-${(a.carrierHz / 1e6).toInt()}"
+
+    /** The largest fall of the gain among the bands, in dB, or null without a gain value. */
+    private fun agcDrop(agc: List<RawAgc>): Double? = agc.mapNotNull { a -> agcBaseline[agcKey(a)]?.let { it - a.levelDb } }.maxOrNull()
+
+    private fun report(s: IntegritySample, strong: Double?, agcDrop: Double?): IntegrityReport {
         val checks = mutableListOf<IntegrityCheck>()
         val tracked = s.sats.filter { it.cn0 > 0 }
         val listed = s.sats.filter { it.elevation >= 15 }
@@ -78,7 +104,7 @@ class GnssIntegrity {
             when {
                 strong == null -> if (listed.size >= 6) Verdict.Alert else Verdict.Unknown
                 drop!! >= 10 -> Verdict.Alert
-                drop >= 6 -> Verdict.Warn
+                drop >= SIGNAL_WARN_DB -> Verdict.Warn
                 else -> Verdict.Ok
             },
             when {
@@ -88,17 +114,19 @@ class GnssIntegrity {
             },
         )
         // 2. Automatic gain control.
-        val agcDrops = s.agc.mapNotNull { a -> agcBaseline["${a.constellation}-${(a.carrierHz / 1e6).toInt()}"]?.let { it - a.levelDb } }
-        val agcDrop = agcDrops.maxOrNull()
         checks += IntegrityCheck(
             S(R.string.input_gain_agc),
             when {
                 agcDrop == null -> Verdict.Unknown
                 agcDrop >= 8 -> Verdict.Alert
-                agcDrop >= 4 -> Verdict.Warn
+                agcDrop >= GAIN_WARN_DB -> Verdict.Warn
                 else -> Verdict.Ok
             },
-            if (agcDrop == null) S(R.string.this_phone_does_not_publish_its) else S(R.string.down_db_since_the_start_a, fmt1(maxOf(0.0, agcDrop))),
+            when {
+                agcDrop != null -> S(R.string.down_db_since_the_start_a, fmt1(maxOf(0.0, agcDrop)))
+                agcBaseline.isNotEmpty() -> S(R.string.integrity_no_recent_gain)
+                else -> S(R.string.this_phone_does_not_publish_its)
+            },
         )
         // 3. Share of the sky that should be heard but is not.
         val lost = if (listed.isEmpty()) null else listed.count { it.cn0 <= 0f }.toDouble() / listed.size
@@ -168,9 +196,34 @@ class GnssIntegrity {
             if (s.mock) Verdict.Alert else if (s.lat == null) Verdict.Unknown else Verdict.Ok,
             if (s.mock) S(R.string.android_reports_a_mock_location_supplied) else S(R.string.position_from_the_gnss_chip),
         )
-        val jam = worst(checks.take(3))
+        val (jam, loss) = jamming(checks[0].verdict, checks[1].verdict, checks[2].verdict, strong == null && base != null, s.sats.isNotEmpty())
         val spoof = worst(checks.drop(3))
-        return IntegrityReport(jam, spoof, checks, baselineCn0, strong)
+        return IntegrityReport(jam, spoof, checks, baselineCn0, strong, loss)
+    }
+
+    /**
+     * The gain decides between a jammer and walls. [gone]: satellites were received earlier and none is now;
+     * [listed]: the chip still names some.
+     */
+    private fun jamming(signal: Verdict, gain: Verdict, lost: Verdict, gone: Boolean, listed: Boolean): Pair<Verdict, SignalLoss> {
+        fun bad(v: Verdict) = v == Verdict.Warn || v == Verdict.Alert
+        val weak = bad(signal) || bad(lost) || gone
+        val down = signal == Verdict.Alert || lost == Verdict.Alert || (bad(signal) && bad(lost)) || (gone && listed)
+        return when (gain) {
+            Verdict.Alert -> if (weak) Verdict.Alert to SignalLoss.Jammer else Verdict.Warn to SignalLoss.None
+            Verdict.Warn -> Verdict.Warn to SignalLoss.None
+            Verdict.Ok -> when {
+                down -> Verdict.Ok to SignalLoss.SkyBlocked
+                signal == Verdict.Unknown -> Verdict.Unknown to SignalLoss.None
+                else -> Verdict.Ok to SignalLoss.None
+            }
+            Verdict.Unknown -> when {
+                down -> Verdict.Warn to SignalLoss.Unclear
+                weak && listed -> Verdict.Warn to SignalLoss.None
+                signal == Verdict.Ok -> Verdict.Ok to SignalLoss.None
+                else -> Verdict.Unknown to SignalLoss.None
+            }
+        }
     }
 
     private fun worst(list: List<IntegrityCheck>): Verdict {
@@ -185,6 +238,11 @@ class GnssIntegrity {
     }
 
     companion object {
+        private const val SIGNAL_WARN_DB = 6.0
+        private const val GAIN_WARN_DB = 4.0
+        /** Measurements come every second: an older gain value says nothing about now. */
+        private const val AGC_FRESH_MS = 5_000L
+
         fun strongMean(sats: List<Satellite>): Double? =
             sats.filter { it.cn0 > 0 }.map { it.cn0.toDouble() }.sortedDescending().take(4).takeIf { it.isNotEmpty() }?.average()
 

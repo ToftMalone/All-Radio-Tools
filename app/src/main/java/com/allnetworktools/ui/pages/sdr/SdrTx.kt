@@ -12,6 +12,7 @@ import com.allnetworktools.data.sdr.SdrRepository
 import com.allnetworktools.data.sdr.TxPolicy
 import com.allnetworktools.data.sdr.TxSettings
 import com.allnetworktools.data.sdr.TxStream
+import com.allnetworktools.data.sdr.sdrFailureText
 import com.allnetworktools.util.DebugLog
 import com.allnetworktools.util.S
 import kotlinx.coroutines.CoroutineScope
@@ -54,16 +55,20 @@ class SdrTransmitter(private val repo: SdrRepository, private val scope: Corouti
                     onAcquire()
                     val d = device!!
                     if (!repo.hasPermission(d) && !repo.requestPermission(d)) { error = S(R.string.usb_access_to_the_hackrf_refused); return@launch }
+                    if (stopAsked) return@launch
                     r = withContext(Dispatchers.IO) { repo.open(d) } ?: run { error = sdrOpenError(); return@launch }
                 }
                 val radio = r
                 if (!radio.canTransmit) { error = S(R.string.tx_radio_cannot); return@launch }
+                // Stopped while the radio was opening: nothing goes out.
+                if (stopAsked) return@launch
                 val started = withContext(Dispatchers.IO) {
                     if (shared != null) host.pauseRx()
                     TxPolicy.declared = emission
-                    radio.setSampleRate(rate, HackRf.filterFor(rate)) && radio.setFrequency(loHz) &&
-                        radio.setTxGain(TxSettings.txGain) && radio.setAmp(TxSettings.txAmp) &&
-                        radio.startTx(stream::fill) { msg -> error = msg; stopAsked = true }
+                    val set = radio.setSampleRate(rate, HackRf.filterFor(rate)) && radio.setFrequency(loHz) &&
+                        radio.setTxGain(TxSettings.txGain) && radio.setAmp(TxSettings.txAmp)
+                    if (!set) error = sdrFailureText(radio.lastFailure)
+                    set && radio.startTx(stream::fill) { msg -> error = msg; stopAsked = true }
                 }
                 if (!started) { if (error == null) error = S(R.string.tx_refused); return@launch }
                 while (!stopAsked && !stream.finished) delay(20)

@@ -81,7 +81,7 @@ val HuntRanges = listOf(
  * points out any transmitter that appears: a continuous carrier (a bug, a tracker, a hidden camera's link) or bursts (a
  * remote, a walkie-talkie). The fastest rate the radio has, 75 % of it used per step, 40 ms on each.
  */
-class TxHuntController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) {
+class TxHuntController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) : SdrErrorHolder {
     val gain = SdrGain(listOf(0, 8, 16, 24, 32, 40), 24, listOf(10, 20, 30, 40), 24, amp = false, profile = com.allnetworktools.data.sdr.GainProfile.Wideband)
     var range by mutableStateOf(HuntRanges[1])
     var running by mutableStateOf(false)
@@ -109,6 +109,8 @@ class TxHuntController(private val repo: SdrRepository, private val scope: Corou
 
     /** The proven kind of a carrier: proven within 25 kHz of it. */
     fun kindOf(hz: Long): com.allnetworktools.data.sdr.HuntKind? = kinds.entries.firstOrNull { kotlin.math.abs(it.key - hz) <= PROOF_NEAR }?.value
+
+    override fun forgetError() { error = null }
 
     private var radio: SdrRadio? = null
     @Volatile private var dspRunning = false
@@ -141,19 +143,27 @@ class TxHuntController(private val repo: SdrRepository, private val scope: Corou
         scope.launch {
             try {
                 if (!repo.hasPermission(device) && !repo.requestPermission(device)) { error = S(R.string.usb_access_to_the_hackrf_refused); return@launch }
+                // Stopped while Android asked for USB access: the radio is not even opened.
+                if (gen != startGen) return@launch
                 val r = withContext(Dispatchers.IO) { repo.open(device) } ?: run { error = sdrOpenError(); return@launch }
                 val rate = rateFor(device.kind, device.usb?.productName)
                 val ok = withContext(Dispatchers.IO) {
                     r.setSampleRate(rate, HackRf.filterFor(rate)) && r.setLnaGain(gain.lna) && r.setVgaGain(gain.vga) && r.setAmp(gain.ampOn)
                 }
-                if (!ok) { r.close(); if (gen == startGen) error = S(R.string.sdr_settings_refused); return@launch }
+                if (!ok) {
+                    val why = com.allnetworktools.data.sdr.sdrFailureText(r.lastFailure)
+                    withContext(Dispatchers.IO) { r.close() }
+                    if (gen == startGen) error = why
+                    return@launch
+                }
                 if (gen != startGen) { withContext(Dispatchers.IO) { r.close() }; return@launch }
                 radio = r
                 swept = lo..hi
                 emitters = emptyList(); sweeps = 0; learning = true; progress = 0f; kinds = emptyMap()
                 // Slow tuners (RTL-SDR's R820T) need longer to settle than a HackRF.
                 pipeline(r, SweepPlan(lo, hi, rate), CarrierHunter(lo, hi), if (device.kind == SdrKind.HackRf) 12L else 40L)
-                running = true
+                // Null when the radio refused to start: the error has already stopped the tool.
+                running = radio != null
             } finally {
                 starting = false
             }

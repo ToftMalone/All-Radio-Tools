@@ -509,7 +509,7 @@ val GlassRanges = listOf(
  * Looking Glass: the HackRF's own sweep, the whole of a range several times a second (up to 6 GHz), as a spectrum,
  * a waterfall, and the strongest carriers; tapping one opens it in Listen. HackRF only: the sweep is its firmware's.
  */
-class GlassController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) {
+class GlassController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) : SdrErrorHolder {
     val gain = SdrGain(listOf(0, 8, 16, 24, 32, 40), 24, listOf(10, 20, 30, 40), 24, amp = false, profile = com.allnetworktools.data.sdr.GainProfile.Wideband)
     var range by mutableStateOf(GlassRanges.first())
     var running by mutableStateOf(false)
@@ -534,6 +534,8 @@ class GlassController(private val repo: SdrRepository, private val scope: Corout
     var swept by mutableStateOf(0 to 0)
         private set
 
+    override fun forgetError() { error = null }
+
     private var radio: SdrRadio? = null
     @Volatile private var dsp = false
     private var gen = 0
@@ -549,6 +551,7 @@ class GlassController(private val repo: SdrRepository, private val scope: Corout
         scope.launch {
             try {
                 if (!repo.hasPermission(device) && !repo.requestPermission(device)) { error = S(R.string.usb_access_to_the_hackrf_refused); return@launch }
+                if (g != gen) return@launch
                 val r = withContext(Dispatchers.IO) { repo.open(device) } ?: run { error = sdrOpenError(); return@launch }
                 // open() hands back the radio wrapped (ManagedRadio): the HackRF is inside it.
                 val h = (r as? com.allnetworktools.data.sdr.ManagedRadio)?.hackRf ?: r as? HackRf ?: run { withContext(Dispatchers.IO) { r.close() }; error = S(R.string.glass_needs_hackrf); return@launch }
@@ -557,11 +560,19 @@ class GlassController(private val repo: SdrRepository, private val scope: Corout
                 swept = lo to minOf(hi, 6000)
                 val spec = SweepSpectrum(lo, hi)
                 val ok = withContext(Dispatchers.IO) { h.setLnaGain(gain.lna) && h.setVgaGain(gain.vga) && h.setAmp(gain.ampOn) }
-                if (!ok) { r.close(); error = S(R.string.sdr_settings_refused); return@launch }
+                if (!ok) {
+                    val why = com.allnetworktools.data.sdr.sdrFailureText(r.lastFailure)
+                    withContext(Dispatchers.IO) { r.close() }
+                    if (g == gen) error = why
+                    return@launch
+                }
+                // Stopped while the gains were being set: this start is void.
+                if (g != gen) { withContext(Dispatchers.IO) { r.close() }; return@launch }
                 radio = r
                 spectrum = null; hold = null; waterfall = null; peaks = emptyList(); sweeps = 0
                 pipeline(h, spec)
-                running = true
+                // Null when the sweep did not start: the tool is already stopped.
+                running = radio != null
             } finally { starting = false }
         }
     }
@@ -602,12 +613,22 @@ class GlassController(private val repo: SdrRepository, private val scope: Corout
             }
         }, "sdr-glass").start()
         gain.attach { applyGains() }
+        // The sweep goes past the wrapped radio, so it reports to the session itself.
+        var first = true
         val started = h.startSweep(
             listOf(spec.startMhz to spec.stopMhz),
-            { data, len -> free.poll()?.let { b -> val m = minOf(len, b.size); System.arraycopy(data, 0, b, 0, m); full.offer(b to m) } },
-            { msg -> scope.launch { error = msg; stop() } },
+            { data, len ->
+                if (first) { first = false; com.allnetworktools.data.sdr.SdrSession.receptionStarted() }
+                free.poll()?.let { b -> val m = minOf(len, b.size); System.arraycopy(data, 0, b, 0, m); full.offer(b to m) }
+            },
+            // Still running: the link went by itself, nobody pressed Stop.
+            { msg -> scope.launch { if (running) com.allnetworktools.data.sdr.SdrSession.linkLost(msg); error = msg; stop() } },
         )
-        if (!started) { error = S(R.string.glass_refused); stop() }
+        if (!started) {
+            val why = h.lastFailure
+            error = if (why == com.allnetworktools.data.sdr.SdrFailure.NoAnswer) com.allnetworktools.data.sdr.sdrFailureText(why) else S(R.string.glass_refused)
+            stop()
+        }
     }
 
     fun applyGains() {

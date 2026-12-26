@@ -113,7 +113,7 @@ fun DriveTestTool(permitted: Boolean, onGrant: () -> Unit, notificationsGranted:
                 Text("km", Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
             }
             Text(
-                if (points.isEmpty()) S(R.string.drive_hero_empty)
+                if (points.isEmpty()) S(if (running) R.string.waiting_for_gps else R.string.drive_hero_empty)
                 else listOf(P(R.plurals.p_points, points.size, points.size), duration(sum.durationS), P(R.plurals.p_n_cell_changes, sum.handovers, sum.handovers)).joinToString(" · "),
                 style = rf(14, 20),
             )
@@ -219,7 +219,7 @@ private class RouteOverlay(private val density: Float) : Overlay() {
         for (i in 1 until points.size) {
             val p = points[i - 1]
             val q = points[i]
-            if (DriveQualities.distanceM(p.lat, p.lon, q.lat, q.lon) > 2_000) continue
+            if (DriveQualities.gap(p, q)) continue
             proj.toPixels(GeoPoint(p.lat, p.lon), a)
             proj.toPixels(GeoPoint(q.lat, q.lon), b)
             paint.color = qualityColor(p.quality).toArgb()

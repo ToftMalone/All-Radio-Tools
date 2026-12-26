@@ -37,22 +37,25 @@ data class SdrDevice(val name: String, val usb: UsbDevice?, val kind: SdrKind = 
  * configure the radio, then interleaved signed 8-bit I/Q on bulk endpoint 0x81 while in receive mode, and on the bulk
  * OUT endpoint while in transmit mode. Transmitting is only started by the tools that check the licence and the band.
  */
-class HackRf private constructor(
+class HackRf internal constructor(
     private val conn: UsbDeviceConnection,
     private val iface: UsbInterface,
     private val epIn: UsbEndpoint,
     private val epOut: UsbEndpoint?,
+    private val control: UsbControl = { type, request, value, index, data, length -> conn.controlTransfer(type, request, value, index, data, length, TIMEOUT_MS) },
 ) : SdrRadio {
     override val caps = SdrCaps("HackRF", 1_000_000L, 6_000_000_000L, 20_000_000)
     @Volatile private var running = false
     private var thread: Thread? = null
+    private val failures = SettingFailures("HackRF") { version() != null }
+    override val lastFailure: SdrFailure? get() = failures.last
 
     private fun out(request: Int, value: Int, index: Int, data: ByteArray? = null): Boolean =
-        conn.controlTransfer(TYPE_OUT, request, value, index, data, data?.size ?: 0, TIMEOUT_MS) >= (data?.size ?: 0)
+        control(TYPE_OUT, request, value, index, data, data?.size ?: 0) >= (data?.size ?: 0)
 
     private fun inp(request: Int, value: Int, index: Int, length: Int): ByteArray? {
         val b = ByteArray(length)
-        val r = conn.controlTransfer(TYPE_IN, request, value, index, b, length, TIMEOUT_MS)
+        val r = control(TYPE_IN, request, value, index, b, length)
         return if (r < 0) null else b.copyOf(r)
     }
 
@@ -60,20 +63,30 @@ class HackRf private constructor(
 
     fun version(): String? = inp(REQ_VERSION_STRING_READ, 0, 0, 255)?.toString(Charsets.US_ASCII)?.trim { it <= ' ' }
 
-    override fun setFrequency(hz: Long): Boolean = out(REQ_SET_FREQ, 0, 0, le32(hz / 1_000_000, hz % 1_000_000))
+    override fun setFrequency(hz: Long): Boolean =
+        failures.check("frequency $hz", out(REQ_SET_FREQ, 0, 0, le32(hz / 1_000_000, hz % 1_000_000)), inRange = hz in caps.minHz..caps.maxHz)
 
     /** Sample rate with divider 1, then the narrowest baseband filter (1.75 MHz) that passes it at 2 MS/s. */
-    override fun setSampleRate(hz: Int, filterHz: Int): Boolean =
-        out(REQ_SAMPLE_RATE_SET, 0, 0, le32(hz.toLong(), 1)) && out(REQ_BASEBAND_FILTER_BANDWIDTH_SET, filterHz and 0xFFFF, filterHz ushr 16)
+    override fun setSampleRate(hz: Int, filterHz: Int): Boolean = failures.check(
+        "sample rate $hz",
+        out(REQ_SAMPLE_RATE_SET, 0, 0, le32(hz.toLong(), 1)) && out(REQ_BASEBAND_FILTER_BANDWIDTH_SET, filterHz and 0xFFFF, filterHz ushr 16),
+        inRange = hz in 1..caps.maxRate,
+    )
+
+    /** The board answers a gain with one byte, 0 when it refuses. No answer is a failure too, after a second try. */
+    private fun setGain(what: String, request: Int, db: Int): Boolean {
+        val answer = inp(request, 0, db, 1)?.firstOrNull() ?: inp(request, 0, db, 1)?.firstOrNull()
+        return failures.check("$what $db", answer != null && answer.toInt() != 0)
+    }
 
     /** LNA (IF) gain, 0–40 dB in 8 dB steps. */
-    override fun setLnaGain(db: Int): Boolean = inp(REQ_SET_LNA_GAIN, 0, db.coerceIn(0, 40) and 0x07.inv(), 1)?.firstOrNull()?.toInt() != 0
+    override fun setLnaGain(db: Int): Boolean = setGain("LNA gain", REQ_SET_LNA_GAIN, db.coerceIn(0, 40) and 0x07.inv())
 
     /** VGA (baseband) gain, 0–62 dB in 2 dB steps. */
-    override fun setVgaGain(db: Int): Boolean = inp(REQ_SET_VGA_GAIN, 0, db.coerceIn(0, 62) and 0x01.inv(), 1)?.firstOrNull()?.toInt() != 0
+    override fun setVgaGain(db: Int): Boolean = setGain("VGA gain", REQ_SET_VGA_GAIN, db.coerceIn(0, 62) and 0x01.inv())
 
     /** The 14 dB RF front-end amplifier. */
-    override fun setAmp(on: Boolean): Boolean = out(REQ_AMP_ENABLE, if (on) 1 else 0, 0)
+    override fun setAmp(on: Boolean): Boolean = failures.check("amplifier $on", out(REQ_AMP_ENABLE, if (on) 1 else 0, 0))
 
     /** The queued transfers: done and waiting while the thread was busy, or filling when the setting came. */
     override val pipelineBytes: Long get() = TRANSFERS.toLong() * TRANSFER_SIZE
@@ -109,7 +122,10 @@ class HackRf private constructor(
 
     private fun stream(mode: Int, onSamples: (ByteArray, Int) -> Unit, onError: (String) -> Unit) {
         if (running) return
-        if (!out(REQ_SET_TRANSCEIVER_MODE, mode, 0)) { onError(S(R.string.the_hackrf_refuses_receive_mode)); return }
+        if (!failures.check("receive mode", out(REQ_SET_TRANSCEIVER_MODE, mode, 0))) {
+            onError(if (lastFailure == SdrFailure.NoAnswer) sdrFailureText(lastFailure) else S(R.string.the_hackrf_refuses_receive_mode))
+            return
+        }
         running = true
         thread = Thread({
             val reqs = List(TRANSFERS) { UsbRequest().apply { initialize(conn, epIn) } }
@@ -146,13 +162,16 @@ class HackRf private constructor(
 
     override val canTransmit: Boolean get() = epOut != null
 
-    override fun setTxGain(db: Int): Boolean = inp(REQ_SET_TXVGA_GAIN, 0, db.coerceIn(0, 47), 1)?.firstOrNull()?.toInt() != 0
+    override fun setTxGain(db: Int): Boolean = setGain("TX gain", REQ_SET_TXVGA_GAIN, db.coerceIn(0, 47))
 
     /** Transmits [fill]'s buffers, four queued at a time on the bulk OUT endpoint, until [stopStreaming]. */
     override fun startTx(fill: (ByteArray) -> Unit, onError: (String) -> Unit): Boolean {
         val ep = epOut ?: return false
         if (running) return false
-        if (!out(REQ_SET_TRANSCEIVER_MODE, MODE_TRANSMIT, 0)) { onError(S(R.string.tx_refused)); return false }
+        if (!failures.check("transmit mode", out(REQ_SET_TRANSCEIVER_MODE, MODE_TRANSMIT, 0))) {
+            onError(if (lastFailure == SdrFailure.NoAnswer) sdrFailureText(lastFailure) else S(R.string.tx_refused))
+            return false
+        }
         running = true
         thread = Thread({
             val reqs = List(TRANSFERS) { UsbRequest().apply { initialize(conn, ep) } }

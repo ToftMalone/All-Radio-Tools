@@ -195,7 +195,17 @@ internal class ManagedRadio(private val inner: SdrRadio, private val kind: SdrKi
         DebugLog.i("SDR", "${inner.caps.name}: start receiving")
         SdrHealth.rxStarted(rate, fresh = !received)
         received = true
-        inner.startRx({ b, n -> SdrHealth.delivered(n); onSamples(b, n) }) { msg -> DebugLog.e("SDR", "${inner.caps.name}: $msg"); onError(msg) }
+        var first = true
+        inner.startRx({ b, n ->
+            if (first) { first = false; SdrSession.receptionStarted() }
+            SdrHealth.delivered(n)
+            onSamples(b, n)
+        }) { msg ->
+            DebugLog.e("SDR", "${inner.caps.name}: $msg")
+            // Not when the radio is being closed: that is a stop someone asked for.
+            if (!closed) SdrSession.linkLost(msg)
+            onError(msg)
+        }
     }
 
     @Volatile private var closed = false

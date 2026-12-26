@@ -13,6 +13,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.location.Location
 import android.os.IBinder
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import com.allnetworktools.AntApplication
 import com.allnetworktools.MainActivity
@@ -92,6 +93,12 @@ object DriveQualities {
         }
     }
 
+    /** Whether the trip between two points is unknown: a jump, or a time without any position (tunnel, car park). */
+    fun gap(a: DrivePoint, b: DrivePoint): Boolean = b.timeMs - a.timeMs > GAP_MS || distanceM(a.lat, a.lon, b.lat, b.lon) > 2_000
+
+    /** Points come at least every [DriveTest.MAX_GAP_MS] while the position is known. */
+    private const val GAP_MS = 3 * DriveTest.MAX_GAP_MS
+
     fun summary(points: List<DrivePoint>): DriveSummary {
         var km = 0.0
         val q = HashMap<DriveQuality, Double>()
@@ -99,9 +106,9 @@ object DriveQualities {
         for (i in 1 until points.size) {
             val a = points[i - 1]
             val b = points[i]
+            // What happened in a gap is unknown: no distance, no signal.
+            if (gap(a, b)) continue
             val d = distanceM(a.lat, a.lon, b.lat, b.lon) / 1000
-            // A jump (a lost fix, a long stop) is not driven distance.
-            if (d > 2.0) continue
             km += d
             q[a.quality] = (q[a.quality] ?: 0.0) + d
             t[a.techLabel] = (t[a.techLabel] ?: 0.0) + d
@@ -159,9 +166,10 @@ object DriveQualities {
         // Consecutive points of the same quality make one line, so the file stays small.
         var i = 0
         while (i < points.size - 1) {
+            if (gap(points[i], points[i + 1])) { i++; continue }
             val q = points[i].quality
             var j = i + 1
-            while (j < points.size - 1 && points[j].quality == q) j++
+            while (j < points.size - 1 && points[j].quality == q && !gap(points[j], points[j + 1])) j++
             append("<Placemark><styleUrl>#${q.name}</styleUrl><LineString><tessellate>1</tessellate><coordinates>")
             for (k in i..j) append(String.format(Locale.ROOT, "%.6f,%.6f,0 ", points[k].lon, points[k].lat))
             append("</coordinates></LineString></Placemark>\n")
@@ -190,6 +198,9 @@ object DriveTest {
 
     const val MIN_GAP_M = 15.0
     const val MAX_GAP_MS = 10_000L
+    /** How often a position is asked for. */
+    internal const val REFRESH_MS = 2_000L
+    private const val MAX_ACCURACY_M = 100f
     /** About a day of driving at one point every 15 m. */
     private const val MAX_POINTS = 100_000
 
@@ -206,11 +217,19 @@ object DriveTest {
 
     internal fun setForTest(list: List<DrivePoint>) { _points.value = list }
 
+    /**
+     * The position that places a measurement now: a fresh GPS fix, else a fresh fused one, else none. In a tunnel the
+     * last fix gets too old and nothing is recorded until the next one.
+     */
+    fun place(p: PositionSet, nowNanos: Long = SystemClock.elapsedRealtimeNanos()): Location? =
+        p.fresh(REFRESH_MS, nowNanos).let { listOfNotNull(it.gnss, it.fused) }.firstOrNull(::precise)
+
+    private fun precise(l: Location) = !l.hasAccuracy() || l.accuracy <= MAX_ACCURACY_M
+
     /** Adds a point when the trip moved on, enough time passed or the cell changed; returns it, or null. */
     fun observe(state: CellState, loc: Location?, now: Long = System.currentTimeMillis()): DrivePoint? {
-        loc ?: return null
-        // A fix from long ago (the phone indoors) does not place a measurement.
-        if (loc.hasAccuracy() && loc.accuracy > 100f) return null
+        // A vague fix does not place a measurement; an old one was dropped by [place].
+        if (loc == null || !precise(loc)) return null
         val s = state.serving
         val cell = s?.let { HandoverLog.cellLabel(it) }
         val last = _points.value.lastOrNull()
@@ -246,8 +265,8 @@ class DriveTestService : Service() {
             scope = sc
             DriveTest.setRunning(true)
             job = sc.launch {
-                combine(app.cell.cells(2_000), app.gnss.positions(2_000)) { c, p -> c to p }.collect { (c, p) ->
-                    if (DriveTest.observe(c, p.gnss ?: p.fused) != null) {
+                combine(app.cell.cells(2_000), app.gnss.positions(DriveTest.REFRESH_MS)) { c, p -> c to p }.collect { (c, p) ->
+                    if (DriveTest.observe(c, DriveTest.place(p)) != null) {
                         val now = System.currentTimeMillis()
                         if (now - lastNotified > 10_000) {
                             lastNotified = now

@@ -50,7 +50,7 @@ internal fun silenceFrames(bytes: Long, rate: Int): Int =
  * Live spectrum and waterfall from the HackRF. Only a few FFTs per USB transfer are computed: the display needs
  * an average, not every sample, which keeps wide spans cheap on a phone.
  */
-class SpectrumController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) {
+class SpectrumController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) : SdrErrorHolder {
     var centerMhz by mutableStateOf("98.000")
     var spanMhz by mutableIntStateOf(10)
     val gain = SdrGain(listOf(0, 8, 16, 24, 32, 40), 24, listOf(10, 20, 30, 40), 20, amp = false, profile = com.allnetworktools.data.sdr.GainProfile.Wideband)
@@ -217,6 +217,8 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
     val waterfall: Bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888).apply { eraseColor(COLD) }
     private val pixels = IntArray(WIDTH * HEIGHT) { COLD }
 
+    override fun forgetError() { error = null }
+
     private var radio: SdrRadio? = null
     private var dsp: Thread? = null
     @Volatile private var dspRunning = false
@@ -236,6 +238,8 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
         scope.launch {
             try {
                 if (!repo.hasPermission(device) && !repo.requestPermission(device)) { error = S(R.string.usb_access_to_the_hackrf_refused); return@launch }
+                // Stopped while Android asked for USB access: the radio is not even opened.
+                if (gen != startGen) return@launch
                 // a restart: the radio this tool just let go must be closed before it is opened again
                 closing?.join()
                 val r = withContext(Dispatchers.IO) { repo.open(device) } ?: run { error = sdrOpenError(); return@launch }
@@ -246,14 +250,20 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
                 val ok = withContext(Dispatchers.IO) {
                     r.setSampleRate(rate, HackRf.filterFor(rate)) && r.setFrequency(hz) && r.setLnaGain(lna) && r.setVgaGain(vga) && r.setAmp(withAmp)
                 }
-                if (!ok) { r.close(); if (gen == startGen) error = S(R.string.sdr_settings_refused); return@launch }
+                if (!ok) {
+                    val why = com.allnetworktools.data.sdr.sdrFailureText(r.lastFailure)
+                    withContext(Dispatchers.IO) { r.close() }
+                    if (gen == startGen) error = why
+                    return@launch
+                }
                 // Stopped (or another tool took over) while the radio was opening: this start is void.
                 if (gen != startGen) { withContext(Dispatchers.IO) { r.close() }; return@launch }
                 radio = r
                 tunedHz = hz
                 hold = null
                 startPipeline(r)
-                running = true
+                // Null when the radio refused to start: the error has already stopped the tool.
+                running = radio != null
             } finally {
                 starting = false
             }

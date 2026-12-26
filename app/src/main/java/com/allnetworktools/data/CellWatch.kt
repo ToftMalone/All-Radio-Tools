@@ -47,6 +47,8 @@ class CellWatch {
 
     private val tacOf = HashMap<CellId, Int>()
     private val known = HashSet<CellId>()
+    /** Cells already offered for the ANFR check: one first heard without a position waits for the next. */
+    private val offered = HashSet<CellId>()
     private var lastTech: RadioTech? = null
     private var lastTac: Int? = null
     private var lastTacPos: Pair<Double, Double>? = null
@@ -72,14 +74,14 @@ class CellWatch {
     private val satellites = ArrayDeque<Pair<Long, Double>>()
     private val femtocells = HashSet<Int>()
 
-    /** A serving cell heard for the first time, to check against the ANFR sites around (done by the caller, online). */
+    /** A serving cell not checked yet, to check against the ANFR sites around (done by the caller, online). */
     data class NewCell(val operator: FrOperator, val generation: String, val label: String, val lat: Double, val lon: Double)
 
     var newCell: NewCell? = null
         private set
 
     fun reset() {
-        tacOf.clear(); known.clear(); lastRaised.clear()
+        tacOf.clear(); known.clear(); offered.clear(); lastRaised.clear()
         lastTech = null; lastTac = null; lastTacPos = null; neighboursSeen = false
         everInService = false; atHome = false; lostSince = null; lineCutRaised = false; rejectRaised = false
         sims = null; pendingSims = null; seenSims.clear()
@@ -146,7 +148,7 @@ class CellWatch {
         c.csg?.let { id -> if (femtocells.add(id)) emit(CellAnomalyKind.Femtocell, label, listOfNotNull("CSG $id", c.csgName).joinToString(" · "), always = true) }
 
         newCell = null
-        if (fresh && pos != null && mcc == "208") {
+        if (id != null && pos != null && mcc == "208" && offered.add(id)) {
             val op = FrOperator.ofPlmn("208${c.mnc}")
             val gen = when (c.tech) { RadioTech.GSM -> "2G"; RadioTech.WCDMA -> "3G"; RadioTech.LTE -> "4G"; RadioTech.NR -> "5G" }
             if (op != null) newCell = NewCell(op, gen, label, pos.first, pos.second)

@@ -38,6 +38,9 @@ class Rtl2832(private val bus: RtlBus) {
         return ((d.getOrElse(1) { 0 }.toInt() and 0xff) shl 8) or (d.getOrElse(0) { 0 }.toInt() and 0xff)
     }
 
+    /** Whether the stick still answers over USB, whatever its tuner does. */
+    fun answers(): Boolean = bus.controlIn(USB_SYSCTL, USBB shl 8, 1) != null
+
     fun writeReg(block: Int, addr: Int, value: Int, len: Int): Int = bus.controlOut(addr, (block shl 8) or 0x10, payload(value, len))
 
     fun demodRead(page: Int, addr: Int, len: Int): Int {
@@ -150,7 +153,7 @@ class Rtl2832(private val bus: RtlBus) {
 
     /** The exact rate for [rate], or 0 when the resampler cannot make it. Programs the demodulator. */
     fun setSampleRate(rate: Int): Double {
-        if (rate <= 225_000 || rate > 3_200_000 || (rate in 300_001..900_000)) return 0.0
+        if (!canMake(rate)) return 0.0
         var ratio = ((rtlXtal.toDouble() * TWO22) / rate).toLong().toInt()
         ratio = ratio and 0x0ffffffc
         val real = ratio or ((ratio and 0x08000000) shl 1)
@@ -170,6 +173,10 @@ class Rtl2832(private val bus: RtlBus) {
 
     companion object {
         const val DEF_XTAL = 28_800_000
+
+        /** The rates the resampler makes. */
+        fun canMake(rate: Int): Boolean = rate in 225_001..300_000 || rate in 900_001..3_200_000
+
         private const val TWO22 = 4194304.0
 
         const val DEMODB = 0

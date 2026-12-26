@@ -84,6 +84,8 @@ import com.allnetworktools.util.S
 /** What the home screen needs: which networks are available. No measurement runs from here. */
 data class HomeData(
     val blockers: Map<Network, Blocker?>,
+    /** The SDR radio plugged in, if any: the search marks the tools it cannot run. */
+    val radio: com.allnetworktools.data.sdr.SdrDevice? = null,
 )
 
 /** Cycles 0,1,2 at 1 Hz, for the animated bar icons. */
@@ -112,7 +114,7 @@ fun HomeScreen(
     onOpenTool: (Network, com.allnetworktools.model.Tool) -> Unit = { _, _ -> },
 ) {
     var searching by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
-    if (searching) ToolSearch(onPick = { n, t -> searching = false; onOpenTool(n, t) }, onDismiss = { searching = false })
+    if (searching) ToolSearch(onPick = { n, t -> searching = false; onOpenTool(n, t) }, onDismiss = { searching = false }, radio = data.radio)
     Box(
         Modifier
             .fillMaxSize()

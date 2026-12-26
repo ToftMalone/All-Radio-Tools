@@ -48,18 +48,17 @@ object NetworkAudit {
 
     /** How the link is encrypted and protected, from Android's description of it and the access point's scan capabilities. */
     fun encryption(conn: WifiConnection, caps: String?): List<SecCheck> = buildList {
-        val sec = conn.security.orEmpty()
         val c = caps.orEmpty()
         add(
-            when {
-                sec.startsWith("Ouvert") -> SecCheck(CheckLevel.Bad, S(R.string.open_network), S(R.string.no_encryption_anyone_in_range_can))
-                "WEP" in sec -> SecCheck(CheckLevel.Bad, S(R.string.wep_encryption), S(R.string.wep_breaks_in_minutes_switch_the))
-                "OWE" in sec -> SecCheck(CheckLevel.Warn, "Enhanced Open (OWE)", S(R.string.traffic_is_encrypted_but_anyone_can))
-                "192" in sec -> SecCheck(CheckLevel.Good, S(R.string.wpa3_enterprise_192_bit), S(R.string.the_strongest_level_of_wi_fi))
-                "EAP" in sec -> SecCheck(CheckLevel.Good, S(R.string.wpa_enterprise), S(R.string.every_user_has_their_own_credentials))
-                "SAE" in sec -> SecCheck(CheckLevel.Good, S(R.string.wpa3_personal), S(R.string.current_protocol_protects_the_password_against))
-                "PSK" in sec || "WPA2" in sec -> SecCheck(CheckLevel.Info, S(R.string.wpa2_personal), S(R.string.fine_if_the_password_is_long))
-                else -> SecCheck(CheckLevel.Info, S(R.string.security, sec.ifEmpty { "inconnue" }), S(R.string.android_does_not_say_which_protocol))
+            when (conn.protection) {
+                NearbyProtection.Open -> SecCheck(CheckLevel.Bad, S(R.string.open_network), S(R.string.no_encryption_anyone_in_range_can))
+                NearbyProtection.Wep -> SecCheck(CheckLevel.Bad, S(R.string.wep_encryption), S(R.string.wep_breaks_in_minutes_switch_the))
+                NearbyProtection.Owe -> SecCheck(CheckLevel.Warn, "Enhanced Open (OWE)", S(R.string.traffic_is_encrypted_but_anyone_can))
+                NearbyProtection.Enterprise192 -> SecCheck(CheckLevel.Good, S(R.string.wpa3_enterprise_192_bit), S(R.string.the_strongest_level_of_wi_fi))
+                NearbyProtection.Enterprise -> SecCheck(CheckLevel.Good, S(R.string.wpa_enterprise), S(R.string.every_user_has_their_own_credentials))
+                NearbyProtection.Wpa3 -> SecCheck(CheckLevel.Good, S(R.string.wpa3_personal), S(R.string.current_protocol_protects_the_password_against))
+                NearbyProtection.Wpa2, NearbyProtection.Transition -> SecCheck(CheckLevel.Info, S(R.string.wpa2_personal), S(R.string.fine_if_the_password_is_long))
+                NearbyProtection.Wpa1, null -> SecCheck(CheckLevel.Info, conn.security?.let { S(R.string.security, it) } ?: S(R.string.wifi_security_unknown), S(R.string.android_does_not_say_which_protocol))
             },
         )
         if ("SAE" in c && "PSK" in c) {

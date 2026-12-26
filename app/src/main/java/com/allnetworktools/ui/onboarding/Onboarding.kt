@@ -9,13 +9,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -24,7 +25,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
@@ -37,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
 import com.allnetworktools.data.PermGroup
@@ -57,7 +61,6 @@ import com.allnetworktools.ui.theme.rf
 import kotlinx.coroutines.launch
 import com.allnetworktools.R
 import com.allnetworktools.util.S
-import com.allnetworktools.util.P
 
 private data class ObPerm(val group: PermGroup, val icon: String, val title: String, val subtitle: String, val network: Network, val doneIcon: String)
 
@@ -111,31 +114,47 @@ fun Onboarding(vm: MainViewModel, onDone: () -> Unit) {
     }
 }
 
+/**
+ * The six radios, three to a row, over the title. On a small screen or with a large font the page scrolls instead of
+ * squeezing its text; with room to spare the text sits at the bottom.
+ */
 @Composable
 private fun Welcome() {
     val net = AntTheme.net
-    val shapes = listOf(MaterialShapes.Cookie9Sided, MaterialShapes.Clover4Leaf, MaterialShapes.Cookie12Sided, MaterialShapes.Cookie7Sided)
-    val nets = Network.entries
-    Column(Modifier.fillMaxSize()) {
-        Column(Modifier.padding(top = 32.dp).width(288.dp).align(Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            listOf(0 to 1, 2 to 3).forEach { (a, b) ->
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    listOf(a, b).forEach { i ->
-                        val roles = net[nets[i]]
-                        ShapeBadge(
-                            nets[i].icon, shapes[i].toShape(), 137.dp, roles.accent, roles.onAccent, 52.dp,
-                            Modifier.pop(i * 90), spinMs = 24_000 + i * 6_000, reverse = i % 2 == 1,
-                        )
+    val shapes = listOf(
+        MaterialShapes.Cookie9Sided, MaterialShapes.Clover4Leaf, MaterialShapes.Cookie12Sided,
+        MaterialShapes.Cookie7Sided, MaterialShapes.Cookie6Sided, MaterialShapes.Cookie4Sided,
+    )
+    val nets = Network.entries.filter { it.inGrid }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val gap = 12.dp
+        val badge = min((maxWidth - gap * 2) / 3, 112.dp)
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(Modifier.padding(top = 24.dp, bottom = 24.dp).align(Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(gap)) {
+                nets.chunked(3).forEachIndexed { row, trio ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                        trio.forEachIndexed { col, n ->
+                            val i = row * 3 + col
+                            val roles = net[n]
+                            ShapeBadge(
+                                n.icon, shapes[i % shapes.size].toShape(), badge, roles.accent, roles.onAccent, badge * 0.38f,
+                                Modifier.pop(i * 90), spinMs = 24_000 + i * 6_000, reverse = i % 2 == 1,
+                            )
+                        }
                     }
                 }
             }
+            Column {
+                Text(S(R.string.all_your_networks_measured_live), style = gs(36, 44, 500, -0.5f))
+                Text(
+                    S(R.string.wi_fi_bluetooth_mobile_network_and),
+                    Modifier.padding(top = 12.dp), style = rf(16, 24), color = cs.onSurfaceVariant,
+                )
+            }
         }
-        Spacer(Modifier.weight(1f))
-        Text(S(R.string.all_your_networks_measured_live), style = gs(36, 44, 500, -0.5f))
-        Text(
-            S(R.string.wi_fi_bluetooth_mobile_network_and),
-            Modifier.padding(top = 12.dp), style = rf(16, 24), color = cs.onSurfaceVariant,
-        )
     }
 }
 
@@ -183,6 +202,10 @@ private fun Permissions(vm: MainViewModel) {
     }
 }
 
+/** The last page's sentence: ready once all [total] permissions are granted, else how many are. */
+internal fun permissionsSummary(granted: Int, total: Int): String =
+    if (granted >= total) S(R.string.onboarding_ready) else S(R.string.onboarding_some_left, granted, total)
+
 @Composable
 private fun Done(vm: MainViewModel) {
     val perms by vm.permissions.collectAsStateWithLifecycle()
@@ -191,8 +214,7 @@ private fun Done(vm: MainViewModel) {
         ShapeBadge(Sym.Check, cookieShape(), 160.dp, cs.primary, cs.onPrimary, 72.dp, Modifier.pop(), spinMs = 30_000)
         Text(S(R.string.all_set), Modifier.padding(top = 28.dp), style = gs(32, 40, 500))
         Text(
-            if (granted == 4) S(R.string.all_4_networks_are_available_tap)
-            else S(R.string.of_4_the_remaining_networks_can, granted, P(R.plurals.p_permissions, granted), P(R.plurals.p_granted, granted)),
+            permissionsSummary(granted, ObPerms.size),
             Modifier.padding(top = 8.dp).widthIn(max = 320.dp), style = rf(15, 22), color = cs.onSurfaceVariant, textAlign = TextAlign.Center,
         )
         Row(Modifier.padding(top = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

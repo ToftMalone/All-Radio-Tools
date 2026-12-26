@@ -64,7 +64,7 @@ data class TpmsInfo(val protocol: String, val id: String, val last: TpmsReading,
  * Tyre pressure sensors of the cars around, on 433.92 MHz (or 315 MHz). The band sits fs/4 above the tuning, out of the
  * HackRF's DC spike. Kept in memory for the session only.
  */
-class TpmsController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) {
+class TpmsController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) : SdrErrorHolder {
     /** Replaces the chosen band with the user's frequency. */
     val free = FreeFrequency(com.allnetworktools.data.sdr.TpmsReceiver.EUROPE_HZ)
     var bandHz by mutableStateOf(TpmsReceiver.EUROPE_HZ)
@@ -85,6 +85,8 @@ class TpmsController(private val repo: SdrRepository, private val scope: Corouti
     var readings by mutableIntStateOf(0)
         private set
 
+    override fun forgetError() { error = null }
+
     private var radio: SdrRadio? = null
     @Volatile private var dspRunning = false
 
@@ -98,6 +100,8 @@ class TpmsController(private val repo: SdrRepository, private val scope: Corouti
         scope.launch {
             try {
                 if (!repo.hasPermission(device) && !repo.requestPermission(device)) { error = S(R.string.usb_access_to_the_hackrf_refused); return@launch }
+                // Stopped while Android asked for USB access: the radio is not even opened.
+                if (gen != startGen) return@launch
                 // a restart: the radio this tool just let go must be closed before it is opened again
                 closing?.join()
                 val r = withContext(Dispatchers.IO) { repo.open(device) } ?: run { error = sdrOpenError(); return@launch }
@@ -110,12 +114,18 @@ class TpmsController(private val repo: SdrRepository, private val scope: Corouti
                     r.setSampleRate(rate, HackRf.filterFor(rate)) && r.setFrequency(hz - rate / 4) &&
                         r.setLnaGain(lna) && r.setVgaGain(vga) && r.setAmp(withAmp)
                 }
-                if (!ok) { r.close(); if (gen == startGen) error = S(R.string.sdr_settings_refused); return@launch }
+                if (!ok) {
+                    val why = com.allnetworktools.data.sdr.sdrFailureText(r.lastFailure)
+                    withContext(Dispatchers.IO) { r.close() }
+                    if (gen == startGen) error = why
+                    return@launch
+                }
                 // Stopped (or another tool took over) while the radio was opening: this start is void.
                 if (gen != startGen) { withContext(Dispatchers.IO) { r.close() }; return@launch }
                 radio = r
                 startPipeline(r)
-                running = true
+                // Null when the radio refused to start: the error has already stopped the tool.
+                running = radio != null
             } finally {
                 starting = false
             }

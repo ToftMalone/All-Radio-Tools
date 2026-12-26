@@ -1,5 +1,9 @@
 package com.allnetworktools.data.sdr
 
+import com.allnetworktools.R
+import com.allnetworktools.util.DebugLog
+import com.allnetworktools.util.S
+
 /** What a radio can do; the tools check it before asking for a frequency or a rate. */
 data class SdrCaps(
     val name: String,
@@ -8,6 +12,52 @@ data class SdrCaps(
     /** Highest sample rate the driver offers, in samples per second. */
     val maxRate: Int,
 )
+
+/** Why a radio did not take a setting. */
+enum class SdrFailure {
+    /** Nothing came back over USB: unplugged, a loose cable, or a radio that hangs. */
+    NoAnswer,
+    /** The radio answers, but did not take the setting (a PLL that does not lock, a command its firmware rejects). */
+    Refused,
+    /** The frequency or the sample rate is outside what the radio can do. */
+    OutOfRange,
+}
+
+/** What to tell the user when a radio did not start; a failure nobody identified is never called out of range. */
+fun sdrFailureText(f: SdrFailure?): String = when (f) {
+    SdrFailure.NoAnswer -> S(R.string.sdr_no_answer)
+    SdrFailure.OutOfRange -> S(R.string.sdr_settings_refused)
+    SdrFailure.Refused, null -> S(R.string.sdr_radio_refused)
+}
+
+/**
+ * The failures of one driver's settings, each written to the debug log. Android reports a command the radio rejected
+ * and one it never answered the same way, so after a failure [answers] asks the radio something harmless.
+ */
+internal class SettingFailures(private val radio: String, private val answers: () -> Boolean) {
+    @Volatile var last: SdrFailure? = null
+        private set
+
+    /** Returns [ok]; when false, finds out why. */
+    fun check(what: String, ok: Boolean, inRange: Boolean = true): Boolean = ok || fail(
+        what,
+        when {
+            !inRange -> SdrFailure.OutOfRange
+            answers() -> SdrFailure.Refused
+            else -> SdrFailure.NoAnswer
+        },
+    )
+
+    /** Notes a failure whose cause is known; always false. */
+    fun fail(what: String, why: SdrFailure): Boolean {
+        last = why
+        DebugLog.w("SDR", "$radio: $what not taken ($why)")
+        return false
+    }
+}
+
+/** The control transfers of a radio (type, request, value, index, data, length), as Android's; tests put their own. */
+internal typealias UsbControl = (Int, Int, Int, Int, ByteArray?, Int) -> Int
 
 /**
  * A software defined radio on the USB bus, whatever its make. Every driver hands the tools the same thing:
@@ -26,6 +76,9 @@ interface SdrRadio {
      */
     val actualRate: Double get() = 0.0
     fun setFrequency(hz: Long): Boolean
+
+    /** Why the last setting that returned false did, when the driver knows; see [sdrFailureText]. */
+    val lastFailure: SdrFailure? get() = null
 
     /** The gains use the HackRF scale (LNA 0-40 dB, VGA 0-62 dB, amplifier 14 dB); drivers map it to their own. */
     fun setLnaGain(db: Int): Boolean

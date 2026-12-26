@@ -18,6 +18,7 @@ import com.allnetworktools.data.Constellation
 import com.allnetworktools.data.FixType
 import com.allnetworktools.data.GnssRepository
 import com.allnetworktools.data.GnssState
+import com.allnetworktools.data.NearbyProtection
 import com.allnetworktools.data.PermGroup
 import com.allnetworktools.data.PermissionSnapshot
 import com.allnetworktools.data.PermissionsRepository
@@ -86,23 +87,23 @@ private fun Context.fakeRadios() = object : RadiosRepository(this@fakeRadios) {
 }
 
 internal val scan = listOf(
-    WifiAp("Freebox-7A2C", "a4:3e:51:7c:2a:9f", -54, 5180, 80, "WPA3", ScanResult.WIFI_STANDARD_11AX, 5210),
-    WifiAp("FreeWifi_secure", "a4:3e:51:7c:2a:a0", -58, 5180, 80, "WPA2-EAP", ScanResult.WIFI_STANDARD_11AX, 5210),
-    WifiAp("Livebox-91F0", "70:fc:8f:11:22:33", -67, 5220, 80, "WPA2", ScanResult.WIFI_STANDARD_11AC, 5210),
-    WifiAp("SFR_5G_B2E1", "00:1f:9f:44:55:66", -73, 5500, 80, "WPA2", ScanResult.WIFI_STANDARD_11AC, 5530),
-    WifiAp("Bbox-5G-4410", "e8:ad:a6:77:88:99", -79, 5260, 80, "WPA2/3", ScanResult.WIFI_STANDARD_11AX, 5290),
-    WifiAp("DIRECT-HP-Print", "fa:da:0c:01:02:03", -82, 5745, 20, "WPA2", ScanResult.WIFI_STANDARD_11N, 5745),
-    WifiAp("Café Lumière", "b0:be:76:04:05:06", -86, 5580, 40, "Ouvert", ScanResult.WIFI_STANDARD_11AC, 5590),
-    WifiAp("Freebox-7A2C", "a4:3e:51:7c:2a:9e", -51, 2437, 20, "WPA3", ScanResult.WIFI_STANDARD_11AX, 2437),
-    WifiAp("Livebox-91F0", "70:fc:8f:11:22:34", -63, 2412, 20, "WPA2", ScanResult.WIFI_STANDARD_11N, 2412),
-    WifiAp("SFR_B2E1", "00:1f:9f:44:55:67", -70, 2462, 20, "WPA2", ScanResult.WIFI_STANDARD_11N, 2462),
+    WifiAp("Freebox-7A2C", "a4:3e:51:7c:2a:9f", -54, 5180, 80, "WPA3", ScanResult.WIFI_STANDARD_11AX, 5210, "[RSN-SAE-CCMP][MFPR][ESS]"),
+    WifiAp("FreeWifi_secure", "a4:3e:51:7c:2a:a0", -58, 5180, 80, "WPA2-EAP", ScanResult.WIFI_STANDARD_11AX, 5210, "[RSN-EAP/SHA1-CCMP][MFPC][ESS]"),
+    WifiAp("Livebox-91F0", "70:fc:8f:11:22:33", -67, 5220, 80, "WPA2", ScanResult.WIFI_STANDARD_11AC, 5210, "[WPA2-PSK-CCMP][RSN-PSK-CCMP][MFPC][ESS]"),
+    WifiAp("SFR_5G_B2E1", "00:1f:9f:44:55:66", -73, 5500, 80, "WPA2", ScanResult.WIFI_STANDARD_11AC, 5530, "[WPA2-PSK-CCMP][RSN-PSK-CCMP][MFPC][ESS]"),
+    WifiAp("Bbox-5G-4410", "e8:ad:a6:77:88:99", -79, 5260, 80, "WPA2/3", ScanResult.WIFI_STANDARD_11AX, 5290, "[RSN-PSK+SAE-CCMP][MFPC][ESS]"),
+    WifiAp("DIRECT-HP-Print", "fa:da:0c:01:02:03", -82, 5745, 20, "WPA2", ScanResult.WIFI_STANDARD_11N, 5745, "[WPA2-PSK-CCMP][RSN-PSK-CCMP][MFPC][ESS]"),
+    WifiAp("Café Lumière", "b0:be:76:04:05:06", -86, 5580, 40, "Ouvert", ScanResult.WIFI_STANDARD_11AC, 5590, "[ESS]"),
+    WifiAp("Freebox-7A2C", "a4:3e:51:7c:2a:9e", -51, 2437, 20, "WPA3", ScanResult.WIFI_STANDARD_11AX, 2437, "[RSN-SAE-CCMP][MFPR][ESS]"),
+    WifiAp("Livebox-91F0", "70:fc:8f:11:22:34", -63, 2412, 20, "WPA2", ScanResult.WIFI_STANDARD_11N, 2412, "[WPA2-PSK-CCMP][RSN-PSK-CCMP][MFPC][ESS]"),
+    WifiAp("SFR_B2E1", "00:1f:9f:44:55:67", -70, 2462, 20, "WPA2", ScanResult.WIFI_STANDARD_11N, 2462, "[WPA2-PSK-CCMP][RSN-PSK-CCMP][MFPC][ESS]"),
 )
 
 /** A copy of the Freebox network, open and stronger, from a software-generated address; a Livebox copy from another maker. */
 internal val twins = listOf(
-    WifiAp("Freebox-7A2C", "02:4a:91:c3:5e:10", -41, 5180, 80, "Ouvert", ScanResult.WIFI_STANDARD_11N, 5180),
-    WifiAp("Livebox-91F0", "b8:27:eb:6a:0d:44", -58, 2412, 20, "WPA2", ScanResult.WIFI_STANDARD_11N, 2412),
-    WifiAp("Bbox-5G-4410", "e8:ad:a6:77:88:9a", -81, 5260, 80, "WPA2/3", ScanResult.WIFI_STANDARD_11AX, 5290),
+    WifiAp("Freebox-7A2C", "02:4a:91:c3:5e:10", -41, 5180, 80, "Ouvert", ScanResult.WIFI_STANDARD_11N, 5180, "[ESS]"),
+    WifiAp("Livebox-91F0", "b8:27:eb:6a:0d:44", -58, 2412, 20, "WPA2", ScanResult.WIFI_STANDARD_11N, 2412, "[WPA2-PSK-CCMP][RSN-PSK-CCMP][MFPC][ESS]"),
+    WifiAp("Bbox-5G-4410", "e8:ad:a6:77:88:9a", -81, 5260, 80, "WPA2/3", ScanResult.WIFI_STANDARD_11AX, 5290, "[RSN-PSK+SAE-CCMP][MFPC][ESS]"),
 )
 
 private fun Context.fakeWifi() = object : WifiRepository(this@fakeWifi) {
@@ -111,9 +112,9 @@ private fun Context.fakeWifi() = object : WifiRepository(this@fakeWifi) {
         ssid = "Freebox-7A2C", bssid = "a4:3e:51:7c:2a:9f", rssi = -54, frequency = 5180, linkTx = 1201, linkRx = 960,
         standard = ScanResult.WIFI_STANDARD_11AX, security = "WPA3-Personnel (SAE)", ipv4 = "192.168.1.42", prefix = 24,
         gateway = "192.168.1.254", dns = listOf("192.168.1.254", "1.1.1.1"), ipv6 = "2a01:e0a:3c1:5e70::7f2e",
-        connectedAtElapsed = SystemClock.elapsedRealtime() - 8_040_000,
+        connectedAtElapsed = SystemClock.elapsedRealtime() - 8_040_000, protection = NearbyProtection.Wpa3,
     )
-    private val tipsConn = wifiConn.copy(bssid = "a4:3e:51:7c:2a:9e", frequency = 2422, rssi = -51, linkTx = 144, linkRx = 130, standard = ScanResult.WIFI_STANDARD_11N, security = "WPA/WPA2")
+    private val tipsConn = wifiConn.copy(bssid = "a4:3e:51:7c:2a:9e", frequency = 2422, rssi = -51, linkTx = 144, linkRx = 130, standard = ScanResult.WIFI_STANDARD_11N, security = "WPA/WPA2", protection = NearbyProtection.Wpa2)
     override val connection: Flow<WifiConnection?> = flowOf(if (Scenario.wifiTips) tipsConn else wifiConn).onStart { Scenario.wifiStarted = true }
 
     override fun pollRssi(): com.allnetworktools.data.WifiPoll {
@@ -134,8 +135,8 @@ private fun Context.fakeWifi() = object : WifiRepository(this@fakeWifi) {
             }
             else -> scan
         } + if (Scenario.dualRadio) listOf(
-            WifiAp("DIRECT-40-[TV] Samsung Q80", "66:1c:ae:52:9d:41", -61, 2462, 20, "WPA2", ScanResult.WIFI_STANDARD_11N, 2462),
-            WifiAp("Peugeot 208 Wi-Fi", "02:1e:ae:31:7a:12", -77, 2412, 20, "WPA2", ScanResult.WIFI_STANDARD_11N, 2412),
+            WifiAp("DIRECT-40-[TV] Samsung Q80", "66:1c:ae:52:9d:41", -61, 2462, 20, "WPA2", ScanResult.WIFI_STANDARD_11N, 2462, "[WPA2-PSK-CCMP][RSN-PSK-CCMP][MFPC][ESS]"),
+            WifiAp("Peugeot 208 Wi-Fi", "02:1e:ae:31:7a:12", -77, 2412, 20, "WPA2", ScanResult.WIFI_STANDARD_11N, 2412, "[WPA2-PSK-CCMP][RSN-PSK-CCMP][MFPC][ESS]"),
         ) else emptyList(),
     )
 }

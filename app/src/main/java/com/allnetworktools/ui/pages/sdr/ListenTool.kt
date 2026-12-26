@@ -3,15 +3,18 @@ package com.allnetworktools.ui.pages.sdr
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -27,19 +30,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -57,10 +54,7 @@ import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
 import com.allnetworktools.ui.theme.rf
-import com.allnetworktools.ui.tools.HeroCard
-import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.HostInputField
-import com.allnetworktools.ui.tools.StartButton
 import com.allnetworktools.util.S
 import java.util.Locale
 import kotlin.math.roundToLong
@@ -122,6 +116,10 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         private set
     var cwWpm by mutableStateOf<Double?>(null)
         private set
+    /** The last seconds of the spectrum, each line with the frequencies it covers. */
+    val waterfall = ListenWaterfall()
+    /** The centre the samples received now are on: [centerHz] once the radio has really moved there. */
+    @Volatile private var streamHz = 0L
     /** Where the radio is tuned (the middle of the 2 MHz window). */
     var centerHz by mutableLongStateOf(99_750_000L)
         private set
@@ -172,6 +170,7 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
     override fun tuneHz(): Long {
         // The channel sits 250 kHz off the centre, away from the radio's own DC spike.
         centerHz = frequencyHz - OFFSET_HZ
+        streamHz = centerHz
         wantOffset = OFFSET_HZ.toDouble()
         wantStation = frequencyHz
         follow(force = true)
@@ -187,6 +186,9 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         return (viewHz - centerHz).coerceIn(-room, room)
     }
 
+    /** The middle of the spectrum on screen: where its last frame was cut, or where the view is when none comes. */
+    val shownMidHz: Long get() = centerHz + if (running) frameOffsetHz else viewOffsetHz()
+
     fun chooseZoom(z: Int) {
         zoom = z.coerceIn(1, MAX_ZOOM)
         wantZoom = zoom
@@ -201,7 +203,7 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         wantView = viewOffsetHz()
     }
 
-    fun parsedHz(): Long? = frequencyText.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it in 0.1..6000.0 }?.let { (it * 1e6).roundToLong() }
+    fun parsedHz(): Long? = parseMhz(frequencyText)
 
     fun typedFrequency() { parsedHz()?.let { tune(it) } }
 
@@ -245,7 +247,12 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         frequencyHz = hz
         wantStation = hz
         frequencyText = mhz(hz)
-        if (!running && !starting) { if (!dragging) viewHz = hz; return }
+        if (!running && !starting) {
+            // Stopped, the window follows too: the channel stays in the view, and a tap there tunes near it.
+            if (kotlin.math.abs(hz - centerHz) > MAX_OFFSET_HZ) { centerHz = hz - OFFSET_HZ; viewHz = hz }
+            else if (!dragging) viewHz = hz
+            return
+        }
         val off = hz - centerHz
         if (kotlin.math.abs(off) <= MAX_OFFSET_HZ) {
             wantOffset = off.toDouble()
@@ -254,7 +261,8 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
             centerHz = hz - OFFSET_HZ
             wantOffset = OFFSET_HZ.toDouble()
             follow(force = true)
-            retune(centerHz)
+            val to = centerHz
+            retune(to) { streamHz = to }
         }
     }
 
@@ -361,6 +369,9 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
                     lastFrame = now
                     val view = wantView
                     val f = if (showing) analyzer.frame()?.let { cutView(it, z, view) } else null
+                    // What the frame covers, for the waterfall; unzoomed, it is the whole window.
+                    val mid = streamHz + if (z == 1) 0L else view
+                    val width = ListenReceiver.SAMPLE_RATE.toLong() / z
                     val level = rx.levelDb.toFloat()
                     // With a squelch set: a station coming up after at least 2 s of quiet sounds the "found" cue.
                     val sq = wantSquelch
@@ -377,7 +388,7 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
                     // The Morse decoded, read here with the level (ten times a second) rather than letter by letter.
                     val morse = rx.cwText
                     val speed = rx.cwWpm
-                    post { if (f != null) { spectrum = f; frameOffsetHz = view }; levelDb = level; rds = info; stereo = st; rdsSilent = silent; cwText = morse; cwWpm = speed }
+                    post { if (f != null) { spectrum = f; frameOffsetHz = view; waterfall.add(f, mid, width) }; levelDb = level; rds = info; stereo = st; rdsSilent = silent; cwText = morse; cwWpm = speed }
                 }
             }
 
@@ -431,6 +442,8 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
     fun releaseTalk() { talkTimer?.cancel(); talkTimer = null; mic?.close(); mic = null }
 
     internal fun setForTest(db: FloatArray, level: Float, rdsInfo: com.allnetworktools.data.sdr.RdsInfo? = null, inStereo: Boolean = false, morse: String = "", morseWpm: Double? = null) {
+        repeat(ListenWaterfall.ROWS) { k -> waterfall.add(FloatArray(db.size) { i -> db[i] + ((k * 7 + i) % 5) - 2f }, centerHz + viewOffsetHz(), viewSpanHz) }
+        frameOffsetHz = viewOffsetHz()
         spectrum = db; levelDb = level; rds = rdsInfo; stereo = inStereo; cwText = morse; cwWpm = morseWpm; markRunningForTest()
     }
 
@@ -457,6 +470,9 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
 
         /** The frequency in MHz down to 100 Hz, as typed in the field. */
         fun mhz(hz: Long): String = "%.4f".format(Locale.US, hz / 1e6)
+
+        /** A frequency typed in MHz, with a point or a comma; null when it is not one from 0.1 to 6000 MHz. */
+        fun parseMhz(text: String): Long? = text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it in 0.1..6000.0 }?.let { (it * 1e6).roundToLong() }
 
         /** The [BINS] points of a frame from an FFT [z] times longer, around [viewOffsetHz] from its centre. */
         fun cutView(frame: FloatArray, z: Int, viewOffsetHz: Long): FloatArray {
@@ -535,60 +551,63 @@ private fun presets(): List<ListenPreset> {
 private fun stepLabel(hz: Long): String =
     if (hz < 1_000) "$hz Hz" else "%s kHz".format(Locale.getDefault(), if (hz % 1_000 == 0L) (hz / 1_000).toString() else "%.1f".format(Locale.getDefault(), hz / 1e3))
 
+/** The key under which the side picked (reception or transmission) is remembered. */
+internal const val LISTEN_KEY = "ListenTool"
+
 @Composable
 fun ListenTool(vm: MainViewModel) {
     val c = vm.tools.listen
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
+    // Reception and transmission are two pages of the same tool.
+    if (RxTxMemory.chosen[LISTEN_KEY] == RxTx.Tx) PageColumn { RxTxRow(LISTEN_KEY); ListenTxPage(c, device) }
+    else ListenRxPage(c, device)
+}
+
+/** Reception, laid out as the spectrum analyser: the spectrum, the waterfall and the tuning line stay, only the settings scroll. */
+@Composable
+private fun ListenRxPage(c: ListenController, device: com.allnetworktools.data.sdr.SdrDevice?) {
+    val nav = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val layout = ListenLayout.of(maxWidth.value, (maxHeight - nav).value)
+        if (layout.sideBySide) Row(Modifier.fillMaxSize()) {
+            ListenTop(c, device, layout, Modifier.weight(1f).padding(start = 16.dp, top = 4.dp))
+            Box(Modifier.weight(1f)) { ListenSettings(c, device, layout) }
+        } else Column(Modifier.fillMaxSize()) {
+            ListenTop(c, device, layout, Modifier.padding(horizontal = 16.dp).padding(top = 4.dp, bottom = 8.dp))
+            Box(Modifier.weight(1f)) { ListenSettings(c, device, layout) }
+        }
+    }
+}
+
+/** What scrolls on the reception page. */
+@Composable
+private fun ListenSettings(c: ListenController, device: com.allnetworktools.data.sdr.SdrDevice?, layout: ListenLayout) {
     PageColumn {
-        // Reception and transmission are two pages of the same tool.
-        if (RxTxRow("ListenTool") == RxTx.Tx) { ListenTxPage(c, device); return@PageColumn }
-        HeroCard {
-            Text("%.4f MHz".format(Locale.getDefault(), c.frequencyHz / 1e6), style = rf(32, 38, 600, tnum = true))
-            val fmHeard = c.mode == ListenMode.Wfm && c.running
-            Text(
-                if (fmHeard) c.mode.label + " · " + S(if (c.stereo) R.string.listen_stereo else R.string.listen_mono) else c.mode.label,
-                style = rf(14, 20),
-            )
-            val name = c.rds?.ps?.trim().orEmpty()
-            if (fmHeard && name.isNotEmpty()) Text(name, Modifier.padding(top = 4.dp), style = rf(20, 26, 700))
-            if (c.mode == ListenMode.Cw && (c.running || c.cwText.isNotEmpty())) {
-                // The decoded Morse as one line that scrolls: its latest characters, cut on the left when too long (issue #42).
-                Text(
-                    c.cwText.takeLast(CW_LINE).ifEmpty { S(R.string.listen_cw_waiting) },
-                    style = rf(15, 20, 600), fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
-                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.StartEllipsis,
-                )
-                c.cwWpm?.let { Text(S(R.string.hftext_wpm, "%.0f".format(Locale.getDefault(), it)), style = rf(12, 16, tnum = true)) }
-            }
-            if (c.mode == ListenMode.Dv) {
-                val call = c.dvCall
-                Text(
-                    when {
-                        call == null -> S(R.string.listen_dv_waiting)
-                        call.second -> call.first + " · " + S(R.string.listen_dv_encrypted)
-                        else -> call.first
-                    },
-                    style = rf(13, 18, 600, tnum = true),
-                )
-            }
-            Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                when {
-                    c.error != null -> HeroChip(c.error!!, AntTheme.net.poor)
-                    c.starting -> HeroChip(S(R.string.starting_the_hackrf), AntTheme.net.fair, blink = true)
-                    c.running -> HeroChip(S(R.string.listen_level, "%.0f".format(Locale.getDefault(), c.levelDb)), AntTheme.net.good, blink = true)
-                    device == null -> HeroChip(S(R.string.no_hackrf_plugged_in), AntTheme.net.poor)
-                    else -> HeroChip(S(R.string.ready, device!!.name), AntTheme.net.good)
+        if (!layout.tabsOnTop) RxTxRow(LISTEN_KEY)
+        if (ToolTabRow("ListenTool0", map = false, mainLabel = S(R.string.listen_title)) == ToolTab.Main) {
+            // A tap on a notch's chip removes it.
+            if (c.notches.isNotEmpty()) SectionCard {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    c.notches.toList().forEach { hz ->
+                        AntFilterChip(S(R.string.listen_notch_chip, ListenController.mhz(hz)), true, { c.removeNotch(hz) })
+                    }
                 }
             }
-        }
-        val d = device
-        if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
-        else StartButton(S(R.string.listen_start), Sym.Headphones, enabled = d != null && c.parsedHz() != null) { d?.let { c.typedFrequency(); c.start(it) } }
-        val tab = ToolTabRow("ListenTool0", map = false, mainLabel = S(R.string.listen_title))
-        if (tab == ToolTab.Main) {
+            if (c.mode == ListenMode.Dv) SectionCard {
+                // The whole call, and what may be heard while there is none; the spectrum shows its first two lines.
+                Text(c.dvCall?.let { dvText(it) } ?: S(R.string.listen_dv_waiting), style = rf(13, 18, 600, tnum = true))
+            }
+            if (c.mode == ListenMode.Wfm && (c.running || c.rds != null)) RdsCard(c)
+            SectionCard {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ModeChips(c, transmit = false)
+                    StepChips(c)
+                }
+            }
+            StationsCard(c, device)
+            SoundCard(c)
             SectionCard {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SpectrumPicker(c)
                     Text(S(R.string.listen_zoom), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         ListenController.Zooms.forEach { z ->
@@ -599,64 +618,64 @@ fun ListenTool(vm: MainViewModel) {
                     Text(S(R.string.listen_tap_hint) + " " + S(R.string.listen_pinch_hint) + " " + S(R.string.listen_notch_hint), style = rf(12, 16), color = cs.onSurfaceVariant)
                 }
             }
-        }
-        if (tab == ToolTab.Main && c.mode == ListenMode.Wfm && (c.running || c.rds != null)) RdsCard(c)
-        if (tab == ToolTab.Main) FrequencyCard(c, transmit = false)
-        if (tab == ToolTab.Main) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.listen_presets), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    // One tab per group; stations the radio cannot tune are left out.
-                    val range = d?.let { com.allnetworktools.data.sdr.SdrSettings.tunable(it.kind, it.usb?.productName) }
-                    val all = presets().filter { range == null || it.hz in range }
-                    val bands = ListenBand.entries.filter { b -> all.any { it.band == b } }
-                    val band = if (c.stationBand in bands) c.stationBand else bands.firstOrNull()
-                    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(bands.size) { i -> val b = bands[i]; AntFilterChip(S(b.label), b == band, { c.stationBand = b }) }
-                    }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        all.filter { it.band == band }.forEach { p ->
-                            AntFilterChip("${p.label} · ${"%.3f".format(Locale.getDefault(), p.hz / 1e6)}", c.frequencyHz == p.hz && c.mode == p.mode, { c.preset(p) })
-                        }
-                    }
-                }
-            }
-        }
-        if (tab == ToolTab.Main) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(S(R.string.listen_volume), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    Slider(c.volume, { c.setVolumeLevel(it) }, valueRange = 0f..1f)
-                    Text(
-                        if (c.boostDb <= 0f) S(R.string.listen_boost_off) else S(R.string.listen_boost, "%.0f".format(Locale.getDefault(), c.boostDb)),
-                        style = rf(13, 18, 600), color = cs.onSurfaceVariant,
-                    )
-                    Slider(c.boostDb, { c.setBoost(Math.round(it / 3f) * 3f) }, valueRange = 0f..ListenController.MAX_BOOST_DB, steps = 7)
-                    Text(
-                        if (c.squelch <= ListenController.SQUELCH_MIN) S(R.string.listen_squelch_off) else S(R.string.listen_squelch, "%.0f".format(Locale.getDefault(), c.squelch)),
-                        style = rf(13, 18, 600), color = cs.onSurfaceVariant,
-                    )
-                    Slider(c.squelch, { c.setSquelchLevel(it) }, valueRange = ListenController.SQUELCH_MIN..-5f)
-                    AntFilterChip(S(R.string.listen_noise_blanker), c.blanker, { c.chooseBlanker(!c.blanker) })
-                    Text(S(R.string.listen_noise_blanker_hint), style = rf(12, 16), color = cs.onSurfaceVariant)
-                }
-            }
-        }
-        if (tab == ToolTab.Settings) {
+        } else {
             SectionCard {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(S(R.string.gain), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
                     GainSettings(c.gain) { c.applyGains() }
                 }
             }
-        }
-        if (tab == ToolTab.Settings) {
             SectionCard {
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
                     Text(S(R.string.listen_how_it_works) + " " + S(R.string.listen_fm_how), style = rf(13, 18), color = cs.onSurfaceVariant)
                 }
             }
+        }
+    }
+}
+
+/** Stations one tap away, one tab per group; those the radio cannot tune are left out. */
+@Composable
+private fun StationsCard(c: ListenController, device: com.allnetworktools.data.sdr.SdrDevice?) {
+    SectionCard {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(S(R.string.listen_presets), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+            val range = device?.let { com.allnetworktools.data.sdr.SdrSettings.tunable(it.kind, it.usb?.productName) }
+            val all = presets().filter { range == null || it.hz in range }
+            val bands = ListenBand.entries.filter { b -> all.any { it.band == b } }
+            val band = if (c.stationBand in bands) c.stationBand else bands.firstOrNull()
+            androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(bands.size) { i -> val b = bands[i]; AntFilterChip(S(b.label), b == band, { c.stationBand = b }) }
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                all.filter { it.band == band }.forEach { p ->
+                    AntFilterChip("${p.label} · ${"%.3f".format(Locale.getDefault(), p.hz / 1e6)}", c.frequencyHz == p.hz && c.mode == p.mode, { c.preset(p) })
+                }
+            }
+        }
+    }
+}
+
+/** The volume and its boost, the squelch, the noise blanker. */
+@Composable
+private fun SoundCard(c: ListenController) {
+    SectionCard {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(S(R.string.listen_volume), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+            Slider(c.volume, { c.setVolumeLevel(it) }, valueRange = 0f..1f)
+            Text(
+                if (c.boostDb <= 0f) S(R.string.listen_boost_off) else S(R.string.listen_boost, "%.0f".format(Locale.getDefault(), c.boostDb)),
+                style = rf(13, 18, 600), color = cs.onSurfaceVariant,
+            )
+            Slider(c.boostDb, { c.setBoost(Math.round(it / 3f) * 3f) }, valueRange = 0f..ListenController.MAX_BOOST_DB, steps = 7)
+            Text(
+                if (c.squelch <= ListenController.SQUELCH_MIN) S(R.string.listen_squelch_off) else S(R.string.listen_squelch, "%.0f".format(Locale.getDefault(), c.squelch)),
+                style = rf(13, 18, 600), color = cs.onSurfaceVariant,
+            )
+            Slider(c.squelch, { c.setSquelchLevel(it) }, valueRange = ListenController.SQUELCH_MIN..-5f)
+            AntFilterChip(S(R.string.listen_noise_blanker), c.blanker, { c.chooseBlanker(!c.blanker) })
+            Text(S(R.string.listen_noise_blanker_hint), style = rf(12, 16), color = cs.onSurfaceVariant)
         }
     }
 }
@@ -743,98 +762,15 @@ private fun rdsPtyName(pty: Int, rbds: Boolean): String? = when {
     else -> S(RDS_PTY[pty])
 }
 
+/** One step down or up the dial; [label] is what a screen reader says. */
 @Composable
-private fun DialButton(icon: String, onClick: () -> Unit) {
-    Box(Modifier.size(48.dp).clip(CircleShape).background(cs.surfaceContainerHigh).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
-        Symbol(icon, size = 24.dp, tint = cs.onSurface)
-    }
-}
-
-/** The spectrum shown (all the window, or part of it when zoomed in), with the channel marked; a tap or a drag tunes, a pinch zooms. */
-@Composable
-private fun SpectrumPicker(c: ListenController) {
-    val db = c.spectrum
-    val accent = AntTheme.accent.accent
-    val grid = cs.outlineVariant
-    val span = c.viewSpanHz.toFloat()
-    // Where the channel is in the frame drawn, which was cut around frameOffsetHz.
-    val off = c.frequencyHz - c.centerHz - (if (c.running) c.frameOffsetHz else c.viewOffsetHz())
-    val bw = c.mode.bandwidthHz
-    var pinch by remember { mutableFloatStateOf(1f) }
-    val haptics = AntTheme.haptics
-    val notchColor = cs.error
-    val viewMid = c.centerHz + (if (c.running) c.frameOffsetHz else c.viewOffsetHz())
-    Canvas(
-        Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(16.dp)).background(cs.surfaceContainerHigh)
-            .pointerInput(Unit) {
-                detectTapGestures(
-                    onTap = { p -> c.tuneFraction(p.x / size.width) },
-                    // A long press puts a notch there: a carrier or whistle on the signal is taken out of the sound.
-                    onLongPress = { p -> haptics.confirm(); c.addNotch(c.hzAt(p.x / size.width)) },
-                )
-            }
-            .pointerInput(Unit) {
-                // One finger tunes, two fingers zoom: each doubling of the pinch is one zoom step.
-                awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false)
-                    pinch = 1f
-                    c.startDrag()
-                    do {
-                        val event = awaitPointerEvent()
-                        val pressed = event.changes.filter { it.pressed }
-                        if (pressed.size >= 2) {
-                            pinch *= event.calculateZoom()
-                            if (pinch > 1.6f) { c.chooseZoom(c.zoom * 2); pinch = 1f }
-                            if (pinch < 0.62f) { c.chooseZoom(c.zoom / 2); pinch = 1f }
-                            event.changes.forEach { it.consume() }
-                        } else if (pressed.size == 1 && pressed[0].positionChanged()) {
-                            // Only a drag moves the view at an edge: a tap there just tunes.
-                            c.dragFraction(pressed[0].position.x / size.width)
-                            pressed[0].consume()
-                        }
-                    } while (event.changes.any { it.pressed })
-                    c.endDrag()
-                }
-            },
+internal fun DialButton(icon: String, label: String, onClick: () -> Unit) {
+    Box(
+        Modifier.size(48.dp).clip(CircleShape).background(cs.surfaceContainerHigh)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick).semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
     ) {
-        val minDb = -100f
-        val maxDb = -10f
-        fun y(v: Float) = size.height * (1 - ((v - minDb) / (maxDb - minDb)).coerceIn(0f, 1f))
-        for (k in 1..3) drawLine(grid, Offset(0f, size.height * k / 4), Offset(size.width, size.height * k / 4), 1f)
-        if (db != null) {
-            val path = Path()
-            val n = db.size
-            path.moveTo(0f, size.height)
-            for (i in 0 until n) path.lineTo(size.width * i / (n - 1), y(db[i]))
-            path.lineTo(size.width, size.height)
-            path.close()
-            drawPath(path, accent.copy(alpha = 0.25f))
-            val line = Path()
-            for (i in 0 until n) { val x = size.width * i / (n - 1); if (i == 0) line.moveTo(x, y(db[i])) else line.lineTo(x, y(db[i])) }
-            drawPath(line, accent, style = Stroke(2f))
-        }
-        // The channel: what the demodulator lets through as a band (on one side of the carrier in USB and LSB), its
-        // carrier as a line. Never narrower than a few pixels, so it shows on the full 2 MHz too.
-        val x = size.width * (0.5f + off.toFloat() / span)
-        val w = (size.width * bw / span).coerceAtLeast(8f)
-        val left = when (c.mode) { ListenMode.Usb -> x; ListenMode.Lsb -> x - w; else -> x - w / 2 }
-        drawRect(accent.copy(alpha = 0.25f), Offset(left, 0f), Size(w, size.height))
-        drawLine(accent, Offset(x, 0f), Offset(x, size.height), 3f)
-        // The notches, dashed.
-        c.notches.forEach { hz ->
-            val nx = size.width * (0.5f + (hz - viewMid).toFloat() / span)
-            if (nx in 0f..size.width) drawLine(
-                notchColor, Offset(nx, 0f), Offset(nx, size.height), 3f,
-                pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 8f)),
-            )
-        }
-    }
-    if (c.notches.isNotEmpty()) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            c.notches.toList().forEach { hz ->
-                AntFilterChip(S(R.string.listen_notch_chip, ListenController.mhz(hz)), true, { c.removeNotch(hz) })
-            }
-        }
+        Symbol(icon, size = 24.dp, tint = cs.onSurface, description = null)
     }
 }
 
@@ -883,29 +819,41 @@ private fun TalkCard(c: ListenController, device: com.allnetworktools.data.sdr.S
     }
 }
 
-/** The tuned frequency, the dial and its step, and the mode; on the transmit page, only the modes that transmit. */
+/** On the transmit page: the tuned frequency, the dial and its step, and the modes that transmit. */
 @Composable
-private fun FrequencyCard(c: ListenController, transmit: Boolean) {
+private fun FrequencyCard(c: ListenController) {
     SectionCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DialButton(Sym.Remove) { c.step(-1) }
+                DialButton(Sym.Remove, S(R.string.spectrum_move_left)) { c.step(-1) }
                 Box(Modifier.weight(1f)) {
                     HostInputField(c.frequencyText, { c.frequencyText = it }, S(R.string.frequency_mhz), Sym.Antenna, keyboardType = KeyboardType.Decimal, onDone = c::typedFrequency)
                 }
-                DialButton(Sym.Add) { c.step(1) }
+                DialButton(Sym.Add, S(R.string.spectrum_move_right)) { c.step(1) }
             }
-            Text(S(R.string.listen_step), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                AntFilterChip(S(R.string.listen_step_auto, stepLabel(c.autoStepHz)), c.stepChoice == null, { c.stepChoice = null })
-                ListenController.Steps.forEach { st -> AntFilterChip(stepLabel(st), c.stepChoice == st, { c.stepChoice = st }) }
-            }
-            Text(S(R.string.listen_mode), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ListenMode.entries.filter { !transmit || (it != ListenMode.Wfm && it != ListenMode.Dv && it != ListenMode.Cw) }.forEach { m -> AntFilterChip(m.label, c.mode == m, { c.chooseMode(m) }) }
-            }
+            StepChips(c)
+            ModeChips(c, transmit = true)
         }
+    }
+}
+
+/** The step of the dial. */
+@Composable
+private fun StepChips(c: ListenController) {
+    Text(S(R.string.listen_step), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        AntFilterChip(S(R.string.listen_step_auto, stepLabel(c.autoStepHz)), c.stepChoice == null, { c.stepChoice = null })
+        ListenController.Steps.forEach { st -> AntFilterChip(stepLabel(st), c.stepChoice == st, { c.stepChoice = st }) }
+    }
+}
+
+/** The mode; to [transmit], only those that can. */
+@Composable
+private fun ModeChips(c: ListenController, transmit: Boolean) {
+    Text(S(R.string.listen_mode), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        ListenMode.entries.filter { !transmit || (it != ListenMode.Wfm && it != ListenMode.Dv && it != ListenMode.Cw) }.forEach { m -> AntFilterChip(m.label, c.mode == m, { c.chooseMode(m) }) }
     }
 }
 
@@ -916,7 +864,7 @@ private fun ListenTxPage(c: ListenController, device: com.allnetworktools.data.s
     val e = com.allnetworktools.data.sdr.Emission.around(c.frequencyHz, 3_000, 3_000, com.allnetworktools.data.sdr.TxUse.Amateur)
     val why = if (c.txMode == null) S(when (c.mode) { ListenMode.Dv -> R.string.tx_not_in_dv; ListenMode.Cw -> R.string.tx_not_in_cw; else -> R.string.tx_not_in_wfm }) else com.allnetworktools.data.sdr.TxPolicy.refuse(e, ignoreLicence = true)
     TxHero("%.4f MHz".format(Locale.getDefault(), c.frequencyHz / 1e6), c.mode.label + " · " + S(R.string.tx_talk_title), c.tx, device, why)
-    FrequencyCard(c, transmit = true)
+    FrequencyCard(c)
     if (canTransmitWith(device)) {
         TalkCard(c, device!!, gate)
         TxSettingsCard(gate = gate)

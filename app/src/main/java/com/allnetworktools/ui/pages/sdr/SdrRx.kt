@@ -26,6 +26,11 @@ interface SdrSink {
     fun outOfMemory() {}
 }
 
+/** A tool that shows why it stopped or did not start: the message goes once a radio is plugged in again. */
+interface SdrErrorHolder {
+    fun forgetError()
+}
+
 /** How many times a decoder failed on what it was given, this session (shown in the debug journal). */
 object DspFaults {
     private val count = java.util.concurrent.atomic.AtomicInteger()
@@ -75,13 +80,15 @@ abstract class SdrRxController(
     private val onAcquire: () -> Unit,
     val gain: SdrGain,
     private val threadName: String,
-) : RxHost {
+) : RxHost, SdrErrorHolder {
     var running by mutableStateOf(false)
         private set
     var starting by mutableStateOf(false)
         private set
     var error by mutableStateOf<String?>(null)
         private set
+
+    override fun forgetError() { error = null; tx.error = null }
 
     private var radio: SdrRadio? = null
     @Volatile private var dspRunning = false
@@ -126,6 +133,8 @@ abstract class SdrRxController(
         scope.launch {
             try {
                 if (!repo.hasPermission(device) && !repo.requestPermission(device)) { error = S(R.string.usb_access_to_the_hackrf_refused); return@launch }
+                // Stopped while Android asked for USB access: the radio is not even opened.
+                if (gen != startGen) return@launch
                 // a restart: the radio this tool just let go must be closed before it is opened again
                 closing?.join()
                 val r = withContext(Dispatchers.IO) { repo.open(device) } ?: run { error = sdrOpenError(); return@launch }
@@ -139,12 +148,18 @@ abstract class SdrRxController(
                     r.setSampleRate(rate, HackRf.filterFor(rate)) && r.setFrequency(hz) &&
                         r.setLnaGain(lna) && r.setVgaGain(vga) && r.setAmp(withAmp)
                 }
-                if (!ok) { r.close(); if (gen == startGen) error = S(R.string.sdr_settings_refused); return@launch }
+                if (!ok) {
+                    val why = com.allnetworktools.data.sdr.sdrFailureText(r.lastFailure)
+                    withContext(Dispatchers.IO) { r.close() }
+                    if (gen == startGen) error = why
+                    return@launch
+                }
                 // Stopped (or another tool took over) while the radio was opening: this start is void.
                 if (gen != startGen) { withContext(Dispatchers.IO) { r.close() }; return@launch }
                 radio = r
                 startPipeline(r, newSink())
-                running = true
+                // Null when the radio refused to start: the error has already stopped the tool.
+                running = radio != null
             } finally {
                 starting = false
             }

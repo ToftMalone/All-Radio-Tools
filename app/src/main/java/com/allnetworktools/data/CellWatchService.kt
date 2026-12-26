@@ -121,7 +121,9 @@ class CellWatchService : Service() {
                 }
             }
             sc.launch {
-                combine(app.cell.cells(3_000), app.gnss.positions(15_000)) { c, p -> c to p }.collect { (cell, p) ->
+                combine(app.cell.cells(3_000), app.gnss.positions(REFRESH_MS)) { c, p -> c to p }.collect { (cell, all) ->
+                    // A frozen position (metro, tunnel) must not pass for a phone standing still.
+                    val p = all.fresh(REFRESH_MS)
                     val loc = p.fused ?: p.gnss ?: p.network
                     val pos = loc?.let { it.latitude to it.longitude }
                     val now = System.currentTimeMillis()
@@ -217,6 +219,8 @@ class CellWatchService : Service() {
         private const val ALERT_CHANNEL = "cell_watch_alerts"
         private const val NOTIFICATION_ID = 46
         private const val ALERT_BASE = 30_000
+        /** How often a position is asked for. */
+        private const val REFRESH_MS = 15_000L
         const val ACTION_STOP = "com.allnetworktools.CELL_WATCH_STOP"
     }
 }

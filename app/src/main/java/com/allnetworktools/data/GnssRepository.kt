@@ -71,7 +71,17 @@ data class GnssState(
 class NavPage(val type: Int, val svid: Int, val data: ByteArray, val atMs: Long, val utcMs: Long)
 
 /** The three positions Android can give at once: satellites, network (Wi-Fi + cell towers) and fused. */
-data class PositionSet(val gnss: Location? = null, val network: Location? = null, val fused: Location? = null)
+data class PositionSet(val gnss: Location? = null, val network: Location? = null, val fused: Location? = null) {
+    /**
+     * Only the positions that still say where the phone is: a source that went silent (indoors, tunnel) keeps its last
+     * one forever. The limit leaves room for one late or missed update of a source asked every [refreshMs].
+     */
+    fun fresh(refreshMs: Long, nowNanos: Long = SystemClock.elapsedRealtimeNanos()): PositionSet {
+        val maxAge = (2 * refreshMs + 1_000) * 1_000_000
+        fun keep(l: Location?) = l?.takeIf { nowNanos - it.elapsedRealtimeNanos <= maxAge }
+        return PositionSet(keep(gnss), keep(network), keep(fused))
+    }
+}
 
 @SuppressLint("MissingPermission")
 open class GnssRepository(private val context: Context) {
@@ -134,7 +144,8 @@ open class GnssRepository(private val context: Context) {
     /**
      * Follows the GPS, network and fused providers together. The network provider is computed by
      * the system from the visible Wi-Fi access points and the cell towers; Bluetooth is not a
-     * position source Android exposes to apps.
+     * position source Android exposes to apps. It starts from the last known positions and keeps those of a silent
+     * source: use [PositionSet.fresh] before placing anything with them.
      */
     open fun positions(refreshMs: Long): Flow<PositionSet> = callbackFlow {
         val mgr = lm ?: run { trySend(PositionSet()); awaitClose { }; return@callbackFlow }

@@ -22,7 +22,7 @@ All Radio Tools brings together tools to explore Wi-Fi, Bluetooth, the mobile ne
 
 ## 🧰 Tools
 
-The home screen offers six networks. Each one has its dashboard, its main tool in the floating dock and a "Tools" page.
+The home screen offers six networks. Each one has its dashboard, its main tool in the floating dock and a "Tools" page. The search at the top finds any tool by its name, by an everyday word (car, storm, doorbell, plane…), by a protocol (P25, D-STAR, DMR…) or by a frequency, and marks those the plugged-in radio cannot run.
 
 ### 📶 Wi-Fi
 
@@ -93,7 +93,7 @@ While a device is connected, the dashboard warns when Bluetooth may stutter: the
 | Compass and GNSS heading | Compares the compass (corrected for declination) with the satellite heading while you walk |
 | Sky mask | Where buildings or trees hide the sky, from satellites that are present but silent |
 | Galileo authentication | Checks with **OSNMA** that the satellites' data really comes from Galileo: the public key checked against Galileo's Merkle tree, the ECDSA signature of the day's root key, the TESLA chain of keys disclosed every 30 s, then the tags over each satellite's orbit, clock and time; warns when data fails (spoofer) and when the phone's clock is too far off |
-| Jamming and spoofing | 8 indicators watched continuously (signal strength, AGC, lost satellites, signals too alike, jumps, agreement with the network, time, mock location) |
+| Jamming and spoofing | 8 indicators watched continuously (signal strength, AGC, lost satellites, signals too alike, jumps, agreement with the network, time, mock location); a blocked sky (indoors, tunnel) is told apart from a jammer when the phone gives its AGC |
 
 ### 📲 NFC
 
@@ -144,7 +144,7 @@ Many of the SDR decoders are ported from [OnAir](https://on-air.dev) by Kristijo
 | Wi-SUN | The IPv6 mesh of smart meters and street lights on 868 MHz (IEEE 802.15.4g SUN FSK, 50 or 100 kbit/s): every channel of a 1.7 MHz slice at once, PAN advertisements with the network's name, size and routing cost, EAP exchanges, encrypted frames shown as such |
 | ANT+ | Sports sensors on 2457 MHz: heart rate and R-R interval, bike power, cadence and speed, footpods, temperature, manufacturer and battery, with the public ANT+ profiles |
 | DAB+ | Digital radio in Band III (174–240 MHz): a search through the 38 blocks lists the stations of every multiplex in range (kept for next time), and a station plays (HE-AAC v1/v2 or AAC-LC, decoded by the phone) with its scrolling text and its slideshow pictures; the whole chain (OFDM, frequency and sample-clock correction, Viterbi, Reed-Solomon, superframes) is done in the app and tested against a simulated transmitter; DAB (MP2) stations are listed but not played. An RTL-SDR is enough |
-| Listen | Listen to stations: the 2 MHz around a frequency shown as a spectrum, tap or drag to tune, and the channel played as **WFM** (broadcast FM, in stereo with the station's RDS: name, radio text, programme type, traffic flags, clock, and its other frequencies to tune with a tap), **NFM** (walkie-talkies, marine), **AM** (aviation, shortwave) or **USB / LSB**, with volume, squelch and presets; a noise blanker removes clicks (engines, electric fences); **DV** decodes digital voice: DMR, dPMR, NXDN, YSF and P25 phase 1 played (encrypted calls stay silent), D-STAR and M17 calls named (talkgroups, callsigns, text messages) |
+| Listen | Listen to stations: the 2 MHz around a frequency shown as a spectrum and a waterfall that stay on screen, tap or drag to tune, pinch to zoom, and the channel played as **WFM** (broadcast FM, in stereo with the station's RDS: name, radio text, programme type, traffic flags, clock, and its other frequencies to tune with a tap), **NFM** (walkie-talkies, marine), **AM** (aviation, shortwave) or **USB / LSB**, with volume, squelch and presets; a noise blanker removes clicks (engines, electric fences); **DV** decodes digital voice: DMR, dPMR, NXDN, YSF and P25 phase 1 played (encrypted calls stay silent), D-STAR and M17 calls named (talkgroups, callsigns, text messages) |
 | Meteor-M | Weather satellite LRPT images on 137.100 and 137.900 MHz, from the older satellites and from the Meteor-M2-x that transmit with offset QPSK, decoded down to about 2.5 dB per symbol and even with a carrier inside the band |
 | PMR446 | The 16 walkie-talkie channels at once: activity (down to some 6 dB over the noise, the radio's own frequency error learnt and corrected), CTCSS tone, listening to analogue channels through a squelch (opening some 3 dB over the noise) with the CTCSS tone filtered out and the level evened out, the voice centred on the walkie-talkie and narrowed to it so that a distant one is still heard (a voice reads some 8 dB weaker than before, about 2.5 times the distance in the open), or following the activity like a scanner, and to DMR446 / dPMR446 voice (AMBE+2 decoded), their call ids |
 | POCSAG / FLEX | Pager messages (e*Message France and Germany, BOS, DAPNET or any frequency): every channel of a network at once, 512, 1200 and 2400 bit/s, BCH error correction FLEX pages (1600 to 6400 bit/s) are read on the same channels. |
@@ -187,7 +187,7 @@ Every gain has an **automatic mode**, chosen by default, modelled on [OnAir](htt
 
 **Range**: each receiver was measured on signals at the edge of reception, as they reach the radio (noise for a given energy per bit, the radio's own frequency error, the sender's clock and filter). The channel is centred on the signal and narrowed to it, tone detectors replace the FM discriminator where the signal allows (FLARM, Wireless M-Bus, radiosondes, POCSAG pagers), ADS-B pulses that straddle two samples are read by a Viterbi decoder, and frames that fail their check are mended from their least certain bits. Depending on the receiver, a signal 2 to 6 dB weaker is decoded (up to twice the distance in the open), and range tests hold each receiver to it.
 
-The decoders work with the **radio alone**: neither the phone's Wi-Fi nor its Bluetooth is used. The SDR card stays greyed out until a supported radio is plugged in over USB. No driver to install: the app talks to the radio itself through Android's USB host support (a USB-C OTG cable is enough; a powered hub helps if the phone cuts the power).
+The decoders work with the **radio alone**: neither the phone's Wi-Fi nor its Bluetooth is used. The SDR page can be browsed without a radio; the tools need a supported one plugged in over USB, except HF propagation. No driver to install: the app talks to the radio itself through Android's USB host support (a USB-C OTG cable is enough; a powered hub helps if the phone cuts the power).
 
 ### 🚗 Wi-Fi + Bluetooth: wardriving
 
@@ -271,7 +271,7 @@ English is the default language (`app/src/main/res/values/strings.xml`); each tr
 1. Update `versionCode` and `versionName` in `app/build.gradle.kts`.
 2. Write the tag in `.github/release-version` (e.g. `v1.3`) and the notes in `.github/release-notes/v1.3.md`.
    The notes are in English (that's what GitHub shows), followed by each translation in an HTML comment: `<!-- fr`, the French notes, then `-->`. The app shows the one matching the phone's language, otherwise English.
-3. Start the GitHub Actions workflow "Release": by hand (Actions → Release → Run workflow), by pushing a `v*` tag, or by a push that **changes `.github/release-version`** (on **any** branch, not only `main`: only change that file when you mean to publish). It builds the signed APK and creates the release with `AllRadioTools-v1.3.apk`. A tag that already exists keeps pointing at its commit: delete the tag first when you publish again.
+3. Start the GitHub Actions workflow "Release": by hand (Actions → Release → Run workflow), by pushing a `v*` tag, or by a push that **changes `.github/release-version`** (on **any** branch, not only `main`: only change that file when you mean to publish). It builds the signed APK and creates the release with `AllRadioTools-v1.3.apk` and a compressed copy (`.apk.gz`) that the in-app updater prefers, about 60 % smaller to download. A tag that already exists keeps pointing at its commit: delete the tag first when you publish again.
 
 The workflow needs the `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD` secrets. Editing a notes file later updates the published release automatically.
 

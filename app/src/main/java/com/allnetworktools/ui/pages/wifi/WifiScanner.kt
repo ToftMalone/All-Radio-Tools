@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
+import com.allnetworktools.data.NearbyProtection
 import com.allnetworktools.data.PermGroup
 import com.allnetworktools.data.WifiAp
 import com.allnetworktools.data.WifiBand
@@ -260,7 +261,7 @@ private fun ScanItem(ap: WifiAp, own: Boolean, index: Int, count: Int) {
         Column(horizontalAlignment = Alignment.End) {
             Text(fmt(ap.rssi), style = gs(20, 24, 500, tnum = true), color = fg)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                Symbol(if (ap.security == "Ouvert") Sym.LockOpen else Sym.Lock, size = 13.dp, filled = true, tint = if (own) fg else cs.onSurfaceVariant)
+                Symbol(if (ap.protection == NearbyProtection.Open) Sym.LockOpen else Sym.Lock, size = 13.dp, filled = true, tint = if (own) fg else cs.onSurfaceVariant)
                 Text(ap.security, style = rf(11, 14), color = if (own) fg else cs.onSurfaceVariant)
             }
         }

@@ -113,11 +113,12 @@ class AirspyIq {
  * An Airspy R2 or Airspy Mini, receive only. The radio makes I/Q at 2.5 or 10 MS/s (R2) or 3 or 6 MS/s (Mini); the lowest
  * rate that is high enough is used and resampled to the rate the tool asked for. Ported from libairspy.
  */
-class Airspy private constructor(
+class Airspy internal constructor(
     private val conn: UsbDeviceConnection,
     private val iface: UsbInterface,
     private val epIn: UsbEndpoint,
     private val rates: IntArray,
+    private val control: UsbControl = { type, request, value, index, data, length -> conn.controlTransfer(type, request, value, index, data, length, TIMEOUT_MS) },
 ) : SdrRadio {
     /**
      * Rates that need resampling are kept to what a phone filters in real time (2.5 MS/s on an R2, 3 MS/s on a Mini); a
@@ -133,13 +134,15 @@ class Airspy private constructor(
     private var resampler: IqResampler? = null
     private var lna = 0
     private var vga = 0
+    private val failures = SettingFailures("Airspy") { inReq(REQ_GET_SAMPLERATES, 0, 0, 4) != null }
+    override val lastFailure: SdrFailure? get() = failures.last
 
     private fun outReq(request: Int, value: Int, index: Int, data: ByteArray? = null): Boolean =
-        conn.controlTransfer(TYPE_OUT, request, value, index, data, data?.size ?: 0, TIMEOUT_MS) >= (data?.size ?: 0)
+        control(TYPE_OUT, request, value, index, data, data?.size ?: 0) >= (data?.size ?: 0)
 
     private fun inReq(request: Int, value: Int, index: Int, length: Int): ByteArray? {
         val b = ByteArray(length)
-        val r = conn.controlTransfer(TYPE_IN, request, value, index, b, length, TIMEOUT_MS)
+        val r = control(TYPE_IN, request, value, index, b, length)
         return if (r < length) null else b
     }
 
@@ -147,8 +150,8 @@ class Airspy private constructor(
     override fun setSampleRate(hz: Int, filterHz: Int): Boolean {
         val i = rates.indexOf(hz).takeIf { it >= 0 }
             ?: rates.indices.filter { rates[it] >= hz && rates[it] in usable }.minByOrNull { rates[it] }
-            ?: return false
-        if (!IqResampler.possible(rates[i], hz)) return false
+            ?: return failures.check("sample rate $hz", false, inRange = false)
+        if (!IqResampler.possible(rates[i], hz)) return failures.check("sample rate $hz", false, inRange = false)
         rateIndex = i
         inRate = rates[i]
         resampler = IqResampler(inRate, hz)
@@ -156,17 +159,21 @@ class Airspy private constructor(
     }
 
     override fun setFrequency(hz: Long): Boolean {
-        if (hz < caps.minHz || hz > caps.maxHz) return false
-        return outReq(REQ_SET_FREQ, 0, 0, byteArrayOf(hz.toByte(), (hz shr 8).toByte(), (hz shr 16).toByte(), (hz shr 24).toByte()))
+        if (hz < caps.minHz || hz > caps.maxHz) return failures.check("frequency $hz", false, inRange = false)
+        return failures.check("frequency $hz", outReq(REQ_SET_FREQ, 0, 0, byteArrayOf(hz.toByte(), (hz shr 8).toByte(), (hz shr 16).toByte(), (hz shr 24).toByte())))
     }
 
     /** The HackRF gain scale (LNA + VGA, 0 to 102 dB; the Airspy has no amplifier) spread over its 22 sensitivity-optimised steps. */
-    private fun applyGain(): Boolean {
-        val i = GAIN_COUNT - 1 - presetFor(lna, vga)
-        return inReq(REQ_SET_MIXER_AGC, 0, 0, 1) != null && inReq(REQ_SET_LNA_AGC, 0, 0, 1) != null &&
-            inReq(REQ_SET_VGA_GAIN, 0, SENS_VGA[i], 1) != null &&
-            inReq(REQ_SET_MIXER_GAIN, 0, SENS_MIXER[i], 1) != null &&
-            inReq(REQ_SET_LNA_GAIN, 0, SENS_LNA[i], 1) != null
+    private fun applyGain(): Boolean = setPreset(presetFor(lna, vga))
+
+    private fun setPreset(preset: Int): Boolean {
+        val i = GAIN_COUNT - 1 - preset
+        return failures.check(
+            "gain preset $preset",
+            inReq(REQ_SET_MIXER_AGC, 0, 0, 1) != null && inReq(REQ_SET_LNA_AGC, 0, 0, 1) != null &&
+                inReq(REQ_SET_VGA_GAIN, 0, SENS_VGA[i], 1) != null && inReq(REQ_SET_MIXER_GAIN, 0, SENS_MIXER[i], 1) != null &&
+                inReq(REQ_SET_LNA_GAIN, 0, SENS_LNA[i], 1) != null,
+        )
     }
 
     override fun setLnaGain(db: Int): Boolean { lna = db.coerceIn(0, 40); return applyGain() }
@@ -180,18 +187,14 @@ class Airspy private constructor(
     override fun setAntennaPower(on: Boolean): Boolean = outReq(REQ_GPIO_WRITE, if (on) 1 else 0, (1 shl 5) or 13)
 
     /** [value]: libairspy's sensitivity preset, 0 (lowest) to 21 (highest). */
-    override fun setNativeGain(value: Int): Boolean {
-        val i = GAIN_COUNT - 1 - value.coerceIn(0, GAIN_COUNT - 1)
-        return inReq(REQ_SET_MIXER_AGC, 0, 0, 1) != null && inReq(REQ_SET_LNA_AGC, 0, 0, 1) != null &&
-            inReq(REQ_SET_VGA_GAIN, 0, SENS_VGA[i], 1) != null && inReq(REQ_SET_MIXER_GAIN, 0, SENS_MIXER[i], 1) != null &&
-            inReq(REQ_SET_LNA_GAIN, 0, SENS_LNA[i], 1) != null
-    }
+    override fun setNativeGain(value: Int): Boolean = setPreset(value.coerceIn(0, GAIN_COUNT - 1))
 
     override fun startRx(onSamples: (ByteArray, Int) -> Unit, onError: (String) -> Unit) {
         if (running) return
-        val rs = resampler ?: run { onError(S(R.string.sdr_settings_refused)); return }
-        if (inReq(REQ_SET_SAMPLERATE, 0, rateIndex, 1) == null) { onError(S(R.string.usb_error)); return }
-        if (!outReq(REQ_RECEIVER_MODE, MODE_RX, 0)) { onError(S(R.string.usb_error)); return }
+        val rs = resampler ?: run { onError(sdrFailureText(lastFailure)); return }
+        if (!failures.check("sample rate $inRate", inReq(REQ_SET_SAMPLERATE, 0, rateIndex, 1) != null) ||
+            !failures.check("receive mode", outReq(REQ_RECEIVER_MODE, MODE_RX, 0))
+        ) { onError(sdrFailureText(lastFailure)); return }
         running = true
         thread = Thread({
             val conv = AirspyIq().also { it.reset() }
