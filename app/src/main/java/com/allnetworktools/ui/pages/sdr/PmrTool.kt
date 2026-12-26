@@ -35,6 +35,7 @@ import com.allnetworktools.data.sdr.NfmVoice
 import com.allnetworktools.data.sdr.Pmr446
 import com.allnetworktools.data.sdr.Pmr446Receiver
 import com.allnetworktools.data.sdr.PmrEvent
+import com.allnetworktools.data.sdr.RadioSound
 import com.allnetworktools.data.sdr.SdrRepository
 import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.Hairline
@@ -86,6 +87,8 @@ class PmrController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () ->
     var listening by mutableStateOf<Int?>(null)
         private set
     @Volatile private var wantListen: Int? = null
+    /** The sound's manners with the phone's other sounds, and whether it is muted. */
+    val sound = RadioSound(speech = true)
     /** Follows the activity: the audio goes to whichever channel comes on, as a scanner does. */
     var follow by mutableStateOf(false)
         private set
@@ -103,6 +106,8 @@ class PmrController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () ->
         wantListen = next
         // Picking a channel by hand stops the scanner, which would take the audio elsewhere.
         if (follow) followActivity(false)
+        // A channel picked by hand asks for its sound; the scanner's own moves leave it muted.
+        if (next != null) sound.turnOn()
     }
 
     override fun newSink(): SdrSink {
@@ -113,6 +118,8 @@ class PmrController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () ->
         fun chOf(hz: Long) = ((hz - 446_006_250L + 6_250) / 12_500).toInt() + 1
         var audio: AudioTrack? = null
         var audioCh: Int? = null
+        // One run of the sound from the first channel heard to the last: the scanner's moves do not ask for the focus again.
+        var line: RadioSound.Voice? = null
         // Decoded digital voice, 8 kHz, brought to the track's 25 kHz by linear interpolation.
         var vPrev = 0f
         var vPhase = 0.0
@@ -168,16 +175,25 @@ class PmrController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () ->
                 val want = wantListen
                 if (want != audioCh) {
                     rx.chains.values.forEach { it.audio = null }
-                    audio?.let { it.stop(); it.release() }
+                    line?.detach()
+                    audio?.let { runCatching { it.stop() }; it.release() }
                     audio = null
                     audioCh = want
-                    if (want != null) {
-                        val track = AudioTrack.Builder()
-                            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-                            .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(25_000).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                            .setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(25_000).build()
-                        track.play()
+                    if (want == null) { line?.close(); line = null }
+                    else {
+                        val track = try {
+                            AudioTrack.Builder()
+                                .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                                .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(25_000).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+                                .setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(25_000).build().also { it.play() }
+                        } catch (e: Exception) {
+                            // No sound on this channel: the focus is not kept for nothing.
+                            line?.close()
+                            line = null
+                            throw e
+                        }
                         audio = track
+                        (line ?: sound.open().also { line = it }).attach { track.setVolume(it) }
                         // A fresh audio stage per channel: squelch, CTCSS out, de-emphasis, voice band, level.
                         voice = NfmVoice(25_000.0)
                         rx.ensure(Pmr446.analogueHz(want), false).audio = { x, n ->
@@ -215,7 +231,9 @@ class PmrController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () ->
             }
 
             override fun close() {
-                audio?.let { it.stop(); it.release() }
+                line?.close()
+                line = null
+                audio?.let { runCatching { it.stop() }; it.release() }
                 audio = null
                 wantListen = null
                 post { listening = null }
@@ -258,6 +276,7 @@ fun PmrTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
+        SoundMutedRow(c.sound)
         val tab = ToolTabRow("PmrTool0", map = false)
         if (tab == ToolTab.Main) {
             SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)) {

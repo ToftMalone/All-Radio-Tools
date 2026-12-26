@@ -7,6 +7,8 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.allnetworktools.data.sdr.HackRf
+import com.allnetworktools.data.sdr.OffCentre
+import com.allnetworktools.data.sdr.RadioSound
 import com.allnetworktools.data.sdr.SdrDevice
 import com.allnetworktools.data.sdr.SdrRadio
 import com.allnetworktools.data.sdr.SdrRepository
@@ -15,7 +17,10 @@ import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import com.allnetworktools.R
 import com.allnetworktools.util.S
@@ -45,6 +50,15 @@ internal fun soundRate(radio: SdrRadio, asked: Int): Int =
 /** The stereo frames of sound that [bytes] of I/Q (two bytes a sample) at [rate] samples per second would have made. */
 internal fun silenceFrames(bytes: Long, rate: Int): Int =
     if (bytes <= 0 || rate <= 0) 0 else (bytes / 2 * com.allnetworktools.data.sdr.ListenReceiver.AUDIO_RATE / rate).toInt()
+
+/**
+ * One turn of the analyser's sound loop: waits for an item of [full] and hands it to [work]. What a decoder throws loses
+ * that item, not the loop nor the app, and the item always goes [back] to its pool, or the pool would run dry.
+ */
+internal fun <T : Any> soundTurn(full: java.util.concurrent.BlockingQueue<T>, back: (T) -> Unit, work: (T) -> Unit) = dspStep {
+    val item = full.poll(200, TimeUnit.MILLISECONDS) ?: return@dspStep
+    try { work(item) } finally { back(item) }
+}
 
 /**
  * Live spectrum and waterfall from the HackRF. Only a few FFTs per USB transfer are computed: the display needs
@@ -108,6 +122,10 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
     /** The marker's signal is demodulated and played. */
     var demodOn by mutableStateOf(false)
         private set
+    /** The sound's manners with the phone's other sounds, and whether it is muted. */
+    val sound = RadioSound(speech = false)
+    /** The sound opens again by itself (another width, the marker back in view), not because the user asked: still muted if it was. */
+    @Volatile private var soundAgain = false
     /** The mode picked by hand; null for the band's usual one (the band plan, from the marker's frequency). */
     var demodPick by mutableStateOf<com.allnetworktools.data.sdr.ListenMode?>(null)
         private set
@@ -137,7 +155,13 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
     /** Sound on or off; on without a marker, the marker goes to [centerHz]. */
     fun setDemod(on: Boolean, centerHz: Long) {
         if (on && markerHz == null) markerHz = centerHz
+        if (on && !demodOn) {
+            soundAgain = false
+            // Off and on faster than the sound's thread sees it: the sound still there is asked for all the same.
+            sound.turnOn()
+        }
         demodOn = on
+        keepOffCentre()
     }
 
     /** A mode by hand (null: the band's own), which turns the sound on. */
@@ -151,7 +175,10 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
     fun setSquelchLevel(v: Float) { squelch = v }
 
     /** The frequency marked by a tap on the spectrum, shown with its level; null for none. */
-    var markerHz by mutableStateOf<Long?>(null)
+    var markerHz: Long?
+        get() = markedHz
+        set(v) { if (v != markedHz) { markedHz = v; settleSoon() } }
+    private var markedHz by mutableStateOf<Long?>(null)
     /** How much of the span is shown, around its centre: 1 for all of it, up to [MAX_ZOOM]. */
     var zoom by mutableIntStateOf(1)
         private set
@@ -205,7 +232,14 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
         private set
     var error by mutableStateOf<String?>(null)
         private set
+    /** The middle of the band shown. The radio itself is tuned beside it when the sound needs it ([OffCentre]). */
     var tunedHz by mutableLongStateOf(0L)
+        private set
+    /** The point of [spectrum] the radio itself is tuned to, where its own DC residue shows; it may be out of the view. */
+    var dcPoint by mutableIntStateOf(FFT / 2)
+        private set
+    /** The radio is tuned to the side for the sound: unzoomed, a strip at one edge shows nothing. */
+    var aside by mutableStateOf(false)
         private set
     var spectrum by mutableStateOf<FloatArray?>(null)
         private set
@@ -218,6 +252,15 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
     private val pixels = IntArray(WIDTH * HEIGHT) { COLD }
 
     override fun forgetError() { error = null }
+
+    /** What is shown in the middle, and where the radio is tuned for it; the samples follow it. */
+    private class Tuned(val viewHz: Long, val radioHz: Long) { val asideHz get() = viewHz - radioHz }
+    @Volatile private var tuned = Tuned(0L, 0L)
+    /** The last move asked for, which may still be on its way to the radio. */
+    private var asked = tuned
+    private val tuning = Mutex()
+    private var settling: kotlinx.coroutines.Job? = null
+    private var device: SdrDevice? = null
 
     private var radio: SdrRadio? = null
     private var dsp: Thread? = null
@@ -234,6 +277,8 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
         onAcquire()
         error = null
         starting = true
+        soundAgain = false
+        this.device = device
         val gen = ++startGen
         scope.launch {
             try {
@@ -247,8 +292,9 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
                 val lna = lnaGain
                 val vga = vgaGain
                 val withAmp = amp
+                val at = Tuned(hz, radioFor(hz, hz))
                 val ok = withContext(Dispatchers.IO) {
-                    r.setSampleRate(rate, HackRf.filterFor(rate)) && r.setFrequency(hz) && r.setLnaGain(lna) && r.setVgaGain(vga) && r.setAmp(withAmp)
+                    r.setSampleRate(rate, HackRf.filterFor(rate)) && r.setFrequency(at.radioHz) && r.setLnaGain(lna) && r.setVgaGain(vga) && r.setAmp(withAmp)
                 }
                 if (!ok) {
                     val why = com.allnetworktools.data.sdr.sdrFailureText(r.lastFailure)
@@ -259,11 +305,16 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
                 // Stopped (or another tool took over) while the radio was opening: this start is void.
                 if (gen != startGen) { withContext(Dispatchers.IO) { r.close() }; return@launch }
                 radio = r
+                tuned = at
+                asked = at
                 tunedHz = hz
+                aside = at.asideHz != 0L
                 hold = null
                 startPipeline(r)
                 // Null when the radio refused to start: the error has already stopped the tool.
                 running = radio != null
+                // The marker or the sound may have changed while the radio was opening.
+                keepOffCentre()
             } finally {
                 starting = false
             }
@@ -277,8 +328,52 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
         centerMhz = "%.3f".format(java.util.Locale.US, hz / 1e6)
         hold = null
         resetAverage = true
+        moveTo(r, Tuned(hz, radioFor(hz, hz)))
+    }
+
+    /** Where to tune the radio to show [viewHz], [nowHz] being where it is: on it, or beside it when the sound would be on its DC residue. */
+    private fun radioFor(viewHz: Long, nowHz: Long): Long {
+        val m = markerHz
+        if (!demodOn || m == null) return viewHz
+        val range = device?.let { com.allnetworktools.data.sdr.SdrSettings.tunable(it.kind, it.usb?.productName) }
+        return OffCentre.place(viewHz, m, demodMode, spanMhz * 1_000_000, nowHz, range)
+    }
+
+    /** Moves the radio beside the view, or back on it, when the sound now asks for it; the view stays. */
+    private fun keepOffCentre() {
+        val r = radio ?: return
+        val hz = radioFor(asked.viewHz, asked.radioHz)
+        if (hz != asked.radioHz) moveTo(r, Tuned(asked.viewHz, hz))
+    }
+
+    /** [keepOffCentre] once the marker has stopped moving: a drag does not retune the radio at every step. */
+    private fun settleSoon() {
+        settling?.cancel()
+        if (radio == null) return
+        settling = scope.launch { delay(SETTLE_MS); keepOffCentre() }
+    }
+
+    private fun moveTo(r: SdrRadio, to: Tuned) {
+        asked = to
         scope.launch {
-            if (withContext(Dispatchers.IO) { r.setFrequency(hz) }) tunedHz = hz else error = S(R.string.frequency_refused_by_the_hackrf)
+            tuning.withLock {
+                // Another move was asked for meanwhile, or the radio was let go: nothing to do.
+                if (asked !== to || radio !== r) return@withLock
+                val at = withContext(Dispatchers.IO) {
+                    if (r.setFrequency(to.radioHz)) to
+                    else if (to.asideHz != 0L && r.setFrequency(to.viewHz)) Tuned(to.viewHz, to.viewHz)
+                    else null
+                }
+                if (radio !== r) return@withLock
+                if (asked === to) asked = at ?: tuned
+                if (at != null) {
+                    tuned = at
+                    tunedHz = at.viewHz
+                    aside = at.asideHz != 0L
+                } else {
+                    error = S(R.string.frequency_refused_by_the_hackrf)
+                }
+            }
         }
     }
 
@@ -296,36 +391,54 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
         repeat(POOL) { free.add(ByteArray(131072)) }
         var analyzer = SpectrumAnalyzer(FFT)
         var avg: FloatArray? = null
+        val rate = spanMhz * 1_000_000
+        var seen = tuned
+        var skipUntil = 0L
+        // The samples still on their way when the radio moves, at most 0.3 s.
+        val drainNs = (r.pipelineBytes / 2 * 1_000_000_000.0 / rate).toLong().coerceAtMost(300_000_000L)
         resetAverage = true
         dspRunning = true
         dsp = Thread({
             var last = System.nanoTime()
             while (dspRunning) dspStep {
                 val (buf, len) = full.poll(200, TimeUnit.MILLISECONDS) ?: continue
-                // Nothing but drawing here: out of sight, the transfers are only handed back (B: battery).
-                if (!com.allnetworktools.data.sdr.ScreenShown.shows(com.allnetworktools.model.Tool.Spectrum)) { free.offer(buf); return@dspStep }
-                // Zoomed in, a longer FFT keeps FFT points across the narrower view.
-                val z = wantZoom
-                if (analyzer.size != FFT * z) analyzer = SpectrumAnalyzer(FFT * z)
+                val at = tuned
                 val deep = deepWanted
-                // Deep: FFTs half-overlapping across the whole transfer instead of four spread over it.
-                analyzer.accumulate(buf, len, if (deep) (len / analyzer.size).coerceIn(4, DEEP_BLOCKS) else 4)
-                free.offer(buf)
+                try {
+                    // Nothing but drawing here: out of sight, the transfers are only handed back (B: battery).
+                    if (!com.allnetworktools.data.sdr.ScreenShown.shows(com.allnetworktools.model.Tool.Spectrum)) return@dspStep
+                    // Zoomed in, a longer FFT keeps FFT points across the narrower view.
+                    val z = wantZoom
+                    if (analyzer.size != FFT * z) analyzer = SpectrumAnalyzer(FFT * z)
+                    if (at.asideHz != seen.asideHz) {
+                        // The radio moved under a view that stays: the samples from before would show beside their frequency.
+                        analyzer.frame()
+                        resetAverage = true
+                        skipUntil = System.nanoTime() + drainNs
+                    }
+                    seen = at
+                    if (skipUntil != 0L) { if (System.nanoTime() < skipUntil) return@dspStep; skipUntil = 0L }
+                    // Deep: FFTs half-overlapping across the whole transfer instead of four spread over it.
+                    analyzer.accumulate(buf, len, if (deep) (len / analyzer.size).coerceIn(4, DEEP_BLOCKS) else 4)
+                } finally {
+                    free.offer(buf)
+                }
                 val now = System.nanoTime()
                 if (now - last >= FRAME_NS) {
                     last = now
                     analyzer.frame()?.let { raw ->
-                        val f = if (raw.size == FFT) raw else raw.copyOfRange((raw.size - FFT) / 2, (raw.size + FFT) / 2)
-                        if (!deep) { avg = null; publish(f); return@let }
+                        val f = OffCentre.cut(raw, FFT, at.asideHz, rate)
+                        val dc = FFT / 2 - OffCentre.shiftOf(at.asideHz, raw.size, rate)
+                        if (!deep) { avg = null; publish(f, dc); return@let }
                         val a = avg
                         if (a == null || a.size != f.size || resetAverage) {
                             resetAverage = false
                             avg = FloatArray(f.size) { i -> dbToPower(f[i]) }
-                            publish(f)
+                            publish(f, dc)
                         } else {
                             // Averaged in power, not in dB, so that the level of a carrier stays right.
                             for (i in a.indices) a[i] += (dbToPower(f[i]) - a[i]) * DEEP_ALPHA
-                            publish(FloatArray(a.size) { i -> (10 * kotlin.math.log10(a[i].toDouble().coerceAtLeast(1e-14))).toFloat() })
+                            publish(FloatArray(a.size) { i -> (10 * kotlin.math.log10(a[i].toDouble().coerceAtLeast(1e-14))).toFloat() }, dc)
                         }
                     }
                 }
@@ -344,12 +457,13 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
         )
     }
 
-    @Volatile private var soundRunning = false
+    /** The sound's thread runs while this is set: one flag a start, so that a restart never keeps the thread before going. */
+    private var soundRunning = java.util.concurrent.atomic.AtomicBoolean()
 
     /**
      * The sound's own thread: every transfer (not only the spare ones the picture takes) goes through Listen's receiver
-     * at the radio's real rate, the channel [markerHz] − [tunedHz] away from the middle; the speaker is opened while the
-     * sound is on. Returns what the USB thread calls with each transfer.
+     * at the radio's real rate, the channel as far from the middle as [markerHz] is from where the radio is tuned; the
+     * speaker is opened while the sound is on. Returns what the USB thread calls with each transfer.
      *
      * When the phone falls behind and a transfer has no free buffer, it is dropped, counted for the advice
      * ([com.allnetworktools.data.sdr.SdrHealth]), and the next transfer queued carries how much was lost: the sound
@@ -360,10 +474,12 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
         val free = ArrayBlockingQueue<ByteArray>(POOL)
         val full = ArrayBlockingQueue<SoundChunk>(POOL)
         repeat(POOL) { free.add(ByteArray(131072)) }
-        soundRunning = true
+        val on = java.util.concurrent.atomic.AtomicBoolean(true)
+        soundRunning = on
         Thread({
-            val rx = com.allnetworktools.data.sdr.ListenReceiver(rate) { _, _ -> }
+            var receiver: com.allnetworktools.data.sdr.ListenReceiver? = null
             var track: android.media.AudioTrack? = null
+            var voice: RadioSound.Voice? = null
             // Frames written since the speaker opened: it starts playing only with some sound ahead of it, so the
             // first second does not stutter on an empty buffer.
             var primed = 0
@@ -374,40 +490,56 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
                 t.write(b, 0, 2 * n, android.media.AudioTrack.WRITE_NON_BLOCKING)
                 if (primed < PRIME_FRAMES) { primed += n; if (primed >= PRIME_FRAMES) runCatching { t.play() } }
             }
-            rx.stereoOut = { b, n ->
-                val v = volume * volume
-                for (i in 0 until 2 * n) scaled[i] = b[i] * v
-                play(scaled, n)
-            }
-            rx.fm.deemphasisUs = if (java.util.Locale.getDefault().country in com.allnetworktools.data.sdr.FmMpx.DEEMPHASIS_75) 75.0 else 50.0
-            var lastLevel = 0L
-            while (soundRunning) {
-                val item = full.poll(200, TimeUnit.MILLISECONDS) ?: continue
-                val m = markerHz
-                if (demodOn && m != null && kotlin.math.abs(m - tunedHz) < rate / 2) {
-                    if (track == null) { track = openTrack(); primed = 0 }
-                    var gap = silenceFrames(item.lostBefore, rate)
-                    while (gap > 0) { val n = minOf(gap, silence.size / 2); play(silence, n); gap -= n }
-                    rx.mode = demodMode
-                    rx.offsetHz = (m - tunedHz).toDouble()
-                    rx.stationHz = m
-                    val sq = squelch
-                    rx.squelchDb = if (sq <= ListenController.SQUELCH_MIN) null else sq.toDouble()
-                    rx.feed(item.buf, item.len)
-                    val now = System.currentTimeMillis()
-                    if (now - lastLevel >= 200) {
-                        lastLevel = now
-                        val l = rx.levelDb.toFloat()
-                        val t = rx.cwText
-                        scope.launch { demodLevelDb = l; cwText = t }
-                    }
-                } else if (track != null) {
-                    runCatching { track.stop(); track.release() }
-                    track = null
+            fun newReceiver() = com.allnetworktools.data.sdr.ListenReceiver(rate) { _, _ -> }.also { rx ->
+                rx.stereoOut = { b, n ->
+                    val v = volume * volume
+                    for (i in 0 until 2 * n) scaled[i] = b[i] * v
+                    play(scaled, n)
                 }
-                free.offer(item.buf)
+                rx.fm.deemphasisUs = if (java.util.Locale.getDefault().country in com.allnetworktools.data.sdr.FmMpx.DEEMPHASIS_75) 75.0 else 50.0
             }
-            runCatching { track?.stop(); track?.release() }
+            fun hush() {
+                voice?.close()
+                voice = null
+                track?.let { t -> runCatching { t.stop() }; runCatching { t.release() } }
+                track = null
+            }
+            var lastLevel = 0L
+            while (on.get()) {
+                // Checked at every turn: once the sound is off nothing comes any more, and the focus must not stay held.
+                if (track != null && (!demodOn || markerHz == null)) hush()
+                soundTurn(full, { free.offer(it.buf) }) { item ->
+                    val m = markerHz
+                    val at = tuned.radioHz
+                    if (demodOn && m != null && kotlin.math.abs(m - at) < rate / 2) {
+                        if (track == null) {
+                            val t = openTrack()
+                            track = t
+                            primed = 0
+                            voice = sound.open(carryOn = soundAgain).also { v -> v.attach { t.setVolume(it) } }
+                            soundAgain = true
+                        }
+                        var gap = silenceFrames(item.lostBefore, rate)
+                        while (gap > 0) { val n = minOf(gap, silence.size / 2); play(silence, n); gap -= n }
+                        val rx = receiver ?: newReceiver().also { receiver = it }
+                        rx.mode = demodMode
+                        rx.offsetHz = (m - at).toDouble()
+                        rx.stationHz = m
+                        val sq = squelch
+                        rx.squelchDb = if (sq <= ListenController.SQUELCH_MIN) null else sq.toDouble()
+                        // After a fault, a new receiver: the one that failed may be left half way through a block.
+                        try { rx.feed(item.buf, item.len) } catch (e: Throwable) { receiver = null; throw e }
+                        val now = System.currentTimeMillis()
+                        if (now - lastLevel >= 200) {
+                            lastLevel = now
+                            val l = rx.levelDb.toFloat()
+                            val t = rx.cwText
+                            scope.launch { demodLevelDb = l; cwText = t }
+                        }
+                    } else if (track != null) hush()
+                }
+            }
+            hush()
         }, "sdr-spectrum-sound").apply { start() }
         // Only the USB thread touches it: the bytes dropped since the last transfer queued.
         var lost = 0L
@@ -430,7 +562,7 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
         .setTransferMode(android.media.AudioTrack.MODE_STREAM).setBufferSizeInBytes(com.allnetworktools.data.sdr.ListenReceiver.AUDIO_RATE * 8 / 2).build()
 
     /** Runs on the DSP thread: waterfall row first, then the new frame for Compose. */
-    private fun publish(db: FloatArray) {
+    private fun publish(db: FloatArray, dc: Int = db.size / 2) {
         val manual = scaleWanted
         val floor: Float
         val top: Float
@@ -447,6 +579,7 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
         scope.launch {
             waterfall.setPixels(snapshot, 0, WIDTH, 0, 0, WIDTH, HEIGHT)
             spectrum = db
+            dcPoint = dc
             hold = if (peakHold) hold?.let { h -> FloatArray(db.size) { maxOf(h[it], db[it]) } } ?: db else null
             frames++
         }
@@ -461,7 +594,8 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
 
         startGen++
         dspRunning = false
-        soundRunning = false
+        soundRunning.set(false)
+        settling?.cancel()
         val r = radio
         radio = null
         running = false
@@ -480,13 +614,15 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
         val was = running
         if (was) stop()
         change()
-        if (was && device != null) start(device)
+        if (was && device != null) { start(device); soundAgain = true }
     }
 
     internal fun setForTest(db: FloatArray, centerHz: Long) {
         repeat(HEIGHT) { publish(FloatArray(db.size) { i -> db[i] + ((it * 7 + i) % 5) - 2f }) }
         spectrum = db
         tunedHz = centerHz
+        tuned = Tuned(centerHz, centerHz)
+        asked = tuned
         running = true
     }
 
@@ -504,6 +640,8 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
         const val WIDTH = 512
         const val HEIGHT = 160
         private const val POOL = 16
+        /** The marker still for this long: the radio is moved if its sound needs it. */
+        private const val SETTLE_MS = 300L
         /** The sound ahead of the speaker before it starts playing: 100 ms. */
         private const val PRIME_FRAMES = com.allnetworktools.data.sdr.ListenReceiver.AUDIO_RATE / 10
         private const val FRAME_NS = 66_000_000L

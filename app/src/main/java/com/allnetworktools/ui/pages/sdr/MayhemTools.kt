@@ -592,24 +592,25 @@ class GlassController(private val repo: SdrRepository, private val scope: Corout
                 val (b, n) = full.poll(200, TimeUnit.MILLISECONDS) ?: return@dspStep
                 // Looking Glass only draws: out of sight, its blocks are handed back unread (B: battery).
                 if (!com.allnetworktools.data.sdr.ScreenShown.shows(com.allnetworktools.model.Tool.Glass)) { free.offer(b); return@dspStep }
-                spec.feed(b, n) { db ->
-                    val small = SweepSpectrum.shrink(db, POINTS)
-                    held = held?.let { hh -> FloatArray(POINTS) { maxOf(hh[it], small[it]) } } ?: small
-                    rows.addFirst(small)
-                    while (rows.size > ROWS) rows.removeLast()
-                    val now = System.currentTimeMillis()
-                    // The screen at most 5 times a second, whatever the sweep rate.
-                    if (now - lastPost >= 200) {
-                        lastPost = now
-                        val pk = SweepSpectrum.peaks(db, spec::hzOf)
-                        val wf = waterfallBitmap(rows)
-                        val hd = held.copyOf()
-                        val count = spec.sweeps
-                        if (now - t0 >= 2000) { val rate = (count - n0) * 1000f / (now - t0); t0 = now; n0 = count; scope.launch { perSecond = rate } }
-                        scope.launch { spectrum = small; hold = hd; waterfall = wf; peaks = pk; sweeps = count }
+                free.lend(b) {
+                    spec.feed(b, n) { db ->
+                        val small = SweepSpectrum.shrink(db, POINTS)
+                        held = held?.let { hh -> FloatArray(POINTS) { maxOf(hh[it], small[it]) } } ?: small
+                        rows.addFirst(small)
+                        while (rows.size > ROWS) rows.removeLast()
+                        val now = System.currentTimeMillis()
+                        // The screen at most 5 times a second, whatever the sweep rate.
+                        if (now - lastPost >= 200) {
+                            lastPost = now
+                            val pk = SweepSpectrum.peaks(db, spec::hzOf)
+                            val wf = waterfallBitmap(rows)
+                            val hd = held.copyOf()
+                            val count = spec.sweeps
+                            if (now - t0 >= 2000) { val rate = (count - n0) * 1000f / (now - t0); t0 = now; n0 = count; scope.launch { perSecond = rate } }
+                            scope.launch { spectrum = small; hold = hd; waterfall = wf; peaks = pk; sweeps = count }
+                        }
                     }
                 }
-                free.offer(b)
             }
         }, "sdr-glass").start()
         gain.attach { applyGains() }

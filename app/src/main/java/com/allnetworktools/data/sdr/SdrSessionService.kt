@@ -14,6 +14,8 @@ import android.os.IBinder
 import android.os.PowerManager
 import com.allnetworktools.MainActivity
 import com.allnetworktools.R
+import com.allnetworktools.data.NotificationIds
+import com.allnetworktools.data.RequestCodes
 import com.allnetworktools.util.S
 
 /**
@@ -83,7 +85,6 @@ object SdrSession {
 
 /** "Reception stopped at 14:32", with the tool and the reason; dismissible, and gone when a tool receives again. */
 internal object SdrLostNotice {
-    const val NOTIFICATION_ID = 4711
     private const val CHANNEL = "sdr_lost"
 
     fun show(context: Context, tool: String, reason: String) {
@@ -92,12 +93,12 @@ internal object SdrLostNotice {
             val nm = context.getSystemService(NotificationManager::class.java) ?: return
             nm.createNotificationChannel(NotificationChannel(CHANNEL, S(R.string.sdr_lost_channel), NotificationManager.IMPORTANCE_DEFAULT))
             val open = PendingIntent.getActivity(
-                context, NOTIFICATION_ID, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                context, RequestCodes.SDR_LOST_OPEN, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
             val now = System.currentTimeMillis()
             val time = android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(now))
             nm.notify(
-                NOTIFICATION_ID,
+                NotificationIds.SDR_LOST,
                 Notification.Builder(context, CHANNEL)
                     .setSmallIcon(R.drawable.ic_notification)
                     .setContentTitle(S(R.string.sdr_lost_title, time))
@@ -111,7 +112,7 @@ internal object SdrLostNotice {
     }
 
     fun hide(context: Context) {
-        runCatching { context.getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID) }
+        runCatching { context.getSystemService(NotificationManager::class.java)?.cancel(NotificationIds.SDR_LOST) }
     }
 }
 
@@ -130,7 +131,7 @@ class SdrSessionService : Service() {
         }
         val name = SdrSession.toolName
         if (name == null) { stopSelf(); return START_NOT_STICKY }
-        runCatching { startForeground(NOTIFICATION_ID, notification(name), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE) }
+        runCatching { startForeground(NotificationIds.SDR_SESSION, notification(name), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE) }
             .onFailure { com.allnetworktools.util.DebugLog.e("SDR", "Foreground: ${it.message}"); stopSelf() }
         return START_NOT_STICKY
     }
@@ -146,8 +147,8 @@ class SdrSessionService : Service() {
     private fun notification(name: String): Notification {
         val nm = getSystemService(NotificationManager::class.java)
         nm?.createNotificationChannel(NotificationChannel(CHANNEL, S(R.string.sdr_session_channel), NotificationManager.IMPORTANCE_LOW))
-        val open = PendingIntent.getActivity(this, 20, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val stop = PendingIntent.getService(this, 21, Intent(this, SdrSessionService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
+        val open = PendingIntent.getActivity(this, RequestCodes.SDR_SESSION_OPEN, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val stop = PendingIntent.getService(this, RequestCodes.SDR_SESSION_STOP, Intent(this, SdrSessionService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(S(R.string.sdr_session_title, name))
@@ -160,7 +161,6 @@ class SdrSessionService : Service() {
 
     companion object {
         private const val CHANNEL = "sdr_session"
-        private const val NOTIFICATION_ID = 4710
         const val ACTION_STOP = "com.allnetworktools.SDR_STOP"
     }
 }

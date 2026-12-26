@@ -2938,7 +2938,7 @@
     <string name="a11y_clear">"ล้าง"</string>
     <string name="search_tools">"ค้นหาเครื่องมือ"</string>
     <string name="search_no_tool">"ไม่มีเครื่องมือที่ตรงกับ “%1$s”"</string>
-    <string name="sdr_tuner_unsupported">"RTL-SDR นี้ใช้จูนเนอร์ %1$s ซึ่งยังไม่รองรับ (รองรับเฉพาะ R820T, R820T2 และ R828D)"</string>
+    <string name="sdr_tuner_unsupported">"RTL-SDR นี้ใช้จูนเนอร์ %1$s ซึ่งยังไม่รองรับ (รองรับเฉพาะ R820T, R820T2, R828D และ FC0012)"</string>
     <string name="spectrum_snapshot">"ภาพสเปกตรัม"</string>
     <string name="listen_notch_hint">"กดค้างเพื่อวางนอตช์บนเสียงหวีดหรือคลื่นพาห์ แตะชิปเพื่อลบ"</string>
     <string name="listen_notch_chip">"นอตช์ %1$s ✕"</string>
@@ -4840,4 +4840,11 @@
     <string name="kw_remoteid">"กล้อง, เครื่องบิน"</string>
     <string name="kw_hiddencam">"โรงแรม, ห้องนอน, แอบถ่าย"</string>
     <string name="wifi_security_unknown">"ไม่ทราบประเภทความปลอดภัย"</string>
+    <string name="sdr_out_of_range_known">"วิทยุนี้ทำไม่ได้: ความถี่หรืออัตราสุ่มตัวอย่างอยู่นอกช่วงที่รับได้ วิทยุนี้รับได้ตั้งแต่ %1$s ถึง %2$s"</string>
+    <string name="sound_muted_pause">"ปิดเสียงชั่วคราว เสียงจะกลับมาเอง"</string>
+    <string name="sound_muted_other_app">"ปิดเสียงอยู่: แอปอื่นกำลังเล่นเสียง"</string>
+    <string name="sound_muted_unplugged">"ปิดเสียงอยู่: หูฟังถูกถอดออก"</string>
+    <string name="sound_muted_refused">"ปิดเสียงอยู่: โทรศัพท์ไม่ว่าง เช่น กำลังมีสาย"</string>
+    <string name="sound_turn_on">"แตะเพื่อเปิดเสียง"</string>
+    <string name="sp_sound_aside">"เมื่อเปิดเสียง วิทยุอาจถูกปรับความถี่ให้เยื้องไปเล็กน้อย เพื่อไม่ให้ส่วนตกค้างนี้ทับสัญญาณที่กำลังฟัง แถบแคบ ๆ ที่ขอบด้านหนึ่งจึงไม่แสดงสัญญาณ"</string>
 </resources>

@@ -42,6 +42,7 @@ import com.allnetworktools.data.sdr.DabListener
 import com.allnetworktools.data.sdr.DabReceiver
 import com.allnetworktools.data.sdr.DabSlide
 import com.allnetworktools.data.sdr.DabStats
+import com.allnetworktools.data.sdr.RadioSound
 import com.allnetworktools.data.sdr.SdrDevice
 import com.allnetworktools.data.sdr.SdrRepository
 import com.allnetworktools.ui.components.AntFilterChip
@@ -122,6 +123,8 @@ class DabController(context: Context, repo: SdrRepository, scope: CoroutineScope
     var audioFailed by mutableStateOf(false)
         private set
     var volume by mutableFloatStateOf(0.8f)
+    /** The sound's manners with the phone's other sounds, and whether it is muted. */
+    val sound = RadioSound(speech = false)
 
     @Volatile private var wantScan = false
     @Volatile private var wantSid: Int? = playing?.sid
@@ -158,6 +161,8 @@ class DabController(context: Context, repo: SdrRepository, scope: CoroutineScope
         wantSid = s.sid
         audioFailed = false
         prefs.edit { putString("playing", s.encode()) }
+        // A programme picked by hand asks for its sound.
+        sound.turnOn()
         moveTo(s.channel, device)
     }
 
@@ -201,7 +206,7 @@ class DabController(context: Context, repo: SdrRepository, scope: CoroutineScope
     }
 
     override fun newSink(): SdrSink {
-        val player = DabAacPlayer { post { audioFailed = true } }
+        val player = DabAacPlayer(sound) { post { audioFailed = true } }
         var gen = tuneGen
         var here = wantChannel
         var samples = 0L
@@ -250,6 +255,7 @@ class DabController(context: Context, repo: SdrRepository, scope: CoroutineScope
                     samples = 0; last = null; aus = 0; recorded = false
                 }
                 rx.play(wantSid)
+                if (wantSid == null) player.quiet()
                 player.volume = volume
                 rx.feed(buf, len)
                 samples += len / 2
@@ -312,6 +318,7 @@ fun DabTool(vm: MainViewModel) {
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { if (c.scanning) c.stopScan() else c.stop() }
         else if (playing != null) StartButton(S(R.string.dab_listen_to, playing.label), Sym.PlayArrow, enabled = d != null) { c.play(playing, d) }
         else StartButton(S(R.string.dab_scan), Sym.Search, enabled = d != null) { c.scan(d) }
+        SoundMutedRow(c.sound)
         val tab = ToolTabRow("Dab", map = false, mainLabel = S(R.string.dab_stations))
         if (tab == ToolTab.Main) {
             if (c.audioFailed) SectionCard {

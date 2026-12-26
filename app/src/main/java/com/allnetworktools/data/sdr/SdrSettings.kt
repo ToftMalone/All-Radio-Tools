@@ -96,9 +96,24 @@ object SdrSettings {
      */
     var converterHz by mutableLongStateOf(0L)
 
-    /** The real frequencies the radio reaches through the converter. */
+    /**
+     * What the radio plugged in tunes, as its driver found it on opening it: an RTL-SDR stick with an FC0012 tuner covers
+     * less than the others, which only shows then. Null before, and again once it is unplugged.
+     */
+    private var opened by mutableStateOf<Pair<SdrKind, LongRange>?>(null)
+
+    internal fun opened(kind: SdrKind, caps: SdrCaps) { opened = kind to caps.minHz..caps.maxHz }
+    internal fun forgetRange() { opened = null }
+
+    /** The real frequencies of the radio plugged in, through the converter; null until it has been opened. */
+    val knownRange: LongRange? get() = opened?.let { throughConverter(it.second) }
+
+    /** The real frequencies the radio reaches through the converter: its own range once known, else its make's. */
     fun tunable(kind: SdrKind, product: String?): LongRange =
-        (kind.minHz(product) - converterHz).coerceAtLeast(0L)..(kind.maxHz() - converterHz).coerceAtLeast(0L)
+        throughConverter(opened?.takeIf { it.first == kind }?.second ?: kind.minHz(product)..kind.maxHz())
+
+    private fun throughConverter(r: LongRange): LongRange =
+        (r.first - converterHz).coerceAtLeast(0L)..(r.last - converterHz).coerceAtLeast(0L)
 
     @Volatile internal var active: SdrRadio? = null
 

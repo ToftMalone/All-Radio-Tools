@@ -3074,7 +3074,7 @@
     <string name="a11y_clear">"Cancella"</string>
     <string name="search_tools">"Cerca uno strumento"</string>
     <string name="search_no_tool">"Nessuno strumento corrisponde a «%1$s»."</string>
-    <string name="sdr_tuner_unsupported">"Questa chiavetta RTL-SDR ha un tuner %1$s, non ancora supportato (solo R820T, R820T2 e R828D)"</string>
+    <string name="sdr_tuner_unsupported">"Questa chiavetta RTL-SDR ha un tuner %1$s, non ancora supportato (solo R820T, R820T2, R828D e FC0012)"</string>
     <string name="spectrum_snapshot">"Istantanea dello spettro"</string>
     <string name="listen_notch_hint">"Una pressione lunga mette un notch su un fischio o una portante; tocca il suo chip per toglierlo."</string>
     <string name="listen_notch_chip">"Notch %1$s ✕"</string>
@@ -5259,4 +5259,11 @@
     <string name="kw_remoteid">"telecamera, webcam, aereo"</string>
     <string name="kw_hiddencam">"hotel, camera da letto, spia"</string>
     <string name="wifi_security_unknown">"Sicurezza sconosciuta"</string>
+    <string name="sdr_out_of_range_known">"Questa radio non può farlo: la frequenza o la frequenza di campionamento è fuori dalla sua portata. Copre da %1$s a %2$s."</string>
+    <string name="sound_muted_pause">"Audio disattivato per ora, tornerà da solo"</string>
+    <string name="sound_muted_other_app">"Audio disattivato: un'altra app è in riproduzione"</string>
+    <string name="sound_muted_unplugged">"Audio disattivato: cuffie scollegate"</string>
+    <string name="sound_muted_refused">"Audio disattivato: il telefono è occupato, per esempio da una chiamata"</string>
+    <string name="sound_turn_on">"Tocca per riattivare l'audio"</string>
+    <string name="sp_sound_aside">"Con l'audio attivo, la radio può essere sintonizzata un po' di lato per tenere questo residuo lontano dal segnale ascoltato: una striscia stretta a un bordo non mostra allora segnali."</string>
 </resources>

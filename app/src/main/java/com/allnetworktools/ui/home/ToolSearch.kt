@@ -57,6 +57,7 @@ import com.allnetworktools.R
 import com.allnetworktools.data.sdr.SdrDevice
 import com.allnetworktools.model.Network
 import com.allnetworktools.model.Tool
+import com.allnetworktools.ui.components.sideInsets
 import com.allnetworktools.ui.components.IconCircleButton
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.Symbol
@@ -98,7 +99,7 @@ internal fun ToolSearchContent(onPick: (Network, Tool) -> Unit, onDismiss: () ->
     run {
         Column(
             Modifier.fillMaxSize().background(cs.surface)
-                .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.navigationBars).union(WindowInsets.ime)),
+                .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.navigationBars).union(WindowInsets.ime)).sideInsets(),
         ) {
             Row(
                 Modifier.fillMaxWidth().padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 8.dp)

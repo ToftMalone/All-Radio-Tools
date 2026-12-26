@@ -3006,7 +3006,7 @@
     <string name="a11y_clear">"साफ़ करें"</string>
     <string name="search_tools">"टूल खोजें"</string>
     <string name="search_no_tool">"“%1$s” से कोई टूल मेल नहीं खाता।"</string>
-    <string name="sdr_tuner_unsupported">"इस RTL-SDR स्टिक में %1$s ट्यूनर है, जो अभी समर्थित नहीं है (केवल R820T, R820T2 और R828D)"</string>
+    <string name="sdr_tuner_unsupported">"इस RTL-SDR स्टिक में %1$s ट्यूनर है, जो अभी समर्थित नहीं है (केवल R820T, R820T2, R828D और FC0012)"</string>
     <string name="spectrum_snapshot">"स्पेक्ट्रम स्नैपशॉट"</string>
     <string name="listen_notch_hint">"लंबा दबाने से सीटी या कैरियर पर नॉच लगता है; हटाने के लिए उसकी चिप दबाएं।"</string>
     <string name="listen_notch_chip">"नॉच %1$s ✕"</string>
@@ -5049,4 +5049,11 @@
     <string name="kw_remoteid">"कैमरा, हवाई जहाज, विमान"</string>
     <string name="kw_hiddencam">"होटल, बेडरूम, जासूसी"</string>
     <string name="wifi_security_unknown">"अज्ञात सुरक्षा"</string>
+    <string name="sdr_out_of_range_known">"यह रेडियो ऐसा नहीं कर सकता: आवृत्ति या सैंपल दर उसकी प्राप्ति सीमा से बाहर है। यह %1$s से %2$s तक काम करता है।"</string>
+    <string name="sound_muted_pause">"आवाज़ अभी बंद है, अपने आप लौट आएगी"</string>
+    <string name="sound_muted_other_app">"आवाज़ बंद: दूसरा ऐप कुछ चला रहा है"</string>
+    <string name="sound_muted_unplugged">"आवाज़ बंद: हेडफ़ोन हट गए"</string>
+    <string name="sound_muted_refused">"आवाज़ बंद: फ़ोन व्यस्त है, जैसे किसी कॉल में"</string>
+    <string name="sound_turn_on">"आवाज़ चालू करने के लिए टैप करें"</string>
+    <string name="sp_sound_aside">"आवाज़ चालू होने पर रेडियो को थोड़ा बगल में ट्यून किया जा सकता है, ताकि यह अवशेष सुने जा रहे सिग्नल पर न पड़े: तब एक किनारे की पतली पट्टी में कोई सिग्नल नहीं दिखता।"</string>
 </resources>

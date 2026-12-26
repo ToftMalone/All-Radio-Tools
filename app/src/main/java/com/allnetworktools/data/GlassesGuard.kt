@@ -78,7 +78,7 @@ class GlassesGuardService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        startForeground(NOTIFICATION_ID, ongoing(0), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        startForeground(NotificationIds.GLASSES, ongoing(0), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         if (job == null) {
             val app = application as AntApplication
             val sc = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -104,7 +104,7 @@ class GlassesGuardService : Service() {
         scope?.cancel(); scope = null
         GlassesGuard.setRunning(false)
         stopForeground(STOP_FOREGROUND_REMOVE)
-        getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
+        getSystemService(NotificationManager::class.java)?.cancel(NotificationIds.GLASSES)
         super.onDestroy()
     }
 
@@ -114,7 +114,7 @@ class GlassesGuardService : Service() {
         val near = GlassesGuard.watch.nearby(now).filter { it.hit.confidence != GlassesConfidence.Low }
         if (near.size != lastSummary) {
             lastSummary = near.size
-            getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, ongoing(near.size))
+            getSystemService(NotificationManager::class.java)?.notify(NotificationIds.GLASSES, ongoing(near.size))
         }
         if (GlassesGuard.watching) { near.forEach { alerted[it.hit.address] = now }; return }
         val fresh = near.filter { s -> alerted[s.hit.address]?.let { now - it > 10 * 60_000L } ?: true }
@@ -126,7 +126,7 @@ class GlassesGuardService : Service() {
     }
 
     private fun openIntent() = PendingIntent.getActivity(
-        this, 18, Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN, MainActivity.OPEN_GLASSES),
+        this, RequestCodes.GLASSES_OPEN, Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN, MainActivity.OPEN_GLASSES),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
@@ -134,7 +134,7 @@ class GlassesGuardService : Service() {
     private fun ongoing(near: Int): Notification {
         val nm = getSystemService(NotificationManager::class.java)
         nm?.createNotificationChannel(NotificationChannel(CHANNEL, S(R.string.glasses_guard), NotificationManager.IMPORTANCE_LOW))
-        val stop = PendingIntent.getService(this, 19, Intent(this, GlassesGuardService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
+        val stop = PendingIntent.getService(this, RequestCodes.GLASSES_STOP, Intent(this, GlassesGuardService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(S(R.string.glasses_guard_running))
@@ -155,14 +155,12 @@ class GlassesGuardService : Service() {
             .setAutoCancel(true)
             .setContentIntent(openIntent())
             .build()
-        nm.notify(ALERT_ID, n)
+        nm.notify(NotificationIds.GLASSES_ALERT, n)
     }
 
     companion object {
         private const val CHANNEL = "glasses_guard"
         private const val ALERT_CHANNEL = "glasses_alerts"
-        private const val NOTIFICATION_ID = 47
-        private const val ALERT_ID = 22_000
         const val ACTION_STOP = "com.allnetworktools.GLASSES_GUARD_STOP"
     }
 }

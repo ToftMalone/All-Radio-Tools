@@ -214,8 +214,7 @@ class MeteorController(
             while (dspRunning) dspStep {
                 val item = full.poll(200, TimeUnit.MILLISECONDS)
                 if (item != null) {
-                    rx.feed(item.first, item.second)
-                    free.offer(item.first)
+                    free.lend(item.first) { rx.feed(item.first, item.second) }
                 }
                 val now = System.currentTimeMillis()
                 if (now - last >= 1000) {

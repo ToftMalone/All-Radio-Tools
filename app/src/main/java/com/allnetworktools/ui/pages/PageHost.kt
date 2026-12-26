@@ -54,6 +54,7 @@ import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.IconCircleButton
 import com.allnetworktools.ui.components.PanelAction
 import com.allnetworktools.ui.components.StatePanel
+import com.allnetworktools.ui.components.sideInsets
 import com.allnetworktools.ui.home.pageBlock
 import com.allnetworktools.ui.pages.bt.BleScanner
 import com.allnetworktools.ui.pages.bt.BtDashboard
@@ -151,7 +152,7 @@ fun PageHostContent(vm: MainViewModel, nav: NavState, onBack: () -> Unit) {
     CompositionLocalProvider(LocalTopAction provides topAction) {
         Column(Modifier.fillMaxSize()) {
             Row(
-                Modifier.fillMaxWidth().background(cs.surface).windowInsetsPadding(WindowInsets.statusBars)
+                Modifier.fillMaxWidth().background(cs.surface).windowInsetsPadding(WindowInsets.statusBars).sideInsets()
                     .height(64.dp).padding(start = 4.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -183,7 +184,8 @@ fun PageHostContent(vm: MainViewModel, nav: NavState, onBack: () -> Unit) {
                         .togetherWith(fadeOut(tween(90)))
                 },
                 label = "fadeThrough",
-                modifier = Modifier.weight(1f),
+                // Every page keeps clear of a side navigation bar or cutout here, once for all of them.
+                modifier = Modifier.weight(1f).sideInsets(),
             ) { (net, page) ->
                 // Inside a tool the dock is hidden: the page needs no room kept for it under its content.
                 CompositionLocalProvider(LocalDockSpace provides if (page is Page.ToolPage) 24.dp else 128.dp) {

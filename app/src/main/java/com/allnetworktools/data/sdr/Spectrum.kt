@@ -63,12 +63,12 @@ object SpectrumPeak {
      * The strongest bin of [db] (lowest frequency first, centred on the tuned frequency). The radio's own DC spike (the
      * offset of its converter, the local oscillator leaking in) is a line at most 3 bins wide on the very centre: in a
      * quiet span it was the "peak" shown. It is left out when it stands 6 dB over the bins 5 away on both sides; a wide
-     * signal over the centre is kept.
+     * signal over the centre is kept. [dc]: the bin the radio itself is tuned to, when the view is centred elsewhere.
      */
-    fun index(db: FloatArray): Int? {
+    fun index(db: FloatArray, dc: Int = db.size / 2): Int? {
         if (db.isEmpty()) return null
         val n = db.size
-        val c = n / 2
+        val c = dc
         val lo = (c - 3).coerceAtLeast(0)
         val hi = (c + 2).coerceAtMost(n - 1)
         var top = Float.NEGATIVE_INFINITY

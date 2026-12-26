@@ -35,6 +35,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
+import com.allnetworktools.ui.components.sideInsets
 import com.allnetworktools.ui.components.PillButton
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.theme.Sym
@@ -144,7 +145,7 @@ fun UpdateBanner(vm: MainViewModel, modifier: Modifier = Modifier) {
     }
     AnimatedVisibility(visible, modifier, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
         Column(
-            Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth()
+            Modifier.windowInsetsPadding(WindowInsets.statusBars).sideInsets().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth()
                 .clip(RoundedCornerShape(24.dp)).background(cs.inverseSurface).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {

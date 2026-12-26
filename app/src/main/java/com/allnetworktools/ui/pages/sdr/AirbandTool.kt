@@ -29,6 +29,7 @@ import com.allnetworktools.R
 import com.allnetworktools.data.sdr.AirChannel
 import com.allnetworktools.data.sdr.AirbandScanner
 import com.allnetworktools.data.sdr.ListenReceiver
+import com.allnetworktools.data.sdr.RadioSound
 import com.allnetworktools.data.sdr.SdrRepository
 import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.Hairline
@@ -64,6 +65,8 @@ class AirbandController(repo: SdrRepository, scope: CoroutineScope, onAcquire: (
     var pinned by mutableStateOf<Long?>(null)
         private set
     var volume by mutableFloatStateOf(0.8f)
+    /** The sound's manners with the phone's other sounds, and whether it is muted. */
+    val sound = RadioSound(speech = true)
     @Volatile private var wantVolume = 0.8f
     @Volatile private var wantPin: Long? = null
 
@@ -102,6 +105,8 @@ class AirbandController(repo: SdrRepository, scope: CoroutineScope, onAcquire: (
         })
         scanner.onOpen = { SoundCues.play(Cue.Found) }
         var last = 0L
+        val voice = sound.open()
+        voice.attach { track.setVolume(it) }
         return object : SdrSink {
             override fun feed(buf: ByteArray, len: Int) {
                 scanner.pinned = wantPin
@@ -111,6 +116,7 @@ class AirbandController(repo: SdrRepository, scope: CoroutineScope, onAcquire: (
             }
 
             override fun close() {
+                voice.close()
                 runCatching { track.stop(); track.release() }
                 post { channels = emptyList() }
             }
@@ -160,6 +166,7 @@ fun AirbandTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
+        SoundMutedRow(c.sound)
         SectionCard {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(S(R.string.airband_window), style = rf(13, 18, 600), color = cs.onSurfaceVariant)

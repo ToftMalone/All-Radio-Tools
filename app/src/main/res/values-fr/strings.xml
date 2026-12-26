@@ -3074,7 +3074,7 @@
     <string name="a11y_clear">"Effacer"</string>
     <string name="search_tools">"Chercher un outil"</string>
     <string name="search_no_tool">"Aucun outil ne correspond à « %1$s »."</string>
-    <string name="sdr_tuner_unsupported">"Cette clé RTL-SDR a un tuner %1$s, pas encore pris en charge (seuls les R820T, R820T2 et R828D le sont)"</string>
+    <string name="sdr_tuner_unsupported">"Cette clé RTL-SDR a un tuner %1$s, pas encore pris en charge (seuls les R820T, R820T2, R828D et FC0012 le sont)"</string>
     <string name="spectrum_snapshot">"Capture du spectre"</string>
     <string name="listen_notch_hint">"Un appui long pose un coupe-bande sur un sifflement ou une porteuse ; touchez sa puce pour le retirer."</string>
     <string name="listen_notch_chip">"Coupe-bande %1$s ✕"</string>
@@ -5259,4 +5259,11 @@
     <string name="kw_remoteid">"caméra, avion"</string>
     <string name="kw_hiddencam">"hôtel, chambre, espion, Airbnb"</string>
     <string name="wifi_security_unknown">"Sécurité inconnue"</string>
+    <string name="sdr_out_of_range_known">"Cette radio ne peut pas le faire : la fréquence ou le taux d'échantillonnage dépasse ce qu'elle sait recevoir. Elle va de %1$s à %2$s."</string>
+    <string name="sound_muted_pause">"Son coupé pour l'instant, il reviendra tout seul"</string>
+    <string name="sound_muted_other_app">"Son coupé : une autre application est en lecture"</string>
+    <string name="sound_muted_unplugged">"Son coupé : casque débranché"</string>
+    <string name="sound_muted_refused">"Son coupé : le téléphone est occupé, par un appel par exemple"</string>
+    <string name="sound_turn_on">"Touchez pour remettre le son"</string>
+    <string name="sp_sound_aside">"Quand le son est activé, la radio peut être accordée un peu à côté pour éloigner ce résidu du signal écouté : une bande étroite sur un bord ne montre alors aucun signal."</string>
 </resources>

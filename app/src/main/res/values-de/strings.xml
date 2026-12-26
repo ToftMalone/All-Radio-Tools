@@ -3006,7 +3006,7 @@
     <string name="a11y_clear">"Löschen"</string>
     <string name="search_tools">"Werkzeug suchen"</string>
     <string name="search_no_tool">"Kein Werkzeug passt zu „%1$s“."</string>
-    <string name="sdr_tuner_unsupported">"Dieser RTL-SDR-Stick hat einen %1$s-Tuner, der noch nicht unterstützt wird (nur R820T, R820T2 und R828D)"</string>
+    <string name="sdr_tuner_unsupported">"Dieser RTL-SDR-Stick hat einen %1$s-Tuner, der noch nicht unterstützt wird (nur R820T, R820T2, R828D und FC0012)"</string>
     <string name="spectrum_snapshot">"Spektrum-Aufnahme"</string>
     <string name="listen_notch_hint">"Ein langer Druck setzt eine Kerbe auf ein Pfeifen oder einen Träger; tippe auf ihren Chip, um sie zu entfernen."</string>
     <string name="listen_notch_chip">"Kerbe %1$s ✕"</string>
@@ -5049,4 +5049,11 @@
     <string name="kw_remoteid">"Kamera, Flugzeug"</string>
     <string name="kw_hiddencam">"Hotel, Ferienwohnung, Spionage"</string>
     <string name="wifi_security_unknown">"Unbekannte Sicherheit"</string>
+    <string name="sdr_out_of_range_known">"Dieses Funkgerät kann das nicht: Frequenz oder Abtastrate liegen außerhalb seines Empfangsbereichs. Es deckt %1$s bis %2$s ab."</string>
+    <string name="sound_muted_pause">"Ton vorübergehend stumm, er kommt von selbst zurück"</string>
+    <string name="sound_muted_other_app">"Ton stumm: Eine andere App spielt etwas ab"</string>
+    <string name="sound_muted_unplugged">"Ton stumm: Kopfhörer getrennt"</string>
+    <string name="sound_muted_refused">"Ton stumm: Das Telefon ist belegt, etwa durch einen Anruf"</string>
+    <string name="sound_turn_on">"Tippen, um den Ton einzuschalten"</string>
+    <string name="sp_sound_aside">"Bei eingeschaltetem Ton kann das Funkgerät etwas daneben abgestimmt sein, damit dieser Rest nicht auf dem gehörten Signal liegt: Ein schmaler Streifen an einem Rand zeigt dann keine Signale."</string>
 </resources>

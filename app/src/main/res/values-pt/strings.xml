@@ -3074,7 +3074,7 @@
     <string name="a11y_clear">"Limpar"</string>
     <string name="search_tools">"Procurar uma ferramenta"</string>
     <string name="search_no_tool">"Nenhuma ferramenta corresponde a «%1$s»."</string>
-    <string name="sdr_tuner_unsupported">"Esta pen RTL-SDR tem um sintonizador %1$s, ainda não suportado (só R820T, R820T2 e R828D)"</string>
+    <string name="sdr_tuner_unsupported">"Esta pen RTL-SDR tem um sintonizador %1$s, ainda não suportado (só R820T, R820T2, R828D e FC0012)"</string>
     <string name="spectrum_snapshot">"Captura do espetro"</string>
     <string name="listen_notch_hint">"Um toque longo põe um filtro de rejeição num assobio ou portadora; toque no seu chip para o retirar."</string>
     <string name="listen_notch_chip">"Rejeição %1$s ✕"</string>
@@ -5259,4 +5259,11 @@
     <string name="kw_remoteid">"câmera, avião"</string>
     <string name="kw_hiddencam">"hotel, quarto, espião"</string>
     <string name="wifi_security_unknown">"Segurança desconhecida"</string>
+    <string name="sdr_out_of_range_known">"Este rádio não consegue fazê-lo: a frequência ou a taxa de amostragem está fora do que pode receber. Cobre de %1$s a %2$s."</string>
+    <string name="sound_muted_pause">"Som silenciado por agora, volta sozinho"</string>
+    <string name="sound_muted_other_app">"Som silenciado: outro aplicativo está tocando"</string>
+    <string name="sound_muted_unplugged">"Som silenciado: fones desconectados"</string>
+    <string name="sound_muted_refused">"Som silenciado: o telefone está ocupado, por exemplo com uma ligação"</string>
+    <string name="sound_turn_on">"Toque para ligar o som"</string>
+    <string name="sp_sound_aside">"Com o som ligado, o rádio pode ser sintonizado um pouco ao lado para afastar este resíduo do sinal ouvido: uma faixa estreita numa borda não mostra então sinais."</string>
 </resources>

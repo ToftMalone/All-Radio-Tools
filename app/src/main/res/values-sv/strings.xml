@@ -3006,7 +3006,7 @@
     <string name="a11y_clear">"Rensa"</string>
     <string name="search_tools">"Sök ett verktyg"</string>
     <string name="search_no_tool">"Inget verktyg matchar ”%1$s”."</string>
-    <string name="sdr_tuner_unsupported">"Den här RTL-SDR-stickan har en %1$s-tuner som inte stöds än (bara R820T, R820T2 och R828D)"</string>
+    <string name="sdr_tuner_unsupported">"Den här RTL-SDR-stickan har en %1$s-tuner som inte stöds än (bara R820T, R820T2, R828D och FC0012)"</string>
     <string name="spectrum_snapshot">"Spektrumbild"</string>
     <string name="listen_notch_hint">"Ett långt tryck lägger ett notchfilter på en vissling eller bärvåg; tryck på dess chip för att ta bort det."</string>
     <string name="listen_notch_chip">"Notch %1$s ✕"</string>
@@ -5049,4 +5049,11 @@
     <string name="kw_remoteid">"kamera, flygplan"</string>
     <string name="kw_hiddencam">"hotell, sovrum, spion"</string>
     <string name="wifi_security_unknown">"Okänd säkerhet"</string>
+    <string name="sdr_out_of_range_known">"Den här radion klarar inte det: frekvensen eller samplingshastigheten ligger utanför dess mottagningsområde. Den täcker %1$s till %2$s."</string>
+    <string name="sound_muted_pause">"Ljudet är av för tillfället och kommer tillbaka av sig självt"</string>
+    <string name="sound_muted_other_app">"Ljudet är av: en annan app spelar"</string>
+    <string name="sound_muted_unplugged">"Ljudet är av: hörlurarna kopplades från"</string>
+    <string name="sound_muted_refused">"Ljudet är av: telefonen är upptagen, till exempel av ett samtal"</string>
+    <string name="sound_turn_on">"Tryck för att slå på ljudet"</string>
+    <string name="sp_sound_aside">"När ljudet är på kan radion ställas in lite vid sidan om, så att resten inte hamnar på signalen du hör: en smal remsa vid ena kanten visar då inga signaler."</string>
 </resources>

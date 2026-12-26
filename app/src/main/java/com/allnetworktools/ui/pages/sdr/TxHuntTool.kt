@@ -130,12 +130,15 @@ class TxHuntController(private val repo: SdrRepository, private val scope: Corou
     private fun rateFor(kind: SdrKind, product: String?): Int =
         listOf(20_000_000, 10_000_000, 6_000_000, 2_400_000, 2_000_000).first { kind.canRate(it, product) || it == 2_000_000 }
 
+    /** With the radio's limits when they are known. */
+    private fun outOfReach() = com.allnetworktools.data.sdr.sdrRangeText() ?: S(R.string.hunt_out_of_reach)
+
     fun start(device: SdrDevice) {
         if (running || starting) return
         val reach = SdrSettings.tunable(device.kind, device.usb?.productName)
         val lo = maxOf(range.startHz, reach.first)
         val hi = minOf(range.stopHz, reach.last)
-        if (lo >= hi) { error = S(R.string.hunt_out_of_reach); return }
+        if (lo >= hi) { error = outOfReach(); return }
         onAcquire()
         error = null
         starting = true
@@ -146,6 +149,15 @@ class TxHuntController(private val repo: SdrRepository, private val scope: Corou
                 // Stopped while Android asked for USB access: the radio is not even opened.
                 if (gen != startGen) return@launch
                 val r = withContext(Dispatchers.IO) { repo.open(device) } ?: run { error = sdrOpenError(); return@launch }
+                // Open, the radio tells its real range: an RTL-SDR's FC0012 tuner covers less than was thought.
+                val real = SdrSettings.tunable(device.kind, device.usb?.productName)
+                val from = maxOf(lo, real.first)
+                val to = minOf(hi, real.last)
+                if (from >= to) {
+                    withContext(Dispatchers.IO) { r.close() }
+                    if (gen == startGen) error = outOfReach()
+                    return@launch
+                }
                 val rate = rateFor(device.kind, device.usb?.productName)
                 val ok = withContext(Dispatchers.IO) {
                     r.setSampleRate(rate, HackRf.filterFor(rate)) && r.setLnaGain(gain.lna) && r.setVgaGain(gain.vga) && r.setAmp(gain.ampOn)
@@ -158,10 +170,10 @@ class TxHuntController(private val repo: SdrRepository, private val scope: Corou
                 }
                 if (gen != startGen) { withContext(Dispatchers.IO) { r.close() }; return@launch }
                 radio = r
-                swept = lo..hi
+                swept = from..to
                 emitters = emptyList(); sweeps = 0; learning = true; progress = 0f; kinds = emptyMap()
                 // Slow tuners (RTL-SDR's R820T) need longer to settle than a HackRF.
-                pipeline(r, SweepPlan(lo, hi, rate), CarrierHunter(lo, hi), if (device.kind == SdrKind.HackRf) 12L else 40L)
+                pipeline(r, SweepPlan(from, to, rate), CarrierHunter(from, to), if (device.kind == SdrKind.HackRf) 12L else 40L)
                 // Null when the radio refused to start: the error has already stopped the tool.
                 running = radio != null
             } finally {
@@ -220,8 +232,7 @@ class TxHuntController(private val repo: SdrRepository, private val scope: Corou
                         val until2 = System.currentTimeMillis() + 600
                         while (!ch.full && dspRunning && System.currentTimeMillis() < until2) {
                             val (b, n) = full.poll(200, TimeUnit.MILLISECONDS) ?: break
-                            ch.feed(b, n)
-                            free.offer(b)
+                            free.lend(b) { ch.feed(b, n) }
                         }
                         com.allnetworktools.data.sdr.HuntProof.prove(ch.re, ch.im, ch.size)?.let { k ->
                             proven[e.hz] = k

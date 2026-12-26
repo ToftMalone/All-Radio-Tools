@@ -66,6 +66,7 @@ import com.allnetworktools.ui.home.HomeData
 import com.allnetworktools.ui.home.HomeScreen
 import com.allnetworktools.ui.onboarding.Onboarding
 import com.allnetworktools.ui.pages.PageHostContent
+import com.allnetworktools.ui.components.sideInsets
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Motion
 import com.allnetworktools.ui.theme.ProvideAccent
@@ -303,7 +304,7 @@ private fun DockLayer(vm: MainViewModel, nav: NavState, modifier: Modifier, onCl
                 if (nav.page == Page.Home) vm.navigate { it.copy(network = null) } else onClose()
             },
             modifier = modifier
-                .windowInsetsPadding(WindowInsets.navigationBars)
+                .windowInsetsPadding(WindowInsets.navigationBars).sideInsets()
                 .padding(bottom = 28.dp)
                 .graphicsLayer { translationY = offset.value },
         )
@@ -329,7 +330,7 @@ private fun Snackbar(toaster: Toaster, inTool: Boolean, modifier: Modifier) {
     if (y.value >= 1f && msg == null) return
     Row(
         modifier
-            .windowInsetsPadding(WindowInsets.navigationBars)
+            .windowInsetsPadding(WindowInsets.navigationBars).sideInsets()
             // Above the dock, or near the bottom inside a tool, where the dock is hidden.
             .padding(start = 16.dp, end = 16.dp, bottom = if (inTool) 24.dp else 108.dp)
             .fillMaxWidth()

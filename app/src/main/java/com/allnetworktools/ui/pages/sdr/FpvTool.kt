@@ -310,9 +310,10 @@ class FpvController(private val repo: SdrRepository, private val scope: Coroutin
             val until = System.currentTimeMillis() + ms
             while (dspRunning && mode === m && System.currentTimeMillis() < until) dspStep {
                 val item = pipe.take(100) ?: continue
-                sum += iqPowerDb(item.first, item.second); n++
-                dec.feed(item.first, item.second)
-                pipe.give(item.first)
+                pipe.free.lend(item.first) {
+                    sum += iqPowerDb(item.first, item.second); n++
+                    dec.feed(item.first, item.second)
+                }
             }
             val st = dec.stats
             return FpvResult(ch, if (n > 0) sum / n else -120.0, st.syncQuality, st.hPulses, st.standard, System.currentTimeMillis())
@@ -335,9 +336,10 @@ class FpvController(private val repo: SdrRepository, private val scope: Coroutin
                 val until = System.currentTimeMillis() + 500
                 while (dspRunning && mode === m && System.currentTimeMillis() < until) dspStep {
                     val item = pipe.take(100) ?: continue
-                    sum += iqPowerDb(item.first, item.second); n++
-                    decoder.feed(item.first, item.second)
-                    pipe.give(item.first)
+                    pipe.free.lend(item.first) {
+                        sum += iqPowerDb(item.first, item.second); n++
+                        decoder.feed(item.first, item.second)
+                    }
                 }
                 if (n > 0) {
                     val st = decoder.stats
@@ -388,8 +390,7 @@ class FpvController(private val repo: SdrRepository, private val scope: Coroutin
                 var extended = false
                 while (dspRunning && System.currentTimeMillis() < until) dspStep {
                     val item = pipe.take(100) ?: continue
-                    det.feed(item.first, item.second)
-                    pipe.give(item.first)
+                    pipe.free.lend(item.first) { det.feed(item.first, item.second) }
                     // A burst here: stay a little longer to catch the next one at the broadcast's rhythm.
                     if (!extended && visit.count > 0) { extended = true; until += DIGITAL_DWELL_MS }
                     tick()
@@ -417,8 +418,7 @@ class FpvController(private val repo: SdrRepository, private val scope: Coroutin
                 val until = start + RC_DWELL_MS
                 while (dspRunning && System.currentTimeMillis() < until) dspStep {
                     val item = pipe.take(100) ?: continue
-                    det.feed(item.first, item.second, item.third)
-                    pipe.give(item.first)
+                    pipe.free.lend(item.first) { det.feed(item.first, item.second, item.third) }
                     tick()
                 }
                 val links = rcTracker.links(System.currentTimeMillis())

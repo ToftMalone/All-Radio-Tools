@@ -111,12 +111,16 @@ internal fun ListenTop(c: ListenController, device: SdrDevice?, layout: ListenLa
     val haptics = AntTheme.haptics
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (layout.tabsOnTop) RxTxRow(LISTEN_KEY)
-        Column(Modifier.fadeUp().listenGestures(c) { haptics.confirm() }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box {
-                ListenSpectrum(c, layout.spectrum, hint = device != null)
-                ListenStatus(c, device, Modifier.align(Alignment.BottomEnd))
+        Box {
+            Column(Modifier.fadeUp().listenGestures(c) { haptics.confirm() }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box {
+                    ListenSpectrum(c, layout.spectrum, hint = device != null)
+                    ListenStatus(c, device, Modifier.align(Alignment.BottomEnd))
+                }
+                ListenWaterfallView(c, layout.waterfall)
             }
-            ListenWaterfallView(c, layout.waterfall)
+            // Over the graphs, so that it takes no height from the page; beside their gestures, so that a tap never tunes.
+            SoundMutedRow(c.sound, Modifier.align(Alignment.TopCenter).padding(6.dp))
         }
         TuningLine(c, device) { typing = true }
     }

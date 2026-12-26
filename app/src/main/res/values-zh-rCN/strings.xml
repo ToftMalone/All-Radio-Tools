@@ -2938,7 +2938,7 @@
     <string name="a11y_clear">"清除"</string>
     <string name="search_tools">"搜索工具"</string>
     <string name="search_no_tool">"没有与“%1$s”匹配的工具。"</string>
-    <string name="sdr_tuner_unsupported">"此 RTL-SDR 使用 %1$s 调谐器，暂不支持（仅支持 R820T、R820T2 和 R828D）"</string>
+    <string name="sdr_tuner_unsupported">"此 RTL-SDR 使用 %1$s 调谐器，暂不支持（仅支持 R820T、R820T2、R828D 和 FC0012）"</string>
     <string name="spectrum_snapshot">"频谱快照"</string>
     <string name="listen_notch_hint">"长按可在啸叫或载波上设置陷波；点按其标签即可移除。"</string>
     <string name="listen_notch_chip">"陷波 %1$s ✕"</string>
@@ -4840,4 +4840,11 @@
     <string name="kw_remoteid">"摄像头, 相机, 飞机, 航班"</string>
     <string name="kw_hiddencam">"酒店, 卧室, 偷拍"</string>
     <string name="wifi_security_unknown">"未知安全类型"</string>
+    <string name="sdr_out_of_range_known">"此无线电无法做到：频率或采样率超出其接收范围。其范围为 %1$s 至 %2$s。"</string>
+    <string name="sound_muted_pause">"声音暂时静音，稍后会自动恢复"</string>
+    <string name="sound_muted_other_app">"已静音：其他应用正在播放"</string>
+    <string name="sound_muted_unplugged">"已静音：耳机已断开"</string>
+    <string name="sound_muted_refused">"已静音：手机正忙，例如正在通话"</string>
+    <string name="sound_turn_on">"点按以打开声音"</string>
+    <string name="sp_sound_aside">"打开声音时，接收机可能会稍微偏调，使这一残留避开您正在收听的信号：此时一侧边缘的窄条不显示信号。"</string>
 </resources>

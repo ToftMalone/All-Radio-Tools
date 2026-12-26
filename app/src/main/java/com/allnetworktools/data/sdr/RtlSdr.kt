@@ -14,7 +14,7 @@ import java.nio.ByteBuffer
 import java.util.concurrent.TimeoutException
 
 /**
- * An RTL-SDR dongle (RTL2832U with an R820T, R820T2 or R828D tuner), receive only. The dongle sends unsigned 8-bit I/Q;
+ * An RTL-SDR dongle (RTL2832U with an R820T, R820T2, R828D or FC0012 tuner), receive only. The dongle sends unsigned 8-bit I/Q;
  * they are turned into signed 8-bit ones, the format of every other radio here. Ported from librtlsdr.
  */
 class RtlSdr internal constructor(
@@ -168,7 +168,7 @@ class RtlSdr internal constructor(
 
         fun isRtlSdr(d: UsbDevice) = (d.vendorId to d.productId) in KNOWN
 
-        /** The tuner of the last stick that could not be opened for want of an R82xx, for the error shown. */
+        /** The tuner of the last stick that could not be opened for want of a tuner this driver runs, for the error shown. */
         @Volatile var unsupportedTuner: String? = null
 
         /**

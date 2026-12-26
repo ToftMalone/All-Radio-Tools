@@ -231,8 +231,7 @@ class SondeController(private val repo: SdrRepository, private val scope: Corout
             while (dspRunning) dspStep {
                 val item = full.poll(200, TimeUnit.MILLISECONDS)
                 if (item != null) {
-                    val k = d1.process(item.first, item.second, aRe, aIm, 0)
-                    free.offer(item.first)
+                    val k = free.lend(item.first) { d1.process(item.first, item.second, aRe, aIm, 0) }
                     val m = d2.process(aRe, aIm, k, bRe, bIm)
                     centre.process(bRe, bIm, m, nRe, nIm)
                     demod.feed(nRe, nIm, m)

@@ -137,8 +137,7 @@ class AcarsController(private val repo: SdrRepository, private val scope: Corout
         Thread({
             while (dspRunning) dspStep {
                 val item = full.poll(200, TimeUnit.MILLISECONDS) ?: continue
-                rx.feed(item.first, item.second)
-                free.offer(item.first)
+                free.lend(item.first) { rx.feed(item.first, item.second) }
             }
         }, "sdr-acars").start()
         gain.attach { applyGains() }

@@ -130,7 +130,7 @@ class HandoverService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        startForeground(NOTIFICATION_ID, notification(HandoverLog.events.value.count { !it.isStart }), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+        startForeground(NotificationIds.HANDOVER, notification(HandoverLog.events.value.count { !it.isStart }), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
         if (job == null) {
             val app = application as AntApplication
             val sc = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -139,7 +139,7 @@ class HandoverService : Service() {
             job = sc.launch {
                 combine(app.cell.cells(2_000), app.gnss.positions(REFRESH_MS)) { c, p -> c to p }.collect { (c, p) ->
                     if (HandoverLog.observe(c, p.fresh(REFRESH_MS)) != null) {
-                        getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification(HandoverLog.events.value.count { !it.isStart }))
+                        getSystemService(NotificationManager::class.java)?.notify(NotificationIds.HANDOVER, notification(HandoverLog.events.value.count { !it.isStart }))
                     }
                 }
             }
@@ -158,8 +158,8 @@ class HandoverService : Service() {
     private fun notification(handovers: Int): Notification {
         val nm = getSystemService(NotificationManager::class.java)
         nm?.createNotificationChannel(NotificationChannel(CHANNEL, S(R.string.handover_log), NotificationManager.IMPORTANCE_LOW))
-        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val stop = PendingIntent.getService(this, 1, Intent(this, HandoverService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
+        val open = PendingIntent.getActivity(this, RequestCodes.HANDOVER_OPEN, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val stop = PendingIntent.getService(this, RequestCodes.HANDOVER_STOP, Intent(this, HandoverService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(S(R.string.handover_log_running))
@@ -172,7 +172,6 @@ class HandoverService : Service() {
 
     companion object {
         private const val CHANNEL = "handover"
-        private const val NOTIFICATION_ID = 42
         /** How often a position is asked for. */
         private const val REFRESH_MS = 5_000L
         const val ACTION_STOP = "com.allnetworktools.HANDOVER_STOP"

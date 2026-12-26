@@ -1,6 +1,7 @@
 package com.allnetworktools.data.sdr
 
 import com.allnetworktools.R
+import com.allnetworktools.ui.pages.sdr.hzLabel
 import com.allnetworktools.util.DebugLog
 import com.allnetworktools.util.S
 
@@ -23,10 +24,13 @@ enum class SdrFailure {
     OutOfRange,
 }
 
+/** "Out of range", with the limits of the radio plugged in; null while they are not known (see [SdrSettings.knownRange]). */
+internal fun sdrRangeText(): String? = SdrSettings.knownRange?.let { S(R.string.sdr_out_of_range_known, hzLabel(it.first), hzLabel(it.last)) }
+
 /** What to tell the user when a radio did not start; a failure nobody identified is never called out of range. */
 fun sdrFailureText(f: SdrFailure?): String = when (f) {
     SdrFailure.NoAnswer -> S(R.string.sdr_no_answer)
-    SdrFailure.OutOfRange -> S(R.string.sdr_settings_refused)
+    SdrFailure.OutOfRange -> sdrRangeText() ?: S(R.string.sdr_settings_refused)
     SdrFailure.Refused, null -> S(R.string.sdr_radio_refused)
 }
 

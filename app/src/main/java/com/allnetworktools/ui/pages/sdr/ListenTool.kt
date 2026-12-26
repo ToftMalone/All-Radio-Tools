@@ -44,6 +44,8 @@ import com.allnetworktools.MainViewModel
 import com.allnetworktools.R
 import com.allnetworktools.data.sdr.ListenMode
 import com.allnetworktools.data.sdr.ListenReceiver
+import com.allnetworktools.data.sdr.OffCentre
+import com.allnetworktools.data.sdr.RadioSound
 import com.allnetworktools.data.sdr.SdrRepository
 import com.allnetworktools.data.sdr.SpectrumAnalyzer
 import com.allnetworktools.ui.components.AntFilterChip
@@ -120,6 +122,8 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
     val waterfall = ListenWaterfall()
     /** The centre the samples received now are on: [centerHz] once the radio has really moved there. */
     @Volatile private var streamHz = 0L
+    /** The sound's manners with the phone's other sounds, and whether it is muted. */
+    val sound = RadioSound(speech = false)
     /** Where the radio is tuned (the middle of the 2 MHz window). */
     var centerHz by mutableLongStateOf(99_750_000L)
         private set
@@ -134,8 +138,8 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
     /** The middle of what the spectrum shows, while zoomed in; it follows the channel when the channel leaves it. */
     var viewHz by mutableLongStateOf(100_000_000L)
         private set
-    /** The middle of the spectrum frame shown, as an offset from [centerHz]: what the frame was cut around. */
-    var frameOffsetHz by mutableLongStateOf(0L)
+    /** The middle of the spectrum frame shown, from the samples it was made of; 0 before the first one. */
+    var frameMidHz by mutableLongStateOf(0L)
         private set
     var stationBand by mutableStateOf(ListenBand.Broadcast)
     /** What the FM station sends as RDS (null outside broadcast FM, or before anything has come). */
@@ -159,22 +163,28 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
     fun chooseBlanker(on: Boolean) { blanker = on; wantBlanker = on }
     @Volatile private var wantStation = 100_000_000L
 
-    @Volatile private var wantOffset = OFFSET_HZ.toDouble()
     @Volatile private var wantMode = ListenMode.Wfm
     @Volatile private var wantVolume = 0.8f
     @Volatile private var wantSquelch: Double? = null
     @Volatile private var wantZoom = 1
+    /** The middle of the view, as a frequency: it stays in place while the radio moves under it. */
     @Volatile private var wantView = 0L
 
     override val sampleRate = ListenReceiver.SAMPLE_RATE
     override fun tuneHz(): Long {
         // The channel sits 250 kHz off the centre, away from the radio's own DC spike.
-        centerHz = frequencyHz - OFFSET_HZ
+        centerHz = OffCentre.listenCentre(frequencyHz, below = true, range())
         streamHz = centerHz
-        wantOffset = OFFSET_HZ.toDouble()
+        frameMidHz = 0L
         wantStation = frequencyHz
         follow(force = true)
         return centerHz
+    }
+
+    /** What the radio plugged in reaches (through its converter); null when unknown. */
+    private fun range(): LongRange? {
+        val s = com.allnetworktools.data.sdr.SdrSettings
+        return s.kind?.let { s.tunable(it, s.product) }
     }
 
     /** Width of the spectrum shown, in Hz. */
@@ -187,7 +197,7 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
     }
 
     /** The middle of the spectrum on screen: where its last frame was cut, or where the view is when none comes. */
-    val shownMidHz: Long get() = centerHz + if (running) frameOffsetHz else viewOffsetHz()
+    val shownMidHz: Long get() = if (running && frameMidHz != 0L) frameMidHz else centerHz + viewOffsetHz()
 
     fun chooseZoom(z: Int) {
         zoom = z.coerceIn(1, MAX_ZOOM)
@@ -200,7 +210,7 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         val half = viewSpanHz / 2
         // Not while a finger drags along the spectrum: the view recentring under it would carry the frequency away.
         if (force || (!dragging && kotlin.math.abs(frequencyHz - (centerHz + viewOffsetHz())) > half * 9 / 10)) viewHz = frequencyHz
-        wantView = viewOffsetHz()
+        wantView = centerHz + viewOffsetHz()
     }
 
     fun parsedHz(): Long? = parseMhz(frequencyText)
@@ -208,6 +218,11 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
     fun typedFrequency() { parsedHz()?.let { tune(it) } }
 
     fun chooseMode(m: ListenMode) {
+        takeMode(m)
+        clearCentre()
+    }
+
+    private fun takeMode(m: ListenMode) {
         dvCall = null
         if (m != mode) { cwText = ""; cwWpm = null }
         mode = m
@@ -244,26 +259,37 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         if (hz != frequencyHz) { dvCall = null; rds = null; stereo = false }
         // Not while transmitting: the radio stays where the transmission was checked.
         if (tx.transmitting) return
+        val down = hz < frequencyHz
         frequencyHz = hz
         wantStation = hz
         frequencyText = mhz(hz)
         if (!running && !starting) {
             // Stopped, the window follows too: the channel stays in the view, and a tap there tunes near it.
-            if (kotlin.math.abs(hz - centerHz) > MAX_OFFSET_HZ) { centerHz = hz - OFFSET_HZ; viewHz = hz }
+            if (kotlin.math.abs(hz - centerHz) > MAX_OFFSET_HZ) { centerHz = OffCentre.listenCentre(hz, below = true, range()); viewHz = hz }
             else if (!dragging) viewHz = hz
             return
         }
         val off = hz - centerHz
-        if (kotlin.math.abs(off) <= MAX_OFFSET_HZ) {
-            wantOffset = off.toDouble()
-            follow(force = false)
-        } else {
-            centerHz = hz - OFFSET_HZ
-            wantOffset = OFFSET_HZ.toDouble()
-            follow(force = true)
-            val to = centerHz
-            retune(to) { streamHz = to }
-        }
+        val inside = kotlin.math.abs(off) <= MAX_OFFSET_HZ
+        // Crossing the radio's own DC residue, the radio moves to the other side of the channel, with room ahead the way
+        // the dial goes; not under a finger, which may only pass over it ([endDrag] looks again).
+        if (inside && (dragging || OffCentre.clear(mode, off, ListenReceiver.SAMPLE_RATE))) follow(force = false)
+        else moveWindow(below = !inside || !down, force = !inside)
+    }
+
+    /** Tunes the radio beside the channel, under it or over it; [force]: the view goes back on the channel. */
+    private fun moveWindow(below: Boolean, force: Boolean) {
+        val to = OffCentre.listenCentre(frequencyHz, below, range())
+        centerHz = to
+        follow(force)
+        retune(to) { streamHz = to }
+    }
+
+    /** The channel was left on the radio's own DC residue (a drag that ended there, a wider mode): the radio moves aside. */
+    private fun clearCentre() {
+        if (!running || dragging || tx.transmitting) return
+        val off = frequencyHz - centerHz
+        if (!OffCentre.clear(mode, off, ListenReceiver.SAMPLE_RATE)) moveWindow(below = off >= 0, force = false)
     }
 
     /** A step on the dial, in the chosen step. */
@@ -289,7 +315,7 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
 
     fun startDrag() { dragging = true; lastEdgeMs = 0L }
 
-    fun endDrag() { dragging = false }
+    fun endDrag() { dragging = false; clearCentre() }
 
     /**
      * A drag along the spectrum at [fraction]: the view stays still under the finger and the channel follows it. Held
@@ -304,17 +330,17 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         val step = (if (f < EDGE) -1 else 1) * viewSpanHz / 4
         viewHz = centerHz + viewOffsetHz() + step
         tune(snap(frequencyHz + step))
-        wantView = viewOffsetHz()
+        wantView = centerHz + viewOffsetHz()
     }
 
     /** Tunes to [hz] in the mode its band usually uses (from the spectrum's marker). */
     fun listenAt(hz: Long) {
-        chooseMode(ListenMode.guess(hz))
+        takeMode(ListenMode.guess(hz))
         tune(hz)
     }
 
     fun preset(p: ListenPreset) {
-        chooseMode(p.mode)
+        takeMode(p.mode)
         tune(p.hz)
     }
 
@@ -345,17 +371,22 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         var open = false
         var fmStation = -1L
         var fmSinceMs = 0L
+        val voice = sound.open()
+        voice.attach { track.setVolume(it) }
         return object : SdrSink {
             override fun feed(buf: ByteArray, len: Int) {
                 rx.mode = wantMode
-                rx.offsetHz = wantOffset
+                // From where the samples are, not where the radio is going. Too far, it has not got there yet.
+                val at = streamHz
+                val off = wantStation - at
+                if (kotlin.math.abs(off) < ListenReceiver.SAMPLE_RATE / 2) rx.offsetHz = off.toDouble()
                 rx.stationHz = wantStation
                 rx.fm.forceMono = wantMono
                 rx.squelchDb = wantSquelch
                 rx.boostDb = wantBoost
                 rx.blankerOn = wantBlanker
                 // The notches as offsets from the middle of the stream; a new array only when they or the centre moved.
-                val nk = notches.toList() to centerHz
+                val nk = notches.toList() to at
                 if (nk != notchKey) { notchKey = nk; rx.notchesHz = DoubleArray(nk.first.size) { (nk.first[it] - nk.second).toDouble() } }
                 rx.feed(buf, len)
                 // Zoomed in, a longer FFT keeps BINS points across the narrower view.
@@ -367,10 +398,11 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
                 val now = System.currentTimeMillis()
                 if (now - lastFrame >= 100) {
                     lastFrame = now
-                    val view = wantView
+                    val room = (ListenReceiver.SAMPLE_RATE - ListenReceiver.SAMPLE_RATE / z) / 2L
+                    val view = (wantView - at).coerceIn(-room, room)
                     val f = if (showing) analyzer.frame()?.let { cutView(it, z, view) } else null
                     // What the frame covers, for the waterfall; unzoomed, it is the whole window.
-                    val mid = streamHz + if (z == 1) 0L else view
+                    val mid = at + view
                     val width = ListenReceiver.SAMPLE_RATE.toLong() / z
                     val level = rx.levelDb.toFloat()
                     // With a squelch set: a station coming up after at least 2 s of quiet sounds the "found" cue.
@@ -388,11 +420,12 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
                     // The Morse decoded, read here with the level (ten times a second) rather than letter by letter.
                     val morse = rx.cwText
                     val speed = rx.cwWpm
-                    post { if (f != null) { spectrum = f; frameOffsetHz = view; waterfall.add(f, mid, width) }; levelDb = level; rds = info; stereo = st; rdsSilent = silent; cwText = morse; cwWpm = speed }
+                    post { if (f != null) { spectrum = f; frameMidHz = mid; waterfall.add(f, mid, width) }; levelDb = level; rds = info; stereo = st; rdsSilent = silent; cwText = morse; cwWpm = speed }
                 }
             }
 
             override fun close() {
+                voice.close()
                 if (audioOut === track) audioOut = null
                 runCatching { track.stop(); track.release() }
                 post { spectrum = null; dvCall = null; rds = null; stereo = false; rdsSilent = false; cwWpm = null }
@@ -418,10 +451,11 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         if (tx.transmitting) return
         val m = txMode ?: return
         // The sound the receiver still holds (about half a second) must not reach the microphone: the speaker stops and
-        // empties first.
+        // empties first, and what is still decoded until the radio transmits stays silent.
+        sound.hold(true)
         audioOut?.let { runCatching { it.pause(); it.flush() } }
         val src = com.allnetworktools.data.sdr.MicSource()
-        if (!src.start()) { tx.error = S(R.string.tx_mic_failed); return }
+        if (!src.start()) { sound.hold(false); tx.error = S(R.string.tx_mic_failed); return }
         val (below, above) = when (m) {
             com.allnetworktools.data.sdr.TxMode.Fm -> 6_000 to 6_000
             com.allnetworktools.data.sdr.TxMode.Am -> 3_000 to 3_000
@@ -431,7 +465,7 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         val e = com.allnetworktools.data.sdr.Emission.around(frequencyHz, below, above, com.allnetworktools.data.sdr.TxUse.Amateur)
         val stream = com.allnetworktools.data.sdr.TxStream(com.allnetworktools.data.sdr.AudioModulator(src, m), TX_RATE, TX_SHIFT.toDouble())
         mic = src
-        if (!tx.send(device, this, e, TX_RATE, frequencyHz - TX_SHIFT, stream) { src.close() }) { src.close(); mic = null; return }
+        if (!tx.send(device, this, e, TX_RATE, frequencyHz - TX_SHIFT, stream) { src.close(); sound.hold(false); clearCentre() }) { src.close(); sound.hold(false); mic = null; return }
         // A transmission never outlives a press by accident: it is cut after [MAX_TALK_MS], as a radio's time-out timer does.
         talkTimer?.cancel()
         talkTimer = scope.launch(block = { kotlinx.coroutines.delay(MAX_TALK_MS); releaseTalk() })
@@ -443,7 +477,7 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
 
     internal fun setForTest(db: FloatArray, level: Float, rdsInfo: com.allnetworktools.data.sdr.RdsInfo? = null, inStereo: Boolean = false, morse: String = "", morseWpm: Double? = null) {
         repeat(ListenWaterfall.ROWS) { k -> waterfall.add(FloatArray(db.size) { i -> db[i] + ((k * 7 + i) % 5) - 2f }, centerHz + viewOffsetHz(), viewSpanHz) }
-        frameOffsetHz = viewOffsetHz()
+        frameMidHz = centerHz + viewOffsetHz()
         spectrum = db; levelDb = level; rds = rdsInfo; stereo = inStereo; cwText = morse; cwWpm = morseWpm; markRunningForTest()
     }
 
@@ -483,7 +517,6 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         }
 
         const val SQUELCH_MIN = -70f
-        private const val OFFSET_HZ = 250_000L
         private const val MAX_OFFSET_HZ = 800_000L
         /** Held this close to an edge of the spectrum (a fraction of its width), a drag moves the view. */
         const val EDGE = 0.04f
@@ -864,6 +897,7 @@ private fun ListenTxPage(c: ListenController, device: com.allnetworktools.data.s
     val e = com.allnetworktools.data.sdr.Emission.around(c.frequencyHz, 3_000, 3_000, com.allnetworktools.data.sdr.TxUse.Amateur)
     val why = if (c.txMode == null) S(when (c.mode) { ListenMode.Dv -> R.string.tx_not_in_dv; ListenMode.Cw -> R.string.tx_not_in_cw; else -> R.string.tx_not_in_wfm }) else com.allnetworktools.data.sdr.TxPolicy.refuse(e, ignoreLicence = true)
     TxHero("%.4f MHz".format(Locale.getDefault(), c.frequencyHz / 1e6), c.mode.label + " · " + S(R.string.tx_talk_title), c.tx, device, why)
+    SoundMutedRow(c.sound)
     FrequencyCard(c)
     if (canTransmitWith(device)) {
         TalkCard(c, device!!, gate)

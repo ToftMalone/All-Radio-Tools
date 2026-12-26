@@ -399,7 +399,7 @@ class WardriveService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        startForeground(NOTIFICATION_ID, ongoing(Wardrive.state.value), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+        startForeground(NotificationIds.WARDRIVE, ongoing(Wardrive.state.value), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
         if (engine == null) {
             val sc = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
             scope = sc
@@ -411,7 +411,7 @@ class WardriveService : Service() {
                     val text = notificationText(st)
                     if (text != lastText) {
                         lastText = text
-                        getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, ongoing(st))
+                        getSystemService(NotificationManager::class.java)?.notify(NotificationIds.WARDRIVE, ongoing(st))
                     }
                 }
             }
@@ -426,7 +426,7 @@ class WardriveService : Service() {
         wake?.let { if (it.isHeld) it.release() }; wake = null
         Wardrive.update { it.copy(running = false, rows = emptyList(), fix = null, queue = 0) }
         stopForeground(STOP_FOREGROUND_REMOVE)
-        getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
+        getSystemService(NotificationManager::class.java)?.cancel(NotificationIds.WARDRIVE)
         super.onDestroy()
     }
 
@@ -437,9 +437,9 @@ class WardriveService : Service() {
     private fun ongoing(st: WardriveState): Notification {
         val nm = getSystemService(NotificationManager::class.java)
         nm?.createNotificationChannel(NotificationChannel(CHANNEL, "Wardriving", NotificationManager.IMPORTANCE_LOW))
-        val stop = PendingIntent.getService(this, 9, Intent(this, WardriveService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
+        val stop = PendingIntent.getService(this, RequestCodes.WARDRIVE_STOP, Intent(this, WardriveService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
         val open = PendingIntent.getActivity(
-            this, 8, Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN, MainActivity.OPEN_WARDRIVING),
+            this, RequestCodes.WARDRIVE_OPEN, Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN, MainActivity.OPEN_WARDRIVING),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         return Notification.Builder(this, CHANNEL)
@@ -454,7 +454,6 @@ class WardriveService : Service() {
 
     companion object {
         private const val CHANNEL = "wardriving"
-        private const val NOTIFICATION_ID = 47
         const val ACTION_STOP = "com.allnetworktools.WARDRIVING_STOP"
     }
 }

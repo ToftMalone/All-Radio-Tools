@@ -168,8 +168,7 @@ class PocsagController(private val repo: SdrRepository, private val scope: Corou
         Thread({
             while (dspRunning) dspStep {
                 val item = full.poll(200, TimeUnit.MILLISECONDS) ?: continue
-                rx(item.first, item.second)
-                free.offer(item.first)
+                free.lend(item.first) { rx(item.first, item.second) }
             }
         }, "sdr-pocsag").start()
         gain.attach { applyGains() }

@@ -21,6 +21,8 @@ import android.os.ParcelUuid
 import androidx.core.content.ContextCompat
 import com.allnetworktools.MainActivity
 import com.allnetworktools.R
+import com.allnetworktools.data.NotificationIds
+import com.allnetworktools.data.RequestCodes
 import com.allnetworktools.util.S
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -98,7 +100,7 @@ class RemoteIdService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        startForeground(NOTIFICATION_ID, ongoing(0), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+        startForeground(NotificationIds.DRONES, ongoing(0), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         if (scope == null) {
             val sc = CoroutineScope(SupervisorJob() + Dispatchers.Default)
             scope = sc
@@ -122,7 +124,7 @@ class RemoteIdService : Service() {
         stopScan()
         stopWifi()
         stopForeground(STOP_FOREGROUND_REMOVE)
-        getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
+        getSystemService(NotificationManager::class.java)?.cancel(NotificationIds.DRONES)
         RemoteIdHub.publish(RemoteIdHub.state.value.copy(running = false))
         super.onDestroy()
     }
@@ -253,7 +255,7 @@ class RemoteIdService : Service() {
         val summary = "$active/${list.size}"
         if (summary != lastSummary) {
             lastSummary = summary
-            getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, ongoing(active))
+            getSystemService(NotificationManager::class.java)?.notify(NotificationIds.DRONES, ongoing(active))
         }
         // One alert per drone, once it has told who it is (or after a few seconds without it).
         list.filter { it.key !in alerted && it.active(now) && (it.id != null || now - it.firstSeen > 5_000) }.forEach { d ->
@@ -263,7 +265,7 @@ class RemoteIdService : Service() {
     }
 
     private fun openIntent() = PendingIntent.getActivity(
-        this, 4, Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN, MainActivity.OPEN_REMOTE_ID),
+        this, RequestCodes.DRONES_OPEN, Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN, MainActivity.OPEN_REMOTE_ID),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
@@ -271,7 +273,7 @@ class RemoteIdService : Service() {
     private fun ongoing(active: Int): Notification {
         val nm = getSystemService(NotificationManager::class.java)
         nm?.createNotificationChannel(NotificationChannel(CHANNEL, S(R.string.drone_detector), NotificationManager.IMPORTANCE_LOW))
-        val stop = PendingIntent.getService(this, 5, Intent(this, RemoteIdService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
+        val stop = PendingIntent.getService(this, RequestCodes.DRONES_STOP, Intent(this, RemoteIdService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(S(R.string.drone_detection_running))
@@ -292,14 +294,12 @@ class RemoteIdService : Service() {
             .setAutoCancel(true)
             .setContentIntent(openIntent())
             .build()
-        nm.notify(ALERT_BASE + (d.key.hashCode() and 0xFFFF), n)
+        nm.notify(NotificationIds.DRONE_ALERTS + (d.key.hashCode() and 0xFFFF), n)
     }
 
     companion object {
         private const val CHANNEL = "remoteid"
         private const val ALERT_CHANNEL = "remoteid_alerts"
-        private const val NOTIFICATION_ID = 44
-        private const val ALERT_BASE = 10_000
         const val ACTION_STOP = "com.allnetworktools.REMOTE_ID_STOP"
     }
 }

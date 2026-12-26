@@ -2938,7 +2938,7 @@
     <string name="a11y_clear">"クリア"</string>
     <string name="search_tools">"ツールを検索"</string>
     <string name="search_no_tool">"「%1$s」に一致するツールはありません。"</string>
-    <string name="sdr_tuner_unsupported">"この RTL-SDR のチューナーは %1$s で、まだ対応していません（対応は R820T、R820T2、R828D のみ）"</string>
+    <string name="sdr_tuner_unsupported">"この RTL-SDR のチューナーは %1$s で、まだ対応していません（対応は R820T、R820T2、R828D、FC0012 のみ）"</string>
     <string name="spectrum_snapshot">"スペクトラムのスナップショット"</string>
     <string name="listen_notch_hint">"長押しで口笛音やキャリアにノッチを置きます。チップをタップで削除。"</string>
     <string name="listen_notch_chip">"ノッチ %1$s ✕"</string>
@@ -4840,4 +4840,11 @@
     <string name="kw_remoteid">"カメラ, 飛行機"</string>
     <string name="kw_hiddencam">"ホテル, 寝室, 盗撮"</string>
     <string name="wifi_security_unknown">"セキュリティ不明"</string>
+    <string name="sdr_out_of_range_known">"このラジオでは対応できません：周波数またはサンプルレートが受信範囲外です。対応範囲は %1$s～%2$s です。"</string>
+    <string name="sound_muted_pause">"一時的に消音中です。自動で元に戻ります"</string>
+    <string name="sound_muted_other_app">"消音中：別のアプリが再生しています"</string>
+    <string name="sound_muted_unplugged">"消音中：ヘッドホンが外れました"</string>
+    <string name="sound_muted_refused">"消音中：通話などで電話が使用中です"</string>
+    <string name="sound_turn_on">"タップすると音が出ます"</string>
+    <string name="sp_sound_aside">"音声がオンの間は、この成分が聞いている信号に重ならないよう、無線機を少し横にずらして同調することがあります。そのとき端の細い帯には信号が表示されません。"</string>
 </resources>

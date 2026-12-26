@@ -13,13 +13,15 @@ import java.nio.ByteOrder
  * Plays DAB+ access units: Android's own AAC decoder (FDK-AAC, which knows the 960-sample frame of DAB+ and decodes
  * HE-AAC with SBR and PS), then an AudioTrack. Called on the receiver's DSP thread; nothing in it waits long.
  */
-class DabAacPlayer(private val onFailure: (String) -> Unit) {
+class DabAacPlayer(private val sound: RadioSound, private val onFailure: (String) -> Unit) {
     /** 0 to 1. */
     @Volatile var volume = 0.8f
     private var applied = -1f
     private var codec: MediaCodec? = null
     private var format: DabAacFormat? = null
     private var track: AudioTrack? = null
+    /** From the first sound to [quiet] or [close], through the changes of programme. */
+    private var voice: RadioSound.Voice? = null
     private var trackRate = 0
     private var trackChannels = 0
     private var written = 0L
@@ -82,12 +84,17 @@ class DabAacPlayer(private val onFailure: (String) -> Unit) {
 
     private fun write(n: Int) {
         val t = track ?: return
-        if (volume != applied) { applied = volume; t.setVolume(volume) }
+        val out = voice ?: sound.open().also { voice = it; follow(it, t) }
+        val v = volume * out.gain
+        if (v != applied) { applied = v; t.setVolume(v) }
         t.write(pcm, 0, n, AudioTrack.WRITE_NON_BLOCKING)
         written += n
         // A third of a second in the buffer before playing: AUs come in bursts of a superframe (120 ms).
         if (!playing && written >= trackRate.toLong() * trackChannels / 3) { t.play(); playing = true }
     }
+
+    /** Muted or lowered at once, not with the next sound written. */
+    private fun follow(out: RadioSound.Voice, t: AudioTrack) = out.attach { t.setVolume(volume * it) }
 
     private fun open(f: DabAacFormat) {
         closeCodec()
@@ -131,6 +138,7 @@ class DabAacPlayer(private val onFailure: (String) -> Unit) {
         written = 0
         playing = false
         applied = -1f
+        voice?.let { follow(it, t) }
     }
 
     private fun fault(e: Exception) {
@@ -138,6 +146,7 @@ class DabAacPlayer(private val onFailure: (String) -> Unit) {
         if (++faults >= 8) {
             gaveUp = true
             closeCodec()
+            hush()
             onFailure(e.javaClass.simpleName)
         } else {
             // Start the decoder afresh on the next access unit.
@@ -152,6 +161,7 @@ class DabAacPlayer(private val onFailure: (String) -> Unit) {
     }
 
     private fun closeTrack() {
+        voice?.detach()
         track?.let { runCatching { it.pause(); it.flush() }; runCatching { it.release() } }
         track = null
         playing = false
@@ -165,7 +175,17 @@ class DabAacPlayer(private val onFailure: (String) -> Unit) {
         runCatching { codec?.flush() }
     }
 
+    /** No programme is played any more: silence, and the phone's other apps may have the sound. */
+    fun quiet() {
+        if (voice == null) return
+        flush()
+        hush()
+    }
+
+    private fun hush() { voice?.close(); voice = null }
+
     fun close() {
+        hush()
         closeCodec()
         closeTrack()
         format = null

@@ -272,6 +272,9 @@ class HackRf internal constructor(
 open class SdrRepository(private val context: Context) {
     private val usb: UsbManager? = context.getSystemService(UsbManager::class.java)
 
+    /** Where the radio last found sits on the USB bus: another place is another plug, maybe of another radio. */
+    private var foundAt: String? = null
+
     /** The USB devices last logged, so each plug or unplug is written once. */
     private var loggedUsb: Set<String>? = null
 
@@ -304,7 +307,9 @@ open class SdrRepository(private val context: Context) {
             ?: all.firstOrNull(Airspy::isAirspy)?.let { SdrDevice(it.productName ?: "Airspy", it, SdrKind.Airspy) }
             ?: all.firstOrNull(PlutoSdr::isPluto)?.let { SdrDevice("PlutoSDR", it, SdrKind.Pluto) }
             ?: all.firstOrNull(RtlSdr::isRtlSdr)?.let { SdrDevice(it.productName ?: "RTL-SDR", it, SdrKind.RtlSdr) }
-        if (found?.kind != SdrSettings.kind) {
+        if (found?.kind != SdrSettings.kind || found?.usb?.deviceName != foundAt) {
+            foundAt = found?.usb?.deviceName
+            SdrSettings.forgetRange()
             SdrSettings.kind = found?.kind
             SdrSettings.product = found?.usb?.productName
             if (found != null) com.allnetworktools.util.DebugLog.i("SDR", "Found ${found.kind.label}: ${found.name} (${"%04x:%04x".format(found.usb?.vendorId ?: 0, found.usb?.productId ?: 0)}, ${found.usb?.manufacturerName} / ${found.usb?.productName})")
@@ -344,7 +349,7 @@ open class SdrRepository(private val context: Context) {
             }
         }
         ContextCompat.registerReceiver(context, receiver, IntentFilter(action), ContextCompat.RECEIVER_NOT_EXPORTED)
-        val pi = PendingIntent.getBroadcast(context, 0, Intent(action).setPackage(context.packageName), PendingIntent.FLAG_MUTABLE)
+        val pi = PendingIntent.getBroadcast(context, com.allnetworktools.data.RequestCodes.USB_PERMISSION, Intent(action).setPackage(context.packageName), PendingIntent.FLAG_MUTABLE)
         m.requestPermission(dev, pi)
         cont.invokeOnCancellation { runCatching { context.unregisterReceiver(receiver) } }
     }
@@ -371,6 +376,7 @@ open class SdrRepository(private val context: Context) {
         }.onFailure { com.allnetworktools.util.DebugLog.e("SDR", "Opening ${d.kind.label} failed", it) }.getOrNull()
         if (raw == null) { com.allnetworktools.util.DebugLog.w("SDR", "${d.kind.label} could not be opened"); return null }
         com.allnetworktools.util.DebugLog.i("SDR", "Opened: ${raw.caps}")
+        SdrSettings.opened(d.kind, raw.caps)
         val r = ManagedRadio(raw, d.kind)
         SdrSettings.active = r
         if (SdrSettings.biasTee && d.kind.biasTee) SdrSettings.applyBiasTee()

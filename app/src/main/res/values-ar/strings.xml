@@ -3278,7 +3278,7 @@
     <string name="a11y_clear">"مسح"</string>
     <string name="search_tools">"البحث عن أداة"</string>
     <string name="search_no_tool">"لا توجد أداة تطابق «%1$s»."</string>
-    <string name="sdr_tuner_unsupported">"يحتوي جهاز RTL-SDR هذا على موالف %1$s غير مدعوم بعد (المدعوم فقط R820T وR820T2 وR828D)"</string>
+    <string name="sdr_tuner_unsupported">"يحتوي جهاز RTL-SDR هذا على موالف %1$s غير مدعوم بعد (المدعوم فقط R820T وR820T2 وR828D وFC0012)"</string>
     <string name="spectrum_snapshot">"لقطة الطيف"</string>
     <string name="listen_notch_hint">"ضغطة طويلة تضع مرشح شق على صفير أو موجة حاملة؛ المس شارته لإزالته."</string>
     <string name="listen_notch_chip">"شق %1$s ✕"</string>
@@ -5889,4 +5889,11 @@
     <string name="kw_remoteid">"كاميرا, طائرة"</string>
     <string name="kw_hiddencam">"فندق, غرفة نوم, تجسس"</string>
     <string name="wifi_security_unknown">"نوع الأمان غير معروف"</string>
+    <string name="sdr_out_of_range_known">"لا يستطيع هذا الراديو ذلك: التردد أو معدل أخذ العينات خارج نطاق استقباله. يغطي من %1$s إلى %2$s."</string>
+    <string name="sound_muted_pause">"الصوت مكتوم مؤقتًا وسيعود من تلقاء نفسه"</string>
+    <string name="sound_muted_other_app">"الصوت مكتوم: تطبيق آخر يشغّل الصوت"</string>
+    <string name="sound_muted_unplugged">"الصوت مكتوم: تم فصل سماعات الرأس"</string>
+    <string name="sound_muted_refused">"الصوت مكتوم: الهاتف مشغول، بمكالمة مثلًا"</string>
+    <string name="sound_turn_on">"اضغط لتشغيل الصوت"</string>
+    <string name="sp_sound_aside">"أثناء تشغيل الصوت قد يُضبط جهاز الراديو على تردد مجاور قليلًا لإبعاد هذه البقايا عن الإشارة المسموعة، فيظهر عند أحد الطرفين شريط ضيق بلا إشارات."</string>
 </resources>

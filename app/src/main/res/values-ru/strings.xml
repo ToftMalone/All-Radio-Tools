@@ -3142,7 +3142,7 @@
     <string name="a11y_clear">"Очистить"</string>
     <string name="search_tools">"Найти инструмент"</string>
     <string name="search_no_tool">"Нет инструментов по запросу «%1$s»."</string>
-    <string name="sdr_tuner_unsupported">"У этого RTL-SDR тюнер %1$s, пока не поддерживается (только R820T, R820T2 и R828D)"</string>
+    <string name="sdr_tuner_unsupported">"У этого RTL-SDR тюнер %1$s, пока не поддерживается (только R820T, R820T2, R828D и FC0012)"</string>
     <string name="spectrum_snapshot">"Снимок спектра"</string>
     <string name="listen_notch_hint">"Долгое нажатие ставит режекцию на свист или несущую; коснитесь её метки, чтобы убрать."</string>
     <string name="listen_notch_chip">"Режекция %1$s ✕"</string>
@@ -5469,4 +5469,11 @@
     <string name="kw_remoteid">"камера, самолёт"</string>
     <string name="kw_hiddencam">"отель, спальня, шпион"</string>
     <string name="wifi_security_unknown">"Неизвестная защита"</string>
+    <string name="sdr_out_of_range_known">"Это радио так не умеет: частота или частота дискретизации выходит за пределы приёма. Оно принимает от %1$s до %2$s."</string>
+    <string name="sound_muted_pause">"Звук временно выключен, он вернётся сам"</string>
+    <string name="sound_muted_other_app">"Звук выключен: играет другое приложение"</string>
+    <string name="sound_muted_unplugged">"Звук выключен: наушники отключены"</string>
+    <string name="sound_muted_refused">"Звук выключен: телефон занят, например звонком"</string>
+    <string name="sound_turn_on">"Нажмите, чтобы включить звук"</string>
+    <string name="sp_sound_aside">"При включённом звуке приёмник может быть настроен чуть в стороне, чтобы этот остаток не попадал на прослушиваемый сигнал: узкая полоса у одного края тогда не показывает сигналов."</string>
 </resources>

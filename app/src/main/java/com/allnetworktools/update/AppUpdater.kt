@@ -148,23 +148,37 @@ open class AppUpdater(
     private fun sha256Of(asset: JSONObject): String? = asset.optString("digest").takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:")
 
     /** Parses the JSON of "releases": published (non-draft, non-prerelease) ones, newest first. */
-    fun parseReleases(json: String): List<ReleaseNote> {
-        val a = org.json.JSONArray(json)
-        return (0 until a.length()).map { a.getJSONObject(it) }
-            .filter { !it.optBoolean("draft") && !it.optBoolean("prerelease") }
+    fun parseReleases(json: String): List<ReleaseNote> = releasesOf { json }
+
+    /**
+     * The published releases of every page [fetch] gives (from 1), newest first. The next page is asked for only while
+     * one comes back full, and never more than [RELEASE_PAGES].
+     */
+    internal fun releasesOf(fetch: (Int) -> String): List<ReleaseNote> {
+        val all = ArrayList<JSONObject>()
+        for (page in 1..RELEASE_PAGES) {
+            val a = org.json.JSONArray(fetch(page))
+            for (i in 0 until a.length()) all += a.getJSONObject(i)
+            if (a.length() < RELEASES_PER_PAGE) break
+        }
+        return all.filter { !it.optBoolean("draft") && !it.optBoolean("prerelease") }
             .map { ReleaseNote(it.getString("tag_name"), it.optString("published_at"), localizedNotes(it.optString("body"))) }
+            // A release published between two pages pushes the last one of the first page onto the second.
+            .distinctBy { it.tag }
             .sortedWith { x, y -> if (isNewerVersion(x.tag, y.tag)) -1 else if (isNewerVersion(y.tag, x.tag)) 1 else 0 }
     }
 
     /** Release notes of every published version, as written on GitHub. */
-    open suspend fun releases(): List<ReleaseNote> = withContext(Dispatchers.IO) {
-        val c = URL("https://api.github.com/repos/$repo/releases?per_page=50").openConnection() as HttpURLConnection
+    open suspend fun releases(): List<ReleaseNote> = withContext(Dispatchers.IO) { releasesOf(::releasesPage) }
+
+    private fun releasesPage(page: Int): String {
+        val c = URL("https://api.github.com/repos/$repo/releases?per_page=$RELEASES_PER_PAGE&page=$page").openConnection() as HttpURLConnection
         c.connectTimeout = 8000; c.readTimeout = 8000
         c.setRequestProperty("Accept", "application/vnd.github+json")
         c.setRequestProperty("User-Agent", "AllRadioTools/$currentVersion")
         try {
             if (c.responseCode != 200) throw java.io.IOException(S(R.string.github_answered, c.responseCode))
-            parseReleases(c.inputStream.bufferedReader().readText())
+            return c.inputStream.bufferedReader().readText()
         } finally {
             c.disconnect()
         }
@@ -395,6 +409,9 @@ open class AppUpdater(
     companion object {
         const val CheckEveryMs = 6 * 3_600_000L
         const val MaxApkBytes = 400L * 1024 * 1024
+        /** The most GitHub gives at once. */
+        internal const val RELEASES_PER_PAGE = 100
+        internal const val RELEASE_PAGES = 10
     }
 }
 

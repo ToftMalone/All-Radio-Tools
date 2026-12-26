@@ -3028,7 +3028,7 @@
     <string name="a11y_clear">"Clear"</string>
     <string name="search_tools">"Search a tool"</string>
     <string name="search_no_tool">"No tool matches “%1$s”."</string>
-    <string name="sdr_tuner_unsupported">"This RTL-SDR stick has an %1$s tuner, not supported yet (only R820T, R820T2 and R828D are)"</string>
+    <string name="sdr_tuner_unsupported">"This RTL-SDR stick has an %1$s tuner, not supported yet (only R820T, R820T2, R828D and FC0012 are)"</string>
     <string name="spectrum_snapshot">"Spectrum snapshot"</string>
     <string name="listen_notch_hint">"A long press puts a notch on a whistle or carrier; tap its chip to remove it."</string>
     <string name="listen_notch_chip">"Notch %1$s ✕"</string>
@@ -5071,4 +5071,11 @@
     <string name="kw_remoteid">"camera, webcam, plane, airplane"</string>
     <string name="kw_hiddencam">"hotel, bedroom, spy"</string>
     <string name="wifi_security_unknown">"Unknown security"</string>
+    <string name="sdr_out_of_range_known">"This radio cannot do that: the frequency or the sample rate is outside what it can receive. It covers %1$s to %2$s."</string>
+    <string name="sound_muted_pause">"Sound muted for now, it will come back by itself"</string>
+    <string name="sound_muted_other_app">"Sound muted: another app is playing"</string>
+    <string name="sound_muted_unplugged">"Sound muted: headphones disconnected"</string>
+    <string name="sound_muted_refused">"Sound muted: the phone is busy, with a call for example"</string>
+    <string name="sound_turn_on">"Tap to turn the sound on"</string>
+    <string name="sp_sound_aside">"While the sound is on, the radio may be tuned a little to the side, to keep this residue off the signal you hear: a narrow strip at one edge then shows no signals."</string>
 </resources>

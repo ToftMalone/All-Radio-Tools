@@ -258,7 +258,7 @@ class DriveTestService : Service() {
         if (intent?.action == ACTION_STOP) { stopSelf(); return START_NOT_STICKY }
         val hasLocation = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
         if (!hasLocation) { stopSelf(); return START_NOT_STICKY }
-        startForeground(NOTIFICATION_ID, notification(0.0, 0), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+        startForeground(NotificationIds.DRIVE_TEST, notification(0.0, 0), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
         if (job == null) {
             val app = application as AntApplication
             val sc = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -272,7 +272,7 @@ class DriveTestService : Service() {
                             lastNotified = now
                             val pts = DriveTest.points.value
                             val sum = DriveQualities.summary(pts)
-                            getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification(sum.distanceKm, pts.size))
+                            getSystemService(NotificationManager::class.java)?.notify(NotificationIds.DRIVE_TEST, notification(sum.distanceKm, pts.size))
                         }
                     }
                 }
@@ -293,10 +293,10 @@ class DriveTestService : Service() {
         val nm = getSystemService(NotificationManager::class.java)
         nm?.createNotificationChannel(NotificationChannel(CHANNEL, S(R.string.drive_title), NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(
-            this, 21, Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN, MainActivity.OPEN_DRIVE_TEST),
+            this, RequestCodes.DRIVE_TEST_OPEN, Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN, MainActivity.OPEN_DRIVE_TEST),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val stop = PendingIntent.getService(this, 22, Intent(this, DriveTestService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
+        val stop = PendingIntent.getService(this, RequestCodes.DRIVE_TEST_STOP, Intent(this, DriveTestService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(S(R.string.drive_running))
@@ -309,7 +309,6 @@ class DriveTestService : Service() {
 
     companion object {
         private const val CHANNEL = "drivetest"
-        private const val NOTIFICATION_ID = 61
         const val ACTION_STOP = "com.allnetworktools.DRIVE_TEST_STOP"
     }
 }

@@ -2938,7 +2938,7 @@
     <string name="a11y_clear">"지우기"</string>
     <string name="search_tools">"도구 검색"</string>
     <string name="search_no_tool">"“%1$s”와 일치하는 도구가 없습니다."</string>
-    <string name="sdr_tuner_unsupported">"이 RTL-SDR에는 아직 지원되지 않는 %1$s 튜너가 있습니다(R820T, R820T2, R828D만 지원)"</string>
+    <string name="sdr_tuner_unsupported">"이 RTL-SDR에는 아직 지원되지 않는 %1$s 튜너가 있습니다(R820T, R820T2, R828D, FC0012만 지원)"</string>
     <string name="spectrum_snapshot">"스펙트럼 스냅샷"</string>
     <string name="listen_notch_hint">"길게 누르면 휘파람 소리나 반송파에 노치를 둡니다. 칩을 눌러 제거하세요."</string>
     <string name="listen_notch_chip">"노치 %1$s ✕"</string>
@@ -4840,4 +4840,11 @@
     <string name="kw_remoteid">"카메라, 비행기"</string>
     <string name="kw_hiddencam">"호텔, 침실, 몰카"</string>
     <string name="wifi_security_unknown">"알 수 없는 보안 방식"</string>
+    <string name="sdr_out_of_range_known">"이 라디오는 지원하지 않습니다: 주파수나 샘플레이트가 수신 범위를 벗어납니다. 지원 범위는 %1$s~%2$s입니다."</string>
+    <string name="sound_muted_pause">"지금은 음소거 상태이며 저절로 돌아옵니다"</string>
+    <string name="sound_muted_other_app">"음소거됨: 다른 앱이 재생 중입니다"</string>
+    <string name="sound_muted_unplugged">"음소거됨: 헤드폰 연결이 끊겼습니다"</string>
+    <string name="sound_muted_refused">"음소거됨: 통화 등으로 휴대전화가 사용 중입니다"</string>
+    <string name="sound_turn_on">"탭하면 소리가 켜집니다"</string>
+    <string name="sp_sound_aside">"소리가 켜져 있으면 이 잔류 성분이 듣는 신호에 겹치지 않도록 무전기를 조금 옆으로 맞출 수 있습니다. 이때 한쪽 가장자리의 좁은 띠에는 신호가 표시되지 않습니다."</string>
 </resources>

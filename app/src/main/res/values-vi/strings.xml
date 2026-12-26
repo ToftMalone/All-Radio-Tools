@@ -2938,7 +2938,7 @@
     <string name="a11y_clear">"Xóa"</string>
     <string name="search_tools">"Tìm công cụ"</string>
     <string name="search_no_tool">"Không có công cụ nào khớp với “%1$s”."</string>
-    <string name="sdr_tuner_unsupported">"USB RTL-SDR này dùng bộ dò %1$s, chưa được hỗ trợ (chỉ R820T, R820T2 và R828D)"</string>
+    <string name="sdr_tuner_unsupported">"USB RTL-SDR này dùng bộ dò %1$s, chưa được hỗ trợ (chỉ R820T, R820T2, R828D và FC0012)"</string>
     <string name="spectrum_snapshot">"Ảnh phổ"</string>
     <string name="listen_notch_hint">"Nhấn giữ để đặt bộ lọc khía lên tiếng huýt hoặc sóng mang; chạm vào chip để gỡ."</string>
     <string name="listen_notch_chip">"Lọc khía %1$s ✕"</string>
@@ -4840,4 +4840,11 @@
     <string name="kw_remoteid">"camera, máy quay, máy bay"</string>
     <string name="kw_hiddencam">"khách sạn, phòng ngủ, quay lén"</string>
     <string name="wifi_security_unknown">"Bảo mật không xác định"</string>
+    <string name="sdr_out_of_range_known">"Radio này không làm được: tần số hoặc tốc độ lấy mẫu nằm ngoài phạm vi thu của nó. Radio này thu từ %1$s đến %2$s."</string>
+    <string name="sound_muted_pause">"Âm thanh tạm tắt, sẽ tự trở lại"</string>
+    <string name="sound_muted_other_app">"Đã tắt tiếng: ứng dụng khác đang phát"</string>
+    <string name="sound_muted_unplugged">"Đã tắt tiếng: tai nghe đã ngắt kết nối"</string>
+    <string name="sound_muted_refused">"Đã tắt tiếng: điện thoại đang bận, chẳng hạn có cuộc gọi"</string>
+    <string name="sound_turn_on">"Chạm để bật âm thanh"</string>
+    <string name="sp_sound_aside">"Khi bật âm thanh, máy thu có thể được chỉnh lệch sang bên một chút để phần dư này không đè lên tín hiệu đang nghe: khi đó một dải hẹp ở một mép không hiện tín hiệu."</string>
 </resources>

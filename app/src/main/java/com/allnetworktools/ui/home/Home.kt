@@ -63,6 +63,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.allnetworktools.Blocker
 import com.allnetworktools.model.Network
+import com.allnetworktools.ui.components.sideInsets
 import com.allnetworktools.ui.components.IconCircleButton
 import com.allnetworktools.ui.components.PulseRing
 import com.allnetworktools.ui.components.ShapeBadge
@@ -121,7 +122,7 @@ fun HomeScreen(
             .background(cs.surface)
             .clickable(interactionSource = null, indication = null) { onDeselect() },
     ) {
-        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
+        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).sideInsets()) {
             Column(Modifier.fillMaxSize()) {
                 Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 12.dp), verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f)) {

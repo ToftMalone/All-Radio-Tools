@@ -3142,7 +3142,7 @@
     <string name="a11y_clear">"Wyczyść"</string>
     <string name="search_tools">"Szukaj narzędzia"</string>
     <string name="search_no_tool">"Żadne narzędzie nie pasuje do „%1$s”."</string>
-    <string name="sdr_tuner_unsupported">"Ten RTL-SDR ma tuner %1$s, jeszcze nieobsługiwany (tylko R820T, R820T2 i R828D)"</string>
+    <string name="sdr_tuner_unsupported">"Ten RTL-SDR ma tuner %1$s, jeszcze nieobsługiwany (tylko R820T, R820T2, R828D i FC0012)"</string>
     <string name="spectrum_snapshot">"Zrzut widma"</string>
     <string name="listen_notch_hint">"Długie naciśnięcie ustawia filtr zaporowy na gwizd lub nośną; dotknij jego chipa, aby go usunąć."</string>
     <string name="listen_notch_chip">"Filtr %1$s ✕"</string>
@@ -5469,4 +5469,11 @@
     <string name="kw_remoteid">"kamera, samolot"</string>
     <string name="kw_hiddencam">"hotel, sypialnia, szpieg"</string>
     <string name="wifi_security_unknown">"Nieznane zabezpieczenia"</string>
+    <string name="sdr_out_of_range_known">"To radio tego nie potrafi: częstotliwość lub próbkowanie wykracza poza jego zakres odbioru. Obsługuje od %1$s do %2$s."</string>
+    <string name="sound_muted_pause">"Dźwięk chwilowo wyciszony, sam wróci"</string>
+    <string name="sound_muted_other_app">"Dźwięk wyciszony: gra inna aplikacja"</string>
+    <string name="sound_muted_unplugged">"Dźwięk wyciszony: odłączono słuchawki"</string>
+    <string name="sound_muted_refused">"Dźwięk wyciszony: telefon jest zajęty, na przykład rozmową"</string>
+    <string name="sound_turn_on">"Dotknij, aby włączyć dźwięk"</string>
+    <string name="sp_sound_aside">"Przy włączonym dźwięku radio może być dostrojone nieco obok, aby ta pozostałość nie zakłócała słuchanego sygnału: wąski pas przy jednej krawędzi nie pokazuje wtedy sygnałów."</string>
 </resources>

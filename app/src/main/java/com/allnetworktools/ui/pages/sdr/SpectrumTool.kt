@@ -116,6 +116,8 @@ internal fun Modifier.pinchZoom(zoom: Int, onZoom: (Int) -> Unit): Modifier = po
 fun SpectrumTool(vm: MainViewModel) {
     val c = vm.tools.spectrum
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
+    val range = device?.let { com.allnetworktools.data.sdr.SdrSettings.tunable(it.kind, it.usb?.productName) }
+    val bandPresets = SpectrumPreset.entries.filter { range == null || (it.centerMhz * 1e6).toLong() in range }
     // The width follows the radio plugged in: an RTL-SDR shows at most 2 MHz (issue #38), so a 3 MHz
     // picked before falls back to 2.
     androidx.compose.runtime.LaunchedEffect(device) { device?.let { if (!c.running && !c.starting) c.spanMhz = fitSpan(c.spanMhz, it.spectrumSpans) } }
@@ -123,7 +125,7 @@ fun SpectrumTool(vm: MainViewModel) {
     val center = if (c.running) c.tunedHz.toDouble() else (c.parsedCenterHz() ?: 0L).toDouble()
     val span = c.spanMhz * 1e6 / c.zoom
     // The strongest line, not the radio's own DC spike on the centre.
-    val peakIdx = db?.let { com.allnetworktools.data.sdr.SpectrumPeak.index(it) }
+    val peakIdx = db?.let { com.allnetworktools.data.sdr.SpectrumPeak.index(it, c.dcPoint) }
     val peakHz = peakIdx?.let { center - span / 2 + (it + 0.5) * span / db.size }
     // The marker, as a place along the spectrum shown (null when off it).
     val marker = c.markerHz
@@ -188,6 +190,7 @@ fun SpectrumTool(vm: MainViewModel) {
             Column(Modifier.fadeUp().pinchZoom(c.zoom, c::chooseZoom), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box {
                     SpectrumView(db, c.hold, peakIdx, markerAt, height = 160, onDrag = drag, onTap = tapPut, scaleDb = c.scaleDb, band = band, bandLabel = bandLabel)
+                    SoundMutedRow(c.sound, Modifier.align(Alignment.TopCenter).padding(6.dp))
                     val (label, tint) = when {
                         c.error != null -> c.error!! to AntTheme.net.poor
                         c.starting -> S(R.string.starting_the_hackrf) to AntTheme.net.fair
@@ -251,7 +254,7 @@ fun SpectrumTool(vm: MainViewModel) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(S(R.string.bands), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            SpectrumPreset.entries.forEach { p ->
+                            bandPresets.forEach { p ->
                                 AntFilterChip(p.label, false, { pickBand(p) })
                             }
                         }
@@ -284,7 +287,7 @@ fun SpectrumTool(vm: MainViewModel) {
                         Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
                         Text(
                             S(R.string.receive_only_the_level_is_in) +
-                                S(R.string.the_line_in_the_middle_is),
+                                S(R.string.the_line_in_the_middle_is) + (if (c.aside) " " + S(R.string.sp_sound_aside) else ""),
                             style = rf(13, 18), color = cs.onSurfaceVariant,
                         )
                     }
@@ -303,7 +306,7 @@ fun SpectrumTool(vm: MainViewModel) {
                     HostInputField(c.centerMhz, { c.centerMhz = it }, S(R.string.centre_frequency_mhz), Sym.Antenna, keyboardType = KeyboardType.Decimal) { apply() }
                     Text(S(R.string.bands), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SpectrumPreset.entries.forEach { p -> AntFilterChip(p.label, false, { pickBand(p); editCenter = false }) }
+                        bandPresets.forEach { p -> AntFilterChip(p.label, false, { pickBand(p); editCenter = false }) }
                     }
                 }
             },
@@ -681,7 +684,7 @@ private fun SignalGuess(vm: MainViewModel, c: SpectrumController, db: FloatArray
 @Composable
 private fun OpenWithMenu(vm: MainViewModel, hz: Long, open: (com.allnetworktools.model.Tool) -> Unit) {
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
-    val tools = remember(hz, device) { com.allnetworktools.data.sdr.OpenWith.tools(hz).filter { sdrCompatible(it, device) } }
+    val tools = remember(hz, device, com.allnetworktools.data.sdr.SdrSettings.knownRange) { com.allnetworktools.data.sdr.OpenWith.tools(hz).filter { sdrCompatible(it, device) } }
     var menu by remember { androidx.compose.runtime.mutableStateOf(false) }
     Box {
         ToolButtons(ToolButton(S(R.string.sig_open_with), Sym.MoreVert, BtnKind.Outline) { menu = true })
@@ -749,6 +752,7 @@ private fun SoundDialog(vm: MainViewModel, c: SpectrumController, centerHz: Long
         title = { Text(S(R.string.sp_sound_title)) },
         text = {
             Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                SoundMutedRow(c.sound)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     AntFilterChip(S(if (c.demodOn) R.string.sp_sound_on else R.string.sp_sound_off), c.demodOn, { c.setDemod(!c.demodOn, centerHz) })
                     AntFilterChip(S(R.string.sp_sound_band_mode), c.demodPick == null, { c.chooseDemodMode(null, centerHz) })

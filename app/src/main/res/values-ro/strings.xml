@@ -3074,7 +3074,7 @@
     <string name="a11y_clear">"Șterge"</string>
     <string name="search_tools">"Caută un instrument"</string>
     <string name="search_no_tool">"Niciun instrument nu corespunde cu „%1$s”."</string>
-    <string name="sdr_tuner_unsupported">"Acest stick RTL-SDR are un tuner %1$s, încă nesuportat (doar R820T, R820T2 și R828D)"</string>
+    <string name="sdr_tuner_unsupported">"Acest stick RTL-SDR are un tuner %1$s, încă nesuportat (doar R820T, R820T2, R828D și FC0012)"</string>
     <string name="spectrum_snapshot">"Captură a spectrului"</string>
     <string name="listen_notch_hint">"O apăsare lungă pune un filtru de rejecție pe un fluierat sau o purtătoare; atinge cipul său ca să-l scoți."</string>
     <string name="listen_notch_chip">"Rejecție %1$s ✕"</string>
@@ -5259,4 +5259,11 @@
     <string name="kw_remoteid">"cameră video, avion"</string>
     <string name="kw_hiddencam">"hotel, dormitor, spion"</string>
     <string name="wifi_security_unknown">"Securitate necunoscută"</string>
+    <string name="sdr_out_of_range_known">"Acest radio nu poate face asta: frecvența sau rata de eșantionare depășește ce poate recepționa. Acoperă de la %1$s la %2$s."</string>
+    <string name="sound_muted_pause">"Sunet oprit pentru moment, revine singur"</string>
+    <string name="sound_muted_other_app">"Sunet oprit: redă altă aplicație"</string>
+    <string name="sound_muted_unplugged">"Sunet oprit: căști deconectate"</string>
+    <string name="sound_muted_refused">"Sunet oprit: telefonul este ocupat, de exemplu cu un apel"</string>
+    <string name="sound_turn_on">"Atinge pentru a porni sunetul"</string>
+    <string name="sp_sound_aside">"Cu sunetul pornit, radioul poate fi acordat puțin alături, ca acest reziduu să nu cadă pe semnalul ascultat: o fâșie îngustă la o margine nu arată atunci semnale."</string>
 </resources>

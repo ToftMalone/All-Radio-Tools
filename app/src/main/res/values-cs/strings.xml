@@ -3142,7 +3142,7 @@
     <string name="a11y_clear">"Vymazat"</string>
     <string name="search_tools">"Hledat nástroj"</string>
     <string name="search_no_tool">"Žádný nástroj neodpovídá „%1$s“."</string>
-    <string name="sdr_tuner_unsupported">"Tento RTL-SDR má tuner %1$s, zatím nepodporovaný (jen R820T, R820T2 a R828D)"</string>
+    <string name="sdr_tuner_unsupported">"Tento RTL-SDR má tuner %1$s, zatím nepodporovaný (jen R820T, R820T2, R828D a FC0012)"</string>
     <string name="spectrum_snapshot">"Snímek spektra"</string>
     <string name="listen_notch_hint">"Dlouhý stisk položí zádrž na pískání nebo nosnou; klepnutím na jeho čip ji odstraníte."</string>
     <string name="listen_notch_chip">"Zádrž %1$s ✕"</string>
@@ -5469,4 +5469,11 @@
     <string name="kw_remoteid">"kamera, letadlo"</string>
     <string name="kw_hiddencam">"hotel, ložnice, špehování"</string>
     <string name="wifi_security_unknown">"Neznámé zabezpečení"</string>
+    <string name="sdr_out_of_range_known">"Toto rádio to neumí: frekvence nebo vzorkovací rychlost je mimo jeho rozsah příjmu. Pokrývá %1$s až %2$s."</string>
+    <string name="sound_muted_pause">"Zvuk je teď ztlumený, sám se vrátí"</string>
+    <string name="sound_muted_other_app">"Zvuk ztlumen: přehrává jiná aplikace"</string>
+    <string name="sound_muted_unplugged">"Zvuk ztlumen: sluchátka odpojena"</string>
+    <string name="sound_muted_refused">"Zvuk ztlumen: telefon je zaneprázdněn, třeba hovorem"</string>
+    <string name="sound_turn_on">"Klepnutím zvuk zapnete"</string>
+    <string name="sp_sound_aside">"Při zapnutém zvuku může být rádio naladěno trochu stranou, aby tento zbytek nerušil poslouchaný signál: úzký pruh na jednom okraji pak neukazuje žádné signály."</string>
 </resources>

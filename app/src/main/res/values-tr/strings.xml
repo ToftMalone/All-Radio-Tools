@@ -3006,7 +3006,7 @@
     <string name="a11y_clear">"Temizle"</string>
     <string name="search_tools">"Araç ara"</string>
     <string name="search_no_tool">"“%1$s” ile eşleşen araç yok."</string>
-    <string name="sdr_tuner_unsupported">"Bu RTL-SDR çubuğunda %1$s alıcı var, henüz desteklenmiyor (yalnızca R820T, R820T2 ve R828D)"</string>
+    <string name="sdr_tuner_unsupported">"Bu RTL-SDR çubuğunda %1$s alıcı var, henüz desteklenmiyor (yalnızca R820T, R820T2, R828D ve FC0012)"</string>
     <string name="spectrum_snapshot">"Spektrum görüntüsü"</string>
     <string name="listen_notch_hint">"Uzun basış bir ıslık veya taşıyıcıya çentik koyar; kaldırmak için çipine dokunun."</string>
     <string name="listen_notch_chip">"Çentik %1$s ✕"</string>
@@ -5049,4 +5049,11 @@
     <string name="kw_remoteid">"kamera, uçak"</string>
     <string name="kw_hiddencam">"otel, yatak odası, casus"</string>
     <string name="wifi_security_unknown">"Bilinmeyen güvenlik"</string>
+    <string name="sdr_out_of_range_known">"Bu telsiz bunu yapamaz: frekans veya örnekleme hızı alabildiği aralığın dışında. %1$s ile %2$s arasını kapsar."</string>
+    <string name="sound_muted_pause">"Ses şimdilik kapalı, kendiliğinden geri gelecek"</string>
+    <string name="sound_muted_other_app">"Ses kapalı: başka bir uygulama çalıyor"</string>
+    <string name="sound_muted_unplugged">"Ses kapalı: kulaklık çıkarıldı"</string>
+    <string name="sound_muted_refused">"Ses kapalı: telefon meşgul, örneğin bir aramada"</string>
+    <string name="sound_turn_on">"Sesi açmak için dokunun"</string>
+    <string name="sp_sound_aside">"Ses açıkken bu kalıntı dinlediğiniz sinyalin üzerine gelmesin diye radyo biraz yana ayarlanabilir: bu durumda bir kenardaki dar şerit sinyal göstermez."</string>
 </resources>

@@ -10,11 +10,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
+import com.allnetworktools.data.NotificationIds
 import com.allnetworktools.data.sdr.ManagedRadio
 import com.allnetworktools.data.sdr.SdrCaps
 import com.allnetworktools.data.sdr.SdrDevice
 import com.allnetworktools.data.sdr.SdrKind
-import com.allnetworktools.data.sdr.SdrLostNotice
 import com.allnetworktools.data.sdr.SdrRadio
 import com.allnetworktools.data.sdr.SdrRepository
 import com.allnetworktools.data.sdr.SdrSession
@@ -124,7 +124,7 @@ class SdrSessionTest {
         return app.radio!!.also { it.hear() }
     }
 
-    private fun notice(): Notification? = shadowOf(app.getSystemService(NotificationManager::class.java)).getNotification(SdrLostNotice.NOTIFICATION_ID)
+    private fun notice(): Notification? = shadowOf(app.getSystemService(NotificationManager::class.java)).getNotification(NotificationIds.SDR_LOST)
 
     // ---- the app swiped away
 

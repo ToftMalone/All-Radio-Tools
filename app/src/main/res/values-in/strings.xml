@@ -2938,7 +2938,7 @@
     <string name="a11y_clear">"Bersihkan"</string>
     <string name="search_tools">"Cari alat"</string>
     <string name="search_no_tool">"Tidak ada alat yang cocok dengan “%1$s”."</string>
-    <string name="sdr_tuner_unsupported">"Stik RTL-SDR ini memakai tuner %1$s, belum didukung (hanya R820T, R820T2, dan R828D)"</string>
+    <string name="sdr_tuner_unsupported">"Stik RTL-SDR ini memakai tuner %1$s, belum didukung (hanya R820T, R820T2, R828D, dan FC0012)"</string>
     <string name="spectrum_snapshot">"Cuplikan spektrum"</string>
     <string name="listen_notch_hint">"Tekan lama memasang notch pada siulan atau carrier; ketuk chipnya untuk menghapus."</string>
     <string name="listen_notch_chip">"Notch %1$s ✕"</string>
@@ -4840,4 +4840,11 @@
     <string name="kw_remoteid">"kamera, pesawat"</string>
     <string name="kw_hiddencam">"hotel, kamar tidur, mata-mata"</string>
     <string name="wifi_security_unknown">"Keamanan tidak diketahui"</string>
+    <string name="sdr_out_of_range_known">"Radio ini tidak bisa melakukannya: frekuensi atau laju sampel di luar jangkauan penerimaannya. Jangkauannya %1$s sampai %2$s."</string>
+    <string name="sound_muted_pause">"Suara dibisukan sementara, akan kembali sendiri"</string>
+    <string name="sound_muted_other_app">"Suara dibisukan: aplikasi lain sedang memutar"</string>
+    <string name="sound_muted_unplugged">"Suara dibisukan: headphone terputus"</string>
+    <string name="sound_muted_refused">"Suara dibisukan: ponsel sedang sibuk, misalnya ada panggilan"</string>
+    <string name="sound_turn_on">"Ketuk untuk menyalakan suara"</string>
+    <string name="sp_sound_aside">"Saat suara menyala, radio bisa disetel sedikit ke samping agar sisa ini tidak mengenai sinyal yang Anda dengar: pita sempit di satu tepi lalu tidak menampilkan sinyal."</string>
 </resources>

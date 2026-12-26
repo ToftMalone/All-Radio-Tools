@@ -107,7 +107,7 @@ class CellWatchService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        startForeground(NOTIFICATION_ID, ongoing(0), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+        startForeground(NotificationIds.CELL_WATCH, ongoing(0), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
         if (scope == null) {
             val app = application as AntApplication
             val sc = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -158,7 +158,7 @@ class CellWatchService : Service() {
         scope?.cancel(); scope = null
         CellWatchHub.setRunning(false)
         stopForeground(STOP_FOREGROUND_REMOVE)
-        getSystemService(NotificationManager::class.java)?.cancel(NOTIFICATION_ID)
+        getSystemService(NotificationManager::class.java)?.cancel(NotificationIds.CELL_WATCH)
         super.onDestroy()
     }
 
@@ -168,11 +168,11 @@ class CellWatchService : Service() {
         val n = CellWatchHub.state.value.anomalies.size
         if (closing || n == lastCount) return
         lastCount = n
-        getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, ongoing(n))
+        getSystemService(NotificationManager::class.java)?.notify(NotificationIds.CELL_WATCH, ongoing(n))
     }
 
     private fun openIntent() = PendingIntent.getActivity(
-        this, 8, Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN, MainActivity.OPEN_FAKE_CELLS),
+        this, RequestCodes.CELL_WATCH_OPEN, Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_OPEN, MainActivity.OPEN_FAKE_CELLS),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
@@ -180,7 +180,7 @@ class CellWatchService : Service() {
     private fun ongoing(anomalies: Int): Notification {
         val nm = getSystemService(NotificationManager::class.java)
         nm?.createNotificationChannel(NotificationChannel(CHANNEL, S(R.string.fake_cell_detector), NotificationManager.IMPORTANCE_LOW))
-        val stop = PendingIntent.getService(this, 9, Intent(this, CellWatchService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
+        val stop = PendingIntent.getService(this, RequestCodes.CELL_WATCH_STOP, Intent(this, CellWatchService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(S(R.string.fake_cell_watch_running))
@@ -211,14 +211,12 @@ class CellWatchService : Service() {
             .setAutoCancel(true)
             .setContentIntent(openIntent())
             .build()
-        nm.notify(ALERT_BASE + a.kind.ordinal, n)
+        nm.notify(NotificationIds.CELL_ALERTS + a.kind.ordinal, n)
     }
 
     companion object {
         private const val CHANNEL = "cell_watch"
         private const val ALERT_CHANNEL = "cell_watch_alerts"
-        private const val NOTIFICATION_ID = 46
-        private const val ALERT_BASE = 30_000
         /** How often a position is asked for. */
         private const val REFRESH_MS = 15_000L
         const val ACTION_STOP = "com.allnetworktools.CELL_WATCH_STOP"
