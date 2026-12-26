@@ -62,6 +62,8 @@ jobs:
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
           cp app/build/outputs/apk/release/app-release.apk "AllRadioTools-${{ steps.tag.outputs.name }}.apk"
+          # Copie compressée, préférée par la mise à jour intégrée (environ 60 % de données en moins).
+          gzip -9 -n -k "AllRadioTools-${{ steps.tag.outputs.name }}.apk"
           rm -f "$RUNNER_TEMP/release.jks"
 
       - name: Publier la release
@@ -71,5 +73,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: All Radio Tools ${{ steps.tag.outputs.name }}
           body_path: .github/release-notes/${{ steps.tag.outputs.name }}.md
-          files: AllRadioTools-${{ steps.tag.outputs.name }}.apk
+          files: |
+            AllRadioTools-${{ steps.tag.outputs.name }}.apk
+            AllRadioTools-${{ steps.tag.outputs.name }}.apk.gz
           make_latest: true

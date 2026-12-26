@@ -9,16 +9,20 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import java.io.File
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import java.util.zip.GZIPInputStream
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import com.allnetworktools.R
+import com.allnetworktools.util.DebugLog
 import com.allnetworktools.util.S
 
 /** A GitHub release newer than the installed version. */
@@ -27,10 +31,36 @@ data class UpdateInfo(
     val tag: String,
     val notes: String,
     val apkUrl: String,
+    /** Size of what is downloaded: the gzip copy when there is one, otherwise the APK. */
     val sizeBytes: Long,
-    /** Hex SHA-256 announced by GitHub for the asset, when available. */
+    /** Hex SHA-256 announced by GitHub for the APK, when available. */
     val sha256: String?,
-)
+    /** Gzip copy of the same APK, much smaller to download; null when the release has none. */
+    val gzip: GzipApk? = null,
+) {
+    /** The same release, downloaded as the plain APK. */
+    fun plain(): UpdateInfo = if (gzip == null) this else copy(sizeBytes = gzip.apkBytes, gzip = null)
+}
+
+/** The ".apk.gz" asset of a release. [sha256] is that of the compressed file, [apkBytes] the size of the plain APK. */
+data class GzipApk(val url: String, val sha256: String?, val apkBytes: Long)
+
+/** Unpacks [gz] into [out], refusing to write more than [maxBytes]: a tiny gzip file can hide an endless one. */
+internal fun gunzip(gz: File, out: File, maxBytes: Long) {
+    GZIPInputStream(gz.inputStream().buffered(), 64 * 1024).use { input ->
+        out.outputStream().use { o ->
+            val buf = ByteArray(64 * 1024)
+            var done = 0L
+            while (true) {
+                val n = input.read(buf)
+                if (n < 0) break
+                done += n
+                if (done > maxBytes) throw IOException("unpacked size over $maxBytes bytes")
+                o.write(buf, 0, n)
+            }
+        }
+    }
+}
 
 private val NotesBlock = Regex("""<!--\s*([A-Za-z]{2,3}(?:-[A-Za-z0-9]+)?)[ \t]*\r?\n(.*?)-->""", RegexOption.DOT_MATCHES_ALL)
 
@@ -99,15 +129,23 @@ open class AppUpdater(
         if (o.optBoolean("draft") || o.optBoolean("prerelease")) return null
         val tag = o.getString("tag_name")
         val assets = o.optJSONArray("assets") ?: return null
-        val apk = (0 until assets.length()).map { assets.getJSONObject(it) }.firstOrNull { it.getString("name").endsWith(".apk", true) } ?: return null
+        val files = (0 until assets.length()).map { assets.getJSONObject(it) }
+        val apk = files.firstOrNull { it.getString("name").endsWith(".apk", true) } ?: return null
         val url = apk.getString("browser_download_url")
         // Only ever download from this repository's releases.
-        if (!url.startsWith("https://github.com/$repo/releases/download/")) return null
+        val ours = "https://github.com/$repo/releases/download/"
+        if (!url.startsWith(ours)) return null
+        val apkBytes = apk.optLong("size")
+        val gz = files.firstOrNull { it.getString("name").equals(apk.getString("name") + ".gz", true) }
+            ?.takeIf { it.optString("browser_download_url").startsWith(ours) }
         return UpdateInfo(
-            version = tag.removePrefix("v"), tag = tag, notes = localizedNotes(o.optString("body")), apkUrl = url, sizeBytes = apk.optLong("size"),
-            sha256 = apk.optString("digest").takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:"),
+            version = tag.removePrefix("v"), tag = tag, notes = localizedNotes(o.optString("body")), apkUrl = url,
+            sizeBytes = gz?.optLong("size") ?: apkBytes, sha256 = sha256Of(apk),
+            gzip = gz?.let { GzipApk(it.getString("browser_download_url"), sha256Of(it), apkBytes) },
         ).takeIf { isNewerVersion(tag, currentVersion) }
     }
+
+    private fun sha256Of(asset: JSONObject): String? = asset.optString("digest").takeIf { it.startsWith("sha256:") }?.removePrefix("sha256:")
 
     /** Parses the JSON of "releases": published (non-draft, non-prerelease) ones, newest first. */
     fun parseReleases(json: String): List<ReleaseNote> {
@@ -172,52 +210,107 @@ open class AppUpdater(
         }
     }
 
-    /** Downloads the APK (verifying its SHA-256 when GitHub announced one) then starts the install. */
+    /**
+     * Downloads the APK (verifying its SHA-256 when GitHub announced one) then starts the install. The gzip copy is
+     * preferred when the release has one; whatever goes wrong with it, the plain APK is downloaded instead.
+     */
     open suspend fun downloadAndInstall(info: UpdateInfo) {
-        val file = try {
+        val ready = try {
             withContext(Dispatchers.IO) {
                 val dir = File(context.cacheDir, "updates").apply { deleteRecursively(); mkdirs() }
                 val out = File(dir, "AllRadioTools-${info.tag}.apk")
-                val c = URL(info.apkUrl).openConnection() as HttpURLConnection
-                c.connectTimeout = 10_000; c.readTimeout = 20_000
-                c.setRequestProperty("User-Agent", "AllRadioTools/$currentVersion")
-                val digest = MessageDigest.getInstance("SHA-256")
-                try {
-                    if (c.responseCode != 200) throw java.io.IOException(S(R.string.download_refused, c.responseCode))
-                    val total = c.contentLengthLong.takeIf { it > 0 } ?: info.sizeBytes
-                    c.inputStream.use { input ->
-                        out.outputStream().use { o ->
-                            val buf = ByteArray(64 * 1024)
-                            var done = 0L
-                            var lastEmit = 0L
-                            while (true) {
-                                val n = input.read(buf)
-                                if (n < 0) break
-                                o.write(buf, 0, n); digest.update(buf, 0, n); done += n
-                                // An APK far bigger than announced is not the release: stop before it fills the storage.
-                                if (done > MaxApkBytes) throw java.io.IOException(S(R.string.wrong_sha_256_fingerprint_file_corrupt))
-                                val now = System.nanoTime()
-                                if (total > 0 && now - lastEmit > 100_000_000L) {
-                                    lastEmit = now; _state.value = UpdateState.Downloading(info, (done.toFloat() / total).coerceIn(0f, 1f))
-                                }
-                            }
-                        }
+                if (info.gzip != null) {
+                    try {
+                        downloadGzip(info, info.gzip, out)
+                        return@withContext out to info
+                    } catch (e: Exception) {
+                        DebugLog.w("Update", "gzip copy unusable, downloading the plain APK", e)
                     }
-                } finally {
-                    c.disconnect()
+                    ensureActive()
                 }
-                val hex = digest.digest().joinToString("") { "%02x".format(it) }
-                if (info.sha256 != null && !info.sha256.equals(hex, true)) {
-                    out.delete(); throw java.io.IOException(S(R.string.wrong_sha_256_fingerprint_file_corrupt))
-                }
-                out
+                val plain = info.plain()
+                download(plain, plain.apkUrl, plain.sha256, out)
+                out to plain
             }
         } catch (e: Exception) {
             _state.value = UpdateState.Failed(S(R.string.download_failed, e.message ?: S(R.string.network_error)), info)
             return
         }
-        pending = file to info
+        pending = ready
         install()
+    }
+
+    /** Downloads the gzip copy, checks it, unpacks it into [out] and checks the APK that comes out. */
+    private fun downloadGzip(info: UpdateInfo, gzip: GzipApk, out: File) {
+        val gz = File(out.path + ".gz")
+        try {
+            download(info, gzip.url, gzip.sha256, gz)
+            // The size of the APK is known: nothing longer can be the right file.
+            gunzip(gz, out, if (gzip.apkBytes > 0) minOf(gzip.apkBytes, MaxApkBytes) else MaxApkBytes)
+            if (info.sha256 != null) {
+                val digest = MessageDigest.getInstance("SHA-256")
+                out.inputStream().use { input ->
+                    val buf = ByteArray(64 * 1024)
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        digest.update(buf, 0, n)
+                    }
+                }
+                checkSha256(info.sha256, digest)
+            }
+        } catch (e: Exception) {
+            out.delete()
+            throw e
+        } finally {
+            gz.delete()
+        }
+    }
+
+    /** Downloads [url] into [out], showing the progress of [info], and checks its SHA-256 when there is one. */
+    private fun download(info: UpdateInfo, url: String, sha256: String?, out: File) {
+        _state.value = UpdateState.Downloading(info, 0f)
+        val c = URL(url).openConnection() as HttpURLConnection
+        c.connectTimeout = 10_000; c.readTimeout = 20_000
+        c.setRequestProperty("User-Agent", "AllRadioTools/$currentVersion")
+        // The file as it is: Android must not unpack the gzip copy by itself, its fingerprint would no longer match.
+        c.setRequestProperty("Accept-Encoding", "identity")
+        val digest = MessageDigest.getInstance("SHA-256")
+        try {
+            if (c.responseCode != 200) throw IOException(S(R.string.download_refused, c.responseCode))
+            val total = c.contentLengthLong.takeIf { it > 0 } ?: info.sizeBytes
+            c.inputStream.use { input ->
+                out.outputStream().use { o ->
+                    val buf = ByteArray(64 * 1024)
+                    var done = 0L
+                    var lastEmit = 0L
+                    while (true) {
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        o.write(buf, 0, n); digest.update(buf, 0, n); done += n
+                        // A file far bigger than announced is not the release: stop before it fills the storage.
+                        if (done > MaxApkBytes) throw IOException(S(R.string.wrong_sha_256_fingerprint_file_corrupt))
+                        val now = System.nanoTime()
+                        if (total > 0 && now - lastEmit > 100_000_000L) {
+                            lastEmit = now; _state.value = UpdateState.Downloading(info, (done.toFloat() / total).coerceIn(0f, 1f))
+                        }
+                    }
+                }
+            }
+        } finally {
+            c.disconnect()
+        }
+        try {
+            checkSha256(sha256, digest)
+        } catch (e: IOException) {
+            out.delete()
+            throw e
+        }
+    }
+
+    private fun checkSha256(expected: String?, digest: MessageDigest) {
+        val hex = digest.digest().joinToString("") { "%02x".format(it) }
+        if (expected != null && !expected.equals(hex, true)) throw IOException(S(R.string.wrong_sha_256_fingerprint_file_corrupt))
     }
 
     private var pending: Pair<File, UpdateInfo>? = null
