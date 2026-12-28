@@ -2508,6 +2508,12 @@
     <string name="listen_cat_space">"Weltraum"</string>
     <string name="listen_mw">"MW"</string>
     <string name="listen_zoom">"Zoom"</string>
+    <string name="listen_rec">"Ton aufnehmen"</string>
+    <string name="listen_rec_stop">"Aufnahme beenden"</string>
+    <string name="listen_rec_play">"Aufnahme abspielen"</string>
+    <string name="listen_rec_share">"Aufnahme teilen"</string>
+    <string name="listen_rec_full">"Aufnahme beendet: Das Telefon ist fast voll oder die Datei hat 2 GB erreicht"</string>
+    <string name="listen_rec_hint">"Speichert, was Sie hören, als WAV-Datei in Recordings/All Radio Tools. Die Lautstärke ändert daran nichts."</string>
     <string name="listen_pinch_hint">"Mit zwei Fingern auf- oder zuziehen zum Zoomen."</string>
     <string name="listen_step">"Schritt"</string>
     <string name="listen_step_auto">"Auto (%1$s)"</string>

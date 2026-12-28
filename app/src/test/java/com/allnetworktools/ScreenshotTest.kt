@@ -158,6 +158,14 @@ class ScreenshotTest {
     @Test @Config(qualifiers = "fr-w360dp-h640dp-xhdpi") fun listenSmallPhone() = listenShot("L1d_listen_small")
     @Test @Config(qualifiers = "fr-w640dp-h360dp-land-xhdpi") fun listenLandscape() = listenShot("L1e_listen_landscape")
     @Test fun listenStopped() = shot("L1f_listen_stopped", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Listen)))
+    @Test @Config(qualifiers = "fr-w412dp-h1100dp-xxhdpi") fun listenRecording() = shot("L1g_listen_recording", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.Listen))) { vm ->
+        val r = com.allnetworktools.data.sdr.SoundRecorder(FolderRecordings(java.nio.file.Files.createTempDirectory("rec").toFile()))
+        vm.tools.listen.recorder = r
+        vm.tools.listen.setForTest(FloatArray(1024) { i -> -88f + 50f * kotlin.math.exp(-((i - 512) / 30f) * ((i - 512) / 30f)) }, -28f)
+        vm.tools.listen.startRecording()
+        repeat(3) { r.write(FloatArray(100_000), 50_000) }
+        Thread.sleep(500)
+    }
     private fun listenShot(name: String) = shot(name, dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.Listen))) { vm ->
         // A few stations over a noise floor, the channel at 250 kHz above the centre.
         val db = FloatArray(1024) { i ->

@@ -2630,6 +2630,12 @@
     <string name="listen_cat_space">"Vesmír"</string>
     <string name="listen_mw">"SV"</string>
     <string name="listen_zoom">"Přiblížení"</string>
+    <string name="listen_rec">"Nahrát zvuk"</string>
+    <string name="listen_rec_stop">"Zastavit nahrávání"</string>
+    <string name="listen_rec_play">"Přehrát nahrávku"</string>
+    <string name="listen_rec_share">"Sdílet nahrávku"</string>
+    <string name="listen_rec_full">"Nahrávání zastaveno: telefon je téměř plný nebo soubor dosáhl 2 GB"</string>
+    <string name="listen_rec_hint">"Uloží to, co slyšíte, do souboru WAV ve složce Recordings/All Radio Tools. Hlasitost na to nemá vliv."</string>
     <string name="listen_pinch_hint">"Roztažením nebo stažením dvou prstů přiblížíte nebo oddálíte."</string>
     <string name="listen_step">"Krok"</string>
     <string name="listen_step_auto">"Auto (%1$s)"</string>

@@ -2447,6 +2447,12 @@
     <string name="listen_cat_space">"Antariksa"</string>
     <string name="listen_mw">"MW"</string>
     <string name="listen_zoom">"Zoom"</string>
+    <string name="listen_rec">"Rekam suara"</string>
+    <string name="listen_rec_stop">"Hentikan rekaman"</string>
+    <string name="listen_rec_play">"Putar rekaman"</string>
+    <string name="listen_rec_share">"Bagikan rekaman"</string>
+    <string name="listen_rec_full">"Rekaman berhenti: ponsel hampir penuh atau file mencapai 2 GB"</string>
+    <string name="listen_rec_hint">"Menyimpan yang Anda dengar sebagai file WAV di Recordings/All Radio Tools. Mengecilkan volume tidak mengubahnya."</string>
     <string name="listen_pinch_hint">"Cubit dengan dua jari untuk memperbesar atau memperkecil."</string>
     <string name="listen_step">"Langkah"</string>
     <string name="listen_step_auto">"Otomatis (%1$s)"</string>

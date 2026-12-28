@@ -2752,6 +2752,12 @@
     <string name="listen_cat_space">"الفضاء"</string>
     <string name="listen_mw">"الموجة المتوسطة"</string>
     <string name="listen_zoom">"تكبير"</string>
+    <string name="listen_rec">"تسجيل الصوت"</string>
+    <string name="listen_rec_stop">"إيقاف التسجيل"</string>
+    <string name="listen_rec_play">"تشغيل التسجيل"</string>
+    <string name="listen_rec_share">"مشاركة التسجيل"</string>
+    <string name="listen_rec_full">"توقف التسجيل: ذاكرة الهاتف شبه ممتلئة أو بلغ الملف 2 غيغابايت"</string>
+    <string name="listen_rec_hint">"يحفظ ما تسمعه في ملف WAV داخل Recordings/All Radio Tools. خفض مستوى الصوت لا يغيّره."</string>
     <string name="listen_pinch_hint">"قرّب إصبعين أو باعد بينهما للتكبير أو التصغير."</string>
     <string name="listen_step">"الخطوة"</string>
     <string name="listen_step_auto">"تلقائي (%1$s)"</string>

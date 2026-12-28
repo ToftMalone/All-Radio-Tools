@@ -129,6 +129,16 @@ class AppActions(
         launch(Intent.createChooser(send, title))
     }
 
+    /** Shares a file of the phone's media library, by its address there. */
+    fun shareMedia(title: String, uri: Uri, mime: String) {
+        val send = Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_STREAM, uri)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        launch(Intent.createChooser(send, title))
+    }
+
+    /** Opens a file of the phone's media library in the app that plays it. */
+    fun openMedia(uri: Uri, mime: String) = launch(Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+
     /**
      * Asks Android where to save [fileName], then writes what [content] produces there. The app keeps no copy: the bytes
      * go straight to the file the user chose. [content] runs off the main thread, so it must work on a snapshot.

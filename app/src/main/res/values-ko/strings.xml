@@ -2447,6 +2447,12 @@
     <string name="listen_cat_space">"우주"</string>
     <string name="listen_mw">"중파"</string>
     <string name="listen_zoom">"확대"</string>
+    <string name="listen_rec">"소리 녹음"</string>
+    <string name="listen_rec_stop">"녹음 중지"</string>
+    <string name="listen_rec_play">"녹음 재생"</string>
+    <string name="listen_rec_share">"녹음 공유"</string>
+    <string name="listen_rec_full">"녹음 중지됨: 휴대전화 저장 공간이 거의 찼거나 파일이 2GB에 도달했습니다"</string>
+    <string name="listen_rec_hint">"들리는 소리를 Recordings/All Radio Tools에 WAV 파일로 저장합니다. 볼륨을 줄여도 녹음에는 영향이 없습니다."</string>
     <string name="listen_pinch_hint">"두 손가락으로 오므리거나 벌려 확대/축소합니다."</string>
     <string name="listen_step">"간격"</string>
     <string name="listen_step_auto">"자동 (%1$s)"</string>

@@ -2663,6 +2663,12 @@
     <string name="listen_cat_space">"Space"</string>
     <string name="listen_mw">"MW"</string>
     <string name="listen_zoom">"Zoom"</string>
+    <string name="listen_rec">"Record the sound"</string>
+    <string name="listen_rec_stop">"Stop recording"</string>
+    <string name="listen_rec_play">"Play the recording"</string>
+    <string name="listen_rec_share">"Share the recording"</string>
+    <string name="listen_rec_full">"Recording stopped: the phone is almost full, or the file reached 2 GB"</string>
+    <string name="listen_rec_hint">"Saves what you hear as a WAV file in Recordings/All Radio Tools. Turning the volume down does not change it."</string>
     <string name="listen_pinch_hint">"Pinch with two fingers to zoom in or out."</string>
     <string name="listen_step">"Step"</string>
     <string name="listen_step_auto">"Auto (%1$s)"</string>

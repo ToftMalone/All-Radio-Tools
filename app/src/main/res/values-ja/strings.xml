@@ -2447,6 +2447,12 @@
     <string name="listen_cat_space">"宇宙"</string>
     <string name="listen_mw">"中波"</string>
     <string name="listen_zoom">"ズーム"</string>
+    <string name="listen_rec">"音声を録音"</string>
+    <string name="listen_rec_stop">"録音を停止"</string>
+    <string name="listen_rec_play">"録音を再生"</string>
+    <string name="listen_rec_share">"録音を共有"</string>
+    <string name="listen_rec_full">"録音を停止しました：本体の空き容量がほとんどないか、ファイルが 2 GB に達しました"</string>
+    <string name="listen_rec_hint">"聞こえている音を Recordings/All Radio Tools に WAV ファイルとして保存します。音量を下げても録音には影響しません。"</string>
     <string name="listen_pinch_hint">"2本指でピンチしてズームイン・アウトします。"</string>
     <string name="listen_step">"ステップ"</string>
     <string name="listen_step_auto">"自動 (%1$s)"</string>

@@ -2508,6 +2508,12 @@
     <string name="listen_cat_space">"Ruimte"</string>
     <string name="listen_mw">"MG"</string>
     <string name="listen_zoom">"Zoom"</string>
+    <string name="listen_rec">"Geluid opnemen"</string>
+    <string name="listen_rec_stop">"Opname stoppen"</string>
+    <string name="listen_rec_play">"Opname afspelen"</string>
+    <string name="listen_rec_share">"Opname delen"</string>
+    <string name="listen_rec_full">"Opname gestopt: de telefoon is bijna vol of het bestand heeft 2 GB bereikt"</string>
+    <string name="listen_rec_hint">"Slaat op wat je hoort als WAV-bestand in Recordings/All Radio Tools. Het volume verandert daar niets aan."</string>
     <string name="listen_pinch_hint">"Knijp met twee vingers om in of uit te zoomen."</string>
     <string name="listen_step">"Stap"</string>
     <string name="listen_step_auto">"Auto (%1$s)"</string>

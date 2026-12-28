@@ -2630,6 +2630,12 @@
     <string name="listen_cat_space">"Космос"</string>
     <string name="listen_mw">"СХ"</string>
     <string name="listen_zoom">"Масштаб"</string>
+    <string name="listen_rec">"Записати звук"</string>
+    <string name="listen_rec_stop">"Зупинити запис"</string>
+    <string name="listen_rec_play">"Відтворити запис"</string>
+    <string name="listen_rec_share">"Поділитися записом"</string>
+    <string name="listen_rec_full">"Запис зупинено: пам\'ять телефону майже заповнена або файл досяг 2 ГБ"</string>
+    <string name="listen_rec_hint">"Зберігає те, що ви чуєте, у файл WAV у папці Recordings/All Radio Tools. Гучність на запис не впливає."</string>
     <string name="listen_pinch_hint">"Зведіть або розведіть два пальці, щоб змінити масштаб."</string>
     <string name="listen_step">"Крок"</string>
     <string name="listen_step_auto">"Авто (%1$s)"</string>

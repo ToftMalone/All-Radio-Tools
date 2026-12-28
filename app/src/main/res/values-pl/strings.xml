@@ -2630,6 +2630,12 @@
     <string name="listen_cat_space">"Kosmos"</string>
     <string name="listen_mw">"AM fale średnie"</string>
     <string name="listen_zoom">"Powiększenie"</string>
+    <string name="listen_rec">"Nagraj dźwięk"</string>
+    <string name="listen_rec_stop">"Zatrzymaj nagrywanie"</string>
+    <string name="listen_rec_play">"Odtwórz nagranie"</string>
+    <string name="listen_rec_share">"Udostępnij nagranie"</string>
+    <string name="listen_rec_full">"Nagrywanie zatrzymane: telefon jest prawie pełny lub plik osiągnął 2 GB"</string>
+    <string name="listen_rec_hint">"Zapisuje to, co słychać, w pliku WAV w folderze Recordings/All Radio Tools. Głośność nie ma na to wpływu."</string>
     <string name="listen_pinch_hint">"Zsuń lub rozsuń dwa palce, aby przybliżyć lub oddalić."</string>
     <string name="listen_step">"Krok"</string>
     <string name="listen_step_auto">"Auto (%1$s)"</string>

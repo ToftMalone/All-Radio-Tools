@@ -2447,6 +2447,12 @@
     <string name="listen_cat_space">"อวกาศ"</string>
     <string name="listen_mw">"MW"</string>
     <string name="listen_zoom">"ซูม"</string>
+    <string name="listen_rec">"บันทึกเสียง"</string>
+    <string name="listen_rec_stop">"หยุดบันทึก"</string>
+    <string name="listen_rec_play">"เล่นไฟล์บันทึก"</string>
+    <string name="listen_rec_share">"แชร์ไฟล์บันทึก"</string>
+    <string name="listen_rec_full">"หยุดบันทึกแล้ว: พื้นที่โทรศัพท์ใกล้เต็ม หรือไฟล์ถึง 2 GB"</string>
+    <string name="listen_rec_hint">"บันทึกสิ่งที่คุณได้ยินเป็นไฟล์ WAV ใน Recordings/All Radio Tools การลดระดับเสียงไม่มีผลต่อไฟล์"</string>
     <string name="listen_pinch_hint">"ใช้สองนิ้วบีบเพื่อซูมเข้าหรือออก"</string>
     <string name="listen_step">"ขั้น"</string>
     <string name="listen_step_auto">"อัตโนมัติ (%1$s)"</string>

@@ -113,4 +113,29 @@ class ListenPageUiTest {
         tick()
         compose.onNodeWithText("CQ CQ DE F4XYZ").assertIsDisplayed()
     }
+
+    /** Recording from the button to the finished file, its time on the spectrum meanwhile. */
+    @Test @Config(qualifiers = "fr-w412dp-h1800dp-xhdpi")
+    fun recordAndStop() {
+        val dir = java.nio.file.Files.createTempDirectory("rec").toFile()
+        val vm = open { it.tools.listen.recorder = com.allnetworktools.data.sdr.SoundRecorder(FolderRecordings(dir)); receiving(it) }
+        val r = vm.tools.listen.recorder
+        compose.onNodeWithText("Enregistrer le son").performClick()
+        assertTrue(r.active)
+        repeat(3) { r.write(FloatArray(100_000) { 0.1f }, 50_000) }
+        settle { r.seconds == 3 }
+        compose.onNodeWithText("0:03").assertIsDisplayed()
+        compose.onNodeWithText("Arrêter l'enregistrement · 0:03").performClick()
+        settle { !r.active }
+        compose.onNodeWithContentDescription("Partager l'enregistrement").assertIsDisplayed().assertHasClickAction()
+        assertTrue(r.last!!.name.startsWith("100.0000MHz_WFM_"))
+        assertEquals(1, dir.list()!!.size)
+    }
+
+    private fun settle(what: () -> Boolean) {
+        val end = System.currentTimeMillis() + 5_000
+        while (!what() && System.currentTimeMillis() < end) Thread.sleep(10)
+        assertTrue(what())
+        tick()
+    }
 }

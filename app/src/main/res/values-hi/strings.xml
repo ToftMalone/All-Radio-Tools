@@ -2508,6 +2508,12 @@
     <string name="listen_cat_space">"अंतरिक्ष"</string>
     <string name="listen_mw">"MW"</string>
     <string name="listen_zoom">"ज़ूम"</string>
+    <string name="listen_rec">"आवाज़ रिकॉर्ड करें"</string>
+    <string name="listen_rec_stop">"रिकॉर्डिंग रोकें"</string>
+    <string name="listen_rec_play">"रिकॉर्डिंग चलाएँ"</string>
+    <string name="listen_rec_share">"रिकॉर्डिंग साझा करें"</string>
+    <string name="listen_rec_full">"रिकॉर्डिंग रुक गई: फ़ोन लगभग भर गया है या फ़ाइल 2 GB तक पहुँच गई है"</string>
+    <string name="listen_rec_hint">"आप जो सुनते हैं उसे Recordings/All Radio Tools में WAV फ़ाइल के रूप में सहेजता है। वॉल्यूम कम करने से इस पर असर नहीं पड़ता।"</string>
     <string name="listen_pinch_hint">"ज़ूम इन या आउट करने के लिए दो उंगलियों से पिंच करें।"</string>
     <string name="listen_step">"चरण"</string>
     <string name="listen_step_auto">"स्वतः (%1$s)"</string>

@@ -131,6 +131,17 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
     @Volatile private var streamHz = 0L
     /** The sound's manners with the phone's other sounds, and whether it is muted. */
     val sound = RadioSound(speech = false)
+    /** Records what is heard, before the volume: turned down or muted by a call, the recording keeps the whole sound. */
+    var recorder = com.allnetworktools.data.sdr.SoundRecorder()
+        internal set
+
+    fun startRecording() {
+        if (!running) return
+        val at = java.text.SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.ROOT).format(java.util.Date())
+        // Broadcast FM in stereo; the other modes have a single sound.
+        recorder.start("${mhz(frequencyHz)}MHz_${mode.label}_$at.wav", stereo = mode == ListenMode.Wfm, rate = ListenReceiver.AUDIO_RATE)
+    }
+
     /** Where the radio is tuned (the middle of the 2 MHz window). */
     var centerHz by mutableLongStateOf(99_750_000L)
         private set
@@ -362,6 +373,7 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         val rx = ListenReceiver { _, _ -> }
         // Stereo frames in every mode: broadcast FM in stereo, the others the same on both sides.
         rx.stereoOut = { b, n ->
+            recorder.write(b, n)
             val v = wantVolume * wantVolume
             for (i in 0 until 2 * n) scaled[i] = b[i] * v
             // Reception picks up after a transmission: the speaker was cut for it, and comes back with the first sound.
@@ -432,6 +444,7 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
             }
 
             override fun close() {
+                recorder.stop()
                 voice.close()
                 if (audioOut === track) audioOut = null
                 runCatching { track.stop(); track.release() }
@@ -638,6 +651,7 @@ private fun ColumnScope.ListenSettings(c: ListenController, device: com.allnetwo
             // The whole call, and what may be heard while there is none; the spectrum shows its first two lines.
             Text(c.dvCall?.let { dvText(it) } ?: S(R.string.listen_dv_waiting), style = rf(13, 18, 600, tnum = true))
         }
+        RecordCard(c)
         if (c.mode == ListenMode.Wfm && (c.running || c.rds != null)) RdsCard(c)
         SectionCard {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -674,6 +688,52 @@ private fun ColumnScope.ListenSettings(c: ListenController, device: com.allnetwo
         }
     }
 }
+
+/** Records what is heard, then plays or shares the last recording. */
+@Composable
+private fun RecordCard(c: ListenController) {
+    val r = c.recorder
+    val actions = com.allnetworktools.ui.LocalActions.current
+    androidx.compose.runtime.LaunchedEffect(r) { r.recover() }
+    SectionCard {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val enabled = c.running || r.active
+            val fg = if (r.active) cs.onError else if (enabled) AntTheme.accent.onContainer else cs.onSurface.copy(alpha = 0.38f)
+            Row(
+                Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(24.dp))
+                    .background(if (r.active) cs.error else if (enabled) AntTheme.accent.container else cs.onSurface.copy(alpha = 0.12f))
+                    .clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button) { if (r.active) r.stop() else c.startRecording() }
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+            ) {
+                if (r.active) Symbol(Sym.Stop, size = 22.dp, filled = true, tint = fg, description = null)
+                else Box(Modifier.size(14.dp).clip(CircleShape).background(if (enabled) cs.error else fg))
+                Text(
+                    if (r.active) S(R.string.listen_rec_stop) + " · " + recTime(r.seconds) else S(R.string.listen_rec),
+                    style = rf(15, 20, 600, tnum = true), color = fg, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
+            }
+            r.problem?.let {
+                Text(S(if (it == com.allnetworktools.data.sdr.SoundRecorder.Problem.Full) R.string.listen_rec_full else R.string.could_not_write_the_file), style = rf(13, 18), color = AntTheme.net.poor)
+            }
+            val last = r.last
+            if (last != null && !r.active) Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(last.name, style = rf(13, 18, 600, tnum = true), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    val size = android.text.format.Formatter.formatShortFileSize(androidx.compose.ui.platform.LocalContext.current, last.bytes)
+                    Text(recTime(last.seconds) + " · " + size, style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
+                }
+                com.allnetworktools.ui.components.IconCircleButton(Sym.PlayArrow, { actions.openMedia(last.uri, "audio/x-wav") }, label = S(R.string.listen_rec_play))
+                com.allnetworktools.ui.components.IconCircleButton(Sym.Share, { actions.shareMedia(last.name, last.uri, "audio/x-wav") }, label = S(R.string.listen_rec_share))
+            }
+            Text(S(R.string.listen_rec_hint), style = rf(12, 16), color = cs.onSurfaceVariant)
+        }
+    }
+}
+
+/** "4:05", "1:12:30". */
+internal fun recTime(s: Int): String =
+    if (s >= 3600) "%d:%02d:%02d".format(Locale.US, s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(Locale.US, s / 60, s % 60)
 
 /** Stations one tap away, one tab per group; those the radio cannot tune are left out. */
 @Composable

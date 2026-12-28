@@ -2569,6 +2569,12 @@
     <string name="listen_cat_space">"Spațiu"</string>
     <string name="listen_mw">"US"</string>
     <string name="listen_zoom">"Zoom"</string>
+    <string name="listen_rec">"Înregistrează sunetul"</string>
+    <string name="listen_rec_stop">"Oprește înregistrarea"</string>
+    <string name="listen_rec_play">"Redă înregistrarea"</string>
+    <string name="listen_rec_share">"Distribuie înregistrarea"</string>
+    <string name="listen_rec_full">"Înregistrare oprită: telefonul este aproape plin sau fișierul a atins 2 GB"</string>
+    <string name="listen_rec_hint">"Salvează ce auziți într-un fișier WAV, în Recordings/All Radio Tools. Volumul nu schimbă nimic."</string>
     <string name="listen_pinch_hint">"Ciupiți cu două degete pentru a mări sau micșora."</string>
     <string name="listen_step">"Pas"</string>
     <string name="listen_step_auto">"Auto (%1$s)"</string>

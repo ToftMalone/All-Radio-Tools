@@ -2447,6 +2447,12 @@
     <string name="listen_cat_space">"Không gian"</string>
     <string name="listen_mw">"Sóng trung"</string>
     <string name="listen_zoom">"Thu phóng"</string>
+    <string name="listen_rec">"Ghi âm thanh"</string>
+    <string name="listen_rec_stop">"Dừng ghi"</string>
+    <string name="listen_rec_play">"Phát bản ghi"</string>
+    <string name="listen_rec_share">"Chia sẻ bản ghi"</string>
+    <string name="listen_rec_full">"Đã dừng ghi: điện thoại gần đầy hoặc tệp đã đạt 2 GB"</string>
+    <string name="listen_rec_hint">"Lưu những gì bạn nghe thành tệp WAV trong Recordings/All Radio Tools. Giảm âm lượng không làm thay đổi bản ghi."</string>
     <string name="listen_pinch_hint">"Chụm hoặc mở hai ngón tay để phóng to hoặc thu nhỏ."</string>
     <string name="listen_step">"Bước"</string>
     <string name="listen_step_auto">"Tự động (%1$s)"</string>

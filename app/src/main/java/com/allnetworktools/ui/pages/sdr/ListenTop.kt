@@ -117,6 +117,7 @@ internal fun ListenTop(c: ListenController, device: SdrDevice?, layout: ListenLa
                 Box {
                     ListenSpectrum(c, layout.spectrum, hint = device != null)
                     ListenStatus(c, device, Modifier.align(Alignment.BottomEnd))
+                    if (c.recorder.active) RecordMark(c, Modifier.align(Alignment.TopStart))
                 }
                 ListenWaterfallView(c, layout.waterfall)
             }
@@ -309,6 +310,19 @@ private fun ListenStatus(c: ListenController, device: SdrDevice?, modifier: Modi
         maxLines = if (decoded) 1 else if (error != null) 3 else 2,
         overflow = if (decoded) TextOverflow.StartEllipsis else TextOverflow.Ellipsis,
     )
+}
+
+/** While recording, wherever the settings are scrolled: a red dot and the time. */
+@Composable
+private fun RecordMark(c: ListenController, modifier: Modifier) {
+    Row(
+        modifier.padding(horizontal = 14.dp, vertical = 6.dp).clip(RoundedCornerShape(8.dp))
+            .background(cs.surfaceContainerHigh.copy(alpha = 0.85f)).padding(horizontal = 6.dp, vertical = 1.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(Modifier.size(9.dp).clip(CircleShape).background(cs.error))
+        Text(recTime(c.recorder.seconds), style = rf(13, 17, 700, tnum = true), color = cs.onSurface)
+    }
 }
 
 /** A digital call as shown, saying so when it is encrypted. */

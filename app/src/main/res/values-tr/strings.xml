@@ -2508,6 +2508,12 @@
     <string name="listen_cat_space">"Uzay"</string>
     <string name="listen_mw">"OD"</string>
     <string name="listen_zoom">"Yakınlaştır"</string>
+    <string name="listen_rec">"Sesi kaydet"</string>
+    <string name="listen_rec_stop">"Kaydı durdur"</string>
+    <string name="listen_rec_play">"Kaydı oynat"</string>
+    <string name="listen_rec_share">"Kaydı paylaş"</string>
+    <string name="listen_rec_full">"Kayıt durdu: telefon neredeyse dolu veya dosya 2 GB\'a ulaştı"</string>
+    <string name="listen_rec_hint">"Duyduğunuzu Recordings/All Radio Tools klasörüne WAV dosyası olarak kaydeder. Ses düzeyi kaydı etkilemez."</string>
     <string name="listen_pinch_hint">"Yakınlaştırmak veya uzaklaştırmak için iki parmakla sıkıştırın."</string>
     <string name="listen_step">"Adım"</string>
     <string name="listen_step_auto">"Otomatik (%1$s)"</string>

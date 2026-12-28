@@ -2569,6 +2569,12 @@
     <string name="listen_cat_space">"Spazio"</string>
     <string name="listen_mw">"OM"</string>
     <string name="listen_zoom">"Zoom"</string>
+    <string name="listen_rec">"Registra l\'audio"</string>
+    <string name="listen_rec_stop">"Ferma la registrazione"</string>
+    <string name="listen_rec_play">"Riproduci la registrazione"</string>
+    <string name="listen_rec_share">"Condividi la registrazione"</string>
+    <string name="listen_rec_full">"Registrazione interrotta: il telefono è quasi pieno o il file ha raggiunto 2 GB"</string>
+    <string name="listen_rec_hint">"Salva ciò che senti in un file WAV, in Recordings/All Radio Tools. Abbassare il volume non lo cambia."</string>
     <string name="listen_pinch_hint">"Pizzica con due dita per ingrandire o ridurre."</string>
     <string name="listen_step">"Passo"</string>
     <string name="listen_step_auto">"Auto (%1$s)"</string>
