@@ -209,6 +209,28 @@ abstract class SdrRxController(
         scope.launch(Dispatchers.IO) { r.setFrequency(hz); done() }
     }
 
+    /**
+     * Takes [sampleRate], [filterHz] and the frequency [hz] while running, for a tool that listens to two kinds of signals
+     * in turn: the stream stops for a moment. [done] runs once samples flow again.
+     */
+    protected fun switchTo(hz: Long, done: () -> Unit) {
+        val r = radio ?: return
+        val s = rxSamples ?: return
+        val e = rxError ?: return
+        val rate = sampleRate
+        val filter = filterHz
+        tunedHz = hz
+        scope.launch(Dispatchers.IO) {
+            r.stopStreaming()
+            val ok = r.setSampleRate(rate, filter) && r.setFrequency(hz)
+            // Stopped meanwhile: the radio is being closed.
+            if (radio !== r) return@launch
+            if (!ok) { e(com.allnetworktools.data.sdr.sdrFailureText(r.lastFailure)); return@launch }
+            r.startRx(s) { msg -> if (radio === r) e(msg) }
+            done()
+        }
+    }
+
     /** Counts starts and stops: a start still opening the radio when [stop] comes is dropped. */
 
     private var startGen = 0

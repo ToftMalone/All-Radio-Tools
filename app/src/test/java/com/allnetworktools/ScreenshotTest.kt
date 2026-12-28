@@ -671,15 +671,15 @@ class ScreenshotTest {
         val d = com.allnetworktools.ui.pages.sdr.bleSniffDemo(System.currentTimeMillis())
         vm.tools.bleSniff.setForTest(d.devices, d.scanners, d.connections, d.alerts, 2_418, 37)
     }
-    private fun gamepads(vm: MainViewModel, radio: com.allnetworktools.ui.pages.sdr.PadRadio) = vm.tools.gamepads.setForTest(com.allnetworktools.ui.pages.sdr.gamepadDemo(System.currentTimeMillis(), radio))
-    private fun padButtons(vm: MainViewModel) { com.allnetworktools.data.Gamepads.forTest = com.allnetworktools.ui.pages.sdr.phonePadDemo(); vm.tools.gamepads.showButtons = true }
+    private fun gamepads(vm: MainViewModel) {
+        com.allnetworktools.data.Gamepads.forTest = com.allnetworktools.ui.pages.sdr.phonePadDemo()
+        vm.tools.gamepads.setForTest(com.allnetworktools.ui.pages.sdr.gamepadDemo(System.currentTimeMillis()))
+    }
     private val padPage = NavState(Network.Sdr, Page.ToolPage(Tool.Gamepads))
-    @Test fun gamepadsXbox() = shot("X13_gamepads_xbox", nav = padPage) { gamepads(it, com.allnetworktools.ui.pages.sdr.PadRadio.Xbox) }
-    @Test fun gamepadsBluetooth() = shot("X13b_gamepads_bluetooth", dark = true, nav = padPage) { gamepads(it, com.allnetworktools.ui.pages.sdr.PadRadio.Bluetooth) }
-    @Test fun gamepadsButtons() = shot("X13c_gamepads_buttons", nav = padPage) { padButtons(it) }
-    @Test fun gamepadsButtonsDark() = shot("X13d_gamepads_buttons_dark", dark = true, nav = padPage) { padButtons(it) }
-    @Test @Config(qualifiers = "fr-w915dp-h412dp-land-xxhdpi") fun gamepadsLandscape() = shot("X13e_gamepads_landscape", nav = padPage) { padButtons(it) }
-    @Test @Config(qualifiers = "fr-w915dp-h412dp-land-xxhdpi") fun gamepadsXboxLandscape() = shot("X13f_gamepads_xbox_landscape", dark = true, nav = padPage) { gamepads(it, com.allnetworktools.ui.pages.sdr.PadRadio.Xbox) }
+    @Test fun gamepads() = shot("X13_gamepads", nav = padPage) { gamepads(it) }
+    @Test fun gamepadsDark() = shot("X13b_gamepads_dark", dark = true, nav = padPage, scrollTo = 700) { gamepads(it) }
+    @Test fun gamepadsNone() = shot("X13c_gamepads_none", nav = padPage)
+    @Test @Config(qualifiers = "fr-w915dp-h412dp-land-xxhdpi") fun gamepadsLandscape() = shot("X13e_gamepads_landscape", nav = padPage) { gamepads(it) }
     @Test fun bleSniffActivity() = shot("X12b_ble_sniff_activity", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.BleSniff))) { vm ->
         val d = com.allnetworktools.ui.pages.sdr.bleSniffDemo(System.currentTimeMillis())
         vm.tools.bleSniff.setForTest(d.devices, d.scanners, d.connections, emptyList(), 2_418, 37)

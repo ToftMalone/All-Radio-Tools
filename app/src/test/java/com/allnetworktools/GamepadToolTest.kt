@@ -80,9 +80,8 @@ class GamepadToolTest {
     @Test
     fun pressesShowLive() {
         Gamepads.forTest = listOf(PhonePad(7, "Wireless Controller", "DualShock 4 (PS4)", PadFamily.PlayStation, 60))
-        open()
         assertFalse("another page's keys are its own", Gamepads.key(key(KeyEvent.KEYCODE_BUTTON_A, true)))
-        compose.onNodeWithText("Touches").performClick(); tick()
+        val vm = open()
         compose.onNodeWithText("DualShock 4 (PS4)").performScrollTo().assertIsDisplayed()
         assertTrue(Gamepads.key(key(KeyEvent.KEYCODE_BUTTON_A, true)))
         assertTrue(Gamepads.key(key(KeyEvent.KEYCODE_BUTTON_L1, true)))
@@ -91,39 +90,88 @@ class GamepadToolTest {
         assertTrue(Gamepads.key(key(KeyEvent.KEYCODE_BUTTON_A, false)))
         tick()
         compose.onNodeWithContentDescription("L1").assertExists()
+        // Let go, the last press stays on the line; a tap on it draws the whole controller.
+        assertTrue(Gamepads.key(key(KeyEvent.KEYCODE_BUTTON_L1, false)))
+        tick()
+        compose.onNodeWithContentDescription("L1").assertExists()
+        compose.onNodeWithText("L3 +0,00", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("DualShock 4 (PS4)").performClick(); tick()
+        compose.onNodeWithText("L3 +0,00", substring = true).assertExists()
         // The phone's own back and volume are left to it; the controller's back is one of its buttons.
         assertFalse(Gamepads.key(key(KeyEvent.KEYCODE_BACK, true, InputDevice.SOURCE_KEYBOARD, -1)))
         assertFalse(Gamepads.key(key(KeyEvent.KEYCODE_VOLUME_UP, true, InputDevice.SOURCE_KEYBOARD, 2)))
         assertTrue(Gamepads.key(key(KeyEvent.KEYCODE_BACK, true)))
-        compose.onNodeWithText("Alentour").performClick(); tick()
+        vm.navigate { NavState(Network.Sdr) }; tick(20)
         assertFalse(Gamepads.watching)
         assertFalse(Gamepads.key(key(KeyEvent.KEYCODE_BUTTON_A, true)))
     }
 
-    /** No radio is needed for the buttons, and the page says what each way of listening needs. */
+    /** No radio is needed for a controller connected to the phone, and the page says what hearing the others needs. */
     @Test
     fun withoutARadio() {
         Scenario.sdrDevice.value = null
+        Gamepads.forTest = listOf(PhonePad(7, "Wireless Controller", "DualShock 4 (PS4)", PadFamily.PlayStation, 60))
         val vm = open()
         compose.onNodeWithText("Lancer la réception").assertIsNotEnabled()
         compose.onNodeWithText("Les manettes Xbox demandent un HackRF", substring = true).assertIsDisplayed()
-        compose.onNodeWithText("Touches").performClick(); tick()
-        compose.onAllNodesWithText("Aucune manette sur le téléphone").onFirst().assertIsDisplayed()
-        val pluto = SdrDevice("PlutoSDR", null, SdrKind.Pluto)
-        assertFalse(vm.tools.gamepads.canHear(pluto))
-        vm.tools.gamepads.radio = PadRadio.Bluetooth
-        assertTrue(vm.tools.gamepads.canHear(pluto))
+        compose.onNodeWithText("DualShock 4 (PS4)").performScrollTo().assertIsDisplayed()
+        assertTrue(vm.tools.gamepads.canHear(SdrDevice("PlutoSDR", null, SdrKind.Pluto)))
+        assertTrue(vm.tools.gamepads.canHear(SdrDevice("HackRF One", null)))
         assertFalse(vm.tools.gamepads.canHear(SdrDevice("RTL-SDR", null, SdrKind.RtlSdr)))
     }
 
+    /** One list, whatever each controller was heard on, and only what is proven gets a name. */
     @Test
-    fun bluetoothNamesOnlyWhatIsProven() {
-        open { it.tools.gamepads.setForTest(gamepadDemo(System.currentTimeMillis(), PadRadio.Bluetooth)) }
-        compose.onNodeWithText("Manette PlayStation").performScrollTo().assertIsDisplayed()
+    fun everyControllerOnItsLine() {
+        Gamepads.forTest = listOf(PhonePad(7, "Wireless Controller", "DualSense (PS5)", PadFamily.PlayStation, 60, PadState(setOf(PadButton.South))))
+        open { it.tools.gamepads.setForTest(gamepadDemo(System.currentTimeMillis())) }
+        for (t in listOf("DualSense (PS5)", "Manette Xbox", "Manette PlayStation")) compose.onNodeWithText(t).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("✕").assertExists()
+        compose.onAllNodesWithText("Chiffrée : ses touches ne sont pas lisibles").assertCountIs(2)
         // The controller's own link is told with it; the other has no name.
         compose.onAllNodesWithText("··:··:··:81:ab:cd").assertCountIs(0)
         compose.onNodeWithText("··:··:··:14:d3:e0").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Chercher avec le téléphone").performScrollTo().assertIsEnabled()
+    }
+
+    /** Nothing to choose: the radio goes round the twelve Xbox channels, then Bluetooth at its own rate, and again. */
+    @Test
+    fun theRadioListensToBothInTurn() {
+        val sets = java.util.Collections.synchronizedList(ArrayList<Pair<Int, Long>>())
+        val clash = java.util.concurrent.atomic.AtomicBoolean()
+        val radio = object : com.allnetworktools.data.sdr.SdrRadio {
+            override val caps = com.allnetworktools.data.sdr.SdrCaps("fake", 0, 1, 1)
+            @Volatile var rate = 0
+            @Volatile var stream: Thread? = null
+            override fun setSampleRate(hz: Int, filterHz: Int): Boolean { if (stream != null) clash.set(true); rate = hz; return true }
+            override fun setFrequency(hz: Long) = true.also { sets += rate to hz }
+            override fun setLnaGain(db: Int) = true
+            override fun setVgaGain(db: Int) = true
+            override fun setAmp(on: Boolean) = true
+            override fun setAntennaPower(on: Boolean) = true
+            override fun startRx(onSamples: (ByteArray, Int) -> Unit, onError: (String) -> Unit) {
+                val b = ByteArray(16_384)
+                stream = kotlin.concurrent.thread(isDaemon = true) { val me = Thread.currentThread(); while (!me.isInterrupted) { onSamples(b, b.size); try { Thread.sleep(5) } catch (_: InterruptedException) { break } } }
+            }
+            override fun stopStreaming() { stream?.interrupt(); stream?.join(); stream = null }
+            override fun close() = stopStreaming()
+        }
+        val repo = object : com.allnetworktools.data.sdr.SdrRepository(app) {
+            override fun hasPermission(d: SdrDevice) = true
+            override fun open(d: SdrDevice) = radio
+        }
+        val c = com.allnetworktools.ui.pages.sdr.GamepadController(app, repo, kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default))
+        c.start(SdrDevice("HackRF One", null))
+        val until = System.currentTimeMillis() + 25_000
+        fun turns() = synchronized(sets) { sets.toList() }.let { l -> l.indexOfFirst { it.first == 10_000_000 }.let { b -> b > 0 && b < l.size - 1 } }
+        while (!turns() && System.currentTimeMillis() < until) Thread.sleep(50)
+        c.stop()
+        val l = synchronized(sets) { sets.toList() }
+        val b = l.indexOfFirst { it.first == 10_000_000 }
+        assertEquals("$l", com.allnetworktools.data.sdr.XboxRadio.CHANNELS.map { 20_000_000 to com.allnetworktools.data.sdr.XboxRadio.channelHz(it) }, l.take(b))
+        assertTrue(l[b].second in 2_470_000_000L..2_480_000_000L)
+        assertEquals(20_000_000, l[b + 1].first)
+        assertFalse("a rate changed while samples flowed", clash.get())
+        assertNull(c.error)
     }
 
     @Test

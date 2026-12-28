@@ -22,6 +22,7 @@ import org.robolectric.RobolectricTestRunner
 
 /** The magnifier's ear: the samples of the running radio, round after round, while its window is open. */
 @RunWith(RobolectricTestRunner::class)
+@org.robolectric.annotation.Config(sdk = [35], application = FakeApp::class)
 class SignalProbeTest {
     @Test fun hearsWhatTheRadioSends(): Unit = runBlocking {
         val hz = 158.3e6
