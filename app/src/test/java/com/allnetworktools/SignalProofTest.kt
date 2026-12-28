@@ -1,5 +1,6 @@
 package com.allnetworktools
 
+import com.allnetworktools.data.sdr.AisReceiver
 import com.allnetworktools.data.sdr.IqCapture
 import com.allnetworktools.data.sdr.LoraReceiver
 import com.allnetworktools.data.sdr.ModeS
@@ -86,6 +87,15 @@ class SignalProofTest {
         val b = AdsbTest().waveform(msgs, 60.0, 6.0, 35_000.0, 4)
         val v = verdict(IqCapture(b, b.size, 2e6, 1090e6), 1090e6)
         assertEquals("adsb", v.best.kind.key); assertNotNull(v.proof)
+    }
+
+    @Test fun ais() {
+        val a = AisTest()
+        val bits = a.frameBits(a.type1(227123456, 48.3830, -4.4950, 12.3, 87.5, 90))
+        val b = a.waveform(bits, bits, noise = 8.0, seed = 5)
+        // The capture is tuned a quarter of the rate under 162 MHz, as the generator has it.
+        val v = verdict(IqCapture(b, b.size, AisReceiver.SAMPLE_RATE, 162e6 - AisReceiver.SAMPLE_RATE / 4), 161.975e6)
+        assertEquals("ais", v.best.kind.key); assertTrue(v.proof?.detail.orEmpty(), "227123456" in v.proof?.detail.orEmpty())
     }
 
     @Test fun loraNetworks() {

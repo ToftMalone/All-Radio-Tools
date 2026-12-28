@@ -69,10 +69,12 @@ class SignalProbe {
     suspend fun listen(rate: Int, at: Long, measure: () -> SignalId.Measure) {
         found = null
         marker = at
+        var mine: Tape? = null
         try {
             val bytes = ByteArray(sizeFor(rate))
             while (true) {
                 val t = Tape(bytes, rate.toDouble())
+                mine = t
                 tape = t
                 while (!t.full) delay(50)
                 val m = measure()
@@ -91,7 +93,8 @@ class SignalProbe {
         } catch (_: OutOfMemoryError) {
             // A phone short of memory keeps the guess made from the spectrum.
         } finally {
-            tape = null
+            // A newer call may already have its own tape.
+            if (tape === mine) tape = null
         }
     }
 

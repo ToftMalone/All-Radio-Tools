@@ -66,14 +66,17 @@ object SignalProof {
     private val Readers = listOf(
         Reader("adsb", { hz, _, c -> abs(hz - 1090 * M) < 1.5 * M && c.covers(1090 * M, 0.8 * M) }) { c, _, _ ->
             val got = ArrayList<Proof>()
-            val d = AdsbDemodulator { m, _ -> got.add("adsb", if (m.size >= 14) "%02X%02X%02X".format(m[1], m[2], m[3]) else "Mode S") }
+            val d = AdsbDemodulator { m, _ -> 
+                // Only an extended squitter (DF17/18) carries the address in these bytes.
+                got.add("adsb", if (m.size >= 14 && (m[0].toInt() and 0xFF) shr 3 in 17..18) "%02X%02X%02X".format(m[1], m[2], m[3]) else "Mode S") }
             pieces(c.bytes(1090 * M, 2 * M, 0.95 * M)) { b, n -> d.feed(b, n) }
-            got.lastOrNull().takeIf { got.size > d.mended || got.size > 2 }
+            (got.lastOrNull { it.detail != "Mode S" } ?: got.lastOrNull()).takeIf { got.size > d.mended || got.size > 2 }
         },
         Reader("ais", { hz, _, c -> (hz within 161.955..162.045) && c.covers(162 * M, 40e3) }) { c, _, _ ->
             var p: Proof? = null
             val rx = AisReceiver { m, _ -> p = Proof("ais", "MMSI ${m.mmsi}") }
-            pieces(c.bytes(162 * M, AisReceiver.SAMPLE_RATE, 60e3), 200_000) { b, n -> rx.feed(b, n) }
+            // AisReceiver wants 162 MHz a quarter of its rate above the centre.
+            pieces(channel(c, 162.0 * M, AisReceiver.SAMPLE_RATE, 60e3, AisReceiver.SAMPLE_RATE / 4), 200_000) { b, n -> rx.feed(b, n) }
             p
         },
         Reader("aprs", { hz, t, _ -> ((hz within 144.0..148.0) || (hz within 430.0..440.0)) && narrow(t) }) { c, hz, _ ->

@@ -60,6 +60,7 @@ private val NEEDS: Map<Tool, SdrNeed> = mapOf(
     Tool.Iridium to SdrNeed(2_000_000, 1616.0 to 1627.0),
     Tool.Gsmr to SdrNeed(4_333_333, 921.0 to 925.0),
     Tool.HfText to SdrNeed(2_400_000, 7.0 to 7.1, 14.0 to 14.1),
+    Tool.Gamepads to SdrNeed(4_000_000, 2402.0 to 2480.0),
 )
 
 /** Whether [tool] runs on the radio plugged in; with no radio, every tool is shown. */

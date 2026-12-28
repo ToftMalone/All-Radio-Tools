@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
 import com.allnetworktools.MainViewModel
 import com.allnetworktools.R
 import com.allnetworktools.data.PadFamily
@@ -233,7 +234,10 @@ private fun padLines(c: GamepadController, now: Long): List<PadLine> =
 fun GamepadTool(vm: MainViewModel) {
     val c = vm.tools.gamepads
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
-    val now = System.currentTimeMillis()
+    // Read again each second: a controller gone silent posts nothing new, yet its age must go on.
+    var second by remember { mutableStateOf(0) }
+    LaunchedEffect(Unit) { while (true) { delay(1000); second++ } }
+    val now = second.let { System.currentTimeMillis() }
     val lines = padLines(c, now)
     ToolPage("Gamepads", top = {
         HeroCard {

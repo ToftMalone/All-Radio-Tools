@@ -143,8 +143,9 @@ abstract class SdrRxController(
                 val lna = gain.lna
                 val vga = gain.vga
                 val withAmp = gain.ampOn
-                val rate = sampleRate
+                // tuneHz first: a tool that alternates sets its rate and filter there.
                 val hz = tuneHz() + (free?.shiftHz ?: 0L)
+                val rate = sampleRate
                 tunedHz = hz
                 val ok = withContext(Dispatchers.IO) {
                     r.setSampleRate(rate, filterHz) && r.setFrequency(hz) &&

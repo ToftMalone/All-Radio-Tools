@@ -28,7 +28,7 @@ class AisTest {
         return out
     }
 
-    private class Bits {
+    internal class Bits {
         val b = ArrayList<Int>()
         fun put(v: Long, w: Int) { for (i in w - 1 downTo 0) b += ((v shr i) and 1).toInt() }
         fun put(v: Int, w: Int) = put(v.toLong() and ((1L shl w) - 1), w)
@@ -40,7 +40,7 @@ class AisTest {
         }
     }
 
-    private fun type1(mmsi: Int, lat: Double, lon: Double, sog: Double, cog: Double, hdg: Int): Bits {
+    internal fun type1(mmsi: Int, lat: Double, lon: Double, sog: Double, cog: Double, hdg: Int): Bits {
         val w = Bits()
         w.put(1, 6); w.put(0, 2); w.put(mmsi, 30); w.put(0, 4); w.put(-128, 8); w.put((sog * 10).toInt(), 10); w.put(1, 1)
         w.put(Math.round(lon * 600_000).toInt(), 28); w.put(Math.round(lat * 600_000).toInt(), 27)
@@ -101,7 +101,7 @@ class AisTest {
     }
 
     /** Message bits to the line: each byte least significant bit first, CRC, bit stuffing, flags, training sequence, NRZI. */
-    private fun frameBits(msg: Bits): IntArray {
+    internal fun frameBits(msg: Bits): IntArray {
         val data = ArrayList(List(msg.b.size) { i -> msg.b[(i and 7.inv()) + 7 - (i and 7)] })
         var crc = 0xFFFF
         for (x in data) crc = if ((crc xor x) and 1 != 0) (crc ushr 1) xor 0x8408 else crc ushr 1
@@ -135,7 +135,7 @@ class AisTest {
     }
 
     /** Two GMSK packets on the two channels, as 8-bit HackRF samples at 2.304 MS/s. */
-    private fun waveform(a: IntArray, b: IntArray, noise: Double, seed: Long): ByteArray {
+    internal fun waveform(a: IntArray, b: IntArray, noise: Double, seed: Long): ByteArray {
         val rnd = Random(seed)
         val fs = AisReceiver.SAMPLE_RATE
         val hold = 10

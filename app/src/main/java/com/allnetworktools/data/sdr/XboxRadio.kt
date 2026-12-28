@@ -111,6 +111,7 @@ class XboxWatch {
         var packets = 0
         var encrypted: Boolean? = null
         var state: PadState? = null
+        var stateMs = 0L
         var level = -120f
         var lastMs = 0L
         val recent = ArrayDeque<Long>()
@@ -123,7 +124,9 @@ class XboxWatch {
 
     @Synchronized fun pads(nowMs: Long): List<XboxPad> = pads.values.map { p ->
         while (p.recent.isNotEmpty() && nowMs - p.recent.first() > 2_000) p.recent.removeFirst()
-        XboxPad(p.address, p.console, p.channel, p.packets, p.recent.size / 2, p.encrypted, p.state, p.level, p.lastMs)
+        XboxPad(p.address, p.console, p.channel, p.packets, p.recent.size / 2, p.encrypted,
+            // A release can be missed, the radio being elsewhere: nothing stays held for good.
+            p.state?.let { if (nowMs - p.stateMs > HELD_MS) PadState() else it }, p.level, p.lastMs)
     }
 
     /** A frame with a good FCS; true when an Xbox device sent it. */
@@ -152,10 +155,10 @@ class XboxWatch {
         if (p.recent.size > 4_000) p.recent.removeFirst()
         if (f.type == 2 && (f.protected || f.body.isNotEmpty())) {
             p.encrypted = f.protected
-            if (f.protected) p.state = null else XboxRadio.input(f.body)?.let { p.state = it }
+            if (f.protected) p.state = null else XboxRadio.input(f.body)?.let { p.state = it; p.stateMs = nowMs }
         }
         return true
     }
 
-    private companion object { const val MAX = 200 }
+    private companion object { const val MAX = 200; const val HELD_MS = 3_000L }
 }
