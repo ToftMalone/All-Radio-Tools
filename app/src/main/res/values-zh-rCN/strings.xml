@@ -4265,22 +4265,18 @@
         <item quantity="other">"10 秒内有 %2$d 台设备向 %1$s 认证"</item>
     </plurals>
     <string name="gp_title">"游戏手柄"</string>
-    <string name="gp_subtitle">"周围的 PlayStation、Xbox 和 Nintendo 手柄，以及您手柄上按下的按键"</string>
+    <string name="gp_subtitle">"周围接收到的 PlayStation、Xbox 和 Nintendo 手柄"</string>
     <string name="kw_gamepads">"手柄, 游戏机, 电子游戏, 索尼, 按键, 摇杆"</string>
-    <string name="gp_press">"按任意键"</string>
-    <string name="gp_none_phone_body">"通过蓝牙或 USB 连接手柄：其按键、摇杆和扳机会在此实时显示。Xbox 360 手柄需用数据线或 PC 接收器接 USB。"</string>
-    <string name="gp_buttons_note">"此视图打开时，手柄按键不会在应用中执行其他操作。"</string>
     <string name="gp_needs_hackrf">"Xbox 手柄需要 HackRF：其信号宽 20 MHz。"</string>
     <string name="gp_needs_radio">"蓝牙手柄需要能覆盖 2.4 GHz 的无线电设备（HackRF、PlutoSDR）。"</string>
     <string name="gp_none">"尚未收到手柄信号"</string>
-    <string name="gp_none_bt">"在主机附近打开手柄，或让它进入配对模式并用手机搜索：这时它会给出自己的地址。"</string>
+    <string name="gp_none_body">"在主机附近打开手柄：连接时它会说明自己是什么。"</string>
     <string name="gp_pairing">"正在寻找配对设备"</string>
     <string name="gp_encrypted">"已加密：无法读取按键"</string>
     <string name="gp_xbox_host">"Xbox 主机或 PC 适配器"</string>
-    <string name="gp_search">"用手机搜索"</string>
     <string name="gp_links">"其他蓝牙链路"</string>
     <string name="gp_links_note">"这些设备没有说明自己是什么：耳机、键盘、手柄……"</string>
-    <string name="gp_how">"Xbox One 和 Series 手柄在十二个信道之一上用 Wi-Fi 帧与主机通信。PlayStation 和 Nintendo 手柄使用蓝牙：设备只在开机、配对或响应搜索时说明自己是什么，其他链路没有名称。这些链路已加密，因此无法从空中读取按键：要查看按键，请将手柄连接到手机。Xbox 360 使用从未公开的专有无线电：无法从空中识别其手柄，但其按键可通过 USB 显示。无线电设备不发射任何信号。"</string>
+    <string name="gp_how">"Xbox One 和 Series 手柄在十二个信道之一上用 Wi-Fi 帧与主机通信。PlayStation 和 Nintendo 手柄使用蓝牙：设备只在开机、配对或响应搜索时说明自己是什么，其他链路没有名称。这些链路已加密，因此无法从空中读取按键。Xbox 360 使用从未公开的专有无线电：无法从空中识别其手柄。无线电设备不发射任何信号。"</string>
     <plurals name="p_gp_controllers">
         <item quantity="other">"个手柄"</item>
     </plurals>

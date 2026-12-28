@@ -1,7 +1,6 @@
 package com.allnetworktools.ui.pages.sdr
 
 import android.content.Context
-import android.hardware.input.InputManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -24,22 +22,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
 import com.allnetworktools.R
-import com.allnetworktools.data.BluetoothSnapshot
-import com.allnetworktools.data.ClassicDevice
-import com.allnetworktools.data.Gamepads
 import com.allnetworktools.data.PadFamily
-import com.allnetworktools.data.PadModels
-import com.allnetworktools.data.PhonePad
 import com.allnetworktools.data.Wardrive
 import com.allnetworktools.data.sdr.BtDevice
 import com.allnetworktools.data.sdr.BtLink
@@ -62,7 +53,6 @@ import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.SectionCard
-import com.allnetworktools.ui.components.SegmentedRow
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -77,7 +67,6 @@ import com.allnetworktools.util.S
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
 
 /** What the controllers around are listened to on: in turn, by itself. */
 enum class PadRadio { Xbox, Bluetooth }
@@ -108,9 +97,6 @@ class GamepadController(private val context: Context, repo: SdrRepository, scope
     /** Makers of the addresses heard, from the public list. */
     var makers by mutableStateOf<Map<Long, String>>(emptyMap())
         private set
-    /** The Bluetooth addresses of the controllers the phone knows, whose links are worth hearing from afar. */
-    @Volatile var knownLaps: List<Int> = emptyList()
-
     private val xbox = XboxWatch()
     private val bt = BtWatch()
 
@@ -184,9 +170,9 @@ class GamepadController(private val context: Context, repo: SdrRepository, scope
             val c = xbox.consoles()
             val p = xbox.pads(nowMs)
             val d = bt.devices().filter { it.isController }
-            blue.lookFor((d.flatMap { listOfNotNull((it.address and 0xFFFFFF).toInt(), it.called) } + knownLaps).distinct())
+            blue.lookFor(d.flatMap { listOfNotNull((it.address and 0xFFFFFF).toInt(), it.called) }.distinct())
             val l = bt.links(nowMs).sortedByDescending { it.packets }
-            if (on == PadRadio.Bluetooth && (d.any { nowMs - maxOf(it.linkMs, it.lastMs) < 1_500 } || l.any { it.lap in knownLaps && nowMs - it.lastMs < 1_500 })) heardMs = nowMs
+            if (on == PadRadio.Bluetooth && d.any { nowMs - maxOf(it.linkMs, it.lastMs) < 1_500 }) heardMs = nowMs
             val m = name(c.map { it.address } + p.map { it.address } + d.map { it.address })
             post { consoles = c; xboxPads = p; btPads = d; links = l; makers = m }
         }
@@ -216,28 +202,7 @@ class GamepadController(private val context: Context, repo: SdrRepository, scope
     }
 }
 
-/** A controller the phone itself knows or sees. */
-private class SeenPad(val address: String, val name: String, val family: PadFamily, val rssi: Int?, val connected: Boolean, val battery: Int?)
-
-private fun seenPads(bt: BluetoothSnapshot, classic: List<ClassicDevice>, ble: List<com.allnetworktools.data.BleDevice>): List<SeenPad> {
-    fun lap(address: String) = address.uppercase()
-    val out = LinkedHashMap<String, SeenPad>()
-    fun add(address: String, name: String?, deviceClass: Int?, rssi: Int?, connected: Boolean, battery: Int?, gamepad: Boolean = false) {
-        val family = PadModels.named(name)
-        if (family == null && !gamepad && (deviceClass == null || !BtLink.isController(deviceClass))) return
-        val key = lap(address)
-        val old = out[key]
-        out[key] = SeenPad(address, name ?: old?.name ?: S(R.string.gamepad), family ?: old?.family ?: PadFamily.Other, rssi ?: old?.rssi, connected || old?.connected == true, battery ?: old?.battery)
-    }
-    bt.bonded.forEach { add(it.address, it.name, it.deviceClass, null, it.connected, it.battery) }
-    classic.forEach { add(it.address, it.name, it.deviceClass, it.rssi, false, null) }
-    ble.forEach { add(it.address, it.name, null, it.rssi, false, null, gamepad = it.identIcon == Sym.Gamepad) }
-    return out.values.toList()
-}
-
-private fun lapOf(address: String): Int? = address.replace(":", "").takeIf { it.length == 12 }?.takeLast(6)?.toIntOrNull(16)
-
-/** One controller, however it is known: one line of the list. [state] is null when its buttons cannot be read. */
+/** One controller, whatever it is heard on: one line of the list. [state] is null when its buttons cannot be read. */
 private class PadLine(
     val key: String, val title: String, val family: PadFamily, val live: Boolean, val who: List<String>, val facts: List<String>,
     val state: PadState? = null, val note: String? = null,
@@ -245,73 +210,31 @@ private class PadLine(
 
 private fun near(now: Long, at: Long) = at > 0 && now - at < LIVE_MS
 
-/** Every controller, those whose buttons are read first: connected to the phone, heard over the radio, seen by the phone's search. */
-private fun padLines(c: GamepadController, phone: List<PhonePad>, seen: List<SeenPad>, now: Long): List<PadLine> {
-    val out = ArrayList<PadLine>()
-    phone.forEach { p ->
-        out += PadLine("phone${p.id}", p.model ?: p.name, p.family, true, if (p.model != null) listOf(p.name) else emptyList(), listOfNotNull(p.batteryPercent?.let { "${S(R.string.battery)} $it %" }), p.state)
-    }
-    c.xboxPads.forEach { p ->
-        out += PadLine(
+/** Every controller heard, on Wi-Fi frames or Bluetooth alike. */
+private fun padLines(c: GamepadController, now: Long): List<PadLine> =
+    c.xboxPads.map { p ->
+        PadLine(
             Wifi80211.macText(p.address), S(R.string.xbox_controller), PadFamily.Xbox, near(now, p.lastMs),
             listOf(Wifi80211.macText(p.address)), listOf(S(R.string.zigbee_channel_n, p.channel), db(p.levelDb), agoText(now, p.lastMs)),
             p.state, when { p.console == null -> S(R.string.gp_pairing); p.state == null && p.encrypted == true -> S(R.string.gp_encrypted); else -> null },
         )
-    }
-    // A controller connected to the phone has its line already, with its buttons.
-    val names = phone.map { it.name }
-    val others = seen.filter { !(it.connected && it.name in names) }
-    val mine = seen.filter { it.connected && it.name in names }.map { it.address.lowercase() }
-    val told = HashSet<String>()
-    c.btPads.forEach { p ->
+    } + c.btPads.map { p ->
         val address = Wifi80211.macText(p.address)
-        if (address.lowercase() in mine) return@forEach
-        told += address.lowercase()
         val maker = c.makers[p.address]?.takeIf { it.isNotEmpty() }
-        val known = others.firstOrNull { it.address.equals(address, ignoreCase = true) }
         val inUse = near(now, p.linkMs)
-        val family = known?.family ?: PadModels.ofMaker(maker)
-        out += PadLine(
-            address, known?.name ?: familyTitle(family), family, inUse, listOfNotNull(address, maker), listOf(db(p.levelDb), agoText(now, maxOf(p.lastMs, p.linkMs))),
+        val family = PadFamily.ofMaker(maker)
+        PadLine(
+            address, familyTitle(family), family, inUse, listOfNotNull(address, maker), listOf(db(p.levelDb), agoText(now, maxOf(p.lastMs, p.linkMs))),
             note = if (inUse) S(R.string.gp_encrypted) else if (p.called == null) S(R.string.gp_pairing) else null,
         )
     }
-    others.filter { it.address.lowercase() !in told }.forEach { s ->
-        val link = c.links.firstOrNull { it.lap == lapOf(s.address) }
-        // One the phone knows but that is not here has no line.
-        if (link == null && !s.connected && s.rssi == null) return@forEach
-        out += PadLine(
-            s.address, s.name, s.family, s.connected || link != null && near(now, link.lastMs), listOf(s.address.lowercase()),
-            listOfNotNull(s.rssi?.let { "$it dBm" }, s.battery?.let { "${S(R.string.battery)} $it %" }), note = if (link != null) S(R.string.gp_encrypted) else null,
-        )
-    }
-    return out
-}
 
-/** [permitted]: Android lets the app use Bluetooth; [onGrant] asks for it. */
 @Composable
-fun GamepadTool(vm: MainViewModel, permitted: Boolean, onGrant: () -> Unit) {
+fun GamepadTool(vm: MainViewModel) {
     val c = vm.tools.gamepads
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
     val now = System.currentTimeMillis()
-    WatchPhonePads()
-    val snapshot by vm.bluetooth.collectAsStateWithLifecycle()
-    var searching by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    val classic by androidx.compose.runtime.produceState(emptyList<ClassicDevice>(), searching, permitted) {
-        if (!searching || !permitted) return@produceState
-        vm.classicBluetooth().collect { value = it }
-    }
-    val ble by androidx.compose.runtime.produceState(emptyList<com.allnetworktools.data.BleDevice>(), searching, permitted) {
-        if (!searching || !permitted) return@produceState
-        vm.ble.collect { value = it }
-    }
-    // The phone searches along with the radio at first. Its search hurts its other links: it ends by itself.
-    LaunchedEffect(c.running) { if (c.running && permitted) searching = true }
-    LaunchedEffect(searching) { if (searching) { delay(SEARCH_MS); searching = false } }
-    val seen = seenPads(snapshot, classic, ble)
-    val laps = seen.mapNotNull { lapOf(it.address) }
-    LaunchedEffect(laps) { c.knownLaps = laps }
-    val lines = padLines(c, Gamepads.pads, seen, now)
+    val lines = padLines(c, now)
     ToolPage("Gamepads", top = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -324,7 +247,6 @@ fun GamepadTool(vm: MainViewModel, permitted: Boolean, onGrant: () -> Unit) {
                     c.starting -> HeroChip(S(R.string.starting_the_hackrf), AntTheme.net.fair, blink = true)
                     c.running && c.hearing == PadRadio.Xbox -> HeroChip("Xbox · " + S(R.string.zigbee_channel_n, c.channel), AntTheme.net.good, blink = true)
                     c.running -> HeroChip("Bluetooth · 2.48 GHz", AntTheme.net.good, blink = true)
-                    Gamepads.pads.isNotEmpty() -> HeroChip(S(R.string.gp_press), AntTheme.net.good)
                     device == null -> HeroChip(S(R.string.no_hackrf_plugged_in), AntTheme.net.poor)
                     else -> HeroChip(S(R.string.ready, device!!.name), AntTheme.net.good)
                 }
@@ -336,18 +258,14 @@ fun GamepadTool(vm: MainViewModel, permitted: Boolean, onGrant: () -> Unit) {
         val missing = listOfNotNull(if (!c.canHear(d)) S(R.string.gp_needs_radio) else null, if (d?.kind != SdrKind.HackRf) S(R.string.gp_needs_hackrf) else null)
         if (missing.isNotEmpty() && !c.running) SectionCard { Text(missing.joinToString("\n"), style = rf(13, 18), color = cs.onSurfaceVariant) }
     }, main = {
-        if (lines.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.Gamepad, S(R.string.gp_none), S(R.string.gp_none_bt) + "\n\n" + S(R.string.gp_none_phone_body))
+        if (lines.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.Gamepad, S(R.string.gp_none), S(R.string.gp_none_body))
         else SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
             lines.forEachIndexed { i, l ->
                 if (i > 0) Hairline()
                 androidx.compose.runtime.key(l.key) { PadRow(l) }
             }
         }
-        if (Gamepads.pads.isNotEmpty()) Text(S(R.string.gp_buttons_note), Modifier.padding(horizontal = 4.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
-        if (lines.isEmpty() && !c.running) Text(S(R.string.gp_none_phone_body), Modifier.padding(horizontal = 4.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
-        // Ends by itself: while it lasts, no second Stop button beside the radio's.
-        if (!searching) StartButton(S(R.string.gp_search), Sym.BluetoothSearching) { if (permitted) searching = true else onGrant() }
-        Links(c, seen, now)
+        Links(c, now)
     }, settings = {
         SectionCard {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -371,9 +289,9 @@ fun GamepadTool(vm: MainViewModel, permitted: Boolean, onGrant: () -> Unit) {
 
 /** What is heard beside the controllers: the Xbox consoles, and the Bluetooth links that did not say what they are. */
 @Composable
-private fun ColumnScope.Links(c: GamepadController, seen: List<SeenPad>, now: Long) {
+private fun ColumnScope.Links(c: GamepadController, now: Long) {
     // The links of the controllers named above are not told twice.
-    val named = c.btPads.flatMap { listOfNotNull((it.address and 0xFFFFFF).toInt(), it.called) } + seen.mapNotNull { lapOf(it.address) }
+    val named = c.btPads.flatMap { listOfNotNull((it.address and 0xFFFFFF).toInt(), it.called) }
     val others = c.links.filter { it.lap !in named }
     if (c.consoles.isNotEmpty()) SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
         c.consoles.forEachIndexed { i, x ->
@@ -397,8 +315,6 @@ private fun ColumnScope.Links(c: GamepadController, seen: List<SeenPad>, now: Lo
 
 /** A HackRF takes this long, or nearly, to go round everything it listens to. */
 private const val LIVE_MS = 20_000L
-private const val SEARCH_MS = 60_000L
-
 private fun db(v: Float) = "%.0f dB".format(Locale.getDefault(), v)
 
 private fun familyTitle(f: PadFamily): String = when (f) {
@@ -441,7 +357,7 @@ private fun PadRow(l: PadLine) {
             RowIcon(Sym.Gamepad, l.live)
             RowText(l.title, l.who, l.facts, l.note, Modifier.weight(1f))
             if (s != null) {
-                if (held.isEmpty() && last.isEmpty()) Text(S(R.string.gp_press), Modifier.weight(0.8f), style = rf(12, 16), color = cs.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                if (held.isEmpty() && last.isEmpty()) Text("—", style = rf(14, 18, 600), color = cs.onSurfaceVariant)
                 else ButtonCaps(l.family, held.ifEmpty { last }, held.isNotEmpty(), Modifier.weight(0.8f))
             }
         }
@@ -475,28 +391,6 @@ private fun ButtonCaps(family: PadFamily, buttons: List<PadButton>, held: Boolea
     }
 }
 
-/** The controllers connected to the phone, live. While the page shows, their events come here and nowhere else in the app. */
-@Composable
-private fun WatchPhonePads() {
-    val context = LocalContext.current
-    LifecycleResumeEffect(Unit) {
-        Gamepads.watch(true)
-        onPauseOrDispose { Gamepads.watch(false) }
-    }
-    DisposableEffect(Unit) {
-        val im = context.getSystemService(InputManager::class.java)
-        val l = object : InputManager.InputDeviceListener {
-            override fun onInputDeviceAdded(id: Int) = Gamepads.refresh()
-            override fun onInputDeviceRemoved(id: Int) = Gamepads.refresh()
-            override fun onInputDeviceChanged(id: Int) = Gamepads.refresh()
-        }
-        im?.registerInputDeviceListener(l, android.os.Handler(android.os.Looper.getMainLooper()))
-        onDispose { im?.unregisterInputDeviceListener(l) }
-    }
-    // The battery says nothing when it changes.
-    LaunchedEffect(Unit) { while (true) { delay(30_000); Gamepads.refresh() } }
-}
-
 internal class PadDemo(
     val radio: PadRadio, val consoles: List<XboxConsole>, val xboxPads: List<XboxPad>, val btPads: List<BtDevice>, val links: List<BtPiconet>, val makers: Map<Long, String>,
 )
@@ -507,14 +401,12 @@ internal fun gamepadDemo(now: Long, radio: PadRadio = PadRadio.Xbox): PadDemo {
     val pad = 0xA05A5C_123456L
     return PadDemo(
         radio, listOf(XboxConsole(console, 40, false, -52f, now)),
-        listOf(XboxPad(0x7EED8A_112233L, console, 40, 8_412, 124, true, null, -47f, now)),
+        listOf(
+            XboxPad(0x7EED8A_112233L, console, 40, 8_412, 124, true, null, -47f, now),
+            XboxPad(0x7EED8A_4455C1L, console, 40, 96, 60, false, PadState(setOf(PadButton.South, PadButton.Up), leftX = 0.6f, leftY = -0.5f), -58f, now - 1_000),
+        ),
         listOf(BtDevice(pad, 0x002508, 0x81ABCD, -51f, now - 9_000, now), BtDevice(0x98B6E9_0A0B0CL, 0x002508, null, -66f, now - 30_000, 0)),
         listOf(BtPiconet(0x81ABCD, 912, 88, -50f, now), BtPiconet(0x14D3E0, 240, 31, -69f, now - 1_000)),
         mapOf(pad to "Sony Interactive Entertainment Inc.", 0x98B6E9_0A0B0CL to "Nintendo Co.,Ltd"),
     )
 }
-
-internal fun phonePadDemo(): List<PhonePad> = listOf(
-    PhonePad(1, "Wireless Controller", "DualSense (PS5)", PadFamily.PlayStation, 75, PadState(setOf(PadButton.South, PadButton.L1, PadButton.Up, PadButton.R2), 0.7f, -0.6f, 0f, 0f, 0f, 0.45f)),
-    PhonePad(2, "Xbox Wireless Controller", "Xbox Series X|S", PadFamily.Xbox, null, PadState(setOf(PadButton.North, PadButton.Start), rightX = -0.9f, leftTrigger = 1f)),
-)

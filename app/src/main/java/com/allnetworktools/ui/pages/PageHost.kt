@@ -408,11 +408,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
             Tool.Dab -> com.allnetworktools.ui.pages.sdr.DabTool(vm)
             Tool.WifiAttack -> com.allnetworktools.ui.pages.sdr.WifiAttackTool(vm)
             Tool.BleSniff -> com.allnetworktools.ui.pages.sdr.BleSniffTool(vm)
-            Tool.Gamepads -> {
-                val perms by vm.permissions.collectAsStateWithLifecycle()
-                val actions = LocalActions.current
-                com.allnetworktools.ui.pages.sdr.GamepadTool(vm, perms.nearby) { actions.request(PermGroup.Nearby) }
-            }
+            Tool.Gamepads -> com.allnetworktools.ui.pages.sdr.GamepadTool(vm)
             Tool.Locate -> {
                 val perms by vm.permissions.collectAsStateWithLifecycle()
                 val actions = LocalActions.current

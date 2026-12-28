@@ -5,8 +5,6 @@ data class PadState(
     val buttons: Set<PadButton> = emptySet(),
     val leftX: Float = 0f, val leftY: Float = 0f, val rightX: Float = 0f, val rightY: Float = 0f,
     val leftTrigger: Float = 0f, val rightTrigger: Float = 0f,
-    /** The cross was last held through its axes: they say when it is let go. */
-    val hat: Boolean = false,
 )
 
 /** The buttons of a controller by where they are, as every make places the same ones. */

@@ -4816,22 +4816,18 @@
         <item quantity="other">"%2$d zařízení se ověřuje u %1$s za 10 s"</item>
     </plurals>
     <string name="gp_title">"Herní ovladače"</string>
-    <string name="gp_subtitle">"Ovladače PlayStation, Xbox a Nintendo v okolí a tlačítka stisknutá na tom vašem"</string>
+    <string name="gp_subtitle">"Ovladače PlayStation, Xbox a Nintendo zachycené v okolí"</string>
     <string name="kw_gamepads">"ovladač, gamepad, konzole, videohra, PlayStation, tlačítka, páčka"</string>
-    <string name="gp_press">"Stiskněte libovolné tlačítko"</string>
-    <string name="gp_none_phone_body">"Připojte ho přes Bluetooth nebo USB: jeho tlačítka, páčky a spouště se tu ukážou živě. Ovladač Xbox 360 se připojuje přes USB, kabelem nebo přijímačem pro PC."</string>
-    <string name="gp_buttons_note">"Dokud je toto zobrazení otevřené, tlačítka ovladače v aplikaci nic jiného nedělají."</string>
     <string name="gp_needs_hackrf">"Ovladače Xbox vyžadují HackRF: jejich signál je široký 20 MHz."</string>
     <string name="gp_needs_radio">"Ovladače Bluetooth vyžadují rádio, které dosáhne na 2,4 GHz (HackRF, PlutoSDR)."</string>
     <string name="gp_none">"Zatím nebyl zachycen žádný ovladač"</string>
-    <string name="gp_none_bt">"Zapněte ovladač poblíž jeho konzole, nebo ho přepněte do režimu párování a spusťte hledání telefonem: tehdy sdělí svou adresu."</string>
+    <string name="gp_none_body">"Zapněte ovladač poblíž jeho konzole: při připojování sdělí, co je zač."</string>
     <string name="gp_pairing">"Hledá zařízení ke spárování"</string>
     <string name="gp_encrypted">"Šifrováno: tlačítka nelze přečíst"</string>
     <string name="gp_xbox_host">"Konzole Xbox nebo adaptér pro PC"</string>
-    <string name="gp_search">"Hledat telefonem"</string>
     <string name="gp_links">"Ostatní spojení Bluetooth"</string>
     <string name="gp_links_note">"Jejich zařízení nesdělila, co jsou zač: sluchátka, klávesnice, ovladač…"</string>
-    <string name="gp_how">"Ovladače Xbox One a Series mluví se svou konzolí v rámcích Wi-Fi, na jednom z dvanácti kanálů. Ovladače PlayStation a Nintendo používají Bluetooth: zařízení řekne, co je zač, jen při zapnutí, párování nebo odpovědi na hledání; ostatní spojení zůstávají beze jména. Tato spojení jsou šifrovaná, tlačítka tedy nelze číst ze vzduchu: chcete-li je vidět, připojte ovladač k telefonu. Xbox 360 má vlastní, nikdy nezdokumentované rádio: jeho ovladače nelze rádiem rozpoznat, ale jejich tlačítka se ukážou přes USB. Rádio nic nevysílá."</string>
+    <string name="gp_how">"Ovladače Xbox One a Series mluví se svou konzolí v rámcích Wi-Fi, na jednom z dvanácti kanálů. Ovladače PlayStation a Nintendo používají Bluetooth: zařízení řekne, co je zač, jen při zapnutí, párování nebo odpovědi na hledání; ostatní spojení zůstávají beze jména. Tato spojení jsou šifrovaná, tlačítka tedy nelze číst ze vzduchu. Xbox 360 má vlastní, nikdy nezdokumentované rádio: jeho ovladače nelze rádiem rozpoznat. Rádio nic nevysílá."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"ovladač"</item>
         <item quantity="few">"ovladače"</item>

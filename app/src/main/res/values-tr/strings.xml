@@ -4448,22 +4448,18 @@
         <item quantity="other">"10 sn\'de %2$d cihaz %1$s ağında kimlik doğruluyor"</item>
     </plurals>
     <string name="gp_title">"Oyun kolları"</string>
-    <string name="gp_subtitle">"Çevredeki PlayStation, Xbox ve Nintendo kolları ve sizinkinde basılan tuşlar"</string>
+    <string name="gp_subtitle">"Çevrede alınan PlayStation, Xbox ve Nintendo kolları"</string>
     <string name="kw_gamepads">"oyun kolu, gamepad, konsol, video oyunu, PlayStation, tuşlar, joystick"</string>
-    <string name="gp_press">"Herhangi bir tuşa basın"</string>
-    <string name="gp_none_phone_body">"Bluetooth veya USB ile bağlayın: tuşları, çubukları ve tetikleri burada canlı görünür. Xbox 360 kolu USB ile, kablosu veya PC alıcısıyla bağlanır."</string>
-    <string name="gp_buttons_note">"Bu görünüm açıkken kolun tuşları uygulamada başka bir şey yapmaz."</string>
     <string name="gp_needs_hackrf">"Xbox kolları için HackRF gerekir: sinyalleri 20 MHz genişliğindedir."</string>
     <string name="gp_needs_radio">"Bluetooth kolları için 2,4 GHz\'e ulaşan bir radyo gerekir (HackRF, PlutoSDR)."</string>
     <string name="gp_none">"Henüz oyun kolu duyulmadı"</string>
-    <string name="gp_none_bt">"Bir kolu konsolunun yanında açın veya eşleştirme moduna alıp telefonun aramasını başlatın: o zaman adresini verir."</string>
+    <string name="gp_none_body">"Bir kolu konsolunun yanında açın: bağlanırken ne olduğunu söyler."</string>
     <string name="gp_pairing">"Eşleşecek cihaz arıyor"</string>
     <string name="gp_encrypted">"Şifreli: tuşları okunamaz"</string>
     <string name="gp_xbox_host">"Xbox konsolu veya PC adaptörü"</string>
-    <string name="gp_search">"Telefonla ara"</string>
     <string name="gp_links">"Diğer Bluetooth bağlantıları"</string>
     <string name="gp_links_note">"Cihazları ne olduklarını söylemedi: kulaklık, klavye, oyun kolu…"</string>
-    <string name="gp_how">"Xbox One ve Series kolları konsollarıyla on iki kanaldan birinde Wi-Fi çerçeveleriyle konuşur. PlayStation ve Nintendo kolları Bluetooth kullanır: bir cihaz ne olduğunu yalnızca açılırken, eşleşirken veya aramaya yanıt verirken söyler; diğer bağlantılar adsız kalır. Bu bağlantılar şifrelidir, bu yüzden tuşlar havadan okunamaz: görmek için kolu telefona bağlayın. Xbox 360 hiç belgelenmemiş kendi radyosunu kullanır: kolları havadan tanınamaz ama tuşları USB ile görünür. Radyo hiçbir şey göndermez."</string>
+    <string name="gp_how">"Xbox One ve Series kolları konsollarıyla on iki kanaldan birinde Wi-Fi çerçeveleriyle konuşur. PlayStation ve Nintendo kolları Bluetooth kullanır: bir cihaz ne olduğunu yalnızca açılırken, eşleşirken veya aramaya yanıt verirken söyler; diğer bağlantılar adsız kalır. Bu bağlantılar şifrelidir, bu yüzden tuşlar havadan okunamaz. Xbox 360 hiç belgelenmemiş kendi radyosunu kullanır: kolları havadan tanınamaz. Radyo hiçbir şey göndermez."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"oyun kolu"</item>
         <item quantity="other">"oyun kolu"</item>

@@ -5184,22 +5184,18 @@
         <item quantity="other">"%2$d جهاز يصادق لدى %1$s خلال 10 ث"</item>
     </plurals>
     <string name="gp_title">"أذرع التحكم بالألعاب"</string>
-    <string name="gp_subtitle">"أذرع PlayStation وXbox وNintendo من حولك، والأزرار المضغوطة على ذراعك"</string>
+    <string name="gp_subtitle">"أذرع PlayStation وXbox وNintendo الملتقطة من حولك"</string>
     <string name="kw_gamepads">"ذراع تحكم, يد تحكم, جهاز ألعاب, ألعاب فيديو, بلايستيشن, أزرار"</string>
-    <string name="gp_press">"اضغط أي زر"</string>
-    <string name="gp_none_phone_body">"وصّل ذراعًا عبر Bluetooth أو USB: تظهر أزرارها وعصيّها وزناداتها هنا مباشرة. ذراع Xbox 360 توصل عبر USB، بكابلها أو بمستقبل الكمبيوتر."</string>
-    <string name="gp_buttons_note">"ما دام هذا العرض مفتوحًا، لا تفعل أزرار الذراع شيئًا آخر في التطبيق."</string>
     <string name="gp_needs_hackrf">"تحتاج أذرع Xbox إلى HackRF: عرض إشارتها 20 MHz."</string>
     <string name="gp_needs_radio">"تحتاج أذرع Bluetooth إلى راديو يصل إلى 2.4 GHz (HackRF أو PlutoSDR)."</string>
     <string name="gp_none">"لم تُسمع أي ذراع بعد"</string>
-    <string name="gp_none_bt">"شغّل ذراعًا قرب جهازها، أو ضعها في وضع الاقتران وابدأ بحث الهاتف: عندها تعطي عنوانها."</string>
+    <string name="gp_none_body">"شغّل ذراعًا قرب جهازها: تذكر ما هي أثناء اتصالها."</string>
     <string name="gp_pairing">"يبحث عن جهاز للاقتران"</string>
     <string name="gp_encrypted">"مشفّرة: لا يمكن قراءة أزرارها"</string>
     <string name="gp_xbox_host">"جهاز Xbox أو محوّل كمبيوتر"</string>
-    <string name="gp_search">"البحث بالهاتف"</string>
     <string name="gp_links">"روابط Bluetooth أخرى"</string>
     <string name="gp_links_note">"لم تذكر أجهزتها ما هي: سماعات أو لوحة مفاتيح أو ذراع تحكم…"</string>
-    <string name="gp_how">"تتواصل أذرع Xbox One وSeries مع جهازها بإطارات Wi-Fi على واحدة من اثنتي عشرة قناة. تستخدم أذرع PlayStation وNintendo تقنية Bluetooth: لا يذكر الجهاز ما هو إلا عند تشغيله أو اقترانه أو رده على بحث؛ وتبقى الروابط الأخرى بلا اسم. هذه الروابط مشفّرة، فلا يمكن قراءة الأزرار من الهواء: وصّل الذراع بالهاتف لرؤيتها. تستخدم Xbox 360 راديو خاصًا بها لم يُوثَّق قط: لا يمكن التعرف على أذرعها عبر الهواء، لكن أزرارها تظهر عبر USB. الراديو لا يرسل شيئًا."</string>
+    <string name="gp_how">"تتواصل أذرع Xbox One وSeries مع جهازها بإطارات Wi-Fi على واحدة من اثنتي عشرة قناة. تستخدم أذرع PlayStation وNintendo تقنية Bluetooth: لا يذكر الجهاز ما هو إلا عند تشغيله أو اقترانه أو رده على بحث؛ وتبقى الروابط الأخرى بلا اسم. هذه الروابط مشفّرة، فلا يمكن قراءة الأزرار من الهواء. تستخدم Xbox 360 راديو خاصًا بها لم يُوثَّق قط: لا يمكن التعرف على أذرعها عبر الهواء. الراديو لا يرسل شيئًا."</string>
     <plurals name="p_gp_controllers">
         <item quantity="zero">"ذراع تحكم"</item>
         <item quantity="one">"ذراع تحكم"</item>

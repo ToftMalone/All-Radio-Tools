@@ -4265,22 +4265,18 @@
         <item quantity="other">"10 秒間で %2$d 台の機器が %1$s に認証しています"</item>
     </plurals>
     <string name="gp_title">"ゲームコントローラー"</string>
-    <string name="gp_subtitle">"周囲の PlayStation、Xbox、Nintendo のコントローラーと、手元のコントローラーで押したボタン"</string>
+    <string name="gp_subtitle">"周囲で受信した PlayStation、Xbox、Nintendo のコントローラー"</string>
     <string name="kw_gamepads">"コントローラー, ゲーム機, テレビゲーム, プレステ, ボタン, スティック"</string>
-    <string name="gp_press">"ボタンを押してください"</string>
-    <string name="gp_none_phone_body">"Bluetooth か USB で接続すると、ボタン、スティック、トリガーがここにリアルタイムで表示されます。Xbox 360 のコントローラーは、ケーブルか PC 用レシーバーで USB につなぎます。"</string>
-    <string name="gp_buttons_note">"この画面を開いている間、コントローラーのボタンはアプリ内で他の動作をしません。"</string>
     <string name="gp_needs_hackrf">"Xbox のコントローラーには HackRF が必要です。信号の幅が 20 MHz あるためです。"</string>
     <string name="gp_needs_radio">"Bluetooth のコントローラーには 2.4 GHz に対応した無線機（HackRF、PlutoSDR）が必要です。"</string>
     <string name="gp_none">"コントローラーはまだ受信していません"</string>
-    <string name="gp_none_bt">"本体の近くでコントローラーの電源を入れるか、ペアリングモードにしてスマホの検索を始めてください。そのときアドレスを送ります。"</string>
+    <string name="gp_none_body">"本体の近くでコントローラーの電源を入れてください。接続するときに種類を伝えます。"</string>
     <string name="gp_pairing">"ペアリング相手を探しています"</string>
     <string name="gp_encrypted">"暗号化：ボタンは読み取れません"</string>
     <string name="gp_xbox_host">"Xbox 本体または PC アダプター"</string>
-    <string name="gp_search">"スマホで検索"</string>
     <string name="gp_links">"その他の Bluetooth リンク"</string>
     <string name="gp_links_note">"機器の種類は不明です。ヘッドホン、キーボード、コントローラーなど…"</string>
-    <string name="gp_how">"Xbox One と Series のコントローラーは、12 チャンネルのいずれかで Wi-Fi フレームを使って本体と通信します。PlayStation と Nintendo のコントローラーは Bluetooth を使います。機器が種類を伝えるのは、電源を入れたとき、ペアリング時、検索に応答するときだけで、それ以外のリンクは名前がわかりません。これらの通信は暗号化されているため、電波からボタンを読むことはできません。見るにはコントローラーをスマホに接続してください。Xbox 360 は公開されていない独自の無線を使うため、電波では識別できませんが、USB ならボタンを表示できます。無線機は何も送信しません。"</string>
+    <string name="gp_how">"Xbox One と Series のコントローラーは、12 チャンネルのいずれかで Wi-Fi フレームを使って本体と通信します。PlayStation と Nintendo のコントローラーは Bluetooth を使います。機器が種類を伝えるのは、電源を入れたとき、ペアリング時、検索に応答するときだけで、それ以外のリンクは名前がわかりません。これらの通信は暗号化されているため、電波からボタンを読むことはできません。Xbox 360 は公開されていない独自の無線を使うため、電波では識別できません。無線機は何も送信しません。"</string>
     <plurals name="p_gp_controllers">
         <item quantity="other">"台のコントローラー"</item>
     </plurals>

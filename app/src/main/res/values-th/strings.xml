@@ -4265,22 +4265,18 @@
         <item quantity="other">"อุปกรณ์ %2$d เครื่องยืนยันตัวตนกับ %1$s ใน 10 วินาที"</item>
     </plurals>
     <string name="gp_title">"จอยเกม"</string>
-    <string name="gp_subtitle">"จอย PlayStation, Xbox และ Nintendo รอบตัว และปุ่มที่กดบนจอยของคุณ"</string>
+    <string name="gp_subtitle">"จอย PlayStation, Xbox และ Nintendo ที่รับสัญญาณได้รอบตัว"</string>
     <string name="kw_gamepads">"จอย, เกมแพด, เครื่องเกม, วิดีโอเกม, เพลย์สเตชัน, ปุ่ม"</string>
-    <string name="gp_press">"กดปุ่มใดก็ได้"</string>
-    <string name="gp_none_phone_body">"เชื่อมต่อผ่าน Bluetooth หรือ USB แล้วปุ่ม ก้านอนาล็อก และทริกเกอร์จะแสดงที่นี่แบบสด จอย Xbox 360 ต่อผ่าน USB ด้วยสายหรือตัวรับสำหรับพีซี"</string>
-    <string name="gp_buttons_note">"ขณะเปิดมุมมองนี้ ปุ่มบนจอยจะไม่ทำอย่างอื่นในแอป"</string>
     <string name="gp_needs_hackrf">"จอย Xbox ต้องใช้ HackRF เพราะสัญญาณกว้าง 20 MHz"</string>
     <string name="gp_needs_radio">"จอย Bluetooth ต้องใช้วิทยุที่รับ 2.4 GHz ได้ (HackRF, PlutoSDR)"</string>
     <string name="gp_none">"ยังไม่ได้ยินจอยใด"</string>
-    <string name="gp_none_bt">"เปิดจอยใกล้เครื่องเกมของมัน หรือตั้งเป็นโหมดจับคู่แล้วเริ่มค้นหาด้วยโทรศัพท์ จอยจะส่งที่อยู่ออกมา"</string>
+    <string name="gp_none_body">"เปิดจอยใกล้เครื่องเกมของมัน จอยจะบอกว่าเป็นอะไรขณะเชื่อมต่อ"</string>
     <string name="gp_pairing">"กำลังหาอุปกรณ์เพื่อจับคู่"</string>
     <string name="gp_encrypted">"เข้ารหัส: อ่านปุ่มไม่ได้"</string>
     <string name="gp_xbox_host">"เครื่อง Xbox หรืออะแดปเตอร์พีซี"</string>
-    <string name="gp_search">"ค้นหาด้วยโทรศัพท์"</string>
     <string name="gp_links">"ลิงก์ Bluetooth อื่น"</string>
     <string name="gp_links_note">"อุปกรณ์ไม่ได้บอกว่าเป็นอะไร: หูฟัง คีย์บอร์ด จอย…"</string>
-    <string name="gp_how">"จอย Xbox One และ Series คุยกับเครื่องเกมด้วยเฟรม Wi-Fi บนหนึ่งในสิบสองช่อง จอย PlayStation และ Nintendo ใช้ Bluetooth: อุปกรณ์จะบอกว่าเป็นอะไรเฉพาะตอนเปิดเครื่อง จับคู่ หรือตอบการค้นหา ลิงก์อื่นจึงไม่มีชื่อ ลิงก์เหล่านี้เข้ารหัส จึงอ่านปุ่มจากอากาศไม่ได้ ให้เชื่อมต่อจอยกับโทรศัพท์เพื่อดูปุ่ม Xbox 360 ใช้วิทยุของตัวเองที่ไม่เคยเปิดเผยข้อมูล จึงระบุจอยจากอากาศไม่ได้ แต่ปุ่มแสดงผ่าน USB ได้ วิทยุไม่ส่งสัญญาณใด ๆ"</string>
+    <string name="gp_how">"จอย Xbox One และ Series คุยกับเครื่องเกมด้วยเฟรม Wi-Fi บนหนึ่งในสิบสองช่อง จอย PlayStation และ Nintendo ใช้ Bluetooth: อุปกรณ์จะบอกว่าเป็นอะไรเฉพาะตอนเปิดเครื่อง จับคู่ หรือตอบการค้นหา ลิงก์อื่นจึงไม่มีชื่อ ลิงก์เหล่านี้เข้ารหัส จึงอ่านปุ่มจากอากาศไม่ได้ Xbox 360 ใช้วิทยุของตัวเองที่ไม่เคยเปิดเผยข้อมูล จึงระบุจอยจากอากาศไม่ได้ วิทยุไม่ส่งสัญญาณใด ๆ"</string>
     <plurals name="p_gp_controllers">
         <item quantity="other">"จอย"</item>
     </plurals>

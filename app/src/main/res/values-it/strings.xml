@@ -4632,22 +4632,18 @@
         <item quantity="other">"%2$d dispositivi si autenticano su %1$s in 10 s"</item>
     </plurals>
     <string name="gp_title">"Controller di gioco"</string>
-    <string name="gp_subtitle">"I controller PlayStation, Xbox e Nintendo nei dintorni e i tasti premuti sul tuo"</string>
+    <string name="gp_subtitle">"I controller PlayStation, Xbox e Nintendo captati nei dintorni"</string>
     <string name="kw_gamepads">"controller, joypad, console, videogioco, PlayStation, tasti, levetta"</string>
-    <string name="gp_press">"Premi un tasto qualsiasi"</string>
-    <string name="gp_none_phone_body">"Collegane uno via Bluetooth o USB: tasti, levette e grilletti appaiono qui in diretta. Un controller Xbox 360 va via USB, con il suo cavo o il ricevitore per PC."</string>
-    <string name="gp_buttons_note">"Finché questa vista è aperta, i tasti del controller non fanno altro nell\'app."</string>
     <string name="gp_needs_hackrf">"I controller Xbox richiedono un HackRF: il loro segnale è largo 20 MHz."</string>
     <string name="gp_needs_radio">"I controller Bluetooth richiedono una radio che arrivi a 2,4 GHz (HackRF, PlutoSDR)."</string>
     <string name="gp_none">"Nessun controller sentito finora"</string>
-    <string name="gp_none_bt">"Accendi un controller vicino alla sua console, oppure mettilo in modalità di associazione e avvia la ricerca del telefono: allora dà il suo indirizzo."</string>
+    <string name="gp_none_body">"Accendi un controller vicino alla sua console: dice cos\'è mentre si collega."</string>
     <string name="gp_pairing">"Cerca un dispositivo da associare"</string>
     <string name="gp_encrypted">"Cifrato: i suoi tasti non si possono leggere"</string>
     <string name="gp_xbox_host">"Console Xbox o adattatore PC"</string>
-    <string name="gp_search">"Cerca con il telefono"</string>
     <string name="gp_links">"Altri collegamenti Bluetooth"</string>
     <string name="gp_links_note">"I loro dispositivi non hanno detto cosa sono: cuffie, tastiera, controller…"</string>
-    <string name="gp_how">"I controller Xbox One e Series parlano con la console in frame Wi-Fi, su uno di dodici canali. Quelli PlayStation e Nintendo usano il Bluetooth: un dispositivo dice cos\'è solo quando si accende, si associa o risponde a una ricerca; gli altri collegamenti restano senza nome. Questi collegamenti sono cifrati, quindi i tasti non si possono leggere via radio: collega il controller al telefono per vederli. L\'Xbox 360 usa una radio propria, mai documentata: i suoi controller non si possono riconoscere via radio, ma i loro tasti appaiono via USB. La radio non trasmette nulla."</string>
+    <string name="gp_how">"I controller Xbox One e Series parlano con la console in frame Wi-Fi, su uno di dodici canali. Quelli PlayStation e Nintendo usano il Bluetooth: un dispositivo dice cos\'è solo quando si accende, si associa o risponde a una ricerca; gli altri collegamenti restano senza nome. Questi collegamenti sono cifrati, quindi i tasti non si possono leggere via radio. L\'Xbox 360 usa una radio propria, mai documentata: i suoi controller non si possono riconoscere via radio. La radio non trasmette nulla."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"controller"</item>
         <item quantity="many">"controller"</item>

@@ -4470,22 +4470,18 @@
         <item quantity="other">"%2$d devices authenticating to %1$s within 10 s"</item>
     </plurals>
     <string name="gp_title">"Game controllers"</string>
-    <string name="gp_subtitle">"PlayStation, Xbox and Nintendo controllers around, and the buttons pressed on yours"</string>
+    <string name="gp_subtitle">"PlayStation, Xbox and Nintendo controllers heard around"</string>
     <string name="kw_gamepads">"game controller, console, video game, PlayStation, buttons, stick, trigger"</string>
-    <string name="gp_press">"Press any button"</string>
-    <string name="gp_none_phone_body">"Connect one by Bluetooth or USB: its buttons, sticks and triggers show here live. An Xbox 360 controller goes on USB, by its cable or its PC receiver."</string>
-    <string name="gp_buttons_note">"While this view is open, the controller\'s buttons do nothing else in the app."</string>
     <string name="gp_needs_hackrf">"Xbox controllers need a HackRF: their signal is 20 MHz wide."</string>
     <string name="gp_needs_radio">"Bluetooth controllers need a radio that reaches 2.4 GHz (HackRF, PlutoSDR)."</string>
     <string name="gp_none">"No controller heard yet"</string>
-    <string name="gp_none_bt">"Turn a controller on near its console, or put it in pairing mode and start the phone\'s search: it then gives its address."</string>
+    <string name="gp_none_body">"Turn a controller on near its console: it says what it is as it connects."</string>
     <string name="gp_pairing">"Looking for a device to pair with"</string>
     <string name="gp_encrypted">"Encrypted: its buttons cannot be read"</string>
     <string name="gp_xbox_host">"Xbox console or PC adapter"</string>
-    <string name="gp_search">"Search with the phone"</string>
     <string name="gp_links">"Other Bluetooth links"</string>
     <string name="gp_links_note">"Their devices did not say what they are: headphones, a keyboard, a controller…"</string>
-    <string name="gp_how">"Xbox One and Series controllers talk to their console in Wi-Fi frames, on one of twelve channels. PlayStation and Nintendo controllers use Bluetooth: a device only says what it is when it turns on, pairs or answers a search; the other links stay unnamed. These links are encrypted, so the buttons cannot be read from the air: connect the controller to the phone. The Xbox 360 uses a radio of its own, never documented: its controllers cannot be recognised over the air, but their buttons show over USB. The radio sends nothing."</string>
+    <string name="gp_how">"Xbox One and Series controllers talk to their console in Wi-Fi frames, on one of twelve channels. PlayStation and Nintendo controllers use Bluetooth: a device only says what it is when it turns on, pairs or answers a search; the other links stay unnamed. These links are encrypted, so the buttons cannot be read from the air. The Xbox 360 uses a radio of its own, never documented: its controllers cannot be recognised over the air. The radio sends nothing."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"controller"</item>
         <item quantity="other">"controllers"</item>

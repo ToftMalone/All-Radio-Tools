@@ -67,7 +67,6 @@ class ScreenshotTest {
 
     @After
     fun reset() {
-        com.allnetworktools.data.Gamepads.forTest = null
         Scenario.airplane = false
         Scenario.sdrDevice.value = com.allnetworktools.data.sdr.SdrDevice("HackRF One", null)
         Scenario.gnssDenied = false
@@ -672,7 +671,6 @@ class ScreenshotTest {
         vm.tools.bleSniff.setForTest(d.devices, d.scanners, d.connections, d.alerts, 2_418, 37)
     }
     private fun gamepads(vm: MainViewModel) {
-        com.allnetworktools.data.Gamepads.forTest = com.allnetworktools.ui.pages.sdr.phonePadDemo()
         vm.tools.gamepads.setForTest(com.allnetworktools.ui.pages.sdr.gamepadDemo(System.currentTimeMillis()))
     }
     private val padPage = NavState(Network.Sdr, Page.ToolPage(Tool.Gamepads))
