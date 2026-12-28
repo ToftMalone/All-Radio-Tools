@@ -2642,6 +2642,20 @@
     <string name="sstv_send_go">"ส่งภาพ"</string>
     <string name="sstv_tx_note">"ด้วย HackRF และใบอนุญาตวิทยุสมัครเล่น คุณสามารถส่งรูปจากโทรศัพท์ในแท็บส่ง พร้อมสัญญาณเรียกขานของคุณบนภาพ"</string>
     <string name="listen_tx_note">"ด้วย HackRF และใบอนุญาตวิทยุสมัครเล่น กด «พูด» ค้างไว้เพื่อส่งเสียงไมโครโฟนบนย่านสมัครเล่นใน NFM, AM, USB หรือ LSB"</string>
+    <string name="share_title">"การแชร์ใกล้เคียง"</string>
+    <string name="share_entry">"อุปกรณ์ AirDrop และ Quick Share ที่กำลังแชร์หรือพร้อมรับ"</string>
+    <string name="kw_nearbyshare">"airdrop, quick share, แชร์ใกล้เคียง, ไฟล์, รูปภาพ, ส่ง, รับ"</string>
+    <string name="share_sending">"กำลังแชร์"</string>
+    <string name="share_ready">"พร้อมรับ"</string>
+    <string name="share_one_sending">"กำลังแชร์"</string>
+    <string name="share_one_ready">"พร้อมรับ"</string>
+    <string name="share_everyone">"ทุกคนมองเห็น"</string>
+    <string name="share_contacts">"เฉพาะผู้ติดต่อ"</string>
+    <string name="share_on_wifi">"บน Wi-Fi ของคุณ: %1$s"</string>
+    <string name="share_none_title">"ไม่มีใครแชร์อยู่ใกล้เคียง"</string>
+    <string name="share_none_body">"อุปกรณ์จะปรากฏที่นี่เมื่อเปิด AirDrop หรือ Quick Share เพื่อส่ง หรือเมื่อพร้อมรับ"</string>
+    <string name="share_wifi_hint">"เชื่อมต่อ Wi-Fi เพื่อค้นหาผู้รับ Quick Share ในเครือข่ายของคุณด้วย"</string>
+    <string name="share_note">"ฟังอย่างเดียว: ไม่มีการส่งข้อมูลและไม่มีใครได้รับแจ้ง iPhone, iPad หรือ Mac จะบอกว่าเปิดรับ AirDrop อยู่ แต่ไม่บอกว่าเปิดให้ทุกคนหรือเฉพาะผู้ติดต่อ โทรศัพท์ Android มักปรากฏเฉพาะเมื่อมีคนใกล้เคียงกำลังแชร์ AirDrop ยังส่งแฮชบางส่วนของหมายเลขโทรศัพท์และอีเมลของเจ้าของด้วย ซึ่งจะไม่แสดงที่นี่ แตะอุปกรณ์เพื่อค้นหา"</string>
     <string name="glasses_title">"แว่นอัจฉริยะ"</string>
     <string name="glasses_subtitle">"แว่นมีกล้องใกล้ ๆ: Ray-Ban Meta, Spectacles…"</string>
     <string name="glasses_rayban_meta">"Ray-Ban Meta / Oakley Meta"</string>
@@ -3767,7 +3781,7 @@
     <string name="bta_step_read">"อ่าน"</string>
     <string name="bta_timeout">"การตรวจสอบใช้เวลานานเกินไป: อุปกรณ์หยุดตอบ"</string>
     <string name="leak_title">"การรั่วไหลของตัวตน"</string>
-    <string name="leak_entry">"ชื่อ ที่อยู่คงที่ และข้อมูลที่อุปกรณ์ของคุณเปิดเผย"</string>
+    <string name="leak_entry">"ชื่อ ที่อยู่คงที่ และข้อมูลที่อุปกรณ์ใกล้เคียงเปิดเผย"</string>
     <string name="leak_device">"อุปกรณ์"</string>
     <string name="leak_advertised_name">"ชื่อที่ประกาศ"</string>
     <plurals name="p_leak_devices">
@@ -3779,7 +3793,6 @@
     <plurals name="p_leak_trackable">
         <item quantity="other">"ติดตามได้ %1$d เครื่อง"</item>
     </plurals>
-    <string name="leak_phone_section">"โทรศัพท์เครื่องนี้และอุปกรณ์ที่จับคู่"</string>
     <string name="leak_mine_section">"อุปกรณ์ของคุณที่อยู่ใกล้"</string>
     <string name="leak_nearby_section">"รอบตัวคุณ"</string>
     <string name="leak_none_title">"ไม่มีสิ่งใดถูกเปิดเผย"</string>
@@ -3824,14 +3837,6 @@
     <string name="leak_windows_fix">"ปิดการแชร์ใกล้เคียง (การตั้งค่า › ระบบ › การแชร์ใกล้เคียง) เมื่อไม่ใช้"</string>
     <string name="leak_readings_title">"ประกาศค่าที่วัดได้"</string>
     <string name="leak_readings_detail">"ค่าที่วัดได้ถูกส่งถึงทุกคนรอบๆ: บอกได้ว่ามีคนในห้องหรือไม่"</string>
-    <string name="leak_phone_name_title">"โทรศัพท์นี้เปิดเผยชื่อ: %1$s"</string>
-    <string name="leak_phone_name_detail">"ชื่อบลูทูธ \"%1$s\" แสดงต่ออุปกรณ์ทุกเครื่องที่จับคู่หรือค้นหาขณะที่มองเห็นได้"</string>
-    <string name="leak_phone_name_fix">"เปลี่ยนชื่อโดยไม่มีชื่อคุณ: การตั้งค่า › เกี่ยวกับโทรศัพท์ › ชื่ออุปกรณ์"</string>
-    <string name="leak_phone_name_ok_title">"ชื่อโทรศัพท์ไม่มีชื่อบุคคล"</string>
-    <string name="leak_phone_name_ok_detail">"ชื่อบลูทูธคือ \"%1$s\""</string>
-    <string name="leak_visible_title">"โทรศัพท์นี้มองเห็นได้"</string>
-    <string name="leak_visible_detail">"หน้าการตั้งค่าบลูทูธเปิดอยู่: อุปกรณ์ที่ค้นหาอยู่ใกล้ๆ จะเห็นโทรศัพท์นี้และชื่อของมัน"</string>
-    <string name="leak_visible_fix">"ออกจากหน้าการตั้งค่าบลูทูธหลังจับคู่เสร็จ"</string>
     <string name="leak_paired_title">"\"%1$s\" เปิดเผยชื่อ"</string>
     <string name="leak_paired_detail">"อุปกรณ์ที่จับคู่นี้ประกาศชื่อ %1$s ให้ทุกคนรอบๆ"</string>
     <string name="leak_paired_id_title">"\"%1$s\" มีรหัสระบุ"</string>

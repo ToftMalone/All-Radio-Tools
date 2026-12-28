@@ -81,6 +81,7 @@ enum class Tool(
     Tracker(Network.Bluetooth, { S(R.string.hot_cold) }, Sym.MyLocation),
     UnknownTrackers(Network.Bluetooth, { S(R.string.trackers_title) }, Sym.GppMaybe),
     Glasses(Network.Bluetooth, { S(R.string.glasses_title) }, Sym.Eyeglasses),
+    NearbyShare(Network.Bluetooth, { S(R.string.share_title) }, Sym.Share),
     BleAudit(Network.Bluetooth, { S(R.string.bta_title) }, Sym.Shield),
     BleAuditDetail(Network.Bluetooth, { S(R.string.bta_device) }, Sym.Bluetooth, parent = ToolParent.Other(BleAudit)),
     BleLeaks(Network.Bluetooth, { S(R.string.leak_title) }, Sym.PersonSearch),

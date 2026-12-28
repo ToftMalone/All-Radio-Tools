@@ -2642,6 +2642,20 @@
     <string name="sstv_send_go">"Kirim gambar"</string>
     <string name="sstv_tx_note">"Dengan HackRF dan lisensi amatir radio, foto dari ponsel bisa dikirim dari tab Pancar, dengan tanda panggil Anda tertulis di atasnya."</string>
     <string name="listen_tx_note">"Dengan HackRF dan lisensi amatir radio, tahan Bicara untuk memancarkan mikrofon di pita amatir, dalam NFM, AM, USB, atau LSB."</string>
+    <string name="share_title">"Berbagi di sekitar"</string>
+    <string name="share_entry">"Perangkat AirDrop dan Quick Share yang sedang berbagi atau siap menerima"</string>
+    <string name="kw_nearbyshare">"airdrop, quick share, berbagi langsung, file, foto, kirim, terima"</string>
+    <string name="share_sending">"Sedang berbagi"</string>
+    <string name="share_ready">"Siap menerima"</string>
+    <string name="share_one_sending">"Sedang berbagi"</string>
+    <string name="share_one_ready">"Siap menerima"</string>
+    <string name="share_everyone">"Terlihat oleh semua orang"</string>
+    <string name="share_contacts">"Hanya kontak"</string>
+    <string name="share_on_wifi">"Di Wi-Fi Anda: %1$s"</string>
+    <string name="share_none_title">"Tidak ada yang berbagi di sekitar"</string>
+    <string name="share_none_body">"Perangkat muncul di sini saat membuka AirDrop atau Quick Share untuk mengirim, atau saat siap menerima."</string>
+    <string name="share_wifi_hint">"Sambungkan ke Wi-Fi untuk menemukan juga penerima Quick Share di jaringan Anda."</string>
+    <string name="share_note">"Hanya mendengarkan: tidak ada yang dikirim dan tidak ada yang diberi tahu. iPhone, iPad, atau Mac memberi tahu bahwa penerimaan AirDrop aktif, tetapi tidak apakah untuk semua orang atau hanya kontak. Ponsel Android sering hanya terlihat saat seseorang di dekatnya berbagi. AirDrop juga mengirim sebagian hash nomor telepon dan email pemiliknya: tidak ditampilkan. Ketuk perangkat untuk mencarinya."</string>
     <string name="glasses_title">"Kacamata pintar"</string>
     <string name="glasses_subtitle">"Kacamata berkamera di sekitar: Ray-Ban Meta, Spectacles…"</string>
     <string name="glasses_rayban_meta">"Ray-Ban Meta / Oakley Meta"</string>
@@ -3767,7 +3781,7 @@
     <string name="bta_step_read">"pembacaan"</string>
     <string name="bta_timeout">"Audit terlalu lama: perangkat berhenti menjawab."</string>
     <string name="leak_title">"Kebocoran identitas"</string>
-    <string name="leak_entry">"Nama, alamat tetap, dan data yang dibocorkan perangkat Anda"</string>
+    <string name="leak_entry">"Nama, alamat tetap, dan data yang dibocorkan perangkat di sekitar"</string>
     <string name="leak_device">"Perangkat"</string>
     <string name="leak_advertised_name">"Nama yang disiarkan"</string>
     <plurals name="p_leak_devices">
@@ -3779,7 +3793,6 @@
     <plurals name="p_leak_trackable">
         <item quantity="other">"%1$d bisa dilacak"</item>
     </plurals>
-    <string name="leak_phone_section">"Ponsel ini dan perangkat yang disandingkan"</string>
     <string name="leak_mine_section">"Perangkat Anda di dekat sini"</string>
     <string name="leak_nearby_section">"Di sekitar Anda"</string>
     <string name="leak_none_title">"Tidak ada yang bocor"</string>
@@ -3824,14 +3837,6 @@
     <string name="leak_windows_fix">"Matikan Berbagi di sekitar (Pengaturan › Sistem › Berbagi di sekitar) saat tidak dipakai."</string>
     <string name="leak_readings_title">"Pengukuran disiarkan"</string>
     <string name="leak_readings_detail">"Pengukurannya dikirim ke semua orang di sekitar: menunjukkan apakah ruangan sedang dipakai."</string>
-    <string name="leak_phone_name_title">"Ponsel ini membocorkan nama: %1$s"</string>
-    <string name="leak_phone_name_detail">"Nama Bluetooth-nya, \"%1$s\", ditampilkan ke setiap perangkat yang disandingkan atau yang mencari saat ponsel terlihat."</string>
-    <string name="leak_phone_name_fix">"Ganti namanya tanpa nama Anda: Setelan › Tentang ponsel › Nama perangkat."</string>
-    <string name="leak_phone_name_ok_title">"Nama ponsel tanpa nama pribadi"</string>
-    <string name="leak_phone_name_ok_detail">"Nama Bluetooth-nya \"%1$s\"."</string>
-    <string name="leak_visible_title">"Ponsel ini terlihat"</string>
-    <string name="leak_visible_detail">"Halaman setelan Bluetooth terbuka: setiap perangkat yang mencari di dekat sini melihat ponsel ini dan namanya."</string>
-    <string name="leak_visible_fix">"Tinggalkan halaman setelan Bluetooth setelah penyandingan selesai."</string>
     <string name="leak_paired_title">"\"%1$s\" membocorkan nama"</string>
     <string name="leak_paired_detail">"Perangkat yang disandingkan ini menyiarkan nama %1$s ke semua orang di sekitar."</string>
     <string name="leak_paired_id_title">"\"%1$s\" membawa pengenal"</string>

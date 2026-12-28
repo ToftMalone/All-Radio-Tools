@@ -2764,6 +2764,20 @@
     <string name="sstv_send_go">"Enviar a imagem"</string>
     <string name="sstv_tx_note">"Com um HackRF e uma licença de radioamador, dá para enviar uma foto do celular pela aba Transmissão, com seu indicativo escrito nela."</string>
     <string name="listen_tx_note">"Com um HackRF e uma licença de radioamador, segure Falar para transmitir o microfone nas bandas de radioamador, em NFM, AM, USB ou LSB."</string>
+    <string name="share_title">"Partilha por perto"</string>
+    <string name="share_entry">"Dispositivos AirDrop e Quick Share a partilhar ou prontos para receber"</string>
+    <string name="kw_nearbyshare">"airdrop, quick share, partilha por perto, ficheiro, arquivo, foto, enviar, receber"</string>
+    <string name="share_sending">"A partilhar agora"</string>
+    <string name="share_ready">"Prontos para receber"</string>
+    <string name="share_one_sending">"A partilhar"</string>
+    <string name="share_one_ready">"Pronto para receber"</string>
+    <string name="share_everyone">"Visível para todos"</string>
+    <string name="share_contacts">"Apenas contactos"</string>
+    <string name="share_on_wifi">"No seu Wi-Fi: %1$s"</string>
+    <string name="share_none_title">"Ninguém a partilhar por perto"</string>
+    <string name="share_none_body">"Um dispositivo aparece aqui quando abre o AirDrop ou o Quick Share para enviar, ou quando está pronto para receber."</string>
+    <string name="share_wifi_hint">"Ligue-se ao Wi-Fi para encontrar também os recetores Quick Share da sua rede."</string>
+    <string name="share_note">"Apenas escuta: nada é enviado e ninguém é avisado. Um iPhone, iPad ou Mac indica que a receção AirDrop está ativa, mas não se é para todos ou só para contactos. Um telefone Android muitas vezes só se mostra quando alguém partilha por perto. O AirDrop envia também impressões parciais do número e do e-mail do proprietário: não são mostradas. Toque num dispositivo para o procurar."</string>
     <string name="glasses_title">"Óculos inteligentes"</string>
     <string name="glasses_subtitle">"Óculos com câmera por perto: Ray-Ban Meta, Spectacles…"</string>
     <string name="glasses_rayban_meta">"Ray-Ban Meta / Oakley Meta"</string>
@@ -4076,7 +4090,7 @@
     <string name="bta_step_read">"leitura"</string>
     <string name="bta_timeout">"A auditoria demorou demais: o dispositivo parou de responder."</string>
     <string name="leak_title">"Vazamentos de identidade"</string>
-    <string name="leak_entry">"Nomes, endereços fixos e dados que seus dispositivos revelam"</string>
+    <string name="leak_entry">"Nomes, endereços fixos e dados revelados pelos dispositivos próximos"</string>
     <string name="leak_device">"Dispositivo"</string>
     <string name="leak_advertised_name">"Nome transmitido"</string>
     <plurals name="p_leak_devices">
@@ -4094,7 +4108,6 @@
         <item quantity="other">"%1$d rastreáveis"</item>
         <item quantity="many">"%1$d rastreáveis"</item>
     </plurals>
-    <string name="leak_phone_section">"Este telefone e seus dispositivos pareados"</string>
     <string name="leak_mine_section">"Seus dispositivos por perto"</string>
     <string name="leak_nearby_section">"Ao seu redor"</string>
     <string name="leak_none_title">"Nada revelado"</string>
@@ -4139,14 +4152,6 @@
     <string name="leak_windows_fix">"Desative o Compartilhamento por proximidade (Configurações › Sistema › Compartilhamento por proximidade) quando não usar."</string>
     <string name="leak_readings_title">"Medições transmitidas"</string>
     <string name="leak_readings_detail">"Suas medições são enviadas a todos ao redor: mostram se um cômodo está ocupado."</string>
-    <string name="leak_phone_name_title">"Este telefone revela um nome: %1$s"</string>
-    <string name="leak_phone_name_detail">"Seu nome Bluetooth, «%1$s», é mostrado a cada dispositivo que pareia ou que procura enquanto ele está visível."</string>
-    <string name="leak_phone_name_fix">"Renomeie-o sem seu nome: Configurações › Sobre o telefone › Nome do dispositivo."</string>
-    <string name="leak_phone_name_ok_title">"Nome do telefone sem nome próprio"</string>
-    <string name="leak_phone_name_ok_detail">"Seu nome Bluetooth é «%1$s»."</string>
-    <string name="leak_visible_title">"Este telefone está visível"</string>
-    <string name="leak_visible_detail">"A página de configurações Bluetooth está aberta: qualquer dispositivo procurando por perto vê este telefone e seu nome."</string>
-    <string name="leak_visible_fix">"Saia da página de configurações Bluetooth depois de parear."</string>
     <string name="leak_paired_title">"«%1$s» revela um nome"</string>
     <string name="leak_paired_detail">"Este dispositivo pareado transmite o nome %1$s a todos ao redor."</string>
     <string name="leak_paired_id_title">"«%1$s» traz um identificador"</string>

@@ -2825,6 +2825,20 @@
     <string name="sstv_send_go">"Надіслати зображення"</string>
     <string name="sstv_tx_note">"З HackRF і радіоаматорською ліцензією можна надіслати фото з телефона на вкладці «Передача», з вашим позивним на ньому."</string>
     <string name="listen_tx_note">"З HackRF і радіоаматорською ліцензією утримуйте «Говорити», щоб передавати мікрофон на аматорських діапазонах у NFM, AM, USB або LSB."</string>
+    <string name="share_title">"Обмін поруч"</string>
+    <string name="share_entry">"Пристрої AirDrop і Quick Share, які надсилають або готові приймати"</string>
+    <string name="kw_nearbyshare">"airdrop, quick share, обмін поблизу, файл, фото, надіслати, отримати"</string>
+    <string name="share_sending">"Зараз надсилають"</string>
+    <string name="share_ready">"Готові приймати"</string>
+    <string name="share_one_sending">"Надсилає"</string>
+    <string name="share_one_ready">"Готовий приймати"</string>
+    <string name="share_everyone">"Видно всім"</string>
+    <string name="share_contacts">"Лише контакти"</string>
+    <string name="share_on_wifi">"У вашій мережі Wi-Fi: %1$s"</string>
+    <string name="share_none_title">"Поруч ніхто не ділиться"</string>
+    <string name="share_none_body">"Пристрій з\'явиться тут, коли відкриє AirDrop або Quick Share для надсилання або буде готовий приймати."</string>
+    <string name="share_wifi_hint">"Підключіться до Wi-Fi, щоб знайти й отримувачів Quick Share у вашій мережі."</string>
+    <string name="share_note">"Лише прослуховування: нічого не надсилається й нікого не сповіщають. iPhone, iPad або Mac повідомляє, що приймання AirDrop увімкнено, але не каже, для всіх чи лише для контактів. Телефон Android часто показується, лише коли хтось поруч ділиться. AirDrop також надсилає часткові хеші номера телефону й e-mail власника: вони не показуються. Торкніться пристрою, щоб знайти його."</string>
     <string name="glasses_title">"Розумні окуляри"</string>
     <string name="glasses_subtitle">"Окуляри з камерою поруч: Ray-Ban Meta, Spectacles…"</string>
     <string name="glasses_rayban_meta">"Ray-Ban Meta / Oakley Meta"</string>
@@ -4231,7 +4245,7 @@
     <string name="bta_step_read">"читання"</string>
     <string name="bta_timeout">"Аудит тривав надто довго: пристрій перестав відповідати."</string>
     <string name="leak_title">"Витоки особистих даних"</string>
-    <string name="leak_entry">"Імена, постійні адреси й дані, які видають ваші пристрої"</string>
+    <string name="leak_entry">"Імена, сталі адреси й дані, які розкривають пристрої поруч"</string>
     <string name="leak_device">"Пристрій"</string>
     <string name="leak_advertised_name">"Назва, що транслюється"</string>
     <plurals name="p_leak_devices">
@@ -4252,7 +4266,6 @@
         <item quantity="many">"%1$d можна відстежити"</item>
         <item quantity="other">"%1$d можна відстежити"</item>
     </plurals>
-    <string name="leak_phone_section">"Цей телефон і спарені з ним пристрої"</string>
     <string name="leak_mine_section">"Ваші пристрої поруч"</string>
     <string name="leak_nearby_section">"Довкола вас"</string>
     <string name="leak_none_title">"Нічого не розкрито"</string>
@@ -4297,14 +4310,6 @@
     <string name="leak_windows_fix">"Вимикайте «Спільний доступ поблизу» (Настройки › Система › Спільний доступ поблизу), коли не користуєтеся."</string>
     <string name="leak_readings_title">"Показники транслюються"</string>
     <string name="leak_readings_detail">"Його показники надсилаються всім довкола: з них видно, чи зайнята кімната."</string>
-    <string name="leak_phone_name_title">"Цей телефон розкриває ім\'я: %1$s"</string>
-    <string name="leak_phone_name_detail">"Його Bluetooth-назву, «%1$s», бачить кожен пристрій, що з ним спарюється або шукає, поки він видимий."</string>
-    <string name="leak_phone_name_fix">"Перейменуйте його без вашого імені: Налаштування › Про телефон › Назва пристрою."</string>
-    <string name="leak_phone_name_ok_title">"Назва телефона без імені"</string>
-    <string name="leak_phone_name_ok_detail">"Його Bluetooth-назва — «%1$s»."</string>
-    <string name="leak_visible_title">"Цей телефон видимий"</string>
-    <string name="leak_visible_detail">"Відкрито сторінку налаштувань Bluetooth: будь-який пристрій, що шукає поруч, бачить цей телефон і його назву."</string>
-    <string name="leak_visible_fix">"Закрийте сторінку налаштувань Bluetooth після спарювання."</string>
     <string name="leak_paired_title">"«%1$s» розкриває ім\'я"</string>
     <string name="leak_paired_detail">"Цей спарений пристрій транслює ім\'я %1$s усім довкола."</string>
     <string name="leak_paired_id_title">"«%1$s» містить ідентифікатор"</string>

@@ -2703,6 +2703,20 @@
     <string name="sstv_send_go">"Beeld versturen"</string>
     <string name="sstv_tx_note">"Met een HackRF en een zendamateurlicentie kun je via het tabblad Zenden een foto van de telefoon versturen, met je roepnaam erop."</string>
     <string name="listen_tx_note">"Met een HackRF en een zendamateurlicentie houd je Spreken ingedrukt om de microfoon op de amateurbanden uit te zenden, in NFM, AM, USB of LSB."</string>
+    <string name="share_title">"Delen in de buurt"</string>
+    <string name="share_entry">"AirDrop- en Quick Share-apparaten die delen of klaar zijn om te ontvangen"</string>
+    <string name="kw_nearbyshare">"airdrop, quick share, delen in de buurt, bestand, foto, verzenden, ontvangen"</string>
+    <string name="share_sending">"Nu aan het delen"</string>
+    <string name="share_ready">"Klaar om te ontvangen"</string>
+    <string name="share_one_sending">"Is aan het delen"</string>
+    <string name="share_one_ready">"Klaar om te ontvangen"</string>
+    <string name="share_everyone">"Zichtbaar voor iedereen"</string>
+    <string name="share_contacts">"Alleen contacten"</string>
+    <string name="share_on_wifi">"Op je wifi: %1$s"</string>
+    <string name="share_none_title">"Niemand deelt in de buurt"</string>
+    <string name="share_none_body">"Een apparaat verschijnt hier als het AirDrop of Quick Share opent om te verzenden, of klaar is om te ontvangen."</string>
+    <string name="share_wifi_hint">"Maak verbinding met wifi om ook de Quick Share-ontvangers van je netwerk te vinden."</string>
+    <string name="share_note">"Alleen luisteren: er wordt niets verzonden en niemand krijgt bericht. Een iPhone, iPad of Mac meldt dat AirDrop-ontvangst aan staat, maar niet of dat voor iedereen of alleen voor contacten is. Een Android-telefoon toont zich vaak pas als iemand in de buurt deelt. AirDrop verstuurt ook gedeeltelijke hashes van het telefoonnummer en e-mailadres van de eigenaar: die worden niet getoond. Tik op een apparaat om het te zoeken."</string>
     <string name="glasses_title">"Slimme brillen"</string>
     <string name="glasses_subtitle">"Camerabrillen in de buurt: Ray-Ban Meta, Spectacles…"</string>
     <string name="glasses_rayban_meta">"Ray-Ban Meta / Oakley Meta"</string>
@@ -3921,7 +3935,7 @@
     <string name="bta_step_read">"lezen"</string>
     <string name="bta_timeout">"De audit duurde te lang: het apparaat antwoordde niet meer."</string>
     <string name="leak_title">"Identiteitslekken"</string>
-    <string name="leak_entry">"Namen, vaste adressen en gegevens die je apparaten prijsgeven"</string>
+    <string name="leak_entry">"Namen, vaste adressen en gegevens die apparaten in de buurt prijsgeven"</string>
     <string name="leak_device">"Apparaat"</string>
     <string name="leak_advertised_name">"Uitgezonden naam"</string>
     <plurals name="p_leak_devices">
@@ -3936,7 +3950,6 @@
         <item quantity="one">"%1$d te volgen"</item>
         <item quantity="other">"%1$d te volgen"</item>
     </plurals>
-    <string name="leak_phone_section">"Deze telefoon en zijn gekoppelde apparaten"</string>
     <string name="leak_mine_section">"Jouw apparaten in de buurt"</string>
     <string name="leak_nearby_section">"Om je heen"</string>
     <string name="leak_none_title">"Niets prijsgegeven"</string>
@@ -3981,14 +3994,6 @@
     <string name="leak_windows_fix">"Zet Dichtbij delen uit (Instellingen › Systeem › Dichtbij delen) als je het niet gebruikt."</string>
     <string name="leak_readings_title">"Metingen uitgezonden"</string>
     <string name="leak_readings_detail">"Zijn metingen gaan naar iedereen in de buurt: ze tonen of een kamer in gebruik is."</string>
-    <string name="leak_phone_name_title">"Deze telefoon geeft een voornaam prijs: %1$s"</string>
-    <string name="leak_phone_name_detail">"Zijn Bluetooth-naam, „%1$s“, wordt getoond aan elk apparaat dat koppelt of zoekt terwijl hij zichtbaar is."</string>
-    <string name="leak_phone_name_fix">"Geef hem een naam zonder jouw naam: Instellingen › Over de telefoon › Apparaatnaam."</string>
-    <string name="leak_phone_name_ok_title">"Telefoonnaam zonder voornaam"</string>
-    <string name="leak_phone_name_ok_detail">"Zijn Bluetooth-naam is „%1$s“."</string>
-    <string name="leak_visible_title">"Deze telefoon is zichtbaar"</string>
-    <string name="leak_visible_detail">"De Bluetooth-instellingen staan open: elk apparaat dat in de buurt zoekt, ziet deze telefoon en zijn naam."</string>
-    <string name="leak_visible_fix">"Verlaat de Bluetooth-instellingen na het koppelen."</string>
     <string name="leak_paired_title">"„%1$s“ geeft een voornaam prijs"</string>
     <string name="leak_paired_detail">"Dit gekoppelde apparaat zendt de voornaam %1$s uit naar iedereen in de buurt."</string>
     <string name="leak_paired_id_title">"„%1$s“ draagt een kenmerk"</string>

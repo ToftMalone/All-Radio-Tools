@@ -2947,6 +2947,20 @@
     <string name="sstv_send_go">"إرسال الصورة"</string>
     <string name="sstv_tx_note">"مع HackRF ورخصة هواة راديو، يمكنك إرسال صورة من هاتفك من تبويب الإرسال، مع رمز النداء الخاص بك عليها."</string>
     <string name="listen_tx_note">"مع HackRF ورخصة هواة راديو، اضغط مطولًا على «تحدث» لإرسال الميكروفون على نطاقات الهواة بـ NFM أو AM أو USB أو LSB."</string>
+    <string name="share_title">"المشاركة القريبة"</string>
+    <string name="share_entry">"أجهزة AirDrop وQuick Share التي تشارك أو المستعدة للاستقبال"</string>
+    <string name="kw_nearbyshare">"airdrop, quick share, مشاركة قريبة, ملف, صورة, إرسال, استقبال"</string>
+    <string name="share_sending">"تشارك الآن"</string>
+    <string name="share_ready">"مستعدة للاستقبال"</string>
+    <string name="share_one_sending">"يشارك الآن"</string>
+    <string name="share_one_ready">"مستعد للاستقبال"</string>
+    <string name="share_everyone">"مرئي للجميع"</string>
+    <string name="share_contacts">"جهات الاتصال فقط"</string>
+    <string name="share_on_wifi">"على شبكة Wi-Fi لديك: %1$s"</string>
+    <string name="share_none_title">"لا أحد يشارك بالقرب منك"</string>
+    <string name="share_none_body">"يظهر الجهاز هنا عندما يفتح AirDrop أو Quick Share للإرسال، أو عندما يكون مستعدًا للاستقبال."</string>
+    <string name="share_wifi_hint">"اتصل بشبكة Wi-Fi للعثور أيضًا على مستقبلات Quick Share في شبكتك."</string>
+    <string name="share_note">"استماع فقط: لا يُرسل أي شيء ولا يُنبَّه أحد. يعلن جهاز iPhone أو iPad أو Mac أن استقبال AirDrop مفعّل، لكنه لا يوضح إن كان للجميع أو لجهات الاتصال فقط. غالبًا لا يظهر هاتف Android إلا عندما يشارك شخص قريب. يرسل AirDrop أيضًا بصمات جزئية لرقم هاتف مالكه وبريده الإلكتروني: لا يتم عرضها. اضغط على جهاز للبحث عنه."</string>
     <string name="glasses_title">"النظارات الذكية"</string>
     <string name="glasses_subtitle">"نظارات بكاميرا قريبة: Ray-Ban Meta وSpectacles…"</string>
     <string name="glasses_rayban_meta">"Ray-Ban Meta / Oakley Meta"</string>
@@ -4541,7 +4555,7 @@
     <string name="bta_step_read">"القراءة"</string>
     <string name="bta_timeout">"استغرق التدقيق وقتًا طويلًا: توقف الجهاز عن الإجابة."</string>
     <string name="leak_title">"تسرّب الهوية"</string>
-    <string name="leak_entry">"الأسماء والعناوين الثابتة والبيانات التي تكشفها أجهزتك"</string>
+    <string name="leak_entry">"الأسماء والعناوين الثابتة والبيانات التي تكشفها الأجهزة القريبة"</string>
     <string name="leak_device">"الجهاز"</string>
     <string name="leak_advertised_name">"الاسم المُبث"</string>
     <plurals name="p_leak_devices">
@@ -4568,7 +4582,6 @@
         <item quantity="many">"قابلة للتتبع: %1$d"</item>
         <item quantity="other">"قابلة للتتبع: %1$d"</item>
     </plurals>
-    <string name="leak_phone_section">"هذا الهاتف وأجهزته المقترنة"</string>
     <string name="leak_mine_section">"أجهزتك القريبة"</string>
     <string name="leak_nearby_section">"من حولك"</string>
     <string name="leak_none_title">"لم يُكشف شيء"</string>
@@ -4613,14 +4626,6 @@
     <string name="leak_windows_fix">"عطّل المشاركة القريبة (الإعدادات › النظام › المشاركة القريبة) حين لا تستخدمها."</string>
     <string name="leak_readings_title">"قياسات مُبثّة"</string>
     <string name="leak_readings_detail">"تُرسل قياساته إلى كل من حوله: تكشف إن كانت غرفة مشغولة."</string>
-    <string name="leak_phone_name_title">"يكشف هذا الهاتف اسمًا: %1$s"</string>
-    <string name="leak_phone_name_detail">"يظهر اسمه في البلوتوث «%1$s» لكل جهاز يقترن به أو يبحث وهو ظاهر."</string>
-    <string name="leak_phone_name_fix">"أعد تسميته دون اسمك: الإعدادات › حول الهاتف › اسم الجهاز."</string>
-    <string name="leak_phone_name_ok_title">"اسم الهاتف بلا اسم شخصي"</string>
-    <string name="leak_phone_name_ok_detail">"اسمه في البلوتوث «%1$s»."</string>
-    <string name="leak_visible_title">"هذا الهاتف ظاهر"</string>
-    <string name="leak_visible_detail">"صفحة إعدادات البلوتوث مفتوحة: يرى أي جهاز يبحث بالقرب هذا الهاتف واسمه."</string>
-    <string name="leak_visible_fix">"اغلق صفحة إعدادات البلوتوث بعد الاقتران."</string>
     <string name="leak_paired_title">"«%1$s» يكشف اسمًا"</string>
     <string name="leak_paired_detail">"يبث هذا الجهاز المقترن الاسم %1$s لكل من حوله."</string>
     <string name="leak_paired_id_title">"«%1$s» يحمل معرّفًا"</string>

@@ -2703,6 +2703,20 @@
     <string name="sstv_send_go">"चित्र भेजें"</string>
     <string name="sstv_tx_note">"HackRF और शौकिया रेडियो लाइसेंस के साथ, आप ट्रांसमिट टैब से अपने फ़ोन की फ़ोटो भेज सकते हैं, उस पर आपका कॉल साइन होगा।"</string>
     <string name="listen_tx_note">"HackRF और शौकिया रेडियो लाइसेंस के साथ, शौकिया बैंड पर NFM, AM, USB या LSB में माइक्रोफ़ोन ट्रांसमिट करने के लिए «बोलें» दबाए रखें।"</string>
+    <string name="share_title">"आस-पास शेयरिंग"</string>
+    <string name="share_entry">"शेयर कर रहे या पाने के लिए तैयार AirDrop और Quick Share डिवाइस"</string>
+    <string name="kw_nearbyshare">"airdrop, quick share, नियरबाय शेयर, फ़ाइल, फ़ोटो, भेजें, पाएँ"</string>
+    <string name="share_sending">"अभी शेयर कर रहे हैं"</string>
+    <string name="share_ready">"पाने के लिए तैयार"</string>
+    <string name="share_one_sending">"शेयर कर रहा है"</string>
+    <string name="share_one_ready">"पाने के लिए तैयार"</string>
+    <string name="share_everyone">"सभी को दिखता है"</string>
+    <string name="share_contacts">"सिर्फ़ संपर्क"</string>
+    <string name="share_on_wifi">"आपके Wi-Fi पर: %1$s"</string>
+    <string name="share_none_title">"आस-पास कोई शेयर नहीं कर रहा"</string>
+    <string name="share_none_body">"जब कोई डिवाइस भेजने के लिए AirDrop या Quick Share खोलता है, या पाने के लिए तैयार होता है, तो वह यहाँ दिखता है।"</string>
+    <string name="share_wifi_hint">"अपने नेटवर्क के Quick Share रिसीवर भी खोजने के लिए Wi-Fi से कनेक्ट करें।"</string>
+    <string name="share_note">"सिर्फ़ सुनना: कुछ भी नहीं भेजा जाता और किसी को सूचना नहीं मिलती। iPhone, iPad या Mac बताता है कि AirDrop से पाना चालू है, लेकिन यह नहीं कि सभी के लिए या सिर्फ़ संपर्कों के लिए। Android फ़ोन अक्सर तभी दिखता है जब पास में कोई शेयर कर रहा हो। AirDrop अपने मालिक के फ़ोन नंबर और ईमेल के आंशिक हैश भी भेजता है: वे नहीं दिखाए जाते। किसी डिवाइस को खोजने के लिए उस पर टैप करें।"</string>
     <string name="glasses_title">"स्मार्ट चश्मे"</string>
     <string name="glasses_subtitle">"पास में कैमरा वाले चश्मे: Ray-Ban Meta, Spectacles…"</string>
     <string name="glasses_rayban_meta">"Ray-Ban Meta / Oakley Meta"</string>
@@ -3921,7 +3935,7 @@
     <string name="bta_step_read">"पढ़ना"</string>
     <string name="bta_timeout">"ऑडिट में बहुत समय लगा: डिवाइस ने जवाब देना बंद कर दिया।"</string>
     <string name="leak_title">"पहचान का लीक"</string>
-    <string name="leak_entry">"नाम, स्थिर पते और डेटा जो आपके डिवाइस उजागर करते हैं"</string>
+    <string name="leak_entry">"आस-पास के डिवाइस से पता चलने वाले नाम, स्थायी पते और डेटा"</string>
     <string name="leak_device">"डिवाइस"</string>
     <string name="leak_advertised_name">"प्रसारित नाम"</string>
     <plurals name="p_leak_devices">
@@ -3936,7 +3950,6 @@
         <item quantity="one">"%1$d पीछा करने योग्य"</item>
         <item quantity="other">"%1$d पीछा करने योग्य"</item>
     </plurals>
-    <string name="leak_phone_section">"यह फ़ोन और इसके पेयर किए डिवाइस"</string>
     <string name="leak_mine_section">"पास में आपके डिवाइस"</string>
     <string name="leak_nearby_section">"आपके आस-पास"</string>
     <string name="leak_none_title">"कुछ उजागर नहीं"</string>
@@ -3981,14 +3994,6 @@
     <string name="leak_windows_fix">"उपयोग न होने पर Nearby sharing बंद करें (सेटिंग › सिस्टम › Nearby sharing)।"</string>
     <string name="leak_readings_title">"माप प्रसारित"</string>
     <string name="leak_readings_detail">"इसके माप आस-पास सबको भेजे जाते हैं: इनसे पता चलता है कि कमरा इस्तेमाल में है या नहीं।"</string>
-    <string name="leak_phone_name_title">"यह फ़ोन एक नाम उजागर करता है: %1$s"</string>
-    <string name="leak_phone_name_detail">"इसका ब्लूटूथ नाम, \"%1$s\", हर उस डिवाइस को दिखता है जो इससे पेयर होता है या दिखने के दौरान खोजता है।"</string>
-    <string name="leak_phone_name_fix">"अपने नाम के बिना नया नाम दें: सेटिंग › फ़ोन के बारे में › डिवाइस का नाम।"</string>
-    <string name="leak_phone_name_ok_title">"फ़ोन का नाम बिना व्यक्तिगत नाम"</string>
-    <string name="leak_phone_name_ok_detail">"इसका ब्लूटूथ नाम \"%1$s\" है।"</string>
-    <string name="leak_visible_title">"यह फ़ोन दिख रहा है"</string>
-    <string name="leak_visible_detail">"ब्लूटूथ सेटिंग पेज खुला है: पास में खोज रहा हर डिवाइस इस फ़ोन और उसका नाम देखता है।"</string>
-    <string name="leak_visible_fix">"पेयरिंग के बाद ब्लूटूथ सेटिंग पेज छोड़ दें।"</string>
     <string name="leak_paired_title">"\"%1$s\" एक नाम उजागर करता है"</string>
     <string name="leak_paired_detail">"यह पेयर किया डिवाइस आस-पास सबको नाम %1$s प्रसारित करता है।"</string>
     <string name="leak_paired_id_title">"\"%1$s\" में पहचानकर्ता है"</string>

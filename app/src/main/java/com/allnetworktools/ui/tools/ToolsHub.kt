@@ -59,6 +59,7 @@ class ToolsHub(private val app: AntApplication, private val scope: CoroutineScop
     val deviceAudit by lazy { com.allnetworktools.ui.pages.wifi.DeviceAuditController(scope, lanScanner) }
     val unknownTrackers by lazy { com.allnetworktools.ui.pages.bt.UnknownTrackersController(app, scope) }
     val bleAudit by lazy { com.allnetworktools.ui.pages.bt.BleAuditController(app, scope) }
+    val shareLan by lazy { com.allnetworktools.data.ShareLan(app) }
     val bleLeaks by lazy { com.allnetworktools.ui.pages.bt.BleLeaksController(app.bluetooth) }
     // One radio, one tool at a time: starting one stops the others (those created so far; the rest are not running).
     private val sdrStops = LinkedHashMap<String, () -> Unit>()

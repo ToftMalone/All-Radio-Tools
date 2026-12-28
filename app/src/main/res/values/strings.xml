@@ -2730,6 +2730,20 @@
     <string name="sstv_send_go">"Send the picture"</string>
     <string name="sstv_tx_note">"With a HackRF and an amateur licence, a picture from the phone can be sent from Settings, with your call sign written on it."</string>
     <string name="listen_tx_note">"With a HackRF and an amateur licence, hold Talk to transmit the microphone on the amateur bands, in NFM, AM, USB or LSB."</string>
+    <string name="share_title">"Nearby sharing"</string>
+    <string name="share_entry">"AirDrop and Quick Share devices sharing or ready to receive"</string>
+    <string name="kw_nearbyshare">"airdrop, quick share, nearby share, file, photo, send, receive"</string>
+    <string name="share_sending">"Sharing now"</string>
+    <string name="share_ready">"Ready to receive"</string>
+    <string name="share_one_sending">"Sharing"</string>
+    <string name="share_one_ready">"Ready to receive"</string>
+    <string name="share_everyone">"Visible to everyone"</string>
+    <string name="share_contacts">"Contacts only"</string>
+    <string name="share_on_wifi">"On your Wi-Fi: %1$s"</string>
+    <string name="share_none_title">"No one sharing nearby"</string>
+    <string name="share_none_body">"A device appears here when it opens AirDrop or Quick Share to send, or when it is ready to receive."</string>
+    <string name="share_wifi_hint">"Connect to Wi-Fi to also find the Quick Share receivers of your network."</string>
+    <string name="share_note">"Listening only: nothing is sent and nobody is told. An iPhone, iPad or Mac says when AirDrop reception is on, not whether it is for everyone or contacts only. An Android phone often shows itself only once someone nearby is sharing. AirDrop also sends partial hashes of its owner\'s phone number and e-mail address: they are not shown. Tap a device to look for it."</string>
     <string name="glasses_title">"Smart glasses"</string>
     <string name="glasses_subtitle">"Camera glasses nearby: Ray-Ban Meta, Spectacles…"</string>
     <string name="glasses_rayban_meta">"Ray-Ban Meta / Oakley Meta"</string>
@@ -3943,7 +3957,7 @@
     <string name="bta_step_read">"reading"</string>
     <string name="bta_timeout">"The audit took too long: the device stopped answering."</string>
     <string name="leak_title">"Identity leaks"</string>
-    <string name="leak_entry">"Names, fixed addresses and data your devices give away"</string>
+    <string name="leak_entry">"Names, fixed addresses and data given away by the devices nearby"</string>
     <string name="leak_device">"Device"</string>
     <string name="leak_advertised_name">"Advertised name"</string>
     <plurals name="p_leak_devices">
@@ -3958,7 +3972,6 @@
         <item quantity="one">"%1$d can be followed"</item>
         <item quantity="other">"%1$d can be followed"</item>
     </plurals>
-    <string name="leak_phone_section">"This phone and its paired devices"</string>
     <string name="leak_mine_section">"Your devices nearby"</string>
     <string name="leak_nearby_section">"Around you"</string>
     <string name="leak_none_title">"Nothing given away"</string>
@@ -4003,14 +4016,6 @@
     <string name="leak_windows_fix">"Turn off Nearby sharing (Settings › System › Nearby sharing) when not in use."</string>
     <string name="leak_readings_title">"Readings broadcast"</string>
     <string name="leak_readings_detail">"Its measurements are sent to everyone around: they show whether a room is in use."</string>
-    <string name="leak_phone_name_title">"This phone gives away a first name: %1$s"</string>
-    <string name="leak_phone_name_detail">"Its Bluetooth name, « %1$s », is shown to every device it pairs with or that searches while it is visible."</string>
-    <string name="leak_phone_name_fix">"Rename it without your name: Settings › About phone › Device name."</string>
-    <string name="leak_phone_name_ok_title">"Phone name without first name"</string>
-    <string name="leak_phone_name_ok_detail">"Its Bluetooth name is « %1$s »."</string>
-    <string name="leak_visible_title">"This phone is visible"</string>
-    <string name="leak_visible_detail">"The Bluetooth settings page is open: any device searching nearby sees this phone and its name."</string>
-    <string name="leak_visible_fix">"Leave the Bluetooth settings page once pairing is done."</string>
     <string name="leak_paired_title">"« %1$s » gives away a first name"</string>
     <string name="leak_paired_detail">"This paired device broadcasts the first name %1$s to everyone around."</string>
     <string name="leak_paired_id_title">"« %1$s » carries an identifier"</string>

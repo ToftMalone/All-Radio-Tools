@@ -2825,6 +2825,20 @@
     <string name="sstv_send_go">"Odeslat obrázek"</string>
     <string name="sstv_tx_note">"S HackRF a radioamatérskou licencí lze na kartě Vysílání odeslat fotku z telefonu s vaší volací značkou."</string>
     <string name="listen_tx_note">"S HackRF a radioamatérskou licencí podržte Mluvit a vysílejte mikrofon na amatérských pásmech v NFM, AM, USB nebo LSB."</string>
+    <string name="share_title">"Sdílení v okolí"</string>
+    <string name="share_entry">"Zařízení AirDrop a Quick Share, která sdílejí nebo jsou připravena přijímat"</string>
+    <string name="kw_nearbyshare">"airdrop, quick share, sdílení nablízko, soubor, fotka, odeslat, přijmout"</string>
+    <string name="share_sending">"Právě sdílejí"</string>
+    <string name="share_ready">"Připravena přijímat"</string>
+    <string name="share_one_sending">"Sdílí"</string>
+    <string name="share_one_ready">"Připraveno přijímat"</string>
+    <string name="share_everyone">"Viditelné pro všechny"</string>
+    <string name="share_contacts">"Jen kontakty"</string>
+    <string name="share_on_wifi">"Ve vaší Wi-Fi: %1$s"</string>
+    <string name="share_none_title">"Nikdo v okolí nesdílí"</string>
+    <string name="share_none_body">"Zařízení se zde objeví, když otevře AirDrop nebo Quick Share k odeslání, nebo když je připraveno přijímat."</string>
+    <string name="share_wifi_hint">"Připojte se k Wi-Fi, abyste našli i přijímače Quick Share ve své síti."</string>
+    <string name="share_note">"Pouze poslech: nic se neodesílá a nikdo není upozorněn. iPhone, iPad nebo Mac oznamuje, že je příjem AirDrop zapnutý, ne však, zda pro všechny, nebo jen pro kontakty. Telefon s Androidem se často ukáže, až když někdo poblíž sdílí. AirDrop také posílá částečné otisky telefonního čísla a e-mailu majitele: nezobrazují se. Klepnutím na zařízení ho vyhledáte."</string>
     <string name="glasses_title">"Chytré brýle"</string>
     <string name="glasses_subtitle">"Brýle s kamerou poblíž: Ray-Ban Meta, Spectacles…"</string>
     <string name="glasses_rayban_meta">"Ray-Ban Meta / Oakley Meta"</string>
@@ -4231,7 +4245,7 @@
     <string name="bta_step_read">"čtení"</string>
     <string name="bta_timeout">"Audit trval příliš dlouho: zařízení přestalo odpovídat."</string>
     <string name="leak_title">"Úniky identity"</string>
-    <string name="leak_entry">"Jména, pevné adresy a údaje, které vaše zařízení prozrazují"</string>
+    <string name="leak_entry">"Jména, pevné adresy a údaje, které prozrazují zařízení v okolí"</string>
     <string name="leak_device">"Zařízení"</string>
     <string name="leak_advertised_name">"Vysílaný název"</string>
     <plurals name="p_leak_devices">
@@ -4252,7 +4266,6 @@
         <item quantity="many">"%1$d lze sledovat"</item>
         <item quantity="other">"%1$d lze sledovat"</item>
     </plurals>
-    <string name="leak_phone_section">"Tento telefon a spárovaná zařízení"</string>
     <string name="leak_mine_section">"Vaše zařízení poblíž"</string>
     <string name="leak_nearby_section">"Kolem vás"</string>
     <string name="leak_none_title">"Nic neprozrazeno"</string>
@@ -4297,14 +4310,6 @@
     <string name="leak_windows_fix">"Vypínejte Sdílení nablízko (Nastavení › Systém › Sdílení nablízko), když ho nepoužíváte."</string>
     <string name="leak_readings_title">"Vysílaná měření"</string>
     <string name="leak_readings_detail">"Jeho měření jdou všem kolem: ukazují, zda je místnost obsazená."</string>
-    <string name="leak_phone_name_title">"Tento telefon prozrazuje jméno: %1$s"</string>
-    <string name="leak_phone_name_detail">"Jeho název Bluetooth „%1$s“ vidí každé zařízení, které se s ním páruje nebo hledá, když je viditelný."</string>
-    <string name="leak_phone_name_fix">"Přejmenujte ho bez svého jména: Nastavení › O telefonu › Název zařízení."</string>
-    <string name="leak_phone_name_ok_title">"Název telefonu bez jména"</string>
-    <string name="leak_phone_name_ok_detail">"Jeho název Bluetooth je „%1$s“."</string>
-    <string name="leak_visible_title">"Tento telefon je viditelný"</string>
-    <string name="leak_visible_detail">"Je otevřená stránka nastavení Bluetooth: každé zařízení hledající poblíž vidí tento telefon a jeho název."</string>
-    <string name="leak_visible_fix">"Po spárování opusťte stránku nastavení Bluetooth."</string>
     <string name="leak_paired_title">"„%1$s“ prozrazuje jméno"</string>
     <string name="leak_paired_detail">"Toto spárované zařízení vysílá jméno %1$s všem kolem."</string>
     <string name="leak_paired_id_title">"„%1$s“ nese identifikátor"</string>

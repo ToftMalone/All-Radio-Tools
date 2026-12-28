@@ -223,18 +223,10 @@ object BleLeaks {
     private fun fixedAddress(address: String, vendor: String?) =
         if (vendor != null) S(R.string.leak_addr_public_detail, address, vendor) else S(R.string.leak_addr_fixed_detail, address)
 
-    /** What this phone and its paired devices give away. */
-    fun phone(adapterName: String?, discoverable: Boolean, bonded: List<BondedDevice>): List<SecCheck> = buildList {
-        val own = ownerName(adapterName)
-        if (own != null) {
-            add(SecCheck(if (own.sure) CheckLevel.Bad else CheckLevel.Warn, S(R.string.leak_phone_name_title, own.name), S(R.string.leak_phone_name_detail, adapterName!!), S(R.string.leak_phone_name_fix)))
-        } else if (adapterName != null) {
-            add(SecCheck(CheckLevel.Good, S(R.string.leak_phone_name_ok_title), S(R.string.leak_phone_name_ok_detail, adapterName)))
-        }
-        if (discoverable) add(SecCheck(CheckLevel.Warn, S(R.string.leak_visible_title), S(R.string.leak_visible_detail), S(R.string.leak_visible_fix)))
-        bonded.forEach { b ->
-            ownerName(b.name)?.let { o -> add(SecCheck(if (o.sure) CheckLevel.Bad else CheckLevel.Warn, S(R.string.leak_paired_title, b.name), S(R.string.leak_paired_detail, o.name), RenameFix)) }
-            nameIdentifier(b.name)?.let { id -> add(SecCheck(CheckLevel.Info, S(R.string.leak_paired_id_title, b.name), S(R.string.leak_paired_id_detail, id))) }
-        }
+    /** What a paired device connected to this phone gives away by its name, the only thing known of it when it announces nothing. */
+    fun paired(b: BondedDevice): List<SecCheck> = buildList {
+        val own = b.ownName ?: return@buildList
+        ownerName(own)?.let { o -> add(SecCheck(if (o.sure) CheckLevel.Bad else CheckLevel.Warn, S(R.string.leak_paired_title, own), S(R.string.leak_paired_detail, o.name), RenameFix)) }
+        nameIdentifier(own)?.let { id -> add(SecCheck(CheckLevel.Info, S(R.string.leak_paired_id_title, own), S(R.string.leak_paired_id_detail, id))) }
     }.sortedBy { it.level.ordinal }
 }

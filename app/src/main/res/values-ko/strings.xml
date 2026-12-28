@@ -2642,6 +2642,20 @@
     <string name="sstv_send_go">"이미지 보내기"</string>
     <string name="sstv_tx_note">"HackRF와 아마추어 무선 면허가 있으면 송신 탭에서 휴대폰 사진을 호출부호를 넣어 보낼 수 있습니다."</string>
     <string name="listen_tx_note">"HackRF와 아마추어 무선 면허가 있으면 「말하기」를 길게 눌러 아마추어 대역에서 NFM, AM, USB, LSB로 마이크를 송신할 수 있습니다."</string>
+    <string name="share_title">"주변 공유"</string>
+    <string name="share_entry">"공유 중이거나 받을 준비가 된 AirDrop 및 Quick Share 기기"</string>
+    <string name="kw_nearbyshare">"airdrop, quick share, 니어바이 셰어, 퀵 셰어, 파일, 사진, 보내기, 받기"</string>
+    <string name="share_sending">"지금 공유 중"</string>
+    <string name="share_ready">"받을 준비됨"</string>
+    <string name="share_one_sending">"공유 중"</string>
+    <string name="share_one_ready">"받을 준비됨"</string>
+    <string name="share_everyone">"모두에게 표시"</string>
+    <string name="share_contacts">"연락처만"</string>
+    <string name="share_on_wifi">"내 Wi-Fi: %1$s"</string>
+    <string name="share_none_title">"주변에 공유 중인 기기 없음"</string>
+    <string name="share_none_body">"보내려고 AirDrop 또는 Quick Share를 열거나 받을 준비가 된 기기가 여기에 표시됩니다."</string>
+    <string name="share_wifi_hint">"Wi-Fi에 연결하면 네트워크의 Quick Share 수신 기기도 찾을 수 있습니다."</string>
+    <string name="share_note">"듣기만 합니다. 아무것도 보내지 않으며 누구에게도 알리지 않습니다. iPhone, iPad, Mac은 AirDrop 수신이 켜져 있음을 알리지만 모두 대상인지 연락처만인지는 알려 주지 않습니다. Android 휴대전화는 주변에서 누군가 공유할 때만 나타나는 경우가 많습니다. AirDrop은 소유자의 전화번호와 이메일 해시 일부도 보내지만 여기에는 표시하지 않습니다. 기기를 탭하면 찾을 수 있습니다."</string>
     <string name="glasses_title">"스마트 안경"</string>
     <string name="glasses_subtitle">"근처 카메라 안경: Ray-Ban Meta, Spectacles…"</string>
     <string name="glasses_rayban_meta">"Ray-Ban Meta / Oakley Meta"</string>
@@ -3767,7 +3781,7 @@
     <string name="bta_step_read">"읽기"</string>
     <string name="bta_timeout">"감사가 너무 오래 걸렸습니다. 기기가 응답을 멈췄습니다."</string>
     <string name="leak_title">"신원 노출"</string>
-    <string name="leak_entry">"기기가 드러내는 이름, 고정 주소, 데이터"</string>
+    <string name="leak_entry">"주변 기기가 드러내는 이름, 고정 주소, 데이터"</string>
     <string name="leak_device">"기기"</string>
     <string name="leak_advertised_name">"송출되는 이름"</string>
     <plurals name="p_leak_devices">
@@ -3779,7 +3793,6 @@
     <plurals name="p_leak_trackable">
         <item quantity="other">"추적 가능 %1$d대"</item>
     </plurals>
-    <string name="leak_phone_section">"이 휴대폰과 페어링된 기기"</string>
     <string name="leak_mine_section">"근처의 내 기기"</string>
     <string name="leak_nearby_section">"주변"</string>
     <string name="leak_none_title">"노출 없음"</string>
@@ -3824,14 +3837,6 @@
     <string name="leak_windows_fix">"쓰지 않을 때는 근거리 공유를 끄세요(설정 › 시스템 › 근거리 공유)."</string>
     <string name="leak_readings_title">"측정값 송출"</string>
     <string name="leak_readings_detail">"측정값이 주변 모두에게 전송됩니다. 방이 사용 중인지 드러납니다."</string>
-    <string name="leak_phone_name_title">"이 휴대폰이 이름을 드러냄: %1$s"</string>
-    <string name="leak_phone_name_detail">"블루투스 이름 \"%1$s\"은(는) 페어링하거나 표시 중에 검색하는 모든 기기에 보입니다."</string>
-    <string name="leak_phone_name_fix">"내 이름 없이 이름을 바꾸세요: 설정 › 휴대전화 정보 › 기기 이름."</string>
-    <string name="leak_phone_name_ok_title">"사람 이름 없는 휴대폰 이름"</string>
-    <string name="leak_phone_name_ok_detail">"블루투스 이름은 \"%1$s\"입니다."</string>
-    <string name="leak_visible_title">"이 휴대폰이 표시됨"</string>
-    <string name="leak_visible_detail">"블루투스 설정 화면이 열려 있습니다. 근처에서 검색하는 모든 기기가 이 휴대폰과 이름을 봅니다."</string>
-    <string name="leak_visible_fix">"페어링이 끝나면 블루투스 설정 화면을 닫으세요."</string>
     <string name="leak_paired_title">"\"%1$s\"이(가) 이름을 드러냄"</string>
     <string name="leak_paired_detail">"이 페어링된 기기가 이름 %1$s을(를) 주변 모두에게 송출합니다."</string>
     <string name="leak_paired_id_title">"\"%1$s\"에 식별자 포함"</string>

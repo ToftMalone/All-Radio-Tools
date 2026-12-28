@@ -89,14 +89,23 @@ class BleSecurityTest {
         assertTrue(public.first { it.title == S(R.string.leak_addr_title) }.detail.contains("Sennheiser"))
     }
 
-    @Test fun checksThisPhoneAndItsPairedDevices() {
-        val paired = listOf(BondedDevice("aa", "AirPods de Thomas", "", "", false, emptyList()), BondedDevice("bb", "JBL Flip 6", "", "", false, emptyList()))
-        val checks = BleLeaks.phone("Galaxy S24 de Thomas", discoverable = true, bonded = paired)
-        assertEquals(CheckLevel.Bad, checks.first { it.title == S(R.string.leak_phone_name_title, "Thomas") }.level)
-        assertTrue(checks.any { it.title == S(R.string.leak_visible_title) })
-        assertTrue(checks.any { it.title == S(R.string.leak_paired_title, "AirPods de Thomas") })
-        assertFalse(checks.any { "JBL" in it.title })
-        assertEquals(CheckLevel.Good, BleLeaks.phone("Pixel 9 Pro", false, emptyList()).single().level)
+    @Test fun pairedDevicesOnlyWhenNearby() {
+        fun b(a: String, n: String, on: Boolean) = BondedDevice(a, n, "", "", on, emptyList())
+        val bt = com.allnetworktools.data.BluetoothSnapshot(
+            com.allnetworktools.data.AdapterInfo("Galaxy S24 de Thomas", emptyList()),
+            listOf(b("aa", "AirPods de Thomas", false), b("bb", "JBL de Marie", true), b("cc", "JBL Flip 6", true), b("dd", "Clio de Marc", true)),
+        )
+        // Neither this phone nor the paired devices that are away; the connected one, and the one heard, once.
+        val heard = listOf(dev("dd", "Clio de Marc", "020106"), dev("C3:7A:19:E1:C2:05", "Mi Band [E1C2]", "020106"))
+        val list = com.allnetworktools.ui.pages.bt.leakingDevices(null, heard, emptyList(), bt)
+        assertEquals(listOf("Clio de Marc", "Mi Band [E1C2]", "JBL de Marie"), list.map { it.name })
+        assertEquals(listOf(true, false, true), list.map { it.mine })
+        assertEquals(CheckLevel.Bad, list.last().worst)
+        // Renamed on this phone only: that name goes nowhere. Heard as "LE-…" under another address: once, as the user's.
+        val renamed = bt.copy(bonded = listOf(b("ee", "JBL de Marie", true).copy(ownName = "JBL Flip 6"), b("ff", "Bose de Paul", true)))
+        val once = com.allnetworktools.ui.pages.bt.leakingDevices(null, listOf(dev("C3:7A:19:E1:C2:06", "LE-Bose de Paul", "020106")), emptyList(), renamed)
+        assertEquals(listOf("LE-Bose de Paul" to true), once.map { it.name to it.mine })
+        assertTrue(com.allnetworktools.ui.pages.bt.leakingDevices(null, emptyList(), emptyList(), bt.copy(bonded = bt.bonded.map { it.copy(connected = false) })).isEmpty())
     }
 
     // ---- Bluetooth devices audit -----------------------------------------------------------------

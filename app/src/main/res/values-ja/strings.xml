@@ -2642,6 +2642,20 @@
     <string name="sstv_send_go">"画像を送信"</string>
     <string name="sstv_tx_note">"HackRF とアマチュア無線の免許があれば、送信タブから端末の写真をコールサイン入りで送信できます。"</string>
     <string name="listen_tx_note">"HackRF とアマチュア無線の免許があれば、「送話」を長押ししてアマチュアバンドで NFM、AM、USB、LSB でマイク音声を送信できます。"</string>
+    <string name="share_title">"近くの共有"</string>
+    <string name="share_entry">"共有中または受信待ちの AirDrop・Quick Share デバイス"</string>
+    <string name="kw_nearbyshare">"airdrop, quick share, ニアバイシェア, ファイル, 写真, 送信, 受信"</string>
+    <string name="share_sending">"共有中"</string>
+    <string name="share_ready">"受信待ち"</string>
+    <string name="share_one_sending">"共有中"</string>
+    <string name="share_one_ready">"受信待ち"</string>
+    <string name="share_everyone">"全員に公開"</string>
+    <string name="share_contacts">"連絡先のみ"</string>
+    <string name="share_on_wifi">"Wi-Fi 上: %1$s"</string>
+    <string name="share_none_title">"近くで共有している人はいません"</string>
+    <string name="share_none_body">"送信のために AirDrop や Quick Share を開いたデバイスや、受信待ちのデバイスがここに表示されます。"</string>
+    <string name="share_wifi_hint">"Wi-Fi に接続すると、ネットワーク上の Quick Share 受信側も見つけられます。"</string>
+    <string name="share_note">"受信のみで、何も送信せず、誰にも通知されません。iPhone、iPad、Mac は AirDrop の受信がオンであることを知らせますが、全員向けか連絡先のみかは分かりません。Android スマートフォンは、近くで誰かが共有しているときにだけ現れることがよくあります。AirDrop は所有者の電話番号とメールアドレスのハッシュの一部も送信しますが、ここには表示しません。デバイスをタップすると探せます。"</string>
     <string name="glasses_title">"スマートグラス"</string>
     <string name="glasses_subtitle">"近くのカメラ付きメガネ:Ray-Ban Meta、Spectacles…"</string>
     <string name="glasses_rayban_meta">"Ray-Ban Meta / Oakley Meta"</string>
@@ -3767,7 +3781,7 @@
     <string name="bta_step_read">"読み取り"</string>
     <string name="bta_timeout">"監査に時間がかかりすぎました。機器が応答しなくなりました。"</string>
     <string name="leak_title">"個人情報の漏えい"</string>
-    <string name="leak_entry">"機器が漏らす名前、固定アドレス、データ"</string>
+    <string name="leak_entry">"近くのデバイスが漏らしている名前、固定アドレス、データ"</string>
     <string name="leak_device">"機器"</string>
     <string name="leak_advertised_name">"送信している名前"</string>
     <plurals name="p_leak_devices">
@@ -3779,7 +3793,6 @@
     <plurals name="p_leak_trackable">
         <item quantity="other">"追跡可能 %1$d"</item>
     </plurals>
-    <string name="leak_phone_section">"この電話とペアリング済み機器"</string>
     <string name="leak_mine_section">"近くにある自分の機器"</string>
     <string name="leak_nearby_section">"周囲"</string>
     <string name="leak_none_title">"漏えいなし"</string>
@@ -3824,14 +3837,6 @@
     <string name="leak_windows_fix">"使わないときは近距離共有をオフにしてください(設定 › システム › 近距離共有)。"</string>
     <string name="leak_readings_title">"測定値を送信"</string>
     <string name="leak_readings_detail">"測定値が周囲の全員に送られます。部屋が使われているかがわかります。"</string>
-    <string name="leak_phone_name_title">"この電話が名前を漏らしています:%1$s"</string>
-    <string name="leak_phone_name_detail">"Bluetooth 名「%1$s」は、ペアリングする機器や、表示中に検索する機器すべてに見えます。"</string>
-    <string name="leak_phone_name_fix">"自分の名前を含まない名前に変えてください:設定 › デバイス情報 › デバイス名。"</string>
-    <string name="leak_phone_name_ok_title">"個人名を含まない電話の名前"</string>
-    <string name="leak_phone_name_ok_detail">"Bluetooth 名は「%1$s」です。"</string>
-    <string name="leak_visible_title">"この電話は表示中"</string>
-    <string name="leak_visible_detail">"Bluetooth 設定画面が開いています。近くで検索する機器すべてにこの電話と名前が見えます。"</string>
-    <string name="leak_visible_fix">"ペアリングが終わったら Bluetooth 設定画面を閉じてください。"</string>
     <string name="leak_paired_title">"「%1$s」が名前を漏らしています"</string>
     <string name="leak_paired_detail">"このペアリング済み機器は、名前 %1$s を周囲の全員に送信しています。"</string>
     <string name="leak_paired_id_title">"「%1$s」に識別子"</string>

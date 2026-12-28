@@ -2703,6 +2703,20 @@
     <string name="sstv_send_go">"Görüntüyü gönder"</string>
     <string name="sstv_tx_note">"Bir HackRF ve amatör telsiz lisansıyla, Gönderim sekmesinden telefondaki bir fotoğrafı çağrı işaretiniz yazılı olarak gönderebilirsiniz."</string>
     <string name="listen_tx_note">"Bir HackRF ve amatör telsiz lisansıyla, mikrofonu amatör bantlarda NFM, AM, USB veya LSB olarak yayınlamak için Konuş\'u basılı tutun."</string>
+    <string name="share_title">"Yakında paylaşım"</string>
+    <string name="share_entry">"Paylaşan veya almaya hazır AirDrop ve Quick Share cihazları"</string>
+    <string name="kw_nearbyshare">"airdrop, quick share, yakındakilerle paylaş, dosya, fotoğraf, gönder, al"</string>
+    <string name="share_sending">"Şu anda paylaşıyor"</string>
+    <string name="share_ready">"Almaya hazır"</string>
+    <string name="share_one_sending">"Paylaşıyor"</string>
+    <string name="share_one_ready">"Almaya hazır"</string>
+    <string name="share_everyone">"Herkese görünür"</string>
+    <string name="share_contacts">"Yalnızca kişiler"</string>
+    <string name="share_on_wifi">"Wi-Fi ağınızda: %1$s"</string>
+    <string name="share_none_title">"Yakında paylaşan yok"</string>
+    <string name="share_none_body">"Bir cihaz göndermek için AirDrop veya Quick Share\'i açtığında ya da almaya hazır olduğunda burada görünür."</string>
+    <string name="share_wifi_hint">"Ağınızdaki Quick Share alıcılarını da bulmak için Wi-Fi\'ye bağlanın."</string>
+    <string name="share_note">"Yalnızca dinleme: hiçbir şey gönderilmez ve kimseye haber verilmez. Bir iPhone, iPad veya Mac, AirDrop alımının açık olduğunu bildirir, ancak herkese mi yoksa yalnızca kişilere mi açık olduğunu söylemez. Bir Android telefon çoğu zaman yalnızca yakında biri paylaşım yaparken görünür. AirDrop, sahibinin telefon numarasının ve e-postasının kısmi özetlerini de gönderir: bunlar gösterilmez. Bir cihazı aramak için dokunun."</string>
     <string name="glasses_title">"Akıllı gözlükler"</string>
     <string name="glasses_subtitle">"Yakındaki kameralı gözlükler: Ray-Ban Meta, Spectacles…"</string>
     <string name="glasses_rayban_meta">"Ray-Ban Meta / Oakley Meta"</string>
@@ -3921,7 +3935,7 @@
     <string name="bta_step_read">"okuma"</string>
     <string name="bta_timeout">"Denetim çok uzun sürdü: cihaz yanıt vermeyi bıraktı."</string>
     <string name="leak_title">"Kimlik sızıntıları"</string>
-    <string name="leak_entry">"Cihazlarınızın açığa çıkardığı adlar, sabit adresler ve veriler"</string>
+    <string name="leak_entry">"Yakındaki cihazların açığa vurduğu adlar, sabit adresler ve veriler"</string>
     <string name="leak_device">"Cihaz"</string>
     <string name="leak_advertised_name">"Yayınlanan ad"</string>
     <plurals name="p_leak_devices">
@@ -3936,7 +3950,6 @@
         <item quantity="one">"%1$d izlenebilir"</item>
         <item quantity="other">"%1$d izlenebilir"</item>
     </plurals>
-    <string name="leak_phone_section">"Bu telefon ve eşleşmiş cihazları"</string>
     <string name="leak_mine_section">"Yakındaki cihazlarınız"</string>
     <string name="leak_nearby_section">"Çevrenizde"</string>
     <string name="leak_none_title">"Hiçbir şey açığa çıkmıyor"</string>
@@ -3981,14 +3994,6 @@
     <string name="leak_windows_fix">"Kullanmadığınızda Yakın Paylaşımı kapatın (Ayarlar › Sistem › Yakın Paylaşım)."</string>
     <string name="leak_readings_title">"Ölçümler yayınlanıyor"</string>
     <string name="leak_readings_detail">"Ölçümleri çevredeki herkese gönderiliyor: bir odanın kullanılıp kullanılmadığını gösteriyor."</string>
-    <string name="leak_phone_name_title">"Bu telefon bir ad açığa çıkarıyor: %1$s"</string>
-    <string name="leak_phone_name_detail">"Bluetooth adı \"%1$s\", eşleşen veya görünürken arama yapan her cihaza gösteriliyor."</string>
-    <string name="leak_phone_name_fix">"Adınız olmadan yeniden adlandırın: Ayarlar › Telefon hakkında › Cihaz adı."</string>
-    <string name="leak_phone_name_ok_title">"Kişi adı içermeyen telefon adı"</string>
-    <string name="leak_phone_name_ok_detail">"Bluetooth adı \"%1$s\"."</string>
-    <string name="leak_visible_title">"Bu telefon görünür"</string>
-    <string name="leak_visible_detail">"Bluetooth ayarları sayfası açık: yakında arama yapan her cihaz bu telefonu ve adını görüyor."</string>
-    <string name="leak_visible_fix">"Eşleştirme bitince Bluetooth ayarları sayfasından çıkın."</string>
     <string name="leak_paired_title">"\"%1$s\" bir ad açığa çıkarıyor"</string>
     <string name="leak_paired_detail">"Bu eşleşmiş cihaz %1$s adını çevredeki herkese yayınlıyor."</string>
     <string name="leak_paired_id_title">"\"%1$s\" bir tanımlayıcı taşıyor"</string>

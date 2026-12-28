@@ -2764,6 +2764,20 @@
     <string name="sstv_send_go">"Trimite imaginea"</string>
     <string name="sstv_tx_note">"Cu un HackRF și o licență de radioamator, poți trimite o fotografie de pe telefon din fila Emisie, cu indicativul tău scris pe ea."</string>
     <string name="listen_tx_note">"Cu un HackRF și o licență de radioamator, ține apăsat Vorbește ca să transmiți microfonul pe benzile de radioamatori, în NFM, AM, USB sau LSB."</string>
+    <string name="share_title">"Partajări în apropiere"</string>
+    <string name="share_entry">"Dispozitive AirDrop și Quick Share care partajează sau sunt gata să primească"</string>
+    <string name="kw_nearbyshare">"airdrop, quick share, partajare în apropiere, fișier, fotografie, trimite, primește"</string>
+    <string name="share_sending">"Partajează acum"</string>
+    <string name="share_ready">"Gata să primească"</string>
+    <string name="share_one_sending">"Partajează"</string>
+    <string name="share_one_ready">"Gata să primească"</string>
+    <string name="share_everyone">"Vizibil pentru toți"</string>
+    <string name="share_contacts">"Doar contacte"</string>
+    <string name="share_on_wifi">"În rețeaua Wi-Fi: %1$s"</string>
+    <string name="share_none_title">"Nimeni nu partajează în apropiere"</string>
+    <string name="share_none_body">"Un dispozitiv apare aici când deschide AirDrop sau Quick Share pentru a trimite sau când este gata să primească."</string>
+    <string name="share_wifi_hint">"Conectați-vă la Wi-Fi pentru a găsi și receptoarele Quick Share din rețeaua dvs."</string>
+    <string name="share_note">"Doar ascultare: nu se trimite nimic și nimeni nu este anunțat. Un iPhone, iPad sau Mac spune că recepția AirDrop este activată, dar nu dacă este pentru toți sau doar pentru contacte. Un telefon Android se arată adesea doar când cineva din apropiere partajează. AirDrop trimite și amprente parțiale ale numărului și e-mailului proprietarului: nu sunt afișate. Atingeți un dispozitiv pentru a-l căuta."</string>
     <string name="glasses_title">"Ochelari inteligenți"</string>
     <string name="glasses_subtitle">"Ochelari cu cameră în apropiere: Ray-Ban Meta, Spectacles…"</string>
     <string name="glasses_rayban_meta">"Ray-Ban Meta / Oakley Meta"</string>
@@ -4076,7 +4090,7 @@
     <string name="bta_step_read">"citire"</string>
     <string name="bta_timeout">"Auditul a durat prea mult: dispozitivul nu a mai răspuns."</string>
     <string name="leak_title">"Scurgeri de identitate"</string>
-    <string name="leak_entry">"Nume, adrese fixe și date pe care le dezvăluie dispozitivele tale"</string>
+    <string name="leak_entry">"Nume, adrese fixe și date dezvăluite de dispozitivele din apropiere"</string>
     <string name="leak_device">"Dispozitiv"</string>
     <string name="leak_advertised_name">"Nume difuzat"</string>
     <plurals name="p_leak_devices">
@@ -4094,7 +4108,6 @@
         <item quantity="few">"%1$d urmăribile"</item>
         <item quantity="other">"%1$d de urmăribile"</item>
     </plurals>
-    <string name="leak_phone_section">"Acest telefon și dispozitivele sale asociate"</string>
     <string name="leak_mine_section">"Dispozitivele tale din apropiere"</string>
     <string name="leak_nearby_section">"În jurul tău"</string>
     <string name="leak_none_title">"Nimic dezvăluit"</string>
@@ -4139,14 +4152,6 @@
     <string name="leak_windows_fix">"Dezactivează Partajarea în apropiere (Setări › Sistem › Partajare în apropiere) când nu o folosești."</string>
     <string name="leak_readings_title">"Măsurători difuzate"</string>
     <string name="leak_readings_detail">"Măsurătorile sale sunt trimise tuturor din jur: arată dacă o cameră e ocupată."</string>
-    <string name="leak_phone_name_title">"Acest telefon dezvăluie un prenume: %1$s"</string>
-    <string name="leak_phone_name_detail">"Numele său Bluetooth, „%1$s”, e arătat fiecărui dispozitiv care se asociază sau care caută cât timp e vizibil."</string>
-    <string name="leak_phone_name_fix">"Redenumește-l fără numele tău: Setări › Despre telefon › Numele dispozitivului."</string>
-    <string name="leak_phone_name_ok_title">"Nume de telefon fără prenume"</string>
-    <string name="leak_phone_name_ok_detail">"Numele său Bluetooth este „%1$s”."</string>
-    <string name="leak_visible_title">"Acest telefon e vizibil"</string>
-    <string name="leak_visible_detail">"Pagina setărilor Bluetooth e deschisă: orice dispozitiv care caută în apropiere vede acest telefon și numele lui."</string>
-    <string name="leak_visible_fix">"Ieși din pagina setărilor Bluetooth după asociere."</string>
     <string name="leak_paired_title">"„%1$s” dezvăluie un prenume"</string>
     <string name="leak_paired_detail">"Acest dispozitiv asociat difuzează prenumele %1$s tuturor din jur."</string>
     <string name="leak_paired_id_title">"„%1$s” poartă un identificator"</string>

@@ -2642,6 +2642,20 @@
     <string name="sstv_send_go">"Gửi ảnh"</string>
     <string name="sstv_tx_note">"Với HackRF và giấy phép vô tuyến nghiệp dư, bạn có thể gửi ảnh từ điện thoại ở thẻ Phát, kèm hô hiệu của bạn trên ảnh."</string>
     <string name="listen_tx_note">"Với HackRF và giấy phép vô tuyến nghiệp dư, giữ Nói để phát micro trên các băng nghiệp dư, ở NFM, AM, USB hoặc LSB."</string>
+    <string name="share_title">"Chia sẻ ở gần"</string>
+    <string name="share_entry">"Thiết bị AirDrop và Quick Share đang chia sẻ hoặc sẵn sàng nhận"</string>
+    <string name="kw_nearbyshare">"airdrop, quick share, chia sẻ lân cận, tệp, ảnh, gửi, nhận"</string>
+    <string name="share_sending">"Đang chia sẻ"</string>
+    <string name="share_ready">"Sẵn sàng nhận"</string>
+    <string name="share_one_sending">"Đang chia sẻ"</string>
+    <string name="share_one_ready">"Sẵn sàng nhận"</string>
+    <string name="share_everyone">"Hiển thị với mọi người"</string>
+    <string name="share_contacts">"Chỉ danh bạ"</string>
+    <string name="share_on_wifi">"Trên Wi-Fi của bạn: %1$s"</string>
+    <string name="share_none_title">"Không ai chia sẻ ở gần"</string>
+    <string name="share_none_body">"Thiết bị xuất hiện ở đây khi mở AirDrop hoặc Quick Share để gửi, hoặc khi sẵn sàng nhận."</string>
+    <string name="share_wifi_hint">"Kết nối Wi-Fi để tìm cả các thiết bị nhận Quick Share trong mạng của bạn."</string>
+    <string name="share_note">"Chỉ lắng nghe: không gửi gì và không ai được thông báo. iPhone, iPad hoặc Mac cho biết tính năng nhận AirDrop đang bật, nhưng không cho biết là cho mọi người hay chỉ danh bạ. Điện thoại Android thường chỉ xuất hiện khi có người ở gần đang chia sẻ. AirDrop cũng gửi một phần mã băm của số điện thoại và email của chủ sở hữu: chúng không được hiển thị. Chạm vào một thiết bị để tìm nó."</string>
     <string name="glasses_title">"Kính thông minh"</string>
     <string name="glasses_subtitle">"Kính có camera ở gần: Ray-Ban Meta, Spectacles…"</string>
     <string name="glasses_rayban_meta">"Ray-Ban Meta / Oakley Meta"</string>
@@ -3767,7 +3781,7 @@
     <string name="bta_step_read">"đọc"</string>
     <string name="bta_timeout">"Kiểm tra quá lâu: thiết bị đã ngừng trả lời."</string>
     <string name="leak_title">"Rò rỉ danh tính"</string>
-    <string name="leak_entry">"Tên, địa chỉ cố định và dữ liệu mà thiết bị của bạn để lộ"</string>
+    <string name="leak_entry">"Tên, địa chỉ cố định và dữ liệu mà các thiết bị ở gần để lộ"</string>
     <string name="leak_device">"Thiết bị"</string>
     <string name="leak_advertised_name">"Tên phát sóng"</string>
     <plurals name="p_leak_devices">
@@ -3779,7 +3793,6 @@
     <plurals name="p_leak_trackable">
         <item quantity="other">"%1$d có thể bị theo dõi"</item>
     </plurals>
-    <string name="leak_phone_section">"Điện thoại này và các thiết bị đã ghép đôi"</string>
     <string name="leak_mine_section">"Thiết bị của bạn ở gần"</string>
     <string name="leak_nearby_section">"Xung quanh bạn"</string>
     <string name="leak_none_title">"Không có gì bị lộ"</string>
@@ -3824,14 +3837,6 @@
     <string name="leak_windows_fix">"Tắt Chia sẻ lân cận (Cài đặt › Hệ thống › Chia sẻ lân cận) khi không dùng."</string>
     <string name="leak_readings_title">"Số đo được phát"</string>
     <string name="leak_readings_detail">"Số đo của nó được gửi cho mọi người xung quanh: cho biết phòng có người hay không."</string>
-    <string name="leak_phone_name_title">"Điện thoại này để lộ tên: %1$s"</string>
-    <string name="leak_phone_name_detail">"Tên Bluetooth của nó, \"%1$s\", hiện với mọi thiết bị ghép đôi hoặc dò tìm khi nó đang hiển thị."</string>
-    <string name="leak_phone_name_fix">"Đổi tên không chứa tên bạn: Cài đặt › Giới thiệu về điện thoại › Tên thiết bị."</string>
-    <string name="leak_phone_name_ok_title">"Tên điện thoại không chứa tên riêng"</string>
-    <string name="leak_phone_name_ok_detail">"Tên Bluetooth của nó là \"%1$s\"."</string>
-    <string name="leak_visible_title">"Điện thoại này đang hiển thị"</string>
-    <string name="leak_visible_detail">"Trang cài đặt Bluetooth đang mở: mọi thiết bị dò tìm gần đó đều thấy điện thoại này và tên nó."</string>
-    <string name="leak_visible_fix">"Rời trang cài đặt Bluetooth sau khi ghép đôi xong."</string>
     <string name="leak_paired_title">"\"%1$s\" để lộ tên"</string>
     <string name="leak_paired_detail">"Thiết bị đã ghép đôi này phát tên %1$s cho mọi người xung quanh."</string>
     <string name="leak_paired_id_title">"\"%1$s\" mang mã định danh"</string>

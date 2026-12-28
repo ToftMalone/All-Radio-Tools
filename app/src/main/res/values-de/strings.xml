@@ -2703,6 +2703,20 @@
     <string name="sstv_send_go">"Bild senden"</string>
     <string name="sstv_tx_note">"Mit einem HackRF und einer Amateurfunklizenz lässt sich im Tab Senden ein Foto vom Telefon senden, mit deinem Rufzeichen darauf."</string>
     <string name="listen_tx_note">"Mit einem HackRF und einer Amateurfunklizenz hältst du Sprechen gedrückt, um das Mikrofon auf den Amateurfunkbändern in NFM, AM, USB oder LSB zu senden."</string>
+    <string name="share_title">"Teilen in der Nähe"</string>
+    <string name="share_entry">"AirDrop- und Quick-Share-Geräte, die teilen oder empfangsbereit sind"</string>
+    <string name="kw_nearbyshare">"airdrop, quick share, nearby share, datei, foto, senden, empfangen"</string>
+    <string name="share_sending">"Teilen gerade"</string>
+    <string name="share_ready">"Empfangsbereit"</string>
+    <string name="share_one_sending">"Teilt gerade"</string>
+    <string name="share_one_ready">"Empfangsbereit"</string>
+    <string name="share_everyone">"Für alle sichtbar"</string>
+    <string name="share_contacts">"Nur Kontakte"</string>
+    <string name="share_on_wifi">"In Ihrem WLAN: %1$s"</string>
+    <string name="share_none_title">"Niemand teilt in der Nähe"</string>
+    <string name="share_none_body">"Ein Gerät erscheint hier, wenn es AirDrop oder Quick Share zum Senden öffnet oder empfangsbereit ist."</string>
+    <string name="share_wifi_hint">"Verbinden Sie sich mit dem WLAN, um auch die Quick-Share-Empfänger Ihres Netzwerks zu finden."</string>
+    <string name="share_note">"Nur Mithören: Es wird nichts gesendet und niemand benachrichtigt. iPhone, iPad und Mac melden, dass der AirDrop-Empfang an ist, aber nicht, ob für alle oder nur für Kontakte. Ein Android-Telefon zeigt sich oft erst, wenn in der Nähe jemand teilt. AirDrop sendet auch Teil-Hashes von Telefonnummer und E-Mail-Adresse des Besitzers: Sie werden nicht angezeigt. Tippen Sie auf ein Gerät, um es zu suchen."</string>
     <string name="glasses_title">"Smarte Brillen"</string>
     <string name="glasses_subtitle">"Kamerabrillen in der Nähe: Ray-Ban Meta, Spectacles…"</string>
     <string name="glasses_rayban_meta">"Ray-Ban Meta / Oakley Meta"</string>
@@ -3921,7 +3935,7 @@
     <string name="bta_step_read">"Lesen"</string>
     <string name="bta_timeout">"Das Audit dauerte zu lange: Das Gerät antwortete nicht mehr."</string>
     <string name="leak_title">"Identitätslecks"</string>
-    <string name="leak_entry">"Namen, feste Adressen und Daten, die Ihre Geräte preisgeben"</string>
+    <string name="leak_entry">"Namen, feste Adressen und Daten, die Geräte in der Nähe preisgeben"</string>
     <string name="leak_device">"Gerät"</string>
     <string name="leak_advertised_name">"Gesendeter Name"</string>
     <plurals name="p_leak_devices">
@@ -3936,7 +3950,6 @@
         <item quantity="one">"%1$d verfolgbar"</item>
         <item quantity="other">"%1$d verfolgbar"</item>
     </plurals>
-    <string name="leak_phone_section">"Dieses Telefon und seine gekoppelten Geräte"</string>
     <string name="leak_mine_section">"Ihre Geräte in der Nähe"</string>
     <string name="leak_nearby_section">"Um Sie herum"</string>
     <string name="leak_none_title">"Nichts preisgegeben"</string>
@@ -3981,14 +3994,6 @@
     <string name="leak_windows_fix">"Schalten Sie „In der Nähe teilen“ (Einstellungen › System › In der Nähe teilen) aus, wenn Sie es nicht nutzen."</string>
     <string name="leak_readings_title">"Messwerte gesendet"</string>
     <string name="leak_readings_detail">"Seine Messwerte gehen an alle in der Nähe: Sie zeigen, ob ein Raum genutzt wird."</string>
-    <string name="leak_phone_name_title">"Dieses Telefon gibt einen Vornamen preis: %1$s"</string>
-    <string name="leak_phone_name_detail">"Sein Bluetooth-Name „%1$s“ wird jedem Gerät gezeigt, das sich koppelt oder sucht, während es sichtbar ist."</string>
-    <string name="leak_phone_name_fix">"Benennen Sie es ohne Ihren Namen um: Einstellungen › Über das Telefon › Gerätename."</string>
-    <string name="leak_phone_name_ok_title">"Telefonname ohne Vornamen"</string>
-    <string name="leak_phone_name_ok_detail">"Sein Bluetooth-Name lautet „%1$s“."</string>
-    <string name="leak_visible_title">"Dieses Telefon ist sichtbar"</string>
-    <string name="leak_visible_detail">"Die Bluetooth-Einstellungen sind geöffnet: Jedes suchende Gerät in der Nähe sieht dieses Telefon und seinen Namen."</string>
-    <string name="leak_visible_fix">"Verlassen Sie die Bluetooth-Einstellungen nach dem Koppeln."</string>
     <string name="leak_paired_title">"„%1$s“ gibt einen Vornamen preis"</string>
     <string name="leak_paired_detail">"Dieses gekoppelte Gerät sendet den Vornamen %1$s an alle in der Nähe."</string>
     <string name="leak_paired_id_title">"„%1$s“ trägt eine Kennung"</string>

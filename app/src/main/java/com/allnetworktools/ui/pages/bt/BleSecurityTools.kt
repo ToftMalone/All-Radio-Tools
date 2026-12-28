@@ -1,6 +1,5 @@
 package com.allnetworktools.ui.pages.bt
 
-import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -375,15 +374,6 @@ fun BleAuditDetail(c: BleAuditController, address: String?) {
 
 // ---- identity leaks ---------------------------------------------------------------------------------
 
-/** This phone's own Bluetooth name, and whether it is visible to everyone right now. */
-@SuppressLint("MissingPermission")
-fun phoneVisibility(context: Context): Pair<String?, Boolean> {
-    val a = context.getSystemService(android.bluetooth.BluetoothManager::class.java)?.adapter ?: return null to false
-    val name = runCatching { a.name }.getOrNull()
-    val visible = runCatching { a.scanMode == android.bluetooth.BluetoothAdapter.SCAN_MODE_CONNECTABLE_DISCOVERABLE }.getOrDefault(false)
-    return name to visible
-}
-
 /**
  * What the identity leaks tool keeps while the app runs: the order devices were first heard in, and the Bluetooth
  * classic devices its searches found (searches run while the tool or one of its devices is on screen).
@@ -432,8 +422,11 @@ data class LeakingDevice(
 
 fun leakingDevices(context: Context?, devices: List<BleDevice>, classic: List<ClassicDevice>, bt: BluetoothSnapshot): List<LeakingDevice> {
     val bondedAddresses = bt.bonded.map { it.address }.toSet()
-    val bondedNames = bt.bonded.map { it.name.lowercase() }.toSet()
-    fun mine(address: String, name: String?) = address in bondedAddresses || name?.lowercase() in bondedNames
+    // The BLE side of a headset often puts "LE-" before its name, under another address.
+    fun plain(name: String) = name.lowercase().removePrefix("le-").removePrefix("le_").trim()
+    fun names(b: com.allnetworktools.data.BondedDevice) = listOfNotNull(b.name, b.ownName).map(::plain)
+    val bondedNames = bt.bonded.flatMap(::names).toSet()
+    fun mine(address: String, name: String?) = address in bondedAddresses || name?.let(::plain) in bondedNames
     val ble = devices.map { d ->
         val vendor = context?.let { Oui.vendor(it, d.address) }
         val fixed = d.addressKind(vendor != null) in setOf(BleAddrKind.Public, BleAddrKind.Static)
@@ -448,19 +441,23 @@ fun leakingDevices(context: Context?, devices: List<BleDevice>, classic: List<Cl
         val vendor = context?.let { Oui.vendor(it, c.address) }
         LeakingDevice(c.address, c.name ?: c.kind, c.icon, c.name, c.rssi, classic = true, BleLeaks.classic(c, vendor), mine(c.address, c.name), trackable = true)
     }
-    return (ble + searched).filter { it.worst != CheckLevel.Good }
+    // A paired device connected to this phone is nearby, though it may stop announcing itself.
+    val known = (ble + searched).mapNotNull { it.name?.let(::plain) }.toSet()
+    val connected = bt.connected.filter { it.address !in heard && searched.none { c -> c.address == it.address } && names(it).none { n -> n in known } }.map { b ->
+        LeakingDevice(b.address, b.name, b.icon, b.ownName, null, classic = false, BleLeaks.paired(b), mine = true, trackable = BleLeaks.nameIdentifier(b.ownName) != null)
+    }
+    return (ble + searched + connected).filter { it.worst != CheckLevel.Good }
 }
 
 /** [c] keeps the order devices were first heard in and the Bluetooth classic devices found, while the app runs. */
 @Composable
-fun BleLeaksTool(devices: List<BleDevice>, bt: BluetoothSnapshot, phoneName: String?, visible: Boolean, c: BleLeaksController, onOpen: (String) -> Unit) {
+fun BleLeaksTool(devices: List<BleDevice>, bt: BluetoothSnapshot, c: BleLeaksController, onOpen: (String) -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     androidx.compose.runtime.LaunchedEffect(Unit) { c.watch() }
     val classic = c.classic
     val list = c.order.order(androidx.compose.runtime.remember(devices, classic, bt) { leakingDevices(context, devices, classic, bt) }) { it.address }
-    val phone = BleLeaks.phone(phoneName, visible, bt.bonded)
-    // The first names given away, each counted once: this phone's, its paired devices', and those heard nearby.
-    val names = (listOf(phoneName) + bt.bonded.map { it.name } + list.map { it.name }).mapNotNull { BleLeaks.ownerName(it)?.name?.lowercase() }.distinct().size
+    // The first names given away nearby, each counted once.
+    val names = list.mapNotNull { it.name }.mapNotNull { BleLeaks.ownerName(it)?.name?.lowercase() }.distinct().size
     val trackable = list.count { it.trackable }
     val shown = list.count { it.classic }
     val wide = wideScreen
@@ -477,7 +474,6 @@ fun BleLeaksTool(devices: List<BleDevice>, bt: BluetoothSnapshot, phoneName: Str
                 if (trackable > 0) HeroChip(P(R.plurals.p_leak_trackable, trackable, trackable), AntTheme.net.fair)
             }
         }
-        CheckList(S(R.string.leak_phone_section), phone)
         if (wide) NoteCard(S(R.string.leak_note))
     }, right = {
         val mine = list.filter { it.mine }
@@ -519,20 +515,21 @@ private fun LeakSection(title: String, list: List<LeakingDevice>, onOpen: (Strin
 
 /** One device of the leaks list: heard over BLE, or found by a Bluetooth classic search. */
 @Composable
-fun BleLeakDetail(devices: List<BleDevice>, c: BleLeaksController, address: String?) {
+fun BleLeakDetail(devices: List<BleDevice>, bt: BluetoothSnapshot, c: BleLeaksController, address: String?) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val d = devices.firstOrNull { it.address == address }
     // The classic search only for a device it found: a BLE one needs none.
     androidx.compose.runtime.LaunchedEffect(d == null) { if (d == null) c.watch() }
     val classic = if (d == null) c.classic.firstOrNull { it.address == address } else null
-    if (d == null && classic == null) {
+    val paired = if (d == null && classic == null) bt.connected.firstOrNull { it.address == address } else null
+    if (d == null && classic == null && paired == null) {
         PageColumn { ToolEmpty(Sym.PersonSearch, S(R.string.tracker_not_found), S(R.string.tracker_gone_body), null) }
         return
     }
     val vendor = androidx.compose.runtime.remember(address) { address?.let { Oui.vendor(context, it) } }
-    val leaks = if (d != null) BleLeaks.device(d, vendor) else BleLeaks.classic(classic!!, vendor)
-    val title = d?.title ?: classic!!.let { it.name ?: it.kind }
-    val icon = d?.icon ?: classic!!.icon
+    val leaks = when { d != null -> BleLeaks.device(d, vendor); classic != null -> BleLeaks.classic(classic, vendor); else -> BleLeaks.paired(paired!!) }
+    val title = d?.title ?: classic?.let { it.name ?: it.kind } ?: paired!!.name
+    val icon = d?.icon ?: classic?.icon ?: paired!!.icon
     val rssi = d?.rssi ?: classic?.rssi
     PagePanes(left = {
         HeroCard {
@@ -559,6 +556,12 @@ fun BleLeakDetail(devices: List<BleDevice>, c: BleLeaksController, address: Stri
                     S(R.string.address) to "${classic.address} · ${addrKindLabel(BleAddrKind.Public)}",
                     vendor?.let { S(R.string.bta_address_maker) to it },
                     S(R.string.type) to "${classic.kind} · ${S(R.string.classic_br_edr)}",
+                ).forEach { (k, v) -> InfoRow(k, v) }
+            } else if (paired != null) {
+                listOfNotNull(
+                    S(R.string.address) to paired.address,
+                    vendor?.let { S(R.string.bta_address_maker) to it },
+                    S(R.string.type) to "${paired.kind} · ${paired.transport}",
                 ).forEach { (k, v) -> InfoRow(k, v) }
             }
         }

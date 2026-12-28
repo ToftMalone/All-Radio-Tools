@@ -2642,6 +2642,20 @@
     <string name="sstv_send_go">"发送图像"</string>
     <string name="sstv_tx_note">"拥有 HackRF 和业余无线电执照,可在「发射」标签页发送手机中的照片,并附上你的呼号。"</string>
     <string name="listen_tx_note">"拥有 HackRF 和业余无线电执照,按住「讲话」即可在业余频段以 NFM、AM、USB 或 LSB 发射麦克风声音。"</string>
+    <string name="share_title">"附近分享"</string>
+    <string name="share_entry">"正在分享或准备接收的 AirDrop 和 Quick Share 设备"</string>
+    <string name="kw_nearbyshare">"airdrop, quick share, 隔空投送, 快速分享, 附近分享, 文件, 照片, 发送, 接收"</string>
+    <string name="share_sending">"正在分享"</string>
+    <string name="share_ready">"准备接收"</string>
+    <string name="share_one_sending">"正在分享"</string>
+    <string name="share_one_ready">"准备接收"</string>
+    <string name="share_everyone">"所有人可见"</string>
+    <string name="share_contacts">"仅联系人"</string>
+    <string name="share_on_wifi">"在您的 Wi-Fi 上：%1$s"</string>
+    <string name="share_none_title">"附近没有人在分享"</string>
+    <string name="share_none_body">"设备打开 AirDrop 或 Quick Share 准备发送，或准备接收时，会显示在这里。"</string>
+    <string name="share_wifi_hint">"连接 Wi-Fi 后还可找到您网络中的 Quick Share 接收设备。"</string>
+    <string name="share_note">"仅监听：不发送任何内容，也不会通知任何人。iPhone、iPad 或 Mac 会表明 AirDrop 接收已开启，但不会说明是面向所有人还是仅限联系人。Android 手机通常只在附近有人分享时才会出现。AirDrop 还会发送机主电话号码和电子邮件的部分哈希值：此处不显示。点按设备即可寻找它。"</string>
     <string name="glasses_title">"智能眼镜"</string>
     <string name="glasses_subtitle">"附近的摄像头眼镜:Ray-Ban Meta、Spectacles…"</string>
     <string name="glasses_rayban_meta">"Ray-Ban Meta / Oakley Meta"</string>
@@ -3767,7 +3781,7 @@
     <string name="bta_step_read">"读取"</string>
     <string name="bta_timeout">"审计耗时过长:设备停止响应。"</string>
     <string name="leak_title">"身份泄露"</string>
-    <string name="leak_entry">"你的设备泄露的名字、固定地址和数据"</string>
+    <string name="leak_entry">"附近设备泄露的名称、固定地址和数据"</string>
     <string name="leak_device">"设备"</string>
     <string name="leak_advertised_name">"广播的名称"</string>
     <plurals name="p_leak_devices">
@@ -3779,7 +3793,6 @@
     <plurals name="p_leak_trackable">
         <item quantity="other">"%1$d 台可被跟踪"</item>
     </plurals>
-    <string name="leak_phone_section">"这部手机及其已配对设备"</string>
     <string name="leak_mine_section">"附近你的设备"</string>
     <string name="leak_nearby_section">"你周围"</string>
     <string name="leak_none_title">"没有泄露"</string>
@@ -3824,14 +3837,6 @@
     <string name="leak_windows_fix">"不用时关闭就近共享(设置 › 系统 › 就近共享)。"</string>
     <string name="leak_readings_title">"测量值被广播"</string>
     <string name="leak_readings_detail">"它的测量值发给周围所有人:可看出房间是否有人。"</string>
-    <string name="leak_phone_name_title">"这部手机泄露了名字:%1$s"</string>
-    <string name="leak_phone_name_detail">"它的蓝牙名称“%1$s”会显示给每个与之配对或在其可见时搜索的设备。"</string>
-    <string name="leak_phone_name_fix">"改一个不含你名字的名称:设置 › 关于手机 › 设备名称。"</string>
-    <string name="leak_phone_name_ok_title">"手机名称不含人名"</string>
-    <string name="leak_phone_name_ok_detail">"它的蓝牙名称是“%1$s”。"</string>
-    <string name="leak_visible_title">"这部手机可被发现"</string>
-    <string name="leak_visible_detail">"蓝牙设置页面已打开:附近任何正在搜索的设备都能看到这部手机和它的名称。"</string>
-    <string name="leak_visible_fix">"配对完成后离开蓝牙设置页面。"</string>
     <string name="leak_paired_title">"“%1$s”泄露了名字"</string>
     <string name="leak_paired_detail">"这台已配对设备向周围所有人广播名字 %1$s。"</string>
     <string name="leak_paired_id_title">"“%1$s”带有标识"</string>

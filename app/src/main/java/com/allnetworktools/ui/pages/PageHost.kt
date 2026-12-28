@@ -496,7 +496,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
                     onLocate = { actions.request(PermGroup.Location) },
                 )
             }
-            Tool.Gatt, Tool.Paired, Tool.Tracker, Tool.UnknownTrackers, Tool.TrackerDetail, Tool.Beacons, Tool.Earbuds, Tool.Glasses, Tool.Auracast, Tool.BleAudit, Tool.BleAuditDetail, Tool.BleLeaks, Tool.BleLeakDetail, Tool.PairedAccess -> BtToolRoute(vm, page)
+            Tool.Gatt, Tool.Paired, Tool.Tracker, Tool.UnknownTrackers, Tool.TrackerDetail, Tool.Beacons, Tool.Earbuds, Tool.Glasses, Tool.NearbyShare, Tool.Auracast, Tool.BleAudit, Tool.BleAuditDetail, Tool.BleLeaks, Tool.BleLeakDetail, Tool.PairedAccess -> BtToolRoute(vm, page)
             Tool.CellDetail -> CellDetailTool(vm.cell.collectAsStateWithLifecycle().value.state, page.arg) {
                 vm.navigate { it.copy(page = Page.ToolPage(Tool.Neighbors)) }
             }
@@ -626,15 +626,34 @@ private fun BtToolRoute(vm: MainViewModel, page: Page.ToolPage) {
                 }
             }
         }
+        Tool.NearbyShare -> {
+            val onWifi by vm.onWifi.collectAsStateWithLifecycle()
+            val perms by vm.permissions.collectAsStateWithLifecycle()
+            val actions = LocalActions.current
+            // Android 17: without the local network permission the system would open a device picker over the tool.
+            val allowed = PermGroup.LocalNetwork in perms
+            LaunchedEffect(onWifi) {
+                if (onWifi && !allowed && !actions.isPermanentlyDenied(PermGroup.LocalNetwork)) actions.request(PermGroup.LocalNetwork)
+            }
+            DisposableEffect(Unit) {
+                vm.setBleLowLatency(true)
+                onDispose { vm.setBleLowLatency(false) }
+            }
+            val lan by androidx.compose.runtime.remember(onWifi, allowed) {
+                if (onWifi && allowed) vm.tools.shareLan.receivers() else kotlinx.coroutines.flow.flowOf(emptyList())
+            }.collectAsStateWithLifecycle(emptyList())
+            com.allnetworktools.ui.pages.bt.NearbyShareTool(ble, lan, onWifi) { d ->
+                vm.tools.tracker.follow(d)
+                vm.navigate { it.copy(page = Page.ToolPage(Tool.Tracker)) }
+            }
+        }
         Tool.Earbuds -> com.allnetworktools.ui.pages.bt.EarbudsTool(ble)
         Tool.BleAudit -> com.allnetworktools.ui.pages.bt.BleAuditTool(vm.tools.bleAudit, ble, bt) { a -> vm.navigate { it.copy(page = Page.ToolPage(Tool.BleAuditDetail, a)) } }
         Tool.BleAuditDetail -> com.allnetworktools.ui.pages.bt.BleAuditDetail(vm.tools.bleAudit, page.arg)
         Tool.BleLeaks -> {
-            val context = androidx.compose.ui.platform.LocalContext.current
-            val (name, visible) = androidx.compose.runtime.remember(bt) { com.allnetworktools.ui.pages.bt.phoneVisibility(context) }
-            com.allnetworktools.ui.pages.bt.BleLeaksTool(ble, bt, name, visible, vm.tools.bleLeaks) { a -> vm.navigate { it.copy(page = Page.ToolPage(Tool.BleLeakDetail, a)) } }
+            com.allnetworktools.ui.pages.bt.BleLeaksTool(ble, bt, vm.tools.bleLeaks) { a -> vm.navigate { it.copy(page = Page.ToolPage(Tool.BleLeakDetail, a)) } }
         }
-        Tool.BleLeakDetail -> com.allnetworktools.ui.pages.bt.BleLeakDetail(ble, vm.tools.bleLeaks, page.arg)
+        Tool.BleLeakDetail -> com.allnetworktools.ui.pages.bt.BleLeakDetail(ble, bt, vm.tools.bleLeaks, page.arg)
         Tool.PairedAccess -> com.allnetworktools.ui.pages.bt.PairedAccessTool(bt) { a -> vm.navigate { it.copy(page = Page.ToolPage(Tool.Paired, a)) } }
         Tool.TrackerDetail -> com.allnetworktools.ui.pages.bt.TrackerDetailTool(
             vm.tools.unknownTrackers, page.arg, ble,

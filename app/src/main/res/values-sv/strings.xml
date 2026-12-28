@@ -2703,6 +2703,20 @@
     <string name="sstv_send_go">"Skicka bilden"</string>
     <string name="sstv_tx_note">"Med en HackRF och sändaramatörlicens kan du skicka ett foto från telefonen under fliken Sändning, med din anropssignal skriven på."</string>
     <string name="listen_tx_note">"Med en HackRF och sändaramatörlicens håller du in Prata för att sända mikrofonen på amatörbanden, i NFM, AM, USB eller LSB."</string>
+    <string name="share_title">"Delning i närheten"</string>
+    <string name="share_entry">"AirDrop- och Quick Share-enheter som delar eller är redo att ta emot"</string>
+    <string name="kw_nearbyshare">"airdrop, quick share, närdelning, fil, foto, skicka, ta emot"</string>
+    <string name="share_sending">"Delar just nu"</string>
+    <string name="share_ready">"Redo att ta emot"</string>
+    <string name="share_one_sending">"Delar"</string>
+    <string name="share_one_ready">"Redo att ta emot"</string>
+    <string name="share_everyone">"Synlig för alla"</string>
+    <string name="share_contacts">"Endast kontakter"</string>
+    <string name="share_on_wifi">"På ditt wifi: %1$s"</string>
+    <string name="share_none_title">"Ingen delar i närheten"</string>
+    <string name="share_none_body">"En enhet visas här när den öppnar AirDrop eller Quick Share för att skicka, eller när den är redo att ta emot."</string>
+    <string name="share_wifi_hint">"Anslut till wifi för att även hitta Quick Share-mottagarna i ditt nätverk."</string>
+    <string name="share_note">"Endast lyssning: inget skickas och ingen meddelas. En iPhone, iPad eller Mac anger att AirDrop-mottagning är på, men inte om det gäller alla eller bara kontakter. En Android-telefon visar sig ofta först när någon i närheten delar. AirDrop skickar också delvisa hashvärden av ägarens telefonnummer och e-postadress: de visas inte. Tryck på en enhet för att leta efter den."</string>
     <string name="glasses_title">"Smarta glasögon"</string>
     <string name="glasses_subtitle">"Kameraglasögon i närheten: Ray-Ban Meta, Spectacles…"</string>
     <string name="glasses_rayban_meta">"Ray-Ban Meta / Oakley Meta"</string>
@@ -3921,7 +3935,7 @@
     <string name="bta_step_read">"läsning"</string>
     <string name="bta_timeout">"Granskningen tog för lång tid: enheten slutade svara."</string>
     <string name="leak_title">"Identitetsläckor"</string>
-    <string name="leak_entry">"Namn, fasta adresser och data som dina enheter avslöjar"</string>
+    <string name="leak_entry">"Namn, fasta adresser och data som enheter i närheten avslöjar"</string>
     <string name="leak_device">"Enhet"</string>
     <string name="leak_advertised_name">"Sänt namn"</string>
     <plurals name="p_leak_devices">
@@ -3936,7 +3950,6 @@
         <item quantity="one">"%1$d kan följas"</item>
         <item quantity="other">"%1$d kan följas"</item>
     </plurals>
-    <string name="leak_phone_section">"Den här telefonen och dess parkopplade enheter"</string>
     <string name="leak_mine_section">"Dina enheter i närheten"</string>
     <string name="leak_nearby_section">"Runt dig"</string>
     <string name="leak_none_title">"Inget avslöjat"</string>
@@ -3981,14 +3994,6 @@
     <string name="leak_windows_fix">"Stäng av Dela i närheten (Inställningar › System › Dela i närheten) när du inte använder det."</string>
     <string name="leak_readings_title">"Mätvärden sänds"</string>
     <string name="leak_readings_detail">"Dess mätvärden skickas till alla i närheten: de visar om ett rum används."</string>
-    <string name="leak_phone_name_title">"Den här telefonen avslöjar ett förnamn: %1$s"</string>
-    <string name="leak_phone_name_detail">"Dess Bluetooth-namn, ”%1$s”, visas för varje enhet som parkopplas eller söker medan den är synlig."</string>
-    <string name="leak_phone_name_fix">"Byt namn utan ditt namn: Inställningar › Om telefonen › Enhetsnamn."</string>
-    <string name="leak_phone_name_ok_title">"Telefonnamn utan förnamn"</string>
-    <string name="leak_phone_name_ok_detail">"Dess Bluetooth-namn är ”%1$s”."</string>
-    <string name="leak_visible_title">"Den här telefonen är synlig"</string>
-    <string name="leak_visible_detail">"Bluetooth-inställningarna är öppna: varje enhet som söker i närheten ser den här telefonen och dess namn."</string>
-    <string name="leak_visible_fix">"Lämna Bluetooth-inställningarna när parkopplingen är klar."</string>
     <string name="leak_paired_title">"”%1$s” avslöjar ett förnamn"</string>
     <string name="leak_paired_detail">"Den här parkopplade enheten sänder förnamnet %1$s till alla i närheten."</string>
     <string name="leak_paired_id_title">"”%1$s” bär en identifierare"</string>

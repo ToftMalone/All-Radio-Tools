@@ -74,6 +74,7 @@ class ScreenshotTest {
         Scenario.bleEmpty = false
         Scenario.bleExtras = false
         Scenario.bleLeaks = false
+        Scenario.sharing = false
         Scenario.evilTwin = false
         Scenario.wifiTips = false
         Scenario.dualRadio = false
@@ -1089,6 +1090,8 @@ class ScreenshotTest {
     }
     @Test fun bleAuditDetail() = shot("B11_ble_audit_detail", nav = bt(Tool.BleAuditDetail, "C3:7A:19:E1:C2:05")) { vm -> vm.tools.bleAudit.setForTest(bleAuditSample()) }
     @Test fun bleAuditDetailBand() = shot("B12_ble_audit_band", dark = true, nav = bt(Tool.BleAuditDetail, "D2:5F:88:31:AA:06")) { vm -> vm.tools.bleAudit.setForTest(bleAuditSample()) }
+    @Test fun nearbyShare() { Scenario.sharing = true; shot("B18_nearby_share", nav = bt(Tool.NearbyShare)) }
+    @Test fun nearbyShareNone() = shot("B19_nearby_share_none", dark = true, nav = bt(Tool.NearbyShare))
     @Test fun bleLeaks() { Scenario.bleLeaks = true; shot("B13_ble_leaks", nav = bt(Tool.BleLeaks)) }
     @Test fun bleLeakDetail() { Scenario.bleLeaks = true; shot("B14_ble_leak_detail", nav = bt(Tool.BleLeakDetail, "6C:5D:0E:91:42:A8")) }
     @Test fun bleLeakClassic() { Scenario.bleLeaks = true; shot("B15_ble_leak_classic", nav = bt(Tool.BleLeakDetail, "00:1E:AE:4D:21:9C")) }

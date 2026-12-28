@@ -31,6 +31,7 @@ internal val TOOL_KEYWORDS: Map<Tool, Int> = mapOf(
     Tool.Tracker to R.string.kw_tracker,
     Tool.UnknownTrackers to R.string.kw_unknowntrackers,
     Tool.Glasses to R.string.kw_glasses,
+    Tool.NearbyShare to R.string.kw_nearbyshare,
     Tool.BleAudit to R.string.kw_bleaudit,
     Tool.BleLeaks to R.string.kw_bleleaks,
     Tool.PairedAccess to R.string.kw_pairedaccess,

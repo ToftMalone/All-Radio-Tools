@@ -48,6 +48,8 @@ object Scenario {
     var bleExtras = false
     /** Adds devices that give their owner away (names, Apple frames, fixed addresses), for the identity leaks tool. */
     var bleLeaks = false
+    /** Adds devices sharing with AirDrop and Quick Share, or ready to receive. */
+    var sharing = false
     var evilTwin = false
     /** Connected on 2.4 GHz channel 3 to a box with old WPA and WPS, its 5 GHz heard well: the dashboard's advice. */
     var wifiTips = false
@@ -156,6 +158,13 @@ private val bleExtraDevices = listOf(
         "%02X".format(5 + 2 + auracastProgram.length / 2 + 5) + "16" + "5618" + "06" + "%02X".format(2 + auracastProgram.length / 2 + 5) +
         "%02X".format(1 + auracastProgram.length / 2) + "03" + auracastProgram + "0404667261", connectable = false),
 )
+private val sharingDevices = listOf(
+    fakeBle("6A:14:0B:91:22:C7", null, -47, "17FF4C000512" + "00".repeat(8) + "01" + "A1B2C3D4E5F60718" + "00"),
+    fakeBle("5D:33:7E:08:4B:12", null, -62, "1B162CFEFC128E0142" + "00".repeat(9) + "11223344556677889900"),
+    fakeBle("71:9C:44:D0:15:AE", null, -58, "0AFF4C001005471C8E3D21"),
+    fakeBle("4B:07:E2:6F:90:33", null, -69, NearbyShareTest.receiver("Pixel de Léa", 1)),
+    fakeBle("62:F1:58:3C:0E:7D", null, -81, NearbyShareTest.hiddenReceiver(2)),
+)
 private val bleLeakDevices = listOf(
     fakeBle("4F:21:8A:33:C0:17", "AirPods de Thomas", -51, "1EFF4C000719010E202B8F" + "00".repeat(20)),
     fakeBle("6C:5D:0E:91:42:A8", "iPhone de Marie", -60, "0CFF4C000F0740081122334455"),
@@ -208,7 +217,7 @@ private fun Context.fakeBluetooth() = object : BluetoothRepository(this@fakeBlue
     )
 
     override fun bleScan(lowPower: Boolean, staleMs: Long, filters: List<android.bluetooth.le.ScanFilter>?): Flow<List<BleDevice>> =
-        flowOf(if (Scenario.bleEmpty) emptyList() else (if (Scenario.bleLeaks) bleLeakDevices else emptyList()) + if (Scenario.bleExtras) bleExtraDevices + bleDevices else bleDevices).onStart { Scenario.bleStarted = true }
+        flowOf(if (Scenario.bleEmpty) emptyList() else (if (Scenario.sharing) sharingDevices else emptyList()) + (if (Scenario.bleLeaks) bleLeakDevices else emptyList()) + if (Scenario.bleExtras) bleExtraDevices + bleDevices else bleDevices).onStart { Scenario.bleStarted = true }
 }
 
 private fun cell(tech: RadioTech, band: String, pci: Int, label: String, arfcn: Int, level: Int, registered: Boolean = false) = CellMeasure(
