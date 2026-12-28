@@ -3,9 +3,8 @@ package com.allnetworktools.data
 import com.allnetworktools.R
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.util.S
-import java.util.UUID
 
-/** The Bluetooth class of device (what a classic device says it is) and the 16-bit service UUIDs. */
+/** The Bluetooth class of device (what a classic device says it is) */
 object BtClass {
     const val COMPUTER = 0x0100
     const val PHONE = 0x0200
@@ -56,14 +55,5 @@ object BtClass {
             IMAGING -> Sym.Print to S(R.string.printer)
             else -> Sym.Bluetooth to S(R.string.device_2)
         }
-    }
-
-    private const val BASE = "-0000-1000-8000-00805f9b34fb"
-
-    /** 0x112E for 0000112e-0000-1000-8000-00805f9b34fb; null for a UUID outside the Bluetooth base. */
-    fun uuid16(u: UUID): Int? {
-        val s = u.toString().lowercase()
-        if (!s.startsWith("0000") || !s.endsWith(BASE)) return null
-        return s.substring(4, 8).toIntOrNull(16)
     }
 }

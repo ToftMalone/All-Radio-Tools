@@ -158,7 +158,6 @@ fun PairedTool(device: BondedDevice?, rssi: Int?, onForget: () -> Boolean, onExp
                 com.allnetworktools.ui.components.TextAction(S(R.string.open_2), { actions.openBluetoothSettings() })
             }
         }
-        PairedAccessSection(com.allnetworktools.data.PairedAccess.audit(device))
         InfoList(S(R.string.information_2)) {
             InfoRow(S(R.string.address), device.address) { actions.copy(S(R.string.address), device.address) }
             InfoRow(S(R.string.type), device.transport)
@@ -210,10 +209,4 @@ private fun BatteryRing(level: Int?) {
         if (level != null) Text("$level %", style = gs(16, 20, 600, tnum = true))
         else Symbol(Sym.Battery, size = 24.dp, tint = cs.onSurfaceVariant)
     }
-}
-
-/** What this device may read or do, and what to do about it. */
-@Composable
-private fun PairedAccessSection(audit: com.allnetworktools.data.PairedAudit) {
-    com.allnetworktools.ui.pages.wifi.CheckList(S(R.string.pa_access), audit.checks)
 }

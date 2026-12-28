@@ -196,12 +196,12 @@ private fun Context.fakeBluetooth() = object : BluetoothRepository(this@fakeBlue
         BluetoothSnapshot(
             AdapterInfo("Pixel 9 Pro", listOf("Bluetooth 5", "LE Audio", "Auracast")),
             listOf(
-                BondedDevice("F4:0E:11:A2:3C:9B", "Pixel Buds Pro 2", Sym.Headphones, "Audio", true, listOf("LE Audio", "A2DP", "HFP"), "Double mode", 80, deviceClass = 0x0404, uuids = listOf(0x110B, 0x110E, 0x111E, 0x184E)),
+                BondedDevice("F4:0E:11:A2:3C:9B", "Pixel Buds Pro 2", Sym.Headphones, "Audio", true, listOf("LE Audio", "A2DP", "HFP"), "Double mode", 80, deviceClass = 0x0404),
                 BondedDevice("C8:2A:DD:14:07:E1", "Pixel Watch 3", Sym.Watch, "Montre", true, listOf("GATT"), deviceClass = 0x0704),
-                BondedDevice("aa", "MX Keys", Sym.Keyboard, "Clavier", false, emptyList(), deviceClass = 0x0540, uuids = listOf(0x1812)),
-                BondedDevice("bb", "JBL Flip 6", Sym.Speaker, "Enceinte", false, emptyList(), deviceClass = 0x0414, uuids = listOf(0x110B, 0x110E)),
-                BondedDevice(if (Scenario.dualRadio) "00:1E:AE:31:7A:10" else "cc", "Peugeot 208", Sym.DirectionsCar, "Voiture", false, emptyList(), deviceClass = 0x0420, uuids = listOf(0x110B, 0x111E, 0x112E, 0x1133)),
-                BondedDevice("dd", "MX Master 3S", Sym.Mouse, "Souris", false, emptyList(), deviceClass = 0x0580, uuids = listOf(0x1812)),
+                BondedDevice("aa", "MX Keys", Sym.Keyboard, "Clavier", false, emptyList(), deviceClass = 0x0540),
+                BondedDevice("bb", "JBL Flip 6", Sym.Speaker, "Enceinte", false, emptyList(), deviceClass = 0x0414),
+                BondedDevice(if (Scenario.dualRadio) "00:1E:AE:31:7A:10" else "cc", "Peugeot 208", Sym.DirectionsCar, "Voiture", false, emptyList(), deviceClass = 0x0420),
+                BondedDevice("dd", "MX Master 3S", Sym.Mouse, "Souris", false, emptyList(), deviceClass = 0x0580),
             ) + if (Scenario.dualRadio) listOf(BondedDevice("64:1C:AE:52:9D:40", "[TV] Samsung Q80", Sym.Tv, "TV", false, emptyList(), deviceClass = 0x043C)) else emptyList(),
         ),
     )

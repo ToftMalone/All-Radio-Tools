@@ -41,8 +41,6 @@ data class BondedDevice(
     val deviceClass: Int? = null,
     /** The service bits of its class ([BtClass.Service]). */
     val serviceClass: Int = 0,
-    /** The 16-bit service UUIDs Android kept from pairing (SDP records, GATT services). */
-    val uuids: List<Int> = emptyList(),
     /** The name it gives itself, that the user may have replaced on this phone only ([name]). */
     val ownName: String? = name,
 )
@@ -133,7 +131,6 @@ open class BluetoothRepository(private val context: Context) {
                     battery = if (isConnected) batteryLevel(d) else null,
                     deviceClass = cls?.deviceClass,
                     serviceClass = cls?.let { c -> BtClass.Service.all.filter { c.hasService(it) }.fold(0) { acc, bit -> acc or bit } } ?: 0,
-                    uuids = runCatching { d.uuids }.getOrNull().orEmpty().mapNotNull { BtClass.uuid16(it.uuid) }.distinct(),
                     ownName = runCatching { d.name }.getOrNull(),
                 )
             }.sortedWith(compareByDescending<BondedDevice> { it.connected }.thenBy { it.name.lowercase() })
