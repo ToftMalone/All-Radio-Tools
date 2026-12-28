@@ -4273,10 +4273,7 @@
     <string name="gp_none_body">"Nyalakan pengontrol di dekat konsolnya: ia menyebutkan jenisnya saat terhubung."</string>
     <string name="gp_pairing">"Mencari perangkat untuk disandingkan"</string>
     <string name="gp_encrypted">"Terenkripsi: tombolnya tidak dapat dibaca"</string>
-    <string name="gp_xbox_host">"Konsol Xbox atau adaptor PC"</string>
-    <string name="gp_links">"Tautan Bluetooth lain"</string>
-    <string name="gp_links_note">"Perangkatnya tidak menyebutkan jenisnya: headphone, keyboard, pengontrol…"</string>
-    <string name="gp_how">"Pengontrol Xbox One dan Series berbicara dengan konsolnya dalam frame Wi-Fi, di salah satu dari dua belas kanal. Pengontrol PlayStation dan Nintendo memakai Bluetooth: perangkat hanya menyebutkan jenisnya saat dinyalakan, disandingkan, atau menjawab pencarian; tautan lain tetap tanpa nama. Tautan ini terenkripsi, jadi tombol tidak dapat dibaca dari udara. Xbox 360 memakai radionya sendiri yang tak pernah didokumentasikan: pengontrolnya tidak dapat dikenali lewat udara. Radio tidak mengirim apa pun."</string>
+    <string name="gp_how">"Pengontrol Xbox One dan Series berbicara dengan konsolnya dalam frame Wi-Fi, di salah satu dari dua belas kanal. Pengontrol PlayStation dan Nintendo memakai Bluetooth: perangkat hanya menyebutkan jenisnya saat dinyalakan, disandingkan, atau menjawab pencarian. Tautan ini terenkripsi, jadi tombol tidak dapat dibaca dari udara. Xbox 360 memakai radionya sendiri yang tak pernah didokumentasikan: pengontrolnya tidak dapat dikenali lewat udara. Radio tidak mengirim apa pun."</string>
     <plurals name="p_gp_controllers">
         <item quantity="other">"pengontrol"</item>
     </plurals>

@@ -4456,10 +4456,7 @@
     <string name="gp_none_body">"Slå på en handkontroll nära dess konsol: den säger vad den är när den ansluter."</string>
     <string name="gp_pairing">"Söker en enhet att parkoppla med"</string>
     <string name="gp_encrypted">"Krypterad: knapparna kan inte läsas"</string>
-    <string name="gp_xbox_host">"Xbox-konsol eller pc-adapter"</string>
-    <string name="gp_links">"Andra Bluetooth-länkar"</string>
-    <string name="gp_links_note">"Deras enheter har inte sagt vad de är: hörlurar, tangentbord, handkontroll…"</string>
-    <string name="gp_how">"Xbox One- och Series-kontroller pratar med sin konsol i wifi-ramar, på en av tolv kanaler. PlayStation- och Nintendo-kontroller använder Bluetooth: en enhet säger bara vad den är när den slås på, parkopplas eller svarar på en sökning; övriga länkar förblir namnlösa. Länkarna är krypterade, så knapparna kan inte läsas ur luften. Xbox 360 använder en egen, aldrig dokumenterad radio: dess kontroller kan inte kännas igen via luften. Radion sänder ingenting."</string>
+    <string name="gp_how">"Xbox One- och Series-kontroller pratar med sin konsol i wifi-ramar, på en av tolv kanaler. PlayStation- och Nintendo-kontroller använder Bluetooth: en enhet säger bara vad den är när den slås på, parkopplas eller svarar på en sökning. Länkarna är krypterade, så knapparna kan inte läsas ur luften. Xbox 360 använder en egen, aldrig dokumenterad radio: dess kontroller kan inte kännas igen via luften. Radion sänder ingenting."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"handkontroll"</item>
         <item quantity="other">"handkontroller"</item>

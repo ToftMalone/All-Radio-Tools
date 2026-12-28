@@ -4824,10 +4824,7 @@
     <string name="gp_none_body">"Włącz kontroler przy jego konsoli: podczas łączenia powie, czym jest."</string>
     <string name="gp_pairing">"Szuka urządzenia do sparowania"</string>
     <string name="gp_encrypted">"Szyfrowany: przycisków nie da się odczytać"</string>
-    <string name="gp_xbox_host">"Konsola Xbox lub adapter do PC"</string>
-    <string name="gp_links">"Inne połączenia Bluetooth"</string>
-    <string name="gp_links_note">"Ich urządzenia nie podały, czym są: słuchawki, klawiatura, kontroler…"</string>
-    <string name="gp_how">"Kontrolery Xbox One i Series rozmawiają z konsolą w ramkach Wi-Fi, na jednym z dwunastu kanałów. Kontrolery PlayStation i Nintendo używają Bluetooth: urządzenie mówi, czym jest, tylko przy włączeniu, parowaniu lub odpowiedzi na wyszukiwanie; pozostałe połączenia są bez nazwy. Te połączenia są szyfrowane, więc przycisków nie da się odczytać z powietrza. Xbox 360 używa własnego, nigdy nieudokumentowanego radia: jego kontrolerów nie da się rozpoznać drogą radiową. Radio niczego nie nadaje."</string>
+    <string name="gp_how">"Kontrolery Xbox One i Series rozmawiają z konsolą w ramkach Wi-Fi, na jednym z dwunastu kanałów. Kontrolery PlayStation i Nintendo używają Bluetooth: urządzenie mówi, czym jest, tylko przy włączeniu, parowaniu lub odpowiedzi na wyszukiwanie. Te połączenia są szyfrowane, więc przycisków nie da się odczytać z powietrza. Xbox 360 używa własnego, nigdy nieudokumentowanego radia: jego kontrolerów nie da się rozpoznać drogą radiową. Radio niczego nie nadaje."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"kontroler"</item>
         <item quantity="few">"kontrolery"</item>

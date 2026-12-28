@@ -4640,10 +4640,7 @@
     <string name="gp_none_body">"Allumez une manette près de sa console : elle dit ce qu\'elle est en se connectant."</string>
     <string name="gp_pairing">"Cherche un appareil à appairer"</string>
     <string name="gp_encrypted">"Chiffrée : ses touches ne sont pas lisibles"</string>
-    <string name="gp_xbox_host">"Console Xbox ou adaptateur PC"</string>
-    <string name="gp_links">"Autres liaisons Bluetooth"</string>
-    <string name="gp_links_note">"Leurs appareils n\'ont pas dit ce qu\'ils sont : casque, clavier, manette…"</string>
-    <string name="gp_how">"Les manettes Xbox One et Series parlent à leur console dans des trames Wi-Fi, sur l\'un de douze canaux. Les manettes PlayStation et Nintendo utilisent le Bluetooth : un appareil ne dit ce qu\'il est qu\'en s\'allumant, en s\'appairant ou en répondant à une recherche ; les autres liaisons restent sans nom. Ces liaisons sont chiffrées, les touches ne peuvent donc pas être lues à distance. La Xbox 360 utilise sa propre radio, jamais documentée : ses manettes ne peuvent pas être reconnues par radio. La radio n\'émet rien."</string>
+    <string name="gp_how">"Les manettes Xbox One et Series parlent à leur console dans des trames Wi-Fi, sur l\'un de douze canaux. Les manettes PlayStation et Nintendo utilisent le Bluetooth : un appareil ne dit ce qu\'il est qu\'en s\'allumant, en s\'appairant ou en répondant à une recherche. Ces liaisons sont chiffrées, les touches ne peuvent donc pas être lues à distance. La Xbox 360 utilise sa propre radio, jamais documentée : ses manettes ne peuvent pas être reconnues par radio. La radio n\'émet rien."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"manette"</item>
         <item quantity="many">"manettes"</item>

@@ -4478,10 +4478,7 @@
     <string name="gp_none_body">"Turn a controller on near its console: it says what it is as it connects."</string>
     <string name="gp_pairing">"Looking for a device to pair with"</string>
     <string name="gp_encrypted">"Encrypted: its buttons cannot be read"</string>
-    <string name="gp_xbox_host">"Xbox console or PC adapter"</string>
-    <string name="gp_links">"Other Bluetooth links"</string>
-    <string name="gp_links_note">"Their devices did not say what they are: headphones, a keyboard, a controller…"</string>
-    <string name="gp_how">"Xbox One and Series controllers talk to their console in Wi-Fi frames, on one of twelve channels. PlayStation and Nintendo controllers use Bluetooth: a device only says what it is when it turns on, pairs or answers a search; the other links stay unnamed. These links are encrypted, so the buttons cannot be read from the air. The Xbox 360 uses a radio of its own, never documented: its controllers cannot be recognised over the air. The radio sends nothing."</string>
+    <string name="gp_how">"Xbox One and Series controllers talk to their console in Wi-Fi frames, on one of twelve channels. PlayStation and Nintendo controllers use Bluetooth: a device only says what it is when it turns on, pairs or answers a search. These links are encrypted, so the buttons cannot be read from the air. The Xbox 360 uses a radio of its own, never documented: its controllers cannot be recognised over the air. The radio sends nothing."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"controller"</item>
         <item quantity="other">"controllers"</item>

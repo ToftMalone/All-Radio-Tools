@@ -4640,10 +4640,7 @@
     <string name="gp_none_body">"Enciende un mando cerca de su consola: dice qué es al conectarse."</string>
     <string name="gp_pairing">"Busca un dispositivo para emparejarse"</string>
     <string name="gp_encrypted">"Cifrado: sus botones no se pueden leer"</string>
-    <string name="gp_xbox_host">"Consola Xbox o adaptador de PC"</string>
-    <string name="gp_links">"Otros enlaces Bluetooth"</string>
-    <string name="gp_links_note">"Sus dispositivos no han dicho qué son: auriculares, teclado, mando…"</string>
-    <string name="gp_how">"Los mandos Xbox One y Series hablan con su consola en tramas Wi-Fi, en uno de doce canales. Los de PlayStation y Nintendo usan Bluetooth: un dispositivo solo dice qué es al encenderse, emparejarse o responder a una búsqueda; los demás enlaces quedan sin nombre. Estos enlaces están cifrados, así que los botones no se pueden leer por el aire. La Xbox 360 usa una radio propia, nunca documentada: sus mandos no se pueden reconocer por radio. La radio no emite nada."</string>
+    <string name="gp_how">"Los mandos Xbox One y Series hablan con su consola en tramas Wi-Fi, en uno de doce canales. Los de PlayStation y Nintendo usan Bluetooth: un dispositivo solo dice qué es al encenderse, emparejarse o responder a una búsqueda. Estos enlaces están cifrados, así que los botones no se pueden leer por el aire. La Xbox 360 usa una radio propia, nunca documentada: sus mandos no se pueden reconocer por radio. La radio no emite nada."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"mando"</item>
         <item quantity="many">"mandos"</item>

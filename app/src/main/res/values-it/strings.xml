@@ -4640,10 +4640,7 @@
     <string name="gp_none_body">"Accendi un controller vicino alla sua console: dice cos\'è mentre si collega."</string>
     <string name="gp_pairing">"Cerca un dispositivo da associare"</string>
     <string name="gp_encrypted">"Cifrato: i suoi tasti non si possono leggere"</string>
-    <string name="gp_xbox_host">"Console Xbox o adattatore PC"</string>
-    <string name="gp_links">"Altri collegamenti Bluetooth"</string>
-    <string name="gp_links_note">"I loro dispositivi non hanno detto cosa sono: cuffie, tastiera, controller…"</string>
-    <string name="gp_how">"I controller Xbox One e Series parlano con la console in frame Wi-Fi, su uno di dodici canali. Quelli PlayStation e Nintendo usano il Bluetooth: un dispositivo dice cos\'è solo quando si accende, si associa o risponde a una ricerca; gli altri collegamenti restano senza nome. Questi collegamenti sono cifrati, quindi i tasti non si possono leggere via radio. L\'Xbox 360 usa una radio propria, mai documentata: i suoi controller non si possono riconoscere via radio. La radio non trasmette nulla."</string>
+    <string name="gp_how">"I controller Xbox One e Series parlano con la console in frame Wi-Fi, su uno di dodici canali. Quelli PlayStation e Nintendo usano il Bluetooth: un dispositivo dice cos\'è solo quando si accende, si associa o risponde a una ricerca. Questi collegamenti sono cifrati, quindi i tasti non si possono leggere via radio. L\'Xbox 360 usa una radio propria, mai documentata: i suoi controller non si possono riconoscere via radio. La radio non trasmette nulla."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"controller"</item>
         <item quantity="many">"controller"</item>

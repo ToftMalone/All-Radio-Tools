@@ -491,12 +491,9 @@ data class BtDevice(
     val isController get() = BtLink.isController(deviceClass)
 }
 
-/** Packets under one sync word: a link between devices not named, except by the lower half of the leading one's address. */
-data class BtPiconet(val lap: Int, val packets: Int, val perSecond: Int, val levelDb: Float, val lastMs: Long)
-
 /** Keeps the devices and links heard by [BtReceiver]. */
 class BtWatch {
-    private class Net(val lap: Int) { var packets = 0; var level = 0f; var firstMs = 0L; var lastMs = 0L; val recent = ArrayDeque<Long>() }
+    private class Net(val lap: Int) { var packets = 0; var lastMs = 0L }
 
     private val devices = LinkedHashMap<Long, BtDevice>()
     private val nets = LinkedHashMap<Int, Net>()
@@ -509,26 +506,19 @@ class BtWatch {
         if (p.lap == BtLink.GIAC || p.lap == BtLink.LIAC) return
         if (nets.size >= MAX && p.lap !in nets) nets.values.filter { it.packets < SURE }.forEach { nets.remove(it.lap) }
         if (nets.size >= MAX && p.lap !in nets) return
-        val n = nets.getOrPut(p.lap) { Net(p.lap).apply { level = p.levelDb; firstMs = nowMs } }
+        val n = nets.getOrPut(p.lap) { Net(p.lap) }
         n.packets++
-        n.level += 0.1f * (p.levelDb - n.level)
         n.lastMs = nowMs
-        n.recent.addLast(nowMs)
-        if (n.recent.size > 4_000) n.recent.removeFirst()
     }
 
-    /** The links heard often enough to be real: noise makes up a sync word now and then, never the same one twice. */
-    @Synchronized fun links(nowMs: Long): List<BtPiconet> {
+    /** The devices that said what they are. A link counts once heard often enough to be real: noise makes up a sync word now and then. */
+    @Synchronized fun devices(nowMs: Long): List<BtDevice> {
         nets.values.removeAll { nowMs - it.lastMs > if (it.packets < SURE) 10_000 else 120_000 }
-        return nets.values.filter { it.packets >= SURE }.map { n ->
-            while (n.recent.isNotEmpty() && nowMs - n.recent.first() > 2_000) n.recent.removeFirst()
-            BtPiconet(n.lap, n.packets, n.recent.size / 2, n.level, n.lastMs)
+        return devices.values.map { d ->
+            val link = listOfNotNull(nets[(d.address and 0xFFFFFF).toInt()], d.called?.let { nets[it] }).filter { it.packets >= SURE }.maxOfOrNull { it.lastMs } ?: 0
+            if (link > d.linkMs) devices[d.address] = d.copy(linkMs = link)
+            devices.getValue(d.address)
         }
-    }
-
-    @Synchronized fun devices(): List<BtDevice> = devices.values.map { d ->
-        val link = listOfNotNull(nets[(d.address and 0xFFFFFF).toInt()], d.called?.let { nets[it] }).filter { it.packets >= SURE }.maxOfOrNull { it.lastMs } ?: 0
-        d.copy(linkMs = maxOf(d.linkMs, link))
     }
 
     private companion object { const val MAX = 300; const val SURE = 3 }

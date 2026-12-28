@@ -4273,10 +4273,7 @@
     <string name="gp_none_body">"Bật tay cầm gần máy của nó: khi kết nối, nó cho biết mình là gì."</string>
     <string name="gp_pairing">"Đang tìm thiết bị để ghép nối"</string>
     <string name="gp_encrypted">"Đã mã hóa: không đọc được các nút"</string>
-    <string name="gp_xbox_host">"Máy Xbox hoặc bộ chuyển đổi PC"</string>
-    <string name="gp_links">"Liên kết Bluetooth khác"</string>
-    <string name="gp_links_note">"Thiết bị của chúng không cho biết là gì: tai nghe, bàn phím, tay cầm…"</string>
-    <string name="gp_how">"Tay cầm Xbox One và Series nói chuyện với máy bằng khung Wi-Fi, trên một trong mười hai kênh. Tay cầm PlayStation và Nintendo dùng Bluetooth: thiết bị chỉ cho biết mình là gì khi bật, ghép nối hoặc trả lời tìm kiếm; các liên kết khác không có tên. Các liên kết này được mã hóa nên không thể đọc nút qua sóng. Xbox 360 dùng sóng riêng chưa từng được công bố: không thể nhận ra tay cầm của nó qua sóng. Radio không phát gì."</string>
+    <string name="gp_how">"Tay cầm Xbox One và Series nói chuyện với máy bằng khung Wi-Fi, trên một trong mười hai kênh. Tay cầm PlayStation và Nintendo dùng Bluetooth: thiết bị chỉ cho biết mình là gì khi bật, ghép nối hoặc trả lời tìm kiếm. Các liên kết này được mã hóa nên không thể đọc nút qua sóng. Xbox 360 dùng sóng riêng chưa từng được công bố: không thể nhận ra tay cầm của nó qua sóng. Radio không phát gì."</string>
     <plurals name="p_gp_controllers">
         <item quantity="other">"tay cầm"</item>
     </plurals>

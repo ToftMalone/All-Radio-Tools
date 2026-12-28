@@ -162,7 +162,7 @@ class BtClassicTest {
         }
         println("noise: $n sync words in 2 s")
         assertTrue("$n", n < 20)
-        assertTrue(w.links(1_000).isEmpty() && w.devices().isEmpty())
+        assertTrue(w.devices(1_000).isEmpty())
     }
 
     @Test
@@ -170,11 +170,10 @@ class BtClassicTest {
         val w = BtWatch()
         val fhs = com.allnetworktools.data.sdr.BtFhs(pad, 0x002508, 0xABCDEF, 0x81)
         w.packet(BtHeard(0xABCDEF, 5, -40f, fhs), 1_000)
-        assertEquals(0L, w.devices().single().linkMs)
+        assertEquals(0L, w.devices(2_100).single().linkMs)
         repeat(4) { w.packet(BtHeard(0xABCDEF, 5, -40f, null), 2_000L + it) }
-        val d = w.devices().single()
+        val d = w.devices(2_100).single()
         assertTrue(d.isController); assertEquals(0xABCDEF, d.called); assertEquals(2_003L, d.linkMs)
-        assertEquals(0xABCDEF, w.links(2_100).single().lap)
         // Headphones and keyboards are no controllers.
         assertFalse(BtLink.isController(0x240404)); assertFalse(BtLink.isController(0x002540)); assertTrue(BtLink.isController(0x000504))
     }

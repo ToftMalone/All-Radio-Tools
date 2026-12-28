@@ -4456,10 +4456,7 @@
     <string name="gp_none_body">"Schalten Sie einen Controller nahe seiner Konsole ein: Beim Verbinden sagt er, was er ist."</string>
     <string name="gp_pairing">"Sucht ein Gerät zum Koppeln"</string>
     <string name="gp_encrypted">"Verschlüsselt: Tasten nicht lesbar"</string>
-    <string name="gp_xbox_host">"Xbox-Konsole oder PC-Adapter"</string>
-    <string name="gp_links">"Andere Bluetooth-Verbindungen"</string>
-    <string name="gp_links_note">"Ihre Geräte haben nicht gesagt, was sie sind: Kopfhörer, Tastatur, Controller…"</string>
-    <string name="gp_how">"Xbox-One- und Series-Controller sprechen mit ihrer Konsole in WLAN-Frames, auf einem von zwölf Kanälen. PlayStation- und Nintendo-Controller nutzen Bluetooth: Ein Gerät sagt nur beim Einschalten, Koppeln oder Antworten auf eine Suche, was es ist; die übrigen Verbindungen bleiben ohne Namen. Diese Verbindungen sind verschlüsselt, die Tasten lassen sich also nicht aus der Luft lesen. Die Xbox 360 nutzt einen eigenen, nie dokumentierten Funk: Ihre Controller sind per Funk nicht erkennbar. Das Funkgerät sendet nichts."</string>
+    <string name="gp_how">"Xbox-One- und Series-Controller sprechen mit ihrer Konsole in WLAN-Frames, auf einem von zwölf Kanälen. PlayStation- und Nintendo-Controller nutzen Bluetooth: Ein Gerät sagt nur beim Einschalten, Koppeln oder Antworten auf eine Suche, was es ist. Diese Verbindungen sind verschlüsselt, die Tasten lassen sich also nicht aus der Luft lesen. Die Xbox 360 nutzt einen eigenen, nie dokumentierten Funk: Ihre Controller sind per Funk nicht erkennbar. Das Funkgerät sendet nichts."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"Controller"</item>
         <item quantity="other">"Controller"</item>

@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -35,7 +34,6 @@ import com.allnetworktools.data.PadFamily
 import com.allnetworktools.data.Wardrive
 import com.allnetworktools.data.sdr.BtDevice
 import com.allnetworktools.data.sdr.BtLink
-import com.allnetworktools.data.sdr.BtPiconet
 import com.allnetworktools.data.sdr.BtReceiver
 import com.allnetworktools.data.sdr.BtWatch
 import com.allnetworktools.data.sdr.OfdmReceiver
@@ -46,7 +44,6 @@ import com.allnetworktools.data.sdr.SdrKind
 import com.allnetworktools.data.sdr.SdrRepository
 import com.allnetworktools.data.sdr.SdrSettings
 import com.allnetworktools.data.sdr.Wifi80211
-import com.allnetworktools.data.sdr.XboxConsole
 import com.allnetworktools.data.sdr.XboxPad
 import com.allnetworktools.data.sdr.XboxRadio
 import com.allnetworktools.data.sdr.XboxWatch
@@ -87,13 +84,9 @@ class GamepadController(private val context: Context, repo: SdrRepository, scope
     var fixedChannel by mutableStateOf<Int?>(null)
     var channel by mutableIntStateOf(XboxRadio.CHANNELS.first())
         private set
-    var consoles by mutableStateOf<List<XboxConsole>>(emptyList())
-        private set
     var xboxPads by mutableStateOf<List<XboxPad>>(emptyList())
         private set
     var btPads by mutableStateOf<List<BtDevice>>(emptyList())
-        private set
-    var links by mutableStateOf<List<BtPiconet>>(emptyList())
         private set
     /** Makers of the addresses heard, from the public list. */
     var makers by mutableStateOf<Map<Long, String>>(emptyMap())
@@ -168,14 +161,12 @@ class GamepadController(private val context: Context, repo: SdrRepository, scope
         }
 
         override fun tick(nowMs: Long) {
-            val c = xbox.consoles()
             val p = xbox.pads(nowMs)
-            val d = bt.devices().filter { it.isController }
+            val d = bt.devices(nowMs).filter { it.isController }
             blue.lookFor(d.flatMap { listOfNotNull((it.address and 0xFFFFFF).toInt(), it.called) }.distinct())
-            val l = bt.links(nowMs).sortedByDescending { it.packets }
             if (on == PadRadio.Bluetooth && d.any { nowMs - maxOf(it.linkMs, it.lastMs) < 1_500 }) heardMs = nowMs
-            val m = name(c.map { it.address } + p.map { it.address } + d.map { it.address })
-            post { consoles = c; xboxPads = p; btPads = d; links = l; makers = m }
+            val m = name(p.map { it.address } + d.map { it.address })
+            post { xboxPads = p; btPads = d; makers = m }
         }
 
         override fun close() = blue.close()
@@ -191,7 +182,7 @@ class GamepadController(private val context: Context, repo: SdrRepository, scope
     }
 
     internal fun setForTest(d: PadDemo) {
-        hearing = d.radio; consoles = d.consoles; xboxPads = d.xboxPads; btPads = d.btPads; links = d.links; makers = d.makers; channel = 40
+        hearing = d.radio; xboxPads = d.xboxPads; btPads = d.btPads; makers = d.makers; channel = 40
         markRunningForTest()
     }
 
@@ -269,7 +260,6 @@ fun GamepadTool(vm: MainViewModel) {
                 androidx.compose.runtime.key(l.key) { PadRow(l) }
             }
         }
-        Links(c, now)
     }, settings = {
         SectionCard {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -291,32 +281,6 @@ fun GamepadTool(vm: MainViewModel) {
     })
 }
 
-/** What is heard beside the controllers: the Xbox consoles, and the Bluetooth links that did not say what they are. */
-@Composable
-private fun ColumnScope.Links(c: GamepadController, now: Long) {
-    // The links of the controllers named above are not told twice.
-    val named = c.btPads.flatMap { listOfNotNull((it.address and 0xFFFFFF).toInt(), it.called) }
-    val others = c.links.filter { it.lap !in named }
-    if (c.consoles.isNotEmpty()) SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-        c.consoles.forEachIndexed { i, x ->
-            if (i > 0) Hairline()
-            OtherRow(
-                S(R.string.gp_xbox_host), near(now, x.lastMs), listOfNotNull(Wifi80211.macText(x.address), c.makers[x.address]?.takeIf { it.isNotEmpty() }),
-                listOf(S(R.string.zigbee_channel_n, x.channel), db(x.levelDb), agoText(now, x.lastMs)), if (x.pairing) S(R.string.gp_pairing) else null, Sym.Tv,
-            )
-        }
-    }
-    if (others.isEmpty()) return
-    Text(S(R.string.gp_links), Modifier.padding(start = 4.dp, top = 4.dp), style = rf(14, 20, 600), color = AntTheme.accent.accent)
-    SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp)) {
-        Text(S(R.string.gp_links_note), Modifier.padding(bottom = 6.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
-        others.take(50).forEach { l ->
-            Hairline()
-            OtherRow("··:··:··:%02x:%02x:%02x".format(l.lap ushr 16, (l.lap ushr 8) and 0xFF, l.lap and 0xFF), near(now, l.lastMs), emptyList(), listOf(db(l.levelDb), agoText(now, l.lastMs)), null, Sym.Link)
-        }
-    }
-}
-
 /** A HackRF takes this long, or nearly, to go round everything it listens to. */
 private const val LIVE_MS = 20_000L
 private fun db(v: Float) = "%.0f dB".format(Locale.getDefault(), v)
@@ -326,14 +290,6 @@ private fun familyTitle(f: PadFamily): String = when (f) {
     PadFamily.Xbox -> S(R.string.xbox_controller)
     PadFamily.Nintendo -> "Nintendo · " + S(R.string.gamepad)
     PadFamily.Other -> S(R.string.gamepad)
-}
-
-@Composable
-private fun OtherRow(title: String, live: Boolean, who: List<String>, facts: List<String>, note: String?, icon: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        RowIcon(icon, live)
-        RowText(title, who, facts, note, Modifier.weight(1f))
-    }
 }
 
 @Composable
@@ -396,7 +352,7 @@ private fun ButtonCaps(family: PadFamily, buttons: List<PadButton>, held: Boolea
 }
 
 internal class PadDemo(
-    val radio: PadRadio, val consoles: List<XboxConsole>, val xboxPads: List<XboxPad>, val btPads: List<BtDevice>, val links: List<BtPiconet>, val makers: Map<Long, String>,
+    val radio: PadRadio, val xboxPads: List<XboxPad>, val btPads: List<BtDevice>, val makers: Map<Long, String>,
 )
 
 /** For the screenshot tests. */
@@ -404,13 +360,12 @@ internal fun gamepadDemo(now: Long, radio: PadRadio = PadRadio.Xbox): PadDemo {
     val console = 0x62455A99_8877L
     val pad = 0xA05A5C_123456L
     return PadDemo(
-        radio, listOf(XboxConsole(console, 40, false, -52f, now)),
+        radio,
         listOf(
             XboxPad(0x7EED8A_112233L, console, 40, 8_412, 124, true, null, -47f, now),
             XboxPad(0x7EED8A_4455C1L, console, 40, 96, 60, false, PadState(setOf(PadButton.South, PadButton.Up), leftX = 0.6f, leftY = -0.5f), -58f, now - 1_000),
         ),
         listOf(BtDevice(pad, 0x002508, 0x81ABCD, -51f, now - 9_000, now), BtDevice(0x98B6E9_0A0B0CL, 0x002508, null, -66f, now - 30_000, 0)),
-        listOf(BtPiconet(0x81ABCD, 912, 88, -50f, now), BtPiconet(0x14D3E0, 240, 31, -69f, now - 1_000)),
         mapOf(pad to "Sony Interactive Entertainment Inc.", 0x98B6E9_0A0B0CL to "Nintendo Co.,Ltd"),
     )
 }

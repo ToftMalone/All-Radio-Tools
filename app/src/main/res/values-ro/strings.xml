@@ -4640,10 +4640,7 @@
     <string name="gp_none_body">"Pornește un controler lângă consola lui: spune ce este când se conectează."</string>
     <string name="gp_pairing">"Caută un dispozitiv pentru asociere"</string>
     <string name="gp_encrypted">"Criptat: butoanele nu pot fi citite"</string>
-    <string name="gp_xbox_host">"Consolă Xbox sau adaptor PC"</string>
-    <string name="gp_links">"Alte legături Bluetooth"</string>
-    <string name="gp_links_note">"Dispozitivele lor nu au spus ce sunt: căști, tastatură, controler…"</string>
-    <string name="gp_how">"Controlerele Xbox One și Series vorbesc cu consola în cadre Wi-Fi, pe unul din douăsprezece canale. Cele PlayStation și Nintendo folosesc Bluetooth: un dispozitiv spune ce este doar când pornește, se asociază sau răspunde la o căutare; celelalte legături rămân fără nume. Aceste legături sunt criptate, deci butoanele nu pot fi citite din aer. Xbox 360 folosește un radio propriu, niciodată documentat: controlerele ei nu pot fi recunoscute prin radio. Radioul nu emite nimic."</string>
+    <string name="gp_how">"Controlerele Xbox One și Series vorbesc cu consola în cadre Wi-Fi, pe unul din douăsprezece canale. Cele PlayStation și Nintendo folosesc Bluetooth: un dispozitiv spune ce este doar când pornește, se asociază sau răspunde la o căutare. Aceste legături sunt criptate, deci butoanele nu pot fi citite din aer. Xbox 360 folosește un radio propriu, niciodată documentat: controlerele ei nu pot fi recunoscute prin radio. Radioul nu emite nimic."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"controler"</item>
         <item quantity="few">"controlere"</item>

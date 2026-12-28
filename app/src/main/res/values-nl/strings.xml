@@ -4456,10 +4456,7 @@
     <string name="gp_none_body">"Zet een controller aan bij zijn console: bij het verbinden zegt hij wat hij is."</string>
     <string name="gp_pairing">"Zoekt een apparaat om mee te koppelen"</string>
     <string name="gp_encrypted">"Versleuteld: de knoppen zijn niet te lezen"</string>
-    <string name="gp_xbox_host">"Xbox-console of pc-adapter"</string>
-    <string name="gp_links">"Andere Bluetooth-verbindingen"</string>
-    <string name="gp_links_note">"Hun apparaten zeiden niet wat ze zijn: koptelefoon, toetsenbord, controller…"</string>
-    <string name="gp_how">"Xbox One- en Series-controllers praten met hun console in wifi-frames, op een van twaalf kanalen. PlayStation- en Nintendo-controllers gebruiken Bluetooth: een apparaat zegt alleen wat het is als het aangaat, koppelt of op een zoekopdracht antwoordt; de andere verbindingen blijven naamloos. Deze verbindingen zijn versleuteld, dus de knoppen zijn niet uit de lucht te lezen. De Xbox 360 gebruikt een eigen, nooit gedocumenteerde radio: zijn controllers zijn via de lucht niet te herkennen. De radio zendt niets uit."</string>
+    <string name="gp_how">"Xbox One- en Series-controllers praten met hun console in wifi-frames, op een van twaalf kanalen. PlayStation- en Nintendo-controllers gebruiken Bluetooth: een apparaat zegt alleen wat het is als het aangaat, koppelt of op een zoekopdracht antwoordt. Deze verbindingen zijn versleuteld, dus de knoppen zijn niet uit de lucht te lezen. De Xbox 360 gebruikt een eigen, nooit gedocumenteerde radio: zijn controllers zijn via de lucht niet te herkennen. De radio zendt niets uit."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"controller"</item>
         <item quantity="other">"controllers"</item>

@@ -87,9 +87,9 @@ class GamepadToolTest {
         compose.onNodeWithText("LS +0,60", substring = true).assertDoesNotExist()
         compose.onNodeWithContentDescription("A  ↑").performScrollTo().performClick(); tick()
         compose.onNodeWithText("+0,60", substring = true).assertExists()
-        // The controller's own link is told with it; the other has no name.
-        compose.onAllNodesWithText("··:··:··:81:ab:cd").assertCountIs(0)
-        compose.onNodeWithText("··:··:··:14:d3:e0").assertExists()
+        // Controllers only: neither the consoles nor what else is on Bluetooth.
+        compose.onAllNodesWithText("liaisons", substring = true).assertCountIs(0)
+        compose.onAllNodesWithText("Console Xbox", substring = true).assertCountIs(0)
     }
 
     /** Nothing to choose: the radio goes round the twelve Xbox channels, then Bluetooth at its own rate, and again. */

@@ -5192,10 +5192,7 @@
     <string name="gp_none_body">"شغّل ذراعًا قرب جهازها: تذكر ما هي أثناء اتصالها."</string>
     <string name="gp_pairing">"يبحث عن جهاز للاقتران"</string>
     <string name="gp_encrypted">"مشفّرة: لا يمكن قراءة أزرارها"</string>
-    <string name="gp_xbox_host">"جهاز Xbox أو محوّل كمبيوتر"</string>
-    <string name="gp_links">"روابط Bluetooth أخرى"</string>
-    <string name="gp_links_note">"لم تذكر أجهزتها ما هي: سماعات أو لوحة مفاتيح أو ذراع تحكم…"</string>
-    <string name="gp_how">"تتواصل أذرع Xbox One وSeries مع جهازها بإطارات Wi-Fi على واحدة من اثنتي عشرة قناة. تستخدم أذرع PlayStation وNintendo تقنية Bluetooth: لا يذكر الجهاز ما هو إلا عند تشغيله أو اقترانه أو رده على بحث؛ وتبقى الروابط الأخرى بلا اسم. هذه الروابط مشفّرة، فلا يمكن قراءة الأزرار من الهواء. تستخدم Xbox 360 راديو خاصًا بها لم يُوثَّق قط: لا يمكن التعرف على أذرعها عبر الهواء. الراديو لا يرسل شيئًا."</string>
+    <string name="gp_how">"تتواصل أذرع Xbox One وSeries مع جهازها بإطارات Wi-Fi على واحدة من اثنتي عشرة قناة. تستخدم أذرع PlayStation وNintendo تقنية Bluetooth: لا يذكر الجهاز ما هو إلا عند تشغيله أو اقترانه أو رده على بحث. هذه الروابط مشفّرة، فلا يمكن قراءة الأزرار من الهواء. تستخدم Xbox 360 راديو خاصًا بها لم يُوثَّق قط: لا يمكن التعرف على أذرعها عبر الهواء. الراديو لا يرسل شيئًا."</string>
     <plurals name="p_gp_controllers">
         <item quantity="zero">"ذراع تحكم"</item>
         <item quantity="one">"ذراع تحكم"</item>

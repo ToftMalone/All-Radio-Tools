@@ -4273,10 +4273,7 @@
     <string name="gp_none_body">"本体の近くでコントローラーの電源を入れてください。接続するときに種類を伝えます。"</string>
     <string name="gp_pairing">"ペアリング相手を探しています"</string>
     <string name="gp_encrypted">"暗号化：ボタンは読み取れません"</string>
-    <string name="gp_xbox_host">"Xbox 本体または PC アダプター"</string>
-    <string name="gp_links">"その他の Bluetooth リンク"</string>
-    <string name="gp_links_note">"機器の種類は不明です。ヘッドホン、キーボード、コントローラーなど…"</string>
-    <string name="gp_how">"Xbox One と Series のコントローラーは、12 チャンネルのいずれかで Wi-Fi フレームを使って本体と通信します。PlayStation と Nintendo のコントローラーは Bluetooth を使います。機器が種類を伝えるのは、電源を入れたとき、ペアリング時、検索に応答するときだけで、それ以外のリンクは名前がわかりません。これらの通信は暗号化されているため、電波からボタンを読むことはできません。Xbox 360 は公開されていない独自の無線を使うため、電波では識別できません。無線機は何も送信しません。"</string>
+    <string name="gp_how">"Xbox One と Series のコントローラーは、12 チャンネルのいずれかで Wi-Fi フレームを使って本体と通信します。PlayStation と Nintendo のコントローラーは Bluetooth を使います。機器が種類を伝えるのは、電源を入れたとき、ペアリング時、検索に応答するときだけです。これらの通信は暗号化されているため、電波からボタンを読むことはできません。Xbox 360 は公開されていない独自の無線を使うため、電波では識別できません。無線機は何も送信しません。"</string>
     <plurals name="p_gp_controllers">
         <item quantity="other">"台のコントローラー"</item>
     </plurals>

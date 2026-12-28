@@ -4273,10 +4273,7 @@
     <string name="gp_none_body">"在主机附近打开手柄：连接时它会说明自己是什么。"</string>
     <string name="gp_pairing">"正在寻找配对设备"</string>
     <string name="gp_encrypted">"已加密：无法读取按键"</string>
-    <string name="gp_xbox_host">"Xbox 主机或 PC 适配器"</string>
-    <string name="gp_links">"其他蓝牙链路"</string>
-    <string name="gp_links_note">"这些设备没有说明自己是什么：耳机、键盘、手柄……"</string>
-    <string name="gp_how">"Xbox One 和 Series 手柄在十二个信道之一上用 Wi-Fi 帧与主机通信。PlayStation 和 Nintendo 手柄使用蓝牙：设备只在开机、配对或响应搜索时说明自己是什么，其他链路没有名称。这些链路已加密，因此无法从空中读取按键。Xbox 360 使用从未公开的专有无线电：无法从空中识别其手柄。无线电设备不发射任何信号。"</string>
+    <string name="gp_how">"Xbox One 和 Series 手柄在十二个信道之一上用 Wi-Fi 帧与主机通信。PlayStation 和 Nintendo 手柄使用蓝牙：设备只在开机、配对或响应搜索时说明自己是什么。这些链路已加密，因此无法从空中读取按键。Xbox 360 使用从未公开的专有无线电：无法从空中识别其手柄。无线电设备不发射任何信号。"</string>
     <plurals name="p_gp_controllers">
         <item quantity="other">"个手柄"</item>
     </plurals>
