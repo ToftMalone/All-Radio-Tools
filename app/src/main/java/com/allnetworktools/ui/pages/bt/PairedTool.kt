@@ -211,3 +211,9 @@ private fun BatteryRing(level: Int?) {
         else Symbol(Sym.Battery, size = 24.dp, tint = cs.onSurfaceVariant)
     }
 }
+
+/** What this device may read or do, and what to do about it. */
+@Composable
+private fun PairedAccessSection(audit: com.allnetworktools.data.PairedAudit) {
+    com.allnetworktools.ui.pages.wifi.CheckList(S(R.string.pa_access), audit.checks)
+}

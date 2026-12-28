@@ -3842,11 +3842,6 @@
     <string name="leak_paired_id_title">"「%1$s」に識別子"</string>
     <string name="leak_paired_id_detail">"名前の %1$s により、アドレスが変わっても識別できます。"</string>
     <string name="lan_watching">"スリープ中の機器を待ち受け中"</string>
-    <string name="pa_title">"ペアリング済み機器のアクセス"</string>
-    <string name="pa_entry">"ペアリング済み機器が読めること・できること：連絡先、SMS、入力…"</string>
-    <string name="pa_note">"Android は許可したアクセスをアプリに教えません。各機器の種類と、ペアリング時に通知したサービスから推定しています。"</string>
-    <string name="pa_none_title">"ペアリング済みの機器はありません"</string>
-    <string name="pa_none_body">"このスマートフォンとペアリングした機器が、読めること・できることと一緒にここに表示されます。"</string>
     <string name="pa_access">"アクセス"</string>
     <string name="pa_right_contacts">"連絡先"</string>
     <string name="pa_right_messages">"SMS"</string>
@@ -3880,15 +3875,6 @@
     <string name="pa_audio_detail">"受け取るのは音声と再生操作だけで、あなたのデータは含みません。"</string>
     <string name="pa_unknown_title">"アクセス不明"</string>
     <string name="pa_unknown_detail">"クラスからもサービスからも何をする機器か分かりません。心当たりがなければ登録を解除しましょう。"</string>
-    <plurals name="p_pa_paired">
-        <item quantity="other">"台のペアリング済み機器"</item>
-    </plurals>
-    <plurals name="p_pa_contacts">
-        <item quantity="other">"%1$d 台が連絡先や SMS を読めます"</item>
-    </plurals>
-    <plurals name="p_pa_input">
-        <item quantity="other">"キーボード・マウス %1$d 台"</item>
-    </plurals>
     <string name="leak_classic_visible_title">"誰からも見える"</string>
     <string name="leak_classic_visible_detail">"あらゆる Bluetooth 検索に応答します。範囲内の誰でも名前、種類、アドレスを見られます。"</string>
     <string name="leak_classic_visible_fix">"見えないようにしましょう。スマートフォンやパソコンでは Bluetooth 設定を閉じ、車やスピーカーではペアリングモードを止めます（取扱説明書を参照）。"</string>
@@ -4813,7 +4799,6 @@
     <string name="kw_glasses">"スパイ, 盗聴, ストーカー, 撮影, 動画, 盗撮"</string>
     <string name="kw_bleaudit">"セキュリティ, ハッカー, 保護, 腕時計, スマートウォッチ"</string>
     <string name="kw_bleleaks">"プライバシー, 追跡, 腕時計"</string>
-    <string name="kw_pairedaccess">"腕時計, キーボード, カーナビ, プライバシー"</string>
     <string name="kw_celldetail">"アンテナ, 基地局, 鉄塔, 通信事業者, 電波, 圏外"</string>
     <string name="kw_neighbors">"アンテナ, 基地局, 鉄塔"</string>
     <string name="kw_handover">"道路, 車"</string>

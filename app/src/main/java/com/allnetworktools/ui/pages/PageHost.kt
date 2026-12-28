@@ -496,7 +496,7 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
                     onLocate = { actions.request(PermGroup.Location) },
                 )
             }
-            Tool.Gatt, Tool.Paired, Tool.Tracker, Tool.UnknownTrackers, Tool.TrackerDetail, Tool.Beacons, Tool.Earbuds, Tool.Glasses, Tool.NearbyShare, Tool.Auracast, Tool.BleAudit, Tool.BleAuditDetail, Tool.BleLeaks, Tool.BleLeakDetail, Tool.PairedAccess -> BtToolRoute(vm, page)
+            Tool.Gatt, Tool.Paired, Tool.Tracker, Tool.UnknownTrackers, Tool.TrackerDetail, Tool.Beacons, Tool.Earbuds, Tool.Glasses, Tool.NearbyShare, Tool.Auracast, Tool.BleAudit, Tool.BleAuditDetail, Tool.BleLeaks, Tool.BleLeakDetail -> BtToolRoute(vm, page)
             Tool.CellDetail -> CellDetailTool(vm.cell.collectAsStateWithLifecycle().value.state, page.arg) {
                 vm.navigate { it.copy(page = Page.ToolPage(Tool.Neighbors)) }
             }
@@ -654,7 +654,6 @@ private fun BtToolRoute(vm: MainViewModel, page: Page.ToolPage) {
             com.allnetworktools.ui.pages.bt.BleLeaksTool(ble, bt, vm.tools.bleLeaks) { a -> vm.navigate { it.copy(page = Page.ToolPage(Tool.BleLeakDetail, a)) } }
         }
         Tool.BleLeakDetail -> com.allnetworktools.ui.pages.bt.BleLeakDetail(ble, bt, vm.tools.bleLeaks, page.arg)
-        Tool.PairedAccess -> com.allnetworktools.ui.pages.bt.PairedAccessTool(bt) { a -> vm.navigate { it.copy(page = Page.ToolPage(Tool.Paired, a)) } }
         Tool.TrackerDetail -> com.allnetworktools.ui.pages.bt.TrackerDetailTool(
             vm.tools.unknownTrackers, page.arg, ble,
             onLocate = { d -> vm.tools.tracker.follow(d); vm.navigate { it.copy(page = Page.ToolPage(Tool.Tracker)) } },

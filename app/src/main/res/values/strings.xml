@@ -4021,11 +4021,6 @@
     <string name="leak_paired_id_title">"« %1$s » carries an identifier"</string>
     <string name="leak_paired_id_detail">"%1$s in its name recognises it even when its address changes."</string>
     <string name="lan_watching">"Listening for devices asleep"</string>
-    <string name="pa_title">"Paired devices\' access"</string>
-    <string name="pa_entry">"What your paired devices can read or do: contacts, texts, typing…"</string>
-    <string name="pa_note">"Android does not tell apps which access you granted: it is inferred from each device\'s type and the services it announced when paired."</string>
-    <string name="pa_none_title">"No paired device"</string>
-    <string name="pa_none_body">"Devices paired with this phone will show here, with what they can read or do."</string>
     <string name="pa_access">"Access"</string>
     <string name="pa_right_contacts">"Contacts"</string>
     <string name="pa_right_messages">"Texts"</string>
@@ -4059,18 +4054,6 @@
     <string name="pa_audio_detail">"It only gets sound and playback controls: none of your data."</string>
     <string name="pa_unknown_title">"Unknown access"</string>
     <string name="pa_unknown_detail">"Neither its class nor its services tell what it does. If you do not recognise it, forget it."</string>
-    <plurals name="p_pa_paired">
-        <item quantity="one">"paired device"</item>
-        <item quantity="other">"paired devices"</item>
-    </plurals>
-    <plurals name="p_pa_contacts">
-        <item quantity="one">"%1$d can read your contacts or texts"</item>
-        <item quantity="other">"%1$d can read your contacts or texts"</item>
-    </plurals>
-    <plurals name="p_pa_input">
-        <item quantity="one">"%1$d keyboard or mouse"</item>
-        <item quantity="other">"%1$d keyboards or mice"</item>
-    </plurals>
     <string name="leak_classic_visible_title">"Visible to everyone"</string>
     <string name="leak_classic_visible_detail">"It answers any Bluetooth search: anyone in range sees its name, type and address."</string>
     <string name="leak_classic_visible_fix">"Make it invisible: on a phone or computer, close the Bluetooth settings; on a car or speaker, stop pairing mode (see its manual)."</string>
@@ -5045,7 +5028,6 @@
     <string name="kw_glasses">"webcam, spy, stalking, film, video"</string>
     <string name="kw_bleaudit">"security, hacker, protection, watch, smartwatch"</string>
     <string name="kw_bleleaks">"privacy, tracking, watch"</string>
-    <string name="kw_pairedaccess">"watch, car kit, keyboard, privacy"</string>
     <string name="kw_celldetail">"antenna, tower, carrier, phone signal, bars"</string>
     <string name="kw_neighbors">"antenna, tower"</string>
     <string name="kw_handover">"road, car, trip"</string>

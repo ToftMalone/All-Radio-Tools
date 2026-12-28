@@ -126,7 +126,6 @@ private fun themed(net: Network, connectedDevice: String?, servingLabel: String?
             listOf(
                 ToolEntry(Tool.BleAudit, S(R.string.bta_title), S(R.string.bta_entry)),
                 ToolEntry(Tool.BleLeaks, S(R.string.leak_title), S(R.string.leak_entry)),
-                ToolEntry(Tool.PairedAccess, S(R.string.pa_title), S(R.string.pa_entry)),
             ),
         ),
     )

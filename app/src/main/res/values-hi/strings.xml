@@ -3999,11 +3999,6 @@
     <string name="leak_paired_id_title">"\"%1$s\" में पहचानकर्ता है"</string>
     <string name="leak_paired_id_detail">"इसके नाम में %1$s पता बदलने पर भी इसे पहचान लेता है।"</string>
     <string name="lan_watching">"सोए हुए डिवाइस की तलाश जारी"</string>
-    <string name="pa_title">"पेयर किए डिवाइस की पहुँच"</string>
-    <string name="pa_entry">"आपके पेयर किए डिवाइस क्या पढ़ या कर सकते हैं: संपर्क, SMS, टाइपिंग…"</string>
-    <string name="pa_note">"Android ऐप्स को नहीं बताता कि आपने कौन-सी पहुँच दी: यह हर डिवाइस के प्रकार और पेयरिंग के समय बताई गई सेवाओं से अनुमान लगाई जाती है।"</string>
-    <string name="pa_none_title">"कोई पेयर किया डिवाइस नहीं"</string>
-    <string name="pa_none_body">"इस फ़ोन से पेयर किए डिवाइस यहाँ दिखेंगे, साथ में वे क्या पढ़ या कर सकते हैं।"</string>
     <string name="pa_access">"पहुँच"</string>
     <string name="pa_right_contacts">"संपर्क"</string>
     <string name="pa_right_messages">"SMS"</string>
@@ -4037,18 +4032,6 @@
     <string name="pa_audio_detail">"इसे सिर्फ़ आवाज़ और प्लेबैक नियंत्रण मिलते हैं: आपका कोई डेटा नहीं।"</string>
     <string name="pa_unknown_title">"अज्ञात पहुँच"</string>
     <string name="pa_unknown_detail">"न इसकी श्रेणी, न इसकी सेवाएँ बताती हैं कि यह क्या करता है। अगर आप इसे नहीं पहचानते, तो इसे भूल जाएँ।"</string>
-    <plurals name="p_pa_paired">
-        <item quantity="one">"पेयर किया डिवाइस"</item>
-        <item quantity="other">"पेयर किए डिवाइस"</item>
-    </plurals>
-    <plurals name="p_pa_contacts">
-        <item quantity="one">"%1$d संपर्क या SMS पढ़ सकता है"</item>
-        <item quantity="other">"%1$d संपर्क या SMS पढ़ सकते हैं"</item>
-    </plurals>
-    <plurals name="p_pa_input">
-        <item quantity="one">"%1$d कीबोर्ड या माउस"</item>
-        <item quantity="other">"%1$d कीबोर्ड या माउस"</item>
-    </plurals>
     <string name="leak_classic_visible_title">"सबको दिखता है"</string>
     <string name="leak_classic_visible_detail">"यह हर Bluetooth खोज का जवाब देता है: पास में कोई भी इसका नाम, प्रकार और पता देख सकता है।"</string>
     <string name="leak_classic_visible_fix">"इसे अदृश्य करें: फ़ोन या कंप्यूटर पर Bluetooth सेटिंग बंद करें; कार या स्पीकर पर पेयरिंग मोड बंद करें (मैनुअल देखें)।"</string>
@@ -5023,7 +5006,6 @@
     <string name="kw_glasses">"जासूसी, पीछा, फ़िल्म, वीडियो"</string>
     <string name="kw_bleaudit">"सुरक्षा, हैकर, घड़ी, स्मार्टवॉच"</string>
     <string name="kw_bleleaks">"गोपनीयता, ट्रैकिंग, घड़ी"</string>
-    <string name="kw_pairedaccess">"घड़ी, कीबोर्ड, गोपनीयता"</string>
     <string name="kw_celldetail">"एंटीना, टावर, ऑपरेटर, फ़ोन सिग्नल"</string>
     <string name="kw_neighbors">"एंटीना, टावर"</string>
     <string name="kw_handover">"सड़क, कार, यात्रा"</string>

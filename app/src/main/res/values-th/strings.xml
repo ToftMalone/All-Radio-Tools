@@ -3842,11 +3842,6 @@
     <string name="leak_paired_id_title">"\"%1$s\" มีรหัสระบุ"</string>
     <string name="leak_paired_id_detail">"%1$s ในชื่อทำให้จำได้แม้ที่อยู่เปลี่ยน"</string>
     <string name="lan_watching">"กำลังรอฟังอุปกรณ์ที่อยู่ในโหมดพัก"</string>
-    <string name="pa_title">"สิทธิ์ของอุปกรณ์ที่จับคู่"</string>
-    <string name="pa_entry">"สิ่งที่อุปกรณ์ที่จับคู่อ่านหรือทำได้: รายชื่อ, SMS, การพิมพ์…"</string>
-    <string name="pa_note">"Android ไม่บอกแอปว่าคุณให้สิทธิ์อะไร: สิทธิ์ถูกอนุมานจากประเภทของอุปกรณ์แต่ละเครื่องและบริการที่ประกาศตอนจับคู่"</string>
-    <string name="pa_none_title">"ไม่มีอุปกรณ์ที่จับคู่"</string>
-    <string name="pa_none_body">"อุปกรณ์ที่จับคู่กับโทรศัพท์นี้จะแสดงที่นี่ พร้อมสิ่งที่อ่านหรือทำได้"</string>
     <string name="pa_access">"สิทธิ์"</string>
     <string name="pa_right_contacts">"รายชื่อ"</string>
     <string name="pa_right_messages">"SMS"</string>
@@ -3880,15 +3875,6 @@
     <string name="pa_audio_detail">"มันได้รับแค่เสียงและการควบคุมการเล่น: ไม่มีข้อมูลของคุณ"</string>
     <string name="pa_unknown_title">"ไม่ทราบสิทธิ์"</string>
     <string name="pa_unknown_detail">"ทั้งคลาสและบริการไม่บอกว่ามันทำอะไร ถ้าคุณจำไม่ได้ ให้เลิกจับคู่"</string>
-    <plurals name="p_pa_paired">
-        <item quantity="other">"อุปกรณ์ที่จับคู่"</item>
-    </plurals>
-    <plurals name="p_pa_contacts">
-        <item quantity="other">"%1$d เครื่องอ่านรายชื่อหรือ SMS ได้"</item>
-    </plurals>
-    <plurals name="p_pa_input">
-        <item quantity="other">"แป้นพิมพ์หรือเมาส์ %1$d เครื่อง"</item>
-    </plurals>
     <string name="leak_classic_visible_title">"ทุกคนมองเห็น"</string>
     <string name="leak_classic_visible_detail">"มันตอบทุกการค้นหา Bluetooth: ใครก็ได้ในระยะเห็นชื่อ ประเภท และที่อยู่ของมัน"</string>
     <string name="leak_classic_visible_fix">"ทำให้มองไม่เห็น: บนโทรศัพท์หรือคอมพิวเตอร์ ให้ปิดการตั้งค่า Bluetooth; บนรถหรือลำโพง ให้หยุดโหมดจับคู่ (ดูคู่มือ)"</string>
@@ -4813,7 +4799,6 @@
     <string name="kw_glasses">"สอดแนม, สะกดรอย, ถ่ายวิดีโอ, แอบถ่าย"</string>
     <string name="kw_bleaudit">"ความปลอดภัย, แฮกเกอร์, ป้องกัน, นาฬิกา, สมาร์ตวอตช์"</string>
     <string name="kw_bleleaks">"ความเป็นส่วนตัว, การติดตาม, นาฬิกา"</string>
-    <string name="kw_pairedaccess">"นาฬิกา, คีย์บอร์ด, เครื่องเสียงรถ"</string>
     <string name="kw_celldetail">"เสาอากาศ, เสาสัญญาณ, ผู้ให้บริการ, สัญญาณมือถือ"</string>
     <string name="kw_neighbors">"เสาอากาศ, เสาสัญญาณ"</string>
     <string name="kw_handover">"ถนน, รถยนต์, การเดินทาง"</string>

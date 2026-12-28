@@ -3842,11 +3842,6 @@
     <string name="leak_paired_id_title">"\"%1$s\"에 식별자 포함"</string>
     <string name="leak_paired_id_detail">"이름의 %1$s 덕분에 주소가 바뀌어도 알아볼 수 있습니다."</string>
     <string name="lan_watching">"절전 중인 기기를 기다리는 중"</string>
-    <string name="pa_title">"페어링된 기기의 접근"</string>
-    <string name="pa_entry">"페어링된 기기가 읽거나 할 수 있는 것: 연락처, SMS, 입력…"</string>
-    <string name="pa_note">"Android는 허용한 접근을 앱에 알려 주지 않습니다. 각 기기의 종류와 페어링할 때 알린 서비스로 추정합니다."</string>
-    <string name="pa_none_title">"페어링된 기기 없음"</string>
-    <string name="pa_none_body">"이 휴대전화와 페어링된 기기가 읽거나 할 수 있는 것과 함께 여기에 표시됩니다."</string>
     <string name="pa_access">"접근"</string>
     <string name="pa_right_contacts">"연락처"</string>
     <string name="pa_right_messages">"SMS"</string>
@@ -3880,15 +3875,6 @@
     <string name="pa_audio_detail">"소리와 재생 제어만 받습니다. 내 데이터는 받지 않습니다."</string>
     <string name="pa_unknown_title">"알 수 없는 접근"</string>
     <string name="pa_unknown_detail">"클래스와 서비스 어느 것도 무엇을 하는 기기인지 알려 주지 않습니다. 모르는 기기라면 등록을 해제하세요."</string>
-    <plurals name="p_pa_paired">
-        <item quantity="other">"대의 페어링된 기기"</item>
-    </plurals>
-    <plurals name="p_pa_contacts">
-        <item quantity="other">"%1$d대가 연락처나 SMS를 읽을 수 있음"</item>
-    </plurals>
-    <plurals name="p_pa_input">
-        <item quantity="other">"키보드·마우스 %1$d대"</item>
-    </plurals>
     <string name="leak_classic_visible_title">"모두에게 보임"</string>
     <string name="leak_classic_visible_detail">"모든 Bluetooth 검색에 응답합니다. 범위 안의 누구나 이름, 종류, 주소를 볼 수 있습니다."</string>
     <string name="leak_classic_visible_fix">"보이지 않게 하세요. 휴대전화나 컴퓨터에서는 Bluetooth 설정을 닫고, 차량이나 스피커에서는 페어링 모드를 끄세요(설명서 참고)."</string>
@@ -4813,7 +4799,6 @@
     <string name="kw_glasses">"도청, 감시, 스토킹, 촬영, 동영상"</string>
     <string name="kw_bleaudit">"보안, 해커, 보호, 시계, 스마트워치"</string>
     <string name="kw_bleleaks">"개인정보, 추적, 시계"</string>
-    <string name="kw_pairedaccess">"시계, 키보드, 차량 오디오, 개인정보"</string>
     <string name="kw_celldetail">"안테나, 기지국, 철탑, 통신사, 휴대폰 신호"</string>
     <string name="kw_neighbors">"안테나, 기지국, 철탑"</string>
     <string name="kw_handover">"도로, 자동차"</string>

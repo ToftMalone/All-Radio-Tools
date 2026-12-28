@@ -4157,11 +4157,6 @@
     <string name="leak_paired_id_title">"„%1$s” poartă un identificator"</string>
     <string name="leak_paired_id_detail">"%1$s din nume îl recunoaște chiar dacă adresa se schimbă."</string>
     <string name="lan_watching">"Ascultă dispozitivele în repaus"</string>
-    <string name="pa_title">"Accesul dispozitivelor asociate"</string>
-    <string name="pa_entry">"Ce pot citi sau face dispozitivele asociate: contacte, SMS, tastare…"</string>
-    <string name="pa_note">"Android nu le spune aplicațiilor ce acces ați acordat: este dedus din tipul fiecărui dispozitiv și din serviciile anunțate la asociere."</string>
-    <string name="pa_none_title">"Niciun dispozitiv asociat"</string>
-    <string name="pa_none_body">"Dispozitivele asociate cu acest telefon vor apărea aici, cu ce pot citi sau face."</string>
     <string name="pa_access">"Acces"</string>
     <string name="pa_right_contacts">"Contacte"</string>
     <string name="pa_right_messages">"SMS"</string>
@@ -4195,21 +4190,6 @@
     <string name="pa_audio_detail">"Primește doar sunetul și comenzile de redare: nimic din datele dvs."</string>
     <string name="pa_unknown_title">"Acces necunoscut"</string>
     <string name="pa_unknown_detail">"Nici clasa, nici serviciile sale nu spun ce face. Dacă nu-l recunoașteți, uitați-l."</string>
-    <plurals name="p_pa_paired">
-        <item quantity="one">"dispozitiv asociat"</item>
-        <item quantity="few">"dispozitive asociate"</item>
-        <item quantity="other">"de dispozitive asociate"</item>
-    </plurals>
-    <plurals name="p_pa_contacts">
-        <item quantity="one">"%1$d poate citi contacte sau SMS"</item>
-        <item quantity="few">"%1$d pot citi contacte sau SMS"</item>
-        <item quantity="other">"%1$d pot citi contacte sau SMS"</item>
-    </plurals>
-    <plurals name="p_pa_input">
-        <item quantity="one">"%1$d tastatură sau mouse"</item>
-        <item quantity="few">"%1$d tastaturi sau mouse-uri"</item>
-        <item quantity="other">"%1$d de tastaturi sau mouse-uri"</item>
-    </plurals>
     <string name="leak_classic_visible_title">"Vizibil pentru toți"</string>
     <string name="leak_classic_visible_detail">"Răspunde la orice căutare Bluetooth: oricine din raza de acțiune îi vede numele, tipul și adresa."</string>
     <string name="leak_classic_visible_fix">"Faceți-l invizibil: pe un telefon sau computer, închideți setările Bluetooth; pe o mașină sau o boxă, opriți modul de asociere (vezi manualul)."</string>
@@ -5234,7 +5214,6 @@
     <string name="kw_glasses">"cameră video, spion, hărțuire, filmare"</string>
     <string name="kw_bleaudit">"securitate, hacker, protecție, ceas, ceas inteligent"</string>
     <string name="kw_bleleaks">"confidențialitate, urmărire, ceas"</string>
-    <string name="kw_pairedaccess">"ceas, tastatură, radio auto, confidențialitate"</string>
     <string name="kw_celldetail">"antenă, turn, releu, operator, semnal telefon"</string>
     <string name="kw_neighbors">"antenă, turn, releu"</string>
     <string name="kw_handover">"mașină, călătorie"</string>

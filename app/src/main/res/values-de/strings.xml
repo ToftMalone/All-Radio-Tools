@@ -3999,11 +3999,6 @@
     <string name="leak_paired_id_title">"„%1$s“ trägt eine Kennung"</string>
     <string name="leak_paired_id_detail">"%1$s im Namen erkennt es auch bei wechselnder Adresse."</string>
     <string name="lan_watching">"Lauscht nach Geräten im Ruhezustand"</string>
-    <string name="pa_title">"Zugriff gekoppelter Geräte"</string>
-    <string name="pa_entry">"Was Ihre gekoppelten Geräte lesen oder tun können: Kontakte, SMS, Eingabe…"</string>
-    <string name="pa_note">"Android verrät Apps nicht, welche Zugriffe Sie erlaubt haben: Sie werden aus dem Gerätetyp und den beim Koppeln gemeldeten Diensten abgeleitet."</string>
-    <string name="pa_none_title">"Kein gekoppeltes Gerät"</string>
-    <string name="pa_none_body">"Mit diesem Telefon gekoppelte Geräte erscheinen hier, mit dem, was sie lesen oder tun können."</string>
     <string name="pa_access">"Zugriff"</string>
     <string name="pa_right_contacts">"Kontakte"</string>
     <string name="pa_right_messages">"SMS"</string>
@@ -4037,18 +4032,6 @@
     <string name="pa_audio_detail">"Es erhält nur Ton und Wiedergabesteuerung: keine Ihrer Daten."</string>
     <string name="pa_unknown_title">"Unbekannter Zugriff"</string>
     <string name="pa_unknown_detail">"Weder seine Klasse noch seine Dienste verraten, was es tut. Kennen Sie es nicht, entfernen Sie es."</string>
-    <plurals name="p_pa_paired">
-        <item quantity="one">"gekoppeltes Gerät"</item>
-        <item quantity="other">"gekoppelte Geräte"</item>
-    </plurals>
-    <plurals name="p_pa_contacts">
-        <item quantity="one">"%1$d kann Kontakte oder SMS lesen"</item>
-        <item quantity="other">"%1$d können Kontakte oder SMS lesen"</item>
-    </plurals>
-    <plurals name="p_pa_input">
-        <item quantity="one">"%1$d Tastatur oder Maus"</item>
-        <item quantity="other">"%1$d Tastaturen oder Mäuse"</item>
-    </plurals>
     <string name="leak_classic_visible_title">"Für alle sichtbar"</string>
     <string name="leak_classic_visible_detail">"Es antwortet auf jede Bluetooth-Suche: Jeder in Reichweite sieht Namen, Typ und Adresse."</string>
     <string name="leak_classic_visible_fix">"Machen Sie es unsichtbar: am Telefon oder Computer die Bluetooth-Einstellungen schließen; am Auto oder Lautsprecher den Kopplungsmodus beenden (siehe Anleitung)."</string>
@@ -5023,7 +5006,6 @@
     <string name="kw_glasses">"Spionage, Stalking, filmen, Video"</string>
     <string name="kw_bleaudit">"Sicherheit, Hacker, Schutz, Uhr, Smartwatch"</string>
     <string name="kw_bleleaks">"Privatsphäre, Verfolgung, Uhr"</string>
-    <string name="kw_pairedaccess">"Uhr, Tastatur, Autoradio, Privatsphäre"</string>
     <string name="kw_celldetail">"Antenne, Funkmast, Sendemast, Netzbetreiber, Handyempfang, Empfang"</string>
     <string name="kw_neighbors">"Antenne, Funkmast, Sendemast"</string>
     <string name="kw_handover">"Straße, Auto, Fahrt"</string>

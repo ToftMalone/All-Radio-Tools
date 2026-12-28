@@ -1095,7 +1095,6 @@ class ScreenshotTest {
     @Test fun bleLeaks() { Scenario.bleLeaks = true; shot("B13_ble_leaks", nav = bt(Tool.BleLeaks)) }
     @Test fun bleLeakDetail() { Scenario.bleLeaks = true; shot("B14_ble_leak_detail", nav = bt(Tool.BleLeakDetail, "6C:5D:0E:91:42:A8")) }
     @Test fun bleLeakClassic() { Scenario.bleLeaks = true; shot("B15_ble_leak_classic", nav = bt(Tool.BleLeakDetail, "00:1E:AE:4D:21:9C")) }
-    @Test fun pairedAccess() = shot("B16_paired_access", nav = bt(Tool.PairedAccess))
     @Test fun pairedAccessCar() = shot("B17_paired_access_car", nav = bt(Tool.Paired, "cc"), scrollTo = 500)
     @Test fun bleAuditPdf() {
         val dir = java.io.File("build/screenshots").apply { mkdirs() }

@@ -3999,11 +3999,6 @@
     <string name="leak_paired_id_title">"„%1$s“ draagt een kenmerk"</string>
     <string name="leak_paired_id_detail">"%1$s in de naam herkent het ook als het adres wisselt."</string>
     <string name="lan_watching">"Luistert naar apparaten in slaapstand"</string>
-    <string name="pa_title">"Toegang van gekoppelde apparaten"</string>
-    <string name="pa_entry">"Wat je gekoppelde apparaten kunnen lezen of doen: contacten, sms, typen…"</string>
-    <string name="pa_note">"Android vertelt apps niet welke toegang je gaf: die wordt afgeleid uit het type van elk apparaat en de diensten die het bij het koppelen meldde."</string>
-    <string name="pa_none_title">"Geen gekoppeld apparaat"</string>
-    <string name="pa_none_body">"Apparaten die met deze telefoon zijn gekoppeld verschijnen hier, met wat ze kunnen lezen of doen."</string>
     <string name="pa_access">"Toegang"</string>
     <string name="pa_right_contacts">"Contacten"</string>
     <string name="pa_right_messages">"Sms"</string>
@@ -4037,18 +4032,6 @@
     <string name="pa_audio_detail">"Het krijgt alleen geluid en afspeelknoppen: niets van je gegevens."</string>
     <string name="pa_unknown_title">"Onbekende toegang"</string>
     <string name="pa_unknown_detail">"Klasse noch diensten vertellen wat het doet. Herken je het niet, vergeet het dan."</string>
-    <plurals name="p_pa_paired">
-        <item quantity="one">"gekoppeld apparaat"</item>
-        <item quantity="other">"gekoppelde apparaten"</item>
-    </plurals>
-    <plurals name="p_pa_contacts">
-        <item quantity="one">"%1$d kan contacten of sms lezen"</item>
-        <item quantity="other">"%1$d kunnen contacten of sms lezen"</item>
-    </plurals>
-    <plurals name="p_pa_input">
-        <item quantity="one">"%1$d toetsenbord of muis"</item>
-        <item quantity="other">"%1$d toetsenborden of muizen"</item>
-    </plurals>
     <string name="leak_classic_visible_title">"Zichtbaar voor iedereen"</string>
     <string name="leak_classic_visible_detail">"Het antwoordt op elke Bluetooth-zoekopdracht: iedereen binnen bereik ziet naam, type en adres."</string>
     <string name="leak_classic_visible_fix">"Maak het onzichtbaar: sluit op een telefoon of computer de Bluetooth-instellingen; zet op een auto of speaker de koppelmodus uit (zie de handleiding)."</string>
@@ -5023,7 +5006,6 @@
     <string name="kw_glasses">"spion, stalking, filmen, video"</string>
     <string name="kw_bleaudit">"beveiliging, hacker, bescherming, horloge, smartwatch"</string>
     <string name="kw_bleleaks">"privacy, volgen, horloge"</string>
-    <string name="kw_pairedaccess">"horloge, toetsenbord, autoradio, privacy"</string>
     <string name="kw_celldetail">"antenne, zendmast, provider, telefoonsignaal, bereik"</string>
     <string name="kw_neighbors">"antenne, zendmast"</string>
     <string name="kw_handover">"weg, auto, rit"</string>

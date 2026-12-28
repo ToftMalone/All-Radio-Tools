@@ -4315,11 +4315,6 @@
     <string name="leak_paired_id_title">"«%1$s» содержит идентификатор"</string>
     <string name="leak_paired_id_detail">"%1$s в названии позволяет узнать его, даже когда адрес меняется."</string>
     <string name="lan_watching">"Поиск спящих устройств продолжается"</string>
-    <string name="pa_title">"Доступ сопряжённых устройств"</string>
-    <string name="pa_entry">"Что ваши сопряжённые устройства могут читать или делать: контакты, SMS, ввод…"</string>
-    <string name="pa_note">"Android не сообщает приложениям, какой доступ вы дали: он определяется по типу каждого устройства и службам, которые оно объявило при сопряжении."</string>
-    <string name="pa_none_title">"Нет сопряжённых устройств"</string>
-    <string name="pa_none_body">"Устройства, сопряжённые с этим телефоном, появятся здесь вместе с тем, что они могут читать или делать."</string>
     <string name="pa_access">"Доступ"</string>
     <string name="pa_right_contacts">"Контакты"</string>
     <string name="pa_right_messages">"SMS"</string>
@@ -4353,24 +4348,6 @@
     <string name="pa_audio_detail">"Оно получает только звук и управление воспроизведением: никаких ваших данных."</string>
     <string name="pa_unknown_title">"Доступ неизвестен"</string>
     <string name="pa_unknown_detail">"Ни его класс, ни службы не говорят, что оно делает. Если вы его не узнаёте, удалите его."</string>
-    <plurals name="p_pa_paired">
-        <item quantity="one">"сопряжённое устройство"</item>
-        <item quantity="few">"сопряжённых устройства"</item>
-        <item quantity="many">"сопряжённых устройств"</item>
-        <item quantity="other">"сопряжённого устройства"</item>
-    </plurals>
-    <plurals name="p_pa_contacts">
-        <item quantity="one">"%1$d может читать контакты или SMS"</item>
-        <item quantity="few">"%1$d могут читать контакты или SMS"</item>
-        <item quantity="many">"%1$d могут читать контакты или SMS"</item>
-        <item quantity="other">"%1$d может читать контакты или SMS"</item>
-    </plurals>
-    <plurals name="p_pa_input">
-        <item quantity="one">"%1$d клавиатура или мышь"</item>
-        <item quantity="few">"%1$d клавиатуры или мыши"</item>
-        <item quantity="many">"%1$d клавиатур или мышей"</item>
-        <item quantity="other">"%1$d клавиатуры или мыши"</item>
-    </plurals>
     <string name="leak_classic_visible_title">"Виден всем"</string>
     <string name="leak_classic_visible_detail">"Отвечает на любой поиск Bluetooth: любой поблизости видит его имя, тип и адрес."</string>
     <string name="leak_classic_visible_fix">"Сделайте его невидимым: на телефоне или компьютере закройте настройки Bluetooth; на машине или колонке выключите режим сопряжения (см. инструкцию)."</string>
@@ -5445,7 +5422,6 @@
     <string name="kw_glasses">"камера, шпион, слежка, съёмка, видео"</string>
     <string name="kw_bleaudit">"безопасность, хакер, защита, часы, смарт-часы"</string>
     <string name="kw_bleleaks">"приватность, слежка, часы"</string>
-    <string name="kw_pairedaccess">"часы, клавиатура, автомагнитола, приватность"</string>
     <string name="kw_celldetail">"антенна, вышка, оператор, сигнал телефона"</string>
     <string name="kw_neighbors">"антенна, вышка"</string>
     <string name="kw_handover">"дорога, машина, поездка"</string>

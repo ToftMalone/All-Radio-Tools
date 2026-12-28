@@ -4631,11 +4631,6 @@
     <string name="leak_paired_id_title">"«%1$s» يحمل معرّفًا"</string>
     <string name="leak_paired_id_detail">"%1$s في اسمه يتعرف عليه حتى عند تغيّر عنوانه."</string>
     <string name="lan_watching">"الاستماع إلى الأجهزة في وضع السكون"</string>
-    <string name="pa_title">"وصول الأجهزة المقترنة"</string>
-    <string name="pa_entry">"ما يمكن لأجهزتك المقترنة قراءته أو فعله: جهات الاتصال والرسائل والكتابة…"</string>
-    <string name="pa_note">"لا يخبر Android التطبيقات بالأذونات التي منحتها: تُستنتج من نوع كل جهاز ومن الخدمات التي أعلنها عند الاقتران."</string>
-    <string name="pa_none_title">"لا يوجد جهاز مقترن"</string>
-    <string name="pa_none_body">"ستظهر هنا الأجهزة المقترنة بهذا الهاتف، مع ما يمكنها قراءته أو فعله."</string>
     <string name="pa_access">"الوصول"</string>
     <string name="pa_right_contacts">"جهات الاتصال"</string>
     <string name="pa_right_messages">"الرسائل"</string>
@@ -4669,30 +4664,6 @@
     <string name="pa_audio_detail">"لا يتلقى إلا الصوت وأوامر التشغيل: لا شيء من بياناتك."</string>
     <string name="pa_unknown_title">"وصول غير معروف"</string>
     <string name="pa_unknown_detail">"لا تخبر فئته ولا خدماته بما يفعله. إن لم تتعرف عليه، انسه."</string>
-    <plurals name="p_pa_paired">
-        <item quantity="zero">"أجهزة مقترنة"</item>
-        <item quantity="one">"أجهزة مقترنة"</item>
-        <item quantity="two">"أجهزة مقترنة"</item>
-        <item quantity="few">"أجهزة مقترنة"</item>
-        <item quantity="many">"أجهزة مقترنة"</item>
-        <item quantity="other">"أجهزة مقترنة"</item>
-    </plurals>
-    <plurals name="p_pa_contacts">
-        <item quantity="zero">"يمكنها قراءة جهات الاتصال أو الرسائل: %1$d"</item>
-        <item quantity="one">"يمكنها قراءة جهات الاتصال أو الرسائل: %1$d"</item>
-        <item quantity="two">"يمكنها قراءة جهات الاتصال أو الرسائل: %1$d"</item>
-        <item quantity="few">"يمكنها قراءة جهات الاتصال أو الرسائل: %1$d"</item>
-        <item quantity="many">"يمكنها قراءة جهات الاتصال أو الرسائل: %1$d"</item>
-        <item quantity="other">"يمكنها قراءة جهات الاتصال أو الرسائل: %1$d"</item>
-    </plurals>
-    <plurals name="p_pa_input">
-        <item quantity="zero">"لوحات مفاتيح أو فئران: %1$d"</item>
-        <item quantity="one">"لوحات مفاتيح أو فئران: %1$d"</item>
-        <item quantity="two">"لوحات مفاتيح أو فئران: %1$d"</item>
-        <item quantity="few">"لوحات مفاتيح أو فئران: %1$d"</item>
-        <item quantity="many">"لوحات مفاتيح أو فئران: %1$d"</item>
-        <item quantity="other">"لوحات مفاتيح أو فئران: %1$d"</item>
-    </plurals>
     <string name="leak_classic_visible_title">"مرئي للجميع"</string>
     <string name="leak_classic_visible_detail">"يجيب عن أي بحث Bluetooth: يرى أي شخص في النطاق اسمه ونوعه وعنوانه."</string>
     <string name="leak_classic_visible_fix">"اجعله غير مرئي: على الهاتف أو الكمبيوتر أغلق إعدادات Bluetooth؛ وفي السيارة أو مكبر الصوت أوقف وضع الاقتران (راجع الدليل)."</string>
@@ -5867,7 +5838,6 @@
     <string name="kw_glasses">"كاميرا, تجسس, ملاحقة, تصوير, فيديو"</string>
     <string name="kw_bleaudit">"أمان, مخترق, حماية, ساعة, ساعة ذكية"</string>
     <string name="kw_bleleaks">"خصوصية, تتبع, ساعة"</string>
-    <string name="kw_pairedaccess">"ساعة, سيارة, لوحة مفاتيح, خصوصية"</string>
     <string name="kw_celldetail">"هوائي, برج, شركة الاتصالات, إشارة الهاتف"</string>
     <string name="kw_neighbors">"هوائي, برج"</string>
     <string name="kw_handover">"طريق, سيارة, رحلة"</string>

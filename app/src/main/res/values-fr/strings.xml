@@ -4157,11 +4157,6 @@
     <string name="leak_paired_id_title">"« %1$s » porte un identifiant"</string>
     <string name="leak_paired_id_detail">"%1$s dans son nom le reconnaît même quand son adresse change."</string>
     <string name="lan_watching">"À l\'écoute des appareils en veille"</string>
-    <string name="pa_title">"Accès des appareils appairés"</string>
-    <string name="pa_entry">"Ce que vos appareils appairés peuvent lire ou faire : contacts, SMS, saisie…"</string>
-    <string name="pa_note">"Android ne dit pas aux applications quels accès vous avez accordés : ils sont déduits du type de chaque appareil et des services qu\'il a annoncés à l\'appairage."</string>
-    <string name="pa_none_title">"Aucun appareil appairé"</string>
-    <string name="pa_none_body">"Les appareils appairés à ce téléphone apparaîtront ici, avec ce qu\'ils peuvent lire ou faire."</string>
     <string name="pa_access">"Accès"</string>
     <string name="pa_right_contacts">"Contacts"</string>
     <string name="pa_right_messages">"SMS"</string>
@@ -4195,21 +4190,6 @@
     <string name="pa_audio_detail">"Il ne reçoit que le son et les commandes de lecture : rien de vos données."</string>
     <string name="pa_unknown_title">"Accès inconnu"</string>
     <string name="pa_unknown_detail">"Ni sa classe ni ses services ne disent ce qu\'il fait. Si vous ne le reconnaissez pas, oubliez-le."</string>
-    <plurals name="p_pa_paired">
-        <item quantity="one">"appareil appairé"</item>
-        <item quantity="other">"appareils appairés"</item>
-        <item quantity="many">"appareils appairés"</item>
-    </plurals>
-    <plurals name="p_pa_contacts">
-        <item quantity="one">"%1$d peut lire vos contacts ou SMS"</item>
-        <item quantity="other">"%1$d peuvent lire vos contacts ou SMS"</item>
-        <item quantity="many">"%1$d peuvent lire vos contacts ou SMS"</item>
-    </plurals>
-    <plurals name="p_pa_input">
-        <item quantity="one">"%1$d clavier ou souris"</item>
-        <item quantity="other">"%1$d claviers ou souris"</item>
-        <item quantity="many">"%1$d claviers ou souris"</item>
-    </plurals>
     <string name="leak_classic_visible_title">"Visible par tous"</string>
     <string name="leak_classic_visible_detail">"Il répond à toute recherche Bluetooth : n\'importe qui à portée voit son nom, son type et son adresse."</string>
     <string name="leak_classic_visible_fix">"Rendez-le invisible : sur un téléphone ou un ordinateur, fermez les réglages Bluetooth ; sur une voiture ou une enceinte, arrêtez le mode appairage (voir son manuel)."</string>
@@ -5234,7 +5214,6 @@
     <string name="kw_glasses">"caméra, espion, harcèlement, filmer, vidéo"</string>
     <string name="kw_bleaudit">"sécurité, pirate, protection, montre, montre connectée"</string>
     <string name="kw_bleleaks">"vie privée, pistage, montre"</string>
-    <string name="kw_pairedaccess">"montre, clavier, autoradio, vie privée"</string>
     <string name="kw_celldetail">"antenne, relais, pylône, opérateur, réseau du téléphone, barres"</string>
     <string name="kw_neighbors">"antenne, relais, pylône"</string>
     <string name="kw_handover">"route, voiture"</string>

@@ -3999,11 +3999,6 @@
     <string name="leak_paired_id_title">"\"%1$s\" bir tanımlayıcı taşıyor"</string>
     <string name="leak_paired_id_detail">"Adındaki %1$s, adres değişse bile onu tanıtır."</string>
     <string name="lan_watching">"Uykudaki cihazlar dinleniyor"</string>
-    <string name="pa_title">"Eşlenen cihazların erişimi"</string>
-    <string name="pa_entry">"Eşlenen cihazlarınızın okuyabildikleri veya yapabildikleri: kişiler, SMS, yazma…"</string>
-    <string name="pa_note">"Android, verdiğiniz erişimleri uygulamalara söylemez: her cihazın türünden ve eşlenirken bildirdiği hizmetlerden çıkarılır."</string>
-    <string name="pa_none_title">"Eşlenmiş cihaz yok"</string>
-    <string name="pa_none_body">"Bu telefonla eşlenen cihazlar, neleri okuyup yapabildikleriyle birlikte burada görünür."</string>
     <string name="pa_access">"Erişim"</string>
     <string name="pa_right_contacts">"Kişiler"</string>
     <string name="pa_right_messages">"SMS"</string>
@@ -4037,18 +4032,6 @@
     <string name="pa_audio_detail">"Yalnızca sesi ve oynatma kontrollerini alır: verilerinizden hiçbirini değil."</string>
     <string name="pa_unknown_title">"Bilinmeyen erişim"</string>
     <string name="pa_unknown_detail">"Ne sınıfı ne de hizmetleri ne yaptığını söylüyor. Tanımıyorsanız unutun."</string>
-    <plurals name="p_pa_paired">
-        <item quantity="one">"eşlenmiş cihaz"</item>
-        <item quantity="other">"eşlenmiş cihaz"</item>
-    </plurals>
-    <plurals name="p_pa_contacts">
-        <item quantity="one">"%1$d kişileri veya SMS\'leri okuyabilir"</item>
-        <item quantity="other">"%1$d kişileri veya SMS\'leri okuyabilir"</item>
-    </plurals>
-    <plurals name="p_pa_input">
-        <item quantity="one">"%1$d klavye veya fare"</item>
-        <item quantity="other">"%1$d klavye veya fare"</item>
-    </plurals>
     <string name="leak_classic_visible_title">"Herkese görünür"</string>
     <string name="leak_classic_visible_detail">"Her Bluetooth aramasına yanıt verir: menzildeki herkes adını, türünü ve adresini görür."</string>
     <string name="leak_classic_visible_fix">"Görünmez yapın: telefonda veya bilgisayarda Bluetooth ayarlarını kapatın; araçta veya hoparlörde eşleme modunu durdurun (kılavuza bakın)."</string>
@@ -5023,7 +5006,6 @@
     <string name="kw_glasses">"casus, takip, çekim, video"</string>
     <string name="kw_bleaudit">"güvenlik, korsan, koruma, saat, akıllı saat"</string>
     <string name="kw_bleleaks">"gizlilik, izleme, saat"</string>
-    <string name="kw_pairedaccess">"saat, klavye, araç teybi, gizlilik"</string>
     <string name="kw_celldetail">"anten, baz istasyonu, kule, operatör, telefon sinyali, şebeke"</string>
     <string name="kw_neighbors">"anten, baz istasyonu, kule"</string>
     <string name="kw_handover">"araba"</string>

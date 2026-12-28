@@ -34,7 +34,6 @@ internal val TOOL_KEYWORDS: Map<Tool, Int> = mapOf(
     Tool.NearbyShare to R.string.kw_nearbyshare,
     Tool.BleAudit to R.string.kw_bleaudit,
     Tool.BleLeaks to R.string.kw_bleleaks,
-    Tool.PairedAccess to R.string.kw_pairedaccess,
     Tool.Beacons to R.string.kw_beacons,
     Tool.Earbuds to R.string.kw_earbuds,
     Tool.Auracast to R.string.kw_auracast,

@@ -3999,11 +3999,6 @@
     <string name="leak_paired_id_title">"”%1$s” bär en identifierare"</string>
     <string name="leak_paired_id_detail">"%1$s i namnet känner igen den även när adressen byts."</string>
     <string name="lan_watching">"Lyssnar efter enheter i viloläge"</string>
-    <string name="pa_title">"Åtkomst för parkopplade enheter"</string>
-    <string name="pa_entry">"Vad dina parkopplade enheter kan läsa eller göra: kontakter, sms, inmatning…"</string>
-    <string name="pa_note">"Android talar inte om för appar vilken åtkomst du gett: den härleds ur varje enhets typ och de tjänster den angav vid parkopplingen."</string>
-    <string name="pa_none_title">"Ingen parkopplad enhet"</string>
-    <string name="pa_none_body">"Enheter som är parkopplade med telefonen visas här, med vad de kan läsa eller göra."</string>
     <string name="pa_access">"Åtkomst"</string>
     <string name="pa_right_contacts">"Kontakter"</string>
     <string name="pa_right_messages">"Sms"</string>
@@ -4037,18 +4032,6 @@
     <string name="pa_audio_detail">"Den får bara ljud och uppspelningskontroller: inget av dina data."</string>
     <string name="pa_unknown_title">"Okänd åtkomst"</string>
     <string name="pa_unknown_detail">"Varken dess klass eller tjänster säger vad den gör. Känner du inte igen den, glöm den."</string>
-    <plurals name="p_pa_paired">
-        <item quantity="one">"parkopplad enhet"</item>
-        <item quantity="other">"parkopplade enheter"</item>
-    </plurals>
-    <plurals name="p_pa_contacts">
-        <item quantity="one">"%1$d kan läsa kontakter eller sms"</item>
-        <item quantity="other">"%1$d kan läsa kontakter eller sms"</item>
-    </plurals>
-    <plurals name="p_pa_input">
-        <item quantity="one">"%1$d tangentbord eller mus"</item>
-        <item quantity="other">"%1$d tangentbord eller möss"</item>
-    </plurals>
     <string name="leak_classic_visible_title">"Synlig för alla"</string>
     <string name="leak_classic_visible_detail">"Den svarar på alla Bluetooth-sökningar: vem som helst inom räckhåll ser namn, typ och adress."</string>
     <string name="leak_classic_visible_fix">"Gör den osynlig: stäng Bluetooth-inställningarna på en telefon eller dator; avsluta parkopplingsläget på en bil eller högtalare (se manualen)."</string>
@@ -5023,7 +5006,6 @@
     <string name="kw_glasses">"spion, förföljelse, filma, video"</string>
     <string name="kw_bleaudit">"säkerhet, hackare, skydd, klocka, smartklocka"</string>
     <string name="kw_bleleaks">"integritet, spårning, klocka"</string>
-    <string name="kw_pairedaccess">"klocka, tangentbord, bilstereo, integritet"</string>
     <string name="kw_celldetail">"antenn, mast, operatör, mobilsignal, täckning"</string>
     <string name="kw_neighbors">"antenn, mast"</string>
     <string name="kw_handover">"väg, bil"</string>

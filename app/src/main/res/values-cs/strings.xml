@@ -4315,11 +4315,6 @@
     <string name="leak_paired_id_title">"„%1$s“ nese identifikátor"</string>
     <string name="leak_paired_id_detail">"%1$s v názvu ho pozná, i když se adresa změní."</string>
     <string name="lan_watching">"Hledání uspaných zařízení pokračuje"</string>
-    <string name="pa_title">"Přístup spárovaných zařízení"</string>
-    <string name="pa_entry">"Co spárovaná zařízení mohou číst nebo dělat: kontakty, SMS, psaní…"</string>
-    <string name="pa_note">"Android aplikacím neřekne, jaký přístup jste povolili: vychází se z typu každého zařízení a služeb, které ohlásilo při párování."</string>
-    <string name="pa_none_title">"Žádné spárované zařízení"</string>
-    <string name="pa_none_body">"Zařízení spárovaná s tímto telefonem se zobrazí zde, s tím, co mohou číst nebo dělat."</string>
     <string name="pa_access">"Přístup"</string>
     <string name="pa_right_contacts">"Kontakty"</string>
     <string name="pa_right_messages">"SMS"</string>
@@ -4353,24 +4348,6 @@
     <string name="pa_audio_detail">"Dostává jen zvuk a ovládání přehrávání: žádná vaše data."</string>
     <string name="pa_unknown_title">"Neznámý přístup"</string>
     <string name="pa_unknown_detail">"Ani jeho třída, ani služby neřeknou, co dělá. Pokud ho nepoznáváte, zapomeňte ho."</string>
-    <plurals name="p_pa_paired">
-        <item quantity="one">"spárované zařízení"</item>
-        <item quantity="few">"spárovaná zařízení"</item>
-        <item quantity="many">"spárovaného zařízení"</item>
-        <item quantity="other">"spárovaných zařízení"</item>
-    </plurals>
-    <plurals name="p_pa_contacts">
-        <item quantity="one">"%1$d může číst kontakty nebo SMS"</item>
-        <item quantity="few">"%1$d mohou číst kontakty nebo SMS"</item>
-        <item quantity="many">"%1$d může číst kontakty nebo SMS"</item>
-        <item quantity="other">"%1$d může číst kontakty nebo SMS"</item>
-    </plurals>
-    <plurals name="p_pa_input">
-        <item quantity="one">"%1$d klávesnice nebo myš"</item>
-        <item quantity="few">"%1$d klávesnice nebo myši"</item>
-        <item quantity="many">"%1$d klávesnice nebo myši"</item>
-        <item quantity="other">"%1$d klávesnic nebo myší"</item>
-    </plurals>
     <string name="leak_classic_visible_title">"Viditelné pro všechny"</string>
     <string name="leak_classic_visible_detail">"Odpovídá na každé hledání Bluetooth: kdokoli v dosahu vidí jeho název, typ a adresu."</string>
     <string name="leak_classic_visible_fix">"Zneviditelněte ho: v telefonu nebo počítači zavřete nastavení Bluetooth; v autě nebo reproduktoru vypněte režim párování (viz návod)."</string>
@@ -5445,7 +5422,6 @@
     <string name="kw_glasses">"kamera, špehování, sledování, natáčení, video"</string>
     <string name="kw_bleaudit">"bezpečnost, hacker, ochrana, hodinky, chytré hodinky"</string>
     <string name="kw_bleleaks">"soukromí, sledování, hodinky"</string>
-    <string name="kw_pairedaccess">"hodinky, klávesnice, autorádio, soukromí"</string>
     <string name="kw_celldetail">"anténa, vysílač, věž, operátor, signál telefonu"</string>
     <string name="kw_neighbors">"anténa, vysílač, věž"</string>
     <string name="kw_handover">"silnice, auto, cesta"</string>
