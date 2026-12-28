@@ -28,7 +28,7 @@ class ZigbeeTest {
     }
 
     /** O-QPSK as IEEE 802.15.4 defines it: even chips on I, odd chips on Q one chip later, half-sine pulses two chips long. */
-    private fun modulate(psdu: ByteArray, fs: Double, cfoHz: Double, delay: Int): Pair<DoubleArray, DoubleArray> {
+    internal fun modulate(psdu: ByteArray, fs: Double, cfoHz: Double, delay: Int): Pair<DoubleArray, DoubleArray> {
         val bytes = byteArrayOf(0, 0, 0, 0, 0xA7.toByte(), psdu.size.toByte()) + psdu
         val syms = bytes.flatMap { listOf(it.toInt() and 15, (it.toInt() shr 4) and 15) }
         val chips = syms.flatMap { s -> (0 until 32).map { n -> if ((Zigbee.CHIPS[s] ushr (31 - n)) and 1 == 1) 1.0 else -1.0 } }

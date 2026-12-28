@@ -52,7 +52,7 @@ class TetraTest {
         return b
     }
 
-    private fun stream(slots: Int, offsetHz: Double = 0.0, noise: Float = 0f): Pair<FloatArray, FloatArray> {
+    internal fun stream(slots: Int, offsetHz: Double = 0.0, noise: Float = 0f): Pair<FloatArray, FloatArray> {
         val sc = Tetra.cellScrambling(sync.mcc, sync.mnc, sync.colour)
         val bits = ArrayList<Int>()
         for (s in 0 until slots) {

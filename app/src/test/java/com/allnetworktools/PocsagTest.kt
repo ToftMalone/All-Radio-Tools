@@ -18,7 +18,7 @@ import org.junit.Test
 
 class PocsagTest {
     /** A page as a POCSAG transmitter sends it: 576 preamble bits, then batches of a sync word and 16 codewords. */
-    private fun transmission(pages: List<Triple<Int, Int, List<Int>>>): List<Boolean> {
+    internal fun transmission(pages: List<Triple<Int, Int, List<Int>>>): List<Boolean> {
         val words = ArrayList<Int>()
         for ((ric, function, payload) in pages) {
             // The address goes in its own frame: two codewords per frame.
@@ -50,7 +50,7 @@ class PocsagTest {
         (0 until 4).map { (v shr it) and 1 == 1 }
     }
 
-    private val pages = listOf(
+    internal val pages = listOf(
         Triple(1_234_567, 3, pack(alphaBits("Intervention 12 rue des Lilas, 2e etage"))),
         Triple(204_808, 0, pack(numericBits("0612345678"))),
         Triple(999_999, 1, emptyList()),

@@ -19,7 +19,7 @@ class DmrStressTest {
     private fun bitsOf(v: Long, n: Int) = IntArray(n) { ((v shr (n - 1 - it)) and 1).toInt() }
 
     /** A repeater: slot 1 a voice call, slot 2 idle, back to back (CACH 12 symbols + burst 132 symbols each 30 ms). */
-    private fun repeater(seconds: Double, rnd: Random, errRate: Double): IntArray {
+    internal fun repeater(seconds: Double, rnd: Random, errRate: Double): IntArray {
         val bursts = (seconds / 0.030).toInt()
         val out = IntArray(bursts * 144)
         val idle = symbolsOf(Dmr.dataBurst(1, 9, Dmr.bptcEncode(IntArray(96)), 1))

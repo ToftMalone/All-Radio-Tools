@@ -34,7 +34,7 @@ class GsmrTest {
     }
 
     /** TS0 of a BCCH carrier: FCCH, SCH and System Information 3 / 2, at 16 samples a symbol. */
-    private fun carrier(bsic: Int, fn0: Long, frames: Int, cellId: Int, total: Int): Pair<FloatArray, FloatArray> {
+    internal fun carrier(bsic: Int, fn0: Long, frames: Int, cellId: Int, total: Int): Pair<FloatArray, FloatArray> {
         val re = FloatArray(total); val im = FloatArray(total)
         val sps = 16
         val si3 = Gsmr.encodeSi3(cellId, lai); val si2 = Gsmr.encodeSi2(listOf(961, 968, 972))

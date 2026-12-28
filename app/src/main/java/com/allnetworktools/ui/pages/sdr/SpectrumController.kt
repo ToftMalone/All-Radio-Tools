@@ -385,6 +385,15 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
         scope.launch(Dispatchers.IO) { r.setLnaGain(lna); r.setVgaGain(vga); r.setAmp(withAmp) }
     }
 
+    /** What the magnifier hears at the marker while its window is open. */
+    val probe = SignalProbe()
+
+    /** Listens at the marker until cancelled; [measure] gives what the spectrum shows there. Nothing without a running radio. */
+    suspend fun probeSignal(marker: Long, measure: () -> com.allnetworktools.data.sdr.SignalId.Measure) {
+        val r = radio ?: return
+        probe.listen(soundRate(r, spanMhz * 1_000_000), marker, measure)
+    }
+
     private fun startPipeline(r: SdrRadio) {
         val free = ArrayBlockingQueue<ByteArray>(POOL)
         val full = ArrayBlockingQueue<Pair<ByteArray, Int>>(POOL)
@@ -450,6 +459,7 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
             onSamples = { data, len ->
                 gain.feed(data, len)
                 sound(data, len)
+                probe.feed(data, len, tuned.radioHz)
                 // Spare buffers only: when the phone is busy, skipping transfers just thins the average.
                 free.poll()?.let { b -> System.arraycopy(data, 0, b, 0, len); full.offer(b to len) }
             },

@@ -577,7 +577,7 @@ private fun WaterfallView(c: SpectrumController, markerAt: Float?, height: Int, 
 }
 
 /** Names and descriptions of [SignalId.Kinds], by key. */
-private val SignalTexts: Map<String, Pair<Int, Int>> = mapOf(
+internal val SignalTexts: Map<String, Pair<Int, Int>> = mapOf(
     "fm" to (R.string.sig_name_fm to R.string.sig_fm),
     "dab" to (R.string.sig_name_dab to R.string.sig_dab),
     "dvbt" to (R.string.sig_name_dvbt to R.string.sig_dvbt),
@@ -641,15 +641,71 @@ private val SignalTexts: Map<String, Pair<Int, Int>> = mapOf(
     "pmse" to (R.string.sig_name_pmse to R.string.sig_pmse)
 )
 
+/** What the signals of a family are, for the kinds without a text of their own in [SignalTexts]. */
+internal fun familyText(f: com.allnetworktools.data.sdr.SignalId.Family): Int = when (f) {
+    com.allnetworktools.data.sdr.SignalId.Family.Pro -> R.string.sigf_pro
+    com.allnetworktools.data.sdr.SignalId.Family.Analog -> R.string.sigf_analog
+    com.allnetworktools.data.sdr.SignalId.Family.HamVoice -> R.string.sigf_hamvoice
+    com.allnetworktools.data.sdr.SignalId.Family.HamData -> R.string.sigf_hamdata
+    com.allnetworktools.data.sdr.SignalId.Family.Broadcast -> R.string.sigf_broadcast
+    com.allnetworktools.data.sdr.SignalId.Family.AirNav -> R.string.sigf_airnav
+    com.allnetworktools.data.sdr.SignalId.Family.Radar -> R.string.sigf_radar
+    com.allnetworktools.data.sdr.SignalId.Family.Gnss -> R.string.sigf_gnss
+    com.allnetworktools.data.sdr.SignalId.Family.Satellite -> R.string.sigf_satellite
+    com.allnetworktools.data.sdr.SignalId.Family.Time -> R.string.sigf_time
+    com.allnetworktools.data.sdr.SignalId.Family.Hf -> R.string.sigf_hf
+    com.allnetworktools.data.sdr.SignalId.Family.Srd -> R.string.sigf_srd
+    com.allnetworktools.data.sdr.SignalId.Family.Home -> R.string.sigf_home
+    com.allnetworktools.data.sdr.SignalId.Family.Rc -> R.string.sigf_rc
+    com.allnetworktools.data.sdr.SignalId.Family.Cell -> R.string.sigf_cell
+    com.allnetworktools.data.sdr.SignalId.Family.Wlan -> R.string.sigf_wlan
+    com.allnetworktools.data.sdr.SignalId.Family.Sea -> R.string.sigf_sea
+    com.allnetworktools.data.sdr.SignalId.Family.Rfid -> R.string.sigf_rfid
+    com.allnetworktools.data.sdr.SignalId.Family.Pager -> R.string.sigf_pager
+    com.allnetworktools.data.sdr.SignalId.Family.Noise -> R.string.sigf_noise
+}
+
+/** What the samples showed: the modulation, and how it is sent. */
+@Composable
+private fun SignalTraitsText(c: SpectrumController, found: SignalProbe.Found?) {
+    val t = found?.traits
+    val line = when {
+        t?.present == true -> null
+        !c.running -> R.string.sig_start_to_examine
+        t == null -> R.string.sig_listening
+        else -> R.string.sig_silent
+    }
+    if (line != null) { Text(S(line), style = rf(12, 16), color = cs.onSurfaceVariant); return }
+    val label = t!!.label()
+    if (label.isNotEmpty()) Text(S(R.string.sig_modulation, label), style = rf(13, 18, 600))
+    fun ms(v: Double) = (if (v < 10) "%.1f" else "%.0f").format(Locale.getDefault(), v)
+    val length = t.burstMs
+    val every = t.everyMs
+    Text(
+        when {
+            length == null -> S(R.string.sig_continuous)
+            every == null -> S(R.string.sig_bursts, ms(length))
+            else -> S(R.string.sig_bursts_every, ms(length), ms(every))
+        },
+        style = rf(12, 16), color = cs.onSurfaceVariant,
+    )
+}
+
 /** What the signal under the marker probably is, with a way to the tool that decodes it. */
 @Composable
-private fun SignalGuess(vm: MainViewModel, c: SpectrumController, db: FloatArray?, markerAt: Float?, marker: Long, center: Double, span: Double, onOpen: () -> Unit = {}) {
+internal fun SignalGuess(vm: MainViewModel, c: SpectrumController, db: FloatArray?, markerAt: Float?, marker: Long, center: Double, span: Double, onOpen: () -> Unit = {}) {
     val id = com.allnetworktools.data.sdr.SignalId
-    val m = remember(db, markerAt, marker, center, span) {
+    val live = remember(db, markerAt, marker, center, span) {
         if (db != null && markerAt != null) id.measure(db, markerAt, center, span)
         else com.allnetworktools.data.sdr.SignalId.Measure(marker, 0f, null, span / 1024, false)
     }
-    val guesses = remember(m) { id.identify(m) }
+    // The window open and the radio running: what is sent at the marker is listened to, from scratch when it moves.
+    val now by androidx.compose.runtime.rememberUpdatedState(live)
+    androidx.compose.runtime.LaunchedEffect(marker, span, c.running) { c.probeSignal(marker) { now } }
+    val found = c.probe.found?.takeIf { c.probe.marker == marker }
+    // Heard, the signal is described as it was then: the live spectrum no longer makes the names jump.
+    val m = if (found?.traits?.present == true) found.seen else live
+    val guesses = remember(m, found) { if (found?.traits?.present == true) found.guesses else id.identify(m) }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             when {
@@ -660,6 +716,7 @@ private fun SignalGuess(vm: MainViewModel, c: SpectrumController, db: FloatArray
             },
             style = rf(12, 16), color = cs.onSurfaceVariant,
         )
+        SignalTraitsText(c, found)
         // The tool opens on the signal: its centre as measured, else the marker (issue #21).
         val hz = if (m.present) m.hz else marker
         val open: (com.allnetworktools.model.Tool) -> Unit = { tool ->
@@ -676,13 +733,20 @@ private fun SignalGuess(vm: MainViewModel, c: SpectrumController, db: FloatArray
         }
         if (guesses.isEmpty()) Text(S(R.string.sig_unknown), style = rf(13, 18))
         else {
-            Text(S(R.string.sig_title), style = rf(13, 18, 600), color = AntTheme.accent.accent)
+            val proof = guesses.first().proof
+            if (proof == null) Text(S(R.string.sig_title), style = rf(13, 18, 600), color = AntTheme.accent.accent)
+            else Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Symbol(Sym.CheckCircle, size = 18.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.sig_confirmed), style = rf(13, 18, 600), color = AntTheme.accent.accent)
+            }
             guesses.forEach { g ->
                 val t = SignalTexts[g.kind.key]
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f)) {
                         Text(t?.let { S(it.first) } ?: g.kind.name, style = rf(14, 20, 600))
-                        t?.let { Text(S(it.second), style = rf(12, 16), color = cs.onSurfaceVariant) }
+                        g.proof?.detail?.takeIf { it.isNotEmpty() }?.let { Text(it, style = rf(12, 16, 600, tnum = true)) }
+                        val about = t?.second ?: g.kind.family?.let(::familyText)
+                        if (about != null) Text(S(about), style = rf(12, 16), color = cs.onSurfaceVariant)
                     }
                     Text("%.0f %%".format(Locale.getDefault(), g.confidence * 100), style = rf(13, 18, 600, tnum = true))
                 }

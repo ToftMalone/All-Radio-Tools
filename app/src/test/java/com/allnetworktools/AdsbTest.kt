@@ -80,7 +80,7 @@ class AdsbTest {
     }
 
     /** PPM waveform of [msgs] at 2 MS/s with random carrier phase, a frequency offset and noise, as HackRF bytes. */
-    private fun waveform(msgs: List<ByteArray>, amp: Double, noise: Double, offsetHz: Double, seed: Long, blurred: Set<Pair<Int, Int>> = emptySet()): ByteArray {
+    internal fun waveform(msgs: List<ByteArray>, amp: Double, noise: Double, offsetHz: Double, seed: Long, blurred: Set<Pair<Int, Int>> = emptySet()): ByteArray {
         val rnd = Random(seed)
         val fs = 2_000_000.0
         val total = 4000 + msgs.size * 900

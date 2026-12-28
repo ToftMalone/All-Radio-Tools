@@ -249,7 +249,7 @@ class DabTest {
     // ---- Over the air ----
 
     /** Builds [frames] transmission frames of the little ensemble with its DAB+ programme. */
-    private fun air(frames: Int): Pair<FloatArray, FloatArray> {
+    internal fun air(frames: Int): Pair<FloatArray, FloatArray> {
         val fibs = ficFibs()
         val ficBits = ByteArray(Dab.FIC_SYMBOLS * Dab.BITS_PER_SYMBOL)
         for (b in 0 until 4) DabTx.ficBlock(fibs.subList(b * 3, b * 3 + 3)).copyInto(ficBits, b * Dab.FIC_BLOCK)

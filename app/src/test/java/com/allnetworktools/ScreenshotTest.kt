@@ -35,6 +35,7 @@ import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.background
@@ -84,7 +85,7 @@ class ScreenshotTest {
         Scenario.gnssStarted = false
     }
 
-    private fun shot(name: String, dark: Boolean = false, onboarding: Boolean = false, nav: NavState = NavState(), scrollTo: Int = 0, setup: (MainViewModel) -> Unit = {}) {
+    private fun shot(name: String, dark: Boolean = false, onboarding: Boolean = false, nav: NavState = NavState(), scrollTo: Int = 0, content: (@androidx.compose.runtime.Composable (MainViewModel) -> Unit)? = null, setup: (MainViewModel) -> Unit = {}) {
         runBlocking {
             app.settings.setTheme(if (dark) ThemeMode.Dark else ThemeMode.Light)
             app.settings.setOnboardingDone(!onboarding)
@@ -93,7 +94,12 @@ class ScreenshotTest {
         vm.navigate { nav }
         setup(vm)
         compose.mainClock.autoAdvance = false
-        compose.setContent { AntApp(vm) }
+        compose.setContent {
+            if (content == null) AntApp(vm)
+            else com.allnetworktools.ui.theme.AntTheme(com.allnetworktools.data.AppSettings(theme = if (dark) ThemeMode.Dark else ThemeMode.Light)) {
+                androidx.compose.material3.Surface(androidx.compose.ui.Modifier.fillMaxSize()) { content(vm) }
+            }
+        }
         repeat(30) {
             compose.mainClock.advanceTimeBy(100)
             org.robolectric.shadows.ShadowLooper.idleMainLooper(100, java.util.concurrent.TimeUnit.MILLISECONDS)
@@ -1302,6 +1308,25 @@ class ScreenshotTest {
         // The marker on the strongest station: its bar under the spectrum, the analysis button lit.
         vm.tools.spectrum.markerHz = 97_005_000L
     }
+    @Test fun signalConfirmed() = signalWindow("H5_signal_confirmed", false, com.allnetworktools.data.sdr.SignalProof.Proof("dmr", "CC 1 · TG 2081"))
+    @Test fun signalGuessed() = signalWindow("H5_signal_guessed", true, null)
+    private fun signalWindow(name: String, dark: Boolean, proof: com.allnetworktools.data.sdr.SignalProof.Proof?) =
+        shot(name, dark = dark, nav = NavState(Network.Sdr, Page.ToolPage(Tool.Spectrum)), content = { vm ->
+            val c = vm.tools.spectrum
+            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.padding(20.dp)) {
+                com.allnetworktools.ui.pages.sdr.SignalGuess(vm, c, c.spectrum, 0.5f, 439_500_000L, 439.5e6, 2e6)
+            }
+        }) { vm ->
+            val c = vm.tools.spectrum
+            c.setForTest(FloatArray(1024) { i -> val d = (i - 512) / 3f; maxOf(-96f + ((i * 37) % 7) * 0.8f, -52f - 6 * d * d) }, 439_500_000L)
+            c.probe.setForTest(
+                com.allnetworktools.ui.pages.sdr.SignalProbe.Found(
+                    com.allnetworktools.data.sdr.SignalId.Measure(439_500_000L, 40f, 8_400.0, 1953.0, false),
+                    com.allnetworktools.data.sdr.SignalTraits(true, 439.5e6, 8_400.0, 24.0, com.allnetworktools.data.sdr.SignalMod.Fsk, baud = 4800.0, levels = 4, deviationHz = 1944.0, burstMs = 27.5, everyMs = 60.0),
+                    proof,
+                ), 439_500_000L,
+            )
+        }
     @Test fun spectrumManualScale() = shot("H5_spectrum_scale", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.Spectrum))) { vm ->
         // issue 33: a weak signal filling the view, the scale set by hand to the signal
         val db = FloatArray(1024) { i -> val d = (i - 512) / 20f; maxOf(-96f + ((i * 37) % 7) * 0.8f, -78f - 6 * d * d) }
