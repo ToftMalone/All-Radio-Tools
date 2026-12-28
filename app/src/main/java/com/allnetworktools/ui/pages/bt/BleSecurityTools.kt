@@ -51,7 +51,9 @@ import com.allnetworktools.ui.components.InfoRow
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
+import com.allnetworktools.ui.components.wideScreen
 import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.wifi.CheckList
 import com.allnetworktools.ui.pages.wifi.ProductCard
 import com.allnetworktools.ui.pages.wifi.levelColor
@@ -185,7 +187,7 @@ fun BleAuditTool(c: BleAuditController, devices: List<BleDevice>, bt: BluetoothS
     val nearby = connectable.filter { it.address in fresh }
     val audited = c.reports.values.sortedBy { it.worst.ordinal }
     val risky = audited.count { it.worst == CheckLevel.Bad }
-    PageColumn {
+    PagePanes(left = {
         HeroCard {
             Text(S(R.string.bta_title), style = gs(24, 30, 500))
             if (audited.isEmpty() && !c.running) {
@@ -223,9 +225,10 @@ fun BleAuditTool(c: BleAuditController, devices: List<BleDevice>, bt: BluetoothS
                 },
             )
         }
+    }, right = right@{
         if (rows.isEmpty()) {
             ToolEmpty(Sym.BluetoothSearching, S(R.string.bta_none_title), S(R.string.bta_none_body), null)
-            return@PageColumn
+            return@right
         }
         val selectable = nearby.map { it.address }.filter { it !in c.reports }
         SectionCard(padding = PaddingValues(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
@@ -255,7 +258,7 @@ fun BleAuditTool(c: BleAuditController, devices: List<BleDevice>, bt: BluetoothS
                 }
             }
         }
-    }
+    })
 }
 
 @Composable
@@ -306,11 +309,12 @@ private fun props(c: GattChar) = buildString {
 @Composable
 fun BleAuditDetail(c: BleAuditController, address: String?) {
     val r = address?.let { c.reports[it] }
-    PageColumn {
-        if (r == null) {
-            ToolEmpty(Sym.Bluetooth, S(R.string.bta_none_title), S(R.string.bta_none_body), null)
-            return@PageColumn
-        }
+    if (r == null) {
+        PageColumn { ToolEmpty(Sym.Bluetooth, S(R.string.bta_none_title), S(R.string.bta_none_body), null) }
+        return
+    }
+    val wide = wideScreen
+    PagePanes(left = {
         HeroCard {
             Text(r.info.name ?: r.title, style = gs(24, 30, 500), maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(r.address, Modifier.padding(top = 4.dp), style = rf(14, 20, tnum = true))
@@ -333,6 +337,8 @@ fun BleAuditDetail(c: BleAuditController, address: String?) {
                 r.info.pnpVendor?.let { S(R.string.pnp_id) to "0x%04X · 0x%04X · %d".format(it, r.info.pnpProduct ?: 0, r.info.pnpVersion ?: 0) },
             ).forEach { (k, v) -> InfoRow(k, v) }
         }
+        if (wide) NoteCard(S(R.string.bta_note))
+    }, right = {
         CheckList(S(R.string.da_findings), r.findings)
         r.products.filter { it.lookable }.forEach { p -> key(p.key) { ProductCard(c.vulns[p.key], p, DeviceFacts(), c.running) } }
         if (r.chars.isNotEmpty()) {
@@ -363,8 +369,8 @@ fun BleAuditDetail(c: BleAuditController, address: String?) {
                 }
             }
         }
-        NoteCard(S(R.string.bta_note))
-    }
+        if (!wide) NoteCard(S(R.string.bta_note))
+    })
 }
 
 // ---- identity leaks ---------------------------------------------------------------------------------
@@ -457,7 +463,8 @@ fun BleLeaksTool(devices: List<BleDevice>, bt: BluetoothSnapshot, phoneName: Str
     val names = (listOf(phoneName) + bt.bonded.map { it.name } + list.map { it.name }).mapNotNull { BleLeaks.ownerName(it)?.name?.lowercase() }.distinct().size
     val trackable = list.count { it.trackable }
     val shown = list.count { it.classic }
-    PageColumn {
+    val wide = wideScreen
+    PagePanes(left = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText(list.size.toString(), style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -471,13 +478,15 @@ fun BleLeaksTool(devices: List<BleDevice>, bt: BluetoothSnapshot, phoneName: Str
             }
         }
         CheckList(S(R.string.leak_phone_section), phone)
+        if (wide) NoteCard(S(R.string.leak_note))
+    }, right = {
         val mine = list.filter { it.mine }
         val others = list.filter { !it.mine }
         if (mine.isNotEmpty()) LeakSection(S(R.string.leak_mine_section), mine, onOpen)
         if (others.isNotEmpty()) LeakSection(S(R.string.leak_nearby_section), others, onOpen)
         if (list.isEmpty()) ToolEmpty(Sym.VerifiedUser, S(R.string.leak_none_title), S(R.string.leak_none_body), null)
-        NoteCard(S(R.string.leak_note))
-    }
+        if (!wide) NoteCard(S(R.string.leak_note))
+    })
 }
 
 @Composable
@@ -516,16 +525,16 @@ fun BleLeakDetail(devices: List<BleDevice>, c: BleLeaksController, address: Stri
     // The classic search only for a device it found: a BLE one needs none.
     androidx.compose.runtime.LaunchedEffect(d == null) { if (d == null) c.watch() }
     val classic = if (d == null) c.classic.firstOrNull { it.address == address } else null
-    PageColumn {
-        if (d == null && classic == null) {
-            ToolEmpty(Sym.PersonSearch, S(R.string.tracker_not_found), S(R.string.tracker_gone_body), null)
-            return@PageColumn
-        }
-        val vendor = androidx.compose.runtime.remember(address) { address?.let { Oui.vendor(context, it) } }
-        val leaks = if (d != null) BleLeaks.device(d, vendor) else BleLeaks.classic(classic!!, vendor)
-        val title = d?.title ?: classic!!.let { it.name ?: it.kind }
-        val icon = d?.icon ?: classic!!.icon
-        val rssi = d?.rssi ?: classic?.rssi
+    if (d == null && classic == null) {
+        PageColumn { ToolEmpty(Sym.PersonSearch, S(R.string.tracker_not_found), S(R.string.tracker_gone_body), null) }
+        return
+    }
+    val vendor = androidx.compose.runtime.remember(address) { address?.let { Oui.vendor(context, it) } }
+    val leaks = if (d != null) BleLeaks.device(d, vendor) else BleLeaks.classic(classic!!, vendor)
+    val title = d?.title ?: classic!!.let { it.name ?: it.kind }
+    val icon = d?.icon ?: classic!!.icon
+    val rssi = d?.rssi ?: classic?.rssi
+    PagePanes(left = {
         HeroCard {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 LeadingIcon(icon, cs.surface, AntTheme.accent.accent, 56.dp, RoundedCornerShape(20.dp), 30.dp)
@@ -553,7 +562,8 @@ fun BleLeakDetail(devices: List<BleDevice>, c: BleLeaksController, address: Stri
                 ).forEach { (k, v) -> InfoRow(k, v) }
             }
         }
+    }, right = {
         CheckList(S(R.string.leak_found), leaks)
         NoteCard(S(R.string.leak_note))
-    }
+    })
 }

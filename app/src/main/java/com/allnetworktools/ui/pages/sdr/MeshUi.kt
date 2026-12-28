@@ -1,5 +1,6 @@
 package com.allnetworktools.ui.pages.sdr
 
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.view.MotionEvent
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -57,7 +57,9 @@ import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.SegmentedRow
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.mapSquare
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PageStage
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.pages.gnss.TouchMapView
 import com.allnetworktools.ui.pages.gnss.configureOsm
@@ -181,7 +183,12 @@ fun MeshScreen(vm: MainViewModel, c: MeshController, fileName: String, emptyIcon
         val snapshot = c.csv()
         actions.saveFile("$fileName-${Export.stamp(System.currentTimeMillis())}.csv", "text/csv") { snapshot.toByteArray() }
     }
-    PageColumn {
+    val now = System.currentTimeMillis()
+    val located = s.nodes.filter { it.lat != null && it.lon != null }
+    // In a wide window the map is always there, on the right: it has no tab.
+    val wide = wideScreen
+    val tab = if (wide && c.tab == MeshTab.Map) MeshTab.Nodes else c.tab
+    PageStage(left = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText("${s.nodes.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -205,26 +212,34 @@ fun MeshScreen(vm: MainViewModel, c: MeshController, fileName: String, emptyIcon
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null && canStart()) { d?.let(c::start) }
         SegmentedRow(
-            listOf(MeshTab.Nodes to S(R.string.mesh_tab_nodes), MeshTab.Map to S(R.string.mesh_tab_map), MeshTab.Messages to S(R.string.mesh_tab_messages), MeshTab.Packets to S(R.string.mesh_tab_packets), MeshTab.Settings to "⚙️"),
-            c.tab, { c.tab = it }, Modifier.fillMaxWidth(),
+            listOf(MeshTab.Nodes to S(R.string.mesh_tab_nodes), MeshTab.Map to S(R.string.mesh_tab_map), MeshTab.Messages to S(R.string.mesh_tab_messages), MeshTab.Packets to S(R.string.mesh_tab_packets), MeshTab.Settings to "⚙️").filter { !wide || it.first != MeshTab.Map },
+            tab, { c.tab = it }, Modifier.fillMaxWidth(),
         )
-        val now = System.currentTimeMillis()
-        when (c.tab) {
+        // The node tapped on the map: the list opens it in its place, the other tabs show it here.
+        val picked: @Composable () -> Unit = {
+            c.selected?.let { k -> s.nodes.firstOrNull { it.key == k } }?.let { n ->
+                SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) { NodeRow(n, me, now, true) { c.selected = null } }
+            }
+        }
+        if (wide && tab != MeshTab.Nodes) picked()
+        when (tab) {
             MeshTab.Nodes -> if (s.nodes.isEmpty()) {
                 ReceiveEmpty(c.running || c.starting, emptyIcon, emptyTitle, emptyBody)
             } else SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
                 com.allnetworktools.ui.components.LiveRows("mesh-nodes-$fileName", s.nodes, { n -> n.key }, tapToSee = true) { i, n ->
                     if (i > 0) Hairline()
-                    NodeRow(n, me, now, n.key == c.selected) { c.selected = if (c.selected == n.key) null else n.key }
+                    // Tapped on the map beside the list: the list goes to it.
+                    val here = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+                    if (wide) LaunchedEffect(n.key == c.selected) { if (n.key == c.selected) { kotlinx.coroutines.delay(50); here.bringIntoView() } }
+                    Box(Modifier.bringIntoViewRequester(here)) {
+                        NodeRow(n, me, now, n.key == c.selected) { c.selected = if (c.selected == n.key) null else n.key }
+                    }
                 }
             }
             MeshTab.Map -> {
-                val located = s.nodes.filter { it.lat != null && it.lon != null }
-                MeshMap(c, located, me, Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)))
+                MeshMap(c, located, me, Modifier.mapSquare().clip(RoundedCornerShape(24.dp)))
                 if (located.isEmpty()) Text(S(R.string.mesh_no_positions), Modifier.padding(horizontal = 4.dp), style = rf(13, 18), color = cs.onSurfaceVariant)
-                c.selected?.let { k -> s.nodes.firstOrNull { it.key == k } }?.let { n ->
-                    SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) { NodeRow(n, me, now, true) { c.selected = null } }
-                }
+                picked()
             }
             MeshTab.Messages -> if (s.messages.isEmpty()) {
                 Text(S(R.string.mesh_no_messages), Modifier.padding(horizontal = 4.dp), style = rf(13, 18), color = cs.onSurfaceVariant)
@@ -244,8 +259,8 @@ fun MeshScreen(vm: MainViewModel, c: MeshController, fileName: String, emptyIcon
                 }
             }
         }
-        if (s.total > 0 && !c.running && c.tab != MeshTab.Settings) ToolButtons(ToolButton(S(R.string.mesh_clear), Sym.Delete, BtnKind.OutlineOnSurface) { c.clear() })
-        if (c.tab == MeshTab.Settings) {
+        if (s.total > 0 && !c.running && tab != MeshTab.Settings) ToolButtons(ToolButton(S(R.string.mesh_clear), Sym.Delete, BtnKind.OutlineOnSurface) { c.clear() })
+        if (tab == MeshTab.Settings) {
             SectionCard {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     settings()
@@ -260,6 +275,14 @@ fun MeshScreen(vm: MainViewModel, c: MeshController, fileName: String, emptyIcon
                 }
             }
         }
+    }) {
+        MeshMap(c, located, me, Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp)))
+        if (located.isEmpty()) Text(
+            S(R.string.mesh_no_positions),
+            // Clear of the zoom buttons on the right.
+            Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 12.dp, end = 56.dp).clip(RoundedCornerShape(12.dp)).background(cs.surface.copy(alpha = 0.92f)).padding(horizontal = 12.dp, vertical = 8.dp),
+            style = rf(13, 18), color = cs.onSurfaceVariant,
+        )
     }
 }
 

@@ -55,7 +55,9 @@ import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.SectionTitle
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.TextAction
+import com.allnetworktools.ui.components.wideScreen
 import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -144,10 +146,12 @@ fun SpeedTool(c: SpeedController, networkLabel: String, networkIcon: String) {
     }
     if (c.phase == Phase.Results) TopBarAction(Sym.Download, export)
     val start = { haptics.confirm(); c.start() }
-    PageColumn {
+    val figures = @Composable {
         SectionTitle(S(R.string.your_internet_speed))
         SpeedCards(s)
         LatencyCards(s)
+    }
+    val control = @Composable {
         if (c.phase == Phase.Error) {
             ToolError(
                 Sym.SignalDisconnected, S(R.string.test_interrupted),
@@ -156,12 +160,14 @@ fun SpeedTool(c: SpeedController, networkLabel: String, networkIcon: String) {
             ) { c.start() }
         }
         ProgressCard(c, start)
-        AimCard(s)
-        ServerCard(c.client, s.server, networkLabel)
+    }
+    val measurements = @Composable {
         if (s.latencyPoints.isNotEmpty()) {
             SectionTitle(S(R.string.measurements))
             LatencyMeasurements(s)
         }
+    }
+    val footer = @Composable {
         if (c.phase == Phase.Results) {
             val at = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT, Locale.getDefault()).format(Date(c.measuredAt))
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -169,6 +175,26 @@ fun SpeedTool(c: SpeedController, networkLabel: String, networkIcon: String) {
                 TextAction(S(R.string.export_to_csv), export, trailingIcon = Sym.Download)
             }
         }
+    }
+    // Side by side the start button comes first on the left, always in sight; in a single column it follows the figures.
+    if (wideScreen) PagePanes(
+        left = {
+            control()
+            ServerCard(c.client, s.server, networkLabel)
+            footer()
+        },
+        right = {
+            figures()
+            AimCard(s)
+            measurements()
+        },
+    ) else PageColumn {
+        figures()
+        control()
+        AimCard(s)
+        ServerCard(c.client, s.server, networkLabel)
+        measurements()
+        footer()
     }
 }
 

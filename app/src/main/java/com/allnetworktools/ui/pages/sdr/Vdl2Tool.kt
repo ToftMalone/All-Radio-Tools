@@ -29,7 +29,6 @@ import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -118,7 +117,7 @@ fun Vdl2Tool(vm: MainViewModel) {
     }
     val aircraft = c.messages.filter { it.fromAircraft }.map { it.src.addr }.distinct().size
     val stations = c.messages.filter { it.fromGround }.map { it.src.addr }.distinct().size
-    PageColumn {
+    ToolPage("Vdl2Tool0", top = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText("${c.messages.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -138,34 +137,29 @@ fun Vdl2Tool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("Vdl2Tool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.messages.isEmpty()) {
-                ReceiveEmpty(c.running || c.starting, Sym.ConnectingAirports, S(R.string.vdl2_none_yet), S(R.string.vdl2_none_yet_body))
-            } else {
-                SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                    com.allnetworktools.ui.components.LiveRows("vdl2", c.messages.take(200), { m -> m }, tapToSee = false) { i, m ->
-                        if (i > 0) Hairline()
-                        Vdl2Row(m)
-                    }
+    }, main = {
+        if (c.messages.isEmpty()) {
+            ReceiveEmpty(c.running || c.starting, Sym.ConnectingAirports, S(R.string.vdl2_none_yet), S(R.string.vdl2_none_yet_body))
+        } else {
+            SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+                com.allnetworktools.ui.components.LiveRows("vdl2", c.messages.take(200), { m -> m }, tapToSee = false) { i, m ->
+                    if (i > 0) Hairline()
+                    Vdl2Row(m)
                 }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                FreeFrequencySettings(c.free, c.running || c.starting)
-                GainSettings(c.gain) { c.applyGains() }
+    }, settings = {
+        SectionCard {
+            FreeFrequencySettings(c.free, c.running || c.starting)
+            GainSettings(c.gain) { c.applyGains() }
+        }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.vdl2_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(S(R.string.vdl2_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
-                }
-            }
-        }
-    }
+    })
 }
 
 @Composable

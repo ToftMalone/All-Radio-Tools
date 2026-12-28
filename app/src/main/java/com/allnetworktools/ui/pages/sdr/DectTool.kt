@@ -31,7 +31,6 @@ import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -98,7 +97,7 @@ class DectController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -
 fun DectTool(vm: MainViewModel) {
     val c = vm.tools.dect
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
-    PageColumn {
+    ToolPage("DectTool0", top = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText("${c.bases.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -118,42 +117,37 @@ fun DectTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("DectTool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.bases.isEmpty()) {
-                ReceiveEmpty(c.running || c.starting, Sym.Deskphone, S(R.string.dect_none_yet), S(R.string.dect_none_yet_body))
-            } else {
-                val now = System.currentTimeMillis()
-                SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                    com.allnetworktools.ui.components.LiveRows("dect", c.bases, { b -> b.rfpi }, tapToSee = false) { i, b ->
-                        if (i > 0) Hairline()
-                        BaseRow(b, c.band, now)
+    }, main = {
+        if (c.bases.isEmpty()) {
+            ReceiveEmpty(c.running || c.starting, Sym.Deskphone, S(R.string.dect_none_yet), S(R.string.dect_none_yet_body))
+        } else {
+            val now = System.currentTimeMillis()
+            SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+                com.allnetworktools.ui.components.LiveRows("dect", c.bases, { b -> b.rfpi }, tapToSee = false) { i, b ->
+                    if (i > 0) Hairline()
+                    BaseRow(b, c.band, now)
+                }
+            }
+        }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(Dect.Band.Europe to S(R.string.dect_band_eu), Dect.Band.Us to S(R.string.dect_band_us)).forEach { (b, label) ->
+                        AntFilterChip(label, c.band == b, { if (c.band != b && !c.starting) { c.restartWith(device) { c.band = b } } })
                     }
                 }
+                GainSettings(c.gain) { c.applyGains() }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(Dect.Band.Europe to S(R.string.dect_band_eu), Dect.Band.Us to S(R.string.dect_band_us)).forEach { (b, label) ->
-                            AntFilterChip(label, c.band == b, { if (c.band != b && !c.starting) { c.restartWith(device) { c.band = b } } })
-                        }
-                    }
-                    GainSettings(c.gain) { c.applyGains() }
-                }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.dect_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(S(R.string.dect_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
-                }
-            }
-        }
-    }
+    })
 }
 
 @Composable

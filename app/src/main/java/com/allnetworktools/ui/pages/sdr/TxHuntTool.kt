@@ -44,7 +44,6 @@ import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.SectionTitle
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.groupShape
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -293,7 +292,7 @@ fun TxHuntTool(vm: MainViewModel) {
     val c = vm.tools.hunt
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
     val timeFmt = remember { DateFormat.getTimeInstance(DateFormat.SHORT) }
-    PageColumn {
+    ToolPage("TxHunt", top = {
         val live = c.emitters.filter { !it.gone }
         HeroCard {
             Text(
@@ -333,74 +332,71 @@ fun TxHuntTool(vm: MainViewModel) {
                 HuntRanges.forEach { r -> AntFilterChip(S(r.label), c.range == r, { c.range = r }) }
             }
         }
-        val tab = ToolTabRow("TxHunt", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.emitters.isEmpty()) {
-                if (c.running) com.allnetworktools.ui.tools.ToolEmpty(Sym.Sensors, if (c.learning) S(R.string.hunt_learning_title) else S(R.string.hunt_none), if (c.learning) S(R.string.hunt_learning_body) else S(R.string.hunt_none_body), null)
-                else ReceiveEmpty(false, Sym.Sensors, "", "")
-            } else {
-                SectionTitle(S(R.string.hunt_found))
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    LiveRows("hunt", c.emitters, { it.hz }, tapToSee = true) { i, e ->
-                        Row(
-                            Modifier.fillMaxWidth().clip(groupShape(i, c.emitters.size)).background(cs.surfaceContainerLow)
-                                .clickable {
-                                    // The radio goes to Listen, on this carrier.
-                                    c.stop()
-                                    vm.tools.listen.listenAt(e.hz)
-                                    vm.navigate { it.copy(page = com.allnetworktools.Page.ToolPage(com.allnetworktools.model.Tool.Listen)) }
-                                }
-                                .padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Box(Modifier.size(36.dp).clip(CircleShape).background(if (e.gone) cs.surfaceContainerHighest else AntTheme.net.poor.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-                                Symbol(if (e.bursty) Sym.Bolt else Sym.Antenna, size = 20.dp, tint = if (e.gone) cs.onSurfaceVariant else AntTheme.net.poor)
-                            }
-                            Column(Modifier.weight(1f)) {
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text(hzLabel(e.hz), style = rf(16, 22, 600, tnum = true))
-                                    // Proven by its sync patterns or training sequences.
-                                    c.kindOf(e.hz)?.let { k ->
-                                        Text(
-                                            k.label, Modifier.clip(RoundedCornerShape(6.dp)).background(AntTheme.accent.container).padding(horizontal = 6.dp, vertical = 1.dp),
-                                            style = rf(11, 14, 700), color = AntTheme.accent.onContainer,
-                                        )
-                                    }
-                                }
-                                Text(
-                                    if (e.bursty) listOf(
-                                        S(R.string.hunt_rise, "%+.0f".format(Locale.getDefault(), e.riseDb)),
-                                        P(R.plurals.p_hunt_bursts, e.bursts, e.bursts),
-                                        S(R.string.hunt_last_burst, timeFmt.format(Date(e.lastSeenMs))),
-                                    ).joinToString(" · ") else listOf(
-                                        S(R.string.hunt_rise, "%+.0f".format(Locale.getDefault(), e.riseDb)),
-                                        S(R.string.hunt_since, timeFmt.format(Date(e.firstSeenMs))),
-                                        if (e.gone) S(R.string.hunt_gone) else S(R.string.hunt_on_air),
-                                    ).joinToString(" · "),
-                                    style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
-                                )
-                            }
-                            // Walk to it: the localisation tool takes the radio on this carrier.
-                            com.allnetworktools.ui.components.IconCircleButton(Sym.LocationSearching, {
+    }, main = {
+        if (c.emitters.isEmpty()) {
+            if (c.running) com.allnetworktools.ui.tools.ToolEmpty(Sym.Sensors, if (c.learning) S(R.string.hunt_learning_title) else S(R.string.hunt_none), if (c.learning) S(R.string.hunt_learning_body) else S(R.string.hunt_none_body), null)
+            else ReceiveEmpty(false, Sym.Sensors, "", "")
+        } else {
+            SectionTitle(S(R.string.hunt_found))
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                LiveRows("hunt", c.emitters, { it.hz }, tapToSee = true) { i, e ->
+                    Row(
+                        Modifier.fillMaxWidth().clip(groupShape(i, c.emitters.size)).background(cs.surfaceContainerLow)
+                            .clickable {
+                                // The radio goes to Listen, on this carrier.
                                 c.stop()
-                                SdrHandoff.offer(com.allnetworktools.model.Tool.Locate, e.hz)
-                                vm.navigate { it.copy(page = com.allnetworktools.Page.ToolPage(com.allnetworktools.model.Tool.Locate)) }
-                            }, size = 40.dp, tint = AntTheme.accent.accent, label = S(R.string.hunt_locate))
-                            Symbol(Sym.Headphones, size = 20.dp, tint = cs.onSurfaceVariant)
+                                vm.tools.listen.listenAt(e.hz)
+                                vm.navigate { it.copy(page = com.allnetworktools.Page.ToolPage(com.allnetworktools.model.Tool.Listen)) }
+                            }
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Box(Modifier.size(36.dp).clip(CircleShape).background(if (e.gone) cs.surfaceContainerHighest else AntTheme.net.poor.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
+                            Symbol(if (e.bursty) Sym.Bolt else Sym.Antenna, size = 20.dp, tint = if (e.gone) cs.onSurfaceVariant else AntTheme.net.poor)
                         }
+                        Column(Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(hzLabel(e.hz), style = rf(16, 22, 600, tnum = true))
+                                // Proven by its sync patterns or training sequences.
+                                c.kindOf(e.hz)?.let { k ->
+                                    Text(
+                                        k.label, Modifier.clip(RoundedCornerShape(6.dp)).background(AntTheme.accent.container).padding(horizontal = 6.dp, vertical = 1.dp),
+                                        style = rf(11, 14, 700), color = AntTheme.accent.onContainer,
+                                    )
+                                }
+                            }
+                            Text(
+                                if (e.bursty) listOf(
+                                    S(R.string.hunt_rise, "%+.0f".format(Locale.getDefault(), e.riseDb)),
+                                    P(R.plurals.p_hunt_bursts, e.bursts, e.bursts),
+                                    S(R.string.hunt_last_burst, timeFmt.format(Date(e.lastSeenMs))),
+                                ).joinToString(" · ") else listOf(
+                                    S(R.string.hunt_rise, "%+.0f".format(Locale.getDefault(), e.riseDb)),
+                                    S(R.string.hunt_since, timeFmt.format(Date(e.firstSeenMs))),
+                                    if (e.gone) S(R.string.hunt_gone) else S(R.string.hunt_on_air),
+                                ).joinToString(" · "),
+                                style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
+                            )
+                        }
+                        // Walk to it: the localisation tool takes the radio on this carrier.
+                        com.allnetworktools.ui.components.IconCircleButton(Sym.LocationSearching, {
+                            c.stop()
+                            SdrHandoff.offer(com.allnetworktools.model.Tool.Locate, e.hz)
+                            vm.navigate { it.copy(page = com.allnetworktools.Page.ToolPage(com.allnetworktools.model.Tool.Locate)) }
+                        }, size = 40.dp, tint = AntTheme.accent.accent, label = S(R.string.hunt_locate))
+                        Symbol(Sym.Headphones, size = 20.dp, tint = cs.onSurfaceVariant)
                     }
                 }
-                if (c.running) com.allnetworktools.ui.tools.ToolButtons(com.allnetworktools.ui.tools.ToolButton(S(R.string.hunt_relearn), Sym.Refresh, com.allnetworktools.ui.tools.BtnKind.Outline) { c.relearn() })
+            }
+            if (c.running) com.allnetworktools.ui.tools.ToolButtons(com.allnetworktools.ui.tools.ToolButton(S(R.string.hunt_relearn), Sym.Refresh, com.allnetworktools.ui.tools.BtnKind.Outline) { c.relearn() })
+        }
+    }, settings = {
+        SectionCard { GainSettings(c.gain) { c.applyGains() } }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.hunt_how), style = rf(13, 18), color = cs.onSurfaceVariant)
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard { GainSettings(c.gain) { c.applyGains() } }
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(S(R.string.hunt_how), style = rf(13, 18), color = cs.onSurfaceVariant)
-                }
-            }
-        }
-    }
+    })
 }

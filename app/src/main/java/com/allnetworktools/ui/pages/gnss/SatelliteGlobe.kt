@@ -224,13 +224,13 @@ private fun baseRadius(size: Size) = size.minDimension * 0.46f
  * The globe centred on the observer, with the point each satellite flies over and the circle beyond which no satellite
  * can be seen from here; the part of the Earth beyond it is shaded. Dragging turns the globe, pinching or a double tap
  * zooms in (a double tap at the closest zoom shows the whole globe again); the button brings it back above the
- * observer, whole. [fullscreen]: one finger turns the globe every way (in a page, only east-west, so that the page still
- * scrolls) and the button keeps clear of the system bars.
+ * observer, whole. [fullscreen]: the button keeps clear of the system bars. [freeDrag]: one finger turns the globe every
+ * way (in a page that scrolls, only east-west, so that the page still scrolls).
  */
 @Composable
 fun SatelliteGlobe(
     observer: Pair<Double, Double>, sats: List<SatOverhead>, countries: List<Country>,
-    modifier: Modifier = Modifier, fullscreen: Boolean = false,
+    modifier: Modifier = Modifier, fullscreen: Boolean = false, freeDrag: Boolean = fullscreen,
 ) {
     val cam = remember { GlobeCamera(observer) }
     if (!cam.moved && cam.center != observer) cam.center = observer
@@ -264,9 +264,9 @@ fun SatelliteGlobe(
                         }
                     })
                 }
-                .pointerInput(fullscreen) {
+                .pointerInput(freeDrag) {
                     globeGestures(
-                        freeDrag = fullscreen,
+                        freeDrag = freeDrag,
                         onStart = cam::stop,
                         onDrag = { d -> cam.turn(d.x, d.y, baseRadius(size) * cam.zoom) },
                         onPinch = { centroid, pan, k ->

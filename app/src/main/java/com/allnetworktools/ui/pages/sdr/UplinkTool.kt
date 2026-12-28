@@ -38,7 +38,6 @@ import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -152,7 +151,7 @@ fun UplinkTool(vm: MainViewModel) {
         Uplink.bands.filter { it.name in c.chosen && reachable(it) }.map { UplinkBandStat(it, 0.0, 0.0, null, null, emptyList(), 0) }
     }
     val busy = shown.count { it.peakOverFloorDb != null }
-    PageColumn {
+    ToolPage("UplinkTool0", top = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText("$busy", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -187,39 +186,36 @@ fun UplinkTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null && c.chosen.isNotEmpty()) { d?.let(c::startOn) }
-        val tab = ToolTabRow("UplinkTool0", map = false)
-        if (tab == ToolTab.Main) {
-            SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                shown.forEachIndexed { i, st ->
-                    if (i > 0) Hairline()
-                    BandRow(st, c.running || c.starting)
-                }
+    }, main = {
+        SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+            shown.forEachIndexed { i, st ->
+                if (i > 0) Hairline()
+                BandRow(st, c.running || c.starting)
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.uplink_bands), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Uplink.bands.forEach { b ->
-                            val on = b.name in c.chosen
-                            AntFilterChip(b.name, on && reachable(b), {
-                                if (reachable(b) && !c.running && !c.starting) c.chosen = if (on) c.chosen - b.name else c.chosen + b.name
-                            }, trailing = if (reachable(b)) null else "—")
-                        }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.uplink_bands), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Uplink.bands.forEach { b ->
+                        val on = b.name in c.chosen
+                        AntFilterChip(b.name, on && reachable(b), {
+                            if (reachable(b) && !c.running && !c.starting) c.chosen = if (on) c.chosen - b.name else c.chosen + b.name
+                        }, trailing = if (reachable(b)) null else "—")
                     }
-                    if (Uplink.bands.any { !reachable(it) }) Text(S(R.string.uplink_out_of_reach), style = rf(12, 16), color = cs.onSurfaceVariant)
-                    GainSettings(c.gain) { c.applyGains() }
                 }
-            }
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(S(R.string.uplink_how) + " " + S(R.string.receive_only), style = rf(13, 18), color = cs.onSurfaceVariant)
-                }
+                if (Uplink.bands.any { !reachable(it) }) Text(S(R.string.uplink_out_of_reach), style = rf(12, 16), color = cs.onSurfaceVariant)
+                GainSettings(c.gain) { c.applyGains() }
             }
         }
-    }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.uplink_how) + " " + S(R.string.receive_only), style = rf(13, 18), color = cs.onSurfaceVariant)
+            }
+        }
+    })
 }
 
 private fun mhz(hz: Long) = "%.1f".format(Locale.getDefault(), hz / 1e6)

@@ -54,7 +54,9 @@ import com.allnetworktools.ui.components.InfoRow
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
+import com.allnetworktools.ui.components.wideScreen
 import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -291,11 +293,17 @@ fun DeviceAuditTool(c: DeviceAuditController, conn: WifiConnection?, onDevice: (
     val exploited = counted.count { it.first.kev }
     val risky = c.reports.count { it.done && it.risk(c.vulns) == CheckLevel.Bad }
     val ports = c.reports.sumOf { it.openPorts.size }
-    PageColumn {
-        if (c.phase == DeviceAuditController.Phase.NoWifi || (conn == null && !c.running && c.reports.isEmpty())) {
-            ToolEmpty(Sym.WifiOff, S(R.string.no_wi_fi), S(R.string.connect_to_a_wi_fi_network_2), null)
-            return@PageColumn
-        }
+    if (c.phase == DeviceAuditController.Phase.NoWifi || (conn == null && !c.running && c.reports.isEmpty())) {
+        PageColumn { ToolEmpty(Sym.WifiOff, S(R.string.no_wi_fi), S(R.string.connect_to_a_wi_fi_network_2), null) }
+        return
+    }
+    val wide = wideScreen
+    val notes: @Composable () -> Unit = {
+        NoteCard(S(R.string.da_verify_note))
+        NoteCard(S(R.string.da_note))
+    }
+    // From the start of the audit, not from the first device found: the page keeps its shape while it runs.
+    PagePanes(hasRight = !wide || c.phase != DeviceAuditController.Phase.Idle || c.reports.isNotEmpty(), left = {
         HeroCard {
             if (c.picking) {
                 Text(S(R.string.da_pick_title), style = gs(24, 30, 500))
@@ -352,6 +360,8 @@ fun DeviceAuditTool(c: DeviceAuditController, conn: WifiConnection?, onDevice: (
                 },
             )
         }
+        if (wide) notes()
+    }, right = {
         if (c.reports.isNotEmpty()) {
             val list = c.reports.sortedWith(compareBy<DeviceReport>({ !it.done }, { it.risk(c.vulns).ordinal }, { -it.cveCount(c.vulns) }, { it.device.order }))
             SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
@@ -365,9 +375,8 @@ fun DeviceAuditTool(c: DeviceAuditController, conn: WifiConnection?, onDevice: (
         } else if (c.phase == DeviceAuditController.Phase.Done) {
             ToolEmpty(Sym.DevicesOther, S(R.string.no_other_device), S(R.string.only_this_device_answers_the_network), S(R.string.da_restart), start)
         }
-        NoteCard(S(R.string.da_verify_note))
-        NoteCard(S(R.string.da_note))
-    }
+        if (!wide) notes()
+    })
 }
 
 @Composable
@@ -411,12 +420,14 @@ private fun DeviceRow(r: DeviceReport, c: DeviceAuditController, onClick: () -> 
 @Composable
 fun DeviceAuditDetail(c: DeviceAuditController, ip: String?) {
     val r = c.report(ip)
-    PageColumn {
-        if (r == null) {
-            ToolEmpty(Sym.DevicesOther, S(R.string.da_title), S(R.string.da_detail_gone), null)
-            return@PageColumn
-        }
-        val (icon, type, _) = r.device.kind
+    if (r == null) {
+        PageColumn { ToolEmpty(Sym.DevicesOther, S(R.string.da_title), S(R.string.da_detail_gone), null) }
+        return
+    }
+    val wide = wideScreen
+    val (icon, type, _) = r.device.kind
+    val findings = r.findings
+    PagePanes(hasRight = !wide || findings.isNotEmpty() || r.openPorts.isNotEmpty() || r.services.isNotEmpty() || r.products.any { it.lookable }, left = {
         HeroCard {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 LeadingIcon(icon, cs.surface, AntTheme.accent.accent, 48.dp, RoundedCornerShape(14.dp), 26.dp)
@@ -443,7 +454,8 @@ fun DeviceAuditDetail(c: DeviceAuditController, ip: String?) {
                 "IP" to r.ip,
             ).forEach { (k, v) -> InfoRow(k, v) }
         }
-        val findings = r.findings
+        if (wide) NoteCard(S(R.string.da_note))
+    }, right = {
         if (findings.isNotEmpty()) CheckList(S(R.string.da_findings), findings)
         if (r.openPorts.isNotEmpty()) {
             SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)) {
@@ -464,8 +476,8 @@ fun DeviceAuditDetail(c: DeviceAuditController, ip: String?) {
             key(p.key) { ProductCard(c.vulns[p.key], p, r.facts, c.running) }
         }
         if (r.products.none { it.lookable } && r.services.isNotEmpty()) NoteCard(S(R.string.da_no_version))
-        NoteCard(S(R.string.da_note))
-    }
+        if (!wide) NoteCard(S(R.string.da_note))
+    })
 }
 
 @Composable

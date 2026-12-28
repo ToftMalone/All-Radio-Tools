@@ -45,7 +45,7 @@ import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.ShapeBadge
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.cookieShape
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -122,86 +122,90 @@ fun LanDeviceTool(c: LanDeviceController, ip: String?, device: LanDevice?, prefi
     val d = device ?: LanDevice(target)
     val (icon, type, _) = d.kind
     TopBarAction(Sym.ContentCopy) { actions.copy(S(R.string.ip_address), target) }
-    PageColumn {
-        if (c.phase == Phase.Error) {
-            ToolError(Sym.WifiOffPortable, S(R.string.device_offline), S(R.string.no_icmp_or_tcp_answer_it), S(R.string.retry)) { c.identify() }
-        }
-        HeroCard {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                ShapeBadge(icon, cookieShape(), 72.dp, acc.accent, acc.onAccent, 34.dp, spinMs = 30_000)
-                Column(Modifier.weight(1f)) {
-                    Text(d.name, style = gs(24, 30, 500), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text("$type · $target", Modifier.graphicsLayer { alpha = 0.85f }, style = rf(13, 18))
-                }
+    PagePanes(
+        left = {
+            if (c.phase == Phase.Error) {
+                ToolError(Sym.WifiOffPortable, S(R.string.device_offline), S(R.string.no_icmp_or_tcp_answer_it), S(R.string.retry)) { c.identify() }
             }
-            Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(
-                    Modifier.height(28.dp).clip(RoundedCornerShape(14.dp)).background(cs.surface).padding(horizontal = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    if (c.online) BlinkDot(net.good, 8.dp) else Box(Modifier.size(8.dp).clip(CircleShape).background(cs.error))
-                    Text(
-                        if (c.online) S(R.string.online, c.latency?.let { " · ${fmt(it)} ms" } ?: "") else S(R.string.offline_2),
-                        style = rf(12, 16, 600), color = cs.onSurface,
-                    )
-                }
-                if (d.mdnsName != null || d.services.isNotEmpty()) {
-                    Box(Modifier.height(28.dp).clip(RoundedCornerShape(14.dp)).background(cs.surface).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
-                        Text("mDNS", style = rf(12, 16, 500), color = cs.onSurface)
+            HeroCard {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    ShapeBadge(icon, cookieShape(), 72.dp, acc.accent, acc.onAccent, 34.dp, spinMs = 30_000)
+                    Column(Modifier.weight(1f)) {
+                        Text(d.name, style = gs(24, 30, 500), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text("$type · $target", Modifier.graphicsLayer { alpha = 0.85f }, style = rf(13, 18))
                     }
                 }
-            }
-            Row(Modifier.padding(top = 16.dp).fillMaxWidth()) {
-                listOf(
-                    Triple(Sym.NetworkPing, "Ping") { onPing(target) },
-                    Triple(Sym.Lan, "Ports") { onPorts(target) },
-                    Triple(Sym.PowerSettings, S(R.string.wake)) { wolOpen = true },
-                    Triple(Sym.ContentCopy, S(R.string.copy)) { actions.copy(S(R.string.ip_address), target) },
-                ).forEach { (ic, label, onClick) ->
-                    Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Box(Modifier.size(56.dp, 40.dp).clip(RoundedCornerShape(20.dp)).background(cs.surface), contentAlignment = Alignment.Center) {
-                            Symbol(ic, size = 22.dp, filled = true, tint = acc.accent)
+                Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        Modifier.height(28.dp).clip(RoundedCornerShape(14.dp)).background(cs.surface).padding(horizontal = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        if (c.online) BlinkDot(net.good, 8.dp) else Box(Modifier.size(8.dp).clip(CircleShape).background(cs.error))
+                        Text(
+                            if (c.online) S(R.string.online, c.latency?.let { " · ${fmt(it)} ms" } ?: "") else S(R.string.offline_2),
+                            style = rf(12, 16, 600), color = cs.onSurface,
+                        )
+                    }
+                    if (d.mdnsName != null || d.services.isNotEmpty()) {
+                        Box(Modifier.height(28.dp).clip(RoundedCornerShape(14.dp)).background(cs.surface).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+                            Text("mDNS", style = rf(12, 16, 500), color = cs.onSurface)
                         }
-                        Text(label, style = rf(12, 16, 600))
                     }
                 }
-            }
-        }
-        if (c.phase == Phase.Running) {
-            SectionCard {
-                Text(S(R.string.identifying_services), style = rf(14, 20, 500))
-                IndeterminateBar(Modifier.padding(top = 12.dp))
-            }
-        }
-        InfoList(S(R.string.identity), acc.accent) {
-            InfoRow("IPv4", target) { actions.copy(S(R.string.ip_address), target) }
-            InfoRow(S(R.string.host_name), d.hostname ?: "—")
-            d.mdnsName?.let { InfoRow(S(R.string.mdns_name), it) }
-            InfoRow(S(R.string.type), type)
-            if (d.services.isNotEmpty()) InfoRow(S(R.string.advertised_services), d.services.joinToString(", ") { it.substringBefore("._").removePrefix("_") })
-            InfoRow(S(R.string.mac_address), S(R.string.not_exposed_by_android))
-        }
-        if (c.phase == Phase.Results) {
-            InfoList(S(R.string.services_detected), acc.accent) {
-                c.services.forEach { (port, banner) ->
-                    Hairline()
-                    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Box(
-                            Modifier.defaultMinSize(minWidth = 52.dp).height(28.dp).clip(RoundedCornerShape(8.dp)).background(acc.container).padding(horizontal = 8.dp),
-                            contentAlignment = Alignment.Center,
-                        ) { Text(port.toString(), style = mono(13, 16, 700), color = acc.onContainer) }
-                        Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
-                            Text(Services.name(port), style = rf(14, 20, 600))
-                            if (banner != null) Text(banner, style = mono(12, 16), color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Row(Modifier.padding(top = 16.dp).fillMaxWidth()) {
+                    listOf(
+                        Triple(Sym.NetworkPing, "Ping") { onPing(target) },
+                        Triple(Sym.Lan, "Ports") { onPorts(target) },
+                        Triple(Sym.PowerSettings, S(R.string.wake)) { wolOpen = true },
+                        Triple(Sym.ContentCopy, S(R.string.copy)) { actions.copy(S(R.string.ip_address), target) },
+                    ).forEach { (ic, label, onClick) ->
+                        Column(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Box(Modifier.size(56.dp, 40.dp).clip(RoundedCornerShape(20.dp)).background(cs.surface), contentAlignment = Alignment.Center) {
+                                Symbol(ic, size = 22.dp, filled = true, tint = acc.accent)
+                            }
+                            Text(label, style = rf(12, 16, 600))
                         }
                     }
                 }
             }
-        }
-        if (c.phase == Phase.Empty) {
-            ToolEmpty(Sym.Services, S(R.string.no_common_service), S(R.string.the_device_answers_but_exposes_none, Services.Fingerprint.size), S(R.string.scan_all_ports)) { onPorts(target) }
-        }
-    }
+        },
+        right = {
+            if (c.phase == Phase.Running) {
+                SectionCard {
+                    Text(S(R.string.identifying_services), style = rf(14, 20, 500))
+                    IndeterminateBar(Modifier.padding(top = 12.dp))
+                }
+            }
+            InfoList(S(R.string.identity), acc.accent) {
+                InfoRow("IPv4", target) { actions.copy(S(R.string.ip_address), target) }
+                InfoRow(S(R.string.host_name), d.hostname ?: "—")
+                d.mdnsName?.let { InfoRow(S(R.string.mdns_name), it) }
+                InfoRow(S(R.string.type), type)
+                if (d.services.isNotEmpty()) InfoRow(S(R.string.advertised_services), d.services.joinToString(", ") { it.substringBefore("._").removePrefix("_") })
+                InfoRow(S(R.string.mac_address), S(R.string.not_exposed_by_android))
+            }
+            if (c.phase == Phase.Results) {
+                InfoList(S(R.string.services_detected), acc.accent) {
+                    c.services.forEach { (port, banner) ->
+                        Hairline()
+                        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Box(
+                                Modifier.defaultMinSize(minWidth = 52.dp).height(28.dp).clip(RoundedCornerShape(8.dp)).background(acc.container).padding(horizontal = 8.dp),
+                                contentAlignment = Alignment.Center,
+                            ) { Text(port.toString(), style = mono(13, 16, 700), color = acc.onContainer) }
+                            Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                                Text(Services.name(port), style = rf(14, 20, 600))
+                                if (banner != null) Text(banner, style = mono(12, 16), color = cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                    }
+                }
+            }
+            if (c.phase == Phase.Empty) {
+                ToolEmpty(Sym.Services, S(R.string.no_common_service), S(R.string.the_device_answers_but_exposes_none, Services.Fingerprint.size), S(R.string.scan_all_ports)) { onPorts(target) }
+            }
+        },
+    )
     if (wolOpen) {
         var mac by remember { mutableStateOf("") }
         val valid = WakeOnLan.parseMac(mac) != null

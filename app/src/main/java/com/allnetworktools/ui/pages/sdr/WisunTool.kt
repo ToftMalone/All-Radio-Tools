@@ -23,7 +23,6 @@ import com.allnetworktools.data.sdr.SdrRepository
 import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.SectionCard
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -88,7 +87,7 @@ fun WisunTool(vm: MainViewModel) {
     val c = vm.tools.wisun
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
     val time = remember { DateFormat.getTimeInstance(DateFormat.MEDIUM) }
-    PageColumn {
+    ToolPage("WisunTool0", top = {
         HeroCard {
             Text(if (c.frames.isEmpty()) "Wi-SUN" else P(R.plurals.p_messages, c.frames.size, c.frames.size), style = rf(24, 30, 600))
             Text(c.networks.joinToString(", ").ifEmpty { "${"%.1f".format(Locale.getDefault(), c.free.effectiveHz / 1e6)} MHz" }, style = rf(14, 20, tnum = true))
@@ -105,44 +104,41 @@ fun WisunTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("WisunTool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.frames.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.Hub, S(R.string.wisun_none_yet), S(R.string.wisun_none_yet_body))
-            else SectionCard {
-                c.frames.forEachIndexed { i, (at, h) ->
-                    if (i > 0) Hairline()
-                    val f = h.frame
-                    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                        Text(listOfNotNull(f.kind, f.netName?.let { "\"$it\"" }).joinToString(" · "), style = rf(15, 20, 600))
-                        Text(
-                            listOfNotNull(
-                                if (f.src != 0L) "%016X".format(f.src) else null, f.panId.takeIf { it >= 0 }?.let { "PAN %04X".format(it) },
-                                f.panSize.takeIf { it >= 0 }?.let { S(R.string.wisun_pan_size, it.toString()) },
-                                "%.1f MHz".format(Locale.getDefault(), h.hz / 1e6), "${h.bitRate / 1000} kbit/s", time.format(Date(at)),
-                            ).joinToString(" · "),
-                            style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
-                        )
-                        Text(listOfNotNull(if (f.secured) S(R.string.lpwan_encrypted) else null, f.eap, f.ies.joinToString(" ").ifEmpty { null }).joinToString(" · "), style = rf(12, 16), color = cs.onSurfaceVariant)
-                    }
+    }, main = {
+        if (c.frames.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.Hub, S(R.string.wisun_none_yet), S(R.string.wisun_none_yet_body))
+        else SectionCard {
+            c.frames.forEachIndexed { i, (at, h) ->
+                if (i > 0) Hairline()
+                val f = h.frame
+                Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                    Text(listOfNotNull(f.kind, f.netName?.let { "\"$it\"" }).joinToString(" · "), style = rf(15, 20, 600))
+                    Text(
+                        listOfNotNull(
+                            if (f.src != 0L) "%016X".format(f.src) else null, f.panId.takeIf { it >= 0 }?.let { "PAN %04X".format(it) },
+                            f.panSize.takeIf { it >= 0 }?.let { S(R.string.wisun_pan_size, it.toString()) },
+                            "%.1f MHz".format(Locale.getDefault(), h.hz / 1e6), "${h.bitRate / 1000} kbit/s", time.format(Date(at)),
+                        ).joinToString(" · "),
+                        style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
+                    )
+                    Text(listOfNotNull(if (f.secured) S(R.string.lpwan_encrypted) else null, f.eap, f.ies.joinToString(" ").ifEmpty { null }).joinToString(" · "), style = rf(12, 16), color = cs.onSurfaceVariant)
                 }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(864_000_000L, 866_000_000L, 868_000_000L, 870_900_000L).forEach { hz -> AntFilterChip("${"%.1f".format(Locale.getDefault(), hz / 1e6)} MHz", c.free.effectiveHz == hz, { if (!c.starting) c.choose(hz, device) }) }
-                    }
-                    Text(S(R.string.wisun_spacing), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(100_000, 200_000).forEach { s -> AntFilterChip("${s / 1000} kHz", c.spacing == s, { if (c.spacing != s && !c.starting) { c.restartWith(device) { c.spacing = s } } }) }
-                    }
-                    FreeFrequencySettings(c.free, c.running || c.starting)
-                    GainSettings(c.gain) { c.applyGains() }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(864_000_000L, 866_000_000L, 868_000_000L, 870_900_000L).forEach { hz -> AntFilterChip("${"%.1f".format(Locale.getDefault(), hz / 1e6)} MHz", c.free.effectiveHz == hz, { if (!c.starting) c.choose(hz, device) }) }
                 }
+                Text(S(R.string.wisun_spacing), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(100_000, 200_000).forEach { s -> AntFilterChip("${s / 1000} kHz", c.spacing == s, { if (c.spacing != s && !c.starting) { c.restartWith(device) { c.spacing = s } } }) }
+                }
+                FreeFrequencySettings(c.free, c.running || c.starting)
+                GainSettings(c.gain) { c.applyGains() }
             }
-            NoteCard(S(R.string.wisun_how))
         }
-    }
+        NoteCard(S(R.string.wisun_how))
+    })
 }

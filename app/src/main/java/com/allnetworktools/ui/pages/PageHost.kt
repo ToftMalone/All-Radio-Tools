@@ -1,5 +1,11 @@
 package com.allnetworktools.ui.pages
 
+import com.allnetworktools.ui.components.shortScreen
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -54,7 +60,10 @@ import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.IconCircleButton
 import com.allnetworktools.ui.components.PanelAction
 import com.allnetworktools.ui.components.StatePanel
+import com.allnetworktools.ui.components.RailSpace
+import com.allnetworktools.ui.components.SideBySide
 import com.allnetworktools.ui.components.sideInsets
+import com.allnetworktools.ui.components.wideScreen
 import com.allnetworktools.ui.home.pageBlock
 import com.allnetworktools.ui.pages.bt.BleScanner
 import com.allnetworktools.ui.pages.bt.BtDashboard
@@ -149,6 +158,7 @@ private fun titles(nav: NavState): Pair<String, String> {
 fun PageHostContent(vm: MainViewModel, nav: NavState, onBack: () -> Unit) {
     val topAction = remember { mutableStateOf<TopAction?>(null) }
     val (title, subtitle) = titles(nav)
+    val wide = wideScreen
     CompositionLocalProvider(LocalTopAction provides topAction) {
         Column(Modifier.fillMaxSize()) {
             Row(
@@ -188,31 +198,82 @@ fun PageHostContent(vm: MainViewModel, nav: NavState, onBack: () -> Unit) {
                 modifier = Modifier.weight(1f).sideInsets(),
             ) { (net, page) ->
                 // Inside a tool the dock is hidden: the page needs no room kept for it under its content.
-                CompositionLocalProvider(LocalDockSpace provides if (page is Page.ToolPage) 24.dp else 128.dp) {
-                    PageBody(vm, net ?: Network.Wifi, page)
+                CompositionLocalProvider(LocalDockSpace provides if (page is Page.ToolPage || wide) 24.dp else 128.dp) {
+                    // The dock stands on the left in a wide window; the settings and the tools have none.
+                    val rail = wide && (page == Page.Dashboard || page == Page.Tools)
+                    Box(if (rail) Modifier.padding(start = RailSpace) else Modifier) { PageBody(vm, net ?: Network.Wifi, page) }
                 }
             }
         }
     }
 }
 
-/** Scrollable page body with the standard 16 dp gutters and room for the dock. */
 /** Room kept under a page's content for the floating dock: little inside a tool, where the dock is hidden. */
 val LocalDockSpace = staticCompositionLocalOf { 128.dp }
 /** The tool whose page is shown, for what [PageColumn] adds to every tool page (the SDR reception advice). */
 val LocalPageTool = staticCompositionLocalOf<Tool?> { null }
 
+/** Scrollable page body with the standard 16 dp gutters and room for the dock. In a wide window it stays readable: a column in the middle. */
 @Composable
 fun PageColumn(content: @Composable ColumnScope.() -> Unit) {
+    if (wideScreen) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { PaneColumn(Modifier.widthIn(max = 752.dp)) { PageCards(content) } }
+    else PaneColumn { PageCards(content) }
+}
+
+/**
+ * A page in two parts: what is acted on ([left]: summary, start button, tabs, settings), then what it gives ([right]:
+ * charts, results, details). One after the other in a single column; side by side in a wide window, each scrolling on
+ * its own. With [hasRight] false (nothing measured yet) the page is a single column, as [PageColumn]. [even] gives
+ * both sides the same width, for a dashboard.
+ */
+@Composable
+fun PagePanes(left: @Composable ColumnScope.() -> Unit, right: @Composable ColumnScope.() -> Unit, hasRight: Boolean = true, even: Boolean = false) {
+    if (wideScreen && hasRight) SideBySide(
+        even = even,
+        left = { PaneColumn(end = 0.dp) { PageCards(left) } },
+        right = { PaneColumn(start = 0.dp) { PageCards(right, advice = false) } },
+    ) else PageColumn { left(); if (hasRight) right() }
+}
+
+/**
+ * A page with one thing to look at, a map or a picture. In a wide window [stage] fills the right side over the full
+ * height and never scrolls, so the buttons of [left] always stay at hand. In a single column only [left] is shown: it
+ * draws the map itself then, in its Map tab (`if (!wideScreen)`), with [mapSquare].
+ */
+@Composable
+fun PageStage(left: @Composable ColumnScope.() -> Unit, stage: @Composable BoxScope.() -> Unit) {
+    if (wideScreen) SideBySide(
+        left = { PaneColumn(end = 0.dp) { PageCards(left) } },
+        right = {
+            Box(
+                Modifier.fillMaxSize().padding(end = 16.dp, top = 4.dp, bottom = 16.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())
+                    // The bars are cleared here: a map's own buttons must not move away from them once more.
+                    .consumeWindowInsets(WindowInsets.safeDrawing),
+                content = stage,
+            )
+        },
+    ) else PageColumn(left)
+}
+
+/** The left pane alone, for a page that lays out its right side itself (the spectrum analyser, Listen). */
+@Composable
+fun PagePane(content: @Composable ColumnScope.() -> Unit) = PaneColumn(end = 0.dp) { PageCards(content) }
+
+@Composable
+private fun PaneColumn(modifier: Modifier = Modifier, start: Dp = 16.dp, end: Dp = 16.dp, content: @Composable ColumnScope.() -> Unit) {
     val nav = WindowInsets.navigationBars.asPaddingValues()
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = LocalDockSpace.current + nav.calculateBottomPadding())),
+        modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(PaddingValues(start = start, end = end, top = 4.dp, bottom = LocalDockSpace.current + nav.calculateBottomPadding())),
         verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        LocalPageTool.current?.takeIf { it.network == Network.Sdr }?.let { com.allnetworktools.ui.pages.sdr.SdrAdviceBanner(it) }
-        androidx.compose.runtime.CompositionLocalProvider(com.allnetworktools.ui.components.LocalCardEntrance provides true) { content() }
-    }
+        content = content,
+    )
+}
+
+@Composable
+private fun ColumnScope.PageCards(content: @Composable ColumnScope.() -> Unit, advice: Boolean = true) {
+    if (advice) LocalPageTool.current?.takeIf { it.network == Network.Sdr }?.let { com.allnetworktools.ui.pages.sdr.SdrAdviceBanner(it) }
+    CompositionLocalProvider(com.allnetworktools.ui.components.LocalCardEntrance provides true) { content() }
 }
 
 @Composable
@@ -446,9 +507,17 @@ private fun PageContent(vm: MainViewModel, net: Network, page: Page) {
     }
 }
 
+/** The place of a [StatePanel]: the middle of the page, above the dock; it scrolls on a phone on its side. */
+@Composable
+internal fun PanelPage(panel: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize().padding(bottom = if (wideScreen) 24.dp else 96.dp), contentAlignment = Alignment.Center) {
+        if (shortScreen) Box(Modifier.verticalScroll(rememberScrollState())) { panel() } else panel()
+    }
+}
+
 @Composable
 private fun UnavailableTool(tool: Tool, why: Unavailable) {
-    Box(Modifier.fillMaxSize().padding(bottom = 96.dp), contentAlignment = Alignment.Center) {
+    PanelPage {
         StatePanel(icon = tool.icon, title = why.title, message = why.message, primary = null)
     }
 }
@@ -594,7 +663,7 @@ private fun BlockedPage(net: Network, blocker: Blocker) {
             }
         }
     }
-    Box(Modifier.fillMaxSize().padding(bottom = 96.dp), contentAlignment = Alignment.Center) {
+    PanelPage {
         StatePanel(
             icon = d.icon, title = d.title, message = d.message,
             primary = d.primary?.let { PanelAction(it, d.primaryIcon) { if (denied) actions.openAppSettings() else actions.resolve(blocker) } },

@@ -33,7 +33,6 @@ import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -228,7 +227,7 @@ fun TpmsTool(vm: MainViewModel) {
         actions.saveFile("tpms-${Export.stamp(System.currentTimeMillis())}.csv", "text/csv") { snapshot.toByteArray() }
     }
     val mhz = "%.2f".format(Locale.getDefault(), (if (c.free.on) c.free.hz() ?: c.bandHz else c.bandHz) / 1e6)
-    PageColumn {
+    ToolPage("TpmsTool0", top = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText("${c.sensors.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -248,43 +247,38 @@ fun TpmsTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("TpmsTool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.sensors.isEmpty()) {
-                ReceiveEmpty(c.running || c.starting, Sym.DirectionsCar, S(R.string.tpms_none_yet), S(R.string.tpms_none_yet_body))
-            } else {
-                val now = System.currentTimeMillis()
-                SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                    com.allnetworktools.ui.components.LiveRows("tpms", c.sensors, { s -> s.protocol + "/" + s.id }, tapToSee = false) { i, s ->
-                        if (i > 0) Hairline()
-                        SensorRow(s, now)
+    }, main = {
+        if (c.sensors.isEmpty()) {
+            ReceiveEmpty(c.running || c.starting, Sym.DirectionsCar, S(R.string.tpms_none_yet), S(R.string.tpms_none_yet_body))
+        } else {
+            val now = System.currentTimeMillis()
+            SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+                com.allnetworktools.ui.components.LiveRows("tpms", c.sensors, { s -> s.protocol + "/" + s.id }, tapToSee = false) { i, s ->
+                    if (i > 0) Hairline()
+                    SensorRow(s, now)
+                }
+            }
+        }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(TpmsReceiver.EUROPE_HZ to "433,92 MHz · Europe", TpmsReceiver.AMERICA_HZ to "315 MHz · " + S(R.string.americas_asia)).forEach { (hz, label) ->
+                        AntFilterChip(label, c.bandHz == hz, { if (c.bandHz != hz && !c.starting) { c.restartWith(device) { c.bandHz = hz } } })
                     }
                 }
+                FreeFrequencySettings(c.free, c.running || c.starting)
+                GainSettings(c.gain) { c.applyGains() }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(TpmsReceiver.EUROPE_HZ to "433,92 MHz · Europe", TpmsReceiver.AMERICA_HZ to "315 MHz · " + S(R.string.americas_asia)).forEach { (hz, label) ->
-                            AntFilterChip(label, c.bandHz == hz, { if (c.bandHz != hz && !c.starting) { c.restartWith(device) { c.bandHz = hz } } })
-                        }
-                    }
-                    FreeFrequencySettings(c.free, c.running || c.starting)
-                    GainSettings(c.gain) { c.applyGains() }
-                }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.tpms_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(S(R.string.tpms_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
-                }
-            }
-        }
-    }
+    })
 }
 
 @Composable

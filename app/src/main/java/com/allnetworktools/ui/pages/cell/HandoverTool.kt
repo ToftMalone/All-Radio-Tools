@@ -23,7 +23,8 @@ import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.SectionCard
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -50,7 +51,25 @@ fun HandoverTool(notificationsGranted: Boolean) {
     val running by HandoverLog.running.collectAsStateWithLifecycle()
     val events by HandoverLog.events.collectAsStateWithLifecycle()
     val changes = events.count { !it.isStart }
-    PageColumn {
+    val export = @Composable {
+        ToolButtons(
+            ToolButton(S(R.string.export_to_csv), Sym.Download, BtnKind.Outline) {
+                val snapshot = HandoverLog.csv(events)
+                actions.saveFile("handover_${Export.stamp(System.currentTimeMillis())}.csv", "text/csv") { snapshot.toByteArray() }
+            },
+        )
+    }
+    val explanation = @Composable {
+        SectionCard {
+            Text(
+                S(R.string.the_log_runs_in_the_background) +
+                    S(R.string.a_new_session_erases_the_previous),
+                style = rf(13, 18), color = cs.onSurfaceVariant,
+            )
+        }
+    }
+    val wide = wideScreen
+    PagePanes(hasRight = events.isNotEmpty(), left = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText(changes.toString(), style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -79,31 +98,22 @@ fun HandoverTool(notificationsGranted: Boolean) {
                 },
             )
         }
-        if (events.isNotEmpty()) {
-            ToolButtons(
-                ToolButton(S(R.string.export_to_csv), Sym.Download, BtnKind.Outline) {
-                    val snapshot = HandoverLog.csv(events)
-                    actions.saveFile("handover_${Export.stamp(System.currentTimeMillis())}.csv", "text/csv") { snapshot.toByteArray() }
-                },
-            )
-            SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                events.asReversed().take(200).forEachIndexed { i, e ->
-                    if (i > 0) Hairline()
-                    EventRow(e)
-                }
-            }
-            if (events.size > 200) {
-                Text(S(R.string.the_last_200_changes_are_shown), Modifier.padding(horizontal = 4.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
+        // Beside the log, everything that is not the log stays with the buttons.
+        if (wide && events.isNotEmpty()) export()
+        if (wide || events.isEmpty()) explanation()
+    }, right = {
+        if (!wide) export()
+        SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+            events.asReversed().take(200).forEachIndexed { i, e ->
+                if (i > 0) Hairline()
+                EventRow(e)
             }
         }
-        SectionCard {
-            Text(
-                S(R.string.the_log_runs_in_the_background) +
-                    S(R.string.a_new_session_erases_the_previous),
-                style = rf(13, 18), color = cs.onSurfaceVariant,
-            )
+        if (events.size > 200) {
+            Text(S(R.string.the_last_200_changes_are_shown), Modifier.padding(horizontal = 4.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
         }
-    }
+        if (!wide) explanation()
+    })
 }
 
 @Composable

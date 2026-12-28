@@ -32,7 +32,6 @@ import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.SectionTitle
 import com.allnetworktools.ui.components.StatusChip
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -164,7 +163,7 @@ fun TetraTool(vm: MainViewModel) {
     TakeHandoff(com.allnetworktools.model.Tool.Tetra) { c.free.set(it) }
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
     val cell = c.cell
-    PageColumn {
+    ToolPage("TetraTool0", top = {
         HeroCard {
             Text(
                 if (cell != null) S(R.string.tetra_cell_found) else S(R.string.tetra_title),
@@ -192,50 +191,47 @@ fun TetraTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("TetraTool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (cell == null) {
-                ReceiveEmpty(c.running || c.starting, Sym.CellTower, S(R.string.tetra_none_yet), S(R.string.tetra_none_yet_body))
-            } else {
-                SectionTitle(S(R.string.tetra_cell))
-                SectionCard {
-                    InfoRow(S(R.string.tetra_country_code), cell.mcc.toString())
-                    InfoRow(S(R.string.tetra_network_code), cell.mnc.toString())
-                    InfoRow(S(R.string.tetra_colour_code), cell.colour.toString())
-                    cell.locationArea?.let { InfoRow(S(R.string.tetra_location_area), it.toString()) }
-                    // SYSINFO only says the cell offers air encryption, not that a given call uses it (issue #41).
-                    cell.airEncryption?.let { InfoRow(S(R.string.tetra_air_encryption), if (it) S(R.string.tetra_air_offered) else S(R.string.tetra_air_not_offered)) }
-                }
-                TetraCallsCard(c.currentCalls, signallingEncrypted = c.encrypted > 0 && c.calls == 0)
-                SectionTitle(S(R.string.tetra_reception))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MetricTile(S(R.string.tetra_error_rate), c.errorRate?.let { "%.1f".format(Locale.getDefault(), 100 * it) } ?: "—", if (c.errorRate != null) "%" else "", modifier = Modifier.weight(1f))
-                    MetricTile(S(R.string.tetra_blocks), "${c.recentOk + c.recentBad}", modifier = Modifier.weight(1f))
-                    MetricTile(S(R.string.tetra_traffic_slots), "${c.recentTraffic}", modifier = Modifier.weight(1f))
-                }
-                SectionTitle(S(R.string.tetra_activity))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MetricTile(S(R.string.tetra_calls), "${c.calls}", modifier = Modifier.weight(1f))
-                    MetricTile(S(R.string.tetra_short_data), "${c.shortData}", modifier = Modifier.weight(1f))
-                    MetricTile(S(R.string.tetra_encrypted_msgs), "${c.encrypted}", modifier = Modifier.weight(1f))
-                }
+    }, main = {
+        if (cell == null) {
+            ReceiveEmpty(c.running || c.starting, Sym.CellTower, S(R.string.tetra_none_yet), S(R.string.tetra_none_yet_body))
+        } else {
+            SectionTitle(S(R.string.tetra_cell))
+            SectionCard {
+                InfoRow(S(R.string.tetra_country_code), cell.mcc.toString())
+                InfoRow(S(R.string.tetra_network_code), cell.mnc.toString())
+                InfoRow(S(R.string.tetra_colour_code), cell.colour.toString())
+                cell.locationArea?.let { InfoRow(S(R.string.tetra_location_area), it.toString()) }
+                // SYSINFO only says the cell offers air encryption, not that a given call uses it (issue #41).
+                cell.airEncryption?.let { InfoRow(S(R.string.tetra_air_encryption), if (it) S(R.string.tetra_air_offered) else S(R.string.tetra_air_not_offered)) }
+            }
+            TetraCallsCard(c.currentCalls, signallingEncrypted = c.encrypted > 0 && c.calls == 0)
+            SectionTitle(S(R.string.tetra_reception))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MetricTile(S(R.string.tetra_error_rate), c.errorRate?.let { "%.1f".format(Locale.getDefault(), 100 * it) } ?: "—", if (c.errorRate != null) "%" else "", modifier = Modifier.weight(1f))
+                MetricTile(S(R.string.tetra_blocks), "${c.recentOk + c.recentBad}", modifier = Modifier.weight(1f))
+                MetricTile(S(R.string.tetra_traffic_slots), "${c.recentTraffic}", modifier = Modifier.weight(1f))
+            }
+            SectionTitle(S(R.string.tetra_activity))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MetricTile(S(R.string.tetra_calls), "${c.calls}", modifier = Modifier.weight(1f))
+                MetricTile(S(R.string.tetra_short_data), "${c.shortData}", modifier = Modifier.weight(1f))
+                MetricTile(S(R.string.tetra_encrypted_msgs), "${c.encrypted}", modifier = Modifier.weight(1f))
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    FreeFrequencySettings(c.free, c.running || c.starting)
-                    GainSettings(c.gain) { c.applyGains() }
-                }
-            }
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(S(R.string.tetra_how), style = rf(13, 18), color = cs.onSurfaceVariant)
-                }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                FreeFrequencySettings(c.free, c.running || c.starting)
+                GainSettings(c.gain) { c.applyGains() }
             }
         }
-    }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.tetra_how), style = rf(13, 18), color = cs.onSurfaceVariant)
+            }
+        }
+    })
 }
 
 /**

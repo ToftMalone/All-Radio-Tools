@@ -3,8 +3,7 @@ package com.allnetworktools.ui.pages.sdr
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -29,7 +28,8 @@ import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.mapSquare
+import com.allnetworktools.ui.pages.PageStage
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -104,7 +104,7 @@ fun LoraAprsTool(vm: MainViewModel) {
         val now = System.currentTimeMillis()
         actions.saveFile("lora-aprs-${Export.stamp(now)}.csv", "text/csv") { Export.aprs(snapshot, now).toByteArray() }
     }
-    PageColumn {
+    PageStage(left = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText("${c.stations.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -126,7 +126,7 @@ fun LoraAprsTool(vm: MainViewModel) {
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
         val tab = ToolTabRow("LoraAprsTool0", map = true)
         if (tab == ToolTab.Map) {
-            AprsMap(c.selected, { c.selected = it }, withPos, me, Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)))
+            AprsMap(c.selected, { c.selected = it }, withPos, me, Modifier.mapSquare().clip(RoundedCornerShape(24.dp)))
         }
         if (tab == ToolTab.List) {
             if (c.stations.isEmpty()) {
@@ -157,5 +157,5 @@ fun LoraAprsTool(vm: MainViewModel) {
                 }
             }
         }
-    }
+    }) { AprsMap(c.selected, { c.selected = it }, withPos, me, Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp))) }
 }

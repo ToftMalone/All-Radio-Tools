@@ -27,7 +27,6 @@ import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -125,7 +124,7 @@ fun TetrapolTool(vm: MainViewModel) {
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
     val time = remember { DateFormat.getTimeInstance(DateFormat.MEDIUM) }
     val cell = c.cell
-    PageColumn {
+    ToolPage("TetrapolTool0", top = {
         HeroCard {
             Text(if (cell != null && !cell.disconnected) S(R.string.tetrapol_cell_line, cell.country.toString(), cell.systemId.toString(), cell.bsId.toString()) else "TETRAPOL", style = rf(24, 30, 600))
             Text("${"%.4f".format(Locale.getDefault(), c.free.effectiveHz / 1e6)} MHz" + (c.levelDb?.let { " · %.0f dBFS".format(Locale.getDefault(), it) } ?: ""), style = rf(14, 20, tnum = true))
@@ -143,60 +142,57 @@ fun TetrapolTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("TetrapolTool0", map = false)
-        if (tab == ToolTab.Main) {
-            val lock = c.lock
-            if (lock == null && cell == null && c.groups.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.CellTower, S(R.string.tetrapol_none_yet), S(R.string.tetrapol_none_yet_body))
-            else {
-                SectionCard {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(S(R.string.tetra_cell), style = rf(15, 20, 600))
-                        if (cell != null && !cell.disconnected) {
-                            Text(S(R.string.tetrapol_cell_detail, cell.locArea.toString(), cell.bnId.toString(), "${cell.bsId}/${cell.rswId}"), style = rf(13, 18, tnum = true), color = cs.onSurfaceVariant)
-                        }
-                        if (lock != null) Text(S(R.string.tetrapol_coding, if (lock.band == Tetrapol.UHF) "UHF" else "VHF", lock.scramble.toString()), style = rf(13, 18, tnum = true), color = cs.onSurfaceVariant)
-                        if (c.voiceFrames > 0) Text(S(R.string.tetrapol_voice, c.voiceFrames.toString()), style = rf(13, 18, tnum = true), color = cs.onSurfaceVariant)
-                    }
-                }
-                if (c.groups.isNotEmpty()) SectionCard {
-                    Text(S(R.string.tetrapol_groups), style = rf(15, 20, 600))
-                    c.groups.forEachIndexed { i, g ->
-                        if (i > 0) Hairline()
-                        Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                            Text(S(R.string.tetrapol_group, g.event.groupId.toString(), g.event.channelId.toString()), style = rf(15, 20, 600))
-                            Text(
-                                listOf(
-                                    S(if (g.event.clear) R.string.tetra_encrypted_no else R.string.tetra_encrypted_yes),
-                                    "×${g.heard}", time.format(Date(g.lastMs)),
-                                ).joinToString(" · "),
-                                style = rf(12, 16, tnum = true), color = if (g.event.clear) AntTheme.net.fair else cs.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-                if (c.messages.isNotEmpty()) SectionCard {
-                    Text(S(R.string.tetrapol_messages), style = rf(15, 20, 600))
-                    FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        c.messages.forEach { (name, n) -> Text("$name ×$n", style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant) }
-                    }
-                }
-            }
-        }
-        if (tab == ToolTab.Settings) {
+    }, main = {
+        val lock = c.lock
+        if (lock == null && cell == null && c.groups.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.CellTower, S(R.string.tetrapol_none_yet), S(R.string.tetrapol_none_yet_body))
+        else {
             SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(380_000_000L, 385_000_000L, 390_000_000L, 392_000_000L, 395_000_000L).forEach { hz ->
-                            AntFilterChip("${"%.0f".format(Locale.getDefault(), hz / 1e6)} MHz", c.free.effectiveHz == hz, { if (!c.starting) c.choose(hz, device) })
-                        }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(S(R.string.tetra_cell), style = rf(15, 20, 600))
+                    if (cell != null && !cell.disconnected) {
+                        Text(S(R.string.tetrapol_cell_detail, cell.locArea.toString(), cell.bnId.toString(), "${cell.bsId}/${cell.rswId}"), style = rf(13, 18, tnum = true), color = cs.onSurfaceVariant)
                     }
-                    FreeFrequencySettings(c.free, c.running || c.starting)
-                    GainSettings(c.gain) { c.applyGains() }
+                    if (lock != null) Text(S(R.string.tetrapol_coding, if (lock.band == Tetrapol.UHF) "UHF" else "VHF", lock.scramble.toString()), style = rf(13, 18, tnum = true), color = cs.onSurfaceVariant)
+                    if (c.voiceFrames > 0) Text(S(R.string.tetrapol_voice, c.voiceFrames.toString()), style = rf(13, 18, tnum = true), color = cs.onSurfaceVariant)
                 }
             }
-            NoteCard(S(R.string.tetrapol_how))
+            if (c.groups.isNotEmpty()) SectionCard {
+                Text(S(R.string.tetrapol_groups), style = rf(15, 20, 600))
+                c.groups.forEachIndexed { i, g ->
+                    if (i > 0) Hairline()
+                    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                        Text(S(R.string.tetrapol_group, g.event.groupId.toString(), g.event.channelId.toString()), style = rf(15, 20, 600))
+                        Text(
+                            listOf(
+                                S(if (g.event.clear) R.string.tetra_encrypted_no else R.string.tetra_encrypted_yes),
+                                "×${g.heard}", time.format(Date(g.lastMs)),
+                            ).joinToString(" · "),
+                            style = rf(12, 16, tnum = true), color = if (g.event.clear) AntTheme.net.fair else cs.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            if (c.messages.isNotEmpty()) SectionCard {
+                Text(S(R.string.tetrapol_messages), style = rf(15, 20, 600))
+                FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    c.messages.forEach { (name, n) -> Text("$name ×$n", style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant) }
+                }
+            }
         }
-    }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(380_000_000L, 385_000_000L, 390_000_000L, 392_000_000L, 395_000_000L).forEach { hz ->
+                        AntFilterChip("${"%.0f".format(Locale.getDefault(), hz / 1e6)} MHz", c.free.effectiveHz == hz, { if (!c.starting) c.choose(hz, device) })
+                    }
+                }
+                FreeFrequencySettings(c.free, c.running || c.starting)
+                GainSettings(c.gain) { c.applyGains() }
+            }
+        }
+        NoteCard(S(R.string.tetrapol_how))
+    })
 }
 

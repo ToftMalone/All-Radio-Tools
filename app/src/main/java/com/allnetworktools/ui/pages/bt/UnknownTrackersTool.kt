@@ -36,7 +36,9 @@ import com.allnetworktools.data.TrackerSignal
 import com.allnetworktools.ui.components.PillButton
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
+import com.allnetworktools.ui.components.wideScreen
 import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -255,7 +257,25 @@ fun UnknownTrackersTool(
     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
     val list = c.nearby(now)
     val separated = list.count { it.signal.separated == true }
-    PageColumn {
+    // Filter by type of device: only the kinds heard now, with how many of each.
+    val counts = list.groupingBy { it.kind }.eachCount()
+    val kinds = TrackerKind.entries.filter { it in counts }
+    val filter = c.kindFilter
+    val shown = if (filter == null) list else list.filter { it.kind == filter }
+    val wide = wideScreen
+    // In a wide window the explanation goes under the summary, not below a list that grows.
+    val about = @Composable {
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(
+                    S(R.string.an_airtag_a_google_tag_or) + S(R.string.make_it_ring_uses_the_public) + S(R.string.android_also_offers_in_settings_safety),
+                    style = rf(13, 18), color = cs.onSurfaceVariant,
+                )
+            }
+        }
+    }
+    PagePanes(left = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText(list.size.toString(), style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -266,11 +286,6 @@ fun UnknownTrackersTool(
                 if (separated > 0) HeroChip(P(R.plurals.p_trackers_separated, separated, separated), AntTheme.net.fair)
             }
         }
-        if (list.isEmpty()) ToolEmpty(Sym.GppMaybe, S(R.string.no_tracker_nearby), S(R.string.trackers_empty_body), null)
-        // Filter by type of device: only the kinds heard now, with how many of each.
-        val counts = list.groupingBy { it.kind }.eachCount()
-        val kinds = TrackerKind.entries.filter { it in counts }
-        val filter = c.kindFilter
         if (list.isNotEmpty()) {
             val roles = AntTheme.accent
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -281,7 +296,9 @@ fun UnknownTrackersTool(
                 if (filter != null && filter !in kinds) AntFilterChip(filter.label, true, { c.kindFilter = null }, roles.container, roles.onContainer, trailing = "0")
             }
         }
-        val shown = if (filter == null) list else list.filter { it.kind == filter }
+        if (wide) about()
+    }, right = {
+        if (list.isEmpty()) ToolEmpty(Sym.GppMaybe, S(R.string.no_tracker_nearby), S(R.string.trackers_empty_body), null)
         if (list.isNotEmpty() && shown.isEmpty()) {
             SectionCard { Text(S(R.string.no_device_of_this_kind_yet), style = rf(14, 20), color = cs.onSurfaceVariant) }
         }
@@ -293,16 +310,8 @@ fun UnknownTrackersTool(
                 }
             }
         }
-        SectionCard {
-            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                Text(
-                    S(R.string.an_airtag_a_google_tag_or) + S(R.string.make_it_ring_uses_the_public) + S(R.string.android_also_offers_in_settings_safety),
-                    style = rf(13, 18), color = cs.onSurfaceVariant,
-                )
-            }
-        }
-    }
+        if (!wide) about()
+    })
 }
 
 @Composable
@@ -361,18 +370,19 @@ fun TrackerDetailTool(
     var now by androidx.compose.runtime.remember { mutableStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) { while (true) { delay(1000); now = System.currentTimeMillis() } }
     val t = key?.let { k -> c.candidates[k] ?: c.candidates.values.firstOrNull { k in it.addresses } }
-    PageColumn {
-        if (t == null) {
-            ToolEmpty(Sym.GppMaybe, S(R.string.tracker_not_found), S(R.string.tracker_gone_body), null)
-            return@PageColumn
-        }
+    if (t == null) {
+        PageColumn { ToolEmpty(Sym.GppMaybe, S(R.string.tracker_not_found), S(R.string.tracker_gone_body), null) }
+        return
+    }
+    PagePanes(left = {
         TrackerHero(t, now, onLocate, c::ring, c::stopSound)
         if (t.signal.net == TrackerNet.AppleFindMy) ProbeCard(t) { c.identify(t) }
+    }, right = {
         SignalCard(t)
         IdentityCard(t.device)
         AdvertCard(t.device)
         FramesCard(t.device)
-    }
+    })
 }
 
 @Composable

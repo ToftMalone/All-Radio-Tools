@@ -42,10 +42,8 @@ import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
-import com.allnetworktools.ui.pages.sdr.ToolTab
-import com.allnetworktools.ui.pages.sdr.ToolTabRow
+import com.allnetworktools.ui.pages.sdr.ToolPage
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -202,33 +200,36 @@ fun CensorTool(c: CensorController, networkLabel: String, networkIcon: String) {
     val blocked = c.results.count { it.verdict.blocked }
     val ok = c.results.count { it.verdict == Verdict.Ok }
     val odd = c.results.size - ok - blocked
-    PageColumn {
-        HeroCard {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                com.allnetworktools.ui.components.RollingText("$blocked", style = gs(56, 60, 500, -1.5f, tnum = true), color = if (blocked > 0) AntTheme.net.poor else cs.onSurface)
-                Text(S(R.string.cen_blocked_of, c.results.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
+    ToolPage(
+        "CensorTool$networkIcon",
+        top = {
+            HeroCard {
+                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    com.allnetworktools.ui.components.RollingText("$blocked", style = gs(56, 60, 500, -1.5f, tnum = true), color = if (blocked > 0) AntTheme.net.poor else cs.onSurface)
+                    Text(S(R.string.cen_blocked_of, c.results.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
+                }
+                Text(listOf(P(R.plurals.p_cen_accessible, ok, ok), P(R.plurals.p_cen_blocked, blocked, blocked), P(R.plurals.p_cen_anomalies, odd, odd)).joinToString(" · "), style = rf(14, 20))
+                c.where?.let { (ip, cc) -> Text(S(R.string.cen_where, ip, cc), style = rf(12, 16), color = cs.onSurfaceVariant) }
+                if (c.running) {
+                    LinearProgressIndicator(
+                        progress = { if (c.total == 0) 0f else c.results.size.toFloat() / c.total },
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(4.dp)),
+                    )
+                }
+                Row(Modifier.padding(top = 12.dp)) {
+                    HeroChip(
+                        when { c.running -> S(R.string.cen_progress, c.results.size, c.total); else -> networkLabel },
+                        if (c.running) AntTheme.net.fair else AntTheme.net.good, blink = c.running,
+                    )
+                }
             }
-            Text(listOf(P(R.plurals.p_cen_accessible, ok, ok), P(R.plurals.p_cen_blocked, blocked, blocked), P(R.plurals.p_cen_anomalies, odd, odd)).joinToString(" · "), style = rf(14, 20))
-            c.where?.let { (ip, cc) -> Text(S(R.string.cen_where, ip, cc), style = rf(12, 16), color = cs.onSurfaceVariant) }
-            if (c.running) {
-                LinearProgressIndicator(
-                    progress = { if (c.total == 0) 0f else c.results.size.toFloat() / c.total },
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp).clip(RoundedCornerShape(4.dp)),
-                )
-            }
-            Row(Modifier.padding(top = 12.dp)) {
-                HeroChip(
-                    when { c.running -> S(R.string.cen_progress, c.results.size, c.total); else -> networkLabel },
-                    if (c.running) AntTheme.net.fair else AntTheme.net.good, blink = c.running,
-                )
-            }
-        }
-        if (c.running) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
-        else StartButton(S(R.string.cen_start), Sym.PlayArrow, enabled = c.suites.values.any { it }) { c.start() }
-        val tab = ToolTabRow("CensorTool$networkIcon", map = false, mainLabel = S(R.string.cen_results))
-        if (tab == ToolTab.Main) Results(c)
-        if (tab == ToolTab.Settings) Settings(c)
-    }
+            if (c.running) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
+            else StartButton(S(R.string.cen_start), Sym.PlayArrow, enabled = c.suites.values.any { it }) { c.start() }
+        },
+        main = { Results(c) },
+        settings = { Settings(c) },
+        mainLabel = S(R.string.cen_results),
+    )
 }
 
 @Composable

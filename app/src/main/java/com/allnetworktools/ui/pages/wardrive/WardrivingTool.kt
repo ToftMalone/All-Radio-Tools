@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import com.allnetworktools.ui.components.SideBySide
 import com.allnetworktools.ui.components.fresh
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
@@ -40,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
@@ -57,6 +59,8 @@ import com.allnetworktools.data.WardriveState
 import com.allnetworktools.model.Tool
 import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.Symbol
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePane
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -181,26 +185,39 @@ private fun DialogChoice(icon: String, text: String, onClick: () -> Unit) {
 
 @Composable
 fun WardrivingScreen(st: WardriveState, onUpload: () -> Unit, onExport: () -> Unit, onToggle: () -> Unit, onRow: (WardriveRow) -> Unit) {
+    if (wideScreen) SideBySide(
+        left = { PagePane { Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { Controls(st, onUpload, onExport, onToggle) } } },
+        right = { NetworkList(st, onToggle, onRow, start = 0.dp) },
+    ) else NetworkList(st, onToggle, onRow, start = 16.dp) {
+        Column(Modifier.padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) { Controls(st, onUpload, onExport, onToggle) }
+    }
+}
+
+/** What stands above the list, or on its left in a wide window: the header, then the last scan and the queue. */
+@Composable
+private fun Controls(st: WardriveState, onUpload: () -> Unit, onExport: () -> Unit, onToggle: () -> Unit) {
+    Header(st, onUpload, onExport, onToggle)
+    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        val ms = st.lastScanMs
+        Text(
+            if (st.running && ms != null) P(R.plurals.p_wardriving_scanned, st.lastScanCount, st.lastScanCount, ms.toInt())
+            else P(R.plurals.p_wardriving_pending, st.pending.toInt(), st.pending.toInt()),
+            Modifier.weight(1f), style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+        Text(S(R.string.wardriving_queue, st.queue), style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** Every network heard, under [head] when the page is a single column. */
+@Composable
+private fun NetworkList(st: WardriveState, onToggle: () -> Unit, onRow: (WardriveRow) -> Unit, start: Dp, head: (@Composable () -> Unit)? = null) {
     val nav = WindowInsets.navigationBars.asPaddingValues()
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = com.allnetworktools.ui.pages.LocalDockSpace.current + nav.calculateBottomPadding()),
+        contentPadding = PaddingValues(start = start, end = 16.dp, top = 4.dp, bottom = com.allnetworktools.ui.pages.LocalDockSpace.current + nav.calculateBottomPadding()),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        item(key = "head") {
-            Column(Modifier.padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Header(st, onUpload, onExport, onToggle)
-                Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    val ms = st.lastScanMs
-                    Text(
-                        if (st.running && ms != null) P(R.plurals.p_wardriving_scanned, st.lastScanCount, st.lastScanCount, ms.toInt())
-                        else P(R.plurals.p_wardriving_pending, st.pending.toInt(), st.pending.toInt()),
-                        Modifier.weight(1f), style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(S(R.string.wardriving_queue, st.queue), style = rf(12, 16), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-        }
+        if (head != null) item(key = "head") { head() }
         if (st.rows.isEmpty()) {
             item(key = "empty") {
                 ToolEmpty(Sym.DirectionsCar, S(R.string.wardriving_empty), S(R.string.wardriving_empty_text), if (st.running) null else S(R.string.start), onToggle)

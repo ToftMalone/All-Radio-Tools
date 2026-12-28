@@ -33,7 +33,6 @@ import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -149,7 +148,7 @@ fun HfdlTool(vm: MainViewModel) {
         val t = c.text()
         actions.saveFile("hfdl-${Export.stamp(System.currentTimeMillis())}.txt", "text/plain") { t.toByteArray() }
     }
-    PageColumn {
+    ToolPage("HfdlTool0", top = {
         HeroCard {
             Text(if (c.messages.isEmpty()) "HFDL" else P(R.plurals.p_messages, c.messages.size, c.messages.size), style = rf(24, 30, 600))
             val names = Hfdl.stationsOn((c.free.effectiveHz / 1000).toInt()).joinToString(", ") { it.name }
@@ -168,46 +167,43 @@ fun HfdlTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("HfdlTool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.heard.isNotEmpty()) SectionCard {
-                Text(S(R.string.hfdl_stations), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                c.heard.forEach { h ->
-                    Text(
-                        listOf(Hfdl.station(h.gsId)?.name ?: "GS ${h.gsId}", "${h.khz} kHz", time.format(Date(h.lastMs)), "×${h.count}").joinToString(" · "),
-                        Modifier.padding(top = 6.dp), style = rf(14, 20, tnum = true),
-                    )
-                }
-            }
-            if (c.messages.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.Flight, S(R.string.hfdl_none_yet), S(R.string.hfdl_none_yet_body))
-            else SectionCard {
-                c.messages.forEachIndexed { i, m ->
-                    if (i > 0) Hairline()
-                    HfdlRow(m, time)
-                }
+    }, main = {
+        if (c.heard.isNotEmpty()) SectionCard {
+            Text(S(R.string.hfdl_stations), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+            c.heard.forEach { h ->
+                Text(
+                    listOf(Hfdl.station(h.gsId)?.name ?: "GS ${h.gsId}", "${h.khz} kHz", time.format(Date(h.lastMs)), "×${h.count}").joinToString(" · "),
+                    Modifier.padding(top = 6.dp), style = rf(14, 20, tnum = true),
+                )
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.hfdl_station), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Hfdl.STATIONS.sortedBy { it.name }.forEach { s -> AntFilterChip(s.name, c.stationId == s.id, { c.stationId = s.id }) }
-                    }
-                    Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Hfdl.station(c.stationId)?.khz?.sorted()?.forEach { k ->
-                            val hz = k * 1000L
-                            AntFilterChip("$k kHz", c.free.effectiveHz == hz, { if (!c.starting) c.choose(hz, device) })
-                        }
-                    }
-                    FreeFrequencySettings(c.free, c.running || c.starting)
-                    GainSettings(c.gain) { c.applyGains() }
-                }
+        if (c.messages.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.Flight, S(R.string.hfdl_none_yet), S(R.string.hfdl_none_yet_body))
+        else SectionCard {
+            c.messages.forEachIndexed { i, m ->
+                if (i > 0) Hairline()
+                HfdlRow(m, time)
             }
-            NoteCard(S(R.string.hfdl_how))
         }
-    }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.hfdl_station), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Hfdl.STATIONS.sortedBy { it.name }.forEach { s -> AntFilterChip(s.name, c.stationId == s.id, { c.stationId = s.id }) }
+                }
+                Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Hfdl.station(c.stationId)?.khz?.sorted()?.forEach { k ->
+                        val hz = k * 1000L
+                        AntFilterChip("$k kHz", c.free.effectiveHz == hz, { if (!c.starting) c.choose(hz, device) })
+                    }
+                }
+                FreeFrequencySettings(c.free, c.running || c.starting)
+                GainSettings(c.gain) { c.applyGains() }
+            }
+        }
+        NoteCard(S(R.string.hfdl_how))
+    })
 }
 
 @Composable

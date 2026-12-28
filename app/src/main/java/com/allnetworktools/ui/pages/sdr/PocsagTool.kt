@@ -35,7 +35,6 @@ import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -245,7 +244,7 @@ fun PocsagTool(vm: MainViewModel) {
         actions.saveFile("pocsag-${Export.stamp(System.currentTimeMillis())}.csv", "text/csv") { snapshot.toByteArray() }
     }
     val chans = c.listening.ifEmpty { c.channels().orEmpty() }
-    PageColumn {
+    ToolPage("PocsagTool0", top = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText("${c.messages.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -265,8 +264,8 @@ fun PocsagTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null && c.channels() != null) { d?.let(c::start) }
-        val tab = ToolTabRow("PocsagTool0", map = false)
-        com.allnetworktools.ui.components.AppearSection(tab == ToolTab.Main && c.scan && (c.running || c.carriers.isNotEmpty())) {
+    }, main = {
+        com.allnetworktools.ui.components.AppearSection(c.scan && (c.running || c.carriers.isNotEmpty())) {
             SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
                 Text(S(R.string.pocsag_scan_carriers), style = rf(14, 20, 600))
                 if (c.carriers.isEmpty()) Text(S(R.string.pocsag_scan_none), Modifier.padding(vertical = 10.dp), style = rf(13, 18), color = cs.onSurfaceVariant)
@@ -291,47 +290,42 @@ fun PocsagTool(vm: MainViewModel) {
                 }
             }
         }
-        if (tab == ToolTab.Main) {
-            if (c.messages.isEmpty()) {
-                ReceiveEmpty(c.running || c.starting, Sym.Sms, S(R.string.pocsag_none_yet), S(R.string.pocsag_none_yet_body))
-            } else {
-                SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                    com.allnetworktools.ui.components.LiveRows("pocsag", c.messages.take(200), { m -> m }, tapToSee = false) { i, m ->
-                        if (i > 0) Hairline()
-                        PageRow(m)
-                    }
+        if (c.messages.isEmpty()) {
+            ReceiveEmpty(c.running || c.starting, Sym.Sms, S(R.string.pocsag_none_yet), S(R.string.pocsag_none_yet_body))
+        } else {
+            SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+                com.allnetworktools.ui.components.LiveRows("pocsag", c.messages.take(200), { m -> m }, tapToSee = false) { i, m ->
+                    if (i > 0) Hairline()
+                    PageRow(m)
                 }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.pocsag_network), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        (PocsagNetworks.all + listOf(null)).forEach { net ->
-                            AntFilterChip(net?.name ?: S(R.string.pocsag_custom), !c.scan && c.network == net, {
-                                if ((c.scan || c.network != net) && !c.starting) { c.restartWith(device) { c.scan = false; c.network = net } }
-                            })
-                        }
-                        AntFilterChip(S(R.string.pocsag_scan), c.scan, {
-                            if (!c.scan && !c.starting) { c.restartWith(device) { c.scan = true; c.network = null } }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.pocsag_network), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    (PocsagNetworks.all + listOf(null)).forEach { net ->
+                        AntFilterChip(net?.name ?: S(R.string.pocsag_custom), !c.scan && c.network == net, {
+                            if ((c.scan || c.network != net) && !c.starting) { c.restartWith(device) { c.scan = false; c.network = net } }
                         })
                     }
-                    if (c.scan) Text(S(R.string.pocsag_scan_hint), style = rf(12, 16), color = cs.onSurfaceVariant)
-                    if ((c.network == null || c.scan) && !c.running) HostInputField(c.customMhz, { c.customMhz = it }, S(if (c.scan) R.string.pocsag_scan_centre else R.string.frequency_mhz), Sym.Antenna, keyboardType = KeyboardType.Decimal)
-                    GainSettings(c.gain) { c.applyGains() }
+                    AntFilterChip(S(R.string.pocsag_scan), c.scan, {
+                        if (!c.scan && !c.starting) { c.restartWith(device) { c.scan = true; c.network = null } }
+                    })
                 }
+                if (c.scan) Text(S(R.string.pocsag_scan_hint), style = rf(12, 16), color = cs.onSurfaceVariant)
+                if ((c.network == null || c.scan) && !c.running) HostInputField(c.customMhz, { c.customMhz = it }, S(if (c.scan) R.string.pocsag_scan_centre else R.string.frequency_mhz), Sym.Antenna, keyboardType = KeyboardType.Decimal)
+                GainSettings(c.gain) { c.applyGains() }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(S(R.string.pocsag_how_it_works) + "\n\n" + S(R.string.pocsag_flex_how), style = rf(13, 18), color = cs.onSurfaceVariant)
-                }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.pocsag_how_it_works) + "\n\n" + S(R.string.pocsag_flex_how), style = rf(13, 18), color = cs.onSurfaceVariant)
             }
         }
-    }
+    })
 }
 
 private val clock = SimpleDateFormat("HH:mm:ss", Locale.getDefault())

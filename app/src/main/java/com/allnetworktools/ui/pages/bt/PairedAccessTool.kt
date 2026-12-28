@@ -33,7 +33,8 @@ import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.wifi.levelColor
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -60,7 +61,8 @@ fun PairedAccessTool(bt: BluetoothSnapshot, onOpen: (String) -> Unit) {
     }
     val contacts = audits.count { PairedRight.Contacts in it.rights || PairedRight.Messages in it.rights }
     val input = audits.count { PairedRight.Input in it.rights }
-    PageColumn {
+    val wide = wideScreen
+    PagePanes(left = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText(audits.size.toString(), style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -78,6 +80,8 @@ fun PairedAccessTool(bt: BluetoothSnapshot, onOpen: (String) -> Unit) {
                 modifier = Modifier.padding(top = 16.dp),
             )
         }
+        if (wide) NoteCard(S(R.string.pa_note))
+    }, right = {
         if (audits.isEmpty()) {
             ToolEmpty(Sym.Key, S(R.string.pa_none_title), S(R.string.pa_none_body), null)
         } else {
@@ -109,8 +113,8 @@ fun PairedAccessTool(bt: BluetoothSnapshot, onOpen: (String) -> Unit) {
                 }
             }
         }
-        NoteCard(S(R.string.pa_note))
-    }
+        if (!wide) NoteCard(S(R.string.pa_note))
+    })
 }
 
 /** The paired device page's section: what this device may read or do, and what to do about it. */

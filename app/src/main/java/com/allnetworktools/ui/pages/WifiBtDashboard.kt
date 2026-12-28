@@ -101,12 +101,17 @@ fun WifiBtDashboard(vm: MainViewModel) {
             DualRadio.find(scan.orEmpty(), bt.bonded, ble) { runCatching { oui.vendor(it) }.getOrNull() }
         }
     }
-    PageColumn {
-        CoexHero(score, map, conn?.frequency, bt.connected.size)
-        CoexFactors(score, map)
-        BandMapCard(map)
-        DualCard(dual)
-    }
+    PagePanes(
+        even = true,
+        left = {
+            CoexHero(score, map, conn?.frequency, bt.connected.size)
+            CoexFactors(score, map)
+        },
+        right = {
+            BandMapCard(map)
+            DualCard(dual)
+        },
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)

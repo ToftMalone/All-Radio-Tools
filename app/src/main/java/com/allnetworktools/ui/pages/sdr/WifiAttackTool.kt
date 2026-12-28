@@ -38,7 +38,6 @@ import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.SegmentedRow
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -176,7 +175,7 @@ fun WifiAttackTool(vm: MainViewModel) {
     val c = vm.tools.wifiAttack
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
     val attacks = c.alerts.filter { it.kind != WifiAlert.Kind.HiddenRevealed }
-    PageColumn {
+    ToolPage("WifiAttack", top = {
         HeroCard {
             if (attacks.isEmpty()) {
                 Text(S(R.string.ws_none), style = gs(30, 36, 500))
@@ -201,71 +200,68 @@ fun WifiAttackTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("WifiAttack", map = false)
+    }, main = {
         val now = System.currentTimeMillis()
-        if (tab == ToolTab.Main) {
-            SegmentedRow(listOf(false to S(R.string.ws_alerts_tab), true to S(R.string.ws_networks_tab)), c.showNetworks, { c.showNetworks = it }, Modifier.fillMaxWidth())
-            if (!c.showNetworks) {
-                if (c.alerts.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.Shield, S(R.string.ws_none), S(R.string.ws_none_body))
-                else SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                    c.alerts.forEachIndexed { i, a ->
-                        if (i > 0) Hairline()
-                        AlertRow(a, c.networks, now)
-                    }
+        SegmentedRow(listOf(false to S(R.string.ws_alerts_tab), true to S(R.string.ws_networks_tab)), c.showNetworks, { c.showNetworks = it }, Modifier.fillMaxWidth())
+        if (!c.showNetworks) {
+            if (c.alerts.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.Shield, S(R.string.ws_none), S(R.string.ws_none_body))
+            else SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+                c.alerts.forEachIndexed { i, a ->
+                    if (i > 0) Hairline()
+                    AlertRow(a, c.networks, now)
                 }
-            } else {
-                if (c.networks.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.Wifi, S(R.string.ws_no_networks), S(R.string.ws_none_body))
-                else SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                    c.networks.forEachIndexed { i, n ->
-                        if (i > 0) Hairline()
-                        Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            val open = n.security == WifiSec.Open
-                            LeadingIcon(
-                                if (open) Sym.LockOpen else Sym.Lock,
-                                if (open) AntTheme.net.fair.copy(alpha = 0.18f) else AntTheme.accent.container,
-                                if (open) AntTheme.net.fair else AntTheme.accent.onContainer, 36.dp, RoundedCornerShape(12.dp), 20.dp,
+            }
+        } else {
+            if (c.networks.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.Wifi, S(R.string.ws_no_networks), S(R.string.ws_none_body))
+            else SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+                c.networks.forEachIndexed { i, n ->
+                    if (i > 0) Hairline()
+                    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        val open = n.security == WifiSec.Open
+                        LeadingIcon(
+                            if (open) Sym.LockOpen else Sym.Lock,
+                            if (open) AntTheme.net.fair.copy(alpha = 0.18f) else AntTheme.accent.container,
+                            if (open) AntTheme.net.fair else AntTheme.accent.onContainer, 36.dp, RoundedCornerShape(12.dp), 20.dp,
+                        )
+                        Column(Modifier.weight(1f)) {
+                            val title = n.ssid ?: n.revealed?.let { "$it (${S(R.string.ws_hidden_net)})" } ?: S(R.string.ws_hidden_net)
+                            Text(title, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                listOfNotNull(Wifi80211.macText(n.bssid), n.channel?.let { S(R.string.zigbee_channel_n, it) }, secName(n.security), if (n.pmfRequired || n.pmfCapable) "PMF" else null).joinToString(" · "),
+                                style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
                             )
-                            Column(Modifier.weight(1f)) {
-                                val title = n.ssid ?: n.revealed?.let { "$it (${S(R.string.ws_hidden_net)})" } ?: S(R.string.ws_hidden_net)
-                                Text(title, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(
-                                    listOfNotNull(Wifi80211.macText(n.bssid), n.channel?.let { S(R.string.zigbee_channel_n, it) }, secName(n.security), if (n.pmfRequired || n.pmfCapable) "PMF" else null).joinToString(" · "),
-                                    style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
-                                )
-                                Text(
-                                    listOf(P(R.plurals.p_ws_beacons, n.beacons, n.beacons), "%.0f dB".format(Locale.getDefault(), n.levelDb), agoText(now, n.lastMs)).joinToString(" · "),
-                                    style = rf(11, 16, tnum = true), color = cs.onSurfaceVariant,
-                                )
-                                if (n.security != WifiSec.Open && !n.pmfRequired) Text(S(R.string.ws_no_pmf), style = rf(11, 16), color = AntTheme.net.fair)
-                            }
+                            Text(
+                                listOf(P(R.plurals.p_ws_beacons, n.beacons, n.beacons), "%.0f dB".format(Locale.getDefault(), n.levelDb), agoText(now, n.lastMs)).joinToString(" · "),
+                                style = rf(11, 16, tnum = true), color = cs.onSurfaceVariant,
+                            )
+                            if (n.security != WifiSec.Open && !n.pmfRequired) Text(S(R.string.ws_no_pmf), style = rf(11, 16), color = AntTheme.net.fair)
                         }
                     }
                 }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.ws_channels), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        fun pick(p: WifiAttackController.Plan?, ch: Int?) { if (!c.starting) { c.restartWith(device) { c.fixed = ch; if (p != null) c.plan = p } } }
-                        AntFilterChip(S(R.string.ws_auto), c.fixed == null && c.plan == WifiAttackController.Plan.Auto, { pick(WifiAttackController.Plan.Auto, null) })
-                        AntFilterChip("1 · 6 · 11", c.fixed == null && c.plan == WifiAttackController.Plan.Main, { pick(WifiAttackController.Plan.Main, null) })
-                        AntFilterChip(S(R.string.zigbee_all_channels), c.fixed == null && c.plan == WifiAttackController.Plan.All, { pick(WifiAttackController.Plan.All, null) })
-                        (1..13).forEach { ch -> AntFilterChip("$ch", c.fixed == ch, { pick(null, ch) }) }
-                    }
-                    Text(S(R.string.ws_channel_note), style = rf(12, 16), color = cs.onSurfaceVariant)
-                    GainSettings(c.gain) { c.applyGains() }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.ws_channels), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    fun pick(p: WifiAttackController.Plan?, ch: Int?) { if (!c.starting) { c.restartWith(device) { c.fixed = ch; if (p != null) c.plan = p } } }
+                    AntFilterChip(S(R.string.ws_auto), c.fixed == null && c.plan == WifiAttackController.Plan.Auto, { pick(WifiAttackController.Plan.Auto, null) })
+                    AntFilterChip("1 · 6 · 11", c.fixed == null && c.plan == WifiAttackController.Plan.Main, { pick(WifiAttackController.Plan.Main, null) })
+                    AntFilterChip(S(R.string.zigbee_all_channels), c.fixed == null && c.plan == WifiAttackController.Plan.All, { pick(WifiAttackController.Plan.All, null) })
+                    (1..13).forEach { ch -> AntFilterChip("$ch", c.fixed == ch, { pick(null, ch) }) }
                 }
-            }
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(S(R.string.ws_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
-                }
+                Text(S(R.string.ws_channel_note), style = rf(12, 16), color = cs.onSurfaceVariant)
+                GainSettings(c.gain) { c.applyGains() }
             }
         }
-    }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.ws_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
+            }
+        }
+    })
 }
 
 @Composable

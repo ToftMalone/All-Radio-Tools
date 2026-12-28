@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,7 +39,9 @@ import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.TechChip
 import com.allnetworktools.ui.components.cookieShape
 import com.allnetworktools.ui.components.fadeUp
+import com.allnetworktools.ui.components.wideScreen
 import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -56,7 +59,7 @@ fun SdrDashboard(vm: MainViewModel) {
     val c = vm.tools.spectrum
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
     val open = { t: Tool -> vm.navigate { it.copy(page = Page.ToolPage(t)) } }
-    PageColumn {
+    PagePanes(even = true, left = {
         Column(
             Modifier.fadeUp().fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(roles.container)
                 .clickable { open(Tool.Spectrum) }.padding(20.dp),
@@ -74,6 +77,7 @@ fun SdrDashboard(vm: MainViewModel) {
                 PillButton(S(R.string.open_2), { open(Tool.Spectrum) }, icon = Sym.PlayArrow, height = 48.dp)
             }
         }
+    }, right = {
         InfoList(S(R.string.receiver)) {
             InfoRow(S(R.string.hardware), device?.name ?: "—")
             InfoRow(S(R.string.listen_mode), S(R.string.receive_only_3))
@@ -88,7 +92,7 @@ fun SdrDashboard(vm: MainViewModel) {
                 )
             }
         }
-    }
+    })
 }
 
 /** "Just now", "12 s ago" or "3 min ago". */
@@ -342,8 +346,10 @@ internal object ToolTabMemory {
  */
 @Composable
 internal fun ToolTabRow(key: String, map: Boolean, mainLabel: String? = null): ToolTab {
+    // In a wide window the map is always there, beside the tabs ([com.allnetworktools.ui.pages.PageStage]).
+    val mapTab = map && !wideScreen
     val tabs = buildList {
-        if (map) add(ToolTab.Map to S(R.string.mesh_tab_map))
+        if (mapTab) add(ToolTab.Map to S(R.string.mesh_tab_map))
         // A tool with Reception / Transmission above names its main tab otherwise, so "Reception" is not there twice.
         add((if (map) ToolTab.List else ToolTab.Main) to (mainLabel ?: S(if (map) R.string.tool_tab_list else R.string.tool_tab_reception)))
         add(ToolTab.Settings to S(R.string.tool_tab_settings))
@@ -351,6 +357,23 @@ internal fun ToolTabRow(key: String, map: Boolean, mainLabel: String? = null): T
     val current = ToolTabMemory.chosen[key]?.takeIf { t -> tabs.any { it.first == t } } ?: tabs.first().first
     SegmentedRow(tabs, current, { ToolTabMemory.chosen[key] = it }, Modifier.fillMaxWidth())
     return current
+}
+
+/**
+ * The page of a tool without a map: [top] (summary, start button), then what it receives ([main]) and its [settings].
+ * In a single column a tab row switches between the two. A wide window has room for both, so it has no tabs: the
+ * settings under the start button, what is received on the right.
+ */
+@Composable
+internal fun ToolPage(
+    key: String, top: @Composable ColumnScope.() -> Unit, main: @Composable ColumnScope.() -> Unit,
+    settings: @Composable ColumnScope.() -> Unit, mainLabel: String? = null,
+) {
+    if (wideScreen) PagePanes(left = { top(); settings() }, right = { main() })
+    else PageColumn {
+        top()
+        if (ToolTabRow(key, map = false, mainLabel) == ToolTab.Main) main() else settings()
+    }
 }
 
 /** The two sides of a tool that can transmit, chosen at the top of its page. */

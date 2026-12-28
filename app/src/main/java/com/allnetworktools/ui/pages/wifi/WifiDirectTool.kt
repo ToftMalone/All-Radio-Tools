@@ -28,7 +28,9 @@ import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.TechChip
+import com.allnetworktools.ui.components.wideScreen
 import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -45,18 +47,31 @@ import com.allnetworktools.util.P
 /** Peers list while the screen is open; null until the first answer. Discovery stops when the screen leaves. */
 @Composable
 fun WifiDirectTool(repo: WifiDirectRepository, permitted: Boolean, permissionText: String, onFix: () -> Unit) {
-    PageColumn {
-        if (!repo.supported) {
-            ToolError(Sym.WifiOff, S(R.string.wi_fi_direct_unavailable), S(R.string.this_phone_does_not_support_wi), "OK") {}
-            return@PageColumn
+    if (!repo.supported) {
+        PageColumn { ToolError(Sym.WifiOff, S(R.string.wi_fi_direct_unavailable), S(R.string.this_phone_does_not_support_wi), "OK") {} }
+        return
+    }
+    if (!permitted) {
+        PageColumn { ToolError(Sym.Lock, S(R.string.permission_needed), permissionText, S(R.string.allow), onFix) }
+        return
+    }
+    val flow = remember { repo.peers().catch { emit(emptyList()) } }
+    val peers: List<P2pPeer>? by flow.collectAsStateWithLifecycle(initialValue = null)
+    val list = peers.orEmpty()
+    val wide = wideScreen
+    val about: @Composable () -> Unit = {
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(
+                    S(R.string.while_searching_your_phone_is_also) +
+                        S(R.string.no_connection_is_made_mac_addresses),
+                    style = rf(13, 18), color = cs.onSurfaceVariant,
+                )
+            }
         }
-        if (!permitted) {
-            ToolError(Sym.Lock, S(R.string.permission_needed), permissionText, S(R.string.allow), onFix)
-            return@PageColumn
-        }
-        val flow = remember { repo.peers().catch { emit(emptyList()) } }
-        val peers: List<P2pPeer>? by flow.collectAsStateWithLifecycle(initialValue = null)
-        val list = peers.orEmpty()
+    }
+    PagePanes(left = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText(list.size.toString(), style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -68,6 +83,8 @@ fun WifiDirectTool(repo: WifiDirectRepository, permitted: Boolean, permissionTex
             )
             Row(Modifier.padding(top = 12.dp)) { HeroChip(S(R.string.wi_fi_direct_search_active), AntTheme.net.good, blink = true) }
         }
+        if (wide) about()
+    }, right = {
         if (peers != null && list.isEmpty()) {
             SectionCard {
                 Text(S(R.string.no_device_yet), style = rf(16, 22, 600))
@@ -87,17 +104,8 @@ fun WifiDirectTool(repo: WifiDirectRepository, permitted: Boolean, permissionTex
                 }
             }
         }
-        SectionCard {
-            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                Text(
-                    S(R.string.while_searching_your_phone_is_also) +
-                        S(R.string.no_connection_is_made_mac_addresses),
-                    style = rf(13, 18), color = cs.onSurfaceVariant,
-                )
-            }
-        }
-    }
+        if (!wide) about()
+    })
 }
 
 @Composable

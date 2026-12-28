@@ -1,5 +1,6 @@
 package com.allnetworktools.ui.pages.sdr
 
+import com.allnetworktools.ui.components.pictureFit
 import android.graphics.Bitmap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -62,7 +62,7 @@ import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.SectionTitle
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -158,7 +158,7 @@ fun AptTool(vm: MainViewModel) {
         val png = p.png()
         actions.saveFile("apt-${c.satellite.name.lowercase()}-${Export.stamp(p.image.startMs)}.png", "image/png") { png }
     }
-    PageColumn {
+    ToolPage("AptTool0", top = {
         HeroCard {
             Text(if (p != null) S(R.string.apt_receiving, P(R.plurals.p_wefax_lines, p.image.lines, p.image.lines)) else "NOAA APT", style = rf(24, 30, 600))
             Text("${c.satellite.label} · ${"%.4f".format(Locale.getDefault(), c.satellite.hz / 1e6)} MHz", style = rf(14, 20, tnum = true))
@@ -176,29 +176,26 @@ fun AptTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("AptTool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (p == null) ReceiveEmpty(c.running || c.starting, Sym.SatelliteAlt, S(R.string.apt_none_yet), S(R.string.apt_none_yet_body))
-            else {
-                SectionCard {
-                    Image(p.bitmap, null, Modifier.fillMaxWidth().aspectRatio(AptImage.WIDTH.toFloat() / maxOf(p.image.lines, 1)).clip(RoundedCornerShape(12.dp)))
-                }
-                if (c.running) ToolButtons(ToolButton(S(R.string.apt_new), Sym.Refresh, BtnKind.Outline) { c.newImage() })
-            }
-        }
-        if (tab == ToolTab.Settings) {
+    }, main = {
+        if (p == null) ReceiveEmpty(c.running || c.starting, Sym.SatelliteAlt, S(R.string.apt_none_yet), S(R.string.apt_none_yet_body))
+        else {
             SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.apt_satellite), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AptSatellite.entries.forEach { s -> AntFilterChip(s.label, c.satellite == s, { if (!c.starting) c.choose(s, device) }) }
-                    }
-                    GainSettings(c.gain) { c.applyGains() }
-                }
+                Image(p.bitmap, null, Modifier.pictureFit(AptImage.WIDTH.toFloat() / maxOf(p.image.lines, 1)).clip(RoundedCornerShape(12.dp)))
             }
-            NoteCard(S(R.string.apt_how))
+            if (c.running) ToolButtons(ToolButton(S(R.string.apt_new), Sym.Refresh, BtnKind.Outline) { c.newImage() })
         }
-    }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.apt_satellite), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AptSatellite.entries.forEach { s -> AntFilterChip(s.label, c.satellite == s, { if (!c.starting) c.choose(s, device) }) }
+                }
+                GainSettings(c.gain) { c.applyGains() }
+            }
+        }
+        NoteCard(S(R.string.apt_how))
+    })
 }
 
 // ---------------------------------------------------------------- ProtoView
@@ -253,7 +250,7 @@ fun ProtoViewTool(vm: MainViewModel) {
     TakeHandoff(com.allnetworktools.model.Tool.ProtoView) { c.free.set(it) }
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
     val time = remember { DateFormat.getTimeInstance(DateFormat.MEDIUM) }
-    PageColumn {
+    ToolPage("ProtoViewTool0", top = {
         HeroCard {
             Text(if (c.bursts.isEmpty()) "ProtoView" else P(R.plurals.p_pv_bursts, c.bursts.size, c.bursts.size), style = rf(24, 30, 600))
             Text("${"%.3f".format(Locale.getDefault(), c.free.effectiveHz / 1e6)} MHz", style = rf(14, 20, tnum = true))
@@ -270,57 +267,54 @@ fun ProtoViewTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("ProtoViewTool0", map = false)
-        if (tab == ToolTab.Main) {
-            val o = c.opened
-            if (o != null) {
-                SectionTitle(time.format(Date(o.timeMs)))
-                SectionCard {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PulseTimeline(o)
-                        Text(burstSummary(o), style = rf(13, 18, tnum = true), color = cs.onSurfaceVariant)
-                        if (o.bits.isNotEmpty()) {
-                            Text(S(R.string.pv_bits), style = rf(13, 18, 600))
-                            Text(o.bits.chunked(8).joinToString(" "), fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 18.sp)
-                            Text("0x${o.hex}", fontFamily = FontFamily.Monospace, fontSize = 13.sp)
-                        }
-                        Text(S(R.string.pv_pulses), style = rf(13, 18, 600))
-                        Text(o.pulses.take(200).joinToString(" "), fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 16.sp, color = cs.onSurfaceVariant)
-                    }
-                }
-                ToolButtons(ToolButton(S(R.string.pv_back), Sym.ArrowBack, BtnKind.Outline) { c.opened = null })
-            } else if (c.bursts.isEmpty()) {
-                ReceiveEmpty(c.running || c.starting, Sym.Bolt, S(R.string.pv_none_yet), S(R.string.pv_none_yet_body))
-            } else {
-                SectionCard {
-                    c.bursts.forEachIndexed { i, b ->
-                        if (i > 0) Hairline()
-                        Row(Modifier.fillMaxWidth().clickable { c.opened = b }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            LeadingIcon(Sym.Bolt, AntTheme.accent.container, AntTheme.accent.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
-                            Column(Modifier.weight(1f)) {
-                                Text("${b.coding.label}${if (b.bits.isNotEmpty()) " · 0x${b.hex}" else ""}", style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text("${time.format(Date(b.timeMs))} · ${burstSummary(b)}", style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant, maxLines = 2)
-                            }
-                        }
-                    }
-                }
-                ToolButtons(ToolButton(S(R.string.clear), Sym.Delete, BtnKind.Outline) { c.clear() })
-            }
-        }
-        if (tab == ToolTab.Settings) {
+    }, main = {
+        val o = c.opened
+        if (o != null) {
+            SectionTitle(time.format(Date(o.timeMs)))
             SectionCard {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PulseBands.forEach { hz -> AntFilterChip("${"%.2f".format(Locale.getDefault(), hz / 1e6)} MHz", c.free.effectiveHz == hz, { if (!c.starting) c.choose(hz, device) }) }
+                    PulseTimeline(o)
+                    Text(burstSummary(o), style = rf(13, 18, tnum = true), color = cs.onSurfaceVariant)
+                    if (o.bits.isNotEmpty()) {
+                        Text(S(R.string.pv_bits), style = rf(13, 18, 600))
+                        Text(o.bits.chunked(8).joinToString(" "), fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 18.sp)
+                        Text("0x${o.hex}", fontFamily = FontFamily.Monospace, fontSize = 13.sp)
                     }
-                    FreeFrequencySettings(c.free, c.running || c.starting)
-                    GainSettings(c.gain) { c.applyGains() }
+                    Text(S(R.string.pv_pulses), style = rf(13, 18, 600))
+                    Text(o.pulses.take(200).joinToString(" "), fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 16.sp, color = cs.onSurfaceVariant)
                 }
             }
-            NoteCard(S(R.string.pv_how))
+            ToolButtons(ToolButton(S(R.string.pv_back), Sym.ArrowBack, BtnKind.Outline) { c.opened = null })
+        } else if (c.bursts.isEmpty()) {
+            ReceiveEmpty(c.running || c.starting, Sym.Bolt, S(R.string.pv_none_yet), S(R.string.pv_none_yet_body))
+        } else {
+            SectionCard {
+                c.bursts.forEachIndexed { i, b ->
+                    if (i > 0) Hairline()
+                    Row(Modifier.fillMaxWidth().clickable { c.opened = b }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        LeadingIcon(Sym.Bolt, AntTheme.accent.container, AntTheme.accent.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
+                        Column(Modifier.weight(1f)) {
+                            Text("${b.coding.label}${if (b.bits.isNotEmpty()) " · 0x${b.hex}" else ""}", style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("${time.format(Date(b.timeMs))} · ${burstSummary(b)}", style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant, maxLines = 2)
+                        }
+                    }
+                }
+            }
+            ToolButtons(ToolButton(S(R.string.clear), Sym.Delete, BtnKind.Outline) { c.clear() })
         }
-    }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PulseBands.forEach { hz -> AntFilterChip("${"%.2f".format(Locale.getDefault(), hz / 1e6)} MHz", c.free.effectiveHz == hz, { if (!c.starting) c.choose(hz, device) }) }
+                }
+                FreeFrequencySettings(c.free, c.running || c.starting)
+                GainSettings(c.gain) { c.applyGains() }
+            }
+        }
+        NoteCard(S(R.string.pv_how))
+    })
 }
 
 private fun burstSummary(b: PulseBurst): String = listOfNotNull(
@@ -432,7 +426,7 @@ fun Nrf24Tool(vm: MainViewModel) {
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
     val time = remember { DateFormat.getTimeInstance(DateFormat.MEDIUM) }
     val hackrf = device?.kind == SdrKind.HackRf
-    PageColumn {
+    ToolPage("Nrf24Tool0", top = {
         HeroCard {
             Text(if (c.devices.isEmpty()) "nRF24" else P(R.plurals.p_nrf_devices, c.devices.size, c.devices.size), style = rf(24, 30, 600))
             Text(S(R.string.nrf_channel, c.channel, (2400 + c.channel).toString()), style = rf(14, 20, tnum = true))
@@ -450,36 +444,33 @@ fun Nrf24Tool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null && hackrf) { d?.let(c::start) }
-        val tab = ToolTabRow("Nrf24Tool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.devices.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.Mouse, S(R.string.nrf_none_yet), S(R.string.nrf_none_yet_body))
-            else SectionCard {
-                c.devices.forEachIndexed { i, dv ->
-                    if (i > 0) Hairline()
-                    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        val icon = when (dv.kind) { Nrf24Kind.LogitechMouse -> Sym.Mouse; Nrf24Kind.LogitechKeyboard, Nrf24Kind.Microsoft -> Sym.Keyboard; else -> Sym.SettingsInputAntenna }
-                        LeadingIcon(icon, AntTheme.accent.container, AntTheme.accent.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
-                        Column(Modifier.weight(1f)) {
-                            Text(kindLabel(dv.kind), style = rf(15, 20, 600))
-                            Text(dv.address, style = rf(13, 18, tnum = true), fontFamily = FontFamily.Monospace)
-                            Text(
-                                listOf(
-                                    S(R.string.nrf_channels, dv.channels.sorted().joinToString(", ")),
-                                    "×${dv.packets}", "%.0f dB".format(Locale.getDefault(), dv.levelDb), time.format(Date(dv.lastSeenMs)),
-                                ).joinToString(" · "),
-                                style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
-                            )
-                            if (Nrf24.unencryptedMouse(dv.kind)) Text(S(R.string.nrf_mousejack), Modifier.padding(top = 4.dp), style = rf(12, 16, 600), color = AntTheme.net.fair)
-                        }
+    }, main = {
+        if (c.devices.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.Mouse, S(R.string.nrf_none_yet), S(R.string.nrf_none_yet_body))
+        else SectionCard {
+            c.devices.forEachIndexed { i, dv ->
+                if (i > 0) Hairline()
+                Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    val icon = when (dv.kind) { Nrf24Kind.LogitechMouse -> Sym.Mouse; Nrf24Kind.LogitechKeyboard, Nrf24Kind.Microsoft -> Sym.Keyboard; else -> Sym.SettingsInputAntenna }
+                    LeadingIcon(icon, AntTheme.accent.container, AntTheme.accent.onContainer, 40.dp, RoundedCornerShape(12.dp), 22.dp)
+                    Column(Modifier.weight(1f)) {
+                        Text(kindLabel(dv.kind), style = rf(15, 20, 600))
+                        Text(dv.address, style = rf(13, 18, tnum = true), fontFamily = FontFamily.Monospace)
+                        Text(
+                            listOf(
+                                S(R.string.nrf_channels, dv.channels.sorted().joinToString(", ")),
+                                "×${dv.packets}", "%.0f dB".format(Locale.getDefault(), dv.levelDb), time.format(Date(dv.lastSeenMs)),
+                            ).joinToString(" · "),
+                            style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
+                        )
+                        if (Nrf24.unencryptedMouse(dv.kind)) Text(S(R.string.nrf_mousejack), Modifier.padding(top = 4.dp), style = rf(12, 16, 600), color = AntTheme.net.fair)
                     }
                 }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard { GainSettings(c.gain) { c.applyGains() } }
-            NoteCard(S(R.string.nrf_how))
-        }
-    }
+    }, settings = {
+        SectionCard { GainSettings(c.gain) { c.applyGains() } }
+        NoteCard(S(R.string.nrf_how))
+    })
 }
 
 @Composable
@@ -694,7 +685,7 @@ fun GlassTool(vm: MainViewModel) {
     val c = vm.tools.glass
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
     val hackrf = device?.kind == SdrKind.HackRf
-    PageColumn {
+    ToolPage("GlassTool0", top = {
         HeroCard {
             Text("Looking Glass", style = rf(24, 30, 600))
             val (lo, hi) = if (c.running) c.swept else c.range.loMhz to c.range.hiMhz
@@ -720,53 +711,54 @@ fun GlassTool(vm: MainViewModel) {
         val d = device
         if (c.active) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.glass_start), Sym.PlayArrow, enabled = d != null && hackrf) { d?.let(c::start) }
-        val tab = ToolTabRow("GlassTool0", map = false)
-        if (tab == ToolTab.Main) {
-            SpectrumView(c.spectrum, if (c.holdOn) c.hold else null, null, null, height = 180)
-            val (lo, hi) = if (c.running) c.swept else c.range.loMhz to c.range.hiMhz
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-                Text("$lo", style = rf(11, 14, tnum = true), color = cs.onSurfaceVariant)
-                Text("${(lo + hi) / 2}", Modifier.weight(1f), style = rf(11, 14, tnum = true), color = cs.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-                Text("$hi MHz", style = rf(11, 14, tnum = true), color = cs.onSurfaceVariant)
-            }
-            c.waterfall?.let { wf ->
-                Image(wf, null, Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(16.dp)), contentScale = androidx.compose.ui.layout.ContentScale.FillBounds)
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AntFilterChip(S(R.string.glass_max_hold), c.holdOn, { c.holdOn = !c.holdOn; if (!c.holdOn) c.clearHold() })
-            }
-            if (c.peaks.isNotEmpty()) {
-                SectionTitle(S(R.string.glass_strongest))
-                SectionCard {
-                    c.peaks.forEachIndexed { i, p ->
-                        if (i > 0) Hairline()
-                        Row(
-                            Modifier.fillMaxWidth().clickable {
-                                c.stop()
-                                vm.tools.listen.listenAt(p.hz)
-                                vm.navigate { it.copy(page = com.allnetworktools.Page.ToolPage(com.allnetworktools.model.Tool.Listen)) }
-                            }.padding(vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(hzLabel(p.hz), Modifier.weight(1f), style = rf(15, 20, 600, tnum = true))
-                            Text("%.0f dBFS".format(Locale.getDefault(), p.db), style = rf(13, 18, tnum = true), color = cs.onSurfaceVariant)
-                            com.allnetworktools.ui.components.Symbol(Sym.Headphones, Modifier.padding(start = 10.dp), size = 20.dp, tint = cs.onSurfaceVariant)
-                        }
-                    }
-                }
-            }
+    }, main = {
+        // In a wide window the spectrum and the waterfall share the height, both in view on a phone on its side too.
+        val room = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp - 200
+        val plot = if (wideScreen) (room / 2).coerceIn(100, 300) else 180
+        val fall = if (wideScreen) (room / 2 - 20).coerceIn(90, 280) else 160
+        SpectrumView(c.spectrum, if (c.holdOn) c.hold else null, null, null, height = plot)
+        val (lo, hi) = if (c.running) c.swept else c.range.loMhz to c.range.hiMhz
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
+            Text("$lo", style = rf(11, 14, tnum = true), color = cs.onSurfaceVariant)
+            Text("${(lo + hi) / 2}", Modifier.weight(1f), style = rf(11, 14, tnum = true), color = cs.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            Text("$hi MHz", style = rf(11, 14, tnum = true), color = cs.onSurfaceVariant)
         }
-        if (tab == ToolTab.Settings) {
+        c.waterfall?.let { wf ->
+            Image(wf, null, Modifier.fillMaxWidth().height(fall.dp).clip(RoundedCornerShape(16.dp)), contentScale = androidx.compose.ui.layout.ContentScale.FillBounds)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AntFilterChip(S(R.string.glass_max_hold), c.holdOn, { c.holdOn = !c.holdOn; if (!c.holdOn) c.clearHold() })
+        }
+        if (c.peaks.isNotEmpty()) {
+            SectionTitle(S(R.string.glass_strongest))
             SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.glass_range), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        GlassRanges.forEach { r -> AntFilterChip("${S(r.label)} (${r.loMhz}–${r.hiMhz})", c.range == r, { if (!c.active) c.range = r }) }
+                c.peaks.forEachIndexed { i, p ->
+                    if (i > 0) Hairline()
+                    Row(
+                        Modifier.fillMaxWidth().clickable {
+                            c.stop()
+                            vm.tools.listen.listenAt(p.hz)
+                            vm.navigate { it.copy(page = com.allnetworktools.Page.ToolPage(com.allnetworktools.model.Tool.Listen)) }
+                        }.padding(vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(hzLabel(p.hz), Modifier.weight(1f), style = rf(15, 20, 600, tnum = true))
+                        Text("%.0f dBFS".format(Locale.getDefault(), p.db), style = rf(13, 18, tnum = true), color = cs.onSurfaceVariant)
+                        com.allnetworktools.ui.components.Symbol(Sym.Headphones, Modifier.padding(start = 10.dp), size = 20.dp, tint = cs.onSurfaceVariant)
                     }
-                    GainSettings(c.gain) { c.applyGains() }
                 }
             }
-            NoteCard(S(R.string.glass_how))
         }
-    }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.glass_range), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    GlassRanges.forEach { r -> AntFilterChip("${S(r.label)} (${r.loMhz}–${r.hiMhz})", c.range == r, { if (!c.active) c.range = r }) }
+                }
+                GainSettings(c.gain) { c.applyGains() }
+            }
+        }
+        NoteCard(S(R.string.glass_how))
+    })
 }

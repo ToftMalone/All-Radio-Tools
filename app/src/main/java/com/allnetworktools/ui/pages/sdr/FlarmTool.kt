@@ -30,7 +30,6 @@ import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -93,7 +92,7 @@ fun FlarmTool(vm: MainViewModel) {
     val positions by vm.positions.collectAsStateWithLifecycle()
     val loc = positions.fused ?: positions.gnss ?: positions.network
     val me = loc?.let { it.latitude to it.longitude }
-    PageColumn {
+    ToolPage("FlarmTool0", top = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText("${c.aircraft.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -113,39 +112,34 @@ fun FlarmTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("FlarmTool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.aircraft.isEmpty()) {
-                ReceiveEmpty(c.running || c.starting, Sym.Flight, S(R.string.flarm_none_yet), S(R.string.flarm_none_yet_body))
-            } else {
-                val now = System.currentTimeMillis()
-                val types = S(R.string.flarm_types).split('|')
-                if (me == null) Empty(S(R.string.flarm_no_position))
-                SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                    com.allnetworktools.ui.components.LiveRows("flarm", c.aircraft, { a -> a.id }, tapToSee = false) { i, a ->
-                        if (i > 0) Hairline()
-                        AircraftRow(a, types.getOrElse(a.type) { "?" }, me, now)
-                    }
+    }, main = {
+        if (c.aircraft.isEmpty()) {
+            ReceiveEmpty(c.running || c.starting, Sym.Flight, S(R.string.flarm_none_yet), S(R.string.flarm_none_yet_body))
+        } else {
+            val now = System.currentTimeMillis()
+            val types = S(R.string.flarm_types).split('|')
+            if (me == null) Empty(S(R.string.flarm_no_position))
+            SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+                com.allnetworktools.ui.components.LiveRows("flarm", c.aircraft, { a -> a.id }, tapToSee = false) { i, a ->
+                    if (i > 0) Hairline()
+                    AircraftRow(a, types.getOrElse(a.type) { "?" }, me, now)
                 }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FreeFrequencySettings(c.free, c.running || c.starting)
-                    GainSettings(c.gain) { c.applyGains() }
-                }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FreeFrequencySettings(c.free, c.running || c.starting)
+                GainSettings(c.gain) { c.applyGains() }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(S(R.string.flarm_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
-                }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.flarm_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
             }
         }
-    }
+    })
 }
 
 private fun bearing(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {

@@ -47,7 +47,7 @@ import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.TileGrid
 import com.allnetworktools.ui.components.ValueTile
 import com.allnetworktools.ui.components.fadeUp
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Motion
 import com.allnetworktools.ui.theme.Sym
@@ -77,7 +77,7 @@ fun GnssDashboard(vm: MainViewModel) {
     val roles = AntTheme.net.gnss
     val units = AntTheme.settings.units
     val loc = g.location
-    PageColumn {
+    PagePanes(even = true, left = {
         Row(
             Modifier.fadeUp().fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(roles.container).padding(20.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -128,6 +128,7 @@ fun GnssDashboard(vm: MainViewModel) {
                 Text(S(R.string.sky_plot_and_world_map_in), Modifier.padding(top = 10.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
             }
         }
+    }, right = {
         TileGrid(
             listOf(
                 "Latitude" to (loc?.let { coord(it.latitude, "N", "S") } ?: "—"),
@@ -145,7 +146,7 @@ fun GnssDashboard(vm: MainViewModel) {
                 Cn0Bars(bars)
             }
         }
-    }
+    })
 }
 
 @Composable

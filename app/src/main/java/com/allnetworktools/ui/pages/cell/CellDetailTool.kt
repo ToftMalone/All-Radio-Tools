@@ -38,6 +38,7 @@ import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Sparkline
 import com.allnetworktools.ui.components.TileGrid
 import com.allnetworktools.ui.components.rise
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
@@ -95,8 +96,8 @@ fun CellDetailTool(state: CellState?, arg: String?, onNeighbors: () -> Unit) {
     if (m != null) {
         TopBarAction(Sym.ContentCopy) { actions.copy(S(R.string.cell_2), report(m, state)) }
     }
-    PageColumn {
-        if (m == null) {
+    if (m == null) {
+        PageColumn {
             if (lost || history.isEmpty()) {
                 ToolEmpty(
                     Sym.CellNoData, S(R.string.cell_lost),
@@ -104,9 +105,11 @@ fun CellDetailTool(state: CellState?, arg: String?, onNeighbors: () -> Unit) {
                     S(R.string.see_the_neighbour_cells), onNeighbors,
                 )
             }
-            return@PageColumn
         }
-        val nr = m.tech == RadioTech.NR
+        return
+    }
+    val nr = m.tech == RadioTech.NR
+    PagePanes(left = {
         HeroCard {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(
@@ -163,6 +166,7 @@ fun CellDetailTool(state: CellState?, arg: String?, onNeighbors: () -> Unit) {
                 Text(t.q, style = rf(11, 14, 700), color = t.c)
             }
         }
+    }, right = {
         val op = state?.operator.takeIf { serving }
         val ids = if (nr) listOf(
             "NCI" to m.cellId?.let(::fmt), "gNB ID" to m.nodeId?.let(::fmt), S(R.string.sector) to m.sector?.toString(),
@@ -180,7 +184,7 @@ fun CellDetailTool(state: CellState?, arg: String?, onNeighbors: () -> Unit) {
         )
         Group(S(R.string.identifiers), ids, 0)
         Group("Radio", radio, 1)
-    }
+    })
 }
 
 private fun mccMnc(m: CellMeasure, operator: String?): String? =

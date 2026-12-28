@@ -1,5 +1,10 @@
 package com.allnetworktools.ui.components
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.clickable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.expandVertically
@@ -50,12 +55,15 @@ fun AdviceCard(advice: Advice?, modifier: Modifier = Modifier) {
     if (!state.currentState && !state.targetState) return
     val a = last[0] ?: return
     AnimatedVisibility(state, modifier, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+        // On a phone on its side the text is cut to two lines, so the start button under it stays in sight; a tap shows it all.
+        val short = shortScreen
+        var open by remember(a.key) { mutableStateOf(false) }
         SectionCard(color = a.tint.copy(alpha = 0.12f), padding = PaddingValues(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp)) {
             Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Symbol(a.icon, Modifier.padding(top = 2.dp), size = 22.dp, tint = a.tint)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(Modifier.weight(1f).then(if (short) Modifier.clickable { open = !open } else Modifier), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(a.title, style = rf(14, 20, 600), color = cs.onSurface)
-                    Text(a.body, style = rf(13, 18), color = cs.onSurfaceVariant)
+                    Text(a.body, style = rf(13, 18), color = cs.onSurfaceVariant, maxLines = if (short && !open) 2 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis)
                 }
                 IconCircleButton(Sym.Close, { AdviceDismissed.add(a.key) }, size = 36.dp, label = S(R.string.advice_dismiss))
             }

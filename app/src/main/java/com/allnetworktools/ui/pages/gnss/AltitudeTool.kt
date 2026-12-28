@@ -51,7 +51,9 @@ import com.allnetworktools.ui.components.InfoRow
 import com.allnetworktools.ui.components.MetricTile
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.TileGrid
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.components.shortScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -154,7 +156,27 @@ private fun AltitudeContent(c: AltitudeController, version: Int) {
     val history = remember(version) { k.history }
     val gnssAlt = c.seaLevelM
     val noBaro = c.hasBarometer == false
-    PageColumn {
+    val measures = @Composable {
+        val tiles = buildList {
+            add(Triple(Sym.SatelliteAlt, "GNSS", gnssAlt?.let { fmt(it, 1) } ?: "—") to "m")
+            if (!noBaro) {
+                add(Triple(Sym.Height, S(R.string.alt_baro), baroAlt?.let { fmt(it, 1) } ?: "—") to "m")
+                add(Triple(Sym.SwapVert, S(R.string.alt_gap), gap?.let { signed(it.first) } ?: "—") to "m")
+                add(Triple(Sym.GraphicEq, S(R.string.alt_noise), gap?.let { "±" + fmt(it.second, 1) } ?: "—") to "m")
+                add(Triple(Sym.Speed, S(R.string.pressure), k.pressureHpa?.let { fmt(it, 1) } ?: "—") to "hPa")
+                add(Triple(Sym.Cloud, S(R.string.alt_sea_level_pressure), k.seaLevelHpa?.let { fmt(it, 1) } ?: "—") to "hPa")
+                add(Triple(Sym.TrendingUp, S(R.string.alt_ascent), if (k.pressureHpa != null) fmt(k.ascentM, 0) else "—") to "m")
+                add(Triple(Sym.TrendingDown, S(R.string.alt_descent), if (k.pressureHpa != null) fmt(k.descentM, 0) else "—") to "m")
+            } else {
+                add(Triple(Sym.GpsFixed, S(R.string.alt_vertical_accuracy), c.verticalAccuracyM?.let { "±" + fmt(it, 0) } ?: "—") to "m")
+            }
+        }
+        TileGrid(tiles) { (t, u), mod -> MetricTile(t.second, t.third, u, t.first, mod) }
+    }
+    val wide = wideScreen
+    // Room for a taller chart on a tablet; a phone on its side shows it whole.
+    val chartHeight = if (wide && !shortScreen) 280.dp else 180.dp
+    PagePanes(left = {
         HeroCard {
             Text(S(R.string.altitude), style = rf(14, 20, 600))
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -177,31 +199,19 @@ private fun AltitudeContent(c: AltitudeController, version: Int) {
                 }
             }
         }
+        if (wide) measures()
+    }, right = {
         if (history.size >= 2) {
             SectionCard {
                 Text(S(R.string.alt_last_minutes), style = rf(14, 20, 600), color = AntTheme.accent.accent)
-                AltitudeChart(history, k, version, Modifier.fillMaxWidth().height(180.dp).padding(top = 8.dp))
+                AltitudeChart(history, k, version, Modifier.fillMaxWidth().height(chartHeight).padding(top = 8.dp))
                 Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                     ChartLegend(AntTheme.net.gnss.accent, "GNSS")
                     if (!noBaro) ChartLegend(AntTheme.net.wifi.accent, S(R.string.alt_baro))
                 }
             }
         }
-        val tiles = buildList {
-            add(Triple(Sym.SatelliteAlt, "GNSS", gnssAlt?.let { fmt(it, 1) } ?: "—") to "m")
-            if (!noBaro) {
-                add(Triple(Sym.Height, S(R.string.alt_baro), baroAlt?.let { fmt(it, 1) } ?: "—") to "m")
-                add(Triple(Sym.SwapVert, S(R.string.alt_gap), gap?.let { signed(it.first) } ?: "—") to "m")
-                add(Triple(Sym.GraphicEq, S(R.string.alt_noise), gap?.let { "±" + fmt(it.second, 1) } ?: "—") to "m")
-                add(Triple(Sym.Speed, S(R.string.pressure), k.pressureHpa?.let { fmt(it, 1) } ?: "—") to "hPa")
-                add(Triple(Sym.Cloud, S(R.string.alt_sea_level_pressure), k.seaLevelHpa?.let { fmt(it, 1) } ?: "—") to "hPa")
-                add(Triple(Sym.TrendingUp, S(R.string.alt_ascent), if (k.pressureHpa != null) fmt(k.ascentM, 0) else "—") to "m")
-                add(Triple(Sym.TrendingDown, S(R.string.alt_descent), if (k.pressureHpa != null) fmt(k.descentM, 0) else "—") to "m")
-            } else {
-                add(Triple(Sym.GpsFixed, S(R.string.alt_vertical_accuracy), c.verticalAccuracyM?.let { "±" + fmt(it, 0) } ?: "—") to "m")
-            }
-        }
-        TileGrid(tiles) { (t, u), mod -> MetricTile(t.second, t.third, u, t.first, mod) }
+        if (!wide) measures()
         InfoList(S(R.string.alt_reference)) {
             InfoRow(S(R.string.alt_ellipsoid), c.ellipsoidM?.let { fmt(it, 1) + " m" } ?: "—")
             val geoid = c.ellipsoidM?.let { e -> c.seaLevelM?.let { e - it } }?.takeIf { c.source != SeaLevelSource.Ellipsoid }
@@ -221,7 +231,7 @@ private fun AltitudeContent(c: AltitudeController, version: Int) {
             S(if (noBaro) R.string.alt_note_no_baro else R.string.alt_note),
             Modifier.padding(horizontal = 4.dp), style = rf(12, 16), color = cs.onSurfaceVariant,
         )
-    }
+    })
 }
 
 private fun signed(v: Double) = (if (v > 0.05) "+" else "") + fmt(v, 1)

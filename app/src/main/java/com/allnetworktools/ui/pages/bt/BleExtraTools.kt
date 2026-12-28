@@ -30,7 +30,8 @@ import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -51,19 +52,9 @@ fun BeaconsTool(devices: List<BleDevice>) {
     val actions = LocalActions.current
     val seen = remember { FirstHeard() }
     val found = seen.order(devices.mapNotNull { d -> Beacons.parse(d.ads)?.let { d to it } }) { it.first.address }
-    PageColumn {
-        HeroCard {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                com.allnetworktools.ui.components.RollingText(found.size.toString(), style = gs(56, 60, 500, -1.5f, tnum = true))
-                Text(P(R.plurals.p_beacons_detected, found.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
-            }
-            Text(S(R.string.ibeacon_eddystone_and_altbeacon_shops_museums), style = rf(14, 20))
-            Row(Modifier.padding(top = 12.dp)) { HeroChip(S(R.string.bluetooth_listening_in_progress), AntTheme.net.good, blink = true) }
-        }
-        if (found.isEmpty()) {
-            ToolEmpty(Sym.Sensors, S(R.string.no_beacon), S(R.string.beacons_advertise_every_100_ms_to), null)
-        }
-        found.forEach { (d, b) -> BeaconCard(d, b) { url -> actions.openUrl(url) } }
+    val wide = wideScreen
+    // In a wide window the explanation goes under the summary, not below a list that grows.
+    val about = @Composable {
         SectionCard {
             Text(
                 S(R.string.a_beacon_broadcasts_an_identifier_continuously) +
@@ -72,6 +63,23 @@ fun BeaconsTool(devices: List<BleDevice>) {
             )
         }
     }
+    PagePanes(left = {
+        HeroCard {
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                com.allnetworktools.ui.components.RollingText(found.size.toString(), style = gs(56, 60, 500, -1.5f, tnum = true))
+                Text(P(R.plurals.p_beacons_detected, found.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
+            }
+            Text(S(R.string.ibeacon_eddystone_and_altbeacon_shops_museums), style = rf(14, 20))
+            Row(Modifier.padding(top = 12.dp)) { HeroChip(S(R.string.bluetooth_listening_in_progress), AntTheme.net.good, blink = true) }
+        }
+        if (wide) about()
+    }, right = {
+        if (found.isEmpty()) {
+            ToolEmpty(Sym.Sensors, S(R.string.no_beacon), S(R.string.beacons_advertise_every_100_ms_to), null)
+        }
+        found.forEach { (d, b) -> BeaconCard(d, b) { url -> actions.openUrl(url) } }
+        if (!wide) about()
+    })
 }
 
 @Composable
@@ -124,22 +132,9 @@ private fun BeaconCard(d: BleDevice, b: Beacon, onUrl: (String) -> Unit) {
 fun EarbudsTool(devices: List<BleDevice>) {
     val seen = remember { FirstHeard() }
     val found = seen.order(devices.mapNotNull { d -> Earbuds.parse(d.ads)?.let { d to it } }) { it.first.address }
-    PageColumn {
-        HeroCard {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                com.allnetworktools.ui.components.RollingText(found.size.toString(), style = gs(56, 60, 500, -1.5f, tnum = true))
-                Text(P(R.plurals.p_pairs_of_earbuds, found.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
-            }
-            Text(S(R.string.airpods_and_beats_battery_of_each), style = rf(14, 20))
-            Row(Modifier.padding(top = 12.dp)) { HeroChip(S(R.string.bluetooth_listening_in_progress), AntTheme.net.good, blink = true) }
-        }
-        if (found.isEmpty()) {
-            ToolEmpty(
-                Sym.Headphones, S(R.string.no_earbuds),
-                S(R.string.open_your_airpods_or_beats_case), null,
-            )
-        }
-        found.forEach { (d, e) -> EarbudsCard(d, e) }
+    val wide = wideScreen
+    // In a wide window the explanation goes under the summary, not below a list that grows.
+    val about = @Composable {
         SectionCard {
             Text(
                 S(R.string.apple_and_beats_earbuds_advertise_their) +
@@ -148,6 +143,26 @@ fun EarbudsTool(devices: List<BleDevice>) {
             )
         }
     }
+    PagePanes(left = {
+        HeroCard {
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                com.allnetworktools.ui.components.RollingText(found.size.toString(), style = gs(56, 60, 500, -1.5f, tnum = true))
+                Text(P(R.plurals.p_pairs_of_earbuds, found.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
+            }
+            Text(S(R.string.airpods_and_beats_battery_of_each), style = rf(14, 20))
+            Row(Modifier.padding(top = 12.dp)) { HeroChip(S(R.string.bluetooth_listening_in_progress), AntTheme.net.good, blink = true) }
+        }
+        if (wide) about()
+    }, right = {
+        if (found.isEmpty()) {
+            ToolEmpty(
+                Sym.Headphones, S(R.string.no_earbuds),
+                S(R.string.open_your_airpods_or_beats_case), null,
+            )
+        }
+        found.forEach { (d, e) -> EarbudsCard(d, e) }
+        if (!wide) about()
+    })
 }
 
 @Composable

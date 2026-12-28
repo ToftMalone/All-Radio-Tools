@@ -1,5 +1,7 @@
 package com.allnetworktools.ui.pages.bt
 
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.util.P
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -35,7 +37,6 @@ import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -63,7 +64,17 @@ fun GlassesTool(watch: GlassesWatch, devices: List<BleDevice>, guardRunning: Boo
     val net = AntTheme.net
     val now = System.currentTimeMillis() + tick * 0
     val near = watch.nearby(now)
-    PageColumn {
+    val wide = wideScreen
+    // In a wide window the explanation goes under the summary, not below a list that grows.
+    val about = @Composable {
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.glasses_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
+            }
+        }
+    }
+    PagePanes(left = {
         HeroCard {
             Text(if (near.isNotEmpty()) P(R.plurals.p_glasses_nearby, near.size, near.size) else S(R.string.glasses_none_now), style = rf(26, 32, 600))
             Text(
@@ -99,19 +110,15 @@ fun GlassesTool(watch: GlassesWatch, devices: List<BleDevice>, guardRunning: Boo
                 AntFilterChip("$label · $dbm dBm", watch.threshold == dbm, { watch.threshold = dbm })
             }
         }
-
+        if (wide) about()
+    }, right = {
         Text(S(R.string.glasses_heard), Modifier.padding(start = 8.dp, top = 4.dp), style = rf(14, 20, 600), color = cs.onSurfaceVariant)
         if (watch.seen.isEmpty()) ToolEmpty(Sym.Eyeglasses, S(R.string.glasses_none_yet), S(R.string.glasses_none_yet_body), null)
         else SectionCard(padding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)) {
             Column { watch.seen.forEachIndexed { i, s -> if (i > 0) Hairline(); SeenRow(s, now, watch.threshold) } }
         }
-        SectionCard {
-            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                Text(S(R.string.glasses_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
-            }
-        }
-    }
+        if (!wide) about()
+    })
 }
 
 @Composable

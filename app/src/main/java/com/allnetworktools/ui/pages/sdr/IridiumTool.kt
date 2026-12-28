@@ -24,7 +24,6 @@ import com.allnetworktools.data.sdr.SdrRepository
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -100,7 +99,7 @@ fun IridiumTool(vm: MainViewModel) {
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
     val time = remember { DateFormat.getTimeInstance(DateFormat.MEDIUM) }
     val dateTime = remember { DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM) }
-    PageColumn {
+    ToolPage("IridiumTool0", top = {
         HeroCard {
             Text(if (c.sats.isEmpty()) "Iridium" else S(R.string.iridium_sat_count, c.sats.size.toString()), style = rf(24, 30, 600))
             Text("${"%.2f".format(Locale.getDefault(), c.free.effectiveHz / 1e6)} MHz" + (c.iridiumTime?.let { " · " + dateTime.format(Date((it * 1000).toLong())) } ?: ""), style = rf(14, 20, tnum = true))
@@ -117,47 +116,44 @@ fun IridiumTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("IridiumTool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.counts.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.SatelliteAlt, S(R.string.iridium_none_yet), S(R.string.iridium_none_yet_body))
-            else {
-                if (c.sats.isNotEmpty()) SectionCard {
-                    c.sats.forEachIndexed { i, s ->
-                        if (i > 0) Hairline()
-                        Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                            Text(S(R.string.iridium_sat, s.id.toString(), s.beam.toString()), style = rf(15, 20, 600))
-                            Text(
-                                listOf(deg(s.lat, "N", "S"), deg(s.lon, "E", "W"), "%.0f km".format(Locale.getDefault(), s.altKm), "×${s.alerts}", time.format(Date(s.lastMs))).joinToString(" · "),
-                                style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-                if (c.messages.isNotEmpty()) SectionCard {
-                    Text(S(R.string.iridium_pagers), style = rf(15, 20, 600))
-                    c.messages.forEach { (at, t) ->
-                        Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                            Text(t, style = rf(14, 20))
-                            Text(time.format(Date(at)), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
-                        }
-                    }
-                }
-                SectionCard {
-                    Text(S(R.string.iridium_frames), style = rf(15, 20, 600))
-                    FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        c.counts.entries.sortedByDescending { it.value }.forEach { (k, v) -> Text("$k ×$v", style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant) }
+    }, main = {
+        if (c.counts.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.SatelliteAlt, S(R.string.iridium_none_yet), S(R.string.iridium_none_yet_body))
+        else {
+            if (c.sats.isNotEmpty()) SectionCard {
+                c.sats.forEachIndexed { i, s ->
+                    if (i > 0) Hairline()
+                    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                        Text(S(R.string.iridium_sat, s.id.toString(), s.beam.toString()), style = rf(15, 20, 600))
+                        Text(
+                            listOf(deg(s.lat, "N", "S"), deg(s.lon, "E", "W"), "%.0f km".format(Locale.getDefault(), s.altKm), "×${s.alerts}", time.format(Date(s.lastMs))).joinToString(" · "),
+                            style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
+                        )
                     }
                 }
             }
-        }
-        if (tab == ToolTab.Settings) {
+            if (c.messages.isNotEmpty()) SectionCard {
+                Text(S(R.string.iridium_pagers), style = rf(15, 20, 600))
+                c.messages.forEach { (at, t) ->
+                    Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                        Text(t, style = rf(14, 20))
+                        Text(time.format(Date(at)), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
+                    }
+                }
+            }
             SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    FreeFrequencySettings(c.free, c.running || c.starting)
-                    GainSettings(c.gain) { c.applyGains() }
+                Text(S(R.string.iridium_frames), style = rf(15, 20, 600))
+                FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    c.counts.entries.sortedByDescending { it.value }.forEach { (k, v) -> Text("$k ×$v", style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant) }
                 }
             }
-            NoteCard(S(R.string.iridium_how))
         }
-    }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                FreeFrequencySettings(c.free, c.running || c.starting)
+                GainSettings(c.gain) { c.applyGains() }
+            }
+        }
+        NoteCard(S(R.string.iridium_how))
+    })
 }

@@ -73,7 +73,7 @@ import kotlin.math.roundToInt
  * settings that scroll. Heights in dp.
  */
 internal data class ListenLayout(
-    /** A phone on its side: the settings beside the spectrum rather than under it. */
+    /** A wide window, or a phone on its side: the settings beside the spectrum rather than under it. */
     val sideBySide: Boolean,
     /** The Reception / Transmission tabs stay on top; on a short screen they scroll with the settings. */
     val tabsOnTop: Boolean,
@@ -89,13 +89,14 @@ internal data class ListenLayout(
         /** The tabs (48) and the gap under them (8). */
         const val TABS = 56
 
-        /** For a page of [width] x [height] dp, without the system's navigation bar. */
-        fun of(width: Float, height: Float): ListenLayout {
+        /** For a page of [width] x [height] dp, without the system's navigation bar; [wide] when its window is a wide one. */
+        fun of(width: Float, height: Float, wide: Boolean = false): ListenLayout {
             val short = height < 420
-            val side = short && width >= 480 && width > height
-            val graphs = if (side) (height - AROUND_GRAPHS).coerceIn(84f, 270f) else (height * 0.34f).coerceIn(84f, 270f)
-            val spectrum = (graphs * 0.6f).roundToInt()
-            return ListenLayout(side, !short, spectrum, graphs.roundToInt() - spectrum)
+            val side = (short && width >= 480 && width > height) || wide
+            val graphs = if (side) (height - AROUND_GRAPHS).coerceAtLeast(84f) else (height * 0.34f).coerceIn(84f, 270f)
+            // With height to spare, the waterfall, which holds the past, gets more of it.
+            val spectrum = (graphs * if (graphs > 400) 0.45f else 0.6f).roundToInt()
+            return ListenLayout(side, !short && !side, spectrum, graphs.roundToInt() - spectrum)
         }
     }
 }

@@ -43,7 +43,8 @@ import com.allnetworktools.ui.components.SectionTitle
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.groupShape
 import com.allnetworktools.ui.components.rise
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Motion
@@ -182,64 +183,70 @@ fun PortsTool(c: PortsController, prefill: String?, gateway: String?) {
     LaunchedEffect(c.phase) { if (c.phase == Phase.Results) haptics.confirm() }
     if (c.phase == Phase.Results) TopBarAction(Sym.IosShare) { actions.share("Ports ${c.host}", c.report()) }
     val start = { haptics.confirm(); c.start() }
-    PageColumn {
-        if (c.phase == Phase.Error) {
-            ToolError(Sym.Block, S(R.string.host_unreachable), S(R.string.does_not_answer_over_tcp_check, c.host), S(R.string.edit)) { c.phase = Phase.Idle }
-        }
-        if (c.phase.form) {
-            HostInputField(c.host, { c.host = it }, S(R.string.host), recent = c.recent.items, onDone = start)
-            PresetSelector(c.preset) { c.preset = it }
-            if (c.preset == PortPreset.Custom) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    NumberField(S(R.string.start_port), c.from, { c.from = it }, Modifier.weight(1f))
-                    NumberField(S(R.string.end_port), c.to, { c.to = it }, Modifier.weight(1f))
-                }
+    PagePanes(
+        // Two sides from the start of the scan, so that the stop button does not move when the first port is found.
+        hasRight = c.phase == Phase.Running || c.phase == Phase.Empty || c.phase.active && c.open.isNotEmpty(),
+        left = {
+            if (c.phase == Phase.Error) {
+                ToolError(Sym.Block, S(R.string.host_unreachable), S(R.string.does_not_answer_over_tcp_check, c.host), S(R.string.edit)) { c.phase = Phase.Idle }
             }
-            StartButton(S(R.string.scan_ports, fmt(c.ports().size)), Sym.Radar, enabled = c.host.isNotBlank(), onClick = start)
-        }
-        if (c.phase.active || c.phase == Phase.Empty) {
-            val frac = if (c.total == 0) 0f else c.scanned / c.total.toFloat()
-            HeroCard {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    ProgressRing(frac, "${Math.round(frac * 100)} %")
-                    Column(Modifier.weight(1f)) {
-                        Text(c.host, style = gs(22, 28, 500), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text("${fmt(c.scanned)} / ${fmt(c.total)} ports · ${c.preset.label.lowercase()}", style = rf(13, 18, tnum = true))
-                        Text(
-                            if (c.phase == Phase.Running) S(R.string.ports_s, c.open.size, P(R.plurals.p_open, c.open.size), fmt(c.portsPerSecond))
-                            else S(R.string.finished_in_s, c.open.size, P(R.plurals.p_open, c.open.size), fmt((c.endedAt - c.startedAt) / 1000f, 1)),
-                            Modifier.padding(top = 4.dp), style = rf(13, 18, 600),
+            if (c.phase.form) {
+                HostInputField(c.host, { c.host = it }, S(R.string.host), recent = c.recent.items, onDone = start)
+                PresetSelector(c.preset) { c.preset = it }
+                if (c.preset == PortPreset.Custom) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        NumberField(S(R.string.start_port), c.from, { c.from = it }, Modifier.weight(1f))
+                        NumberField(S(R.string.end_port), c.to, { c.to = it }, Modifier.weight(1f))
+                    }
+                }
+                StartButton(S(R.string.scan_ports, fmt(c.ports().size)), Sym.Radar, enabled = c.host.isNotBlank(), onClick = start)
+            }
+            if (c.phase.active || c.phase == Phase.Empty) {
+                val frac = if (c.total == 0) 0f else c.scanned / c.total.toFloat()
+                HeroCard {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                        ProgressRing(frac, "${Math.round(frac * 100)} %")
+                        Column(Modifier.weight(1f)) {
+                            Text(c.host, style = gs(22, 28, 500), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("${fmt(c.scanned)} / ${fmt(c.total)} ports · ${c.preset.label.lowercase()}", style = rf(13, 18, tnum = true))
+                            Text(
+                                if (c.phase == Phase.Running) S(R.string.ports_s, c.open.size, P(R.plurals.p_open, c.open.size), fmt(c.portsPerSecond))
+                                else S(R.string.finished_in_s, c.open.size, P(R.plurals.p_open, c.open.size), fmt((c.endedAt - c.startedAt) / 1000f, 1)),
+                                Modifier.padding(top = 4.dp), style = rf(13, 18, 600),
+                            )
+                        }
+                    }
+                    if (c.phase != Phase.Running) {
+                        Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            HeroTile(c.open.size.toString(), S(R.string.open_4), Modifier.weight(1f))
+                            HeroTile(fmt(c.closed), S(R.string.closed), Modifier.weight(1f))
+                            HeroTile(fmt(c.filtered), S(R.string.filtered), Modifier.weight(1f))
+                        }
+                    }
+                    if (c.phase == Phase.Running) {
+                        ToolButtons(ToolButton(S(R.string.stop), Sym.Stop, BtnKind.Outline) { c.stop() }, modifier = Modifier.padding(top = 16.dp))
+                    } else {
+                        ToolButtons(
+                            ToolButton(S(R.string.run_again), Sym.Refresh, BtnKind.Fill, start),
+                            ToolButton(S(R.string.edit), Sym.Tune, BtnKind.Outline) { c.phase = Phase.Idle },
+                            modifier = Modifier.padding(top = 16.dp),
                         )
                     }
                 }
-                if (c.phase != Phase.Running) {
-                    Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        HeroTile(c.open.size.toString(), S(R.string.open_4), Modifier.weight(1f))
-                        HeroTile(fmt(c.closed), S(R.string.closed), Modifier.weight(1f))
-                        HeroTile(fmt(c.filtered), S(R.string.filtered), Modifier.weight(1f))
-                    }
-                }
-                if (c.phase == Phase.Running) {
-                    ToolButtons(ToolButton(S(R.string.stop), Sym.Stop, BtnKind.Outline) { c.stop() }, modifier = Modifier.padding(top = 16.dp))
-                } else {
-                    ToolButtons(
-                        ToolButton(S(R.string.run_again), Sym.Refresh, BtnKind.Fill, start),
-                        ToolButton(S(R.string.edit), Sym.Tune, BtnKind.Outline) { c.phase = Phase.Idle },
-                        modifier = Modifier.padding(top = 16.dp),
-                    )
+            }
+        },
+        right = {
+            if (c.phase.active && c.open.isNotEmpty() || wideScreen && c.phase == Phase.Running) {
+                SectionTitle(S(R.string.open_ports))
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    c.open.forEachIndexed { i, p -> PortItem(p, i, c.open.size) }
                 }
             }
-        }
-        if (c.phase.active && c.open.isNotEmpty()) {
-            SectionTitle(S(R.string.open_ports))
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                c.open.forEachIndexed { i, p -> PortItem(p, i, c.open.size) }
+            if (c.phase == Phase.Empty) {
+                ToolEmpty(Sym.Lock, S(R.string.no_open_port), S(R.string.all_the_tested_ports_are_closed, c.host), S(R.string.scan_another_range)) { c.phase = Phase.Idle }
             }
-        }
-        if (c.phase == Phase.Empty) {
-            ToolEmpty(Sym.Lock, S(R.string.no_open_port), S(R.string.all_the_tested_ports_are_closed, c.host), S(R.string.scan_another_range)) { c.phase = Phase.Idle }
-        }
-    }
+        },
+    )
 }
 
 @Composable

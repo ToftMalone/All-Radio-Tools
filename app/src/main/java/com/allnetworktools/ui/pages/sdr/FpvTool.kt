@@ -1,5 +1,6 @@
 package com.allnetworktools.ui.pages.sdr
 
+import com.allnetworktools.ui.components.pictureFit
 import com.allnetworktools.ui.pages.ToolBack
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -8,7 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -63,7 +64,8 @@ import com.allnetworktools.ui.components.SegmentedRow
 import com.allnetworktools.ui.components.Sparkline
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.TechChip
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -529,7 +531,46 @@ fun FpvTool(vm: MainViewModel) {
         FpvTab.Dji -> if (c.dji?.confirmed == true) 1 else 0
         FpvTab.Rc -> c.rcLinks.size
     }
-    PageColumn {
+    // The band, the gains and the explanation: under what is found in a single column, on the left in a wide window.
+    val wide = wideScreen
+    val settings: @Composable () -> Unit = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.band_to_watch), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (tab == FpvTab.Analog) listOf(0 to S(R.string.all_2), 24 to S(R.string.n_2_4_ghz), 58 to S(R.string.n_5_8_ghz)).forEach { (b, l) -> AntFilterChip(l, c.analogBand == b, { if (c.analogBand != b && !c.starting) { c.restartWith(device) { c.analogBand = b } } }) }
+                    else if (tab == FpvTab.Dji) listOf(0 to S(R.string.all_2), 24 to S(R.string.n_2_4_ghz), 58 to S(R.string.n_5_8_ghz)).forEach { (b, l) -> AntFilterChip(l, c.band == b, { if (c.band != b && !c.starting) { c.restartWith(device) { c.band = b } } }) }
+                    else listOf(0 to S(R.string.all_2), 868 to "868 MHz", 915 to "915 MHz", 24 to S(R.string.n_2_4_ghz)).forEach { (b, l) -> AntFilterChip(l, c.rcBand == b, { if (c.rcBand != b && !c.starting) { c.restartWith(device) { c.rcBand = b } } }) }
+                }
+                GainSettings(c.gain) { c.applyGains() }
+                if (c.running) Text(S(R.string.usb_stream_mb_s_expected).format(Locale.getDefault(), c.usbMBps, if (tab == FpvTab.Analog) 32 else 40), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
+            }
+        }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(
+                    when (tab) {
+                        FpvTab.Analog ->
+                            S(R.string.a_drone_is_only_reported_if) +
+                                S(R.string.a_weak_video_is_listened_to) +
+                                S(R.string.altitude_battery_or_gps_only_appear)
+                        FpvTab.Dji ->
+                            S(R.string.the_hackrf_listens_on_the_frequencies) +
+                                S(R.string.the_droneid_content_is_not_decoded) +
+                                S(R.string.dji_video_ocusync_o3_o4_is)
+                        FpvTab.Rc ->
+                            S(R.string.an_rc_link_is_only_shown) +
+                                S(R.string.exact_packet_rate_packet_duration_frequency) +
+                                S(R.string.bluetooth_wi_fi_packet_contents_are) +
+                                S(R.string.a_radio_switched_on_with_no)
+                    },
+                    style = rf(13, 18), color = cs.onSurfaceVariant,
+                )
+            }
+        }
+    }
+    PagePanes(left = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText("$count", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -567,47 +608,15 @@ fun FpvTool(vm: MainViewModel) {
             when (tab) { FpvTab.Analog -> S(R.string.search_for_drones); FpvTab.Dji -> S(R.string.search_for_a_dji_drone); FpvTab.Rc -> S(R.string.search_for_rc_links) },
             Sym.PlayArrow, enabled = d != null,
         ) { d?.let(c::start) }
+        if (wide) settings()
+    }, right = {
         when (tab) {
             FpvTab.Analog -> AnalogPage(c, d, now)
             FpvTab.Dji -> DjiPage(c, now)
             FpvTab.Rc -> RcPage(c, now)
         }
-        SectionCard {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(S(R.string.band_to_watch), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (tab == FpvTab.Analog) listOf(0 to S(R.string.all_2), 24 to S(R.string.n_2_4_ghz), 58 to S(R.string.n_5_8_ghz)).forEach { (b, l) -> AntFilterChip(l, c.analogBand == b, { if (c.analogBand != b && !c.starting) { c.restartWith(device) { c.analogBand = b } } }) }
-                    else if (tab == FpvTab.Dji) listOf(0 to S(R.string.all_2), 24 to S(R.string.n_2_4_ghz), 58 to S(R.string.n_5_8_ghz)).forEach { (b, l) -> AntFilterChip(l, c.band == b, { if (c.band != b && !c.starting) { c.restartWith(device) { c.band = b } } }) }
-                    else listOf(0 to S(R.string.all_2), 868 to "868 MHz", 915 to "915 MHz", 24 to S(R.string.n_2_4_ghz)).forEach { (b, l) -> AntFilterChip(l, c.rcBand == b, { if (c.rcBand != b && !c.starting) { c.restartWith(device) { c.rcBand = b } } }) }
-                }
-                GainSettings(c.gain) { c.applyGains() }
-                if (c.running) Text(S(R.string.usb_stream_mb_s_expected).format(Locale.getDefault(), c.usbMBps, if (tab == FpvTab.Analog) 32 else 40), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
-            }
-        }
-        SectionCard {
-            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                Text(
-                    when (tab) {
-                        FpvTab.Analog ->
-                            S(R.string.a_drone_is_only_reported_if) +
-                                S(R.string.a_weak_video_is_listened_to) +
-                                S(R.string.altitude_battery_or_gps_only_appear)
-                        FpvTab.Dji ->
-                            S(R.string.the_hackrf_listens_on_the_frequencies) +
-                                S(R.string.the_droneid_content_is_not_decoded) +
-                                S(R.string.dji_video_ocusync_o3_o4_is)
-                        FpvTab.Rc ->
-                            S(R.string.an_rc_link_is_only_shown) +
-                                S(R.string.exact_packet_rate_packet_duration_frequency) +
-                                S(R.string.bluetooth_wi_fi_packet_contents_are) +
-                                S(R.string.a_radio_switched_on_with_no)
-                    },
-                    style = rf(13, 18), color = cs.onSurfaceVariant,
-                )
-            }
-        }
-    }
+        if (!wide) settings()
+    })
 }
 
 /** Header of a drone: icon, name, and the three answers (a drone is there, is there video, is there telemetry). */
@@ -640,6 +649,25 @@ private fun LevelChart(levels: List<Double>) {
     Sparkline(levels.map { it.toFloat() }, (levels.min() - 3).toFloat(), (levels.max() + 3).toFloat(), AntTheme.accent.accent, Modifier.fillMaxWidth().padding(vertical = 8.dp).height(48.dp))
 }
 
+/** The picture of the drone watched. */
+@Composable
+private fun VideoCard(c: FpvController) {
+    SectionCard {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val tick = c.frameTick // redraw with each new picture
+            val img = c.frame
+            Box(Modifier.pictureFit(4f / 3f).clip(RoundedCornerShape(16.dp)).background(Color.Black), contentAlignment = Alignment.Center) {
+                if (img != null && tick >= 0) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        drawImage(img, IntOffset.Zero, IntSize(FpvController.PIC_W, FpvController.PIC_H), IntOffset.Zero, IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.Medium)
+                    }
+                } else Text(S(R.string.looking_for_the_picture), style = rf(13, 18), color = Color.White.copy(alpha = 0.7f))
+            }
+            ToolButtons(ToolButton(S(R.string.close_the_video), Sym.Close, BtnKind.OutlineOnSurface) { c.backToScan() })
+        }
+    }
+}
+
 @Composable
 private fun AnalogPage(c: FpvController, d: SdrDevice?, now: Long) {
     val w = c.watching
@@ -651,26 +679,17 @@ private fun AnalogPage(c: FpvController, d: SdrDevice?, now: Long) {
         )
         return
     }
+    fun watched(ch: FpvChannel) = c.running && w != null && kotlin.math.abs(w.mhz - ch.mhz) < 12
+    // In a wide window the picture comes first, in view whichever drone of the list it belongs to.
+    val wide = wideScreen
+    if (wide && c.drones.any { watched(it.channel) }) VideoCard(c)
     c.drones.forEach { dr ->
         val ch = dr.channel
         val chName = if (ch.band == 'G') S(R.string.mhz_2_4_ghz, ch.mhz) else S(R.string.channel_mhz, ch.name, ch.mhz)
-        val isWatched = c.running && w != null && kotlin.math.abs(w.mhz - ch.mhz) < 12
+        val isWatched = watched(ch)
         DroneHeader(Sym.Videocam, S(R.string.analog_fpv_drone), chName, !dr.lost, S(R.string.video, dr.standard ?: "analogique"), true, false)
         if (isWatched) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    val tick = c.frameTick // redraw with each new picture
-                    val img = c.frame
-                    Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(16.dp)).background(Color.Black), contentAlignment = Alignment.Center) {
-                        if (img != null && tick >= 0) {
-                            Canvas(Modifier.fillMaxWidth().aspectRatio(4f / 3f)) {
-                                drawImage(img, IntOffset.Zero, IntSize(FpvController.PIC_W, FpvController.PIC_H), IntOffset.Zero, IntSize(size.width.toInt(), size.height.toInt()), filterQuality = FilterQuality.Medium)
-                            }
-                        } else Text(S(R.string.looking_for_the_picture), style = rf(13, 18), color = Color.White.copy(alpha = 0.7f))
-                    }
-                    ToolButtons(ToolButton(S(R.string.close_the_video), Sym.Close, BtnKind.OutlineOnSurface) { c.backToScan() })
-                }
-            }
+            if (!wide) VideoCard(c)
         } else if (!dr.lost && d != null) {
             ToolButtons(ToolButton(S(R.string.watch_the_video), Sym.Videocam, BtnKind.OutlineOnSurface) { c.watch(d, ch) })
         }

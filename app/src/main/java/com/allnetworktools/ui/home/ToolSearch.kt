@@ -19,7 +19,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -63,6 +65,8 @@ import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.groupShape
 import com.allnetworktools.ui.components.rise
+import com.allnetworktools.ui.components.shortScreen
+import com.allnetworktools.ui.components.wideScreen
 import com.allnetworktools.ui.pages.allToolHits
 import com.allnetworktools.ui.pages.sdr.sdrCompatible
 import com.allnetworktools.ui.pages.searchExamples
@@ -99,7 +103,9 @@ internal fun ToolSearchContent(onPick: (Network, Tool) -> Unit, onDismiss: () ->
     run {
         Column(
             Modifier.fillMaxSize().background(cs.surface)
-                .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.navigationBars).union(WindowInsets.ime)).sideInsets(),
+                .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.navigationBars).union(WindowInsets.ime)).sideInsets()
+                // Wide: a column in the middle, as the pages.
+                .then(if (wideScreen) Modifier.wrapContentWidth().widthIn(max = 752.dp) else Modifier),
         ) {
             Row(
                 Modifier.fillMaxWidth().padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 8.dp)
@@ -167,7 +173,7 @@ internal fun ToolSearchContent(onPick: (Network, Tool) -> Unit, onDismiss: () ->
 @Composable
 private fun Hint(icon: String, text: String, onExample: (String) -> Unit) {
     val examples = remember { searchExamples() }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = if (shortScreen) 8.dp else 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(72.dp).clip(CircleShape).background(cs.surfaceContainerHigh), contentAlignment = Alignment.Center) {
             Symbol(icon, size = 32.dp, tint = cs.onSurfaceVariant)
         }

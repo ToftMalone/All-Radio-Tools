@@ -35,7 +35,9 @@ import com.allnetworktools.ui.components.IconCircleButton
 import com.allnetworktools.ui.components.InfoRow
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
+import com.allnetworktools.ui.components.wideScreen
 import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -72,16 +74,28 @@ fun WifiAwareTool(permitted: Boolean, permissionText: String, onFix: () -> Unit,
     val lastWave = state.waves.firstOrNull()
     LaunchedEffect(lastWave) { lastWave?.let { actions.toast(S(R.string.waved_at_you, it.from)) } }
 
-    PageColumn {
-        if (!caps.supported) {
+    if (!caps.supported) {
+        PageColumn {
             ToolError(Sym.WifiOff, S(R.string.wi_fi_aware_unavailable), S(R.string.this_phone_does_not_support_wi_fi_aware), "OK") {}
             Capabilities(caps)
-            return@PageColumn
         }
-        if (!permitted) {
-            ToolError(Sym.Lock, S(R.string.permission_needed), permissionText, S(R.string.allow), onFix)
-            return@PageColumn
+        return
+    }
+    if (!permitted) {
+        PageColumn { ToolError(Sym.Lock, S(R.string.permission_needed), permissionText, S(R.string.allow), onFix) }
+        return
+    }
+    val wide = wideScreen
+    val about: @Composable () -> Unit = {
+        Capabilities(caps)
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.wi_fi_aware_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
+            }
         }
+    }
+    PagePanes(left = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText(state.peers.size.toString(), style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -104,7 +118,8 @@ fun WifiAwareTool(permitted: Boolean, permissionText: String, onFix: () -> Unit,
         if (caps.rtt && !located) {
             ToolError(Sym.MyLocation, S(R.string.distance_needs_location), S(R.string.distance_needs_location_body), S(R.string.allow), onLocate)
         }
-
+        if (wide) about()
+    }, right = {
         if (state.peers.isEmpty()) {
             SectionCard {
                 Text(S(R.string.no_phone_yet), style = rf(16, 22, 600))
@@ -130,15 +145,8 @@ fun WifiAwareTool(permitted: Boolean, permissionText: String, onFix: () -> Unit,
             }
         }
 
-        Capabilities(caps)
-
-        SectionCard {
-            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                Text(S(R.string.wi_fi_aware_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
-            }
-        }
-    }
+        if (!wide) about()
+    })
 }
 
 private fun meters(m: Double) = if (m < 10) String.format(Locale.getDefault(), "%.1f m", m) else "${m.toInt()} m"

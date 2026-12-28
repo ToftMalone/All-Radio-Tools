@@ -50,9 +50,11 @@ import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.TextAction
 import com.allnetworktools.ui.components.TileGrid
 import com.allnetworktools.ui.components.fadeUp
+import com.allnetworktools.ui.components.wideScreen
 import com.allnetworktools.data.bandOf
 import com.allnetworktools.data.channelOf
 import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -100,7 +102,7 @@ fun WifiDashboard(vm: MainViewModel) {
     val settings = AntTheme.settings
     val c = ui.connection
     if (c == null) {
-        Box(Modifier.fillMaxSize().padding(bottom = 96.dp), contentAlignment = Alignment.Center) {
+        com.allnetworktools.ui.pages.PanelPage {
             StatePanel(
                 Sym.WifiFind, S(R.string.not_connected), S(R.string.wi_fi_is_on_but_no),
                 PanelAction(S(R.string.choose_a_network), Sym.Wifi) { actions.openWifiPanel() },
@@ -111,7 +113,7 @@ fun WifiDashboard(vm: MainViewModel) {
     val ap = scan?.firstOrNull { it.bssid.equals(c.bssid, true) }
     val now = rememberNow(30_000)
     val std = standardLabel(c.standard)
-    PageColumn {
+    val hero = @Composable {
         CompositionLocalProvider(LocalContentColor provides roles.onContainer) {
             Column(Modifier.fadeUp().fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(roles.container).padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 16.dp)) {
                 Row(verticalAlignment = Alignment.Top) {
@@ -139,6 +141,8 @@ fun WifiDashboard(vm: MainViewModel) {
                 )
             }
         }
+    }
+    val live = @Composable {
         val move by vm.channelMove.collectAsStateWithLifecycle()
         WifiAdvice(scan, c, move)
         SectionCard {
@@ -158,6 +162,8 @@ fun WifiDashboard(vm: MainViewModel) {
                 Triple(Sym.Tag, S(R.string.channel_3), c.channel.toString()) to (ap?.let { "· ${it.widthMhz} MHz" } ?: ""),
             ),
         ) { (t, unit), mod -> MetricTile(t.second, t.third, unit, t.first, mod) }
+    }
+    val accessPoint = @Composable {
         InfoList(S(R.string.access_point), roles.accent) {
             InfoRow("BSSID", c.bssid ?: S(R.string.blocked))
             InfoRow(S(R.string.security_2), c.security ?: "—")
@@ -165,6 +171,8 @@ fun WifiDashboard(vm: MainViewModel) {
             InfoRow(S(R.string.band), listOfNotNull("${c.band.label} GHz", unii(c.frequency)).joinToString(" · "))
             ap?.let { InfoRow(S(R.string.width), "${it.widthMhz} MHz") }
         }
+    }
+    val network = @Composable {
         val roams by vm.roams.collectAsStateWithLifecycle()
         if (roams.isNotEmpty()) RoamingCard(roams, scan)
         InfoList(S(R.string.ip_network), roles.accent) {
@@ -174,6 +182,23 @@ fun WifiDashboard(vm: MainViewModel) {
             InfoRow("DNS", c.dns.take(2).joinToString(" · ").ifEmpty { "—" })
             c.ipv6?.let { InfoRow("IPv6", it) { actions.copy("IPv6", it) } }
         }
+    }
+    // Side by side, the access point's details fill the room under the gauge.
+    if (wideScreen) PagePanes(
+        even = true,
+        left = {
+            hero()
+            accessPoint()
+        },
+        right = {
+            live()
+            network()
+        },
+    ) else PageColumn {
+        hero()
+        live()
+        accessPoint()
+        network()
     }
 }
 

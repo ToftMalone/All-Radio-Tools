@@ -7,6 +7,9 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.location.Location
 import android.os.SystemClock
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -63,7 +66,9 @@ import com.allnetworktools.ui.components.LiveChart
 import com.allnetworktools.ui.components.MetricTile
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.TileGrid
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PageStage
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -145,7 +150,16 @@ fun IntegrityTool(vm: MainViewModel) {
     }
     TopBarAction(Sym.RestartAlt) { c.reset() }
     val r = c.report
-    PageColumn {
+    val note = @Composable {
+        Text(
+            S(R.string.jamming_a_transmitter_drowns_the_satellites) +
+                S(R.string.spoofing_fake_signals_fake_another_position) +
+                S(R.string.an_impossible_jump_or_a_disagreement),
+            Modifier.padding(horizontal = 4.dp), style = rf(12, 16), color = cs.onSurfaceVariant,
+        )
+    }
+    val wide = wideScreen
+    PagePanes(left = {
         HeroCard {
             val jam = r?.jamming ?: Verdict.Unknown
             val spoof = r?.spoofing ?: Verdict.Unknown
@@ -178,6 +192,8 @@ fun IntegrityTool(vm: MainViewModel) {
                 HeroChip(S(R.string.spoofing) + label(spoof), verdictColor(spoof))
             }
         }
+        if (wide) note()
+    }, right = {
         com.allnetworktools.ui.components.AppearSection(c.cn0.size > 1) {
             SectionCard {
                 Text(S(R.string.strength_of_the_4_best_satellites), style = rf(14, 20, 600), color = AntTheme.accent.accent)
@@ -197,13 +213,8 @@ fun IntegrityTool(vm: MainViewModel) {
                 }
             }
         }
-        Text(
-            S(R.string.jamming_a_transmitter_drowns_the_satellites) +
-                S(R.string.spoofing_fake_signals_fake_another_position) +
-                S(R.string.an_impossible_jump_or_a_disagreement),
-            Modifier.padding(horizontal = 4.dp), style = rf(12, 16), color = cs.onSurfaceVariant,
-        )
-    }
+        if (!wide) note()
+    })
 }
 
 private fun label(v: Verdict) = when (v) {
@@ -252,7 +263,14 @@ fun CompassCheckTool(vm: MainViewModel) {
     }
     TopBarAction(Sym.RestartAlt) { c.check.reset(); c.count = 0 }
     val off = remember(c.count) { c.check.offset() }
-    PageColumn {
+    val dial = @Composable {
+        PlotCard(plot = { CompassDial(compassTrue, if (moving) loc.bearing else null, it.padding(16.dp)) }) {
+            Legend(AntTheme.net.wifi.accent, S(R.string.compass))
+            Legend(AntTheme.net.gnss.accent, S(R.string.gnss_course))
+        }
+    }
+    val wide = wideScreen
+    PageStage(left = {
         HeroCard {
             Text(
                 when {
@@ -270,13 +288,7 @@ fun CompassCheckTool(vm: MainViewModel) {
                 Modifier.padding(top = 4.dp), style = rf(14, 20),
             )
         }
-        SectionCard {
-            CompassDial(compassTrue, if (moving) loc.bearing else null, Modifier.fillMaxWidth().aspectRatio(1f).padding(16.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                Legend(AntTheme.net.wifi.accent, S(R.string.compass))
-                Legend(AntTheme.net.gnss.accent, S(R.string.gnss_course))
-            }
-        }
+        if (!wide) dial()
         TileGrid(
             listOf(
                 Triple(Sym.Explore, S(R.string.compass_true), compassTrue?.let { fmt(it, 0) } ?: "—") to "°",
@@ -290,6 +302,22 @@ fun CompassCheckTool(vm: MainViewModel) {
                 S(R.string.which_is_true_and_depends_on),
             Modifier.padding(horizontal = 4.dp), style = rf(12, 16), color = cs.onSurfaceVariant,
         )
+    }) { dial() }
+}
+
+/**
+ * The card of a round [plot], with its legend under it: a square as wide as the page or, on the right of a wide window,
+ * the largest one that fits in the height.
+ */
+@Composable
+private fun PlotCard(plot: @Composable (Modifier) -> Unit, legendTop: Dp = 0.dp, legend: @Composable RowScope.() -> Unit) {
+    val under = @Composable { Row(Modifier.fillMaxWidth().padding(top = legendTop), horizontalArrangement = Arrangement.SpaceEvenly, content = legend) }
+    if (wideScreen) Column(Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp)).background(cs.surfaceContainerLow).padding(16.dp)) {
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { plot(Modifier.aspectRatio(1f)) }
+        under()
+    } else SectionCard {
+        plot(Modifier.fillMaxWidth().aspectRatio(1f))
+        under()
     }
 }
 
@@ -349,7 +377,15 @@ fun GnssClockTool(vm: MainViewModel) {
     val ref = rawUtc ?: fix?.let { it.time.toDouble() to it.elapsedRealtimeNanos }
     val utcNow = ref?.let { (t, el) -> t + (nowElapsed - el) / 1e6 }
     val phoneOffset = utcNow?.let { System.currentTimeMillis() - it }
-    PageColumn {
+    val note = @Composable {
+        Text(
+            S(R.string.every_satellite_carries_atomic_clocks_the) +
+                S(R.string.the_display_depends_on_the_screen),
+            Modifier.padding(horizontal = 4.dp), style = rf(12, 16), color = cs.onSurfaceVariant,
+        )
+    }
+    val wide = wideScreen
+    PagePanes(left = {
         HeroCard {
             Text(if (rawUtc != null) S(R.string.satellite_clock) else if (fix != null) S(R.string.time_of_the_last_fix) else S(R.string.waiting_for_satellites_2), style = rf(14, 20, 600))
             val utcFmt = SimpleDateFormat("HH:mm:ss.SSS", Locale.getDefault()).apply { timeZone = TimeZone.getTimeZone("UTC") }
@@ -369,6 +405,8 @@ fun GnssClockTool(vm: MainViewModel) {
                 }
             }
         }
+        if (wide) note()
+    }, right = {
         val e = raw
         InfoList(S(R.string.gps_time)) {
             val gpsNs = e?.let { GnssRaw.gpsNanos(it.clock) }
@@ -384,12 +422,8 @@ fun GnssClockTool(vm: MainViewModel) {
                 InfoRow(S(R.string.hardware_discontinuities), e.clock.hardwareDiscontinuityCount.toString())
             }
         }
-        Text(
-            S(R.string.every_satellite_carries_atomic_clocks_the) +
-                S(R.string.the_display_depends_on_the_screen),
-            Modifier.padding(horizontal = 4.dp), style = rf(12, 16), color = cs.onSurfaceVariant,
-        )
-    }
+        if (!wide) note()
+    })
 }
 
 private fun offsetText(ms: Double) = if (ms >= 1000) "${fmt((ms / 1000).toFloat(), 2)} s" else "${fmt(ms.toFloat(), 0)} ms"
@@ -417,7 +451,16 @@ fun SkyMaskTool(vm: MainViewModel) {
     TopBarAction(Sym.RestartAlt) { c.mask.reset(); c.version++ }
     val open = remember(c.version) { c.mask.openSky() }
     val clear = remember(c.version) { c.mask.clearDirections() }
-    PageColumn {
+    val plot = @Composable {
+        PlotCard(plot = { MaskPlot(c.mask, c.version, gnss.satellites.filter { s -> s.elevation > 0f }, it.padding(8.dp)) }, legendTop = 8.dp) {
+            Legend(AntTheme.net.good, S(R.string.open_3))
+            Legend(AntTheme.net.fair, S(R.string.partial))
+            Legend(cs.error, S(R.string.blocked))
+            Legend(cs.surfaceContainerHighest, S(R.string.not_seen_yet))
+        }
+    }
+    val wide = wideScreen
+    PageStage(left = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText(open?.let { fmt(it * 100, 0) } ?: "—", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -430,15 +473,7 @@ fun SkyMaskTool(vm: MainViewModel) {
                 Modifier.padding(top = 4.dp), style = rf(14, 20),
             )
         }
-        SectionCard {
-            MaskPlot(c.mask, c.version, gnss.satellites.filter { it.elevation > 0f }, Modifier.fillMaxWidth().aspectRatio(1f).padding(8.dp))
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-                Legend(AntTheme.net.good, S(R.string.open_3))
-                Legend(AntTheme.net.fair, S(R.string.partial))
-                Legend(cs.error, S(R.string.blocked))
-                Legend(cs.surfaceContainerHighest, S(R.string.not_seen_yet))
-            }
-        }
+        if (!wide) plot()
         InfoList(S(R.string.label_observations)) {
             InfoRow(S(R.string.satellite_measurements), c.mask.observations.toString())
             InfoRow(S(R.string.visible_satellites), gnss.satellites.count { it.elevation > 0f }.toString())
@@ -449,7 +484,7 @@ fun SkyMaskTool(vm: MainViewModel) {
                 S(R.string.building_tree_roof_in_its_direction),
             Modifier.padding(horizontal = 4.dp), style = rf(12, 16), color = cs.onSurfaceVariant,
         )
-    }
+    }) { plot() }
 }
 
 @Composable

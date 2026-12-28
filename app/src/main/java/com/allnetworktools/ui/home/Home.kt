@@ -1,5 +1,14 @@
 package com.allnetworktools.ui.home
 
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.components.shortScreen
+import com.allnetworktools.ui.components.RailSpace
+import com.allnetworktools.model.Tool
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -124,7 +133,10 @@ fun HomeScreen(
     ) {
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).sideInsets()) {
             Column(Modifier.fillMaxSize()) {
-                Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 12.dp), verticalAlignment = Alignment.Top) {
+                val wide = wideScreen
+                // The dock stands on the left once a radio is picked: the title and the cards make room for it.
+                val rail by animateDpAsState(if (wide && selected != null) RailSpace else 0.dp, tween(350, easing = Motion.Emphasized), label = "rail")
+                Row(Modifier.fillMaxWidth().padding(start = 24.dp + rail, end = 12.dp, top = 12.dp), verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f)) {
                         Text("All Radio Tools", style = gs(32, 40, 500, -0.3f), color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(Greetings.ofThisLaunch, Modifier.padding(top = 4.dp), style = rf(14, 20), color = cs.onSurfaceVariant)
@@ -137,65 +149,105 @@ fun HomeScreen(
                         bg = cs.surfaceContainerHigh, tint = cs.onSurfaceVariant,
                     )
                 }
-                val rows = Network.entries.filter { it.inGrid }.chunked(2)
-                // Cards only hold an icon and a short description, so they stay compact; a card with more to say (a
-                // radio turned off, with its button) makes its row taller, and both cards of the row grow together.
-                val cardH = 184.dp
-                Column(
+                val grid = Network.entries.filter { it.inGrid }
+                val fused = selected == Network.WifiBt
+                // One of the two radios is selected: the other offers a "+" to assemble them.
+                val plusShown = selected in PairCards
+                // 0: two cards; 1: one tile. The spring overshoots a little, so the tile bumps as the cards meet.
+                val merge by animateFloatAsState(if (fused) 1f else 0f, spring(0.55f, 320f), label = "merge")
+                var head by remember { mutableStateOf(WideHead.Beside) }
+                val card: @Composable (Network, Shape, Modifier, Int) -> Unit = { n, shape, modifier, shortcuts ->
+                    val picked = selected == n
+                    NetworkCard(
+                        network = n,
+                        data = data,
+                        selected = picked,
+                        dimmed = selected != null && !picked && !(fused && n in PairCards) && !(plusShown && n in PairCards),
+                        onClick = {
+                            when {
+                                fused && n in PairCards -> onPair()
+                                else -> onCard(n)
+                            }
+                        },
+                        plus = plusShown && selected != n && n in PairCards,
+                        // Only the "+" itself assembles the pair; the rest of the card selects it.
+                        onPlus = onPair,
+                        onAction = onBlockerAction,
+                        shape = shape,
+                        shortcuts = if (wide) shortcutsOf(n).take(shortcuts) else null,
+                        head = head,
+                        onShortcut = { onOpenTool(n, it) },
+                        modifier = modifier
+                            .fillMaxHeight()
+                            .onGloballyPositioned {
+                                cardBounds[n] = it.boundsInRoot()
+                                // The pair's page grows out of both cards at once.
+                                val a = cardBounds[Network.Wifi]
+                                val b = cardBounds[Network.Bluetooth]
+                                if (a != null && b != null) cardBounds[Network.WifiBt] = Rect(minOf(a.left, b.left), minOf(a.top, b.top), maxOf(a.right, b.right), maxOf(a.bottom, b.bottom))
+                            },
+                    )
+                }
+                // The cards of a row of the grid; the pair among them closes its gap and squares its corners as it merges.
+                val cards: @Composable (List<Network>, Modifier, Int) -> Unit = { nets, cardModifier, shortcuts ->
+                    val pairRow = nets.toSet() == PairCards
+                    val m = if (pairRow) merge.coerceIn(0f, 1f) else 0f
+                    val row: @Composable () -> Unit = {
+                        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp * (1f - m))) {
+                            nets.forEachIndexed { i, n ->
+                                // Where the two cards meet, their corners square off as they close the gap.
+                                val inner = 28.dp * (1f - m)
+                                val shape = when {
+                                    !pairRow -> RoundedCornerShape(28.dp)
+                                    i == 0 -> RoundedCornerShape(28.dp, inner, inner, 28.dp)
+                                    else -> RoundedCornerShape(inner, 28.dp, 28.dp, inner)
+                                }
+                                card(n, shape, cardModifier.weight(1f), shortcuts)
+                            }
+                        }
+                    }
+                    if (!pairRow) row() else PairTile(merge, onPair, onDeselect, wide, row)
+                }
+                if (wide) BoxWithConstraints(Modifier.fillMaxSize()) {
+                    // Three cards across and two down fill the screen; each shows as many of its tools as its height holds.
+                    val nav = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                    val top = if (shortScreen) 8.dp else 20.dp
+                    val cardH = ((maxHeight - top - 16.dp - nav - 12.dp) / 2).coerceAtLeast(136.dp)
+                    val shortcuts = shortcutsIn(cardH.value / LocalDensity.current.fontScale.coerceAtLeast(1f))
+                    val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+                    val third = (maxWidth - 32.dp - rail - 24.dp) / 3
+                    head = when {
+                        third / scale >= 230.dp -> WideHead.Beside
+                        cardH / scale >= 330.dp -> WideHead.Under
+                        else -> WideHead.Tight
+                    }
+                    Column(
+                        Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                            .padding(start = 16.dp + rail, end = 16.dp, top = top, bottom = 16.dp + nav),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        // The pair keeps a tile of its own in its row, two cards wide.
+                        grid.chunked(3).forEach { r ->
+                            val parts = if (r.containsAll(PairCards)) listOf(r.filter { it in PairCards }, r.filter { it !in PairCards }) else r.map { listOf(it) }
+                            Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                parts.forEach { p ->
+                                    Box(Modifier.width(third * p.size + 12.dp * (p.size - 1)).fillMaxHeight(), propagateMinConstraints = true) {
+                                        cards(p, Modifier.heightIn(min = cardH), shortcuts)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else Column(
                     // Padding sits inside the scroll area so the selection outline and scale are not clipped.
                     Modifier.fillMaxWidth()
                         .verticalScroll(rememberScrollState())
                         .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    val fused = selected == Network.WifiBt
-                    // One of the two radios is selected: the other offers a "+" to assemble them.
-                    val plusShown = selected in PairCards
-                    // 0: two cards; 1: one tile. The spring overshoots a little, so the tile bumps as the cards meet.
-                    val merge by animateFloatAsState(if (fused) 1f else 0f, spring(0.55f, 320f), label = "merge")
-                    rows.forEach { pair ->
-                        val pairRow = pair.toSet() == PairCards
-                        val m = if (pairRow) merge.coerceIn(0f, 1f) else 0f
-                        val cards: @Composable () -> Unit = {
-                            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp * (1f - m))) {
-                                pair.forEachIndexed { i, n ->
-                                    val picked = selected == n
-                                    // Where the two cards meet, their corners square off as they close the gap.
-                                    val inner = 28.dp * (1f - m)
-                                    val shape = if (i == 0) RoundedCornerShape(28.dp, inner, inner, 28.dp) else RoundedCornerShape(inner, 28.dp, 28.dp, inner)
-                                    NetworkCard(
-                                        network = n,
-                                        data = data,
-                                        selected = picked,
-                                        dimmed = selected != null && !picked && !(fused && pairRow) && !(plusShown && n in PairCards),
-                                        onClick = {
-                                            when {
-                                                fused && n in PairCards -> onPair()
-                                                else -> onCard(n)
-                                            }
-                                        },
-                                        plus = plusShown && selected != n && n in PairCards,
-                                        // Only the "+" itself assembles the pair; the rest of the card selects it.
-                                        onPlus = onPair,
-                                        onAction = onBlockerAction,
-                                        shape = if (pairRow) shape else RoundedCornerShape(28.dp),
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .heightIn(min = cardH)
-                                            .fillMaxHeight()
-                                            .onGloballyPositioned {
-                                                cardBounds[n] = it.boundsInRoot()
-                                                // The pair's page grows out of both cards at once.
-                                                val a = cardBounds[Network.Wifi]
-                                                val b = cardBounds[Network.Bluetooth]
-                                                if (a != null && b != null) cardBounds[Network.WifiBt] = Rect(minOf(a.left, b.left), minOf(a.top, b.top), maxOf(a.right, b.right), maxOf(a.bottom, b.bottom))
-                                            },
-                                    )
-                                }
-                            }
-                        }
-                        if (!pairRow) cards() else PairTile(merge, onPair, onDeselect, cards)
-                    }
+                    // Cards only hold an icon and a short description, so they stay compact; a card with more to say (a
+                    // radio turned off, with its button) makes its row taller, and both cards of the row grow together.
+                    grid.chunked(2).forEach { cards(it, Modifier.heightIn(min = 184.dp), 0) }
                 }
             }
         }
@@ -215,6 +267,10 @@ private fun NetworkCard(
     /** The other radio of the pair is selected: a "+" to assemble them. */
     plus: Boolean = false,
     onPlus: () -> Unit = {},
+    /** In a wide window, the tools opened straight from the card; null for the plain card. */
+    shortcuts: List<Tool>? = null,
+    onShortcut: (Tool) -> Unit = {},
+    head: WideHead = WideHead.Beside,
 ) {
     val roles = AntTheme.net[network]
     val blocker = data.blockers[network]?.takeUnless { it.soft }
@@ -248,7 +304,7 @@ private fun NetworkCard(
         } else {
             CompositionLocalProvider(LocalContentColor provides roles.onContainer) {
                 Column(Modifier.fillMaxSize().padding(16.dp)) {
-                    NetworkCardContent(network)
+                    if (shortcuts != null) WideCardContent(network, shortcuts, plus, head, onShortcut) else NetworkCardContent(network)
                 }
             }
         }
@@ -329,7 +385,7 @@ private fun CardIcon(network: Network) {
  * colours, both badges, one outline) over the two cards. [merge] runs from 0 (apart) to 1, overshooting a little.
  */
 @Composable
-private fun PairTile(merge: Float, onOpen: () -> Unit, onSeparate: () -> Unit, cards: @Composable () -> Unit) {
+private fun PairTile(merge: Float, onOpen: () -> Unit, onSeparate: () -> Unit, wide: Boolean, cards: @Composable () -> Unit) {
     val net = AntTheme.net
     val m = merge.coerceIn(0f, 1f)
     // The pair's colours only once the cards touch: before that the two cards are still seen moving.
@@ -347,6 +403,8 @@ private fun PairTile(merge: Float, onOpen: () -> Unit, onSeparate: () -> Unit, c
                     )
                 }
             },
+        // Beside a taller card, the pair's two cards grow with their row.
+        propagateMinConstraints = true,
     ) {
         cards()
         if (look > 0f) {
@@ -359,12 +417,13 @@ private fun PairTile(merge: Float, onOpen: () -> Unit, onSeparate: () -> Unit, c
                     .background(Brush.horizontalGradient(listOf(net.wifi.container, net.bt.container)))
                     .clickable(enabled = look > 0.5f, onClick = onOpen),
             ) {
-                Column(Modifier.fillMaxSize().padding(16.dp)) {
+                val icons: @Composable () -> Unit = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CardIcon(Network.Wifi)
                         Box(Modifier.padding(start = 8.dp)) { CardIcon(Network.Bluetooth) }
                     }
-                    Spacer(Modifier.weight(1f))
+                }
+                val names: @Composable () -> Unit = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Wi-Fi", style = rf(18, 24, 600), color = net.wifi.onContainer)
                         Text(" + ", style = rf(18, 24, 600), color = net.wifi.onContainer)
@@ -374,6 +433,15 @@ private fun PairTile(merge: Float, onOpen: () -> Unit, onSeparate: () -> Unit, c
                         S(R.string.pair_subtitle), Modifier.padding(top = 4.dp).graphicsLayer { alpha = 0.85f },
                         style = rf(13, 18), color = net.bt.onContainer, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
+                }
+                // A wide window's tile is low and long: the names go beside the icons, clear of the button on the right.
+                if (wide) Row(Modifier.fillMaxSize().padding(start = 16.dp, top = 16.dp, bottom = 16.dp, end = 68.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    icons()
+                    Column(Modifier.weight(1f).padding(top = 4.dp)) { names() }
+                } else Column(Modifier.fillMaxSize().padding(16.dp)) {
+                    icons()
+                    Spacer(Modifier.weight(1f))
+                    names()
                 }
                 // Stays while the cards are assembled: takes them apart again.
                 Box(
@@ -418,6 +486,56 @@ private fun BlockedCardContent(network: Network, blocker: Blocker, onAction: (Bl
             ) {
                 Symbol(d.buttonIcon, size = 18.dp, filled = true, tint = roles.onAccent)
                 Text(d.button, style = rf(14, 20, 600), color = roles.onAccent)
+            }
+        }
+    }
+}
+
+/** The tools a wide card opens at a tap: the ones most used on each radio. */
+private fun shortcutsOf(n: Network): List<Tool> = when (n) {
+    Network.Wifi -> listOf(Tool.WifiScan, Tool.Speed, Tool.Lan)
+    Network.Bluetooth -> listOf(Tool.BleScan, Tool.UnknownTrackers, Tool.Tracker)
+    Network.Cellular -> listOf(Tool.CellDetail, Tool.Neighbors, Tool.DriveTest)
+    Network.Gnss -> listOf(Tool.Sky, Tool.PositionCompare, Tool.Altitude)
+    Network.Nfc -> listOf(Tool.NfcRead, Tool.NfcWrite, Tool.NfcCopy)
+    Network.Sdr -> listOf(Tool.Spectrum, Tool.Adsb, Tool.Listen)
+    Network.WifiBt -> emptyList()
+}
+
+/** How many shortcuts (48 dp and a gap of 6) a card [height] dp high holds under its icon and its name. */
+internal fun shortcutsIn(height: Float): Int = ((height - 32 - 60 - 12 + 6) / 54).toInt().coerceIn(0, 3)
+
+/** Where a wide card writes its name: beside its icon, under it (narrow but tall), or beside it with little room (small). */
+internal enum class WideHead { Beside, Under, Tight }
+
+/** The card of a wide window: the radio on top, its shortcuts at the foot. */
+@Composable
+private fun ColumnScope.WideCardContent(network: Network, shortcuts: List<Tool>, plus: Boolean, head: WideHead, onShortcut: (Tool) -> Unit) {
+    val roles = AntTheme.net[network]
+    if (head == WideHead.Under) {
+        CardIcon(network)
+        Text(network.label, Modifier.padding(top = 8.dp), style = rf(18, 24, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(description(network), Modifier.graphicsLayer { alpha = 0.85f }, style = rf(13, 18), maxLines = 2, overflow = TextOverflow.Ellipsis)
+    } else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        // On a small card the "+" takes the place of the icon, so the name is read whole.
+        if (!(plus && head == WideHead.Tight)) CardIcon(network)
+        // Clear of the "+" when it shows.
+        Column(Modifier.weight(1f).padding(end = if (plus) 48.dp else 0.dp)) {
+            Text(network.label, style = rf(18, 24, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(description(network), Modifier.graphicsLayer { alpha = 0.85f }, style = rf(13, 18), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+    }
+    Spacer(Modifier.weight(1f).heightIn(min = 12.dp))
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        shortcuts.forEach { t ->
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(18.dp)).background(cs.surface.copy(alpha = 0.72f))
+                    .clickable(role = Role.Button) { onShortcut(t) }.padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Symbol(t.icon, size = 22.dp, tint = roles.accent, description = null)
+                Text(t.title, Modifier.weight(1f), style = rf(14, 20, 600), color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Symbol(Sym.ChevronRight, size = 20.dp, tint = cs.onSurfaceVariant, description = null)
             }
         }
     }

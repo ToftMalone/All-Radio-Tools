@@ -42,7 +42,8 @@ import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.PillButton
 import com.allnetworktools.ui.components.SectionTitle
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -63,9 +64,20 @@ fun WardrivingSettingsTool(@Suppress("UNUSED_PARAMETER") vm: MainViewModel) {
     val s = repo.settings.collectAsStateWithLifecycle(null).value ?: return
     val st by Wardrive.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { Wardrive.load(context) }
-    PageColumn {
-        AccountCard(s)
-        ExclusionsCard(s)
+    val actions = LocalActions.current
+    // Outside the panes: the file must still arrive when the phone was turned while choosing it.
+    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val text = runCatching { context.contentResolver.openInputStream(uri)!!.use { it.readBytes().toString(Charsets.UTF_8) } }.getOrNull()
+        val found = parseExclusions(text.orEmpty())
+        if (found.isEmpty()) actions.toast(S(R.string.wardriving_excl_nothing))
+        else {
+            Wardrive.applyExclusions(context, s.exclusions + found)
+            actions.toast(S(R.string.wardriving_excl_imported, (found - s.exclusions).size))
+        }
+    }
+    val wide = wideScreen
+    val database: @Composable () -> Unit = {
         DatabaseCard(st.db.wifi, st.db.ble, st.pending)
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(cs.surfaceContainerLow).padding(16.dp),
@@ -78,6 +90,13 @@ fun WardrivingSettingsTool(@Suppress("UNUSED_PARAMETER") vm: MainViewModel) {
             Text(S(R.string.wardriving_throttle_text), style = rf(13, 18), color = cs.onSurfaceVariant)
         }
     }
+    PagePanes(even = true, left = {
+        AccountCard(s)
+        if (wide) database()
+    }, right = {
+        ExclusionsCard(s) { importer.launch(arrayOf("text/*", "application/octet-stream")) }
+        if (!wide) database()
+    })
 }
 
 @Composable
@@ -142,19 +161,9 @@ internal fun parseExclusions(text: String): Set<String> =
         .mapNotNull { Exclusions.pretty(it.trim().trim('"')) }.toSet()
 
 @Composable
-private fun ExclusionsCard(s: WardriveSettings) {
+private fun ExclusionsCard(s: WardriveSettings, onImport: () -> Unit) {
     val context = LocalContext.current
     val actions = LocalActions.current
-    val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        val text = runCatching { context.contentResolver.openInputStream(uri)!!.use { it.readBytes().toString(Charsets.UTF_8) } }.getOrNull()
-        val found = parseExclusions(text.orEmpty())
-        if (found.isEmpty()) actions.toast(S(R.string.wardriving_excl_nothing))
-        else {
-            Wardrive.applyExclusions(context, s.exclusions + found)
-            actions.toast(S(R.string.wardriving_excl_imported, (found - s.exclusions).size))
-        }
-    }
     var entry by remember { mutableStateOf("") }
     val valid = Exclusions.pretty(entry)
     fun add() {
@@ -169,7 +178,7 @@ private fun ExclusionsCard(s: WardriveSettings) {
         if (entry.isNotBlank() && valid == null) Text(S(R.string.wardriving_exclusion_invalid), style = rf(12, 16), color = AntTheme.net.poor)
         PillButton(S(R.string.wardriving_add), ::add, icon = Sym.Add, height = 40.dp, enabled = valid != null)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PillButton(S(R.string.wardriving_excl_import), { importer.launch(arrayOf("text/*", "application/octet-stream")) }, Modifier.weight(1f), icon = Sym.Upload, height = 40.dp, outlined = true)
+            PillButton(S(R.string.wardriving_excl_import), onImport, Modifier.weight(1f), icon = Sym.Upload, height = 40.dp, outlined = true)
             PillButton(
                     S(R.string.wardriving_excl_export),
                     {

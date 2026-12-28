@@ -31,7 +31,6 @@ import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -173,7 +172,7 @@ fun LpwanTool(vm: MainViewModel) {
         val snapshot = c.csv()
         actions.saveFile("lpwan-${Export.stamp(System.currentTimeMillis())}.csv", "text/csv") { snapshot.toByteArray() }
     }
-    PageColumn {
+    ToolPage("LpwanTool0", top = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText("${c.devices.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -193,54 +192,49 @@ fun LpwanTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("LpwanTool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.devices.isEmpty()) {
-                ReceiveEmpty(c.running || c.starting, Sym.Hub, S(R.string.lpwan_none_yet), S(R.string.lpwan_none_yet_body))
-            } else {
-                val now = System.currentTimeMillis()
-                SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                    com.allnetworktools.ui.components.LiveRows("lpwan", c.devices, { dev -> dev.key }, tapToSee = false) { i, dev ->
-                        if (i > 0) Hairline()
-                        DeviceRow(dev, now)
-                    }
+    }, main = {
+        if (c.devices.isEmpty()) {
+            ReceiveEmpty(c.running || c.starting, Sym.Hub, S(R.string.lpwan_none_yet), S(R.string.lpwan_none_yet_body))
+        } else {
+            val now = System.currentTimeMillis()
+            SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+                com.allnetworktools.ui.components.LiveRows("lpwan", c.devices, { dev -> dev.key }, tapToSee = false) { i, dev ->
+                    if (i > 0) Hairline()
+                    DeviceRow(dev, now)
                 }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(S(R.string.lpwan_channels), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (w in listOf(false, true)) {
-                            AntFilterChip(S(if (w) R.string.lpwan_channels_8 else R.string.lpwan_channels_3), c.wide == w, {
-                                // Another tuning and receiver: stopped, as when the ISM band changes.
-                                if (c.wide != w && !c.starting) { c.restartWith(device) { c.wide = w } }
-                            })
-                        }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(S(R.string.lpwan_channels), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (w in listOf(false, true)) {
+                        AntFilterChip(S(if (w) R.string.lpwan_channels_8 else R.string.lpwan_channels_3), c.wide == w, {
+                            // Another tuning and receiver: stopped, as when the ISM band changes.
+                            if (c.wide != w && !c.starting) { c.restartWith(device) { c.wide = w } }
+                        })
                     }
-                    Text(S(R.string.lpwan_channels_note), style = rf(12, 16), color = cs.onSurfaceVariant)
-                    Text(S(R.string.lpwan_downlinks), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (on in listOf(false, true)) {
-                            AntFilterChip(S(if (on) R.string.lpwan_downlinks_on else R.string.lpwan_downlinks_off), c.downlinks == on, {
-                                if (c.downlinks != on && !c.starting) { c.restartWith(device) { c.downlinks = on } }
-                            })
-                        }
-                    }
-                    GainSettings(c.gain) { c.applyGains() }
                 }
+                Text(S(R.string.lpwan_channels_note), style = rf(12, 16), color = cs.onSurfaceVariant)
+                Text(S(R.string.lpwan_downlinks), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (on in listOf(false, true)) {
+                        AntFilterChip(S(if (on) R.string.lpwan_downlinks_on else R.string.lpwan_downlinks_off), c.downlinks == on, {
+                            if (c.downlinks != on && !c.starting) { c.restartWith(device) { c.downlinks = on } }
+                        })
+                    }
+                }
+                GainSettings(c.gain) { c.applyGains() }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(S(R.string.lpwan_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
-                }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.lpwan_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
             }
         }
-    }
+    })
 }
 
 @Composable

@@ -1,5 +1,6 @@
 package com.allnetworktools.ui.pages.gnss
 
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,7 +43,8 @@ import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.IconCircleButton
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.SegmentedRow
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PageStage
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.constellationColor
@@ -80,13 +82,21 @@ fun SkyTool(vm: MainViewModel) {
     }
     if (fullSky) {
         com.allnetworktools.ui.components.FullscreenDialog({ fullSky = false }) {
-            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
+            BoxWithConstraints(Modifier.fillMaxSize().padding(16.dp), contentAlignment = Alignment.Center) {
                 val side = minOf(maxWidth, maxHeight)
                 Box(Modifier.size(side)) { SkyPlot(g.visible, height = side) }
             }
         }
     }
-    PageColumn {
+    val wide = wideScreen
+    val fullscreenButton: @Composable BoxScope.() -> Unit = {
+        IconCircleButton(
+            Sym.Fullscreen, { if (view == SkyView.Map) fullMap = true else fullSky = true },
+            Modifier.align(Alignment.TopEnd), size = 36.dp, bg = cs.surfaceContainerHigh, tint = cs.onSurface,
+        )
+    }
+    val unknownPosition = @Composable { EmptyStateCard(Sym.LocationSearching, S(R.string.unknown_position), S(R.string.the_map_needs_your_position_to)) }
+    PageStage(left = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText(g.used.size.toString(), style = gs(48, 52, 500, -1.5f, tnum = true))
@@ -99,13 +109,13 @@ fun SkyTool(vm: MainViewModel) {
         SegmentedRow(SkyView.entries.map { it to it.label }, view, { view = it }, Modifier.fillMaxWidth(), icons = mapOf(SkyView.Sky to Sym.Radar, SkyView.Map to Sym.Public))
         if (g.visible.isEmpty()) {
             EmptyStateCard(Sym.SatelliteAlt, S(R.string.searching_for_satellites), S(R.string.go_outside_under_an_open_sky))
-            return@PageColumn
+            return@PageStage
         }
         when (view) {
             SkyView.Sky -> SectionCard(shape = RoundedCornerShape(32.dp)) {
-                Box {
+                if (!wide) Box {
                     SkyPlot(g.visible, height = 360.dp)
-                    IconCircleButton(Sym.Fullscreen, { fullSky = true }, Modifier.align(Alignment.TopEnd), size = 36.dp, bg = cs.surfaceContainerHigh, tint = cs.onSurface)
+                    fullscreenButton()
                 }
                 ConstellationChips(g.visible, g.used)
                 Text(
@@ -115,40 +125,54 @@ fun SkyTool(vm: MainViewModel) {
             }
             SkyView.Map -> {
                 if (observer == null) {
-                    EmptyStateCard(Sym.LocationSearching, S(R.string.unknown_position), S(R.string.the_map_needs_your_position_to))
-                    return@PageColumn
+                    if (!wide) unknownPosition()
+                    return@PageStage
                 }
                 SectionCard(shape = RoundedCornerShape(32.dp)) {
-                    Box {
+                    if (!wide) Box {
                         SatelliteGlobe(observer, overhead, countries, Modifier.fillMaxWidth().aspectRatio(1f))
-                        IconCircleButton(Sym.Fullscreen, { fullMap = true }, Modifier.align(Alignment.TopEnd), size = 36.dp, bg = cs.surfaceContainerHigh, tint = cs.onSurface)
+                        fullscreenButton()
                     }
                     ConstellationChips(g.visible, g.used)
                     Text(S(R.string.globe_note), Modifier.padding(top = 10.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
                 }
-                SectionCard(padding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
-                    Text(S(R.string.above), Modifier.padding(bottom = 4.dp), style = rf(14, 20, 600), color = AntTheme.accent.accent)
-                    com.allnetworktools.ui.components.LiveRows("sky", overhead.sortedWith(compareByDescending<SatOverhead> { it.sat.used }.thenByDescending { it.sat.elevation }), { it.sat.constellation to it.sat.svid }) { _, o ->
-                        Hairline()
-                        Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            val col = constellationColor(o.sat.constellation)
-                            Box(
-                                Modifier.size(36.dp).clip(CircleShape).background(if (o.sat.used) col else cs.surfaceContainerHighest),
-                                contentAlignment = Alignment.Center,
-                            ) { Text(o.sat.svid.toString(), style = rf(12, 16, 700), color = if (o.sat.used) cs.surface else col) }
-                            Column(Modifier.weight(1f)) {
-                                Text(o.place, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(
-                                    "${o.sat.constellation.label} ${o.sat.id} · ${S(R.string.km_away, fmt(o.distanceKm.toFloat(), 0))}",
-                                    style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text("${fmt(o.sat.elevation)}°", style = rf(14, 20, 600, tnum = true))
-                                Text(S(R.string.elevation), style = rf(11, 14), color = cs.onSurfaceVariant)
-                            }
-                        }
-                    }
+                AboveCard(overhead)
+            }
+        }
+    }) {
+        // The empty sky or the globe is there from the start: the page does not change shape when the satellites come.
+        if (view == SkyView.Map && observer == null) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { unknownPosition() }
+        else Box(Modifier.fillMaxSize().clip(RoundedCornerShape(32.dp)).background(cs.surfaceContainerLow).padding(12.dp)) {
+            if (view == SkyView.Map && observer != null) SatelliteGlobe(observer, overhead, countries, Modifier.fillMaxSize(), freeDrag = true)
+            else BoxWithConstraints(Modifier.fillMaxSize()) { SkyPlot(g.visible, height = maxHeight) }
+            fullscreenButton()
+        }
+    }
+}
+
+/** The satellites in sight, each with the place it flies over. */
+@Composable
+private fun AboveCard(overhead: List<SatOverhead>) {
+    SectionCard(padding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
+        Text(S(R.string.above), Modifier.padding(bottom = 4.dp), style = rf(14, 20, 600), color = AntTheme.accent.accent)
+        com.allnetworktools.ui.components.LiveRows("sky", overhead.sortedWith(compareByDescending<SatOverhead> { it.sat.used }.thenByDescending { it.sat.elevation }), { it.sat.constellation to it.sat.svid }) { _, o ->
+            Hairline()
+            Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                val col = constellationColor(o.sat.constellation)
+                Box(
+                    Modifier.size(36.dp).clip(CircleShape).background(if (o.sat.used) col else cs.surfaceContainerHighest),
+                    contentAlignment = Alignment.Center,
+                ) { Text(o.sat.svid.toString(), style = rf(12, 16, 700), color = if (o.sat.used) cs.surface else col) }
+                Column(Modifier.weight(1f)) {
+                    Text(o.place, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        "${o.sat.constellation.label} ${o.sat.id} · ${S(R.string.km_away, fmt(o.distanceKm.toFloat(), 0))}",
+                        style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text("${fmt(o.sat.elevation)}°", style = rf(14, 20, 600, tnum = true))
+                    Text(S(R.string.elevation), style = rf(11, 14), color = cs.onSurfaceVariant)
                 }
             }
         }

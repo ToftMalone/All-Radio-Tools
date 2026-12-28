@@ -1,5 +1,14 @@
 package com.allnetworktools.ui.pages
 
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.components.SideBySide
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -338,6 +347,55 @@ fun ToolsPage(net: Network, vm: MainViewModel) {
     // One card per category (when a radio has more than one); opening one lists its tools, and Back returns to the cards.
     val carded = shownGroups.size > 1
     val sdrOpen = if (carded) CategoryMemory.chosen[net]?.let { c -> shownGroups.firstOrNull { it.title == c } } else null
+    // A tool as a tile, greyed out with the reason when it cannot work now.
+    val tile: @Composable (ToolEntry, Modifier) -> Unit = { e, mod ->
+        val note = internet?.why(e.tool)?.title
+        val unavailable = note != null
+        Column(
+            mod.fadeUp(60).clip(RoundedCornerShape(24.dp)).background(cs.surfaceContainerLow)
+                .then(if (unavailable) Modifier.graphicsLayer { alpha = 0.5f } else Modifier.clickable { open(e.tool) }).padding(16.dp),
+        ) {
+            LeadingIcon(e.icon, cs.surfaceContainerHighest, acc.accent, shape = RoundedCornerShape(14.dp))
+            Spacer(Modifier.weight(1f, fill = false).heightIn(min = 12.dp))
+            Text(e.title, Modifier.padding(top = 12.dp), style = rf(15, 20, 600), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(note ?: e.subtitle, Modifier.padding(top = 2.dp), style = rf(12, 16, if (unavailable) 600 else 400), color = if (unavailable) acc.accent else cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+    }
+    if (wideScreen) {
+        // The categories on the left, the tools of the one picked on the right.
+        val shown = shownGroups.firstOrNull { it.title == CategoryMemory.chosen[net] } ?: shownGroups.first()
+        val listed = if (carded) listOf(shown) else shownGroups
+        SideBySide(
+            left = {
+                PagePane {
+                    FeaturedRow(net, featuredSubtitle(net, servingLabel, radio), badge) { open(net.featured) }
+                    if (radio != null && hidden > 0) HiddenTools(hidden, radio.name)
+                    if (carded) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        shownGroups.forEach { g -> CategoryRow(g, g == shown) { CategoryMemory.chosen[net] = g.title } }
+                    }
+                }
+            },
+            right = {
+                androidx.compose.foundation.layout.BoxWithConstraints {
+                    val columns = if (maxWidth >= 560.dp) 3 else 2
+                    // Each category starts at its top.
+                    androidx.compose.runtime.key(if (carded) shown.title else "") {
+                        Column(
+                            Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                                .padding(end = 16.dp, top = 4.dp, bottom = 24.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            listed.forEach { g ->
+                                SectionTitle(g.title)
+                                TileGrid(g.items, columns = columns, tile = tile)
+                            }
+                        }
+                    }
+                }
+            },
+        )
+        return
+    }
     PageColumn {
         // Inside a category the featured tool's big card would push its tools down: it shows only on the overview.
         if (sdrOpen == null) Column(
@@ -359,10 +417,7 @@ fun ToolsPage(net: Network, vm: MainViewModel) {
             }
         }
         if (radio != null && hidden > 0) {
-            Text(
-                P(R.plurals.p_sdr_tools_hidden, hidden, radio.name, hidden),
-                Modifier.padding(horizontal = 8.dp), style = rf(13, 18), color = cs.onSurfaceVariant,
-            )
+            HiddenTools(hidden, radio.name)
         }
         if (carded && sdrOpen == null) {
             SectionTitle(S(R.string.sdr_categories))
@@ -396,20 +451,51 @@ fun ToolsPage(net: Network, vm: MainViewModel) {
         }
         (if (sdrOpen != null) listOf(sdrOpen) else shownGroups).forEach { g ->
             SectionTitle(g.title)
-            TileGrid(g.items) { e, mod ->
-                val note = internet?.why(e.tool)?.title
-                val unavailable = note != null
-                Column(
-                    mod.fadeUp(60).clip(RoundedCornerShape(24.dp)).background(cs.surfaceContainerLow)
-                        .then(if (unavailable) Modifier.graphicsLayer { alpha = 0.5f } else Modifier.clickable { open(e.tool) }).padding(16.dp),
-                ) {
-                    LeadingIcon(e.icon, cs.surfaceContainerHighest, acc.accent, shape = RoundedCornerShape(14.dp))
-                    Spacer(Modifier.weight(1f, fill = false).heightIn(min = 12.dp))
-                    Text(e.title, Modifier.padding(top = 12.dp), style = rf(15, 20, 600), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(note ?: e.subtitle, Modifier.padding(top = 2.dp), style = rf(12, 16, if (unavailable) 600 else 400), color = if (unavailable) acc.accent else cs.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
-            }
+            TileGrid(g.items, tile = tile)
         }
+    }
+}
+
+/** How many tools the radio plugged in cannot run. */
+@Composable
+private fun HiddenTools(hidden: Int, radio: String) = Text(
+    P(R.plurals.p_sdr_tools_hidden, hidden, radio, hidden),
+    Modifier.padding(horizontal = 8.dp), style = rf(13, 18), color = cs.onSurfaceVariant,
+)
+
+/** The radio's main tool in a line, above the categories of a wide window. */
+@Composable
+private fun FeaturedRow(net: Network, subtitle: String, badge: String?, onClick: () -> Unit) {
+    val acc = AntTheme.accent
+    Row(
+        Modifier.fadeUp().fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(acc.container).clickable(onClick = onClick).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        ShapeBadge(net.featured.icon, cookieShape(), 56.dp, acc.accent, acc.onAccent, 28.dp, spinMs = 30_000)
+        Column(Modifier.weight(1f)) {
+            Text(net.featured.title, style = gs(20, 26, 500), color = acc.onContainer)
+            Text(subtitle, Modifier.graphicsLayer { alpha = 0.85f }, style = rf(13, 18), color = acc.onContainer, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            if (badge != null) Text(badge, Modifier.padding(top = 4.dp), style = rf(12, 18, 600), color = acc.onContainer)
+        }
+        com.allnetworktools.ui.components.Symbol(Sym.PlayArrow, size = 28.dp, filled = true, tint = acc.accent, description = S(R.string.launch))
+    }
+}
+
+/** A category in the list of a wide window: its icon, its name and how many tools it holds. */
+@Composable
+private fun CategoryRow(g: ToolGroup, on: Boolean, onClick: () -> Unit) {
+    val acc = AntTheme.accent
+    val bg by androidx.compose.animation.animateColorAsState(if (on) acc.accent else cs.surfaceContainerLow, label = "category")
+    val fg = if (on) acc.onAccent else cs.onSurface
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(bg)
+            .selectable(on, role = androidx.compose.ui.semantics.Role.Tab, onClick = onClick)
+            .heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        com.allnetworktools.ui.components.Symbol(g.icon ?: g.items.first().icon, size = 24.dp, tint = if (on) acc.onAccent else acc.accent, description = null)
+        Text(g.title, Modifier.weight(1f), style = rf(15, 20, 600), color = fg, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(g.items.size.toString(), style = rf(13, 18, 600), color = if (on) acc.onAccent else cs.onSurfaceVariant)
     }
 }
 

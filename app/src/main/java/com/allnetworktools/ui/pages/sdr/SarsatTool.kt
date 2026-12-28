@@ -30,7 +30,6 @@ import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -127,7 +126,7 @@ fun SarsatTool(vm: MainViewModel) {
         val snapshot = c.csv()
         actions.saveFile("406mhz-${Export.stamp(System.currentTimeMillis())}.csv", "text/csv") { snapshot.toByteArray() }
     }
-    PageColumn {
+    ToolPage("SarsatTool0", top = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText("${c.beacons.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -147,37 +146,32 @@ fun SarsatTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("SarsatTool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.beacons.isEmpty()) {
-                ReceiveEmpty(c.running || c.starting, Sym.Campaign, S(R.string.sarsat_none_yet), S(R.string.sarsat_none_yet_body))
-            } else {
-                val now = System.currentTimeMillis()
-                SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                    com.allnetworktools.ui.components.LiveRows("sarsat", c.beacons, { s -> s.beacon.hexId }, tapToSee = true) { i, s ->
-                        if (i > 0) Hairline()
-                        BeaconRow(s, now, s.beacon.hexId == c.selected, { c.selected = if (c.selected == s.beacon.hexId) null else s.beacon.hexId }) { lat, lon ->
-                            actions.openUrl("geo:$lat,$lon?q=$lat,$lon(${s.beacon.hexId})")
-                        }
+    }, main = {
+        if (c.beacons.isEmpty()) {
+            ReceiveEmpty(c.running || c.starting, Sym.Campaign, S(R.string.sarsat_none_yet), S(R.string.sarsat_none_yet_body))
+        } else {
+            val now = System.currentTimeMillis()
+            SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+                com.allnetworktools.ui.components.LiveRows("sarsat", c.beacons, { s -> s.beacon.hexId }, tapToSee = true) { i, s ->
+                    if (i > 0) Hairline()
+                    BeaconRow(s, now, s.beacon.hexId == c.selected, { c.selected = if (c.selected == s.beacon.hexId) null else s.beacon.hexId }) { lat, lon ->
+                        actions.openUrl("geo:$lat,$lon?q=$lat,$lon(${s.beacon.hexId})")
                     }
                 }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard { GainSettings(c.gain) { c.applyGains() } }
-        }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(
-                        S(R.string.sarsat_how_it_works) + (if (c.failed > 0) "\n\n" + P(R.plurals.p_sarsat_failed, c.failed, c.failed) else ""),
-                        style = rf(13, 18), color = cs.onSurfaceVariant,
-                    )
-                }
+    }, settings = {
+        SectionCard { GainSettings(c.gain) { c.applyGains() } }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(
+                    S(R.string.sarsat_how_it_works) + (if (c.failed > 0) "\n\n" + P(R.plurals.p_sarsat_failed, c.failed, c.failed) else ""),
+                    style = rf(13, 18), color = cs.onSurfaceVariant,
+                )
             }
         }
-    }
+    })
 }
 
 @Composable

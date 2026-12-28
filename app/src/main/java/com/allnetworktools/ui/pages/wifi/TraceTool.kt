@@ -45,7 +45,7 @@ import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.BlinkDot
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.rise
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Motion
@@ -191,57 +191,62 @@ fun TraceTool(c: TraceController) {
     LaunchedEffect(c.phase) { if (c.phase == Phase.Results) haptics.confirm() }
     if (c.phase == Phase.Results) TopBarAction(Sym.IosShare) { actions.share("Traceroute ${c.host}", c.report()) }
     val start = { haptics.confirm(); c.start() }
-    PageColumn {
-        if (c.phase == Phase.Error) {
-            ToolError(Sym.CloudOff, S(R.string.host_not_found), S(R.string.could_not_resolve_check_the_connection, c.host), S(R.string.edit)) { c.phase = Phase.Idle }
-        }
-        if (c.phase.form) {
-            HostInputField(c.host, { c.host = it }, "Destination", recent = c.recent.items, onDone = start)
-            ParamCard {
-                ParamRow(S(R.string.protocol), S(R.string.icmp_without_root), first = true) {}
+    PagePanes(
+        hasRight = c.phase.active || c.phase == Phase.Empty,
+        left = {
+            if (c.phase == Phase.Error) {
+                ToolError(Sym.CloudOff, S(R.string.host_not_found), S(R.string.could_not_resolve_check_the_connection, c.host), S(R.string.edit)) { c.phase = Phase.Idle }
             }
-            StartButton(S(R.string.start_the_traceroute), Sym.Route, enabled = c.host.isNotBlank(), onClick = start)
-        }
-        if (c.phase.active || c.phase == Phase.Empty) {
-            HeroCard {
-                Text(c.host, style = gs(22, 28, 500), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(S(R.string.icmp_hops_max, c.target ?: "…", c.maxHops), style = rf(13, 18))
-                PathStrip(c)
-                val last = c.hops.lastOrNull { it.destination }
-                Text(
-                    when {
-                        c.measuringMtu -> S(R.string.trace_measuring_mtu)
-                        c.phase == Phase.Running -> S(R.string.ttl_probe_of, c.probingTtl, c.maxHops)
-                        c.phase == Phase.Empty -> S(R.string.no_hop_reached)
-                        last != null -> S(R.string.destination_reached_hops_ms, last.n, fmt(last.avg ?: 0f, 1))
-                        else -> S(R.string.destination_not_reached_hops, c.hops.size)
-                    },
-                    Modifier.padding(top = 14.dp), style = rf(14, 20, 600),
-                )
-                if (c.phase == Phase.Running) {
-                    ToolButtons(ToolButton(S(R.string.stop), Sym.Stop, BtnKind.Outline) { c.stop() }, modifier = Modifier.padding(top = 14.dp))
-                } else {
-                    ToolButtons(
-                        ToolButton(S(R.string.run_again), Sym.Refresh, BtnKind.Fill, start),
-                        ToolButton(S(R.string.edit), Sym.Tune, BtnKind.Outline) { c.phase = Phase.Idle },
-                        modifier = Modifier.padding(top = 14.dp),
+            if (c.phase.form) {
+                HostInputField(c.host, { c.host = it }, "Destination", recent = c.recent.items, onDone = start)
+                ParamCard {
+                    ParamRow(S(R.string.protocol), S(R.string.icmp_without_root), first = true) {}
+                }
+                StartButton(S(R.string.start_the_traceroute), Sym.Route, enabled = c.host.isNotBlank(), onClick = start)
+            }
+            if (c.phase.active || c.phase == Phase.Empty) {
+                HeroCard {
+                    Text(c.host, style = gs(22, 28, 500), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(S(R.string.icmp_hops_max, c.target ?: "…", c.maxHops), style = rf(13, 18))
+                    PathStrip(c)
+                    val last = c.hops.lastOrNull { it.destination }
+                    Text(
+                        when {
+                            c.measuringMtu -> S(R.string.trace_measuring_mtu)
+                            c.phase == Phase.Running -> S(R.string.ttl_probe_of, c.probingTtl, c.maxHops)
+                            c.phase == Phase.Empty -> S(R.string.no_hop_reached)
+                            last != null -> S(R.string.destination_reached_hops_ms, last.n, fmt(last.avg ?: 0f, 1))
+                            else -> S(R.string.destination_not_reached_hops, c.hops.size)
+                        },
+                        Modifier.padding(top = 14.dp), style = rf(14, 20, 600),
                     )
+                    if (c.phase == Phase.Running) {
+                        ToolButtons(ToolButton(S(R.string.stop), Sym.Stop, BtnKind.Outline) { c.stop() }, modifier = Modifier.padding(top = 14.dp))
+                    } else {
+                        ToolButtons(
+                            ToolButton(S(R.string.run_again), Sym.Refresh, BtnKind.Fill, start),
+                            ToolButton(S(R.string.edit), Sym.Tune, BtnKind.Outline) { c.phase = Phase.Idle },
+                            modifier = Modifier.padding(top = 14.dp),
+                        )
+                    }
                 }
             }
-        }
-        if (c.phase == Phase.Results) PathAdvice(c.tips.toList())
-        if (c.phase.active && c.hops.isNotEmpty() || c.phase == Phase.Running) {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(cs.surfaceContainerLow).padding(vertical = 8.dp)) {
-                val rows = c.hops.toList()
-                val probing = c.phase == Phase.Running
-                rows.forEachIndexed { i, h -> HopRow(h, i == 0, i == rows.lastIndex && !probing, i) }
-                if (probing) HopRow(Hop(c.probingTtl, null, S(R.string.ttl_probe, c.probingTtl), emptyList(), "", false), rows.isEmpty(), true, 0, probing = true)
+            if (c.phase == Phase.Results) PathAdvice(c.tips.toList())
+        },
+        right = {
+            if (c.phase.active && c.hops.isNotEmpty() || c.phase == Phase.Running) {
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(cs.surfaceContainerLow).padding(vertical = 8.dp)) {
+                    val rows = c.hops.toList()
+                    val probing = c.phase == Phase.Running
+                    rows.forEachIndexed { i, h -> HopRow(h, i == 0, i == rows.lastIndex && !probing, i) }
+                    if (probing) HopRow(Hop(c.probingTtl, null, S(R.string.ttl_probe, c.probingTtl), emptyList(), "", false), rows.isEmpty(), true, 0, probing = true)
+                }
             }
-        }
-        if (c.phase == Phase.Empty) {
-            ToolEmpty(Sym.Route, S(R.string.no_hop_answered), S(R.string.the_intermediate_routers_filter_icmp_packets), S(R.string.run_again), start)
-        }
-    }
+            if (c.phase == Phase.Empty) {
+                ToolEmpty(Sym.Route, S(R.string.no_hop_answered), S(R.string.the_intermediate_routers_filter_icmp_packets), S(R.string.run_again), start)
+            }
+        },
+    )
 }
 
 /** What the path says about the connection, under the hero card. */

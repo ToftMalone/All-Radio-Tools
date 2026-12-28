@@ -39,7 +39,7 @@ import com.allnetworktools.ui.components.SectionTitle
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.fadeUp
 import com.allnetworktools.ui.components.rise
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -58,7 +58,7 @@ fun BtDashboard(vm: MainViewModel) {
     val actions = LocalActions.current
     val roles = AntTheme.net.bt
     val openPaired = { d: BondedDevice -> vm.navigate { it.copy(page = Page.ToolPage(Tool.Paired, d.address)) } }
-    PageColumn {
+    PagePanes(even = true, left = {
         Column(Modifier.fadeUp().fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(roles.container).padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 LeadingIcon(Sym.Bluetooth, roles.accent, roles.onAccent, 56.dp, RoundedCornerShape(20.dp), 28.dp)
@@ -127,6 +127,7 @@ fun BtDashboard(vm: MainViewModel) {
                 }
             }
         }
+    }, right = {
         SectionTitle(S(R.string.paired), roles.accent)
         val others = bt.bonded.filter { !it.connected }
         SectionCard(padding = androidx.compose.foundation.layout.PaddingValues(vertical = 4.dp)) {
@@ -147,5 +148,5 @@ fun BtDashboard(vm: MainViewModel) {
                 }
             }
         }
-    }
+    })
 }

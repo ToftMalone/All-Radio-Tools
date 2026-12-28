@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -48,6 +47,9 @@ import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.IconCircleButton
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.components.mapSquare
+import com.allnetworktools.ui.pages.PageStage
 import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.gnss.TouchMapView
 import com.allnetworktools.ui.pages.gnss.configureOsm
@@ -102,11 +104,12 @@ fun DriveTestTool(permitted: Boolean, onGrant: () -> Unit, notificationsGranted:
     val running by DriveTest.running.collectAsStateWithLifecycle()
     val points by DriveTest.points.collectAsStateWithLifecycle()
     val sum = remember(points) { DriveQualities.summary(points) }
-    PageColumn {
-        if (!permitted) {
-            ToolError(Sym.Lock, S(R.string.permission_needed), S(R.string.drive_permission), S(R.string.allow), onGrant)
-            return@PageColumn
-        }
+    if (!permitted) {
+        PageColumn { ToolError(Sym.Lock, S(R.string.permission_needed), S(R.string.drive_permission), S(R.string.allow), onGrant) }
+        return
+    }
+    val wide = wideScreen
+    PageStage(left = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText(String.format(Locale.getDefault(), "%.1f", sum.distanceKm), style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -130,7 +133,7 @@ fun DriveTestTool(permitted: Boolean, onGrant: () -> Unit, notificationsGranted:
             },
         )
         if (points.isNotEmpty()) {
-            DriveMap(points, Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)))
+            if (!wide) DriveMap(points, Modifier.mapSquare().clip(RoundedCornerShape(24.dp)))
             Legend()
             SectionCard {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -173,7 +176,7 @@ fun DriveTestTool(permitted: Boolean, onGrant: () -> Unit, notificationsGranted:
                 Text(S(R.string.drive_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
             }
         }
-    }
+    }) { DriveMap(points, Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp))) }
 }
 
 private fun duration(s: Long): String = if (s >= 3600) "%dh%02d".format(s / 3600, (s % 3600) / 60) else "%d min".format(s / 60)
@@ -263,6 +266,8 @@ private fun DriveMap(points: List<DrivePoint>, modifier: Modifier) {
         }
     }
     val last = points.lastOrNull()
+    // Beside the buttons the map is there before the first point: the whole world until the phone knows where it is.
+    LaunchedEffect(last == null) { map.controller.setZoom(if (last == null) 3.0 else 15.0) }
     LaunchedEffect(last?.timeMs) {
         if (follow && last != null) map.controller.setCenter(GeoPoint(last.lat, last.lon))
     }
@@ -294,8 +299,8 @@ private fun DriveMap(points: List<DrivePoint>, modifier: Modifier) {
             IconCircleButton(Sym.Add, { map.controller.zoomIn() }, size = 36.dp, bg = bg, tint = cs.onSurface)
             IconCircleButton(Sym.Remove, { map.controller.zoomOut() }, size = 36.dp, bg = bg, tint = cs.onSurface)
             IconCircleButton(Sym.MyLocation, {
-                follow = !follow
-                last?.let { map.controller.animateTo(GeoPoint(it.lat, it.lon)) }
+                // Nothing to follow before the first point: following stays on for it.
+                last?.let { follow = !follow; map.controller.animateTo(GeoPoint(it.lat, it.lon)) }
             }, size = 36.dp, bg = bg, tint = if (follow) AntTheme.accent.accent else cs.onSurface)
         }
         Text(

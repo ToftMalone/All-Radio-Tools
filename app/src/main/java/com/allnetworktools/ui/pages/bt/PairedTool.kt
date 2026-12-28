@@ -37,7 +37,9 @@ import com.allnetworktools.ui.components.ShapeBadge
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.cookieShape
 import com.allnetworktools.ui.components.rise
+import com.allnetworktools.ui.components.wideScreen
 import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -67,15 +69,27 @@ fun PairedTool(device: BondedDevice?, rssi: Int?, onForget: () -> Boolean, onExp
     val haptics = AntTheme.haptics
     val acc = AntTheme.accent
     var confirm by remember { mutableStateOf(false) }
-    PageColumn {
-        if (device == null) {
+    if (device == null) {
+        PageColumn {
             ToolEmpty(
                 Sym.BluetoothDisabled, S(R.string.device_not_found),
                 S(R.string.this_device_is_no_longer_paired),
                 S(R.string.bluetooth_settings),
             ) { actions.openBluetoothSettings() }
-            return@PageColumn
         }
+        return
+    }
+    val wide = wideScreen
+    val buttons = @Composable {
+        if (device.transport != "Classique (BR/EDR)") {
+            PillButton(S(R.string.explore_gatt_services), onExplore, Modifier.fillMaxWidth(), icon = Sym.AccountTree, height = 48.dp, outlined = true, bg = acc.accent)
+        }
+        PillButton(
+            S(R.string.forget_this_device), { haptics.longPress(); confirm = true }, Modifier.fillMaxWidth(),
+            icon = Sym.Delete, height = 48.dp, outlined = true, bg = cs.error,
+        )
+    }
+    PagePanes(left = {
         HeroCard(padding = 24.dp) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 ShapeBadge(
@@ -113,6 +127,8 @@ fun PairedTool(device: BondedDevice?, rssi: Int?, onForget: () -> Boolean, onExp
                 }
             }
         }
+        if (wide) buttons()
+    }, right = {
         SectionCard(Modifier.rise(1), padding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
             Text(S(R.string.active_profiles), style = rf(14, 20, 600), color = acc.accent)
             if (device.profiles.isEmpty()) {
@@ -149,15 +165,9 @@ fun PairedTool(device: BondedDevice?, rssi: Int?, onForget: () -> Boolean, onExp
             InfoRow(S(R.string.category), device.kind)
             InfoRow(S(R.string.signal), rssi?.let { "${fmt(it)} dBm" } ?: S(R.string.not_advertised_2))
         }
-        if (device.transport != "Classique (BR/EDR)") {
-            PillButton(S(R.string.explore_gatt_services), onExplore, Modifier.fillMaxWidth(), icon = Sym.AccountTree, height = 48.dp, outlined = true, bg = acc.accent)
-        }
-        PillButton(
-            S(R.string.forget_this_device), { haptics.longPress(); confirm = true }, Modifier.fillMaxWidth(),
-            icon = Sym.Delete, height = 48.dp, outlined = true, bg = cs.error,
-        )
-    }
-    if (confirm && device != null) {
+        if (!wide) buttons()
+    })
+    if (confirm) {
         AlertDialog(
             onDismissRequest = { confirm = false },
             icon = { Symbol(Sym.Delete, size = 24.dp, tint = cs.error) },

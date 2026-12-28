@@ -32,7 +32,6 @@ import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -119,7 +118,7 @@ fun DscTool(vm: MainViewModel) {
         val snapshot = c.csv(kinds, natures)
         actions.saveFile("dsc-${Export.stamp(System.currentTimeMillis())}.csv", "text/csv") { snapshot.toByteArray() }
     }
-    PageColumn {
+    ToolPage("DscTool0", top = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText("${c.calls.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -139,36 +138,31 @@ fun DscTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("DscTool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.calls.isEmpty()) {
-                ReceiveEmpty(c.running || c.starting, Sym.Sailing, S(R.string.dsc_none_yet), S(R.string.dsc_none_yet_body))
-            } else {
-                SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                    com.allnetworktools.ui.components.LiveRows("dsc", c.calls, { h -> h }, tapToSee = false) { i, h ->
-                        if (i > 0) Hairline()
-                        CallRow(h, kinds, natures, me)
-                    }
+    }, main = {
+        if (c.calls.isEmpty()) {
+            ReceiveEmpty(c.running || c.starting, Sym.Sailing, S(R.string.dsc_none_yet), S(R.string.dsc_none_yet_body))
+        } else {
+            SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+                com.allnetworktools.ui.components.LiveRows("dsc", c.calls, { h -> h }, tapToSee = false) { i, h ->
+                    if (i > 0) Hairline()
+                    CallRow(h, kinds, natures, me)
                 }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FreeFrequencySettings(c.free, c.running || c.starting)
-                    GainSettings(c.gain) { c.applyGains() }
-                }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FreeFrequencySettings(c.free, c.running || c.starting)
+                GainSettings(c.gain) { c.applyGains() }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(S(R.string.dsc_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
-                }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.dsc_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
             }
         }
-    }
+    })
 }
 
 /** An MMSI with its flag and, for a coast station, the word for it. */

@@ -34,7 +34,8 @@ import com.allnetworktools.data.anomalyTitle
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -74,7 +75,17 @@ fun FakeCellsTool(permitted: Boolean, onGrant: () -> Unit, onNotifications: () -
         }
     }
 
-    PageColumn {
+    val explanation = @Composable {
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.cell_watch_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
+            }
+        }
+    }
+    val wide = wideScreen
+    val watched = state.running || state.anomalies.isNotEmpty()
+    PagePanes(hasRight = watched, left = {
         HeroCard {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f)) {
@@ -119,6 +130,9 @@ fun FakeCellsTool(permitted: Boolean, onGrant: () -> Unit, onNotifications: () -
             }
         }
 
+        // Last in a single column, under the watch when the signs are beside it.
+        if (wide || !watched) explanation()
+    }, right = {
         if (state.anomalies.isEmpty()) {
             if (state.running) ToolEmpty(Sym.Shield, S(R.string.nothing_suspicious), S(R.string.cell_watch_empty_body), null)
         } else {
@@ -131,13 +145,8 @@ fun FakeCellsTool(permitted: Boolean, onGrant: () -> Unit, onNotifications: () -
             }
         }
 
-        SectionCard {
-            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                Text(S(R.string.cell_watch_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
-            }
-        }
-    }
+        if (!wide) explanation()
+    })
 }
 
 @Composable

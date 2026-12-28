@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -56,7 +55,8 @@ import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.IconCircleButton
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.mapSquare
+import com.allnetworktools.ui.pages.PageStage
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.pages.gnss.TouchMapView
 import com.allnetworktools.ui.pages.gnss.configureOsm
@@ -262,7 +262,7 @@ fun AisTool(vm: MainViewModel) {
     val me = loc?.let { it.latitude to it.longitude }
     val withPos = c.ships.filter { it.lat != null }
     val moving = c.ships.count { !it.aid && !it.base && (it.sogKn ?: 0.0) > 0.5 }
-    PageColumn {
+    PageStage(left = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText("${c.ships.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -284,7 +284,7 @@ fun AisTool(vm: MainViewModel) {
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
         val tab = ToolTabRow("AisTool0", map = true)
         if (tab == ToolTab.Map) {
-            ShipMap(c, withPos, me, Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)))
+            ShipMap(c, withPos, me, Modifier.mapSquare().clip(RoundedCornerShape(24.dp)))
         }
         if (tab == ToolTab.List) {
             if (c.ships.isNotEmpty()) {
@@ -317,7 +317,7 @@ fun AisTool(vm: MainViewModel) {
                 }
             }
         }
-    }
+    }) { ShipMap(c, withPos, me, Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp))) }
 }
 
 @Composable

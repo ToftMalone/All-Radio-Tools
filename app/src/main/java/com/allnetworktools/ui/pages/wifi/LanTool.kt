@@ -44,7 +44,7 @@ import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.groupShape
 import com.allnetworktools.ui.components.rise
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -146,79 +146,84 @@ fun LanTool(c: LanController, conn: WifiConnection?, onDevice: (String) -> Unit)
     val wifiSubnet = conn?.ipv4?.let { subnetLabel(it, conn.prefix) }
     val subnet = c.target?.label ?: c.subnet.ifEmpty { wifiSubnet ?: "—" }
     var editTarget by remember { mutableStateOf(false) }
-    PageColumn {
-        if (c.phase == Phase.Error) {
-            ToolError(Sym.WifiOff, S(R.string.no_local_network), S(R.string.connect_to_a_wi_fi_network_2), S(R.string.retry), start)
-        }
-        HeroCard {
-            Row(verticalAlignment = Alignment.Top) {
-                // A tap on the network chooses another one to scan (behind a second router, for instance).
-                val editLabel = S(R.string.lan_target_edit)
-                Column(
-                    Modifier.weight(1f)
-                        .clickable(enabled = c.phase != Phase.Running, onClickLabel = editLabel, role = androidx.compose.ui.semantics.Role.Button) { editTarget = true },
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(subnet, Modifier.weight(1f, fill = false), style = gs(26, 32, 500), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (c.phase != Phase.Running) Symbol(Sym.Edit, size = 20.dp, tint = acc.accent)
-                    }
-                    Text(
-                        (if (c.target != null) listOfNotNull(S(R.string.lan_target_custom), conn?.ssid?.let { S(R.string.lan_target_via, it) })
-                        else listOfNotNull(conn?.ssid, conn?.gateway?.let { S(R.string.gateway_2, it) })).joinToString(" · ").ifEmpty { S(R.string.local_network) },
-                        Modifier.graphicsLayer { alpha = 0.85f }, style = rf(13, 18),
-                    )
-                }
-                Symbol(Sym.Lan, size = 28.dp, filled = true, tint = acc.accent)
+    PagePanes(
+        hasRight = c.phase.active || c.phase == Phase.Empty,
+        left = {
+            if (c.phase == Phase.Error) {
+                ToolError(Sym.WifiOff, S(R.string.no_local_network), S(R.string.connect_to_a_wi_fi_network_2), S(R.string.retry), start)
             }
-            when (c.phase) {
-                Phase.Running -> {
-                    Row(Modifier.padding(top = 18.dp), verticalAlignment = Alignment.Bottom) {
-                        HeroMetric(c.scanned.toString(), "/ ${c.total}", 52)
-                        Box(Modifier.weight(1f))
-                        Text(S(R.string.found_2, c.devices.size), Modifier.padding(bottom = 8.dp), style = rf(13, 18, 600))
+            HeroCard {
+                Row(verticalAlignment = Alignment.Top) {
+                    // A tap on the network chooses another one to scan (behind a second router, for instance).
+                    val editLabel = S(R.string.lan_target_edit)
+                    Column(
+                        Modifier.weight(1f)
+                            .clickable(enabled = c.phase != Phase.Running, onClickLabel = editLabel, role = androidx.compose.ui.semantics.Role.Button) { editTarget = true },
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(subnet, Modifier.weight(1f, fill = false), style = gs(26, 32, 500), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (c.phase != Phase.Running) Symbol(Sym.Edit, size = 20.dp, tint = acc.accent)
+                        }
+                        Text(
+                            (if (c.target != null) listOfNotNull(S(R.string.lan_target_custom), conn?.ssid?.let { S(R.string.lan_target_via, it) })
+                            else listOfNotNull(conn?.ssid, conn?.gateway?.let { S(R.string.gateway_2, it) })).joinToString(" · ").ifEmpty { S(R.string.local_network) },
+                            Modifier.graphicsLayer { alpha = 0.85f }, style = rf(13, 18),
+                        )
                     }
-                    ProgressBar(c.scanned / c.total.toFloat().coerceAtLeast(1f), Modifier.padding(top = 10.dp), track = cs.surface)
-                    Text(S(R.string.icmp_tcp_probes_mdns_listening), Modifier.padding(top = 8.dp).graphicsLayer { alpha = 0.85f }, style = mono(12, 16))
+                    Symbol(Sym.Lan, size = 28.dp, filled = true, tint = acc.accent)
                 }
-                Phase.Results -> {
-                    HeroMetric(c.devices.size.toString(), P(R.plurals.p_devices, c.devices.size), 52, Modifier.padding(top = 18.dp))
-                    Text(S(R.string.scan_finished_in_s_icmp_tcp, fmt(c.durationMs / 1000f, 1)), Modifier.graphicsLayer { alpha = 0.85f }, style = rf(13, 18))
-                    if (c.watching) Row(Modifier.padding(top = 12.dp)) { HeroChip(S(R.string.lan_watching), AntTheme.net.good, blink = true) }
-                }
-                else -> {
-                    FlowRow(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf("ICMP", "TCP", "mDNS", "SSDP", "WS-Discovery", "NetBIOS", S(R.string.reverse_dns)).forEach {
-                            Box(Modifier.height(28.dp).clip(RoundedCornerShape(8.dp)).background(cs.surface).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
-                                Text(it, style = rf(12, 16, 500), color = cs.onSurface)
+                when (c.phase) {
+                    Phase.Running -> {
+                        Row(Modifier.padding(top = 18.dp), verticalAlignment = Alignment.Bottom) {
+                            HeroMetric(c.scanned.toString(), "/ ${c.total}", 52)
+                            Box(Modifier.weight(1f))
+                            Text(S(R.string.found_2, c.devices.size), Modifier.padding(bottom = 8.dp), style = rf(13, 18, 600))
+                        }
+                        ProgressBar(c.scanned / c.total.toFloat().coerceAtLeast(1f), Modifier.padding(top = 10.dp), track = cs.surface)
+                        Text(S(R.string.icmp_tcp_probes_mdns_listening), Modifier.padding(top = 8.dp).graphicsLayer { alpha = 0.85f }, style = mono(12, 16))
+                    }
+                    Phase.Results -> {
+                        HeroMetric(c.devices.size.toString(), P(R.plurals.p_devices, c.devices.size), 52, Modifier.padding(top = 18.dp))
+                        Text(S(R.string.scan_finished_in_s_icmp_tcp, fmt(c.durationMs / 1000f, 1)), Modifier.graphicsLayer { alpha = 0.85f }, style = rf(13, 18))
+                        if (c.watching) Row(Modifier.padding(top = 12.dp)) { HeroChip(S(R.string.lan_watching), AntTheme.net.good, blink = true) }
+                    }
+                    else -> {
+                        FlowRow(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("ICMP", "TCP", "mDNS", "SSDP", "WS-Discovery", "NetBIOS", S(R.string.reverse_dns)).forEach {
+                                Box(Modifier.height(28.dp).clip(RoundedCornerShape(8.dp)).background(cs.surface).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+                                    Text(it, style = rf(12, 16, 500), color = cs.onSurface)
+                                }
                             }
                         }
                     }
                 }
+                val b = when (c.phase) {
+                    Phase.Running -> ToolButton(S(R.string.stop), Sym.Stop, BtnKind.Outline) { c.stop() }
+                    Phase.Results, Phase.Empty -> ToolButton(S(R.string.restart_the_scan), Sym.Refresh, BtnKind.Outline, start)
+                    else -> ToolButton(S(R.string.start_the_scan), Sym.PlayArrow, BtnKind.Big, start)
+                }
+                ToolButtons(b, modifier = Modifier.padding(top = 16.dp))
             }
-            val b = when (c.phase) {
-                Phase.Running -> ToolButton(S(R.string.stop), Sym.Stop, BtnKind.Outline) { c.stop() }
-                Phase.Results, Phase.Empty -> ToolButton(S(R.string.restart_the_scan), Sym.Refresh, BtnKind.Outline, start)
-                else -> ToolButton(S(R.string.start_the_scan), Sym.PlayArrow, BtnKind.Big, start)
+        },
+        right = {
+            if (c.phase == Phase.Results) {
+                val cats = c.devices.map { it.kind.third }.distinct()
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AntFilterChip(S(R.string.all), c.filter == null, { c.filter = null })
+                    LanCategory.entries.filter { it in cats }.forEach { cat -> AntFilterChip(cat.label, c.filter == cat, { c.filter = cat }) }
+                }
             }
-            ToolButtons(b, modifier = Modifier.padding(top = 16.dp))
-        }
-        if (c.phase == Phase.Results) {
-            val cats = c.devices.map { it.kind.third }.distinct()
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AntFilterChip(S(R.string.all), c.filter == null, { c.filter = null })
-                LanCategory.entries.filter { it in cats }.forEach { cat -> AntFilterChip(cat.label, c.filter == cat, { c.filter = cat }) }
+            if (c.phase.active) {
+                val list = c.devices.filter { c.filter == null || it.kind.third == c.filter }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    list.forEachIndexed { i, d -> LanItem(d, if (c.phase == Phase.Running) 0 else i, i, list.size) { onDevice(d.ip) } }
+                }
             }
-        }
-        if (c.phase.active) {
-            val list = c.devices.filter { c.filter == null || it.kind.third == c.filter }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                list.forEachIndexed { i, d -> LanItem(d, if (c.phase == Phase.Running) 0 else i, i, list.size) { onDevice(d.ip) } }
+            if (c.phase == Phase.Empty) {
+                ToolEmpty(Sym.DevicesOther, S(R.string.no_other_device), S(R.string.only_this_device_answers_the_network), S(R.string.restart_the_scan), start)
             }
-        }
-        if (c.phase == Phase.Empty) {
-            ToolEmpty(Sym.DevicesOther, S(R.string.no_other_device), S(R.string.only_this_device_answers_the_network), S(R.string.restart_the_scan), start)
-        }
-    }
+        },
+    )
     if (editTarget) LanTargetDialog(c.target?.label ?: wifiSubnet.orEmpty(), wifiSubnet, custom = c.target != null, onDismiss = { editTarget = false }) { t ->
         editTarget = false
         c.target = t

@@ -49,6 +49,8 @@ import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.TextAction
 import com.allnetworktools.ui.components.TileGrid
 import com.allnetworktools.ui.components.fadeUp
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.wifi.prefixToMask
 import com.allnetworktools.ui.pages.wifi.rateLabel
@@ -108,7 +110,8 @@ fun CellDashboard(vm: MainViewModel) {
     val s = ui.state
     val serving = s?.serving
     val width = serving?.bandwidthKhz ?: s?.servingBandwidthsKhz?.firstOrNull()
-    PageColumn {
+    val l = link
+    val hero = @Composable {
         CompositionLocalProvider(LocalContentColor provides roles.onContainer) {
             Column(Modifier.fadeUp().fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(roles.container).padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 16.dp)) {
                 Row(verticalAlignment = Alignment.Top) {
@@ -136,6 +139,8 @@ fun CellDashboard(vm: MainViewModel) {
                 )
             }
         }
+    }
+    val live = @Composable {
         SectionCard {
             CardHeader(S(R.string.live_signal)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -146,7 +151,6 @@ fun CellDashboard(vm: MainViewModel) {
             // Without RSRP (2G/3G, no service) the history is empty rather than a frozen curve under an Unavailable gauge.
             LiveChart(if (serving?.rsrp == null) emptyList() else ui.history, RSRP_FLOOR, RSRP_CEILING, 20f, roles.accent, Modifier.padding(top = 10.dp), capacity = 60, morphMs = settings.refreshMillis.toInt())
         }
-        val l = link
         TileGrid(
             listOf(
                 Triple(Sym.Upload, S(R.string.tx_link), l?.upKbps?.let(::mbps) ?: "—") to "Mb/s",
@@ -157,6 +161,8 @@ fun CellDashboard(vm: MainViewModel) {
                     (width?.takeIf { (serving?.arfcn ?: 0) < 100_000 }?.let { "· ${widthMhz(it)} MHz" } ?: ""),
             ),
         ) { (t, unit), mod -> MetricTile(t.second, t.third, unit, t.first, mod) }
+    }
+    val identity = @Composable {
         InfoList(
             S(R.string.cell_identity), roles.accent,
             trailing = { TextAction(S(R.string.detail), { vm.navigate { it.copy(page = Page.ToolPage(Tool.CellDetail, "serving")) } }, color = roles.accent) },
@@ -172,6 +178,8 @@ fun CellDashboard(vm: MainViewModel) {
         }
         // The Wi-Fi dashboard's roaming card shows only when there is something to show; so does the SIM list, with two SIMs.
         if (sims.size > 1) SimsCard(sims)
+    }
+    val network = @Composable {
         InfoList(S(R.string.ip_network), roles.accent) {
             InfoRow("IPv4", l?.ipv4 ?: "—", l?.ipv4?.let { { actions.copy("IPv4", it) } })
             l?.prefix?.let { InfoRow(S(R.string.mask), "${prefixToMask(it)} (/$it)") }
@@ -180,6 +188,23 @@ fun CellDashboard(vm: MainViewModel) {
             InfoRow("DNS", l?.dns.orEmpty().take(2).joinToString(" · ").ifEmpty { "—" })
             l?.ipv6?.let { InfoRow("IPv6", it) { actions.copy("IPv6", it) } }
         }
+    }
+    // Side by side, the cell's details fill the room under the gauge, as on the Wi-Fi dashboard.
+    if (wideScreen) PagePanes(
+        even = true,
+        left = {
+            hero()
+            identity()
+        },
+        right = {
+            live()
+            network()
+        },
+    ) else PageColumn {
+        hero()
+        live()
+        identity()
+        network()
     }
 }
 

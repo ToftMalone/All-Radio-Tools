@@ -1,5 +1,6 @@
 package com.allnetworktools.ui.pages.sdr
 
+import com.allnetworktools.ui.components.pictureFit
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,7 +40,6 @@ import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -147,7 +146,7 @@ fun WefaxTool(vm: MainViewModel) {
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
     val actions = LocalActions.current
     val time = DateFormat.getTimeInstance(DateFormat.SHORT)
-    PageColumn {
+    ToolPage("WefaxTool0", top = {
         val current = c.charts.firstOrNull { !it.picture.done }
         HeroCard {
             Text(if (c.receiving && current != null) S(R.string.wefax_receiving, P(R.plurals.p_wefax_lines, current.picture.lines, current.picture.lines)) else S(R.string.wefax_title), style = rf(24, 30, 600))
@@ -170,50 +169,47 @@ fun WefaxTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("WefaxTool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.running && !c.receiving) ToolButtons(ToolButton(S(R.string.wefax_start_now), Sym.PlayArrow, BtnKind.Outline) { c.beginNow() })
-            if (c.charts.isEmpty()) {
-                ReceiveEmpty(c.running || c.starting, Sym.Cloud, S(R.string.wefax_none_yet), S(R.string.wefax_none_yet_body))
-            } else {
-                c.charts.forEach { ch ->
-                    SectionCard {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Image(
-                                ch.bitmap, null,
-                                Modifier.fillMaxWidth().aspectRatio(ch.picture.width.toFloat() / maxOf(ch.picture.lines, 1) * 0.8f).clip(RoundedCornerShape(12.dp)),
+    }, main = {
+        if (c.running && !c.receiving) ToolButtons(ToolButton(S(R.string.wefax_start_now), Sym.PlayArrow, BtnKind.Outline) { c.beginNow() })
+        if (c.charts.isEmpty()) {
+            ReceiveEmpty(c.running || c.starting, Sym.Cloud, S(R.string.wefax_none_yet), S(R.string.wefax_none_yet_body))
+        } else {
+            c.charts.forEach { ch ->
+                SectionCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Image(
+                            ch.bitmap, null,
+                            Modifier.pictureFit(ch.picture.width.toFloat() / maxOf(ch.picture.lines, 1) * 0.8f).clip(RoundedCornerShape(12.dp)),
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "${time.format(Date(ch.picture.startMs))} · ${P(R.plurals.p_wefax_lines, ch.picture.lines, ch.picture.lines)}",
+                                Modifier.weight(1f), style = rf(13, 18, tnum = true), color = cs.onSurfaceVariant,
                             )
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    "${time.format(Date(ch.picture.startMs))} · ${P(R.plurals.p_wefax_lines, ch.picture.lines, ch.picture.lines)}",
-                                    Modifier.weight(1f), style = rf(13, 18, tnum = true), color = cs.onSurfaceVariant,
-                                )
-                                com.allnetworktools.ui.components.IconCircleButton(Sym.Download, {
-                                    val png = ch.png()
-                                    actions.saveFile("wefax-${Export.stamp(ch.picture.startMs)}.png", "image/png") { png }
-                                }, size = 36.dp, tint = AntTheme.accent.accent, label = S(R.string.wefax_save))
-                            }
+                            com.allnetworktools.ui.components.IconCircleButton(Sym.Download, {
+                                val png = ch.png()
+                                actions.saveFile("wefax-${Export.stamp(ch.picture.startMs)}.png", "image/png") { png }
+                            }, size = 36.dp, tint = AntTheme.accent.accent, label = S(R.string.wefax_save))
                         }
                     }
                 }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.wefax_station), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        WefaxStations.ALL.forEach { s ->
-                            AntFilterChip("${s.name} ${"%.1f".format(Locale.getDefault(), s.hz / 1e3)}", c.free.effectiveHz == s.hz, { if (!c.starting) c.choose(s.hz, device) })
-                        }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.wefax_station), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    WefaxStations.ALL.forEach { s ->
+                        AntFilterChip("${s.name} ${"%.1f".format(Locale.getDefault(), s.hz / 1e3)}", c.free.effectiveHz == s.hz, { if (!c.starting) c.choose(s.hz, device) })
                     }
-                    FreeFrequencySettings(c.free, c.running || c.starting)
-                    GainSettings(c.gain) { c.applyGains() }
                 }
+                FreeFrequencySettings(c.free, c.running || c.starting)
+                GainSettings(c.gain) { c.applyGains() }
             }
-            NoteCard(S(R.string.wefax_how))
         }
-    }
+        NoteCard(S(R.string.wefax_how))
+    })
 }
 
 /**
@@ -289,7 +285,7 @@ fun RttyTool(vm: MainViewModel) {
         val t = c.text
         actions.saveFile("rtty-${Export.stamp(System.currentTimeMillis())}.txt", "text/plain") { t.toByteArray() }
     }
-    PageColumn {
+    ToolPage("RttyTool0", top = {
         HeroCard {
             Text("RTTY · ${c.mode.label}", style = rf(24, 30, 600))
             Text(
@@ -314,44 +310,41 @@ fun RttyTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("RttyTool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.text.isEmpty()) {
-                ReceiveEmpty(c.running || c.starting, Sym.Description, S(R.string.rtty_none_yet), S(R.string.rtty_none_yet_body))
-            } else {
-                SectionCard {
-                    SelectionContainer {
-                        Text(
-                            c.text.takeLast(6_000), Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(cs.surfaceContainerLow).padding(10.dp),
-                            fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 18.sp,
-                        )
-                    }
-                }
-                ToolButtons(
-                    ToolButton(S(R.string.copy), Sym.ContentCopy, BtnKind.Outline) { actions.copy("RTTY", c.text) },
-                    ToolButton(S(R.string.clear), Sym.Delete, BtnKind.Outline) { c.clear() },
-                )
-            }
-        }
-        if (tab == ToolTab.Settings) {
+    }, main = {
+        if (c.text.isEmpty()) {
+            ReceiveEmpty(c.running || c.starting, Sym.Description, S(R.string.rtty_none_yet), S(R.string.rtty_none_yet_body))
+        } else {
             SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        RttyDecoder.PRESETS.forEach { (name, hz, m) ->
-                            AntFilterChip("$name ${"%.1f".format(Locale.getDefault(), hz / 1e3)}", c.free.effectiveHz == hz && c.mode == m, { if (!c.starting) c.choose(hz, m, device) })
-                        }
-                    }
-                    FreeFrequencySettings(c.free, c.running || c.starting)
-                    Text(S(R.string.rtty_speed_shift), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        RttyMode.entries.forEach { m -> AntFilterChip(m.label, c.mode == m, { if (!c.starting && c.mode != m) c.choose(c.free.effectiveHz, m, device) }) }
-                    }
-                    AntFilterChip(S(R.string.rtty_reverse), c.reverse, { c.reverse = !c.reverse })
-                    GainSettings(c.gain) { c.applyGains() }
+                SelectionContainer {
+                    Text(
+                        c.text.takeLast(6_000), Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(cs.surfaceContainerLow).padding(10.dp),
+                        fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 18.sp,
+                    )
                 }
             }
-            NoteCard(S(R.string.rtty_how))
+            ToolButtons(
+                ToolButton(S(R.string.copy), Sym.ContentCopy, BtnKind.Outline) { actions.copy("RTTY", c.text) },
+                ToolButton(S(R.string.clear), Sym.Delete, BtnKind.Outline) { c.clear() },
+            )
         }
-    }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RttyDecoder.PRESETS.forEach { (name, hz, m) ->
+                        AntFilterChip("$name ${"%.1f".format(Locale.getDefault(), hz / 1e3)}", c.free.effectiveHz == hz && c.mode == m, { if (!c.starting) c.choose(hz, m, device) })
+                    }
+                }
+                FreeFrequencySettings(c.free, c.running || c.starting)
+                Text(S(R.string.rtty_speed_shift), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RttyMode.entries.forEach { m -> AntFilterChip(m.label, c.mode == m, { if (!c.starting && c.mode != m) c.choose(c.free.effectiveHz, m, device) }) }
+                }
+                AntFilterChip(S(R.string.rtty_reverse), c.reverse, { c.reverse = !c.reverse })
+                GainSettings(c.gain) { c.applyGains() }
+            }
+        }
+        NoteCard(S(R.string.rtty_how))
+    })
 }

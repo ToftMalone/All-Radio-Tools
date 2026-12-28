@@ -1,5 +1,9 @@
 package com.allnetworktools.ui
 
+import com.allnetworktools.ui.home.StandingDock
+import com.allnetworktools.ui.components.wideScreen
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
 import androidx.activity.compose.BackHandler
 import com.allnetworktools.ui.pages.LocalToolBack
 import com.allnetworktools.ui.pages.ToolBackStack
@@ -264,12 +268,14 @@ private fun MainShell(vm: MainViewModel) {
             }
         }
 
-        DockLayer(vm, nav, Modifier.align(Alignment.BottomCenter), onClose = ::closePage)
+        // Along the bottom, or standing on the left edge of a wide window, where the height is scarce.
+        val wide = wideScreen
+        DockLayer(vm, nav, Modifier.align(if (wide) Alignment.CenterStart else Alignment.BottomCenter), wide, onClose = ::closePage)
     }
 }
 
 @Composable
-private fun DockLayer(vm: MainViewModel, nav: NavState, modifier: Modifier, onClose: () -> Unit) {
+private fun DockLayer(vm: MainViewModel, nav: NavState, modifier: Modifier, wide: Boolean, onClose: () -> Unit) {
     // Hidden inside a tool, on every network: the tool gets the whole screen, and the dock comes back once it is closed.
     val visible = nav.network != null && nav.page != Page.Settings && nav.page != Page.Changelog && nav.page !is Page.ToolPage
     var lastNet by remember { mutableStateOf(nav.network ?: Network.Wifi) }
@@ -283,6 +289,28 @@ private fun DockLayer(vm: MainViewModel, nav: NavState, modifier: Modifier, onCl
         else offset.animateTo(hidden, tween(350, easing = Motion.EmphasizedAccelerate))
     }
     if (!visible && offset.value >= hidden) return
+    val onTab = { tab: DockTab ->
+        val page = when (tab) {
+            DockTab.Dashboard -> Page.Dashboard
+            DockTab.Tools -> Page.Tools
+        }
+        vm.navigate { it.copy(page = page) }
+    }
+    val onHome = {
+        haptics.tick()
+        if (nav.page == Page.Home) vm.navigate { it.copy(network = null) } else onClose()
+    }
+    if (wide) {
+        val away = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) 1f else -1f
+        ProvideAccent(lastNet) {
+            StandingDock(
+                nav.page, onTab, onHome,
+                modifier.windowInsetsPadding(WindowInsets.statusBars).windowInsetsPadding(WindowInsets.navigationBars).sideInsets()
+                    .padding(start = 12.dp).graphicsLayer { translationX = away * offset.value },
+            )
+        }
+        return
+    }
     // The page fades out under the dock instead of running into it; it leaves with the dock. It takes no touches.
     Box(
         modifier.fillMaxWidth().height(150.dp).graphicsLayer { translationY = offset.value * 0.8f }
@@ -292,17 +320,8 @@ private fun DockLayer(vm: MainViewModel, nav: NavState, modifier: Modifier, onCl
         FloatingDock(
             network = lastNet,
             page = nav.page,
-            onTab = { tab ->
-                val page = when (tab) {
-                    DockTab.Dashboard -> Page.Dashboard
-                    DockTab.Tools -> Page.Tools
-                }
-                vm.navigate { it.copy(page = page) }
-            },
-            onHome = {
-                haptics.tick()
-                if (nav.page == Page.Home) vm.navigate { it.copy(network = null) } else onClose()
-            },
+            onTab = onTab,
+            onHome = onHome,
             modifier = modifier
                 .windowInsetsPadding(WindowInsets.navigationBars).sideInsets()
                 .padding(bottom = 28.dp)
@@ -332,8 +351,8 @@ private fun Snackbar(toaster: Toaster, inTool: Boolean, modifier: Modifier) {
         modifier
             .windowInsetsPadding(WindowInsets.navigationBars).sideInsets()
             // Above the dock, or near the bottom inside a tool, where the dock is hidden.
-            .padding(start = 16.dp, end = 16.dp, bottom = if (inTool) 24.dp else 108.dp)
-            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, bottom = if (inTool || wideScreen) 24.dp else 108.dp)
+            .widthIn(max = 560.dp).fillMaxWidth()
             .graphicsLayer {
                 translationY = y.value * 20.dp.toPx()
                 alpha = 1f - y.value

@@ -65,7 +65,9 @@ import com.allnetworktools.ui.components.SectionTitle
 import com.allnetworktools.ui.components.SegmentedRow
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.groupShape
+import com.allnetworktools.ui.components.wideScreen
 import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -153,7 +155,7 @@ fun NfcDashboard(vm: MainViewModel) {
     val caps = remember { vm.nfcCaps() }
     val net = AntTheme.net
     fun yes(b: Boolean) = if (b) S(R.string.nfc_yes) else S(R.string.nfc_no)
-    PageColumn {
+    PagePanes(even = true, left = {
         HeroCard {
             Text("NFC", style = gs(44, 52, 500, -1f))
             Text(S(R.string.nfc_dash_text), style = rf(14, 20))
@@ -167,6 +169,7 @@ fun NfcDashboard(vm: MainViewModel) {
             InfoRow(S(R.string.nfc_cap_secure), if (!caps.secureNfcSupported) S(R.string.nfc_not_supported) else yes(caps.secureNfc == true))
             caps.observeMode?.let { InfoRow(S(R.string.nfc_cap_observe), yes(it)) }
         }
+    }, right = {
         val history = c.history
         SectionTitle(S(R.string.nfc_session_tags))
         if (history.isEmpty()) {
@@ -176,7 +179,7 @@ fun NfcDashboard(vm: MainViewModel) {
                 com.allnetworktools.ui.components.LiveRows("nfc-history", history, { it }) { i, s -> TagLine(s, groupShape(i, history.size)) { vm.navigate { it.copy(page = Page.ToolPage(Tool.NfcRead)) } } }
             }
         }
-    }
+    })
 }
 
 @Composable
@@ -205,11 +208,12 @@ fun NfcReadTool(vm: MainViewModel) {
     val c = vm.tools.nfc
     Listen(c, NfcMode.Read)
     val actions = LocalActions.current
-    PageColumn {
-        val s = c.last
+    val s = c.last
+    val holdNext: @Composable () -> Unit = { Text(S(R.string.nfc_hold_next), style = rf(13, 18), color = cs.onSurfaceVariant) }
+    PagePanes(hasRight = s != null, left = {
         if (s == null) {
             HoldTag(S(R.string.nfc_hold_title), S(R.string.nfc_hold_read), c.working)
-            return@PageColumn
+            return@PagePanes
         }
         HeroCard {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -234,6 +238,10 @@ fun NfcReadTool(vm: MainViewModel) {
         if (s.app == CardApp.Payment) {
             PillButton(S(R.string.nfc_bank), { vm.navigate { it.copy(page = Page.ToolPage(Tool.NfcBank)) } }, icon = Sym.CreditCard, height = 48.dp)
         }
+        // What to do next stays with the summary when the details are on the other side.
+        if (wideScreen) holdNext()
+    }, right = {
+        if (s == null) return@PagePanes
         s.ndef?.let { n ->
             InfoList(S(R.string.nfc_content), trailing = { Text("${n.used} / ${bytes(n.maxSize)}", style = rf(12, 16), color = cs.onSurfaceVariant) }) {
                 if (n.contents.isEmpty()) InfoRow(n.type, S(R.string.nfc_empty))
@@ -258,8 +266,8 @@ fun NfcReadTool(vm: MainViewModel) {
                 com.allnetworktools.ui.components.LiveRows("nfc-session", others, { it }) { i, t -> TagLine(t, groupShape(i, others.size)) {} }
             }
         }
-        Text(S(R.string.nfc_hold_next), style = rf(13, 18), color = cs.onSurfaceVariant)
-    }
+        if (!wideScreen) holdNext()
+    })
 }
 
 private fun contentIcon(c: NdefContent) = when (c) {
@@ -443,23 +451,30 @@ fun NfcShareTool(vm: MainViewModel) {
     Listen(c, NfcMode.Share)
     val caps = remember { vm.nfcCaps() }
     val draft = remember { NdefDraft() }
-    PageColumn {
+    val shared = c.shared
+    val change: @Composable () -> Unit = {
+        PillButton(S(R.string.nfc_change_content), { c.stopSharing() }, icon = Sym.Edit, height = 48.dp, outlined = true)
+    }
+    PagePanes(hasRight = caps.hce && shared != null, left = {
         if (!caps.hce) {
             Text(S(R.string.nfc_share_unsupported), style = rf(14, 20), color = cs.onSurfaceVariant)
-            return@PageColumn
+            return@PagePanes
         }
-        val shared = c.shared
         if (shared != null) {
             HoldTag(S(R.string.nfc_share_hold), S(R.string.nfc_share_hold_text))
             if (c.sharedReads > 0) ResultBanner(WriteResult.Ok, P(R.plurals.p_nfc_shared, c.sharedReads, c.sharedReads))
-            InfoList(S(R.string.nfc_content)) { remember(shared) { Ndef.parse(shared) }.forEach { ContentRow(it) } }
-            Text(S(R.string.nfc_share_privacy), style = rf(13, 18), color = cs.onSurfaceVariant)
-            PillButton(S(R.string.nfc_change_content), { c.stopSharing() }, icon = Sym.Edit, height = 48.dp, outlined = true)
-            return@PageColumn
+            // The button that ends the sharing stays with the summary when the content is on the other side.
+            if (wideScreen) change()
+            return@PagePanes
         }
         NdefForm(vm, draft, S(R.string.nfc_share_start), com.allnetworktools.data.nfc.Type4Tag.MAX_MESSAGE) { c.share(it) }
         Text(S(R.string.nfc_share_note), style = rf(13, 18), color = cs.onSurfaceVariant)
-    }
+    }, right = {
+        if (shared == null) return@PagePanes
+        InfoList(S(R.string.nfc_content)) { remember(shared) { Ndef.parse(shared) }.forEach { ContentRow(it) } }
+        Text(S(R.string.nfc_share_privacy), style = rf(13, 18), color = cs.onSurfaceVariant)
+        if (!wideScreen) change()
+    })
 }
 
 // ---- copy -----------------------------------------------------------------------------------
@@ -468,21 +483,29 @@ fun NfcShareTool(vm: MainViewModel) {
 fun NfcCopyTool(vm: MainViewModel) {
     val c = vm.tools.nfc
     Listen(c, NfcMode.Copy)
-    PageColumn {
-        val src = c.copySource
+    val src = c.copySource
+    val content: @Composable () -> Unit = {
+        if (src != null) InfoList(S(R.string.nfc_copy_source, src.chip.name)) {
+            src.ndef?.contents?.forEach { ContentRow(it) }
+        }
+    }
+    val copy: @Composable () -> Unit = {
+        HoldTag(S(R.string.nfc_copy_step2), (src?.message?.byteArrayLength ?: 0).let { P(R.plurals.p_nfc_copy_step2_text, it, it) }, c.working)
+        ResultBanner(c.writeResult, P(R.plurals.p_nfc_copies, c.written, c.written))
+        PillButton(S(R.string.nfc_copy_other), { c.resetCopy(); c.resetWrites() }, icon = Sym.RestartAlt, height = 48.dp, outlined = true)
+    }
+    // In a wide window the step to do is on the left, and what is copied on the right.
+    PagePanes(hasRight = src != null, left = {
         if (src == null) {
             HoldTag(S(R.string.nfc_copy_step1), S(R.string.nfc_copy_step1_text), c.working)
             if (c.writeResult == WriteResult.NotNdef) ResultBanner(WriteResult.NotNdef, "")
             Text(S(R.string.nfc_copy_note), style = rf(13, 18), color = cs.onSurfaceVariant)
-            return@PageColumn
+            return@PagePanes
         }
-        InfoList(S(R.string.nfc_copy_source, src.chip.name)) {
-            src.ndef?.contents?.forEach { ContentRow(it) }
-        }
-        HoldTag(S(R.string.nfc_copy_step2), (src.message?.byteArrayLength ?: 0).let { P(R.plurals.p_nfc_copy_step2_text, it, it) }, c.working)
-        ResultBanner(c.writeResult, P(R.plurals.p_nfc_copies, c.written, c.written))
-        PillButton(S(R.string.nfc_copy_other), { c.resetCopy(); c.resetWrites() }, icon = Sym.RestartAlt, height = 48.dp, outlined = true)
-    }
+        if (wideScreen) copy() else content()
+    }, right = {
+        if (wideScreen) content() else copy()
+    })
 }
 
 // ---- erase / lock ---------------------------------------------------------------------------
@@ -533,8 +556,8 @@ fun NfcEraseTool(vm: MainViewModel) {
 fun NfcBankTool(vm: MainViewModel) {
     val c = vm.tools.nfc
     Listen(c, NfcMode.Bank)
-    PageColumn {
-        val card = c.card
+    val card = c.card
+    PagePanes(hasRight = card != null, left = {
         if (card == null) {
             HoldTag(S(R.string.nfc_hold_card), S(R.string.nfc_hold_bank), c.working)
         } else {
@@ -550,29 +573,31 @@ fun NfcBankTool(vm: MainViewModel) {
                 card.holder?.let { InfoRow(S(R.string.nfc_card_holder), it) }
                 InfoRow("AID", card.aid)
             }
-            SectionTitle(S(R.string.nfc_card_log))
-            if (card.transactions.isEmpty()) {
-                Text(if (card.logSupported) S(R.string.nfc_card_log_empty) else S(R.string.nfc_card_log_none), style = rf(14, 20), color = cs.onSurfaceVariant)
-            } else {
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    card.transactions.forEachIndexed { i, t ->
-                        Row(
-                            Modifier.fillMaxWidth().clip(groupShape(i, card.transactions.size)).background(cs.surfaceContainerLow).padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(Modifier.weight(1f)) {
-                                Text(t.merchant ?: listOfNotNull(t.date, t.time).joinToString(" "), style = rf(15, 20, 600))
-                                Text(listOfNotNull(t.date.takeIf { t.merchant != null }, t.time.takeIf { t.merchant != null }, t.country).joinToString(" · "), style = rf(12, 16), color = cs.onSurfaceVariant)
-                            }
-                            t.amount?.let { Text("%.2f %s".format(Locale.getDefault(), it / 100.0, t.currency.orEmpty()), style = gs(16, 22, 600, tnum = true)) }
+        }
+        if (c.cardFailed && card == null) Text(S(R.string.nfc_card_failed), style = rf(14, 20), color = AntTheme.net.poor)
+    }, right = {
+        if (card == null) return@PagePanes
+        SectionTitle(S(R.string.nfc_card_log))
+        if (card.transactions.isEmpty()) {
+            Text(if (card.logSupported) S(R.string.nfc_card_log_empty) else S(R.string.nfc_card_log_none), style = rf(14, 20), color = cs.onSurfaceVariant)
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                card.transactions.forEachIndexed { i, t ->
+                    Row(
+                        Modifier.fillMaxWidth().clip(groupShape(i, card.transactions.size)).background(cs.surfaceContainerLow).padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(t.merchant ?: listOfNotNull(t.date, t.time).joinToString(" "), style = rf(15, 20, 600))
+                            Text(listOfNotNull(t.date.takeIf { t.merchant != null }, t.time.takeIf { t.merchant != null }, t.country).joinToString(" · "), style = rf(12, 16), color = cs.onSurfaceVariant)
                         }
+                        t.amount?.let { Text("%.2f %s".format(Locale.getDefault(), it / 100.0, t.currency.orEmpty()), style = gs(16, 22, 600, tnum = true)) }
                     }
                 }
             }
-            Text(S(R.string.nfc_card_privacy), style = rf(13, 18), color = cs.onSurfaceVariant)
         }
-        if (c.cardFailed && card == null) Text(S(R.string.nfc_card_failed), style = rf(14, 20), color = AntTheme.net.poor)
-    }
+        Text(S(R.string.nfc_card_privacy), style = rf(13, 18), color = cs.onSurfaceVariant)
+    })
 }
 
 @Composable
@@ -603,16 +628,16 @@ private fun CardFace(card: EmvCard) {
 fun NfcTransportTool(vm: MainViewModel) {
     val c = vm.tools.nfc
     Listen(c, NfcMode.Transport)
-    PageColumn {
-        val t = c.transport
+    val t = c.transport
+    val today = remember { java.time.LocalDate.now() }
+    val fmt = remember { java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM) }
+    PagePanes(hasRight = t != null && t.intercode, left = {
         if (t == null) {
             HoldTag(S(R.string.nfc_hold_card), S(R.string.transport_hold), c.working)
             if (c.transportFailed) Text(S(R.string.transport_failed), style = rf(14, 20), color = AntTheme.net.poor)
             Text(S(R.string.transport_info), style = rf(13, 18), color = cs.onSurfaceVariant)
-            return@PageColumn
+            return@PagePanes
         }
-        val today = remember { java.time.LocalDate.now() }
-        val fmt = remember { java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM) }
         HeroCard {
             Text(t.networkName ?: S(R.string.transport_calypso), style = gs(28, 34, 500))
             Text(
@@ -634,10 +659,9 @@ fun NfcTransportTool(vm: MainViewModel) {
             InfoRow(S(R.string.transport_kind), if (t.personalised) S(R.string.transport_personal) else S(R.string.transport_anonymous))
             InfoRow(S(R.string.nfc_card_network), t.networkHex)
         }
-        if (!t.intercode) {
-            Text(S(R.string.transport_not_intercode), style = rf(14, 20), color = cs.onSurfaceVariant)
-            return@PageColumn
-        }
+        if (!t.intercode) Text(S(R.string.transport_not_intercode), style = rf(14, 20), color = cs.onSurfaceVariant)
+    }, right = {
+        if (t == null) return@PagePanes
         SectionTitle(S(R.string.transport_contracts))
         if (t.contracts.isEmpty()) Text(S(R.string.transport_no_contract), style = rf(14, 20), color = cs.onSurfaceVariant)
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -695,7 +719,7 @@ fun NfcTransportTool(vm: MainViewModel) {
             }
         }
         Text(S(R.string.transport_privacy), style = rf(13, 18), color = cs.onSurfaceVariant)
-    }
+    })
 }
 
 private fun modeIcon(m: com.allnetworktools.data.nfc.TransportMode?) = when (m) {
@@ -741,12 +765,13 @@ fun NfcDumpTool(vm: MainViewModel) {
     val c = vm.tools.nfc
     Listen(c, NfcMode.Dump)
     val actions = LocalActions.current
-    PageColumn {
-        val d = c.dump
+    val d = c.dump
+    val holdNext: @Composable () -> Unit = { Text(S(R.string.nfc_hold_next), style = rf(13, 18), color = cs.onSurfaceVariant) }
+    PagePanes(hasRight = d != null && d.rows.isNotEmpty(), left = {
         if (d == null) {
             HoldTag(S(R.string.nfc_hold_title), S(R.string.nfc_hold_dump), c.working)
             Text(S(R.string.nfc_dump_note), style = rf(13, 18), color = cs.onSurfaceVariant)
-            return@PageColumn
+            return@PagePanes
         }
         HeroCard {
             Text(d.chip.name, style = gs(24, 30, 500))
@@ -762,19 +787,23 @@ fun NfcDumpTool(vm: MainViewModel) {
         if (d.rows.isNotEmpty()) {
             val text = remember(d) { d.rows.joinToString("\n") { r -> "%03d %s".format(r.address, r.bytes?.let { NfcChips.hex(it, " ") } ?: "??") } }
             PillButton(S(R.string.nfc_dump_copy), { actions.copy("dump", text) }, icon = Sym.ContentCopy, height = 44.dp, outlined = true)
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(cs.surfaceContainerLow).padding(12.dp)) {
-                var lastSector = -1
-                d.rows.forEach { r ->
-                    if (r.sector != null && r.sector != lastSector) {
-                        lastSector = r.sector
-                        Text(S(R.string.nfc_sector, r.sector), Modifier.padding(top = if (r.sector == 0) 0.dp else 8.dp, bottom = 2.dp), style = rf(12, 16, 700), color = AntTheme.accent.accent)
-                    }
-                    DumpLine(r.address, r.bytes, r.note)
+        }
+        // Under the memory in a single column; with the summary when there is none, or when it is on the other side.
+        if (wideScreen || d.rows.isEmpty()) holdNext()
+    }, right = {
+        if (d == null) return@PagePanes
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(cs.surfaceContainerLow).padding(12.dp)) {
+            var lastSector = -1
+            d.rows.forEach { r ->
+                if (r.sector != null && r.sector != lastSector) {
+                    lastSector = r.sector
+                    Text(S(R.string.nfc_sector, r.sector), Modifier.padding(top = if (r.sector == 0) 0.dp else 8.dp, bottom = 2.dp), style = rf(12, 16, 700), color = AntTheme.accent.accent)
                 }
+                DumpLine(r.address, r.bytes, r.note)
             }
         }
-        Text(S(R.string.nfc_hold_next), style = rf(13, 18), color = cs.onSurfaceVariant)
-    }
+        if (!wideScreen) holdNext()
+    })
 }
 
 @Composable
@@ -811,7 +840,7 @@ fun NfcAntennaTool(vm: MainViewModel) {
         else -> net.poor
     }
     val fill by animateFloatAsState(if (s.present) s.quality else 0f, label = "q")
-    PageColumn {
+    PagePanes(left = {
         Column(
             Modifier.fadeUp().fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(AntTheme.accent.container).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -832,6 +861,7 @@ fun NfcAntennaTool(vm: MainViewModel) {
             HeroTile("${s.best}/s", S(R.string.nfc_best), Modifier.weight(1f))
             HeroTile("${s.drops}", S(R.string.nfc_drops), Modifier.weight(1f))
         }
+    }, right = {
         InfoList(S(R.string.nfc_antenna_how)) {
             Text(S(R.string.nfc_antenna_help), Modifier.padding(vertical = 8.dp), style = rf(14, 20))
         }
@@ -841,5 +871,5 @@ fun NfcAntennaTool(vm: MainViewModel) {
                 InfoRow(S(R.string.nfc_exchanges), "${s.ok} / ${s.tries}")
             }
         }
-    }
+    })
 }

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -55,7 +54,9 @@ import com.allnetworktools.ui.components.IconCircleButton
 import com.allnetworktools.ui.components.InfoRow
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.mapSquare
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PageStage
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.pages.gnss.TouchMapView
 import com.allnetworktools.ui.pages.gnss.configureOsm
@@ -113,7 +114,9 @@ fun RemoteIdTool(
         }
     }
 
-    PageColumn {
+    val located = drones.filter { it.located }
+    val wide = wideScreen
+    PageStage(left = {
         HeroCard {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f)) {
@@ -146,9 +149,8 @@ fun RemoteIdTool(
             ToolEmpty(Sym.Drone, S(R.string.nearby_devices_permission_needed), S(R.string.remote_id_permission_body), S(R.string.allow), onGrant)
         }
 
-        val located = drones.filter { it.located }
-        if (located.isNotEmpty()) {
-            DroneMap(located, selected, me, now, { selected = it }, Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)))
+        if (!wide && located.isNotEmpty()) {
+            DroneMap(located, selected, me, now, { selected = it }, Modifier.mapSquare().clip(RoundedCornerShape(24.dp)))
         }
 
         if (drones.isEmpty()) {
@@ -169,7 +171,7 @@ fun RemoteIdTool(
                 Text(S(R.string.remote_id_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
             }
         }
-    }
+    }) { DroneMap(located, selected, me, now, { selected = it }, Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp))) }
 }
 
 private fun distance(m: Double): String =
@@ -365,7 +367,9 @@ private fun DroneMap(drones: List<Drone>, selected: String?, me: Pair<Double, Do
     val density = LocalDensity.current.density
     val overlay = remember { DroneOverlay(density) }
     val accent = AntTheme.accent.accent.toArgb()
-    var centred by remember { mutableStateOf(false) }
+    // Where the map was last centred by itself, and whether that was on a drone.
+    var centredAt by remember { mutableStateOf<GeoPoint?>(null) }
+    var onDrone by remember { mutableStateOf(false) }
     val map = remember {
         configureOsm(context)
         TouchMapView(context).apply {
@@ -375,15 +379,22 @@ private fun DroneMap(drones: List<Drone>, selected: String?, me: Pair<Double, Do
             isTilesScaledToDpi = true
             minZoomLevel = 4.0
             maxZoomLevel = 19.0
-            controller.setZoom(15.0)
+            // Beside the page the map is there before any drone or position: the whole country until then.
+            controller.setZoom(if (drones.isEmpty() && me == null) 5.0 else 15.0)
             controller.setCenter(GeoPoint(46.6, 2.4))
         }
     }
     LaunchedEffect(me, drones.isNotEmpty()) {
-        if (centred) return@LaunchedEffect
-        val target = drones.firstOrNull()?.let { it.lat!! to it.lon!! } ?: me ?: return@LaunchedEffect
-        map.controller.setCenter(GeoPoint(target.first, target.second))
-        centred = true
+        if (onDrone) return@LaunchedEffect
+        val drone = drones.firstOrNull()?.let { it.lat!! to it.lon!! }
+        val was = centredAt
+        // Beside the page the map is first centred on the phone; the first drone then takes its place, unless the map was moved by hand.
+        if (was != null && (drone == null || map.zoomLevelDouble != 15.0 || was.distanceToAsDouble(map.mapCenter) > 100)) return@LaunchedEffect
+        val target = (drone ?: me ?: return@LaunchedEffect).let { GeoPoint(it.first, it.second) }
+        map.controller.setZoom(15.0)
+        map.controller.setCenter(target)
+        centredAt = target
+        onDrone = drone != null
     }
     DisposableEffect(lifecycle) {
         val obs = LifecycleEventObserver { _, e ->

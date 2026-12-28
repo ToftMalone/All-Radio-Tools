@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -60,7 +59,10 @@ import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.IconCircleButton
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.mapSquare
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
+import com.allnetworktools.ui.pages.PageStage
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.pages.gnss.TouchMapView
 import com.allnetworktools.ui.pages.gnss.configureOsm
@@ -376,9 +378,14 @@ fun AprsTool(vm: MainViewModel) {
     val me = loc?.let { it.latitude to it.longitude }
     val withPos = c.stations.filter { it.lat != null }
     val heardMessages = c.stations.sumOf { it.messages }
-    PageColumn {
+    if (wideScreen && RxTxMemory.chosen["AprsTool"] == RxTx.Tx) {
+        // Nothing to see on a map while transmitting: the beacon takes the right side.
+        PagePanes(left = { RxTxRow("AprsTool"); AprsTxTop(c, device) }, right = { AprsTxCards(c, device) }, hasRight = canTransmitWith(device), even = true)
+        return
+    }
+    PageStage(left = {
         // Reception and transmission are two pages of the same tool.
-        if (RxTxRow("AprsTool") == RxTx.Tx) { AprsTxPage(c, device); return@PageColumn }
+        if (RxTxRow("AprsTool") == RxTx.Tx) { AprsTxPage(c, device); return@PageStage }
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText("${c.stations.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -403,7 +410,7 @@ fun AprsTool(vm: MainViewModel) {
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null && c.parsedHz() != null) { d?.let(c::start) }
         val tab = ToolTabRow("AprsTool0", map = true)
         if (tab == ToolTab.Map) {
-            AprsMap(c.selected, { c.selected = it }, withPos, me, Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(24.dp)))
+            AprsMap(c.selected, { c.selected = it }, withPos, me, Modifier.mapSquare().clip(RoundedCornerShape(24.dp)))
         }
         if (tab == ToolTab.List) {
             if (c.stations.isNotEmpty()) {
@@ -444,7 +451,7 @@ fun AprsTool(vm: MainViewModel) {
                 }
             }
         }
-    }
+    }) { AprsMap(c.selected, { c.selected = it }, withPos, me, Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp))) }
 }
 
 @Composable
@@ -660,7 +667,13 @@ private fun BeaconCard(c: AprsController, device: SdrDevice, gate: LicenceGate) 
 /** The transmit page: your beacon, the frequency it goes out on, and the transmit power. */
 @Composable
 private fun AprsTxPage(c: AprsController, device: SdrDevice?) {
-    val gate = rememberLicenceGate()
+    AprsTxTop(c, device)
+    AprsTxCards(c, device)
+}
+
+/** What goes out, and on which frequency. */
+@Composable
+private fun AprsTxTop(c: AprsController, device: SdrDevice?) {
     val hz = c.parsedHz()
     // No valid frequency is out of band; otherwise the policy decides (null: it may go out).
     val why = if (hz == null) S(R.string.tx_out_of_band)
@@ -681,6 +694,12 @@ private fun AprsTxPage(c: AprsController, device: SdrDevice?) {
             if (!c.running) HostInputField(c.frequencyMhz, { c.frequencyMhz = it }, S(R.string.frequency_mhz), Sym.Antenna, keyboardType = KeyboardType.Decimal)
         }
     }
+}
+
+/** The beacon and the transmit power, with a radio that can transmit. */
+@Composable
+private fun AprsTxCards(c: AprsController, device: SdrDevice?) {
+    val gate = rememberLicenceGate()
     if (canTransmitWith(device)) {
         BeaconCard(c, device!!, gate)
         TxSettingsCard(gate = gate)

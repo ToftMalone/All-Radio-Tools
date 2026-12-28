@@ -42,7 +42,6 @@ import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.SegmentedRow
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.bt.addrKindLabel
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -166,7 +165,7 @@ fun BleSniffTool(vm: MainViewModel) {
     val c = vm.tools.bleSniff
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
     val now = System.currentTimeMillis()
-    PageColumn {
+    ToolPage("BleSniff", top = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText("${c.devices.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -187,77 +186,74 @@ fun BleSniffTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("BleSniff", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.alerts.isNotEmpty()) {
-                SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                    c.alerts.forEachIndexed { i, a ->
-                        if (i > 0) Hairline()
-                        AlertRow(a, now)
-                    }
-                }
-            }
-            SegmentedRow(listOf(false to S(R.string.devices), true to S(R.string.bs_activity_tab)), c.showActivity, { c.showActivity = it }, Modifier.fillMaxWidth())
-            if (!c.showActivity) {
-                if (c.devices.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.Bluetooth, S(R.string.bs_none), S(R.string.bs_none_body))
-                else SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                    // A crowded place can hold hundreds: the latest heard first past a few hundred.
-                    val shown = if (c.devices.size > 300) c.devices.sortedByDescending { it.d.lastMs }.take(300) else c.devices
-                    shown.forEachIndexed { i, s ->
-                        if (i > 0) Hairline()
-                        DeviceRow(s, c.devices, now)
-                    }
-                }
-            } else {
-                Text(S(R.string.bs_scanners), Modifier.padding(start = 4.dp, top = 4.dp), style = rf(14, 20, 600), color = AntTheme.accent.accent)
-                if (c.scanners.isEmpty()) SectionCard { Text(S(R.string.bs_scanners_none), style = rf(13, 18), color = cs.onSurfaceVariant) }
-                else SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                    c.scanners.take(100).forEachIndexed { i, s ->
-                        if (i > 0) Hairline()
-                        Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            LeadingIcon(Sym.Search, AntTheme.accent.container, AntTheme.accent.onContainer, 36.dp, RoundedCornerShape(12.dp), 20.dp)
-                            Column(Modifier.weight(1f)) {
-                                Text(BleLink.addrText(s.address), style = rf(15, 20, 600, tnum = true))
-                                Text(addrKindLabel(s.kind), style = rf(12, 16), color = cs.onSurfaceVariant)
-                                Text(
-                                    listOf(P(R.plurals.p_bs_requests, s.requests, s.requests), P(R.plurals.p_bs_asked, s.targets, s.targets), "%.0f dB".format(Locale.getDefault(), s.levelDb), agoText(now, s.lastMs)).joinToString(" · "),
-                                    style = rf(11, 16, tnum = true), color = cs.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
-                }
-                Text(S(R.string.bs_connections), Modifier.padding(start = 4.dp, top = 4.dp), style = rf(14, 20, 600), color = AntTheme.accent.accent)
-                if (c.connections.isEmpty()) SectionCard { Text(S(R.string.bs_connections_none), style = rf(13, 18), color = cs.onSurfaceVariant) }
-                else SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                    c.connections.forEachIndexed { i, x ->
-                        if (i > 0) Hairline()
-                        ConnectionRow(x, c.devices, now)
-                    }
+    }, main = {
+        if (c.alerts.isNotEmpty()) {
+            SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+                c.alerts.forEachIndexed { i, a ->
+                    if (i > 0) Hairline()
+                    AlertRow(a, now)
                 }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.bs_channel), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        BleLink.ADV_CHANNELS.forEach { ch ->
-                            AntFilterChip("$ch · ${mhz(ch)} MHz", c.channel == ch, { if (!c.starting && c.channel != ch) { c.restartWith(device) { c.channel = ch } } })
-                        }
-                    }
-                    Text(S(R.string.bs_channel_note), style = rf(12, 16), color = cs.onSurfaceVariant)
-                    GainSettings(c.gain) { c.applyGains() }
+        SegmentedRow(listOf(false to S(R.string.devices), true to S(R.string.bs_activity_tab)), c.showActivity, { c.showActivity = it }, Modifier.fillMaxWidth())
+        if (!c.showActivity) {
+            if (c.devices.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.Bluetooth, S(R.string.bs_none), S(R.string.bs_none_body))
+            else SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+                // A crowded place can hold hundreds: the latest heard first past a few hundred.
+                val shown = if (c.devices.size > 300) c.devices.sortedByDescending { it.d.lastMs }.take(300) else c.devices
+                shown.forEachIndexed { i, s ->
+                    if (i > 0) Hairline()
+                    DeviceRow(s, c.devices, now)
                 }
             }
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(S(R.string.bs_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
+        } else {
+            Text(S(R.string.bs_scanners), Modifier.padding(start = 4.dp, top = 4.dp), style = rf(14, 20, 600), color = AntTheme.accent.accent)
+            if (c.scanners.isEmpty()) SectionCard { Text(S(R.string.bs_scanners_none), style = rf(13, 18), color = cs.onSurfaceVariant) }
+            else SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+                c.scanners.take(100).forEachIndexed { i, s ->
+                    if (i > 0) Hairline()
+                    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        LeadingIcon(Sym.Search, AntTheme.accent.container, AntTheme.accent.onContainer, 36.dp, RoundedCornerShape(12.dp), 20.dp)
+                        Column(Modifier.weight(1f)) {
+                            Text(BleLink.addrText(s.address), style = rf(15, 20, 600, tnum = true))
+                            Text(addrKindLabel(s.kind), style = rf(12, 16), color = cs.onSurfaceVariant)
+                            Text(
+                                listOf(P(R.plurals.p_bs_requests, s.requests, s.requests), P(R.plurals.p_bs_asked, s.targets, s.targets), "%.0f dB".format(Locale.getDefault(), s.levelDb), agoText(now, s.lastMs)).joinToString(" · "),
+                                style = rf(11, 16, tnum = true), color = cs.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+            Text(S(R.string.bs_connections), Modifier.padding(start = 4.dp, top = 4.dp), style = rf(14, 20, 600), color = AntTheme.accent.accent)
+            if (c.connections.isEmpty()) SectionCard { Text(S(R.string.bs_connections_none), style = rf(13, 18), color = cs.onSurfaceVariant) }
+            else SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+                c.connections.forEachIndexed { i, x ->
+                    if (i > 0) Hairline()
+                    ConnectionRow(x, c.devices, now)
                 }
             }
         }
-    }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.bs_channel), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BleLink.ADV_CHANNELS.forEach { ch ->
+                        AntFilterChip("$ch · ${mhz(ch)} MHz", c.channel == ch, { if (!c.starting && c.channel != ch) { c.restartWith(device) { c.channel = ch } } })
+                    }
+                }
+                Text(S(R.string.bs_channel_note), style = rf(12, 16), color = cs.onSurfaceVariant)
+                GainSettings(c.gain) { c.applyGains() }
+            }
+        }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.bs_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
+            }
+        }
+    })
 }
 
 @Composable

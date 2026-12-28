@@ -40,6 +40,8 @@ import com.allnetworktools.ui.components.InfoRow
 import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.pages.wifi.levelColor
@@ -98,18 +100,23 @@ fun OsnmaTool(vm: MainViewModel) {
 /** The verdict, the trust chain step by step, each satellite, the details. [quiet]: nothing came for a minute. */
 @Composable
 fun OsnmaContent(r: OsnmaReport, supported: Boolean?, quiet: Boolean) {
-    PageColumn {
-        if (supported == false) {
+    if (supported == false) {
+        PageColumn {
             EmptyStateCard(Sym.GppMaybe, S(R.string.osnma_unsupported_title), S(R.string.osnma_unsupported_body))
             NoteCard(S(R.string.osnma_note))
-            return@PageColumn
         }
+        return
+    }
+    val wide = wideScreen
+    PagePanes(left = {
         Verdict(r, quiet)
+        if (wide) NoteCard(S(R.string.osnma_note))
+    }, right = {
         TrustChain(r)
         if (r.satellites.isNotEmpty()) Satellites(r.satellites)
         if (r.started) Details(r)
-        NoteCard(S(R.string.osnma_note))
-    }
+        if (!wide) NoteCard(S(R.string.osnma_note))
+    })
 }
 
 @Composable

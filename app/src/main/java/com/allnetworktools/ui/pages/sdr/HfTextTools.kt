@@ -35,7 +35,6 @@ import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -123,7 +122,7 @@ fun NavtexTool(vm: MainViewModel) {
         val t = c.text()
         actions.saveFile("navtex-${Export.stamp(System.currentTimeMillis())}.txt", "text/plain") { t.toByteArray() }
     }
-    PageColumn {
+    ToolPage("NavtexTool0", top = {
         HeroCard {
             Text(if (c.messages.isEmpty()) "NAVTEX" else P(R.plurals.p_messages, c.messages.size, c.messages.size), style = rf(24, 30, 600))
             Text("${"%.1f".format(Locale.getDefault(), c.free.effectiveHz / 1e3)} kHz", style = rf(14, 20, tnum = true))
@@ -141,46 +140,43 @@ fun NavtexTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("NavtexTool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.live.isNotBlank()) SectionCard {
-                Text(
-                    c.live.takeLast(240), Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(cs.surfaceContainerLow).padding(10.dp),
-                    fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 16.sp, color = cs.onSurfaceVariant, maxLines = 4,
-                )
-            }
-            if (c.messages.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.Boat, S(R.string.navtex_none_yet), S(R.string.navtex_none_yet_body))
-            else SectionCard {
-                c.messages.forEachIndexed { i, m ->
-                    if (i > 0) Hairline()
-                    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("${m.id} · ${navtexSubject(m.subject)}", Modifier.weight(1f), style = rf(15, 20, 600))
-                            if (!m.complete) Text(S(R.string.navtex_cut), style = rf(12, 16, 600), color = AntTheme.net.fair)
-                        }
-                        Text(
-                            listOfNotNull(S(R.string.navtex_station, m.station.toString()), time.format(Date(m.timeMs)), if (m.errors > 0) P(R.plurals.p_navtex_errors, m.errors, m.errors) else null).joinToString(" · "),
-                            style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
-                        )
-                        SelectionContainer { Text(m.text, Modifier.padding(top = 6.dp), fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 18.sp) }
+    }, main = {
+        if (c.live.isNotBlank()) SectionCard {
+            Text(
+                c.live.takeLast(240), Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(cs.surfaceContainerLow).padding(10.dp),
+                fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 16.sp, color = cs.onSurfaceVariant, maxLines = 4,
+            )
+        }
+        if (c.messages.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.Boat, S(R.string.navtex_none_yet), S(R.string.navtex_none_yet_body))
+        else SectionCard {
+            c.messages.forEachIndexed { i, m ->
+                if (i > 0) Hairline()
+                Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("${m.id} · ${navtexSubject(m.subject)}", Modifier.weight(1f), style = rf(15, 20, 600))
+                        if (!m.complete) Text(S(R.string.navtex_cut), style = rf(12, 16, 600), color = AntTheme.net.fair)
                     }
+                    Text(
+                        listOfNotNull(S(R.string.navtex_station, m.station.toString()), time.format(Date(m.timeMs)), if (m.errors > 0) P(R.plurals.p_navtex_errors, m.errors, m.errors) else null).joinToString(" · "),
+                        style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
+                    )
+                    SelectionContainer { Text(m.text, Modifier.padding(top = 6.dp), fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 18.sp) }
                 }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        NavtexReceiver.FREQUENCIES.forEach { hz -> AntFilterChip("${"%.1f".format(Locale.getDefault(), hz / 1e3)} kHz", c.free.effectiveHz == hz, { if (!c.starting) c.choose(hz, device) }) }
-                    }
-                    FreeFrequencySettings(c.free, c.running || c.starting)
-                    GainSettings(c.gain) { c.applyGains() }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    NavtexReceiver.FREQUENCIES.forEach { hz -> AntFilterChip("${"%.1f".format(Locale.getDefault(), hz / 1e3)} kHz", c.free.effectiveHz == hz, { if (!c.starting) c.choose(hz, device) }) }
                 }
+                FreeFrequencySettings(c.free, c.running || c.starting)
+                GainSettings(c.gain) { c.applyGains() }
             }
-            NoteCard(S(R.string.navtex_how))
         }
-    }
+        NoteCard(S(R.string.navtex_how))
+    })
 }
 
 /**
@@ -284,7 +280,7 @@ fun HfTextTool(vm: MainViewModel) {
         val t = c.text
         actions.saveFile("${c.mode.label.lowercase()}-${Export.stamp(System.currentTimeMillis())}.txt", "text/plain") { t.toByteArray() }
     }
-    PageColumn {
+    ToolPage("HfTextTool0", top = {
         HeroCard {
             Text(if (c.mode == HfTextMode.Mt63) "MT63-${c.mt63Bw}" else c.mode.label, style = rf(24, 30, 600))
             Text(
@@ -314,44 +310,41 @@ fun HfTextTool(vm: MainViewModel) {
                 AntFilterChip(m.label, c.mode == m, { if (c.mode != m && !c.starting) c.choose(m, hfTextDialOnSwitch(c.mode, m, c.free.effectiveHz, c.free.on), d) })
             }
         }
-        val tab = ToolTabRow("HfTextTool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.text.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.Description, S(R.string.rtty_none_yet), S(R.string.hftext_none_yet_body))
-            else {
-                SectionCard {
-                    SelectionContainer {
-                        Text(
-                            c.text.takeLast(6_000), Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(cs.surfaceContainerLow).padding(10.dp),
-                            fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 18.sp,
-                        )
-                    }
-                }
-                com.allnetworktools.ui.tools.ToolButtons(
-                    com.allnetworktools.ui.tools.ToolButton(S(R.string.copy), Sym.ContentCopy, com.allnetworktools.ui.tools.BtnKind.Outline) { actions.copy(c.mode.label, c.text) },
-                    com.allnetworktools.ui.tools.ToolButton(S(R.string.clear), Sym.Delete, com.allnetworktools.ui.tools.BtnKind.Outline) { c.clear() },
-                )
-            }
-        }
-        if (tab == ToolTab.Settings) {
+    }, main = {
+        if (c.text.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.Description, S(R.string.rtty_none_yet), S(R.string.hftext_none_yet_body))
+        else {
             SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        HfTextPresets.getValue(c.mode).forEach { (name, hz) ->
-                            AntFilterChip("$name ${"%.3f".format(Locale.getDefault(), hz / 1e6)}", c.free.effectiveHz == hz, { if (!c.starting) c.choose(c.mode, hz, device) })
-                        }
-                    }
-                    FreeFrequencySettings(c.free, c.running || c.starting)
-                    if (c.mode == HfTextMode.Mt63) {
-                        Text(S(R.string.hftext_mt63_width), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(500, 1000, 2000).forEach { bw -> AntFilterChip("$bw Hz", c.mt63Bw == bw, { if (!c.starting && bw != c.mt63Bw) c.choose(c.mode, c.free.effectiveHz, device, bw) }) }
-                        }
-                    }
-                    GainSettings(c.gain) { c.applyGains() }
+                SelectionContainer {
+                    Text(
+                        c.text.takeLast(6_000), Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(cs.surfaceContainerLow).padding(10.dp),
+                        fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 18.sp,
+                    )
                 }
             }
-            NoteCard(S(R.string.hftext_how))
+            com.allnetworktools.ui.tools.ToolButtons(
+                com.allnetworktools.ui.tools.ToolButton(S(R.string.copy), Sym.ContentCopy, com.allnetworktools.ui.tools.BtnKind.Outline) { actions.copy(c.mode.label, c.text) },
+                com.allnetworktools.ui.tools.ToolButton(S(R.string.clear), Sym.Delete, com.allnetworktools.ui.tools.BtnKind.Outline) { c.clear() },
+            )
         }
-    }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HfTextPresets.getValue(c.mode).forEach { (name, hz) ->
+                        AntFilterChip("$name ${"%.3f".format(Locale.getDefault(), hz / 1e6)}", c.free.effectiveHz == hz, { if (!c.starting) c.choose(c.mode, hz, device) })
+                    }
+                }
+                FreeFrequencySettings(c.free, c.running || c.starting)
+                if (c.mode == HfTextMode.Mt63) {
+                    Text(S(R.string.hftext_mt63_width), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(500, 1000, 2000).forEach { bw -> AntFilterChip("$bw Hz", c.mt63Bw == bw, { if (!c.starting && bw != c.mt63Bw) c.choose(c.mode, c.free.effectiveHz, device, bw) }) }
+                    }
+                }
+                GainSettings(c.gain) { c.applyGains() }
+            }
+        }
+        NoteCard(S(R.string.hftext_how))
+    })
 }

@@ -30,7 +30,6 @@ import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -203,7 +202,7 @@ fun AcarsTool(vm: MainViewModel) {
         actions.saveFile("acars-${Export.stamp(System.currentTimeMillis())}.csv", "text/csv") { snapshot.toByteArray() }
     }
     val aircraft = c.messages.map { it.registration }.filter { it.isNotBlank() }.distinct().size
-    PageColumn {
+    ToolPage("AcarsTool0", top = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText("${c.messages.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -226,37 +225,32 @@ fun AcarsTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("AcarsTool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.messages.isNotEmpty()) {
-                SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                    com.allnetworktools.ui.components.LiveRows("acars", c.messages.take(200), { m -> m }, tapToSee = false) { i, m ->
-                        if (i > 0) Hairline()
-                        MessageRow(m)
-                    }
-                }
-            } else ReceiveEmpty(c.running || c.starting, Sym.Flight, S(R.string.receive_none_yet), S(R.string.receive_none_yet_body))
-        }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                FreeFrequencySettings(c.free, c.running || c.starting)
-                GainSettings(c.gain) { c.applyGains() }
-            }
-        }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(
-                        S(R.string.acars_is_the_text_messaging_between) +
-                            S(R.string.messages_are_short_and_spread_out) +
-                            S(R.string.the_3_european_channels_are_monitored),
-                        style = rf(13, 18), color = cs.onSurfaceVariant,
-                    )
+    }, main = {
+        if (c.messages.isNotEmpty()) {
+            SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+                com.allnetworktools.ui.components.LiveRows("acars", c.messages.take(200), { m -> m }, tapToSee = false) { i, m ->
+                    if (i > 0) Hairline()
+                    MessageRow(m)
                 }
             }
+        } else ReceiveEmpty(c.running || c.starting, Sym.Flight, S(R.string.receive_none_yet), S(R.string.receive_none_yet_body))
+    }, settings = {
+        SectionCard {
+            FreeFrequencySettings(c.free, c.running || c.starting)
+            GainSettings(c.gain) { c.applyGains() }
         }
-    }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(
+                    S(R.string.acars_is_the_text_messaging_between) +
+                        S(R.string.messages_are_short_and_spread_out) +
+                        S(R.string.the_3_european_channels_are_monitored),
+                    style = rf(13, 18), color = cs.onSurfaceVariant,
+                )
+            }
+        }
+    })
 }
 
 @Composable

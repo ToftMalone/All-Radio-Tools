@@ -48,7 +48,8 @@ import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.TileGrid
 import com.allnetworktools.ui.components.MetricTile
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PageStage
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -111,7 +112,10 @@ fun PositionCompareTool(vm: MainViewModel) {
     // Amber, blue and green: three hues far apart, which stay apart once tinted toward the wallpaper's colours.
     val colors = mapOf(Source.Gnss to net.gnss.accent, Source.Network to net.wifi.accent, Source.Fused to net.cell.accent)
     val gn = dist(set.gnss, set.network)
-    PageColumn {
+    val points = Source.entries.mapNotNull { s -> set.of(s)?.let { s to it } }
+    val dots = points.map { (s, l) -> Triple(GeoPoint(l.latitude, l.longitude), if (l.hasAccuracy()) l.accuracy else 0f, colors.getValue(s).toArgb()) }
+    val wide = wideScreen
+    PageStage(left = {
         val acc = AntTheme.accent
         HeroCard {
             if (gn == null) {
@@ -145,10 +149,9 @@ fun PositionCompareTool(vm: MainViewModel) {
                 )
             }
         }
-        val points = Source.entries.mapNotNull { s -> set.of(s)?.let { s to it } }
         com.allnetworktools.ui.components.AppearSection(points.isNotEmpty()) {
             SectionCard(shape = RoundedCornerShape(28.dp), padding = androidx.compose.foundation.layout.PaddingValues(8.dp)) {
-                PositionMap(points.map { (s, l) -> Triple(GeoPoint(l.latitude, l.longitude), if (l.hasAccuracy()) l.accuracy else 0f, colors.getValue(s).toArgb()) })
+                if (!wide) PositionMap(dots, Modifier.fillMaxWidth().aspectRatio(1.2f).clip(RoundedCornerShape(20.dp)))
                 Row(Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     points.forEach { (s, _) ->
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -194,7 +197,7 @@ fun PositionCompareTool(vm: MainViewModel) {
                 )
             }
         }
-    }
+    }) { PositionMap(dots, Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp))) }
 }
 
 @Composable
@@ -255,7 +258,7 @@ private class DotsOverlay : Overlay() {
 }
 
 @Composable
-private fun PositionMap(sources: List<Triple<GeoPoint, Float, Int>>) {
+private fun PositionMap(sources: List<Triple<GeoPoint, Float, Int>>, modifier: Modifier) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val dark = com.allnetworktools.ui.theme.isDarkTheme(AntTheme.settings)
@@ -269,7 +272,8 @@ private fun PositionMap(sources: List<Triple<GeoPoint, Float, Int>>) {
             zoomController.setVisibility(org.osmdroid.views.CustomZoomButtonsController.Visibility.NEVER)
             isTilesScaledToDpi = true
             maxZoomLevel = 20.0
-            controller.setZoom(17.0)
+            // Beside the cards the map is there before the first position: the whole world until then.
+            controller.setZoom(if (sources.isEmpty()) 3.0 else 17.0)
             sources.firstOrNull()?.first?.let { controller.setCenter(it) }
         }
     }
@@ -296,7 +300,7 @@ private fun PositionMap(sources: List<Triple<GeoPoint, Float, Int>>) {
         map.onResume()
         onDispose { lifecycle.removeObserver(obs); map.onPause(); map.onDetach() }
     }
-    Box(Modifier.fillMaxWidth().aspectRatio(1.2f).clip(RoundedCornerShape(20.dp))) {
+    Box(modifier) {
         AndroidView(
             factory = { map },
             modifier = Modifier.fillMaxSize(),
@@ -316,7 +320,7 @@ private fun PositionMap(sources: List<Triple<GeoPoint, Float, Int>>) {
                 overlay.dots = sources.map { it.first to it.third }
                 m.overlays += overlay
                 m.overlayManager.tilesOverlay.setColorFilter(if (dark) com.allnetworktools.ui.pages.gnss.darkTilesFilter else null)
-                if (!fitted) { fitted = true; if (m.width > 0 && m.height > 0) fit() else m.addOnFirstLayoutListener { _, _, _, _, _ -> fit() } }
+                if (!fitted && sources.isNotEmpty()) { fitted = true; if (m.width > 0 && m.height > 0) fit() else m.addOnFirstLayoutListener { _, _, _, _, _ -> fit() } }
                 m.invalidate()
             },
         )

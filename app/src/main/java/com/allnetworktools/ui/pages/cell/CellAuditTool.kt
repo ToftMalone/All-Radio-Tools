@@ -27,7 +27,8 @@ import com.allnetworktools.data.net.CarrierCheck
 import com.allnetworktools.data.net.CarrierResult
 import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.NoteCard
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.pages.wifi.CheckList
 import com.allnetworktools.ui.pages.wifi.summary
@@ -88,7 +89,20 @@ fun CellAuditTool(c: CellAuditController, state: CellState?, permitted: Boolean,
     if (!c.running) TopBarAction(Sym.Refresh) { c.run(context) }
     val groups = CellAudit.groups(CellAuditInput(state, permitted, watch.running, watch.anomalies, c.carrier))
     val label = listOfNotNull(state?.operator, state?.techLabel?.takeIf { it != "—" }).joinToString(" · ")
-    PageColumn {
+    val ending = @Composable {
+        if (c.carrier != null && !c.running) {
+            val actions = LocalActions.current
+            ToolButtons(
+                ToolButton(S(R.string.pdf_export), Sym.Description, BtnKind.Outline) {
+                    val blocks = AuditReport.cell(groups, label.ifEmpty { null })
+                    actions.saveFile("mobile-audit-${Export.stamp(System.currentTimeMillis())}.pdf", "application/pdf") { AuditReport.pdf(blocks) }
+                },
+            )
+        }
+        NoteCard(S(R.string.ca_note))
+    }
+    val wide = wideScreen
+    PagePanes(left = {
         HeroCard {
             if (c.carrier == null) {
                 Text(S(R.string.ca_title), style = gs(24, 30, 500))
@@ -111,16 +125,10 @@ fun CellAuditTool(c: CellAuditController, state: CellState?, permitted: Boolean,
             }
         }
         if (!permitted) ToolEmpty(Sym.CellTower, S(R.string.permissions_needed), S(R.string.cell_watch_permission_body), S(R.string.allow), onGrant)
+        // Beside the checks, the report's button stays at hand rather than under them.
+        if (wide) ending()
+    }, right = {
         groups.forEach { g -> key(g.kind) { CheckList(CellAudit.title(g.kind), g.checks) } }
-        if (c.carrier != null && !c.running) {
-            val actions = LocalActions.current
-            ToolButtons(
-                ToolButton(S(R.string.pdf_export), Sym.Description, BtnKind.Outline) {
-                    val blocks = AuditReport.cell(groups, label.ifEmpty { null })
-                    actions.saveFile("mobile-audit-${Export.stamp(System.currentTimeMillis())}.pdf", "application/pdf") { AuditReport.pdf(blocks) }
-                },
-            )
-        }
-        NoteCard(S(R.string.ca_note))
-    }
+        if (!wide) ending()
+    })
 }

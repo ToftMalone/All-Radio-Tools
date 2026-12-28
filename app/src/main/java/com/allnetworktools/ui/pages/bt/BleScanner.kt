@@ -1,5 +1,9 @@
 package com.allnetworktools.ui.pages.bt
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import com.allnetworktools.ui.components.fadeUp
 import androidx.compose.animation.core.animateOffsetAsState
 import androidx.compose.animation.core.spring
@@ -56,7 +60,9 @@ import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.groupShape
 import com.allnetworktools.ui.components.rememberSpin
 import com.allnetworktools.ui.components.rise
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.shortScreen
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -89,7 +95,9 @@ fun BleScanner(vm: MainViewModel) {
     // In the order the devices were first heard: a new one goes to the end, the others stay where they are.
     val shown = f.inDiscoveryOrder(devices.filter { (filter == ALL || it.kind.filter == filter) && f.matches(it) })
     val roles = AntTheme.net.bt
-    PageColumn {
+    // In a low window (a phone on its side) the radar goes under the search and the filters, which stay at hand.
+    val low = shortScreen
+    val radar = @Composable {
         SectionCard(shape = RoundedCornerShape(32.dp)) {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Radar(shown, sweeping = !paused)
@@ -111,6 +119,9 @@ fun BleScanner(vm: MainViewModel) {
                 )
             }
         }
+    }
+    PagePanes(left = {
+        if (!low) radar()
         BleSearchBar(f) { f.sheetOpen = true }
         BleActiveFilters(f) { f.sheetOpen = true }
         val counts = devices.groupingBy { it.kind }.eachCount()
@@ -125,6 +136,8 @@ fun BleScanner(vm: MainViewModel) {
         val ident = vm.tools.bleIdentify
         val unknownCount = devices.count { it.isUnknown }
         IdentifyCard(ident, unknownCount, ident.candidates(devices).size) { ident.start(devices) }
+        if (low) radar()
+    }, right = {
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("${shown.size} ${P(R.plurals.p_results, shown.size)}", Modifier.weight(1f), style = rf(13, 18), color = cs.onSurfaceVariant)
             Symbol(Sym.SwapVert, size = 18.dp, tint = roles.accent)
@@ -159,12 +172,27 @@ fun BleScanner(vm: MainViewModel) {
                 BleItem(d, i, shown.size) { vm.navigate { it.copy(page = Page.ToolPage(Tool.Gatt, d.address)) } }
             }
         }
-    }
+    })
     if (f.sheetOpen) BleFilterSheet(f, shown.size, devices.size) { f.sheetOpen = false }
 }
 
+/** Draws [content] at [k] times its size; its texts keep theirs with [keepText]. */
+@Composable
+internal fun Shrunk(k: Float, keepText: Boolean = false, content: @Composable () -> Unit) {
+    val d = LocalDensity.current
+    CompositionLocalProvider(LocalDensity provides Density(d.density * k, if (keepText) d.fontScale / k else d.fontScale), content = content)
+}
+
+/** The radar, made smaller in a wide window to fit the left pane and a low screen. */
 @Composable
 private fun Radar(devices: List<BleDevice>, sweeping: Boolean) {
+    if (!wideScreen) return RadarDial(devices, sweeping)
+    val most = if (shortScreen) 220.dp else 300.dp
+    BoxWithConstraints { Shrunk(minOf(maxWidth, most) / 300.dp, keepText = true) { RadarDial(devices, sweeping) } }
+}
+
+@Composable
+private fun RadarDial(devices: List<BleDevice>, sweeping: Boolean) {
     val roles = AntTheme.net.bt
     val sweep = rememberSpin(3200)
     Box(Modifier.size(300.dp).clip(CircleShape).background(roles.container)) {

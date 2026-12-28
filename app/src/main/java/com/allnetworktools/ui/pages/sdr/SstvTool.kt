@@ -1,5 +1,6 @@
 package com.allnetworktools.ui.pages.sdr
 
+import com.allnetworktools.ui.components.pictureFit
 import com.allnetworktools.util.P
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -40,7 +40,8 @@ import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -189,9 +190,10 @@ fun SstvTool(vm: MainViewModel) {
             actions.saveFile("sstv-${p.image.mode.replace(' ', '_')}-${Export.stamp(p.image.startMs)}.png", "image/png") { png }
         }
     }
-    PageColumn {
-        // Reception and transmission are two pages of the same tool.
-        if (RxTxRow("SstvTool") == RxTx.Tx) { SstvTxPage(c, device); return@PageColumn }
+    // Reception and transmission are two pages of the same tool.
+    if (RxTxMemory.chosen["SstvTool"] == RxTx.Tx) { SstvTxPage(c, device); return }
+    ToolPage("SstvTool0", top = {
+        RxTxRow("SstvTool")
         HeroCard {
             val p = c.current
             Text(c.receiving ?: p?.image?.mode ?: S(R.string.sstv_waiting), style = rf(24, 30, 600))
@@ -217,85 +219,75 @@ fun SstvTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null && c.parsedHz() != null) { d?.let(c::start) }
-        val tab = ToolTabRow("SstvTool0", map = false, mainLabel = S(R.string.sstv_tab_pictures))
+    }, main = {
         val p = c.current
-        if (tab == ToolTab.Main) {
-            if (p != null) {
-                Image(
-                    p.bitmap, p.image.mode, Modifier.fillMaxWidth().aspectRatio(p.image.width.toFloat() / p.image.height).clip(RoundedCornerShape(24.dp)),
-                    contentScale = ContentScale.FillBounds,
-                )
-            } else ReceiveEmpty(c.running || c.starting, Sym.PhotoCamera, S(R.string.sstv_none_yet), S(R.string.sstv_none_yet_body))
+        if (p != null) {
+            Image(
+                p.bitmap, p.image.mode, Modifier.pictureFit(p.image.width.toFloat() / p.image.height).clip(RoundedCornerShape(24.dp)),
+                contentScale = ContentScale.FillBounds,
+            )
+        } else ReceiveEmpty(c.running || c.starting, Sym.PhotoCamera, S(R.string.sstv_none_yet), S(R.string.sstv_none_yet_body))
+        if (c.history.size > 1 || (c.history.size == 1 && c.history[0] !== p)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                c.history.forEach { h ->
+                    Image(
+                        h.bitmap, h.image.mode,
+                        Modifier.height(72.dp).aspectRatio(h.image.width.toFloat() / h.image.height).clip(RoundedCornerShape(12.dp)).clickable { c.select(h) },
+                        contentScale = ContentScale.FillBounds,
+                    )
+                }
+            }
         }
-        if (tab == ToolTab.Main) {
-            if (c.history.size > 1 || (c.history.size == 1 && c.history[0] !== p)) {
-                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    c.history.forEach { h ->
-                        Image(
-                            h.bitmap, h.image.mode,
-                            Modifier.height(72.dp).aspectRatio(h.image.width.toFloat() / h.image.height).clip(RoundedCornerShape(12.dp)).clickable { c.select(h) },
-                            contentScale = ContentScale.FillBounds,
-                        )
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("145.800" to S(R.string.sstv_iss), "144.500" to S(R.string.sstv_2m), "433.400" to "70 cm").forEach { (f, l) ->
+                        AntFilterChip("${f.replace('.', ',')} · $l", c.frequencyMhz == f, { if (c.frequencyMhz != f && !c.starting) { c.restartWith(device) { c.frequencyMhz = f } } })
                     }
                 }
+                if (!c.running) HostInputField(c.frequencyMhz, { c.frequencyMhz = it }, S(R.string.frequency_mhz), Sym.Antenna, keyboardType = KeyboardType.Decimal)
+                GainSettings(c.gain) { c.applyGains() }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("145.800" to S(R.string.sstv_iss), "144.500" to S(R.string.sstv_2m), "433.400" to "70 cm").forEach { (f, l) ->
-                            AntFilterChip("${f.replace('.', ',')} · $l", c.frequencyMhz == f, { if (c.frequencyMhz != f && !c.starting) { c.restartWith(device) { c.frequencyMhz = f } } })
-                        }
-                    }
-                    if (!c.running) HostInputField(c.frequencyMhz, { c.frequencyMhz = it }, S(R.string.frequency_mhz), Sym.Antenna, keyboardType = KeyboardType.Decimal)
-                    GainSettings(c.gain) { c.applyGains() }
-                }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.sstv_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(S(R.string.sstv_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
-                }
-            }
+    }, mainLabel = S(R.string.sstv_tab_pictures))
+}
+
+/** The photo as it will be sent: at the size of the mode, with the call sign on it. */
+@Composable
+private fun sendPreview(c: SstvController): ImageBitmap? {
+    val mode = com.allnetworktools.data.sdr.Sstv.modes.first { it.name == c.sendMode }
+    return remember(c.photo, c.sendMode, com.allnetworktools.data.sdr.TxSettings.callsign) {
+        c.photo?.let { b ->
+            val px = sstvPixels(b, mode.width, mode.height, com.allnetworktools.data.sdr.TxSettings.callsign)
+            android.graphics.Bitmap.createBitmap(IntArray(px.size) { px[it] or (0xFF shl 24) }, mode.width, mode.height, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
         }
     }
 }
 
+@Composable
+private fun SendPreview(c: SstvController) {
+    val preview = sendPreview(c) ?: return
+    Image(preview, null, Modifier.pictureFit(preview.width.toFloat() / preview.height).clip(RoundedCornerShape(16.dp)))
+}
+
 /** Sends a photo from the phone as SSTV, with the call sign written on it. */
 @Composable
-private fun SendPictureCard(c: SstvController, device: com.allnetworktools.data.sdr.SdrDevice?, gate: LicenceGate) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) c.photo = runCatching {
-            val src = android.graphics.ImageDecoder.createSource(context.contentResolver, uri)
-            android.graphics.ImageDecoder.decodeBitmap(src) { d, info, _ ->
-                // Small enough to work with: the largest mode is 640×496.
-                val s = maxOf(1, minOf(info.size.width / 640, info.size.height / 496))
-                d.setTargetSize(info.size.width / s, info.size.height / s)
-                d.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
-            }
-        }.getOrNull()
-    }
+private fun SendPictureCard(c: SstvController, device: com.allnetworktools.data.sdr.SdrDevice?, gate: LicenceGate, onPick: () -> Unit) {
     val why = com.allnetworktools.data.sdr.TxPolicy.refuse(c.sendEmission(), ignoreLicence = true)
-    val mode = com.allnetworktools.data.sdr.Sstv.modes.first { it.name == c.sendMode }
     SectionCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(S(R.string.sstv_send_title), style = rf(15, 20, 600))
-            val preview = remember(c.photo, c.sendMode, com.allnetworktools.data.sdr.TxSettings.callsign) {
-                c.photo?.let { b ->
-                    val px = sstvPixels(b, mode.width, mode.height, com.allnetworktools.data.sdr.TxSettings.callsign)
-                    android.graphics.Bitmap.createBitmap(IntArray(px.size) { px[it] or (0xFF shl 24) }, mode.width, mode.height, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
-                }
-            }
-            if (preview != null) {
-                androidx.compose.foundation.Image(preview, null, Modifier.fillMaxWidth().aspectRatio(mode.width.toFloat() / mode.height).clip(RoundedCornerShape(16.dp)))
-            }
+            if (!wideScreen) SendPreview(c)
             ToolButtons(ToolButton(S(R.string.sstv_send_pick), Sym.PhotoCamera, BtnKind.Outline) {
-                pick.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+                onPick()
             })
             Text(S(R.string.sstv_send_mode), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -319,17 +311,44 @@ private fun SendPictureCard(c: SstvController, device: com.allnetworktools.data.
 /** The transmit page: the picture, its mode and frequency, and the transmit power. */
 @Composable
 private fun SstvTxPage(c: SstvController, device: com.allnetworktools.data.sdr.SdrDevice?) {
+    // Outside the panes: the photo must still arrive when the phone was turned while choosing it.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val pick = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) c.photo = runCatching {
+            val src = android.graphics.ImageDecoder.createSource(context.contentResolver, uri)
+            android.graphics.ImageDecoder.decodeBitmap(src) { d, info, _ ->
+                // Small enough to work with: the largest mode is 640×496.
+                val s = maxOf(1, minOf(info.size.width / 640, info.size.height / 496))
+                d.setTargetSize(info.size.width / s, info.size.height / s)
+                d.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
+            }
+        }.getOrNull()
+    }
     val gate = rememberLicenceGate()
     val why = com.allnetworktools.data.sdr.TxPolicy.refuse(c.sendEmission(), ignoreLicence = true)
-    TxHero(S(R.string.sstv_send_title), c.sendMode + " · " + c.sendChannel.label, c.tx, device, why)
-    if (canTransmitWith(device)) {
-        SendPictureCard(c, device, gate)
-        TxSettingsCard(gate = gate)
-    }
-    SectionCard {
-        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-            Text(S(R.string.sstv_tx_note), style = rf(13, 18), color = cs.onSurfaceVariant)
+    val can = canTransmitWith(device)
+    val note = @Composable {
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.sstv_tx_note), style = rf(13, 18), color = cs.onSurfaceVariant)
+            }
         }
     }
+    PagePanes(
+        left = {
+            RxTxRow("SstvTool")
+            TxHero(S(R.string.sstv_send_title), c.sendMode + " · " + c.sendChannel.label, c.tx, device, why)
+            if (can) SendPictureCard(c, device, gate) {
+                pick.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+            } else note()
+        },
+        right = {
+            // The photo is looked at on the right, beside its settings; in a single column it stays in their card.
+            if (wideScreen) SendPreview(c)
+            TxSettingsCard(gate = gate)
+            note()
+        },
+        hasRight = can,
+    )
 }

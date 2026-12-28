@@ -40,7 +40,6 @@ import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.SectionTitle
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.groupShape
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -141,7 +140,7 @@ fun HfTool(vm: MainViewModel) {
     // The countdown to the next decode, once a second.
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(c.running) { while (c.running) { now = System.currentTimeMillis(); delay(1000) } }
-    PageColumn {
+    ToolPage("HfTool", top = {
         HeroCard {
             Text("${c.mode.label} · ${c.band.name}", style = rf(24, 30, 600))
             Text(
@@ -183,32 +182,29 @@ fun HfTool(vm: MainViewModel) {
                 AntFilterChip(b.name, c.band == b, { c.choose(c.mode, b, d) })
             }
         }
-        val tab = ToolTabRow("HfTool", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.lines.isEmpty()) {
-                ReceiveEmpty(c.running || c.starting, Sym.Podcasts, S(R.string.hf_none), S(when (c.mode) { HfMode.Ft8 -> R.string.hf_none_ft8; HfMode.Js8 -> R.string.hf_none_js8; HfMode.Wspr -> R.string.hf_none_wspr }))
-            } else {
-                val cq = c.lines.count { it.isCq && it.slotMs == c.lines.first().slotMs }
-                SectionTitle(
-                    if (c.mode != HfMode.Wspr) P(R.plurals.p_hf_messages, c.lines.size, c.lines.size) + (if (cq > 0) " · " + P(R.plurals.p_hf_cq, cq, cq) else "")
-                    else P(R.plurals.p_hf_spots, c.lines.size, c.lines.size),
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    val shown = c.lines.take(150)
-                    LiveRows("hf-${c.mode}", shown, { it.id }) { i, l -> HfRow(l, i, shown.size) }
-                }
+    }, main = {
+        if (c.lines.isEmpty()) {
+            ReceiveEmpty(c.running || c.starting, Sym.Podcasts, S(R.string.hf_none), S(when (c.mode) { HfMode.Ft8 -> R.string.hf_none_ft8; HfMode.Js8 -> R.string.hf_none_js8; HfMode.Wspr -> R.string.hf_none_wspr }))
+        } else {
+            val cq = c.lines.count { it.isCq && it.slotMs == c.lines.first().slotMs }
+            SectionTitle(
+                if (c.mode != HfMode.Wspr) P(R.plurals.p_hf_messages, c.lines.size, c.lines.size) + (if (cq > 0) " · " + P(R.plurals.p_hf_cq, cq, cq) else "")
+                else P(R.plurals.p_hf_spots, c.lines.size, c.lines.size),
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                val shown = c.lines.take(150)
+                LiveRows("hf-${c.mode}", shown, { it.id }) { i, l -> HfRow(l, i, shown.size) }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard { GainSettings(c.gain) { c.applyGains() } }
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(S(R.string.hf_how), style = rf(13, 18), color = cs.onSurfaceVariant)
-                }
+    }, settings = {
+        SectionCard { GainSettings(c.gain) { c.applyGains() } }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.hf_how), style = rf(13, 18), color = cs.onSurfaceVariant)
             }
         }
-    }
+    })
 }
 
 @Composable

@@ -1,5 +1,6 @@
 package com.allnetworktools.ui.pages.sdr
 
+import com.allnetworktools.ui.components.pictureFit
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -7,8 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -32,7 +31,6 @@ import com.allnetworktools.data.sdr.SdrRepository
 import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.SectionCard
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -133,7 +131,7 @@ fun SsdvTool(vm: MainViewModel) {
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
     val actions = LocalActions.current
     val time = remember { DateFormat.getTimeInstance(DateFormat.SHORT) }
-    PageColumn {
+    ToolPage("SsdvTool0", top = {
         HeroCard {
             Text(if (c.pictures.isEmpty()) "SSDV" else P(R.plurals.p_ssdv_pictures, c.pictures.size, c.pictures.size), style = rf(24, 30, 600))
             Text("${"%.3f".format(Locale.getDefault(), c.free.effectiveHz / 1e6)} MHz", style = rf(14, 20, tnum = true))
@@ -151,39 +149,36 @@ fun SsdvTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("SsdvTool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.pictures.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.PhotoCamera, S(R.string.ssdv_none_yet), S(R.string.ssdv_none_yet_body))
-            else c.pictures.forEach { p ->
-                SectionCard {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Image(p.bitmap, null, Modifier.fillMaxWidth().aspectRatio(p.bitmap.width.toFloat() / maxOf(p.bitmap.height, 1)).clip(RoundedCornerShape(12.dp)))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                listOf(p.callsign, "#${p.imageId}", time.format(Date(p.lastMs)), P(R.plurals.p_ssdv_packets, p.packets, p.packets), if (p.complete) S(R.string.ssdv_complete) else S(R.string.ssdv_partial)).joinToString(" · "),
-                                Modifier.weight(1f), style = rf(13, 18, tnum = true), color = cs.onSurfaceVariant,
-                            )
-                            com.allnetworktools.ui.components.IconCircleButton(Sym.Download, {
-                                val png = p.png()
-                                actions.saveFile("ssdv-${p.callsign}-${p.imageId}-${Export.stamp(p.lastMs)}.png", "image/png") { png }
-                            }, size = 36.dp, tint = AntTheme.accent.accent, label = S(R.string.wefax_save))
-                        }
-                    }
-                }
-            }
-        }
-        if (tab == ToolTab.Settings) {
+    }, main = {
+        if (c.pictures.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.PhotoCamera, S(R.string.ssdv_none_yet), S(R.string.ssdv_none_yet_body))
+        else c.pictures.forEach { p ->
             SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SsdvFrequencies.forEach { hz -> AntFilterChip("${"%.3f".format(Locale.getDefault(), hz / 1e6)} MHz", c.free.effectiveHz == hz, { if (!c.starting) c.choose(hz, device) }) }
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Image(p.bitmap, null, Modifier.pictureFit(p.bitmap.width.toFloat() / maxOf(p.bitmap.height, 1)).clip(RoundedCornerShape(12.dp)))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            listOf(p.callsign, "#${p.imageId}", time.format(Date(p.lastMs)), P(R.plurals.p_ssdv_packets, p.packets, p.packets), if (p.complete) S(R.string.ssdv_complete) else S(R.string.ssdv_partial)).joinToString(" · "),
+                            Modifier.weight(1f), style = rf(13, 18, tnum = true), color = cs.onSurfaceVariant,
+                        )
+                        com.allnetworktools.ui.components.IconCircleButton(Sym.Download, {
+                            val png = p.png()
+                            actions.saveFile("ssdv-${p.callsign}-${p.imageId}-${Export.stamp(p.lastMs)}.png", "image/png") { png }
+                        }, size = 36.dp, tint = AntTheme.accent.accent, label = S(R.string.wefax_save))
                     }
-                    FreeFrequencySettings(c.free, c.running || c.starting)
-                    GainSettings(c.gain) { c.applyGains() }
                 }
             }
-            NoteCard(S(R.string.ssdv_how))
         }
-    }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SsdvFrequencies.forEach { hz -> AntFilterChip("${"%.3f".format(Locale.getDefault(), hz / 1e6)} MHz", c.free.effectiveHz == hz, { if (!c.starting) c.choose(hz, device) }) }
+                }
+                FreeFrequencySettings(c.free, c.running || c.starting)
+                GainSettings(c.gain) { c.applyGains() }
+            }
+        }
+        NoteCard(S(R.string.ssdv_how))
+    })
 }

@@ -40,7 +40,7 @@ import com.allnetworktools.ui.components.PanelAction
 import com.allnetworktools.ui.components.fadeUp
 import com.allnetworktools.ui.components.groupShape
 import com.allnetworktools.ui.components.rise
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -68,24 +68,7 @@ fun NeighborCells(vm: MainViewModel) {
     val serving = ui.state?.serving
     val neighbors = ui.state?.neighbors.orEmpty()
     val open = { key: String -> vm.navigate { it.copy(page = Page.ToolPage(Tool.CellDetail, key)) } }
-    PageColumn {
-        Row(
-            Modifier.fadeUp().fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(roles.container)
-                .clickable { open("serving") }.padding(horizontal = 20.dp, vertical = 18.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            LeadingIcon(Sym.CellTower, roles.accent, roles.onAccent, 52.dp, RoundedCornerShape(18.dp), 28.dp)
-            Column(Modifier.weight(1f)) {
-                Text(S(R.string.serving_cell_2), Modifier.graphicsLayer { alpha = 0.85f }, style = rf(12, 16, 600, 0.4f), color = roles.onContainer)
-                Text(serving?.let { "${it.tech.short} ${it.title()}" } ?: S(R.string.none_2), Modifier.padding(top = 2.dp), style = rf(16, 22, 600), color = roles.onContainer)
-                val sub = listOfNotNull(serving?.arfcnText(), serving?.nodeId?.let { "${if (serving.tech == RadioTech.NR) "gNB" else "eNB"} ${fmt(it)}" }).joinToString(" · ")
-                if (sub.isNotEmpty()) Text(sub, Modifier.graphicsLayer { alpha = 0.85f }, style = rf(12, 16, tnum = true), color = roles.onContainer)
-            }
-            Column(horizontalAlignment = Alignment.End) {
-                Text(serving?.level?.let { fmt(it) } ?: "—", style = gs(32, 34, 500, tnum = true), color = roles.onContainer)
-                Text(if (serving?.rsrp != null) "dBm RSRP" else "dBm", style = rf(11, 14), color = roles.onContainer)
-            }
-        }
+    val around = @Composable {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("${neighbors.size} ${P(R.plurals.p_neighbour_cells, neighbors.size)}", Modifier.weight(1f), style = rf(13, 18), color = cs.onSurfaceVariant)
             Legend(listOf(S(R.string.good) to AntTheme.net.good, S(R.string.fair) to AntTheme.net.fair, S(R.string.weak) to AntTheme.net.poor))
@@ -103,6 +86,27 @@ fun NeighborCells(vm: MainViewModel) {
             neighbors.forEachIndexed { i, n -> NeighborItem(n, i, neighbors.size) { open(n.key) } }
         }
     }
+    // Without the location the list cannot come: what asks for it stays in one column, under the serving cell.
+    PagePanes(hasRight = perms.location, left = {
+        Row(
+            Modifier.fadeUp().fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(roles.container)
+                .clickable { open("serving") }.padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            LeadingIcon(Sym.CellTower, roles.accent, roles.onAccent, 52.dp, RoundedCornerShape(18.dp), 28.dp)
+            Column(Modifier.weight(1f)) {
+                Text(S(R.string.serving_cell_2), Modifier.graphicsLayer { alpha = 0.85f }, style = rf(12, 16, 600, 0.4f), color = roles.onContainer)
+                Text(serving?.let { "${it.tech.short} ${it.title()}" } ?: S(R.string.none_2), Modifier.padding(top = 2.dp), style = rf(16, 22, 600), color = roles.onContainer)
+                val sub = listOfNotNull(serving?.arfcnText(), serving?.nodeId?.let { "${if (serving.tech == RadioTech.NR) "gNB" else "eNB"} ${fmt(it)}" }).joinToString(" · ")
+                if (sub.isNotEmpty()) Text(sub, Modifier.graphicsLayer { alpha = 0.85f }, style = rf(12, 16, tnum = true), color = roles.onContainer)
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Text(serving?.level?.let { fmt(it) } ?: "—", style = gs(32, 34, 500, tnum = true), color = roles.onContainer)
+                Text(if (serving?.rsrp != null) "dBm RSRP" else "dBm", style = rf(11, 14), color = roles.onContainer)
+            }
+        }
+        if (!perms.location) around()
+    }, right = { around() })
 }
 
 @Composable

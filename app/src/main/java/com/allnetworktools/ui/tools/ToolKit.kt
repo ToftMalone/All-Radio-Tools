@@ -1,5 +1,8 @@
 package com.allnetworktools.ui.tools
 
+import com.allnetworktools.ui.components.shortScreen
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.togetherWith
@@ -172,9 +175,17 @@ fun Stepper(value: Int, onDec: () -> Unit, onInc: () -> Unit) {
     }
 }
 
-/** accentContainer hero card (32 dp corners). */
+/** accentContainer hero card (32 dp corners). On a phone on its side it is drawn smaller, to leave room for what follows. */
 @Composable
 fun HeroCard(modifier: Modifier = Modifier, padding: Dp = 20.dp, content: @Composable ColumnScope.() -> Unit) {
+    if (shortScreen) {
+        val d = LocalDensity.current
+        CompositionLocalProvider(LocalDensity provides Density(d.density * 0.85f, d.fontScale)) { HeroBody(modifier, minOf(padding, 14.dp), content) }
+    } else HeroBody(modifier, padding, content)
+}
+
+@Composable
+private fun HeroBody(modifier: Modifier, padding: Dp, content: @Composable ColumnScope.() -> Unit) {
     val acc = AntTheme.accent
     CompositionLocalProvider(LocalContentColor provides acc.onContainer) {
         Column(
@@ -223,7 +234,7 @@ fun StartButton(text: String, icon: String = Sym.PlayArrow, enabled: Boolean = t
     val bg by androidx.compose.animation.animateColorAsState(if (enabled) acc.accent else cs.onSurface.copy(alpha = 0.12f), tween(250), label = "startBg")
     val fg by androidx.compose.animation.animateColorAsState(if (enabled) acc.onAccent else cs.onSurface.copy(alpha = 0.38f), tween(250), label = "startFg")
     Box(
-        Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(28.dp)).background(bg)
+        Modifier.fillMaxWidth().height(if (shortScreen) 48.dp else 56.dp).clip(RoundedCornerShape(28.dp)).background(bg)
             .clickable(enabled = enabled, role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

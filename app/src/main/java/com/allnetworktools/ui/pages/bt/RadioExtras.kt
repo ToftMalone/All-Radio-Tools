@@ -23,7 +23,8 @@ import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -42,7 +43,8 @@ import java.util.Locale
 fun AuracastTool(devices: List<BleDevice>) {
     val order = remember { FirstHeard() }
     val found = order.order(devices.mapNotNull { d -> Auracast.parse(d.ads)?.let { d to it } }) { it.first.address }
-    PageColumn {
+    val wide = wideScreen
+    PagePanes(left = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText(found.size.toString(), style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -51,6 +53,8 @@ fun AuracastTool(devices: List<BleDevice>) {
             Text(S(R.string.auracast_subtitle), style = rf(14, 20))
             Row(Modifier.padding(top = 12.dp)) { HeroChip(S(R.string.bluetooth_listening_in_progress), AntTheme.net.good, blink = true) }
         }
+        if (wide) NoteCard(S(R.string.auracast_info))
+    }, right = {
         if (found.isEmpty()) ToolEmpty(Sym.Podcasts, S(R.string.auracast_none), S(R.string.auracast_none_body), null)
         else SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
             com.allnetworktools.ui.components.LiveRows("auracast", found, { it.first.address }) { i, (d, b) ->
@@ -58,8 +62,8 @@ fun AuracastTool(devices: List<BleDevice>) {
                 BroadcastRow(d, b)
             }
         }
-        NoteCard(S(R.string.auracast_info))
-    }
+        if (!wide) NoteCard(S(R.string.auracast_info))
+    })
 }
 
 @Composable

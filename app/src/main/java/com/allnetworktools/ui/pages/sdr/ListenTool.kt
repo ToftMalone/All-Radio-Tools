@@ -1,5 +1,12 @@
 package com.allnetworktools.ui.pages.sdr
 
+import com.allnetworktools.ui.pages.PagePane
+import com.allnetworktools.ui.pages.PagePanes
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.components.leftPane
+import com.allnetworktools.ui.components.PaneGap
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.ColumnScope
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
@@ -592,7 +599,7 @@ fun ListenTool(vm: MainViewModel) {
     val c = vm.tools.listen
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
     // Reception and transmission are two pages of the same tool.
-    if (RxTxMemory.chosen[LISTEN_KEY] == RxTx.Tx) PageColumn { RxTxRow(LISTEN_KEY); ListenTxPage(c, device) }
+    if (RxTxMemory.chosen[LISTEN_KEY] == RxTx.Tx) ListenTxPage(c, device)
     else ListenRxPage(c, device)
 }
 
@@ -601,68 +608,68 @@ fun ListenTool(vm: MainViewModel) {
 private fun ListenRxPage(c: ListenController, device: com.allnetworktools.data.sdr.SdrDevice?) {
     val nav = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val layout = ListenLayout.of(maxWidth.value, (maxHeight - nav).value)
+        val layout = ListenLayout.of(maxWidth.value, (maxHeight - nav).value, wideScreen)
+        val settingsWidth = leftPane(maxWidth, even = false) + 16.dp
         if (layout.sideBySide) Row(Modifier.fillMaxSize()) {
-            ListenTop(c, device, layout, Modifier.weight(1f).padding(start = 16.dp, top = 4.dp))
-            Box(Modifier.weight(1f)) { ListenSettings(c, device, layout) }
+            // The settings on the left and the spectrum on the right, as every tool in a wide window.
+            Box(Modifier.width(settingsWidth)) { PagePane { ListenSettings(c, device, layout) } }
+            ListenTop(c, device, layout, Modifier.weight(1f).padding(start = PaneGap, end = 16.dp, top = 4.dp))
         } else Column(Modifier.fillMaxSize()) {
             ListenTop(c, device, layout, Modifier.padding(horizontal = 16.dp).padding(top = 4.dp, bottom = 8.dp))
-            Box(Modifier.weight(1f)) { ListenSettings(c, device, layout) }
+            Box(Modifier.weight(1f)) { PageColumn { ListenSettings(c, device, layout) } }
         }
     }
 }
 
 /** What scrolls on the reception page. */
 @Composable
-private fun ListenSettings(c: ListenController, device: com.allnetworktools.data.sdr.SdrDevice?, layout: ListenLayout) {
-    PageColumn {
-        if (!layout.tabsOnTop) RxTxRow(LISTEN_KEY)
-        if (ToolTabRow("ListenTool0", map = false, mainLabel = S(R.string.listen_title)) == ToolTab.Main) {
-            // A tap on a notch's chip removes it.
-            if (c.notches.isNotEmpty()) SectionCard {
+private fun ColumnScope.ListenSettings(c: ListenController, device: com.allnetworktools.data.sdr.SdrDevice?, layout: ListenLayout) {
+    if (!layout.tabsOnTop) RxTxRow(LISTEN_KEY)
+    if (ToolTabRow("ListenTool0", map = false, mainLabel = S(R.string.listen_title)) == ToolTab.Main) {
+        // A tap on a notch's chip removes it.
+        if (c.notches.isNotEmpty()) SectionCard {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                c.notches.toList().forEach { hz ->
+                    AntFilterChip(S(R.string.listen_notch_chip, ListenController.mhz(hz)), true, { c.removeNotch(hz) })
+                }
+            }
+        }
+        if (c.mode == ListenMode.Dv) SectionCard {
+            // The whole call, and what may be heard while there is none; the spectrum shows its first two lines.
+            Text(c.dvCall?.let { dvText(it) } ?: S(R.string.listen_dv_waiting), style = rf(13, 18, 600, tnum = true))
+        }
+        if (c.mode == ListenMode.Wfm && (c.running || c.rds != null)) RdsCard(c)
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                ModeChips(c, transmit = false)
+                StepChips(c)
+            }
+        }
+        StationsCard(c, device)
+        SoundCard(c)
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(S(R.string.listen_zoom), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    c.notches.toList().forEach { hz ->
-                        AntFilterChip(S(R.string.listen_notch_chip, ListenController.mhz(hz)), true, { c.removeNotch(hz) })
+                    ListenController.Zooms.forEach { z ->
+                        val w = ListenReceiver.SAMPLE_RATE / z
+                        AntFilterChip(if (w >= 1_000_000) "%d MHz".format(Locale.getDefault(), w / 1_000_000) else "%d kHz".format(Locale.getDefault(), w / 1_000), c.zoom == z, { c.chooseZoom(z) })
                     }
                 }
+                Text(S(R.string.listen_tap_hint) + " " + S(R.string.listen_pinch_hint) + " " + S(R.string.listen_notch_hint), style = rf(12, 16), color = cs.onSurfaceVariant)
             }
-            if (c.mode == ListenMode.Dv) SectionCard {
-                // The whole call, and what may be heard while there is none; the spectrum shows its first two lines.
-                Text(c.dvCall?.let { dvText(it) } ?: S(R.string.listen_dv_waiting), style = rf(13, 18, 600, tnum = true))
+        }
+    } else {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.gain), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                GainSettings(c.gain) { c.applyGains() }
             }
-            if (c.mode == ListenMode.Wfm && (c.running || c.rds != null)) RdsCard(c)
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    ModeChips(c, transmit = false)
-                    StepChips(c)
-                }
-            }
-            StationsCard(c, device)
-            SoundCard(c)
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(S(R.string.listen_zoom), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ListenController.Zooms.forEach { z ->
-                            val w = ListenReceiver.SAMPLE_RATE / z
-                            AntFilterChip(if (w >= 1_000_000) "%d MHz".format(Locale.getDefault(), w / 1_000_000) else "%d kHz".format(Locale.getDefault(), w / 1_000), c.zoom == z, { c.chooseZoom(z) })
-                        }
-                    }
-                    Text(S(R.string.listen_tap_hint) + " " + S(R.string.listen_pinch_hint) + " " + S(R.string.listen_notch_hint), style = rf(12, 16), color = cs.onSurfaceVariant)
-                }
-            }
-        } else {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.gain), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    GainSettings(c.gain) { c.applyGains() }
-                }
-            }
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(S(R.string.listen_how_it_works) + " " + S(R.string.listen_fm_how), style = rf(13, 18), color = cs.onSurfaceVariant)
-                }
+        }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.listen_how_it_works) + " " + S(R.string.listen_fm_how), style = rf(13, 18), color = cs.onSurfaceVariant)
             }
         }
     }
@@ -890,23 +897,29 @@ private fun ModeChips(c: ListenController, transmit: Boolean) {
     }
 }
 
-/** The transmit page: the frequency and mode to talk on, push to talk, and the transmit power. */
+/** The transmit page: the frequency and mode to talk on, push to talk, and the transmit power. In a wide window push to talk stays on the left, what is set goes to the right. */
 @Composable
 private fun ListenTxPage(c: ListenController, device: com.allnetworktools.data.sdr.SdrDevice?) {
     val gate = rememberLicenceGate()
     val e = com.allnetworktools.data.sdr.Emission.around(c.frequencyHz, 3_000, 3_000, com.allnetworktools.data.sdr.TxUse.Amateur)
     val why = if (c.txMode == null) S(when (c.mode) { ListenMode.Dv -> R.string.tx_not_in_dv; ListenMode.Cw -> R.string.tx_not_in_cw; else -> R.string.tx_not_in_wfm }) else com.allnetworktools.data.sdr.TxPolicy.refuse(e, ignoreLicence = true)
-    TxHero("%.4f MHz".format(Locale.getDefault(), c.frequencyHz / 1e6), c.mode.label + " · " + S(R.string.tx_talk_title), c.tx, device, why)
-    SoundMutedRow(c.sound)
-    FrequencyCard(c)
-    if (canTransmitWith(device)) {
-        TalkCard(c, device!!, gate)
-        TxSettingsCard(gate = gate)
-    }
-    SectionCard {
-        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-            Text(S(R.string.listen_tx_note), style = rf(13, 18), color = cs.onSurfaceVariant)
+    val wide = wideScreen
+    PagePanes(left = {
+        RxTxRow(LISTEN_KEY)
+        TxHero("%.4f MHz".format(Locale.getDefault(), c.frequencyHz / 1e6), c.mode.label + " · " + S(R.string.tx_talk_title), c.tx, device, why)
+        SoundMutedRow(c.sound)
+        if (wide && canTransmitWith(device)) TalkCard(c, device!!, gate)
+    }, right = {
+        FrequencyCard(c)
+        if (canTransmitWith(device)) {
+            if (!wide) TalkCard(c, device!!, gate)
+            TxSettingsCard(gate = gate)
         }
-    }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.listen_tx_note), style = rf(13, 18), color = cs.onSurfaceVariant)
+            }
+        }
+    })
 }

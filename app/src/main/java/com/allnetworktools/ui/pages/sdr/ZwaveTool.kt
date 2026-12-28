@@ -29,7 +29,6 @@ import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.SegmentedRow
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -117,7 +116,7 @@ fun ZwaveTool(vm: MainViewModel) {
         actions.saveFile("zwave-${Export.stamp(System.currentTimeMillis())}.csv", "text/csv") { snapshot.toByteArray() }
     }
     val homes = c.nodes.groupBy { it.home }
-    PageColumn {
+    ToolPage("ZwaveTool0", top = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText("${homes.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -137,65 +136,58 @@ fun ZwaveTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("ZwaveTool0", map = false)
-        if (tab == ToolTab.Main) {
-            SegmentedRow(listOf(false to S(R.string.mesh_tab_nodes), true to S(R.string.mesh_tab_packets)), c.showFrames, { c.showFrames = it }, Modifier.fillMaxWidth())
-        }
+    }, main = {
+        SegmentedRow(listOf(false to S(R.string.mesh_tab_nodes), true to S(R.string.mesh_tab_packets)), c.showFrames, { c.showFrames = it }, Modifier.fillMaxWidth())
         val now = System.currentTimeMillis()
-        if (tab == ToolTab.Main) {
-            if (c.frames.isEmpty()) {
-                ReceiveEmpty(c.running || c.starting, Sym.Lightbulb, S(R.string.zwave_none_yet), S(R.string.zwave_none_yet_body))
-            } else if (!c.showFrames) {
-                homes.forEach { (home, list) ->
-                    SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)) {
-                        Text(S(R.string.zwave_network, home), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                        com.allnetworktools.ui.components.LiveRows("zwave-nodes", list, { n -> home to n.id }, tapToSee = false) { i, n ->
-                            if (i > 0) Hairline()
-                            Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                LeadingIcon(if (n.id == 1) Sym.Router else Sym.Lightbulb, AntTheme.accent.container, AntTheme.accent.onContainer, 36.dp, RoundedCornerShape(12.dp), 20.dp)
-                                Column(Modifier.weight(1f)) {
-                                    Text(if (n.id == 1) S(R.string.zwave_controller) else S(R.string.zwave_node, n.id), style = rf(14, 20, 600))
-                                    n.last?.let { Text(it, style = rf(12, 16), maxLines = 2, overflow = TextOverflow.Ellipsis) }
-                                    Text(
-                                        listOfNotNull(P(R.plurals.p_zwave_sent, n.sent, n.sent), P(R.plurals.p_zwave_received, n.received, n.received), n.rate?.let { Zwave.rateName(it) }, n.snrDb?.let { "SNR %.0f dB".format(Locale.getDefault(), it) },
-                                            if (n.encrypted > 0) P(R.plurals.p_zwave_encrypted, n.encrypted, n.encrypted) else null).joinToString(" · "),
-                                        style = rf(11, 16, tnum = true), color = cs.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            } else {
-                SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                    com.allnetworktools.ui.components.LiveRows("zwave-frames", c.frames.take(100), { f -> f }, tapToSee = false) { i, f ->
+        if (c.frames.isEmpty()) {
+            ReceiveEmpty(c.running || c.starting, Sym.Lightbulb, S(R.string.zwave_none_yet), S(R.string.zwave_none_yet_body))
+        } else if (!c.showFrames) {
+            homes.forEach { (home, list) ->
+                SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)) {
+                    Text(S(R.string.zwave_network, home), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                    com.allnetworktools.ui.components.LiveRows("zwave-nodes", list, { n -> home to n.id }, tapToSee = false) { i, n ->
                         if (i > 0) Hairline()
-                        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Symbol(if (f.encrypted) Sym.Lock else Sym.LockOpen, size = 18.dp, tint = if (f.encrypted) cs.onSurfaceVariant else AntTheme.accent.accent)
+                        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            LeadingIcon(if (n.id == 1) Sym.Router else Sym.Lightbulb, AntTheme.accent.container, AntTheme.accent.onContainer, 36.dp, RoundedCornerShape(12.dp), 20.dp)
                             Column(Modifier.weight(1f)) {
-                                Text("${f.home} · ${f.src} → ${f.dst}", style = rf(13, 18, 600, tnum = true))
-                                Text(f.text.ifEmpty { "—" }, style = rf(13, 18), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                val ago = ((now - f.timeMs) / 1000).coerceAtLeast(0)
-                                Text(listOf(Zwave.rateName(f.rate), "${f.len} o", "SNR %.0f dB".format(Locale.getDefault(), f.snrDb), if (ago < 60) S(R.string.s_ago, ago.toString()) else S(R.string.min_ago, (ago / 60).toString())).joinToString(" · "), style = rf(11, 16, tnum = true), color = cs.onSurfaceVariant)
+                                Text(if (n.id == 1) S(R.string.zwave_controller) else S(R.string.zwave_node, n.id), style = rf(14, 20, 600))
+                                n.last?.let { Text(it, style = rf(12, 16), maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                                Text(
+                                    listOfNotNull(P(R.plurals.p_zwave_sent, n.sent, n.sent), P(R.plurals.p_zwave_received, n.received, n.received), n.rate?.let { Zwave.rateName(it) }, n.snrDb?.let { "SNR %.0f dB".format(Locale.getDefault(), it) },
+                                        if (n.encrypted > 0) P(R.plurals.p_zwave_encrypted, n.encrypted, n.encrypted) else null).joinToString(" · "),
+                                    style = rf(11, 16, tnum = true), color = cs.onSurfaceVariant,
+                                )
                             }
                         }
                     }
                 }
             }
-        }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                FreeFrequencySettings(c.free, c.running || c.starting)
-                GainSettings(c.gain) { c.applyGains() }
-            }
-        }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(S(R.string.zwave_how_it_works) + (if (c.bad > 0) "\n\n" + P(R.plurals.p_mesh_bad_crc, c.bad, c.bad) else ""), style = rf(13, 18), color = cs.onSurfaceVariant)
+        } else {
+            SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+                com.allnetworktools.ui.components.LiveRows("zwave-frames", c.frames.take(100), { f -> f }, tapToSee = false) { i, f ->
+                    if (i > 0) Hairline()
+                    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Symbol(if (f.encrypted) Sym.Lock else Sym.LockOpen, size = 18.dp, tint = if (f.encrypted) cs.onSurfaceVariant else AntTheme.accent.accent)
+                        Column(Modifier.weight(1f)) {
+                            Text("${f.home} · ${f.src} → ${f.dst}", style = rf(13, 18, 600, tnum = true))
+                            Text(f.text.ifEmpty { "—" }, style = rf(13, 18), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            val ago = ((now - f.timeMs) / 1000).coerceAtLeast(0)
+                            Text(listOf(Zwave.rateName(f.rate), "${f.len} o", "SNR %.0f dB".format(Locale.getDefault(), f.snrDb), if (ago < 60) S(R.string.s_ago, ago.toString()) else S(R.string.min_ago, (ago / 60).toString())).joinToString(" · "), style = rf(11, 16, tnum = true), color = cs.onSurfaceVariant)
+                        }
+                    }
                 }
             }
         }
-    }
+    }, settings = {
+        SectionCard {
+            FreeFrequencySettings(c.free, c.running || c.starting)
+            GainSettings(c.gain) { c.applyGains() }
+        }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.zwave_how_it_works) + (if (c.bad > 0) "\n\n" + P(R.plurals.p_mesh_bad_crc, c.bad, c.bad) else ""), style = rf(13, 18), color = cs.onSurfaceVariant)
+            }
+        }
+    })
 }

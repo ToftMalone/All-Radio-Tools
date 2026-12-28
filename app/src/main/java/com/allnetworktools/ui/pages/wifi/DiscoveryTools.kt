@@ -28,7 +28,7 @@ import com.allnetworktools.ui.components.InfoList
 import com.allnetworktools.ui.components.InfoRow
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -94,10 +94,12 @@ fun WhoisTool(c: WhoisController) {
     val r = c.result
     if (r != null && c.phase == Phase.Results) TopBarAction(Sym.IosShare) { actions.share("Whois ${r.query}", r.hops.joinToString("\n\n") { "# ${it.server}\n${it.text}" }) }
     val start = { haptics.confirm(); c.start() }
-    PageColumn {
+    // Two sides from the moment it asks, so that the page keeps its shape from one query to the next.
+    PagePanes(hasRight = c.phase != Phase.Idle && c.phase != Phase.Error, left = {
         if (c.phase == Phase.Error) ToolError(Sym.CloudOff, S(R.string.query_failed), c.error ?: "", S(R.string.retry)) { c.start() }
         HostInputField(c.query, { c.query = it }, S(R.string.domain_or_ip_address), Sym.TravelExplore, c.recent.items, onDone = start)
         if (c.phase != Phase.Running) StartButton(S(R.string.look_up), Sym.Search, enabled = c.query.isNotBlank(), onClick = start)
+    }, right = {
         if (c.phase == Phase.Running) {
             SectionCard { IndeterminateBar(); Text(S(R.string.querying_whois_iana_org_then_the), Modifier.padding(top = 12.dp), style = rf(14, 20), color = cs.onSurfaceVariant) }
         }
@@ -149,7 +151,7 @@ fun WhoisTool(c: WhoisController) {
                 }
             }
         }
-    }
+    })
 }
 
 /** "2027-08-13T04:00:00Z" → "13/08/2027"; other formats are returned unchanged. */

@@ -36,7 +36,8 @@ import com.allnetworktools.ui.components.Legend
 import com.allnetworktools.ui.components.MetricTile
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.TileGrid
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Motion
@@ -151,91 +152,97 @@ fun PingTool(c: PingController, prefill: String?) {
     LaunchedEffect(c.phase) { if (c.phase == Phase.Results) haptics.confirm() }
     if (c.phase == Phase.Results) TopBarAction(Sym.IosShare) { actions.share("Ping ${c.host}", c.report()) }
     val start = { haptics.confirm(); c.start() }
-    PageColumn {
-        if (c.phase == Phase.Error) {
-            ToolError(Sym.Dns, S(R.string.host_not_found), S(R.string.could_not_resolve_check_the_spelling, c.host), S(R.string.edit)) { c.phase = Phase.Idle }
-        }
-        if (c.phase.form) {
-            HostInputField(c.host, { c.host = it }, S(R.string.host_or_ip_address), recent = c.recent.items, onDone = start)
-            ParamCard {
-                ParamRow(S(R.string.packets_2), S(R.string.n_0_unlimited_one_per_second), first = true) {
-                    Stepper(c.count, { c.count = (c.count - 5).coerceAtLeast(0) }, { c.count = (c.count + 5).coerceAtMost(100) })
-                }
+    PagePanes(
+        // In a single column the results stay in the page even when hidden, so that they slide in and out.
+        hasRight = !wideScreen || c.phase.active || c.phase == Phase.Empty,
+        left = {
+            if (c.phase == Phase.Error) {
+                ToolError(Sym.Dns, S(R.string.host_not_found), S(R.string.could_not_resolve_check_the_spelling, c.host), S(R.string.edit)) { c.phase = Phase.Idle }
             }
-            StartButton(S(R.string.start_the_ping), enabled = c.host.isNotBlank(), onClick = start)
-        }
-        if (c.phase.active || c.phase == Phase.Empty) {
-            val n = c.results.size
-            val quality = when {
-                c.avg < 20 -> S(R.string.excellent) to net.good
-                c.avg < 60 -> S(R.string.fine) to net.fair
-                else -> S(R.string.slow) to net.poor
-            }
-            HeroCard {
-                Row(verticalAlignment = Alignment.Top) {
-                    Column(Modifier.weight(1f)) {
-                        Text(c.host, style = gs(22, 28, 500), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(c.resolved ?: S(R.string.resolving), style = rf(13, 18), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    when (c.phase) {
-                        Phase.Running -> HeroChip(if (c.count == 0) "$n" else "$n / ${c.count}", AntTheme.accent.accent, blink = true)
-                        Phase.Empty -> HeroChip(S(R.string.n_100_lost), cs.error)
-                        else -> HeroChip(quality.first, quality.second)
+            if (c.phase.form) {
+                HostInputField(c.host, { c.host = it }, S(R.string.host_or_ip_address), recent = c.recent.items, onDone = start)
+                ParamCard {
+                    ParamRow(S(R.string.packets_2), S(R.string.n_0_unlimited_one_per_second), first = true) {
+                        Stepper(c.count, { c.count = (c.count - 5).coerceAtLeast(0) }, { c.count = (c.count + 5).coerceAtMost(100) })
                     }
                 }
-                val last = c.results.lastOrNull { it != null }
-                HeroMetric(
-                    when (c.phase) {
-                        Phase.Empty -> "—"
-                        Phase.Running -> fmt(last ?: 0f, 1)
-                        else -> fmt(c.avg, 1)
-                    },
-                    "ms", modifier = Modifier.padding(top = 14.dp),
-                )
-                Text(
-                    when (c.phase) {
-                        Phase.Running -> S(R.string.last_reply)
-                        Phase.Empty -> S(R.string.n_0_replies_out_of, n)
-                        else -> S(R.string.average_over_replies_bytes, c.ok.size, c.size)
-                    },
-                    style = rf(13, 18),
-                )
-                if (c.phase == Phase.Running) {
-                    ToolButtons(ToolButton(S(R.string.stop), Sym.Stop, BtnKind.Outline) { c.stop() }, modifier = Modifier.padding(top = 16.dp))
-                } else {
-                    ToolButtons(
-                        ToolButton(S(R.string.run_again), Sym.Refresh, BtnKind.Fill, start),
-                        ToolButton(S(R.string.edit), Sym.Tune, BtnKind.Outline) { c.phase = Phase.Idle },
-                        modifier = Modifier.padding(top = 16.dp),
+                StartButton(S(R.string.start_the_ping), enabled = c.host.isNotBlank(), onClick = start)
+            }
+            if (c.phase.active || c.phase == Phase.Empty) {
+                val n = c.results.size
+                val quality = when {
+                    c.avg < 20 -> S(R.string.excellent) to net.good
+                    c.avg < 60 -> S(R.string.fine) to net.fair
+                    else -> S(R.string.slow) to net.poor
+                }
+                HeroCard {
+                    Row(verticalAlignment = Alignment.Top) {
+                        Column(Modifier.weight(1f)) {
+                            Text(c.host, style = gs(22, 28, 500), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(c.resolved ?: S(R.string.resolving), style = rf(13, 18), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        when (c.phase) {
+                            Phase.Running -> HeroChip(if (c.count == 0) "$n" else "$n / ${c.count}", AntTheme.accent.accent, blink = true)
+                            Phase.Empty -> HeroChip(S(R.string.n_100_lost), cs.error)
+                            else -> HeroChip(quality.first, quality.second)
+                        }
+                    }
+                    val last = c.results.lastOrNull { it != null }
+                    HeroMetric(
+                        when (c.phase) {
+                            Phase.Empty -> "—"
+                            Phase.Running -> fmt(last ?: 0f, 1)
+                            else -> fmt(c.avg, 1)
+                        },
+                        "ms", modifier = Modifier.padding(top = 14.dp),
                     )
+                    Text(
+                        when (c.phase) {
+                            Phase.Running -> S(R.string.last_reply)
+                            Phase.Empty -> S(R.string.n_0_replies_out_of, n)
+                            else -> S(R.string.average_over_replies_bytes, c.ok.size, c.size)
+                        },
+                        style = rf(13, 18),
+                    )
+                    if (c.phase == Phase.Running) {
+                        ToolButtons(ToolButton(S(R.string.stop), Sym.Stop, BtnKind.Outline) { c.stop() }, modifier = Modifier.padding(top = 16.dp))
+                    } else {
+                        ToolButtons(
+                            ToolButton(S(R.string.run_again), Sym.Refresh, BtnKind.Fill, start),
+                            ToolButton(S(R.string.edit), Sym.Tune, BtnKind.Outline) { c.phase = Phase.Idle },
+                            modifier = Modifier.padding(top = 16.dp),
+                        )
+                    }
                 }
             }
-        }
-        com.allnetworktools.ui.components.AppearSection(c.phase.active) {
-            SectionCard {
-                CardHeader(S(R.string.latency_per_packet)) { Legend(listOf("RTT" to AntTheme.accent.accent, S(R.string.lost) to cs.error)) }
-                LatencyBarChart(if (c.count == 0) c.results.takeLast(30) else c.results, if (c.count == 0) 30 else maxOf(c.count, 10), c.avg, running = c.phase == Phase.Running, modifier = Modifier.padding(top = 14.dp))
+        },
+        right = {
+            com.allnetworktools.ui.components.AppearSection(c.phase.active) {
+                SectionCard {
+                    CardHeader(S(R.string.latency_per_packet)) { Legend(listOf("RTT" to AntTheme.accent.accent, S(R.string.lost) to cs.error)) }
+                    LatencyBarChart(if (c.count == 0) c.results.takeLast(30) else c.results, if (c.count == 0) 30 else maxOf(c.count, 10), c.avg, running = c.phase == Phase.Running, modifier = Modifier.padding(top = 14.dp))
+                }
+                TileGrid(
+                    listOf(
+                        Triple("Min", fmt(c.ok.minOrNull() ?: 0f, 1), "ms"),
+                        Triple("Max", fmt(c.ok.maxOrNull() ?: 0f, 1), "ms"),
+                        Triple(S(R.string.jitter), fmt(c.jitter, 1), "ms"),
+                        Triple(S(R.string.loss), c.lossPct.toString(), "% · ${c.results.size - c.ok.size}/${c.results.size}"),
+                    ),
+                ) { (k, v, u), mod -> MetricTile(k, v, u, modifier = mod) }
+                val addr = c.resolved ?: c.host
+                LogCard(
+                    S(R.string.log),
+                    c.results.mapIndexed { i, v -> i to v }.takeLast(6).reversed().map { (i, v) ->
+                        (if (v == null) S(R.string.icmp_seq_timed_out, i + 1) else S(R.string.bytes_from_seq_ms, c.size + 8, addr, i + 1, fmt(v, 1))) to (if (v == null) cs.error else null)
+                    },
+                )
             }
-            TileGrid(
-                listOf(
-                    Triple("Min", fmt(c.ok.minOrNull() ?: 0f, 1), "ms"),
-                    Triple("Max", fmt(c.ok.maxOrNull() ?: 0f, 1), "ms"),
-                    Triple(S(R.string.jitter), fmt(c.jitter, 1), "ms"),
-                    Triple(S(R.string.loss), c.lossPct.toString(), "% · ${c.results.size - c.ok.size}/${c.results.size}"),
-                ),
-            ) { (k, v, u), mod -> MetricTile(k, v, u, modifier = mod) }
-            val addr = c.resolved ?: c.host
-            LogCard(
-                S(R.string.log),
-                c.results.mapIndexed { i, v -> i to v }.takeLast(6).reversed().map { (i, v) ->
-                    (if (v == null) S(R.string.icmp_seq_timed_out, i + 1) else S(R.string.bytes_from_seq_ms, c.size + 8, addr, i + 1, fmt(v, 1))) to (if (v == null) cs.error else null)
-                },
-            )
-        }
-        if (c.phase == Phase.Empty) {
-            ToolEmpty(Sym.TimerOff, S(R.string.no_reply), S(R.string.packets_sent_none_received_the_host), S(R.string.run_again), start)
-        }
-    }
+            if (c.phase == Phase.Empty) {
+                ToolEmpty(Sym.TimerOff, S(R.string.no_reply), S(R.string.packets_sent_none_received_the_host), S(R.string.run_again), start)
+            }
+        },
+    )
 }
 
 /** One bar per packet, dashed grid, average line; lost packets are hatched in the error color. */

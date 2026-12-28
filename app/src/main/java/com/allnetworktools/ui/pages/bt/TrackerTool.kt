@@ -1,5 +1,8 @@
 package com.allnetworktools.ui.pages.bt
 
+import com.allnetworktools.ui.components.shortScreen
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.ToolBack
 import android.content.Context
 import android.os.SystemClock
@@ -56,7 +59,6 @@ import com.allnetworktools.ui.components.cookieShape
 import com.allnetworktools.ui.components.fadeUp
 import com.allnetworktools.ui.components.groupShape
 import com.allnetworktools.ui.components.rise
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -212,11 +214,26 @@ fun TrackerTool(c: TrackerController, heard: List<BleDevice>) {
     }
     // Back from a followed device returns to the list of devices, not to the tools.
     ToolBack(c.phase == Phase.Running || c.phase == Phase.Empty) { c.stop() }
-    PageColumn {
+    val wide = wideScreen
+    val controls = @Composable {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PillButton(
+                if (c.ringing) S(R.string.ringing) else S(R.string.make_it_ring),
+                {
+                    haptics.confirm()
+                    c.ring { ok -> actions.toast(if (ok) S(R.string.alert_sent_to, c.target?.displayName) else S(R.string.this_device_does_not_offer_immediate)) }
+                },
+                Modifier.weight(1f), icon = Sym.VolumeUp, height = 48.dp, enabled = !c.ringing && c.target?.connectable == true,
+            )
+            PillButton(S(R.string.stop), { haptics.segment(); c.stop() }, Modifier.weight(1f), icon = Sym.Stop, height = 48.dp, outlined = true, bg = AntTheme.accent.accent)
+        }
+    }
+    PagePanes(hasRight = c.phase != Phase.Empty, left = {
         when (c.phase) {
-            Phase.Idle, Phase.Error, Phase.Results -> PickDevice(nearby) { haptics.confirm(); c.follow(it) }
-            Phase.Running -> {
-                HotColdCard(c)
+            Phase.Idle, Phase.Error, Phase.Results -> PickIntro()
+            // In a wide window how hot it is stays in sight on the right, and the buttons come first here.
+            Phase.Running -> if (wide) {
+                controls()
                 DirectionCard(c)
                 HistoryCard(c)
             }
@@ -228,24 +245,24 @@ fun TrackerTool(c: TrackerController, heard: List<BleDevice>) {
                 ) { c.stop() }
             }
         }
-        if (c.phase == Phase.Running) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PillButton(
-                    if (c.ringing) S(R.string.ringing) else S(R.string.make_it_ring),
-                    {
-                        haptics.confirm()
-                        c.ring { ok -> actions.toast(if (ok) S(R.string.alert_sent_to, c.target?.displayName) else S(R.string.this_device_does_not_offer_immediate)) }
-                    },
-                    Modifier.weight(1f), icon = Sym.VolumeUp, height = 48.dp, enabled = !c.ringing && c.target?.connectable == true,
-                )
-                PillButton(S(R.string.stop), { haptics.segment(); c.stop() }, Modifier.weight(1f), icon = Sym.Stop, height = 48.dp, outlined = true, bg = AntTheme.accent.accent)
+    }, right = {
+        when (c.phase) {
+            Phase.Idle, Phase.Error, Phase.Results -> PickList(nearby) { haptics.confirm(); c.follow(it) }
+            Phase.Running -> {
+                HotColdCard(c)
+                if (!wide) {
+                    DirectionCard(c)
+                    HistoryCard(c)
+                    controls()
+                }
             }
+            Phase.Empty -> Unit
         }
-    }
+    })
 }
 
 @Composable
-private fun PickDevice(nearby: List<BleDevice>, onFollow: (BleDevice) -> Unit) {
+private fun PickIntro() {
     val acc = AntTheme.accent
     SectionCard(Modifier.fadeUp(), color = acc.container, shape = RoundedCornerShape(32.dp), padding = androidx.compose.foundation.layout.PaddingValues(20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -259,6 +276,11 @@ private fun PickDevice(nearby: List<BleDevice>, onFollow: (BleDevice) -> Unit) {
             }
         }
     }
+}
+
+@Composable
+private fun PickList(nearby: List<BleDevice>, onFollow: (BleDevice) -> Unit) {
+    val acc = AntTheme.accent
     Text(S(R.string.nearby_3, nearby.size), Modifier.padding(start = 4.dp, top = 8.dp), style = rf(14, 20, 600), color = acc.accent)
     if (nearby.isEmpty()) {
         SectionCard {
@@ -298,6 +320,25 @@ private fun HotColdCard(c: TrackerController) {
     val pulse = rememberInfiniteTransition(label = "pulse")
     val wave by pulse.animateFloat(0f, 1f, infiniteRepeatable(tween(periodMs, easing = LinearEasing)), label = "wave")
     val d = c.target
+    val distance = "≈ ${fmt(rssiToMeters(c.rssi), 1)} m · ${fmt(c.rssi)} dBm"
+    val figures = listOf("${fmt(c.rssi)} dBm" to S(R.string.filtered_rssi), "${fmt(TxAt1m)} dBm" to "Tx @ 1 m", "n = 2,2" to S(R.string.model))
+    val dial = @Composable {
+        Box(Modifier.size(292.dp), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.size(292.dp)) {
+                val r = size.minDimension / 2
+                listOf(0.35f, 0.55f, 0.75f, 0.97f).forEach { f -> drawCircle(fg.copy(alpha = 0.18f), r * f, style = Stroke(1.5f.dp.toPx())) }
+                val inner = blob.toPx() / 2
+                val pr = inner + (r - inner) * wave
+                drawCircle(core.copy(alpha = 0.35f * (1 - wave)), pr, style = Stroke(6.dp.toPx() * (1 - wave) + 1f))
+            }
+            Box(Modifier.size(blob).clip(CircleShape).background(core), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (heat == Heat.Found) Symbol(Sym.Celebration, size = 32.dp, filled = true, tint = onCore)
+                    Text(heat.word, style = gs(if (heat == Heat.Found) 30 else 36, 40, 600), color = onCore, textAlign = TextAlign.Center)
+                }
+            }
+        }
+    }
     Column(
         Modifier.fadeUp().fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(bg).padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -318,33 +359,30 @@ private fun HotColdCard(c: TrackerController) {
                 Text(text, style = rf(12, 16, 600), color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        Box(Modifier.padding(top = 12.dp).size(292.dp), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.size(292.dp)) {
-                val r = size.minDimension / 2
-                listOf(0.35f, 0.55f, 0.75f, 0.97f).forEach { f -> drawCircle(fg.copy(alpha = 0.18f), r * f, style = Stroke(1.5f.dp.toPx())) }
-                val inner = blob.toPx() / 2
-                val pr = inner + (r - inner) * wave
-                drawCircle(core.copy(alpha = 0.35f * (1 - wave)), pr, style = Stroke(6.dp.toPx() * (1 - wave) + 1f))
-            }
-            Box(Modifier.size(blob).clip(CircleShape).background(core), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (heat == Heat.Found) Symbol(Sym.Celebration, size = 32.dp, filled = true, tint = onCore)
-                    Text(heat.word, style = gs(if (heat == Heat.Found) 30 else 36, 40, 600), color = onCore, textAlign = TextAlign.Center)
+        if (shortScreen) {
+            // A phone on its side: a smaller dial, with the figures beside it.
+            Row(Modifier.padding(top = 12.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Shrunk(180f / 292f) { dial() }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(distance, style = gs(18, 24, 500, tnum = true), color = fg)
+                    figures.forEach { (v, k) -> Figure(v, k, Modifier.fillMaxWidth()) }
                 }
             }
-        }
-        Text(
-            "≈ ${fmt(rssiToMeters(c.rssi), 1)} m · ${fmt(c.rssi)} dBm",
-            Modifier.padding(top = 12.dp), style = gs(22, 28, 500, tnum = true), color = fg,
-        )
-        Row(Modifier.padding(top = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("${fmt(c.rssi)} dBm" to S(R.string.filtered_rssi), "${fmt(TxAt1m)} dBm" to "Tx @ 1 m", "n = 2,2" to S(R.string.model)).forEach { (v, k) ->
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(18.dp)).background(cs.surface).padding(horizontal = 12.dp, vertical = 10.dp)) {
-                    Text(v, style = gs(16, 22, 600, tnum = true), color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(k, style = rf(11, 14), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+        } else {
+            Box(Modifier.padding(top = 12.dp)) { dial() }
+            Text(distance, Modifier.padding(top = 12.dp), style = gs(22, 28, 500, tnum = true), color = fg)
+            Row(Modifier.padding(top = 16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                figures.forEach { (v, k) -> Figure(v, k, Modifier.weight(1f)) }
             }
         }
+    }
+}
+
+@Composable
+private fun Figure(value: String, label: String, modifier: Modifier) {
+    Column(modifier.clip(RoundedCornerShape(18.dp)).background(cs.surface).padding(horizontal = 12.dp, vertical = if (shortScreen) 6.dp else 10.dp)) {
+        Text(value, style = gs(16, 22, 600, tnum = true), color = cs.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, style = rf(11, 14), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

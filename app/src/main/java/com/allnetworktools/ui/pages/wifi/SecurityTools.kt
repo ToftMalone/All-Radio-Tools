@@ -44,6 +44,7 @@ import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -68,6 +69,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import com.allnetworktools.R
 import com.allnetworktools.ui.components.NoteCard
+import com.allnetworktools.ui.components.wideScreen
 import com.allnetworktools.util.P
 import com.allnetworktools.util.S
 
@@ -231,13 +233,26 @@ fun WifiAuditTool(c: WifiAuditController, conn: WifiConnection?, results: StateF
         }
     }
     if (conn != null && !c.running) TopBarAction(Sym.Refresh) { startScan(); c.run(conn, scan) }
-    PageColumn {
-        if (conn == null) {
-            ToolEmpty(Sym.WifiOff, S(R.string.no_wi_fi), S(R.string.connect_to_a_wi_fi_network_3), null)
-            return@PageColumn
+    if (conn == null) {
+        PageColumn { ToolEmpty(Sym.WifiOff, S(R.string.no_wi_fi), S(R.string.connect_to_a_wi_fi_network_3), null) }
+        return
+    }
+    val wide = wideScreen
+    val groups = c.groups
+    val all = groups.orEmpty().flatMap { it.checks }
+    val end: @Composable () -> Unit = {
+        if (groups != null && !c.running) {
+            val actions = com.allnetworktools.ui.LocalActions.current
+            com.allnetworktools.ui.tools.ToolButtons(
+                com.allnetworktools.ui.tools.ToolButton(S(R.string.pdf_export), Sym.Description, com.allnetworktools.ui.tools.BtnKind.Outline) {
+                    val blocks = com.allnetworktools.data.AuditReport.wifi(groups, c.auditedSsid, c.events.toList())
+                    actions.saveFile("wifi-audit-${com.allnetworktools.util.Export.stamp(System.currentTimeMillis())}.pdf", "application/pdf") { com.allnetworktools.data.AuditReport.pdf(blocks) }
+                },
+            )
         }
-        val groups = c.groups
-        val all = groups.orEmpty().flatMap { it.checks }
+        NoteCard(S(R.string.wa_note, conn.gateway ?: "192.168.1.1"))
+    }
+    PagePanes(hasRight = !wide || groups != null || c.events.isNotEmpty(), left = {
         HeroCard {
             if (groups == null) {
                 Text(S(R.string.audit_of, conn.ssid ?: S(R.string.your_network_3)), style = gs(24, 30, 500))
@@ -260,6 +275,8 @@ fun WifiAuditTool(c: WifiAuditController, conn: WifiConnection?, results: StateF
                 }
             }
         }
+        if (wide) end()
+    }, right = {
         groups?.forEach { g -> androidx.compose.runtime.key(g.kind) { CheckList(groupTitle(g.kind), g.checks) } }
         if (c.events.isNotEmpty()) {
             SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
@@ -274,15 +291,6 @@ fun WifiAuditTool(c: WifiAuditController, conn: WifiConnection?, results: StateF
                 }
             }
         }
-        if (groups != null && !c.running) {
-            val actions = com.allnetworktools.ui.LocalActions.current
-            com.allnetworktools.ui.tools.ToolButtons(
-                com.allnetworktools.ui.tools.ToolButton(S(R.string.pdf_export), Sym.Description, com.allnetworktools.ui.tools.BtnKind.Outline) {
-                    val blocks = com.allnetworktools.data.AuditReport.wifi(groups, c.auditedSsid, c.events.toList())
-                    actions.saveFile("wifi-audit-${com.allnetworktools.util.Export.stamp(System.currentTimeMillis())}.pdf", "application/pdf") { com.allnetworktools.data.AuditReport.pdf(blocks) }
-                },
-            )
-        }
-        NoteCard(S(R.string.wa_note, conn.gateway ?: "192.168.1.1"))
-    }
+        if (!wide) end()
+    })
 }

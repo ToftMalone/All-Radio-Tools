@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Slider
@@ -29,6 +30,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,7 +54,7 @@ import com.allnetworktools.ui.components.PillButton
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.SectionTitle
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -293,7 +295,17 @@ fun DabTool(vm: MainViewModel) {
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
     val d = device
     val playing = c.playing
-    PageColumn {
+    val wide = wideScreen
+    // With the station list in a single column, with the start button in a wide window.
+    val audioFailed: @Composable () -> Unit = {
+        if (c.audioFailed) SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Warning, size = 22.dp, tint = AntTheme.net.poor)
+                Text(S(R.string.dab_audio_failed), style = rf(13, 18), color = cs.onSurfaceVariant)
+            }
+        }
+    }
+    ToolPage("Dab", mainLabel = S(R.string.dab_stations), top = {
         HeroCard {
             Text(playing?.label ?: c.ensemble?.label ?: "DAB+", style = gs(34, 40, 500), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
@@ -319,68 +331,61 @@ fun DabTool(vm: MainViewModel) {
         else if (playing != null) StartButton(S(R.string.dab_listen_to, playing.label), Sym.PlayArrow, enabled = d != null) { c.play(playing, d) }
         else StartButton(S(R.string.dab_scan), Sym.Search, enabled = d != null) { c.scan(d) }
         SoundMutedRow(c.sound)
-        val tab = ToolTabRow("Dab", map = false, mainLabel = S(R.string.dab_stations))
-        if (tab == ToolTab.Main) {
-            if (c.audioFailed) SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Warning, size = 22.dp, tint = AntTheme.net.poor)
-                    Text(S(R.string.dab_audio_failed), style = rf(13, 18), color = cs.onSurfaceVariant)
-                }
+        if (wide) audioFailed()
+    }, main = {
+        if (!wide) audioFailed()
+        if (playing != null && (c.running || c.slide != null || c.text != null)) NowPlaying(c)
+        if (c.stations.isEmpty()) {
+            ToolEmpty(Sym.Radio, S(R.string.dab_none_yet), S(R.string.dab_none_body), null)
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                SectionTitle(P(R.plurals.p_dab_stations, c.stations.size, c.stations.size))
+                if (!c.scanning) PillButton(S(R.string.dab_scan_again), { c.scan(d) }, icon = Sym.Search, height = 40.dp, outlined = true, fg = AntTheme.accent.accent, enabled = d != null)
             }
-            if (playing != null && (c.running || c.slide != null || c.text != null)) NowPlaying(c)
-            if (c.stations.isEmpty()) {
-                ToolEmpty(Sym.Radio, S(R.string.dab_none_yet), S(R.string.dab_none_body), null)
-            } else {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    SectionTitle(P(R.plurals.p_dab_stations, c.stations.size, c.stations.size))
-                    if (!c.scanning) PillButton(S(R.string.dab_scan_again), { c.scan(d) }, icon = Sym.Search, height = 40.dp, outlined = true, fg = AntTheme.accent.accent, enabled = d != null)
-                }
-                c.stations.groupBy { it.channel to it.ensemble }.toSortedMap(compareBy { (ch, _) -> Dab.CHANNELS.indexOfFirst { it.first == ch } }).forEach { (key, list) ->
-                    SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp)) {
-                        Text("${key.second} · ${key.first} · ${mhz(key.first)}", style = rf(13, 18, 600, tnum = true), color = cs.onSurfaceVariant)
-                        list.forEachIndexed { i, s ->
-                            if (i > 0) Hairline()
-                            val on = playing?.sid == s.sid && playing.channel == s.channel
-                            Row(
-                                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                                    .then(if (s.dabPlus) Modifier.clickable { c.play(s, d) } else Modifier).padding(vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            ) {
-                                LeadingIcon(if (on) Sym.VolumeUp else Sym.MusicNote, if (on) AntTheme.accent.accent else AntTheme.accent.container, if (on) AntTheme.accent.onAccent else AntTheme.accent.onContainer, 36.dp, RoundedCornerShape(12.dp), 20.dp)
-                                Column(Modifier.weight(1f)) {
-                                    Text(s.label, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (s.dabPlus) cs.onSurface else cs.onSurfaceVariant)
-                                    Text(
-                                        if (s.dabPlus) listOfNotNull("DAB+", s.bitrate?.let { "$it kbit/s" }).joinToString(" · ") else S(R.string.dab_mp2),
-                                        style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
-                                    )
-                                }
+            c.stations.groupBy { it.channel to it.ensemble }.toSortedMap(compareBy { (ch, _) -> Dab.CHANNELS.indexOfFirst { it.first == ch } }).forEach { (key, list) ->
+                SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 4.dp)) {
+                    Text("${key.second} · ${key.first} · ${mhz(key.first)}", style = rf(13, 18, 600, tnum = true), color = cs.onSurfaceVariant)
+                    list.forEachIndexed { i, s ->
+                        if (i > 0) Hairline()
+                        val on = playing?.sid == s.sid && playing.channel == s.channel
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                                .then(if (s.dabPlus) Modifier.clickable { c.play(s, d) } else Modifier).padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            LeadingIcon(if (on) Sym.VolumeUp else Sym.MusicNote, if (on) AntTheme.accent.accent else AntTheme.accent.container, if (on) AntTheme.accent.onAccent else AntTheme.accent.onContainer, 36.dp, RoundedCornerShape(12.dp), 20.dp)
+                            Column(Modifier.weight(1f)) {
+                                Text(s.label, style = rf(15, 20, 600), maxLines = 1, overflow = TextOverflow.Ellipsis, color = if (s.dabPlus) cs.onSurface else cs.onSurfaceVariant)
+                                Text(
+                                    if (s.dabPlus) listOfNotNull("DAB+", s.bitrate?.let { "$it kbit/s" }).joinToString(" · ") else S(R.string.dab_mp2),
+                                    style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
+                                )
                             }
                         }
                     }
                 }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.dab_one_block), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Dab.CHANNELS.forEach { (name, _) ->
-                            AntFilterChip(name, c.channel == name && !c.scanning, { if (!c.starting) c.receive(name, d) })
-                        }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.dab_one_block), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Dab.CHANNELS.forEach { (name, _) ->
+                        AntFilterChip(name, c.channel == name && !c.scanning, { if (!c.starting) c.receive(name, d) })
                     }
-                    Text(S(R.string.dab_one_block_note), style = rf(12, 16), color = cs.onSurfaceVariant)
-                    GainSettings(c.gain) { c.applyGains() }
                 }
-            }
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(S(R.string.dab_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
-                }
+                Text(S(R.string.dab_one_block_note), style = rf(12, 16), color = cs.onSurfaceVariant)
+                GainSettings(c.gain) { c.applyGains() }
             }
         }
-    }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.dab_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
+            }
+        }
+    })
 }
 
 @Composable
@@ -388,9 +393,11 @@ private fun NowPlaying(c: DabController) {
     SectionCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             c.slide?.let { bmp ->
+                // In a wide window the picture never takes the whole height, so the stations under it stay in sight.
+                val size = if (wideScreen) Modifier.align(Alignment.CenterHorizontally).heightIn(max = (LocalConfiguration.current.screenHeightDp * 0.45f).dp) else Modifier.fillMaxWidth()
                 Image(
                     bmp, null,
-                    Modifier.fillMaxWidth().aspectRatio(bmp.width.toFloat() / bmp.height.coerceAtLeast(1)).clip(RoundedCornerShape(16.dp)).background(cs.surfaceContainerHighest),
+                    size.aspectRatio(bmp.width.toFloat() / bmp.height.coerceAtLeast(1)).clip(RoundedCornerShape(16.dp)).background(cs.surfaceContainerHighest),
                     contentScale = ContentScale.Fit,
                 )
             }

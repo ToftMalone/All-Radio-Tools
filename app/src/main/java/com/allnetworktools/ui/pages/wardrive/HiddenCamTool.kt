@@ -46,7 +46,8 @@ import com.allnetworktools.ui.components.PillButton
 import com.allnetworktools.ui.components.SectionTitle
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.groupShape
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.ToolBack
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -156,31 +157,8 @@ fun HiddenCamScreen(
     val net = AntTheme.net
     val likely = air.count { it.likely } + ((lan as? HiddenCamController.LanState.Done)?.suspects?.count { it.likely } ?: 0)
     val possible = air.count { !it.likely } + ((lan as? HiddenCamController.LanState.Done)?.suspects?.count { !it.likely } ?: 0)
-    PageColumn {
-        HeroCard {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                com.allnetworktools.ui.components.RollingText("$likely", style = gs(56, 60, 500, -1.5f, tnum = true))
-                Text(P(R.plurals.p_cam_likely, likely), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
-            }
-            Text(P(R.plurals.p_cam_possible, possible, possible), style = rf(14, 20))
-            Row(Modifier.padding(top = 12.dp)) {
-                if (likely > 0) HeroChip(S(R.string.cam_check_room), net.poor, blink = true)
-                else HeroChip(S(R.string.cam_listening), net.good, blink = true)
-            }
-        }
-        val sel = air.firstOrNull { it.key == picked }
-        if (sel != null) Locator(sel)
-        SectionTitle(S(R.string.cam_around))
-        if (air.isEmpty()) {
-            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(cs.surfaceContainerLow).padding(16.dp)) {
-                Text(S(R.string.cam_none_around), style = rf(15, 20, 600))
-                Text(S(R.string.cam_none_around_text), Modifier.padding(top = 4.dp), style = rf(13, 18), color = cs.onSurfaceVariant)
-            }
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                com.allnetworktools.ui.components.LiveRows("cam-air", air, { it.key }, tapToSee = true) { i, s -> SuspectRow(s, groupShape(i, air.size), s.key == picked) { onPick(s.key) } }
-            }
-        }
+    val wide = wideScreen
+    val network: @Composable () -> Unit = {
         SectionTitle(S(R.string.cam_on_network))
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(cs.surfaceContainerLow).padding(16.dp),
@@ -208,11 +186,8 @@ fun HiddenCamScreen(
                 }
             }
         }
-        (lan as? HiddenCamController.LanState.Done)?.suspects?.takeIf { it.isNotEmpty() }?.let { list ->
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                com.allnetworktools.ui.components.LiveRows("cam-lan", list, { it.key }) { i, s -> SuspectRow(s, groupShape(i, list.size), false) {} }
-            }
-        }
+    }
+    val tips: @Composable () -> Unit = {
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(cs.surfaceContainerLow).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -224,6 +199,46 @@ fun HiddenCamScreen(
             Text(S(R.string.cam_tips_text), style = rf(13, 18), color = cs.onSurfaceVariant)
         }
     }
+    PagePanes(left = {
+        HeroCard {
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                com.allnetworktools.ui.components.RollingText("$likely", style = gs(56, 60, 500, -1.5f, tnum = true))
+                Text(P(R.plurals.p_cam_likely, likely), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
+            }
+            Text(P(R.plurals.p_cam_possible, possible, possible), style = rf(14, 20))
+            Row(Modifier.padding(top = 12.dp)) {
+                if (likely > 0) HeroChip(S(R.string.cam_check_room), net.poor, blink = true)
+                else HeroChip(S(R.string.cam_listening), net.good, blink = true)
+            }
+        }
+        val sel = air.firstOrNull { it.key == picked }
+        if (sel != null) Locator(sel)
+        if (wide) {
+            network()
+            tips()
+        }
+    }, right = {
+        SectionTitle(S(R.string.cam_around))
+        if (air.isEmpty()) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(cs.surfaceContainerLow).padding(16.dp)) {
+                Text(S(R.string.cam_none_around), style = rf(15, 20, 600))
+                Text(S(R.string.cam_none_around_text), Modifier.padding(top = 4.dp), style = rf(13, 18), color = cs.onSurfaceVariant)
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                com.allnetworktools.ui.components.LiveRows("cam-air", air, { it.key }, tapToSee = true) { i, s -> SuspectRow(s, groupShape(i, air.size), s.key == picked) { onPick(s.key) } }
+            }
+        }
+        if (!wide) network()
+        (lan as? HiddenCamController.LanState.Done)?.suspects?.takeIf { it.isNotEmpty() }?.let { list ->
+            // Away from the network card in a wide window: the list carries its title itself.
+            if (wide) SectionTitle(S(R.string.cam_on_network))
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                com.allnetworktools.ui.components.LiveRows("cam-lan", list, { it.key }) { i, s -> SuspectRow(s, groupShape(i, list.size), false) {} }
+            }
+        }
+        if (!wide) tips()
+    })
 }
 
 @OptIn(ExperimentalLayoutApi::class)

@@ -14,6 +14,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -73,7 +74,9 @@ import com.allnetworktools.ui.components.InfoRow
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.TileGrid
 import com.allnetworktools.ui.components.MetricTile
+import com.allnetworktools.ui.components.wideScreen
 import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PageStage
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.pages.wifi.ArCoverage.activity
 import com.allnetworktools.ui.theme.AntTheme
@@ -92,6 +95,7 @@ import com.google.ar.core.ArCoreApk
 import com.google.ar.core.TrackingFailureReason
 import com.google.ar.core.TrackingState
 import kotlin.math.max
+import kotlin.math.min
 import com.allnetworktools.R
 import com.allnetworktools.util.S
 
@@ -228,25 +232,29 @@ fun CoverageTool(c: CoverageController, sig: CoverageSignal?, mobile: Boolean, p
         cameraOk = ok
         if (ok) c.start(CoverageMode.Ar)
     }
-    PageColumn {
-        if (mobile && !permitted) {
-            ToolEmpty(Sym.CellOff, S(R.string.cell_coverage_title), S(R.string.cell_coverage_permission), S(R.string.allow), onGrant)
-            return@PageColumn
-        }
-        // A walk under way goes on through a moment without service: the dead spot is what the map is for.
-        val shownSig = sig ?: lastSig.takeIf { c.running }
-        if (shownSig == null) {
+    if (mobile && !permitted) {
+        PageColumn { ToolEmpty(Sym.CellOff, S(R.string.cell_coverage_title), S(R.string.cell_coverage_permission), S(R.string.allow), onGrant) }
+        return
+    }
+    // A walk under way goes on through a moment without service: the dead spot is what the map is for.
+    val shownSig = sig ?: lastSig.takeIf { c.running }
+    if (shownSig == null) {
+        PageColumn {
             if (mobile) ToolEmpty(Sym.CellOff, S(R.string.cell_coverage_no_service_title), S(R.string.cell_coverage_no_service), null)
             else ToolEmpty(Sym.WifiOff, S(R.string.no_wi_fi), S(R.string.connect_to_the_wi_fi_network), null)
-            return@PageColumn
         }
-        val conn = shownSig
-        val arPossible = support.possible
-        if (c.running && c.mode == CoverageMode.Ar) ArScreen(c, conn)
-        SignalHero(c, conn)
-        if (c.running && c.mode == CoverageMode.Steps) StepTracking(c)
-        if (c.samples.isNotEmpty() || c.running) CoverageMapCard(c)
-        if (c.samples.isNotEmpty()) StatsTiles(c.samples, mobile)
+        return
+    }
+    val arPossible = support.possible
+    // Outside the page: they carry the walk on whichever layout the page takes.
+    if (c.running && c.mode == CoverageMode.Ar) ArScreen(c, shownSig)
+    if (c.running && c.mode == CoverageMode.Steps) StepTracking(c)
+    val hasMap = c.samples.isNotEmpty() || c.running
+    val wide = wideScreen
+    val left: @Composable ColumnScope.() -> Unit = {
+        SignalHero(c, shownSig)
+        if (!wide && hasMap) CoverageMapCard(c)
+        if (!wide && c.samples.isNotEmpty()) StatsTiles(c.samples, mobile)
         if (!c.running) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (arPossible) AntFilterChip(S(R.string.augmented_reality), c.mode == CoverageMode.Ar, onClick = { c.mode = CoverageMode.Ar })
@@ -273,9 +281,13 @@ fun CoverageTool(c: CoverageController, sig: CoverageSignal?, mobile: Boolean, p
             )
         }
         c.arError?.let { Text(it, Modifier.padding(horizontal = 4.dp), style = rf(12, 16), color = cs.error) }
+        // With the map on the right, the buttons come before the figures so that they stay at hand.
+        if (wide && c.samples.isNotEmpty()) StatsTiles(c.samples, mobile)
         if (!c.running) DevicePanel(support, c)
         Legend(mobile)
     }
+    if (wide && hasMap) PageStage(left) { CoverageMapView(c, Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp))) }
+    else PageColumn(left)
 }
 
 @Composable
@@ -483,8 +495,16 @@ private fun StepTracking(c: CoverageController) {
     }
 }
 
+/** The map in the page's single column: a square card. */
 @Composable
 private fun CoverageMapCard(c: CoverageController) {
+    SectionCard(padding = PaddingValues(8.dp)) {
+        CoverageMapView(c, Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(20.dp)))
+    }
+}
+
+@Composable
+private fun CoverageMapView(c: CoverageController, modifier: Modifier) {
     val samples = c.samples.toList()
     val cells = remember(samples.size) { CoverageMap.cells(samples) }
     val painted = remember(c.floorVersion) { c.floor.tiles() }
@@ -492,64 +512,66 @@ private fun CoverageMapCard(c: CoverageController) {
     val me = AntTheme.accent.accent
     val grid = cs.outlineVariant
     fun color(rssi: Float) = Color(CoveragePalette.argb(rssi))
-    SectionCard(padding = PaddingValues(8.dp)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(20.dp)).background(cs.surfaceContainerHigh)) {
-            Canvas(Modifier.fillMaxSize()) {
-                val cell = CoverageMap.CELL_M
-                // Fit everything walked (and the phone) with a margin, at least 6 m across.
-                val xs = samples.map { it.x } + c.x
-                val zs = samples.map { it.z } + c.z
-                val cx = (xs.min() + xs.max()) / 2
-                val cz = (zs.min() + zs.max()) / 2
-                val span = max(6f, max(xs.max() - xs.min(), zs.max() - zs.min()) + 2 * CoverageMap.REACH_M + 1f)
-                val scale = size.minDimension / span
-                fun at(x: Float, z: Float) = Offset(size.width / 2 + (x - cx) * scale, size.height / 2 + (z - cz) * scale)
-                // 1 m grid.
-                val g0x = kotlin.math.floor(cx - span / 2).toInt()
-                val g0z = kotlin.math.floor(cz - span / 2).toInt()
-                for (k in 0..span.toInt() + 1) {
-                    val gx = at((g0x + k).toFloat(), 0f).x
-                    val gz = at(0f, (g0z + k).toFloat()).y
-                    drawLine(grid, Offset(gx, 0f), Offset(gx, size.height), 1f)
-                    drawLine(grid, Offset(0f, gz), Offset(size.width, gz), 1f)
-                }
-                if (painted.isNotEmpty()) {
-                    // In AR: the floor exactly as painted, tile by tile.
-                    val t = PaintedFloor.TILE_M
-                    painted.forEach { (i, j, v) -> drawRect(color(v).copy(alpha = 0.85f), at(i * t, j * t), Size(t * scale * 0.84f, t * scale * 0.84f)) }
-                } else {
-                    cells.forEach { k: CoverageCell ->
-                        drawRect(color(k.rssi).copy(alpha = 0.75f), at(k.ix * cell, k.iz * cell), Size(cell * scale + 1f, cell * scale + 1f))
-                    }
-                }
-                if (samples.size > 1) {
-                    val p = Path()
-                    samples.forEachIndexed { i, s -> val o = at(s.x, s.z); if (i == 0) p.moveTo(o.x, o.y) else p.lineTo(o.x, o.y) }
-                    drawPath(p, path.copy(alpha = 0.45f), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-                }
-                samples.firstOrNull()?.let { drawCircle(path, 4.dp.toPx(), at(it.x, it.z)) }
-                if (c.running) {
-                    val o = at(c.x, c.z)
-                    drawCircle(Color.White, 10.dp.toPx(), o)
-                    drawCircle(me, 8.dp.toPx(), o)
-                    rotate(Math.toDegrees(c.heading.toDouble()).toFloat(), o) {
-                        val tip = Path().apply {
-                            moveTo(o.x, o.y - 18.dp.toPx()); lineTo(o.x - 6.dp.toPx(), o.y - 9.dp.toPx()); lineTo(o.x + 6.dp.toPx(), o.y - 9.dp.toPx()); close()
-                        }
-                        drawPath(tip, me)
-                    }
-                }
-                // Scale bar: 1 m.
-                val y = size.height - 14.dp.toPx()
-                drawLine(path, Offset(14.dp.toPx(), y), Offset(14.dp.toPx() + scale, y), 3.dp.toPx(), cap = StrokeCap.Round)
+    Box(modifier.background(cs.surfaceContainerHigh)) {
+        Canvas(Modifier.fillMaxSize()) {
+            val cell = CoverageMap.CELL_M
+            // Fit everything walked (and the phone) with a margin, at least 6 m across.
+            val xs = samples.map { it.x } + c.x
+            val zs = samples.map { it.z } + c.z
+            val cx = (xs.min() + xs.max()) / 2
+            val cz = (zs.min() + zs.max()) / 2
+            val margin = 2 * CoverageMap.REACH_M + 1f
+            val scale = min(size.width / max(6f, xs.max() - xs.min() + margin), size.height / max(6f, zs.max() - zs.min() + margin))
+            fun at(x: Float, z: Float) = Offset(size.width / 2 + (x - cx) * scale, size.height / 2 + (z - cz) * scale)
+            // 1 m grid.
+            val across = size.width / scale
+            val down = size.height / scale
+            val g0x = kotlin.math.floor(cx - across / 2).toInt()
+            val g0z = kotlin.math.floor(cz - down / 2).toInt()
+            for (k in 0..across.toInt() + 1) {
+                val gx = at((g0x + k).toFloat(), 0f).x
+                drawLine(grid, Offset(gx, 0f), Offset(gx, size.height), 1f)
             }
-            Text("1 m", Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 20.dp), style = rf(11, 14, 600), color = cs.onSurfaceVariant)
-            if (samples.isEmpty()) {
-                Text(
-                    if (c.mode == CoverageMode.Ar) S(R.string.point_at_the_floor_then_walk) else S(R.string.walk_to_draw_the_map),
-                    Modifier.align(Alignment.Center), style = rf(14, 20, 600), color = cs.onSurfaceVariant,
-                )
+            for (k in 0..down.toInt() + 1) {
+                val gz = at(0f, (g0z + k).toFloat()).y
+                drawLine(grid, Offset(0f, gz), Offset(size.width, gz), 1f)
             }
+            if (painted.isNotEmpty()) {
+                // In AR: the floor exactly as painted, tile by tile.
+                val t = PaintedFloor.TILE_M
+                painted.forEach { (i, j, v) -> drawRect(color(v).copy(alpha = 0.85f), at(i * t, j * t), Size(t * scale * 0.84f, t * scale * 0.84f)) }
+            } else {
+                cells.forEach { k: CoverageCell ->
+                    drawRect(color(k.rssi).copy(alpha = 0.75f), at(k.ix * cell, k.iz * cell), Size(cell * scale + 1f, cell * scale + 1f))
+                }
+            }
+            if (samples.size > 1) {
+                val p = Path()
+                samples.forEachIndexed { i, s -> val o = at(s.x, s.z); if (i == 0) p.moveTo(o.x, o.y) else p.lineTo(o.x, o.y) }
+                drawPath(p, path.copy(alpha = 0.45f), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+            samples.firstOrNull()?.let { drawCircle(path, 4.dp.toPx(), at(it.x, it.z)) }
+            if (c.running) {
+                val o = at(c.x, c.z)
+                drawCircle(Color.White, 10.dp.toPx(), o)
+                drawCircle(me, 8.dp.toPx(), o)
+                rotate(Math.toDegrees(c.heading.toDouble()).toFloat(), o) {
+                    val tip = Path().apply {
+                        moveTo(o.x, o.y - 18.dp.toPx()); lineTo(o.x - 6.dp.toPx(), o.y - 9.dp.toPx()); lineTo(o.x + 6.dp.toPx(), o.y - 9.dp.toPx()); close()
+                    }
+                    drawPath(tip, me)
+                }
+            }
+            // Scale bar: 1 m.
+            val y = size.height - 14.dp.toPx()
+            drawLine(path, Offset(14.dp.toPx(), y), Offset(14.dp.toPx() + scale, y), 3.dp.toPx(), cap = StrokeCap.Round)
+        }
+        Text("1 m", Modifier.align(Alignment.BottomStart).padding(start = 14.dp, bottom = 20.dp), style = rf(11, 14, 600), color = cs.onSurfaceVariant)
+        if (samples.isEmpty()) {
+            Text(
+                if (c.mode == CoverageMode.Ar) S(R.string.point_at_the_floor_then_walk) else S(R.string.walk_to_draw_the_map),
+                Modifier.align(Alignment.Center), style = rf(14, 20, 600), color = cs.onSurfaceVariant,
+            )
         }
     }
 }

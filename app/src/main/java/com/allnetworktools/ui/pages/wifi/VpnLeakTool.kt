@@ -17,7 +17,8 @@ import com.allnetworktools.data.CheckLevel
 import com.allnetworktools.data.net.VpnLeak
 import com.allnetworktools.data.net.VpnLeakResult
 import com.allnetworktools.ui.components.NoteCard
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -60,11 +61,12 @@ class VpnLeakController(private val context: Context, private val scope: Corouti
 fun VpnLeakTool(c: VpnLeakController) {
     LaunchedEffect(Unit) { if (c.result == null) c.run() }
     if (!c.running) TopBarAction(Sym.Refresh) { c.run() }
-    PageColumn {
-        val r = c.result
-        val checks = r?.let(VpnLeak::checks).orEmpty()
-        val bad = checks.count { it.level == CheckLevel.Bad }
-        val warn = checks.count { it.level == CheckLevel.Warn }
+    val wide = wideScreen
+    val r = c.result
+    val checks = r?.let(VpnLeak::checks).orEmpty()
+    val bad = checks.count { it.level == CheckLevel.Bad }
+    val warn = checks.count { it.level == CheckLevel.Warn }
+    PagePanes(hasRight = !wide || checks.isNotEmpty(), left = {
         HeroCard {
             Text(
                 when {
@@ -86,7 +88,9 @@ fun VpnLeakTool(c: VpnLeakController) {
                 }
             }
         }
+        if (wide) NoteCard(S(R.string.vpn_note))
+    }, right = {
         if (checks.isNotEmpty()) CheckList(S(R.string.vpn_checked), checks)
-        NoteCard(S(R.string.vpn_note))
-    }
+        if (!wide) NoteCard(S(R.string.vpn_note))
+    })
 }

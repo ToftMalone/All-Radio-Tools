@@ -67,6 +67,23 @@ fun StatePanel(
     secondary: PanelAction? = null,
     modifier: Modifier = Modifier,
 ) {
+    if (shortScreen) {
+        // A phone on its side: the badge goes beside the text, so the buttons stay in sight.
+        Row(
+            modifier.fillMaxWidth().padding(16.dp).fadeUp(),
+            horizontalArrangement = Arrangement.spacedBy(28.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ShapeBadge(icon, cookieShape(), 96.dp, cs.surfaceContainerHighest, cs.onSurfaceVariant, 42.dp, spinMs = 40_000)
+            Column(Modifier.widthIn(max = 420.dp).weight(1f, fill = false)) {
+                Text(title, style = gs(24, 30, 500))
+                Text(message, Modifier.padding(top = 6.dp), style = rf(15, 22), color = cs.onSurfaceVariant)
+                if (primary != null) PillButton(primary.label, primary.onClick, Modifier.padding(top = 16.dp), icon = primary.icon)
+                if (secondary != null) Box(Modifier.padding(top = 4.dp)) { TextAction(secondary.label, secondary.onClick, trailingIcon = null) }
+            }
+        }
+        return
+    }
     Column(
         modifier.fillMaxWidth().heightIn(min = 600.dp).padding(horizontal = 16.dp).fadeUp(),
         horizontalAlignment = Alignment.CenterHorizontally,

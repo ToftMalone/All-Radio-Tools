@@ -22,7 +22,6 @@ import com.allnetworktools.data.sdr.SdrRepository
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -90,7 +89,7 @@ fun GsmrTool(vm: MainViewModel) {
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
     val time = remember { DateFormat.getTimeInstance(DateFormat.MEDIUM) }
     val op = c.cells.firstNotNullOfOrNull { s -> s.cell.lai?.let { Gsmr.operatorName(it.mcc, it.mnc) } }
-    PageColumn {
+    ToolPage("GsmrTool0", top = {
         HeroCard {
             Text(if (c.cells.isEmpty()) "GSM-R" else S(R.string.gsmr_cell_count, c.cells.size.toString()), style = rf(24, 30, 600))
             Text(op ?: "921–925 MHz", style = rf(14, 20, tnum = true))
@@ -107,40 +106,37 @@ fun GsmrTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("GsmrTool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.cells.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.CellTower, S(R.string.gsmr_none_yet), S(R.string.gsmr_none_yet_body))
-            else SectionCard {
-                c.cells.forEachIndexed { i, (cell, at) ->
-                    if (i > 0) Hairline()
-                    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                        Text("ARFCN ${cell.arfcn} · ${"%.1f".format(Locale.getDefault(), cell.hz / 1e6)} MHz · BSIC ${cell.bsic}", style = rf(15, 20, 600))
-                        val lai = cell.lai
-                        if (lai != null) Text(
-                            listOfNotNull(
-                                Gsmr.operatorName(lai.mcc, lai.mnc), "%d-%0${lai.mncDigits}d".format(lai.mcc, lai.mnc),
-                                S(R.string.gsmr_area, lai.lac.toString(), cell.cellId?.toString() ?: "?"),
-                                if (cell.barred == true) S(R.string.gsmr_barred) else null,
-                            ).joinToString(" · "),
-                            style = rf(13, 18, tnum = true),
-                        )
-                        if (cell.neighbours.isNotEmpty()) Text(S(R.string.gsmr_neighbours, cell.neighbours.joinToString(", ")), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
-                        Text(
-                            listOf("%.0f dB".format(Locale.getDefault(), cell.levelDb), cell.si.sorted().joinToString(" "), time.format(Date(at))).filter { it.isNotEmpty() }.joinToString(" · "),
-                            style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
-                        )
-                    }
+    }, main = {
+        if (c.cells.isEmpty()) ReceiveEmpty(c.running || c.starting, Sym.CellTower, S(R.string.gsmr_none_yet), S(R.string.gsmr_none_yet_body))
+        else SectionCard {
+            c.cells.forEachIndexed { i, (cell, at) ->
+                if (i > 0) Hairline()
+                Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                    Text("ARFCN ${cell.arfcn} · ${"%.1f".format(Locale.getDefault(), cell.hz / 1e6)} MHz · BSIC ${cell.bsic}", style = rf(15, 20, 600))
+                    val lai = cell.lai
+                    if (lai != null) Text(
+                        listOfNotNull(
+                            Gsmr.operatorName(lai.mcc, lai.mnc), "%d-%0${lai.mncDigits}d".format(lai.mcc, lai.mnc),
+                            S(R.string.gsmr_area, lai.lac.toString(), cell.cellId?.toString() ?: "?"),
+                            if (cell.barred == true) S(R.string.gsmr_barred) else null,
+                        ).joinToString(" · "),
+                        style = rf(13, 18, tnum = true),
+                    )
+                    if (cell.neighbours.isNotEmpty()) Text(S(R.string.gsmr_neighbours, cell.neighbours.joinToString(", ")), style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant)
+                    Text(
+                        listOf("%.0f dB".format(Locale.getDefault(), cell.levelDb), cell.si.sorted().joinToString(" "), time.format(Date(at))).filter { it.isNotEmpty() }.joinToString(" · "),
+                        style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant,
+                    )
                 }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Column {
-                    FreeFrequencySettings(c.free, c.running || c.starting)
-                    GainSettings(c.gain) { c.applyGains() }
-                }
+    }, settings = {
+        SectionCard {
+            Column {
+                FreeFrequencySettings(c.free, c.running || c.starting)
+                GainSettings(c.gain) { c.applyGains() }
             }
-            NoteCard(S(R.string.gsmr_how))
         }
-    }
+        NoteCard(S(R.string.gsmr_how))
+    })
 }

@@ -1,5 +1,6 @@
 package com.allnetworktools.ui.pages.sdr
 
+import com.allnetworktools.ui.components.pictureFit
 import android.graphics.Bitmap
 import android.graphics.Canvas as AndroidCanvas
 import androidx.compose.foundation.Canvas
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -54,7 +54,6 @@ import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -360,7 +359,7 @@ fun MeteorTool(vm: MainViewModel) {
     LaunchedEffect(loc != null) {
         if (loc != null && c.passes.isEmpty() && !c.passesLoading) c.loadPasses(Observer(loc.latitude, loc.longitude, loc.altitude))
     }
-    PageColumn {
+    ToolPage("MeteorTool0", top = {
         HeroCard {
             val head = when {
                 !c.running -> "Meteor-M"
@@ -388,48 +387,38 @@ fun MeteorTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null && c.parsedHz() != null) { d?.let(c::start) }
-        val tab = ToolTabRow("MeteorTool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.channels.isNotEmpty()) ImageCard(c)
-        }
-        if (tab == ToolTab.Main) {
-            StagesCard(st, c.running)
-        }
-        if (tab == ToolTab.Main) {
-            PassesCard(c, now, loc?.let { Observer(it.latitude, it.longitude, it.altitude) })
-
-        }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        // Both satellites can be on either: the primary and the backup frequency, not one per satellite.
-                        MeteorSats.frequencies.forEach { mhzValue ->
-                            val f = "%.3f".format(Locale.US, mhzValue)
-                            AntFilterChip("${mhz(mhzValue)} MHz", c.frequencyMhz == f, { if (c.frequencyMhz != f && !c.starting) { c.restartWith(device) { c.frequencyMhz = f } } })
-                        }
+    }, main = {
+        if (c.channels.isNotEmpty()) ImageCard(c)
+        StagesCard(st, c.running)
+        PassesCard(c, now, loc?.let { Observer(it.latitude, it.longitude, it.altitude) })
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // Both satellites can be on either: the primary and the backup frequency, not one per satellite.
+                    MeteorSats.frequencies.forEach { mhzValue ->
+                        val f = "%.3f".format(Locale.US, mhzValue)
+                        AntFilterChip("${mhz(mhzValue)} MHz", c.frequencyMhz == f, { if (c.frequencyMhz != f && !c.starting) { c.restartWith(device) { c.frequencyMhz = f } } })
                     }
-                    if (!c.running) HostInputField(c.frequencyMhz, { c.frequencyMhz = it }, S(R.string.frequency_mhz), Sym.Antenna, keyboardType = KeyboardType.Decimal)
-                    GainSettings(c.gain) { c.applyGains() }
                 }
+                if (!c.running) HostInputField(c.frequencyMhz, { c.frequencyMhz = it }, S(R.string.frequency_mhz), Sym.Antenna, keyboardType = KeyboardType.Decimal)
+                GainSettings(c.gain) { c.applyGains() }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(
-                        S(R.string.meteor_m_satellites_broadcast_their_images) +
-                            S(R.string.above_the_horizon_a_pass_lasts) +
-                            S(R.string.a_vhf_antenna_in_the_clear) +
-                            S(R.string.this_decoding_is_experimental_if_no),
-                        style = rf(13, 18), color = cs.onSurfaceVariant,
-                    )
-                }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(
+                    S(R.string.meteor_m_satellites_broadcast_their_images) +
+                        S(R.string.above_the_horizon_a_pass_lasts) +
+                        S(R.string.a_vhf_antenna_in_the_clear) +
+                        S(R.string.this_decoding_is_experimental_if_no),
+                    style = rf(13, 18), color = cs.onSurfaceVariant,
+                )
             }
         }
-    }
+    })
 }
 
 @Composable
@@ -445,7 +434,7 @@ private fun ImageCard(c: MeteorController) {
             val image = remember(ch.bitmap) { ch.bitmap.asImageBitmap() }
             val aspect = ChannelImage.WIDTH.toFloat() / (4 * ch.rows.coerceAtLeast(1))
             Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.Black)) {
-                Canvas(Modifier.fillMaxWidth().androidxAspect(aspect.coerceAtLeast(0.2f))) {
+                Canvas(Modifier.pictureFit(aspect.coerceAtLeast(0.2f))) {
                     if (v >= 0) {
                         drawImage(
                             image, IntOffset.Zero, IntSize(ChannelImage.WIDTH, 4 * ch.rows.coerceAtLeast(1)),
@@ -462,8 +451,6 @@ private fun ImageCard(c: MeteorController) {
         }
     }
 }
-
-private fun Modifier.androidxAspect(ratio: Float): Modifier = this.then(Modifier.aspectRatio(ratio))
 
 @Composable
 private fun StagesCard(st: LrptStatus, running: Boolean) {

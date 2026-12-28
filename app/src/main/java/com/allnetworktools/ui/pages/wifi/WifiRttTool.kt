@@ -25,7 +25,9 @@ import com.allnetworktools.data.WifiRttRanger
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
+import com.allnetworktools.ui.components.wideScreen
 import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -54,18 +56,21 @@ fun WifiRttTool(permitted: Boolean, permissionText: String, onFix: () -> Unit) {
         if (permitted) ranger.start(scope)
         onDispose { ranger.stop() }
     }
-    PageColumn {
-        if (!ranger.supported) {
+    if (!ranger.supported) {
+        PageColumn {
             ToolError(Sym.WifiOff, S(R.string.rtt_unsupported), S(R.string.rtt_unsupported_body), "OK") {}
             HowItWorks()
-            return@PageColumn
         }
-        if (!permitted) {
-            ToolError(Sym.Lock, S(R.string.permission_needed), permissionText, S(R.string.allow), onFix)
-            return@PageColumn
-        }
-        val ranged = state.tracks.filter { it.distanceM != null }
-        val nearest = ranged.firstOrNull()
+        return
+    }
+    if (!permitted) {
+        PageColumn { ToolError(Sym.Lock, S(R.string.permission_needed), permissionText, S(R.string.allow), onFix) }
+        return
+    }
+    val ranged = state.tracks.filter { it.distanceM != null }
+    val nearest = ranged.firstOrNull()
+    val wide = wideScreen
+    PagePanes(hasRight = !wide || state.available || state.tracks.isNotEmpty(), left = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText(nearest?.distanceM?.let { metres(it) } ?: "—", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -81,6 +86,8 @@ fun WifiRttTool(permitted: Boolean, permissionText: String, onFix: () -> Unit) {
             }
         }
         if (!state.available) SectionCard { Text(S(R.string.rtt_off_body), style = rf(13, 18), color = cs.onSurfaceVariant) }
+        if (wide) HowItWorks()
+    }, right = {
         if (state.available && state.responders == 0) {
             SectionCard {
                 Text(S(R.string.rtt_none_title), style = rf(16, 22, 600))
@@ -96,8 +103,8 @@ fun WifiRttTool(permitted: Boolean, permissionText: String, onFix: () -> Unit) {
                 }
             }
         }
-        HowItWorks()
-    }
+        if (!wide) HowItWorks()
+    })
 }
 
 private fun metres(m: Double) = if (m < 10) "%.1f".format(Locale.getDefault(), m) else "%.0f".format(Locale.getDefault(), m)

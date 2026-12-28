@@ -43,7 +43,6 @@ import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.LevelBar
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -256,7 +255,7 @@ fun PmrTool(vm: MainViewModel) {
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
     val now = System.currentTimeMillis()
     val active = c.channels.count { it.busy }
-    PageColumn {
+    ToolPage("PmrTool0", top = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText("$active", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -277,44 +276,37 @@ fun PmrTool(vm: MainViewModel) {
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
         SoundMutedRow(c.sound)
-        val tab = ToolTabRow("PmrTool0", map = false)
-        if (tab == ToolTab.Main) {
-            SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)) {
-                Text(S(R.string.pmr_tap_to_listen), Modifier.padding(bottom = 6.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
-                Box(Modifier.padding(bottom = 6.dp)) { AntFilterChip(S(R.string.pmr_follow), c.follow, { c.followActivity(!c.follow) }) }
-                com.allnetworktools.ui.components.LiveRows("pmr-channels", c.channels, { ch -> ch.ch }, tapToSee = true) { i, ch ->
+    }, main = {
+        SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)) {
+            Text(S(R.string.pmr_tap_to_listen), Modifier.padding(bottom = 6.dp), style = rf(12, 16), color = cs.onSurfaceVariant)
+            Box(Modifier.padding(bottom = 6.dp)) { AntFilterChip(S(R.string.pmr_follow), c.follow, { c.followActivity(!c.follow) }) }
+            com.allnetworktools.ui.components.LiveRows("pmr-channels", c.channels, { ch -> ch.ch }, tapToSee = true) { i, ch ->
+                if (i > 0) Hairline()
+                ChannelRow(ch, c.listening == ch.ch, c.running, now) { c.listen(ch.ch) }
+            }
+        }
+        if (c.calls.isNotEmpty()) {
+            SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+                com.allnetworktools.ui.components.LiveRows("pmr-calls", c.calls.take(100), { call -> call }, tapToSee = false) { i, call ->
                     if (i > 0) Hairline()
-                    ChannelRow(ch, c.listening == ch.ch, c.running, now) { c.listen(ch.ch) }
+                    CallRow(call)
                 }
             }
-        }
-        if (tab == ToolTab.Main) {
-            if (c.calls.isNotEmpty()) {
-                SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                    com.allnetworktools.ui.components.LiveRows("pmr-calls", c.calls.take(100), { call -> call }, tapToSee = false) { i, call ->
-                        if (i > 0) Hairline()
-                        CallRow(call)
-                    }
-                }
-            } else ReceiveEmpty(c.running || c.starting, Sym.SettingsInputAntenna, S(R.string.receive_none_yet), S(R.string.receive_none_yet_body))
-        }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FreeFrequencySettings(c.free, c.running || c.starting)
-                    GainSettings(c.gain) { c.applyGains() }
-                }
+        } else ReceiveEmpty(c.running || c.starting, Sym.SettingsInputAntenna, S(R.string.receive_none_yet), S(R.string.receive_none_yet_body))
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FreeFrequencySettings(c.free, c.running || c.starting)
+                GainSettings(c.gain) { c.applyGains() }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Text(S(R.string.pmr_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
-                }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.pmr_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
             }
         }
-    }
+    })
 }
 
 @Composable

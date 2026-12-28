@@ -33,7 +33,6 @@ import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -247,7 +246,7 @@ fun IsmTool(vm: MainViewModel) {
         actions.saveFile("ism-${Export.stamp(System.currentTimeMillis())}.csv", "text/csv") { snapshot.toByteArray() }
     }
     val band = if (c.free.on && c.free.hz() != null) "${FreeFrequency.mhz(c.free.hz()!!).replace('.', ',')} MHz" else IsmController.BANDS.first { it.first == c.bandHz }.second
-    PageColumn {
+    ToolPage("IsmTool0", top = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText("${c.devices.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -267,46 +266,41 @@ fun IsmTool(vm: MainViewModel) {
         val d = device
         if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
         else StartButton(S(R.string.start_receiving), Sym.PlayArrow, enabled = d != null) { d?.let(c::start) }
-        val tab = ToolTabRow("IsmTool0", map = false)
-        if (tab == ToolTab.Main) {
-            if (c.devices.isEmpty()) {
-                ReceiveEmpty(c.running || c.starting, Sym.Thermostat, S(R.string.tpms_none_yet), S(R.string.ism_none_yet_body))
-            } else {
-                val now = System.currentTimeMillis()
-                SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
-                    com.allnetworktools.ui.components.LiveRows("ism", c.devices, { s -> s.key }, tapToSee = false) { i, s ->
-                        if (i > 0) Hairline()
-                        DeviceRow(s, now)
-                    }
+    }, main = {
+        if (c.devices.isEmpty()) {
+            ReceiveEmpty(c.running || c.starting, Sym.Thermostat, S(R.string.tpms_none_yet), S(R.string.ism_none_yet_body))
+        } else {
+            val now = System.currentTimeMillis()
+            SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)) {
+                com.allnetworktools.ui.components.LiveRows("ism", c.devices, { s -> s.key }, tapToSee = false) { i, s ->
+                    if (i > 0) Hairline()
+                    DeviceRow(s, now)
                 }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        IsmController.BANDS.forEach { (hz, label) ->
-                            AntFilterChip(label, c.bandHz == hz, { if (c.bandHz != hz && !c.starting) { c.restartWith(device) { c.bandHz = hz } } })
-                        }
+    }, settings = {
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.frequency), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    IsmController.BANDS.forEach { (hz, label) ->
+                        AntFilterChip(label, c.bandHz == hz, { if (c.bandHz != hz && !c.starting) { c.restartWith(device) { c.bandHz = hz } } })
                     }
-                    FreeFrequencySettings(c.free, c.running || c.starting)
-                    GainSettings(c.gain) { c.applyGains() }
+                }
+                FreeFrequencySettings(c.free, c.running || c.starting)
+                GainSettings(c.gain) { c.applyGains() }
+            }
+        }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(S(R.string.ism_how_it_works, P(R.plurals.p_ism_models, Ism.deviceNames.size, Ism.deviceNames.size)), style = rf(13, 18), color = cs.onSurfaceVariant)
+                    Text(S(R.string.ism_tapo_note), style = rf(13, 18), color = cs.onSurfaceVariant)
                 }
             }
         }
-        if (tab == ToolTab.Settings) {
-            SectionCard {
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(S(R.string.ism_how_it_works, P(R.plurals.p_ism_models, Ism.deviceNames.size, Ism.deviceNames.size)), style = rf(13, 18), color = cs.onSurfaceVariant)
-                        Text(S(R.string.ism_tapo_note), style = rf(13, 18), color = cs.onSurfaceVariant)
-                    }
-                }
-            }
-        }
-    }
+    })
 }
 
 @Composable

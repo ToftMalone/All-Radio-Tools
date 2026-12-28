@@ -1,5 +1,13 @@
 package com.allnetworktools.ui.pages.sdr
 
+import com.allnetworktools.ui.pages.PagePane
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.components.SideBySide
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.combinedClickable
@@ -183,13 +191,13 @@ fun SpectrumTool(vm: MainViewModel) {
         if (span != c.spanMhz) c.restartWith(device) { c.spanMhz = span; c.centerMhz = "%.3f".format(java.util.Locale.US, p.centerMhz) }
         else c.retune((p.centerMhz * 1e6).toLong())
     }
-    // The spectrum stays at the top (issue #16); only the settings under it scroll.
-    Column(Modifier.fillMaxSize()) {
+    // The spectrum, the waterfall, the line that moves them and the marker's own line.
+    val graphs: @Composable (Modifier, Int, Int) -> Unit = { modifier, spectrumDp, waterfallDp ->
         // No header line (issue #22): the peak sits at the foot of the spectrum, the centre in the button under it.
-        Column(Modifier.padding(horizontal = 16.dp).padding(top = 4.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.fadeUp().pinchZoom(c.zoom, c::chooseZoom), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box {
-                    SpectrumView(db, c.hold, peakIdx, markerAt, height = 160, onDrag = drag, onTap = tapPut, scaleDb = c.scaleDb, band = band, bandLabel = bandLabel)
+                    SpectrumView(db, c.hold, peakIdx, markerAt, height = spectrumDp, onDrag = drag, onTap = tapPut, scaleDb = c.scaleDb, band = band, bandLabel = bandLabel)
                     SoundMutedRow(c.sound, Modifier.align(Alignment.TopCenter).padding(6.dp))
                     val (label, tint) = when {
                         c.error != null -> c.error!! to AntTheme.net.poor
@@ -209,7 +217,7 @@ fun SpectrumTool(vm: MainViewModel) {
                         style = rf(11, 14, 600, tnum = true), color = tint, maxLines = 2, overflow = TextOverflow.Ellipsis,
                     )
                 }
-                WaterfallView(c, markerAt, onDrag = drag, onTap = tapPut, band = band)
+                WaterfallView(c, markerAt, waterfallDp, onDrag = drag, onTap = tapPut, band = band)
             }
             // Move (by half a width, or a twentieth in fine mode: a long press on either arrow switches), zoom out and in,
             // and the centre: a tap on it to type another frequency.
@@ -246,54 +254,67 @@ fun SpectrumTool(vm: MainViewModel) {
                 RoundButton(Sym.Headphones) { sound = true }
             }
         }
-        Box(Modifier.weight(1f)) {
-            PageColumn {
-                if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
-                else StartButton(S(R.string.start_the_analysis), Sym.PlayArrow, enabled = device != null && c.parsedCenterHz() != null) { device?.let(c::start) }
-                SectionCard {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(S(R.string.bands), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            bandPresets.forEach { p ->
-                                AntFilterChip(p.label, false, { pickBand(p) })
-                            }
-                        }
-                        Text(S(R.string.sp_width), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            (device?.spectrumSpans ?: listOf(2, 5, 10, 20)).forEach { s -> AntFilterChip("$s MHz", c.spanMhz == s, { if (c.spanMhz != s && !c.starting) { c.restartWith(device) { c.spanMhz = s } } }) }
-                        }
-                        GainSettings(c.gain) { c.applyGains() }
-                        Text(S(R.string.display_2), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            AntFilterChip(S(R.string.peak_hold), c.peakHold, { c.peakHold = !c.peakHold })
-                            AntFilterChip(S(R.string.deep_average), c.deepAverage, { c.toggleDeepAverage() })
-                        }
-                        if (c.deepAverage) Text(S(R.string.deep_average_note), style = rf(12, 16), color = cs.onSurfaceVariant)
-                        ScaleSettings(c)
-                        // While the sound is on, its volume and squelch here too
-                        if (c.demodOn) {
-                            Text(S(R.string.sp_sound_title) + " · " + c.demodLabel() + " kHz", style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-                            androidx.compose.material3.Slider(c.volume, { c.setVolumeLevel(it) }, valueRange = 0f..1f)
-                            Text(
-                                if (c.squelch <= ListenController.SQUELCH_MIN) S(R.string.listen_squelch_off) else S(R.string.listen_squelch, "%.0f".format(Locale.getDefault(), c.squelch)),
-                                style = rf(13, 18), color = cs.onSurfaceVariant,
-                            )
-                            androidx.compose.material3.Slider(c.squelch, { c.setSquelchLevel(it) }, valueRange = ListenController.SQUELCH_MIN..-5f)
-                        }
+    }
+    val settings: @Composable ColumnScope.() -> Unit = {
+        if (c.running || c.starting) StartButton(S(R.string.stop), Sym.Stop) { c.stop() }
+        else StartButton(S(R.string.start_the_analysis), Sym.PlayArrow, enabled = device != null && c.parsedCenterHz() != null) { device?.let(c::start) }
+        SectionCard {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(S(R.string.bands), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    bandPresets.forEach { p ->
+                        AntFilterChip(p.label, false, { pickBand(p) })
                     }
                 }
-                SectionCard {
-                    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                        Text(
-                            S(R.string.receive_only_the_level_is_in) +
-                                S(R.string.the_line_in_the_middle_is) + (if (c.aside) " " + S(R.string.sp_sound_aside) else ""),
-                            style = rf(13, 18), color = cs.onSurfaceVariant,
-                        )
-                    }
+                Text(S(R.string.sp_width), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    (device?.spectrumSpans ?: listOf(2, 5, 10, 20)).forEach { s -> AntFilterChip("$s MHz", c.spanMhz == s, { if (c.spanMhz != s && !c.starting) { c.restartWith(device) { c.spanMhz = s } } }) }
+                }
+                GainSettings(c.gain) { c.applyGains() }
+                Text(S(R.string.display_2), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AntFilterChip(S(R.string.peak_hold), c.peakHold, { c.peakHold = !c.peakHold })
+                    AntFilterChip(S(R.string.deep_average), c.deepAverage, { c.toggleDeepAverage() })
+                }
+                if (c.deepAverage) Text(S(R.string.deep_average_note), style = rf(12, 16), color = cs.onSurfaceVariant)
+                ScaleSettings(c)
+                // While the sound is on, its volume and squelch here too
+                if (c.demodOn) {
+                    Text(S(R.string.sp_sound_title) + " · " + c.demodLabel() + " kHz", style = rf(13, 18, 600), color = cs.onSurfaceVariant)
+                    androidx.compose.material3.Slider(c.volume, { c.setVolumeLevel(it) }, valueRange = 0f..1f)
+                    Text(
+                        if (c.squelch <= ListenController.SQUELCH_MIN) S(R.string.listen_squelch_off) else S(R.string.listen_squelch, "%.0f".format(Locale.getDefault(), c.squelch)),
+                        style = rf(13, 18), color = cs.onSurfaceVariant,
+                    )
+                    androidx.compose.material3.Slider(c.squelch, { c.setSquelchLevel(it) }, valueRange = ListenController.SQUELCH_MIN..-5f)
                 }
             }
         }
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(
+                    S(R.string.receive_only_the_level_is_in) +
+                        S(R.string.the_line_in_the_middle_is) + (if (c.aside) " " + S(R.string.sp_sound_aside) else ""),
+                    style = rf(13, 18), color = cs.onSurfaceVariant,
+                )
+            }
+        }
+    }
+    if (wideScreen) SideBySide(
+        left = { PagePane(settings) },
+        right = {
+            BoxWithConstraints(Modifier.padding(end = 16.dp, top = 4.dp, bottom = 16.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())) {
+                // What the lines under the graphs leave: the frequency (48), the marker (84 at most) and the gaps.
+                val room = (maxHeight.value - 48 - 84 - 3 * 8).coerceAtLeast(96f).toInt()
+                // On a very low window the column scrolls, so the marker's buttons can always be reached.
+                graphs(Modifier.fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState()), room * 45 / 100, room * 55 / 100)
+            }
+        },
+    ) else Column(Modifier.fillMaxSize()) {
+        // The spectrum stays at the top (issue #16); only the settings under it scroll.
+        graphs(Modifier.padding(horizontal = 16.dp).padding(top = 4.dp, bottom = 8.dp), 160, 110)
+        Box(Modifier.weight(1f)) { PageColumn(settings) }
     }
     if (editCenter) {
         // In a window, so the keyboard cannot hide the field (issue #22).
@@ -534,11 +555,11 @@ internal fun Modifier.markerGestures(onTap: ((Float) -> Unit)?, onDrag: ((Float)
 }
 
 @Composable
-private fun WaterfallView(c: SpectrumController, markerAt: Float?, onDrag: (Float) -> Unit, onTap: (Float) -> Unit, band: ClosedFloatingPointRange<Float>? = null) {
+private fun WaterfallView(c: SpectrumController, markerAt: Float?, height: Int, onDrag: (Float) -> Unit, onTap: (Float) -> Unit, band: ClosedFloatingPointRange<Float>? = null) {
     val frames = c.frames // recompose on each new row
     val image = remember { c.waterfall.asImageBitmap() }
     val markerColor = cs.tertiary
-    Box(Modifier.fillMaxWidth().height(110.dp).clip(RoundedCornerShape(24.dp)).background(Color(0xFF0B1026))) {
+    Box(Modifier.fillMaxWidth().height(height.dp).clip(RoundedCornerShape(24.dp)).background(Color(0xFF0B1026))) {
         // The marker can be placed on the waterfall too: a signal that comes and goes shows there better.
         // The same side inset as the spectrum above, so a signal sits at the same place in both.
         Canvas(Modifier.fillMaxSize().padding(horizontal = SPECTRUM_INSET).markerGestures(onTap, onDrag)) {

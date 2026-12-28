@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ModalBottomSheet
@@ -204,7 +205,8 @@ fun BleActiveFilters(f: BleFilterState, onOpen: () -> Unit) {
 fun BleFilterSheet(f: BleFilterState, matching: Int, total: Int, onDismiss: () -> Unit) {
     val acc = AntTheme.accent
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = cs.surfaceContainerLow) {
-        Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        // A phone on its side is lower than the sheet: it scrolls.
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(S(R.string.filters), Modifier.weight(1f), style = gs(24, 30, 500))
                 Text("$matching / $total", style = rf(14, 20, 600, tnum = true), color = cs.onSurfaceVariant)

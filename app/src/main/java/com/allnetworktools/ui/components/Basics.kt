@@ -197,13 +197,13 @@ fun ValueTile(label: String, value: String, modifier: Modifier = Modifier) {
 
 /** Two tiles per row. */
 @Composable
-fun <T> TileGrid(items: List<T>, gap: Dp = 8.dp, tile: @Composable (T, Modifier) -> Unit) {
+fun <T> TileGrid(items: List<T>, gap: Dp = 8.dp, columns: Int = 2, tile: @Composable (T, Modifier) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-        items.chunked(2).forEach { row ->
-            // Same height for both tiles of a row, whatever their text.
+        items.chunked(columns).forEach { row ->
+            // Same height for all the tiles of a row, whatever their text.
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(gap)) {
                 row.forEach { tile(it, Modifier.weight(1f).fillMaxHeight()) }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
+                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }

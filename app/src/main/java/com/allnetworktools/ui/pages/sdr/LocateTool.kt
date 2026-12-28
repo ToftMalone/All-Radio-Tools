@@ -62,6 +62,7 @@ import com.allnetworktools.ui.components.PillButton
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PageStage
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.pages.gnss.TouchMapView
 import com.allnetworktools.ui.pages.gnss.configureOsm
@@ -321,11 +322,11 @@ fun LocateTool(vm: MainViewModel, permitted: Boolean, onGrant: () -> Unit) {
         val snapshot = c.csv()
         actions.saveFile("localisation-${Export.stamp(System.currentTimeMillis())}.csv", "text/csv") { snapshot.toByteArray() }
     }
-    PageColumn {
-        if (!permitted) {
-            ToolError(Sym.Lock, S(R.string.permission_needed), S(R.string.locate_permission), S(R.string.allow), onGrant)
-            return@PageColumn
-        }
+    if (!permitted) {
+        PageColumn { ToolError(Sym.Lock, S(R.string.permission_needed), S(R.string.locate_permission), S(R.string.allow), onGrant) }
+        return
+    }
+    PageStage(left = {
         val l = c.level
         HeroCard {
             val over = l?.overDb
@@ -401,7 +402,7 @@ fun LocateTool(vm: MainViewModel, permitted: Boolean, onGrant: () -> Unit) {
                 }
             }
         }
-    }
+    }) { LocateMap(c, Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp))) }
 }
 
 @Composable

@@ -1,5 +1,9 @@
 package com.allnetworktools.ui.home
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.layout.Column
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -100,6 +104,38 @@ fun FloatingDock(
                 DockTab.Tools -> Sym.Handyman to S(R.string.tools)
             }
             TabButton(icon, label, tab == active) { onTab(tab) }
+        }
+    }
+}
+
+/** The dock standing on the left edge of a wide window: the height is what is scarce there. Icons only, named for TalkBack. */
+@Composable
+fun StandingDock(page: Page, onTab: (DockTab) -> Unit, onHome: () -> Unit, modifier: Modifier = Modifier) {
+    val acc = AntTheme.accent
+    Column(
+        modifier
+            .shadow(14.dp, RoundedCornerShape(32.dp), ambientColor = AntTheme.net.shadow, spotColor = AntTheme.net.shadow)
+            .clip(RoundedCornerShape(32.dp)).background(acc.container).width(64.dp).padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        val active = activeTab(page)
+        Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onHome), contentAlignment = Alignment.Center) {
+            Box(Modifier.pop(key = page == Page.Home)) {
+                Symbol(if (page == Page.Home) Sym.Close else Sym.GridView, size = 24.dp, tint = acc.onContainer)
+            }
+        }
+        DockTab.entries.forEach { tab ->
+            val (icon, label) = when (tab) {
+                DockTab.Dashboard -> Sym.SpaceDashboard to S(R.string.dashboard)
+                DockTab.Tools -> Sym.Handyman to S(R.string.tools)
+            }
+            val on by animateFloatAsState(if (tab == active) 1f else 0f, tween(250, easing = Motion.Emphasized), label = "railTab")
+            Box(
+                Modifier.size(48.dp, 48.dp + 16.dp * on).clip(RoundedCornerShape(24.dp)).background(acc.accent.copy(alpha = acc.accent.alpha * on))
+                    .clickable(role = androidx.compose.ui.semantics.Role.Tab) { onTab(tab) }
+                    .semantics { contentDescription = label; selected = tab == active },
+                contentAlignment = Alignment.Center,
+            ) { Symbol(icon, size = 24.dp, filled = tab == active, tint = lerp(acc.onContainer, acc.onAccent, on)) }
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.allnetworktools.ui.pages.wifi
 
+import com.allnetworktools.ui.tools.active
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -45,7 +46,7 @@ import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.groupShape
 import com.allnetworktools.ui.components.rise
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Motion
@@ -133,122 +134,127 @@ fun DnsTool(c: DnsController, systemDns: String?) {
     LaunchedEffect(c.phase) { if (c.phase == Phase.Results) haptics.confirm() }
     if (c.phase == Phase.Results) TopBarAction(Sym.IosShare) { actions.share("DNS ${c.host}", c.report()) }
     val start = { haptics.confirm(); c.start() }
-    PageColumn {
-        if (c.phase == Phase.Error) {
-            if (c.answer?.rcode == 3) {
-                ToolError(Sym.TravelExplore, S(R.string.non_existent_domain_nxdomain), S(R.string.does_not_exist_according_to_check, c.host, c.server.name, c.server.ip), S(R.string.edit)) { c.phase = Phase.Idle }
-            } else {
-                ToolError(Sym.CloudOff, S(R.string.resolution_failed), c.failure ?: "", S(R.string.retry), start)
-            }
-        }
-        HostInputField(c.host, { c.host = it }, S(R.string.domain_name), Sym.Language, c.recent.items, onDone = start)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            DnsType.entries.filter { it != DnsType.PTR }.forEach { t -> AntFilterChip(t.name, c.type == t, { c.type = t }) }
-        }
-        c.servers.chunked(2).forEachIndexed { row, pair ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                pair.forEachIndexed { col, s ->
-                    val i = row * 2 + col
-                    ServerRadioCard(s, c.serverIndex == i, Modifier.weight(1f)) { c.serverIndex = i }
+    PagePanes(
+        hasRight = c.phase.active || c.phase == Phase.Empty,
+        left = {
+            if (c.phase == Phase.Error) {
+                if (c.answer?.rcode == 3) {
+                    ToolError(Sym.TravelExplore, S(R.string.non_existent_domain_nxdomain), S(R.string.does_not_exist_according_to_check, c.host, c.server.name, c.server.ip), S(R.string.edit)) { c.phase = Phase.Idle }
+                } else {
+                    ToolError(Sym.CloudOff, S(R.string.resolution_failed), c.failure ?: "", S(R.string.retry), start)
                 }
             }
-        }
-        Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(cs.surfaceContainerLow).clickable { c.doh = !c.doh }
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("DNS over HTTPS", style = rf(15, 20, 500))
-                Text(if (c.serverIndex == 0 && c.doh) S(R.string.not_offered_by_the_system_server) else S(R.string.encrypted_query_rfc_8484), style = rf(12, 16), color = cs.onSurfaceVariant)
+            HostInputField(c.host, { c.host = it }, S(R.string.domain_name), Sym.Language, c.recent.items, onDone = start)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                DnsType.entries.filter { it != DnsType.PTR }.forEach { t -> AntFilterChip(t.name, c.type == t, { c.type = t }) }
             }
-            Switch(
-                c.doh, null,
-                thumbContent = if (c.doh) ({ Symbol(Sym.Check, size = 16.dp, tint = acc.accent) }) else null,
-                colors = SwitchDefaults.colors(checkedTrackColor = acc.accent, checkedThumbColor = acc.onAccent),
-            )
-        }
-        StartButton(S(R.string.resolve), Sym.Search, enabled = c.host.isNotBlank() && c.phase != Phase.Running, onClick = start)
-        if (c.phase == Phase.Running) {
+            c.servers.chunked(2).forEachIndexed { row, pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    pair.forEachIndexed { col, s ->
+                        val i = row * 2 + col
+                        ServerRadioCard(s, c.serverIndex == i, Modifier.weight(1f)) { c.serverIndex = i }
+                    }
+                }
+            }
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(cs.surfaceContainerLow).padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(cs.surfaceContainerLow).clickable { c.doh = !c.doh }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Spinner()
-                Text("${c.type.name} ${c.host} → ${c.server.ip}${if (c.doh && c.server.dohUrl != null) " (DoH)" else ""}…", style = mono(14, 20, 500))
+                Column(Modifier.weight(1f)) {
+                    Text("DNS over HTTPS", style = rf(15, 20, 500))
+                    Text(if (c.serverIndex == 0 && c.doh) S(R.string.not_offered_by_the_system_server) else S(R.string.encrypted_query_rfc_8484), style = rf(12, 16), color = cs.onSurfaceVariant)
+                }
+                Switch(
+                    c.doh, null,
+                    thumbContent = if (c.doh) ({ Symbol(Sym.Check, size = 16.dp, tint = acc.accent) }) else null,
+                    colors = SwitchDefaults.colors(checkedTrackColor = acc.accent, checkedThumbColor = acc.onAccent),
+                )
             }
-        }
-        val ans = c.answer
-        if (c.phase == Phase.Results && ans != null) {
-            HeroCard(padding = 20.dp) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.height(26.dp).clip(RoundedCornerShape(13.dp)).background(AntTheme.net.good).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
-                        Text(ans.rcodeName, style = rf(12, 16, 700), color = cs.surface)
+            StartButton(S(R.string.resolve), Sym.Search, enabled = c.host.isNotBlank() && c.phase != Phase.Running, onClick = start)
+        },
+        right = {
+            if (c.phase == Phase.Running) {
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(cs.surfaceContainerLow).padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    Spinner()
+                    Text("${c.type.name} ${c.host} → ${c.server.ip}${if (c.doh && c.server.dohUrl != null) " (DoH)" else ""}…", style = mono(14, 20, 500))
+                }
+            }
+            val ans = c.answer
+            if (c.phase == Phase.Results && ans != null) {
+                HeroCard(padding = 20.dp) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Box(Modifier.height(26.dp).clip(RoundedCornerShape(13.dp)).background(AntTheme.net.good).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+                            Text(ans.rcodeName, style = rf(12, 16, 700), color = cs.surface)
+                        }
+                        Text(P(R.plurals.p_records, ans.records.size, ans.records.size, c.type.name), style = rf(13, 18, 500))
                     }
-                    Text(P(R.plurals.p_records, ans.records.size, ans.records.size, c.type.name), style = rf(13, 18, 500))
+                    HeroMetric(fmt(ans.ms), "ms", 48, Modifier.padding(top = 10.dp))
+                    Text(S(R.string.response_time_via, c.server.name, c.server.ip), Modifier.graphicsLayer { alpha = 0.85f }, style = rf(13, 18))
                 }
-                HeroMetric(fmt(ans.ms), "ms", 48, Modifier.padding(top = 10.dp))
-                Text(S(R.string.response_time_via, c.server.name, c.server.ip), Modifier.graphicsLayer { alpha = 0.85f }, style = rf(13, 18))
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                ans.records.forEachIndexed { i, r ->
-                    Row(
-                        Modifier.rise(i).fillMaxWidth().clip(groupShape(i, ans.records.size)).background(cs.surfaceContainerLow).padding(14.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Box(
-                            Modifier.defaultMinSize(minWidth = 52.dp).height(28.dp).clip(RoundedCornerShape(8.dp)).background(acc.accent).padding(horizontal = 8.dp),
-                            contentAlignment = Alignment.Center,
-                        ) { Text(r.type, style = rf(12, 16, 700), color = acc.onAccent) }
-                        Text(r.value, Modifier.weight(1f), style = mono(14, 20))
-                        Text("TTL ${fmt(r.ttl)} s", Modifier.padding(top = 4.dp), style = rf(11, 14), color = cs.onSurfaceVariant)
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    ans.records.forEachIndexed { i, r ->
+                        Row(
+                            Modifier.rise(i).fillMaxWidth().clip(groupShape(i, ans.records.size)).background(cs.surfaceContainerLow).padding(14.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Box(
+                                Modifier.defaultMinSize(minWidth = 52.dp).height(28.dp).clip(RoundedCornerShape(8.dp)).background(acc.accent).padding(horizontal = 8.dp),
+                                contentAlignment = Alignment.Center,
+                            ) { Text(r.type, style = rf(12, 16, 700), color = acc.onAccent) }
+                            Text(r.value, Modifier.weight(1f), style = mono(14, 20))
+                            Text("TTL ${fmt(r.ttl)} s", Modifier.padding(top = 4.dp), style = rf(11, 14), color = cs.onSurfaceVariant)
+                        }
                     }
                 }
-            }
-            if (c.compare.size == c.servers.size) {
-                val sys = c.servers.first().name
-                dnsAdvice(c.compare[sys], c.compare.filterKeys { it != sys })?.let { (name, best, mine) ->
-                    com.allnetworktools.ui.components.AdviceCard(
-                        com.allnetworktools.ui.components.Advice(
-                            "dns-slow", Sym.Speed,
-                            S(if (mine == null) R.string.advice_dns_down_title else R.string.advice_dns_slow_title),
-                            if (mine == null) S(R.string.advice_dns_down_body, name, fmt(best)) else S(R.string.advice_dns_slow_body, fmt(mine), name, fmt(best)),
-                            AntTheme.net.fair,
-                        ),
-                    )
+                if (c.compare.size == c.servers.size) {
+                    val sys = c.servers.first().name
+                    dnsAdvice(c.compare[sys], c.compare.filterKeys { it != sys })?.let { (name, best, mine) ->
+                        com.allnetworktools.ui.components.AdviceCard(
+                            com.allnetworktools.ui.components.Advice(
+                                "dns-slow", Sym.Speed,
+                                S(if (mine == null) R.string.advice_dns_down_title else R.string.advice_dns_slow_title),
+                                if (mine == null) S(R.string.advice_dns_down_body, name, fmt(best)) else S(R.string.advice_dns_slow_body, fmt(mine), name, fmt(best)),
+                                AntTheme.net.fair,
+                            ),
+                        )
+                    }
                 }
-            }
-            SectionCard {
-                Text(S(R.string.server_comparison), style = rf(14, 20, 600))
-                val maxMs = maxOf(30f, c.compare.values.filterNotNull().maxOrNull() ?: 0f)
-                Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    c.servers.forEachIndexed { i, s ->
-                        val v = c.compare[s.name]
-                        val f by animateFloatAsState(if (v == null) 0f else (v / maxMs).coerceIn(0.03f, 1f), Motion.standard(), label = "cmp")
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text(s.name, Modifier.width(84.dp), style = rf(13, 18, 500))
-                            Box(Modifier.weight(1f).height(10.dp).clip(RoundedCornerShape(5.dp)).background(cs.surfaceContainerHighest)) {
-                                Box(Modifier.fillMaxWidth(f).fillMaxHeight().clip(RoundedCornerShape(5.dp)).background(if (i == c.serverIndex) acc.accent else cs.outline))
+                SectionCard {
+                    Text(S(R.string.server_comparison), style = rf(14, 20, 600))
+                    val maxMs = maxOf(30f, c.compare.values.filterNotNull().maxOrNull() ?: 0f)
+                    Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        c.servers.forEachIndexed { i, s ->
+                            val v = c.compare[s.name]
+                            val f by animateFloatAsState(if (v == null) 0f else (v / maxMs).coerceIn(0.03f, 1f), Motion.standard(), label = "cmp")
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text(s.name, Modifier.width(84.dp), style = rf(13, 18, 500))
+                                Box(Modifier.weight(1f).height(10.dp).clip(RoundedCornerShape(5.dp)).background(cs.surfaceContainerHighest)) {
+                                    Box(Modifier.fillMaxWidth(f).fillMaxHeight().clip(RoundedCornerShape(5.dp)).background(if (i == c.serverIndex) acc.accent else cs.outline))
+                                }
+                                Text(
+                                    when {
+                                        s.name !in c.compare -> "…"
+                                        v == null -> S(R.string.failed_3)
+                                        else -> "${fmt(v)} ms"
+                                    },
+                                    Modifier.width(56.dp), style = rf(13, 18, 600, tnum = true), textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                                )
                             }
-                            Text(
-                                when {
-                                    s.name !in c.compare -> "…"
-                                    v == null -> S(R.string.failed_3)
-                                    else -> "${fmt(v)} ms"
-                                },
-                                Modifier.width(56.dp), style = rf(13, 18, 600, tnum = true), textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                            )
                         }
                     }
                 }
             }
-        }
-        if (c.phase == Phase.Empty) {
-            ToolEmpty(Sym.SearchOff, S(R.string.no_record_2, c.type.name), S(R.string.the_server_answered_noerror_with_no), S(R.string.look_up_type_a)) {
-                c.type = DnsType.A; start()
+            if (c.phase == Phase.Empty) {
+                ToolEmpty(Sym.SearchOff, S(R.string.no_record_2, c.type.name), S(R.string.the_server_answered_noerror_with_no), S(R.string.look_up_type_a)) {
+                    c.type = DnsType.A; start()
+                }
             }
-        }
-    }
+        },
+    )
 }
 
 @Composable

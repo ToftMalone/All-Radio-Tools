@@ -36,7 +36,8 @@ import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -141,7 +142,17 @@ class AirbandController(repo: SdrRepository, scope: CoroutineScope, onAcquire: (
 fun AirbandTool(vm: MainViewModel) {
     val c = vm.tools.airband
     val device by vm.sdrDevice.collectAsStateWithLifecycle()
-    PageColumn {
+    val wide = wideScreen
+    // Under the list in a single column, under the settings in a wide window.
+    val about: @Composable () -> Unit = {
+        SectionCard {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
+                Text(S(R.string.airband_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
+            }
+        }
+    }
+    PagePanes(left = {
         HeroCard {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 com.allnetworktools.ui.components.RollingText("${c.channels.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
@@ -179,6 +190,8 @@ fun AirbandTool(vm: MainViewModel) {
                 Slider(c.volume, { c.setVolumeLevel(it) }, valueRange = 0f..1f)
             }
         }
+        if (wide) about()
+    }, right = {
         if (c.channels.isNotEmpty()) {
             SectionCard(padding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
                 Text(S(R.string.airband_channels_title), style = rf(14, 20, 600))
@@ -191,13 +204,8 @@ fun AirbandTool(vm: MainViewModel) {
         } else {
             ReceiveEmpty(c.running || c.starting, Sym.Flight, S(R.string.airband_none_yet), S(R.string.airband_none_yet_body))
         }
-        SectionCard {
-            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                Text(S(R.string.airband_how_it_works), style = rf(13, 18), color = cs.onSurfaceVariant)
-            }
-        }
-    }
+        if (!wide) about()
+    })
 }
 
 @Composable

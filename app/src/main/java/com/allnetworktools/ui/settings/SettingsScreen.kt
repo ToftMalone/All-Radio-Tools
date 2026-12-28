@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -46,7 +48,8 @@ import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.SegmentedRow
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.groupShape
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -85,89 +88,96 @@ fun SettingsScreen(vm: MainViewModel) {
     var dialog by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     TopBarAction(Sym.Help) { dialog = "help" }
-    PageColumn {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Section(S(R.string.appearance)) {
-                Item(0, 1, Sym.Contrast, S(R.string.theme), S(R.string.follows_the_android_setting_by_default)) {
-                    SegmentedRow(
-                        listOf(ThemeMode.System to S(R.string.system), ThemeMode.Light to S(R.string.light), ThemeMode.Dark to S(R.string.dark)), s.theme,
-                        { vm.updateSettings { setTheme(it) } }, Modifier.fillMaxWidth(),
-                        selectedColor = cs.primary, onSelectedColor = cs.onPrimary,
-                        icons = mapOf(ThemeMode.System to Sym.BrightnessAuto, ThemeMode.Light to Sym.LightMode, ThemeMode.Dark to Sym.DarkMode),
-                    )
-                }
-            }
-            Section(S(R.string.measurements)) {
-                Item(0, 5, Sym.Straighten, S(R.string.units), S(R.string.distances_speeds_and_altitudes)) {
-                    SegmentedRow(listOf(Units.Metric to S(R.string.metric), Units.Imperial to S(R.string.imperial)), s.units, { vm.updateSettings { setUnits(it) } }, Modifier.fillMaxWidth(), selectedColor = cs.primary, onSelectedColor = cs.onPrimary)
-                }
-                Item(1, 5, Sym.CellBars3, S(R.string.signal_display), S(R.string.raw_value_or_percentage)) {
-                    SegmentedRow(listOf(SignalDisplay.Dbm to "dBm", SignalDisplay.Percent to "%"), s.signal, { vm.updateSettings { setSignal(it) } }, Modifier.fillMaxWidth(), selectedColor = cs.primary, onSelectedColor = cs.onPrimary)
-                }
-                Item(2, 5, Sym.Vibration, S(R.string.haptic_feedback), S(R.string.vibrations_on_important_actions), trailing = { AntSwitch(s.haptics) }, onClick = { vm.updateSettings { setHaptics(!s.haptics) } })
-                Item(3, 5, Sym.ScreenLock, S(R.string.screen_always_on), S(R.string.during_a_measurement_or_a_recording), trailing = { AntSwitch(s.keepAwake) }, onClick = { vm.updateSettings { setKeepAwake(!s.keepAwake) } })
-                Item(4, 5, Sym.Notifications, S(R.string.sound_cues), S(R.string.sound_cues_sub), trailing = { AntSwitch(s.soundCues) }, onClick = { vm.updateSettings { setSoundCues(!s.soundCues) } })
-            }
-            Section(S(R.string.permissions)) {
-                PermRows.forEachIndexed { i, p ->
-                    val granted = p.group in perms
-                    Item(
-                        i, PermRows.size, p.icon, p.title, p.subtitle,
-                        trailing = { PermPill(granted) },
-                        onClick = {
-                            if (granted) {
-                                actions.toast(S(R.string.managed_in_android_settings_apps))
-                                actions.openAppSettings()
-                            } else {
-                                actions.request(p.group)
-                            }
-                        },
-                    )
-                }
-            }
-            Section(S(R.string.app)) {
-                val us by vm.updater.state.collectAsStateWithLifecycle()
-                val latest by vm.updater.latest.collectAsStateWithLifecycle()
-                // Checked at every launch; the arrow checks again now (a newer release opens its window, as at launch).
-                Item(
-                    0, 4, Sym.SystemUpdate, S(R.string.updated_2),
-                    when (val u = us) {
-                        is com.allnetworktools.update.UpdateState.Checking -> S(R.string.update_checking)
-                        is com.allnetworktools.update.UpdateState.Downloading -> S(R.string.downloading_version, u.info.version)
-                        is com.allnetworktools.update.UpdateState.Installing -> S(R.string.installing)
-                        is com.allnetworktools.update.UpdateState.UpToDate -> S(R.string.update_up_to_date, BuildConfig.VERSION_NAME)
-                        is com.allnetworktools.update.UpdateState.Failed -> if (u.info == null) u.message else S(R.string.version_available, u.info.version)
-                        else -> latest?.let { S(R.string.version_available, it.version) } ?: S(R.string.installed_version, BuildConfig.VERSION_NAME)
-                    },
-                    trailing = {
-                        CheckAgainButton(us is com.allnetworktools.update.UpdateState.Checking) {
-                            scope.launch { vm.updater.check(autoInstall = false, force = true) }
-                        }
-                    },
-                    onClick = latest?.let { { vm.updater.reoffer() } },
+    val display: @Composable () -> Unit = {
+        Section(S(R.string.appearance)) {
+            Item(0, 1, Sym.Contrast, S(R.string.theme), S(R.string.follows_the_android_setting_by_default)) {
+                SegmentedRow(
+                    listOf(ThemeMode.System to S(R.string.system), ThemeMode.Light to S(R.string.light), ThemeMode.Dark to S(R.string.dark)), s.theme,
+                    { vm.updateSettings { setTheme(it) } }, Modifier.fillMaxWidth(),
+                    selectedColor = cs.primary, onSelectedColor = cs.onPrimary,
+                    icons = mapOf(ThemeMode.System to Sym.BrightnessAuto, ThemeMode.Light to Sym.LightMode, ThemeMode.Dark to Sym.DarkMode),
                 )
-                Item(
-                    1, 4, Sym.NewReleases, S(R.string.changelog),
-                    trailing = { LinkIcon(Sym.ChevronRight) },
-                    onClick = { vm.navigate { it.copy(network = null, page = com.allnetworktools.Page.Changelog) } },
-                )
-                Item(2, 4, Sym.Info, S(R.string.about), trailing = { LinkIcon(Sym.ChevronRight) }, onClick = { dialog = "about" })
-                // One tile for the verbose journal kept on the phone (at most 50 MB): its actions open from it.
-                val sizeText = android.text.format.Formatter.formatShortFileSize(context, com.allnetworktools.util.DebugLog.size())
-                Item(3, 4, Sym.BugReport, S(R.string.debug_log), S(R.string.debug_log_share_text, sizeText, android.text.format.Formatter.formatShortFileSize(context, com.allnetworktools.util.DebugLog.MaxBytes)), trailing = { LinkIcon(Sym.ChevronRight) }, onClick = { dialog = "debugLog" })
             }
-            Text(
-                S(R.string.all_radio_tools_no_measurement_is, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
-                Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 20.dp), style = rf(12, 18), color = cs.onSurfaceVariant, textAlign = TextAlign.Center,
-            )
+        }
+        Section(S(R.string.measurements)) {
+            Item(0, 5, Sym.Straighten, S(R.string.units), S(R.string.distances_speeds_and_altitudes)) {
+                SegmentedRow(listOf(Units.Metric to S(R.string.metric), Units.Imperial to S(R.string.imperial)), s.units, { vm.updateSettings { setUnits(it) } }, Modifier.fillMaxWidth(), selectedColor = cs.primary, onSelectedColor = cs.onPrimary)
+            }
+            Item(1, 5, Sym.CellBars3, S(R.string.signal_display), S(R.string.raw_value_or_percentage)) {
+                SegmentedRow(listOf(SignalDisplay.Dbm to "dBm", SignalDisplay.Percent to "%"), s.signal, { vm.updateSettings { setSignal(it) } }, Modifier.fillMaxWidth(), selectedColor = cs.primary, onSelectedColor = cs.onPrimary)
+            }
+            Item(2, 5, Sym.Vibration, S(R.string.haptic_feedback), S(R.string.vibrations_on_important_actions), trailing = { AntSwitch(s.haptics) }, onClick = { vm.updateSettings { setHaptics(!s.haptics) } })
+            Item(3, 5, Sym.ScreenLock, S(R.string.screen_always_on), S(R.string.during_a_measurement_or_a_recording), trailing = { AntSwitch(s.keepAwake) }, onClick = { vm.updateSettings { setKeepAwake(!s.keepAwake) } })
+            Item(4, 5, Sym.Notifications, S(R.string.sound_cues), S(R.string.sound_cues_sub), trailing = { AntSwitch(s.soundCues) }, onClick = { vm.updateSettings { setSoundCues(!s.soundCues) } })
         }
     }
+    val phone: @Composable () -> Unit = {
+        Section(S(R.string.permissions)) {
+            PermRows.forEachIndexed { i, p ->
+                val granted = p.group in perms
+                Item(
+                    i, PermRows.size, p.icon, p.title, p.subtitle,
+                    trailing = { PermPill(granted) },
+                    onClick = {
+                        if (granted) {
+                            actions.toast(S(R.string.managed_in_android_settings_apps))
+                            actions.openAppSettings()
+                        } else {
+                            actions.request(p.group)
+                        }
+                    },
+                )
+            }
+        }
+        Section(S(R.string.app)) {
+            val us by vm.updater.state.collectAsStateWithLifecycle()
+            val latest by vm.updater.latest.collectAsStateWithLifecycle()
+            // Checked at every launch; the arrow checks again now (a newer release opens its window, as at launch).
+            Item(
+                0, 4, Sym.SystemUpdate, S(R.string.updated_2),
+                when (val u = us) {
+                    is com.allnetworktools.update.UpdateState.Checking -> S(R.string.update_checking)
+                    is com.allnetworktools.update.UpdateState.Downloading -> S(R.string.downloading_version, u.info.version)
+                    is com.allnetworktools.update.UpdateState.Installing -> S(R.string.installing)
+                    is com.allnetworktools.update.UpdateState.UpToDate -> S(R.string.update_up_to_date, BuildConfig.VERSION_NAME)
+                    is com.allnetworktools.update.UpdateState.Failed -> if (u.info == null) u.message else S(R.string.version_available, u.info.version)
+                    else -> latest?.let { S(R.string.version_available, it.version) } ?: S(R.string.installed_version, BuildConfig.VERSION_NAME)
+                },
+                trailing = {
+                    CheckAgainButton(us is com.allnetworktools.update.UpdateState.Checking) {
+                        scope.launch { vm.updater.check(autoInstall = false, force = true) }
+                    }
+                },
+                onClick = latest?.let { { vm.updater.reoffer() } },
+            )
+            Item(
+                1, 4, Sym.NewReleases, S(R.string.changelog),
+                trailing = { LinkIcon(Sym.ChevronRight) },
+                onClick = { vm.navigate { it.copy(network = null, page = com.allnetworktools.Page.Changelog) } },
+            )
+            Item(2, 4, Sym.Info, S(R.string.about), trailing = { LinkIcon(Sym.ChevronRight) }, onClick = { dialog = "about" })
+            // One tile for the verbose journal kept on the phone (at most 50 MB): its actions open from it.
+            val sizeText = android.text.format.Formatter.formatShortFileSize(context, com.allnetworktools.util.DebugLog.size())
+            Item(3, 4, Sym.BugReport, S(R.string.debug_log), S(R.string.debug_log_share_text, sizeText, android.text.format.Formatter.formatShortFileSize(context, com.allnetworktools.util.DebugLog.MaxBytes)), trailing = { LinkIcon(Sym.ChevronRight) }, onClick = { dialog = "debugLog" })
+        }
+        Text(
+            S(R.string.all_radio_tools_no_measurement_is, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+            Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 20.dp), style = rf(12, 18), color = cs.onSurfaceVariant, textAlign = TextAlign.Center,
+        )
+    }
+    val wide = wideScreen
+    PagePanes(
+        left = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { display(); if (!wide) phone() } },
+        right = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { phone() } },
+        hasRight = wide, even = true,
+    )
     when (dialog) {
         "debugLog" -> AlertDialog(
             onDismissRequest = { dialog = null },
             title = { Text(S(R.string.debug_log)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                // On a phone on its side the window is lower than the menu.
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(S(R.string.debug_log_text), style = rf(14, 20), color = cs.onSurfaceVariant, modifier = Modifier.padding(bottom = 8.dp))
                     LogAction(Sym.Share, S(R.string.debug_log_share)) {
                         dialog = null
@@ -311,7 +321,7 @@ private fun InfoDialog(title: String, text: String, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
-        text = { Text(text, style = rf(14, 20)) },
+        text = { Text(text, Modifier.verticalScroll(rememberScrollState()), style = rf(14, 20)) },
         confirmButton = { TextButton(onDismiss) { Text("OK") } },
     )
 }

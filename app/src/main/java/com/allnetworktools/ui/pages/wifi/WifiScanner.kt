@@ -55,7 +55,8 @@ import com.allnetworktools.ui.components.SegmentedRow
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.groupShape
 import com.allnetworktools.ui.components.rise
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Motion
@@ -125,7 +126,28 @@ fun WifiScanner(vm: MainViewModel) {
 
     val all = scan.orEmpty()
     val list = all.filter { it.band == band }
-    PageColumn {
+    val wide = wideScreen
+    val channels = @Composable {
+        SectionCard(padding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 12.dp, top = 16.dp, bottom = 12.dp)) {
+            Row(Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(S(R.string.channel_use), Modifier.weight(1f), style = rf(14, 20, 600))
+            }
+            ChannelChart(list, band, conn?.bssid)
+        }
+        if (scan != null) BestChannelCard(all, band, conn?.ssid, conn?.bssid)
+    }
+    val networks = @Composable {
+        if (scan != null && list.isEmpty()) {
+            EmptyStateCard(Sym.WifiFind, S(R.string.no_network_on_ghz, band.label), S(R.string.the_scan_goes_on_try_another))
+        }
+        key(band) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                list.forEachIndexed { i, ap -> ScanItem(ap, ap.bssid.equals(conn?.bssid, true), i, list.size) }
+            }
+        }
+    }
+    // The channels come before the networks in a single column, and beside them in a wide window.
+    PagePanes(hasRight = wide && perms.location, right = { channels() }, left = {
         if (throttled) {
             ErrorBanner(
                 Sym.Error, S(R.string.scan_limited_by_android),
@@ -154,24 +176,11 @@ fun WifiScanner(vm: MainViewModel) {
                 S(R.string.android_only_gives_wi_fi_scan),
                 PanelAction(S(R.string.allow), Sym.MyLocation) { actions.request(PermGroup.Location) },
             )
-            return@PageColumn
+        } else {
+            if (!wide) channels()
+            networks()
         }
-        SectionCard(padding = androidx.compose.foundation.layout.PaddingValues(start = 12.dp, end = 12.dp, top = 16.dp, bottom = 12.dp)) {
-            Row(Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(S(R.string.channel_use), Modifier.weight(1f), style = rf(14, 20, 600))
-            }
-            ChannelChart(list, band, conn?.bssid)
-        }
-        if (scan != null) BestChannelCard(all, band, conn?.ssid, conn?.bssid)
-        if (scan != null && list.isEmpty()) {
-            EmptyStateCard(Sym.WifiFind, S(R.string.no_network_on_ghz, band.label), S(R.string.the_scan_goes_on_try_another))
-        }
-        key(band) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                list.forEachIndexed { i, ap -> ScanItem(ap, ap.bssid.equals(conn?.bssid, true), i, list.size) }
-            }
-        }
-    }
+    })
 }
 
 @Composable

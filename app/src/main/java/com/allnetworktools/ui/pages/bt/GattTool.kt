@@ -65,7 +65,8 @@ import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.SegmentedRow
 import com.allnetworktools.ui.components.Symbol
 import com.allnetworktools.ui.components.rise
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
 import com.allnetworktools.ui.theme.cs
@@ -303,7 +304,9 @@ fun GattTool(c: GattController, address: String?, device: BleDevice?, bonded: Bo
     }
     if (c.phase == Phase.Results) com.allnetworktools.ui.pages.TopBarAction(Sym.IosShare) { actions.share("GATT ${device?.displayName ?: address}", c.report()) }
     val connect = { haptics.confirm(); c.connect() }
-    PageColumn {
+    val wide = wideScreen
+    // Nothing to look at after a failure: its message stays in a single column.
+    PagePanes(hasRight = c.phase != Phase.Error && c.phase != Phase.Empty, left = {
         HeroCard {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 LeadingIcon(device?.icon ?: Sym.Bluetooth, acc.accent, acc.onAccent, 56.dp, RoundedCornerShape(20.dp), 28.dp)
@@ -345,25 +348,31 @@ fun GattTool(c: GattController, address: String?, device: BleDevice?, bonded: Bo
             )
         }
         when (c.phase) {
+            Phase.Idle, Phase.Results -> IdentityCard(device)
+            Phase.Running -> Unit
+            Phase.Error -> ToolError(Sym.LinkOff, S(R.string.connection_lost), c.error ?: S(R.string.the_device_no_longer_answers), S(R.string.reconnect), connect)
+            Phase.Empty -> ToolEmpty(Sym.AccountTree, S(R.string.no_service_exposed), S(R.string.the_connection_worked_but_the_device), S(R.string.run_discovery_again), connect)
+        }
+        // Beside the services in a wide window: what they send shows while one is open.
+        if (wide && c.phase == Phase.Results && (c.subscribed > 0 || c.log.isNotEmpty())) NotifyLog(c)
+    }, right = {
+        when (c.phase) {
             Phase.Idle -> {
-                IdentityCard(device)
                 AdvertCard(device)
                 FramesCard(device)
             }
             Phase.Running -> StepsCard(c)
-            Phase.Error -> ToolError(Sym.LinkOff, S(R.string.connection_lost), c.error ?: S(R.string.the_device_no_longer_answers), S(R.string.reconnect), connect)
-            Phase.Empty -> ToolEmpty(Sym.AccountTree, S(R.string.no_service_exposed), S(R.string.the_connection_worked_but_the_device), S(R.string.run_discovery_again), connect)
             Phase.Results -> {
-                IdentityCard(device)
                 Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp), verticalAlignment = Alignment.Bottom) {
                     Text(S(R.string.gatt_services, c.services.size), Modifier.weight(1f), style = rf(14, 20, 600), color = acc.accent)
                     Text(S(R.string.discovered_in_s, fmt(c.elapsedS, 1)), style = rf(12, 16), color = cs.onSurfaceVariant)
                 }
                 c.services.forEachIndexed { i, s -> ServiceCard(c, s, Modifier.rise(i)) }
-                if (c.subscribed > 0 || c.log.isNotEmpty()) NotifyLog(c)
+                if (!wide && (c.subscribed > 0 || c.log.isNotEmpty())) NotifyLog(c)
             }
+            Phase.Error, Phase.Empty -> Unit
         }
-    }
+    })
 }
 
 @Composable

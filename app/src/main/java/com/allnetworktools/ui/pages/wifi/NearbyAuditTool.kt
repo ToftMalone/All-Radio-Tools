@@ -43,7 +43,8 @@ import com.allnetworktools.ui.components.LeadingIcon
 import com.allnetworktools.ui.components.NoteCard
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
-import com.allnetworktools.ui.pages.PageColumn
+import com.allnetworktools.ui.components.wideScreen
+import com.allnetworktools.ui.pages.PagePanes
 import com.allnetworktools.ui.pages.TopBarAction
 import com.allnetworktools.ui.theme.AntTheme
 import com.allnetworktools.ui.theme.Sym
@@ -152,7 +153,16 @@ fun NearbyAuditTool(c: NearbyAuditController, results: StateFlow<List<WifiAp>?>,
     val networks = remember(c.seen.toMap(), c.vulns.toMap()) { NearbyAudit.networks(c.seen.values, c.vulns) }
     val summary = remember(networks) { NearbyAudit.summary(networks) }
     val actions = LocalActions.current
-    PageColumn {
+    val wide = wideScreen
+    val export: @Composable () -> Unit = {
+        ToolButtons(
+            ToolButton(S(R.string.pdf_export), Sym.Description, BtnKind.Outline) {
+                val blocks = AuditReport.nearby(networks, summary)
+                actions.saveFile("wifi-nearby-audit-${Export.stamp(System.currentTimeMillis())}.pdf", "application/pdf") { AuditReport.pdf(blocks) }
+            },
+        )
+    }
+    PagePanes(hasRight = !wide || networks.isNotEmpty(), left = {
         HeroCard {
             if (networks.isEmpty()) {
                 Text(S(R.string.na_title), style = gs(24, 30, 500))
@@ -184,6 +194,11 @@ fun NearbyAuditTool(c: NearbyAuditController, results: StateFlow<List<WifiAp>?>,
                     Pill(S(when (s) { NearbySort.Score -> R.string.na_sort_score; NearbySort.Signal -> R.string.na_sort_signal; NearbySort.Name -> R.string.na_sort_name }), c.sort == s) { c.sort = s }
                 }
             }
+            if (wide) export()
+        }
+        if (wide) NoteCard(S(R.string.na_note))
+    }, right = {
+        if (networks.isNotEmpty()) {
             val shown = networks.filter { it.matches(c.filter) }.let { l ->
                 when (c.sort) {
                     NearbySort.Score -> l.sortedWith(compareBy<NearbyNetwork> { it.score }.thenByDescending { it.rssi })
@@ -200,15 +215,10 @@ fun NearbyAuditTool(c: NearbyAuditController, results: StateFlow<List<WifiAp>?>,
                     }
                 }
             }
-            ToolButtons(
-                ToolButton(S(R.string.pdf_export), Sym.Description, BtnKind.Outline) {
-                    val blocks = AuditReport.nearby(networks, summary)
-                    actions.saveFile("wifi-nearby-audit-${Export.stamp(System.currentTimeMillis())}.pdf", "application/pdf") { AuditReport.pdf(blocks) }
-                },
-            )
+            if (!wide) export()
         }
-        NoteCard(S(R.string.na_note))
-    }
+        if (!wide) NoteCard(S(R.string.na_note))
+    })
 }
 
 @Composable
