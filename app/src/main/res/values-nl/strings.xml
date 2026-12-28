@@ -4419,6 +4419,34 @@
         <item quantity="one">"%2$d apparaat meldt zich aan bij %1$s in 10 s"</item>
         <item quantity="other">"%2$d apparaten melden zich aan bij %1$s in 10 s"</item>
     </plurals>
+    <string name="gp_title">"Gamecontrollers"</string>
+    <string name="gp_subtitle">"PlayStation-, Xbox- en Nintendo-controllers in de buurt, en de knoppen die u op de uwe indrukt"</string>
+    <string name="kw_gamepads">"controller, gamepad, console, videogame, PlayStation, knoppen, joystick"</string>
+    <string name="gp_around">"In de buurt"</string>
+    <string name="gp_buttons">"Knoppen"</string>
+    <string name="gp_press">"Druk op een knop"</string>
+    <string name="gp_none_phone">"Geen controller op de telefoon"</string>
+    <string name="gp_none_phone_body">"Verbind er een via Bluetooth of USB: de knoppen, sticks en triggers verschijnen hier live. Een Xbox 360-controller gaat via USB, met zijn kabel of pc-ontvanger."</string>
+    <string name="gp_buttons_note">"Zolang deze weergave open is, doen de knoppen van de controller niets anders in de app."</string>
+    <string name="gp_needs_hackrf">"Xbox-controllers vereisen een HackRF: hun signaal is 20 MHz breed. De weergave Knoppen heeft geen radio nodig."</string>
+    <string name="gp_needs_radio">"Bluetooth-controllers vereisen een radio die 2,4 GHz haalt (HackRF, PlutoSDR). De weergave Knoppen heeft er geen nodig."</string>
+    <string name="gp_none">"Nog geen controller gehoord"</string>
+    <string name="gp_none_xbox">"Zet een Xbox One- of Series-controller of de console aan. De kanalen worden om beurten geprobeerd."</string>
+    <string name="gp_none_bt">"Zet een controller aan bij zijn console, of zet hem in koppelmodus en start de zoekopdracht van de telefoon: dan geeft hij zijn adres."</string>
+    <string name="gp_with">"met %1$s"</string>
+    <string name="gp_pairing">"Zoekt een apparaat om mee te koppelen"</string>
+    <string name="gp_encrypted">"Versleuteld: de knoppen zijn niet te lezen"</string>
+    <string name="gp_xbox_host">"Xbox-console of pc-adapter"</string>
+    <string name="gp_in_use">"Nu in gebruik"</string>
+    <string name="gp_search">"Zoeken met de telefoon"</string>
+    <string name="gp_phone_sees">"Gezien door de telefoon"</string>
+    <string name="gp_links">"Andere Bluetooth-verbindingen"</string>
+    <string name="gp_links_note">"Hun apparaten zeiden niet wat ze zijn: koptelefoon, toetsenbord, controller…"</string>
+    <string name="gp_how">"Xbox One- en Series-controllers praten met hun console in wifi-frames, op een van twaalf kanalen. PlayStation- en Nintendo-controllers gebruiken Bluetooth: een apparaat zegt alleen wat het is als het aangaat, koppelt of op een zoekopdracht antwoordt; de andere verbindingen blijven naamloos. Deze verbindingen zijn versleuteld, dus de knoppen zijn niet uit de lucht te lezen: verbind de controller met de telefoon en open Knoppen. De Xbox 360 gebruikt een eigen, nooit gedocumenteerde radio: zijn controllers zijn via de lucht niet te herkennen, maar hun knoppen verschijnen via USB. De radio zendt niets uit."</string>
+    <plurals name="p_gp_controllers">
+        <item quantity="one">"controller"</item>
+        <item quantity="other">"controllers"</item>
+    </plurals>
     <string name="bs_title">"Bluetooth-sniffer"</string>
     <string name="bs_subtitle">"Alle BLE-advertenties, scans en verbindingen in de buurt, zoals verzonden"</string>
     <string name="bs_per_second">"%1$d per seconde"</string>

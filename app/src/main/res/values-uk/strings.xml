@@ -4787,6 +4787,36 @@
         <item quantity="many">"%2$d пристроїв автентифікуються в %1$s за 10 с"</item>
         <item quantity="other">"%2$d пристрою автентифікується в %1$s за 10 с"</item>
     </plurals>
+    <string name="gp_title">"Ігрові контролери"</string>
+    <string name="gp_subtitle">"Контролери PlayStation, Xbox і Nintendo навколо та кнопки, натиснуті на вашому"</string>
+    <string name="kw_gamepads">"геймпад, джойстик, приставка, консоль, відеогра, PlayStation, кнопки"</string>
+    <string name="gp_around">"Навколо"</string>
+    <string name="gp_buttons">"Кнопки"</string>
+    <string name="gp_press">"Натисніть будь-яку кнопку"</string>
+    <string name="gp_none_phone">"Немає контролера на телефоні"</string>
+    <string name="gp_none_phone_body">"Підключіть його через Bluetooth або USB: його кнопки, стіки й курки з\'являться тут наживо. Контролер Xbox 360 підключається через USB, своїм кабелем або приймачем для ПК."</string>
+    <string name="gp_buttons_note">"Поки цей екран відкритий, кнопки контролера більше нічого не роблять у застосунку."</string>
+    <string name="gp_needs_hackrf">"Для контролерів Xbox потрібен HackRF: їхній сигнал має ширину 20 МГц. Екрану «Кнопки» радіо не потрібне."</string>
+    <string name="gp_needs_radio">"Для контролерів Bluetooth потрібне радіо, що сягає 2,4 ГГц (HackRF, PlutoSDR). Екрану «Кнопки» воно не потрібне."</string>
+    <string name="gp_none">"Контролерів поки не чути"</string>
+    <string name="gp_none_xbox">"Увімкніть контролер Xbox One чи Series або його консоль. Канали перевіряються по черзі."</string>
+    <string name="gp_none_bt">"Увімкніть контролер біля його консолі або переведіть у режим створення пари та запустіть пошук телефоном: тоді він повідомить свою адресу."</string>
+    <string name="gp_with">"з %1$s"</string>
+    <string name="gp_pairing">"Шукає пристрій для створення пари"</string>
+    <string name="gp_encrypted">"Зашифровано: кнопки прочитати не можна"</string>
+    <string name="gp_xbox_host">"Консоль Xbox або адаптер для ПК"</string>
+    <string name="gp_in_use">"Зараз використовується"</string>
+    <string name="gp_search">"Шукати телефоном"</string>
+    <string name="gp_phone_sees">"Бачить телефон"</string>
+    <string name="gp_links">"Інші з\'єднання Bluetooth"</string>
+    <string name="gp_links_note">"Їхні пристрої не повідомили, чим вони є: навушники, клавіатура, контролер…"</string>
+    <string name="gp_how">"Контролери Xbox One і Series спілкуються з консоллю кадрами Wi-Fi на одному з дванадцяти каналів. Контролери PlayStation і Nintendo використовують Bluetooth: пристрій повідомляє, чим він є, лише під час увімкнення, створення пари або відповіді на пошук; інші з\'єднання лишаються без імені. Ці з\'єднання зашифровані, тож прочитати кнопки з ефіру не можна: підключіть контролер до телефона й відкрийте «Кнопки». Xbox 360 використовує власний, ніде не описаний радіозв\'язок: її контролери не розпізнати з ефіру, але їхні кнопки видно через USB. Радіо нічого не передає."</string>
+    <plurals name="p_gp_controllers">
+        <item quantity="one">"контролер"</item>
+        <item quantity="few">"контролери"</item>
+        <item quantity="many">"контролерів"</item>
+        <item quantity="other">"контролера"</item>
+    </plurals>
     <string name="bs_title">"Сніфер Bluetooth"</string>
     <string name="bs_subtitle">"Усі оголошення, сканування та з\'єднання BLE довкола, як вони передаються"</string>
     <string name="bs_per_second">"%1$d за секунду"</string>

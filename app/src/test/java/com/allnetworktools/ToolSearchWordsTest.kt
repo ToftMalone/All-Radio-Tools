@@ -242,7 +242,7 @@ class ToolSearchWordsTest {
     }
 
     @Test fun onlyPropagationNeedsNoRadio() {
-        assertEquals(listOf(Tool.Propagation), Tool.entries.filter { it.network == Network.Sdr && !it.needsSdrRadio })
+        assertEquals(listOf(Tool.Gamepads, Tool.Propagation).sorted(), Tool.entries.filter { it.network == Network.Sdr && !it.needsSdrRadio })
         assertFalse(Tool.WifiScan.needsSdrRadio)
         SdrKind.entries.forEach { assertTrue(it.name, sdrCompatible(Tool.Propagation, SdrDevice(it.label, null, it))) }
     }

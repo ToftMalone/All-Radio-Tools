@@ -36,6 +36,14 @@ class MainActivity : ComponentActivity() {
         open(intent)
     }
 
+    /** While the Buttons page shows, a controller's presses go to its drawing instead of moving about the app. */
+    @android.annotation.SuppressLint("RestrictedApi")
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean =
+        com.allnetworktools.data.Gamepads.key(event) || super.dispatchKeyEvent(event)
+
+    override fun dispatchGenericMotionEvent(event: android.view.MotionEvent): Boolean =
+        com.allnetworktools.data.Gamepads.motion(event) || super.dispatchGenericMotionEvent(event)
+
     /** A notification can ask for a tool directly. */
     private fun open(intent: Intent?) {
         val tool = when (intent?.getStringExtra(EXTRA_OPEN)) {

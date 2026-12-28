@@ -178,6 +178,7 @@ enum class Tool(
     Locate(Network.Sdr, { S(R.string.locate_title) }, Sym.LocationSearching),
     WifiAttack(Network.Sdr, { S(R.string.ws_title) }, Sym.WifiTetheringError),
     BleSniff(Network.Sdr, { S(R.string.bs_title) }, Sym.BluetoothSearching),
+    Gamepads(Network.Sdr, { S(R.string.gp_title) }, Sym.Gamepad),
 
     Wardriving(Network.WifiBt, { "Wardriving" }, Sym.DirectionsCar, Sym.Settings, implemented = true),
     RemoteId(Network.WifiBt, { S(R.string.drone_detector) }, Sym.Drone),
@@ -188,6 +189,9 @@ enum class Tool(
     /** In the language the app shows now (read each time: the language can change while the app runs). */
     val title: String get() = titleOf()
 
-    /** Listens with the SDR radio plugged in over USB. HF propagation only reads the Internet: it opens without one. */
-    val needsSdrRadio: Boolean get() = network == Network.Sdr && this != Propagation
+    /**
+     * Listens with the SDR radio plugged in over USB. HF propagation only reads the Internet, and the controllers' buttons
+     * come from the phone: these open without one.
+     */
+    val needsSdrRadio: Boolean get() = network == Network.Sdr && this != Propagation && this != Gamepads
 }

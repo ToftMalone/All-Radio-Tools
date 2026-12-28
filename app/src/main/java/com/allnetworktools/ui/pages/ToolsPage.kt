@@ -208,6 +208,7 @@ private fun themed(net: Network, connectedDevice: String?, servingLabel: String?
             R.string.sdr_cat_wifi_bt, Sym.Wifi,
             ToolEntry(Tool.WifiAttack, S(R.string.ws_title), S(R.string.ws_subtitle)),
             ToolEntry(Tool.BleSniff, S(R.string.bs_title), S(R.string.bs_subtitle)),
+            ToolEntry(Tool.Gamepads, S(R.string.gp_title), S(R.string.gp_subtitle)),
             ToolEntry(Tool.Nrf24, S(R.string.nrf_title), S(R.string.nrf_subtitle)),
         ),
         sdrGroup(

@@ -4236,6 +4236,33 @@
     <plurals name="p_ws_auth_body">
         <item quantity="other">"%2$d perangkat mengautentikasi ke %1$s dalam 10 dtk"</item>
     </plurals>
+    <string name="gp_title">"Pengontrol game"</string>
+    <string name="gp_subtitle">"Pengontrol PlayStation, Xbox, dan Nintendo di sekitar, serta tombol yang ditekan pada milik Anda"</string>
+    <string name="kw_gamepads">"stik, gamepad, konsol, video game, PlayStation, tombol, joystick"</string>
+    <string name="gp_around">"Sekitar"</string>
+    <string name="gp_buttons">"Tombol"</string>
+    <string name="gp_press">"Tekan tombol apa saja"</string>
+    <string name="gp_none_phone">"Tidak ada pengontrol di ponsel"</string>
+    <string name="gp_none_phone_body">"Hubungkan lewat Bluetooth atau USB: tombol, stik, dan pelatuknya tampil di sini secara langsung. Pengontrol Xbox 360 lewat USB, dengan kabel atau penerima PC-nya."</string>
+    <string name="gp_buttons_note">"Selama tampilan ini terbuka, tombol pengontrol tidak melakukan hal lain di aplikasi."</string>
+    <string name="gp_needs_hackrf">"Pengontrol Xbox memerlukan HackRF: sinyalnya selebar 20 MHz. Tampilan Tombol tidak memerlukan radio."</string>
+    <string name="gp_needs_radio">"Pengontrol Bluetooth memerlukan radio yang mencapai 2,4 GHz (HackRF, PlutoSDR). Tampilan Tombol tidak memerlukannya."</string>
+    <string name="gp_none">"Belum ada pengontrol terdengar"</string>
+    <string name="gp_none_xbox">"Nyalakan pengontrol Xbox One atau Series, atau konsolnya. Setiap kanal dicoba bergiliran."</string>
+    <string name="gp_none_bt">"Nyalakan pengontrol di dekat konsolnya, atau masuk ke mode penyandingan dan mulai pencarian ponsel: saat itu ia memberi alamatnya."</string>
+    <string name="gp_with">"dengan %1$s"</string>
+    <string name="gp_pairing">"Mencari perangkat untuk disandingkan"</string>
+    <string name="gp_encrypted">"Terenkripsi: tombolnya tidak dapat dibaca"</string>
+    <string name="gp_xbox_host">"Konsol Xbox atau adaptor PC"</string>
+    <string name="gp_in_use">"Sedang dipakai"</string>
+    <string name="gp_search">"Cari dengan ponsel"</string>
+    <string name="gp_phone_sees">"Terlihat oleh ponsel"</string>
+    <string name="gp_links">"Tautan Bluetooth lain"</string>
+    <string name="gp_links_note">"Perangkatnya tidak menyebutkan jenisnya: headphone, keyboard, pengontrol…"</string>
+    <string name="gp_how">"Pengontrol Xbox One dan Series berbicara dengan konsolnya dalam frame Wi-Fi, di salah satu dari dua belas kanal. Pengontrol PlayStation dan Nintendo memakai Bluetooth: perangkat hanya menyebutkan jenisnya saat dinyalakan, disandingkan, atau menjawab pencarian; tautan lain tetap tanpa nama. Tautan ini terenkripsi, jadi tombol tidak dapat dibaca dari udara: hubungkan pengontrol ke ponsel dan buka Tombol. Xbox 360 memakai radionya sendiri yang tak pernah didokumentasikan: pengontrolnya tidak dapat dikenali lewat udara, tetapi tombolnya tampil lewat USB. Radio tidak mengirim apa pun."</string>
+    <plurals name="p_gp_controllers">
+        <item quantity="other">"pengontrol"</item>
+    </plurals>
     <string name="bs_title">"Sniffer Bluetooth"</string>
     <string name="bs_subtitle">"Semua iklan, pemindaian, dan koneksi BLE di sekitar, seperti yang dikirim"</string>
     <string name="bs_per_second">"%1$d per detik"</string>

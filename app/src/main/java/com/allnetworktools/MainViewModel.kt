@@ -313,6 +313,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun forgetBluetooth(address: String): Boolean = g.bluetooth.forget(address)
 
+    /** The phone's own search for Bluetooth Classic devices, while collected. */
+    fun classicBluetooth() = g.bluetooth.classicScan()
+
     fun restartBleScan() {
         bleRestarts.value++
     }

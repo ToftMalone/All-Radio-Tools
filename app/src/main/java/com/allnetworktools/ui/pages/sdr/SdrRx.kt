@@ -107,7 +107,7 @@ abstract class SdrRxController(
     override fun resumeRx() {
         val r = radio ?: return
         val rate = sampleRate
-        r.setSampleRate(rate, HackRf.filterFor(rate))
+        r.setSampleRate(rate, filterHz)
         r.setFrequency(tunedHz)
         r.setLnaGain(gain.lna); r.setVgaGain(gain.vga); r.setAmp(gain.ampOn)
         gain.retest()
@@ -117,6 +117,8 @@ abstract class SdrRxController(
     }
 
     protected abstract val sampleRate: Int
+    /** The radio's own filter; wider for a tool that listens up to the edges of its band. */
+    protected open val filterHz: Int get() = HackRf.filterFor(sampleRate)
     protected abstract fun tuneHz(): Long
 
     /** The tool's main channel moved elsewhere, for the tools that allow it; its whole tuning moves by as much. */
@@ -145,7 +147,7 @@ abstract class SdrRxController(
                 val hz = tuneHz() + (free?.shiftHz ?: 0L)
                 tunedHz = hz
                 val ok = withContext(Dispatchers.IO) {
-                    r.setSampleRate(rate, HackRf.filterFor(rate)) && r.setFrequency(hz) &&
+                    r.setSampleRate(rate, filterHz) && r.setFrequency(hz) &&
                         r.setLnaGain(lna) && r.setVgaGain(vga) && r.setAmp(withAmp)
                 }
                 if (!ok) {
