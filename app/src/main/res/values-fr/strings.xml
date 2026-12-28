@@ -1471,6 +1471,7 @@
     <string name="meteomodem_m10_and_m20_sondes_other">"Meteomodem M10 et M20, d'autres pays des Vaisala RS41 : les trois sont décodées en même temps. La sonde diffuse en clair sa "</string>
     <string name="gps_position_in_clear_every_second">"position GPS chaque seconde jusqu'à ~35 km d'altitude, puis redescend en parachute. Réception seule."</string>
     <string name="waiting_for_gps">"En attente du GPS"</string>
+    <string name="sonde_encrypted">"Chiffrée : seuls son numéro et sa pile sont lisibles"</string>
     <string name="km_from_you" formatted="false">"%.1f km de toi"</string>
     <string name="landing_expected_in_min">"Chute prévue dans %1$s min"</string>
     <string name="burst_at">"éclaté à %1$s"</string>
@@ -2435,8 +2436,9 @@
     <string name="mesh_channels_note">"Les canaux ajoutés ne sont gardés que pour cette session, jamais enregistrés."</string>
     <string name="meshtastic_none_yet">"Aucun nœud entendu pour l\'instant"</string>
     <string name="meshtastic_none_yet_body">"Les nœuds Meshtastic parlent toutes les quelques minutes : position, télémétrie, nom. Laissez la réception tourner, l\'antenne dégagée."</string>
-    <string name="meshtastic_how_it_works">"Meshtastic est un réseau maillé ouvert de petites radios LoRa qui relaient messages, positions et télémétrie sans réseau mobile. L\'app fait tourner un récepteur LoRa logiciel par préréglage (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) sur les canaux européens : 869,525 MHz et ses voisins, ou les créneaux 433 MHz. L\'en-tête des paquets (expéditeur, destinataire, sauts) est toujours en clair ; le contenu n\'est ouvert que sur les canaux lisibles par tous : la clé par défaut que chaque nœud a d\'origine, et les canaux que vous ajoutez avec leur clé. Les messages privés sont chiffrés de bout en bout et le restent."</string>
+    <string name="meshtastic_how_it_works">"Meshtastic est un réseau maillé ouvert de petites radios LoRa qui relaient messages, positions et télémétrie sans réseau mobile. L\'app fait tourner un récepteur LoRa logiciel par préréglage (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) sur les canaux européens : 869,525 MHz et ses voisins, ou les créneaux 433 / 866 MHz. L\'en-tête des paquets (expéditeur, destinataire, sauts) est toujours en clair ; le contenu n\'est ouvert que sur les canaux lisibles par tous : la clé par défaut que chaque nœud a d\'origine, et les canaux que vous ajoutez avec leur clé. Les messages privés sont chiffrés de bout en bout et le restent."</string>
     <string name="meshtastic_band_868">"868 MHz (UE)"</string>
+    <string name="meshtastic_band_866">"866 MHz (UE)"</string>
     <string name="meshtastic_band_433">"433 MHz (UE)"</string>
     <string name="meshtastic_default_channels">"Clé par défaut (LongFast…)"</string>
     <string name="meshtastic_channel_name">"Nom du canal"</string>
@@ -4951,6 +4953,7 @@
     <string name="glass_subtitle">"Balayage très rapide du HackRF jusqu\'à 6 GHz"</string>
     <string name="glass_ism">"ISM 433/868"</string>
     <string name="glass_needs_hackrf">"Demande un HackRF"</string>
+    <string name="glass_out_of_reach">"Hors de portée du HackRF avec le convertisseur réglé"</string>
     <string name="glass_refused">"Le HackRF refuse le balayage (firmware trop ancien ?)"</string>
     <string name="glass_rate">"%1$s balayages/s"</string>
     <string name="glass_sweeping">"Balayage en cours"</string>

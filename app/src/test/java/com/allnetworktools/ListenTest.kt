@@ -179,4 +179,68 @@ class ListenTest {
         // A narrow peak next to the marker still counts.
         assertEquals(-30f, com.allnetworktools.ui.pages.sdr.markerLevel(db, 0.51f), 0f)
     }
+
+    /** At the analyser's wide spans too, a strong station hundreds of kHz away stays out of the channel. */
+    @Test fun strongNeighboursStayOutAtEveryRate() {
+        for (rate in listOf(2_000_000, 5_000_000, 8_000_000, 10_000_000, 20_000_000)) {
+            fun level(mode: ListenMode, hz: Double): Double {
+                val rx = ListenReceiver(rate) { _, _ -> }
+                rx.mode = mode; rx.offsetHz = 300_000.0
+                val buf = ByteArray(2 * (rate / 20))
+                val rnd = java.util.Random(4)
+                for (k in 0 until rate / 20) {
+                    val p = 2 * PI * ((300_000.0 + hz) / rate * k % 1.0)
+                    buf[2 * k] = Math.round(100 * cos(p) + rnd.nextDouble() - 0.5).toInt().toByte()
+                    buf[2 * k + 1] = Math.round(100 * sin(p) + rnd.nextDouble() - 0.5).toInt().toByte()
+                }
+                rx.feed(buf, buf.size)
+                return rx.levelDb
+            }
+            for (mode in listOf(ListenMode.Nfm, ListenMode.Wfm)) {
+                val own = level(mode, 0.0)
+                assertEquals("$rate $mode", -2.1, own, 0.5)
+                for (away in listOf(250_000.0, 400_000.0, 500_000.0, 700_000.0, -250_000.0, -600_000.0, 1_000_000.0)) {
+                    if (kotlin.math.abs(300_000 + away) > rate / 2) continue
+                    val l = own - level(mode, away)
+                    assertTrue("$rate $mode, a neighbour $away Hz away is only $l dB down", l > 55)
+                }
+            }
+        }
+    }
+
+    /** A signal hovering around the threshold is heard without a cut; one that goes away shuts the squelch, soon. */
+    @Test fun squelchDoesNotChop() {
+        val off = 100_000.0
+        /** The sound of an AM tone whose level (dB) follows [db], as the share of 5 ms slots that are silent. */
+        fun silent(mode: ListenMode, seconds: Double, from: Double, db: (Double) -> Double): Double {
+            val got = ArrayList<Float>()
+            val rx = ListenReceiver { b, n -> for (i in 0 until n) got += b[i] }
+            rx.mode = mode; rx.offsetHz = off; rx.squelchDb = -20.0
+            val total = (seconds * fs).toInt()
+            val buf = ByteArray(2 * 20_000)
+            var n = 0
+            // In SSB the carrier itself is the tone, 1 kHz up.
+            val at = if (mode == ListenMode.Usb) off + 1000 else off
+            while (n < total) {
+                for (k in 0 until 20_000) {
+                    val t = (n + k) / fs
+                    val e = 128 * Math.pow(10.0, db(t) / 20) * (1 + 0.3 * sin(2 * PI * 1000 * t))
+                    buf[2 * k] = Math.round(e * cos(2 * PI * at * t)).toInt().toByte(); buf[2 * k + 1] = Math.round(e * sin(2 * PI * at * t)).toInt().toByte()
+                }
+                rx.feed(buf, buf.size); n += 20_000
+            }
+            val slots = got.drop((from * 50_000).toInt()).chunked(250)
+            return slots.count { s -> s.all { it == 0f } }.toDouble() / slots.size
+        }
+        // 1.5 dB over then under the threshold, 6 times a second.
+        assertEquals(0.0, silent(ListenMode.Am, 1.5, 0.2) { t -> -20 + 1.5 * sin(2 * PI * 6 * t) }, 0.0)
+        // Gone after half a second: shut within 0.2 s.
+        assertEquals(1.0, silent(ListenMode.Am, 1.5, 0.75) { t -> if (t < 0.5) -14.0 else -45.0 }, 0.0)
+        // In FM, where the noise is loud once the carrier has gone, at once.
+        assertEquals(1.0, silent(ListenMode.Nfm, 0.8, 0.57) { t -> if (t < 0.5) -14.0 else -45.0 }, 0.0)
+        // Never over it: shut, even just under.
+        assertEquals(1.0, silent(ListenMode.Am, 0.5, 0.0) { -21.0 }, 0.0)
+        // SSB, silent for 0.4 s between two words: not shut.
+        assertEquals(0.0, silent(ListenMode.Usb, 1.5, 0.2) { t -> if (t % 0.9 < 0.5) -10.0 else -45.0 }, 0.02)
+    }
 }

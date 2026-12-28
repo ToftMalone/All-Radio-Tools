@@ -113,10 +113,19 @@ class MeshtasticTest {
     }
 
     /** LongFast at 869.525 MHz and NarrowSlow at 869.442 MHz, each through the HackRF chain of the EU 868 band. */
-    @Test fun hearsThroughTheHackRf() {
-        val band = Meshtastic.EU868
+    @Test fun hearsThroughTheHackRf() = hears(Meshtastic.EU868, Triple(869_525_000L, 250_000.0, 11), Triple(869_441_650L, 62_500.0, 8), Triple(869_587_500L, 125_000.0, 11))
+
+    /** EU 866: LiteFast and LiteSlow, on the slots their names hash to among the four of the band. */
+    @Test fun hearsOn866() {
+        val slots = listOf(865_700_000L, 866_300_000L, 866_900_000L, 867_500_000L)
+        assertEquals(866_300_000L, slots[(Meshtastic.slotHash("LiteFast") % 4).toInt()])
+        assertEquals(865_700_000L, slots[(Meshtastic.slotHash("LiteSlow") % 4).toInt()])
+        hears(Meshtastic.EU866, Triple(866_300_000L, 125_000.0, 9), Triple(865_700_000L, 125_000.0, 10))
+        assertEquals("LiteFast", Meshtastic.presetFor(9, 125_000.0))
+    }
+
+    private fun hears(band: com.allnetworktools.data.sdr.MeshBand, vararg cases: Triple<Long, Double, Int>) {
         val rate = MeshRadio.SAMPLE_RATE.toDouble()
-        val cases = listOf(Triple(869_525_000L, 250_000.0, 11), Triple(869_441_650L, 62_500.0, 8), Triple(869_587_500L, 125_000.0, 11))
         for ((hz, bw, sf) in cases) {
             val raw = packet(0x0badcafe, hz.toInt(), Meshtastic.PORT_TEXT, "Salut depuis la radio".toByteArray())
             val ldro = LoraPhy.lowDataRate(sf, bw)
@@ -172,7 +181,7 @@ class MeshtasticTest {
 
     /** A free frequency: the US 915 MHz band and others, each preset through the HackRF chain. */
     @Test fun hearsOnAFreeFrequency() {
-        for ((hz, name) in listOf(906_875_000L to "LongFast", 915_000_000L to "ShortTurbo", 902_125_000L to "LongSlow", 869_525_000L to "MediumFast", 470_300_000L to "LongTurbo")) {
+        for ((hz, name) in listOf(906_875_000L to "LongFast", 915_000_000L to "ShortTurbo", 902_125_000L to "LongSlow", 869_525_000L to "MediumFast", 868_100_000L to "LiteSlow", 869_500_000L to "NarrowFast", 470_300_000L to "LongTurbo")) {
             val preset = Meshtastic.PRESETS.first { it.name == name }
             val band = Meshtastic.custom(hz, preset)
             val raw = packet(0x0badcafe, 99, Meshtastic.PORT_TEXT, "free $name".toByteArray())

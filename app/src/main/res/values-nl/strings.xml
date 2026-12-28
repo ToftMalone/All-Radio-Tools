@@ -1471,6 +1471,7 @@
     <string name="meteomodem_m10_and_m20_sondes_other">"Meteomodem-sondes M10 en M20, andere landen Vaisala RS41: alle drie worden tegelijk gedecodeerd. De sonde zendt haar "</string>
     <string name="gps_position_in_clear_every_second">"GPS-positie elke seconde onversleuteld uit tot ~35 km hoogte en daalt daarna aan een parachute. Alleen ontvangst."</string>
     <string name="waiting_for_gps">"Wachten op GPS"</string>
+    <string name="sonde_encrypted">"Versleuteld: alleen nummer en batterij zijn leesbaar"</string>
     <string name="km_from_you" formatted="false">"%.1f km van je vandaan"</string>
     <string name="landing_expected_in_min">"Landing verwacht over %1$s min"</string>
     <string name="burst_at">"geknapt op %1$s"</string>
@@ -2607,7 +2608,7 @@
     <string name="mesh_channels_note">"Kanalen die je toevoegt gelden alleen voor deze sessie en worden nooit opgeslagen."</string>
     <string name="meshtastic_none_yet">"Nog geen node gehoord"</string>
     <string name="meshtastic_none_yet_body">"Meshtastic-nodes laten elke paar minuten van zich horen: positie, telemetrie, naam. Laat de ontvangst lopen en de antenne vrij."</string>
-    <string name="meshtastic_how_it_works">"Meshtastic is een open meshnetwerk van kleine LoRa-radio\'s die tekstberichten, posities en telemetrie doorgeven zonder telefoonnetwerk. De app draait een software-LoRa-ontvanger voor elke preset (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) op de Europese kanalen: 869,525 MHz en zijn buren, of de 433 MHz-plaatsen. De pakketkop (afzender, ontvanger, hops) is altijd leesbaar; de inhoud wordt alleen geopend op kanalen die iedereen kan lezen: de standaardsleutel van elke node en kanalen die je met hun sleutel toevoegt. Directe berichten zijn end-to-end versleuteld en blijven dat."</string>
+    <string name="meshtastic_how_it_works">"Meshtastic is een open meshnetwerk van kleine LoRa-radio\'s die tekstberichten, posities en telemetrie doorgeven zonder telefoonnetwerk. De app draait een software-LoRa-ontvanger voor elke preset (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) op de Europese kanalen: 869,525 MHz en zijn buren, of de 433 / 866 MHz-plaatsen. De pakketkop (afzender, ontvanger, hops) is altijd leesbaar; de inhoud wordt alleen geopend op kanalen die iedereen kan lezen: de standaardsleutel van elke node en kanalen die je met hun sleutel toevoegt. Directe berichten zijn end-to-end versleuteld en blijven dat."</string>
     <string name="meshtastic_default_channels">"Standaardsleutel (LongFast…)"</string>
     <string name="meshtastic_channel_name">"Kanaalnaam"</string>
     <string name="meshtastic_channel_key">"Sleutel (base64, zoals in de app)"</string>
@@ -2955,6 +2956,7 @@
     </plurals>
     <string name="meshtastic_band_433">"433 MHz (EU)"</string>
     <string name="meshtastic_band_868">"868 MHz (EU)"</string>
+    <string name="meshtastic_band_866">"866 MHz (EU)"</string>
     <string name="sig_name_nr3500">"5G 3,5 GHz"</string>
     <string name="sig_name_wifi24">"Wi-Fi 2,4 GHz"</string>
     <string name="sstv_iss">"ISS"</string>
@@ -4749,6 +4751,7 @@
     <string name="glass_subtitle">"Zeer snelle HackRF-sweep tot 6 GHz"</string>
     <string name="glass_ism">"ISM 433/868"</string>
     <string name="glass_needs_hackrf">"Vereist een HackRF"</string>
+    <string name="glass_out_of_reach">"Buiten het bereik van de HackRF met de ingestelde converter"</string>
     <string name="glass_refused">"De HackRF weigert de sweep (firmware te oud?)"</string>
     <string name="glass_rate">"%1$s sweeps/s"</string>
     <string name="glass_sweeping">"Sweep bezig"</string>

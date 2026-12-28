@@ -233,7 +233,7 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
 
     fun parsedHz(): Long? = parseMhz(frequencyText)
 
-    fun typedFrequency() { parsedHz()?.let { tune(it) } }
+    fun typedFrequency() { parsedHz()?.let { rasterHz = if (it % 12_500 == 6_250L) it else 0L; tune(it) } }
 
     fun chooseMode(m: ListenMode) {
         takeMode(m)
@@ -311,9 +311,12 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
     }
 
     /** A step on the dial, in the chosen step. */
-    fun step(direction: Int) = tune(snap(frequencyHz + direction * stepHz))
+    fun step(direction: Int) = tune(next(frequencyHz, direction, stepHz, rasterHz))
 
-    private fun snap(hz: Long): Long = ((hz + stepHz / 2) / stepHz) * stepHz
+    /** A channel the dial's steps are counted from, for the bands whose channels are not whole steps; 0 for whole steps. */
+    private var rasterHz = 0L
+
+    private fun snap(hz: Long): Long = snap(hz, stepHz, rasterHz)
 
     /** [fraction] is the position along the spectrum shown, 0 on the left edge and 1 on the right one. */
     fun tuneFraction(fraction: Float) {
@@ -354,11 +357,13 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
     /** Tunes to [hz] in the mode its band usually uses (from the spectrum's marker). */
     fun listenAt(hz: Long) {
         takeMode(ListenMode.guess(hz))
+        rasterHz = 0L
         tune(hz)
     }
 
     fun preset(p: ListenPreset) {
         takeMode(p.mode)
+        rasterHz = p.hz
         tune(p.hz)
     }
 
@@ -521,6 +526,22 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
             hz < 30_000_000L -> 5_000L
             else -> mode.stepHz
         }
+
+        /**
+         * [hz] on the nearest step of [step], counted from [raster], within 1 MHz of it, for the steps of a channel plan (5 to 25 kHz).
+         * PMR446's channels sit half a step off whole ones (446.00625, 446.01875… MHz), however the dial got there.
+         */
+        fun snap(hz: Long, step: Long, raster: Long): Long {
+            val from = when {
+                step == 12_500L && hz in 446_000_000L until 446_200_000L -> 446_006_250L
+                step in 5_000L..25_000L && kotlin.math.abs(hz - raster) <= 1_000_000L -> raster % step
+                else -> 0L
+            }
+            return Math.floorDiv(hz - from + step / 2, step) * step + from
+        }
+
+        /** The first step of the dial past [hz], up ([direction] 1) or down (-1). */
+        fun next(hz: Long, direction: Int, step: Long, raster: Long): Long = snap(hz + direction * (step / 2 + 1), step, raster)
 
         /** The frequency in MHz down to 100 Hz, as typed in the field. */
         fun mhz(hz: Long): String = "%.4f".format(Locale.US, hz / 1e6)

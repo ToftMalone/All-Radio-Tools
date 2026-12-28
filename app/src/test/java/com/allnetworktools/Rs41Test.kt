@@ -286,4 +286,103 @@ class Rs41Test {
         t.prune(30 * 60_000L + 2500)
         assertEquals(listOf("T7654321"), t.sondes.keys.toList())
     }
+
+    /** A frame of [serial] with piece [piece] of its calibration, and the blocks of [more] after the status block. */
+    private fun calFrame(serial: String, piece: Int, cal: ByteArray, vararg more: Pair<Int, ByteArray>): ByteArray {
+        val f = ByteArray(Rs41.STD_LEN)
+        intArrayOf(0x86, 0x35, 0xf4, 0x40, 0x93, 0xdf, 0x1a, 0x60).forEachIndexed { i, b -> f[i] = b.toByte() }
+        f[0x38] = 0x0F
+        val st = ByteArray(40)
+        serial.toByteArray().copyInto(st, 2)
+        st[10] = 29; st[23] = piece.toByte()
+        cal.copyInto(st, 24, 16 * piece, 16 * piece + 16)
+        var p = putBlock(f, 0x39, 0x79, st)
+        for ((id, d) in more) p = putBlock(f, p, id, d)
+        return seal(f)
+    }
+
+    /** OnAir's made-up calibration, which uses every term of the formulas. */
+    private fun calibration(): ByteArray {
+        val c = ByteArray(51 * 16)
+        fun put(at: Int, v: Double) { val b = v.toFloat().toRawBits(); for (k in 0 until 4) c[at + k] = (b shr (8 * k)).toByte() }
+        val co = doubleArrayOf(-243.911, 0.187654, 8.2e-06)
+        val ca1 = doubleArrayOf(1.279928, -0.063965, 0.0038336)
+        val ca2 = doubleArrayOf(1.303041, -0.071, 0.0021)
+        put(61, 750.0); put(65, 1100.0); put(69, 0.0); put(73, 47.0); put(117, 45.9068); put(121, 4.81316)
+        for (i in 0 until 3) { put(77 + 4 * i, co[i]); put(89 + 4 * i, ca1[i]); put(293 + 4 * i, co[i]); put(305 + 4 * i, ca2[i]); put(678 + 4 * i, 0.21 / (i + 1)) }
+        for (j in 0 until 7) for (k in 0 until 6)
+            put(125 + 4 * (6 * j + k), (if (j == 0) -0.4 else if (j == 1) 118.0 else -9.0 / j) * (if (k == 0) 1.0 else 0.13 * (if (k % 2 == 1) 1 else -1) / k))
+        for (j in 0 until 12) put(698 + 4 * j, 0.35 * (if (j % 3 != 0) 0.4 else 1.0) / (j / 4 + 1))
+        doubleArrayOf(-180.0, 420.0, 1.5, -0.02, 0.001, 0.0001, 1.02, 0.05, -0.01, 0.002, 0.0003, 0.001, 0.0002, -0.0001, 0.00005, 0.00002, 0.00001, -0.000005)
+            .forEachIndexed { j, v -> put(606 + 4 * j, v) }
+        return c
+    }
+
+    /** Temperature, pressure and humidity as rs1729's own get_T, get_P and get_RH2adv work them out (OnAir's reference values). */
+    @Test fun weatherAsTheReferenceWorksItOut() {
+        val cal = com.allnetworktools.data.sdr.Rs41Calibration()
+        calibration().copyInto(cal.bytes)
+        class Row(val t: Long, val h: Long, val th: Long, val p: Long, val tp: Int, val alt: Double, val temp: Double, val hpa: Double, val rhAlt: Double, val rhP: Double, val rhNone: Double)
+        for (r in listOf(
+            Row(147000, 533500, 146800, 515000, 1234, 5000.0, -34.7575, 149.7970, 37.2732, 41.2396, 34.1379),
+            Row(137000, 532000, 137500, 880000, -2500, 16000.0, -49.9053, -52.2132, 27.2946, 17.6358, 17.6358), // no valid pressure
+            Row(152500, 534500, 152600, 362000, 2210, 300.0, -26.3880, 769.5459, 46.6317, 48.4863, 47.3313),
+            Row(134500, 531000, 136000, 611000, -4075, 33500.0, -53.6783, 51.7696, 18.0883, 17.4124, 4.5664),
+            Row(165000, 536000, 165300, 341000, 3000, 24000.0, -7.2657, 1100.6503, 74.7707, 63.6967, 65.4544),
+        )) {
+            val m = longArrayOf(r.t, 132630, 193349, r.h, 464547, 532098, r.th, 132630, 193349, r.p, 280000, 460000)
+            val a = cal.compute(m, r.tp, true, false, r.alt)
+            val b = cal.compute(m, r.tp, true, true, r.alt)
+            val c = cal.compute(m, r.tp, true, false, null)
+            assertEquals(r.temp, a.tempC!!, 0.005)
+            assertNull(a.pressureHpa)
+            if (r.hpa > 0) assertEquals(r.hpa, b.pressureHpa!!, 0.02) else assertNull(b.pressureHpa)
+            assertEquals(r.rhAlt, a.humidity!!, 0.02)
+            assertEquals(r.rhP, b.humidity!!, 0.02)
+            assertEquals(r.rhNone, c.humidity!!, 0.02)
+        }
+    }
+
+    /** Frame after frame: the temperature first, then the model, the pressure and the humidity once their calibration is whole. */
+    @Test fun weatherComesWithTheCalibration() {
+        val cal = calibration()
+        "RS41-SGP".toByteArray().copyInto(cal, 0x218)
+        val m = longArrayOf(152500, 132630, 193349, 534500, 464547, 532098, 152600, 132630, 193349, 362000, 280000, 460000)
+        val ptu = ByteArray(42)
+        m.forEachIndexed { i, v -> for (k in 0 until 3) ptu[3 * i + k] = (v shr (8 * k)).toByte() }
+        ptu[38] = 2210.toByte(); ptu[39] = (2210 shr 8).toByte()
+        val reader = com.allnetworktools.data.sdr.Rs41Reader()
+        val tracker = SondeTracker()
+        val first = HashMap<String, Int>()
+        for (k in 0 until 51) {
+            val f = reader.parse(calFrame("V3420117", k, cal, 0x7A to ptu))!!
+            if (f.tempC != null) first.putIfAbsent("T", k)
+            if (f.humidity != null) first.putIfAbsent("RH", k)
+            if (f.pressureHpa != null) first.putIfAbsent("P", k)
+            if (f.model != "RS41") first.putIfAbsent("model", k)
+            tracker.update(f, 1000L * k)
+        }
+        assertEquals(mapOf("T" to 6, "model" to 0x21, "P" to 0x2A, "RH" to 0x2E), first)
+        val s = tracker.sondes.values.single()
+        assertEquals("RS41-SGP", s.model)
+        assertEquals(-26.388, s.tempC!!, 0.005)
+        assertEquals(769.546, s.pressureHpa!!, 0.02)
+        assertEquals(48.486, s.humidity!!, 0.02)
+        // Another sonde on the channel does not borrow this one's calibration, and this one keeps its own.
+        assertNull(reader.parse(calFrame("V3420118", 5, cal, 0x7A to ptu))!!.tempC)
+        assertNotNull(reader.parse(calFrame("V3420117", 5, cal, 0x7A to ptu))!!.humidity)
+    }
+
+    @Test fun encryptedSondeSaysSo() {
+        val reader = com.allnetworktools.data.sdr.Rs41Reader()
+        val f = reader.parse(calFrame("U1234567", 0, calibration(), 0x80 to ByteArray(60) { (7 * it).toByte() }))!!
+        assertTrue(f.encrypted)
+        assertEquals("RS41-SGM", f.model)
+        assertNull(f.lat)
+        val t = SondeTracker().apply { update(f, 0) }
+        assertTrue(t.sondes.values.single().encrypted)
+        // The satellites of the newer firmware's block: half-bytes that are not zero.
+        val sats = ByteArray(41).also { it[25] = 0x33; it[26] = 0x07; it[40] = 0x50 }
+        assertEquals(4, reader.parse(calFrame("U1234568", 0, calibration(), 0x83 to sats))!!.satellites)
+    }
 }

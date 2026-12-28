@@ -142,7 +142,7 @@ class PmrController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () ->
                     is Dmr.Burst.Header -> PmrCall(now, e.hz, true, b.cc, b.lc.group, b.lc.src, b.lc.dst, e.slot, b.lc.emergency, b.lc.privacy, false)
                     is Dmr.Burst.Terminator -> PmrCall(now, e.hz, true, b.cc, b.lc.group, b.lc.src, b.lc.dst, e.slot, b.lc.emergency, b.lc.privacy, true)
                     is Dmr.Burst.Control -> PmrCall(now, e.hz, true, b.cc, false, b.csbk.src, b.csbk.dst, e.slot, false, false, false)
-                    is Dmr.Burst.Other -> null
+                    is Dmr.Burst.Privacy, is Dmr.Burst.Other -> null
                 }
                 is PmrEvent.DmrVoice -> null
                 is PmrEvent.DpmrHeader -> PmrCall(now, e.hz, false, e.cc, e.header.callType == 0, e.header.own, e.header.called, 0, e.header.emergency, false, false)
@@ -184,7 +184,10 @@ class PmrController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () ->
                             AudioTrack.Builder()
                                 .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
                                 .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(25_000).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                                .setTransferMode(AudioTrack.MODE_STREAM).setBufferSizeInBytes(25_000).build().also { it.play() }
+                                .setTransferMode(AudioTrack.MODE_STREAM)
+                                // Room for the voice of a DMR call held back until it is known to be clear, played from the same 250 ms as without it.
+                                .setBufferSizeInBytes(100_000).build()
+                                .also { it.setStartThresholdInFrames(6_250); it.play() }
                         } catch (e: Exception) {
                             // No sound on this channel: the focus is not kept for nothing.
                             line?.close()

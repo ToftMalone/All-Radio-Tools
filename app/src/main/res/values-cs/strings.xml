@@ -1471,6 +1471,7 @@
     <string name="meteomodem_m10_and_m20_sondes_other">"sondy Meteomodem M10 a M20, jiné země Vaisala RS41: všechny tři se dekódují současně. Sonda vysílá "</string>
     <string name="gps_position_in_clear_every_second">"nešifrovaně svou polohu GPS každou sekundu až do výšky ~35 km a pak klesá na padáku. Pouze příjem."</string>
     <string name="waiting_for_gps">"Čekání na GPS"</string>
+    <string name="sonde_encrypted">"Šifrovaná: přečíst lze jen její číslo a baterii"</string>
     <string name="km_from_you" formatted="false">"%.1f km od vás"</string>
     <string name="landing_expected_in_min">"Přistání očekáváno za %1$s min"</string>
     <string name="burst_at">"prasknutí v %1$s"</string>
@@ -2729,7 +2730,7 @@
     <string name="mesh_channels_note">"Přidané kanály platí jen pro tuto relaci a nikdy se neukládají."</string>
     <string name="meshtastic_none_yet">"Zatím nebyl slyšet žádný uzel"</string>
     <string name="meshtastic_none_yet_body">"Uzly Meshtastic se ozývají každých pár minut: poloha, telemetrie, jméno. Nechte příjem běžet a anténu volnou."</string>
-    <string name="meshtastic_how_it_works">"Meshtastic je otevřená síť mesh malých rádií LoRa, která předávají textové zprávy, polohy a telemetrii bez jakékoli telefonní sítě. Aplikace spouští softwarový přijímač LoRa pro každou předvolbu (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) na evropských kanálech: 869,525 MHz a sousedních, nebo v pozicích 433 MHz. Hlavička paketu (odesílatel, příjemce, skoky) je vždy čitelná; obsah se otevírá jen na kanálech, které může číst každý: s výchozím klíčem každého uzlu a na kanálech, které přidáte s jejich klíčem. Přímé zprávy jsou šifrované end-to-end a takové zůstávají."</string>
+    <string name="meshtastic_how_it_works">"Meshtastic je otevřená síť mesh malých rádií LoRa, která předávají textové zprávy, polohy a telemetrii bez jakékoli telefonní sítě. Aplikace spouští softwarový přijímač LoRa pro každou předvolbu (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) na evropských kanálech: 869,525 MHz a sousedních, nebo v pozicích 433 / 866 MHz. Hlavička paketu (odesílatel, příjemce, skoky) je vždy čitelná; obsah se otevírá jen na kanálech, které může číst každý: s výchozím klíčem každého uzlu a na kanálech, které přidáte s jejich klíčem. Přímé zprávy jsou šifrované end-to-end a takové zůstávají."</string>
     <string name="meshtastic_default_channels">"Výchozí klíč (LongFast…)"</string>
     <string name="meshtastic_channel_name">"Název kanálu"</string>
     <string name="meshtastic_channel_key">"Klíč (base64, jako v aplikaci)"</string>
@@ -3091,6 +3092,7 @@
     </plurals>
     <string name="meshtastic_band_433">"433 MHz (EU)"</string>
     <string name="meshtastic_band_868">"868 MHz (EU)"</string>
+    <string name="meshtastic_band_866">"866 MHz (EU)"</string>
     <string name="sig_name_nr3500">"5G 3,5 GHz"</string>
     <string name="sig_name_wifi24">"Wi-Fi 2,4 GHz"</string>
     <string name="sstv_iss">"ISS"</string>
@@ -5153,6 +5155,7 @@
     <string name="glass_subtitle">"Velmi rychlé přelaďování HackRF až do 6 GHz"</string>
     <string name="glass_ism">"ISM 433/868"</string>
     <string name="glass_needs_hackrf">"Vyžaduje HackRF"</string>
+    <string name="glass_out_of_reach">"Mimo dosah HackRF s nastaveným konvertorem"</string>
     <string name="glass_refused">"HackRF odmítl přelaďování (příliš starý firmware?)"</string>
     <string name="glass_rate">"%1$s průchodů/s"</string>
     <string name="glass_sweeping">"Přelaďuji"</string>

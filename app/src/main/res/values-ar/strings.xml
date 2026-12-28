@@ -1469,6 +1469,7 @@
     <string name="meteomodem_m10_and_m20_sondes_other">"مسابير Meteomodem M10 وM20، والدول الأخرى Vaisala RS41: تُفك الثلاثة معًا. يبث المسبار "</string>
     <string name="gps_position_in_clear_every_second">"موقع GPS بوضوح كل ثانية حتى ارتفاع ~35 كم، ثم يهبط بمظلة. استقبال فقط."</string>
     <string name="waiting_for_gps">"في انتظار GPS"</string>
+    <string name="sonde_encrypted">"مشفّر: لا يمكن قراءة سوى رقمه وبطاريته"</string>
     <string name="km_from_you" formatted="false">"على بعد %.1f كم منك"</string>
     <string name="landing_expected_in_min">"الهبوط المتوقع بعد %1$s د"</string>
     <string name="burst_at">"انفجر عند %1$s"</string>
@@ -2851,7 +2852,7 @@
     <string name="mesh_channels_note">"القنوات المضافة صالحة لهذه الجلسة فقط ولا تُحفظ أبدًا."</string>
     <string name="meshtastic_none_yet">"لم تُسمع أي عقدة بعد"</string>
     <string name="meshtastic_none_yet_body">"تبث عقد Meshtastic كل بضع دقائق: الموقع والقياسات والاسم. أبقِ الاستماع مفعّلًا والهوائي مكشوفًا."</string>
-    <string name="meshtastic_how_it_works">"Meshtastic شبكة متداخلة مفتوحة من أجهزة LoRa صغيرة ترسل رسائل نصية ومواقع وقياسات دون أي شبكة هاتف. يشغّل التطبيق مستقبل LoRa برمجيًا لكل إعداد مسبق (LongFast وMediumFast وShortFast وLongSlow وNarrow…) على القنوات الأوروبية: 869.525 ميغاهرتز وجيرانها أو خانات 433 ميغاهرتز. رأس الحزمة (المرسل والمستقبل والقفزات) مكشوف دائمًا؛ ولا يُفتح المحتوى إلا على القنوات التي يمكن لأي أحد قراءتها: بالمفتاح الافتراضي لكل عقدة، وعلى القنوات التي تضيفها بمفتاحها. الرسائل الخاصة مشفرة من طرف إلى طرف وتبقى كذلك."</string>
+    <string name="meshtastic_how_it_works">"Meshtastic شبكة متداخلة مفتوحة من أجهزة LoRa صغيرة ترسل رسائل نصية ومواقع وقياسات دون أي شبكة هاتف. يشغّل التطبيق مستقبل LoRa برمجيًا لكل إعداد مسبق (LongFast وMediumFast وShortFast وLongSlow وNarrow…) على القنوات الأوروبية: 869.525 ميغاهرتز وجيرانها أو خانات 433 / 866 ميغاهرتز. رأس الحزمة (المرسل والمستقبل والقفزات) مكشوف دائمًا؛ ولا يُفتح المحتوى إلا على القنوات التي يمكن لأي أحد قراءتها: بالمفتاح الافتراضي لكل عقدة، وعلى القنوات التي تضيفها بمفتاحها. الرسائل الخاصة مشفرة من طرف إلى طرف وتبقى كذلك."</string>
     <string name="meshtastic_default_channels">"المفتاح الافتراضي (LongFast…)"</string>
     <string name="meshtastic_channel_name">"اسم القناة"</string>
     <string name="meshtastic_channel_key">"المفتاح (base64، كما في التطبيق)"</string>
@@ -3227,6 +3228,7 @@
     </plurals>
     <string name="meshtastic_band_433">"433 MHz (الاتحاد الأوروبي)"</string>
     <string name="meshtastic_band_868">"868 MHz (الاتحاد الأوروبي)"</string>
+    <string name="meshtastic_band_866">"866 MHz (الاتحاد الأوروبي)"</string>
     <string name="sig_name_nr3500">"5G 3.5 GHz"</string>
     <string name="sig_name_wifi24">"Wi-Fi 2.4 GHz"</string>
     <string name="sstv_iss">"محطة الفضاء الدولية"</string>
@@ -5557,6 +5559,7 @@
     <string name="glass_subtitle">"مسح HackRF سريع جدًا حتى 6 غيغاهرتز"</string>
     <string name="glass_ism">"ISM 433/868"</string>
     <string name="glass_needs_hackrf">"يتطلب HackRF"</string>
+    <string name="glass_out_of_reach">"خارج مدى HackRF مع المحوّل المضبوط"</string>
     <string name="glass_refused">"رفض HackRF المسح (برنامج ثابت قديم؟)"</string>
     <string name="glass_rate">"%1$s مسح/ث"</string>
     <string name="glass_sweeping">"جارٍ المسح"</string>

@@ -1471,6 +1471,7 @@
     <string name="meteomodem_m10_and_m20_sondes_other">"sondas Meteomodem M10 e M20, outros países a Vaisala RS41: as três são decodificadas ao mesmo tempo. A sonda transmite sua "</string>
     <string name="gps_position_in_clear_every_second">"posição GPS às claras a cada segundo até ~35 km de altitude, depois desce de paraquedas. Somente recepção."</string>
     <string name="waiting_for_gps">"Aguardando o GPS"</string>
+    <string name="sonde_encrypted">"Cifrada: só o número e a bateria são legíveis"</string>
     <string name="km_from_you" formatted="false">"a %.1f km de você"</string>
     <string name="landing_expected_in_min">"Pouso previsto em %1$s min"</string>
     <string name="burst_at">"estouro a %1$s"</string>
@@ -2668,7 +2669,7 @@
     <string name="mesh_channels_note">"Os canais que você adiciona valem só para esta sessão e nunca são salvos."</string>
     <string name="meshtastic_none_yet">"Nenhum nó ouvido ainda"</string>
     <string name="meshtastic_none_yet_body">"Os nós Meshtastic falam a cada poucos minutos: posição, telemetria, nome. Deixe a recepção ligada e a antena desobstruída."</string>
-    <string name="meshtastic_how_it_works">"Meshtastic é uma rede em malha aberta de pequenos rádios LoRa que retransmitem mensagens de texto, posições e telemetria sem nenhuma rede telefônica. O app roda um receptor LoRa por software para cada preset (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) nos canais europeus: 869,525 MHz e vizinhos, ou os slots de 433 MHz. O cabeçalho do pacote (remetente, destinatário, saltos) está sempre em claro; o conteúdo só é aberto nos canais que qualquer um pode ler: a chave padrão de todo nó e os canais que você adiciona com a chave. As mensagens diretas são criptografadas de ponta a ponta e continuam assim."</string>
+    <string name="meshtastic_how_it_works">"Meshtastic é uma rede em malha aberta de pequenos rádios LoRa que retransmitem mensagens de texto, posições e telemetria sem nenhuma rede telefônica. O app roda um receptor LoRa por software para cada preset (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) nos canais europeus: 869,525 MHz e vizinhos, ou os slots de 433 / 866 MHz. O cabeçalho do pacote (remetente, destinatário, saltos) está sempre em claro; o conteúdo só é aberto nos canais que qualquer um pode ler: a chave padrão de todo nó e os canais que você adiciona com a chave. As mensagens diretas são criptografadas de ponta a ponta e continuam assim."</string>
     <string name="meshtastic_default_channels">"Chave padrão (LongFast…)"</string>
     <string name="meshtastic_channel_name">"Nome do canal"</string>
     <string name="meshtastic_channel_key">"Chave (base64, como no app)"</string>
@@ -3023,6 +3024,7 @@
     </plurals>
     <string name="meshtastic_band_433">"433 MHz (UE)"</string>
     <string name="meshtastic_band_868">"868 MHz (UE)"</string>
+    <string name="meshtastic_band_866">"866 MHz (UE)"</string>
     <string name="sig_name_nr3500">"5G 3,5 GHz"</string>
     <string name="sig_name_wifi24">"Wi-Fi 2,4 GHz"</string>
     <string name="sstv_iss">"EEI"</string>
@@ -4951,6 +4953,7 @@
     <string name="glass_subtitle">"Varrimento muito rápido do HackRF até 6 GHz"</string>
     <string name="glass_ism">"ISM 433/868"</string>
     <string name="glass_needs_hackrf">"Requer um HackRF"</string>
+    <string name="glass_out_of_reach">"Fora do alcance do HackRF com o conversor definido"</string>
     <string name="glass_refused">"O HackRF recusou o varrimento (firmware antigo?)"</string>
     <string name="glass_rate">"%1$s varrimentos/s"</string>
     <string name="glass_sweeping">"A varrer"</string>

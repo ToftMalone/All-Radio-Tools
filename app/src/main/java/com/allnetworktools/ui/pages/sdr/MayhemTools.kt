@@ -83,6 +83,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -497,6 +498,13 @@ val GlassRanges = listOf(
 )
 
 /**
+ * The real frequencies this range covers with the radio's converter, null when it takes them out of the HackRF's reach. The
+ * whole range is all the HackRF reaches: with a downconverter, that may be far above 6 GHz.
+ */
+internal fun GlassRange.real(converterHz: Long = com.allnetworktools.data.sdr.SdrSettings.converterHz): Pair<Int, Int>? =
+    SweepSpectrum.reach(loMhz, if (this === GlassRanges.first()) Int.MAX_VALUE else hiMhz, converterHz)
+
+/**
  * Looking Glass: the HackRF's own sweep, the whole of a range several times a second (up to 6 GHz), as a spectrum,
  * a waterfall, and the strongest carriers; tapping one opens it in Listen. HackRF only: the sweep is its firmware's.
  */
@@ -535,6 +543,9 @@ class GlassController(private val repo: SdrRepository, private val scope: Corout
     fun start(device: SdrDevice) {
         if (active) return
         if (device.kind != SdrKind.HackRf) { error = S(R.string.glass_needs_hackrf); return }
+        // The sweep goes past the wrapped radio, which adds the converter's offset for the other tools: here it is added below.
+        val converter = com.allnetworktools.data.sdr.SdrSettings.converterHz
+        val real = range.real(converter) ?: run { error = S(R.string.glass_out_of_reach); return }
         onAcquire()
         error = null
         starting = true
@@ -547,8 +558,9 @@ class GlassController(private val repo: SdrRepository, private val scope: Corout
                 // open() hands back the radio wrapped (ManagedRadio): the HackRF is inside it.
                 val h = (r as? com.allnetworktools.data.sdr.ManagedRadio)?.hackRf ?: r as? HackRf ?: run { withContext(Dispatchers.IO) { r.close() }; error = S(R.string.glass_needs_hackrf); return@launch }
                 if (g != gen) { withContext(Dispatchers.IO) { r.close() }; return@launch }
-                val (lo, hi) = SweepSpectrum.plan(range.loMhz, range.hiMhz)
-                swept = lo to minOf(hi, 6000)
+                val (lo, hi) = SweepSpectrum.hardwarePlan(real.first, real.second, converter)
+                val shift = converter / 1e6
+                swept = (lo - shift).roundToInt().coerceAtLeast(0) to (hi - shift).roundToInt()
                 val spec = SweepSpectrum(lo, hi)
                 val ok = withContext(Dispatchers.IO) { h.setLnaGain(gain.lna) && h.setVgaGain(gain.vga) && h.setAmp(gain.ampOn) }
                 if (!ok) {
@@ -561,14 +573,14 @@ class GlassController(private val repo: SdrRepository, private val scope: Corout
                 if (g != gen) { withContext(Dispatchers.IO) { r.close() }; return@launch }
                 radio = r
                 spectrum = null; hold = null; waterfall = null; peaks = emptyList(); sweeps = 0
-                pipeline(h, spec)
+                pipeline(h, spec, converter)
                 // Null when the sweep did not start: the tool is already stopped.
                 running = radio != null
             } finally { starting = false }
         }
     }
 
-    private fun pipeline(h: HackRf, spec: SweepSpectrum) {
+    private fun pipeline(h: HackRf, spec: SweepSpectrum, converterHz: Long) {
         val free = ArrayBlockingQueue<ByteArray>(16)
         val full = ArrayBlockingQueue<Pair<ByteArray, Int>>(16)
         repeat(16) { free.add(ByteArray(262_144)) }
@@ -593,7 +605,7 @@ class GlassController(private val repo: SdrRepository, private val scope: Corout
                         // The screen at most 5 times a second, whatever the sweep rate.
                         if (now - lastPost >= 200) {
                             lastPost = now
-                            val pk = SweepSpectrum.peaks(db, spec::hzOf)
+                            val pk = SweepSpectrum.peaks(db, hzOf = { spec.hzOf(it) - converterHz }).filter { it.hz > 0 }
                             val wf = waterfallBitmap(rows)
                             val hd = held.copyOf()
                             val count = spec.sweeps
@@ -688,7 +700,7 @@ fun GlassTool(vm: MainViewModel) {
     ToolPage("GlassTool0", top = {
         HeroCard {
             Text("Looking Glass", style = rf(24, 30, 600))
-            val (lo, hi) = if (c.running) c.swept else c.range.loMhz to c.range.hiMhz
+            val (lo, hi) = if (c.running) c.swept else c.range.real() ?: (c.range.loMhz to c.range.hiMhz)
             Text(
                 listOfNotNull(
                     "$lo – $hi MHz",
@@ -717,7 +729,7 @@ fun GlassTool(vm: MainViewModel) {
         val plot = if (wideScreen) (room / 2).coerceIn(100, 300) else 180
         val fall = if (wideScreen) (room / 2 - 20).coerceIn(90, 280) else 160
         SpectrumView(c.spectrum, if (c.holdOn) c.hold else null, null, null, height = plot)
-        val (lo, hi) = if (c.running) c.swept else c.range.loMhz to c.range.hiMhz
+        val (lo, hi) = if (c.running) c.swept else c.range.real() ?: (c.range.loMhz to c.range.hiMhz)
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
             Text("$lo", style = rf(11, 14, tnum = true), color = cs.onSurfaceVariant)
             Text("${(lo + hi) / 2}", Modifier.weight(1f), style = rf(11, 14, tnum = true), color = cs.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -754,7 +766,7 @@ fun GlassTool(vm: MainViewModel) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(S(R.string.glass_range), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlassRanges.forEach { r -> AntFilterChip("${S(r.label)} (${r.loMhz}–${r.hiMhz})", c.range == r, { if (!c.active) c.range = r }) }
+                    GlassRanges.forEach { r -> val (rl, rh) = r.real() ?: (r.loMhz to r.hiMhz); AntFilterChip("${S(r.label)} ($rl–$rh)", c.range == r, { if (!c.active) c.range = r }) }
                 }
                 GainSettings(c.gain) { c.applyGains() }
             }

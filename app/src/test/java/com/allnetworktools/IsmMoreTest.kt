@@ -264,4 +264,81 @@ class IsmMoreTest {
         assertEquals(128 * 360.0 / 255, field(r, "Wind direction"), 1e-9)
         assertEquals(true, r.battery)
     }
+
+    /** An Emax W6 off the air (pulse and gap, µs): the capture of OnAir's issue 981, three messages of which the middle one is damaged. */
+    private val emaxPulses =
+            "1260 1303, 90 86, 88 90, 90 86, 90 88, 88 88, 88 88, 90 84, 92 86, 88 88, 90 86, 90 86, 90 86, 90 88, 88 88, 92 84, " +
+            "92 88, 84 92, 86 88, 90 88, 90 84, 169 158, 90 88, 84 92, 176 176, 88 88, 92 172, 64 82, 90 86, 92 176, 90 86, 90 88, " +
+            "90 88, 88 531, 90 262, 354 178, 178 146, 90 174, 178 442, 90 86, 178 88, 88 352, 90 90, 92 174, 176 793, 92 88, 64 174, 262 622, " +
+            "90 531, 90 795, 178 90, 144 264, 90 619, 90 352, 66 437, 92 172, 90 86, 94 441, 90 621, 90 86, 90 441, 178 534, 266 351, 92 621, " +
+            "90 176, 88 264, 88 592, 90 264, 88 266, 90 176, 75 336, 90 178, 180 262, 90 88, 88 442, 88 88, 90 88, 92 264, 88 90, 176 351, " +
+            "90 90, 266 86, 270 90, 88 441, 180 352, 266 88, 88 88, 88 1423, 1781 1275, 92 88, 88 88, 88 88, 90 86, 90 86, 90 86, 90 90, " +
+            "88 84, 90 88, 92 84, 90 88, 88 86, 90 92, 86 88, 86 88, 88 88, 92 86, 88 88, 90 86, 90 84, 182 176, 88 86, 90 86, " +
+            "180 178, 88 84, 90 174, 88 88, 90 88, 90 174, 92 56, 88 86, 92 84, 90 501, 92 264, 352 178, 174 178, 88 174, 180 441, 94 84, " +
+            "178 88, 90 349, 64 88, 88 180, 176 795, 90 88, 90 176, 236 617, 92 529, 90 795, 180 86, 178 262, 90 619, 90 354, 90 444, 86 178, " +
+            "88 88, 90 442, 90 559, 92 86, 92 442, 178 529, 268 352, 90 592, 88 176, 92 257, 68 591, 90 264, 88 266, 90 176, 90 324, 88 178, " +
+            "178 264, 90 90, 88 441, 88 90, 86 90, 90 264, 90 88, 178 354, 90 88, 268 88, 270 86, 90 439, 182 352, 266 88, 88 88, 90 1421, " +
+            "1783 1305, 88 86, 92 86, 90 86, 90 86, 90 88, 88 86, 90 86, 90 88, 90 86, 92 84, 90 88, 92 84, 90 88, 90 86, 90 86, " +
+            "88 88, 88 88, 92 84, 90 86, 88 90, 178 176, 88 88, 90 88, 176 176, 88 90, 88 174, 92 84, 92 86, 90 172, 92 88, 88 86, " +
+            "88 88, 92 527, 92 262, 358 176, 178 176, 90 174, 176 444, 90 84, 180 90, 88 322, 90 90, 88 176, 180 791, 92 96, 52 180, 264 619, " +
+            "90 531, 88 797, 180 90, 176 264, 62 619, 90 326, 88 442, 88 176, 62 86, 92 450, 81 591, 86 92, 86 442, 180 531, 264 354, 92 617, " +
+            "92 171, 64 266, 88 591, 88 266, 90 264, 90 176, 90 351, 90 178, 178 262, 92 86, 88 411, 94 86, 90 86, 90 264, 90 88, 150 354, " +
+            "88 88, 270 88, 266 88, 90 441, 178 354, 262 90, 90 84, 92 9077, 19 10729"
+
+    private fun emaxFrame(b: IntArray, flip: Int = -1): IsmTrain {
+        val all = intArrayOf(0xff, 0xff, 0xaa, 0xaa, 0xaa, 0xaa, 0xaa, 0xca, 0xca, 0x54) + b
+        val bits = IntArray(8 * all.size) { (all[it / 8] shr (7 - it % 8)) and 1 }
+        if (flip >= 0) bits[80 + flip] = bits[80 + flip] xor 1
+        val p = ArrayList<IsmPulse>()
+        var i = 0
+        while (i < bits.size) {
+            var a = i
+            while (i < bits.size && bits[i] == 1) i++
+            val on = (i - a) * 88f
+            a = i
+            while (i < bits.size && bits[i] == 0) i++
+            p += IsmPulse(on, (i - a) * 88f + if (i >= bits.size) 9500f else 0f)
+        }
+        return IsmTrain(true, p)
+    }
+
+    @Test fun emaxStationOffTheAir() {
+        val p = emaxPulses.split(", ").map { val (a, b) = it.split(" "); IsmPulse(a.toFloat(), b.toFloat()) }
+        val r = Ism.decode(IsmTrain(true, p)).single()
+        assertEquals("Emax-W6", r.model); assertEquals("799", r.id); assertEquals(4, r.channel); assertEquals(true, r.battery)
+        assertEquals(12.28, field(r, "Temperature"), 0.06)
+        assertEquals(76.0, field(r, "Humidity"), 0.0)
+        assertEquals(15.4, field(r, "Wind speed"), 0.06)
+        assertEquals(259.0, field(r, "Wind direction"), 0.0)
+        assertEquals(35.2, field(r, "Rain"), 0.06)
+        assertEquals(0.0, field(r, "UV index"), 0.0)
+        assertEquals(1828.0, field(r, "Light"), 0.0)
+    }
+
+    @Test fun emaxFamily() {
+        fun ints(h: String) = h.chunked(2).map { it.toInt(16) }.toIntArray()
+        fun one(b: IntArray) = Ism.decode(emaxFrame(b)).single()
+        fun summed(b: IntArray, minus: Int = 0): IntArray {
+            val f = IntArray(34) { b.getOrElse(it) { 0xaa } }
+            f[31] = (f.take(31).sum() - minus) and 0xff
+            return f
+        }
+        // rtl_433's own examples: the X7064 sensor, then a station.
+        var r = one(ints("AAA16E95A6BAA53B" + "AA".repeat(23) + "D4AA00"))
+        assertEquals("Altronics-X7064", r.model); assertEquals("6e9", r.id); assertEquals(1, r.channel); assertEquals(59.0, field(r, "Humidity"), 0.0)
+        assertEquals((0x6b5 - 900) * 0.1 / 1.8 - 32 / 1.8, field(r, "Temperature"), 0.06)
+        val st = ints("aa04594106" + "1f420101018101160101010405060708091011121314151617" + "9dad9e00")
+        r = one(st)
+        assertEquals("Emax-W6", r.model); assertEquals(128.0, field(r, "Wind direction"), 0.0); assertEquals(4.2, field(r, "Rain"), 0.06); assertEquals(66.0, field(r, "Humidity"), 0.0)
+        st[29] = 0x16; st[14] = 0x91; st[15] = 0x03; st[16] = 30; st[4] = 2; st[5] = 0xc6
+        r = one(summed(st))
+        assertEquals("LaCrosse-WS6262", r.model); assertEquals(21.0, field(r, "Temperature"), 0.06); assertEquals(20.0, field(r, "Wind gust"), 0.06); assertEquals(0x1002 * 10.0, field(r, "Light"), 0.0)
+        // One wrong bit anywhere: nothing of this family is reported.
+        for (k in 0 until 256 step 5) assertTrue("bit $k", Ism.decode(emaxFrame(summed(st), k)).none { it.model.startsWith("Emax") || it.model.startsWith("Altronics") || it.model == "LaCrosse-WS6262" })
+        st[14] = 1; st[15] = 1
+        r = one(summed(st))
+        assertEquals("Emax-EM3551H", r.model); assertTrue(r.fields.none { it.name == "Light" })
+        r = one(summed(intArrayOf(0xaa, 0xa2, 0x12, 0x3b, 0xa2, 0xca, 0xa6, 40), 0x9a))
+        assertEquals("Altronics-X7064A", r.model); assertEquals(false, r.battery); assertEquals((0x2c6 - 500) * 0.1, field(r, "Temperature"), 0.06)
+    }
 }

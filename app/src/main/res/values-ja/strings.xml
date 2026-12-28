@@ -1469,6 +1469,7 @@
     <string name="meteomodem_m10_and_m20_sondes_other">"Meteomodem M10とM20ゾンデを、他の国はVaisala RS41を使います：3種類すべてを同時に解読します。ゾンデは "</string>
     <string name="gps_position_in_clear_every_second">"高度約35 kmまで毎秒GPS位置を平文で送信し、その後パラシュートで降下します。受信のみ。"</string>
     <string name="waiting_for_gps">"GPSを待機中"</string>
+    <string name="sonde_encrypted">"暗号化：番号と電池のみ読み取れます"</string>
     <string name="km_from_you" formatted="false">"あなたから %.1f km"</string>
     <string name="landing_expected_in_min">"着地予想 %1$s 分後"</string>
     <string name="burst_at">"%1$s で破裂"</string>
@@ -2546,7 +2547,7 @@
     <string name="mesh_channels_note">"追加したチャンネルはこのセッション中のみ有効で、保存されることはありません。"</string>
     <string name="meshtastic_none_yet">"まだノードを受信していません"</string>
     <string name="meshtastic_none_yet_body">"Meshtastic ノードは数分ごとに送信します:位置、テレメトリ、名前。受信をオンにしてアンテナを開けた場所に置いてください。"</string>
-    <string name="meshtastic_how_it_works">"Meshtastic は小型 LoRa 無線機によるオープンなメッシュネットワークで、電話網なしでテキストメッセージ、位置、テレメトリを送ります。アプリはプリセットごと(LongFast、MediumFast、ShortFast、LongSlow、Narrow…)にソフトウェア LoRa 受信機を欧州チャンネル(869.525 MHz とその近傍、または 433 MHz スロット)で動かします。パケットヘッダー(送信者、宛先、ホップ)は常に平文です。内容が開けるのは誰でも読めるチャンネルだけです:各ノードの既定キーのチャンネルと、キー付きで追加したチャンネル。ダイレクトメッセージはエンドツーエンド暗号化されたままです。"</string>
+    <string name="meshtastic_how_it_works">"Meshtastic は小型 LoRa 無線機によるオープンなメッシュネットワークで、電話網なしでテキストメッセージ、位置、テレメトリを送ります。アプリはプリセットごと(LongFast、MediumFast、ShortFast、LongSlow、Narrow…)にソフトウェア LoRa 受信機を欧州チャンネル(869.525 MHz とその近傍、または 433 / 866 MHz スロット)で動かします。パケットヘッダー(送信者、宛先、ホップ)は常に平文です。内容が開けるのは誰でも読めるチャンネルだけです:各ノードの既定キーのチャンネルと、キー付きで追加したチャンネル。ダイレクトメッセージはエンドツーエンド暗号化されたままです。"</string>
     <string name="meshtastic_default_channels">"既定キー (LongFast…)"</string>
     <string name="meshtastic_channel_name">"チャンネル名"</string>
     <string name="meshtastic_channel_key">"キー (base64、アプリと同じ)"</string>
@@ -2887,6 +2888,7 @@
     </plurals>
     <string name="meshtastic_band_433">"433 MHz (EU)"</string>
     <string name="meshtastic_band_868">"868 MHz (EU)"</string>
+    <string name="meshtastic_band_866">"866 MHz (EU)"</string>
     <string name="sig_name_nr3500">"5G 3.5 GHz"</string>
     <string name="sig_name_wifi24">"Wi-Fi 2.4 GHz"</string>
     <string name="sstv_iss">"ISS"</string>
@@ -4548,6 +4550,7 @@
     <string name="glass_subtitle">"6 GHz までの超高速 HackRF スイープ"</string>
     <string name="glass_ism">"ISM 433/868"</string>
     <string name="glass_needs_hackrf">"HackRF が必要"</string>
+    <string name="glass_out_of_reach">"設定したコンバーターでは HackRF の範囲外です"</string>
     <string name="glass_refused">"HackRF がスイープを拒否（ファームウェアが古い？）"</string>
     <string name="glass_rate">"%1$s 回/秒"</string>
     <string name="glass_sweeping">"スイープ中"</string>

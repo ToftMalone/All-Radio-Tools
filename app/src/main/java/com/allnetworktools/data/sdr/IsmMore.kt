@@ -552,6 +552,60 @@ internal object IsmMore {
         out += r.build()
     }
 
+    /**
+     * emax.c: the Emax W6 weather stations and their rebrands (Altronics X7063 / X7064, Optex 990040, Infactory FWS-1200, Newentor Q9,
+     * Otio 810025, Orium 13093, TechniSat IMETEO X6, LaCrosse WS6262): FSK PCM 88 µs, 32 bytes, the last one the sum of the others,
+     * sent three times. In a station's messages the values from byte 7 on are sent one higher, so that no byte is 0.
+     */
+    private fun emax(bits: IsmBits, out: Out) {
+        val pre = pat(0xaa, 0xaa, 0xca, 0xca, 0x54)
+        for (row in 0 until bits.rows()) {
+            var pos = bits.search(row, 0, pre, 40)
+            while (pos + 40 + 256 <= bits.n[row]) {
+                emaxReading(bits.extract(row, pos + 40, 256))?.let { out += it; return }
+                pos = bits.search(row, pos + 1, pre, 40)
+            }
+        }
+    }
+
+    private fun emaxReading(b: IntArray): IsmReading? {
+        val sensor = b[1] shr 4 != 0 // else the wind and rain station
+        val scale = b[3] and 3
+        var sum = 0
+        for (i in 0 until 31) sum += b[i]
+        if (sensor && scale == 3) sum -= 0x9a
+        if (sum and 0xff != b[31]) return null
+        fun v(i: Int) = (b[i] - 1) and 0xff
+        var gust = false
+        var sun = false
+        var celsius = false
+        val model = when {
+            sensor -> { celsius = scale == 3; when (scale) { 1 -> "Altronics-X7064"; 3 -> "Altronics-X7064A"; else -> return null } }
+            // The IMETEO X6 has no light sensor, and says so in these bits.
+            b[29] == 0x17 -> { sun = v(13) and 0xc0 != 0xc0; if (sun) "Emax-W6" else "IMETEO-X6" }
+            b[29] == 0x16 -> { gust = true; sun = !(b[14] == 1 && b[15] == 1); celsius = sun; if (sun) "LaCrosse-WS6262" else "Emax-EM3551H" }
+            else -> return null
+        }
+        val r = Builder(model, "Weather", hex((b[2] shl 4) or (b[3] shr 4), 3), "CHECKSUM")
+        r.channel = b[1] and 15
+        r.battery = b[3] and 8 == 0
+        val t = ((b[4] and 15) shl 8) or (if (sensor) (b[5] and 0xf0) or (b[6] and 15) else b[5])
+        r.add("Temperature", if (celsius) (t - 500) * 0.1 else ((t - 900) * 0.1 - 32) / 1.8, "C")
+        r.add("Humidity", b[if (sensor) 7 else 6].toDouble(), "%", 0)
+        if (!sensor) {
+            r.add("Wind speed", ((v(7) shl 8) or v(8)) * 0.2, "km/h")
+            if (gust) r.add("Wind gust", b[16] / 1.5, "km/h")
+            r.add("Wind direction", (((v(9) and 15) shl 8) or v(10)).toDouble(), "deg", 0)
+            r.add("Rain", ((v(11) shl 8) or v(12)) * 0.2, "mm")
+            if (sun) {
+                r.add("UV index", (v(13) and 0x1f).toDouble(), "", 0)
+                r.add("Light", ((((v(14) and 0x7f) shl 8) or v(15)) * (if (v(14) and 0x80 != 0) 10 else 1)).toDouble(), "lux", 0)
+            }
+        }
+        if (b[3] and 4 != 0) r.text("Button", "Pairing")
+        return r.build()
+    }
+
     // bresser_lightning.c: Bresser lightning sensor 7009976 (FSK PCM 124 µs, LFSR digest)
     private fun bresserLightning(bits: IsmBits, out: Out) {
         if (bits.rows() != 1 || bits.n[0] !in 112..440) return
@@ -983,6 +1037,7 @@ internal object IsmMore {
         p("ThermoPro TX-7B", Mod.FskPcm, Timing(108f, 108f, 1500f), ::tx7b),
         p("ThermoPro TP28b", Mod.FskPcm, Timing(105f, 105f, 5500f), ::tp28b),
         p("TFA 30.3238 Marbella pool", Mod.FskPcm, Timing(105f, 105f, 2000f), ::marbella),
+        p("Emax W6 weather stations (Otio, TechniSat, Optex, LaCrosse WS6262…)", Mod.FskPcm, Timing(88f, 88f, 9000f), ::emax),
         p("Bresser water leakage", Mod.FskPcm, Timing(124f, 124f, 25000f), ::bresserLeak),
         p("Bresser lightning sensor", Mod.FskPcm, Timing(124f, 124f, 25000f), ::bresserLightning),
         p("Ecowitt WH45 / WH46 air quality", Mod.FskPcm, Timing(58f, 58f, 2500f), ::wh4546),

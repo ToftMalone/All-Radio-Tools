@@ -41,4 +41,24 @@ class LookingGlassTest {
         db[512] = -40f
         assertEquals(512, com.allnetworktools.data.sdr.SpectrumPeak.index(db))
     }
+
+    /** Behind a converter the radio sweeps elsewhere, and the screen keeps the real frequencies. */
+    @Test fun converterMovesTheSweepNotTheLabels() {
+        val up = 125_000_000L // Ham It Up
+        assertEquals(400 to 940, SweepSpectrum.reach(400, 940, up))
+        assertEquals(525 to 1065, SweepSpectrum.hardwarePlan(400, 940, up))
+        assertEquals(0 to 5875, SweepSpectrum.reach(0, 6000, up))
+        val down = -9_750_000_000L // the LO of a satellite head
+        assertEquals(null, SweepSpectrum.reach(400, 940, down))
+        assertEquals(9750 to 15750, SweepSpectrum.reach(0, Int.MAX_VALUE, down))
+        assertEquals(0 to 6000, SweepSpectrum.hardwarePlan(9750, 15750, down))
+        assertEquals(0 to 6000, SweepSpectrum.reach(0, Int.MAX_VALUE, 0))
+        // A carrier on 433.92 MHz arrives at 558.92 MHz: swept there, shown at 433.92.
+        val (lo, hi) = SweepSpectrum.hardwarePlan(400, 440, up)
+        val s = SweepSpectrum(lo, hi)
+        val data = SweepSpectrum.blocks(lo, hi, mapOf(558_920_000L to 30.0), sweeps = 2)
+        var db = FloatArray(0)
+        s.feed(data, data.size) { db = it }
+        assertEquals(433_920_000.0, SweepSpectrum.peaks(db, { s.hzOf(it) - up }).first().hz.toDouble(), 2 * s.binHz)
+    }
 }

@@ -1469,6 +1469,7 @@
     <string name="meteomodem_m10_and_m20_sondes_other">"bóng Meteomodem M10 và M20, các nước khác dùng Vaisala RS41: cả ba đều được giải mã cùng lúc. Bóng thám không phát rõ "</string>
     <string name="gps_position_in_clear_every_second">"vị trí GPS mỗi giây đến độ cao ~35 km, rồi rơi xuống bằng dù. Chỉ thu."</string>
     <string name="waiting_for_gps">"Đang chờ GPS"</string>
+    <string name="sonde_encrypted">"Đã mã hóa: chỉ đọc được số hiệu và pin"</string>
     <string name="km_from_you" formatted="false">"Cách bạn %.1f km"</string>
     <string name="landing_expected_in_min">"Dự kiến hạ cánh sau %1$s phút"</string>
     <string name="burst_at">"vỡ lúc %1$s"</string>
@@ -2546,7 +2547,7 @@
     <string name="mesh_channels_note">"Các kênh bạn thêm chỉ giữ trong phiên này, không bao giờ được lưu."</string>
     <string name="meshtastic_none_yet">"Chưa nghe thấy nút nào"</string>
     <string name="meshtastic_none_yet_body">"Các nút Meshtastic phát vài phút một lần: vị trí, đo xa, tên. Hãy để chế độ thu chạy và ăng-ten thông thoáng."</string>
-    <string name="meshtastic_how_it_works">"Meshtastic là mạng lưới mở gồm các bộ đàm LoRa nhỏ chuyển tiếp tin nhắn, vị trí và dữ liệu đo xa mà không cần mạng điện thoại. Ứng dụng chạy một bộ thu LoRa phần mềm cho mỗi cấu hình sẵn (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) trên các kênh châu Âu: 869,525 MHz và các kênh lân cận, hoặc các khe 433 MHz. Phần đầu gói (người gửi, người nhận, số bước nhảy) luôn rõ; nội dung chỉ được mở trên các kênh ai cũng đọc được: khóa mặc định của mọi nút và các kênh bạn thêm cùng khóa của chúng. Tin nhắn trực tiếp được mã hóa đầu cuối và vẫn giữ nguyên như vậy."</string>
+    <string name="meshtastic_how_it_works">"Meshtastic là mạng lưới mở gồm các bộ đàm LoRa nhỏ chuyển tiếp tin nhắn, vị trí và dữ liệu đo xa mà không cần mạng điện thoại. Ứng dụng chạy một bộ thu LoRa phần mềm cho mỗi cấu hình sẵn (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) trên các kênh châu Âu: 869,525 MHz và các kênh lân cận, hoặc các khe 433 / 866 MHz. Phần đầu gói (người gửi, người nhận, số bước nhảy) luôn rõ; nội dung chỉ được mở trên các kênh ai cũng đọc được: khóa mặc định của mọi nút và các kênh bạn thêm cùng khóa của chúng. Tin nhắn trực tiếp được mã hóa đầu cuối và vẫn giữ nguyên như vậy."</string>
     <string name="meshtastic_default_channels">"Khóa mặc định (LongFast…)"</string>
     <string name="meshtastic_channel_name">"Tên kênh"</string>
     <string name="meshtastic_channel_key">"Khóa (base64, như trong ứng dụng)"</string>
@@ -2887,6 +2888,7 @@
     </plurals>
     <string name="meshtastic_band_433">"433 MHz (EU)"</string>
     <string name="meshtastic_band_868">"868 MHz (EU)"</string>
+    <string name="meshtastic_band_866">"866 MHz (EU)"</string>
     <string name="sig_name_nr3500">"5G 3,5 GHz"</string>
     <string name="sig_name_wifi24">"Wi-Fi 2,4 GHz"</string>
     <string name="sstv_iss">"ISS"</string>
@@ -4548,6 +4550,7 @@
     <string name="glass_subtitle">"Quét HackRF rất nhanh đến 6 GHz"</string>
     <string name="glass_ism">"ISM 433/868"</string>
     <string name="glass_needs_hackrf">"Cần HackRF"</string>
+    <string name="glass_out_of_reach">"Ngoài tầm HackRF với bộ chuyển đổi đã đặt"</string>
     <string name="glass_refused">"HackRF từ chối quét (firmware quá cũ?)"</string>
     <string name="glass_rate">"%1$s lượt/giây"</string>
     <string name="glass_sweeping">"Đang quét"</string>

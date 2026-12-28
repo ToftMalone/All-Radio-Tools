@@ -1471,6 +1471,7 @@
     <string name="meteomodem_m10_and_m20_sondes_other">"sonde Meteomodem M10 și M20, alte țări Vaisala RS41: toate trei sunt decodate simultan. Sonda își transmite "</string>
     <string name="gps_position_in_clear_every_second">"poziția GPS în clar în fiecare secundă până la ~35 km altitudine, apoi coboară cu parașuta. Doar recepție."</string>
     <string name="waiting_for_gps">"Se așteaptă GPS-ul"</string>
+    <string name="sonde_encrypted">"Criptată: se pot citi doar numărul și bateria"</string>
     <string name="km_from_you" formatted="false">"la %.1f km de tine"</string>
     <string name="landing_expected_in_min">"Aterizare estimată în %1$s min"</string>
     <string name="burst_at">"explozie la %1$s"</string>
@@ -2668,7 +2669,7 @@
     <string name="mesh_channels_note">"Canalele adăugate sunt păstrate doar în această sesiune, niciodată salvate."</string>
     <string name="meshtastic_none_yet">"Niciun nod auzit încă"</string>
     <string name="meshtastic_none_yet_body">"Nodurile Meshtastic vorbesc la câteva minute: poziție, telemetrie, nume. Lasă recepția pornită și antena degajată."</string>
-    <string name="meshtastic_how_it_works">"Meshtastic este o rețea mesh deschisă de mici stații LoRa care retransmit mesaje text, poziții și telemetrie fără nicio rețea telefonică. Aplicația rulează un receptor LoRa software pentru fiecare preset (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) pe canalele europene: 869,525 MHz și vecinii, sau pozițiile de 433 MHz. Antetul pachetului (expeditor, destinatar, salturi) este mereu în clar; conținutul se deschide doar pe canalele pe care oricine le poate citi: cheia implicită a fiecărui nod și canalele adăugate cu cheia lor. Mesajele directe sunt criptate cap la cap și rămân așa."</string>
+    <string name="meshtastic_how_it_works">"Meshtastic este o rețea mesh deschisă de mici stații LoRa care retransmit mesaje text, poziții și telemetrie fără nicio rețea telefonică. Aplicația rulează un receptor LoRa software pentru fiecare preset (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) pe canalele europene: 869,525 MHz și vecinii, sau pozițiile de 433 / 866 MHz. Antetul pachetului (expeditor, destinatar, salturi) este mereu în clar; conținutul se deschide doar pe canalele pe care oricine le poate citi: cheia implicită a fiecărui nod și canalele adăugate cu cheia lor. Mesajele directe sunt criptate cap la cap și rămân așa."</string>
     <string name="meshtastic_default_channels">"Cheie implicită (LongFast…)"</string>
     <string name="meshtastic_channel_name">"Numele canalului"</string>
     <string name="meshtastic_channel_key">"Cheie (base64, ca în aplicație)"</string>
@@ -3023,6 +3024,7 @@
     </plurals>
     <string name="meshtastic_band_433">"433 MHz (UE)"</string>
     <string name="meshtastic_band_868">"868 MHz (UE)"</string>
+    <string name="meshtastic_band_866">"866 MHz (UE)"</string>
     <string name="sig_name_nr3500">"5G 3,5 GHz"</string>
     <string name="sig_name_wifi24">"Wi-Fi 2,4 GHz"</string>
     <string name="sstv_iss">"SSI"</string>
@@ -4951,6 +4953,7 @@
     <string name="glass_subtitle">"Baleiere HackRF foarte rapidă până la 6 GHz"</string>
     <string name="glass_ism">"ISM 433/868"</string>
     <string name="glass_needs_hackrf">"Necesită un HackRF"</string>
+    <string name="glass_out_of_reach">"În afara razei HackRF cu convertorul setat"</string>
     <string name="glass_refused">"HackRF a refuzat baleierea (firmware prea vechi?)"</string>
     <string name="glass_rate">"%1$s baleieri/s"</string>
     <string name="glass_sweeping">"Baleiere în curs"</string>

@@ -1469,6 +1469,7 @@
     <string name="meteomodem_m10_and_m20_sondes_other">"Meteomodem M10 और M20 सोंड, अन्य देश Vaisala RS41 उपयोग करते हैं: तीनों एक साथ डिकोड होते हैं। सोंड अपनी "</string>
     <string name="gps_position_in_clear_every_second">"GPS स्थिति ~35 km ऊँचाई तक हर सेकंड खुले रूप में प्रसारित करता है, फिर पैराशूट से नीचे आता है। केवल प्राप्ति।"</string>
     <string name="waiting_for_gps">"GPS की प्रतीक्षा"</string>
+    <string name="sonde_encrypted">"एन्क्रिप्टेड: केवल इसका नंबर और बैटरी पढ़ी जा सकती है"</string>
     <string name="km_from_you" formatted="false">"आपसे %.1f km"</string>
     <string name="landing_expected_in_min">"अनुमानित लैंडिंग %1$s मिनट में"</string>
     <string name="burst_at">"%1$s पर फटा"</string>
@@ -2607,7 +2608,7 @@
     <string name="mesh_channels_note">"जोड़े गए चैनल केवल इस सत्र के लिए हैं और कभी सहेजे नहीं जाते।"</string>
     <string name="meshtastic_none_yet">"अभी तक कोई नोड नहीं सुना"</string>
     <string name="meshtastic_none_yet_body">"Meshtastic नोड हर कुछ मिनट में प्रसारण करते हैं: स्थिति, टेलीमेट्री, नाम। सुनना चालू रखें और एंटीना खुला रखें।"</string>
-    <string name="meshtastic_how_it_works">"Meshtastic छोटे LoRa रेडियो का एक खुला मेश नेटवर्क है जो बिना किसी फ़ोन नेटवर्क के टेक्स्ट संदेश, स्थिति और टेलीमेट्री भेजता है। ऐप हर प्रीसेट (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) के लिए यूरोपीय चैनलों पर एक सॉफ़्टवेयर LoRa रिसीवर चलाता है: 869.525 MHz और आसपास, या 433 MHz स्लॉट। पैकेट हेडर (भेजने वाला, पाने वाला, हॉप) हमेशा खुला होता है; सामग्री केवल उन चैनलों पर खुलती है जिन्हें कोई भी पढ़ सकता है: हर नोड की डिफ़ॉल्ट कुंजी के साथ, और उन चैनलों पर जिन्हें आप उनकी कुंजी के साथ जोड़ते हैं। निजी संदेश एंड-टू-एंड एन्क्रिप्टेड हैं और वैसे ही रहते हैं।"</string>
+    <string name="meshtastic_how_it_works">"Meshtastic छोटे LoRa रेडियो का एक खुला मेश नेटवर्क है जो बिना किसी फ़ोन नेटवर्क के टेक्स्ट संदेश, स्थिति और टेलीमेट्री भेजता है। ऐप हर प्रीसेट (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) के लिए यूरोपीय चैनलों पर एक सॉफ़्टवेयर LoRa रिसीवर चलाता है: 869.525 MHz और आसपास, या 433 / 866 MHz स्लॉट। पैकेट हेडर (भेजने वाला, पाने वाला, हॉप) हमेशा खुला होता है; सामग्री केवल उन चैनलों पर खुलती है जिन्हें कोई भी पढ़ सकता है: हर नोड की डिफ़ॉल्ट कुंजी के साथ, और उन चैनलों पर जिन्हें आप उनकी कुंजी के साथ जोड़ते हैं। निजी संदेश एंड-टू-एंड एन्क्रिप्टेड हैं और वैसे ही रहते हैं।"</string>
     <string name="meshtastic_default_channels">"डिफ़ॉल्ट कुंजी (LongFast…)"</string>
     <string name="meshtastic_channel_name">"चैनल का नाम"</string>
     <string name="meshtastic_channel_key">"कुंजी (base64, ऐप जैसी)"</string>
@@ -2955,6 +2956,7 @@
     </plurals>
     <string name="meshtastic_band_433">"433 MHz (EU)"</string>
     <string name="meshtastic_band_868">"868 MHz (EU)"</string>
+    <string name="meshtastic_band_866">"866 MHz (EU)"</string>
     <string name="sig_name_nr3500">"5G 3.5 GHz"</string>
     <string name="sig_name_wifi24">"Wi-Fi 2.4 GHz"</string>
     <string name="sstv_iss">"ISS"</string>
@@ -4749,6 +4751,7 @@
     <string name="glass_subtitle">"6 GHz तक बहुत तेज़ HackRF स्वीप"</string>
     <string name="glass_ism">"ISM 433/868"</string>
     <string name="glass_needs_hackrf">"HackRF चाहिए"</string>
+    <string name="glass_out_of_reach">"सेट किए गए कनवर्टर के साथ HackRF की पहुँच से बाहर"</string>
     <string name="glass_refused">"HackRF ने स्वीप अस्वीकार किया (फ़र्मवेयर पुराना?)"</string>
     <string name="glass_rate">"%1$s स्वीप/से"</string>
     <string name="glass_sweeping">"स्वीप जारी"</string>

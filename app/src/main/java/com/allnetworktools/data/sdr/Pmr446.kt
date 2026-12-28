@@ -289,8 +289,37 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
         }
     }
     private var ambeDpmr = AmbeDecoder()
-    /** Voice is played unless the call says it is encrypted (DMR privacy bit). */
-    private val privacy = BooleanArray(3)
+    /**
+     * Whether each slot's call is encrypted (DMR privacy bit): its voice is then not played. Known from the header, or, when
+     * the start of the call was missed, from the link control repeated in every superframe: until one has been read the
+     * voice is held back (240 ms as a rule), then played whole or thrown away.
+     */
+    private enum class Secrecy {
+        Unknown,
+        /** Nothing readable for [HOLD_BURSTS]: played, until something says it is private. */
+        Assumed,
+        Clear, Private,
+    }
+    private val secrecy = Array(3) { Secrecy.Unknown }
+    private val held = Array(3) { ArrayList<IntArray>() }
+    /** The link control being gathered from bursts B to E, how many pieces of it have come, and the last one read. */
+    private val embBits = Array(3) { IntArray(128) }
+    private val embHave = IntArray(3)
+    private val embLast = arrayOfNulls<Dmr.Lc>(3)
+    /** A terminator has come: a voice sync more than a superframe later is another call. */
+    private val ended = BooleanArray(3)
+    /** Where (samples) each slot's last voice burst began. */
+    private val voiceFirst = DoubleArray(3)
+
+    /**
+     * A repeater's sync does not tell its time slot, but its two slots alternate: whether the burst beginning at [first] falls
+     * between those of the call being followed, and so belongs to the other one.
+     */
+    private fun otherSlot(slot: Int, first: Double): Boolean {
+        if (slot != 0 || ended[slot] || nOut - voiceAt[slot] > SUPERFRAME) return false
+        val symbols = (first - voiceFirst[slot]) / dmr.samplesPerSymbol
+        return symbols - 288 * kotlin.math.floor(symbols / 288) in 72.0..216.0
+    }
     private var dpmrCc = 0
     private var dpmrBad = 0
     /** Sample count up to which this channel carries digital signalling: its FM audio is then noise, not voice. */
@@ -316,7 +345,7 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
         com.allnetworktools.util.DebugLog.i(
             "DMR",
             "${if (hz == 0L) "Listen" else "%.5f MHz".format(java.util.Locale.US, hz / 1e6)} · 2 s: voice syncs $syncs, B-F bursts read $bursts, " +
-                "voice frames $frames ($clean clean), muted as private $muted, headers $headers, terminators $terms, other data $data · privacy ${privacy.toList()}",
+                "voice frames $frames ($clean clean), muted as private $muted, headers $headers, terminators $terms, other data $data · privacy ${secrecy.toList()}",
         )
         dmrStats.fill(0)
     }
@@ -481,7 +510,17 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
                 val vs = bits.copyOfRange(0, 108) + bits.copyOfRange(156, 264)
                 if ((0 until 3).count { ambe[slot].looksLikeVoice(vs, 72 * it) } < 2) return
             }
+            // The repeater's other conversation: one at a time, unless the one followed cannot be played.
+            if (otherSlot(slot, f.first)) {
+                if (secrecy[slot] != Secrecy.Private) return
+                forget(slot)
+            }
+            // A call whose header was missed: not known yet whether it is encrypted.
+            if (!inCall || (ended[slot] && nOut - voiceAt[slot] > SUPERFRAME && nOut - headerAt[slot] >= IN_CALL)) forget(slot)
+            ended[slot] = false
+            embHave[slot] = 0
             voiceAt[slot] = nOut
+            voiceFirst[slot] = f.first
             dmrStats[0]++
             // A gap in the voice syncs of a call (one every 360 ms): the time it lasted, to see where voice stops.
             if (lastVoiceSyncN >= 0 && nOut - lastVoiceSyncN > 50_000L * 3 / 4 && nOut - lastVoiceSyncN < 50_000L * 10)
@@ -497,20 +536,29 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
             return
         }
         Dmr.readData(bits)?.let { b ->
+            // What the repeater's other slot says is shown, and changes nothing to the call followed.
+            if (otherSlot(slot, f.first)) { dmrStats[6]++; onEvent(PmrEvent.Dmr(hz, b, slot)); return }
             when (b) {
                 is Dmr.Burst.Header -> {
                     dmrStats[4]++
                     headerAt[slot] = nOut
-                    if (b.lc.privacy != privacy[slot]) com.allnetworktools.util.DebugLog.i("DMR", "Header slot $slot: ${b.lc.src} -> ${b.lc.dst}, FLCO ${b.lc.flco}, private ${b.lc.privacy}")
-                    privacy[slot] = b.lc.privacy
+                    if (b.lc.privacy != (secrecy[slot] == Secrecy.Private)) com.allnetworktools.util.DebugLog.i("DMR", "Header slot $slot: ${b.lc.src} -> ${b.lc.dst}, FLCO ${b.lc.flco}, private ${b.lc.privacy}")
+                    forget(slot)
+                    ended[slot] = false
+                    settle(slot, b.lc.privacy)
                 }
                 is Dmr.Burst.Terminator -> {
                     dmrStats[5]++
                     // Logged with how long after the last voice sync: a terminator in the middle of voice is likely the
                     // other time slot of a repeater (its syncs do not tell the slot), which would cut this call short.
                     com.allnetworktools.util.DebugLog.i("DMR", "Terminator slot $slot, ${if (lastVoiceSyncN < 0) "no voice yet" else "${(nOut - lastVoiceSyncN) / 50} ms after the last voice sync"}")
-                    privacy[slot] = false; dmr.cancelReads()
+                    // It says of the call that ends whether it was encrypted: what little was held of it is played or not.
+                    if (held[slot].isNotEmpty()) settle(slot, b.lc.privacy)
+                    if (secrecy[slot] == Secrecy.Private) secrecy[slot] = Secrecy.Unknown
+                    ended[slot] = true
+                    dmr.cancelReads()
                 }
+                is Dmr.Burst.Privacy -> { dmrStats[6]++; headerAt[slot] = nOut; ended[slot] = false; settle(slot, true) }
                 else -> dmrStats[6]++
             }
             onEvent(PmrEvent.Dmr(hz, b, slot))
@@ -547,8 +595,14 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
             var sxt = 0.0; var sxx = 0.0; var stt = 0.0
             for (k in 0 until 24) { val x = f.symbols[54 + k] - sm; val y = t[k] - tm; sxt += x * y; sxx += x * x; stt += y * y }
             val rho = if (sxx > 0) sxt / sqrt(sxx * stt) else 0.0
-            if (rho < FLYWHEEL_RHO || ++flywheel > FLYWHEEL_MAX) return
+            if (rho < FLYWHEEL_RHO || ++flywheel > FLYWHEEL_MAX) {
+                // The signal is gone with its voice still held, nothing read of it: played, rather than lost.
+                if (held[slot].isNotEmpty()) settle(slot, false, Secrecy.Assumed)
+                return
+            }
             voiceAt[slot] = nOut
+            voiceFirst[slot] = f.first
+            embHave[slot] = 0
             dmrStats[0]++
             digitalUntil = nOut + 50_000
             scheduleSuperframe(slot, sync, f.first, f.a, f.b)
@@ -558,12 +612,70 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
         dmrStats[1]++
         digitalUntil = nOut + 50_000
         voiceAt[f.sync] = nOut
-        dmrVoice(f.sync, dibits(f.symbols, 0, 132))
+        voiceFirst[f.sync] = f.first
+        val bits = dibits(f.symbols, 0, 132)
+        embedded(f.sync, bits)
+        dmrVoice(f.sync, bits)
+    }
+
+    /** What is held of slot [slot]'s call, and what is known of it, dropped: another one starts. */
+    private fun forget(slot: Int) {
+        secrecy[slot] = Secrecy.Unknown
+        held[slot].clear()
+        embLast[slot] = null
+        embHave[slot] = 0
+    }
+
+    /** The call is now known to be [private] or not: the voice held is dropped or played. */
+    private fun settle(slot: Int, private: Boolean, how: Secrecy = Secrecy.Clear) {
+        secrecy[slot] = if (private) Secrecy.Private else how
+        val waiting = ArrayList(held[slot])
+        held[slot].clear()
+        if (private) dmrStats[3] += waiting.size else waiting.forEach { play(slot, it) }
+    }
+
+    /** The embedded signalling of a voice burst: bursts B to E carry the call's link control, as its header did. */
+    private fun embedded(slot: Int, burst: IntArray) {
+        val (cc, lcss) = Dmr.embField(burst) ?: run { embHave[slot] = 0; return }
+        val at = when {
+            lcss == 1 -> 0
+            lcss == 3 && embHave[slot] in 1..2 -> embHave[slot]
+            lcss == 2 && embHave[slot] == 3 -> 3
+            else -> { embHave[slot] = 0; return }
+        }
+        burst.copyInto(embBits[slot], 32 * at, 116, 148)
+        embHave[slot] = at + 1
+        if (at < 3) return
+        embHave[slot] = 0
+        val lc = Dmr.embLcDecode(embBits[slot]) ?: return
+        // A group or a private call; the other messages sent there (talker alias, position) say nothing of the encryption.
+        if (lc.flco != 0 && lc.flco != 3) return
+        val again = embLast[slot] == lc
+        embLast[slot] = lc
+        val known = secrecy[slot] == Secrecy.Clear || secrecy[slot] == Secrecy.Private
+        // Its checksum has only five bits: against what is already known, two alike in a row are asked for.
+        if (known && (lc.privacy == (secrecy[slot] == Secrecy.Private) || !again)) return
+        com.allnetworktools.util.DebugLog.i("DMR", "Embedded LC slot $slot: ${lc.src} -> ${lc.dst}, private ${lc.privacy}")
+        // Shown as the header that was missed would have been.
+        onEvent(PmrEvent.Dmr(hz, Dmr.Burst.Header(cc, lc), slot))
+        settle(slot, lc.privacy)
     }
 
     /** The three AMBE+2 frames of a voice burst: its 216 voice bits around the centre field. */
     private fun dmrVoice(slot: Int, burst: IntArray) {
-        if (privacy[slot]) { dmrStats[3]++; return }
+        when (secrecy[slot]) {
+            Secrecy.Private -> { dmrStats[3]++; return }
+            Secrecy.Unknown -> {
+                held[slot] += burst
+                // Nothing said in two superframes (a weak signal, or a radio that does not): played, as a call in the clear.
+                if (held[slot].size >= HOLD_BURSTS) settle(slot, false, Secrecy.Assumed)
+                return
+            }
+            else -> play(slot, burst)
+        }
+    }
+
+    private fun play(slot: Int, burst: IntArray) {
         dmrStats[2] += 3
         val vs = IntArray(216)
         burst.copyInto(vs, 0, 0, 108)
@@ -615,6 +727,10 @@ class PmrChannel(val hz: Long, offHz: Double, narrow: Boolean, private val allDi
         const val FLYWHEEL = 1000
         /** Samples (50 kS/s) after a voice burst or header in which a voice sync is taken as the call's: 750 ms. */
         const val IN_CALL = 37_500L
+        /** A superframe (360 ms) and a little more, in the same samples. */
+        const val SUPERFRAME = 20_000L
+        /** Voice bursts (60 ms) held at most while a call is not known to be clear: two superframes. */
+        const val HOLD_BURSTS = 12
         /** How alike the sync field must still be, at the time it is due (the search asks 0.86 anywhere). */
         const val FLYWHEEL_RHO = 0.55
         /** Superframes (360 ms each) taken in a row without a sync found by the search. */

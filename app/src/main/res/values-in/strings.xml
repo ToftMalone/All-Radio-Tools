@@ -1469,6 +1469,7 @@
     <string name="meteomodem_m10_and_m20_sondes_other">"sonde Meteomodem M10 dan M20, negara lain Vaisala RS41: ketiganya didekode sekaligus. Sonde menyiarkan "</string>
     <string name="gps_position_in_clear_every_second">"posisi GPS-nya tanpa enkripsi setiap detik hingga ketinggian ~35 km, lalu turun dengan parasut. Hanya menerima."</string>
     <string name="waiting_for_gps">"Menunggu GPS"</string>
+    <string name="sonde_encrypted">"Terenkripsi: hanya nomor dan baterainya yang dapat dibaca"</string>
     <string name="km_from_you" formatted="false">"%.1f km dari Anda"</string>
     <string name="landing_expected_in_min">"Perkiraan mendarat dalam %1$s mnt"</string>
     <string name="burst_at">"pecah pada %1$s"</string>
@@ -2546,7 +2547,7 @@
     <string name="mesh_channels_note">"Kanal yang Anda tambahkan hanya berlaku untuk sesi ini dan tidak pernah disimpan."</string>
     <string name="meshtastic_none_yet">"Belum ada node terdengar"</string>
     <string name="meshtastic_none_yet_body">"Node Meshtastic bersuara setiap beberapa menit: posisi, telemetri, nama. Biarkan penerimaan berjalan dan antena terbuka."</string>
-    <string name="meshtastic_how_it_works">"Meshtastic adalah jaringan mesh terbuka dari radio LoRa kecil yang meneruskan pesan teks, posisi, dan telemetri tanpa jaringan telepon apa pun. Aplikasi menjalankan penerima LoRa perangkat lunak untuk setiap preset (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) pada kanal Eropa: 869,525 MHz dan sekitarnya, atau slot 433 MHz. Header paket (pengirim, penerima, lompatan) selalu terbuka; isinya hanya dibuka pada kanal yang bisa dibaca siapa pun: kunci bawaan setiap node dan kanal yang Anda tambahkan beserta kuncinya. Pesan langsung dienkripsi ujung ke ujung dan tetap begitu."</string>
+    <string name="meshtastic_how_it_works">"Meshtastic adalah jaringan mesh terbuka dari radio LoRa kecil yang meneruskan pesan teks, posisi, dan telemetri tanpa jaringan telepon apa pun. Aplikasi menjalankan penerima LoRa perangkat lunak untuk setiap preset (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) pada kanal Eropa: 869,525 MHz dan sekitarnya, atau slot 433 / 866 MHz. Header paket (pengirim, penerima, lompatan) selalu terbuka; isinya hanya dibuka pada kanal yang bisa dibaca siapa pun: kunci bawaan setiap node dan kanal yang Anda tambahkan beserta kuncinya. Pesan langsung dienkripsi ujung ke ujung dan tetap begitu."</string>
     <string name="meshtastic_default_channels">"Kunci bawaan (LongFast…)"</string>
     <string name="meshtastic_channel_name">"Nama kanal"</string>
     <string name="meshtastic_channel_key">"Kunci (base64, seperti di aplikasi)"</string>
@@ -2887,6 +2888,7 @@
     </plurals>
     <string name="meshtastic_band_433">"433 MHz (UE)"</string>
     <string name="meshtastic_band_868">"868 MHz (UE)"</string>
+    <string name="meshtastic_band_866">"866 MHz (UE)"</string>
     <string name="sig_name_nr3500">"5G 3,5 GHz"</string>
     <string name="sig_name_wifi24">"Wi-Fi 2,4 GHz"</string>
     <string name="sstv_iss">"ISS"</string>
@@ -4548,6 +4550,7 @@
     <string name="glass_subtitle">"Sapuan HackRF sangat cepat hingga 6 GHz"</string>
     <string name="glass_ism">"ISM 433/868"</string>
     <string name="glass_needs_hackrf">"Memerlukan HackRF"</string>
+    <string name="glass_out_of_reach">"Di luar jangkauan HackRF dengan konverter yang diatur"</string>
     <string name="glass_refused">"HackRF menolak sapuan (firmware terlalu lama?)"</string>
     <string name="glass_rate">"%1$s sapuan/dtk"</string>
     <string name="glass_sweeping">"Menyapu"</string>

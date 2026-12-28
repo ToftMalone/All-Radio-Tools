@@ -10,7 +10,7 @@ import kotlin.math.sqrt
 
 /** What one radiosonde frame (RS41, M10 or M20) told about its sonde. */
 data class SondeFrame(
-    /** Model: "RS41", "M10", "M10+" or "M20". */
+    /** Model: "RS41" (then "RS41-SGP" and the like, once it has said), "M10", "M10+" or "M20". */
     val model: String,
     val serial: String?,
     val frameNumber: Int?,
@@ -23,6 +23,12 @@ data class SondeFrame(
     val courseDeg: Double?,
     val climbMs: Double?,
     val satellites: Int?,
+    /** The weather measured (RS41), once enough of the sonde's calibration has come. */
+    val tempC: Double? = null,
+    val humidity: Double? = null,
+    val pressureHpa: Double? = null,
+    /** An RS41-SGM whose payload is encrypted: neither position nor weather, only the status block can be read. */
+    val encrypted: Boolean = false,
 )
 
 /**
@@ -199,9 +205,10 @@ object Rs41 {
 
     /**
      * Parses a descrambled frame after its Reed-Solomon correction; blocks whose CRC still fails are skipped. Null if
-     * no block was valid.
+     * no block was valid. [calibration] gives what is known of the sonde of a serial number, completed here; without it
+     * the weather is not worked out ([Rs41Reader]).
      */
-    fun parse(raw: ByteArray): SondeFrame? {
+    fun parse(raw: ByteArray, calibration: ((String) -> Rs41Calibration)? = null): SondeFrame? {
         val frame = correct(raw)?.first ?: raw
         val len = minOf(length(frame), frame.size)
         var pos = 0x39
@@ -213,6 +220,10 @@ object Rs41 {
         var course: Double? = null
         var climb: Double? = null
         var sats: Int? = null
+        var cal: Rs41Calibration? = null
+        var weatherAt = -1
+        var weatherLen = 0
+        var encrypted = false
         var valid = 0
         while (pos + 4 <= len) {
             val id = frame[pos].toInt() and 0xFF
@@ -227,7 +238,14 @@ object Rs41 {
                         nb = u16(frame, d)
                         serial = String(frame, d + 2, 8, Charsets.US_ASCII).trim { it <= ' ' }.takeIf { s -> s.all { it.isLetterOrDigit() } }
                         batt = (frame[d + 10].toInt() and 0xFF) / 10.0
+                        cal = serial?.let { calibration?.invoke(it) }
+                        if (n >= 40) cal?.put(frame[d + 23].toInt() and 0xFF, frame, d + 24)
                     }
+                    // The measurements: with the pressure's, or without (RS41-SGM).
+                    0x7A, 0x7F -> if (n >= (if (id == 0x7A) 42 else 27)) { weatherAt = d; weatherLen = n }
+                    0x80 -> encrypted = true
+                    // The satellites of the firmware that sends 0x82: a 4-bit status for each one heard, after the list of them.
+                    0x83 -> if (n >= 41) sats = (25 until 41).sumOf { i -> val s = frame[d + i].toInt() and 0xFF; (if (s and 15 != 0) 1 else 0) + (if (s shr 4 != 0) 1 else 0) }
                     0x7B, 0x82 -> if (n >= 18) {
                         val x = s32(frame, d) / 100.0
                         val y = s32(frame, d + 4) / 100.0
@@ -253,7 +271,11 @@ object Rs41 {
             pos += 2 + n + 2
         }
         if (valid == 0) return null
-        return SondeFrame("RS41", serial, nb, batt, geo?.first, geo?.second, geo?.third, speed, course, climb, sats)
+        val w = if (weatherAt >= 0) cal?.weather(frame, weatherAt, weatherLen, geo?.third) else null
+        return SondeFrame(
+            if (encrypted) "RS41-SGM" else cal?.type ?: "RS41", serial, nb, batt, geo?.first, geo?.second, geo?.third, speed, course, climb, sats,
+            w?.tempC, w?.humidity, w?.pressureHpa, encrypted,
+        )
     }
 }
 
@@ -447,7 +469,9 @@ class FloatDecimator(private val decim: Int, cutoff: Double, taps: Int = 64) {
 }
 
 /** What is known about one sonde, built from its successive frames. */
-class Sonde(val serial: String, val model: String) {
+class Sonde(val serial: String, model: String) {
+    var model = model
+        internal set
     var frameNumber: Int? = null
     var batteryV: Double? = null
     var lat: Double? = null
@@ -458,6 +482,10 @@ class Sonde(val serial: String, val model: String) {
     var courseDeg: Double? = null
     var climbMs: Double? = null
     var satellites: Int? = null
+    var tempC: Double? = null
+    var humidity: Double? = null
+    var pressureHpa: Double? = null
+    var encrypted = false
     var frames = 0
     var lastSeenMs = 0L
     val track = ArrayList<DoubleArray>() // lat, lon, altitude
@@ -479,6 +507,12 @@ class SondeTracker {
         f.frameNumber?.let { s.frameNumber = it }
         f.batteryV?.let { s.batteryV = it }
         f.satellites?.let { s.satellites = it }
+        // "RS41", then exactly which one.
+        if (f.model.length > s.model.length && f.model.startsWith(s.model)) s.model = f.model
+        f.tempC?.let { s.tempC = it }
+        f.humidity?.let { s.humidity = it }
+        f.pressureHpa?.let { s.pressureHpa = it }
+        if (f.encrypted) s.encrypted = true else if (f.lat != null) s.encrypted = false
         if (f.lat != null && f.lon != null && f.altitudeM != null) {
             s.lat = f.lat; s.lon = f.lon; s.altitudeM = f.altitudeM
             s.maxAltitudeM = maxOf(s.maxAltitudeM ?: f.altitudeM, f.altitudeM)

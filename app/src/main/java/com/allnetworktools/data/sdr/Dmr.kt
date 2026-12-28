@@ -22,6 +22,8 @@ object Dmr {
     fun syncSymbols(s: Int) = IntArray(24) { dibitToSymbol(((SYNC[s] shr (46 - 2 * it)) and 3).toInt()) }
 
     // ---- short block codes (annex B)
+    private val qr1676 = intArrayOf(0x04F, 0x11E, 0x1B7, 0x1E2, 0x1C9, 0x0E5, 0x073)
+    private val h16114 = intArrayOf(0x13, 0x1A, 0x1F, 0x1C, 0x0E, 0x15, 0x0B, 0x16, 0x19, 0x0D, 0x07)
     private val golayRows = intArrayOf(0x3DA, 0xD99, 0x6CD, 0x367, 0xDC6, 0xA97, 0x93E, 0x8EB)
     private val h1393 = intArrayOf(0xF, 0xE, 0x7, 0xA, 0x5, 0xB, 0xC, 0x6, 0x3)
     private val h15113 = intArrayOf(0x9, 0xD, 0xF, 0xE, 0x7, 0xA, 0x5, 0xB, 0xC, 0x6, 0x3)
@@ -51,6 +53,8 @@ object Dmr {
     }
     private val pos1393 = hamPos(h1393, 4)
     private val pos15113 = hamPos(h15113, 4)
+    private val pos16114 = hamPos(h16114, 5)
+    private val embWords = IntArray(128) { (it shl 9) or rows(qr1676, it) }
 
     /** One error corrected in place: 0 clean, 1 fixed, -1 more. */
     private fun hamCorrect(r: IntArray, pos: IntArray, w: IntArray, at: Int) {
@@ -206,11 +210,80 @@ object Dmr {
         return out.toIntArray()
     }
 
+    // ---- embedded signalling: what a voice burst carries in its middle, where burst A has the sync
+
+    /** Colour code and which piece of a message this is (LCSS: 1 first, 3 next, 2 last, 0 on its own), or null beyond two bit errors. */
+    fun embField(b: IntArray): Pair<Int, Int>? {
+        var w = 0
+        for (i in 108 until 116) w = (w shl 1) or b[i]
+        for (i in 148 until 156) w = (w shl 1) or b[i]
+        val i = embWords.indices.minBy { Integer.bitCount(embWords[it] xor w) }
+        return if (Integer.bitCount(embWords[i] xor w) <= 2) (i shr 3) to (i and 3) else null
+    }
+
+    /** The middle of a voice burst: the 16 bits of [embField] around 32 bits of message. */
+    internal fun embCentre(cc: Int, lcss: Int, piece: IntArray): IntArray {
+        val w = embWords[((cc and 15) shl 3) or lcss]
+        fun bit(i: Int) = (w shr (15 - i)) and 1
+        return IntArray(48) { if (it < 8) bit(it) else if (it < 40) piece[it - 8] else bit(it - 32) }
+    }
+
+    private fun checksum5(lc: IntArray) = lc.take(9).sum() % 31
+
+    /** A call's link control as bursts B to E carry it: 128 bits, 32 in each. */
+    internal fun embLcEncode(lc: Lc): IntArray {
+        val b = lc.bytes()
+        val info = bits(b.copyOf(9))
+        val cs = checksum5(b)
+        val m = Array(8) { IntArray(16) }
+        var k = 0
+        for (r in 0 until 7) {
+            for (c in 0 until (if (r < 2) 11 else 10)) m[r][c] = info[k++]
+            if (r >= 2) m[r][10] = (cs shr (6 - r)) and 1
+            var w = 0
+            for (c in 0 until 11) w = (w shl 1) or m[r][c]
+            val p = rows(h16114, w)
+            for (j in 0 until 5) m[r][11 + j] = (p shr (4 - j)) and 1
+        }
+        for (c in 0 until 16) m[7][c] = (0 until 7).fold(0) { x, r -> x xor m[r][c] }
+        return IntArray(128) { m[it % 8][it / 8] }
+    }
+
+    /** The link control out of the 128 bits of bursts B to E, one error mended a row; null when a row or the checksum is wrong. */
+    fun embLcDecode(tx: IntArray): Lc? {
+        val info = IntArray(72)
+        var k = 0
+        var cs = 0
+        val sum = IntArray(16)
+        for (r in 0 until 7) {
+            var w = 0
+            for (c in 0 until 16) w = (w shl 1) or (tx[8 * c + r] and 1)
+            val syn = rows(h16114, w shr 5) xor (w and 31)
+            if (syn != 0) { val j = pos16114[syn]; if (j < 0) return null; w = w xor (1 shl (15 - j)) }
+            for (c in 0 until 16) sum[c] = sum[c] xor ((w shr (15 - c)) and 1)
+            for (c in 0 until (if (r < 2) 11 else 10)) info[k++] = (w shr (15 - c)) and 1
+            if (r >= 2) cs = (cs shl 1) or ((w shr 5) and 1)
+        }
+        // The last row is the parity of the columns: rows mended into the wrong word do not add up to it.
+        if ((0 until 16).count { sum[it] != (tx[8 * it + 7] and 1) } > 2) return null
+        val b = bytes(info, 9)
+        if (checksum5(b) != cs) return null
+        return Lc(b[0] and 0x3F, b[1], b[2], (b[3] shl 16) or (b[4] shl 8) or b[5], (b[6] shl 16) or (b[7] shl 8) or b[8])
+    }
+
+    /** Whether a data block is a valid privacy header (CRC masked with 0x6969): what follows is encrypted. */
+    private fun isPrivacyHeader(info96: IntArray): Boolean {
+        val b = bytes(info96, 12)
+        return crcCcitt(b, 10) xor 0x6969 == (b[10] shl 8 or b[11])
+    }
+
     /** What a received data burst says. */
     sealed class Burst(val cc: Int) {
         class Header(cc: Int, val lc: Lc) : Burst(cc)
         class Terminator(cc: Int, val lc: Lc) : Burst(cc)
         class Control(cc: Int, val csbk: Csbk) : Burst(cc)
+        /** The privacy header sent before an encrypted call's voice. */
+        class Privacy(cc: Int) : Burst(cc)
         class Other(cc: Int, val dataType: Int) : Burst(cc)
     }
 
@@ -222,6 +295,7 @@ object Dmr {
         val (cc, dt) = slotType(w) ?: return null
         val payload = IntArray(196) { if (it < 98) b[it] else b[it + 68] }
         return when (dt) {
+            0 -> bptcDecode(payload)?.takeIf(::isPrivacyHeader)?.let { Burst.Privacy(cc) } ?: Burst.Other(cc, dt)
             1, 2 -> bptcDecode(payload)?.let { lcDecode(it, dt == 2) }?.let { if (dt == 1) Burst.Header(cc, it) else Burst.Terminator(cc, it) }
             3 -> bptcDecode(payload)?.let(::csbkParse)?.let { Burst.Control(cc, it) }
             else -> Burst.Other(cc, dt)

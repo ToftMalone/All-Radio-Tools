@@ -1469,6 +1469,7 @@
     <string name="meteomodem_m10_and_m20_sondes_other">"Meteomodem M10과 M20 존데를, 다른 나라는 Vaisala RS41을 사용합니다: 세 가지 모두 동시에 해독됩니다. 존데는 "</string>
     <string name="gps_position_in_clear_every_second">"고도 약 35 km까지 매초 GPS 위치를 평문으로 송출한 뒤 낙하산으로 내려옵니다. 수신 전용."</string>
     <string name="waiting_for_gps">"GPS 대기 중"</string>
+    <string name="sonde_encrypted">"암호화됨: 번호와 배터리만 읽을 수 있음"</string>
     <string name="km_from_you" formatted="false">"%.1f km 떨어짐"</string>
     <string name="landing_expected_in_min">"예상 착지 %1$s분 후"</string>
     <string name="burst_at">"%1$s에 파열"</string>
@@ -2546,7 +2547,7 @@
     <string name="mesh_channels_note">"추가한 채널은 이 세션에서만 유효하며 저장되지 않습니다."</string>
     <string name="meshtastic_none_yet">"아직 들린 노드 없음"</string>
     <string name="meshtastic_none_yet_body">"Meshtastic 노드는 몇 분마다 송신합니다: 위치, 원격 측정, 이름. 수신을 켜 두고 안테나를 트인 곳에 두세요."</string>
-    <string name="meshtastic_how_it_works">"Meshtastic은 소형 LoRa 무전기로 이루어진 개방형 메시 네트워크로, 전화망 없이 문자 메시지, 위치, 원격 측정을 보냅니다. 앱은 프리셋마다(LongFast, MediumFast, ShortFast, LongSlow, Narrow…) 유럽 채널(869.525 MHz와 인접 채널, 또는 433 MHz 슬롯)에서 소프트웨어 LoRa 수신기를 실행합니다. 패킷 헤더(발신자, 수신자, 홉)는 항상 평문이며, 내용은 누구나 읽을 수 있는 채널에서만 열립니다: 각 노드의 기본 키 채널과, 키와 함께 추가한 채널. 개인 메시지는 종단 간 암호화되어 그대로 유지됩니다."</string>
+    <string name="meshtastic_how_it_works">"Meshtastic은 소형 LoRa 무전기로 이루어진 개방형 메시 네트워크로, 전화망 없이 문자 메시지, 위치, 원격 측정을 보냅니다. 앱은 프리셋마다(LongFast, MediumFast, ShortFast, LongSlow, Narrow…) 유럽 채널(869.525 MHz와 인접 채널, 또는 433 / 866 MHz 슬롯)에서 소프트웨어 LoRa 수신기를 실행합니다. 패킷 헤더(발신자, 수신자, 홉)는 항상 평문이며, 내용은 누구나 읽을 수 있는 채널에서만 열립니다: 각 노드의 기본 키 채널과, 키와 함께 추가한 채널. 개인 메시지는 종단 간 암호화되어 그대로 유지됩니다."</string>
     <string name="meshtastic_default_channels">"기본 키 (LongFast…)"</string>
     <string name="meshtastic_channel_name">"채널 이름"</string>
     <string name="meshtastic_channel_key">"키 (base64, 앱과 동일)"</string>
@@ -2887,6 +2888,7 @@
     </plurals>
     <string name="meshtastic_band_433">"433 MHz (EU)"</string>
     <string name="meshtastic_band_868">"868 MHz (EU)"</string>
+    <string name="meshtastic_band_866">"866 MHz (EU)"</string>
     <string name="sig_name_nr3500">"5G 3.5 GHz"</string>
     <string name="sig_name_wifi24">"Wi-Fi 2.4 GHz"</string>
     <string name="sstv_iss">"ISS"</string>
@@ -4548,6 +4550,7 @@
     <string name="glass_subtitle">"6 GHz까지 초고속 HackRF 스윕"</string>
     <string name="glass_ism">"ISM 433/868"</string>
     <string name="glass_needs_hackrf">"HackRF 필요"</string>
+    <string name="glass_out_of_reach">"설정된 컨버터로는 HackRF의 범위를 벗어남"</string>
     <string name="glass_refused">"HackRF가 스윕을 거부함(펌웨어가 오래됨?)"</string>
     <string name="glass_rate">"%1$s회/초"</string>
     <string name="glass_sweeping">"스윕 중"</string>

@@ -32,7 +32,7 @@ import kotlin.math.roundToLong
 import kotlinx.coroutines.CoroutineScope
 
 /**
- * Meshtastic nodes and messages on the default channels (EU 868 or EU 433). Channels the user adds with their key are
+ * Meshtastic nodes and messages on the default channels (EU 868, EU 866 or EU 433). Channels the user adds with their key are
  * read too, for this session only: nothing is stored.
  */
 class MeshtasticController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) : MeshController(repo, scope, onAcquire, "sdr-meshtastic") {
@@ -45,6 +45,7 @@ class MeshtasticController(repo: SdrRepository, scope: CoroutineScope, onAcquire
 
     override val band: MeshBand get() = when (bandKey) {
         "433" -> Meshtastic.EU433
+        "866" -> Meshtastic.EU866
         "free" -> Meshtastic.custom(parsedHz() ?: 906_875_000L, Meshtastic.PRESETS.first { it.name == presetName })
         else -> Meshtastic.EU868
     }
@@ -75,14 +76,21 @@ class MeshtasticController(repo: SdrRepository, scope: CoroutineScope, onAcquire
 fun MeshtasticTool(vm: MainViewModel) {
     val c = vm.tools.meshtastic
     val device = vm.sdrDevice.collectAsStateWithLifecycle().value
-    TakeHandoff(com.allnetworktools.model.Tool.Meshtastic) { if (!SdrHandoff.near(it, 130_000, 869_525_000, 433_875_000)) { c.bandKey = "free"; c.frequencyMhz = FreeFrequency.mhz(it) } }
+    TakeHandoff(com.allnetworktools.model.Tool.Meshtastic) {
+        when {
+            SdrHandoff.near(it, 130_000, 869_525_000) -> c.bandKey = "868"
+            SdrHandoff.near(it, 130_000, 433_875_000) -> c.bandKey = "433"
+            SdrHandoff.near(it, 60_000, 866_300_000, 865_700_000) -> c.bandKey = "866"
+            else -> { c.bandKey = "free"; c.frequencyMhz = FreeFrequency.mhz(it) }
+        }
+    }
     val actions = LocalActions.current
     MeshScreen(
         vm, c, "meshtastic", Sym.Hub, S(R.string.meshtastic_none_yet), S(R.string.meshtastic_none_yet_body), S(R.string.meshtastic_how_it_works),
         canStart = { c.bandKey != "free" || c.parsedHz() != null },
     ) {
         Text(S(R.string.mesh_band), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
-        BandChips(listOf("868" to S(R.string.meshtastic_band_868), "433" to S(R.string.meshtastic_band_433), "free" to S(R.string.meshtastic_band_free)), c.bandKey, !c.starting) {
+        BandChips(listOf("868" to S(R.string.meshtastic_band_868), "866" to S(R.string.meshtastic_band_866), "433" to S(R.string.meshtastic_band_433), "free" to S(R.string.meshtastic_band_free)), c.bandKey, !c.starting) {
             c.restartWith(device) { c.bandKey = it }
         }
         if (c.bandKey == "free") {

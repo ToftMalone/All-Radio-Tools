@@ -92,9 +92,22 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
     // Rounded, not truncated: a rate a hair under a multiple of 250 kS/s (2 999 999) must not decimate by one less, which
     // would play the sound about 9 % too high (issue #38).
     private val d1 = ((sampleRate + 125_000) / 250_000).coerceAtLeast(1)
-    private val h1Narrow = lowPass(96, 100_000.0 / sampleRate)
+    // From 10 or 20 MS/s (the spectrum analyser's wide spans), 96 taps are far too few to cut 250 kS/s out in one go: strong
+    // stations some hundreds of kHz away came through. A first stage brings the rate near 2 MS/s, and the filter after it
+    // is as long as its own decimation asks for (12 taps for each, the 96 of 2 MS/s).
+    private val d0 = firstStage(d1)
+    private val rate1 = sampleRate.toDouble() / d0
+    private val e1 = d1 / d0
+    private val taps1 = maxOf(96, 12 * e1)
+    // Its stop band only has to begin where the next stage's folds back onto the channel: 5 taps for each step, about 70 dB.
+    private val h0 = kaiserLowPass(5 * d0, 0.5 / d0, 70.0)
+    private val buf0Re = FloatArray(PRE_BLOCK + h0.size)
+    private val buf0Im = FloatArray(PRE_BLOCK + h0.size)
+    private var pos0 = h0.size - 1
+    private var phase0 = 0
+    private val h1Narrow = lowPass(taps1, 100_000.0 / rate1)
     // Broadcast FM: flat further out (the stereo subcarrier and RDS ride on the outer part of the deviation).
-    private val h1Wide = kaiserLowPass(96, WFM_CUT_HZ / sampleRate)
+    private val h1Wide = kaiserLowPass(taps1, WFM_CUT_HZ / rate1)
     private var h1 = h1Narrow
     private val hist1Re = FloatArray(2 * h1.size)
     private val hist1Im = FloatArray(2 * h1.size)
@@ -348,20 +361,41 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
             phIm = phRe * stIm + phIm * stRe
             phRe = nr
             if (++norm == 1024) { norm = 0; val g = 1.0 / hypot(phRe, phIm); phRe *= g; phIm *= g }
-            hist1Re[pos1] = mr; hist1Re[pos1 + h1.size] = mr
-            hist1Im[pos1] = mi; hist1Im[pos1 + h1.size] = mi
-            if (++pos1 == h1.size) pos1 = 0
-            if (++phase1 == d1) {
-                phase1 = 0
+            if (d0 == 1) { stage1(mr, mi, m); continue }
+            // The first stage, over the last samples in a row; the filter reads the same both ways, so half the products.
+            buf0Re[pos0] = mr; buf0Im[pos0] = mi
+            if (++phase0 == d0) {
+                phase0 = 0
+                val n = h0.size
+                val a = pos0 - n + 1
                 var ar = 0f
                 var ai = 0f
-                for (k in h1.indices) { ar += h1[k] * hist1Re[pos1 + k]; ai += h1[k] * hist1Im[pos1 + k] }
-                if (m == ListenMode.Wfm) measure(ar * ar + ai * ai, 2_500)
-                if (nRe.isEmpty()) stage2(ar, ai, m) else { notch(ar, ai, notched); stage2(notched[0], notched[1], m) }
+                for (k in 0 until n / 2) { val c = h0[k]; ar += c * (buf0Re[a + k] + buf0Re[pos0 - k]); ai += c * (buf0Im[a + k] + buf0Im[pos0 - k]) }
+                if (n and 1 == 1) { val c = h0[n / 2]; ar += c * buf0Re[a + n / 2]; ai += c * buf0Im[a + n / 2] }
+                stage1(ar, ai, m)
+            }
+            if (++pos0 == buf0Re.size) {
+                val keep = h0.size - 1
+                System.arraycopy(buf0Re, pos0 - keep, buf0Re, 0, keep); System.arraycopy(buf0Im, pos0 - keep, buf0Im, 0, keep)
+                pos0 = keep
             }
         }
         if (outN > 0) { onAudio(out, outN); outN = 0 }
         if (outSN > 0) { stereoOut?.invoke(outS, outSN / 2); outSN = 0 }
+    }
+
+    /** One sample near 2 MS/s: every [e1]th makes one at 250 kS/s. */
+    private fun stage1(mr: Float, mi: Float, m: ListenMode) {
+        hist1Re[pos1] = mr; hist1Re[pos1 + h1.size] = mr
+        hist1Im[pos1] = mi; hist1Im[pos1 + h1.size] = mi
+        if (++pos1 == h1.size) pos1 = 0
+        if (++phase1 < e1) return
+        phase1 = 0
+        var ar = 0f
+        var ai = 0f
+        for (k in h1.indices) { ar += h1[k] * hist1Re[pos1 + k]; ai += h1[k] * hist1Im[pos1 + k] }
+        if (m == ListenMode.Wfm) measure(ar * ar + ai * ai, 2_500)
+        if (nRe.isEmpty()) stage2(ar, ai, m) else { notch(ar, ai, notched); stage2(notched[0], notched[1], m) }
     }
 
     /**
@@ -374,6 +408,7 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         if (++powerN >= every) {
             levelDb = 10 * log10((power / powerN).coerceAtLeast(1e-12))
             power = 0.0; powerN = 0
+            squelchTick()
         }
     }
 
@@ -472,10 +507,43 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         emit((y * agc).coerceIn(-1f, 1f))
     }
 
-    /** Whether the squelch shuts the sound. */
-    private fun squelched(): Boolean {
-        val sq = squelchDb
-        return sq != null && levelDb < sq
+    private var sqOpen = false
+    /** Level readings (10 ms) since the signal was last over the threshold. */
+    private var sqBelow = 0
+    private var sqOver = 0
+    private var sqGain = 0f
+
+    /**
+     * The squelch, at each reading of the level: open as soon as the threshold is passed; then a signal hovering around it no
+     * longer chops the sound. Just under the threshold ([SQ_HYST_DB]) it stays open for a while, further down it shuts
+     * after a short hold: shorter in FM, whose noise is loud once the carrier has gone, longer in SSB and CW, silent between
+     * the words, and in digital voice, played a little late.
+     */
+    private fun squelchTick() {
+        val sq = squelchDb ?: return
+        if (levelDb >= sq) {
+            // CW's 500 Hz let the noise jump in one reading: two in a row are asked for there.
+            if (++sqOver >= (if (mode == ListenMode.Cw) 2 else 1)) { sqOpen = true; sqBelow = 0 }
+            return
+        }
+        sqOver = 0
+        if (!sqOpen) return
+        val fm = mode == ListenMode.Nfm || mode == ListenMode.Wfm
+        val hold = when {
+            mode == ListenMode.Dv -> SQ_DV_TICKS
+            levelDb >= sq - SQ_HYST_DB -> if (fm) SQ_NEAR_FM_TICKS else SQ_NEAR_TICKS
+            mode == ListenMode.Usb || mode == ListenMode.Lsb || mode == ListenMode.Cw -> SQ_SLOW_TICKS
+            fm -> SQ_FM_TICKS
+            else -> SQ_FAST_TICKS
+        }
+        if (++sqBelow > hold) sqOpen = false
+    }
+
+    /** The squelch's gain for the next sample: 0 shut, 1 open, over 5 ms from one to the other so that it does not click. */
+    private fun squelchGain(): Float {
+        if (squelchDb == null) { sqGain = 1f; sqOpen = true; sqBelow = 0; return 1f }
+        sqGain = if (sqOpen) minOf(1f, sqGain + SQ_RAMP) else maxOf(0f, sqGain - SQ_RAMP)
+        return sqGain
     }
 
     /**
@@ -483,7 +551,7 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
      * frames so both sides of a stereo frame get the same gain.
      */
     private fun emit(x: Float) {
-        val v = if (squelched()) 0f else x
+        val v = x * squelchGain()
         loudness.process(v, v, boostDb)
         val so = stereoOut
         if (so != null) {
@@ -497,8 +565,8 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
 
     private fun emitStereo(l: Float, r: Float) {
         val so = stereoOut ?: return emit((l + r) * 0.5f)
-        val q = squelched()
-        loudness.process(if (q) 0f else l, if (q) 0f else r, boostDb)
+        val g = squelchGain()
+        loudness.process(g * l, g * r, boostDb)
         outS[outSN++] = loudness.left; outS[outSN++] = loudness.right
         if (outSN == outS.size) { so(outS, outSN / 2); outSN = 0 }
     }
@@ -600,6 +668,23 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         private const val DV_AFC_MAX = 5_000.0
         /** Digital voice held back before it is played, samples at 50 kS/s: 60 ms (issue #40). */
         internal const val DV_PREBUF = 3_000
+
+        /** The most samples the first stage filters before it moves its tail back to the start of its buffer. */
+        private const val PRE_BLOCK = 4096
+
+        /** By how much the first stage divides the rate, for [d] in all: what leaves 8 to 12 for the next, 1 when it is not needed. */
+        internal fun firstStage(d: Int): Int = if (d <= 12) 1 else (d downTo 2).firstOrNull { d % it == 0 && d / it in 8..12 } ?: 1
+
+        /** How far under the threshold a signal keeps the squelch open for a while (1.5 s, 0.3 s in FM), in dB. */
+        private const val SQ_HYST_DB = 2.0
+        private const val SQ_NEAR_TICKS = 150
+        private const val SQ_NEAR_FM_TICKS = 30
+        /** Further down, how long it stays open, in readings of 10 ms: 0.1 s, 0.03 s in FM, 0.7 s in SSB and CW, 1 s in digital voice. */
+        private const val SQ_FAST_TICKS = 10
+        private const val SQ_SLOW_TICKS = 70
+        private const val SQ_FM_TICKS = 3
+        private const val SQ_DV_TICKS = 100
+        private const val SQ_RAMP = 1f / 250
 
         fun dbGain(db: Float): Float = Math.pow(10.0, db / 20.0).toFloat()
 

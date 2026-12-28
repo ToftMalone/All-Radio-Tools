@@ -1472,6 +1472,7 @@
     <string name="meteomodem_m10_and_m20_sondes_other">"Meteomodem M10 and M20 sondes, other countries Vaisala RS41: all three are decoded at once. The sonde broadcasts its "</string>
     <string name="gps_position_in_clear_every_second">"GPS position in clear every second up to ~35 km altitude, then comes down under a parachute. Receive only."</string>
     <string name="waiting_for_gps">"Waiting for GPS"</string>
+    <string name="sonde_encrypted">"Encrypted: only its number and battery can be read"</string>
     <string name="km_from_you" formatted="false">"%.1f km from you"</string>
     <string name="landing_expected_in_min">"Landing expected in %1$s min"</string>
     <string name="burst_at">"burst at %1$s"</string>
@@ -2382,8 +2383,9 @@
     <string name="mesh_channels_note">"Channels you add are kept for this session only, never saved."</string>
     <string name="meshtastic_none_yet">"No node heard yet"</string>
     <string name="meshtastic_none_yet_body">"Meshtastic nodes speak every few minutes: position, telemetry, name. Leave the reception running, the antenna clear."</string>
-    <string name="meshtastic_how_it_works">"Meshtastic is an open mesh network of small LoRa radios that relay text messages, positions and telemetry without any phone network. The app runs a software LoRa receiver for each preset (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) on the European channels: 869.525 MHz and its neighbours, or the 433 MHz slots. The packet header (sender, recipient, hops) is always in the clear; the content is opened only on channels anyone can read: the default key every node ships with, and channels you add with their key. Direct messages are encrypted end to end and stay so."</string>
+    <string name="meshtastic_how_it_works">"Meshtastic is an open mesh network of small LoRa radios that relay text messages, positions and telemetry without any phone network. The app runs a software LoRa receiver for each preset (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) on the European channels: 869.525 MHz and its neighbours, or the 433 / 866 MHz slots. The packet header (sender, recipient, hops) is always in the clear; the content is opened only on channels anyone can read: the default key every node ships with, and channels you add with their key. Direct messages are encrypted end to end and stay so."</string>
     <string name="meshtastic_band_868">"868 MHz (EU)"</string>
+    <string name="meshtastic_band_866">"866 MHz (EU)"</string>
     <string name="meshtastic_band_433">"433 MHz (EU)"</string>
     <string name="meshtastic_default_channels">"Default key (LongFast…)"</string>
     <string name="meshtastic_channel_name">"Channel name"</string>
@@ -4771,6 +4773,7 @@
     <string name="glass_subtitle">"Very fast HackRF sweep up to 6 GHz"</string>
     <string name="glass_ism">"ISM 433/868"</string>
     <string name="glass_needs_hackrf">"Needs a HackRF"</string>
+    <string name="glass_out_of_reach">"Out of the HackRF\'s reach with the converter set"</string>
     <string name="glass_refused">"The HackRF refused the sweep (firmware too old?)"</string>
     <string name="glass_rate">"%1$s sweeps/s"</string>
     <string name="glass_sweeping">"Sweeping"</string>

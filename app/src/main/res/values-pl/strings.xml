@@ -1471,6 +1471,7 @@
     <string name="meteomodem_m10_and_m20_sondes_other">"sond Meteomodem M10 i M20, inne kraje Vaisala RS41: wszystkie trzy są dekodowane jednocześnie. Sonda nadaje "</string>
     <string name="gps_position_in_clear_every_second">"jawnie swoją pozycję GPS co sekundę do ~35 km wysokości, a potem opada na spadochronie. Tylko odbiór."</string>
     <string name="waiting_for_gps">"Oczekiwanie na GPS"</string>
+    <string name="sonde_encrypted">"Szyfrowana: można odczytać tylko jej numer i baterię"</string>
     <string name="km_from_you" formatted="false">"%.1f km od ciebie"</string>
     <string name="landing_expected_in_min">"Lądowanie przewidywane za %1$s min"</string>
     <string name="burst_at">"pęknięcie na %1$s"</string>
@@ -2729,7 +2730,7 @@
     <string name="mesh_channels_note">"Dodane kanały obowiązują tylko w tej sesji i nigdy nie są zapisywane."</string>
     <string name="meshtastic_none_yet">"Nie usłyszano jeszcze żadnego węzła"</string>
     <string name="meshtastic_none_yet_body">"Węzły Meshtastic odzywają się co kilka minut: pozycja, telemetria, nazwa. Pozostaw odbiór włączony i antenę odsłoniętą."</string>
-    <string name="meshtastic_how_it_works">"Meshtastic to otwarta sieć mesh małych radiotelefonów LoRa, które przekazują wiadomości tekstowe, pozycje i telemetrię bez sieci telefonicznej. Aplikacja uruchamia programowy odbiornik LoRa dla każdego presetu (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) na kanałach europejskich: 869,525 MHz i sąsiednich lub w gniazdach 433 MHz. Nagłówek pakietu (nadawca, odbiorca, przeskoki) jest zawsze jawny; treść jest otwierana tylko na kanałach, które każdy może czytać: z domyślnym kluczem każdego węzła oraz na kanałach dodanych z ich kluczem. Wiadomości bezpośrednie są szyfrowane end-to-end i takie pozostają."</string>
+    <string name="meshtastic_how_it_works">"Meshtastic to otwarta sieć mesh małych radiotelefonów LoRa, które przekazują wiadomości tekstowe, pozycje i telemetrię bez sieci telefonicznej. Aplikacja uruchamia programowy odbiornik LoRa dla każdego presetu (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) na kanałach europejskich: 869,525 MHz i sąsiednich lub w gniazdach 433 / 866 MHz. Nagłówek pakietu (nadawca, odbiorca, przeskoki) jest zawsze jawny; treść jest otwierana tylko na kanałach, które każdy może czytać: z domyślnym kluczem każdego węzła oraz na kanałach dodanych z ich kluczem. Wiadomości bezpośrednie są szyfrowane end-to-end i takie pozostają."</string>
     <string name="meshtastic_default_channels">"Klucz domyślny (LongFast…)"</string>
     <string name="meshtastic_channel_name">"Nazwa kanału"</string>
     <string name="meshtastic_channel_key">"Klucz (base64, jak w aplikacji)"</string>
@@ -3091,6 +3092,7 @@
     </plurals>
     <string name="meshtastic_band_433">"433 MHz (UE)"</string>
     <string name="meshtastic_band_868">"868 MHz (UE)"</string>
+    <string name="meshtastic_band_866">"866 MHz (UE)"</string>
     <string name="sig_name_nr3500">"5G 3,5 GHz"</string>
     <string name="sig_name_wifi24">"Wi-Fi 2,4 GHz"</string>
     <string name="sstv_iss">"ISS"</string>
@@ -5153,6 +5155,7 @@
     <string name="glass_subtitle">"Bardzo szybkie przemiatanie HackRF do 6 GHz"</string>
     <string name="glass_ism">"ISM 433/868"</string>
     <string name="glass_needs_hackrf">"Wymaga HackRF"</string>
+    <string name="glass_out_of_reach">"Poza zasięgiem HackRF przy ustawionym konwerterze"</string>
     <string name="glass_refused">"HackRF odrzucił przemiatanie (za stary firmware?)"</string>
     <string name="glass_rate">"%1$s przebiegów/s"</string>
     <string name="glass_sweeping">"Przemiatam"</string>

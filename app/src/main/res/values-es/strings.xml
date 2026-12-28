@@ -1471,6 +1471,7 @@
     <string name="meteomodem_m10_and_m20_sondes_other">"sondas Meteomodem M10 y M20, otros países Vaisala RS41: las tres se decodifican a la vez. La sonda emite su "</string>
     <string name="gps_position_in_clear_every_second">"posición GPS en claro cada segundo hasta ~35 km de altitud y luego baja en paracaídas. Solo recepción."</string>
     <string name="waiting_for_gps">"Esperando el GPS"</string>
+    <string name="sonde_encrypted">"Cifrada: solo se pueden leer su número y su batería"</string>
     <string name="km_from_you" formatted="false">"a %.1f km de ti"</string>
     <string name="landing_expected_in_min">"Aterrizaje previsto en %1$s min"</string>
     <string name="burst_at">"estallido a %1$s"</string>
@@ -2668,7 +2669,7 @@
     <string name="mesh_channels_note">"Los canales que añadas solo se guardan durante esta sesión, nunca se almacenan."</string>
     <string name="meshtastic_none_yet">"Aún no se ha oído ningún nodo"</string>
     <string name="meshtastic_none_yet_body">"Los nodos Meshtastic hablan cada pocos minutos: posición, telemetría, nombre. Deja la recepción en marcha y la antena despejada."</string>
-    <string name="meshtastic_how_it_works">"Meshtastic es una red en malla abierta de pequeñas radios LoRa que retransmiten mensajes de texto, posiciones y telemetría sin ninguna red telefónica. La aplicación ejecuta un receptor LoRa por software para cada preset (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) en los canales europeos: 869,525 MHz y sus vecinos, o las ranuras de 433 MHz. La cabecera del paquete (remitente, destinatario, saltos) siempre va en claro; el contenido solo se abre en los canales que cualquiera puede leer: la clave por defecto de todos los nodos y los canales que añadas con su clave. Los mensajes directos están cifrados de extremo a extremo y así siguen."</string>
+    <string name="meshtastic_how_it_works">"Meshtastic es una red en malla abierta de pequeñas radios LoRa que retransmiten mensajes de texto, posiciones y telemetría sin ninguna red telefónica. La aplicación ejecuta un receptor LoRa por software para cada preset (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) en los canales europeos: 869,525 MHz y sus vecinos, o las ranuras de 433 / 866 MHz. La cabecera del paquete (remitente, destinatario, saltos) siempre va en claro; el contenido solo se abre en los canales que cualquiera puede leer: la clave por defecto de todos los nodos y los canales que añadas con su clave. Los mensajes directos están cifrados de extremo a extremo y así siguen."</string>
     <string name="meshtastic_default_channels">"Clave por defecto (LongFast…)"</string>
     <string name="meshtastic_channel_name">"Nombre del canal"</string>
     <string name="meshtastic_channel_key">"Clave (base64, como en la app)"</string>
@@ -3023,6 +3024,7 @@
     </plurals>
     <string name="meshtastic_band_433">"433 MHz (UE)"</string>
     <string name="meshtastic_band_868">"868 MHz (UE)"</string>
+    <string name="meshtastic_band_866">"866 MHz (UE)"</string>
     <string name="sig_name_nr3500">"5G 3,5 GHz"</string>
     <string name="sig_name_wifi24">"Wi-Fi 2,4 GHz"</string>
     <string name="sstv_iss">"EEI"</string>
@@ -4951,6 +4953,7 @@
     <string name="glass_subtitle">"Barrido muy rápido del HackRF hasta 6 GHz"</string>
     <string name="glass_ism">"ISM 433/868"</string>
     <string name="glass_needs_hackrf">"Necesita un HackRF"</string>
+    <string name="glass_out_of_reach">"Fuera del alcance del HackRF con el conversor configurado"</string>
     <string name="glass_refused">"El HackRF rechazó el barrido (¿firmware antiguo?)"</string>
     <string name="glass_rate">"%1$s barridos/s"</string>
     <string name="glass_sweeping">"Barriendo"</string>

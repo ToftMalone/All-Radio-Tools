@@ -460,6 +460,15 @@ object Meshtastic {
         ),
     )
 
+    /** EU_866 (865.6 to 867.6 MHz, four slots of 125 kHz, up to 0.5 W): LiteFast and LiteSlow, each on the slot of its name. */
+    val EU866 = MeshBand(
+        865_500_000L, wide = false,
+        listOf(
+            MeshChannel(866_300_000L, 125_000.0, listOf(9)),
+            MeshChannel(865_700_000L, 125_000.0, listOf(10)),
+        ),
+    )
+
     /** A modem preset: name, bandwidth, spreading factor (firmware MeshRadio.h, modemPresetToParams, narrow-band LoRa). */
     class Preset(val name: String, val bwHz: Double, val sf: Int)
 
@@ -467,6 +476,7 @@ object Meshtastic {
         Preset("LongFast", 250_000.0, 11), Preset("LongModerate", 125_000.0, 11), Preset("LongSlow", 125_000.0, 12), Preset("MediumFast", 250_000.0, 9),
         Preset("MediumSlow", 250_000.0, 10), Preset("ShortFast", 250_000.0, 7), Preset("ShortSlow", 250_000.0, 8), Preset("ShortTurbo", 500_000.0, 7),
         Preset("MediumTurbo", 500_000.0, 9), Preset("LongTurbo", 500_000.0, 11),
+        Preset("LiteFast", 125_000.0, 9), Preset("LiteSlow", 125_000.0, 10), Preset("NarrowFast", 62_500.0, 7), Preset("NarrowSlow", 62_500.0, 8),
     )
 
     /** Any centre frequency (400 to 1000 MHz) with one preset: the US 915 MHz band, a custom channel, a shifted slot. */

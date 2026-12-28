@@ -1471,6 +1471,7 @@
     <string name="meteomodem_m10_and_m20_sondes_other">"Meteomodem M10 ve M20 sondaları kullanır, diğer ülkeler Vaisala RS41: üçü de aynı anda çözülür. Sonda "</string>
     <string name="gps_position_in_clear_every_second">"GPS konumunu ~35 km irtifaya kadar her saniye açık olarak yayınlar, ardından paraşütle iner. Yalnızca alım."</string>
     <string name="waiting_for_gps">"GPS bekleniyor"</string>
+    <string name="sonde_encrypted">"Şifreli: yalnızca numarası ve pili okunabilir"</string>
     <string name="km_from_you" formatted="false">"Sizden %.1f km"</string>
     <string name="landing_expected_in_min">"Tahmini iniş %1$s dk içinde"</string>
     <string name="burst_at">"%1$s'te patladı"</string>
@@ -2607,7 +2608,7 @@
     <string name="mesh_channels_note">"Eklediğiniz kanallar yalnızca bu oturum için tutulur, asla kaydedilmez."</string>
     <string name="meshtastic_none_yet">"Henüz düğüm duyulmadı"</string>
     <string name="meshtastic_none_yet_body">"Meshtastic düğümleri birkaç dakikada bir konuşur: konum, telemetri, ad. Alımı açık, anteni açıkta bırakın."</string>
-    <string name="meshtastic_how_it_works">"Meshtastic, hiçbir telefon şebekesi olmadan metin mesajlarını, konumları ve telemetriyi aktaran küçük LoRa telsizlerinden oluşan açık bir mesh ağıdır. Uygulama, Avrupa kanallarında her ön ayar (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) için yazılımsal bir LoRa alıcısı çalıştırır: 869,525 MHz ve komşuları ya da 433 MHz yuvaları. Paket başlığı (gönderen, alıcı, atlamalar) her zaman açıktır; içerik yalnızca herkesin okuyabildiği kanallarda açılır: her düğümle gelen varsayılan anahtar ve anahtarıyla eklediğiniz kanallar. Doğrudan mesajlar uçtan uca şifrelidir ve öyle kalır."</string>
+    <string name="meshtastic_how_it_works">"Meshtastic, hiçbir telefon şebekesi olmadan metin mesajlarını, konumları ve telemetriyi aktaran küçük LoRa telsizlerinden oluşan açık bir mesh ağıdır. Uygulama, Avrupa kanallarında her ön ayar (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) için yazılımsal bir LoRa alıcısı çalıştırır: 869,525 MHz ve komşuları ya da 433 / 866 MHz yuvaları. Paket başlığı (gönderen, alıcı, atlamalar) her zaman açıktır; içerik yalnızca herkesin okuyabildiği kanallarda açılır: her düğümle gelen varsayılan anahtar ve anahtarıyla eklediğiniz kanallar. Doğrudan mesajlar uçtan uca şifrelidir ve öyle kalır."</string>
     <string name="meshtastic_default_channels">"Varsayılan anahtar (LongFast…)"</string>
     <string name="meshtastic_channel_name">"Kanal adı"</string>
     <string name="meshtastic_channel_key">"Anahtar (base64, uygulamadaki gibi)"</string>
@@ -2955,6 +2956,7 @@
     </plurals>
     <string name="meshtastic_band_433">"433 MHz (AB)"</string>
     <string name="meshtastic_band_868">"868 MHz (AB)"</string>
+    <string name="meshtastic_band_866">"866 MHz (AB)"</string>
     <string name="sig_name_nr3500">"5G 3,5 GHz"</string>
     <string name="sig_name_wifi24">"Wi-Fi 2,4 GHz"</string>
     <string name="sstv_iss">"ISS"</string>
@@ -4749,6 +4751,7 @@
     <string name="glass_subtitle">"6 GHz\'e kadar çok hızlı HackRF taraması"</string>
     <string name="glass_ism">"ISM 433/868"</string>
     <string name="glass_needs_hackrf">"HackRF gerekir"</string>
+    <string name="glass_out_of_reach">"Ayarlı dönüştürücüyle HackRF\'in erişimi dışında"</string>
     <string name="glass_refused">"HackRF taramayı reddetti (yazılım çok mu eski?)"</string>
     <string name="glass_rate">"%1$s tarama/sn"</string>
     <string name="glass_sweeping">"Taranıyor"</string>

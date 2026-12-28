@@ -53,6 +53,7 @@ import com.allnetworktools.data.sdr.SondeLanding
 import com.allnetworktools.data.sdr.Meteomodem
 import com.allnetworktools.data.sdr.MeteomodemDemodulator
 import com.allnetworktools.data.sdr.Rs41
+import com.allnetworktools.data.sdr.Rs41Reader
 import com.allnetworktools.data.sdr.Rs41Demodulator
 import com.allnetworktools.data.sdr.SdrDevice
 import com.allnetworktools.data.sdr.SdrRadio
@@ -99,7 +100,7 @@ import com.allnetworktools.util.P
 /** Immutable copy of a sonde for the UI. */
 data class SondeInfo(
     val serial: String,
-    /** "RS41", "M10", "M10+", "M20", or a Graw "DFM-06" / "DFM-09" / "DFM-17"... */
+    /** "RS41" or exactly which one ("RS41-SGP"), "M10", "M10+", "M20", or a Graw "DFM-06" / "DFM-09" / "DFM-17"... */
     val model: String,
     val lat: Double?,
     val lon: Double?,
@@ -117,6 +118,11 @@ data class SondeInfo(
     val track: List<Pair<Double, Double>>,
     /** Predicted landing point while the sonde falls under its parachute. */
     val landing: Landing? = null,
+    val tempC: Double? = null,
+    val humidity: Double? = null,
+    val pressureHpa: Double? = null,
+    /** Its payload is encrypted: no position will ever come. */
+    val encrypted: Boolean = false,
 )
 
 /**
@@ -206,7 +212,8 @@ class SondeController(private val repo: SdrRepository, private val scope: Corout
         repeat(POOL) { free.add(ByteArray(131072)) }
         val tracker = SondeTracker()
         var count = 0
-        val demod = Rs41Demodulator(SAMPLE_RATE / 40.0) { f -> Rs41.parse(f)?.let { tracker.update(it, System.currentTimeMillis()); count++ } }
+        val rs41 = Rs41Reader()
+        val demod = Rs41Demodulator(SAMPLE_RATE / 40.0) { f -> rs41.parse(f)?.let { tracker.update(it, System.currentTimeMillis()); count++ } }
         val mDemod = MeteomodemDemodulator(SAMPLE_RATE / 20.0) { f -> Meteomodem.parse(f)?.let { tracker.update(it, System.currentTimeMillis()); count++ } }
         val horus = HorusReceiver { f -> tracker.update(f, System.currentTimeMillis()); count++ }
         // Graw DFM-06/09/17 (Manchester at 2500 Bd), on the same 50 kS/s channel as the RS41.
@@ -247,7 +254,7 @@ class SondeController(private val repo: SdrRepository, private val scope: Corout
                     val snapshot = tracker.sondes.values.map { s ->
                         SondeInfo(s.serial, s.model, s.lat, s.lon, s.altitudeM, s.maxAltitudeM, s.climbMs, s.speedMs, s.courseDeg, s.batteryV,
                             s.satellites, s.frameNumber, s.frames, ((now - s.lastSeenMs) / 1000).toInt(), s.track.map { it[0] to it[1] },
-                            landingOf(s))
+                            landingOf(s), s.tempC, s.humidity, s.pressureHpa, s.encrypted)
                     }.sortedBy { it.ageS }
                     val total = count
                     scope.launch {
@@ -427,9 +434,15 @@ private fun SondeRow(s: SondeInfo, me: Pair<Double, Double>?, selected: Boolean,
             }
             Text(
                 listOfNotNull(s.altitudeM?.let(::meters), s.climbMs?.let(::climb), s.speedMs?.let { "${(it * 3.6).roundToInt()} km/h" })
-                    .joinToString(" · ").ifEmpty { S(R.string.waiting_for_gps) },
-                style = rf(13, 18, tnum = true), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    .joinToString(" · ").ifEmpty { S(if (s.encrypted) R.string.sonde_encrypted else R.string.waiting_for_gps) },
+                style = rf(13, 18, tnum = true), maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
+            val weather = listOfNotNull(
+                s.tempC?.let { "%.1f °C".format(Locale.getDefault(), it) },
+                s.humidity?.let { "%.0f %%".format(Locale.getDefault(), it) },
+                s.pressureHpa?.let { "%.1f hPa".format(Locale.getDefault(), it) },
+            )
+            if (weather.isNotEmpty()) Text(weather.joinToString(" · "), style = rf(13, 18, 600, tnum = true), maxLines = 1, overflow = TextOverflow.Ellipsis)
             s.landing?.let { l ->
                 val dist = me?.let { S(R.string.km_from_you).format(Locale.getDefault(), AdsbTracker.haversineKm(it.first, it.second, l.lat, l.lon)) }
                 val where = "%.4f, %.4f".format(Locale.ROOT, l.lat, l.lon)

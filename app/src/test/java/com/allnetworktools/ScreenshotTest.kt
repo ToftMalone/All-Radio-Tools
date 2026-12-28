@@ -1383,11 +1383,17 @@ class ScreenshotTest {
         val track = (0 until 40).map { 48.77 + it * 0.004 to 2.01 + it * 0.009 + (it % 7) * 0.001 }
         vm.tools.sonde.setForTest(
             listOf(
-                com.allnetworktools.ui.pages.sdr.SondeInfo("V3420117", "RS41", track.last().first, track.last().second, 18_432.0, 18_432.0, 5.2, 14.0, 62.0, 2.9, 9, 3051, 3012, 0, track),
+                com.allnetworktools.ui.pages.sdr.SondeInfo("V3420117", "RS41-SGP", track.last().first, track.last().second, 18_432.0, 18_432.0, 5.2, 14.0, 62.0, 2.9, 9, 3051, 3012, 0, track, tempC = -58.4, humidity = 12.0, pressureHpa = 74.3),
                 com.allnetworktools.ui.pages.sdr.SondeInfo("805-2-31234", "M10", 49.21, 1.62, 6_210.0, 33_870.0, -12.4, 9.0, 80.0, 2.6, 8, 7120, 640, 4, listOf(49.30 to 1.40, 49.25 to 1.50, 49.21 to 1.62), com.allnetworktools.data.sdr.Landing(49.17, 1.71, 640.0)),
+                com.allnetworktools.ui.pages.sdr.SondeInfo("U1234567", "RS41-SGM", null, null, null, null, null, null, null, 2.8, null, 840, 835, 1, emptyList(), encrypted = true),
             ),
             403_000_000L,
         )
+    }
+    /** The list, where the weather and an encrypted sonde are said. */
+    @Test fun sondeList() {
+        com.allnetworktools.ui.pages.sdr.ToolTabMemory.chosen["SondeTool0"] = com.allnetworktools.ui.pages.sdr.ToolTab.List
+        try { sonde() } finally { com.allnetworktools.ui.pages.sdr.ToolTabMemory.chosen.remove("SondeTool0") }
     }
     @Test fun ais() = shot("H9_ais", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Ais))) { vm ->
         vm.tools.ais.setForTest(

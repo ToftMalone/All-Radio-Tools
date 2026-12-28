@@ -1469,6 +1469,7 @@
     <string name="meteomodem_m10_and_m20_sondes_other">"Meteomodem M10 和 M20 探空仪，其他国家使用 Vaisala RS41：三种都会同时解码。探空仪 "</string>
     <string name="gps_position_in_clear_every_second">"每秒以明文广播其 GPS 位置，直到约 35 公里高度，然后乘降落伞下降。仅接收。"</string>
     <string name="waiting_for_gps">"等待 GPS"</string>
+    <string name="sonde_encrypted">"已加密：只能读取其编号和电池"</string>
     <string name="km_from_you" formatted="false">"距您 %.1f 公里"</string>
     <string name="landing_expected_in_min">"预计 %1$s 分钟后着陆"</string>
     <string name="burst_at">"于 %1$s 爆裂"</string>
@@ -2546,7 +2547,7 @@
     <string name="mesh_channels_note">"添加的频道仅在本次会话有效,不会保存。"</string>
     <string name="meshtastic_none_yet">"尚未收到节点"</string>
     <string name="meshtastic_none_yet_body">"Meshtastic 节点每隔几分钟广播一次:位置、遥测、名称。请保持接收开启,并让天线处于开阔处。"</string>
-    <string name="meshtastic_how_it_works">"Meshtastic 是由小型 LoRa 电台组成的开放网状网络,无需任何电话网络即可发送文字消息、位置和遥测。应用为每个预设(LongFast、MediumFast、ShortFast、LongSlow、Narrow…)在欧洲频道上运行一个软件 LoRa 接收机:869.525 MHz 及相邻频道,或 433 MHz 时隙。数据包头(发送者、接收者、跳数)始终是明文;内容只在任何人都能读取的频道上打开:使用每个节点默认密钥的频道,以及你带密钥添加的频道。私信采用端到端加密,并保持加密。"</string>
+    <string name="meshtastic_how_it_works">"Meshtastic 是由小型 LoRa 电台组成的开放网状网络,无需任何电话网络即可发送文字消息、位置和遥测。应用为每个预设(LongFast、MediumFast、ShortFast、LongSlow、Narrow…)在欧洲频道上运行一个软件 LoRa 接收机:869.525 MHz 及相邻频道,或 433 / 866 MHz 时隙。数据包头(发送者、接收者、跳数)始终是明文;内容只在任何人都能读取的频道上打开:使用每个节点默认密钥的频道,以及你带密钥添加的频道。私信采用端到端加密,并保持加密。"</string>
     <string name="meshtastic_default_channels">"默认密钥 (LongFast…)"</string>
     <string name="meshtastic_channel_name">"频道名称"</string>
     <string name="meshtastic_channel_key">"密钥(base64,与应用相同)"</string>
@@ -2887,6 +2888,7 @@
     </plurals>
     <string name="meshtastic_band_433">"433 MHz (欧盟)"</string>
     <string name="meshtastic_band_868">"868 MHz (欧盟)"</string>
+    <string name="meshtastic_band_866">"866 MHz (欧盟)"</string>
     <string name="sig_name_nr3500">"5G 3.5 GHz"</string>
     <string name="sig_name_wifi24">"Wi-Fi 2.4 GHz"</string>
     <string name="sstv_iss">"国际空间站"</string>
@@ -4548,6 +4550,7 @@
     <string name="glass_subtitle">"HackRF 极速扫频，最高 6 GHz"</string>
     <string name="glass_ism">"ISM 433/868"</string>
     <string name="glass_needs_hackrf">"需要 HackRF"</string>
+    <string name="glass_out_of_reach">"设置变频器后超出 HackRF 的范围"</string>
     <string name="glass_refused">"HackRF 拒绝扫频（固件太旧？）"</string>
     <string name="glass_rate">"每秒 %1$s 次"</string>
     <string name="glass_sweeping">"扫频中"</string>

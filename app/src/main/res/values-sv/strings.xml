@@ -1471,6 +1471,7 @@
     <string name="meteomodem_m10_and_m20_sondes_other">"Meteomodem-sonderna M10 och M20, andra länder Vaisala RS41: alla tre avkodas samtidigt. Sonden sänder sin "</string>
     <string name="gps_position_in_clear_every_second">"GPS-position okrypterat varje sekund upp till ~35 km höjd och sjunker sedan i fallskärm. Endast mottagning."</string>
     <string name="waiting_for_gps">"Väntar på GPS"</string>
+    <string name="sonde_encrypted">"Krypterad: bara nummer och batteri kan läsas"</string>
     <string name="km_from_you" formatted="false">"%.1f km från dig"</string>
     <string name="landing_expected_in_min">"Landning väntas om %1$s min"</string>
     <string name="burst_at">"sprack på %1$s"</string>
@@ -2607,7 +2608,7 @@
     <string name="mesh_channels_note">"Kanaler du lägger till gäller bara den här sessionen och sparas aldrig."</string>
     <string name="meshtastic_none_yet">"Ingen nod hörd än"</string>
     <string name="meshtastic_none_yet_body">"Meshtastic-noder hörs med några minuters mellanrum: position, telemetri, namn. Låt mottagningen vara igång och antennen fri."</string>
-    <string name="meshtastic_how_it_works">"Meshtastic är ett öppet meshnät av små LoRa-radioapparater som vidarebefordrar textmeddelanden, positioner och telemetri utan något mobilnät. Appen kör en mjukvaru-LoRa-mottagare för varje förinställning (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) på de europeiska kanalerna: 869,525 MHz och grannarna, eller platserna på 433 MHz. Pakethuvudet (avsändare, mottagare, hopp) är alltid i klartext; innehållet öppnas bara på kanaler som alla kan läsa: standardnyckeln som varje nod levereras med och kanaler du lägger till med deras nyckel. Direktmeddelanden är krypterade från ände till ände och förblir det."</string>
+    <string name="meshtastic_how_it_works">"Meshtastic är ett öppet meshnät av små LoRa-radioapparater som vidarebefordrar textmeddelanden, positioner och telemetri utan något mobilnät. Appen kör en mjukvaru-LoRa-mottagare för varje förinställning (LongFast, MediumFast, ShortFast, LongSlow, Narrow…) på de europeiska kanalerna: 869,525 MHz och grannarna, eller platserna på 433 / 866 MHz. Pakethuvudet (avsändare, mottagare, hopp) är alltid i klartext; innehållet öppnas bara på kanaler som alla kan läsa: standardnyckeln som varje nod levereras med och kanaler du lägger till med deras nyckel. Direktmeddelanden är krypterade från ände till ände och förblir det."</string>
     <string name="meshtastic_default_channels">"Standardnyckel (LongFast…)"</string>
     <string name="meshtastic_channel_name">"Kanalnamn"</string>
     <string name="meshtastic_channel_key">"Nyckel (base64, som i appen)"</string>
@@ -2955,6 +2956,7 @@
     </plurals>
     <string name="meshtastic_band_433">"433 MHz (EU)"</string>
     <string name="meshtastic_band_868">"868 MHz (EU)"</string>
+    <string name="meshtastic_band_866">"866 MHz (EU)"</string>
     <string name="sig_name_nr3500">"5G 3,5 GHz"</string>
     <string name="sig_name_wifi24">"Wi-Fi 2,4 GHz"</string>
     <string name="sstv_iss">"ISS"</string>
@@ -4749,6 +4751,7 @@
     <string name="glass_subtitle">"Mycket snabbt HackRF-svep upp till 6 GHz"</string>
     <string name="glass_ism">"ISM 433/868"</string>
     <string name="glass_needs_hackrf">"Kräver en HackRF"</string>
+    <string name="glass_out_of_reach">"Utanför HackRF:s räckvidd med inställd konverter"</string>
     <string name="glass_refused">"HackRF vägrar svepet (för gammal firmware?)"</string>
     <string name="glass_rate">"%1$s svep/s"</string>
     <string name="glass_sweeping">"Sveper"</string>

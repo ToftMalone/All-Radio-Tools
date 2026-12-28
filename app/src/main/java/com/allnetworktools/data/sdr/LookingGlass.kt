@@ -1,7 +1,9 @@
 package com.allnetworktools.data.sdr
 
 import kotlin.math.PI
+import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.log10
 
 /** A peak of a wide sweep: its frequency and level. */
@@ -81,6 +83,21 @@ class SweepSpectrum(val startMhz: Int, val stopMhz: Int, private val fftN: Int =
             val steps = 1 + (maxOf(hiMhz, lo + 1) - lo - 1) / (HackRf.SWEEP_STEP_HZ / 1_000_000)
             return lo to minOf(7_250, lo + steps * (HackRf.SWEEP_STEP_HZ / 1_000_000))
         }
+
+        /**
+         * The part of [loMhz]..[hiMhz] the HackRF reaches behind a converter that adds [converterHz], in real MHz; null when it is all
+         * out of its 0 to 6 GHz.
+         */
+        fun reach(loMhz: Int, hiMhz: Int, converterHz: Long): Pair<Int, Int>? {
+            val shift = converterHz / 1e6
+            val lo = maxOf(loMhz, ceil(-shift).toInt())
+            val hi = minOf(hiMhz, floor(6_000 - shift).toInt())
+            return if (hi > lo) lo to hi else null
+        }
+
+        /** What the firmware sweeps for that: the range as the radio sees it, the converter's offset added ([plan]). */
+        fun hardwarePlan(loMhz: Int, hiMhz: Int, converterHz: Long): Pair<Int, Int> =
+            plan(floor(loMhz + converterHz / 1e6).toInt(), ceil(hiMhz + converterHz / 1e6).toInt())
 
         /** [db] shrunk to [n] points, each the strongest of its bins (a narrow carrier is not averaged away). */
         fun shrink(db: FloatArray, n: Int): FloatArray = FloatArray(n) { p ->
