@@ -1346,7 +1346,7 @@
     <string name="analog_video_2_4_and_5">"فيديو تناظري 2.4 و5.8 GHz"</string>
     <string name="analog_video_5_8_ghz">"فيديو تناظري 5.8 GHz"</string>
     <string name="droneid_around_mhz">"DroneID حول %1$s MHz"</string>
-    <string name="dji_droneid_2_4_and_5">"DJI DroneID، ‏2.4 و5.8 GHz"</string>
+    <string name="dji_droneid_2_4_and_5">"DJI، ‏2.4 و5.1 و5.8 GHz"</string>
     <string name="listening_around_mhz">"الاستماع حول %1$s MHz"</string>
     <string name="rc_transmitter_on">"جهاز إرسال RC قيد التشغيل"</string>
     <string name="rc_transmitters_on">"%1$s أجهزة إرسال RC قيد التشغيل"</string>
@@ -1359,12 +1359,15 @@
     <string name="search_for_rc_links">"البحث عن روابط RC"</string>
     <string name="band_to_watch">"النطاق المراقَب"</string>
     <string name="all_2">"الكل"</string>
+    <string name="n_5_1_ghz">"5.1 GHz"</string>
     <string name="n_5_8_ghz">"5.8 GHz"</string>
     <string name="usb_stream_mb_s_expected" formatted="false">"تدفق USB ‏%.1f MB/ث (المتوقع %d)"</string>
     <string name="a_drone_is_only_reported_if">"لا يُبلغ عن مسيّرة إلا إذا حملت قناتها فيديو حقيقيًا (نبضات تزامن PAL أو NTSC)، وليس لمجرد إشارة. "</string>
     <string name="a_weak_video_is_listened_to">"يُستمع إلى الفيديو الضعيف مدة أطول قبل استبعاده. لا ترسل المسيّرات التناظرية قياسًا عن بُعد منفصلًا: "</string>
     <string name="altitude_battery_or_gps_only_appear">"الارتفاع أو البطارية أو GPS تظهر فقط محفورة في الصورة (OSD). لا يُسجَّل شيء."</string>
     <string name="the_hackrf_listens_on_the_frequencies">"يستمع HackRF إلى الترددات التي ترسل عليها DJI معرّف DroneID (دفقة 0.6 مللي ث بعرض 10 MHz تقفز): ثلاث دفقات خلال 20 ث تؤكد وجود مسيّرة. "</string>
+    <string name="dji_link_note">"على 5.1 GHz، حيث لا يُعرف أي DroneID، يبحث بدلًا من ذلك عن رابط فيديو المسيّرة. "</string>
+    <string name="dji_link_recognised">"تم التعرف عليها من رابط الفيديو على 5.1 GHz"</string>
     <string name="the_droneid_content_is_not_decoded">"لا يُفك محتوى DroneID: يقتصر القياس عن بُعد على ما يقيسه HackRF (الترددات، المستوى، الاتجاه). "</string>
     <string name="dji_video_ocusync_o3_o4_is">"فيديو DJI ‏(OcuSync، O3، O4) رقمي ومشفر: لا يمكن عرضه. يُستخدم HackRF فقط، لا Wi-Fi الهاتف ولا Bluetooth."</string>
     <string name="an_rc_link_is_only_shown">"لا يُعرض رابط RC إلا إذا طابق توقيعه كله بروتوكولًا: التضمين (LoRa أو FLRC أو FSK أو DSSS)، والعرض، "</string>
@@ -1389,7 +1392,7 @@
     <string name="last_seen">"آخر ظهور"</string>
     <string name="present_for">"موجود منذ"</string>
     <string name="clear">"مسح"</string>
-    <string name="start_the_search_the_hackrf_listens">"ابدأ البحث: يستمع HackRF إلى DroneID الخاص بـ DJI على تردداتها 2.4 و5.8 GHz."</string>
+    <string name="start_the_search_the_hackrf_listens">"ابدأ البحث: يستمع HackRF إلى DroneID الخاص بـ DJI على 2.4 و5.8 GHz، وإلى رابط الفيديو على 5.1 GHz."</string>
     <string name="a_droneid_burst_was_heard_three">"سُمعت دفقة DroneID ‏(%1$s). يلزم ثلاث خلال 20 ث لتأكيد مسيّرة DJI."</string>
     <string name="no_dji_drone_yet_switch_the">"لا مسيّرة DJI بعد (%1$s %2$s). شغّل المسيّرة واقترب."</string>
     <string name="dji_drone">"مسيّرة DJI"</string>

@@ -1348,7 +1348,7 @@
     <string name="analog_video_2_4_and_5">"Analog video 2,4 och 5,8 GHz"</string>
     <string name="analog_video_5_8_ghz">"Analog video 5,8 GHz"</string>
     <string name="droneid_around_mhz">"DroneID runt %1$s MHz"</string>
-    <string name="dji_droneid_2_4_and_5">"DJI DroneID, 2,4 och 5,8 GHz"</string>
+    <string name="dji_droneid_2_4_and_5">"DJI, 2,4, 5,1 och 5,8 GHz"</string>
     <string name="listening_around_mhz">"Lyssnar runt %1$s MHz"</string>
     <string name="rc_transmitter_on">"Radiostyrning på"</string>
     <string name="rc_transmitters_on">"%1$s radiostyrningar på"</string>
@@ -1361,12 +1361,15 @@
     <string name="search_for_rc_links">"Sök radiostyrningar"</string>
     <string name="band_to_watch">"Band att bevaka"</string>
     <string name="all_2">"Alla"</string>
+    <string name="n_5_1_ghz">"5,1 GHz"</string>
     <string name="n_5_8_ghz">"5,8 GHz"</string>
     <string name="usb_stream_mb_s_expected" formatted="false">"USB-ström %.1f MB/s (förväntat %d)"</string>
     <string name="a_drone_is_only_reported_if">"En drönare rapporteras bara om dess kanal bär riktig video (PAL- eller NTSC-synkpulser), aldrig för en ren signal. "</string>
     <string name="a_weak_video_is_listened_to">"En svag video lyssnas på längre innan den avfärdas. Analoga drönare skickar ingen separat telemetri: "</string>
     <string name="altitude_battery_or_gps_only_appear">"höjd, batteri eller GPS syns bara inbrända i bilden (OSD). Inget spelas in."</string>
     <string name="the_hackrf_listens_on_the_frequencies">"HackRF lyssnar på frekvenserna där DJI skickar sitt DroneID (en skur på 0,6 ms, 10 MHz bred, som hoppar): tre skurar inom 20 s bekräftar en drönare. "</string>
+    <string name="dji_link_note">"På 5,1 GHz, där inget DroneID är känt, söker den i stället efter drönarens videolänk. "</string>
+    <string name="dji_link_recognised">"Igenkänd på videolänken på 5,1 GHz"</string>
     <string name="the_droneid_content_is_not_decoded">"Innehållet i DroneID avkodas inte: telemetrin begränsas till det HackRF mäter (frekvenser, nivå, trend). "</string>
     <string name="dji_video_ocusync_o3_o4_is">"DJI-video (OcuSync, O3, O4) är digital och krypterad: den kan inte visas. Bara HackRF används, varken telefonens wifi eller Bluetooth."</string>
     <string name="an_rc_link_is_only_shown">"En radiostyrning visas bara om hela dess signatur matchar ett protokoll: modulering (LoRa, FLRC, FSK eller DSSS), bredd, "</string>
@@ -1391,7 +1394,7 @@
     <string name="last_seen">"Senast sedd"</string>
     <string name="present_for">"Närvarande sedan"</string>
     <string name="clear">"Rensa"</string>
-    <string name="start_the_search_the_hackrf_listens">"Starta sökningen: HackRF lyssnar efter DJI:s DroneID på dess frekvenser kring 2,4 och 5,8 GHz."</string>
+    <string name="start_the_search_the_hackrf_listens">"Starta sökningen: HackRF lyssnar efter DJI:s DroneID på 2,4 och 5,8 GHz, och efter videolänken på 5,1 GHz."</string>
     <string name="a_droneid_burst_was_heard_three">"En DroneID-skur hördes (%1$s). Tre inom 20 s krävs för att bekräfta en DJI-drönare."</string>
     <string name="no_dji_drone_yet_switch_the">"Ingen DJI-drönare ännu (%1$s %2$s). Slå på drönaren och gå närmare."</string>
     <string name="dji_drone">"DJI-drönare"</string>

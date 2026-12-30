@@ -1348,7 +1348,7 @@
     <string name="analog_video_2_4_and_5">"Analog video 2,4 ve 5,8 GHz"</string>
     <string name="analog_video_5_8_ghz">"Analog video 5,8 GHz"</string>
     <string name="droneid_around_mhz">"%1$s MHz civarında DroneID"</string>
-    <string name="dji_droneid_2_4_and_5">"DJI DroneID, 2,4 ve 5,8 GHz"</string>
+    <string name="dji_droneid_2_4_and_5">"DJI, 2,4, 5,1 ve 5,8 GHz"</string>
     <string name="listening_around_mhz">"%1$s MHz civarı dinleniyor"</string>
     <string name="rc_transmitter_on">"RC verici açık"</string>
     <string name="rc_transmitters_on">"%1$s RC verici açık"</string>
@@ -1361,12 +1361,15 @@
     <string name="search_for_rc_links">"RC bağlantısı ara"</string>
     <string name="band_to_watch">"İzlenecek bant"</string>
     <string name="all_2">"Tümü"</string>
+    <string name="n_5_1_ghz">"5,1 GHz"</string>
     <string name="n_5_8_ghz">"5,8 GHz"</string>
     <string name="usb_stream_mb_s_expected" formatted="false">"USB akışı %.1f MB/sn (beklenen %d)"</string>
     <string name="a_drone_is_only_reported_if">"Bir dron yalnızca kanalı gerçek video (PAL veya NTSC senkron darbeleri) taşıyorsa bildirilir, salt bir sinyal için asla. "</string>
     <string name="a_weak_video_is_listened_to">"Zayıf bir video, elenmeden önce daha uzun dinlenir. Analog dronlar ayrı telemetri göndermez: "</string>
     <string name="altitude_battery_or_gps_only_appear">"irtifa, pil veya GPS yalnızca görüntüye işlenmiş olarak (OSD) görünür. Hiçbir şey kaydedilmez."</string>
     <string name="the_hackrf_listens_on_the_frequencies">"HackRF, DJI'ın DroneID'sini gönderdiği frekansları dinler (0,6 ms'lik, 10 MHz genişliğinde, atlayan bir patlama): 20 sn içinde üç patlama bir dronu doğrular. "</string>
+    <string name="dji_link_note">"Bilinen bir DroneID\'nin olmadığı 5,1 GHz\'de bunun yerine dronun video bağlantısını arar. "</string>
+    <string name="dji_link_recognised">"5,1 GHz\'deki video bağlantısından tanındı"</string>
     <string name="the_droneid_content_is_not_decoded">"DroneID içeriği çözülmez: telemetri HackRF'in ölçtükleriyle sınırlıdır (frekanslar, düzey, eğilim). "</string>
     <string name="dji_video_ocusync_o3_o4_is">"DJI videosu (OcuSync, O3, O4) dijital ve şifrelidir: gösterilemez. Yalnızca HackRF kullanılır, ne telefonun Wi-Fi'ı ne de Bluetooth'u."</string>
     <string name="an_rc_link_is_only_shown">"Bir RC bağlantısı yalnızca tüm imzası bir protokolle eşleşirse gösterilir: modülasyon (LoRa, FLRC, FSK veya DSSS), genişlik, "</string>
@@ -1391,7 +1394,7 @@
     <string name="last_seen">"Son görülme"</string>
     <string name="present_for">"Mevcut süre"</string>
     <string name="clear">"Temizle"</string>
-    <string name="start_the_search_the_hackrf_listens">"Aramayı başlatın: HackRF, DJI'ın DroneID'sini 2,4 ve 5,8 GHz frekanslarında dinler."</string>
+    <string name="start_the_search_the_hackrf_listens">"Aramayı başlatın: HackRF, DJI\'ın DroneID\'sini 2,4 ve 5,8 GHz\'de, video bağlantısını 5,1 GHz\'de dinler."</string>
     <string name="a_droneid_burst_was_heard_three">"Bir DroneID patlaması duyuldu (%1$s). Bir DJI dronunu doğrulamak için 20 sn içinde üç tane gerekir."</string>
     <string name="no_dji_drone_yet_switch_the">"Henüz DJI dron yok (%1$s %2$s). Dronu açın ve yaklaşın."</string>
     <string name="dji_drone">"DJI dron"</string>

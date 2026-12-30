@@ -1346,7 +1346,7 @@
     <string name="analog_video_2_4_and_5">"Video analog 2,4 và 5,8 GHz"</string>
     <string name="analog_video_5_8_ghz">"Video analog 5,8 GHz"</string>
     <string name="droneid_around_mhz">"DroneID quanh %1$s MHz"</string>
-    <string name="dji_droneid_2_4_and_5">"DJI DroneID, 2,4 và 5,8 GHz"</string>
+    <string name="dji_droneid_2_4_and_5">"DJI, 2,4, 5,1 và 5,8 GHz"</string>
     <string name="listening_around_mhz">"Đang nghe quanh %1$s MHz"</string>
     <string name="rc_transmitter_on">"Máy phát RC đang bật"</string>
     <string name="rc_transmitters_on">"%1$s máy phát RC đang bật"</string>
@@ -1359,12 +1359,15 @@
     <string name="search_for_rc_links">"Tìm liên kết RC"</string>
     <string name="band_to_watch">"Băng tần theo dõi"</string>
     <string name="all_2">"Tất cả"</string>
+    <string name="n_5_1_ghz">"5,1 GHz"</string>
     <string name="n_5_8_ghz">"5,8 GHz"</string>
     <string name="usb_stream_mb_s_expected" formatted="false">"Luồng USB %.1f MB/s (dự kiến %d)"</string>
     <string name="a_drone_is_only_reported_if">"Drone chỉ được báo cáo nếu kênh của nó có video thật (xung đồng bộ PAL hoặc NTSC), không bao giờ chỉ vì có tín hiệu. "</string>
     <string name="a_weak_video_is_listened_to">"Video yếu được nghe lâu hơn trước khi bị loại. Drone analog không gửi đo từ xa riêng: "</string>
     <string name="altitude_battery_or_gps_only_appear">"độ cao, pin hay GPS chỉ hiện in trên hình (OSD). Không ghi lại gì."</string>
     <string name="the_hackrf_listens_on_the_frequencies">"HackRF nghe các tần số DJI dùng để gửi DroneID (xung 0,6 ms, rộng 10 MHz, nhảy tần): ba xung trong 20 giây xác nhận một drone. "</string>
+    <string name="dji_link_note">"Ở 5,1 GHz, nơi chưa biết có DroneID nào, nó tìm liên kết video của drone. "</string>
+    <string name="dji_link_recognised">"Nhận ra qua liên kết video ở 5,1 GHz"</string>
     <string name="the_droneid_content_is_not_decoded">"Nội dung DroneID không được giải mã: đo từ xa giới hạn ở những gì HackRF đo được (tần số, mức, xu hướng). "</string>
     <string name="dji_video_ocusync_o3_o4_is">"Video DJI (OcuSync, O3, O4) là kỹ thuật số và được mã hóa: không thể hiển thị. Chỉ dùng HackRF, không dùng Wi-Fi hay Bluetooth của điện thoại."</string>
     <string name="an_rc_link_is_only_shown">"Liên kết RC chỉ hiển thị nếu toàn bộ chữ ký khớp một giao thức: điều chế (LoRa, FLRC, FSK hoặc DSSS), độ rộng, "</string>
@@ -1389,7 +1392,7 @@
     <string name="last_seen">"Thấy lần cuối"</string>
     <string name="present_for">"Có mặt trong"</string>
     <string name="clear">"Xóa"</string>
-    <string name="start_the_search_the_hackrf_listens">"Bắt đầu tìm: HackRF nghe DroneID của DJI trên các tần số 2,4 và 5,8 GHz."</string>
+    <string name="start_the_search_the_hackrf_listens">"Bắt đầu tìm: HackRF nghe DroneID của DJI ở 2,4 và 5,8 GHz, và liên kết video ở 5,1 GHz."</string>
     <string name="a_droneid_burst_was_heard_three">"Đã nghe một xung DroneID (%1$s). Cần ba xung trong 20 giây để xác nhận drone DJI."</string>
     <string name="no_dji_drone_yet_switch_the">"Chưa có drone DJI (%1$s %2$s). Bật drone và lại gần."</string>
     <string name="dji_drone">"Drone DJI"</string>

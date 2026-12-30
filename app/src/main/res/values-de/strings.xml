@@ -1348,7 +1348,7 @@
     <string name="analog_video_2_4_and_5">"Analoges Video 2,4 und 5,8 GHz"</string>
     <string name="analog_video_5_8_ghz">"Analoges Video 5,8 GHz"</string>
     <string name="droneid_around_mhz">"DroneID um %1$s MHz"</string>
-    <string name="dji_droneid_2_4_and_5">"DJI DroneID, 2,4 und 5,8 GHz"</string>
+    <string name="dji_droneid_2_4_and_5">"DJI, 2,4, 5,1 und 5,8 GHz"</string>
     <string name="listening_around_mhz">"Empfang um %1$s MHz"</string>
     <string name="rc_transmitter_on">"Fernsteuerung an"</string>
     <string name="rc_transmitters_on">"%1$s Fernsteuerungen an"</string>
@@ -1361,12 +1361,15 @@
     <string name="search_for_rc_links">"Nach Fernsteuerungen suchen"</string>
     <string name="band_to_watch">"Zu überwachendes Band"</string>
     <string name="all_2">"Alle"</string>
+    <string name="n_5_1_ghz">"5,1 GHz"</string>
     <string name="n_5_8_ghz">"5,8 GHz"</string>
     <string name="usb_stream_mb_s_expected" formatted="false">"USB-Datenstrom %.1f MB/s (erwartet %d)"</string>
     <string name="a_drone_is_only_reported_if">"Eine Drohne wird nur gemeldet, wenn ihr Kanal echtes Video trägt (PAL- oder NTSC-Synchronimpulse), nie bei einem bloßen Signal. "</string>
     <string name="a_weak_video_is_listened_to">"Ein schwaches Video wird länger abgehört, bevor es verworfen wird. Analoge Drohnen senden keine separate Telemetrie: "</string>
     <string name="altitude_battery_or_gps_only_appear">"Höhe, Akku oder GPS erscheinen nur ins Bild eingeblendet (OSD). Es wird nichts aufgezeichnet."</string>
     <string name="the_hackrf_listens_on_the_frequencies">"Der HackRF lauscht auf den Frequenzen, auf denen DJI seine DroneID sendet (ein 0,6-ms-Burst, 10 MHz breit, der springt): Drei Bursts innerhalb von 20 s bestätigen eine Drohne. "</string>
+    <string name="dji_link_note">"Bei 5,1 GHz, wo keine DroneID bekannt ist, sucht er stattdessen die Videoverbindung der Drohne. "</string>
+    <string name="dji_link_recognised">"An der Videoverbindung bei 5,1 GHz erkannt"</string>
     <string name="the_droneid_content_is_not_decoded">"Der Inhalt der DroneID wird nicht dekodiert: Die Telemetrie beschränkt sich auf das, was der HackRF misst (Frequenzen, Pegel, Tendenz). "</string>
     <string name="dji_video_ocusync_o3_o4_is">"DJI-Video (OcuSync, O3, O4) ist digital und verschlüsselt: Es kann nicht angezeigt werden. Nur der HackRF wird genutzt, weder WLAN noch Bluetooth des Telefons."</string>
     <string name="an_rc_link_is_only_shown">"Eine Fernsteuerung wird nur angezeigt, wenn ihre gesamte Signatur zu einem Protokoll passt: Modulation (LoRa, FLRC, FSK oder DSSS), Breite, "</string>
@@ -1391,7 +1394,7 @@
     <string name="last_seen">"Zuletzt gesehen"</string>
     <string name="present_for">"Vorhanden seit"</string>
     <string name="clear">"Leeren"</string>
-    <string name="start_the_search_the_hackrf_listens">"Starte die Suche: Der HackRF lauscht auf DJIs DroneID auf dessen Frequenzen bei 2,4 und 5,8 GHz."</string>
+    <string name="start_the_search_the_hackrf_listens">"Starte die Suche: Der HackRF lauscht auf DJIs DroneID bei 2,4 und 5,8 GHz und auf die Videoverbindung bei 5,1 GHz."</string>
     <string name="a_droneid_burst_was_heard_three">"Ein DroneID-Burst wurde gehört (%1$s). Drei innerhalb von 20 s sind nötig, um eine DJI-Drohne zu bestätigen."</string>
     <string name="no_dji_drone_yet_switch_the">"Noch keine DJI-Drohne (%1$s %2$s). Schalte die Drohne ein und geh näher heran."</string>
     <string name="dji_drone">"DJI-Drohne"</string>

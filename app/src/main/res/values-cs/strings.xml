@@ -1348,7 +1348,7 @@
     <string name="analog_video_2_4_and_5">"Analogové video 2,4 a 5,8 GHz"</string>
     <string name="analog_video_5_8_ghz">"Analogové video 5,8 GHz"</string>
     <string name="droneid_around_mhz">"DroneID kolem %1$s MHz"</string>
-    <string name="dji_droneid_2_4_and_5">"DJI DroneID, 2,4 a 5,8 GHz"</string>
+    <string name="dji_droneid_2_4_and_5">"DJI, 2,4, 5,1 a 5,8 GHz"</string>
     <string name="listening_around_mhz">"Poslech kolem %1$s MHz"</string>
     <string name="rc_transmitter_on">"RC vysílač zapnut"</string>
     <string name="rc_transmitters_on">"Zapnuté RC vysílače: %1$s"</string>
@@ -1361,12 +1361,15 @@
     <string name="search_for_rc_links">"Hledat RC spojení"</string>
     <string name="band_to_watch">"Sledované pásmo"</string>
     <string name="all_2">"Vše"</string>
+    <string name="n_5_1_ghz">"5,1 GHz"</string>
     <string name="n_5_8_ghz">"5,8 GHz"</string>
     <string name="usb_stream_mb_s_expected" formatted="false">"Tok USB %.1f MB/s (očekáváno %d)"</string>
     <string name="a_drone_is_only_reported_if">"Dron je ohlášen jen tehdy, když jeho kanál nese skutečné video (synchronizační pulzy PAL nebo NTSC), nikdy kvůli pouhému signálu. "</string>
     <string name="a_weak_video_is_listened_to">"Slabé video se poslouchá déle, než je odmítnuto. Analogové drony neposílají samostatnou telemetrii: "</string>
     <string name="altitude_battery_or_gps_only_appear">"výška, baterie nebo GPS jsou jen vpálené do obrazu (OSD). Nic se nezaznamenává."</string>
     <string name="the_hackrf_listens_on_the_frequencies">"HackRF poslouchá na frekvencích, kde DJI vysílá DroneID (záblesk 0,6 ms, široký 10 MHz, který přeskakuje): tři záblesky do 20 s potvrdí dron. "</string>
+    <string name="dji_link_note">"Na 5,1 GHz, kde žádné DroneID není známo, hledá místo toho video spojení dronu. "</string>
+    <string name="dji_link_recognised">"Rozpoznán podle video spojení na 5,1 GHz"</string>
     <string name="the_droneid_content_is_not_decoded">"Obsah DroneID se nedekóduje: telemetrie se omezuje na to, co změří HackRF (frekvence, úroveň, trend). "</string>
     <string name="dji_video_ocusync_o3_o4_is">"Video DJI (OcuSync, O3, O4) je digitální a šifrované: nelze ho zobrazit. Používá se jen HackRF, ani Wi-Fi, ani Bluetooth telefonu."</string>
     <string name="an_rc_link_is_only_shown">"RC spojení se zobrazí jen tehdy, když celý jeho podpis odpovídá protokolu: modulace (LoRa, FLRC, FSK nebo DSSS), šířka, "</string>
@@ -1391,7 +1394,7 @@
     <string name="last_seen">"Naposledy viděn"</string>
     <string name="present_for">"Přítomen od"</string>
     <string name="clear">"Vymazat"</string>
-    <string name="start_the_search_the_hackrf_listens">"Spusťte hledání: HackRF naslouchá DroneID od DJI na jeho frekvencích 2,4 a 5,8 GHz."</string>
+    <string name="start_the_search_the_hackrf_listens">"Spusťte hledání: HackRF naslouchá DroneID od DJI na 2,4 a 5,8 GHz a jeho video spojení na 5,1 GHz."</string>
     <string name="a_droneid_burst_was_heard_three">"Zachycen záblesk DroneID (%1$s). K potvrzení dronu DJI jsou potřeba tři do 20 s."</string>
     <string name="no_dji_drone_yet_switch_the">"Zatím žádný dron DJI (%1$s %2$s). Zapněte dron a přibližte se."</string>
     <string name="dji_drone">"Dron DJI"</string>

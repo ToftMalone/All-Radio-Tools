@@ -1346,7 +1346,7 @@
     <string name="analog_video_2_4_and_5">"एनालॉग वीडियो 2.4 और 5.8 GHz"</string>
     <string name="analog_video_5_8_ghz">"एनालॉग वीडियो 5.8 GHz"</string>
     <string name="droneid_around_mhz">"%1$s MHz के आसपास DroneID"</string>
-    <string name="dji_droneid_2_4_and_5">"DJI DroneID, 2.4 और 5.8 GHz"</string>
+    <string name="dji_droneid_2_4_and_5">"DJI, 2.4, 5.1 और 5.8 GHz"</string>
     <string name="listening_around_mhz">"%1$s MHz के आसपास सुन रहे हैं"</string>
     <string name="rc_transmitter_on">"RC ट्रांसमीटर चालू"</string>
     <string name="rc_transmitters_on">"%1$s RC ट्रांसमीटर चालू"</string>
@@ -1359,12 +1359,15 @@
     <string name="search_for_rc_links">"RC लिंक खोजें"</string>
     <string name="band_to_watch">"निगरानी बैंड"</string>
     <string name="all_2">"सभी"</string>
+    <string name="n_5_1_ghz">"5.1 GHz"</string>
     <string name="n_5_8_ghz">"5.8 GHz"</string>
     <string name="usb_stream_mb_s_expected" formatted="false">"USB स्ट्रीम %.1f MB/s (अपेक्षित %d)"</string>
     <string name="a_drone_is_only_reported_if">"ड्रोन की रिपोर्ट तभी होती है जब उसके चैनल पर असली वीडियो (PAL या NTSC सिंक पल्स) हो, सिर्फ़ सिग्नल पर कभी नहीं। "</string>
     <string name="a_weak_video_is_listened_to">"कमज़ोर वीडियो को हटाने से पहले ज़्यादा देर सुना जाता है। एनालॉग ड्रोन अलग टेलीमेट्री नहीं भेजते: "</string>
     <string name="altitude_battery_or_gps_only_appear">"ऊँचाई, बैटरी या GPS केवल चित्र में अंकित (OSD) दिखते हैं। कुछ भी रिकॉर्ड नहीं होता।"</string>
     <string name="the_hackrf_listens_on_the_frequencies">"HackRF उन आवृत्तियों को सुनता है जिन पर DJI अपना DroneID भेजता है (0.6 ms का, 10 MHz चौड़ा, हॉप करने वाला बर्स्ट): 20 सेकंड में तीन बर्स्ट एक ड्रोन की पुष्टि करते हैं। "</string>
+    <string name="dji_link_note">"5.1 GHz पर, जहाँ कोई DroneID ज्ञात नहीं है, यह ड्रोन का वीडियो लिंक खोजता है। "</string>
+    <string name="dji_link_recognised">"5.1 GHz पर वीडियो लिंक से पहचाना गया"</string>
     <string name="the_droneid_content_is_not_decoded">"DroneID सामग्री डिकोड नहीं होती: टेलीमेट्री HackRF के मापों (आवृत्तियाँ, स्तर, रुझान) तक सीमित है। "</string>
     <string name="dji_video_ocusync_o3_o4_is">"DJI वीडियो (OcuSync, O3, O4) डिजिटल और एन्क्रिप्टेड है: दिखाया नहीं जा सकता। केवल HackRF उपयोग होता है, फ़ोन का Wi-Fi या Bluetooth नहीं।"</string>
     <string name="an_rc_link_is_only_shown">"RC लिंक तभी दिखाया जाता है जब उसका पूरा हस्ताक्षर किसी प्रोटोकॉल से मेल खाए: मॉड्यूलेशन (LoRa, FLRC, FSK या DSSS), चौड़ाई, "</string>
@@ -1389,7 +1392,7 @@
     <string name="last_seen">"अंतिम बार देखा"</string>
     <string name="present_for">"उपस्थित अवधि"</string>
     <string name="clear">"साफ़ करें"</string>
-    <string name="start_the_search_the_hackrf_listens">"खोज शुरू करें: HackRF अपनी 2.4 और 5.8 GHz आवृत्तियों पर DJI का DroneID सुनता है।"</string>
+    <string name="start_the_search_the_hackrf_listens">"खोज शुरू करें: HackRF 2.4 और 5.8 GHz पर DJI का DroneID और 5.1 GHz पर उसका वीडियो लिंक सुनता है।"</string>
     <string name="a_droneid_burst_was_heard_three">"एक DroneID बर्स्ट सुना गया (%1$s)। DJI ड्रोन की पुष्टि के लिए 20 सेकंड में तीन चाहिए।"</string>
     <string name="no_dji_drone_yet_switch_the">"अभी कोई DJI ड्रोन नहीं (%1$s %2$s)। ड्रोन चालू करें और पास जाएँ।"</string>
     <string name="dji_drone">"DJI ड्रोन"</string>

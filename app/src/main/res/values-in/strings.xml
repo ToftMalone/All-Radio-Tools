@@ -1346,7 +1346,7 @@
     <string name="analog_video_2_4_and_5">"Video analog 2,4 dan 5,8 GHz"</string>
     <string name="analog_video_5_8_ghz">"Video analog 5,8 GHz"</string>
     <string name="droneid_around_mhz">"DroneID sekitar %1$s MHz"</string>
-    <string name="dji_droneid_2_4_and_5">"DJI DroneID, 2,4 dan 5,8 GHz"</string>
+    <string name="dji_droneid_2_4_and_5">"DJI, 2,4, 5,1 dan 5,8 GHz"</string>
     <string name="listening_around_mhz">"Mendengarkan sekitar %1$s MHz"</string>
     <string name="rc_transmitter_on">"Pemancar RC menyala"</string>
     <string name="rc_transmitters_on">"%1$s pemancar RC menyala"</string>
@@ -1359,12 +1359,15 @@
     <string name="search_for_rc_links">"Cari tautan RC"</string>
     <string name="band_to_watch">"Pita yang dipantau"</string>
     <string name="all_2">"Semua"</string>
+    <string name="n_5_1_ghz">"5,1 GHz"</string>
     <string name="n_5_8_ghz">"5,8 GHz"</string>
     <string name="usb_stream_mb_s_expected" formatted="false">"Aliran USB %.1f MB/dtk (diharapkan %d)"</string>
     <string name="a_drone_is_only_reported_if">"Drone hanya dilaporkan jika kanalnya membawa video nyata (pulsa sinkronisasi PAL atau NTSC), tidak pernah hanya karena sinyal. "</string>
     <string name="a_weak_video_is_listened_to">"Video lemah didengarkan lebih lama sebelum dibuang. Drone analog tidak mengirim telemetri terpisah: "</string>
     <string name="altitude_battery_or_gps_only_appear">"ketinggian, baterai, atau GPS hanya tampak tercetak di gambar (OSD). Tidak ada yang direkam."</string>
     <string name="the_hackrf_listens_on_the_frequencies">"HackRF mendengarkan frekuensi tempat DJI mengirim DroneID-nya (ledakan 0,6 ms, lebar 10 MHz, yang melompat): tiga ledakan dalam 20 dtk mengonfirmasi drone. "</string>
+    <string name="dji_link_note">"Di 5,1 GHz, tempat tidak ada DroneID yang diketahui, ia mencari tautan video drone. "</string>
+    <string name="dji_link_recognised">"Dikenali dari tautan videonya di 5,1 GHz"</string>
     <string name="the_droneid_content_is_not_decoded">"Isi DroneID tidak didekode: telemetri terbatas pada yang diukur HackRF (frekuensi, tingkat, tren). "</string>
     <string name="dji_video_ocusync_o3_o4_is">"Video DJI (OcuSync, O3, O4) digital dan terenkripsi: tidak dapat ditampilkan. Hanya HackRF yang dipakai, bukan Wi-Fi atau Bluetooth ponsel."</string>
     <string name="an_rc_link_is_only_shown">"Tautan RC hanya ditampilkan jika seluruh tandanya cocok dengan protokol: modulasi (LoRa, FLRC, FSK, atau DSSS), lebar, "</string>
@@ -1389,7 +1392,7 @@
     <string name="last_seen">"Terakhir terlihat"</string>
     <string name="present_for">"Ada selama"</string>
     <string name="clear">"Hapus"</string>
-    <string name="start_the_search_the_hackrf_listens">"Mulai pencarian: HackRF mendengarkan DroneID DJI di frekuensi 2,4 dan 5,8 GHz."</string>
+    <string name="start_the_search_the_hackrf_listens">"Mulai pencarian: HackRF mendengarkan DroneID DJI di 2,4 dan 5,8 GHz, serta tautan videonya di 5,1 GHz."</string>
     <string name="a_droneid_burst_was_heard_three">"Satu ledakan DroneID terdengar (%1$s). Perlu tiga dalam 20 dtk untuk mengonfirmasi drone DJI."</string>
     <string name="no_dji_drone_yet_switch_the">"Belum ada drone DJI (%1$s %2$s). Nyalakan drone dan mendekat."</string>
     <string name="dji_drone">"Drone DJI"</string>

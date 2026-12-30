@@ -38,7 +38,12 @@ import com.allnetworktools.data.sdr.AnalogDrone
 import com.allnetworktools.data.sdr.AnalogDroneTracker
 import com.allnetworktools.data.sdr.AnalogVideoDecoder
 import com.allnetworktools.data.sdr.DjiDetection
+import com.allnetworktools.data.sdr.DjiLink
+import com.allnetworktools.data.sdr.DjiLinkDetector
+import com.allnetworktools.data.sdr.DjiLinkScan
+import com.allnetworktools.data.sdr.DjiLinkTracker
 import com.allnetworktools.data.sdr.DjiTracker
+import com.allnetworktools.data.sdr.LinkLook
 import com.allnetworktools.data.sdr.DroneBands
 import com.allnetworktools.data.sdr.DroneIdDetector
 import com.allnetworktools.data.sdr.DroneWindow
@@ -92,7 +97,7 @@ enum class FpvTab(val label: String) { Dji("DJI"), Analog(S(R.string.analog)), R
 
 /**
  * Drones, with the HackRF only: analogue FPV video (5.8 and 2.4 GHz, a drone is a channel carrying real video sync) and
- * DJI (the DroneID burst). Only drones are shown, never raw signals. Receive only; nothing is recorded.
+ * DJI (the DroneID burst, and the video link at 5.1 GHz, where no DroneID is known). Only drones are shown, never raw signals. Receive only; nothing is recorded.
  */
 class FpvController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) : SdrErrorHolder {
     var tab by mutableStateOf(FpvTab.Dji)
@@ -102,7 +107,7 @@ class FpvController(private val repo: SdrRepository, private val scope: Coroutin
     var amp: Boolean
         get() = gain.ampOn
         set(v) { gain.amp = v }
-    var band by mutableIntStateOf(0) // DroneID: 24, 58 or 0 for both
+    var band by mutableIntStateOf(0) // DJI: 24 or 58 for the DroneID, 51 for the video link, 0 for all
     var rcBand by mutableIntStateOf(0) // remote controls: 24, 868, 915 or 0 for all
     var analogBand by mutableIntStateOf(58) // analogue scan: 24, 58 or 0 for both
 
@@ -132,6 +137,8 @@ class FpvController(private val repo: SdrRepository, private val scope: Coroutin
     // DJI.
     var dji by mutableStateOf<DjiDetection?>(null)
         private set
+    var djiLink by mutableStateOf<DjiLink?>(null)
+        private set
     var windowMhz by mutableStateOf<Double?>(null)
         private set
     var digitalSweeps by mutableIntStateOf(0)
@@ -145,6 +152,7 @@ class FpvController(private val repo: SdrRepository, private val scope: Coroutin
 
     private val analog = AnalogDroneTracker()
     private val djiTracker = DjiTracker()
+    private val linkTracker = DjiLinkTracker()
     private val rcTracker = RcLinkTracker()
     override fun forgetError() { error = null }
 
@@ -374,11 +382,33 @@ class FpvController(private val repo: SdrRepository, private val scope: Coroutin
     private fun digitalLoop(r: SdrRadio, pipe: Pipe) {
         lastTick = System.currentTimeMillis(); lastBytes = 0L
         fun publishDji() {
-            val st = djiTracker.state(System.currentTimeMillis())
-            scope.launch { dji = st }
+            val now = System.currentTimeMillis()
+            val st = djiTracker.state(now)
+            val link = linkTracker.state(now)
+            scope.launch { dji = st; djiLink = link }
+        }
+
+        /** Tunes to [mhz] and looks for the video link there; null once stopped. */
+        fun listen(mhz: Double): LinkLook? {
+            if (!dspRunning) return null
+            scope.launch { windowMhz = mhz }
+            tune(r, mhz, pipe)
+            val det = DjiLinkDetector(DIGITAL_RATE.toDouble())
+            var heard = 0
+            val until = System.currentTimeMillis() + LINK_MAX_MS
+            while (dspRunning && heard < LINK_BYTES && System.currentTimeMillis() < until) dspStep {
+                val item = pipe.take(100) ?: continue
+                // The sums take a slow phone longer than the signal lasts: it skips some, before the queue overflows.
+                if (pipe.full.size > POOL / 2) { pipe.give(item.first); continue }
+                pipe.free.lend(item.first) { det.feed(item.first, item.second) }
+                heard += item.second
+                tick()
+            }
+            return if (dspRunning) det.look() else null
         }
         while (dspRunning) dspStep {
-            for (centre in DroneBands.windows(band)) {
+            val b = band
+            for (centre in if (b == 51) emptyList() else DroneBands.windows(b)) {
                 if (!dspRunning) return
                 scope.launch { windowMhz = centre }
                 tune(r, centre, pipe)
@@ -400,7 +430,17 @@ class FpvController(private val repo: SdrRepository, private val scope: Coroutin
                 if (visit.periodic) djiTracker.periodic(System.currentTimeMillis())
                 publishDji()
             }
-            scope.launch { digitalSweeps++ }
+            if (b == 51 || b == 0) {
+                // A first sighting is checked at once rather than at the next sweep.
+                for (go in 0..1) {
+                    val gainDb = lnaGain + vgaGain + if (amp) 11 else 0
+                    val p = DjiLinkScan.pass(::listen) ?: break
+                    linkTracker.add(p, System.currentTimeMillis(), gainDb)
+                    if (p.sighting == null || !linkTracker.pending) break
+                }
+                publishDji()
+            }
+            if (dspRunning) scope.launch { digitalSweeps++ }
         }
     }
 
@@ -440,8 +480,8 @@ class FpvController(private val repo: SdrRepository, private val scope: Coroutin
 
     fun clear() {
         if (running) return
-        analog.clear(); djiTracker.clear(); rcTracker.clear()
-        drones = emptyList(); dji = null; rcLinks = emptyList(); sweeps = 0; digitalSweeps = 0; rcSweeps = 0
+        analog.clear(); djiTracker.clear(); linkTracker.clear(); rcTracker.clear()
+        drones = emptyList(); dji = null; djiLink = null; rcLinks = emptyList(); sweeps = 0; digitalSweeps = 0; rcSweeps = 0
     }
 
     /** Counts starts and stops: a start still opening the radio when [stop] comes is dropped. */
@@ -476,8 +516,9 @@ class FpvController(private val repo: SdrRepository, private val scope: Coroutin
 
     internal fun setForTest(
         list: List<AnalogDrone>, running: Boolean, watching: FpvChannel? = null, image: ImageBitmap? = null, dji: DjiDetection? = null,
-        rc: List<RcLink> = emptyList(),
+        rc: List<RcLink> = emptyList(), link: DjiLink? = null,
     ) {
+        djiLink = link
         drones = list; this.running = running; this.watching = watching; frame = image; this.dji = dji; rcLinks = rc
     }
 
@@ -490,6 +531,9 @@ class FpvController(private val repo: SdrRepository, private val scope: Coroutin
         private const val RECHECK_DWELL_MS = 450L
         private const val DIGITAL_DWELL_MS = 1200L
         private const val RC_DWELL_MS = 1500L
+        /** A listen for the video link: 0.12 s of signal, given up on if the radio does not send that much. */
+        private const val LINK_BYTES = 4_800_000
+        private const val LINK_MAX_MS = 700L
         const val PIC_W = AnalogVideoDecoder.WIDTH
         const val PIC_H = 576
         private const val FIRST_LINE = 16
@@ -528,7 +572,7 @@ fun FpvTool(vm: MainViewModel) {
     val tab = c.tab
     val count = when (tab) {
         FpvTab.Analog -> c.drones.count { !it.lost }
-        FpvTab.Dji -> if (c.dji?.confirmed == true) 1 else 0
+        FpvTab.Dji -> if (c.dji?.confirmed == true || c.djiLink != null) 1 else 0
         FpvTab.Rc -> c.rcLinks.size
     }
     // The band, the gains and the explanation: under what is found in a single column, on the left in a wide window.
@@ -539,7 +583,7 @@ fun FpvTool(vm: MainViewModel) {
                 Text(S(R.string.band_to_watch), style = rf(13, 18, 600), color = cs.onSurfaceVariant)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (tab == FpvTab.Analog) listOf(0 to S(R.string.all_2), 24 to S(R.string.n_2_4_ghz), 58 to S(R.string.n_5_8_ghz)).forEach { (b, l) -> AntFilterChip(l, c.analogBand == b, { if (c.analogBand != b && !c.starting) { c.restartWith(device) { c.analogBand = b } } }) }
-                    else if (tab == FpvTab.Dji) listOf(0 to S(R.string.all_2), 24 to S(R.string.n_2_4_ghz), 58 to S(R.string.n_5_8_ghz)).forEach { (b, l) -> AntFilterChip(l, c.band == b, { if (c.band != b && !c.starting) { c.restartWith(device) { c.band = b } } }) }
+                    else if (tab == FpvTab.Dji) listOf(0 to S(R.string.all_2), 24 to S(R.string.n_2_4_ghz), 51 to S(R.string.n_5_1_ghz), 58 to S(R.string.n_5_8_ghz)).forEach { (b, l) -> AntFilterChip(l, c.band == b, { if (c.band != b && !c.starting) { c.restartWith(device) { c.band = b } } }) }
                     else listOf(0 to S(R.string.all_2), 868 to "868 MHz", 915 to "915 MHz", 24 to S(R.string.n_2_4_ghz)).forEach { (b, l) -> AntFilterChip(l, c.rcBand == b, { if (c.rcBand != b && !c.starting) { c.restartWith(device) { c.rcBand = b } } }) }
                 }
                 GainSettings(c.gain) { c.applyGains() }
@@ -557,6 +601,7 @@ fun FpvTool(vm: MainViewModel) {
                                 S(R.string.altitude_battery_or_gps_only_appear)
                         FpvTab.Dji ->
                             S(R.string.the_hackrf_listens_on_the_frequencies) +
+                                S(R.string.dji_link_note) +
                                 S(R.string.the_droneid_content_is_not_decoded) +
                                 S(R.string.dji_video_ocusync_o3_o4_is)
                         FpvTab.Rc ->
@@ -584,7 +629,7 @@ fun FpvTool(vm: MainViewModel) {
                     FpvTab.Analog -> c.scanning?.let { S(R.string.searching_on_channel, it) }
                         ?: if (c.sweeps > 0) "${c.sweeps} ${P(R.plurals.p_sweeps_done, c.sweeps)}"
                         else when (c.analogBand) { 24 -> S(R.string.analog_video_2_4_ghz); 0 -> S(R.string.analog_video_2_4_and_5); else -> S(R.string.analog_video_5_8_ghz) }
-                    FpvTab.Dji -> c.windowMhz?.let { S(R.string.droneid_around_mhz, fmt(it, 1)) } ?: S(R.string.dji_droneid_2_4_and_5)
+                    FpvTab.Dji -> c.windowMhz?.let { if (it in 5100.0..5300.0) S(R.string.listening_around_mhz, fmt(it)) else S(R.string.droneid_around_mhz, fmt(it, 1)) } ?: S(R.string.dji_droneid_2_4_and_5)
                     FpvTab.Rc -> c.windowMhz?.let { S(R.string.listening_around_mhz, fmt(it)) } ?: "ELRS, Crossfire, FrSky, FlySky, Spektrum…"
                 },
                 style = rf(14, 20, tnum = true),
@@ -705,10 +750,32 @@ private fun AnalogPage(c: FpvController, d: SdrDevice?, now: Long) {
     if (!c.running) ToolButtons(ToolButton(S(R.string.clear), Sym.Delete, BtnKind.OutlineOnSurface) { c.clear() })
 }
 
+/** A drone known by its video link at 5.1 GHz. */
+@Composable
+private fun LinkCards(l: DjiLink, now: Long) {
+    DroneHeader(
+        Sym.Flight, S(R.string.dji_drone), S(R.string.dji_link_recognised),
+        now - l.lastSeenMs < 30_000, S(R.string.encrypted_digital_video), false, false,
+    )
+    InfoList(S(R.string.radio_telemetry)) {
+        InfoRow(S(R.string.last_frequency), "≈ ${fmt(l.last.centreMhz)} MHz")
+        InfoRow(S(R.string.trend), trendLabel(l.levels))
+        InfoRow(S(R.string.last_seen), ago(l.lastSeenMs, now))
+        InfoRow(S(R.string.present_for), duration(l.firstSeenMs, l.lastSeenMs))
+        LevelChart(l.levels)
+    }
+}
+
 @Composable
 private fun DjiPage(c: FpvController, now: Long) {
     val dj = c.dji
+    val link = c.djiLink
+    if (link != null) LinkCards(link, now)
     if (dj?.confirmed != true) {
+        if (link != null) {
+            if (!c.active) ToolButtons(ToolButton(S(R.string.clear), Sym.Delete, BtnKind.OutlineOnSurface) { c.clear() })
+            return
+        }
         Empty(
             when {
                 !c.active -> S(R.string.start_the_search_the_hackrf_listens)

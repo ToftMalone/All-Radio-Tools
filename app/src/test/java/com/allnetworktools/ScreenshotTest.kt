@@ -1488,6 +1488,14 @@ class ScreenshotTest {
     @Test fun fpvAnalog() = shot("H18_fpv_analog", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Fpv))) { fpvDemo(it) }
     @Test fun fpvVideo() = shot("H19_fpv_video", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Fpv))) { fpvDemo(it, watching = true) }
     @Test fun fpvRc() = shot("H21_fpv_rc", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Fpv))) { fpvDemo(it, tab = com.allnetworktools.ui.pages.sdr.FpvTab.Rc) }
+    @Test fun fpvDjiLink() = shot("H20_fpv_dji_link", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Fpv))) { vm ->
+        val now = System.currentTimeMillis()
+        vm.tools.fpv.tab = com.allnetworktools.ui.pages.sdr.FpvTab.Dji
+        vm.tools.fpv.band = 51
+        vm.tools.fpv.setForTest(emptyList(), true, link = com.allnetworktools.data.sdr.DjiLink(
+            com.allnetworktools.data.sdr.LinkSighting(5198.0, 0.5, 30), listOf(-14.0, -13.0, -11.0, -8.0, -6.0, -3.0), now - 74_000, now - 1_000,
+        ))
+    }
     @Test fun fpvDji() = shot("H20_fpv_dji", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.Fpv))) { fpvDemo(it, tab = com.allnetworktools.ui.pages.sdr.FpvTab.Dji) }
     @Test fun updateDialog() = shot("Z9_update_dialog") { vm ->
         vm.updater.offerForTest(

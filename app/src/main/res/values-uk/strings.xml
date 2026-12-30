@@ -1348,7 +1348,7 @@
     <string name="analog_video_2_4_and_5">"Аналогове відео 2,4 і 5,8 ГГц"</string>
     <string name="analog_video_5_8_ghz">"Аналогове відео 5,8 ГГц"</string>
     <string name="droneid_around_mhz">"DroneID близько %1$s МГц"</string>
-    <string name="dji_droneid_2_4_and_5">"DJI DroneID, 2,4 і 5,8 ГГц"</string>
+    <string name="dji_droneid_2_4_and_5">"DJI, 2,4, 5,1 і 5,8 ГГц"</string>
     <string name="listening_around_mhz">"Прослуховування близько %1$s МГц"</string>
     <string name="rc_transmitter_on">"Пульт RC увімкнено"</string>
     <string name="rc_transmitters_on">"Увімкнених пультів RC: %1$s"</string>
@@ -1361,12 +1361,15 @@
     <string name="search_for_rc_links">"Шукати канали RC"</string>
     <string name="band_to_watch">"Діапазон для стеження"</string>
     <string name="all_2">"Усі"</string>
+    <string name="n_5_1_ghz">"5,1 ГГц"</string>
     <string name="n_5_8_ghz">"5,8 ГГц"</string>
     <string name="usb_stream_mb_s_expected" formatted="false">"Потік USB %.1f МБ/с (очікувалося %d)"</string>
     <string name="a_drone_is_only_reported_if">"Про дрон повідомляється, лише якщо в його каналі є справжнє відео (синхроімпульси PAL або NTSC), а не просто сигнал. "</string>
     <string name="a_weak_video_is_listened_to">"Слабке відео прослуховується довше, перш ніж його відкинути. Аналогові дрони не передають окремої телеметрії: "</string>
     <string name="altitude_battery_or_gps_only_appear">"висота, заряд або GPS видно лише накладеними на зображення (OSD). Нічого не записується."</string>
     <string name="the_hackrf_listens_on_the_frequencies">"HackRF слухає частоти, на яких DJI передає DroneID (спалах 0,6 мс шириною 10 МГц, зі стрибками): три спалахи за 20 с підтверджують дрон. "</string>
+    <string name="dji_link_note">"На 5,1 ГГц, де DroneID не відомий, він шукає відеозв\'язок дрона. "</string>
+    <string name="dji_link_recognised">"Розпізнано за відеозв\'язком на 5,1 ГГц"</string>
     <string name="the_droneid_content_is_not_decoded">"Вміст DroneID не декодується: телеметрія обмежена тим, що вимірює HackRF (частоти, рівень, тренд). "</string>
     <string name="dji_video_ocusync_o3_o4_is">"Відео DJI (OcuSync, O3, O4) цифрове й зашифроване: його не можна показати. Використовується лише HackRF, без Wi-Fi і Bluetooth телефона."</string>
     <string name="an_rc_link_is_only_shown">"Канал RC показується, лише якщо вся його сигнатура відповідає протоколу: модуляція (LoRa, FLRC, FSK або DSSS), ширина, "</string>
@@ -1391,7 +1394,7 @@
     <string name="last_seen">"Востаннє"</string>
     <string name="present_for">"Присутній"</string>
     <string name="clear">"Очистити"</string>
-    <string name="start_the_search_the_hackrf_listens">"Почніть пошук: HackRF слухає DroneID від DJI на частотах 2,4 і 5,8 ГГц."</string>
+    <string name="start_the_search_the_hackrf_listens">"Почніть пошук: HackRF слухає DroneID від DJI на 2,4 і 5,8 ГГц та відеозв\'язок на 5,1 ГГц."</string>
     <string name="a_droneid_burst_was_heard_three">"Почуто спалах DroneID (%1$s). Для підтвердження дрона DJI потрібно три за 20 с."</string>
     <string name="no_dji_drone_yet_switch_the">"Дронів DJI поки немає (%1$s %2$s). Увімкніть дрон і підійдіть ближче."</string>
     <string name="dji_drone">"Дрон DJI"</string>

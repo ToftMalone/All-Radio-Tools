@@ -1348,7 +1348,7 @@
     <string name="analog_video_2_4_and_5">"Video analogic 2,4 și 5,8 GHz"</string>
     <string name="analog_video_5_8_ghz">"Video analogic 5,8 GHz"</string>
     <string name="droneid_around_mhz">"DroneID în jur de %1$s MHz"</string>
-    <string name="dji_droneid_2_4_and_5">"DJI DroneID, 2,4 și 5,8 GHz"</string>
+    <string name="dji_droneid_2_4_and_5">"DJI, 2,4, 5,1 și 5,8 GHz"</string>
     <string name="listening_around_mhz">"Ascultare în jur de %1$s MHz"</string>
     <string name="rc_transmitter_on">"Telecomandă RC pornită"</string>
     <string name="rc_transmitters_on">"%1$s telecomenzi RC pornite"</string>
@@ -1361,12 +1361,15 @@
     <string name="search_for_rc_links">"Caută legături RC"</string>
     <string name="band_to_watch">"Bandă de urmărit"</string>
     <string name="all_2">"Toate"</string>
+    <string name="n_5_1_ghz">"5,1 GHz"</string>
     <string name="n_5_8_ghz">"5,8 GHz"</string>
     <string name="usb_stream_mb_s_expected" formatted="false">"Flux USB %.1f MB/s (așteptat %d)"</string>
     <string name="a_drone_is_only_reported_if">"O dronă este semnalată doar dacă pe canalul ei circulă video real (impulsuri de sincronizare PAL sau NTSC), niciodată pentru un simplu semnal. "</string>
     <string name="a_weak_video_is_listened_to">"Un video slab este ascultat mai mult înainte de a fi respins. Dronele analogice nu trimit telemetrie separată: "</string>
     <string name="altitude_battery_or_gps_only_appear">"altitudinea, bateria sau GPS-ul apar doar suprapuse pe imagine (OSD). Nu se înregistrează nimic."</string>
     <string name="the_hackrf_listens_on_the_frequencies">"HackRF ascultă frecvențele pe care DJI își trimite DroneID-ul (o rafală de 0,6 ms, lată de 10 MHz, care sare): trei rafale în 20 s confirmă o dronă. "</string>
+    <string name="dji_link_note">"La 5,1 GHz, unde nu se cunoaște niciun DroneID, caută în schimb legătura video a dronei. "</string>
+    <string name="dji_link_recognised">"Recunoscută după legătura video la 5,1 GHz"</string>
     <string name="the_droneid_content_is_not_decoded">"Conținutul DroneID nu este decodat: telemetria se limitează la ce măsoară HackRF (frecvențe, nivel, tendință). "</string>
     <string name="dji_video_ocusync_o3_o4_is">"Video-ul DJI (OcuSync, O3, O4) este digital și criptat: nu poate fi afișat. Se folosește doar HackRF, nici Wi-Fi-ul, nici Bluetooth-ul telefonului."</string>
     <string name="an_rc_link_is_only_shown">"O legătură RC este afișată doar dacă întreaga ei semnătură corespunde unui protocol: modulație (LoRa, FLRC, FSK sau DSSS), lățime, "</string>
@@ -1391,7 +1394,7 @@
     <string name="last_seen">"Văzută ultima dată"</string>
     <string name="present_for">"Prezentă de"</string>
     <string name="clear">"Golește"</string>
-    <string name="start_the_search_the_hackrf_listens">"Pornește căutarea: HackRF ascultă DroneID-ul DJI pe frecvențele de 2,4 și 5,8 GHz."</string>
+    <string name="start_the_search_the_hackrf_listens">"Pornește căutarea: HackRF ascultă DroneID-ul DJI la 2,4 și 5,8 GHz și legătura video la 5,1 GHz."</string>
     <string name="a_droneid_burst_was_heard_three">"S-a auzit o rafală DroneID (%1$s). Sunt necesare trei în 20 s pentru a confirma o dronă DJI."</string>
     <string name="no_dji_drone_yet_switch_the">"Încă nicio dronă DJI (%1$s %2$s). Pornește drona și apropie-te."</string>
     <string name="dji_drone">"Dronă DJI"</string>

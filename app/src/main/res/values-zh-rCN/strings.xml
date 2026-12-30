@@ -1346,7 +1346,7 @@
     <string name="analog_video_2_4_and_5">"模拟图传 2.4 和 5.8 GHz"</string>
     <string name="analog_video_5_8_ghz">"模拟图传 5.8 GHz"</string>
     <string name="droneid_around_mhz">"%1$s MHz 附近的 DroneID"</string>
-    <string name="dji_droneid_2_4_and_5">"DJI DroneID，2.4 和 5.8 GHz"</string>
+    <string name="dji_droneid_2_4_and_5">"DJI，2.4、5.1 和 5.8 GHz"</string>
     <string name="listening_around_mhz">"正在监听 %1$s MHz 附近"</string>
     <string name="rc_transmitter_on">"遥控发射机已开启"</string>
     <string name="rc_transmitters_on">"%1$s 台遥控发射机已开启"</string>
@@ -1359,12 +1359,15 @@
     <string name="search_for_rc_links">"搜索遥控链路"</string>
     <string name="band_to_watch">"监视频段"</string>
     <string name="all_2">"全部"</string>
+    <string name="n_5_1_ghz">"5.1 GHz"</string>
     <string name="n_5_8_ghz">"5.8 GHz"</string>
     <string name="usb_stream_mb_s_expected" formatted="false">"USB 数据流 %.1f MB/s（预期 %d）"</string>
     <string name="a_drone_is_only_reported_if">"只有当信道承载真实视频（PAL 或 NTSC 同步脉冲）时才报告无人机，单纯的信号不会报告。 "</string>
     <string name="a_weak_video_is_listened_to">"弱视频在丢弃前会被监听更久。模拟无人机不发送单独的遥测： "</string>
     <string name="altitude_battery_or_gps_only_appear">"高度、电量或 GPS 只会以叠加在画面上（OSD）的形式出现。不记录任何内容。"</string>
     <string name="the_hackrf_listens_on_the_frequencies">"HackRF 监听 DJI 发送 DroneID 的频率（0.6 ms、10 MHz 宽、跳频的突发）：20 秒内三次突发即可确认一架无人机。 "</string>
+    <string name="dji_link_note">"在没有已知 DroneID 的 5.1 GHz，它改为查找无人机的图传链路。 "</string>
+    <string name="dji_link_recognised">"通过 5.1 GHz 图传链路识别"</string>
     <string name="the_droneid_content_is_not_decoded">"不解码 DroneID 内容：遥测仅限于 HackRF 测量到的内容（频率、电平、趋势）。 "</string>
     <string name="dji_video_ocusync_o3_o4_is">"DJI 图传（OcuSync、O3、O4）为数字加密：无法显示。仅使用 HackRF，不使用手机的 Wi-Fi 或蓝牙。"</string>
     <string name="an_rc_link_is_only_shown">"只有当遥控链路的完整特征与某一协议匹配时才会显示：调制方式（LoRa、FLRC、FSK 或 DSSS）、带宽、 "</string>
@@ -1389,7 +1392,7 @@
     <string name="last_seen">"最后出现"</string>
     <string name="present_for">"出现时长"</string>
     <string name="clear">"清除"</string>
-    <string name="start_the_search_the_hackrf_listens">"开始搜索：HackRF 在 2.4 和 5.8 GHz 频率上监听 DJI 的 DroneID。"</string>
+    <string name="start_the_search_the_hackrf_listens">"开始搜索：HackRF 在 2.4 和 5.8 GHz 监听 DJI 的 DroneID，在 5.1 GHz 监听其图传链路。"</string>
     <string name="a_droneid_burst_was_heard_three">"听到一次 DroneID 突发（%1$s）。确认 DJI 无人机需要 20 秒内三次。"</string>
     <string name="no_dji_drone_yet_switch_the">"尚无 DJI 无人机（%1$s %2$s）。请开启无人机并靠近。"</string>
     <string name="dji_drone">"DJI 无人机"</string>

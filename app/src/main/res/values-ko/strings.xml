@@ -1346,7 +1346,7 @@
     <string name="analog_video_2_4_and_5">"아날로그 영상 2.4 및 5.8 GHz"</string>
     <string name="analog_video_5_8_ghz">"아날로그 영상 5.8 GHz"</string>
     <string name="droneid_around_mhz">"%1$s MHz 부근 DroneID"</string>
-    <string name="dji_droneid_2_4_and_5">"DJI DroneID, 2.4 및 5.8 GHz"</string>
+    <string name="dji_droneid_2_4_and_5">"DJI, 2.4, 5.1 및 5.8 GHz"</string>
     <string name="listening_around_mhz">"%1$s MHz 부근 수신 중"</string>
     <string name="rc_transmitter_on">"RC 송신기 켜짐"</string>
     <string name="rc_transmitters_on">"RC 송신기 %1$s개 켜짐"</string>
@@ -1359,12 +1359,15 @@
     <string name="search_for_rc_links">"RC 링크 검색"</string>
     <string name="band_to_watch">"감시할 대역"</string>
     <string name="all_2">"전체"</string>
+    <string name="n_5_1_ghz">"5.1 GHz"</string>
     <string name="n_5_8_ghz">"5.8 GHz"</string>
     <string name="usb_stream_mb_s_expected" formatted="false">"USB 스트림 %.1f MB/s (예상 %d)"</string>
     <string name="a_drone_is_only_reported_if">"드론은 채널에 실제 영상(PAL 또는 NTSC 동기 펄스)이 있을 때만 보고되며, 단순한 신호로는 보고되지 않습니다. "</string>
     <string name="a_weak_video_is_listened_to">"약한 영상은 버리기 전에 더 오래 수신합니다. 아날로그 드론은 별도의 원격 측정을 보내지 않습니다: "</string>
     <string name="altitude_battery_or_gps_only_appear">"고도, 배터리, GPS는 영상에 새겨진 표시(OSD)로만 보입니다. 아무것도 기록되지 않습니다."</string>
     <string name="the_hackrf_listens_on_the_frequencies">"HackRF는 DJI가 DroneID를 보내는 주파수(0.6 ms, 폭 10 MHz, 호핑하는 버스트)를 수신합니다: 20초 안에 버스트 3회로 드론을 확인합니다. "</string>
+    <string name="dji_link_note">"알려진 DroneID가 없는 5.1 GHz에서는 대신 드론의 영상 링크를 찾습니다. "</string>
+    <string name="dji_link_recognised">"5.1 GHz 영상 링크로 식별됨"</string>
     <string name="the_droneid_content_is_not_decoded">"DroneID 내용은 해독하지 않습니다: 원격 측정은 HackRF가 측정하는 것(주파수, 수준, 추세)으로 제한됩니다. "</string>
     <string name="dji_video_ocusync_o3_o4_is">"DJI 영상(OcuSync, O3, O4)은 디지털이며 암호화되어 표시할 수 없습니다. HackRF만 사용하며 휴대폰의 Wi-Fi나 Bluetooth는 사용하지 않습니다."</string>
     <string name="an_rc_link_is_only_shown">"RC 링크는 서명 전체가 프로토콜과 일치할 때만 표시됩니다: 변조(LoRa, FLRC, FSK 또는 DSSS), 폭, "</string>
@@ -1389,7 +1392,7 @@
     <string name="last_seen">"마지막 감지"</string>
     <string name="present_for">"존재 시간"</string>
     <string name="clear">"지우기"</string>
-    <string name="start_the_search_the_hackrf_listens">"검색을 시작하세요: HackRF가 2.4 및 5.8 GHz에서 DJI의 DroneID를 수신합니다."</string>
+    <string name="start_the_search_the_hackrf_listens">"검색을 시작하세요: HackRF가 2.4 및 5.8 GHz에서 DJI의 DroneID를, 5.1 GHz에서 영상 링크를 수신합니다."</string>
     <string name="a_droneid_burst_was_heard_three">"DroneID 버스트를 수신했습니다(%1$s). DJI 드론을 확인하려면 20초 안에 3회가 필요합니다."</string>
     <string name="no_dji_drone_yet_switch_the">"아직 DJI 드론 없음 (%1$s %2$s). 드론을 켜고 가까이 가세요."</string>
     <string name="dji_drone">"DJI 드론"</string>
