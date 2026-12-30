@@ -1454,7 +1454,8 @@ class ScreenshotTest {
     @Test fun homeWithSdr() = shot("H4_home_sdr_missing") { Scenario.sdrDevice.value = null }
     @Test fun wifiDirect() = shot("G6_wifi_direct", nav = NavState(Network.Wifi, Page.ToolPage(Tool.WifiDirect)))
 
-    private fun fpvDemo(vm: MainViewModel, watching: Boolean = false, tab: com.allnetworktools.ui.pages.sdr.FpvTab = com.allnetworktools.ui.pages.sdr.FpvTab.Analog) {
+    /** The drones tool as after a few sweeps; [which] is the filter, by its name. */
+    private fun fpvDemo(vm: MainViewModel, which: String = "All", watching: Boolean = false, named: Boolean = false) {
         val ch = com.allnetworktools.data.sdr.FpvChannels
         val now = System.currentTimeMillis()
         val img = if (watching) {
@@ -1463,40 +1464,42 @@ class ScreenshotTest {
             android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
         } else null
         val levels = List(12) { -52.0 + it * 1.2 }
+        val link = com.allnetworktools.data.sdr.DjiLink(
+            com.allnetworktools.data.sdr.LinkSighting(5198.0, 0.5, 30, 20.0, 17.0), listOf(-14.0, -13.0, -11.0, -8.0, -6.0, -3.0), now - 74_000, now - 4_000,
+        )
+        val flight = com.allnetworktools.data.sdr.DjiFlight(
+            "SecureStorage?",
+            com.allnetworktools.data.sdr.DroneIdPacket.Flight(
+                "SecureStorage?", 63, 48.8570, 2.3490, 129.0, 41.8, 6.2, 3.1, 0.4, 27.0, 48.8561, 2.3522, 48.8562, 2.3520, true, true,
+            ),
+            2444.5, listOf(12.0, 14.0, 17.0, 19.0, 22.0), 14, now - 190_000, now - 1_000, List(12) { 48.8562 + it * 7e-5 to 2.3520 - it * 27e-5 },
+        )
+        val filter = com.allnetworktools.ui.pages.sdr.DroneFilter.valueOf(which)
         vm.tools.fpv.setForTest(
-            listOf(
+            running = true, watching = if (watching) ch.byName("F4") else null, image = img, sweeps = 3, filter = filter,
+            analog = if (named) emptyList() else listOf(
                 com.allnetworktools.data.sdr.AnalogDrone(ch.byName("F4")!!, "PAL", 0.97, -38.0, levels, now - 95_000, now - 1_000, 0),
                 com.allnetworktools.data.sdr.AnalogDrone(ch.byName("R2")!!, "NTSC", 0.82, -61.0, levels.reversed(), now - 300_000, now - 40_000, 2),
             ),
-            running = true, watching = if (watching) ch.byName("F4") else null, image = img,
-            dji = com.allnetworktools.data.sdr.DjiDetection(7, true, 2444.5, 22.0, listOf(14.0, 16.0, 19.0, 22.0), listOf(2414.5, 2429.5, 2444.5), now - 60_000, now - 2_000),
-            rc = listOf(
+            dji = if (named) listOf(com.allnetworktools.data.sdr.DjiDrone(flight, emptyList(), null)) else com.allnetworktools.data.sdr.djiDrones(
+                emptyList(), listOf(link), com.allnetworktools.data.sdr.DjiDetection(7, true, 2444.5, 22.0, listOf(14.0, 16.0, 19.0, 22.0), listOf(2414.5, 2429.5, 2444.5), now - 60_000, now - 2_000, encrypted = true),
+            ),
+            controls = if (named) emptyList() else listOf(com.allnetworktools.data.sdr.DjiRc(30, 4.4, listOf(24, 58), 5784.0, 11, 63, 19.0, listOf(-20.0, -20.5, -20.0, -21.0), now - 66_000, now - 3_000)),
+            rc = if (named) emptyList() else listOf(
                 com.allnetworktools.data.sdr.RcLink(
                     "24-1113-0", "ExpressLRS 2,4 GHz", "250 Hz", 24, com.allnetworktools.data.sdr.RcModulation.Chirp,
                     250.0, 890.0, 1113.0, 18, 31.0, listOf(22.0, 24.0, 27.0, 29.0, 31.0), 412, now - 80_000, now - 1_000,
                     listOf("Modulation LoRa (chirps)", "Largeur 890 kHz", "Cadence 250 paquets/s, 97 % des écarts conformes", "Paquet de 1113 µs, dans son créneau", "Sauts sur 18 fréquences", "Grille de canaux de 1000 kHz"),
                 ),
-                com.allnetworktools.data.sdr.RcLink(
-                    "868-1203-0", "TBS Crossfire", "150 Hz (FSK)", 868, com.allnetworktools.data.sdr.RcModulation.Fsk,
-                    150.0, 312.0, 1203.0, 9, 18.0, listOf(20.0, 19.0, 18.0, 18.0), 96, now - 40_000, now - 6_000,
-                    listOf("Modulation FSK / FLRC", "Largeur 312 kHz", "Cadence 150 paquets/s, 100 % des écarts conformes", "Paquet de 1203 µs, dans son créneau", "Sauts sur 9 fréquences"),
-                ),
             ),
         )
-        vm.tools.fpv.tab = tab
     }
-    @Test fun fpvAnalog() = shot("H18_fpv_analog", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Fpv))) { fpvDemo(it) }
-    @Test fun fpvVideo() = shot("H19_fpv_video", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Fpv))) { fpvDemo(it, watching = true) }
-    @Test fun fpvRc() = shot("H21_fpv_rc", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Fpv))) { fpvDemo(it, tab = com.allnetworktools.ui.pages.sdr.FpvTab.Rc) }
-    @Test fun fpvDjiLink() = shot("H20_fpv_dji_link", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Fpv))) { vm ->
-        val now = System.currentTimeMillis()
-        vm.tools.fpv.tab = com.allnetworktools.ui.pages.sdr.FpvTab.Dji
-        vm.tools.fpv.band = 51
-        vm.tools.fpv.setForTest(emptyList(), true, link = com.allnetworktools.data.sdr.DjiLink(
-            com.allnetworktools.data.sdr.LinkSighting(5198.0, 0.5, 30), listOf(-14.0, -13.0, -11.0, -8.0, -6.0, -3.0), now - 74_000, now - 1_000,
-        ))
-    }
-    @Test fun fpvDji() = shot("H20_fpv_dji", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.Fpv))) { fpvDemo(it, tab = com.allnetworktools.ui.pages.sdr.FpvTab.Dji) }
+    @Test fun fpvAll() = shot("H18_fpv_all", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Fpv))) { fpvDemo(it) }
+    @Test fun fpvVideo() = shot("H19_fpv_video", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Fpv))) { fpvDemo(it, "Fpv", watching = true) }
+    @Test fun fpvDji() = shot("H20_fpv_dji", dark = true, nav = NavState(Network.Sdr, Page.ToolPage(Tool.Fpv))) { fpvDemo(it, "Dji") }
+    @Test @Config(qualifiers = "fr-w412dp-h2000dp-xhdpi") fun fpvNamed() = shot("H20_fpv_named", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Fpv))) { fpvDemo(it, "Dji", named = true) }
+    @Test @Config(qualifiers = "fr-w1280dp-h800dp-land-mdpi") fun fpvWide() = shot("H20_fpv_wide", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Fpv))) { fpvDemo(it, "Dji", named = true) }
+    @Test fun fpvEmpty() = shot("H21_fpv_empty", nav = NavState(Network.Sdr, Page.ToolPage(Tool.Fpv)))
     @Test fun updateDialog() = shot("Z9_update_dialog") { vm ->
         vm.updater.offerForTest(
             com.allnetworktools.update.UpdateInfo(

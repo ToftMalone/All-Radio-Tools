@@ -328,6 +328,9 @@ private val SIGNATURES = listOf(
  * view. A group is shown only when it matches a protocol's signature on every point.
  */
 class RcLinkTracker {
+    /** How long a burst counts: more when the sweep comes back later. */
+    @Volatile var forgetMs = FORGET_MS
+
     private class Hit(val atMs: Long, val timeS: Double, val dwell: Int, val b: RcBurst)
 
     private class Group(val band: Int, val refUs: Double, val firstMs: Long) {
@@ -347,7 +350,7 @@ class RcLinkTracker {
     }
 
     fun links(nowMs: Long): List<RcLink> {
-        groups.forEach { g -> g.hits.removeAll { nowMs - it.atMs > FORGET_MS } }
+        groups.forEach { g -> g.hits.removeAll { nowMs - it.atMs > forgetMs } }
         groups.removeAll { it.hits.isEmpty() }
         return groups.mapNotNull { classify(it) }.sortedByDescending { it.lastSeenMs }
     }

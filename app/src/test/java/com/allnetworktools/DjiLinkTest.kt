@@ -126,28 +126,48 @@ class DjiLinkTest {
 
     @Test fun theWindowsCoverTheBandWithNoHole() {
         // The lowest and highest centres of DJI's filings: half of a 10 MHz link falls in the 15 MHz the radio passes.
-        for (c in 5157..5245) assertTrue("$c", DjiLinkScan.windows.any { abs(it - c) <= 8 })
+        for (c in 5157..5245) assertTrue("$c", DjiLinkScan.windows(51).any { abs(it - c) <= 8 })
         // The controls hear nothing of the band itself.
-        assertTrue(DjiLinkScan.controls.all { it + 10 < 5150 || it - 10 > 5250 })
+        assertTrue(DjiLinkScan.controls(51).all { it + 10 < 5150 || it - 10 > 5250 })
     }
 
-    private fun found(listen: (Double) -> LinkLook?) = DjiLinkScan.pass(listen)?.sighting
+    private fun found(listen: (Double) -> LinkLook?) = DjiLinkScan.pass(51, listen)?.sighting
 
     @Test fun aLinkMustComeBackAndStayInTheBand() {
         val s = found { if (abs(it - 5200) < 12) loud else quiet }
         assertNotNull(s)
         assertEquals(5200.0, s!!.centreMhz, 1.0)
         // A phone of band 7 leaking in is heard outside the band too.
-        assertEquals(LinkPass(null, true), DjiLinkScan.pass { loud })
-        assertEquals(LinkPass(null, true), DjiLinkScan.pass { if (it == 5280.0 || abs(it - 5200) < 12) loud else quiet })
+        assertEquals(LinkPass(null, true), DjiLinkScan.pass(51) { loud })
+        assertEquals(LinkPass(null, true), DjiLinkScan.pass(51) { if (it == 5280.0 || abs(it - 5200) < 12) loud else quiet })
         // Heard once, then gone.
         var n = 0
-        assertEquals(LinkPass(null, false), DjiLinkScan.pass { if (n++ == 2) loud else quiet })
-        assertEquals(LinkPass(null, false), DjiLinkScan.pass { quiet })
+        assertEquals(LinkPass(null, false), DjiLinkScan.pass(51) { if (n++ == 2) loud else quiet })
+        assertEquals(LinkPass(null, false), DjiLinkScan.pass(51) { quiet })
         // Stopped on the way.
-        assertNull(DjiLinkScan.pass { null })
+        assertNull(DjiLinkScan.pass(51) { null })
         // A drone so close that a trace of it is heard outside is still one, clear as that trace may be.
         assertNotNull(found { if (abs(it - 5200) < 12) loud else LinkLook(12.0, 0.01, 15, 0.3) })
+    }
+
+    /** What a window of 18 MHz around [at] shows of a signal from [lo] to [hi]. */
+    private fun view(at: Double, lo: Double, hi: Double): LinkLook {
+        val a = maxOf(lo - at, -9.0); val b = minOf(hi - at, 9.0)
+        return if (b - a < 2) quiet else loud.copy(span = a..b)
+    }
+
+    @Test fun at24GHzACellBesideDoesNotHideTheDrone() {
+        // Bands 40 and 41, in the air right up to the edges of the 2.4 GHz band.
+        fun air(lo: Double, hi: Double) = { at: Double -> listOf(view(at, 2380.0, 2400.0), view(at, 2496.0, 2516.0), view(at, lo, hi)).maxBy { it.width } }
+        for ((lo, hi) in listOf(2445.0 to 2455.0, 2430.0 to 2450.0, 2420.0 to 2460.0, 2467.0 to 2477.0, 2402.0 to 2412.0)) {
+            val s = DjiLinkScan.pass(24, air(lo, hi))?.sighting
+            assertNotNull("$lo", s)
+            assertEquals((lo + hi) / 2, s!!.centreMhz, 1.0)
+            assertEquals(hi - lo, s.widthMHz, 1.0)
+        }
+        assertEquals(LinkPass(null, false), DjiLinkScan.pass(24, air(0.0, 0.0)))
+        // A phone leaking in, at the same place of the window wherever it is tuned.
+        for (span in listOf(-9.0..9.0, -5.0..4.0, -9.0..0.0, 2.0..9.0)) assertNull(DjiLinkScan.pass(24) { loud.copy(span = span) }?.sighting)
     }
 
     @Test fun burstsOfAPhoneRarelyPassForADrone() {
@@ -158,7 +178,7 @@ class DjiLinkTest {
             var now = 0L
             var shown = 0
             while (now < 36_000_000L) {
-                val p = DjiLinkScan.pass { now += 200; if (rnd.nextDouble() < chance) loud else quiet }!!
+                val p = DjiLinkScan.pass(51) { now += 200; if (rnd.nextDouble() < chance) loud else quiet }!!
                 t.add(p, now)
                 if (t.state(now) != null) { shown++; t.clear() }
             }

@@ -1334,19 +1334,10 @@
     <string name="receive_only_2">"。HackRF とアマチュア無線の免許があれば、ここから自分の位置ビーコンを送信できます。"</string>
     <string name="no_position">"位置なし"</string>
     <string name="amp_14_db">"アンプ +14 dB"</string>
-    <string name="analog">"アナログ"</string>
-    <string name="rc_link">"RCリンク"</string>
     <string name="processing_error">"処理エラー"</string>
-    <string name="min_s">"%1$s 分 %2$s 秒"</string>
     <string name="getting_closer_signal_rising">"接近中（信号上昇）"</string>
     <string name="moving_away_signal_falling">"遠ざかり中（信号低下）"</string>
     <string name="steady">"安定"</string>
-    <string name="searching_on_channel">"チャンネル %1$s で検索中"</string>
-    <string name="analog_video_2_4_ghz">"アナログ映像 2.4 GHz"</string>
-    <string name="analog_video_2_4_and_5">"アナログ映像 2.4 と 5.8 GHz"</string>
-    <string name="analog_video_5_8_ghz">"アナログ映像 5.8 GHz"</string>
-    <string name="droneid_around_mhz">"%1$s MHz 付近のDroneID"</string>
-    <string name="dji_droneid_2_4_and_5">"DJI、2.4、5.1、5.8 GHz"</string>
     <string name="listening_around_mhz">"%1$s MHz 付近を受信中"</string>
     <string name="rc_transmitter_on">"RC送信機オン"</string>
     <string name="rc_transmitters_on">"RC送信機 %1$s 台オン"</string>
@@ -1355,64 +1346,28 @@
     <string name="droneid_burst_confirming">"DroneIDバースト、確認中"</string>
     <string name="no_drone_yet">"まだドローンなし"</string>
     <string name="search_for_drones">"ドローンを検索"</string>
-    <string name="search_for_a_dji_drone">"DJIドローンを検索"</string>
-    <string name="search_for_rc_links">"RCリンクを検索"</string>
-    <string name="band_to_watch">"監視するバンド"</string>
     <string name="all_2">"すべて"</string>
     <string name="n_5_1_ghz">"5.1 GHz"</string>
     <string name="n_5_8_ghz">"5.8 GHz"</string>
-    <string name="usb_stream_mb_s_expected" formatted="false">"USBストリーム %.1f MB/s（想定 %d）"</string>
-    <string name="a_drone_is_only_reported_if">"ドローンはチャンネルに実際の映像（PALまたはNTSCの同期パルス）がある場合のみ報告され、単なる信号では報告されません。 "</string>
-    <string name="a_weak_video_is_listened_to">"弱い映像は破棄する前に長めに受信します。アナログドローンは別途テレメトリを送信しません： "</string>
-    <string name="altitude_battery_or_gps_only_appear">"高度、バッテリー、GPSは映像に焼き込まれた表示（OSD）でのみ見えます。何も記録されません。"</string>
-    <string name="the_hackrf_listens_on_the_frequencies">"HackRFはDJIがDroneIDを送信する周波数（0.6 ms、幅10 MHzのホッピングするバースト）を受信します：20秒以内に3回のバーストでドローンを確認します。 "</string>
-    <string name="dji_link_note">"DroneIDが知られていない5.1 GHzでは、代わりにドローンの映像リンクを探します。 "</string>
-    <string name="dji_link_recognised">"5.1 GHzの映像リンクで識別"</string>
-    <string name="the_droneid_content_is_not_decoded">"DroneIDの内容は解読しません：テレメトリはHackRFが測定するもの（周波数、レベル、傾向）に限られます。 "</string>
-    <string name="dji_video_ocusync_o3_o4_is">"DJIの映像（OcuSync、O3、O4）はデジタルで暗号化されており、表示できません。HackRFのみを使用し、スマートフォンのWi-FiやBluetoothは使いません。"</string>
-    <string name="an_rc_link_is_only_shown">"RCリンクは、その特徴全体がプロトコルに一致する場合のみ表示されます：変調（LoRa、FLRC、FSKまたはDSSS）、帯域幅、 "</string>
-    <string name="exact_packet_rate_packet_duration_frequency">"正確なパケットレート、パケット長、周波数ホッピング、チャンネル間隔。それ以外はすべて無視されます：Meshtastic、LoRaWAN、センサー、 "</string>
-    <string name="bluetooth_wi_fi_packet_contents_are">"Bluetooth、Wi-Fi。パケットの内容は解読しません。各バンドに数秒かかり、「すべて」は2.4 GHz、868、915 MHzを掃引します。 "</string>
-    <string name="a_radio_switched_on_with_no">"ドローンが飛んでいなくても電源の入ったプロポは検出されます。受信のみ。"</string>
-    <string name="drone_present">"ドローンあり"</string>
-    <string name="telemetry_received">"テレメトリ受信"</string>
-    <string name="no_telemetry">"テレメトリなし"</string>
-    <string name="no_drone_video_yet_the_sweep">"まだドローンの映像はありません。掃引は続きます：ドローンの電源を入れるか近づいてください。"</string>
-    <string name="start_the_search_the_band_is">"検索を開始してください：バンドをチャンネルごとに掃引し、映像を送信しているドローンだけがここに表示されます。"</string>
     <string name="mhz_2_4_ghz">"%1$s MHz · 2.4 GHz"</string>
     <string name="channel_mhz">"チャンネル %1$s · %2$s MHz"</string>
     <string name="analog_fpv_drone">"アナログFPVドローン"</string>
-    <string name="video">"映像 %1$s"</string>
     <string name="looking_for_the_picture">"映像を探しています…"</string>
     <string name="close_the_video">"映像を閉じる"</string>
     <string name="watch_the_video">"映像を見る"</string>
-    <string name="radio_telemetry">"無線テレメトリ"</string>
     <string name="trend">"傾向"</string>
     <string name="sync_quality">"同期品質"</string>
     <string name="last_seen">"最終確認"</string>
-    <string name="present_for">"存在時間"</string>
     <string name="clear">"クリア"</string>
-    <string name="start_the_search_the_hackrf_listens">"検索を開始してください：HackRFは2.4と5.8 GHzでDJIのDroneIDを、5.1 GHzで映像リンクを受信します。"</string>
-    <string name="a_droneid_burst_was_heard_three">"DroneIDバーストを受信しました（%1$s）。DJIドローンの確認には20秒以内に3回必要です。"</string>
-    <string name="no_dji_drone_yet_switch_the">"まだDJIドローンなし（%1$s %2$s）。ドローンの電源を入れて近づいてください。"</string>
     <string name="dji_drone">"DJIドローン"</string>
-    <string name="recognised_by_its_droneid">"DroneIDで認識 · %1$s %2$s"</string>
-    <string name="encrypted_digital_video">"暗号化されたデジタル映像"</string>
     <string name="last_frequency">"最後の周波数"</string>
     <string name="frequencies_used">"使用周波数"</string>
-    <string name="level">"レベル"</string>
     <string name="db_above_the_noise">"ノイズより +%1$s dB"</string>
-    <string name="no_rc_link_yet_switch_the">"まだRCリンクなし（%1$s %2$s）。プロポの電源を入れて近づいてください。"</string>
-    <string name="start_the_search_the_hackrf_listens_2">"検索を開始してください：HackRFは2.4 GHz、868、915 MHzを受信し、プロトコルを識別したRCリンクのみを表示します。"</string>
-    <string name="active_rc_link">"アクティブなRCリンク"</string>
-    <string name="protocol_identified">"プロトコル識別済み"</string>
     <string name="signature_verified">"特徴を確認済み"</string>
-    <string name="radio_measurements">"無線測定値"</string>
     <string name="rate">"レート"</string>
     <string name="packets_s">"%1$s パケット/秒"</string>
     <string name="packet_duration">"パケット長"</string>
     <string name="frequency_hopping">"%1$s（周波数ホッピング）"</string>
-    <string name="packets_received">"受信パケット"</string>
     <string name="measurements">"測定値"</string>
     <string name="channel">"チャンネル %1$s"</string>
     <string name="invalid_frequency_meteor_m_137_100">"無効な周波数（Meteor-M：137.100 または 137.900 MHz）"</string>
@@ -1893,20 +1848,11 @@
     <plurals name="p_packets">
         <item quantity="other">"パケット"</item>
     </plurals>
-    <plurals name="p_rc_links">
-        <item quantity="other">"RCリンク"</item>
-    </plurals>
-    <plurals name="p_drones_detected">
-        <item quantity="other">"機のドローンを検出"</item>
-    </plurals>
     <plurals name="p_sweeps_done">
         <item quantity="other">"回の掃引完了"</item>
     </plurals>
     <plurals name="p_sweeps">
         <item quantity="other">"回の掃引"</item>
-    </plurals>
-    <plurals name="p_bursts">
-        <item quantity="other">"回のバースト"</item>
     </plurals>
     <plurals name="p_valid_frames">
         <item quantity="other">"有効フレーム"</item>
@@ -4857,4 +4803,19 @@
     <string name="sound_muted_refused">"消音中：通話などで電話が使用中です"</string>
     <string name="sound_turn_on">"タップすると音が出ます"</string>
     <string name="sp_sound_aside">"音声がオンの間は、この成分が聞いている信号に重ならないよう、無線機を少し横にずらして同調することがあります。そのとき端の細い帯には信号が表示されません。"</string>
+    <string name="remote_controls">"送信機"</string>
+    <string name="dji_remote">"DJI 送信機"</string>
+    <string name="video_link">"映像リンク"</string>
+    <string name="dji_generation">"推定世代"</string>
+    <string name="dji_gen_o3">"O3 以前"</string>
+    <string name="first_seen">"初回検出"</string>
+    <string name="dji_id_encrypted">"ドローンにより暗号化"</string>
+    <string name="drone_home_point">"離陸地点"</string>
+    <string name="motors_running">"モーター作動中"</string>
+    <string name="drone_position">"位置"</string>
+    <string name="drone_heading">"機首方位"</string>
+    <string name="drones_start_hint">"検索を開始すると、DJI も FPV も、ドローンとその送信機がここに表示されます。"</string>
+    <string name="drones_nothing_yet">"まだ何もありません（%1$s %2$s）。ドローンか送信機の電源を入れるか、近づいてください。"</string>
+    <string name="drones_how">"DJI：ドローンは映像リンク（2.4、5.1、5.8 GHz）と DroneID（2.4、5.8 GHz）で、送信機は独自のリンクで、3 つの帯域で識別します。古い機種（Mini 2、Mavic Air 2 など）は DroneID を暗号化せずに送信するため、機種、シリアル番号、位置、高さ、速度、操縦者を表示します。新しい機種は暗号化しており、映像は常に暗号化されているため、無線の測定値だけが残ります。\n\nFPV：チャンネルに本物のアナログ映像があるときにドローンが表示され、映像を見られます。送信機は、無線の特徴すべてが既知のプロトコルと一致したときに表示されます。\n\n受信のみ：送信も記録もしません。"</string>
+    <string name="drone_pilot">"操縦者"</string>
 </resources>

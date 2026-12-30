@@ -132,7 +132,7 @@ fun RemoteIdTool(
             Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 HeroTile(active.size.toString(), S(R.string.in_range), Modifier.weight(1f))
                 HeroTile(drones.size.toString(), S(R.string.seen), Modifier.weight(1f))
-                HeroTile(closest?.let(::distance) ?: "—", S(R.string.closest), Modifier.weight(1f))
+                HeroTile(closest?.let(::droneDistance) ?: "—", S(R.string.closest), Modifier.weight(1f))
             }
             androidx.compose.foundation.layout.FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 when {
@@ -174,7 +174,7 @@ fun RemoteIdTool(
     }) { DroneMap(located, selected, me, now, { selected = it }, Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp))) }
 }
 
-private fun distance(m: Double): String =
+internal fun droneDistance(m: Double): String =
     if (m < 1000) "${m.roundToInt()} m" else String.format(Locale.getDefault(), "%.1f km", m / 1000)
 
 private fun ago(now: Long, t: Long): String {
@@ -206,7 +206,7 @@ private fun idName(t: IdType): String = when (t) {
     else -> S(R.string.identifier)
 }
 
-private fun kmh(ms: Double) = "${(ms * 3.6).roundToInt()} km/h"
+internal fun kmh(ms: Double) = "${(ms * 3.6).roundToInt()} km/h"
 
 @Composable
 private fun DroneRow(d: Drone, me: Pair<Double, Double>?, now: Long, selected: Boolean, onClick: () -> Unit) {
@@ -231,7 +231,7 @@ private fun DroneRow(d: Drone, me: Pair<Double, Double>?, now: Long, selected: B
                 listOfNotNull(uaName(d.uaType), statusName(d.status), d.heightM?.let { "${it.roundToInt()} m" }, d.speedMs?.let(::kmh)).joinToString(" · "),
                 style = rf(13, 18, tnum = true), maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
-            val dist = if (me != null && d.lat != null) distance(RemoteId.distanceM(me.first, me.second, d.lat, d.lon!!)) else null
+            val dist = if (me != null && d.lat != null) droneDistance(RemoteId.distanceM(me.first, me.second, d.lat, d.lon!!)) else null
             Text(
                 listOfNotNull(dist, d.operatorId, d.rssi?.let { "$it dBm" }, d.via.label).joinToString(" · "),
                 style = rf(12, 16, tnum = true), color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -250,16 +250,16 @@ private fun DroneDetails(d: Drone, me: Pair<Double, Double>?, now: Long) {
         d.heightM?.let { InfoRow(if (d.heightAgl) S(R.string.height_above_ground) else S(R.string.height_above_takeoff), "${it.roundToInt()} m") }
         d.speedMs?.let { InfoRow(S(R.string.speed), kmh(it)) }
         d.verticalMs?.let { InfoRow(S(R.string.vertical_speed), String.format(Locale.getDefault(), "%+.1f m/s", it)) }
-        d.directionDeg?.let { InfoRow(S(R.string.heading), "$it°") }
+        d.directionDeg?.let { InfoRow(S(R.string.drone_heading), "$it°") }
         if (me != null && d.lat != null) {
             val m = RemoteId.distanceM(me.first, me.second, d.lat, d.lon!!)
             val b = RemoteId.bearingDeg(me.first, me.second, d.lat, d.lon)
-            InfoRow(S(R.string.distance), "${distance(m)} · ${b.roundToInt()}°")
+            InfoRow(S(R.string.distance), "${droneDistance(m)} · ${b.roundToInt()}°")
         }
         if (d.operatorLat != null) {
-            val fromMe = me?.let { distance(RemoteId.distanceM(it.first, it.second, d.operatorLat, d.operatorLon!!)) }
-            val fromDrone = d.lat?.let { distance(RemoteId.distanceM(it, d.lon!!, d.operatorLat, d.operatorLon!!)) }
-            InfoRow(S(R.string.pilot), listOfNotNull(fromMe?.let { S(R.string.from_you, it) }, fromDrone?.let { S(R.string.from_the_drone, it) }).joinToString(" · ").ifEmpty { "%.5f, %.5f".format(Locale.ROOT, d.operatorLat, d.operatorLon) })
+            val fromMe = me?.let { droneDistance(RemoteId.distanceM(it.first, it.second, d.operatorLat, d.operatorLon!!)) }
+            val fromDrone = d.lat?.let { droneDistance(RemoteId.distanceM(it, d.lon!!, d.operatorLat, d.operatorLon!!)) }
+            InfoRow(S(R.string.drone_pilot), listOfNotNull(fromMe?.let { S(R.string.from_you, it) }, fromDrone?.let { S(R.string.from_the_drone, it) }).joinToString(" · ").ifEmpty { "%.5f, %.5f".format(Locale.ROOT, d.operatorLat, d.operatorLon) })
         }
         d.operatorId?.let { InfoRow(S(R.string.operator_id), it) }
         d.selfId?.let { InfoRow(S(R.string.flight_description), it) }
@@ -280,6 +280,7 @@ private class DroneOverlay(private val density: Float) : Overlay() {
     var me: GeoPoint? = null
     var accent = 0
     var now = 0L
+    var liveMs = Drone.ACTIVE_MS
     var onTap: (String?) -> Unit = {}
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 11 * density; isFakeBoldText = true }
@@ -345,7 +346,7 @@ private class DroneOverlay(private val density: Float) : Overlay() {
         if (glide.moving) map.postInvalidateOnAnimation()
     }
 
-    private fun Drone.now(t: Long) = active(t)
+    private fun Drone.now(t: Long) = t - lastSeen < liveMs
 
     override fun onSingleTapConfirmed(e: MotionEvent, map: MapView): Boolean {
         val proj = map.projection
@@ -360,7 +361,7 @@ private class DroneOverlay(private val density: Float) : Overlay() {
 }
 
 @Composable
-private fun DroneMap(drones: List<Drone>, selected: String?, me: Pair<Double, Double>?, now: Long, onSelect: (String?) -> Unit, modifier: Modifier) {
+internal fun DroneMap(drones: List<Drone>, selected: String?, me: Pair<Double, Double>?, now: Long, onSelect: (String?) -> Unit, modifier: Modifier, liveMs: Long = Drone.ACTIVE_MS) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val dark = com.allnetworktools.ui.theme.isDarkTheme(AntTheme.settings)
@@ -418,6 +419,7 @@ private fun DroneMap(drones: List<Drone>, selected: String?, me: Pair<Double, Do
                 overlay.me = me?.let { GeoPoint(it.first, it.second) }
                 overlay.accent = accent
                 overlay.now = now
+                overlay.liveMs = liveMs
                 overlay.onTap = onSelect
                 if (overlay !in m.overlays) m.overlays += overlay
                 m.overlayManager.tilesOverlay.setColorFilter(if (dark) darkTilesFilter else null)

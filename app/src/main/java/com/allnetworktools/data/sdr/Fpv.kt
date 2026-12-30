@@ -395,9 +395,10 @@ class AnalogDroneTracker {
         return old == null
     }
 
-    /** Closes a sweep: drones that showed no video are marked lost, then forgotten after [KEEP_SWEEPS]. */
-    fun endSweep() {
-        val missed = drones.filterKeys { it !in seen }.mapValues { (_, d) -> d.copy(missedSweeps = d.missedSweeps + 1) }
+    /** Closes a sweep: drones that showed no video are marked lost, then forgotten after [KEEP_SWEEPS]. Only those of [swept], the channels gone through, were looked for. */
+    fun endSweep(swept: List<FpvChannel> = FpvChannels.scan(0)) {
+        val looked = swept.mapTo(HashSet()) { it.mhz }
+        val missed = drones.filterKeys { it !in seen && it in looked }.mapValues { (_, d) -> d.copy(missedSweeps = d.missedSweeps + 1) }
         missed.forEach { (k, d) -> if (d.missedSweeps > KEEP_SWEEPS) drones.remove(k) else drones[k] = d }
         seen.clear()
     }

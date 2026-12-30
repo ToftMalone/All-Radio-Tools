@@ -15,6 +15,8 @@ class DroneBurst(
     val offsetMHz: Double,
     val levelDb: Double,
     val flatnessDb: Double,
+    /** What the burst itself says; null when it could not be read. */
+    val reading: DroneIdReading? = null,
 )
 
 /**
@@ -22,10 +24,11 @@ class DroneBurst(
  * from about 12 MS/s up: a flat OFDM burst about 9–10 MHz wide lasting 560–720 µs, well above the noise, that comes back
  * every few hundred milliseconds (published measurements: Ruhr-Universität Bochum, DroneSecurity).
  *
- * This is presence detection from the power spectrum only. Nothing in the burst is demodulated or decoded, so nothing
- * about the drone or its pilot is learnt beyond "a transmitter of this kind is active nearby".
+ * A burst of that shape is then handed to [DroneIdDecoder], which recognises the broadcast for sure by its reference
+ * symbols and reads what the models that do not encrypt it say.
  */
 class DroneIdDetector(private val rate: Double, private val onBurst: (DroneBurst) -> Unit) {
+    private val decoder = DroneIdDecoder()
     private val blk = (BLOCK_S * rate).toInt()
     private val ringMask = (1 shl 17) - 1
     private val ringRe = FloatArray(ringMask + 1)
@@ -118,14 +121,15 @@ class DroneIdDetector(private val rate: Double, private val onBurst: (DroneBurst
             fft.forward(fr, fi)
             for (j in 0 until nfft) psd[j] += (fr[j] * fr[j] + fi[j] * fi[j]).toDouble()
         }
-        // Natural frequency order, then the widest stretch above the mean.
+        // Natural frequency order, then the widest stretch above the mean, smoothed: one weak bin must not cut the band.
         val p = DoubleArray(nfft) { psd[(it + nfft / 2) % nfft] / segments }
         val mean = p.average()
+        val wide = DoubleArray(nfft) { j -> var s = 0.0; var c = 0; for (k in maxOf(0, j - 10)..minOf(nfft - 1, j + 10)) { s += p[k]; c++ }; s / c }
         var bestLen = 0
         var bestStart = 0
         var st = -1
         for (j in 0..nfft) {
-            val above = j < nfft && p[j] > mean
+            val above = j < nfft && wide[j] > mean
             if (above && st < 0) st = j
             if (!above && st >= 0) {
                 if (j - st > bestLen) { bestLen = j - st; bestStart = st }
@@ -145,8 +149,20 @@ class DroneIdDetector(private val rate: Double, private val onBurst: (DroneBurst
         val inside = abs(centre) + bw / 2 < rate / 2e6 - 0.4 // the burst must sit wholly inside the captured window
         if (bw in MIN_BW..MAX_BW && flat <= MAX_FLAT && level >= MIN_LEVEL_DB && inside) {
             bursts++
-            onBurst(DroneBurst((startBlock * blk) / rate, (endBlock - startBlock) * BLOCK_S * 1e6, bw, centre, level, flat))
+            onBurst(DroneBurst((startBlock * blk) / rate, (endBlock - startBlock) * BLOCK_S * 1e6, bw, centre, level, flat, decode(from, to, centre * 1e6)))
         }
+    }
+
+    private fun decode(from: Long, to: Long, offsetHz: Double): DroneIdReading? {
+        val margin = (120e-6 * rate).toLong()
+        val a = maxOf(0L, from - margin, total - ringMask)
+        val n = (minOf(total, to + margin) - a).toInt()
+        val re = FloatArray(n)
+        val im = FloatArray(n)
+        for (i in 0 until n) { val k = ((a + i) and ringMask.toLong()).toInt(); re[i] = ringRe[k]; im[i] = ringIm[k] }
+        // An echo can hide an end of the band and move its middle: tried a little beside too.
+        for (d in doubleArrayOf(0.0, 380e3, -380e3)) decoder.read(re, im, n, rate, offsetHz + d)?.let { return it }
+        return null
     }
 
     companion object {
@@ -212,14 +228,17 @@ data class DjiDetection(
     val frequencies: List<Double>,
     val firstSeenMs: Long,
     val lastSeenMs: Long,
+    /** It says that its content is encrypted, as recent models do. */
+    val encrypted: Boolean = false,
 )
 
 /**
  * Pools the DroneID-shaped bursts of every window. The broadcast hops between frequencies, so a single window rarely
- * hears two in a row: three bursts within [WINDOW_MS], or two at the 600 ms rhythm in one window, confirm a DJI drone.
+ * hears two in a row: three bursts within [WINDOW_MS], or two at the 600 ms rhythm in one window, confirm a DJI drone. One whose reference symbols
+ * were recognised is enough by itself.
  */
 class DjiTracker {
-    private class Hit(val atMs: Long, val centreMhz: Double, val level: Double)
+    private class Hit(val atMs: Long, val centreMhz: Double, val level: Double, val sure: Boolean, val encrypted: Boolean)
 
     private val hits = ArrayList<Hit>()
     private var periodicAtMs = -1L
@@ -227,7 +246,7 @@ class DjiTracker {
 
     fun add(windowMhz: Double, b: DroneBurst, atMs: Long) {
         if (firstMs < 0) firstMs = atMs
-        hits += Hit(atMs, windowMhz + b.offsetMHz, b.levelDb)
+        hits += Hit(atMs, windowMhz + b.offsetMHz, b.levelDb, b.reading != null, b.reading?.packet == DroneIdPacket.Encrypted)
         if (hits.size > 200) hits.removeAt(0)
     }
 
@@ -238,12 +257,12 @@ class DjiTracker {
         hits.removeAll { nowMs - it.atMs > FORGET_MS }
         val last = hits.lastOrNull() ?: run { firstMs = -1; return null }
         val recent = hits.count { nowMs - it.atMs <= WINDOW_MS }
-        val confirmed = recent >= 3 || (periodicAtMs >= 0 && nowMs - periodicAtMs <= WINDOW_MS)
+        val confirmed = recent >= 3 || hits.any { it.sure } || (periodicAtMs >= 0 && nowMs - periodicAtMs <= WINDOW_MS)
         return DjiDetection(
             bursts = hits.size, confirmed = confirmed, lastCentreMhz = last.centreMhz, lastLevelDb = last.level,
             levels = hits.takeLast(30).map { it.level },
             frequencies = hits.map { Math.round(it.centreMhz * 2) / 2.0 }.distinct().sorted(),
-            firstSeenMs = firstMs, lastSeenMs = last.atMs,
+            firstSeenMs = firstMs, lastSeenMs = last.atMs, encrypted = hits.any { it.encrypted },
         )
     }
 

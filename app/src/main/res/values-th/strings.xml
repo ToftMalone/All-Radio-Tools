@@ -1334,19 +1334,10 @@
     <string name="receive_only_2">" ด้วย HackRF และใบอนุญาตสมัครเล่น สามารถส่งบีคอนตำแหน่งของคุณเองได้จากที่นี่"</string>
     <string name="no_position">"ไม่มีตำแหน่ง"</string>
     <string name="amp_14_db">"ขยาย +14 dB"</string>
-    <string name="analog">"แอนะล็อก"</string>
-    <string name="rc_link">"ลิงก์ RC"</string>
     <string name="processing_error">"ข้อผิดพลาดในการประมวลผล"</string>
-    <string name="min_s">"%1$s นาที %2$s วินาที"</string>
     <string name="getting_closer_signal_rising">"กำลังเข้าใกล้ (สัญญาณเพิ่มขึ้น)"</string>
     <string name="moving_away_signal_falling">"กำลังห่างออกไป (สัญญาณลดลง)"</string>
     <string name="steady">"คงที่"</string>
-    <string name="searching_on_channel">"กำลังค้นหาบนช่อง %1$s"</string>
-    <string name="analog_video_2_4_ghz">"วิดีโอแอนะล็อก 2.4 GHz"</string>
-    <string name="analog_video_2_4_and_5">"วิดีโอแอนะล็อก 2.4 และ 5.8 GHz"</string>
-    <string name="analog_video_5_8_ghz">"วิดีโอแอนะล็อก 5.8 GHz"</string>
-    <string name="droneid_around_mhz">"DroneID ราว %1$s MHz"</string>
-    <string name="dji_droneid_2_4_and_5">"DJI, 2.4, 5.1 และ 5.8 GHz"</string>
     <string name="listening_around_mhz">"กำลังฟังราว %1$s MHz"</string>
     <string name="rc_transmitter_on">"เครื่องส่ง RC เปิดอยู่"</string>
     <string name="rc_transmitters_on">"เครื่องส่ง RC %1$s เครื่องเปิดอยู่"</string>
@@ -1355,64 +1346,28 @@
     <string name="droneid_burst_confirming">"DroneID burst กำลังยืนยัน"</string>
     <string name="no_drone_yet">"ยังไม่มีโดรน"</string>
     <string name="search_for_drones">"ค้นหาโดรน"</string>
-    <string name="search_for_a_dji_drone">"ค้นหาโดรน DJI"</string>
-    <string name="search_for_rc_links">"ค้นหาลิงก์ RC"</string>
-    <string name="band_to_watch">"ย่านที่เฝ้าดู"</string>
     <string name="all_2">"ทั้งหมด"</string>
     <string name="n_5_1_ghz">"5.1 GHz"</string>
     <string name="n_5_8_ghz">"5.8 GHz"</string>
-    <string name="usb_stream_mb_s_expected" formatted="false">"สตรีม USB %.1f MB/s (คาดไว้ %d)"</string>
-    <string name="a_drone_is_only_reported_if">"จะรายงานโดรนก็ต่อเมื่อช่องของมันมีวิดีโอจริง (พัลส์ซิงก์ PAL หรือ NTSC) ไม่ใช่แค่มีสัญญาณ "</string>
-    <string name="a_weak_video_is_listened_to">"วิดีโอที่อ่อนจะถูกฟังนานขึ้นก่อนตัดทิ้ง โดรนแอนะล็อกไม่ส่งเทเลเมทรีแยก: "</string>
-    <string name="altitude_battery_or_gps_only_appear">"ระดับความสูง แบตเตอรี่ หรือ GPS จะเห็นได้เฉพาะที่ฝังอยู่ในภาพ (OSD) ไม่มีการบันทึกใดๆ"</string>
-    <string name="the_hackrf_listens_on_the_frequencies">"HackRF ฟังความถี่ที่ DJI ส่ง DroneID (burst 0.6 ms กว้าง 10 MHz ที่กระโดดความถี่): สาม burst ภายใน 20 วินาทียืนยันโดรน "</string>
-    <string name="dji_link_note">"ที่ 5.1 GHz ซึ่งไม่มี DroneID ที่รู้จัก จะค้นหาลิงก์วิดีโอของโดรนแทน "</string>
-    <string name="dji_link_recognised">"ระบุได้จากลิงก์วิดีโอที่ 5.1 GHz"</string>
-    <string name="the_droneid_content_is_not_decoded">"ไม่ถอดรหัสเนื้อหา DroneID: เทเลเมทรีจำกัดเฉพาะสิ่งที่ HackRF วัดได้ (ความถี่ ระดับ แนวโน้ม) "</string>
-    <string name="dji_video_ocusync_o3_o4_is">"วิดีโอ DJI (OcuSync, O3, O4) เป็นดิจิทัลและเข้ารหัส: แสดงไม่ได้ ใช้เฉพาะ HackRF ไม่ใช้ Wi-Fi หรือ Bluetooth ของโทรศัพท์"</string>
-    <string name="an_rc_link_is_only_shown">"ลิงก์ RC จะแสดงก็ต่อเมื่อลายเซ็นทั้งหมดตรงกับโปรโตคอล: การมอดูเลต (LoRa, FLRC, FSK หรือ DSSS) ความกว้าง "</string>
-    <string name="exact_packet_rate_packet_duration_frequency">"อัตราแพ็กเก็ตที่แน่นอน ระยะเวลาแพ็กเก็ต การกระโดดความถี่ และตารางช่อง สิ่งอื่นทั้งหมดถูกละเว้น: Meshtastic, LoRaWAN, เซ็นเซอร์ "</string>
-    <string name="bluetooth_wi_fi_packet_contents_are">"Bluetooth, Wi-Fi ไม่ถอดรหัสเนื้อหาแพ็กเก็ต แต่ละย่านใช้เวลาไม่กี่วินาที “ทั้งหมด” จะกวาด 2.4 GHz, 868 และ 915 MHz "</string>
-    <string name="a_radio_switched_on_with_no">"รีโมตที่เปิดอยู่โดยไม่มีโดรนบินก็ตรวจพบได้ รับอย่างเดียว"</string>
-    <string name="drone_present">"มีโดรน"</string>
-    <string name="telemetry_received">"ได้รับเทเลเมทรี"</string>
-    <string name="no_telemetry">"ไม่มีเทเลเมทรี"</string>
-    <string name="no_drone_video_yet_the_sweep">"ยังไม่มีวิดีโอโดรน การกวาดยังดำเนินต่อ: เปิดโดรนหรือเข้าใกล้"</string>
-    <string name="start_the_search_the_band_is">"เริ่มการค้นหา: ย่านจะถูกกวาดทีละช่อง และเฉพาะโดรนที่ส่งวิดีโอจะแสดงที่นี่"</string>
     <string name="mhz_2_4_ghz">"%1$s MHz · 2.4 GHz"</string>
     <string name="channel_mhz">"ช่อง %1$s · %2$s MHz"</string>
     <string name="analog_fpv_drone">"โดรน FPV แอนะล็อก"</string>
-    <string name="video">"วิดีโอ %1$s"</string>
     <string name="looking_for_the_picture">"กำลังหาภาพ…"</string>
     <string name="close_the_video">"ปิดวิดีโอ"</string>
     <string name="watch_the_video">"ดูวิดีโอ"</string>
-    <string name="radio_telemetry">"เทเลเมทรีวิทยุ"</string>
     <string name="trend">"แนวโน้ม"</string>
     <string name="sync_quality">"คุณภาพซิงก์"</string>
     <string name="last_seen">"เห็นล่าสุด"</string>
-    <string name="present_for">"อยู่มาแล้ว"</string>
     <string name="clear">"ล้าง"</string>
-    <string name="start_the_search_the_hackrf_listens">"เริ่มการค้นหา: HackRF ฟัง DroneID ของ DJI ที่ 2.4 และ 5.8 GHz และลิงก์วิดีโอที่ 5.1 GHz"</string>
-    <string name="a_droneid_burst_was_heard_three">"ได้ยิน DroneID burst (%1$s) ต้องมีสามครั้งภายใน 20 วินาทีเพื่อยืนยันโดรน DJI"</string>
-    <string name="no_dji_drone_yet_switch_the">"ยังไม่มีโดรน DJI (%1$s %2$s) เปิดโดรนแล้วเข้าใกล้"</string>
     <string name="dji_drone">"โดรน DJI"</string>
-    <string name="recognised_by_its_droneid">"รู้จักจาก DroneID · %1$s %2$s"</string>
-    <string name="encrypted_digital_video">"วิดีโอดิจิทัลที่เข้ารหัส"</string>
     <string name="last_frequency">"ความถี่ล่าสุด"</string>
     <string name="frequencies_used">"ความถี่ที่ใช้"</string>
-    <string name="level">"ระดับ"</string>
     <string name="db_above_the_noise">"สูงกว่าสัญญาณรบกวน +%1$s dB"</string>
-    <string name="no_rc_link_yet_switch_the">"ยังไม่มีลิงก์ RC (%1$s %2$s) เปิดรีโมตแล้วเข้าใกล้"</string>
-    <string name="start_the_search_the_hackrf_listens_2">"เริ่มการค้นหา: HackRF ฟัง 2.4 GHz, 868 และ 915 MHz และแสดงเฉพาะลิงก์ RC ที่ระบุโปรโตคอลได้"</string>
-    <string name="active_rc_link">"ลิงก์ RC ที่ใช้งาน"</string>
-    <string name="protocol_identified">"ระบุโปรโตคอลแล้ว"</string>
     <string name="signature_verified">"ยืนยันลายเซ็นแล้ว"</string>
-    <string name="radio_measurements">"ค่าวัดวิทยุ"</string>
     <string name="rate">"อัตรา"</string>
     <string name="packets_s">"%1$s แพ็กเก็ต/วินาที"</string>
     <string name="packet_duration">"ระยะเวลาแพ็กเก็ต"</string>
     <string name="frequency_hopping">"%1$s (กระโดดความถี่)"</string>
-    <string name="packets_received">"แพ็กเก็ตที่ได้รับ"</string>
     <string name="measurements">"ค่าวัด"</string>
     <string name="channel">"ช่อง %1$s"</string>
     <string name="invalid_frequency_meteor_m_137_100">"ความถี่ไม่ถูกต้อง (Meteor-M: 137.100 หรือ 137.900 MHz)"</string>
@@ -1893,20 +1848,11 @@
     <plurals name="p_packets">
         <item quantity="other">"แพ็กเก็ต"</item>
     </plurals>
-    <plurals name="p_rc_links">
-        <item quantity="other">"ลิงก์ RC"</item>
-    </plurals>
-    <plurals name="p_drones_detected">
-        <item quantity="other">"โดรนที่ตรวจพบ"</item>
-    </plurals>
     <plurals name="p_sweeps_done">
         <item quantity="other">"รอบกวาดที่เสร็จ"</item>
     </plurals>
     <plurals name="p_sweeps">
         <item quantity="other">"รอบกวาด"</item>
-    </plurals>
-    <plurals name="p_bursts">
-        <item quantity="other">"burst"</item>
     </plurals>
     <plurals name="p_valid_frames">
         <item quantity="other">"เฟรมที่ถูกต้อง"</item>
@@ -4857,4 +4803,19 @@
     <string name="sound_muted_refused">"ปิดเสียงอยู่: โทรศัพท์ไม่ว่าง เช่น กำลังมีสาย"</string>
     <string name="sound_turn_on">"แตะเพื่อเปิดเสียง"</string>
     <string name="sp_sound_aside">"เมื่อเปิดเสียง วิทยุอาจถูกปรับความถี่ให้เยื้องไปเล็กน้อย เพื่อไม่ให้ส่วนตกค้างนี้ทับสัญญาณที่กำลังฟัง แถบแคบ ๆ ที่ขอบด้านหนึ่งจึงไม่แสดงสัญญาณ"</string>
+    <string name="remote_controls">"รีโมทคอนโทรล"</string>
+    <string name="dji_remote">"รีโมทคอนโทรล DJI"</string>
+    <string name="video_link">"ลิงก์วิดีโอ"</string>
+    <string name="dji_generation">"รุ่นที่น่าจะเป็น"</string>
+    <string name="dji_gen_o3">"O3 หรือเก่ากว่า"</string>
+    <string name="first_seen">"พบครั้งแรก"</string>
+    <string name="dji_id_encrypted">"โดรนเข้ารหัสไว้"</string>
+    <string name="drone_home_point">"จุดขึ้นบิน"</string>
+    <string name="motors_running">"มอเตอร์ทำงาน"</string>
+    <string name="drone_position">"ตำแหน่ง"</string>
+    <string name="drone_heading">"ทิศทาง"</string>
+    <string name="drones_start_hint">"เริ่มค้นหา: โดรนและรีโมทจะแสดงที่นี่ ทั้ง DJI และ FPV"</string>
+    <string name="drones_nothing_yet">"ยังไม่พบอะไร (%1$s %2$s) เปิดโดรนหรือรีโมท หรือเข้าใกล้ขึ้น"</string>
+    <string name="drones_how">"DJI: รู้จักโดรนจากลิงก์วิดีโอ (2.4, 5.1 และ 5.8 GHz) และจาก DroneID (2.4 และ 5.8 GHz) ส่วนรีโมทรู้จักจากลิงก์ของมันเอง ทั้งสามย่าน รุ่นเก่า (Mini 2, Mavic Air 2…) ส่ง DroneID โดยไม่เข้ารหัส จึงแสดงรุ่น หมายเลขเครื่อง ตำแหน่ง ความสูง ความเร็ว และนักบินได้ รุ่นใหม่เข้ารหัสไว้ และวิดีโอเข้ารหัสเสมอ จึงเหลือเพียงค่าที่วัดทางวิทยุ\n\nFPV: โดรนจะแสดงเมื่อช่องของมันมีวิดีโอแอนะล็อกจริงซึ่งรับชมได้ ส่วนรีโมทจะแสดงเมื่อลักษณะสัญญาณทั้งหมดตรงกับโปรโตคอลที่รู้จัก\n\nรับอย่างเดียว: ไม่มีการส่งหรือบันทึกใด ๆ"</string>
+    <string name="drone_pilot">"นักบิน"</string>
 </resources>

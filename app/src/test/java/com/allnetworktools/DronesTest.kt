@@ -72,4 +72,14 @@ class DronesTest {
         assertTrue(Export.planes(listOf(t), 1_700_000_010_000).contains(",\"x\t=1\","))
         assertNotNull(Export.stamp(0))
     }
+
+    @Test fun onlyTheBandSweptSaysThatADroneIsGone() {
+        val t = com.allnetworktools.data.sdr.AnalogDroneTracker()
+        t.found(res("F4", -40.0, 0.9), 0)
+        t.endSweep(FpvChannels.scan(58))
+        repeat(6) { t.endSweep(FpvChannels.scan(24)) }
+        assertEquals(false, t.list().single().lost)
+        t.endSweep(FpvChannels.scan(58))
+        assertEquals(true, t.list().single().lost)
+    }
 }

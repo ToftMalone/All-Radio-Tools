@@ -1334,19 +1334,10 @@
     <string name="receive_only_2">"。有 HackRF 和业余执照时，可以从这里发送您自己的位置信标。"</string>
     <string name="no_position">"无位置"</string>
     <string name="amp_14_db">"放大 +14 dB"</string>
-    <string name="analog">"模拟"</string>
-    <string name="rc_link">"遥控链路"</string>
     <string name="processing_error">"处理错误"</string>
-    <string name="min_s">"%1$s 分 %2$s 秒"</string>
     <string name="getting_closer_signal_rising">"正在靠近（信号增强）"</string>
     <string name="moving_away_signal_falling">"正在远离（信号减弱）"</string>
     <string name="steady">"稳定"</string>
-    <string name="searching_on_channel">"正在信道 %1$s 上搜索"</string>
-    <string name="analog_video_2_4_ghz">"模拟图传 2.4 GHz"</string>
-    <string name="analog_video_2_4_and_5">"模拟图传 2.4 和 5.8 GHz"</string>
-    <string name="analog_video_5_8_ghz">"模拟图传 5.8 GHz"</string>
-    <string name="droneid_around_mhz">"%1$s MHz 附近的 DroneID"</string>
-    <string name="dji_droneid_2_4_and_5">"DJI，2.4、5.1 和 5.8 GHz"</string>
     <string name="listening_around_mhz">"正在监听 %1$s MHz 附近"</string>
     <string name="rc_transmitter_on">"遥控发射机已开启"</string>
     <string name="rc_transmitters_on">"%1$s 台遥控发射机已开启"</string>
@@ -1355,64 +1346,28 @@
     <string name="droneid_burst_confirming">"DroneID 突发，确认中"</string>
     <string name="no_drone_yet">"尚无无人机"</string>
     <string name="search_for_drones">"搜索无人机"</string>
-    <string name="search_for_a_dji_drone">"搜索 DJI 无人机"</string>
-    <string name="search_for_rc_links">"搜索遥控链路"</string>
-    <string name="band_to_watch">"监视频段"</string>
     <string name="all_2">"全部"</string>
     <string name="n_5_1_ghz">"5.1 GHz"</string>
     <string name="n_5_8_ghz">"5.8 GHz"</string>
-    <string name="usb_stream_mb_s_expected" formatted="false">"USB 数据流 %.1f MB/s（预期 %d）"</string>
-    <string name="a_drone_is_only_reported_if">"只有当信道承载真实视频（PAL 或 NTSC 同步脉冲）时才报告无人机，单纯的信号不会报告。 "</string>
-    <string name="a_weak_video_is_listened_to">"弱视频在丢弃前会被监听更久。模拟无人机不发送单独的遥测： "</string>
-    <string name="altitude_battery_or_gps_only_appear">"高度、电量或 GPS 只会以叠加在画面上（OSD）的形式出现。不记录任何内容。"</string>
-    <string name="the_hackrf_listens_on_the_frequencies">"HackRF 监听 DJI 发送 DroneID 的频率（0.6 ms、10 MHz 宽、跳频的突发）：20 秒内三次突发即可确认一架无人机。 "</string>
-    <string name="dji_link_note">"在没有已知 DroneID 的 5.1 GHz，它改为查找无人机的图传链路。 "</string>
-    <string name="dji_link_recognised">"通过 5.1 GHz 图传链路识别"</string>
-    <string name="the_droneid_content_is_not_decoded">"不解码 DroneID 内容：遥测仅限于 HackRF 测量到的内容（频率、电平、趋势）。 "</string>
-    <string name="dji_video_ocusync_o3_o4_is">"DJI 图传（OcuSync、O3、O4）为数字加密：无法显示。仅使用 HackRF，不使用手机的 Wi-Fi 或蓝牙。"</string>
-    <string name="an_rc_link_is_only_shown">"只有当遥控链路的完整特征与某一协议匹配时才会显示：调制方式（LoRa、FLRC、FSK 或 DSSS）、带宽、 "</string>
-    <string name="exact_packet_rate_packet_duration_frequency">"精确的包速率、包时长、跳频和信道间隔。其他一切都会被忽略：Meshtastic、LoRaWAN、传感器、 "</string>
-    <string name="bluetooth_wi_fi_packet_contents_are">"蓝牙、Wi-Fi。不解码包内容。每个频段需要几秒；“全部”会扫描 2.4 GHz、868 和 915 MHz。 "</string>
-    <string name="a_radio_switched_on_with_no">"没有无人机飞行时开启的遥控器也会被检测到。仅接收。"</string>
-    <string name="drone_present">"有无人机"</string>
-    <string name="telemetry_received">"已收到遥测"</string>
-    <string name="no_telemetry">"无遥测"</string>
-    <string name="no_drone_video_yet_the_sweep">"尚无无人机视频。扫描继续：请开启无人机或靠近。"</string>
-    <string name="start_the_search_the_band_is">"开始搜索：逐个信道扫描频段，只有发送视频的无人机会显示在这里。"</string>
     <string name="mhz_2_4_ghz">"%1$s MHz · 2.4 GHz"</string>
     <string name="channel_mhz">"信道 %1$s · %2$s MHz"</string>
     <string name="analog_fpv_drone">"模拟 FPV 无人机"</string>
-    <string name="video">"视频 %1$s"</string>
     <string name="looking_for_the_picture">"正在寻找画面…"</string>
     <string name="close_the_video">"关闭视频"</string>
     <string name="watch_the_video">"观看视频"</string>
-    <string name="radio_telemetry">"无线遥测"</string>
     <string name="trend">"趋势"</string>
     <string name="sync_quality">"同步质量"</string>
     <string name="last_seen">"最后出现"</string>
-    <string name="present_for">"出现时长"</string>
     <string name="clear">"清除"</string>
-    <string name="start_the_search_the_hackrf_listens">"开始搜索：HackRF 在 2.4 和 5.8 GHz 监听 DJI 的 DroneID，在 5.1 GHz 监听其图传链路。"</string>
-    <string name="a_droneid_burst_was_heard_three">"听到一次 DroneID 突发（%1$s）。确认 DJI 无人机需要 20 秒内三次。"</string>
-    <string name="no_dji_drone_yet_switch_the">"尚无 DJI 无人机（%1$s %2$s）。请开启无人机并靠近。"</string>
     <string name="dji_drone">"DJI 无人机"</string>
-    <string name="recognised_by_its_droneid">"通过 DroneID 识别 · %1$s %2$s"</string>
-    <string name="encrypted_digital_video">"加密数字视频"</string>
     <string name="last_frequency">"最后频率"</string>
     <string name="frequencies_used">"使用的频率"</string>
-    <string name="level">"电平"</string>
     <string name="db_above_the_noise">"高于噪声 +%1$s dB"</string>
-    <string name="no_rc_link_yet_switch_the">"尚无遥控链路（%1$s %2$s）。请开启遥控器并靠近。"</string>
-    <string name="start_the_search_the_hackrf_listens_2">"开始搜索：HackRF 监听 2.4 GHz、868 和 915 MHz，只显示能识别协议的遥控链路。"</string>
-    <string name="active_rc_link">"活动遥控链路"</string>
-    <string name="protocol_identified">"已识别协议"</string>
     <string name="signature_verified">"已验证特征"</string>
-    <string name="radio_measurements">"无线测量值"</string>
     <string name="rate">"速率"</string>
     <string name="packets_s">"%1$s 包/秒"</string>
     <string name="packet_duration">"包时长"</string>
     <string name="frequency_hopping">"%1$s（跳频）"</string>
-    <string name="packets_received">"已接收的包"</string>
     <string name="measurements">"测量值"</string>
     <string name="channel">"信道 %1$s"</string>
     <string name="invalid_frequency_meteor_m_137_100">"频率无效（Meteor-M：137.100 或 137.900 MHz）"</string>
@@ -1893,20 +1848,11 @@
     <plurals name="p_packets">
         <item quantity="other">"个数据包"</item>
     </plurals>
-    <plurals name="p_rc_links">
-        <item quantity="other">"条遥控链路"</item>
-    </plurals>
-    <plurals name="p_drones_detected">
-        <item quantity="other">"架无人机已检测到"</item>
-    </plurals>
     <plurals name="p_sweeps_done">
         <item quantity="other">"次扫描完成"</item>
     </plurals>
     <plurals name="p_sweeps">
         <item quantity="other">"次扫描"</item>
-    </plurals>
-    <plurals name="p_bursts">
-        <item quantity="other">"次突发"</item>
     </plurals>
     <plurals name="p_valid_frames">
         <item quantity="other">"个有效帧"</item>
@@ -4857,4 +4803,19 @@
     <string name="sound_muted_refused">"已静音：手机正忙，例如正在通话"</string>
     <string name="sound_turn_on">"点按以打开声音"</string>
     <string name="sp_sound_aside">"打开声音时，接收机可能会稍微偏调，使这一残留避开您正在收听的信号：此时一侧边缘的窄条不显示信号。"</string>
+    <string name="remote_controls">"遥控器"</string>
+    <string name="dji_remote">"DJI 遥控器"</string>
+    <string name="video_link">"图传链路"</string>
+    <string name="dji_generation">"可能的代次"</string>
+    <string name="dji_gen_o3">"O3 或更早"</string>
+    <string name="first_seen">"首次发现"</string>
+    <string name="dji_id_encrypted">"已被无人机加密"</string>
+    <string name="drone_home_point">"起飞点"</string>
+    <string name="motors_running">"电机运转中"</string>
+    <string name="drone_position">"位置"</string>
+    <string name="drone_heading">"航向"</string>
+    <string name="drones_start_hint">"开始搜索：无论 DJI 还是 FPV，无人机及其遥控器都会显示在这里。"</string>
+    <string name="drones_nothing_yet">"暂无发现（%1$s %2$s）。请打开无人机或其遥控器，或靠近一些。"</string>
+    <string name="drones_how">"DJI：在三个频段上，通过图传链路（2.4、5.1 和 5.8 GHz）和 DroneID（2.4 和 5.8 GHz）识别无人机，通过遥控器自身的链路识别遥控器。较早的机型（Mini 2、Mavic Air 2 等）发送未加密的 DroneID，此时会显示机型、序列号、位置、高度、速度和飞手。新机型会将其加密，而图传始终加密，因此只剩无线电测量值。\n\nFPV：当频道中确有模拟视频时才显示无人机，并可观看画面；当全部无线电特征与已知协议相符时才显示遥控器。\n\n仅接收：不发射也不记录任何内容。"</string>
+    <string name="drone_pilot">"飞手"</string>
 </resources>

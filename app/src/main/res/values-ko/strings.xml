@@ -1334,19 +1334,10 @@
     <string name="receive_only_2">". HackRF와 아마추어 자격이 있으면 여기서 자신의 위치 비컨을 보낼 수 있습니다."</string>
     <string name="no_position">"위치 없음"</string>
     <string name="amp_14_db">"증폭 +14 dB"</string>
-    <string name="analog">"아날로그"</string>
-    <string name="rc_link">"RC 링크"</string>
     <string name="processing_error">"처리 오류"</string>
-    <string name="min_s">"%1$s분 %2$s초"</string>
     <string name="getting_closer_signal_rising">"가까워지는 중 (신호 상승)"</string>
     <string name="moving_away_signal_falling">"멀어지는 중 (신호 하락)"</string>
     <string name="steady">"일정"</string>
-    <string name="searching_on_channel">"채널 %1$s에서 검색 중"</string>
-    <string name="analog_video_2_4_ghz">"아날로그 영상 2.4 GHz"</string>
-    <string name="analog_video_2_4_and_5">"아날로그 영상 2.4 및 5.8 GHz"</string>
-    <string name="analog_video_5_8_ghz">"아날로그 영상 5.8 GHz"</string>
-    <string name="droneid_around_mhz">"%1$s MHz 부근 DroneID"</string>
-    <string name="dji_droneid_2_4_and_5">"DJI, 2.4, 5.1 및 5.8 GHz"</string>
     <string name="listening_around_mhz">"%1$s MHz 부근 수신 중"</string>
     <string name="rc_transmitter_on">"RC 송신기 켜짐"</string>
     <string name="rc_transmitters_on">"RC 송신기 %1$s개 켜짐"</string>
@@ -1355,64 +1346,28 @@
     <string name="droneid_burst_confirming">"DroneID 버스트, 확인 중"</string>
     <string name="no_drone_yet">"아직 드론 없음"</string>
     <string name="search_for_drones">"드론 검색"</string>
-    <string name="search_for_a_dji_drone">"DJI 드론 검색"</string>
-    <string name="search_for_rc_links">"RC 링크 검색"</string>
-    <string name="band_to_watch">"감시할 대역"</string>
     <string name="all_2">"전체"</string>
     <string name="n_5_1_ghz">"5.1 GHz"</string>
     <string name="n_5_8_ghz">"5.8 GHz"</string>
-    <string name="usb_stream_mb_s_expected" formatted="false">"USB 스트림 %.1f MB/s (예상 %d)"</string>
-    <string name="a_drone_is_only_reported_if">"드론은 채널에 실제 영상(PAL 또는 NTSC 동기 펄스)이 있을 때만 보고되며, 단순한 신호로는 보고되지 않습니다. "</string>
-    <string name="a_weak_video_is_listened_to">"약한 영상은 버리기 전에 더 오래 수신합니다. 아날로그 드론은 별도의 원격 측정을 보내지 않습니다: "</string>
-    <string name="altitude_battery_or_gps_only_appear">"고도, 배터리, GPS는 영상에 새겨진 표시(OSD)로만 보입니다. 아무것도 기록되지 않습니다."</string>
-    <string name="the_hackrf_listens_on_the_frequencies">"HackRF는 DJI가 DroneID를 보내는 주파수(0.6 ms, 폭 10 MHz, 호핑하는 버스트)를 수신합니다: 20초 안에 버스트 3회로 드론을 확인합니다. "</string>
-    <string name="dji_link_note">"알려진 DroneID가 없는 5.1 GHz에서는 대신 드론의 영상 링크를 찾습니다. "</string>
-    <string name="dji_link_recognised">"5.1 GHz 영상 링크로 식별됨"</string>
-    <string name="the_droneid_content_is_not_decoded">"DroneID 내용은 해독하지 않습니다: 원격 측정은 HackRF가 측정하는 것(주파수, 수준, 추세)으로 제한됩니다. "</string>
-    <string name="dji_video_ocusync_o3_o4_is">"DJI 영상(OcuSync, O3, O4)은 디지털이며 암호화되어 표시할 수 없습니다. HackRF만 사용하며 휴대폰의 Wi-Fi나 Bluetooth는 사용하지 않습니다."</string>
-    <string name="an_rc_link_is_only_shown">"RC 링크는 서명 전체가 프로토콜과 일치할 때만 표시됩니다: 변조(LoRa, FLRC, FSK 또는 DSSS), 폭, "</string>
-    <string name="exact_packet_rate_packet_duration_frequency">"정확한 패킷 속도, 패킷 길이, 주파수 호핑, 채널 간격. 그 밖의 모든 것은 무시됩니다: Meshtastic, LoRaWAN, 센서, "</string>
-    <string name="bluetooth_wi_fi_packet_contents_are">"Bluetooth, Wi-Fi. 패킷 내용은 해독하지 않습니다. 대역마다 몇 초가 걸리며, “전체”는 2.4 GHz, 868 및 915 MHz를 스윕합니다. "</string>
-    <string name="a_radio_switched_on_with_no">"드론이 날지 않아도 켜진 조종기는 감지됩니다. 수신 전용."</string>
-    <string name="drone_present">"드론 있음"</string>
-    <string name="telemetry_received">"원격 측정 수신"</string>
-    <string name="no_telemetry">"원격 측정 없음"</string>
-    <string name="no_drone_video_yet_the_sweep">"아직 드론 영상이 없습니다. 스윕이 계속됩니다: 드론을 켜거나 더 가까이 가세요."</string>
-    <string name="start_the_search_the_band_is">"검색을 시작하세요: 대역을 채널별로 스윕하며, 영상을 보내는 드론만 여기에 표시됩니다."</string>
     <string name="mhz_2_4_ghz">"%1$s MHz · 2.4 GHz"</string>
     <string name="channel_mhz">"채널 %1$s · %2$s MHz"</string>
     <string name="analog_fpv_drone">"아날로그 FPV 드론"</string>
-    <string name="video">"영상 %1$s"</string>
     <string name="looking_for_the_picture">"화면 찾는 중…"</string>
     <string name="close_the_video">"영상 닫기"</string>
     <string name="watch_the_video">"영상 보기"</string>
-    <string name="radio_telemetry">"무선 원격 측정"</string>
     <string name="trend">"추세"</string>
     <string name="sync_quality">"동기 품질"</string>
     <string name="last_seen">"마지막 감지"</string>
-    <string name="present_for">"존재 시간"</string>
     <string name="clear">"지우기"</string>
-    <string name="start_the_search_the_hackrf_listens">"검색을 시작하세요: HackRF가 2.4 및 5.8 GHz에서 DJI의 DroneID를, 5.1 GHz에서 영상 링크를 수신합니다."</string>
-    <string name="a_droneid_burst_was_heard_three">"DroneID 버스트를 수신했습니다(%1$s). DJI 드론을 확인하려면 20초 안에 3회가 필요합니다."</string>
-    <string name="no_dji_drone_yet_switch_the">"아직 DJI 드론 없음 (%1$s %2$s). 드론을 켜고 가까이 가세요."</string>
     <string name="dji_drone">"DJI 드론"</string>
-    <string name="recognised_by_its_droneid">"DroneID로 인식 · %1$s %2$s"</string>
-    <string name="encrypted_digital_video">"암호화된 디지털 영상"</string>
     <string name="last_frequency">"마지막 주파수"</string>
     <string name="frequencies_used">"사용된 주파수"</string>
-    <string name="level">"수준"</string>
     <string name="db_above_the_noise">"잡음보다 +%1$s dB"</string>
-    <string name="no_rc_link_yet_switch_the">"아직 RC 링크 없음 (%1$s %2$s). 조종기를 켜고 가까이 가세요."</string>
-    <string name="start_the_search_the_hackrf_listens_2">"검색을 시작하세요: HackRF가 2.4 GHz, 868 및 915 MHz를 수신하고 프로토콜을 식별한 RC 링크만 표시합니다."</string>
-    <string name="active_rc_link">"활성 RC 링크"</string>
-    <string name="protocol_identified">"프로토콜 식별됨"</string>
     <string name="signature_verified">"서명 확인됨"</string>
-    <string name="radio_measurements">"무선 측정값"</string>
     <string name="rate">"속도"</string>
     <string name="packets_s">"%1$s 패킷/초"</string>
     <string name="packet_duration">"패킷 길이"</string>
     <string name="frequency_hopping">"%1$s (주파수 호핑)"</string>
-    <string name="packets_received">"수신 패킷"</string>
     <string name="measurements">"측정값"</string>
     <string name="channel">"채널 %1$s"</string>
     <string name="invalid_frequency_meteor_m_137_100">"잘못된 주파수 (Meteor-M: 137.100 또는 137.900 MHz)"</string>
@@ -1893,20 +1848,11 @@
     <plurals name="p_packets">
         <item quantity="other">"패킷"</item>
     </plurals>
-    <plurals name="p_rc_links">
-        <item quantity="other">"개 RC 링크"</item>
-    </plurals>
-    <plurals name="p_drones_detected">
-        <item quantity="other">"대 드론 감지됨"</item>
-    </plurals>
     <plurals name="p_sweeps_done">
         <item quantity="other">"회 스윕 완료"</item>
     </plurals>
     <plurals name="p_sweeps">
         <item quantity="other">"회 스윕"</item>
-    </plurals>
-    <plurals name="p_bursts">
-        <item quantity="other">"회 버스트"</item>
     </plurals>
     <plurals name="p_valid_frames">
         <item quantity="other">"유효 프레임"</item>
@@ -4857,4 +4803,19 @@
     <string name="sound_muted_refused">"음소거됨: 통화 등으로 휴대전화가 사용 중입니다"</string>
     <string name="sound_turn_on">"탭하면 소리가 켜집니다"</string>
     <string name="sp_sound_aside">"소리가 켜져 있으면 이 잔류 성분이 듣는 신호에 겹치지 않도록 무전기를 조금 옆으로 맞출 수 있습니다. 이때 한쪽 가장자리의 좁은 띠에는 신호가 표시되지 않습니다."</string>
+    <string name="remote_controls">"조종기"</string>
+    <string name="dji_remote">"DJI 조종기"</string>
+    <string name="video_link">"영상 링크"</string>
+    <string name="dji_generation">"추정 세대"</string>
+    <string name="dji_gen_o3">"O3 이전"</string>
+    <string name="first_seen">"처음 감지"</string>
+    <string name="dji_id_encrypted">"드론이 암호화함"</string>
+    <string name="drone_home_point">"이륙 지점"</string>
+    <string name="motors_running">"모터 작동 중"</string>
+    <string name="drone_position">"위치"</string>
+    <string name="drone_heading">"기수 방향"</string>
+    <string name="drones_start_hint">"검색을 시작하세요. DJI든 FPV든 드론과 조종기가 여기에 표시됩니다."</string>
+    <string name="drones_nothing_yet">"아직 없음 (%1$s %2$s). 드론이나 조종기를 켜거나 더 가까이 가세요."</string>
+    <string name="drones_how">"DJI: 드론은 영상 링크(2.4, 5.1, 5.8 GHz)와 DroneID(2.4, 5.8 GHz)로, 조종기는 자체 링크로 세 대역에서 식별합니다. 구형 모델(Mini 2, Mavic Air 2 등)은 DroneID를 암호화하지 않고 보내므로 모델, 일련번호, 위치, 높이, 속도, 조종자가 표시됩니다. 최신 모델은 이를 암호화하고 영상은 항상 암호화되어 있어 전파 측정값만 남습니다.\n\nFPV: 채널에 실제 아날로그 영상이 있으면 드론이 표시되고 영상을 볼 수 있습니다. 조종기는 전파 특징 전체가 알려진 프로토콜과 일치할 때 표시됩니다.\n\n수신 전용: 아무것도 송신하거나 기록하지 않습니다."</string>
+    <string name="drone_pilot">"조종자"</string>
 </resources>

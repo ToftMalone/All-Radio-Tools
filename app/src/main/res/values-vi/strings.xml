@@ -1334,19 +1334,10 @@
     <string name="receive_only_2">". Với HackRF và giấy phép nghiệp dư, bạn có thể gửi beacon vị trí của chính mình từ đây."</string>
     <string name="no_position">"Không có vị trí"</string>
     <string name="amp_14_db">"Khuếch đại +14 dB"</string>
-    <string name="analog">"Analog"</string>
-    <string name="rc_link">"Liên kết RC"</string>
     <string name="processing_error">"Lỗi xử lý"</string>
-    <string name="min_s">"%1$s phút %2$s giây"</string>
     <string name="getting_closer_signal_rising">"Đang đến gần (tín hiệu tăng)"</string>
     <string name="moving_away_signal_falling">"Đang ra xa (tín hiệu giảm)"</string>
     <string name="steady">"Ổn định"</string>
-    <string name="searching_on_channel">"Đang tìm trên kênh %1$s"</string>
-    <string name="analog_video_2_4_ghz">"Video analog 2,4 GHz"</string>
-    <string name="analog_video_2_4_and_5">"Video analog 2,4 và 5,8 GHz"</string>
-    <string name="analog_video_5_8_ghz">"Video analog 5,8 GHz"</string>
-    <string name="droneid_around_mhz">"DroneID quanh %1$s MHz"</string>
-    <string name="dji_droneid_2_4_and_5">"DJI, 2,4, 5,1 và 5,8 GHz"</string>
     <string name="listening_around_mhz">"Đang nghe quanh %1$s MHz"</string>
     <string name="rc_transmitter_on">"Máy phát RC đang bật"</string>
     <string name="rc_transmitters_on">"%1$s máy phát RC đang bật"</string>
@@ -1355,64 +1346,28 @@
     <string name="droneid_burst_confirming">"Xung DroneID, đang xác nhận"</string>
     <string name="no_drone_yet">"Chưa có drone"</string>
     <string name="search_for_drones">"Tìm drone"</string>
-    <string name="search_for_a_dji_drone">"Tìm drone DJI"</string>
-    <string name="search_for_rc_links">"Tìm liên kết RC"</string>
-    <string name="band_to_watch">"Băng tần theo dõi"</string>
     <string name="all_2">"Tất cả"</string>
     <string name="n_5_1_ghz">"5,1 GHz"</string>
     <string name="n_5_8_ghz">"5,8 GHz"</string>
-    <string name="usb_stream_mb_s_expected" formatted="false">"Luồng USB %.1f MB/s (dự kiến %d)"</string>
-    <string name="a_drone_is_only_reported_if">"Drone chỉ được báo cáo nếu kênh của nó có video thật (xung đồng bộ PAL hoặc NTSC), không bao giờ chỉ vì có tín hiệu. "</string>
-    <string name="a_weak_video_is_listened_to">"Video yếu được nghe lâu hơn trước khi bị loại. Drone analog không gửi đo từ xa riêng: "</string>
-    <string name="altitude_battery_or_gps_only_appear">"độ cao, pin hay GPS chỉ hiện in trên hình (OSD). Không ghi lại gì."</string>
-    <string name="the_hackrf_listens_on_the_frequencies">"HackRF nghe các tần số DJI dùng để gửi DroneID (xung 0,6 ms, rộng 10 MHz, nhảy tần): ba xung trong 20 giây xác nhận một drone. "</string>
-    <string name="dji_link_note">"Ở 5,1 GHz, nơi chưa biết có DroneID nào, nó tìm liên kết video của drone. "</string>
-    <string name="dji_link_recognised">"Nhận ra qua liên kết video ở 5,1 GHz"</string>
-    <string name="the_droneid_content_is_not_decoded">"Nội dung DroneID không được giải mã: đo từ xa giới hạn ở những gì HackRF đo được (tần số, mức, xu hướng). "</string>
-    <string name="dji_video_ocusync_o3_o4_is">"Video DJI (OcuSync, O3, O4) là kỹ thuật số và được mã hóa: không thể hiển thị. Chỉ dùng HackRF, không dùng Wi-Fi hay Bluetooth của điện thoại."</string>
-    <string name="an_rc_link_is_only_shown">"Liên kết RC chỉ hiển thị nếu toàn bộ chữ ký khớp một giao thức: điều chế (LoRa, FLRC, FSK hoặc DSSS), độ rộng, "</string>
-    <string name="exact_packet_rate_packet_duration_frequency">"tốc độ gói chính xác, thời lượng gói, nhảy tần và lưới kênh. Mọi thứ khác bị bỏ qua: Meshtastic, LoRaWAN, cảm biến, "</string>
-    <string name="bluetooth_wi_fi_packet_contents_are">"Bluetooth, Wi-Fi. Nội dung gói không được giải mã. Mỗi băng mất vài giây; “Tất cả” quét 2,4 GHz, 868 và 915 MHz. "</string>
-    <string name="a_radio_switched_on_with_no">"Tay điều khiển bật mà không có drone bay cũng được phát hiện. Chỉ thu."</string>
-    <string name="drone_present">"Có drone"</string>
-    <string name="telemetry_received">"Đã nhận đo từ xa"</string>
-    <string name="no_telemetry">"Không có đo từ xa"</string>
-    <string name="no_drone_video_yet_the_sweep">"Chưa có video drone. Vẫn đang quét: bật drone hoặc lại gần."</string>
-    <string name="start_the_search_the_band_is">"Bắt đầu tìm: băng tần được quét từng kênh và chỉ drone đang gửi video mới hiện ở đây."</string>
     <string name="mhz_2_4_ghz">"%1$s MHz · 2,4 GHz"</string>
     <string name="channel_mhz">"Kênh %1$s · %2$s MHz"</string>
     <string name="analog_fpv_drone">"Drone FPV analog"</string>
-    <string name="video">"Video %1$s"</string>
     <string name="looking_for_the_picture">"Đang tìm hình…"</string>
     <string name="close_the_video">"Đóng video"</string>
     <string name="watch_the_video">"Xem video"</string>
-    <string name="radio_telemetry">"Đo từ xa vô tuyến"</string>
     <string name="trend">"Xu hướng"</string>
     <string name="sync_quality">"Chất lượng đồng bộ"</string>
     <string name="last_seen">"Thấy lần cuối"</string>
-    <string name="present_for">"Có mặt trong"</string>
     <string name="clear">"Xóa"</string>
-    <string name="start_the_search_the_hackrf_listens">"Bắt đầu tìm: HackRF nghe DroneID của DJI ở 2,4 và 5,8 GHz, và liên kết video ở 5,1 GHz."</string>
-    <string name="a_droneid_burst_was_heard_three">"Đã nghe một xung DroneID (%1$s). Cần ba xung trong 20 giây để xác nhận drone DJI."</string>
-    <string name="no_dji_drone_yet_switch_the">"Chưa có drone DJI (%1$s %2$s). Bật drone và lại gần."</string>
     <string name="dji_drone">"Drone DJI"</string>
-    <string name="recognised_by_its_droneid">"Nhận dạng qua DroneID · %1$s %2$s"</string>
-    <string name="encrypted_digital_video">"Video kỹ thuật số mã hóa"</string>
     <string name="last_frequency">"Tần số cuối"</string>
     <string name="frequencies_used">"Tần số đã dùng"</string>
-    <string name="level">"Mức"</string>
     <string name="db_above_the_noise">"+%1$s dB trên nền nhiễu"</string>
-    <string name="no_rc_link_yet_switch_the">"Chưa có liên kết RC (%1$s %2$s). Bật tay điều khiển và lại gần."</string>
-    <string name="start_the_search_the_hackrf_listens_2">"Bắt đầu tìm: HackRF nghe 2,4 GHz, 868 và 915 MHz và chỉ hiển thị liên kết RC mà nó nhận ra giao thức."</string>
-    <string name="active_rc_link">"Liên kết RC đang hoạt động"</string>
-    <string name="protocol_identified">"Đã nhận dạng giao thức"</string>
     <string name="signature_verified">"Đã xác minh chữ ký"</string>
-    <string name="radio_measurements">"Phép đo vô tuyến"</string>
     <string name="rate">"Tốc độ"</string>
     <string name="packets_s">"%1$s gói/giây"</string>
     <string name="packet_duration">"Thời lượng gói"</string>
     <string name="frequency_hopping">"%1$s (nhảy tần)"</string>
-    <string name="packets_received">"Gói đã nhận"</string>
     <string name="measurements">"Phép đo"</string>
     <string name="channel">"Kênh %1$s"</string>
     <string name="invalid_frequency_meteor_m_137_100">"Tần số không hợp lệ (Meteor-M: 137,100 hoặc 137,900 MHz)"</string>
@@ -1893,20 +1848,11 @@
     <plurals name="p_packets">
         <item quantity="other">"gói"</item>
     </plurals>
-    <plurals name="p_rc_links">
-        <item quantity="other">"liên kết RC"</item>
-    </plurals>
-    <plurals name="p_drones_detected">
-        <item quantity="other">"drone được phát hiện"</item>
-    </plurals>
     <plurals name="p_sweeps_done">
         <item quantity="other">"lượt quét đã xong"</item>
     </plurals>
     <plurals name="p_sweeps">
         <item quantity="other">"lượt quét"</item>
-    </plurals>
-    <plurals name="p_bursts">
-        <item quantity="other">"xung"</item>
     </plurals>
     <plurals name="p_valid_frames">
         <item quantity="other">"khung hợp lệ"</item>
@@ -4857,4 +4803,19 @@
     <string name="sound_muted_refused">"Đã tắt tiếng: điện thoại đang bận, chẳng hạn có cuộc gọi"</string>
     <string name="sound_turn_on">"Chạm để bật âm thanh"</string>
     <string name="sp_sound_aside">"Khi bật âm thanh, máy thu có thể được chỉnh lệch sang bên một chút để phần dư này không đè lên tín hiệu đang nghe: khi đó một dải hẹp ở một mép không hiện tín hiệu."</string>
+    <string name="remote_controls">"Bộ điều khiển"</string>
+    <string name="dji_remote">"Bộ điều khiển DJI"</string>
+    <string name="video_link">"Liên kết video"</string>
+    <string name="dji_generation">"Thế hệ có khả năng"</string>
+    <string name="dji_gen_o3">"O3 trở về trước"</string>
+    <string name="first_seen">"Thấy lần đầu"</string>
+    <string name="dji_id_encrypted">"Bị drone mã hóa"</string>
+    <string name="drone_home_point">"Điểm cất cánh"</string>
+    <string name="motors_running">"Động cơ đang chạy"</string>
+    <string name="drone_position">"Vị trí"</string>
+    <string name="drone_heading">"Hướng"</string>
+    <string name="drones_start_hint">"Bắt đầu tìm: drone và bộ điều khiển của chúng hiện ở đây, cả DJI lẫn FPV."</string>
+    <string name="drones_nothing_yet">"Chưa có gì (%1$s %2$s). Bật drone hoặc bộ điều khiển, hoặc lại gần hơn."</string>
+    <string name="drones_how">"DJI: drone được nhận ra qua liên kết video (2,4, 5,1 và 5,8 GHz) và DroneID (2,4 và 5,8 GHz), bộ điều khiển qua liên kết riêng của nó, trên cả ba băng tần. Các mẫu cũ (Mini 2, Mavic Air 2…) gửi DroneID không mã hóa: khi đó mẫu máy, số sê-ri, vị trí, độ cao, tốc độ và phi công được hiển thị. Các mẫu mới mã hóa nó, còn video luôn được mã hóa: chỉ còn các phép đo vô tuyến.\n\nFPV: drone hiện ra khi kênh của nó mang video analog thật, có thể xem được; bộ điều khiển hiện ra khi toàn bộ dấu hiệu vô tuyến khớp với một giao thức đã biết.\n\nChỉ thu: không phát hay ghi lại gì."</string>
+    <string name="drone_pilot">"Phi công"</string>
 </resources>
