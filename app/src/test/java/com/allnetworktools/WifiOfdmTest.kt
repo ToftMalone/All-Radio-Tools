@@ -292,6 +292,10 @@ class WifiOfdmTest {
         assertNotNull(Wifi80211.parse(beacon))
         assertFalse(w.frame(Wifi80211.parse(beacon)!!, -40f, 6, 0))
         assertFalse(w.frame(Wifi80211.parse(OfdmAir.report(0x7E1D8A112233L, ap, 0x10, protected = true))!!, -40f, 6, 0))
+        // A hidden hotspot that tells what it costs, in Microsoft's element of the same number.
+        val hotspot = OfdmAir.mpdu(0x0080, Wifi80211.BROADCAST, ap, ap, ByteArray(12) + byteArrayOf(0, 0, 0xDD.toByte(), 8, 0, 0x50, 0xF2.toByte(), 0x11, 2, 0, 2, 0))
+        assertTrue(XboxRadio.mayMatter(hotspot.size, hotspot))
+        assertFalse(w.frame(Wifi80211.parse(hotspot)!!, -40f, 6, 0))
         assertTrue(w.consoles().isEmpty() && w.pads(0).isEmpty())
     }
 

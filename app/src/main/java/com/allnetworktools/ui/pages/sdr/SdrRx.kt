@@ -5,12 +5,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.allnetworktools.R
 import com.allnetworktools.data.sdr.HackRf
+import com.allnetworktools.data.sdr.SampleClock
 import com.allnetworktools.data.sdr.SdrDevice
 import com.allnetworktools.data.sdr.SdrRadio
 import com.allnetworktools.data.sdr.SdrRepository
 import com.allnetworktools.util.S
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -19,6 +21,8 @@ import kotlinx.coroutines.withContext
 /** What a tool does with the samples, on its DSP thread: [feed] for each buffer, [tick] about once a second, [close] at the end. */
 interface SdrSink {
     fun feed(buf: ByteArray, len: Int)
+    /** The same, told when the last of these samples was taken (System.nanoTime), for a tool that hops. */
+    fun feed(buf: ByteArray, len: Int, endNs: Long) = feed(buf, len)
     fun tick(nowMs: Long) {}
     /** Once reception has stopped, on the DSP thread. */
     fun close() {}
@@ -91,10 +95,13 @@ abstract class SdrRxController(
     override fun forgetError() { error = null; tx.error = null }
 
     private var radio: SdrRadio? = null
-    @Volatile private var dspRunning = false
+    /** Whether the samples' thread goes on: one for each start, so that a thread kept busy by its decoder never outlives its own. */
+    private var going = AtomicBoolean()
     @Volatile private var tunedHz = 0L
     private var rxSamples: ((ByteArray, Int) -> Unit)? = null
     private var rxError: ((String) -> Unit)? = null
+    /** A new one each time the samples start to flow. */
+    @Volatile private var clock = SampleClock(1)
 
     /** Transmissions from this tool, with its radio lent while receiving. */
     val tx by lazy { SdrTransmitter(repo, scope, onAcquire) }
@@ -113,6 +120,7 @@ abstract class SdrRxController(
         gain.retest()
         val s = rxSamples ?: return
         val e = rxError ?: return
+        clock = SampleClock(rate)
         r.startRx(s, e)
     }
 
@@ -169,18 +177,22 @@ abstract class SdrRxController(
         }
     }
 
+    /** A buffer of samples, and when its last one was taken. */
+    private class Taken(val data: ByteArray, val len: Int, val endNs: Long)
+
     private fun startPipeline(r: SdrRadio, sink: SdrSink) {
         val free = ArrayBlockingQueue<ByteArray>(POOL)
-        val full = ArrayBlockingQueue<Pair<ByteArray, Int>>(POOL)
+        val full = ArrayBlockingQueue<Taken>(POOL)
         repeat(POOL) { free.add(ByteArray(131072)) }
-        dspRunning = true
+        val on = AtomicBoolean(true)
+        going = on
         Thread({
             var last = 0L
-            while (dspRunning) dspStep({ sink.outOfMemory() }) {
+            while (on.get()) dspStep({ sink.outOfMemory() }) {
                 val item = full.poll(200, TimeUnit.MILLISECONDS)
                 if (item != null) {
                     // Back to the pool even when the decoder fails on it, or the pool runs dry.
-                    try { sink.feed(item.first, item.second) } finally { free.offer(item.first) }
+                    try { sink.feed(item.data, item.len, item.endNs) } finally { free.offer(item.data) }
                 }
                 val now = System.currentTimeMillis()
                 if (now - last >= 1000) { last = now; sink.tick(now) }
@@ -188,14 +200,19 @@ abstract class SdrRxController(
             sink.close()
         }, threadName).start()
         gain.attach { applyGains() }
-        val samples: (ByteArray, Int) -> Unit = { data, len -> gain.feed(data, len); free.poll()?.let { b -> System.arraycopy(data, 0, b, 0, len); full.offer(b to len) } ?: com.allnetworktools.data.sdr.SdrHealth.dropped(len) }
+        val samples: (ByteArray, Int) -> Unit = { data, len ->
+            val endNs = clock.arrived(len, System.nanoTime())
+            gain.feed(data, len)
+            free.poll()?.let { b -> System.arraycopy(data, 0, b, 0, len); full.offer(Taken(b, len, endNs)) } ?: com.allnetworktools.data.sdr.SdrHealth.dropped(len)
+        }
         val failed: (String) -> Unit = { msg -> scope.launch { error = msg; stop() } }
         rxSamples = samples
         rxError = failed
+        clock = SampleClock(sampleRate)
         r.startRx(samples, failed)
     }
 
-    fun applyGains() {
+    open fun applyGains() {
         val r = radio ?: return
         val lna = gain.lna
         val vga = gain.vga
@@ -210,28 +227,11 @@ abstract class SdrRxController(
         scope.launch(Dispatchers.IO) { r.setFrequency(hz); done() }
     }
 
-    /**
-     * Takes [sampleRate], [filterHz] and the frequency [hz] while running, for a tool that listens to two kinds of signals
-     * in turn: the stream stops for a moment. [done] runs once samples flow again.
-     */
-    protected fun switchTo(hz: Long, done: () -> Unit) {
-        val r = radio ?: return
-        val s = rxSamples ?: return
-        val e = rxError ?: return
-        val rate = sampleRate
-        val filter = filterHz
+    /** The same on the caller's own thread, for a tool that hops many times a second: true once the radio has taken it. */
+    protected fun retuneNow(hz: Long): Boolean {
+        val r = radio ?: return false
         tunedHz = hz
-        scope.launch(Dispatchers.IO) {
-            r.stopStreaming()
-            val ok = r.setSampleRate(rate, filter) && r.setFrequency(hz)
-            // Stopped meanwhile: the radio is being closed.
-            if (radio !== r) return@launch
-            if (!ok) { e(com.allnetworktools.data.sdr.sdrFailureText(r.lastFailure)); return@launch }
-            r.startRx(s) { msg -> if (radio === r) e(msg) }
-            // A HackRF drops its amplifier when the stream stops.
-            r.setLnaGain(gain.lna); r.setVgaGain(gain.vga); r.setAmp(gain.ampOn)
-            done()
-        }
+        return r.setFrequency(hz)
     }
 
     /** Counts starts and stops: a start still opening the radio when [stop] comes is dropped. */
@@ -243,7 +243,7 @@ abstract class SdrRxController(
 
         startGen++
         if (tx.transmitting) tx.stop()
-        dspRunning = false
+        going.set(false)
         val r = radio
         radio = null
         running = false

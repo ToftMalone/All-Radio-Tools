@@ -32,11 +32,14 @@ object XboxRadio {
     /** One of those of Microsoft's adapters: 62:45:B. */
     fun isAdapter(address: Long) = address ushr 28 == 0x6245BL
 
-    /** The pairing byte of an Xbox beacon (0 when it is not looking for a controller); null for any other frame. */
+    /**
+     * The pairing byte of an Xbox beacon (0 when it is not looking for a controller); null for any other frame. The same
+     * element with 8 bytes tells what a phone's hotspot costs (Microsoft's MS-NCT).
+     */
     fun beacon(f: WifiFrame): Boolean? {
         if (!f.isBeacon || f.body.size < 12) return null
         val e = Wifi80211.elements(f.body, 12).firstOrNull { (id, d) ->
-            id == 221 && d.size >= 7 && d[0].toInt() == 0 && d[1].toInt() == 0x50 && d[2].toInt() == 0xF2.toByte().toInt() && d[3].toInt() == 0x11
+            id == 221 && d.size > 8 && d[0].toInt() == 0 && d[1].toInt() == 0x50 && d[2].toInt() == 0xF2.toByte().toInt() && d[3].toInt() == 0x11
         } ?: return null
         return e.second[6].toInt() != 0
     }
@@ -118,9 +121,44 @@ data class XboxPad(
 
 /** Tells the Xbox consoles and controllers among the Wi-Fi frames of a channel. */
 class XboxWatch {
+    /**
+     * The channel something is on. What it sends may be read 20 MHz above and below too, far fainter and one half of the
+     * spectrum almost gone ([OfdmFrame.leanDb]), and a radio on the move may be a hair late: another channel is believed
+     * when it is clearly louder there, or once the one before has gone silent.
+     */
+    private class Place {
+        var channel = 0
+            private set
+        private var level = 0f
+        var ms = Long.MIN_VALUE / 2
+            private set
+
+        /** Heard on [ch], its fainter half at [levelDb]: is it there? */
+        fun heard(ch: Int, levelDb: Float, nowMs: Long): Boolean {
+            if (channel != 0 && ch != channel && levelDb < level + LOUDER_DB && nowMs - ms < GONE_MS) return false
+            channel = ch; level = levelDb; ms = nowMs
+            return true
+        }
+    }
+
+    private class Console(val address: Long) {
+        val place = Place()
+        var pairing = false
+        var level = Float.NaN
+        var lastMs = 0L
+
+        fun heard(ch: Int, levelDb: Float, leanDb: Float, nowMs: Long): Boolean {
+            lastMs = nowMs
+            return place.heard(ch, levelDb - leanDb, nowMs).also { if (it) level = levelDb }
+        }
+    }
+
     private class Pad(val address: Long) {
         var console: Long? = null
-        var channel = 0
+        /** By its own frames, and by those of its console, which is louder or fainter. */
+        val own = Place()
+        val answered = Place()
+        val channel get() = if (own.channel == 0 || answered.ms - own.ms > GONE_MS) answered.channel else own.channel
         var packets = 0
         var encrypted: Boolean? = null
         var state: PadState? = null
@@ -130,10 +168,10 @@ class XboxWatch {
         val recent = ArrayDeque<Long>()
     }
 
-    private val consoles = LinkedHashMap<Long, XboxConsole>()
+    private val consoles = LinkedHashMap<Long, Console>()
     private val pads = LinkedHashMap<Long, Pad>()
 
-    @Synchronized fun consoles(): List<XboxConsole> = consoles.values.toList()
+    @Synchronized fun consoles(): List<XboxConsole> = consoles.values.map { XboxConsole(it.address, it.place.channel, it.pairing, it.level, it.lastMs) }
 
     @Synchronized fun pads(nowMs: Long): List<XboxPad> = pads.values.map { p ->
         while (p.recent.isNotEmpty() && nowMs - p.recent.first() > 2_000) p.recent.removeFirst()
@@ -142,21 +180,20 @@ class XboxWatch {
             p.state?.let { if (nowMs - p.stateMs > HELD_MS) PadState() else it }, p.level, p.lastMs)
     }
 
-    /** A frame with a good FCS; true when an Xbox device sent it. */
-    @Synchronized fun frame(f: WifiFrame, levelDb: Float, channel: Int, nowMs: Long): Boolean {
-        val from = f.addr2 ?: return false
+    /** A frame with a good FCS, one half of its spectrum [leanDb] fainter than the other; true when an Xbox device sent it, or was answered, on this very [channel]. */
+    @Synchronized fun frame(f: WifiFrame, levelDb: Float, channel: Int, nowMs: Long, leanDb: Float = 0f): Boolean {
+        val from = f.addr2 ?: return answer(f, levelDb - leanDb, channel, nowMs)
         XboxRadio.beacon(f)?.let { pairing ->
-            if (consoles.size < MAX || from in consoles) consoles[from] = XboxConsole(from, channel, pairing, levelDb, nowMs)
-            return true
+            val c = console(from) ?: return false
+            c.pairing = pairing
+            return c.heard(channel, levelDb, leanDb, nowMs)
         }
         val command = XboxRadio.command(f)
         val to = f.addr1
-        val console = consoles[from]
         // What a console, or an adapter, says to a controller tells that both are there, however faint the controller.
-        if (console != null || (f.type != 1 && XboxRadio.isPad(to) && !XboxRadio.isPad(from))) {
-            if (console != null || consoles.size < MAX) consoles[from] = console?.copy(levelDb = levelDb, lastMs = nowMs, channel = channel) ?: XboxConsole(from, channel, false, levelDb, nowMs)
-            if (f.type != 1 && XboxRadio.isPad(to) && (to in pads || pads.size < MAX)) pads.getOrPut(to) { Pad(to) }.let { it.console = from; it.channel = channel; it.lastMs = nowMs }
-            return true
+        if (from in consoles || (XboxRadio.isPad(to) && !XboxRadio.isPad(from))) {
+            if (XboxRadio.isPad(to)) pad(to)?.let { it.console = from; it.lastMs = nowMs; it.answered.heard(channel, levelDb - leanDb, nowMs) }
+            return console(from)?.heard(channel, levelDb, leanDb, nowMs) == true
         }
         // Only frames for an Xbox, from a controller's address or of the kind only Xbox devices send: any other Wi-Fi
         // device sends data frames too.
@@ -164,12 +201,12 @@ class XboxWatch {
         if (base == null && command == null && !XboxRadio.isPad(from)) return false
         // The answer of a console whose beacon was not heard yet names it as the network.
         if (command != null && command != XboxRadio.PAIR_REQUEST && from == f.addr3) return true
-        if (pads.size >= MAX && from !in pads) return false
-        val p = pads.getOrPut(from) { Pad(from) }
+        val p = pad(from) ?: return false
         if (base != null) p.console = base
-        p.channel = channel
-        p.level = if (p.packets == 0) levelDb else p.level + 0.2f * (levelDb - p.level)
         p.lastMs = nowMs
+        val before = p.own.channel
+        val here = p.own.heard(channel, levelDb - leanDb, nowMs)
+        if (here) p.level = if (channel != before) levelDb else p.level + 0.2f * (levelDb - p.level)
         p.packets++
         p.recent.addLast(nowMs)
         if (p.recent.size > 4_000) p.recent.removeFirst()
@@ -177,8 +214,30 @@ class XboxWatch {
             p.encrypted = f.protected
             if (f.protected) p.state = null else XboxRadio.input(f.body)?.let { p.state = it; p.stateMs = nowMs }
         }
-        return true
+        return here
     }
 
-    private companion object { const val MAX = 200; const val HELD_MS = 3_000L }
+    private fun pad(address: Long): Pad? = pads[address] ?: if (pads.size < MAX) Pad(address).also { pads[address] = it } else null
+
+    private fun console(address: Long): Console? = consoles[address] ?: if (consoles.size < MAX) Console(address).also { consoles[address] = it } else null
+
+    /**
+     * An acknowledgement, the shortest and surest of frames, names only whom it answers: a controller whose own frames are
+     * too faint, or a console a controller just spoke to.
+     */
+    private fun answer(f: WifiFrame, levelDb: Float, channel: Int, nowMs: Long): Boolean {
+        if (f.type != 1 || (f.subtype != 13 && f.subtype != 12)) return false
+        if (!XboxRadio.isPad(f.addr1)) return consoles[f.addr1]?.let { it.place.channel == channel } ?: XboxRadio.isAdapter(f.addr1)
+        val p = pad(f.addr1) ?: return false
+        p.lastMs = nowMs
+        return p.answered.heard(channel, levelDb, nowMs)
+    }
+
+    private companion object {
+        const val MAX = 200
+        const val HELD_MS = 3_000L
+        /** Between a frame's level on its channel and what is left of it on the next ones: 25 dB and more, less with echoes. */
+        const val LOUDER_DB = 6f
+        const val GONE_MS = 2_000L
+    }
 }

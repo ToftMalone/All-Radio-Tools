@@ -253,3 +253,27 @@ class NoiseBlanker(rate: Double, private val threshold: Float = 8f, widthSec: Do
         return true
     }
 }
+
+/** The constant offset a radio adds to its 8-bit samples: the mean of all of them since [reset], then of the last ones. */
+class DcMean {
+    var re = 0f
+        private set
+    var im = 0f
+        private set
+    private var seen = 0
+
+    fun reset() { seen = 0 }
+
+    /** [n] IQ pairs of [buf], the first at byte [from]. */
+    fun feed(buf: ByteArray, from: Int, n: Int) {
+        var sr = 0L
+        var si = 0L
+        for (i in 0 until n) { sr += buf[from + 2 * i]; si += buf[from + 2 * i + 1] }
+        seen = minOf(seen + n, MEMORY)
+        val a = minOf(1f, n.toFloat() / seen)
+        re += a * (sr.toFloat() / n - re); im += a * (si.toFloat() / n - im)
+    }
+
+    /** Pairs it goes by, about: five buffers of 128 KB. */
+    private companion object { const val MEMORY = 327_680 }
+}

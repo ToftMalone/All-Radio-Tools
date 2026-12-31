@@ -31,6 +31,7 @@ class HackRfRig(
     var acks: Boolean = true,
     private val rate: Double = RATE,
     private val ampLagS: Double = 0.0,
+    var hz: Long = 0L,
 ) {
     val session = GainSession(profile, hasAmp = true, pipelineBytes = 4L * BYTES, confirmed = true)
     var auto = true
@@ -71,17 +72,20 @@ class HackRfRig(
             val amps = ampDue.filter { it <= t }
             if (amps.isNotEmpty()) {
                 ampDue.removeAll(amps)
-                fe.amp = session.ampOn(wish)
+                fe.amp = session.ampOn(wish, auto)
                 if (acks) ack = (t * 1e9).toLong()
             }
             fifo.addLast(fe.buffer(PAIRS))
             if (fifo.size > pipe) {
                 val b = fifo.removeFirst()
-                session.feed(b, b.size, (t * 1e9).toLong(), auto, wish, lna, vga, ack)?.let { pending += (t + uiS(rnd)) to it }
+                session.feed(b, b.size, (t * 1e9).toLong(), auto, wish, lna, vga, ack, hz)?.let { pending += (t + uiS(rnd)) to it }
             }
             t += PAIRS / rate
         }
     }
+
+    /** Nothing happens for [s] seconds. */
+    fun skip(s: Double) { t += s }
 
     /** Time after which the total gain stays within 4 dB of where it ends. */
     fun lockTime(): Double {
@@ -303,6 +307,143 @@ class AmpTestTest {
         assertEquals(t.log, AmpTest.Verdict.Unknown, t.verdict)
     }
 
+    /** What a real dead amplifier gave, off and on in turn: over 5.5 GHz, or among bursts that clip, where "adds nothing" is no proof. */
+    @Test fun aLittleLessEachTimeIsUseless() {
+        val real = listOf(
+            Triple(listOf(-30.3, -31.9, -22.6, -31.5, -30.1, -32.0), false, AmpTest.Verdict.Lowers),
+            Triple(listOf(-28.1, -28.6, -28.1, -28.7, -28.1, -28.6), true, AmpTest.Verdict.Lowers),
+            Triple(listOf(-29.7, -30.2, -29.7, -30.1, -29.7, -30.2), true, AmpTest.Verdict.Lowers),
+            Triple(listOf(-28.1, -27.4, -28.0, -27.5, -28.1, -27.6), true, AmpTest.Verdict.Raises),
+            // And what is no proof: no change, one look the other way.
+            Triple(listOf(-28.1, -28.1, -28.1, -28.1, -28.1, -28.1), true, AmpTest.Verdict.Unknown),
+            Triple(listOf(-28.1, -28.6, -28.1, -27.9, -28.1, -28.6), true, AmpTest.Verdict.Unknown),
+        )
+        val rnd = Random(15)
+        for ((levels, edge, verdict) in real) {
+            val t = AmpTest(com.allnetworktools.data.sdr.GainFence(), edge)
+            t.start(0)
+            var look = 0
+            var ns = 0L
+            while (t.verdict == null && ns < 5_000_000_000L) {
+                val sd = 128 * Math.pow(10.0, levels[look] / 20) / Math.sqrt(2.0)
+                // The third look of the first one had bursts at full scale, a sixth of the time.
+                val b = ByteArray(HackRfRig.BYTES) { i -> if (!edge && look == 2 && i / 2048 % 6 == 0) 127 else Math.round(sd * rnd.nextGaussian()).toInt().coerceIn(-127, 127).toByte() }
+                if (t.feed(b, b.size, ns) != null) look++
+                ns += 32_768_000L
+            }
+            assertEquals("$levels: ${t.log}", verdict, t.verdict)
+        }
+    }
+
+    /** Over 5 GHz the receiver's own noise covers the antenna's: a dead amplifier is left off after one test, and dead after two. */
+    @Test fun uselessIsLeftOffThenDead() {
+        val rig = HackRfRig(FakeFrontEnd(16).apply { ampDead = true; rxNf = 10.0 }, hz = 5_785_000_000L)
+        rig.run(4.0)
+        assertTrue(rig.log.toString(), rig.log.single().contains(": lowers"))
+        assertFalse(AmpHealth.dead)
+        assertFalse("left off meanwhile", rig.fe.amp)
+        assertTrue("by hand it obeys", rig.session.ampOn(true, auto = false))
+        rig.run(9.0)
+        assertTrue(rig.log.toString(), AmpHealth.dead)
+        assertFalse(rig.fe.amp)
+        // Found working the second time, it is back on.
+        AmpHealth.reset()
+        val other = HackRfRig(FakeFrontEnd(17).apply { ampDead = true; rxNf = 10.0 }, hz = 5_785_000_000L)
+        other.run(4.0)
+        assertFalse(other.fe.amp)
+        other.fe.ampDead = false
+        other.run(9.0)
+        assertFalse(other.log.toString(), AmpHealth.dead)
+        assertTrue(other.log.toString(), other.fe.amp)
+    }
+
+    /** Twice, but not in a row, and an amplifier that raises the level at last, be it a little: on, and not dead. */
+    @Test fun uselessIsNotForGood() {
+        val rig = HackRfRig(FakeFrontEnd(20).apply { ampDead = true; rxNf = 10.0 }, hz = 5_785_000_000L)
+        rig.run(4.0)
+        rig.fe.ampDead = false; rig.fe.ampDb = 2.0
+        rig.run(8.0)
+        assertTrue(rig.log.toString(), rig.log.size == 2 && rig.log[1].contains(": raises"))
+        assertTrue(rig.fe.amp)
+        rig.fe.ampDead = true
+        rig.run(14.5)
+        assertTrue(rig.log.toString(), rig.log.size == 3 && rig.log[2].contains(": lowers"))
+        assertFalse(rig.fe.amp)
+        assertFalse(AmpHealth.dead)
+        // Asked for again, it is on until a test says otherwise.
+        rig.fe.ampDead = false; rig.fe.ampDb = 0.0
+        AmpHealth.reset()
+        rig.run(17.5)
+        assertTrue(rig.log.toString(), rig.log.size == 4 && rig.log[3].contains(": unknown"))
+        assertTrue(rig.fe.amp)
+    }
+
+    /** Under 50 MHz a working amplifier may lose a little too: left off there, never called dead, and tested again at once elsewhere. */
+    @Test fun uselessOnShortWavesIsNotDead() {
+        val rig = HackRfRig(FakeFrontEnd(18).apply { ampDead = true; rxNf = 10.0 }, hz = 7_100_000L)
+        rig.run(9.0)
+        assertTrue(rig.log.toString(), rig.log.single().contains(": lowers"))
+        rig.skip(60.0)
+        rig.run(72.0)
+        assertTrue(rig.log.toString(), rig.log.size == 2 && rig.log[1].contains(": lowers"))
+        assertFalse(AmpHealth.dead)
+        assertFalse(rig.fe.amp)
+        rig.hz = 433_000_000L; rig.fe.ampDead = false
+        rig.run(75.0)
+        assertTrue(rig.log.toString(), rig.log.size == 3 && rig.log[2].contains(": working"))
+        assertTrue(rig.fe.amp)
+    }
+
+    /** A working amplifier at the band's top, however little it adds, never lowers the level. */
+    @Test fun aWorkingAmplifierNeverLowers() {
+        for (db in listOf(0.0, 1.0, 3.0, 7.0)) for (nf in listOf(6.0, 10.0, 15.0)) for (seed in 1L..2L) {
+            AmpHealth.reset()
+            val rig = HackRfRig(FakeFrontEnd(seed).apply { ampDb = db; rxNf = nf; if (seed == 2L) pulse = -45.0 to 0.15 }, seed = seed, hz = 5_785_000_000L)
+            rig.run(1.5)
+            assertTrue("$db dB, $nf dB, seed $seed: ${rig.log}", rig.log.size == 1 && !rig.log[0].contains(": lowers") && !AmpHealth.dead)
+        }
+    }
+
+    /** A tool that steers its gains: no automatic gain after the test, and no amplifier without a sign that it passes something. */
+    @Test fun steeredToolsKeepTheirGains() {
+        for ((ampDb, on) in listOf(14.0 to true, 3.0 to true, 0.0 to false)) {
+            AmpHealth.reset()
+            val rig = HackRfRig(FakeFrontEnd(19).apply { this.ampDb = ampDb; tones += -60.0 to 0.1 }, hz = 5_785_000_000L)
+            rig.session.steered = true
+            rig.run(4.0)
+            assertTrue(rig.log.toString(), rig.verdictAt in 0.0..2.0)
+            assertTrue("no gain set after the test: ${rig.totals}", rig.totals.last().first <= rig.verdictAt)
+            assertEquals("$ampDb dB: ${rig.log}", on, rig.fe.amp)
+            assertFalse(AmpHealth.dead)
+        }
+        // One that dies later on is found out too.
+        AmpHealth.reset()
+        val rig = HackRfRig(FakeFrontEnd(21).apply { tones += -60.0 to 0.1 }, hz = 2_490_000_000L)
+        rig.session.steered = true
+        rig.run(4.0)
+        assertTrue(rig.log.toString(), rig.fe.amp)
+        rig.fe.ampDead = true
+        rig.skip(300.0)
+        rig.run(308.0)
+        assertTrue(rig.log.toString(), AmpHealth.dead)
+        assertFalse(rig.fe.amp)
+    }
+
+    /** By hand, on a radio that hops: a busy channel now and a quiet one then say nothing of the amplifier. */
+    @Test fun hopsAreNotCompared() {
+        for (steered in listOf(true, false)) {
+            AmpHealth.reset()
+            val rig = HackRfRig(FakeFrontEnd(22), lna = 8, vga = 20, hz = 2_490_000_000L)
+            rig.session.steered = steered
+            rig.auto = false
+            var probes = 0
+            // Whatever the radio is doing, the quiet channel is heard with the amplifier on, the busy one without.
+            rig.run(40.0) { fe.tones.clear(); if (session.probeOff) { probes++; fe.tones += -30.0 to 0.1 } }
+            assertEquals("steered $steered, $probes probes: ${rig.log}", !steered, AmpHealth.dead)
+            assertEquals(!steered, probes > 0)
+        }
+    }
+
     /** At the band's edges a working amplifier may add little: "adds nothing" is no proof there, a fall still is. */
     @Test fun bandEdgesNeedAFall() {
         assertTrue(AmpTest.edge(7_000_000L))
@@ -320,7 +461,7 @@ class AmpTestTest {
                 s = t.feed(b, b.size, ns)
                 ns += 32_768_000L
             }
-            assertEquals(t.log, if (dead) AmpTest.Verdict.Dead else AmpTest.Verdict.Unknown, t.verdict)
+            assertEquals(t.log, if (dead) AmpTest.Verdict.Dead else AmpTest.Verdict.Raises, t.verdict)
         }
     }
 }

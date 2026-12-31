@@ -9,8 +9,12 @@ import kotlin.math.max
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** A Wi-Fi frame sent in OFDM: the MPDU with its FCS, checked. */
-class OfdmFrame(val mpdu: ByteArray, val rateMbps: Int, val levelDb: Float, val snrDb: Float, val cfoHz: Float, val atSample: Long)
+/**
+ * A Wi-Fi frame sent in OFDM: the MPDU with its FCS, checked. [leanDb]: how much louder one half of the channel came in than
+ * the other. The channel 20 MHz away folds onto the one listened to, through the slope of the radio's filter: a loud frame
+ * from there is read here too, one half far fainter than the other.
+ */
+class OfdmFrame(val mpdu: ByteArray, val rateMbps: Int, val levelDb: Float, val snrDb: Float, val cfoHz: Float, val atSample: Long, val leanDb: Float = 0f)
 
 /** How the bits of a frame are sent: a rate of 802.11a/g, or with [ht] of 802.11n on one stream at 20 MHz. */
 class OfdmMode(val ht: Boolean, val mbps: Int, val bpsc: Int, kept: String) {
@@ -108,9 +112,7 @@ class OfdmReceiver(private val wanted: (length: Int, start: ByteArray) -> Boolea
     private var len = 0
     private var base = 0L
     private var scan = 0
-    private var dcR = 0f
-    private var dcI = 0f
-    private var dcSet = false
+    private val dc = DcMean()
 
     private val fft = Fft(64)
     private val fr = FloatArray(64)
@@ -128,6 +130,7 @@ class OfdmReceiver(private val wanted: (length: Int, start: ByteArray) -> Boolea
     private val segR = FloatArray(SEARCH + 128)
     private val segI = FloatArray(SEARCH + 128)
     private val corr = FloatArray(SEARCH + 64)
+    private var lean = 0f
 
     /** Preambles found, headers read and frames with a good FCS. */
     var preambles = 0
@@ -149,22 +152,20 @@ class OfdmReceiver(private val wanted: (length: Int, start: ByteArray) -> Boolea
 
     private fun skip(why: String) { skipped[why] = (skipped[why] ?: 0) + 1 }
 
-    fun reset() { len = 0; scan = 0 }
+    /** What comes next was taken elsewhere: another channel, or another gain. */
+    fun reset() { len = 0; scan = 0; dc.reset() }
 
-    /** Signed 8-bit IQ pairs, as the radio gives them. */
-    fun feed(buf: ByteArray, count: Int) {
+    /** [count] bytes of signed 8-bit IQ pairs, as the radio gives them, the first at [from]. */
+    fun feed(buf: ByteArray, count: Int, from: Int = 0) {
         val n = count / 2
         if (n == 0) return
-        var sr = 0L
-        var si = 0L
-        for (i in 0 until n) { sr += buf[2 * i]; si += buf[2 * i + 1] }
-        val a = if (dcSet) 0.2f else 1f
-        dcSet = true
-        dcR += a * (sr.toFloat() / n - dcR); dcI += a * (si.toFloat() / n - dcI)
+        dc.feed(buf, from, n)
+        val zr = dc.re
+        val zi = dc.im
         var i = 0
         while (i < n) {
             val m = minOf(n - i, CAP - len)
-            for (k in 0 until m) { re[len + k] = (buf[2 * (i + k)] - dcR) / 128f; im[len + k] = (buf[2 * (i + k) + 1] - dcI) / 128f }
+            for (k in 0 until m) { re[len + k] = (buf[from + 2 * (i + k)] - zr) / 128f; im[len + k] = (buf[from + 2 * (i + k) + 1] - zi) / 128f }
             len += m; i += m
             run()
         }
@@ -271,6 +272,7 @@ class OfdmReceiver(private val wanted: (length: Int, start: ByteArray) -> Boolea
         symbol(t0 + 64, t0, w)
         var noise = 0f
         var sig = 0f
+        var below = 1e-12f
         for (k in -26..26) {
             if (k == 0) continue
             val i = k and 63
@@ -279,7 +281,9 @@ class OfdmReceiver(private val wanted: (length: Int, start: ByteArray) -> Boolea
             noise += dr * dr + di * di
             hr[i] = (hr[i] + fr[i]) / 2 * l; hi[i] = (hi[i] + fi[i]) / 2 * l
             sig += hr[i] * hr[i] + hi[i] * hi[i]
+            if (k == -1) below += sig
         }
+        lean = abs(10 * log10(max(sig - below, 1e-12f) / below))
         val snr = 10 * log10(max(1e-3f, 2 * sig / max(noise, 1e-12f)))
         // SIGNAL: the rate and the length, in BPSK.
         val track = Track()
@@ -312,7 +316,7 @@ class OfdmReceiver(private val wanted: (length: Int, start: ByteArray) -> Boolea
     private fun emit(mpdu: ByteArray, m: OfdmMode, power: Float, snr: Float, w: Float, t0: Int) {
         frames++
         SdrHealth.good()
-        onFrame(OfdmFrame(mpdu, m.mbps, 10 * log10(max(power, 1e-12f)), snr, (w / (2 * PI) * Ofdm.SAMPLE_RATE).toFloat(), base + t0))
+        onFrame(OfdmFrame(mpdu, m.mbps, 10 * log10(max(power, 1e-12f)), snr, (w / (2 * PI) * Ofdm.SAMPLE_RATE).toFloat(), base + t0, lean))
     }
 
     /** An 802.11n frame, past its first header; [end] is what that one announced. */

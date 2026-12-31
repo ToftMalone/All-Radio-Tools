@@ -116,7 +116,7 @@ class BtFhs(val address: Long, val deviceClass: Int, val calledLap: Int?, val ca
 class BtHeard(val lap: Int, val channel: Int, val levelDb: Float, val fhs: BtFhs?)
 
 /**
- * Bluetooth Classic over [width] neighbouring channels at once, at [width] MS/s (even: 4 or 10), tuned between the two
+ * Bluetooth Classic over [width] neighbouring channels at once, at [width] MS/s (4, 10 or 20), tuned between the two
  * middle ones. A polyphase filter bank gives each channel at 2 MS/s; the phase turn over a bit gives the bits, and every
  * 64 of them are held against the sync word their own LAP calls for: no address needs to be known beforehand. The channels
  * are independent and share a small pool of threads, which looks at one block while the caller's thread splits the next; the
@@ -148,9 +148,7 @@ class BtReceiver(private val width: Int, threads: Int = 1, private val onPacket:
     private val hI = FloatArray(HIST)
     private var hN = nTaps
     private var due = decim
-    private var dcR = 0f
-    private var dcI = 0f
-    private var dcSet = false
+    private val dc = DcMean()
 
     private val fR = FloatArray(width)
     private val fI = FloatArray(width)
@@ -183,20 +181,18 @@ class BtReceiver(private val width: Int, threads: Int = 1, private val onPacket:
 
     private class Found(val end: Long, val lap: Int, val channel: Int, val level: Float, val fhs: BtFhs?)
 
-    fun reset() { finish(); hR.fill(0f); hI.fill(0f); hN = nTaps; due = decim; k0 = 0; cN = 0; found.clear(); chans.forEach { it.reset() } }
+    fun reset() { finish(); hR.fill(0f); hI.fill(0f); hN = nTaps; due = decim; k0 = 0; cN = 0; found.clear(); chans.forEach { it.reset() }; dc.reset() }
 
     fun close() { pool?.shutdown() }
 
-    fun feed(buf: ByteArray, len: Int) {
+    /** [len] bytes of signed 8-bit IQ pairs, as the radio gives them, the first at [from]. */
+    fun feed(buf: ByteArray, len: Int, from: Int = 0) {
         val n = len / 2
         if (n == 0) return
-        var sr = 0L
-        var si = 0L
-        for (i in 0 until n) { sr += buf[2 * i]; si += buf[2 * i + 1] }
-        val a = if (dcSet) 0.2f else 1f
-        dcSet = true
-        dcR += a * (sr.toFloat() / n - dcR); dcI += a * (si.toFloat() / n - dcI)
-        for (i in 0 until n) push((buf[2 * i] - dcR) / 128f, (buf[2 * i + 1] - dcI) / 128f)
+        dc.feed(buf, from, n)
+        val zr = dc.re
+        val zi = dc.im
+        for (i in 0 until n) push((buf[from + 2 * i] - zr) / 128f, (buf[from + 2 * i + 1] - zi) / 128f)
         flush()
     }
 
@@ -427,14 +423,15 @@ private class FhsReader {
     }
 }
 
-/** A discrete Fourier transform of a handful of points; ten go through two of five. */
+/** A discrete Fourier transform of a handful of points; ten go through two of five, twenty through four. */
 private class SmallDft(private val n: Int) {
     private val c = FloatArray(n) { cos(2 * PI * it / n).toFloat() }
     private val s = FloatArray(n) { -sin(2 * PI * it / n).toFloat() }
-    private val tR = FloatArray(10)
-    private val tI = FloatArray(10)
+    private val tR = FloatArray(20)
+    private val tI = FloatArray(20)
 
     fun run(xr: FloatArray, xi: FloatArray, yr: FloatArray, yi: FloatArray) {
+        if (n == 20) { twenty(xr, xi, yr, yi); return }
         if (n != 10) {
             for (f in 0 until n) {
                 var a = 0f
@@ -444,7 +441,7 @@ private class SmallDft(private val n: Int) {
             }
             return
         }
-        five(xr, xi, 0); five(xr, xi, 1)
+        five(xr, xi, 0, 2); five(xr, xi, 1, 2)
         for (f in 0 until 5) {
             val a = tR[5 + f] * c[f] - tI[5 + f] * s[f]
             val b = tR[5 + f] * s[f] + tI[5 + f] * c[f]
@@ -453,12 +450,29 @@ private class SmallDft(private val n: Int) {
         }
     }
 
-    private fun five(xr: FloatArray, xi: FloatArray, o: Int) {
+    private fun twenty(xr: FloatArray, xi: FloatArray, yr: FloatArray, yi: FloatArray) {
+        for (o in 0 until 4) five(xr, xi, o, 4)
+        for (f in 0 until 5) {
+            val c1 = c[f]; val s1 = s[f]; val c2 = c[2 * f]; val s2 = s[2 * f]; val c3 = c[3 * f]; val s3 = s[3 * f]
+            val br = tR[5 + f] * c1 - tI[5 + f] * s1; val bi = tR[5 + f] * s1 + tI[5 + f] * c1
+            val dr = tR[10 + f] * c2 - tI[10 + f] * s2; val di = tR[10 + f] * s2 + tI[10 + f] * c2
+            val er = tR[15 + f] * c3 - tI[15 + f] * s3; val ei = tR[15 + f] * s3 + tI[15 + f] * c3
+            val pr = tR[f] + dr; val pi = tI[f] + di; val mr = tR[f] - dr; val mi = tI[f] - di
+            val qr = br + er; val qi = bi + ei; val nr = br - er; val ni = bi - ei
+            yr[f] = pr + qr; yi[f] = pi + qi
+            yr[f + 5] = mr + ni; yi[f + 5] = mi - nr
+            yr[f + 10] = pr - qr; yi[f + 10] = pi - qi
+            yr[f + 15] = mr - ni; yi[f + 15] = mi + nr
+        }
+    }
+
+    /** The five points at [o], [o] + [step] and so on, into the [o]th five results. */
+    private fun five(xr: FloatArray, xi: FloatArray, o: Int, step: Int) {
         val r0 = xr[o]; val i0 = xi[o]
-        val ar = xr[o + 2] + xr[o + 8]; val ai = xi[o + 2] + xi[o + 8]
-        val br = xr[o + 4] + xr[o + 6]; val bi = xi[o + 4] + xi[o + 6]
-        val cr = xr[o + 2] - xr[o + 8]; val ci = xi[o + 2] - xi[o + 8]
-        val dr = xr[o + 4] - xr[o + 6]; val di = xi[o + 4] - xi[o + 6]
+        val ar = xr[o + step] + xr[o + 4 * step]; val ai = xi[o + step] + xi[o + 4 * step]
+        val br = xr[o + 2 * step] + xr[o + 3 * step]; val bi = xi[o + 2 * step] + xi[o + 3 * step]
+        val cr = xr[o + step] - xr[o + 4 * step]; val ci = xi[o + step] - xi[o + 4 * step]
+        val dr = xr[o + 2 * step] - xr[o + 3 * step]; val di = xi[o + 2 * step] - xi[o + 3 * step]
         val t = 5 * o
         tR[t] = r0 + ar + br; tI[t] = i0 + ai + bi
         val e1r = r0 + C1 * ar + C2 * br; val e1i = i0 + C1 * ai + C2 * bi

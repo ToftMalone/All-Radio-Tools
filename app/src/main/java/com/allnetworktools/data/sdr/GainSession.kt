@@ -14,8 +14,10 @@ import kotlin.math.roundToInt
  * - It is checked again after a transmission ([retest]), a few seconds after a heavy overload (at most once per
  *   [RETEST_GAP_S]) and after a test that found no clear answer (5 s, 20 s, then every [RETEST_GAP_S]). The running
  *   automatic gain carries on after these, with its memory of overloads, unless the amplifier is found dead.
+ * - One that only lowers the level is left off in Auto until a test finds that it helps, or the user asks for it again,
+ *   and is dead the second time in a row.
  * - Nothing the test or a probe does reaches the automatic gain's measurements.
- * - By hand, the amplifier is watched by [AmpCheck] as before.
+ * - By hand, the amplifier is watched by [AmpCheck], unless the tool hops ([steered]).
  *
  * [scale], [pipelineBytes] and [confirmed] go to [AutoGain]; [confirmed]: the caller passes the radio's word that a
  * setting reached it (`ackNs` in [feed]).
@@ -45,6 +47,9 @@ class GainSession(
     @Volatile var probeOff = false
         private set
 
+    /** The radio hops, and in Auto the tool sets the gains itself: the amplifier is tested here all the same, but no automatic gain runs. */
+    @Volatile var steered = false
+
     /** Debug lines (the test's verdict). */
     var log: (String) -> Unit = {}
 
@@ -65,10 +70,16 @@ class GainSession(
     private var lastHeavyTestAt = -1e9
     private var unknowns = 0
     private var retryAt = -1.0
+    /** Where the test runs, or ran last. */
+    private var testHz = 0L
+    /** Of no use as far as the tests tell, though not known to be dead: left off in Auto. */
+    @Volatile private var useless = false
+    /** Tests in a row that found it only lowers the level. */
+    private var lowers = 0
     private val ampCheck = AmpCheck()
 
-    /** What the radio's amplifier must be: the test's setting, else the user's choice unless found dead or probed. */
-    fun ampOn(wish: Boolean?): Boolean = (testAmp ?: (wish == true && !probeOff)) && !AmpHealth.dead
+    /** What the radio's amplifier must be: the test's setting, else the user's choice unless found dead, of no use or probed. */
+    fun ampOn(wish: Boolean?, auto: Boolean = true): Boolean = (testAmp ?: (wish == true && !probeOff && !(auto && useless))) && !AmpHealth.dead
 
     /** Reception starts, or Auto is switched on: a fresh automatic gain from these gains, the amplifier tested first. */
     fun start(lna: Int, vga: Int) { restart = lna to vga }
@@ -93,14 +104,18 @@ class GainSession(
             restart = null
             loop = newLoop(l, v)
             wantTest = true
-            unknowns = 0; retryAt = -1.0
+            unknowns = 0; retryAt = -1.0; useless = false; lowers = 0
             test?.let { test = null; testAmp = null; testFence = null }
         }
         if (ackNs != ackSeen) { ackSeen = ackNs; loop?.applied(ackNs); testFence?.applied(ackNs) }
         val amped = hasAmp && wish != null
         if (amped) {
-            if (AmpHealth.retries != seenRetries) { seenRetries = AmpHealth.retries; forced = true }
-            if (wish == true && lastWish == false) forced = true
+            // Asked for again, or no longer on short waves, where a working one may lower the level too: what the last tests
+            // said does not count any more.
+            if (AmpHealth.retries != seenRetries || (wish == true && lastWish == false) || (useless && AmpTest.shortWaves(testHz) && !AmpTest.shortWaves(hz))) {
+                forced = true; useless = false; lowers = 0
+            }
+            seenRetries = AmpHealth.retries
             lastWish = wish
         }
 
@@ -112,7 +127,7 @@ class GainSession(
                 return Step(lna, vga, false)
             }
             val s = t.feed(buf, len, nowNs)
-            if (t.verdict != null) return finish(t, nowNs)
+            if (t.verdict != null) return finish(t, nowNs, lna, vga)
             if (s != null) { testAmp = s.amp; return Step(s.lna, s.vga, true) }
             return null
         }
@@ -127,6 +142,7 @@ class GainSession(
             if (go) {
                 val f = GainFence(pipelineBytes, confirmed)
                 val t = AmpTest(f, AmpTest.edge(hz))
+                testHz = hz
                 testFence = f
                 test = t
                 val s = t.start(nowNs)
@@ -135,8 +151,9 @@ class GainSession(
             }
         }
 
-        if (amped) {
-            val a = ampCheck.feed(buf, len, now, ampOn(wish), lna, vga, mayProbe = !auto)
+        // Not where the radio hops: the levels it would compare are those of different channels.
+        if (amped && !steered) {
+            val a = ampCheck.feed(buf, len, now, ampOn(wish, auto), lna, vga, mayProbe = !auto)
             if (a != AmpCheck.Action.None) {
                 probeOff = a == AmpCheck.Action.ProbeOff
                 if (a == AmpCheck.Action.Dead) log("Amplifier found dead: much less signal with it on than off, ${AmpCheck.STRIKES} times")
@@ -144,7 +161,7 @@ class GainSession(
                 return Step(lna, vga, false)
             }
         }
-        if (!auto || probeOff) return null
+        if (!auto || probeOff || steered) return null
         val l = loop ?: return null
         val step = l.feed(buf, len, nowNs)
         if (amped && wish == true && !AmpHealth.dead) watch(l, step != null, now)
@@ -163,28 +180,44 @@ class GainSession(
         }
     }
 
-    private fun finish(t: AmpTest, nowNs: Long): Step {
+    private fun finish(t: AmpTest, nowNs: Long, lna: Int, vga: Int): Step {
         val now = nowNs / 1e9
         test = null; testAmp = null; testFence = null
         lastTestAt = now
         log(t.log)
+        val wasUseless = useless
+        if (t.verdict != AmpTest.Verdict.Lowers) lowers = 0
         when (t.verdict) {
             AmpTest.Verdict.Dead -> { AmpHealth.markDead(); unknowns = 0; retryAt = -1.0 }
-            AmpTest.Verdict.Working -> { AmpHealth.workingAt = now; unknowns = 0; retryAt = -1.0 }
-            // No clear answer: tried again soon, then now and then, so a dead amplifier is not left on for good.
-            else -> { unknowns++; retryAt = now + when (unknowns) { 1 -> 5.0; 2 -> 20.0; else -> RETEST_GAP_S } }
+            // Nothing watches it in a tool that steers its own gains: tested again now and then.
+            AmpTest.Verdict.Working -> { AmpHealth.workingAt = now; useless = false; unknowns = 0; retryAt = if (steered) now + STEERED_GAP_S else -1.0 }
+            AmpTest.Verdict.Lowers -> {
+                useless = true
+                AmpHealth.workingAt = -1e9
+                if (AmpTest.shortWaves(testHz)) retryAt = now + RETEST_GAP_S
+                else if (++lowers >= 2) { AmpHealth.markDead(); retryAt = -1.0 } else retryAt = now + 5.0
+            }
+            // No clear answer: tried again soon, then now and then, so a dead amplifier is not left on for good. A tool
+            // that steers its own gains does without it meanwhile, unless it was seen passing something: a dead one would
+            // deafen it.
+            else -> {
+                if (t.verdict == AmpTest.Verdict.Raises) useless = false else if (steered) useless = true
+                unknowns++
+                retryAt = now + when (unknowns) { 1 -> 5.0; 2 -> 20.0; else -> RETEST_GAP_S }
+            }
         }
+        if (steered) return Step(lna, vga, false)
         val old = loop
         // A check while the automatic gain ran: it carries on from its own gains, with what it learnt of the band
-        // (overload ceilings, bursts), unless the amplifier it worked with is gone.
-        if (keepLoop && old != null && !AmpHealth.dead) {
+        // (overload ceilings, bursts), unless the amplifier it worked with is gone, or back.
+        if (keepLoop && old != null && !AmpHealth.dead && useless == wasUseless) {
             old.hold(nowNs)
             val (l, v) = old.current
             return Step(l, v, true)
         }
         // The automatic gain starts from what the test's levels ask for: they stand well above the converter's noise,
         // where a dB of gain is a dB of level.
-        val level = if (AmpHealth.dead) t.levelOff else t.levelOn ?: t.levelOff
+        val level = if (AmpHealth.dead || useless) t.levelOff else t.levelOn ?: t.levelOff
         val start = if (level != null) {
             val max = profile.lnaCap / 8 * 8 + 62
             (t.lna + t.vga + ((profile.targetRms - level) / scale).roundToInt()).coerceIn(0, max)
@@ -201,5 +234,6 @@ class GainSession(
         const val RECHECK_S = 30.0
         /** Least time between tests the watch asks for. */
         const val RETEST_GAP_S = 60.0
+        const val STEERED_GAP_S = 300.0
     }
 }

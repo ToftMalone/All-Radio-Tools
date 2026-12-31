@@ -143,7 +143,12 @@ class AmpCheck {
  *   5.5 GHz), where a working amplifier may add little: there only a fall is dead.
  * - A dead verdict needs looks where the converter was not driven to full scale (it does not rise then, whatever
  *   comes in); short bursts that clip a little do not count.
- * - Anything else gets one more on / off round, then is left unknown ([GainSession] tries again later).
+ * - Anything else gets one more on / off round. All three looks with it on under all three with it off, be it by
+ *   [EACH_DB]: it lowers the level. A working amplifier brings the antenna's noise and its own, never less than without
+ *   it; a dead one keeps the antenna's out, which over 5 GHz is but a few tenths of a dB under the receiver's. It is of
+ *   no use as it is: [GainSession] leaves it off, and calls it dead when a second test says the same. All three over
+ *   by as much: it raises the level too little to be called working, but it passes what comes in.
+ * - The rest is left unknown ([GainSession] tries again later).
  * - A level that still clips at the lowest gains it may use ends the test as unknown, with the amplifier never
  *   switched on into it.
  *
@@ -152,7 +157,7 @@ class AmpCheck {
  * ends the test as unknown, never as dead.
  */
 class AmpTest(private val fence: GainFence, private val edge: Boolean = false) {
-    enum class Verdict { Working, Dead, Unknown }
+    enum class Verdict { Working, Dead, Lowers, Raises, Unknown }
     data class Setting(val lna: Int, val vga: Int, val amp: Boolean)
 
     var verdict: Verdict? = null
@@ -278,7 +283,12 @@ class AmpTest(private val fence: GainFence, private val edge: Boolean = false) {
                     return go(Setting(0, 0, false), nowNs)
                 }
                 if (readings.size < 6) return go(s.copy(amp = false), nowNs)
-                return finish(Verdict.Unknown, "no clear answer")
+                val (offs, ons) = readings.withIndex().partition { it.index % 2 == 0 }.let { (a, b) -> a.map { it.value } to b.map { it.value } }
+                return when {
+                    ons.max() <= offs.min() - EACH_DB -> finish(Verdict.Lowers, "a little less with it on, each time")
+                    ons.min() >= offs.max() + EACH_DB -> finish(Verdict.Raises, "a little more with it on, each time")
+                    else -> finish(Verdict.Unknown, "no clear answer")
+                }
             }
             Phase.Floor -> {
                 val off = readings.filterIndexed { k, _ -> k % 2 == 0 }.takeLast(2).min()
@@ -297,6 +307,8 @@ class AmpTest(private val fence: GainFence, private val edge: Boolean = false) {
         const val WORKING_DB = 4.0
         const val DEAD_RISE_DB = 2.0
         const val GONE_DB = 5.0
+        /** What a look varies by on steady noise is a tenth of this. */
+        const val EACH_DB = 0.3
         const val FLOOR_GAP_DB = 8.0
         /** Clipped share that counts as clipping. */
         const val CLIP = 0.001
@@ -311,6 +323,9 @@ class AmpTest(private val fence: GainFence, private val edge: Boolean = false) {
          * Where the HackRF's amplifier (specified from 100 MHz to 6 GHz) may add only a few dB while working: the test
          * calls it dead there only when the level falls. [hz] 0: unknown.
          */
-        fun edge(hz: Long): Boolean = hz in 1 until 50_000_000L || hz > 5_500_000_000L
+        fun edge(hz: Long): Boolean = shortWaves(hz) || hz > 5_500_000_000L
+
+        /** Where it may even take a little away. */
+        fun shortWaves(hz: Long): Boolean = hz in 1 until 50_000_000L
     }
 }

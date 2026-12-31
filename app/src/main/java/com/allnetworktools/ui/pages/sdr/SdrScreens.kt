@@ -118,6 +118,11 @@ class SdrGain(
     var profile = profile
         set(v) { field = v; session?.profile = v; advisor.profile = v }
     var auto by mutableStateOf(true)
+    /** The tool sets the LNA and VGA itself in Auto (one gain for each channel it hops to); the amplifier is still tested here. */
+    var steered = false
+        set(v) { field = v; session?.steered = v }
+    /** The amplifier's test has the radio: it must stay where it is, at the test's gains. */
+    val testing: Boolean get() = session?.testing == true
     var lna by mutableIntStateOf(lna)
     var vga by mutableIntStateOf(vga)
     /** Null when the tool does not offer the amplifier. */
@@ -128,7 +133,7 @@ class SdrGain(
      * amplifier's test while it runs.
      */
     val ampOn: Boolean get() = session?.takeIf { attachedTo != null && attachedTo === com.allnetworktools.data.sdr.SdrSettings.active }
-        ?.ampOn(amp) ?: (amp == true && !com.allnetworktools.data.sdr.AmpHealth.dead)
+        ?.ampOn(amp, auto) ?: (amp == true && !com.allnetworktools.data.sdr.AmpHealth.dead)
 
     private val main = Handler(Looper.getMainLooper())
     /** The gain on the radio's thread, made for the radio opened at [attach]. */
@@ -158,6 +163,7 @@ class SdrGain(
             confirmed = radio is com.allnetworktools.data.sdr.ManagedRadio,
         ).also {
             it.log = { line -> com.allnetworktools.util.DebugLog.i("SDR", line) }
+            it.steered = steered
             it.start(lna, vga)
         }
         advisor.reset()
@@ -205,7 +211,7 @@ internal fun GainSettings(g: SdrGain, onChange: () -> Unit) {
             // A radio with its own gain scale: one slider in its own steps instead of the HackRF's LNA / VGA / amplifier.
             NativeGainLine(kind, steps, g, onChange)
         } else {
-            AntFilterChip(S(R.string.auto_gain), g.auto, { if (!g.auto) { g.setAuto(); onChange() } else { g.auto = false } })
+            AntFilterChip(S(R.string.auto_gain), g.auto, { if (g.auto) g.auto = false else g.setAuto(); onChange() })
             GainSlider(S(R.string.lna_gain_db), g.lna, 0, 40, 8, g.auto, onChange) { g.auto = false; g.lna = it }
             GainSlider(S(R.string.vga_gain_db), g.vga, 0, 62, 2, g.auto, onChange) { g.auto = false; g.vga = it }
             g.amp?.let { on ->

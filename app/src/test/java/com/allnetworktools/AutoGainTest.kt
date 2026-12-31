@@ -31,6 +31,8 @@ class FakeFrontEnd(seed: Long = 1) {
     /** The amplifier's gain and noise figure when it works. */
     var ampDb = 14.0
     var ampNf = 2.0
+    /** The receiver's own noise figure at the highest LNA gain: about 6 dB under 3 GHz, more over 5. */
+    var rxNf = 6.0
     /** dB of gain per dB of LNA + VGA, and what is added: 1 and -10 for a HackRF, about 0.5 for an RTL-SDR. */
     var scale = 1.0
     var offsetDb = -10.0
@@ -57,7 +59,7 @@ class FakeFrontEnd(seed: Long = 1) {
     }
 
     /** Noise figure: the LNA's gain hides what comes after it. */
-    fun nf() = 6 + 0.4 * (40 - lna)
+    fun nf() = rxNf + 0.4 * (40 - lna)
 
     /** dBm at the antenna to dBFS at the converter. */
     fun gainDb() = (lna + vga) * scale + (if (amp) (if (ampDead) -40.0 else ampDb) else 0.0) + offsetDb

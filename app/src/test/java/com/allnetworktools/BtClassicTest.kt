@@ -112,7 +112,7 @@ class BtClassicTest {
 
     @Test
     fun wholeAddressesOnEveryChannel() {
-        for (width in listOf(10, 4)) {
+        for (width in listOf(10, 4, 20)) {
             val first = 30
             for ((snr, sign) in listOf(40.0 to 1, 20.0 to 1, 16.0 to -1, 13.0 to 1)) {
                 val n = 60
@@ -183,13 +183,13 @@ class BtClassicTest {
 
     @Test
     fun speed() {
-        for (threads in listOf(1, 3)) {
-        val x = BtAir.air(List(20) { BtAir.Burst(700 * it, it % 10, BtAir.fhs(pad, 0x2508, BtLink.GIAC, 0, 5)) }, 10, 0, 14_500, 15.0, 0.0, 0.0)
-        var ns = Long.MAX_VALUE
-        val rx = BtReceiver(10, threads) {}
-        repeat(40) { val t = cpu(); rx.feed(x.first, x.second, x.first.size); ns = minOf(ns, cpu() - t) }
-        println("BT 10 MS/s, $threads threads: ${"%.1f".format(x.first.size / 10e6 / (ns / 1e9))} x real time")
-        rx.close()
+        for (width in listOf(10, 20)) for (threads in listOf(1, 3)) {
+            val x = BtAir.air(List(20) { BtAir.Burst(700 * it, it % width, BtAir.fhs(pad, 0x2508, BtLink.GIAC, 0, 5)) }, width, 0, 14_500, 15.0, 0.0, 0.0)
+            var ns = Long.MAX_VALUE
+            val rx = BtReceiver(width, threads) {}
+            repeat(40) { val t = cpu(); rx.feed(x.first, x.second, x.first.size); ns = minOf(ns, cpu() - t) }
+            println("BT $width MS/s, $threads threads: ${"%.1f".format(x.first.size / (width * 1e6) / (ns / 1e9))} x real time")
+            rx.close()
         }
     }
 }
