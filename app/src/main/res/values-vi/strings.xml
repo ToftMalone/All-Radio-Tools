@@ -1347,7 +1347,7 @@
     <string name="no_drone_yet">"Chưa có drone"</string>
     <string name="search_for_drones">"Tìm drone"</string>
     <string name="all_2">"Tất cả"</string>
-    <string name="n_5_1_ghz">"5,1 GHz"</string>
+    <string name="n_5_2_ghz">"5,2 GHz"</string>
     <string name="n_5_8_ghz">"5,8 GHz"</string>
     <string name="mhz_2_4_ghz">"%1$s MHz · 2,4 GHz"</string>
     <string name="channel_mhz">"Kênh %1$s · %2$s MHz"</string>
@@ -4182,7 +4182,7 @@
     <string name="gp_none_body">"Bật tay cầm gần máy của nó: khi kết nối, nó cho biết mình là gì."</string>
     <string name="gp_pairing">"Đang tìm thiết bị để ghép nối"</string>
     <string name="gp_encrypted">"Đã mã hóa: không đọc được các nút"</string>
-    <string name="gp_how">"Tay cầm Xbox One và Series nói chuyện với máy bằng khung Wi-Fi, trên một trong mười hai kênh. Tay cầm PlayStation và Nintendo dùng Bluetooth: thiết bị chỉ cho biết mình là gì khi bật, ghép nối hoặc trả lời tìm kiếm. Các liên kết này được mã hóa nên không thể đọc nút qua sóng. Xbox 360 dùng sóng riêng chưa từng được công bố: không thể nhận ra tay cầm của nó qua sóng. Radio không phát gì."</string>
+    <string name="gp_how">"Tay cầm Xbox One và Series nói chuyện với máy bằng khung Wi-Fi, trên một kênh 2,4 hoặc 5 GHz. Tay cầm PlayStation và Nintendo dùng Bluetooth: thiết bị chỉ cho biết mình là gì khi bật, ghép nối hoặc trả lời tìm kiếm. Các liên kết này được mã hóa nên không thể đọc nút qua sóng. Xbox 360 dùng sóng riêng chưa từng được công bố: không thể nhận ra tay cầm của nó qua sóng. Radio không phát gì."</string>
     <plurals name="p_gp_controllers">
         <item quantity="other">"tay cầm"</item>
     </plurals>
@@ -4814,8 +4814,8 @@
     <string name="motors_running">"Động cơ đang chạy"</string>
     <string name="drone_position">"Vị trí"</string>
     <string name="drone_heading">"Hướng"</string>
-    <string name="drones_start_hint">"Bắt đầu tìm: drone và bộ điều khiển của chúng hiện ở đây, cả DJI lẫn FPV."</string>
+    <string name="drones_start_hint">"Bắt đầu tìm: drone và bộ điều khiển của chúng hiện ở đây."</string>
     <string name="drones_nothing_yet">"Chưa có gì (%1$s %2$s). Bật drone hoặc bộ điều khiển, hoặc lại gần hơn."</string>
-    <string name="drones_how">"DJI: drone được nhận ra qua liên kết video (2,4, 5,1 và 5,8 GHz) và DroneID (2,4 và 5,8 GHz), bộ điều khiển qua liên kết riêng của nó, trên cả ba băng tần. Các mẫu cũ (Mini 2, Mavic Air 2…) gửi DroneID không mã hóa: khi đó mẫu máy, số sê-ri, vị trí, độ cao, tốc độ và phi công được hiển thị. Các mẫu mới mã hóa nó, còn video luôn được mã hóa: chỉ còn các phép đo vô tuyến.\n\nFPV: drone hiện ra khi kênh của nó mang video analog thật, có thể xem được; bộ điều khiển hiện ra khi toàn bộ dấu hiệu vô tuyến khớp với một giao thức đã biết.\n\nChỉ thu: không phát hay ghi lại gì."</string>
+    <string name="drones_how">"DJI: drone được nhận ra qua liên kết video (2,4, 5,2 và 5,8 GHz) và DroneID (2,4 và 5,8 GHz), bộ điều khiển qua liên kết riêng của nó, trên cả ba băng tần. Các mẫu cũ (Mini 2, Mavic Air 2…) gửi DroneID không mã hóa: khi đó mẫu máy, số sê-ri, vị trí, độ cao, tốc độ và phi công được hiển thị. Các mẫu mới mã hóa nó, còn video luôn được mã hóa: chỉ còn các phép đo vô tuyến.\n\nFPV: drone hiện ra khi kênh của nó mang video analog thật, có thể xem được; bộ điều khiển hiện ra khi toàn bộ dấu hiệu vô tuyến khớp với một giao thức đã biết.\n\nChỉ thu: không phát hay ghi lại gì."</string>
     <string name="drone_pilot">"Phi công"</string>
 </resources>

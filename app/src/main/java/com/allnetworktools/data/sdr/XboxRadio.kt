@@ -18,8 +18,11 @@ enum class PadButton { South, East, West, North, Up, Down, Left, Right, L1, R1, 
  * and its adapter published by Alfred Krohmer.
  */
 object XboxRadio {
-    /** The channels Xbox consoles and adapters choose from. */
-    val CHANNELS = listOf(1, 6, 11, 36, 40, 44, 48, 149, 153, 157, 161, 165)
+    /**
+     * The channels adapters choose from (xone), then the others Xbox controllers are approved for (FCC C3K1537 and
+     * C3K1914: 5260 to 5320 and 5500 to 5700 MHz), where a console may be.
+     */
+    val CHANNELS = listOf(1, 6, 11, 36, 40, 44, 48, 149, 153, 157, 161, 165) + (52..64 step 4) + (100..140 step 4)
 
     fun channelHz(ch: Int): Long = if (ch <= 14) Wifi80211.channelHz(ch) else 5_000_000_000L + 5_000_000L * ch
 
@@ -40,7 +43,7 @@ object XboxRadio {
 
     /**
      * Whether a frame may matter here, from its [length] and first bytes: spares decoding all of the ordinary Wi-Fi around.
-     * An Xbox's beacons are short and start with an empty name.
+     * An Xbox's beacons are short and have no name.
      */
     fun mayMatter(length: Int, start: ByteArray): Boolean {
         val type = (start[0].toInt() ushr 2) and 3
@@ -48,7 +51,7 @@ object XboxRadio {
         fun pad(at: Int) = start[at].toInt() == 0x7E && start[at + 1].toInt() == 0xED.toByte().toInt() && start[at + 2].toInt() and 0xF0 == 0x80
         return when {
             type != 1 && (pad(4) || pad(10)) -> true
-            type == 0 && subtype == 8 -> length < 120 && start[36].toInt() == 0 && start[37].toInt() == 0
+            type == 0 && subtype == 8 -> length < 300 && start[36].toInt() == 0 && (start[37].toInt() == 0 || start[38].toInt() == 0)
             // A probe's answer, authentication and the rest of ordinary Wi-Fi's management say nothing more of an Xbox.
             type == 0 -> subtype == 7 || subtype == 0 || subtype == 10
             // Reports are short: the long ones are somebody's Internet.

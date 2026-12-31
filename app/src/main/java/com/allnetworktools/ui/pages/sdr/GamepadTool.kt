@@ -61,6 +61,7 @@ import com.allnetworktools.ui.theme.rf
 import com.allnetworktools.ui.tools.HeroCard
 import com.allnetworktools.ui.tools.HeroChip
 import com.allnetworktools.ui.tools.StartButton
+import com.allnetworktools.util.DebugLog
 import com.allnetworktools.util.P
 import com.allnetworktools.util.S
 import java.util.Locale
@@ -72,7 +73,7 @@ enum class PadRadio { Xbox, Bluetooth }
 
 /**
  * Game controllers heard over the air. Xbox One and Series talk to their console in Wi-Fi frames of their own
- * ([OfdmReceiver], [XboxWatch]), on one of twelve channels tried in turn; the others use Bluetooth Classic
+ * ([OfdmReceiver], [XboxWatch]), on one of several channels tried in turn; the others use Bluetooth Classic
  * ([BtReceiver], [BtWatch]), where a device names itself only when it opens a link or answers a search. A HackRF hears
  * both in turn; a PlutoSDR, too narrow for the Wi-Fi frames, Bluetooth alone.
  */
@@ -127,7 +128,26 @@ class GamepadController(private val context: Context, repo: SdrRepository, scope
         private fun here() = fixed ?: XboxRadio.CHANNELS[at]
         private val wifi = if (btOnly) null else OfdmReceiver(XboxRadio::mayMatter) { f ->
             val now = System.currentTimeMillis()
-            Wifi80211.parse(f.mpdu)?.let { if (xbox.frame(it, f.levelDb, here(), now)) heardMs = now }
+            Wifi80211.parse(f.mpdu)?.let {
+                if (xbox.frame(it, f.levelDb, here(), now)) { heardMs = now; mine++ }
+                else if (it.isBeacon && said.size < 40) it.addr2?.let { a -> if (said.add(a)) DebugLog.i("SDR", "Controllers: nameless network ${Wifi80211.macText(a)} on channel ${here()}, elements ${Wifi80211.elements(it.body, 12).joinToString { (id, d) -> if (id == 221) "221:" + d.take(4).joinToString("") { b -> "%02x".format(b) } else "$id" }}") }
+            }
+        }
+        /** Frames of an Xbox on the channel. */
+        private var mine = 0
+        /** The nameless networks already in the log. */
+        private val said = HashSet<Long>()
+        private val before = IntArray(3)
+        private val round = StringBuilder()
+
+        /** What the channel left gave goes to the debug log, a line a round: a controller not heard is explained there. */
+        private fun note() {
+            val w = wifi ?: return
+            round.append(" ${here()}:${w.preambles - before[0]}/${w.headers - before[1]}/${w.frames - before[2]}${if (mine > 0) "/xbox $mine" else ""}")
+            before[0] = w.preambles; before[1] = w.headers; before[2] = w.frames; mine = 0
+            if (fixed == null && at < XboxRadio.CHANNELS.size - 1) return
+            DebugLog.i("SDR", "Controllers, preambles/headers/frames:$round; not read ${w.skipped}; gain ${gain.lna}+${gain.vga}${if (gain.ampOn) "+amp" else ""}")
+            round.clear(); w.skipped.clear()
         }
         private val blue = BtReceiver(width, threads = 3) { bt.packet(it, System.currentTimeMillis()) }.also { it.firstChannel = TOP - width + 1 }
         private var moving = false
@@ -150,6 +170,7 @@ class GamepadController(private val context: Context, repo: SdrRepository, scope
             val stay = if (heard) STAY_MS else if (onXbox && fixed == null) DWELL_MS else TURN_MS
             if (now - sinceMs < stay) return
             moving = true
+            if (onXbox) note()
             if (!onXbox) turnTo(PadRadio.Xbox)
             else {
                 at = if (fixed != null) 0 else (at + 1) % XboxRadio.CHANNELS.size
@@ -291,7 +312,7 @@ fun GamepadTool(vm: MainViewModel) {
 }
 
 /** A HackRF takes this long, or nearly, to go round everything it listens to. */
-private const val LIVE_MS = 20_000L
+private const val LIVE_MS = 30_000L
 private fun db(v: Float) = "%.0f dB".format(Locale.getDefault(), v)
 
 private fun familyTitle(f: PadFamily): String = when (f) {

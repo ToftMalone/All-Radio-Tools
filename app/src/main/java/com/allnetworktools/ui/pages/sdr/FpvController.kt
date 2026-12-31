@@ -142,6 +142,8 @@ class FpvController(private val repo: SdrRepository, private val scope: Coroutin
         if (f == filter) return
         filter = f
         if (band !in f.bands) band = 0
+        // The picture of an FPV drone would go on, and nothing of DJI's be looked for.
+        if (f == DroneFilter.Dji) { watching = null; frame = null }
         plan++
     }
 

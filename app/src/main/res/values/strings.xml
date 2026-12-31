@@ -1350,7 +1350,7 @@
     <string name="no_drone_yet">"No drone yet"</string>
     <string name="search_for_drones">"Search for drones"</string>
     <string name="all_2">"All"</string>
-    <string name="n_5_1_ghz">"5.1 GHz"</string>
+    <string name="n_5_2_ghz">"5.2 GHz"</string>
     <string name="n_5_8_ghz">"5.8 GHz"</string>
     <string name="mhz_2_4_ghz">"%1$s MHz · 2.4 GHz"</string>
     <string name="channel_mhz">"Channel %1$s · %2$s MHz"</string>
@@ -4381,7 +4381,7 @@
     <string name="gp_none_body">"Turn a controller on near its console: it says what it is as it connects."</string>
     <string name="gp_pairing">"Looking for a device to pair with"</string>
     <string name="gp_encrypted">"Encrypted: its buttons cannot be read"</string>
-    <string name="gp_how">"Xbox One and Series controllers talk to their console in Wi-Fi frames, on one of twelve channels. PlayStation and Nintendo controllers use Bluetooth: a device only says what it is when it turns on, pairs or answers a search. These links are encrypted, so the buttons cannot be read from the air. The Xbox 360 uses a radio of its own, never documented: its controllers cannot be recognised over the air. The radio sends nothing."</string>
+    <string name="gp_how">"Xbox One and Series controllers talk to their console in Wi-Fi frames, on a 2.4 or 5 GHz channel. PlayStation and Nintendo controllers use Bluetooth: a device only says what it is when it turns on, pairs or answers a search. These links are encrypted, so the buttons cannot be read from the air. The Xbox 360 uses a radio of its own, never documented: its controllers cannot be recognised over the air. The radio sends nothing."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"controller"</item>
         <item quantity="other">"controllers"</item>
@@ -5040,8 +5040,8 @@
     <string name="motors_running">"Motors running"</string>
     <string name="drone_position">"Position"</string>
     <string name="drone_heading">"Heading"</string>
-    <string name="drones_start_hint">"Start the search: drones and their remote controls appear here, DJI and FPV alike."</string>
+    <string name="drones_start_hint">"Start the search: drones and their remote controls appear here."</string>
     <string name="drones_nothing_yet">"Nothing yet (%1$s %2$s). Switch on the drone or its remote control, or get closer."</string>
-    <string name="drones_how">"DJI: a drone is recognised by its video link (2.4, 5.1 and 5.8 GHz) and by its DroneID (2.4 and 5.8 GHz), its remote control by its own link, on the three bands. Older models (Mini 2, Mavic Air 2…) send their DroneID in clear: model, serial number, position, height, speed and pilot are then shown. Recent ones encrypt it, and the video always is: only the radio measurements remain.\n\nFPV: a drone appears when its channel carries real analogue video, which can be watched; a remote control, when its whole radio signature matches a known protocol.\n\nReceive only: nothing is sent or recorded."</string>
+    <string name="drones_how">"DJI: a drone is recognised by its video link (2.4, 5.2 and 5.8 GHz) and by its DroneID (2.4 and 5.8 GHz), its remote control by its own link, on the three bands. Older models (Mini 2, Mavic Air 2…) send their DroneID in clear: model, serial number, position, height, speed and pilot are then shown. Recent ones encrypt it, and the video always is: only the radio measurements remain.\n\nFPV: a drone appears when its channel carries real analogue video, which can be watched; a remote control, when its whole radio signature matches a known protocol.\n\nReceive only: nothing is sent or recorded."</string>
     <string name="drone_pilot">"Pilot"</string>
 </resources>

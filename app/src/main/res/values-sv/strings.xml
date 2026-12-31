@@ -1349,7 +1349,7 @@
     <string name="no_drone_yet">"Ingen drönare ännu"</string>
     <string name="search_for_drones">"Sök drönare"</string>
     <string name="all_2">"Alla"</string>
-    <string name="n_5_1_ghz">"5,1 GHz"</string>
+    <string name="n_5_2_ghz">"5,2 GHz"</string>
     <string name="n_5_8_ghz">"5,8 GHz"</string>
     <string name="mhz_2_4_ghz">"%1$s MHz · 2,4 GHz"</string>
     <string name="channel_mhz">"Kanal %1$s · %2$s MHz"</string>
@@ -4359,7 +4359,7 @@
     <string name="gp_none_body">"Slå på en handkontroll nära dess konsol: den säger vad den är när den ansluter."</string>
     <string name="gp_pairing">"Söker en enhet att parkoppla med"</string>
     <string name="gp_encrypted">"Krypterad: knapparna kan inte läsas"</string>
-    <string name="gp_how">"Xbox One- och Series-kontroller pratar med sin konsol i wifi-ramar, på en av tolv kanaler. PlayStation- och Nintendo-kontroller använder Bluetooth: en enhet säger bara vad den är när den slås på, parkopplas eller svarar på en sökning. Länkarna är krypterade, så knapparna kan inte läsas ur luften. Xbox 360 använder en egen, aldrig dokumenterad radio: dess kontroller kan inte kännas igen via luften. Radion sänder ingenting."</string>
+    <string name="gp_how">"Xbox One- och Series-kontroller pratar med sin konsol i wifi-ramar, på en kanal i 2,4 eller 5 GHz. PlayStation- och Nintendo-kontroller använder Bluetooth: en enhet säger bara vad den är när den slås på, parkopplas eller svarar på en sökning. Länkarna är krypterade, så knapparna kan inte läsas ur luften. Xbox 360 använder en egen, aldrig dokumenterad radio: dess kontroller kan inte kännas igen via luften. Radion sänder ingenting."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"handkontroll"</item>
         <item quantity="other">"handkontroller"</item>
@@ -5018,8 +5018,8 @@
     <string name="motors_running">"Motorerna igång"</string>
     <string name="drone_position">"Position"</string>
     <string name="drone_heading">"Kurs"</string>
-    <string name="drones_start_hint">"Starta sökningen: drönare och deras fjärrkontroller visas här, både DJI och FPV."</string>
+    <string name="drones_start_hint">"Starta sökningen: drönare och deras fjärrkontroller visas här."</string>
     <string name="drones_nothing_yet">"Inget ännu (%1$s %2$s). Slå på drönaren eller dess fjärrkontroll, eller gå närmare."</string>
-    <string name="drones_how">"DJI: en drönare känns igen på sin videolänk (2,4, 5,1 och 5,8 GHz) och på sitt DroneID (2,4 och 5,8 GHz), dess fjärrkontroll på sin egen länk, på de tre banden. Äldre modeller (Mini 2, Mavic Air 2…) sänder sitt DroneID okrypterat: då visas modell, serienummer, position, höjd, hastighet och pilot. Nyare krypterar det, och videon är alltid krypterad: då återstår radiomätningarna.\n\nFPV: en drönare visas när dess kanal bär riktig analog video, som går att titta på; en fjärrkontroll när hela dess radiosignatur stämmer med ett känt protokoll.\n\nEndast mottagning: inget sänds eller spelas in."</string>
+    <string name="drones_how">"DJI: en drönare känns igen på sin videolänk (2,4, 5,2 och 5,8 GHz) och på sitt DroneID (2,4 och 5,8 GHz), dess fjärrkontroll på sin egen länk, på de tre banden. Äldre modeller (Mini 2, Mavic Air 2…) sänder sitt DroneID okrypterat: då visas modell, serienummer, position, höjd, hastighet och pilot. Nyare krypterar det, och videon är alltid krypterad: då återstår radiomätningarna.\n\nFPV: en drönare visas när dess kanal bär riktig analog video, som går att titta på; en fjärrkontroll när hela dess radiosignatur stämmer med ett känt protokoll.\n\nEndast mottagning: inget sänds eller spelas in."</string>
     <string name="drone_pilot">"Pilot"</string>
 </resources>

@@ -1349,7 +1349,7 @@
     <string name="no_drone_yet">"Henüz dron yok"</string>
     <string name="search_for_drones">"Dron ara"</string>
     <string name="all_2">"Tümü"</string>
-    <string name="n_5_1_ghz">"5,1 GHz"</string>
+    <string name="n_5_2_ghz">"5,2 GHz"</string>
     <string name="n_5_8_ghz">"5,8 GHz"</string>
     <string name="mhz_2_4_ghz">"%1$s MHz · 2,4 GHz"</string>
     <string name="channel_mhz">"Kanal %1$s · %2$s MHz"</string>
@@ -4359,7 +4359,7 @@
     <string name="gp_none_body">"Bir kolu konsolunun yanında açın: bağlanırken ne olduğunu söyler."</string>
     <string name="gp_pairing">"Eşleşecek cihaz arıyor"</string>
     <string name="gp_encrypted">"Şifreli: tuşları okunamaz"</string>
-    <string name="gp_how">"Xbox One ve Series kolları konsollarıyla on iki kanaldan birinde Wi-Fi çerçeveleriyle konuşur. PlayStation ve Nintendo kolları Bluetooth kullanır: bir cihaz ne olduğunu yalnızca açılırken, eşleşirken veya aramaya yanıt verirken söyler. Bu bağlantılar şifrelidir, bu yüzden tuşlar havadan okunamaz. Xbox 360 hiç belgelenmemiş kendi radyosunu kullanır: kolları havadan tanınamaz. Radyo hiçbir şey göndermez."</string>
+    <string name="gp_how">"Xbox One ve Series kolları konsollarıyla 2,4 veya 5 GHz'lik bir kanalda Wi-Fi çerçeveleriyle konuşur. PlayStation ve Nintendo kolları Bluetooth kullanır: bir cihaz ne olduğunu yalnızca açılırken, eşleşirken veya aramaya yanıt verirken söyler. Bu bağlantılar şifrelidir, bu yüzden tuşlar havadan okunamaz. Xbox 360 hiç belgelenmemiş kendi radyosunu kullanır: kolları havadan tanınamaz. Radyo hiçbir şey göndermez."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"oyun kolu"</item>
         <item quantity="other">"oyun kolu"</item>
@@ -5018,8 +5018,8 @@
     <string name="motors_running">"Motorlar çalışıyor"</string>
     <string name="drone_position">"Konum"</string>
     <string name="drone_heading">"Yön"</string>
-    <string name="drones_start_hint">"Aramayı başlatın: DJI olsun FPV olsun, drone'lar ve kumandaları burada görünür."</string>
+    <string name="drones_start_hint">"Aramayı başlatın: drone'lar ve kumandaları burada görünür."</string>
     <string name="drones_nothing_yet">"Henüz bir şey yok (%1$s %2$s). Drone'u veya kumandasını açın ya da yaklaşın."</string>
-    <string name="drones_how">"DJI: bir drone video bağlantısından (2,4, 5,1 ve 5,8 GHz) ve DroneID'sinden (2,4 ve 5,8 GHz), kumandası ise kendi bağlantısından, üç bantta tanınır. Eski modeller (Mini 2, Mavic Air 2…) DroneID'lerini şifresiz gönderir: o zaman model, seri numarası, konum, yükseklik, hız ve pilot gösterilir. Yeniler onu şifreler, video ise her zaman şifrelidir: geriye radyo ölçümleri kalır.\n\nFPV: bir drone, kanalında izlenebilen gerçek bir analog video varsa görünür; bir kumanda, tüm radyo imzası bilinen bir protokolle eşleşirse görünür.\n\nYalnızca alım: hiçbir şey gönderilmez veya kaydedilmez."</string>
+    <string name="drones_how">"DJI: bir drone video bağlantısından (2,4, 5,2 ve 5,8 GHz) ve DroneID'sinden (2,4 ve 5,8 GHz), kumandası ise kendi bağlantısından, üç bantta tanınır. Eski modeller (Mini 2, Mavic Air 2…) DroneID'lerini şifresiz gönderir: o zaman model, seri numarası, konum, yükseklik, hız ve pilot gösterilir. Yeniler onu şifreler, video ise her zaman şifrelidir: geriye radyo ölçümleri kalır.\n\nFPV: bir drone, kanalında izlenebilen gerçek bir analog video varsa görünür; bir kumanda, tüm radyo imzası bilinen bir protokolle eşleşirse görünür.\n\nYalnızca alım: hiçbir şey gönderilmez veya kaydedilmez."</string>
     <string name="drone_pilot">"Pilot"</string>
 </resources>

@@ -1347,7 +1347,7 @@
     <string name="no_drone_yet">"まだドローンなし"</string>
     <string name="search_for_drones">"ドローンを検索"</string>
     <string name="all_2">"すべて"</string>
-    <string name="n_5_1_ghz">"5.1 GHz"</string>
+    <string name="n_5_2_ghz">"5.2 GHz"</string>
     <string name="n_5_8_ghz">"5.8 GHz"</string>
     <string name="mhz_2_4_ghz">"%1$s MHz · 2.4 GHz"</string>
     <string name="channel_mhz">"チャンネル %1$s · %2$s MHz"</string>
@@ -4182,7 +4182,7 @@
     <string name="gp_none_body">"本体の近くでコントローラーの電源を入れてください。接続するときに種類を伝えます。"</string>
     <string name="gp_pairing">"ペアリング相手を探しています"</string>
     <string name="gp_encrypted">"暗号化：ボタンは読み取れません"</string>
-    <string name="gp_how">"Xbox One と Series のコントローラーは、12 チャンネルのいずれかで Wi-Fi フレームを使って本体と通信します。PlayStation と Nintendo のコントローラーは Bluetooth を使います。機器が種類を伝えるのは、電源を入れたとき、ペアリング時、検索に応答するときだけです。これらの通信は暗号化されているため、電波からボタンを読むことはできません。Xbox 360 は公開されていない独自の無線を使うため、電波では識別できません。無線機は何も送信しません。"</string>
+    <string name="gp_how">"Xbox One と Series のコントローラーは、2.4 または 5 GHz のチャンネルで Wi-Fi フレームを使って本体と通信します。PlayStation と Nintendo のコントローラーは Bluetooth を使います。機器が種類を伝えるのは、電源を入れたとき、ペアリング時、検索に応答するときだけです。これらの通信は暗号化されているため、電波からボタンを読むことはできません。Xbox 360 は公開されていない独自の無線を使うため、電波では識別できません。無線機は何も送信しません。"</string>
     <plurals name="p_gp_controllers">
         <item quantity="other">"台のコントローラー"</item>
     </plurals>
@@ -4814,8 +4814,8 @@
     <string name="motors_running">"モーター作動中"</string>
     <string name="drone_position">"位置"</string>
     <string name="drone_heading">"機首方位"</string>
-    <string name="drones_start_hint">"検索を開始すると、DJI も FPV も、ドローンとその送信機がここに表示されます。"</string>
+    <string name="drones_start_hint">"検索を開始すると、ドローンとその送信機がここに表示されます。"</string>
     <string name="drones_nothing_yet">"まだ何もありません（%1$s %2$s）。ドローンか送信機の電源を入れるか、近づいてください。"</string>
-    <string name="drones_how">"DJI：ドローンは映像リンク（2.4、5.1、5.8 GHz）と DroneID（2.4、5.8 GHz）で、送信機は独自のリンクで、3 つの帯域で識別します。古い機種（Mini 2、Mavic Air 2 など）は DroneID を暗号化せずに送信するため、機種、シリアル番号、位置、高さ、速度、操縦者を表示します。新しい機種は暗号化しており、映像は常に暗号化されているため、無線の測定値だけが残ります。\n\nFPV：チャンネルに本物のアナログ映像があるときにドローンが表示され、映像を見られます。送信機は、無線の特徴すべてが既知のプロトコルと一致したときに表示されます。\n\n受信のみ：送信も記録もしません。"</string>
+    <string name="drones_how">"DJI：ドローンは映像リンク（2.4、5.2、5.8 GHz）と DroneID（2.4、5.8 GHz）で、送信機は独自のリンクで、3 つの帯域で識別します。古い機種（Mini 2、Mavic Air 2 など）は DroneID を暗号化せずに送信するため、機種、シリアル番号、位置、高さ、速度、操縦者を表示します。新しい機種は暗号化しており、映像は常に暗号化されているため、無線の測定値だけが残ります。\n\nFPV：チャンネルに本物のアナログ映像があるときにドローンが表示され、映像を見られます。送信機は、無線の特徴すべてが既知のプロトコルと一致したときに表示されます。\n\n受信のみ：送信も記録もしません。"</string>
     <string name="drone_pilot">"操縦者"</string>
 </resources>

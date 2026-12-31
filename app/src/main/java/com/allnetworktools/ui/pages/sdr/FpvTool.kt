@@ -98,11 +98,13 @@ private fun trendLabel(levels: List<Double>) = when (levelTrend(levels)) {
 
 private fun bandName(b: Int) = when (b) {
     24 -> S(R.string.n_2_4_ghz)
-    51 -> S(R.string.n_5_1_ghz)
+    51 -> S(R.string.n_5_2_ghz)
     58 -> S(R.string.n_5_8_ghz)
     0 -> S(R.string.all_2)
     else -> "$b MHz"
 }
+
+private fun filterName(f: DroneFilter) = when (f) { DroneFilter.All -> null; DroneFilter.Dji -> "DJI"; DroneFilter.Fpv -> "FPV" }
 
 /** From how far a signal stands over the noise. */
 private fun quality(db: Double) = S(if (db >= 15) R.string.good else if (db >= 7) R.string.fair else R.string.weak)
@@ -156,7 +158,9 @@ fun FpvTool(vm: MainViewModel) {
         SectionCard {
             Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Symbol(Sym.Info, size = 22.dp, tint = AntTheme.accent.accent)
-                Text(S(R.string.drones_how), style = rf(13, 18), color = cs.onSurfaceVariant)
+                // A paragraph on DJI, one on FPV, one on both.
+                val how = S(R.string.drones_how).split("\n\n").filterIndexed { i, _ -> i != if (c.filter == DroneFilter.Dji) 1 else if (c.filter == DroneFilter.Fpv) 0 else -1 }
+                Text(how.joinToString("\n\n"), style = rf(13, 18), color = cs.onSurfaceVariant)
             }
         }
     }
@@ -167,8 +171,8 @@ fun FpvTool(vm: MainViewModel) {
                 HeroTile("$remotes", S(R.string.remote_controls), Modifier.weight(1f))
             }
             Text(
-                c.windowMhz?.let { S(R.string.listening_around_mhz, fmt(it)) }
-                    ?: if (c.sweeps > 0) "${c.sweeps} ${P(R.plurals.p_sweeps_done, c.sweeps)}" else S(R.string.analog_fpv_dji_and_rc_links),
+                c.windowMhz?.let { listOfNotNull(filterName(c.filter), S(R.string.listening_around_mhz, fmt(it))).joinToString(" · ") }
+                    ?: if (c.sweeps > 0) "${c.sweeps} ${P(R.plurals.p_sweeps_done, c.sweeps)}" else filterName(c.filter)?.let { f -> "$f · " + c.filter.bands.drop(1).joinToString(" + ") { bandName(it) } } ?: S(R.string.analog_fpv_dji_and_rc_links),
                 Modifier.padding(top = 10.dp), style = rf(14, 20, tnum = true),
             )
             Row(Modifier.padding(top = 10.dp)) {

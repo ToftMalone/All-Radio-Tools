@@ -1349,7 +1349,7 @@
     <string name="no_drone_yet">"Aún ningún dron"</string>
     <string name="search_for_drones">"Buscar drones"</string>
     <string name="all_2">"Todas"</string>
-    <string name="n_5_1_ghz">"5,1 GHz"</string>
+    <string name="n_5_2_ghz">"5,2 GHz"</string>
     <string name="n_5_8_ghz">"5,8 GHz"</string>
     <string name="mhz_2_4_ghz">"%1$s MHz · 2,4 GHz"</string>
     <string name="channel_mhz">"Canal %1$s · %2$s MHz"</string>
@@ -4537,7 +4537,7 @@
     <string name="gp_none_body">"Enciende un mando cerca de su consola: dice qué es al conectarse."</string>
     <string name="gp_pairing">"Busca un dispositivo para emparejarse"</string>
     <string name="gp_encrypted">"Cifrado: sus botones no se pueden leer"</string>
-    <string name="gp_how">"Los mandos Xbox One y Series hablan con su consola en tramas Wi-Fi, en uno de doce canales. Los de PlayStation y Nintendo usan Bluetooth: un dispositivo solo dice qué es al encenderse, emparejarse o responder a una búsqueda. Estos enlaces están cifrados, así que los botones no se pueden leer por el aire. La Xbox 360 usa una radio propia, nunca documentada: sus mandos no se pueden reconocer por radio. La radio no emite nada."</string>
+    <string name="gp_how">"Los mandos Xbox One y Series hablan con su consola en tramas Wi-Fi, en un canal de 2,4 o 5 GHz. Los de PlayStation y Nintendo usan Bluetooth: un dispositivo solo dice qué es al encenderse, emparejarse o responder a una búsqueda. Estos enlaces están cifrados, así que los botones no se pueden leer por el aire. La Xbox 360 usa una radio propia, nunca documentada: sus mandos no se pueden reconocer por radio. La radio no emite nada."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"mando"</item>
         <item quantity="many">"mandos"</item>
@@ -5223,8 +5223,8 @@
     <string name="motors_running">"Motores en marcha"</string>
     <string name="drone_position">"Posición"</string>
     <string name="drone_heading">"Rumbo"</string>
-    <string name="drones_start_hint">"Inicia la búsqueda: los drones y sus mandos aparecen aquí, tanto DJI como FPV."</string>
+    <string name="drones_start_hint">"Inicia la búsqueda: los drones y sus mandos aparecen aquí."</string>
     <string name="drones_nothing_yet">"Nada por ahora (%1$s %2$s). Enciende el dron o su mando, o acércate."</string>
-    <string name="drones_how">"DJI: un dron se reconoce por su enlace de vídeo (2,4, 5,1 y 5,8 GHz) y por su DroneID (2,4 y 5,8 GHz), y su mando por su propio enlace, en las tres bandas. Los modelos más antiguos (Mini 2, Mavic Air 2…) envían su DroneID sin cifrar: se muestran entonces modelo, número de serie, posición, altura, velocidad y piloto. Los recientes lo cifran, y el vídeo siempre lo está: quedan las medidas de radio.\n\nFPV: un dron aparece cuando su canal lleva un vídeo analógico real, que se puede ver; un mando, cuando toda su firma de radio coincide con un protocolo conocido.\n\nSolo recepción: no se emite ni se graba nada."</string>
+    <string name="drones_how">"DJI: un dron se reconoce por su enlace de vídeo (2,4, 5,2 y 5,8 GHz) y por su DroneID (2,4 y 5,8 GHz), y su mando por su propio enlace, en las tres bandas. Los modelos más antiguos (Mini 2, Mavic Air 2…) envían su DroneID sin cifrar: se muestran entonces modelo, número de serie, posición, altura, velocidad y piloto. Los recientes lo cifran, y el vídeo siempre lo está: quedan las medidas de radio.\n\nFPV: un dron aparece cuando su canal lleva un vídeo analógico real, que se puede ver; un mando, cuando toda su firma de radio coincide con un protocolo conocido.\n\nSolo recepción: no se emite ni se graba nada."</string>
     <string name="drone_pilot">"Piloto"</string>
 </resources>

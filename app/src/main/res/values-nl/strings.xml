@@ -1349,7 +1349,7 @@
     <string name="no_drone_yet">"Nog geen drone"</string>
     <string name="search_for_drones">"Drones zoeken"</string>
     <string name="all_2">"Alle"</string>
-    <string name="n_5_1_ghz">"5,1 GHz"</string>
+    <string name="n_5_2_ghz">"5,2 GHz"</string>
     <string name="n_5_8_ghz">"5,8 GHz"</string>
     <string name="mhz_2_4_ghz">"%1$s MHz · 2,4 GHz"</string>
     <string name="channel_mhz">"Kanaal %1$s · %2$s MHz"</string>
@@ -4359,7 +4359,7 @@
     <string name="gp_none_body">"Zet een controller aan bij zijn console: bij het verbinden zegt hij wat hij is."</string>
     <string name="gp_pairing">"Zoekt een apparaat om mee te koppelen"</string>
     <string name="gp_encrypted">"Versleuteld: de knoppen zijn niet te lezen"</string>
-    <string name="gp_how">"Xbox One- en Series-controllers praten met hun console in wifi-frames, op een van twaalf kanalen. PlayStation- en Nintendo-controllers gebruiken Bluetooth: een apparaat zegt alleen wat het is als het aangaat, koppelt of op een zoekopdracht antwoordt. Deze verbindingen zijn versleuteld, dus de knoppen zijn niet uit de lucht te lezen. De Xbox 360 gebruikt een eigen, nooit gedocumenteerde radio: zijn controllers zijn via de lucht niet te herkennen. De radio zendt niets uit."</string>
+    <string name="gp_how">"Xbox One- en Series-controllers praten met hun console in wifi-frames, op een kanaal in 2,4 of 5 GHz. PlayStation- en Nintendo-controllers gebruiken Bluetooth: een apparaat zegt alleen wat het is als het aangaat, koppelt of op een zoekopdracht antwoordt. Deze verbindingen zijn versleuteld, dus de knoppen zijn niet uit de lucht te lezen. De Xbox 360 gebruikt een eigen, nooit gedocumenteerde radio: zijn controllers zijn via de lucht niet te herkennen. De radio zendt niets uit."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"controller"</item>
         <item quantity="other">"controllers"</item>
@@ -5018,8 +5018,8 @@
     <string name="motors_running">"Motoren aan"</string>
     <string name="drone_position">"Positie"</string>
     <string name="drone_heading">"Koers"</string>
-    <string name="drones_start_hint">"Start het zoeken: drones en hun afstandsbedieningen verschijnen hier, zowel DJI als FPV."</string>
+    <string name="drones_start_hint">"Start het zoeken: drones en hun afstandsbedieningen verschijnen hier."</string>
     <string name="drones_nothing_yet">"Nog niets (%1$s %2$s). Zet de drone of zijn afstandsbediening aan, of ga dichterbij."</string>
-    <string name="drones_how">"DJI: een drone wordt herkend aan zijn videoverbinding (2,4, 5,1 en 5,8 GHz) en aan zijn DroneID (2,4 en 5,8 GHz), zijn afstandsbediening aan haar eigen verbinding, op de drie banden. Oudere modellen (Mini 2, Mavic Air 2…) zenden hun DroneID onversleuteld: model, serienummer, positie, hoogte, snelheid en piloot worden dan getoond. Recente versleutelen het, en de video is dat altijd: dan blijven de radiometingen over.\n\nFPV: een drone verschijnt als zijn kanaal echte analoge video draagt, die te bekijken is; een afstandsbediening als haar hele radiosignatuur bij een bekend protocol past.\n\nAlleen ontvangst: er wordt niets uitgezonden of opgenomen."</string>
+    <string name="drones_how">"DJI: een drone wordt herkend aan zijn videoverbinding (2,4, 5,2 en 5,8 GHz) en aan zijn DroneID (2,4 en 5,8 GHz), zijn afstandsbediening aan haar eigen verbinding, op de drie banden. Oudere modellen (Mini 2, Mavic Air 2…) zenden hun DroneID onversleuteld: model, serienummer, positie, hoogte, snelheid en piloot worden dan getoond. Recente versleutelen het, en de video is dat altijd: dan blijven de radiometingen over.\n\nFPV: een drone verschijnt als zijn kanaal echte analoge video draagt, die te bekijken is; een afstandsbediening als haar hele radiosignatuur bij een bekend protocol past.\n\nAlleen ontvangst: er wordt niets uitgezonden of opgenomen."</string>
     <string name="drone_pilot">"Piloot"</string>
 </resources>

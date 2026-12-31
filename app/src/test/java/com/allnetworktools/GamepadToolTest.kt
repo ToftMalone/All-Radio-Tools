@@ -100,7 +100,7 @@ class GamepadToolTest {
         compose.onNodeWithText("Console Xbox · canal 40").assertIsDisplayed()
     }
 
-    /** Nothing to choose: the radio goes round the twelve Xbox channels, then Bluetooth at its own rate, and again. */
+    /** Nothing to choose: the radio goes round the Xbox channels, then Bluetooth at its own rate, and again. */
     @Test
     fun theRadioListensToBothInTurn() {
         val sets = java.util.Collections.synchronizedList(ArrayList<Pair<Int, Long>>())

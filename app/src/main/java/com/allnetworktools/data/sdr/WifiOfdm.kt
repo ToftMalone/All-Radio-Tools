@@ -144,6 +144,11 @@ class OfdmReceiver(private val wanted: (length: Int, start: ByteArray) -> Boolea
         for (i in 0 until 64) ltI[i] = -ltI[i]
     }
 
+    /** The 802.11n and ac frames not read, by why: for the debug log. */
+    val skipped = java.util.TreeMap<String, Int>()
+
+    private fun skip(why: String) { skipped[why] = (skipped[why] ?: 0) + 1 }
+
     fun reset() { len = 0; scan = 0 }
 
     /** Signed 8-bit IQ pairs, as the radio gives them. */
@@ -292,7 +297,7 @@ class OfdmReceiver(private val wanted: (length: Int, start: ByteArray) -> Boolea
         // Newer Wi-Fi announces 6 Mbit/s here, and a length that covers what really follows.
         if (mode === signal) {
             if (turned(t0 + 224, t0, w)) return ht(t0, w, track, end, power, snr)
-            if (length > 14 && turned(t0 + 304, t0, w)) return minOf(end, len)
+            if (length > 14 && turned(t0 + 304, t0, w)) { skip("ac"); return minOf(end, len) }
         }
         if (length > maxLength) return minOf(end, len)
         if (end > len) return WAIT
@@ -318,12 +323,15 @@ class OfdmReceiver(private val wanted: (length: Int, start: ByteArray) -> Boolea
         viterbi.decode(soft, 0, 48, bits)
         var crc = 0
         for (i in 34 until 42) crc = (crc shl 1) or bits[i].toInt()
-        if (crc != Ofdm.htCrc(bits)) return minOf(end, len)
+        if (crc != Ofdm.htCrc(bits)) { skip("n header"); return minOf(end, len) }
         val mode = Ofdm.HT.getOrNull(number(0, 7))
         val length = number(8, 16)
         val aggregated = bits[27].toInt() == 1
         // 40 MHz, several streams, STBC and LDPC are stepped over.
-        if (mode == null || bits[7].toInt() != 0 || length !in 14..maxLength || number(28, 2) != 0 || bits[30].toInt() != 0 || number(32, 2) != 0) return minOf(end, len)
+        if (mode == null || bits[7].toInt() != 0 || length !in 14..maxLength || number(28, 2) != 0 || bits[30].toInt() != 0 || number(32, 2) != 0) {
+            skip(listOfNotNull("n", "mcs${number(0, 7)}", "40MHz".takeIf { bits[7].toInt() != 0 }, "long".takeIf { length > maxLength }, "stbc".takeIf { number(28, 2) != 0 }, "ldpc".takeIf { bits[30].toInt() != 0 }, "ess".takeIf { number(32, 2) != 0 }).joinToString(" "))
+            return minOf(end, len)
+        }
         val short = bits[31].toInt() == 1
         val period = if (short) 72 else 80
         val start = t0 + 128 + 80 * 5
@@ -482,8 +490,8 @@ class OfdmReceiver(private val wanted: (length: Int, start: ByteArray) -> Boolea
         private const val CAP = 1 shl 17
         /** Longest frame decoded, FCS included: beacons and controller reports are far shorter. */
         const val MAX_LEN = 600
-        /** Bytes given to [wanted]: the header and a beacon's first element. */
-        const val START = 38
+        /** Bytes given to [wanted]: the header and the start of a beacon's name. */
+        const val START = 39
         /** Bits decoded past the ones wanted, for these to be settled. */
         private const val LAG = 40
         /** Samples searched for the long training field after the trigger. */

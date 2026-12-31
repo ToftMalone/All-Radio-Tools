@@ -138,4 +138,12 @@ class SdrStartStopTest {
         assertFalse(c.running || c.starting)
         assertTrue(r.opened.get() == 0)
     }
+
+    /** DJI alone: the picture of an FPV drone being watched ends, and nothing of FPV's is listened to. */
+    @Test fun djiAloneLeavesFpvAlone() {
+        val c = com.allnetworktools.ui.pages.sdr.FpvController(com.allnetworktools.data.sdr.SdrRepository(ApplicationProvider.getApplicationContext()), kotlinx.coroutines.MainScope())
+        c.setForTest(running = true, watching = com.allnetworktools.data.sdr.FpvChannels.byName("F4"))
+        c.show(com.allnetworktools.ui.pages.sdr.DroneFilter.Dji)
+        org.junit.Assert.assertNull(c.watching)
+    }
 }

@@ -1349,7 +1349,7 @@
     <string name="no_drone_yet">"Încă nicio dronă"</string>
     <string name="search_for_drones">"Caută drone"</string>
     <string name="all_2">"Toate"</string>
-    <string name="n_5_1_ghz">"5,1 GHz"</string>
+    <string name="n_5_2_ghz">"5,2 GHz"</string>
     <string name="n_5_8_ghz">"5,8 GHz"</string>
     <string name="mhz_2_4_ghz">"%1$s MHz · 2,4 GHz"</string>
     <string name="channel_mhz">"Canal %1$s · %2$s MHz"</string>
@@ -4537,7 +4537,7 @@
     <string name="gp_none_body">"Pornește un controler lângă consola lui: spune ce este când se conectează."</string>
     <string name="gp_pairing">"Caută un dispozitiv pentru asociere"</string>
     <string name="gp_encrypted">"Criptat: butoanele nu pot fi citite"</string>
-    <string name="gp_how">"Controlerele Xbox One și Series vorbesc cu consola în cadre Wi-Fi, pe unul din douăsprezece canale. Cele PlayStation și Nintendo folosesc Bluetooth: un dispozitiv spune ce este doar când pornește, se asociază sau răspunde la o căutare. Aceste legături sunt criptate, deci butoanele nu pot fi citite din aer. Xbox 360 folosește un radio propriu, niciodată documentat: controlerele ei nu pot fi recunoscute prin radio. Radioul nu emite nimic."</string>
+    <string name="gp_how">"Controlerele Xbox One și Series vorbesc cu consola în cadre Wi-Fi, pe un canal de 2,4 sau 5 GHz. Cele PlayStation și Nintendo folosesc Bluetooth: un dispozitiv spune ce este doar când pornește, se asociază sau răspunde la o căutare. Aceste legături sunt criptate, deci butoanele nu pot fi citite din aer. Xbox 360 folosește un radio propriu, niciodată documentat: controlerele ei nu pot fi recunoscute prin radio. Radioul nu emite nimic."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"controler"</item>
         <item quantity="few">"controlere"</item>
@@ -5223,8 +5223,8 @@
     <string name="motors_running">"Motoare pornite"</string>
     <string name="drone_position">"Poziție"</string>
     <string name="drone_heading">"Direcție"</string>
-    <string name="drones_start_hint">"Pornește căutarea: dronele și telecomenzile lor apar aici, atât DJI, cât și FPV."</string>
+    <string name="drones_start_hint">"Pornește căutarea: dronele și telecomenzile lor apar aici."</string>
     <string name="drones_nothing_yet">"Nimic deocamdată (%1$s %2$s). Pornește drona sau telecomanda ei ori apropie-te."</string>
-    <string name="drones_how">"DJI: o dronă este recunoscută după legătura video (2,4, 5,1 și 5,8 GHz) și după DroneID (2,4 și 5,8 GHz), iar telecomanda ei după propria legătură, pe cele trei benzi. Modelele mai vechi (Mini 2, Mavic Air 2…) își trimit DroneID necriptat: sunt afișate atunci modelul, numărul de serie, poziția, înălțimea, viteza și pilotul. Cele recente îl criptează, iar video este mereu criptat: rămân măsurătorile radio.\n\nFPV: o dronă apare când canalul ei poartă un video analogic real, care poate fi privit; o telecomandă, când toată semnătura ei radio corespunde unui protocol cunoscut.\n\nDoar recepție: nimic nu este emis sau înregistrat."</string>
+    <string name="drones_how">"DJI: o dronă este recunoscută după legătura video (2,4, 5,2 și 5,8 GHz) și după DroneID (2,4 și 5,8 GHz), iar telecomanda ei după propria legătură, pe cele trei benzi. Modelele mai vechi (Mini 2, Mavic Air 2…) își trimit DroneID necriptat: sunt afișate atunci modelul, numărul de serie, poziția, înălțimea, viteza și pilotul. Cele recente îl criptează, iar video este mereu criptat: rămân măsurătorile radio.\n\nFPV: o dronă apare când canalul ei poartă un video analogic real, care poate fi privit; o telecomandă, când toată semnătura ei radio corespunde unui protocol cunoscut.\n\nDoar recepție: nimic nu este emis sau înregistrat."</string>
     <string name="drone_pilot">"Pilot"</string>
 </resources>

@@ -184,7 +184,7 @@ private val TOOL_CODES: Map<Tool, String> = mapOf(
     Tool.Acars to "131.725, 131.525, VHF",
     Tool.Airband to "AM, VHF, 118, 121.5, 137, VOLMET, ATIS",
     Tool.Meteor to "METEOR M2, 137.1, 137.9, QPSK",
-    Tool.Fpv to "5.8 GHz, 5.1 GHz, 2.4 GHz, ELRS, ExpressLRS, Crossfire, FrSky, DroneID",
+    Tool.Fpv to "5.8 GHz, 5.2 GHz, 5.1 GHz, 2.4 GHz, ELRS, ExpressLRS, Crossfire, FrSky, DroneID",
     Tool.Tpms to "433.92, 315, FSK, Schrader",
     Tool.Pocsag to "POCSAG, 466, 439.9875, 169, RIC",
     Tool.Cubesat to "145, 435, 437, AX.25, 9k6, GMSK",

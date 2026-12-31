@@ -1349,7 +1349,7 @@
     <string name="no_drone_yet">"Aucun drone pour l'instant"</string>
     <string name="search_for_drones">"Chercher des drones"</string>
     <string name="all_2">"Toutes"</string>
-    <string name="n_5_1_ghz">"5,1 GHz"</string>
+    <string name="n_5_2_ghz">"5,2 GHz"</string>
     <string name="n_5_8_ghz">"5,8 GHz"</string>
     <string name="mhz_2_4_ghz">"%1$s MHz · 2,4 GHz"</string>
     <string name="channel_mhz">"Canal %1$s · %2$s MHz"</string>
@@ -4537,7 +4537,7 @@
     <string name="gp_none_body">"Allumez une manette près de sa console : elle dit ce qu\'elle est en se connectant."</string>
     <string name="gp_pairing">"Cherche un appareil à appairer"</string>
     <string name="gp_encrypted">"Chiffrée : ses touches ne sont pas lisibles"</string>
-    <string name="gp_how">"Les manettes Xbox One et Series parlent à leur console dans des trames Wi-Fi, sur l\'un de douze canaux. Les manettes PlayStation et Nintendo utilisent le Bluetooth : un appareil ne dit ce qu\'il est qu\'en s\'allumant, en s\'appairant ou en répondant à une recherche. Ces liaisons sont chiffrées, les touches ne peuvent donc pas être lues à distance. La Xbox 360 utilise sa propre radio, jamais documentée : ses manettes ne peuvent pas être reconnues par radio. La radio n\'émet rien."</string>
+    <string name="gp_how">"Les manettes Xbox One et Series parlent à leur console dans des trames Wi-Fi, sur un canal à 2,4 ou 5 GHz. Les manettes PlayStation et Nintendo utilisent le Bluetooth : un appareil ne dit ce qu\'il est qu\'en s\'allumant, en s\'appairant ou en répondant à une recherche. Ces liaisons sont chiffrées, les touches ne peuvent donc pas être lues à distance. La Xbox 360 utilise sa propre radio, jamais documentée : ses manettes ne peuvent pas être reconnues par radio. La radio n\'émet rien."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"manette"</item>
         <item quantity="many">"manettes"</item>
@@ -5223,8 +5223,8 @@
     <string name="motors_running">"Moteurs allumés"</string>
     <string name="drone_position">"Position"</string>
     <string name="drone_heading">"Cap"</string>
-    <string name="drones_start_hint">"Lance la recherche : les drones et leurs radiocommandes apparaissent ici, DJI comme FPV."</string>
+    <string name="drones_start_hint">"Lance la recherche : les drones et leurs radiocommandes apparaissent ici."</string>
     <string name="drones_nothing_yet">"Rien pour l'instant (%1$s %2$s). Allume le drone ou sa radiocommande, ou rapproche-toi."</string>
-    <string name="drones_how">"DJI : un drone est reconnu à sa liaison vidéo (2,4, 5,1 et 5,8 GHz) et à son DroneID (2,4 et 5,8 GHz), sa radiocommande à sa propre liaison, sur les trois bandes. Les modèles plus anciens (Mini 2, Mavic Air 2…) envoient leur DroneID en clair : modèle, numéro de série, position, hauteur, vitesse et pilote sont alors affichés. Les récents le chiffrent, et la vidéo l'est toujours : il reste les mesures radio.\n\nFPV : un drone apparaît quand son canal porte une vraie vidéo analogique, qu'on peut regarder ; une radiocommande, quand toute sa signature radio correspond à un protocole connu.\n\nRéception seule : rien n'est émis ni enregistré."</string>
+    <string name="drones_how">"DJI : un drone est reconnu à sa liaison vidéo (2,4, 5,2 et 5,8 GHz) et à son DroneID (2,4 et 5,8 GHz), sa radiocommande à sa propre liaison, sur les trois bandes. Les modèles plus anciens (Mini 2, Mavic Air 2…) envoient leur DroneID en clair : modèle, numéro de série, position, hauteur, vitesse et pilote sont alors affichés. Les récents le chiffrent, et la vidéo l'est toujours : il reste les mesures radio.\n\nFPV : un drone apparaît quand son canal porte une vraie vidéo analogique, qu'on peut regarder ; une radiocommande, quand toute sa signature radio correspond à un protocole connu.\n\nRéception seule : rien n'est émis ni enregistré."</string>
     <string name="drone_pilot">"Pilote"</string>
 </resources>

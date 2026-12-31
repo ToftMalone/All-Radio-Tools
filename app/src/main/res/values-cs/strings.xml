@@ -1349,7 +1349,7 @@
     <string name="no_drone_yet">"Zatím žádný dron"</string>
     <string name="search_for_drones">"Hledat drony"</string>
     <string name="all_2">"Vše"</string>
-    <string name="n_5_1_ghz">"5,1 GHz"</string>
+    <string name="n_5_2_ghz">"5,2 GHz"</string>
     <string name="n_5_8_ghz">"5,8 GHz"</string>
     <string name="mhz_2_4_ghz">"%1$s MHz · 2,4 GHz"</string>
     <string name="channel_mhz">"Kanál %1$s · %2$s MHz"</string>
@@ -4715,7 +4715,7 @@
     <string name="gp_none_body">"Zapněte ovladač poblíž jeho konzole: při připojování sdělí, co je zač."</string>
     <string name="gp_pairing">"Hledá zařízení ke spárování"</string>
     <string name="gp_encrypted">"Šifrováno: tlačítka nelze přečíst"</string>
-    <string name="gp_how">"Ovladače Xbox One a Series mluví se svou konzolí v rámcích Wi-Fi, na jednom z dvanácti kanálů. Ovladače PlayStation a Nintendo používají Bluetooth: zařízení řekne, co je zač, jen při zapnutí, párování nebo odpovědi na hledání. Tato spojení jsou šifrovaná, tlačítka tedy nelze číst ze vzduchu. Xbox 360 má vlastní, nikdy nezdokumentované rádio: jeho ovladače nelze rádiem rozpoznat. Rádio nic nevysílá."</string>
+    <string name="gp_how">"Ovladače Xbox One a Series mluví se svou konzolí v rámcích Wi-Fi, na kanálu v pásmu 2,4 nebo 5 GHz. Ovladače PlayStation a Nintendo používají Bluetooth: zařízení řekne, co je zač, jen při zapnutí, párování nebo odpovědi na hledání. Tato spojení jsou šifrovaná, tlačítka tedy nelze číst ze vzduchu. Xbox 360 má vlastní, nikdy nezdokumentované rádio: jeho ovladače nelze rádiem rozpoznat. Rádio nic nevysílá."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"ovladač"</item>
         <item quantity="few">"ovladače"</item>
@@ -5428,8 +5428,8 @@
     <string name="motors_running">"Motory běží"</string>
     <string name="drone_position">"Poloha"</string>
     <string name="drone_heading">"Kurz"</string>
-    <string name="drones_start_hint">"Spusťte hledání: drony a jejich ovladače se objeví zde, DJI i FPV."</string>
+    <string name="drones_start_hint">"Spusťte hledání: drony a jejich ovladače se objeví zde."</string>
     <string name="drones_nothing_yet">"Zatím nic (%1$s %2$s). Zapněte dron nebo jeho ovladač, nebo jděte blíž."</string>
-    <string name="drones_how">"DJI: dron se pozná podle video spojení (2,4, 5,1 a 5,8 GHz) a podle DroneID (2,4 a 5,8 GHz), jeho ovladač podle vlastního spojení, ve třech pásmech. Starší modely (Mini 2, Mavic Air 2…) vysílají DroneID nešifrovaně: pak se zobrazí model, sériové číslo, poloha, výška, rychlost a pilot. Novější ho šifrují a video je šifrované vždy: zbývají rádiová měření.\n\nFPV: dron se objeví, když jeho kanál nese skutečné analogové video, které lze sledovat; ovladač, když celá jeho rádiová signatura odpovídá známému protokolu.\n\nPouze příjem: nic se nevysílá ani nenahrává."</string>
+    <string name="drones_how">"DJI: dron se pozná podle video spojení (2,4, 5,2 a 5,8 GHz) a podle DroneID (2,4 a 5,8 GHz), jeho ovladač podle vlastního spojení, ve třech pásmech. Starší modely (Mini 2, Mavic Air 2…) vysílají DroneID nešifrovaně: pak se zobrazí model, sériové číslo, poloha, výška, rychlost a pilot. Novější ho šifrují a video je šifrované vždy: zbývají rádiová měření.\n\nFPV: dron se objeví, když jeho kanál nese skutečné analogové video, které lze sledovat; ovladač, když celá jeho rádiová signatura odpovídá známému protokolu.\n\nPouze příjem: nic se nevysílá ani nenahrává."</string>
     <string name="drone_pilot">"Pilot"</string>
 </resources>

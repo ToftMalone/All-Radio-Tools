@@ -1349,7 +1349,7 @@
     <string name="no_drone_yet">"Noch keine Drohne"</string>
     <string name="search_for_drones">"Nach Drohnen suchen"</string>
     <string name="all_2">"Alle"</string>
-    <string name="n_5_1_ghz">"5,1 GHz"</string>
+    <string name="n_5_2_ghz">"5,2 GHz"</string>
     <string name="n_5_8_ghz">"5,8 GHz"</string>
     <string name="mhz_2_4_ghz">"%1$s MHz · 2,4 GHz"</string>
     <string name="channel_mhz">"Kanal %1$s · %2$s MHz"</string>
@@ -4359,7 +4359,7 @@
     <string name="gp_none_body">"Schalten Sie einen Controller nahe seiner Konsole ein: Beim Verbinden sagt er, was er ist."</string>
     <string name="gp_pairing">"Sucht ein Gerät zum Koppeln"</string>
     <string name="gp_encrypted">"Verschlüsselt: Tasten nicht lesbar"</string>
-    <string name="gp_how">"Xbox-One- und Series-Controller sprechen mit ihrer Konsole in WLAN-Frames, auf einem von zwölf Kanälen. PlayStation- und Nintendo-Controller nutzen Bluetooth: Ein Gerät sagt nur beim Einschalten, Koppeln oder Antworten auf eine Suche, was es ist. Diese Verbindungen sind verschlüsselt, die Tasten lassen sich also nicht aus der Luft lesen. Die Xbox 360 nutzt einen eigenen, nie dokumentierten Funk: Ihre Controller sind per Funk nicht erkennbar. Das Funkgerät sendet nichts."</string>
+    <string name="gp_how">"Xbox-One- und Series-Controller sprechen mit ihrer Konsole in WLAN-Frames, auf einem Kanal bei 2,4 oder 5 GHz. PlayStation- und Nintendo-Controller nutzen Bluetooth: Ein Gerät sagt nur beim Einschalten, Koppeln oder Antworten auf eine Suche, was es ist. Diese Verbindungen sind verschlüsselt, die Tasten lassen sich also nicht aus der Luft lesen. Die Xbox 360 nutzt einen eigenen, nie dokumentierten Funk: Ihre Controller sind per Funk nicht erkennbar. Das Funkgerät sendet nichts."</string>
     <plurals name="p_gp_controllers">
         <item quantity="one">"Controller"</item>
         <item quantity="other">"Controller"</item>
@@ -5018,8 +5018,8 @@
     <string name="motors_running">"Motoren laufen"</string>
     <string name="drone_position">"Position"</string>
     <string name="drone_heading">"Kurs"</string>
-    <string name="drones_start_hint">"Suche starten: Drohnen und ihre Fernsteuerungen erscheinen hier, DJI wie FPV."</string>
+    <string name="drones_start_hint">"Suche starten: Drohnen und ihre Fernsteuerungen erscheinen hier."</string>
     <string name="drones_nothing_yet">"Noch nichts (%1$s %2$s). Drohne oder Fernsteuerung einschalten oder näher herangehen."</string>
-    <string name="drones_how">"DJI: Eine Drohne wird an ihrer Videoverbindung (2,4, 5,1 und 5,8 GHz) und an ihrer DroneID (2,4 und 5,8 GHz) erkannt, ihre Fernsteuerung an ihrer eigenen Verbindung auf den drei Bändern. Ältere Modelle (Mini 2, Mavic Air 2…) senden ihre DroneID unverschlüsselt: Modell, Seriennummer, Position, Höhe, Geschwindigkeit und Pilot werden dann angezeigt. Neuere verschlüsseln sie, und das Video ist es immer: Es bleiben die Funkmesswerte.\n\nFPV: Eine Drohne erscheint, wenn ihr Kanal ein echtes analoges Video trägt, das man ansehen kann; eine Fernsteuerung, wenn ihre ganze Funksignatur zu einem bekannten Protokoll passt.\n\nNur Empfang: Nichts wird gesendet oder aufgezeichnet."</string>
+    <string name="drones_how">"DJI: Eine Drohne wird an ihrer Videoverbindung (2,4, 5,2 und 5,8 GHz) und an ihrer DroneID (2,4 und 5,8 GHz) erkannt, ihre Fernsteuerung an ihrer eigenen Verbindung auf den drei Bändern. Ältere Modelle (Mini 2, Mavic Air 2…) senden ihre DroneID unverschlüsselt: Modell, Seriennummer, Position, Höhe, Geschwindigkeit und Pilot werden dann angezeigt. Neuere verschlüsseln sie, und das Video ist es immer: Es bleiben die Funkmesswerte.\n\nFPV: Eine Drohne erscheint, wenn ihr Kanal ein echtes analoges Video trägt, das man ansehen kann; eine Fernsteuerung, wenn ihre ganze Funksignatur zu einem bekannten Protokoll passt.\n\nNur Empfang: Nichts wird gesendet oder aufgezeichnet."</string>
     <string name="drone_pilot">"Pilot"</string>
 </resources>

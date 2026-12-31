@@ -228,6 +228,8 @@ abstract class SdrRxController(
             if (radio !== r) return@launch
             if (!ok) { e(com.allnetworktools.data.sdr.sdrFailureText(r.lastFailure)); return@launch }
             r.startRx(s) { msg -> if (radio === r) e(msg) }
+            // A HackRF drops its amplifier when the stream stops.
+            r.setLnaGain(gain.lna); r.setVgaGain(gain.vga); r.setAmp(gain.ampOn)
             done()
         }
     }

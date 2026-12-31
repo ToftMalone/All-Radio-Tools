@@ -1347,7 +1347,7 @@
     <string name="no_drone_yet">"尚无无人机"</string>
     <string name="search_for_drones">"搜索无人机"</string>
     <string name="all_2">"全部"</string>
-    <string name="n_5_1_ghz">"5.1 GHz"</string>
+    <string name="n_5_2_ghz">"5.2 GHz"</string>
     <string name="n_5_8_ghz">"5.8 GHz"</string>
     <string name="mhz_2_4_ghz">"%1$s MHz · 2.4 GHz"</string>
     <string name="channel_mhz">"信道 %1$s · %2$s MHz"</string>
@@ -4182,7 +4182,7 @@
     <string name="gp_none_body">"在主机附近打开手柄：连接时它会说明自己是什么。"</string>
     <string name="gp_pairing">"正在寻找配对设备"</string>
     <string name="gp_encrypted">"已加密：无法读取按键"</string>
-    <string name="gp_how">"Xbox One 和 Series 手柄在十二个信道之一上用 Wi-Fi 帧与主机通信。PlayStation 和 Nintendo 手柄使用蓝牙：设备只在开机、配对或响应搜索时说明自己是什么。这些链路已加密，因此无法从空中读取按键。Xbox 360 使用从未公开的专有无线电：无法从空中识别其手柄。无线电设备不发射任何信号。"</string>
+    <string name="gp_how">"Xbox One 和 Series 手柄在 2.4 或 5 GHz 的一个信道上用 Wi-Fi 帧与主机通信。PlayStation 和 Nintendo 手柄使用蓝牙：设备只在开机、配对或响应搜索时说明自己是什么。这些链路已加密，因此无法从空中读取按键。Xbox 360 使用从未公开的专有无线电：无法从空中识别其手柄。无线电设备不发射任何信号。"</string>
     <plurals name="p_gp_controllers">
         <item quantity="other">"个手柄"</item>
     </plurals>
@@ -4814,8 +4814,8 @@
     <string name="motors_running">"电机运转中"</string>
     <string name="drone_position">"位置"</string>
     <string name="drone_heading">"航向"</string>
-    <string name="drones_start_hint">"开始搜索：无论 DJI 还是 FPV，无人机及其遥控器都会显示在这里。"</string>
+    <string name="drones_start_hint">"开始搜索：无人机及其遥控器都会显示在这里。"</string>
     <string name="drones_nothing_yet">"暂无发现（%1$s %2$s）。请打开无人机或其遥控器，或靠近一些。"</string>
-    <string name="drones_how">"DJI：在三个频段上，通过图传链路（2.4、5.1 和 5.8 GHz）和 DroneID（2.4 和 5.8 GHz）识别无人机，通过遥控器自身的链路识别遥控器。较早的机型（Mini 2、Mavic Air 2 等）发送未加密的 DroneID，此时会显示机型、序列号、位置、高度、速度和飞手。新机型会将其加密，而图传始终加密，因此只剩无线电测量值。\n\nFPV：当频道中确有模拟视频时才显示无人机，并可观看画面；当全部无线电特征与已知协议相符时才显示遥控器。\n\n仅接收：不发射也不记录任何内容。"</string>
+    <string name="drones_how">"DJI：在三个频段上，通过图传链路（2.4、5.2 和 5.8 GHz）和 DroneID（2.4 和 5.8 GHz）识别无人机，通过遥控器自身的链路识别遥控器。较早的机型（Mini 2、Mavic Air 2 等）发送未加密的 DroneID，此时会显示机型、序列号、位置、高度、速度和飞手。新机型会将其加密，而图传始终加密，因此只剩无线电测量值。\n\nFPV：当频道中确有模拟视频时才显示无人机，并可观看画面；当全部无线电特征与已知协议相符时才显示遥控器。\n\n仅接收：不发射也不记录任何内容。"</string>
     <string name="drone_pilot">"飞手"</string>
 </resources>
