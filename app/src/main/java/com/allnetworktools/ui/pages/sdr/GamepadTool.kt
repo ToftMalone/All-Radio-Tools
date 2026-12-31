@@ -44,6 +44,7 @@ import com.allnetworktools.data.sdr.SdrKind
 import com.allnetworktools.data.sdr.SdrRepository
 import com.allnetworktools.data.sdr.SdrSettings
 import com.allnetworktools.data.sdr.Wifi80211
+import com.allnetworktools.data.sdr.XboxConsole
 import com.allnetworktools.data.sdr.XboxPad
 import com.allnetworktools.data.sdr.XboxRadio
 import com.allnetworktools.data.sdr.XboxWatch
@@ -86,6 +87,9 @@ class GamepadController(private val context: Context, repo: SdrRepository, scope
         private set
     var xboxPads by mutableStateOf<List<XboxPad>>(emptyList())
         private set
+    /** The consoles heard: they show that the radio hears, while no controller is. */
+    var consoles by mutableStateOf<List<XboxConsole>>(emptyList())
+        private set
     var btPads by mutableStateOf<List<BtDevice>>(emptyList())
         private set
     /** Makers of the addresses heard, from the public list. */
@@ -102,8 +106,8 @@ class GamepadController(private val context: Context, repo: SdrRepository, scope
     private val on get() = if (pluto) PadRadio.Bluetooth else turn
 
     override val sampleRate get() = if (on == PadRadio.Xbox) 20_000_000 else width * 1_000_000
-    // Bluetooth channels are wanted up to the edges of what is sampled.
-    override val filterHz get() = if (on == PadRadio.Xbox) super.filterHz else width * 1_000_000
+    // Up to the edges of what is sampled: Bluetooth's channels, and the 18 MHz of a controller's frames.
+    override val filterHz get() = if (on == PadRadio.Xbox) 20_000_000 else width * 1_000_000
     // The top of the band for Bluetooth, above the Wi-Fi networks' usual channels: links move away from those.
     private val btHz get() = BtLink.channelHz(TOP - width + 1) + (width - 1) * 500_000L
     override fun tuneHz(): Long {
@@ -162,11 +166,12 @@ class GamepadController(private val context: Context, repo: SdrRepository, scope
 
         override fun tick(nowMs: Long) {
             val p = xbox.pads(nowMs)
+            val x = xbox.consoles()
             val d = bt.devices(nowMs).filter { it.isController }
             blue.lookFor(d.flatMap { listOfNotNull((it.address and 0xFFFFFF).toInt(), it.called) }.distinct())
             if (on == PadRadio.Bluetooth && d.any { nowMs - maxOf(it.linkMs, it.lastMs) < 1_500 }) heardMs = nowMs
             val m = name(p.map { it.address } + d.map { it.address })
-            post { xboxPads = p; btPads = d; makers = m }
+            post { xboxPads = p; consoles = x; btPads = d; makers = m }
         }
 
         override fun close() = blue.close()
@@ -182,7 +187,7 @@ class GamepadController(private val context: Context, repo: SdrRepository, scope
     }
 
     internal fun setForTest(d: PadDemo) {
-        hearing = d.radio; xboxPads = d.xboxPads; btPads = d.btPads; makers = d.makers; channel = 40
+        hearing = d.radio; xboxPads = d.xboxPads; consoles = d.consoles; btPads = d.btPads; makers = d.makers; channel = 40
         markRunningForTest()
     }
 
@@ -207,7 +212,7 @@ private fun padLines(c: GamepadController, now: Long): List<PadLine> =
     c.xboxPads.map { p ->
         PadLine(
             Wifi80211.macText(p.address), S(R.string.xbox_controller), PadFamily.Xbox, near(now, p.lastMs),
-            listOf(Wifi80211.macText(p.address)), listOf(S(R.string.zigbee_channel_n, p.channel), db(p.levelDb), agoText(now, p.lastMs)),
+            listOf(Wifi80211.macText(p.address)), listOfNotNull(S(R.string.zigbee_channel_n, p.channel), p.levelDb.takeIf { !it.isNaN() }?.let(::db), agoText(now, p.lastMs)),
             p.state, when { p.console == null -> S(R.string.gp_pairing); p.state == null && p.encrypted == true -> S(R.string.gp_encrypted); else -> null },
         )
     } + c.btPads.map { p ->
@@ -236,7 +241,7 @@ fun GamepadTool(vm: MainViewModel) {
                 com.allnetworktools.ui.components.RollingText("${lines.size}", style = gs(56, 60, 500, -1.5f, tnum = true))
                 Text(P(R.plurals.p_gp_controllers, lines.size), Modifier.padding(bottom = 8.dp), style = rf(18, 24, 500))
             }
-            Row(Modifier.padding(top = 12.dp)) {
+            FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 when {
                     c.error != null -> HeroChip(c.error!!, AntTheme.net.poor)
                     c.starting -> HeroChip(S(R.string.starting_the_hackrf), AntTheme.net.fair, blink = true)
@@ -244,6 +249,10 @@ fun GamepadTool(vm: MainViewModel) {
                     c.running -> HeroChip("Bluetooth · 2.48 GHz", AntTheme.net.good, blink = true)
                     device == null -> HeroChip(S(R.string.no_hackrf_plugged_in), AntTheme.net.poor)
                     else -> HeroChip(S(R.string.ready, device!!.name), AntTheme.net.good)
+                }
+                // Only while no controller of theirs is heard: this page is about controllers.
+                if (c.xboxPads.none { near(now, it.lastMs) }) c.consoles.filter { near(now, it.lastMs) }.maxByOrNull { it.levelDb }?.let {
+                    HeroChip(S(R.string.xbox_console) + " · " + S(R.string.zigbee_channel_n, it.channel), AntTheme.net.good)
                 }
             }
         }
@@ -353,6 +362,7 @@ private fun ButtonCaps(family: PadFamily, buttons: List<PadButton>, held: Boolea
 
 internal class PadDemo(
     val radio: PadRadio, val xboxPads: List<XboxPad>, val btPads: List<BtDevice>, val makers: Map<Long, String>,
+    val consoles: List<XboxConsole>,
 )
 
 /** For the screenshot tests. */
@@ -367,5 +377,6 @@ internal fun gamepadDemo(now: Long, radio: PadRadio = PadRadio.Xbox): PadDemo {
         ),
         listOf(BtDevice(pad, 0x002508, 0x81ABCD, -51f, now - 9_000, now), BtDevice(0x98B6E9_0A0B0CL, 0x002508, null, -66f, now - 30_000, 0)),
         mapOf(pad to "Sony Interactive Entertainment Inc.", 0x98B6E9_0A0B0CL to "Nintendo Co.,Ltd"),
+        listOf(XboxConsole(console, 40, false, -52f, now)),
     )
 }

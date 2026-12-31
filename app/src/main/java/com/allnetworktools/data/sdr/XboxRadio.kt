@@ -12,15 +12,22 @@ enum class PadButton { South, East, West, North, Up, Down, Left, Right, L1, R1, 
 
 /**
  * Xbox One and Series controllers on their console, or on the "Xbox Wireless Adapter" of a PC: Wi-Fi frames, in a network
- * of their own. The console sends beacons carrying a Microsoft element; the controller answers in data frames holding
- * GIP packets ("Game Input Protocol"), encrypted (AES-CCMP) once the two have recognised each other. Addresses are never
- * encrypted. Frame facts from the Linux driver xone, by Severin von Wnuck-Lipinski.
+ * of their own. The console sends beacons carrying a Microsoft element, in 802.11a at 6 Mbit/s; the controller answers in
+ * 802.11n at 6.5 Mbit/s, some 125 times a second even with nothing pressed, in data frames, empty or holding GIP packets ("Game Input Protocol"), encrypted (AES-CCMP) once the two have recognised each other. Addresses are never
+ * encrypted. Frame facts from the Linux driver xone, by Severin von Wnuck-Lipinski, and from the captures of a controller
+ * and its adapter published by Alfred Krohmer.
  */
 object XboxRadio {
     /** The channels Xbox consoles and adapters choose from. */
     val CHANNELS = listOf(1, 6, 11, 36, 40, 44, 48, 149, 153, 157, 161, 165)
 
     fun channelHz(ch: Int): Long = if (ch <= 14) Wifi80211.channelHz(ch) else 5_000_000_000L + 5_000_000L * ch
+
+    /** An address Xbox controllers give themselves: 7E:ED:8. */
+    fun isPad(address: Long) = address ushr 28 == 0x7EED8L
+
+    /** One of those of Microsoft's adapters: 62:45:B. */
+    fun isAdapter(address: Long) = address ushr 28 == 0x6245BL
 
     /** The pairing byte of an Xbox beacon (0 when it is not looking for a controller); null for any other frame. */
     fun beacon(f: WifiFrame): Boolean? {
@@ -38,7 +45,9 @@ object XboxRadio {
     fun mayMatter(length: Int, start: ByteArray): Boolean {
         val type = (start[0].toInt() ushr 2) and 3
         val subtype = (start[0].toInt() ushr 4) and 15
+        fun pad(at: Int) = start[at].toInt() == 0x7E && start[at + 1].toInt() == 0xED.toByte().toInt() && start[at + 2].toInt() and 0xF0 == 0x80
         return when {
+            type != 1 && (pad(4) || pad(10)) -> true
             type == 0 && subtype == 8 -> length < 120 && start[36].toInt() == 0 && start[37].toInt() == 0
             // A probe's answer, authentication and the rest of ordinary Wi-Fi's management say nothing more of an Xbox.
             type == 0 -> subtype == 7 || subtype == 0 || subtype == 10
@@ -100,6 +109,7 @@ data class XboxPad(
     val encrypted: Boolean?,
     /** Its buttons, while its reports are in the clear. */
     val state: PadState?,
+    /** NaN while only its console is heard, talking to it. */
     val levelDb: Float, val lastMs: Long,
 )
 
@@ -112,7 +122,7 @@ class XboxWatch {
         var encrypted: Boolean? = null
         var state: PadState? = null
         var stateMs = 0L
-        var level = -120f
+        var level = Float.NaN
         var lastMs = 0L
         val recent = ArrayDeque<Long>()
     }
@@ -137,16 +147,23 @@ class XboxWatch {
             return true
         }
         val command = XboxRadio.command(f)
+        val to = f.addr1
         val console = consoles[from]
-        if (console != null) { consoles[from] = console.copy(levelDb = levelDb, lastMs = nowMs, channel = channel); return true }
-        // Only frames for an Xbox, or of the kind only Xbox devices send: any other Wi-Fi device sends data frames too.
-        val to = f.addr1.takeIf { it in consoles }
-        if (to == null && command == null) return false
+        // What a console, or an adapter, says to a controller tells that both are there, however faint the controller.
+        if (console != null || (f.type != 1 && XboxRadio.isPad(to) && !XboxRadio.isPad(from))) {
+            if (console != null || consoles.size < MAX) consoles[from] = console?.copy(levelDb = levelDb, lastMs = nowMs, channel = channel) ?: XboxConsole(from, channel, false, levelDb, nowMs)
+            if (f.type != 1 && XboxRadio.isPad(to) && (to in pads || pads.size < MAX)) pads.getOrPut(to) { Pad(to) }.let { it.console = from; it.channel = channel; it.lastMs = nowMs }
+            return true
+        }
+        // Only frames for an Xbox, from a controller's address or of the kind only Xbox devices send: any other Wi-Fi
+        // device sends data frames too.
+        val base = to.takeIf { it in consoles || XboxRadio.isAdapter(it) || (f.type == 2 && XboxRadio.isPad(from)) }
+        if (base == null && command == null && !XboxRadio.isPad(from)) return false
         // The answer of a console whose beacon was not heard yet names it as the network.
         if (command != null && command != XboxRadio.PAIR_REQUEST && from == f.addr3) return true
         if (pads.size >= MAX && from !in pads) return false
         val p = pads.getOrPut(from) { Pad(from) }
-        if (to != null) p.console = to
+        if (base != null) p.console = base
         p.channel = channel
         p.level = if (p.packets == 0) levelDb else p.level + 0.2f * (levelDb - p.level)
         p.lastMs = nowMs

@@ -92,6 +92,14 @@ class GamepadToolTest {
         compose.onAllNodesWithText("Console Xbox", substring = true).assertCountIs(0)
     }
 
+    /** No controller yet, but its console: said, so that one knows the radio hears. */
+    @Test
+    fun aConsoleAloneIsSaid() {
+        val d = gamepadDemo(System.currentTimeMillis())
+        open { it.tools.gamepads.setForTest(com.allnetworktools.ui.pages.sdr.PadDemo(d.radio, emptyList(), emptyList(), emptyMap(), d.consoles)) }
+        compose.onNodeWithText("Console Xbox · canal 40").assertIsDisplayed()
+    }
+
     /** Nothing to choose: the radio goes round the twelve Xbox channels, then Bluetooth at its own rate, and again. */
     @Test
     fun theRadioListensToBothInTurn() {

@@ -38,7 +38,7 @@ internal object OfdmAir {
     }
 
     /** The frame at 20 MS/s, mean power 1. */
-    fun frame(mpdu: ByteArray, mbps: Int, seed: Int = 0x5D): Pair<FloatArray, FloatArray> {
+    fun frame(mpdu: ByteArray, mbps: Int, seed: Int = 0x5D, ht: Int? = null, short: Boolean = false, aggregated: Boolean = false): Pair<FloatArray, FloatArray> {
         val re = ArrayList<Float>(); val im = ArrayList<Float>()
         fun put(t: Pair<FloatArray, FloatArray>, from: Int, n: Int) { for (k in 0 until n) { re += t.first[(from + k) and 63]; im += t.second[(from + k) and 63] } }
         val a = sqrt(13f / 6f)
@@ -47,40 +47,60 @@ internal object OfdmAir {
         val lt = time((-26..26).associateWith { Ofdm.LONG[it + 26].toFloat() to 0f })
         put(lt, 32, 160)
         var n = 0
-        fun symbol(coded: ByteArray, bpsc: Int) {
-            val map = Ofdm.interleaver(bpsc)
+        fun symbol(coded: ByteArray, m: com.allnetworktools.data.sdr.OfdmMode, quarter: Boolean = false, gi: Int = 16) {
             val x = ByteArray(coded.size)
-            for (k in coded.indices) x[map[k]] = coded[k]
+            for (k in coded.indices) x[m.map[k]] = coded[k]
             val car = HashMap<Int, Pair<Float, Float>>()
-            val lv = floatArrayOf(-3f, -1f, 3f, 1f)
-            for (d in 0 until 48) {
-                val b = d * bpsc
-                car[Ofdm.DATA[d]] = when (bpsc) {
-                    1 -> (2f * x[b] - 1) to 0f
+            // Gray: the first bit is the side, the next ones how far.
+            fun level(at: Int): Float = when (m.bpsc) {
+                4 -> floatArrayOf(-3f, -1f, 3f, 1f)[2 * x[at] + x[at + 1]] / sqrt(10f)
+                else -> floatArrayOf(-7f, -5f, -1f, -3f, 7f, 5f, 1f, 3f)[4 * x[at] + 2 * x[at + 1] + x[at + 2]] / sqrt(42f)
+            }
+            for (d in m.carriers.indices) {
+                val b = d * m.bpsc
+                car[m.carriers[d]] = when (m.bpsc) {
+                    1 -> (2f * x[b] - 1).let { if (quarter) 0f to it else it to 0f }
                     2 -> (2f * x[b] - 1) / sqrt(2f) to (2f * x[b + 1] - 1) / sqrt(2f)
-                    else -> lv[2 * x[b] + x[b + 1]] / sqrt(10f) to lv[2 * x[b + 2] + x[b + 3]] / sqrt(10f)
+                    else -> level(b) to level(b + m.bpsc / 2)
                 }
             }
-            for (j in 0 until 4) car[Ofdm.PILOTS[j]] = (Ofdm.POLARITY[n % 127] * Ofdm.PILOT_SIGN[j]).toFloat() to 0f
+            for (j in 0 until 4) car[Ofdm.PILOTS[j]] = (Ofdm.POLARITY[n % 127] * Ofdm.PILOT_SIGN[if (m.ht) (n - 3 + j) % 4 else j]).toFloat() to 0f
             n++
-            put(time(car), 48, 80)
+            put(time(car), 64 - gi, 64 + gi)
         }
-        val (rate, info) = Ofdm.RATES.entries.first { it.value.first == mbps }
-        val sig = ByteArray(24)
-        for (i in 0 until 4) sig[i] = ((rate shr (3 - i)) and 1).toByte()
-        for (i in 0 until 12) sig[5 + i] = ((mpdu.size shr i) and 1).toByte()
-        sig[17] = (sig.sum() and 1).toByte()
-        val v = Viterbi7(Viterbi7.WIFI)
-        symbol(v.encode(sig).copyOf(48), 1)
-        val per = info.second
+        val slow = Ofdm.RATES.getValue(0b1101)
+        val m = if (ht != null) Ofdm.HT[ht] else Ofdm.RATES.values.first { it.mbps == mbps }
         val total = 16 + 8 * mpdu.size + 6
-        val bits = ByteArray((total + per - 1) / per * per)
+        val count = (total + m.data - 1) / m.data
+        val v = Viterbi7(Viterbi7.WIFI)
+        fun number(b: ByteArray, at: Int, bits: Int, x: Int) { for (i in 0 until bits) b[at + i] = ((x shr i) and 1).toByte() }
+        val sig = ByteArray(24)
+        val rate = if (ht != null) 0b1101 else Ofdm.RATES.entries.first { it.value === m }.key
+        for (i in 0 until 4) sig[i] = ((rate shr (3 - i)) and 1).toByte()
+        // An 802.11n frame announces the time it takes, as if at 6 Mbit/s.
+        number(sig, 5, 12, if (ht != null) (320 + count * (if (short) 72 else 80) + 79) / 80 * 3 - 3 else mpdu.size)
+        sig[17] = (sig.sum() and 1).toByte()
+        symbol(v.encode(sig).copyOf(48), slow)
+        if (ht != null) {
+            val h = ByteArray(48)
+            number(h, 0, 7, ht); number(h, 8, 16, mpdu.size)
+            h[24] = 1; h[25] = 1; h[26] = 1
+            if (aggregated) h[27] = 1
+            if (short) h[31] = 1
+            val c = Ofdm.htCrc(h)
+            for (i in 0 until 8) h[34 + i] = ((c shr (7 - i)) and 1).toByte()
+            val coded = v.encode(h)
+            symbol(coded.copyOf(48), slow, quarter = true); symbol(coded.copyOfRange(48, 96), slow, quarter = true)
+            put(time((-24..24 step 4).filter { it != 0 }.associateWith { if (it in plus) a to a else -a to -a }), 48, 80)
+            put(time((-28..28).associateWith { Ofdm.HT_LONG[it + 28].toFloat() to 0f }), 48, 80)
+        }
+        val bits = ByteArray(count * m.data)
         for (i in 0 until 8 * mpdu.size) bits[16 + i] = ((mpdu[i / 8].toInt() shr (i % 8)) and 1).toByte()
         val s = Ofdm.scramble(IntArray(7) { (seed shr it) and 1 }, bits.size)
         for (i in bits.indices) bits[i] = (bits[i].toInt() xor s[i]).toByte()
         for (i in total - 6 until total) bits[i] = 0
-        val coded = v.encode(bits).copyOf(2 * bits.size)
-        for (k in 0 until bits.size / per) symbol(coded.copyOfRange(2 * per * k, 2 * per * (k + 1)), 2 * per / 48)
+        val coded = v.encode(bits).filterIndexed { i, _ -> m.kept[i % m.kept.size] }.toByteArray()
+        for (k in 0 until count) symbol(coded.copyOfRange(m.coded * k, m.coded * (k + 1)), m, gi = if (short) 8 else 16)
         return re.toFloatArray() to im.toFloatArray()
     }
 
@@ -172,6 +192,45 @@ class WifiOfdmTest {
         }
     }
 
+    /** Everything 802.11n sends on one stream; the receiver was also run on published recordings of real devices. */
+    @Test
+    fun everyRateOf80211n() {
+        val rnd = Random(4)
+        val snr = listOf(8.0, 11.0, 14.0, 18.0, 21.0, 26.0, 27.0, 29.0)
+        for (mcs in 0..7) for (short in listOf(false, true)) {
+            val sent = List(20) { OfdmAir.withFcs(ByteArray(26 + rnd.nextInt(200)).also(rnd::nextBytes)) }
+            val got = receive(OfdmAir.air(sent.mapIndexed { i, m -> OfdmAir.frame(m, 0, 1 + i, ht = mcs, short = short) }, snr[mcs], 150_000.0, -30.0, if (mcs < 5) 0.3f else 0f, seed = 5L + mcs))
+            assertTrue("$mcs $short: ${got.size}", got.size >= 18 && got.all { g -> sent.any { it.contentEquals(g.mpdu) } && g.rateMbps == Ofdm.HT[mcs].mbps })
+        }
+        // Frames sent together, each after its delimiter.
+        val sent = List(3) { OfdmAir.withFcs(ByteArray(40 + 3 * it).also(rnd::nextBytes)) }
+        val all = sent.map { m -> byteArrayOf((m.size shl 4).toByte(), (m.size shr 4).toByte(), 0, 0x4E) + m + ByteArray((4 - m.size % 4) % 4) }.reduce { x, y -> x + y }
+        val got = receive(OfdmAir.air(listOf(OfdmAir.frame(all, 0, ht = 0, aggregated = true)), 15.0, 0.0, 0.0, 0f))
+        assertEquals(sent.map { it.toList() }, got.map { it.mpdu.toList() })
+    }
+
+    @Test
+    fun aControllerIsKnownWithoutItsConsole() {
+        // Its frames as captured: empty ones, 802.11n at 6.5 Mbit/s, to an adapter whose beacon was missed.
+        val adapter = 0x6245B4F44151L
+        val w = XboxWatch()
+        var t = 1_000L
+        val idle = OfdmAir.mpdu(0x01C8, adapter, 0x7EED801F6D53L, adapter, ByteArray(0), qos = true)
+        val got = receive(OfdmAir.air(List(5) { OfdmAir.frame(idle, 0, 1 + it, ht = 0) }, 10.0, -90_000.0, 10.0, 0.2f), XboxRadio::mayMatter) {
+            assertTrue(w.frame(Wifi80211.parse(it.mpdu)!!, it.levelDb, 44, t++))
+        }
+        assertEquals(5, got.size)
+        val p = w.pads(t).single()
+        assertEquals(0x7EED801F6D53L, p.address); assertEquals(adapter, p.console); assertEquals(44, p.channel); assertEquals(5, p.packets); assertNull(p.encrypted)
+        // The console alone, answering a controller too faint to be heard.
+        val v = XboxWatch()
+        assertTrue(v.frame(Wifi80211.parse(OfdmAir.mpdu(0x02C8, 0x7EED801F6D53L, console, console, ByteArray(0), qos = true))!!, -40f, 36, 0))
+        assertEquals(listOf(console), v.consoles().map { it.address })
+        assertTrue(v.pads(0).single().let { it.levelDb.isNaN() && it.console == console })
+        assertTrue(v.frame(Wifi80211.parse(idle)!!, -60f, 36, 1))
+        assertEquals(-60f, v.pads(1).single().levelDb, 0f)
+    }
+
     /** Eight-bit samples, as the radio gives them, with its own offset on zero. */
     @Test
     fun fromTheRadiosBytes() {
@@ -232,7 +291,7 @@ class WifiOfdmTest {
         val beacon = OfdmAir.mpdu(0x0080, Wifi80211.BROADCAST, ap, ap, ByteArray(12) + byteArrayOf(0, 4, 'h'.code.toByte(), 'o'.code.toByte(), 'm'.code.toByte(), 'e'.code.toByte(), 0xDD.toByte(), 7, 0, 0x50, 0xF2.toByte(), 2, 1, 1, 0))
         assertNotNull(Wifi80211.parse(beacon))
         assertFalse(w.frame(Wifi80211.parse(beacon)!!, -40f, 6, 0))
-        assertFalse(w.frame(Wifi80211.parse(OfdmAir.report(pad, ap, 0x10, protected = true))!!, -40f, 6, 0))
+        assertFalse(w.frame(Wifi80211.parse(OfdmAir.report(0x7E1D8A112233L, ap, 0x10, protected = true))!!, -40f, 6, 0))
         assertTrue(w.consoles().isEmpty() && w.pads(0).isEmpty())
     }
 
