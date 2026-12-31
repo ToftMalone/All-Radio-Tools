@@ -186,6 +186,8 @@ Every gain has an **automatic mode**, chosen by default, modelled on [OnAir](htt
 
 **Advice**: while a tool holds the radio, a card says what goes wrong: samples lost on the USB link, a radio short of power (under half the samples: powered hub or Y-cable), a phone that can't keep up, frames caught but not decoded.
 
+**PortaPack**: plugged in while it shows Mayhem, the HackRF is put in its HackRF mode by the app, with no button to press (it asks Mayhem over USB, so Mayhem must be recent enough to have the `hackrf` command).
+
 **Range**: each receiver was measured on signals at the edge of reception, as they reach the radio (noise for a given energy per bit, the radio's own frequency error, the sender's clock and filter). The channel is centred on the signal and narrowed to it, tone detectors replace the FM discriminator where the signal allows (FLARM, Wireless M-Bus, radiosondes, POCSAG pagers), ADS-B pulses that straddle two samples are read by a Viterbi decoder, and frames that fail their check are mended from their least certain bits. Depending on the receiver, a signal 2 to 6 dB weaker is decoded (up to twice the distance in the open), and range tests hold each receiver to it.
 
 The decoders work with the **radio alone**: neither the phone's Wi-Fi nor its Bluetooth is used. The SDR page can be browsed without a radio; the tools need a supported one plugged in over USB, except HF propagation. No driver to install: the app talks to the radio itself through Android's USB host support (a USB-C OTG cable is enough; a powered hub helps if the phone cuts the power).

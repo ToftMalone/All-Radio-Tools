@@ -16,6 +16,8 @@ import androidx.core.content.ContextCompat
 import java.nio.ByteBuffer
 import java.util.concurrent.TimeoutException
 import kotlin.coroutines.resume
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -319,8 +321,9 @@ open class SdrRepository(private val context: Context) {
 
     /** The plugged-in radio (a HackRF, an Airspy, a PlutoSDR or an RTL-SDR), or null. */
     open val device: Flow<SdrDevice?> = callbackFlow {
+        fun look() { val d = find(); trySend(d); switchPortaPack(d) }
         val receiver = object : BroadcastReceiver() {
-            override fun onReceive(c: Context, i: Intent) { trySend(find()) }
+            override fun onReceive(c: Context, i: Intent) = look()
         }
         val filter = IntentFilter().apply {
             addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED)
@@ -328,12 +331,31 @@ open class SdrRepository(private val context: Context) {
         }
         ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         // Attach broadcasts are not guaranteed on every Android build: poll as a fallback.
-        val poll = launch { while (true) { trySend(find()); delay(2000) } }
+        val poll = launch { while (true) { look(); delay(2000) } }
         awaitClose {
             poll.cancel()
             runCatching { context.unregisterReceiver(receiver) }
         }
     }.distinctUntilChanged { a, b -> a?.usb?.deviceName == b?.usb?.deviceName }
+
+    private val portaPack = PortaPackPolicy()
+
+    /** A PortaPack showing Mayhem goes to its HackRF mode by itself; [radio] is what is found already. */
+    private fun CoroutineScope.switchPortaPack(radio: SdrDevice?) {
+        val m = usb ?: return
+        val pack = m.deviceList?.values?.firstOrNull(PortaPack::isMayhem)
+        val act = portaPack.look(pack?.deviceName.takeIf { radio?.kind != SdrKind.HackRf }, pack != null && m.hasPermission(pack), android.os.SystemClock.elapsedRealtime())
+        if (pack == null) return
+        when (act) {
+            PortaPackPolicy.Act.Nothing -> {}
+            // Given, the next look finds it.
+            PortaPackPolicy.Act.AskAccess -> launch { requestPermission(SdrDevice("PortaPack", pack)) }
+            PortaPackPolicy.Act.Switch -> launch(Dispatchers.IO) {
+                val ok = runCatching { PortaPack.toHackRf(m, pack) }
+                com.allnetworktools.util.DebugLog.i("SDR", "PortaPack to HackRF mode: ${ok.getOrNull() ?: ok.exceptionOrNull()}")
+            }
+        }
+    }
 
     open fun hasPermission(d: SdrDevice): Boolean = d.usb != null && usb?.hasPermission(d.usb) == true
 
