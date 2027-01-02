@@ -55,6 +55,7 @@ object Dect {
         val ta get() = ((raw ushr 61) and 7).toInt()
         val tail get() = (raw ushr 16) and 0xFFFFFFFFFFL
         val crcOk: Boolean get() = crc(raw ushr 16) == (raw and 0xFFFF).toInt()
+        val isIdentity get() = ta == TA_NT || ta == TA_NT_CL
     }
 
     fun makeAField(ta: Int, ba: Int, tail40: Long): Long {
@@ -81,7 +82,16 @@ object Dect {
 }
 
 /** A burst whose A-field CRC passed: from a base or a handset, its tail type and bits, its level and time. */
-class DectBurst(val fromBase: Boolean, val a: Dect.AField, val rssiDb: Double, val sec: Double)
+class DectBurst(val fromBase: Boolean, val a: Dect.AField, val rssiDb: Double, val sec: Double) {
+    /** The carrier it was heard on, as [DectReceiver] was told: a weak one is known only after the radio has gone on. */
+    var carrier = 0
+        internal set
+    /** Mended, or one of many weak ones tried: now and then such a burst passes its check by chance. */
+    var unsure = false
+        internal set
+    /** The sample it starts at. */
+    internal val at get() = (sec * DectDemodulator.RATE).toLong()
+}
 
 /**
  * One carrier at 4.608 MS/s (4 samples a bit), centred: an FM discriminator, the bit sum, and a burst detector on
@@ -186,7 +196,7 @@ class DectDemodulator(private val onBurst: (DectBurst) -> Unit) {
                 for (j in 0 until 64) r = (r shl 1) or bits[j].toLong()
                 Dect.AField(r).takeIf { it.crcOk }?.also { fixed = it } != null
             }
-            fixed?.let { mended++; emit(p.c, it, fromBase); return true }
+            fixed?.let { mended++; emit(p.c, it, fromBase, true); return true }
         }
         if (bestErrs <= 1) { bad++; SdrHealth.bad(); return true }
         return false
@@ -210,14 +220,14 @@ class DectDemodulator(private val onBurst: (DectBurst) -> Unit) {
         return Dect.AField(raw)
     }
 
-    private fun emit(c: Long, a: Dect.AField, fromBase: Boolean) {
+    private fun emit(c: Long, a: Dect.AField, fromBase: Boolean, unsure: Boolean = false) {
         SdrHealth.good()
         val end = c + 65 * SPS
         skipUntil = end
         var pw = 0.0
         var np = 0
         for (k in c - SYNC_BITS * SPS until end) { pw += pb[(k and MASK).toInt()]; np++ }
-        onBurst(DectBurst(fromBase, a, 10 * log10(pw / maxOf(1, np) + 1e-20), (c - SYNC_BITS * SPS).toDouble() / RATE))
+        onBurst(DectBurst(fromBase, a, 10 * log10(pw / maxOf(1, np) + 1e-20), (c - SYNC_BITS * SPS).toDouble() / RATE).also { it.unsure = unsure })
     }
 
     companion object {
@@ -245,7 +255,8 @@ data class DectBase(
 
 /**
  * Bursts to base stations. Nt tails carry the RFPI; the other tails are given to the base whose identity bursts
- * fall at the same place in the 10 ms frame. Handsets are only counted.
+ * fall at the same place in the 10 ms frame. Handsets are only counted. An identity from an unsure burst makes a new base only
+ * once it came twice.
  */
 class DectTracker {
     private class Rec(val rfpi: Dect.Rfpi) {
@@ -259,14 +270,21 @@ class DectTracker {
         var first = 0.0
     }
     private val recs = LinkedHashMap<Long, Rec>()
+    /** The last identities that came once, from unsure bursts. */
+    private val once = ArrayDeque<Long>()
     var handsetBursts = 0
         private set
 
     fun update(b: DectBurst, carrier: Int, nowMs: Long) {
         if (!b.fromBase) { handsetBursts++; return }
         val ph = b.sec % Dect.FRAME_S
-        val r: Rec = if (b.a.ta == Dect.TA_NT || b.a.ta == Dect.TA_NT_CL) {
+        val r: Rec = if (b.a.isIdentity) {
             val id = Dect.Rfpi(b.a.tail)
+            if (b.unsure && id.value !in recs && !once.remove(id.value)) {
+                if (once.size == 64) once.removeFirst()
+                once.addLast(id.value)
+                return
+            }
             recs.getOrPut(id.value) { Rec(id).also { it.first = b.sec } }.also { it.phase = ph }
         } else {
             recs.values.firstOrNull { val d = abs(ph - it.phase); minOf(d, Dect.FRAME_S - d) < 150e-6 } ?: return
@@ -276,7 +294,8 @@ class DectTracker {
         r.carriers += carrier
         r.rssi = b.rssiDb
         r.last = nowMs
-        val rel = (((b.sec - r.first).coerceAtLeast(0.0) + Dect.FRAME_S * 0.5 / Dect.SLOTS) % Dect.FRAME_S) / (Dect.FRAME_S / Dect.SLOTS)
+        // (A weak burst comes late: it may be older than the first.)
+        val rel = (b.sec - r.first + Dect.FRAME_S * 0.5 / Dect.SLOTS).mod(Dect.FRAME_S) / (Dect.FRAME_S / Dect.SLOTS)
         r.slots = r.slots or (1 shl (rel.toInt() % Dect.SLOTS))
     }
 
@@ -285,18 +304,44 @@ class DectTracker {
     fun bases() = recs.values.map { DectBase(it.rfpi, it.carriers.toSet(), it.slots, it.bursts, it.qt, it.rssi, it.last) }
 }
 
-/** HackRF bytes at 4.608 MS/s tuned fs/4 below the carrier: mixed to 0 Hz, a 3-tap box against the next carriers. */
-class DectReceiver(onBurst: (DectBurst) -> Unit) {
+/**
+ * HackRF bytes at 4.608 MS/s tuned fs/4 below the carrier: mixed to 0 Hz, a 3-tap box against the next carriers. With [weak]
+ * (19 MB) the bursts under the demodulator's reach follow, a second later at most; not [background]: worked out at once.
+ */
+class DectReceiver(weak: Boolean = false, background: Boolean = true, private val onBurst: (DectBurst) -> Unit) {
     private var mix = 0
     private val h1 = FloatArray(2)
     private val h2 = FloatArray(2)
     private val re = FloatArray(65536)
     private val im = FloatArray(65536)
-    val demod = DectDemodulator(onBurst)
-    /** Samples to drop after a retune, while the radio settles. */
-    @Volatile var skip = 0
+    private val weak = if (weak) DectWeak(background) else null
+    val demod = DectDemodulator { it.carrier = carrier; this.weak?.heard(it); onBurst(it) }
+    /** Samples taken so far. */
+    private var taken = 0L
+    private var carrier = 0
+    /** Samples still to drop after a retune. */
+    private var skip = 0
+
+    /**
+     * To be called about every second, before the radio is tuned elsewhere: the weak bursts since the last call are looked for. Whether bursts came
+     * back from frame to frame, were they too weak to be read one by one; no more once a second of them has shown no sync (a strong base on the next carrier).
+     */
+    fun secondEnded(): Boolean {
+        val seen = weak?.end() ?: false
+        weak?.collect(onBurst)
+        return seen
+    }
+
+    /** The radio goes to [carrier]: what is still in flight from the last one and the radio's settling are dropped. */
+    fun goTo(carrier: Int) {
+        this.carrier = carrier
+        weak?.goTo(carrier)
+        skip = SAMPLE_RATE / 20
+    }
 
     fun feed(buf: ByteArray, len: Int) {
+        weak?.collect(onBurst)
+        val from = minOf(2 * skip, len)
         var n = 0
         var i = 0
         while (i + 1 < len) {
@@ -317,6 +362,7 @@ class DectReceiver(onBurst: (DectBurst) -> Unit) {
             if (n == re.size) { demod.feed(re, im, n); n = 0 }
         }
         if (n > 0) demod.feed(re, im, n)
+        if (from < len) { weak?.feed(buf, from, len, taken); taken += (len - from) / 2 }
     }
 
     companion object {

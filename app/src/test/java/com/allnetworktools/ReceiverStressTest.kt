@@ -83,6 +83,7 @@ class ReceiverStressTest {
         run("Pocsag", PocsagReceiver(listOf(466_025_000L, 466_050_000L, 466_075_000L)) { }::feed, f)
         run("Lpwan", LpwanReceiver { }::feed, f)
         run("Dect", DectReceiver { }::feed, f)
+        run("Dect, weak bursts", DectReceiver(weak = true, background = false) { }::feed, f)
         run("Ant", floats(AntReceiver { }::feed), f)
         run("Ais", AisReceiver { _, _ -> }::feed, f)
         run("Vdl2", Vdl2Receiver { }::feed, f)

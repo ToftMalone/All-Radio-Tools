@@ -59,6 +59,8 @@ class DectController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -
         private set
 
     override val sampleRate = DectReceiver.SAMPLE_RATE
+    /** The carrier lies 1.15 MHz from the tuning and is 1.5 MHz wide: the usual filter of 2.5 MHz would cut its upper half. */
+    override val filterHz = 3_500_000
     override fun tuneHz() = band.carrierHz(0) - sampleRate / 4
 
     override fun newSink(): SdrSink {
@@ -67,17 +69,18 @@ class DectController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -
         var current = 0 // read and written on the DSP thread only
         var heard = 0
         var dwell = 0
-        val rx = DectReceiver { burst -> heard++; tracker.update(burst, current, System.currentTimeMillis()) }
+        val rx = DectReceiver(weak = true) { burst -> if (burst.carrier == current) heard++; tracker.update(burst, burst.carrier, System.currentTimeMillis()) }
         post { carrier = 0 }
         return object : SdrSink {
             override fun feed(buf: ByteArray, len: Int) = rx.feed(buf, len)
             override fun tick(nowMs: Long) {
                 dwell++
-                if (heard == 0 || dwell >= 4) {
+                // Bases too weak for one burst to be read are worth the longer stay too: each second is one more chance.
+                val weak = rx.secondEnded()
+                if (heard == 0 && !weak || dwell >= 4) {
                     current = (current + 1) % b.count
                     dwell = 0
-                    // Drop what is still in flight from the last carrier, and the radio's settling.
-                    rx.skip = DectReceiver.SAMPLE_RATE / 20
+                    rx.goTo(current)
                     retune(b.carrierHz(current) - DectReceiver.SAMPLE_RATE / 4)
                 }
                 heard = 0
