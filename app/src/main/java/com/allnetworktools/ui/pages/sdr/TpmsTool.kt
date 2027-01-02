@@ -27,6 +27,7 @@ import com.allnetworktools.data.sdr.SdrRepository
 import com.allnetworktools.data.sdr.TpmsReading
 import com.allnetworktools.data.sdr.TpmsReceiver
 import com.allnetworktools.data.sdr.TpmsTracker
+import com.allnetworktools.data.sdr.WeakReads
 import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.Hairline
@@ -137,7 +138,7 @@ class TpmsController(private val repo: SdrRepository, private val scope: Corouti
         repeat(POOL) { free.add(ByteArray(131072)) }
         val tracker = TpmsTracker()
         var total = 0
-        val rx = TpmsReceiver { tracker.update(it); total++ }
+        val rx = TpmsReceiver(WeakReads.thread("sdr-tpms-weak")) { tracker.update(it); total++ }
         dspRunning = true
         Thread({
             var last = 0L

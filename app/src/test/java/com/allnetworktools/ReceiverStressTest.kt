@@ -89,6 +89,10 @@ class ReceiverStressTest {
         run("Zigbee", floats(ZigbeeReceiver(15) { }::feed), f)
         run("Horus", floats(HorusReceiver { }::feed), f)
         run("Tpms", TpmsReceiver { }::feed, f)
+        val atOnce = java.util.concurrent.Executor { it.run() }
+        run("Tpms, weak", TpmsReceiver(atOnce) { }::feed, f)
+        run("Ism, weak", IsmReceiver({ _, _ -> }, weak = atOnce)::feed, f)
+        run("ProtoView, weak", PulseReceiver(433_920_000L, weak = atOnce) { }::feed, f)
         run("Wmbus", WmbusReceiver { }::feed, f)
         run("Pmr446", Pmr446Receiver { }::feed, f)
         run("Aprs", AprsReceiver { }::feed, f)

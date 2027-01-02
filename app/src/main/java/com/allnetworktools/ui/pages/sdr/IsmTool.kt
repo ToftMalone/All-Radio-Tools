@@ -27,6 +27,7 @@ import com.allnetworktools.data.sdr.SdrRepository
 import com.allnetworktools.data.sdr.Ism
 import com.allnetworktools.data.sdr.IsmReading
 import com.allnetworktools.data.sdr.IsmReceiver
+import com.allnetworktools.data.sdr.WeakReads
 import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.Hairline
@@ -145,7 +146,7 @@ class IsmController(private val repo: SdrRepository, private val scope: Coroutin
             val prev = table[key]
             table[key] = IsmDevice(key, reading, (prev?.count ?: 0) + 1, now)
             total++
-        }, { unknownCount++ }, tunedHz)
+        }, { unknownCount++ }, tunedHz, WeakReads.thread("sdr-ism-weak"))
         dspRunning = true
         Thread({
             var last = 0L

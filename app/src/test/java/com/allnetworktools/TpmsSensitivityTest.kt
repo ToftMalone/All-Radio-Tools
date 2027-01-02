@@ -3,7 +3,9 @@ package com.allnetworktools
 import com.allnetworktools.data.sdr.TpmsBits
 import com.allnetworktools.data.sdr.TpmsDemodulator
 import com.allnetworktools.data.sdr.TpmsReading
+import com.allnetworktools.data.sdr.TpmsReceiver
 import java.util.Random
+import java.util.concurrent.Executor
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -95,5 +97,55 @@ class TpmsSensitivityTest {
             val (re, im) = fsk(raw, 52.0, 0.5, 700L + t)
             assertTrue(run(re, im).isEmpty())
         }
+    }
+
+    // ---------------------------------------------------------------- under the squelch: the weak readers
+
+    private fun hear(messages: List<SensorMessage>, dbHz: Double, times: Int, weak: Boolean = true): List<TpmsReading> {
+        val got = ArrayList<TpmsReading>()
+        val rx = TpmsReceiver(if (weak) Executor { it.run() } else null) { got += it }
+        messages.forEachIndexed { i, m ->
+            // The radio's crystal 20 ppm off.
+            val air = SensorAir(dbHz, 508_700.0, 1000L + i) { b, n -> rx.feed(b, n) }
+            air.silence(150_000.0)
+            repeat(times) { air.send(m); air.silence(60_000.0) }
+            air.silence(100_000.0); air.flush()
+        }
+        return got
+    }
+
+    private fun heard(dbHz: Double, times: Int, least: Int, make: (Random) -> SensorMessage) {
+        val rnd = Random(3)
+        val sent = List(20) { make(rnd) }
+        val got = hear(sent, dbHz, times)
+        val n = sent.count { m -> got.any { it.id == m.id && it.protocol == m.model } }
+        assertTrue("${sent[0].model} at $dbHz dB-Hz: $n of 20", n >= least)
+        assertTrue("$got", got.all { r -> sent.any { it.id == r.id } })
+        // The packets of one transmission are one reading, as they are when strong.
+        assertEquals(got.size, got.distinctBy { it.id }.size)
+        assertTrue(hear(sent, dbHz, times, weak = false).size <= 2)
+    }
+
+    /*
+     * From the radio's bytes: half the packets of a Renault valve were read at 55 dB-Hz of C/N0, half of Schrader's on/off
+     * keyed ones at 61; with the weak readers at 49.3 (sent four times) and 50.4.
+     */
+    @Test fun weakFskValvesAreReadOnTheirClock() = heard(52.0, 4, 17, SensorMessages::renault)
+
+    @Test fun weakOokValvesAreReadWhole() = heard(54.0, 1, 16, SensorMessages::schrader)
+
+    /** Random packets, as weak as these valves and stronger, in both keyings, and 30 s of noise: no reading. */
+    @Test fun strangersAndNoiseGiveNoValve() {
+        val rnd = Random(8)
+        val strangers = List(40) { t ->
+            val us = doubleArrayOf(25.0, 50.0, 52.0, 100.0, 120.0, 123.0)[t % 6]
+            val row = List(8 + rnd.nextInt(24)) { it and 1 } + List(60 + rnd.nextInt(60)) { rnd.nextInt(2) }.flatMap { listOf(it, 1 - it) }
+            SensorMessage(row.map { us to it }, "", "", devHz = if (us > 100) 0.0 else 40_000.0)
+        }
+        for (dbHz in doubleArrayOf(51.0, 58.0)) assertEquals(emptyList<TpmsReading>(), hear(strangers, dbHz, 2))
+        val got = ArrayList<TpmsReading>()
+        val rx = TpmsReceiver(Executor { it.run() }) { got += it }
+        SensorAir(null, 0.0, 9) { b, n -> rx.feed(b, n) }.silence(30e6)
+        assertTrue(got.toString(), got.isEmpty())
     }
 }

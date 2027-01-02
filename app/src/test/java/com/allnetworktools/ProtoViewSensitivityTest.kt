@@ -4,6 +4,7 @@ import com.allnetworktools.data.sdr.PulseBurst
 import com.allnetworktools.data.sdr.PulseCoding
 import com.allnetworktools.data.sdr.PulseReceiver
 import java.util.Random
+import java.util.concurrent.Executor
 import kotlin.math.abs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -67,6 +68,61 @@ class ProtoViewSensitivityTest {
             for (k in re.indices) { re[k] = 0.2f * r.nextGaussian().toFloat(); im[k] = 0.2f * r.nextGaussian().toFloat() }
             rx.samples(re, im, re.size)
         }
+        assertTrue(got.toString(), got.isEmpty())
+    }
+
+    /** What is shown of the remote sent [reps] times at [dbHz] of C/N0, from the radio's bytes, its crystal 20 ppm off. */
+    private fun shown(dbHz: Double, seed: Long, reps: Int = 4, weak: Boolean = true): List<PulseBurst> {
+        val got = ArrayList<PulseBurst>()
+        val rx = PulseReceiver(433_920_000L, clock = { 0L }, weak = if (weak) Executor { it.run() } else null) { got += it }
+        val air = SensorAir(dbHz, 508_700.0, seed) { b, n -> rx.feed(b, n) }
+        air.silence(60_000.0)
+        pwm(reps).forEachIndexed { i, us -> air.send(us.toDouble(), i % 2 == 0) }
+        air.silence(400_000.0); air.flush()
+        return got
+    }
+
+    private fun right(b: List<PulseBurst>) = b.size == 1 && b[0].coding == PulseCoding.Pwm && b[0].bits.startsWith(code)
+
+    /*
+     * Half the bursts shown whole at 58.5 dB-Hz before, under which pieces of them came and then nothing; found as a narrow line
+     * and its rows added up, half at 45. In between, where the threshold sees a pulse here and there, one burst and no pieces.
+     */
+    @Test fun weakRowsAreAddedUp() {
+        for (dbHz in doubleArrayOf(47.0, 50.0, 55.0, 57.0)) {
+            val n = (0 until 20).count { right(shown(dbHz, 70L + it)) }
+            assertTrue("$n of 20 at $dbHz", n >= 17)
+        }
+        assertEquals(0, (0 until 20).count { right(shown(50.0, 70L + it, weak = false)) })
+    }
+
+    @Test fun strongBurstsAreShownOnce() {
+        for (dbHz in doubleArrayOf(64.0, 75.0)) for (t in 0 until 5) {
+            val got = shown(dbHz, 90L + t)
+            assertTrue("$dbHz: $got", right(got))
+            assertEquals(shown(dbHz, 90L + t, weak = false), got)
+        }
+    }
+
+    /** Carriers that are not keyed at all, and FSK packets, as weak as what the weak reader is for: nothing to show. */
+    @Test fun carriersAndFskMakeNoBurst() {
+        val rnd = Random(13)
+        for (dbHz in doubleArrayOf(46.0, 50.0)) for (t in 0 until 30) {
+            val got = ArrayList<PulseBurst>()
+            val rx = PulseReceiver(433_920_000L, clock = { 0L }, weak = Executor { it.run() }) { got += it }
+            val air = SensorAir(dbHz, 508_700.0, 1300L + t) { b, n -> rx.feed(b, n) }
+            air.silence(60_000.0)
+            if (t % 3 < 2) air.send(10_000.0 + 300_000 * rnd.nextDouble(), true) else repeat(300) { air.send(52.0, true, if (rnd.nextBoolean()) 30_000.0 else -30_000.0) }
+            air.silence(400_000.0); air.flush()
+            assertTrue("$dbHz: $got", got.isEmpty())
+        }
+    }
+
+    /** 30 s of the radio's noise: nothing to show. */
+    @Test fun noiseMakesNoBurst() {
+        val got = ArrayList<PulseBurst>()
+        val rx = PulseReceiver(433_920_000L, clock = { 0L }, weak = Executor { it.run() }) { got += it }
+        SensorAir(null, 0.0, 12) { b, n -> rx.feed(b, n) }.silence(30e6)
         assertTrue(got.toString(), got.isEmpty())
     }
 }

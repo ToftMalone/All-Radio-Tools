@@ -1,5 +1,6 @@
 package com.allnetworktools.data.sdr
 
+import java.util.concurrent.Executor
 import kotlin.math.abs
 import kotlin.math.log10
 import kotlin.math.roundToInt
@@ -136,10 +137,111 @@ object PulseAnalysis {
 }
 
 /**
+ * The pulses of a burst too weak for [PulseReceiver]'s threshold, found as a narrow line by [BurstScan]: its energy, over
+ * windows some pulse long, cut half way between the two levels it takes. Nothing is known here of what was sent: a burst
+ * that repeats itself is added up first, and one is only given when its lengths make a coding of two lengths, which noise's do not.
+ */
+internal object WeakPulses {
+    fun read(b: NarrowBurst, timeMs: Long, hz: Long): PulseBurst? {
+        var period = -1.0
+        // The shortest window that shows a coding: a longer one hears weaker pulses but loses the shortest of them.
+        for (q in WINDOWS) {
+            val k = OokEnergy.look(b, DECIMATION, q)
+            if (period < 0) period = OokEnergy.period(k.l, b.n, STEP_US)
+            val p = (if (period > 0) added(k, b.n, period) else single(k, b.n)) ?: continue
+            if (p.size < PulseReceiver.MIN_PULSES || p.size > MAX_PULSES || p.any { it <= 0 || it > PulseReceiver.END_GAP_US }) continue
+            val (coding, unit, bits) = PulseAnalysis.analyse(p)
+            if (coding == PulseCoding.Unknown || coding == PulseCoding.Nrz || bits.length < MIN_BITS) continue
+            val db = 10 * log10(1 + k.s / (q * STEP_US * 1e-6 * CHANNEL_HZ))
+            return PulseBurst(timeMs, hz, p, db, coding, unit, bits, PulseAnalysis.repeats(p))
+        }
+        return null
+    }
+
+    /** Where the energy goes over half the level of a pulse of strength [s]. */
+    private fun cut(s: Float) = 1 + s / (1 + sqrt(1 + 2 * s))
+
+    /** What a window of [q] steps lacks of a pulse when it stands over that cut, in steps. */
+    private fun ramp(k: OokLook) = (2 * sqrt((cut(k.s) - 1) / k.s) - 1) * k.q
+
+    /**
+     * Starts and lengths of the stretches of [y] over the cut that begin in its first [n] steps, the one it starts in left out:
+     * peaks of noise too short for a pulse are dropped, holes too short for a gap closed.
+     */
+    private fun over(k: OokLook, y: FloatArray, n: Int): List<IntArray> {
+        val level = cut(k.s)
+        val least = k.q / 2 - ramp(k)
+        val p = ArrayList<IntArray>()
+        var i = 0
+        while (i < n && y[i] > level) i++
+        while (i < n) {
+            while (i < n && y[i] <= level) i++
+            val a = i
+            while (i < y.size && y[i] > level) i++
+            if (a >= n || i - a < least) continue
+            val b = p.lastOrNull()
+            if (b != null && a - b[0] - b[1] < k.q / 2 + ramp(k)) b[1] = i - b[0] else p += intArrayOf(a, i - a)
+        }
+        return p
+    }
+
+    private fun us(steps: Float) = (steps * STEP_US).roundToInt()
+
+    /** One row, or rows that differ. */
+    private fun single(k: OokLook, n: Int): IntArray? {
+        val c = over(k, k.x, n)
+        if (c.isEmpty()) return null
+        val ramp = ramp(k)
+        return IntArray(2 * c.size - 1) { i -> val p = c[i / 2]; if (i % 2 == 0) us(p[1] + ramp) else us(c[i / 2 + 1][0] - p[0] - p[1] - ramp) }
+    }
+
+    /** The burst's turns of [period] steps averaged where the sender spoke; the row from after its longest gap, as many times as it came. */
+    private fun added(k: OokLook, n: Int, period: Double): IntArray? {
+        val w = period.roundToInt()
+        fun average(starts: List<Int>): FloatArray {
+            val one = FloatArray(w); val count = IntArray(w)
+            for (o in starts) for (i in maxOf(0, -o) until minOf(w, n - o)) { one[i] += k.x[o + i]; count[i]++ }
+            return FloatArray(2 * w) { one[it % w] / maxOf(1, count[it % w]) }
+        }
+        fun gap(c: List<IntArray>, i: Int) = (if (i < c.lastIndex) c[i + 1][0] else c[0][0] + w) - c[i][0] - c[i][1]
+        val rough = over(k, average(OokEnergy.alike(k.l, n, period).map { (it * period).roundToInt() }), w)
+        if (rough.size < PulseReceiver.MIN_PULSES / 2) return null
+        // The turns again, each from the middle of the gap before the row, and only those in which the row is heard.
+        val longest = rough.indices.maxBy { gap(rough, it) }
+        val from = (rough[longest][0] + rough[longest][1] + gap(rough, longest) / 2) % w
+        val turns = (0..(n / period).toInt() + 1).map { from + ((it - 1) * period).roundToInt() }.filter { it > -w / 2 && it < n - w / 2 }
+        val own = turns.map { o ->
+            var on = 0f; var places = 0
+            for (p in rough) for (i in 0 until p[1]) { val u = o + (p[0] + i - from + w) % w; if (u in 0 until n) { on += k.x[u] - 1; places++ } }
+            on / maxOf(1, places)
+        }
+        if (turns.size < 2) return null
+        val heard = turns.indices.filter { own[it] > 0.4f * own.sorted()[own.size * 3 / 4] }
+        if (heard.size < 2) return null
+        val c = over(k, average(heard.map { turns[it] }), w)
+        if (c.size < PulseReceiver.MIN_PULSES / 2) return null
+        val ramp = ramp(k)
+        return IntArray(2 * c.size * heard.size - 1) { i -> val q = i / 2 % c.size; if (i % 2 == 0) us(c[q][1] + ramp) else us(gap(c, q) - ramp) }
+    }
+
+    /** One sample of a [NarrowBurst] every 16 µs, from the 250 kS/s of [PulseReceiver]. */
+    const val DECIMATION = 4
+    private const val STEP_US = 16.0
+    private val WINDOWS = intArrayOf(8, 16, 24)
+    private const val MAX_PULSES = 8_000
+    /** Bits a row must have: a steady carrier's or an FSK signal's rare holes and peaks make a shorter one by chance. */
+    private const val MIN_BITS = 12
+    /** The width [PulseReceiver] measures its levels in. */
+    private const val CHANNEL_HZ = 240_000.0
+}
+
+/**
  * Pulses of an on-off keyed transmitter from the radio's bytes: 2 MS/s tuned a quarter below, the channel narrowed to
  * 250 kS/s (4 µs a sample), its power over 64 µs against a threshold 4.8 dB over the noise; a burst ends after 20 ms quiet.
+ * What never reaches it, or too little of it to be cut well, is read by [WeakPulses] when there is a [weak] thread for it
+ * ([WeakReads.thread]).
  */
-class PulseReceiver(private val hz: Long, private val clock: () -> Long = System::currentTimeMillis, private val onBurst: (PulseBurst) -> Unit) {
+class PulseReceiver(private val hz: Long, private val clock: () -> Long = System::currentTimeMillis, weak: Executor? = null, private val onBurst: (PulseBurst) -> Unit) {
     private val dec = Decimator(8, 120_000.0 / SAMPLE_RATE, 48)
     private val r = FloatArray(32_768); private val i = FloatArray(r.size)
     private var floor = 1e-6
@@ -149,6 +251,21 @@ class PulseReceiver(private val hz: Long, private val clock: () -> Long = System
     private var peak = 0.0
     private var quiet = 0
     private var seen = 0L
+    private val reads = weak?.let { WeakReads(it, onBurst) }
+    private val scan = reads?.let { w ->
+        BurstScan(SAMPLE_RATE / 8.0, NarrowCut(WeakPulses.DECIMATION, 9_000.0), { b, from, to ->
+            val t = clock()
+            val ours = doubtful.filter { it.from <= to && it.to >= from }
+            doubtful.removeAll(ours)
+            w.offer(from, to, ours.map { it.burst }) { listOfNotNull(WeakPulses.read(b, t, hz)) }
+        }, null)
+    }
+    private class Doubtful(val from: Long, val to: Long, val burst: PulseBurst)
+    /** Bursts barely over the threshold, whose pulses come and go: kept until it is known whether the weak reader does better. */
+    private val doubtful = ArrayList<Doubtful>()
+    /** Samples taken, and the one the burst began at. */
+    private var total = 0L
+    private var from = 0L
     private val smooth = DoubleArray(SMOOTH)
     private var smoothAt = 0
     private var smoothSum = 0.0
@@ -166,6 +283,7 @@ class PulseReceiver(private val hz: Long, private val clock: () -> Long = System
     /** Complex samples at 250 kS/s. */
     fun samples(re: FloatArray, im: FloatArray, n: Int) {
         for (k in 0 until n) {
+            total++
             // The power over 16 samples (64 µs): noise alone then never crosses the threshold.
             val p1 = (re[k] * re[k] + im[k] * im[k]).toDouble()
             smoothSum += p1 - smooth[smoothAt]; smooth[smoothAt] = p1; smoothAt = (smoothAt + 1) % smooth.size
@@ -175,6 +293,7 @@ class PulseReceiver(private val hz: Long, private val clock: () -> Long = System
             if (pulses.isEmpty() && !high) floor += (p - floor) * 2e-4
             val on = if (high) p > floor * OFF_RATIO else p > floor * ON_RATIO
             if (on != high) {
+                if (!high && pulses.isEmpty()) from = total
                 if (high || pulses.isNotEmpty()) pulses += (run * US).roundToInt()
                 high = on; run = 0
             }
@@ -184,6 +303,10 @@ class PulseReceiver(private val hz: Long, private val clock: () -> Long = System
                 if (quiet * US > END_GAP_US) end()
             }
         }
+        if (reads == null) return
+        scan?.feed(re, im, n)
+        while (doubtful.isNotEmpty() && total - doubtful[0].to > WAIT && doubtful[0].to < scan!!.openFrom) onBurst(doubtful.removeAt(0).burst)
+        reads.turn(if (high || pulses.isNotEmpty()) from else Long.MAX_VALUE)
     }
 
     private fun end() {
@@ -200,7 +323,10 @@ class PulseReceiver(private val hz: Long, private val clock: () -> Long = System
         val stretch = (SMOOTH * US * (1 - (ON_RATIO - 1) / (ratio - 1) - (OFF_RATIO - 1) / (ratio - 1))).coerceAtLeast(0.0).roundToInt()
         if (stretch > 0) for (k in p.indices) p[k] = if (k % 2 == 0) maxOf(US.toInt(), p[k] - stretch) else p[k] + stretch
         val (coding, unit, bits) = PulseAnalysis.analyse(p)
-        onBurst(PulseBurst(clock(), hz, p, db, coding, unit, bits, PulseAnalysis.repeats(p)))
+        val burst = PulseBurst(clock(), hz, p, db, coding, unit, bits, PulseAnalysis.repeats(p))
+        if (reads != null && ratio < CLEAR) { doubtful += Doubtful(from, total, burst); return }
+        reads?.dealtWith(from, total)
+        onBurst(burst)
     }
 
     companion object {
@@ -211,6 +337,10 @@ class PulseReceiver(private val hz: Long, private val clock: () -> Long = System
         /** 4.8 dB over the floor turns the carrier on, 2.6 dB keeps it on: averaged over 64 µs, noise alone never gets there. */
         const val ON_RATIO = 3.0
         const val OFF_RATIO = 1.8
+        /** A burst that peaks 9 dB over the floor is cut as well as it can be. */
+        private const val CLEAR = 8.0
+        /** Samples a narrow line takes at most to end after its burst (0.3 s). */
+        private const val WAIT = 75_000L
         const val END_GAP_US = 20_000
         const val MIN_PULSES = 12
         /** Samples the floor is first learnt over (4 ms). */

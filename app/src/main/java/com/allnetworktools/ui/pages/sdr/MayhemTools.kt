@@ -55,6 +55,7 @@ import com.allnetworktools.data.sdr.SdrRadio
 import com.allnetworktools.data.sdr.SdrRepository
 import com.allnetworktools.data.sdr.SweepPeak
 import com.allnetworktools.data.sdr.SweepSpectrum
+import com.allnetworktools.data.sdr.WeakReads
 import com.allnetworktools.ui.LocalActions
 import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.Hairline
@@ -229,7 +230,7 @@ class ProtoViewController(repo: SdrRepository, scope: CoroutineScope, onAcquire:
 
     override fun newSink(): SdrSink {
         val got = ArrayList<PulseBurst>()
-        val rx = PulseReceiver(free.effectiveHz) { synchronized(got) { got += it } }
+        val rx = PulseReceiver(free.effectiveHz, weak = WeakReads.thread("sdr-pulses-weak")) { synchronized(got) { got += it } }
         return object : SdrSink {
             override fun feed(buf: ByteArray, len: Int) = rx.feed(buf, len)
             override fun tick(nowMs: Long) {

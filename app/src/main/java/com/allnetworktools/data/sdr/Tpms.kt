@@ -1,5 +1,7 @@
 package com.allnetworktools.data.sdr
 
+import java.util.concurrent.Executor
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.roundToInt
 
@@ -436,7 +438,12 @@ object Tpms {
  * FSK bursts at [sampleRate] in, readings out: a squelch finds each burst, the frequency discriminator is sliced at the
  * middle of its two tones, and the runs become bits at every bit time the known sensors use.
  */
-class TpmsDemodulator(private val sampleRate: Double = 250_000.0, private val onReading: (TpmsReading) -> Unit) {
+class TpmsDemodulator(
+    private val sampleRate: Double = 250_000.0,
+    /** The first and the last sample of a burst that gave a reading. */
+    private val onRead: (Long, Long) -> Unit = { _, _ -> },
+    private val onReading: (TpmsReading) -> Unit,
+) {
     private var pr = 0f
     private var pi = 0f
     private var power = 0f
@@ -503,14 +510,19 @@ class TpmsDemodulator(private val sampleRate: Double = 250_000.0, private val on
     /** Bursts the squelch cut out, read or not. */
     var bursts = 0
         private set
+    /** Where the burst began that is still on, [Long.MAX_VALUE] between two. */
+    val busyFrom: Long get() = if (inBurst) n - len else Long.MAX_VALUE
+    /** The current burst gave a reading. */
+    private var read = false
 
     /** [count] samples in [freq], of which the first [head] and the last [tail] are from outside the squelch. */
     private fun burst(count: Int, head: Int, tail: Int) {
         bursts++
+        read = false
         val core = count - head - tail
         if (core < 200) return
         val now = System.currentTimeMillis()
-        ook(count, head, core).forEach { emit(it, now) }
+        ook(count, head, core).forEach { read = true; emit(it, now) }
         for (us in Tpms.bitTimesUs) {
             val spb = sampleRate * us / 1e6
             val w = maxOf(1, (spb * SMOOTH).roundToInt())
@@ -550,6 +562,7 @@ class TpmsDemodulator(private val sampleRate: Double = 250_000.0, private val on
             val dt = (l - 1) / 2
             decodeLevels(count, spb, us, now) { soft[minOf(count - 1, it + dt)] > 0f }
         }
+        if (read) onRead(n - len, n)
         if (recent.size > 256) recent.entries.removeAll { n - it.value > sampleRate * 10 }
     }
 
@@ -575,11 +588,12 @@ class TpmsDemodulator(private val sampleRate: Double = 250_000.0, private val on
         val row = ArrayList<Byte>()
         for (k in mv.indices) repeat((ml[k] / spb).roundToInt().coerceAtMost(64)) { row += mv[k].toByte() }
         val rs = Tpms.decodeRow(row.toByteArray(), us)
-        rs.forEach { emit(it, now) }
+        rs.forEach { read = true; emit(it, now) }
         return rs.isNotEmpty()
     }
 
-    private fun emit(r: TpmsReading, now: Long) {
+    /** Gives a reading, this receiver's own or one of [TpmsWeak], unless it was just given. */
+    internal fun emit(r: TpmsReading, now: Long) {
         // A sensor repeats its packet several times per burst: one reading per burst.
         val key = "${r.protocol}/${r.id}/${r.pressureKpa}/${r.temperatureC}"
         val last = recent[key]
@@ -643,16 +657,89 @@ class TpmsDemodulator(private val sampleRate: Double = 250_000.0, private val on
     }
 }
 
-/** HackRF bytes at 2 MS/s tuned fs/4 below the sensors' frequency in; checked readings out. */
-class TpmsReceiver(onReading: (TpmsReading) -> Unit) {
+/**
+ * The tyre valves too weak for [TpmsDemodulator]: the frequency keyed ones are read some 5 dB further down, Schrader's on/off
+ * keyed ones 11 dB. Nearly all have an 8-bit check and nothing else, so that what was mended on the way, or is covered by
+ * less, is only believed the second time it comes within three seconds: a valve sends its packet several times.
+ */
+internal class TpmsWeak(executor: Executor, private val emit: (TpmsReading, Long) -> Unit) {
+    private class Heard(val reading: TpmsReading, val sure: Boolean)
+    private val ook = OokWeak(8.0, 2, OokFamily.TYRES, repeats = false, sameUs = 40.0)
+    private val fsk = FskWeak(RATE, listOf(24.0..26.0, 48.0..54.0, 96.0..104.0))
+    private val reads = WeakReads<Heard>(executor, ::give)
+    private val scan = BurstScan(
+        RATE, NarrowCut(2, 18_000.0),
+        { b, from, to -> reads.offer(from, to) { ook.read(b)?.let(::onOff).orEmpty() } },
+        { b, from, to -> reads.offer(from, to) { fsk.read(b).firstNotNullOfOrNull { f -> tones(f).ifEmpty { null } }.orEmpty() } },
+    )
+    private var at = 0L
+    /** When each reading still in doubt was heard, in samples. */
+    private val doubtful = HashMap<String, Long>()
+
+    fun feed(re: FloatArray, im: FloatArray, n: Int, busyFrom: Long) {
+        at += n
+        scan.feed(re, im, n)
+        reads.turn(busyFrom)
+    }
+
+    fun dealtWith(from: Long, to: Long) = reads.dealtWith(from, to)
+
+    private fun give(h: Heard) {
+        val key = "${h.reading.protocol}/${h.reading.id}/${h.reading.pressureKpa}"
+        doubtful.values.removeAll { at - it > 3 * RATE }
+        if (h.sure || doubtful.remove(key) != null) emit(h.reading, System.currentTimeMillis()) else doubtful[key] = at
+    }
+
+    private fun onOff(m: OokMessage): List<Heard> {
+        if (m.margin < OokMessage.LIKELY) return emptyList()
+        val p = m.pulses
+        return Tpms.decodeOok(IntArray(p.size) { p[it].pulseUs.roundToInt() }, IntArray(p.size) { p[it].gapUs.roundToInt() }, 1e6).mapNotNull {
+            // These two carry a check of 2 bits.
+            val bare = it.protocol == "Schrader (BMW)" || it.protocol == "Schrader (SMD3MA4)"
+            if (bare && m.margin < OokMessage.SURE) null else Heard(it, !bare)
+        }
+    }
+
+    private fun tones(f: FskBits): List<Heard> {
+        val us = Tpms.bitTimesUs.minBy { abs(it - f.us) }
+        // 50 and 52 µs cannot be told apart by the clock alone.
+        val times = if (us == 50 || us == 52) listOf(52, 50) else listOf(us)
+        fun decode(row: ByteArray, sure: Boolean) = times.flatMap { Tpms.decodeRow(row, it) }.distinctBy { it.id }.map { Heard(it, sure) }
+        decode(f.bits, true).ifEmpty { null }?.let { return it }
+        // Manchester, whichever way it is paired: each bit from its two halves together, which are each other's contrary.
+        for (odd in 0..1) {
+            val pairs = (f.bits.size - odd) / 2
+            val broken = (0 until pairs).count { f.bits[odd + 2 * it] == f.bits[odd + 2 * it + 1] }
+            if (broken > pairs * 0.2) continue
+            val row = f.bits.copyOf()
+            for (i in 0 until pairs) {
+                val a = odd + 2 * i
+                row[a] = if (f.soft[a] > f.soft[a + 1]) 1 else 0
+                row[a + 1] = (1 - row[a]).toByte()
+            }
+            decode(row, broken < pairs * 0.1).ifEmpty { null }?.let { return it }
+        }
+        return emptyList()
+    }
+
+    private companion object { const val RATE = TpmsReceiver.SAMPLE_RATE / 8.0 }
+}
+
+/**
+ * HackRF bytes at 2 MS/s tuned fs/4 below the sensors' frequency in; checked readings out. [weak]: where the bursts too weak
+ * for the squelch are read ([WeakReads.thread]); null: not at all.
+ */
+class TpmsReceiver(weak: Executor? = null, onReading: (TpmsReading) -> Unit) {
     private val d1 = Decimator(8, 0.06, taps = 48)
     private val re = FloatArray(32768)
     private val im = FloatArray(32768)
-    private val demod = TpmsDemodulator(SAMPLE_RATE / 8.0, onReading)
+    private val demod = TpmsDemodulator(SAMPLE_RATE / 8.0, { from, to -> weakSide?.dealtWith(from, to) }, onReading)
+    private val weakSide: TpmsWeak? = weak?.let { TpmsWeak(it, demod::emit) }
 
     fun feed(buf: ByteArray, len: Int) {
         val k = d1.process(buf, len, re, im, 0)
         demod.feed(re, im, k)
+        weakSide?.feed(re, im, k, demod.busyFrom)
     }
 
     companion object {

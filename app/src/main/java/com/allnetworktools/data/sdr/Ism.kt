@@ -4,7 +4,9 @@
 
 package com.allnetworktools.data.sdr
 
+import java.util.concurrent.Executor
 import kotlin.math.abs
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /*
@@ -42,10 +44,12 @@ class IsmBits {
     val n = ArrayList<Int>()
     /** bitbuffer's syncs_before_row. */
     val syncs = ArrayList<Int>()
+    /** The bit width the PCM slicer measured, for the decoders that tell two rates apart. */
+    var bitUs = 0f
 
     init { clear() }
 
-    fun copy(): IsmBits { val c = IsmBits(); c.bb.clear(); c.n.clear(); c.syncs.clear(); bb.forEach { c.bb += it.copyOf() }; c.n.addAll(n); c.syncs.addAll(syncs); return c }
+    fun copy(): IsmBits { val c = IsmBits(); c.bb.clear(); c.n.clear(); c.syncs.clear(); bb.forEach { c.bb += it.copyOf() }; c.n.addAll(n); c.syncs.addAll(syncs); c.bitUs = bitUs; return c }
     fun rows() = bb.size
     fun clear() { bb.clear(); n.clear(); syncs.clear(); bb += IntArray(ROW_BYTES); n += 0; syncs += 0 }
     fun hasData() = n[0] > 0 || rows() > 1
@@ -196,9 +200,6 @@ object Ism {
     internal enum class Mod { OokPwm, OokPpm, OokPcm, OokMcZero, OokDmc, FskPcm, FskPwm }
     internal class Timing(val s: Float, val l: Float, val reset: Float, val gap: Float = 0f, val sync: Float = 0f, val tol: Float = 0f)
 
-    /** The bit width the PCM slicer measured, for the decoders that tell two rates apart. */
-    private var pcmBitUs = 0f
-
     private fun slicePcm(t: IsmTrain, d: Timing, emit: (IsmBits) -> Unit) {
         val p = t.p
         val sl = d.s
@@ -225,10 +226,10 @@ object Ism {
             }
             if (c > 20) tw = w / c
         }
-        pcmBitUs = tw
         val gapLimit = if (d.gap > 0) d.gap else d.reset
         val maxZeros = (gapLimit / tw).toInt()
         val bits = IsmBits()
+        bits.bitUs = tw
         for (k in p.indices) {
             val highs = (p[k].pulseUs / tw + 0.5f).toInt()
             val lows = minOf((p[k].gapUs / tw + 0.5f).toInt(), maxZeros)
@@ -1137,7 +1138,7 @@ object Ism {
     // lacrosse_tx35.c: LaCrosse TX29-IT (55 µs) and TX35DTH-IT (105 µs), TFA 30.3159 / 30.3155 (FSK, CRC-8 0x31)
     private fun tx29(bits: IsmBits, out: Out, tx35: Boolean) {
         val w = if (tx35) 105f else 55f
-        if (abs(pcmBitUs - w) > w * 0.2f) return
+        if (abs(bits.bitUs - w) > w * 0.2f) return
         for (r in 0 until bits.rows()) {
             val sp = bits.search(r, 0, pat(0xa2, 0xdd, 0x49), 24)
             if (sp >= bits.n[r]) continue
@@ -1457,12 +1458,16 @@ object Ism {
     val deviceNames: List<String> get() = allProtos.map { it.name } + "TP-Link Tapo"
 
     /** Every device that matches the train, one reading each. */
-    fun decode(t: IsmTrain): List<IsmReading> {
+    fun decode(t: IsmTrain): List<IsmReading> = decode(t, null)
+
+    /** As above; [manchester]: whether the pulses are known to be in Manchester, or known not to be: one kind sliced as the other passes an 8-bit check now and then. */
+    internal fun decode(t: IsmTrain, manchester: Boolean?): List<IsmReading> {
         if (t.p.isEmpty() || t.p.any { !it.pulseUs.isFinite() || !it.gapUs.isFinite() || it.pulseUs < 0 || it.gapUs < 0 }) return emptyList()
         val out = ArrayList<IsmReading>()
         val seen = ArrayList<Int>()
         for (pr in allProtos) {
             if (pr.fsk != t.fsk) continue
+            if (manchester != null && pr.mod != Mod.OokPcm && manchester != (pr.mod == Mod.OokMcZero || pr.mod == Mod.OokDmc)) continue
             val emit: (IsmBits) -> Unit = { b -> runCatching { pr.fn(b.copy(), out, seen) } }
             when (pr.mod) {
                 Mod.OokPwm, Mod.FskPwm -> slicePwm(t, pr.t, emit)
@@ -1484,18 +1489,25 @@ object Ism {
  * HackRF bytes at 2 MS/s tuned fs/4 below the band in, sensor readings out. The channel (±120 kHz) comes down to
  * 500 kS/s; a squelch on its power cuts bursts out of a ring buffer. In each burst the signal's centre frequency is
  * found and brought to 0 Hz, then it is read as FSK when the carrier stays up while the frequency takes two values,
- * else as OOK from the envelope, into a train of marks and spaces for the protocol table (as OnAir's ism_rx).
+ * else as OOK from the envelope, into a train of marks and spaces for the protocol table (as OnAir's ism_rx). What is too
+ * weak for that squelch is found and read by [IsmWeak] when there is a [weak] thread for it.
  */
 class IsmReceiver(
     private val onReading: (IsmReading, Double) -> Unit,
     private val onUnknown: (IsmTrain) -> Unit = {},
     /** The HackRF's tuning, fs/4 under the channel: places Tapo's channels. */
     tunedHz: Double = 0.0,
+    /** Where the bursts too weak for the squelch are read ([WeakReads.thread]); null: not at all. */
+    weak: Executor? = null,
 ) {
     private val d1 = Decimator(4, 0.06, taps = 48)
     private val inRe = FloatArray(32768)
     private val inIm = FloatArray(32768)
-    private val demod = IsmDemodulator(RATE, onReading, onUnknown, if (tunedHz > 0) tunedHz + SAMPLE_RATE / 4 else 0.0)
+    private val weakSide = weak?.let { IsmWeak(it, onReading) }
+    private val demod = IsmDemodulator(
+        RATE, if (weakSide == null) onReading else { r, at -> weakSide.heard(r); onReading(r, at) }, onUnknown,
+        if (tunedHz > 0) tunedHz + SAMPLE_RATE / 4 else 0.0, weakSide?.let { w -> { from, to -> w.dealtWith(from, to) } },
+    )
 
     /** Bursts the squelch opened on. */
     val bursts: Int get() = demod.bursts
@@ -1508,6 +1520,7 @@ class IsmReceiver(
             val piece = if (off == 0 && m == len) buf else buf.copyOfRange(off, off + m)
             val k = d1.process(piece, m, inRe, inIm, 0)
             demod.feed(inRe, inIm, k)
+            weakSide?.feed(inRe, inIm, k, demod.busyFrom)
             off += m
         }
     }
@@ -1518,12 +1531,75 @@ class IsmReceiver(
     }
 }
 
+/**
+ * The sensors and remotes too weak for [IsmDemodulator]: a 433 MHz thermometer that repeats its row is read 15 to 18 dB
+ * further down, one that sends it once or in FSK 3 to 13 dB. The devices' own checks are those of [Ism.decode]; those that
+ * have none are only believed from a burst that repeated itself, and read with a wide margin.
+ */
+internal class IsmWeak(executor: Executor, private val onReading: (IsmReading, Double) -> Unit) {
+    private val ook = OokWeak(16.0, 8, OokFamily.SENSORS)
+    private val fsk = FskWeak(IsmReceiver.RATE, listOf(25.0..27.2, 49.0..63.0, 83.0..128.0))
+    private val reads = WeakReads<IsmReading>(executor) { r -> if (!known(r)) { heard(r); onReading(r, System.currentTimeMillis().toDouble()) } }
+    private val scan = BurstScan(
+        IsmReceiver.RATE, NarrowCut(8, 9_000.0),
+        { b, from, to -> reads.offer(from, to) { ook.read(b)?.let { m -> Ism.decode(IsmTrain(false, m.pulses), m.manchester).filter { sure(it, m) } }.orEmpty() } },
+        { b, from, to -> reads.offer(from, to) { fsk.read(b).firstNotNullOfOrNull { f -> Ism.decode(train(f)).ifEmpty { null } }.orEmpty() } },
+    )
+    private var at = 0L
+    /** When each reading was last given, in samples. */
+    private val given = HashMap<List<Any?>, Long>()
+
+    fun feed(re: FloatArray, im: FloatArray, n: Int, busyFrom: Long) {
+        at += n
+        scan.feed(re, im, n)
+        reads.turn(busyFrom)
+    }
+
+    fun dealtWith(from: Long, to: Long) = reads.dealtWith(from, to)
+
+    /** A reading given, by whichever receiver: the same one is not given again from a weak burst within three seconds. */
+    fun heard(r: IsmReading) {
+        if (given.size > 64) given.values.removeAll { at - it > MEMORY }
+        given[key(r)] = at
+    }
+
+    private fun known(r: IsmReading) = given[key(r)]?.let { at - it < MEMORY } == true
+    private fun key(r: IsmReading): List<Any?> = listOf(r.model, r.id, r.channel, r.fields)
+
+    private fun sure(r: IsmReading, m: OokMessage): Boolean = when {
+        r.mic !in CHECKED -> m.repeated && m.margin >= OokMessage.SURE
+        // A few pulses more or less make another model of these under the same check, and of a WH2 another temperature too.
+        r.model in NAMED_BY_LENGTH -> min(m.margin, m.ends) >= OokMessage.SURE
+        r.model == "Fineoffset-WH2" -> min(m.margin, m.ends) >= OokMessage.LIKELY
+        else -> m.margin >= OokMessage.LIKELY
+    }
+
+    private fun train(f: FskBits): IsmTrain {
+        val p = ArrayList<IsmPulse>()
+        var i = 0
+        fun run(v: Int): Float { val a = i; while (i < f.bits.size && f.bits[i].toInt() == v) i++; return ((i - a) * f.us).toFloat() }
+        run(0)
+        while (i < f.bits.size) p += IsmPulse(run(1), run(0))
+        return IsmTrain(true, p)
+    }
+
+    companion object {
+        private const val MEMORY = 3 * 500_000L
+        /** The checks that cover the whole message; the others are a few fixed bits, or none. */
+        private val CHECKED = setOf("CRC", "CHECKSUM")
+        /** Models told from a WH2, and the THGR228N from a THGR122N, by the length of the row alone. */
+        val NAMED_BY_LENGTH = setOf("Fineoffset-WH2A", "Fineoffset-WH5", "Fineoffset-TelldusProove", "TFA-303225", "Oregon-THGR228N")
+    }
+}
+
 class IsmDemodulator(
     private val rd: Double = 500_000.0,
     private val onReading: (IsmReading, Double) -> Unit,
     private val onUnknown: (IsmTrain) -> Unit = {},
     /** The channel's centre on the air, 0 when unknown: for the devices known by their frequency (Tapo). */
     private val centerHz: Double = 0.0,
+    /** The first and the last loud sample of a burst that gave a reading, or was strong enough to have given one; null without [IsmWeak]. */
+    private val onDealt: ((Long, Long) -> Unit)? = null,
 ) {
     /** The current burst's frequency, from the channel's centre. */
     private var burstHz = 0.0
@@ -1577,9 +1653,14 @@ class IsmDemodulator(
     /** Bursts the squelch cut out, read or not. */
     var bursts = 0
         private set
+    /** Where the burst began that is still on, [Long.MAX_VALUE] between two. */
+    val busyFrom: Long get() = if (inBurst) bStart else Long.MAX_VALUE
+    /** The current burst gave a reading. */
+    private var read = false
 
     private fun burst() {
         bursts++
+        read = false
         var s0 = maxOf(0L, bStart - pre)
         val s1 = minOf(total, bLast + post)
         if (s0 < total - ringSize) s0 = total - ringSize
@@ -1613,6 +1694,7 @@ class IsmDemodulator(
         // reported before, are not counted as unknown signals either.
         weak = bPeak < floor * STRONG && m <= maxExtra
         demod(yr, yi, m)
+        if (read || bPeak >= floor * STRONG) onDealt?.invoke(bStart, bLast)
     }
 
     /** The noise floor's power when the burst began. */
@@ -1935,8 +2017,11 @@ class IsmDemodulator(
         if (t.p.size < 3) return false
         val rs = Ism.decode(t).ifEmpty { listOfNotNull(if (centerHz > 0) Tapo.match(t, centerHz + burstHz) else null) }
         if (rs.isEmpty()) { if (unknown && t.p.size >= 8) onUnknown(t); return false }
+        // A weak WH2 whose first pulse is lost reads as a WH5, 40 degrees colder (1 in 10 at 56 dB-Hz): [IsmWeak] can tell.
+        if (weak && onDealt != null && rs.any { it.model in IsmWeak.NAMED_BY_LENGTH }) return false
         val now = System.currentTimeMillis().toDouble()
         rs.forEach { onReading(it, now) }
+        read = true
         return true
     }
 
