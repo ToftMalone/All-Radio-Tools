@@ -44,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.allnetworktools.MainViewModel
 import com.allnetworktools.data.sdr.AdsbDemodulator
 import com.allnetworktools.data.sdr.ModeAcTracker
+import com.allnetworktools.data.sdr.PulseGrid
 import com.allnetworktools.data.sdr.ModeAcDemodulator
 import com.allnetworktools.data.sdr.ModeAcCode
 import com.allnetworktools.data.sdr.ModeAc
@@ -136,7 +137,7 @@ data class ModeAcInfo(
 /** How long what the crew set and the radar replies are shown after they were last heard. */
 private const val FRESH_MS = 60_000L
 
-/** ADS-B receiver on 1090 MHz, 2 MS/s, the rate dump1090 was designed around. */
+/** ADS-B and Mode A/C receiver on 1090 MHz, at 4 MS/s where the radio can (a pulse is then two samples), else 2.4. */
 class AdsbController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) : SdrErrorHolder {
     val gain = SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = false, profile = com.allnetworktools.data.sdr.GainProfile.Pulsed)
     var lnaGain by gain::lna
@@ -180,8 +181,9 @@ class AdsbController(private val repo: SdrRepository, private val scope: Corouti
                 val lna = lnaGain
                 val vga = vgaGain
                 val withAmp = amp
+                val rate = if (device.kind.canRate(FULL_RATE, device.usb?.productName)) FULL_RATE else LOW_RATE
                 val ok = withContext(Dispatchers.IO) {
-                    r.setSampleRate(2_000_000, HackRf.filterFor(2_000_000)) && r.setFrequency(1_090_000_000) &&
+                    r.setSampleRate(rate, HackRf.filterFor(rate)) && r.setFrequency(1_090_000_000) &&
                         r.setLnaGain(lna) && r.setVgaGain(vga) && r.setAmp(withAmp)
                 }
                 if (!ok) {
@@ -193,7 +195,7 @@ class AdsbController(private val repo: SdrRepository, private val scope: Corouti
                 // Stopped (or another tool took over) while the radio was opening: this start is void.
                 if (gen != startGen) { withContext(Dispatchers.IO) { r.close() }; return@launch }
                 radio = r
-                startPipeline(r)
+                startPipeline(r, rate)
                 // Null when the radio refused to start: the error has already stopped the tool.
                 running = radio != null
             } finally {
@@ -202,15 +204,16 @@ class AdsbController(private val repo: SdrRepository, private val scope: Corouti
         }
     }
 
-    private fun startPipeline(r: SdrRadio) {
+    private fun startPipeline(r: SdrRadio, sampleRate: Int) {
         val free = ArrayBlockingQueue<ByteArray>(POOL)
         val full = ArrayBlockingQueue<Pair<ByteArray, Int>>(POOL)
         repeat(POOL) { free.add(ByteArray(131072)) }
         val tracker = AdsbTracker()
         var count = 0
-        val demod = AdsbDemodulator { msg, level -> tracker.update(msg, level, System.currentTimeMillis()); count++ }
+        val pulses = PulseGrid(sampleRate.toDouble())
+        val demod = AdsbDemodulator(pulses) { msg, level, mended -> tracker.update(msg, level, System.currentTimeMillis(), mended); count++ }
         val acTracker = ModeAcTracker()
-        val acDemod = ModeAcDemodulator { acTracker.update(it, System.currentTimeMillis()) }
+        val acDemod = ModeAcDemodulator(pulses) { acTracker.update(it, System.currentTimeMillis()) }
         dspRunning = true
         Thread({
             var last = System.currentTimeMillis()
@@ -219,8 +222,7 @@ class AdsbController(private val repo: SdrRepository, private val scope: Corouti
                 val item = full.poll(200, TimeUnit.MILLISECONDS)
                 if (item != null) {
                     free.lend(item.first) {
-                        demod.feed(item.first, item.second)
-                        acDemod.feed(item.first, item.second)
+                        pulses.feed(item.first, item.second) { demod.scan(); acDemod.scan() }
                     }
                 }
                 val now = System.currentTimeMillis()
@@ -299,7 +301,11 @@ class AdsbController(private val repo: SdrRepository, private val scope: Corouti
     }
 
     companion object {
-        private const val POOL = 32
+        /** 131072 bytes each, 16 ms at 4 MS/s: a phone that is a second late drops what comes, rather than lag further behind. */
+        private const val POOL = 64
+        private const val FULL_RATE = 4_000_000
+        /** An RTL-SDR loses samples over about 2.4 MS/s; an Airspy makes it from 2.5 or 3. */
+        private const val LOW_RATE = 2_400_000
     }
 }
 

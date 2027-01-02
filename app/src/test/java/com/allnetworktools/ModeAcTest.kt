@@ -64,4 +64,44 @@ class ModeAcTest {
         d.feed(buf, buf.size)
         assertTrue(got.isEmpty())
     }
+
+    private fun pulses(bits: Int) = (0..14).filter { it == 0 || it == 14 || ModeAc.slotBit(bits, it) }.map { it * ModeAc.SLOT_US }.toDoubleArray()
+
+    /**
+     * At 4 MS/s half the replies are read at 13.5 dB of pulse energy over N0 (17.1 at 2 MS/s with the mean power of the
+     * samples of a pulse), and a code whose pulses are not clear is left out: at these levels one in ten came out wrong.
+     */
+    @Test fun weakReplies() {
+        for ((rate, db, least) in listOf(Triple(4e6, 15.0, 130), Triple(2.4e6, 17.0, 130))) {
+            val air = Air1090(rate, 0.041, 21)
+            val sent = (0 until 200).map { k ->
+                val bits = ModeAc.bitsOfSquawk((0 until 4).fold(0) { v, _ -> 10 * v + air.rnd.nextInt(8) })
+                air.add(300 + 200.0 * k + air.rnd.nextDouble(), pulses(bits), db, 0.45, air.rnd.nextGaussian() * 300e3, steady = false)
+                bits
+            }
+            val got = ArrayList<Int>()
+            val d = ModeAcDemodulator(rate) { got += it.bits }
+            air.feed(d::feed)
+            // In the order sent, so that a wrong code is not taken for another reply's.
+            var at = 0
+            var wrong = 0
+            for (b in got) { val k = (at until sent.size).firstOrNull { sent[it] == b }; if (k == null || k > at + 40) wrong++ else at = k + 1 }
+            println("Mode A/C at $db dB, ${rate / 1e6} MS/s: ${got.size - wrong} of 200, $wrong wrong")
+            assertTrue("${got.size}", got.size - wrong >= least)
+            assertTrue("$wrong wrong", wrong <= 6)
+        }
+    }
+
+    /** Mode S messages, full of pulses 20.3 µs apart, give no Mode A/C reply: 1200 a second for three seconds. */
+    @Test fun modeSGivesNone() {
+        val air = Air1090(4e6, 3.0, 8)
+        repeat(3600) {
+            val short = it % 2 == 0
+            air.add(300 + air.rnd.nextDouble() * 2.999e6, Air1090.message(if (short) 0x5D else 0x8D, 0x3C6000 + it % 64, air.rnd), 5 + 25 * air.rnd.nextDouble(), air.rnd.nextGaussian() * 100e3, bits = if (short) 56 else 112)
+        }
+        val got = ArrayList<ModeAcReply>()
+        val d = ModeAcDemodulator(4e6) { got += it }
+        air.feed(d::feed)
+        assertTrue(got.toString(), got.isEmpty())
+    }
 }

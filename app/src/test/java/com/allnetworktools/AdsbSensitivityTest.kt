@@ -165,4 +165,116 @@ class AdsbSensitivityTest {
         }
         println("ADSB Comm-B from 16 s of noise, 20000 known: $commB"); assertTrue("$commB", commB <= 2)
     }
+
+    /**
+     * [n] messages starting with [first] from twenty aircraft heard before, at [db] and [ppm] off tune as well as each by its
+     * own 100 kHz or so: how many are read, every one checked to be one that was sent.
+     */
+    private fun read(rate: Double, db: Double, n: Int, ppm: Double = 0.0, steady: Boolean = true, first: Int = 0x8D, drift: Double = 0.0, seed: Long = 11): Int {
+        val air = Air1090(rate, n * 200e-6 + 8e-3, seed)
+        val icao = IntArray(20) { 0x300000 + air.rnd.nextInt(0xFFFFF) }
+        val offset = DoubleArray(20) { air.rnd.nextGaussian() * 100e3 + ppm * 1090 }
+        val strong = HashSet<String>()
+        val weak = HashSet<String>()
+        fun send(at: Double, q: Int, head: Int, level: Double) = Air1090.message(head, icao[q], air.rnd).let { air.add(at + air.rnd.nextDouble(), Air1090.modeS(it, 112), level, offsetHz = offset[q], steady = steady, drift = drift); ModeS.hex(it) }
+        for (q in 0 until 20) strong += send(300.0 + 300 * q, q, 0x8D, 30.0)
+        for (k in 0 until n) weak += send(6500 + 200.0 * k, k % 20, first, db)
+        val got = HashSet<String>()
+        val d = AdsbDemodulator(rate) { m, _ -> got += ModeS.hex(m) }
+        air.feed(d::feed)
+        got.forEach { assertTrue("a message that was not sent: $it", it in strong || it in weak) }
+        return got.count { it in weak }
+    }
+
+    /**
+     * Half the messages of an aircraft heard before are read at 5 to 6 dB of pulse energy over N0 at 4 MS/s, the same with a
+     * crystal 20 ppm off. The demodulator on magnitudes that came before asked for 12.5 to 13.5 dB, at its 2 MS/s.
+     */
+    @Test fun weakMessages() {
+        val at4 = read(4e6, 6.5, 100)
+        val off = read(4e6, 6.5, 100, ppm = 20.0)
+        val at24 = read(2.4e6, 8.0, 100)
+        val at2 = read(2e6, 10.0, 100)
+        val anyPhase = read(4e6, 9.0, 100, steady = false)
+        println("ADSB of 100: $at4 at 6.5 dB, $off 20 ppm off, $at24 at 8 dB and 2.4 MS/s, $at2 at 10 dB and 2 MS/s, $anyPhase at 9 dB without a steady phase")
+        assertTrue("$at4", at4 >= 65)
+        assertTrue("$off", off >= 65)
+        assertTrue("$at24", at24 >= 60)
+        assertTrue("$at2", at2 >= 50)
+        assertTrue("$anyPhase", anyPhase >= 70)
+    }
+
+    /** At the lowest level most messages need mending, and some read nearly as well as another one: none comes out wrong. */
+    @Test fun doubtfulMessagesAreLeftOut() {
+        val n = read(4e6, 5.0, 1500, seed = 3)
+        println("ADSB at 5 dB: $n of 1500")
+        assertTrue("$n", n >= 200)
+    }
+
+    /** Strong messages come out at each rate, wherever their pulses fall between the samples and with any phase. */
+    @Test fun strongMessages() {
+        for (rate in listOf(2e6, 2.4e6, 4e6)) { val n = read(rate, 27.0, 100); println("ADSB strong, $rate: $n"); assertTrue("$rate: $n", n >= if (rate == 2e6) 90 else 95) }
+        for (rate in listOf(2.4e6, 4e6)) assertTrue("$rate", read(rate, 27.0, 100, steady = false) >= 95)
+    }
+
+    /** A phase that wanders makes a line in the spectrum too, but not one that reads all the pulses: the amplitudes do then. */
+    @Test fun wanderingPhase() {
+        val n = read(4e6, 22.0, 200, drift = 0.2)
+        println("ADSB wandering phase: $n of 200")
+        assertTrue("$n", n >= 174)
+    }
+
+    /** Half the Comm-B replies of an aircraft heard are read at 9.1 dB, where bits taken as read asked for 16.7. */
+    @Test fun weakCommB() {
+        val n = read(4e6, 10.0, 100, first = 0xA0)
+        println("ADSB Comm-B at 10 dB: $n")
+        assertTrue("$n", n >= 50)
+    }
+
+    /**
+     * Two seconds of sixty aircraft from -2 to 24 dB, neighbours by their addresses, with 300 squitters and 900 other
+     * replies a second that cover each other: a message partly under another keeps its address and its level, and must not
+     * come out with the rest wrong.
+     */
+    @Test fun crowdedSky() {
+        val air = Air1090(4e6, 2.0, 5)
+        val rnd = air.rnd
+        val squitters = HashSet<String>()
+        val commB = HashSet<String>()
+        for (q in 0 until 60) {
+            val icao = 0x3C6000 + 0x100 * (q / 8) + q % 8
+            val level = -2 + 26.0 * (q * 7919 % 60) / 59
+            val offset = rnd.nextGaussian() * 100e3
+            val steady = q % 5 != 0
+            fun send(first: Int): String {
+                val m = Air1090.message(first, icao, rnd)
+                air.add(300 + rnd.nextDouble() * 1.999e6, m, level + 4 * rnd.nextDouble() - 2, offset, steady, if (first shr 3 >= 16) 112 else 56)
+                return ModeS.hex(m)
+            }
+            repeat(10) { squitters += send(0x8D) }
+            repeat(30) { val df = intArrayOf(0, 4, 5, 11, 11, 16, 20, 20, 21)[rnd.nextInt(9)]; val m = send(df shl 3); if (df >= 20) commB += m }
+        }
+        val got = ArrayList<String>()
+        val d = AdsbDemodulator(4e6) { m, _ -> got += ModeS.hex(m) }
+        air.feed(d::feed)
+        val read = got.count { it in squitters }
+        val replies = got.count { it in commB }
+        println("ADSB crowded sky: $read of ${squitters.size} squitters, $replies of ${commB.size} Comm-B, ${got.size - read - replies} wrong, ${d.mended} mended")
+        // A Comm-B reply has no CRC of its own: one wrong bit in its parity may name a neighbour.
+        val wrong = got.filter { it !in squitters && it !in commB }
+        assertEquals(emptyList<String>(), wrong.filter { it < "98" })
+        assertTrue("$wrong", wrong.size <= 1)
+        assertEquals("each once", got.size, got.toSet().size)
+        assertTrue("$read", read >= 320)
+    }
+
+    /** Eight seconds of noise at the tool's rate after thirty aircraft: nothing. */
+    @Test fun noiseAt4MspsDecodesNothing() {
+        val air = Air1090(4e6, 8.0, 3)
+        val sent = (0 until 30).map { q -> Air1090.message(0x8D, 0x400000 + 97 * q, air.rnd).also { air.add(300.0 + 300 * q, it, 25.0) } }.map(ModeS::hex)
+        val got = ArrayList<String>()
+        val d = AdsbDemodulator(4e6) { m, _ -> got += ModeS.hex(m) }
+        air.feed(d::feed)
+        assertEquals(sent, got)
+    }
 }

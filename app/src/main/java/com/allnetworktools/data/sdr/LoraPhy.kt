@@ -253,7 +253,7 @@ object LoraPhy {
     }
 
     /** ln I₀(x), the log-likelihood of a non-coherent tone (series below 3, the asymptotic form above). */
-    private fun lnI0(x: Double): Double {
+    internal fun lnI0(x: Double): Double {
         if (x < 3.0) {
             val q = x * x / 4
             var term = 1.0

@@ -9,9 +9,12 @@ import kotlin.math.abs
 import kotlin.math.acos
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.hypot
+import kotlin.math.ln
 import kotlin.math.log10
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
@@ -45,18 +48,16 @@ object ModeS {
     fun syndrome(msg: ByteArray): Int =
         crc(msg, 11) xor (((msg[11].toInt() and 0xFF) shl 16) or ((msg[12].toInt() and 0xFF) shl 8) or (msg[13].toInt() and 0xFF))
 
-    /** The syndrome of each single-bit error of a 112-bit message, to the bit. */
-    private val single: Map<Int, Int> = HashMap<Int, Int>().also { t ->
+    /** The syndrome of an error on each bit of a 112-bit message alone. */
+    private val single = IntArray(112).also { t ->
         val m = ByteArray(14)
-        for (i in 0 until 112) {
-            m[i / 8] = (0x80 ushr (i % 8)).toByte()
-            t[syndrome(m)] = i
-            m[i / 8] = 0
-        }
+        for (i in 0 until 112) { m[i / 8] = (0x80 ushr (i % 8)).toByte(); t[i] = syndrome(m); m[i / 8] = 0 }
     }
 
+    fun syndromeOf(bit: Int): Int = single[bit]
+
     /** The bit whose error alone gives [syndrome], or null. */
-    fun singleBit(syndrome: Int): Int? = single[syndrome]
+    fun singleBit(syndrome: Int): Int? = single.indexOf(syndrome).takeIf { it >= 0 }
 
     fun df(msg: ByteArray) = (msg[0].toInt() and 0xFF) shr 3
 
@@ -199,260 +200,545 @@ object Cpr {
 }
 
 /**
- * PPM demodulator for interleaved signed 8-bit I/Q at 2 MS/s (two samples per bit): finds the four-pulse
- * preamble on the magnitude, slices 112 bits by comparing each bit's two half-samples, and keeps messages whose
- * CRC is valid. When the CRC fails, one wrong bit anywhere is found from the CRC syndrome (as dump1090 does) and two
- * among the least certain bits are tried (at 2 MS/s a pulse edge can fall on a sample and leave a few bits uncertain).
- * A message mended this way is kept for an aircraft already heard without mending, or once a second mended message
- * agrees on a new address, so noise cannot invent one.
+ * Reads the long messages of Mode S among the pulses of [pulses] (or of the I/Q given to [feed], at a rate of its own):
+ * the squitters of ADS-B (DF17 and 18) and the Comm-B replies to the radars (DF20 and 21).
+ *
+ * - A message is found by its 112 bits. Each has a pulse in one of its halves and none in the other: the sum of these
+ *   differences stands out of the noise at a level where the four pulses of the preamble do not yet, and the preamble
+ *   only tells which microsecond it starts on.
+ * - Most transmitters hold their phase from a pulse to the next. Pulses there or not as the bits go are then half a
+ *   carrier, whose line in the spectrum of the message gives the phase: worth 2 dB. Without that line the bits are read
+ *   from the amplitudes.
+ * - A message that fails its CRC is mended from its least clear bits ([ModeSMend]), when chance would hardly do as well:
+ *   at once for an aircraft heard in the last minute, when a second message names the same address within 10 s otherwise.
+ *
+ * Half the messages of an aircraft heard before are read at 5.8 dB of pulse energy over N0 at 4 MS/s, 6.6 at 2.4 and 8.3 at 2,
+ * where the magnitudes of the samples at 2 MS/s asked for 12.5 to 13.5.
+ *
+ * [onMessage] gets each message, its level (the pulses, in dB under full scale) and whether it was mended.
  */
-class AdsbDemodulator(private val onMessage: (ByteArray, Double) -> Unit) {
-    // Magnitude look-up for every (I, Q) byte pair, DC is removed beforehand.
-    private val mags = FloatArray(MAX + 300)
-    private var carry = 0
-    private var dcI = 0f
-    private var dcQ = 0f
-    /** Samples read so far, the clock for [clean]. */
-    private var clock = 0L
-    /** Aircraft heard in a message that needed no mending, and when (in samples). */
-    private val clean = HashMap<Int, Long>()
-    /** Addresses read only in a mended message so far, and when (in samples). */
-    private val pending = HashMap<Int, Long>()
-    private val conf = FloatArray(112)
-    private val order = IntArray(112)
+class AdsbDemodulator(private val pulses: PulseGrid, private val onMessage: (msg: ByteArray, levelDb: Double, mended: Boolean) -> Unit) {
+    constructor(rate: Double = 2_000_000.0, onMessage: (ByteArray, Double) -> Unit) : this(PulseGrid(rate), { msg, level, _ -> onMessage(msg, level) })
+
+    private val power = pulses.power
+    /** For each step, the contrast of the bits that end there and every microsecond before it. */
+    private val sums = DoubleArray(power.size)
+    /** What speaks for a message on each step, and the highest of it in each [TILE] steps: most searches stop at these. */
+    private val scores = FloatArray(power.size)
+    private val tops = FloatArray(power.size / TILE + 2)
+    private var noise = 0f
+    /** The next start to look at, on the clock of [pulses], and the end of those of this time. */
+    private var next = 0L
+    private var last = 0
+    /** Where the last message read began, and its score. */
+    private var readAt = 0L
+    private var readScore = 0f
+    /** The last message handed over, and where it began. */
+    private var given = ByteArray(0)
+    private var givenAt = 0L
+    /** Starts already read, out of turn. */
+    private val early = LongArray(32) { -1 }
+    private var earlyN = 0
+
+    /** Half a bit in samples, and the filter that reads one wherever it falls. */
+    private val half = pulses.rate * PulseGrid.HALF_US
+    private val filter = PulseFilter(pulses.rate, PulseGrid.HALF_US)
+    private val zr = FloatArray(SLOTS)
+    private val zi = FloatArray(SLOTS)
+    private val fft = Fft(SLOTS)
+    private val fr = FloatArray(SLOTS)
+    private val fi = FloatArray(SLOTS)
+    /** The energy of a pulse of the message, and for each half bit how much likelier a pulse is there than none. */
+    private var energy = 0f
+    /** Whether the message has a carrier, and so a phase. */
+    private var steady = false
+    /** Whether that phase may turn on the way, and the energy of a pulse as the amplitudes give it. */
+    private var drifting = false
+    private var loud = 0f
+    private val pulse = FloatArray(SLOTS)
+    /** The same for a one against a zero in each bit, and how many bits look like neither. */
+    private val soft = FloatArray(BITS)
+    private var spoilt = 0
+    /**
+     * Under 4 MS/s a sample is nearly as long as a pulse, which then also shows in the half bits beside its own: by how much
+     * in the next one, for each half bit. Half of it when the pulses fall midway between the samples of 2 MS/s.
+     */
+    private val leaky = pulses.rate < 3.9e6
+    private val leak = FloatArray(SLOTS)
+
+    private val mender = ModeSMend()
+    private val heard = ModeSHeard()
 
     var decoded = 0
         private set
     var mended = 0
         private set
 
-    fun feed(buf: ByteArray, len: Int) {
-        val n = len / 2
+    /** Takes [len] bytes, for a demodulator that has its [PulseGrid] to itself. */
+    fun feed(buf: ByteArray, len: Int) = pulses.feed(buf, len) { scan() }
+
+    /** Reads the messages in what [pulses] took since the last time, those that began at least 232 µs before its end. */
+    fun scan() {
+        noise = pulses.noise
+        if (noise == 0f) return
+        val starts = pulses.size - HALF - END
+        last = starts - REACH
+        val from = maxOf(REACH, (next - pulses.first).toInt())
+        if (from >= last) return
+        next = pulses.first + last
+        val p = power
+        val s = sums
+        for (k in 0 until US) s[k] = abs(p[k] - p[k + HALF]).toDouble()
+        for (k in US until starts + END) s[k] = s[k - US] + abs(p[k] - p[k + HALF])
         var i = 0
-        while (i < n) {
-            val chunk = minOf(MAX - carry, n - i)
-            var si = 0f
-            var sq = 0f
-            for (k in 0 until chunk) {
-                val re = buf[2 * (i + k)].toFloat()
-                val im = buf[2 * (i + k) + 1].toFloat()
-                si += re; sq += im
-                val a = re - dcI
-                val b = im - dcQ
-                mags[carry + k] = sqrt(a * a + b * b)
+        while (i < starts) {
+            val tile = i / TILE
+            val end = minOf(i + TILE, starts)
+            var top = 0f
+            while (i < end) {
+                val c = contrast(i)
+                val v = if (c < FLOOR * noise) 0f else score(i, c)
+                scores[i++] = v
+                if (v > top) top = v
             }
-            // Slow DC tracking: the HackRF's offset sits exactly on 1090 MHz when tuned there.
-            dcI += (si / chunk - dcI) * 0.5f
-            dcQ += (sq / chunk - dcQ) * 0.5f
-            scan(carry + chunk)
-            clock += chunk
-            i += chunk
+            tops[tile] = top
         }
+        for (k in from until last) if (scores[k] > START * noise) look(k)
     }
 
-    // The mean magnitude of the noise, followed from chunk to chunk (frames take a small share of the time).
-    private var noise = 0f
+    /** The differences between the halves of the 112 bits of a message that starts on step [i], all together. */
+    private fun contrast(i: Int) = (sums[i + END] - sums[i + BEGIN]).toFloat()
 
-    private fun scan(total: Int) {
-        val m = mags
-        val last = total - FRAME
-        var sum = 0.0
-        for (k in 0 until total) sum += m[k]
-        val mean = (sum / total).toFloat()
-        noise = if (noise == 0f) mean else noise + (mean - noise) * 0.3f
-        val threshold = DETECT * noise
-        var prev = Float.NEGATIVE_INFINITY
-        var p = 0
-        while (p < last) {
-            // Preamble: pulses at 0, 1, 3.5 and 4.5 µs (samples 0, 2, 7, 9), quiet at 4, 5 and 11 to 14. A pulse that falls
-            // between two samples spills into the next one (1, 3, 8, 10): their sum holds the pulse whatever its phase.
-            val on = m[p] + m[p + 2] + m[p + 7] + m[p + 9]
-            val spill = m[p + 1] + m[p + 3] + m[p + 8] + m[p + 10]
-            val quiet = (m[p + 4] + m[p + 5] + m[p + 11] + m[p + 12] + m[p + 13] + m[p + 14]) / 6
-            val score = (on + spill) / 8 - quiet
-            val next = (m[p + 1] + m[p + 3] + m[p + 8] + m[p + 10] + m[p + 2] + m[p + 4] + m[p + 9] + m[p + 11]) / 8 -
-                (m[p + 5] + m[p + 6] + m[p + 12] + m[p + 13] + m[p + 14] + m[p + 15]) / 6
-            // The best alignment only: a frame is read once, from where its preamble stands out most.
-            if (score > threshold && score >= prev && score > next) {
-                // Where in the sample period the pulses fall (the share that spills into the next sample), and their height.
-                val phase = (spill / (on + spill)).coerceIn(0f, 1f)
-                val amp = ((on + spill) / 4 - quiet).coerceAtLeast(1e-3f)
-                val msg = slice(p + 16, amp, phase, score > COMM_B_DETECT * noise)
-                if (msg != null) {
-                    decoded++
-                    SdrHealth.good()
-                    onMessage(msg, 20 * log10(((on + spill) / 4 / 128.0).coerceAtLeast(1e-6)))
-                    prev = Float.NEGATIVE_INFINITY
-                    p += FRAME
-                    continue
-                }
-            }
-            prev = score
-            p++
-        }
-        // Keep the tail: a frame may straddle two USB transfers.
-        val keep = minOf(FRAME, total)
-        System.arraycopy(m, total - keep, m, 0, keep)
-        carry = keep
+    /** What speaks for a message that starts on step [i], given the contrast [c] of its bits: 0 without a preamble. */
+    private fun score(i: Int, c: Float): Float {
+        val p = power
+        // Pulses at 0, 1, 3.5 and 4.5 µs, nothing in the twelve other halves of the 8 µs.
+        val on = p[i] + p[i + 4] + p[i + 14] + p[i + 18]
+        val off = p[i + 2] + p[i + 6] + p[i + 8] + p[i + 10] + p[i + 12] + p[i + 16] +
+            p[i + 20] + p[i + 22] + p[i + 24] + p[i + 26] + p[i + 28] + p[i + 30]
+        // Asked for as far as the level of the bits lets one tell it from the noise.
+        if (on - off < 1.6f * (c / BITS - noise) - 17 * noise) return 0f
+        return c + on - off - format(i)
     }
 
-    private val back0 = BooleanArray(112)
-    private val back1 = BooleanArray(112)
-    private val bits = BooleanArray(112)
+    /** What the first five bits say against a downlink format of 17, 18, 20 or 21: 0 when they read as one of these. */
+    private fun format(i: Int): Float {
+        val p = power
+        val b0 = p[i + 32] - p[i + 34]
+        val b1 = p[i + 36] - p[i + 38]
+        val b2 = p[i + 40] - p[i + 42]
+        val b3 = p[i + 44] - p[i + 46]
+        val b4 = p[i + 48] - p[i + 50]
+        val best = b0 - b1 + maxOf(b4 - b2 - b3, b3 - b2 - b4, b2 - b3 + abs(b4))
+        return abs(b0) + abs(b1) + abs(b2) + abs(b3) + abs(b4) - best
+    }
 
-    /** The bits up to [last] along the best path that ends at [last] in state [end]. */
-    private fun trace(last: Int, end: Boolean) {
-        var state = end
-        for (k in last downTo 0) {
-            bits[k] = state
-            state = if (state) back1[k] else back0[k]
+    /** Whether the first bits of step [i], of score [v], leave a chance to one of the formats read here. */
+    private fun known(i: Int, v: Float) = format(i) <= 1.2f * v / BITS + 8 * noise
+
+    private fun look(i: Int) {
+        val v = scores[i]
+        for (k in 1..HALF) if (scores[i - k] >= v || scores[i + k] > v) return
+        // Half a microsecond beside a message, half its bits still show: the better start is there.
+        val c = contrast(i)
+        if (contrast(i - HALF) > c || contrast(i + HALF) > c) return
+        if (covered(i, v) || !even(i) || shadow(i, v) || !known(i, v)) return
+        val at = pulses.first + i
+        if (at in early) return
+        // A clearly stronger message that starts under this one is read first: most of what comes before it is its shadow.
+        val j = stronger(i, v)
+        if (j > 0) {
+            early[earlyN++ and 31] = pulses.first + j
+            take(j)
+            if (covered(i, v)) return
+        }
+        take(i)
+    }
+
+    private fun take(i: Int) {
+        if (read(i)) { readAt = pulses.first + i; readScore = scores[i] }
+    }
+
+    /** Whether more than 20 bits of a message on step [i] are under one already read, unless this one is clearly stronger. */
+    private fun covered(i: Int, v: Float): Boolean {
+        val after = pulses.first + i - readAt
+        return v < STRONGER * readScore && after < LENGTH && after > 20 * US - LENGTH
+    }
+
+    /**
+     * Whether each quarter of the message has its share of the contrast. One has not under a short reply, a Mode A/C one, or
+     * what sticks out of a stronger message.
+     */
+    private fun even(i: Int): Boolean {
+        val least = 12 * noise + 0.3f * 28 * (contrast(i) / BITS - noise)
+        for (q in 0 until 4) {
+            val from = i + BEGIN + 28 * US * q
+            if (sums[from + 28 * US] - sums[from] < least) return false
+        }
+        return true
+    }
+
+    /**
+     * Whether step [i] only shows a part of another message: whole microseconds away from its start, all the bits under it
+     * stand out, and the score climbs up to it. What that one does not cover here is then noise.
+     */
+    private fun shadow(i: Int, v: Float): Boolean {
+        var best = v
+        var by = 0
+        for (from in 1 until BITS step 8) {
+            val to = minOf(from + 7, BITS - 1)
+            if (over(i - US * to - 1, i - US * from + 1, best)) for (n in from..to) { val x = near(i - US * n); if (x > best) { best = x; by = -n } }
+            if (over(i + US * from - 1, i + US * to + 1, best)) for (n in from..to) { val x = near(i + US * n); if (x > best) { best = x; by = n } }
+        }
+        if (by == 0) return false
+        // Of a later one, the preamble too is under this one's bits.
+        val bits = if (by < 0) -by else by - 8
+        if (bits < 4) return true
+        val out = if (by < 0) sums[i + END] - sums[i + END - US * bits] else sums[i + BEGIN + US * bits] - sums[i + BEGIN]
+        return out < noise * (bits + 5 * sqrt(bits.toFloat()) + 4)
+    }
+
+    private fun near(i: Int) = maxOf(scores[i - 1], scores[i], scores[i + 1])
+    private fun over(from: Int, to: Int, v: Float): Boolean { for (t in from / TILE..to / TILE) if (tops[t] > v) return true; return false }
+
+    /** The start of a message clearly stronger than the one on step [i], of score [v], and that begins under it: 0 when there is none. */
+    private fun stronger(i: Int, v: Float): Int {
+        var best = STRONGER * v
+        var at = 0
+        var k = i + HALF + 1
+        val end = minOf(i + BITS * US, last)
+        while (k < end) {
+            val to = minOf((k / TILE + 1) * TILE, end)
+            if (tops[k / TILE] > best) while (k < to) { if (scores[k] > best) { best = scores[k]; at = k }; k++ }
+            k = to
+        }
+        // Not when it still climbs at the end of what was looked at.
+        if (at == 0 || scores[at + 1] > best || scores[at + HALF] > best || pulses.first + at in early) return 0
+        return if (even(at) && known(at, best)) at else 0
+    }
+
+    /** Reads the message that starts about step [i], and hands it over; returns whether it did. */
+    private fun read(i: Int): Boolean {
+        val at = place(i) + (PREAMBLE - BEFORE) * half
+        filter.read(pulses.re, pulses.im, at, half, SLOTS, zr, zi)
+        if (leaky) filter.leak(at, half, SLOTS, leak)
+        if (!weigh()) return false
+        val now = pulses.first + i
+        if (judge(now, slice())) return true
+        // A phase that turns during the message still makes a line, but reads some of the pulses wrong: their amplitudes do
+        // not. Under another signal the line is as weak: nothing is taken from a second reading with a sign of one.
+        if (!drifting) return false
+        loudness(loud)
+        val df = slice()
+        return spoilt == 0 && judge(now, df, whole = true)
+    }
+
+    /** Fills [soft] with the bits of the message in [pulse], and returns its downlink format. */
+    private fun slice(): Int {
+        // The microsecond, by the likelihood of a preamble, one of the four formats and 107 bits.
+        var best = Float.NEGATIVE_INFINITY
+        var start = 0
+        var df = 0
+        val g = pulse
+        for (o in BEFORE - 2 * SHIFT..BEFORE + 2 * SHIFT step 2) {
+            val df17 = g[o + 5] + g[o + 7] + g[o + 8]
+            val df18 = g[o + 5] + g[o + 6] + g[o + 9]
+            val df20 = g[o + 4] + g[o + 7] + g[o + 9]
+            val df21 = g[o + 4] + g[o + 7] + g[o + 8]
+            val format = maxOf(maxOf(df17, df18), maxOf(df20, df21))
+            var v = g[o - 16] + g[o - 14] + g[o - 9] + g[o - 7] + g[o] + g[o + 3] + format
+            for (h in o + 10 until o + DATA step 2) v += maxOf(g[h], g[h + 1])
+            if (v > best) { best = v; start = o; df = when (format) { df17 -> 17; df18 -> 18; df20 -> 20; else -> 21 } }
+        }
+        decide(start)
+        return df
+    }
+
+    /** Where the first pulse of the message on step [i] is centred, in samples: where its contrast peaks, on the grid, then through the filter. */
+    private fun place(i: Int): Double {
+        val at = pulses.sampleAt(i + peak(contrast(i - 1), contrast(i), contrast(i + 1), 0.5))
+        val by = 0.06e-6 * pulses.rate
+        return at + by * peak(sharpness(at - by), sharpness(at), sharpness(at + by), 1.0)
+    }
+
+    /** The contrast of every other bit, enough to place the message, through the filter and with its first pulse centred on sample [at]. */
+    private fun sharpness(at: Double): Float {
+        val n = BITS / 2
+        filter.read(pulses.re, pulses.im, at + PREAMBLE * half, 4 * half, n, zr, zi)
+        filter.read(pulses.re, pulses.im, at + (PREAMBLE + 1) * half, 4 * half, n, fr, fi)
+        var s = 0f
+        for (k in 0 until n) s += abs(zr[k] * zr[k] + zi[k] * zi[k] - fr[k] * fr[k] - fi[k] * fi[k])
+        return s
+    }
+
+    /** The top of the parabola through three points one apart, from the middle one and within [reach]. */
+    private fun peak(a: Float, b: Float, c: Float, reach: Double): Double {
+        val d = a - 2 * b + c
+        return if (d < 0) (0.5 * (a - c) / d).coerceIn(-reach, reach) else if (a > c) -reach else reach
+    }
+
+    /** Fills [energy] and [pulse] from what the filter read, with its phase when the message has a carrier; false when there is nothing. */
+    private fun weigh(): Boolean {
+        var sum = 0f
+        for (h in 0 until DATA) { val a = zr[BEFORE + h]; val b = zi[BEFORE + h]; fr[h] = a; fi[h] = b; sum += a * a + b * b }
+        java.util.Arrays.fill(fr, DATA, SLOTS, 0f)
+        java.util.Arrays.fill(fi, DATA, SLOTS, 0f)
+        fft.forward(fr, fi)
+        var top = 0
+        for (k in 1 until SLOTS) if (bin(k) > bin(top)) top = k
+        // The line to half a bin: the two places beside the highest bin are summed directly.
+        var at = 2 * top
+        var line = bin(top)
+        var before = 0f
+        var after = 0f
+        if (line > 7 * DATA * noise) {
+            val a = between(at - 1)
+            val b = between(at + 1)
+            if (b > line && b >= a) { at++; before = line; line = b; after = bin(top + 1) } else if (a > line) { at--; after = line; line = a; before = bin(top - 1) } else { before = a; after = b }
+        }
+        val mean = sum / BITS - 2 * noise
+        // Over the noise, and what the carrier of a transmitter that holds its phase would be at this level: not a chance line.
+        steady = line > 14 * DATA * noise && line > 0.3f * BITS * BITS * mean
+        loud = mean
+        // A steady phase makes nearly the whole line; only from this level on do the amplitudes read a message as well.
+        drifting = steady && mean > 6 * noise && line < 0.8f * BITS * BITS * mean
+        if (steady) {
+            turn(-PI / SLOTS * (at + peak(sqrt(before), sqrt(line), sqrt(after), 0.5)))
+            return true
+        }
+        if (mean < 1.5f * noise) return false
+        loudness(mean)
+        return true
+    }
+
+    /** Fills [energy] and [pulse] for pulses of energy [mean] from their amplitudes alone. */
+    private fun loudness(mean: Float) {
+        steady = false
+        energy = mean
+        val scale = 2 * sqrt(energy) / noise
+        for (h in 0 until SLOTS) pulse[h] = LoraPhy.lnI0((sqrt(zr[h] * zr[h] + zi[h] * zi[h]) * scale).toDouble()).toFloat() - energy / noise
+    }
+
+    private fun bin(k: Int): Float { val j = k and (SLOTS - 1); return fr[j] * fr[j] + fi[j] * fi[j] }
+
+    /** The power of the data at [k] halves of a bin. */
+    private fun between(k: Int): Float {
+        val cosine = cos(PI * k / SLOTS).toFloat()
+        val sine = -sin(PI * k / SLOTS).toFloat()
+        var c = 1f
+        var s = 0f
+        var a = 0f
+        var b = 0f
+        for (h in BEFORE until BEFORE + DATA) {
+            a += zr[h] * c - zi[h] * s
+            b += zr[h] * s + zi[h] * c
+            val t = c * cosine - s * sine
+            s = c * sine + s * cosine
+            c = t
+        }
+        return a * a + b * b
+    }
+
+    /** Takes the carrier's turn out, [angle] a half bit: what is left of it is the amplitude and the phase of the pulses. */
+    private fun turn(angle: Double) {
+        val cosine = cos(angle)
+        val sine = sin(angle)
+        var c = cos(-BEFORE * angle)
+        var s = sin(-BEFORE * angle)
+        var a = 0.0
+        var b = 0.0
+        for (h in 0 until SLOTS) {
+            val x = zr[h] * c - zi[h] * s
+            val y = zr[h] * s + zi[h] * c
+            zr[h] = x.toFloat()
+            zi[h] = y.toFloat()
+            if (h >= BEFORE && h < BEFORE + DATA) { a += x; b += y }
+            val t = c * cosine - s * sine
+            s = c * sine + s * cosine
+            c = t
+        }
+        // Each of the 112 pulses, and what it leaves in the half bits beside it.
+        var shown = BITS.toFloat()
+        if (leaky) for (h in BEFORE until BEFORE + DATA) shown += leak[h]
+        a /= shown
+        b /= shown
+        energy = (a * a + b * b).toFloat()
+        val kr = (2 * a / noise).toFloat()
+        val ki = (2 * b / noise).toFloat()
+        for (h in 0 until SLOTS) pulse[h] = zr[h] * kr + zi[h] * ki - energy / noise
+    }
+
+    /**
+     * The bits of the message whose first one is at half bit [o], into [soft]. Each is measured against what a one and a zero
+     * of this level look like: a bit far from both is under another signal ([spoilt] counts them) and then says next to
+     * nothing, where it would else speak the loudest.
+     */
+    private fun decide(o: Int) {
+        if (leaky && steady) return follow(o)
+        val far = -(12 + (if (leaky) 0.4f else 0.1f) * energy / noise)
+        // Nor may one bit weigh much more than a right one does.
+        val most = 3.2f * energy / noise
+        spoilt = 0
+        for (k in 0 until BITS) {
+            val h = o + 2 * k
+            val both = (zr[h] * zr[h] + zi[h] * zi[h] + zr[h + 1] * zr[h + 1] + zi[h + 1] * zi[h + 1]) / noise
+            val one = pulse[h] - both
+            val zero = pulse[h + 1] - both
+            if (one < far && zero < far) spoilt++
+            soft[k] = (maxOf(one, far) - maxOf(zero, far) + 0.02f * (one - zero)).coerceIn(-most, most)
         }
     }
 
     /**
-     * The 112 bits from [start], as the most likely sequence of half-bit pulses (a Viterbi search over the previous bit).
-     * At 2 MS/s each sample is half a bit; a pulse of height [amp] spills [phase] of itself into the next sample, so a
-     * sample mixes two halves, and half way between samples (phase 1/2) the two halves of a bit read the same: only the
-     * bit before tells them apart.
+     * The same where the pulses run into each other. The halves of a bit are then told apart by the bits beside it: in a run of
+     * ones midway between the samples, each half reads the same. Only a one after a zero has its pulse right behind another,
+     * so the likeliest sequence takes one number from bit to bit, forward and then backward. At 2 MS/s half the messages come
+     * out 1.5 dB lower than bit by bit, and nearly all of the strong ones, where one in seven was lost at 18 dB.
      */
-    private fun slice(start: Int, amp: Float, phase: Float, strong: Boolean): ByteArray? {
-        val own = amp * (1 - phase)
-        val spill = amp * phase
-        val nz = noise * noise
-        // A sample's expected magnitude: the pulse level over the noise's own.
-        fun level(x: Float) = sqrt(x * x + nz)
-        val l0 = level(0f)
-        val lOwn = level(own)
-        val lSpill = level(spill)
-        val lBoth = level(own + spill)
-        // Path costs by the previous bit; before the first one, the preamble's last samples are quiet (as after a 1).
-        var c0 = 1e30f
-        var c1 = 0f
-        for (k in 0 until 112) {
-            val x = start + 2 * k
-            val s0 = mags[x]
-            val s1 = mags[x + 1]
-            // After a 0 (its second half on) the first sample of this bit also holds that half's spill.
-            fun sq(v: Float) = v * v
-            val oneAfter0 = sq(s0 - lBoth) + sq(s1 - lSpill)
-            val oneAfter1 = sq(s0 - lOwn) + sq(s1 - lSpill)
-            val zeroAfter0 = sq(s0 - lSpill) + sq(s1 - lOwn)
-            val zeroAfter1 = sq(s0 - l0) + sq(s1 - lOwn)
-            val n1a = c0 + oneAfter0
-            val n1b = c1 + oneAfter1
-            val n0a = c0 + zeroAfter0
-            val n0b = c1 + zeroAfter1
-            back1[k] = n1b <= n1a
-            back0[k] = n0b <= n0a
-            val new1 = minOf(n1a, n1b)
-            val new0 = minOf(n0a, n0b)
-            // How much a bit's own samples prefer one value, for the mending of the weakest ones.
-            val alt1 = if (c1 <= c0) oneAfter1 else oneAfter0
-            val alt0 = if (c1 <= c0) zeroAfter1 else zeroAfter0
-            conf[k] = abs(alt0 - alt1) / (alt0 + alt1 + 1e-3f)
-            c1 = new1; c0 = new0
-            if (k % 16 == 15) { val m = minOf(c0, c1); c0 -= m; c1 -= m }
-            // Most preambles found in noise have no frame after them: once a few bits past the downlink format are read,
-            // the format alone turns most of them away before the costlier rest.
-            if (k == DF_LOOKAHEAD) {
-                trace(k, c1 <= c0)
-                var df = 0
-                for (i in 0 until 5) df = (df shl 1) or (if (bits[i]) 1 else 0)
-                if (df != 17 && df != 18 && (!strong || (df != 20 && df != 21))) return null
-            }
+    private fun follow(o: Int) {
+        val level = energy / noise
+        // A one against a zero, by this bit and those before it. Before the first there is no pulse: as after a one.
+        var lead = 1e6f
+        for (k in 0 until BITS) {
+            val h = o + 2 * k
+            lead = pulse[h] - pulse[h + 1] + maxOf(lead, -2 * leak[h - 1] * level) - maxOf(lead, 0f)
+            soft[k] = lead
         }
-        trace(111, c1 <= c0)
-        val msg = ByteArray(14)
-        for (bit in 0 until 112) if (bits[bit]) msg[bit / 8] = (msg[bit / 8].toInt() or (0x80 ushr (bit % 8))).toByte()
-        val df = (msg[0].toInt() and 0xFF) shr 3
-        if (df != 17 && df != 18 && df != 20 && df != 21) return null
-        // A Comm-B reply (DF20 / DF21) carries its address in the parity: it is kept when that address is an aircraft heard
-        // cleanly within the last minute. It is never mended: nothing else would vouch for the flipped bits. With no CRC of
-        // its own, it is only read behind a preamble over [COMM_B_DETECT]: the lower [DETECT] would find some 23 times more
-        // preambles in noise, and as many random frames whose parity happens to name a known aircraft.
-        if (ModeS.df(msg) >= 20) {
-            if (!strong) return null
-            val at = clean[ModeS.apAddress(msg)] ?: return null
-            return if (clock - at <= KNOWN) msg else null
+        // And by those after it.
+        lead = 0f
+        for (k in BITS - 1 downTo 0) {
+            val h = o + 2 * k
+            val own = pulse[h] - pulse[h + 1] + lead
+            soft[k] += lead
+            lead = maxOf(own, 0f) - maxOf(own - 2 * leak[h - 1] * level, 0f)
         }
-        val syndrome = ModeS.syndrome(msg)
-        if (syndrome == 0) {
-            heardClean(ModeS.icao(msg))
-            return msg
+        val most = 3.2f * level
+        spoilt = 0
+        var behind = false // a pulse in the half bit before
+        for (k in 0 until BITS) {
+            val h = o + 2 * k
+            val one = soft[k] > 0
+            val ahead = k + 1 < BITS && soft[k + 1] > 0
+            val x = (if (one) 1f else leak[h]) + (if (behind) leak[h - 1] else 0f)
+            val y = (if (one) leak[h] else 1f) + (if (ahead) leak[h + 1] else 0f)
+            val both = (zr[h] * zr[h] + zi[h] * zi[h] + zr[h + 1] * zr[h + 1] + zi[h + 1] * zi[h + 1]) / noise
+            val off = both - x * (pulse[h] + level) - y * (pulse[h + 1] + level) + (x * x + y * y) * level
+            soft[k] = if (off > 12 + 0.1f * level) { spoilt++; 0.02f * soft[k] } else soft[k].coerceIn(-most, most)
+            behind = !one
         }
-        fun flip(i: Int) { msg[i / 8] = (msg[i / 8].toInt() xor (0x80 ushr (i % 8))).toByte() }
-        // One wrong bit anywhere after the downlink format: its syndrome says which (the code tells every one-bit and
-        // two-bit error apart, so this never picks a wrong bit for a frame with one or two errors).
-        ModeS.singleBit(syndrome)?.takeIf { it >= 5 }?.let { i ->
-            flip(i)
-            if (trusted(msg)) return msg
-            flip(i)
-        }
-        // Two wrong bits: the pairs among the least certain bits after the downlink format.
-        var k = 0
-        for (i in 5 until 112) order[k++] = i
-        val weak = order.copyOf(k).sortedBy { conf[it] }.take(WEAK)
-        for (x in weak.indices) {
-            flip(weak[x])
-            for (y in x + 1 until weak.size) {
-                flip(weak[y])
-                if (ModeS.parityOk(msg) && trusted(msg)) return msg
-                flip(weak[y])
-            }
-            flip(weak[x])
-        }
-        return null
-    }
-
-    private fun heardClean(icao: Int) {
-        clean[icao] = clock
-        if (clean.size > 2000) clean.entries.removeAll { clock - it.value > KNOWN }
-        pending.remove(icao)
     }
 
     /**
-     * Whether a mended message can be kept: its aircraft was heard cleanly within the last minute, or an earlier mended
-     * message gave the same address within [CONFIRM] (two wrong mendings agreeing on one address of 2^24 does not
-     * happen), which then counts the aircraft as heard. A first mended message from a new address is held back.
+     * Hands over the message in [soft], read at [now] with downlink format [df], when it is right or can be mended; with
+     * [whole], not when another signal seems to be on a part of it.
      */
-    private fun trusted(msg: ByteArray): Boolean {
+    private fun judge(now: Long, df: Int, whole: Boolean = false): Boolean {
+        if (df >= 20) return commB(now, df)
+        val read = ByteArray(14)
+        for (k in 0 until BITS) if (soft[k] > 0) read[k / 8] = (read[k / 8].toInt() or (0x80 ushr (k % 8))).toByte()
+        if (ModeS.df(read) in 17..18 && ModeS.parityOk(read)) {
+            heard.add(ModeS.icao(read), now, read[0])
+            return give(read, now, false)
+        }
+        val msg = mender.mend(soft, df)
+        val chance = mender.chance()
+        val margin = mender.second - mender.cost
+        // Noise does not make a message of this level that wrong: another signal is on a part of it. Its address may then
+        // be right and the rest not, so that an aircraft heard proves nothing: only the few ways of changing it do. One
+        // changed bit, however clear, is one of 112 ways, two of 6216 if they are as clear as the rest.
+        val few = when (mender.flips) { 0, 1 -> 6.8f; 2 -> minOf(chance, 12.6f); else -> chance }
+        if ((mender.cost > usual() || spoilt > 0) && (whole || few > GARBLED)) return false
         val icao = ModeS.icao(msg)
-        val at = clean[icao]
-        if (at != null && clock - at <= KNOWN) {
-            mended++
-            return true
+        if (heard.has(icao, now)) {
+            // With the format and the capability of its messages that needed no mending.
+            val first = heard.first(icao)
+            return (first == 0.toByte() || first == msg[0]) && chance <= KNOWN && margin >= 6 && give(msg, now, true)
         }
-        val first = pending[icao]
-        if (first != null && clock - first <= CONFIRM) {
-            heardClean(icao)
-            mended++
-            return true
-        }
-        pending[icao] = clock
-        if (pending.size > 2000) pending.entries.removeAll { clock - it.value > CONFIRM }
-        return false
+        if ((chance > NEW && mender.flips > 1) || margin < 4 || mender.format > 5 || !heard.again(icao, now)) return false
+        heard.add(icao, now)
+        return give(msg, now, true)
     }
+
+    /** A Comm-B reply has no CRC of its own, only its aircraft's address mixed with the parity: it is taken for an aircraft heard. */
+    private fun commB(now: Long, df: Int): Boolean {
+        val msg = mender.name(soft, df, heard, now) ?: return false
+        // Another aircraft heard must be clearly less likely: one wrong bit there gives the reply to its neighbour. And nothing
+        // is changed under another signal, where the wrong bits need not be the least clear.
+        if (mender.second - mender.cost < 7) return false
+        if (mender.cost > 0 && (spoilt > 0 || mender.chance() + ln(heard.count(now).toFloat()) / ln(2f) > COMM_B)) return false
+        return give(msg, now, mender.flips > 0)
+    }
+
+    private fun give(msg: ByteArray, now: Long, changed: Boolean): Boolean {
+        // The same message from a start beside the first one: one reading does not confirm the other.
+        if (abs(now - givenAt) < LENGTH && msg.contentEquals(given)) return true
+        given = msg
+        givenAt = now
+        decoded++
+        if (changed) mended++
+        SdrHealth.good()
+        onMessage(msg, 10 * log10(energy / half / (128 * 128)), changed)
+        return true
+    }
+
+    /** The most that noise alone makes a right message of this level cost. */
+    private fun usual(): Float = Usual[minOf(Usual.size - 1, (4 * energy / noise * if (steady) 0.77f else 0.51f).toInt())]
 
     companion object {
-        private const val MAX = 65536
-        /** Preamble (16 samples) and 112 bits (224 samples). */
-        private const val FRAME = 16 + 224 + 2
-        private const val WEAK = 10
-        /** Bits read before the downlink format is judged: five, and three more for the Viterbi to settle them. */
-        private const val DF_LOOKAHEAD = 7
+        private const val BITS = 112
+        private const val US = PulseGrid.US
+        private const val HALF = PulseGrid.HALF
+        /** [sums] at the start of a message plus these: the contrast of its bits only. */
+        private const val BEGIN = 7 * US
+        private const val END = BEGIN + BITS * US
+        /** How far a better start is looked for on each side, and how long a message covers the next ones. */
+        private const val REACH = (BITS + 1) * US
+        private const val LENGTH = 118 * US
+        private const val TILE = 32
         /**
-         * A preamble's pulses must stand this far over the quiet samples, in units of the noise's mean magnitude. The
-         * CRC decides what is kept for DF17 / DF18 (Comm-B, with no CRC, has [COMM_B_DETECT]), so this only bounds the
-         * work: from 0.9 down to 0.6 about 40 % more frames come out near the noise, for some 25 times more preambles
-         * found in noise, most turned away by their downlink format.
+         * The contrast from which a start is scored, and the score from which it is looked at, in units of the noise. Noise
+         * alone makes a contrast of 112, give or take 11.
          */
-        private const val DETECT = 0.6f
-        /** The preamble a Comm-B reply (DF20 / DF21) needs, which no CRC of its own checks: the earlier 0.9. */
-        private const val COMM_B_DETECT = 0.9f
-        /** A mended message is kept for an aircraft heard cleanly within the last minute. */
-        private const val KNOWN = 60L * 2_000_000
-        /** Two mended messages from a new address make it known when they come within this (10 s). */
-        private const val CONFIRM = 10L * 2_000_000
+        private const val FLOOR = 150f
+        private const val START = 165f
+        /** How much higher the score of a message must be to be read first, or through the one before it: 1 dB. */
+        private const val STRONGER = 1.3f
+
+        /** In half bits: the preamble and the data, what is read before the data (and after, to fill the FFT). */
+        private const val PREAMBLE = 16
+        private const val DATA = 2 * BITS
+        private const val BEFORE = 24
+        private const val SLOTS = 256
+        /** Microseconds tried on each side of the start found. */
+        private const val SHIFT = 4
+
+        /**
+         * How easily chance may mend a message as well, as a power of two over 2^24: for an aircraft heard, for an address
+         * that a second message must name too, and for a message that another signal covers in part. For an aircraft heard,
+         * with the next message 6 less likely: of 22000 mended, most at 4 to 6 dB, one was wrong, and ten with a margin of 5.
+         */
+        private const val KNOWN = 24f
+        private const val NEW = 18f
+        private const val GARBLED = 9f
+        /** The same for a changed Comm-B reply, with as many chances as there are aircraft heard. */
+        private const val COMM_B = 6f
+
+        /**
+         * By quarters of pulse energy over noise: the cost of the bits that noise alone turns in a right message, its mean,
+         * four standard deviations, and 4. A bit read x deviations from the limit costs 2x for each deviation past it.
+         */
+        private val Usual = FloatArray(400) { i ->
+            val x = sqrt((i + 0.5) / 4)
+            var mean = 0.0
+            var square = 0.0
+            for (k in 0 until 400) {
+                val past = (k + 0.5) * 0.02
+                val share = exp(-(x + past) * (x + past) / 2) / sqrt(2 * PI) * 0.02
+                mean += past * share
+                square += past * past * share
+            }
+            (2 * x * (BITS * mean + 4 * sqrt(BITS * square)) + 4).toFloat()
+        }
     }
 }
 
@@ -471,6 +757,10 @@ class Aircraft(val icao: Int) {
     var levelDb = -99.0
     internal var even: Triple<Int, Int, Long>? = null
     internal var odd: Triple<Int, Int, Long>? = null
+    /** When the altitude was last heard, and what only one mended message said so far against what was heard. */
+    internal var altitudeMs = 0L
+    internal var doubtfulFt: Int? = null
+    internal var doubtfulCallsign: String? = null
 
     // What the crew set (TC 29, or the Comm-B register 4,0), and when it was last heard.
     var selectedAltFt: Int? = null
@@ -509,11 +799,16 @@ class Aircraft(val icao: Int) {
     }
 }
 
-/** Builds the aircraft table from decoded messages; a position needs an even and an odd frame less than 10 s apart. */
+/**
+ * Builds the aircraft table from decoded messages; a position needs an even and an odd frame less than 10 s apart.
+ *
+ * A mended message is wrong once in thousands. One that gives an aircraft another callsign, or puts it more than
+ * [LEAP_FT] from where it was less than 10 s ago, waits for a second message that says the same.
+ */
 class AdsbTracker {
     val aircraft = HashMap<Int, Aircraft>()
 
-    fun update(msg: ByteArray, levelDb: Double, nowMs: Long): Aircraft {
+    fun update(msg: ByteArray, levelDb: Double, nowMs: Long, mended: Boolean = false): Aircraft {
         val df = ModeS.df(msg)
         val icao = if (df >= 20) ModeS.apAddress(msg) else ModeS.icao(msg)
         val a = aircraft.getOrPut(icao) { Aircraft(icao) }
@@ -527,14 +822,25 @@ class AdsbTracker {
             return a
         }
         when (val info = AdsbDecode.decode(msg)) {
-            is AdsbInfo.Identification -> if (info.callsign.isNotEmpty()) a.callsign = info.callsign
+            is AdsbInfo.Identification -> if (info.callsign.isNotEmpty()) {
+                val doubtful = mended && a.callsign != null && info.callsign != a.callsign && info.callsign != a.doubtfulCallsign
+                a.doubtfulCallsign = if (doubtful) info.callsign else null
+                if (!doubtful) a.callsign = info.callsign
+            }
             is AdsbInfo.Velocity -> {
                 info.speedKt?.let { a.speedKt = it }
                 info.headingDeg?.let { a.headingDeg = it }
                 info.verticalFtMin?.let { a.verticalFtMin = it }
             }
             is AdsbInfo.Position -> {
-                info.altitudeFt?.let { a.altitudeFt = it }
+                info.altitudeFt?.let {
+                    fun far(from: Int?, by: Int) = from == null || abs(it - from) > by
+                    val doubtful = mended && a.altitudeFt != null && nowMs - a.altitudeMs < 10_000 && far(a.altitudeFt, LEAP_FT) && far(a.doubtfulFt, SAME_FT)
+                    a.doubtfulFt = if (doubtful) it else null
+                    if (doubtful) return a
+                    a.altitudeFt = it
+                    a.altitudeMs = nowMs
+                }
                 val frame = Triple(info.latCpr, info.lonCpr, nowMs)
                 if (info.odd) a.odd = frame else a.even = frame
                 val e = a.even
@@ -566,6 +872,9 @@ class AdsbTracker {
     }
 
     companion object {
+        private const val LEAP_FT = 2_500
+        private const val SAME_FT = 500
+
         fun haversineKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
             val r = 6371.0
             val dLat = Math.toRadians(lat2 - lat1)

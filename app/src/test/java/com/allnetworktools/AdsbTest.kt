@@ -79,6 +79,34 @@ class AdsbTest {
         assertTrue(t.aircraft.isEmpty())
     }
 
+    /** An altitude or a callsign that only a mended message gives, against what was just heard, waits for a second one. */
+    @Test fun aMendedMessageDoesNotOverruleAlone() {
+        val t = AdsbTracker()
+        val even = m("8D40621D58C382D690C8AC2863A7") // 38000 ft
+        fun at(altitude: Int) = even.copyOf().also { b -> // 12 bits from the 41st, 25 ft steps with the Q bit
+            val n = (altitude + 1000) / 25
+            val code = ((n shr 4) shl 5) or 0x10 or (n and 0xF)
+            b[5] = (code shr 4).toByte()
+            b[6] = (((code and 0xF) shl 4) or (b[6].toInt() and 0xF)).toByte()
+        }
+        fun hear(msg: ByteArray, ms: Long, mended: Boolean) = t.update(msg, -20.0, ms, mended)
+        assertEquals(38_000, hear(even, 1_000, false).altitudeFt)
+        assertEquals("near enough", 37_000, hear(at(37_000), 2_000, true).altitudeFt)
+        assertEquals("alone", 37_000, hear(at(12_000), 3_000, true).altitudeFt)
+        assertEquals("another wrong one", 37_000, hear(at(25_000), 3_500, true).altitudeFt)
+        assertEquals("said twice", 25_000, hear(at(25_100), 4_000, true).altitudeFt!! / 1000 * 1000)
+        assertEquals("not mended", 5_000, hear(at(5_000), 5_000, false).altitudeFt)
+        assertEquals("nothing heard for 10 s", 30_000, hear(at(30_000), 16_000, true).altitudeFt)
+        // The callsign: the Riddle's KLM1023 and the same with another last letter.
+        val klm = m("8D4840D6202CC371C32CE0576098")
+        val other = klm.copyOf().also { it[10] = (it[10].toInt() xor 0x01).toByte() }.also { it[9] = (it[9].toInt() xor 0x04).toByte() }
+        assertEquals("KLM1023", hear(klm, 1_000, true).callsign)
+        assertEquals("KLM1023", hear(other, 2_000, true).callsign)
+        val twice = hear(other, 3_000, true).callsign
+        assertTrue("$twice", twice != "KLM1023")
+        assertEquals("KLM1023", hear(klm, 4_000, false).callsign)
+    }
+
     /** PPM waveform of [msgs] at 2 MS/s with random carrier phase, a frequency offset and noise, as HackRF bytes. */
     internal fun waveform(msgs: List<ByteArray>, amp: Double, noise: Double, offsetHz: Double, seed: Long, blurred: Set<Pair<Int, Int>> = emptySet()): ByteArray {
         val rnd = Random(seed)

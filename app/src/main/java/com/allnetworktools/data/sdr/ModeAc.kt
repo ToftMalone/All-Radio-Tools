@@ -4,9 +4,9 @@
 
 package com.allnetworktools.data.sdr
 
-import kotlin.math.floor
 import kotlin.math.log10
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /*
  * Mode A/C, the old secondary-radar replies most transponders still send beside Mode S on 1090 MHz: the squawk (four
@@ -79,141 +79,124 @@ object ModeAc {
 data class ModeAcReply(val bits: Int, val spi: Boolean, val levelDb: Double)
 
 /**
- * Finds replies in the power of 8-bit I/Q at [rate]: two pulses 20.3 µs apart, then the 13 positions measured against
- * the weaker framing pulse, with X, the gaps and the positions around the frame empty. A Mode S message, with pulses on a
- * 0.5 µs grid, fills the gaps and is rejected. Windows are fractional, so 2 MS/s works (with some sensitivity lost).
+ * Finds replies among the pulses of [pulses] (or of the I/Q given to [feed], at a rate of its own): two framing pulses
+ * 20.3 µs apart, then the 13 positions between them, each through a filter matched to a 0.45 µs pulse.
+ *
+ * - Half the replies are read at 13.5 dB of pulse energy over N0 at 4 MS/s, where the mean power of the samples under
+ *   each pulse, at 2 MS/s, needed 17.1.
+ * - Each position is measured against the level of the framing pulses, with two limits: a pulse over [ON] of it, none
+ *   under [OFF], and a reply with one in between is left out, rather than given with a wrong code.
+ * - A Mode S message is full of pulses 20.3 µs apart: X, the gaps between the positions and the microseconds around the
+ *   reply must be empty. None came out of 8 s with 1200 Mode S messages a second.
  */
-class ModeAcDemodulator(private val rate: Double = 2_000_000.0, private val onReply: (ModeAcReply) -> Unit) {
-    private val spus = rate * 1e-6
-    private var pw = FloatArray(1 shl 18)
-    private var cum = DoubleArray((1 shl 18) + 1)
-    private var size = 0
-    private var scanPos = 0.0
-    private var dcI = 0f
-    private var dcQ = 0f
-    private var dcInit = false
-    private val blocks = FloatArray(24)
-    private var blockN = 0
-    private var blockPos = 0
-    private var blockSum = 0.0
-    private var blockCount = 0
-    private var noise = 0f
+class ModeAcDemodulator(private val pulses: PulseGrid, private val onReply: (ModeAcReply) -> Unit) {
+    constructor(rate: Double = 2_000_000.0, onReply: (ModeAcReply) -> Unit) : this(PulseGrid(rate), onReply)
+
+    private val us = pulses.rate * 1e-6
+    private val slot = ModeAc.SLOT_US * us
+    private val filter = PulseFilter(pulses.rate, WIDTH_S)
+    private val zr = FloatArray(SLOTS)
+    private val zi = FloatArray(SLOTS)
+    /** The power at each position, from the one before the first framing pulse on, over the noise. */
+    private val slots = FloatArray(SLOTS)
+    private val gaps = FloatArray(14)
+    /** The next step to look at, on the clock of [pulses]. */
+    private var next = 0L
 
     var replies = 0
         private set
 
-    fun feed(buf: ByteArray, len: Int) {
-        val n = len / 2
-        if (size + n + 1 > pw.size) {
-            val cap = Integer.highestOneBit(size + n) * 2
-            pw = pw.copyOf(cap); cum = cum.copyOf(cap + 1)
-        }
-        for (k in 0 until n) {
-            val re = buf[2 * k] / 128f
-            val im = buf[2 * k + 1] / 128f
-            if (!dcInit) { dcI = re; dcQ = im; dcInit = true }
-            dcI += (re - dcI) / 4096f; dcQ += (im - dcQ) / 4096f
-            val a = re - dcI
-            val b = im - dcQ
-            val p = a * a + b * b
-            pw[size] = p
-            cum[size + 1] = cum[size] + p
-            size++
-            blockSum += p
-            if (++blockCount == 512) {
-                blocks[blockPos] = (blockSum / blockCount).toFloat()
-                blockPos = (blockPos + 1) % blocks.size; blockN = minOf(blockN + 1, blocks.size)
-                blockSum = 0.0; blockCount = 0
-                // The lower quartile: Mode S traffic and replies lift the others.
-                if (blockN >= 8) noise = maxOf(blocks.copyOf(blockN).also { it.sort() }[blockN / 4], 1e-12f)
+    /** Takes [len] bytes, for a demodulator that has its [PulseGrid] to itself. */
+    fun feed(buf: ByteArray, len: Int) = pulses.feed(buf, len) { scan() }
+
+    /** Reads the replies in what [pulses] took since the last time. */
+    fun scan() {
+        if (pulses.noise == 0f) return
+        val p = pulses.power
+        // The grid may fall an eighth of a microsecond beside the pulses.
+        val threshold = 0.6f * THRESHOLD * pulses.noise
+        val end = pulses.size - AHEAD
+        var i = maxOf(BEHIND, (next - pulses.first).toInt())
+        while (i < end) {
+            if (p[i] > threshold && p[i + SPAN] > threshold && p[i] >= p[i - 1] && p[i] > p[i + 1]) {
+                val r = test(i)
+                if (r != null) {
+                    replies++
+                    onReply(r)
+                    i += 21 * PulseGrid.US
+                    continue
+                }
             }
+            i++
         }
-        scan()
-        compact()
+        next = pulses.first + i
     }
 
-    /** Mean power over [x, x + w), in samples, with fractional edges. */
-    private fun win(x: Double, w: Double): Double {
-        fun c(pos: Double): Double {
-            if (pos <= 0) return cum[0]
-            val i = pos.toInt()
-            if (i >= size) return cum[size]
-            return cum[i] + (pos - i) * pw[i]
-        }
-        return (c(x + w) - c(x)) / w
+    /** The power over the noise of [n] pulses [apart] samples from each other, the first centred on sample [x]. */
+    private fun measure(x: Double, apart: Double, n: Int, out: FloatArray) {
+        filter.read(pulses.re, pulses.im, x, apart, n, zr, zi)
+        for (k in 0 until n) out[k] = (zr[k] * zr[k] + zi[k] * zi[k]) / pulses.noise
     }
 
-    private fun scan() {
-        val end = size - 30.0 * spus
-        if (noise <= 0f) { scanPos = maxOf(scanPos, end); return }
-        val w = 0.5 * spus
-        val step = 0.125 * spus
-        val d2 = ModeAc.SPAN_US * spus
-        val thr = THRESHOLD * noise
-        while (scanPos < end) {
-            val s = scanPos
-            if (win(s, w) < thr || win(s + d2, w) < thr) { scanPos += step; continue }
-            // Timing: the offset that makes the weaker framing pulse strongest.
-            var best = -1.0
-            var sBest = s
-            for (k in -8..8) {
-                val sx = s + k * 0.05 * spus
-                val sc = minOf(win(sx, w), win(sx + d2, w))
-                if (sc > best) { best = sc; sBest = sx }
-            }
-            val r = test(sBest)
-            if (r != null) {
-                replies++
-                onReply(r)
-                scanPos = sBest + 21.0 * spus
-            } else {
-                scanPos = sBest + 0.6 * spus
-            }
-        }
+    /** The mean power between two steps, over the noise. */
+    private fun mean(from: Int, to: Int): Float {
+        var s = 0f
+        for (k in from..to) s += pulses.power[k]
+        return s / (to - from + 1) / pulses.noise
     }
 
-    private fun test(s0: Double): ModeAcReply? {
-        val w = 0.5 * spus
-        val off = -0.025 * spus
-        val e = DoubleArray(18)
-        for (k in 0..14) e[k] = win(s0 + off + k * ModeAc.SLOT_US * spus, w)
-        e[17] = win(s0 + off + 17 * ModeAc.SLOT_US * spus, w)
-        e[15] = win(s0 + off + 15 * ModeAc.SLOT_US * spus, w)
-        e[16] = win(s0 + off + 16 * ModeAc.SLOT_US * spus, w)
-        val l = minOf(e[0], e[14])
-        if (l < THRESHOLD * noise || maxOf(e[0], e[14]) > 4.0 * l) return null // both framing pulses from one transmitter
-        val on = 0.4 * l
-        if (e[7] > on) return null // X is empty
-        if (e[15] > on * 0.8 || e[16] > on * 0.8) return null // nothing between F2 and SPI
-        if (win(s0 + off - ModeAc.SLOT_US * spus, w) > on) return null // nor right before F1
-        var gmax = 0.0
-        var gsum = 0.0
-        for (k in 0 until 14) {
-            val g = win(s0 + (k * ModeAc.SLOT_US + 0.62) * spus, 0.7 * spus)
-            gmax = maxOf(gmax, g); gsum += g
+    private fun test(i: Int): ModeAcReply? {
+        // Timing: the place that makes the weaker framing pulse strongest.
+        var weaker = -1f
+        var at = 0.0
+        for (k in -4..4) {
+            val x = pulses.sampleAt(i.toDouble()) + k * 0.05 * us
+            measure(x, ModeAc.SPAN_US * us, 2, slots)
+            val v = minOf(slots[0], slots[1])
+            if (v > weaker) { weaker = v; at = x }
         }
-        if (gmax > 0.45 * l || gsum / 14 > 0.18 * l) return null // little energy between the pulses
+        if (weaker < THRESHOLD) return null
+        measure(at - slot, slot, SLOTS, slots)
+        val first = slots[1]
+        val last = slots[15]
+        if (maxOf(first, last) > 4 * weaker) return null // both framing pulses from one transmitter
+        val m = (sqrt(first) + sqrt(last)) / 2
+        val level = m * m - 0.5f
+        // Nothing right before the reply, at X nor between F2 and the ident pulse.
+        val empty = 0.3f * level
+        if (slots[0] > empty || slots[8] > empty || slots[16] > empty || slots[17] > empty) return null
+        // Nor for 3 µs before it and 8 after, the ident pulse left out: it is not a piece of a Mode S message.
+        val quiet = 1 + 0.12f * level
+        if (mean(i - 16, i - 4) > quiet || mean(i + 85, i + 96) > quiet || mean(i + 102, i + 113) > quiet) return null
+        // Little energy between the pulses.
+        measure(at + slot / 2, slot, 14, gaps)
+        if (gaps.sum() / 14 > 1 + 0.12f * weaker || gaps.max() > 0.5f * weaker + 2) return null
         var bits = 0
-        var psum = e[0] + e[14]
-        var pn = 2
-        for (s in 1..13) if (e[s] > on) { bits = ModeAc.setSlot(bits, s); psum += e[s]; pn++ }
-        return ModeAcReply(bits, e[17] > on, 10 * log10(maxOf(psum / pn, 1e-12)))
-    }
-
-    /** Keeps what the scan has not passed yet, plus room to look a little back. */
-    private fun compact() {
-        val drop = floor(scanPos - 40.0 * spus - 4).toInt()
-        if (drop < 65_536) return
-        val c0 = cum[drop]
-        System.arraycopy(pw, drop, pw, 0, size - drop)
-        for (i in 0..size - drop) cum[i] = cum[i + drop] - c0
-        size -= drop
-        scanPos -= drop
+        for (s in 1..13) {
+            if (s == 7) continue
+            val v = slots[s + 1]
+            if (v > ON * level) bits = ModeAc.setSlot(bits, s) else if (v > OFF * level) return null
+        }
+        val full = level * pulses.noise / (pulses.rate * WIDTH_S) / (128 * 128)
+        return ModeAcReply(bits, slots[18] > ON * level, 10 * log10(full.coerceAtLeast(1e-12)))
     }
 
     companion object {
-        /** Pulse power over the noise (10 dB). */
-        private const val THRESHOLD = 10.0
+        private const val WIDTH_S = 0.45e-6
+        /** The framing pulses over the noise (10.4 dB): of those at 10 times, one in noise came out in 40 s. */
+        private const val THRESHOLD = 11f
+        /**
+         * A pulse, in shares of the framing pulses' level: over the first there is one, under the second none. With one limit at
+         * 0.4, an aircraft heard 300 times at each of eleven levels gave 29 wrong codes twice or more; with these, one.
+         */
+        private const val ON = 0.35f
+        private const val OFF = 0.2f
+        /** Positions measured: the one before F1, the fifteen of the reply, two empty ones and the ident pulse. */
+        private const val SLOTS = 19
+        /** Between the framing pulses, and what is needed before the first one and after it, in steps. */
+        private const val SPAN = 81
+        private const val BEHIND = 5 * PulseGrid.US
+        private const val AHEAD = 32 * PulseGrid.US
     }
 }
 

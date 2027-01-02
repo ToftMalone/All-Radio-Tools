@@ -9,7 +9,7 @@ private class SdrNeed(val rate: Int, vararg mhz: Pair<Double, Double>) {
 }
 
 private val NEEDS: Map<Tool, SdrNeed> = mapOf(
-    Tool.Adsb to SdrNeed(2_000_000, 1089.0 to 1091.0),
+    Tool.Adsb to SdrNeed(2_400_000, 1089.0 to 1091.0),
     Tool.Sonde to SdrNeed(2_000_000, 400.0 to 406.0),
     Tool.Ais to SdrNeed(2_304_000, 161.9 to 162.1),
     Tool.Meteor to SdrNeed(2_304_000, 137.0 to 138.0),
