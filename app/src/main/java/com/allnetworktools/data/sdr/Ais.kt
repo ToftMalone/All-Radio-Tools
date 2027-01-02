@@ -4,6 +4,8 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import com.allnetworktools.R
 import com.allnetworktools.util.S
@@ -25,6 +27,8 @@ data class AisMessage(
     /** Aid to navigation (buoy, light…) or coastal base station, which are not ships. */
     val aid: Boolean = false,
     val base: Boolean = false,
+    /** Its CRC only passed once a few bits were changed, or it says what no station should: one in a thousand or so is wrong, or was never sent. */
+    val doubtful: Boolean = false,
 )
 
 /** Automatic Identification System (ITU-R M.1371): message layouts, 6-bit text and lookups. */
@@ -106,6 +110,48 @@ object Ais {
         }
     }
 
+    /** How many bits the messages the app shows have, by type. */
+    internal fun lengths(type: Int): IntRange = when (type) {
+        1, 2, 3, 4, 18 -> 168..168
+        5 -> 424..424
+        19 -> 312..312
+        21 -> 272..360
+        24 -> 160..168
+        else -> IntRange.EMPTY
+    }
+
+    /**
+     * Whether a station could have said the [n] bits in [b] (as [decode] takes them). One row of noise in 65 536 passes the CRC, and a receiver left
+     * running meets that many: of those that pass, this turns nearly all away.
+     */
+    internal fun possible(b: ByteArray, n: Int): Boolean {
+        val type = u(b, 0, 6)
+        if (n % 8 != 0 || n !in lengths(type)) return false
+        fun place(lon: Int, lat: Int) = abs(s(b, lon, 28)) <= 181 * 600_000 && abs(s(b, lat, 27)) <= 91 * 600_000
+        fun course(at: Int) = u(b, at, 12) <= 3600 && u(b, at + 12, 9).let { it < 360 || it == 511 }
+        // Once a text's padding has begun there is only padding.
+        fun words(at: Int, chars: Int): Boolean {
+            var k = 0
+            while (k < chars && u(b, at + 6 * k, 6) != 0) k++
+            while (k < chars && u(b, at + 6 * k, 6).let { it == 0 || it == 32 }) k++
+            return k == chars
+        }
+        val mmsi = u(b, 8, 30)
+        // Ships by their country, distress beacons (970, 972, 974), and the boats of a ship.
+        val ship = mmsi / 1_000_000 in 200..799 || mmsi / 1_000_000 in 970..974 || mmsi / 10_000_000 == 98
+        return when (type) {
+            1, 2, 3 -> ship && place(61, 89) && course(116) && u(b, 145, 3) == 0
+            4 -> mmsi / 10_000 in 200..799 && u(b, 52, 4) <= 12 && u(b, 61, 5) <= 24 && u(b, 66, 6) <= 60 && u(b, 72, 6) <= 60 && place(79, 107)
+            5 -> ship && u(b, 232, 8) <= 99 && u(b, 274, 4) <= 12 && u(b, 283, 5) <= 24 && u(b, 288, 6) <= 60 &&
+                words(70, 7) && words(112, 20) && words(302, 20)
+            18 -> ship && place(57, 85) && course(112)
+            19 -> ship && place(57, 85) && course(112) && words(143, 20) && u(b, 263, 8) <= 99
+            21 -> mmsi / 10_000 in 99_200..99_799 && place(164, 192) && words(43, 20)
+            24 -> ship && if (u(b, 38, 2) == 0) words(40, 20) else n == 168 && u(b, 38, 2) == 1 && u(b, 40, 8) <= 99 && words(90, 7)
+            else -> false
+        }
+    }
+
     fun shipTypeName(t: Int): String? = when (t) {
         in 20..29 -> S(R.string.hovercraft)
         30 -> S(R.string.fishing); 31, 32 -> S(R.string.towing); 33 -> S(R.string.dredging); 34 -> S(R.string.diving); 35 -> S(R.string.military); 36 -> S(R.string.sailing); 37 -> S(R.string.pleasure_craft)
@@ -153,12 +199,28 @@ class Vessel(val mmsi: Int) {
     var base = false
     var messages = 0
     var lastSeenMs = 0L
+    /** When it was at [lat] and [lon]. */
+    var placedMs = 0L
 }
 
 class AisTracker {
     val vessels = LinkedHashMap<Int, Vessel>()
+    /** The last doubtful message of a ship not on the map, or that puts a ship where it cannot have got to: kept until a second one agrees. */
+    private val alone = HashMap<Int, Pair<AisMessage, Long>>()
 
     fun update(m: AisMessage, nowMs: Long) {
+        val v = vessels[m.mmsi]
+        // One of those may name a ship that does not exist, or make one leap across the map.
+        if (m.doubtful && (v == null || far(v.lat, v.lon, v.placedMs, m, nowMs))) {
+            val (other, thenMs) = alone.put(m.mmsi, m to nowMs) ?: return
+            if (far(other.lat, other.lon, thenMs, m, nowMs)) return
+            if (v == null) take(other, thenMs)
+        }
+        alone -= m.mmsi
+        take(m, nowMs)
+    }
+
+    private fun take(m: AisMessage, nowMs: Long) {
         val v = vessels.getOrPut(m.mmsi) { Vessel(m.mmsi) }
         v.messages++
         v.lastSeenMs = nowMs
@@ -168,16 +230,25 @@ class AisTracker {
         m.destination?.let { v.destination = it }
         m.navStatus?.let { v.navStatus = it }
         if (m.lat != null && m.lon != null) {
-            v.lat = m.lat; v.lon = m.lon
+            v.lat = m.lat; v.lon = m.lon; v.placedMs = nowMs
             v.sogKn = m.sogKn; v.cogDeg = m.cogDeg; v.heading = m.heading
         }
         if (m.aid) v.aid = true
         if (m.base) v.base = true
     }
 
+    /** Whether a ship would have to go faster than 60 knots from where it was to where [m] says it is, half a mile aside. */
+    private fun far(lat: Double?, lon: Double?, thenMs: Long, m: AisMessage, nowMs: Long): Boolean {
+        if (lat == null || lon == null || m.lat == null || m.lon == null) return false
+        val north = 60 * (m.lat - lat)
+        val east = 60 * ((m.lon - lon + 540) % 360 - 180) * cos(Math.toRadians(lat))
+        return hypot(north, east) > 0.5 + maxOf(0L, nowMs - thenMs) / 60_000.0
+    }
+
     /** Vessels not heard for 30 minutes (class A ships report every 2–10 s moving, 3 min at anchor) are forgotten. */
     fun prune(nowMs: Long) {
         vessels.values.removeAll { nowMs - it.lastSeenMs > 30 * 60_000 }
+        alone.values.removeAll { nowMs - it.second > 30 * 60_000 }
     }
 }
 
@@ -191,14 +262,15 @@ class ChannelDown(offsetHz: Double, fs: Double, decim: Int, cutoff: Double, taps
 
     fun process(re: FloatArray, im: FloatArray, n: Int, outRe: FloatArray, outIm: FloatArray): Int {
         if (tr.size < n) { tr = FloatArray(n); ti = FloatArray(n) }
+        // Turned on from one sample to the next, and set right at every call: a sine and a cosine a sample cost more than the filter.
+        val turnRe = cos(inc); val turnIm = sin(inc)
+        var c = cos(phase); var s = sin(phase)
         for (i in 0 until n) {
-            val c = cos(phase).toFloat()
-            val s = sin(phase).toFloat()
-            tr[i] = re[i] * c - im[i] * s
-            ti[i] = re[i] * s + im[i] * c
-            phase += inc
-            if (phase > PI) phase -= 2 * PI else if (phase < -PI) phase += 2 * PI
+            tr[i] = (re[i] * c - im[i] * s).toFloat()
+            ti[i] = (re[i] * s + im[i] * c).toFloat()
+            val t = c * turnRe - s * turnIm; s = c * turnIm + s * turnRe; c = t
         }
+        phase = (phase + n * inc) % (2 * PI)
         return dec.process(tr, ti, n, outRe, outIm)
     }
 }
@@ -408,8 +480,149 @@ class Hdlc(
 }
 
 /**
- * GMSK demodulator at 48 kS/s (5 per bit), two ways side by side, each with NRZI and HDLC decoders on each of the five
- * sampling phases (the one with the best timing decodes; a frame found twice is kept once):
+ * The most sensitive of the ways AIS is read here, some 6 dB ahead of the others: a burst is found by its training
+ * sequence and flag on the I/Q samples, whatever the radio's error, its bits read by following its phase ([CpmReader]),
+ * and it ends where its message type says. One whose CRC fails is tried again with the rows of bits that came closest;
+ * it must then say possible things too.
+ */
+private class AisBurstReader(private val onFrame: (bits: ByteArray, count: Int, mended: Boolean) -> Unit) {
+    private val half = FloatDecimator(2, 0.235, 33)
+    private var hRe = FloatArray(4096)
+    private var hIm = FloatArray(4096)
+    private val watch = CpmWatch(SHAPE, ROWS, SPS, OFF_TUNE, 0.0, LEAST, 2, KNOWN + onAir(168), true, KNOWN + onAir(424)) { read(it) }
+    /** Measures a ship's deviation too, for the second reading: done on all that the watch looks at, it would take a phone several times its time. */
+    private val loose = ROWS.map { CpmSync(SHAPE, it, SPS, NEAR, LOOSE) }
+    /** For most ships, then for those whose deviation is up to a tenth off: it is followed, for which the phase is trusted less long. */
+    private val readers = arrayOf(CpmReader(SHAPE), CpmReader(SHAPE, hold = 8.0, stretch = 0.01f))
+    private var reader = readers[0]
+    private val soft = FloatArray(KNOWN + onAir(424) + 8)
+    private val frame = ByteArray(soft.size)
+    private val known = List(4) { k -> ByteArray(KNOWN) { (ROWS[k / 2][it].toInt() xor (k and 1)).toByte() } }
+    /** Where the last messages read start and end, and which were read whole. */
+    private val starts = DoubleArray(8) { -1.0 }
+    private val ends = DoubleArray(8) { -1.0 }
+    private val sure = BooleanArray(8)
+    private var told = 0
+    /** Symbols to read, the known ones included. */
+    private var end = 0
+
+    fun feed(re: FloatArray, im: FloatArray, count: Int) {
+        if (hRe.size <= count / 2) { hRe = FloatArray(count / 2 + 1); hIm = FloatArray(count / 2 + 1) }
+        val n = half.process(re, im, count, hRe, hIm)
+        for (i in 0 until n) watch.put(hRe[i], hIm[i])
+    }
+
+    /** Whether the sample [at] of the channel (48 kS/s) lies in a message read here, [whole] if asked. */
+    fun has(at: Double, whole: Boolean): Boolean {
+        for (k in starts.indices) if (at / 2 > starts[k] && at / 2 < ends[k] && (sure[k] || !whole)) return true
+        return false
+    }
+
+    private fun read(w: CpmWatch): Int {
+        // No other message starts within the last one.
+        if (w.time < ends[told]) return 0
+        val row = known[2 * w.row + if (w.swapped) 1 else 0]
+        var at = w.at; var turn = w.turn; var wider = 0f
+        for (r in readers) {
+            if (r !== readers[0]) {
+                val s = loose[w.row]
+                if (!s.place(w.re, w.im, w.to, (at - SPS / 2).roundToInt(), w.swapped, turn)) return 0
+                at = s.at; turn = s.turn; wider = s.wider
+            }
+            if (r.read(w.re, w.im, w.to, at, SPS, turn, w.symbols, soft, known = row, wider = wider) < w.symbols) return 0
+            look(r)
+            // Of a type longer than what has come: again once it is all there.
+            if (end > w.symbols) return end
+            val n = unstuff()
+            if (n > 0) { hand(w, n, false); return 0 }
+        }
+        // Mended only now that neither reads it whole, and first from the one that follows the signal best: the other is wrong in more places,
+        // where what passes the CRC is oftener a chance.
+        val best = if (readers[1].fit > readers[0].fit) 1 else 0
+        for (k in 0..1) {
+            look(readers[best xor k])
+            var n = 0
+            reader.mend(KNOWN, end, TRIES, WRONG) { n = unstuff(); if (n > 0 && !Ais.possible(Ais.fromAir(frame, n), n)) n = 0; n > 0 }
+            if (n > 0) { hand(w, n, true); break }
+        }
+        return 0
+    }
+
+    /** Takes the bits from [r]: they end where the message type they start with says. */
+    private fun look(r: CpmReader) { reader = r; end = KNOWN + onAir(maxOf(168, Ais.lengths(type()).last)) }
+
+    private fun hand(w: CpmWatch, n: Int, mended: Boolean) {
+        told = (told + 1) % starts.size
+        starts[told] = w.time; ends[told] = w.time + (KNOWN + n) * SPS; sure[told] = !mended
+        SdrHealth.good()
+        onFrame(frame, n, mended)
+    }
+
+    /** NRZI: a one is a level that stays. */
+    private fun bit(k: Int) = if (reader.symbols[k] == reader.symbols[k - 1]) 1 else 0
+
+    /** The message type, in the first byte, which is sent last bit first. */
+    private fun type(): Int {
+        var v = 0; var n = 0; var ones = 0; var k = KNOWN
+        while (n < 8) {
+            val b = bit(k++)
+            val stuffed = b == 0 && ones == 5
+            ones = if (b == 1) ones + 1 else 0
+            if (!stuffed) v = v or (b shl n++)
+        }
+        return v shr 2
+    }
+
+    /** The bits after the flag into [frame], without those stuffed in: how many a message has where its CRC passes, or 0. */
+    private fun unstuff(): Int {
+        var n = 0; var ones = 0; var crc = 0xFFFF; var type = 0
+        for (k in KNOWN until end) {
+            val b = bit(k)
+            val stuffed = b == 0 && ones == 5
+            ones = if (b == 1) ones + 1 else 0
+            if (ones > 5) return 0
+            if (stuffed) continue
+            frame[n++] = b.toByte()
+            crc = if ((crc xor b) and 1 != 0) (crc ushr 1) xor 0x8408 else crc ushr 1
+            if (n == 8) for (i in 7 downTo 2) type = 2 * type + frame[i]
+            if (crc == 0xF0B8 && n % 8 == 0 && n - 16 in Ais.lengths(type)) return n - 16
+        }
+        return 0
+    }
+
+    private companion object {
+        /** Samples a bit, at 24 kS/s. */
+        const val SPS = 2.5
+        val SHAPE = CpmShape.gaussian(0.5, 0.4)
+        /** The last 20 bits of the training sequence and the flag, as levels: the training sequence may end either way. */
+        const val KNOWN = 28
+        val ROWS = List(2) { last ->
+            var level = 1
+            ByteArray(KNOWN) {
+                if (if (it < 20) (it + last) % 2 == 0 else it == 20 || it == 27) level = 1 - level
+                level.toByte()
+            }
+        }
+        /** Turns a bit: the radio's error (20 ppm) and the ship's (500 Hz). */
+        const val OFF_TUNE = 0.39
+        /** The share of the power a burst's start must explain. At 2.5 dB a bit, below what can be read, it explains 0.41. */
+        const val LEAST = 0.33f
+        /** How far off the standard's a ship's deviation may be, and how close its carrier is known before it is measured, in turns a bit. */
+        const val LOOSE = 0.1
+        const val NEAR = 0.02
+        /** Rows of bits tried on a burst whose CRC fails, and how many errors it may have at the most to be worth it. */
+        const val TRIES = 60
+        const val WRONG = 3f
+
+        /** What [bits] of message last on the air: with the CRC, and twice the bits that are stuffed in on average. */
+        fun onAir(bits: Int) = bits + 16 + (bits + 16) / 24 + 2
+    }
+}
+
+/**
+ * GMSK demodulator at 48 kS/s (5 per bit): [AisBurstReader], the most sensitive, and beside it two that need no training
+ * sequence, for a burst whose start another one covered, each with NRZI and HDLC decoders on each of the five sampling
+ * phases (the one with the best timing decodes). A frame found more than once is kept once.
  * - wide: an FM discriminator on the whole channel, a short DC removal and a light smoothing, which takes any carrier
  *   offset;
  * - narrow, some 3.5 dB more sensitive: the channel brought back onto its carrier by the offset learned from the signals
@@ -418,9 +631,40 @@ class Hdlc(
  */
 class AisDemodulator(private val onMessage: (AisMessage) -> Unit) {
     private var count = 0L
-    private val recent = HashMap<Int, Long>()
-    private val wide = Array(SPS) { Hdlc { bits, n -> frame(bits, n) } }
-    private val narrow = Array(SPS) { Hdlc { bits, n -> frame(bits, n) } }
+    /** The frames read of late, by what they hold: when, and whether the bits had to be mended. */
+    private val recent = HashMap<Int, Read>()
+    private class Read(val at: Long, val mended: Boolean)
+    private val burst = AisBurstReader { bits, n, mended -> frame(bits, n, mended) }
+    private val held = ArrayList<Held>()
+    private val wide = Array(SPS) { hdlc() }
+    private val narrow = Array(SPS) { hdlc() }
+
+    private fun hdlc(): Hdlc {
+        lateinit var h: Hdlc
+        var mended = 0
+        h = Hdlc { bits, n ->
+            held += Held(bits.copyOf(n), n, count, h.mended > mended)
+            mended = h.mended
+        }
+        return h
+    }
+
+    /**
+     * These decoders are for the bursts that [burst] does not read: of ten of them at work on one, half at a bad phase, one comes up in the end
+     * with something wrong whose CRC passes, mended or not. So what they say waits until [burst], which may hear of a burst
+     * later than them, has had its say, and of the frames they make of one burst only one is kept: read whole if any is, and
+     * the one most of them agree on.
+     */
+    private fun release() {
+        val first = held[0]
+        val same = held.filter { it.middle < first.end }
+        held.removeAll(same)
+        val best = same.maxBy { a -> same.count { it.mended == a.mended && it.bits.contentEquals(a.bits) } - if (a.mended) SPS * 2 else 0 }
+        if (!burst.has(best.middle, !best.mended)) frame(best.bits, best.n, best.mended)
+    }
+
+    /** What a decoder read, its last bit at [end], until [release]. */
+    private class Held(val bits: ByteArray, val n: Int, val end: Long, val mended: Boolean) { val middle = end - n * SPS / 2.0 }
 
     // Wide path.
     private var pr = 0f
@@ -446,17 +690,22 @@ class AisDemodulator(private val onMessage: (AisMessage) -> Unit) {
     /** The carrier offset learned, Hz. */
     val offsetHz: Double get() = offset * 48_000 / (2 * PI)
 
-    private fun frame(bits: ByteArray, n: Int) {
+    private fun frame(bits: ByteArray, n: Int, mended: Boolean) {
         var h = n
         for (i in 0 until n) h = h * 31 + bits[i]
         val last = recent[h]
-        if (last != null && count - last < 4800) return // the same frame from a neighbouring phase or the other path
-        recent[h] = count
-        if (recent.size > 64) recent.entries.removeAll { count - it.value > 48_000 }
-        Ais.decode(Ais.fromAir(bits, n), n)?.let(onMessage)
+        // The same frame from a neighbouring phase or another path, unless it was a mended one that now comes whole, which takes the doubt away.
+        if (last != null && count - last.at < 4800 && (mended || !last.mended)) return
+        recent[h] = Read(count, mended)
+        if (recent.size > 64) recent.values.removeAll { count - it.at > 48_000 }
+        val b = Ais.fromAir(bits, n)
+        val possible = Ais.possible(b, n)
+        // One that came whole may be right all the same: not every ship keeps to the standard.
+        if (possible || !mended) Ais.decode(b, n)?.let { onMessage(if (mended || !possible) it.copy(doubtful = true) else it) }
     }
 
     fun feed(re: FloatArray, im: FloatArray, len: Int) {
+        burst.feed(re, im, len)
         for (i in 0 until len) {
             val xr = re[i]
             val xi = im[i]
@@ -496,6 +745,7 @@ class AisDemodulator(private val onMessage: (AisMessage) -> Unit) {
             val w = g - nMean
             narrow[slot].level(if (w > 0) 1 else 0, abs(w))
             count++
+            if (held.size > 0 && count - held[0].end > HOLD) release()
         }
     }
 
@@ -506,6 +756,8 @@ class AisDemodulator(private val onMessage: (AisMessage) -> Unit) {
         private const val CH_CUT = 6_500.0
         /** Per sample over the noise: the offset settles within a few bursts. */
         private const val LEARN = 2e-4
+        /** Samples a frame waits: [AisBurstReader] takes up to a hundred bits more than a short message of its type has, and some for its filters. */
+        private const val HOLD = 600
     }
 }
 
@@ -514,7 +766,8 @@ class AisDemodulator(private val onMessage: (AisMessage) -> Unit) {
  * fs/4 above the tuning frequency. The channels are 25 kHz either side of that centre.
  */
 class AisReceiver(private val onMessage: (AisMessage, Int) -> Unit) {
-    private val d1 = Decimator(8, 0.04, taps = 128)
+    /** Flat over the two channels, and 80 dB down where the lower rate would fold something onto them. */
+    private val d1 = Decimator(8, 0.0625, taps = 56, kaiserDb = 80.0)
     private val aRe = FloatArray(16384)
     private val aIm = FloatArray(16384)
     private val chRe = FloatArray(4096)

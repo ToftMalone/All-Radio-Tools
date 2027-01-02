@@ -74,7 +74,7 @@ object SignalProof {
         },
         Reader("ais", { hz, _, c -> (hz within 161.955..162.045) && c.covers(162 * M, 40e3) }) { c, _, _ ->
             var p: Proof? = null
-            val rx = AisReceiver { m, _ -> p = Proof("ais", "MMSI ${m.mmsi}") }
+            val rx = AisReceiver { m, _ -> if (!m.doubtful) p = Proof("ais", "MMSI ${m.mmsi}") }
             // AisReceiver wants 162 MHz a quarter of its rate above the centre.
             pieces(channel(c, 162.0 * M, AisReceiver.SAMPLE_RATE, 60e3, AisReceiver.SAMPLE_RATE / 4), 200_000) { b, n -> rx.feed(b, n) }
             p

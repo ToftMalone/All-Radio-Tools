@@ -500,12 +500,12 @@ class RangeTest {
         assertEquals("wrong frames", 0, bad)
     }
 
-    /** AIS at 12 dB (none of 30 before), then 14 dB with the radio 3 kHz off. */
+    /** AIS at 6 dB (none of 30 before), then with the radio 3 kHz off. */
     @Test fun aisWeakBursts() {
-        val weak = ais(12.0, 30)
-        assertTrue("AIS at 12 dB: $weak of 30", weak >= 14)
-        val off = ais(14.0, 30, radioOffHz = 3_000.0)
-        assertTrue("AIS at 14 dB, 3 kHz off: $off of 30", off >= 20)
+        val weak = ais(6.0, 30)
+        assertTrue("AIS at 6 dB: $weak of 30", weak >= 26)
+        val off = ais(6.0, 30, radioOffHz = 3_000.0)
+        assertTrue("AIS at 6 dB, 3 kHz off: $off of 30", off >= 26)
     }
 
     /** APRS at 50 dB-Hz (none before), the radio 2.5 kHz off. */

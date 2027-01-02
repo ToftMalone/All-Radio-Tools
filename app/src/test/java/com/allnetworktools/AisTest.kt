@@ -11,6 +11,7 @@ import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.sin
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -48,7 +49,7 @@ class AisTest {
         return w
     }
 
-    private fun type5(mmsi: Int, call: String, name: String, type: Int, dest: String): Bits {
+    internal fun type5(mmsi: Int, call: String, name: String, type: Int, dest: String): Bits {
         val w = Bits()
         w.put(5, 6); w.put(0, 2); w.put(mmsi, 30); w.put(0, 2); w.put(9_123_456, 30); w.text(call, 7); w.text(name, 20)
         w.put(type, 8); w.put(0, 30); w.put(0, 4); w.put(0, 20); w.put(100, 8); w.text(dest, 20); w.put(0, 2)
@@ -100,6 +101,79 @@ class AisTest {
         assertTrue(t.vessels.isEmpty())
     }
 
+    /** A ship that only one doubtful message names may not exist: it takes a second one, and then nothing of the first is lost. */
+    @Test fun doubtfulMessagesNameNoShipAlone() {
+        val t = AisTracker()
+        t.update(AisMessage(24, 227123456, name = "BRETAGNE III", doubtful = true), 0)
+        assertTrue(t.vessels.isEmpty())
+        t.update(AisMessage(1, 227123456, lat = 48.38, lon = -4.49, doubtful = true), 10_000)
+        val v = t.vessels.values.single()
+        assertEquals("BRETAGNE III", v.name)
+        assertEquals(48.38, v.lat!!, 1e-9)
+        assertEquals(2, v.messages)
+        // Two that disagree on where it is: one of them is wrong, and the third tells which.
+        val m = AisMessage(1, 244660001, lat = 51.95, lon = 4.05, doubtful = true)
+        t.update(m, 20_000)
+        t.update(m.copy(lat = 12.0), 30_000)
+        assertEquals(1, t.vessels.size)
+        t.update(m, 40_000)
+        assertEquals(1, t.vessels.size)
+        t.update(m, 50_000)
+        assertEquals(51.95, t.vessels[244660001]!!.lat!!, 1e-9)
+        // One that leaves no doubt is enough.
+        t.update(AisMessage(1, 265547250, lat = 57.66, lon = 11.83), 60_000)
+        assertEquals(3, t.vessels.size)
+    }
+
+    /** Nor does a doubtful one take a ship where it cannot have got to since: seven miles in ten seconds, or across the sea. */
+    @Test fun doubtfulMessagesMoveNoShipAfar() {
+        val t = AisTracker()
+        val m = AisMessage(1, 227123456, lat = 48.38, lon = -4.49, sogKn = 12.0, doubtful = true)
+        fun at() = t.vessels[227123456]!!.let { it.lat!! to it.lon!! }
+        t.update(m.copy(doubtful = false), 0)
+        t.update(m.copy(lat = 48.381), 10_000)
+        assertEquals(48.381 to -4.49, at())
+        t.update(m.copy(lat = 48.5, sogKn = 90.0), 20_000)
+        t.update(m.copy(lon = 4.49), 30_000)
+        assertEquals(48.381 to -4.49, at())
+        assertEquals(12.0, t.vessels[227123456]!!.sogKn!!, 0.0)
+        // Not heard for twenty minutes, it may be seven miles on.
+        t.update(m.copy(lat = 48.5), 20 * 60_000L)
+        assertEquals(48.5 to -4.49, at())
+        // Two that agree are right, and the place it was at before is not: it does not stay there for good.
+        t.update(m.copy(lat = 50.1), 20 * 60_000L + 10_000)
+        t.update(m.copy(lat = 50.101), 20 * 60_000L + 20_000)
+        assertEquals(50.101 to -4.49, at())
+        // Across the 180th meridian, the next place is beside the last one.
+        t.update(AisMessage(1, 503000001, lat = -17.0, lon = 179.999), 0)
+        t.update(AisMessage(1, 503000001, lat = -17.0, lon = -179.999, doubtful = true), 10_000)
+        assertEquals(-179.999, t.vessels[503000001]!!.lon!!, 1e-9)
+    }
+
+    /** What ships do say, "not available" included, is possible; of what noise says, next to nothing is. */
+    @Test fun knowsWhatNoShipSays() {
+        fun possible(w: Bits) = Ais.possible(w.b.map { it.toByte() }.toByteArray(), w.b.size)
+        assertTrue(Ais.possible(armored("13u?etPv2;0n:dDPwUM1U1Cb069D"), 168))
+        assertTrue(possible(type1(227123456, 48.38, -4.49, 12.3, 87.5, 90)))
+        assertTrue(possible(type1(227000001, 91.0, 181.0, 102.3, 360.0, 511)))
+        assertTrue(possible(type1(970012000, -91.0 + 1, -180.0, 0.0, 359.9, 359)))
+        assertTrue(possible(type5(227123456, "FABC", "BRETAGNE III", 60, "BREST")))
+        // A course of 361 degrees, a latitude beyond the pole, a country that is none, a message cut short, a name that goes on after its end.
+        assertFalse(possible(type1(227123456, 48.38, -4.49, 12.3, 361.0, 90)))
+        assertFalse(possible(type1(227123456, 95.0, -4.49, 12.3, 87.5, 90)))
+        assertFalse(possible(type1(127123456, 48.38, -4.49, 12.3, 87.5, 90)))
+        assertFalse(possible(type5(227123456, "FABC", "BRETAGNE III", 60, "BREST").also { w -> repeat(8) { w.b.removeAt(w.b.size - 1) } }))
+        assertFalse(possible(type5(227123456, "FABC", "BRET@GNE", 60, "BREST")))
+        val rnd = Random(4)
+        val passed = (0 until 64).associateWith { type ->
+            (160..360 step 8).sumOf { n ->
+                val b = ByteArray(n) { rnd.nextInt(2).toByte() }
+                (0 until 400).count { for (i in 0 until n) b[i] = (if (i < 6) (type shr (5 - i)) and 1 else rnd.nextInt(2)).toByte(); Ais.possible(b, n) }
+            }
+        }
+        assertTrue("$passed", passed.values.sum() < 64 * 26 * 400 / 1_000)
+    }
+
     /** Message bits to the line: each byte least significant bit first, CRC, bit stuffing, flags, training sequence, NRZI. */
     internal fun frameBits(msg: Bits): IntArray {
         val data = ArrayList(List(msg.b.size) { i -> msg.b[(i and 7.inv()) + 7 - (i and 7)] })
@@ -132,6 +206,18 @@ class AisTest {
         for (l in line) { h.bit(if (l == prev) 1 else 0); prev = l }
         // Back in message order once each byte is turned round.
         assertEquals(listOf(w.b), got)
+    }
+
+    /** A message of a length the standard does not give its type is read, but doubtful: so are most of the frames that noise makes. */
+    @Test fun oddLengthsAreDoubtful() {
+        val odd = type5(227123456, "FABC", "BRETAGNE III", 60, "BREST").also { it.put(0, 8) }
+        val got = ArrayList<AisMessage>()
+        val rx = AisReceiver { m, _ -> got += m }
+        val iq = waveform(frameBits(odd), frameBits(type1(244660001, 51.95, 4.05, 0.0, 0.0, 511)), noise = 4.0, seed = 6)
+        for (at in iq.indices step 131072) iq.copyOfRange(at, minOf(iq.size, at + 131072)).let { rx.feed(it, it.size) }
+        rx.feed(ByteArray(131072), 131072) // the radio goes on
+        assertEquals(mapOf(227123456 to true, 244660001 to false), got.associate { it.mmsi to it.doubtful })
+        assertEquals("BREST", got.first { it.type == 5 }.destination)
     }
 
     /** Two GMSK packets on the two channels, as 8-bit HackRF samples at 2.304 MS/s. */
