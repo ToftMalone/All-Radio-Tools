@@ -1,6 +1,5 @@
 package com.allnetworktools.data.sdr
 
-import kotlin.math.floor
 import kotlin.math.max
 
 /**
@@ -30,7 +29,7 @@ object Flex {
     fun withCheck(f0: Int): Int { val f = f0 and 0x1FFFF0; var s = 0; for (i in 4 until 20 step 4) s += (f shr i) and 0xF; s += (f shr 20) and 1; return f or ((0xF - s) and 0xF) }
     fun fiw(cycle: Int, frame: Int): Int { val f = ((cycle and 15) shl 4) or ((frame and 127) shl 8); return f or ((0xF - sum(f)) and 0xF) }
 
-    /** The 2816 bits of one phase (one per element, as sent) → its pages: (capcode, kind, text, corrected bits). */
+    /** The 2816 bits of one phase (one per element, as sent) → its pages. */
     fun decodePhase(bits: IntArray): List<Page> {
         val f = IntArray(PHASE_WORDS); val fx = IntArray(PHASE_WORDS)
         for (blk in 0 until 11) for (w in 0 until 8) {
@@ -38,8 +37,14 @@ object Flex {
             for (j in 0 until 32) word = (word shl 1) or (bits.getOrElse(blk * 256 + j * 8 + w) { 0 } and 1)
             val i = blk * 8 + w
             val c = Pocsag.correct(word)
-            if (c != null) { f[i] = rev21(c.first ushr 11); fx[i] = c.second } else { f[i] = 0; fx[i] = -1 }
+            f[i] = c?.first ?: 0; fx[i] = c?.second ?: -1
         }
+        return decodeWords(f, fx)
+    }
+
+    /** The 88 codewords of one phase, mended ([fx]: bits mended in each, -1 for one that could not be) → its pages. */
+    fun decodeWords(words: IntArray, fx: IntArray): List<Page> {
+        val f = IntArray(PHASE_WORDS) { if (fx[it] < 0) 0 else rev21(words[it] ushr 11) }
         val out = ArrayList<Page>()
         if (fx[0] < 0 || f[0] == 0 || f[0] == 0x1FFFFF || !checkOk(f[0])) return out
         val aoff = ((f[0] shr 8) and 3) + 1
@@ -199,89 +204,5 @@ object Flex {
             else -> { d += lev4(phases[0][i], phases[1][i]); d += lev4(phases[2][i], phases[3][i]) }
         }
         return a.toIntArray() to d.toIntArray()
-    }
-}
-
-/**
- * FLEX frames from an FM discriminator (Hz) at [rate]: sync 1 found by its sync code and marker (both polarities),
- * the frame information word checked, then the data read at its own rate and level count from the same samples, each
- * symbol the mean of its last 90 %.
- */
-class FlexReader(private val rate: Double, private val freqMhz: Double, private val onMessage: (PocsagMessage) -> Unit) {
-    private val head = 48
-    private val tail = 64
-    // the marker is the same for every mode: one search (both polarities), the sync code read in front of it
-    private val marker = IntArray(32) { k -> if ((Flex.MARKER ushr (31 - k)) and 1 != 0) -3 else 3 }
-    private val sync = FourFskSync(rate, 1600.0, listOf(marker, IntArray(32) { -marker[it] }), 16, intArrayOf(tail, tail), threshold = 0.9f) { frame(it) }
-    private val ring = FloatArray(RING)
-    private var n = 0L
-    private class Pending(val mode: Flex.Mode, val sign: Float, val start: Double, val a: Double, val b: Double, val end: Double)
-    private var pending: Pending? = null
-    @Volatile var frames = 0; private set
-
-    fun push(hz: Float) {
-        ring[(n and MASK).toInt()] = hz
-        n++
-        sync.push(hz)
-        val p = pending
-        if (p != null && n > p.end + 4) { pending = null; readData(p) }
-    }
-
-    private fun frame(f: FourFskSync.Frame) {
-        if (pending != null) return
-        val sign = if (f.sync == 0) 1f else -1f
-        val s = FloatArray(f.symbols.size) { f.symbols[it] * sign }
-        var code0 = 0
-        for (k in 0 until 16) code0 = (code0 shl 1) or (if (s[k] < 0) 1 else 0)
-        val mode = Flex.MODES.minByOrNull { Integer.bitCount(it.code xor code0) }?.takeIf { Integer.bitCount(it.code xor code0) <= 3 } ?: return
-        // the complement of the sync code, 16 symbols, then 16 more, then the FIW (complemented)
-        var code = 0
-        for (k in 0 until 16) code = (code shl 1) or (if (s[head + k] < 0) 1 else 0)
-        if (Integer.bitCount(code xor (mode.code.inv() and 0xFFFF)) > 4) return
-        var w = 0
-        for (k in 0 until 32) w = (w shl 1) or (if (s[head + 32 + k] > 0) 1 else 0)
-        val c = Pocsag.correct(w) ?: return
-        if (!Flex.checkOk(Flex.rev21(c.first ushr 11))) return
-        val sps1 = rate / 1600
-        val spsD = rate / mode.baud
-        val lastSync = f.first + (head + tail - 1) * sps1
-        val start = lastSync + (mode.baud * 25 / 1000) * spsD
-        val total = if (mode.baud == 1600) Flex.PHASE_BITS else 2 * Flex.PHASE_BITS
-        pending = Pending(mode, sign, start, f.a, f.b, start + total * spsD)
-    }
-
-    private fun symbolAt(endPos: Double, sps: Double, p: Pending): Float {
-        val from = floor(endPos - 0.9 * sps).toLong(); val to = floor(endPos).toLong()
-        var s = 0.0; var k = 0
-        for (i in from..to) { if (i < n - RING || i >= n) continue; s += ring[(i and MASK).toInt()]; k++ }
-        return if (k == 0) 0f else (((s / k) - p.b) / p.a).toFloat() * p.sign
-    }
-
-    private fun readData(p: Pending) {
-        val m = p.mode
-        val spsD = rate / m.baud
-        val phases = List(m.phases) { IntArray(Flex.PHASE_BITS) }
-        val total = if (m.baud == 1600) Flex.PHASE_BITS else 2 * Flex.PHASE_BITS
-        for (i in 0 until total) {
-            val x = symbolAt(p.start + (i + 1) * spsD, spsD, p)
-            val a1: Int; val b1: Int
-            if (m.levels == 2) { a1 = if (x > 0) 1 else 0; b1 = 0 }
-            else { a1 = if (x > 0) 1 else 0; b1 = if (kotlin.math.abs(x) < 2) 1 else 0 }
-            when (m.bitRate to m.levels) {
-                1600 to 2 -> phases[0][i] = a1
-                3200 to 2 -> phases[i and 1][i shr 1] = a1
-                3200 to 4 -> { phases[0][i] = a1; phases[1][i] = b1 }
-                else -> { val o = (i and 1) * 2; phases[o][i shr 1] = a1; phases[o + 1][i shr 1] = b1 }
-            }
-        }
-        frames++
-        for (ph in phases) for (pg in Flex.decodePhase(ph)) {
-            onMessage(PocsagMessage(pg.capcode.toInt(), 0, pg.kind, pg.text, m.bitRate, freqMhz, pg.corrected, flex = true))
-        }
-    }
-
-    private companion object {
-        const val RING = 1 shl 17
-        const val MASK = (RING - 1).toLong()
     }
 }

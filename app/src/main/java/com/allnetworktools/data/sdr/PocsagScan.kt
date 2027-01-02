@@ -1,6 +1,10 @@
 package com.allnetworktools.data.sdr
 
 import kotlin.math.abs
+import kotlin.math.log10
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 /** A paging carrier found by the scan: where, how strong, and the pages decoded on it at each bit rate. */
@@ -18,9 +22,10 @@ data class PagerCarrier(
 }
 
 /**
- * Pagers anywhere in the 2 MHz captured: carriers that key up are found on the spectrum, snapped to the 6.25 kHz
- * raster, and each one gets its own POCSAG decoder at the three bit rates. The list says which rate decodes most pages
- * on each carrier (OnAir's "scan the span for pagers").
+ * Pagers anywhere in the 2 MHz captured: carriers that key up are found on the spectrum by their two tones, and each
+ * one gets its own decoder where it stands, which starts from the second before: a page is not lost for being the one
+ * its carrier was found by. Shown on the 6.25 kHz raster, the list says which rate decodes most pages on each carrier
+ * (OnAir's "scan the span for pagers").
  */
 class PocsagScanner(
     val centerHz: Long,
@@ -28,40 +33,75 @@ class PocsagScanner(
     private val onCarriers: (List<PagerCarrier>) -> Unit,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
-    private class Tracked(val hz: Long, var peakDb: Float, val first: Long, var last: Long, val byBaud: HashMap<Int, Int> = HashMap(), var rx: PocsagReceiver? = null, var attachedMs: Long = 0L)
+    private class Tracked(var hz: Long, val foundHz: Long, var peakDb: Float, val first: Long, var last: Long, val byBaud: HashMap<Int, Int> = HashMap(), var rx: PocsagReceiver? = null, var attachedMs: Long = 0L)
 
-    /** How far over the floor a carrier must stand (internal: the tests measure the old 12 dB against it). */
+    /** How far over the floor a carrier must stand (internal: the tests measure a higher one against it). */
     internal var minSnrDb = MIN_SNR_DB
     private val analyzer = SpectrumAnalyzer(FFT)
-    private val tracked = LinkedHashMap<Long, Tracked>()
+    private val tracked = ArrayList<Tracked>()
     private val recent = HashMap<String, Long>()
     private var lastLookMs = 0L
+    /** The quarter of a second before, in power, and how many transforms it is the mean of. */
+    private val before = FloatArray(FFT)
+    private var beforeBlocks = 0
+    private val mean = FloatArray(FFT)
+    /** The last second of the radio's bytes. */
+    private val ring = ByteArray(2 * LOOK_BACK)
+    private var ringAt = 0
+    private var ringFull = false
+    private val again = ByteArray(131_072)
     private var lastReportMs = 0L
 
     fun feed(buf: ByteArray, len: Int) {
-        analyzer.accumulate(buf, len, 2)
+        keep(buf, len)
+        analyzer.accumulate(buf, len, 8)
+        for (t in tracked) t.rx?.feed(buf, len)
         val now = clock()
         if (now - lastLookMs >= LOOK_MS) {
             lastLookMs = now
-            analyzer.frame()?.let { look(it, now) }
+            val blocks = analyzer.blocks
+            analyzer.frame()?.let { average(it, blocks)?.let { db -> look(db, now) } }
         }
-        for (t in tracked.values) t.rx?.feed(buf, len)
         if (now - lastReportMs >= 1_000) { lastReportMs = now; report() }
     }
 
-    /** Carriers in one averaged frame: local peaks [MIN_SNR_DB] over the median floor, away from the DC spike. */
+    private fun keep(buf: ByteArray, len: Int) {
+        var i = max(0, len - ring.size)
+        while (i < len) {
+            val n = min(len - i, ring.size - ringAt)
+            System.arraycopy(buf, i, ring, ringAt, n)
+            i += n; ringAt += n
+            if (ringAt == ring.size) { ringAt = 0; ringFull = true }
+        }
+    }
+
+    /** The spectrum of the last two quarters of a second, so that a page's tones are steady; null while it is the mean of too few transforms. */
+    private fun average(db: FloatArray, blocks: Int): FloatArray? {
+        val all = blocks + beforeBlocks
+        for (i in db.indices) {
+            val p = Math.pow(10.0, db[i] / 10.0).toFloat()
+            mean[i] = (10 * log10((p * blocks + before[i] * beforeBlocks) / all.toDouble())).toFloat()
+            before[i] = p
+        }
+        beforeBlocks = blocks
+        return if (all >= MIN_BLOCKS) mean else null
+    }
+
+    /** Carriers in one averaged frame: pairs of tones [MIN_SNR_DB] over the floor, away from the DC spike. */
     internal fun look(db: FloatArray, now: Long) {
         val seen = ArrayList<Tracked>()
-        for (hz in carriers(db, centerHz, minSnrDb)) {
-            // A centroid that wobbles by one raster step is the same carrier.
-            val t = tracked.values.firstOrNull { abs(it.hz - hz) <= RASTER_HZ } ?: Tracked(hz, -200f, now, now).also { tracked[hz] = it }
+        for (hz in pairs(db, centerHz, minSnrDb)) {
+            // A centre that wobbles by one raster step or less is the same carrier.
+            val t = tracked.firstOrNull { abs(it.foundHz - hz) <= SAME_HZ || it.hz == raster(hz) } ?: Tracked(raster(hz), hz, -200f, now, now).also { tracked += it }
             t.last = now
             // The strongest bin of the channel: a pager's centre lies between its two tones, near the floor.
             for (b in binOf(hz - PEAK_SPAN_HZ, centerHz)..binOf(hz + PEAK_SPAN_HZ, centerHz)) t.peakDb = maxOf(t.peakDb, db[b])
             if (t.rx == null) seen += t
         }
         // The strongest first, when there are fewer decoders than carriers.
-        for (t in seen.sortedByDescending { it.peakDb }) attach(t, now)
+        // A few at a look: each starts with a second of bytes to go through, and the radio does not wait.
+        var left = ATTACHED_A_LOOK
+        for (t in seen.sortedByDescending { it.peakDb }) { if (left == 0) break; attach(t, now); if (t.rx != null) left-- }
     }
 
     private fun attach(t: Tracked, now: Long) {
@@ -70,38 +110,59 @@ class PocsagScanner(
         // round every quarter of a second: a pager's decoder was gone before its first page. Now a decoder without a
         // page is given up only after [HOLD_MS] (time for a page), or at once to a carrier [STRONGER_DB] stronger, and
         // the weakest gives it up.
-        val live = tracked.values.filter { it.rx != null }
+        val live = tracked.filter { it.rx != null }
         if (live.size >= MAX_DECODERS) {
             val drop = live.filter { it.byBaud.values.sum() == 0 && (now - it.attachedMs >= HOLD_MS || t.peakDb >= it.peakDb + STRONGER_DB) }
                 .minByOrNull { it.peakDb } ?: return
             drop.rx = null
         }
         t.attachedMs = now
-        t.rx = PocsagReceiver(listOf(t.hz), centerHz) { m ->
+        lateinit var rx: PocsagReceiver
+        rx = PocsagReceiver(listOf(t.foundHz), centerHz, FOUND_WITHIN_HZ) { m ->
+            // A page tells its carrier's frequency better than the spectrum did: the raster step may be the next one.
+            val hz = raster(t.foundHz + rx.offsetHz(0).roundToLong())
+            if (tracked.none { it.hz == hz }) t.hz = hz
             t.byBaud[m.baud] = (t.byBaud[m.baud] ?: 0) + 1
             // The same page from several transmitters of the network: shown once.
             val key = "${m.ric}/${m.function}/${m.text}"
             val now = clock()
             val seen = recent.put(key, now)
             if (recent.size > 512) recent.entries.removeAll { now - it.value > 120_000 }
-            if (seen == null || now - seen > 60_000) onMessage(m)
+            if (seen == null || now - seen > 60_000) onMessage(m.copy(freqMhz = hz / 1e6))
+        }
+        t.rx = rx
+        // The last second over again, in the pieces the radio hands over.
+        var left = if (ringFull) ring.size else ringAt
+        var at = if (ringFull) ringAt else 0
+        while (left > 0) {
+            val n = min(min(left, again.size), ring.size - at)
+            System.arraycopy(ring, at, again, 0, n)
+            rx.feed(again, n)
+            left -= n
+            at = (at + n) % ring.size
         }
     }
 
     private fun report() {
-        onCarriers(tracked.values.map { PagerCarrier(it.hz, it.peakDb, it.first, it.last, HashMap(it.byBaud)) }.sortedBy { it.hz })
+        onCarriers(tracked.map { PagerCarrier(it.hz, it.peakDb, it.first, it.last, HashMap(it.byBaud)) }.sortedBy { it.hz })
     }
 
     companion object {
-        const val FFT = 1024
+        const val FFT = 2048
         const val SAMPLE_RATE = PocsagReceiver.SAMPLE_RATE
         private const val LOOK_MS = 250L
+        /** Transforms a mean spectrum needs at least (8 come every 32 ms). */
+        private const val MIN_BLOCKS = 90
+        /** Samples kept for a new decoder to start from: 1.05 s. */
+        private const val LOOK_BACK = 2_097_152
         /**
-         * A pager this far over the floor (averaged over a quarter of a second) is one its decoder still reads; at 12 dB,
-         * as it was, the scan missed pagers some 5 dB stronger than that. Noise alone stays under 4 dB.
+         * Both tones at least this far over the floor, in the mean of half a second. Two tones alike and side by side
+         * say more than their height does: noise alone passes 1 dB now and then, never 1.3 in 80 s, and a page is
+         * found down to where its decoder reads it, where 6 dB in one bin missed pagers 6 dB stronger than that.
          */
-        const val MIN_SNR_DB = 6f
+        const val MIN_SNR_DB = 2f
         const val MAX_DECODERS = 8
+        private const val ATTACHED_A_LOOK = 3
         /** How long a decoder is kept on a carrier without a page before another may take it: a transmission or two. */
         const val HOLD_MS = 5_000L
         /** A carrier this much stronger than one holding a decoder without a page takes it at once. */
@@ -110,82 +171,71 @@ class PocsagScanner(
         private const val DC_GUARD_HZ = 20_000
         private const val EDGE_HZ = 900_000
         const val RASTER_HZ = 6_250L
+        /** Two centres this close, from one look to the next, are one carrier. */
+        private const val SAME_HZ = 7_000L
+        /** No centre this near a better one: it would share a tone with it. The closest channels are 12.5 kHz apart. */
+        private const val ALONE_HZ = 11_000.0
+        /** How well a centre is found: what its decoder searches. */
+        private const val FOUND_WITHIN_HZ = 1_700.0
         /** A carrier's power is its strongest bin this close to it (a pager's tones are 4.5 kHz off its centre). */
         private const val PEAK_SPAN_HZ = 6_000L
-        /** Wider than this is not a pager (broadcast, digital TV, a wideband burst). */
-        const val MAX_WIDTH_HZ = 30_000.0
-        /** Narrower than this is a single tone, not the two of a pager. */
-        const val MIN_WIDTH_HZ = 6_000.0
-        /** How far from the 9 kHz between a pager's two tones two peaks may be and still be taken for them. */
-        private const val TONE_PAIR_SLACK_HZ = 2_500.0
-        /** The two tones of a pager carry about the same power (random data, a quarter of a second): within 10 dB. */
-        private const val TONE_PAIR_POWER = 10.0
+        /** The two tones of a pager carry about the same power (random data, half a second): within 10 dB. */
+        private const val TONE_PAIR_POWER = 10f
+        /** What stands between the two tones, at most, as a share of what they stand over the floor: speech and data fill it. */
+        private const val DIP = 0.7f
+        /** The floor is taken in pieces this wide: the 40th of 128 bins, which a few carriers do not lift. */
+        private const val FLOOR_HZ = 125_000.0
 
         internal fun binOf(hz: Long, centerHz: Long): Int =
             ((hz - centerHz).toDouble() / SAMPLE_RATE * FFT + FFT / 2).toInt().coerceIn(0, FFT - 1)
 
+        private fun raster(hz: Long): Long = (hz.toDouble() / RASTER_HZ).roundToLong() * RASTER_HZ
+
+        /** The carriers of one frame (lowest frequency first), on the paging raster. */
+        fun carriers(db: FloatArray, centerHz: Long, minSnrDb: Float = MIN_SNR_DB): List<Long> = pairs(db, centerHz, minSnrDb).map(::raster).distinct()
+
         /**
-         * The carriers of one frame (lowest frequency first), on the paging raster: each run of bins [minSnrDb] over
-         * the median floor is one carrier at its power centroid (an FSK pager shows two peaks, one per tone), if it is
-         * no wider than [MAX_WIDTH_HZ]. A weak pager's two tones stand out as two runs with the floor between them:
-         * two runs 9 kHz apart (give or take 2.5) and within 10 dB of each other are its two tones, one carrier between
-         * them (of two such pairs sharing a run, the one nearer 9 kHz). A run narrower than
-         * [MIN_WIDTH_HZ] left alone is one tone (of a pager too weak to show the other in this frame, or no pager at
-         * all): taken for a carrier it sat 4.5 kHz off the channel, its decoder heard nothing, and the real channel,
-         * one raster step away, was then taken for it.
+         * The centres of the pagers in one frame, as they stand: two tones 9 kHz apart, both [minSnrDb] over the floor
+         * around, within 10 dB of each other and with less between them. A tone alone, speech, data or a broadcast are
+         * none of that. Each centre is the one whose weaker tone stands highest around ([ALONE_HZ]).
          */
-        fun carriers(db: FloatArray, centerHz: Long, minSnrDb: Float = MIN_SNR_DB): List<Long> {
-            val floor = db.sorted()[db.size / 2]
-            val binHz = SAMPLE_RATE.toDouble() / db.size
-            // Runs over the threshold: first bin, end bin, power, power-weighted bin.
-            val runs = ArrayList<DoubleArray>()
-            var i = 0
-            while (i < db.size) {
-                if (db[i] < floor + minSnrDb) { i++; continue }
-                val start = i
-                var sumP = 0.0
-                var sumPi = 0.0
-                // A gap of one bin between the two tones of an FSK carrier does not end the run.
-                while (i < db.size && (db[i] >= floor + minSnrDb || (i + 1 < db.size && db[i + 1] >= floor + minSnrDb && i > start))) {
-                    val p = Math.pow(10.0, (db[i] - floor) / 10.0)
-                    sumP += p; sumPi += p * i
-                    i++
-                }
-                runs += doubleArrayOf(start.toDouble(), i.toDouble(), sumP, sumPi)
+        private fun pairs(db: FloatArray, centerHz: Long, minSnrDb: Float): List<Long> {
+            val n = db.size
+            val binHz = SAMPLE_RATE.toDouble() / n
+            val piece = (FLOOR_HZ / binHz).roundToInt()
+            var p = FloatArray(n)
+            for (from in 0 until n step piece) {
+                val to = min(from + piece, n)
+                val floor = db.copyOfRange(from, to).also { it.sort() }[(to - from) * 5 / 16]
+                for (k in from until to) p[k] = Math.pow(10.0, (db[k] - floor) / 10.0).toFloat()
             }
-            // How far two runs are from a pager's two tones (9 kHz apart, of about the same power); null if they are not.
-            fun pairMiss(a: DoubleArray, b: DoubleArray?): Double? {
-                if (b == null) return null
-                val miss = abs((b[3] / b[2] - a[3] / a[2]) * binHz - 2 * PocsagTones.DEVIATION_HZ)
-                val ratio = a[2] / b[2]
-                return miss.takeIf { it <= TONE_PAIR_SLACK_HZ && (b[1] - a[0]) * binHz <= MAX_WIDTH_HZ && ratio in 1 / TONE_PAIR_POWER..TONE_PAIR_POWER }
+            // Bins narrower than a tone with its keying: three together, for steadier noise.
+            if (binHz < 1_000) p = FloatArray(n) { (p[max(it - 1, 0)] + 2 * p[it] + p[min(it + 1, n - 1)]) / 4 }
+            // Every half bin from the lowest frequency: the weaker tone, over the floor.
+            fun at(bin: Double): Float { val k = bin.toInt(); val f = (bin - k).toFloat(); return p[k] * (1 - f) + p[k + 1] * f }
+            val tone = Pocsag.DEVIATION_HZ / binHz
+            val middle = (1_000 / binHz).roundToInt()
+            val first = 2 * (n / 2 - (EDGE_HZ / binHz).toInt())
+            val score = FloatArray(2 * n)
+            val last = 2 * n - first
+            for (h in first..last) {
+                val u = at(h / 2.0 + tone)
+                val d = at(h / 2.0 - tone)
+                if (max(u, d) < TONE_PAIR_POWER * min(u, d)) score[h] = min(u, d) - 1
             }
-            val merged = ArrayList<DoubleArray>()
-            var k = 0
-            while (k < runs.size) {
-                val r = runs[k]
-                val next = runs.getOrNull(k + 1)
-                val miss = pairMiss(r, next)
-                // A spur 9 kHz below a pager's lower tone would take that tone from its pair: the pair that fits
-                // the 9 kHz best wins.
-                val nextMiss = next?.let { pairMiss(it, runs.getOrNull(k + 2)) }
-                if (next != null && miss != null && (nextMiss == null || miss <= nextMiss)) {
-                    merged += doubleArrayOf(r[0], next[1], r[2] + next[2], r[3] + next[3])
-                    k += 2
-                    continue
-                }
-                merged += r
-                k++
+            val least = Math.pow(10.0, minSnrDb / 10.0).toFloat() - 1
+            val apart = (2 * ALONE_HZ / binHz).toInt()
+            val out = ArrayList<Long>()
+            for (h in first..last) {
+                val s = score[h]
+                val off = (h / 2.0 - n / 2) * binHz
+                if (s < least || abs(off) < DC_GUARD_HZ) continue
+                if ((max(first, h - apart)..min(last, h + apart)).any { score[it] > s || score[it] == s && it < h }) continue
+                var between = 0f
+                for (k in -middle..middle) between += at(h / 2.0 + k) - 1
+                if (between / (2 * middle + 1) <= DIP * s) out += (centerHz + off).roundToLong()
             }
-            val out = LinkedHashSet<Long>()
-            for (r in merged) {
-                val width = (r[1] - r[0]) * binHz
-                if (width > MAX_WIDTH_HZ || width < MIN_WIDTH_HZ) continue
-                val off = (r[3] / r[2] - db.size / 2) * binHz
-                if (abs(off) < DC_GUARD_HZ || abs(off) > EDGE_HZ) continue
-                out += ((centerHz + off) / RASTER_HZ).roundToLong() * RASTER_HZ
-            }
-            return out.toList()
+            return out
         }
     }
 }

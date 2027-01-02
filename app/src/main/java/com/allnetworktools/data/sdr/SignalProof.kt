@@ -127,8 +127,8 @@ object SignalProof {
         },
         Reader("pocsag", { hz, t, _ -> hz within 137.0..1000.0 && t.widthHz < 30e3 && t.mod !in listOf(SignalMod.Am, SignalMod.Psk, SignalMod.Carrier) }) { c, hz, _ ->
             var p: Proof? = null
-            val rx = PocsagReceiver(listOf(hz.toLong()), hz.toLong()) { m -> if (m.corrected < 4) p = Proof("pocsag", "RIC ${m.ric} · ${m.baud} Bd") }
-            pieces(channel(c, hz, 2 * M, 11e3), 200_000) { b, n -> rx.feed(b, n) }
+            val rx = PocsagReceiver(listOf(hz.toLong()), (hz - 0.5 * M).toLong()) { m -> if (m.corrected < 4) p = Proof("pocsag", "RIC ${m.ric} · ${m.baud} Bd") }
+            pieces(channel(c, hz, 2 * M, 16e3, 0.5 * M), 200_000) { b, n -> rx.feed(b, n) }
             p
         },
         Reader("tetra", { hz, t, _ -> hz within 300.0..960.0 && t.widthHz in 12e3..40e3 }) { c, hz, _ ->

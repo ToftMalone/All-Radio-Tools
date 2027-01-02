@@ -1,8 +1,9 @@
 package com.allnetworktools.data.sdr
 
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
-import kotlin.math.roundToInt
+import kotlin.math.floor
 import kotlin.math.sin
 
 /*
@@ -33,6 +34,8 @@ data class PocsagMessage(
 object Pocsag {
     const val SYNC = 0x7CD215D8
     const val IDLE = 0x7A89C197
+    /** The two tones are this far either side of the carrier. */
+    const val DEVIATION_HZ = 4_500.0
     /** x^10 + x^9 + x^8 + x^6 + x^5 + x^3 + 1 */
     private const val GEN = 0x769
     /** ITU-R M.584 table: 0xA is spare, B urgency, C space, D hyphen, E and F brackets (as multimon-ng shows them). */
@@ -54,24 +57,24 @@ object Pocsag {
         return cw or (Integer.bitCount(cw) and 1)
     }
 
-    /** Error patterns over bits 31 to 1 by syndrome: every single and double error. */
-    private val fixes: Map<Int, Int> = HashMap<Int, Int>().apply {
+    /** Error patterns over bits 31 to 1 by syndrome: every single and double error; 0 for the syndromes of neither. */
+    private val fixes = IntArray(1024).also {
         for (i in 1..31) {
-            put(syndrome(1 shl i), 1 shl i)
-            for (j in i + 1..31) put(syndrome((1 shl i) or (1 shl j)), (1 shl i) or (1 shl j))
+            it[syndrome(1 shl i)] = 1 shl i
+            for (j in i + 1..31) it[syndrome((1 shl i) or (1 shl j))] = (1 shl i) or (1 shl j)
         }
     }
 
+    /** The one or two bits to flip for [syndrome]; 0 when no so few wrong bits explain it. */
+    internal fun fix(syndrome: Int): Int = fixes[syndrome]
+
     /** The codeword with up to two bit errors fixed, and how many there were; null when it cannot be fixed. */
     fun correct(cw: Int): Pair<Int, Int>? {
-        var fixed = cw
-        var errors = 0
         val s = syndrome(cw)
-        if (s != 0) {
-            val e = fixes[s] ?: return null
-            fixed = cw xor e
-            errors = Integer.bitCount(e)
-        }
+        val e = fix(s)
+        if (s != 0 && e == 0) return null
+        var fixed = cw xor e
+        var errors = Integer.bitCount(e)
         if (Integer.bitCount(fixed) and 1 != 0) {
             if (errors >= 2) return null
             fixed = fixed xor 1
@@ -126,8 +129,9 @@ object Pocsag {
 }
 
 /**
- * Codewords after a sync word, in either FSK polarity: a batch of 16, then either another sync word or the end of the
- * transmission. A message runs from its address codeword to the next address or idle codeword.
+ * Codewords after a sync word: a batch of 16, then either another sync word or the end of the transmission. A message
+ * runs from its address codeword to the next address or idle codeword. [PagerReader] hands the codewords over one by
+ * one ([open], [word], [lost], [next], [close]); a line of plain bits, in either FSK polarity, goes through [bit].
  */
 class PocsagFramer(private val baud: Int, private val freqMhz: Double, private val onMessage: (PocsagMessage) -> Unit) {
     /**
@@ -182,6 +186,18 @@ class PocsagFramer(private val baud: Int, private val freqMhz: Double, private v
         firstBatch = first
     }
 
+    /** A batch begins whose sync word opens a transmission: nothing is left of what came before. */
+    internal fun open() { drop(); synced = true; startBatch(first = true) }
+
+    /** The next sync word follows: what was read so far is confirmed. */
+    internal fun next() { release(); startBatch(first = false) }
+
+    /** No sync word follows: the transmission is over. */
+    internal fun close() = end()
+
+    /** What was being read was no transmission. */
+    internal fun drop() { ric = -1; data.clear(); lost.clear(); corrected = 0; pending.clear(); synced = false; reg = 0 }
+
     private fun codeword(raw: Int) {
         // Four bits or fewer from the idle word: idle with three or four wrong bits, which the BCH code would otherwise
         // take for the nearest address (a tone page to no one) or text. Every other codeword is at least six bits from
@@ -189,17 +205,24 @@ class PocsagFramer(private val baud: Int, private val freqMhz: Double, private v
         // million) exactly six from idle and both wrong bits go its way. Idle fills most batches: idle it is.
         if (idleGuard && Integer.bitCount(raw xor Pocsag.IDLE) <= 4) { flush(); return }
         val fixed = Pocsag.correct(raw)
-        if (fixed == null) {
-            batchBad++
-            if (ric >= 0) {
-                // A codeword lost inside a message: keep its place, so the characters after it still line up.
-                corrected += 3
-                repeat(20) { data += false; lost += true }
-            }
-            return
-        }
-        val (cw, errors) = fixed
-        batchFixed += errors
+        if (fixed == null) lose() else { batchFixed += fixed.second; take(fixed.first, fixed.second) }
+    }
+
+    /** The batch's next codeword, [errors] of its bits mended. */
+    internal fun word(cw: Int, errors: Int) { take(cw, errors); cwIndex++ }
+
+    /** The batch's next codeword could not be read. */
+    internal fun lost() { lose(); cwIndex++ }
+
+    private fun lose() {
+        batchBad++
+        if (ric < 0) return
+        // A codeword lost inside a message: keep its place, so the characters after it still line up.
+        corrected += 3
+        repeat(20) { data += false; lost += true }
+    }
+
+    private fun take(cw: Int, errors: Int) {
         when {
             cw == Pocsag.IDLE -> flush()
             cw ushr 31 == 0 -> {
@@ -240,135 +263,23 @@ class PocsagFramer(private val baud: Int, private val freqMhz: Double, private v
 }
 
 /**
- * Bits from a signed level at [sampleRate] (the tones' energy difference, [PocsagTones], or an FM discriminator): the
- * slicer level follows the signal's mean, and a clock nudged at every transition integrates each bit.
+ * Radio bytes at 2 MS/s in, pager messages out, for several channels at once: each is shifted to 0 Hz, filtered down to
+ * 62.5 kS/s flat to ±17 kHz (a pager and a radio 20 ppm off at 466 MHz) and read by its own [PagerReader].
  */
-class PocsagBitClock(sampleRate: Double, baud: Int, private val onBit: (Boolean) -> Unit) {
-    /** How far each transition pulls the clock to it (internal: the tests measure the old 0.25 against it). */
-    internal var gain = 0.05
-    private val step = baud / sampleRate
-    private val meanRate = (baud / sampleRate / 64).toFloat()
-    private var phase = 0.0
-    private var sum = 0f
-    private var mean = 0f
-    private var prev = 0f
-    private var nudged = false
+class PocsagReceiver internal constructor(channelsHz: List<Long>, val centerHz: Long, reachHz: Double, onMessage: (PocsagMessage) -> Unit) {
+    constructor(channelsHz: List<Long>, centerHz: Long = centre(channelsHz), onMessage: (PocsagMessage) -> Unit) : this(channelsHz, centerHz, PagerReader.REACH_HZ, onMessage)
 
-    fun feed(x: FloatArray, n: Int) {
-        for (i in 0 until n) {
-            mean += (x[i] - mean) * meanRate
-            val v = x[i] - mean
-            if ((v > 0) != (prev > 0) && !nudged) {
-                // Transitions belong on bit edges: pull the clock a twentieth of the way there, once per bit. On
-                // noise the level crosses zero at nearly every sample, and unlimited pulls would hold the clock still:
-                // no bits then, and the end of a transmission would never be seen. A weak page's noise crossings pull
-                // it too: by a quarter, as it was, the clock slipped a bit now and then, and the codewords after a slip
-                // (the BCH code being cyclic) often still read, shifted: pages to no one, digits out of place. The 576
-                // bits of preamble leave time to lock this gently.
-                val err = if (phase < 0.5) phase else phase - 1
-                phase -= err * gain
-                nudged = true
-            }
-            prev = v
-            sum += v
-            phase += step
-            if (phase >= 1) {
-                phase -= 1
-                onBit(sum > 0)
-                sum = 0f
-                nudged = false
-            }
-        }
-    }
-}
-
-/**
- * The two tones of a pager's FSK (±4.5 kHz) compared over the last [window] samples at [sampleRate]: the energy of the
- * signal brought down by the upper tone, less that brought up by the lower one. An FM discriminator needs the signal
- * well over the noise of its whole channel, some 15 times the bit rate wide at 1200 bit/s; the tones need it over the
- * noise of their own narrow band only, so a page several decibels weaker still reads.
- */
-class PocsagTones(sampleRate: Double, private val window: Int) {
-    private val upRe = FloatArray(window); private val upIm = FloatArray(window)
-    private val dnRe = FloatArray(window); private val dnIm = FloatArray(window)
-    private var sUr = 0f; private var sUi = 0f; private var sDr = 0f; private var sDi = 0f
-    private var idx = 0
-    private var nc = 1f
-    private var ns = 0f
-    private val rc = cos(2 * PI * DEVIATION_HZ / sampleRate).toFloat()
-    private val rs = sin(2 * PI * DEVIATION_HZ / sampleRate).toFloat()
-    private var renorm = 0
-
-    fun process(re: FloatArray, im: FloatArray, n: Int, out: FloatArray) {
-        for (i in 0 until n) {
-            val xr = re[i]
-            val xi = im[i]
-            val ur = xr * nc + xi * ns; val ui = xi * nc - xr * ns
-            val dr = xr * nc - xi * ns; val di = xi * nc + xr * ns
-            sUr += ur - upRe[idx]; upRe[idx] = ur
-            sUi += ui - upIm[idx]; upIm[idx] = ui
-            sDr += dr - dnRe[idx]; dnRe[idx] = dr
-            sDi += di - dnIm[idx]; dnIm[idx] = di
-            if (++idx == window) {
-                idx = 0
-                // The running sums' rounding, cleared once a window.
-                if (++renorm >= 64) {
-                    renorm = 0
-                    sUr = upRe.sum(); sUi = upIm.sum(); sDr = dnRe.sum(); sDi = dnIm.sum()
-                    val g = 1f / kotlin.math.sqrt(nc * nc + ns * ns); nc *= g; ns *= g
-                }
-            }
-            val t = nc * rc - ns * rs
-            ns = ns * rc + nc * rs
-            nc = t
-            out[i] = (sUr * sUr + sUi * sUi) - (sDr * sDr + sDi * sDi)
-        }
-    }
-
-    companion object {
-        const val DEVIATION_HZ = 4_500.0
-    }
-}
-
-/**
- * HackRF bytes at 2 MS/s in, pager messages out, for several channels at once: each is shifted to 0 Hz, filtered down
- * to 25 kS/s, centred on its transmitter (this radio's error is kilohertz at 466 MHz; learned while a page is strong,
- * kept for the weak ones) and narrowed to ±7.5 kHz, its two tones compared ([PocsagTones]) and read at 512, 1200 and
- * 2400 bit/s together.
- */
-class PocsagReceiver(channelsHz: List<Long>, val centerHz: Long = centre(channelsHz), onMessage: (PocsagMessage) -> Unit) {
-    private class Channel(offsetHz: Double, freqMhz: Double, onMessage: (PocsagMessage) -> Unit) {
-        val w = -2 * PI * offsetHz / SAMPLE_RATE
-        var ph = 0.0
-        val d1 = FloatDecimator(10, 0.02, taps = 48)
-        // ±11 kHz: room for this radio's error, until the channel is centred.
-        val d2 = FloatDecimator(8, 0.055, taps = 128)
-        val centre = CarrierCentre(SAMPLE_RATE / 80.0, 7_500.0, lag = 1)
-        val cr = FloatArray(2048)
-        val ci = FloatArray(2048)
-        val mr = FloatArray(131072)
-        val mi = FloatArray(131072)
-        val ar = FloatArray(16384)
-        val ai = FloatArray(16384)
-        val br = FloatArray(2048)
-        val bi = FloatArray(2048)
-        val soft = FloatArray(2048)
-        // Each rate compares the tones over about half its bit (no more than 0.5 ms, which still forgives a tone
-        // 1 kHz off), and its clock adds them up over the bit.
-        val tones = BAUDS.map { baud -> PocsagTones(SAMPLE_RATE / 80.0, (SAMPLE_RATE / 80.0 / baud / 2).roundToInt().coerceIn(4, 12)) }
-        val clocks = BAUDS.map { baud ->
-            val framer = PocsagFramer(baud, freqMhz, onMessage)
-            PocsagBitClock(SAMPLE_RATE / 80.0, baud) { framer.bit(it) }
-        }
-        // FLEX on the same channel, from its own FM discriminator.
-        val flex = FlexReader(SAMPLE_RATE / 80.0, freqMhz, onMessage)
-        var lr = 1f
-        var li = 0f
+    private class Channel(val offsetHz: Double, val reader: PagerReader) {
+        // Near a quarter of the rate: from the first decimation they share. Anywhere else: on its own from the bytes.
+        val shared = abs(offsetHz - SAMPLE_RATE / 4) <= SHARED_HZ
+        val turn = if (shared) CarrierTurn(offsetHz - SAMPLE_RATE / 4, SAMPLE_RATE / 4.0) else CarrierTurn(offsetHz, SAMPLE_RATE.toDouble())
+        val first = if (shared) null else FloatDecimator(8, 0.06, taps = 48)
+        val last = if (shared) FloatDecimator(8, 0.062, taps = 72) else FloatDecimator(4, 0.124, taps = 36)
     }
 
     private val recent = HashMap<String, Long>()
     private val channels = channelsHz.map { hz ->
-        Channel((hz - centerHz).toDouble(), hz / 1e6) { m ->
+        Channel((hz - centerHz).toDouble(), PagerReader(hz / 1e6, reachHz) { m ->
             // Paging networks send the same message again and from several transmitters: keep the first.
             SdrHealth.good()
             val key = "${m.ric}/${m.function}/${m.text}"
@@ -377,41 +288,32 @@ class PocsagReceiver(channelsHz: List<Long>, val centerHz: Long = centre(channel
             recent[key] = now
             if (recent.size > 512) recent.entries.removeAll { now - it.value > 120_000 }
             if (last == null || now - last > 60_000) onMessage(m.copy(timeMs = now))
-        }
+        })
     }
-    private val re = FloatArray(131072)
-    private val im = FloatArray(131072)
 
-    /** Every bit clock's pull (for the tests). */
-    internal fun setClockGain(g: Double) { channels.forEach { c -> c.clocks.forEach { it.gain = g } } }
+    /** By 4, flat and free of aliases over ±145 kHz around the quarter of the rate. */
+    private val front = if (channels.any { it.shared }) Decimator(4, 0.125, taps = 28, kaiserDb = 50.0) else null
+    private val wide = if (channels.any { !it.shared }) Array(2) { FloatArray(MAX_SAMPLES) } else null
+    private val near = Array(2) { FloatArray(MAX_SAMPLES / 4 + 1) }
+    private val turned = Array(2) { FloatArray(if (wide == null) MAX_SAMPLES / 4 + 1 else MAX_SAMPLES) }
+    private val narrow = Array(2) { FloatArray(MAX_SAMPLES / 8 + 1) }
+
+    /** How far from channel [i] its transmitters are; NaN until a page was read. */
+    internal fun offsetHz(i: Int): Double = channels[i].reader.offsetHz
 
     fun feed(buf: ByteArray, len: Int) {
         val n = len / 2
-        for (i in 0 until n) { re[i] = buf[2 * i] / 128f; im[i] = buf[2 * i + 1] / 128f }
+        val k = front?.process(buf, 2 * n, near[0], near[1], 0) ?: 0
+        if (wide != null) for (i in 0 until n) { wide[0][i] = buf[2 * i] / 128f; wide[1][i] = buf[2 * i + 1] / 128f }
         for (c in channels) {
-            val cw = cos(c.w); val sw = sin(c.w)
-            var pr = cos(c.ph); var pi = sin(c.ph)
-            for (i in 0 until n) {
-                c.mr[i] = re[i] * pr.toFloat() - im[i] * pi.toFloat()
-                c.mi[i] = re[i] * pi.toFloat() + im[i] * pr.toFloat()
-                val t = pr * cw - pi * sw
-                pi = pr * sw + pi * cw
-                pr = t
+            val m = if (c.first == null || wide == null) {
+                c.turn.process(near[0], near[1], k, turned[0], turned[1])
+                c.last.process(turned[0], turned[1], k, narrow[0], narrow[1])
+            } else {
+                c.turn.process(wide[0], wide[1], n, turned[0], turned[1])
+                c.last.process(narrow[0], narrow[1], c.first.process(turned[0], turned[1], n, narrow[0], narrow[1]), narrow[0], narrow[1])
             }
-            c.ph = (c.ph + c.w * n) % (2 * PI)
-            val k = c.d1.process(c.mr, c.mi, n, c.ar, c.ai)
-            val m = c.d2.process(c.ar, c.ai, k, c.br, c.bi)
-            c.centre.process(c.br, c.bi, m, c.cr, c.ci)
-            for (b in c.clocks.indices) {
-                c.tones[b].process(c.cr, c.ci, m, c.soft)
-                c.clocks[b].feed(c.soft, m)
-            }
-            for (i in 0 until m) {
-                val yr = c.cr[i]; val yi = c.ci[i]
-                val zr = yr * c.lr + yi * c.li; val zi = yi * c.lr - yr * c.li
-                c.lr = yr; c.li = yi
-                c.flex.push((kotlin.math.atan2(zi, zr) * (SAMPLE_RATE / 80.0) / (2 * PI)).toFloat())
-            }
+            c.reader.feed(narrow[0], narrow[1], m)
         }
     }
 
@@ -420,9 +322,46 @@ class PocsagReceiver(channelsHz: List<Long>, val centerHz: Long = centre(channel
         val BAUDS = listOf(512, 1200, 2400)
         /** Widest span of channels heard at once. */
         const val MAX_SPAN_HZ = 1_200_000L
+        /** Samples a call may bring. */
+        private const val MAX_SAMPLES = 131_072
+        /** How far from a quarter of the rate the shared decimation serves a channel, 20 ppm and the signal's width left. */
+        private const val SHARED_HZ = 127_000.0
 
-        /** Tuned 250 kHz above the middle of the channels: the HackRF's DC spike stays outside every one. */
-        fun centre(channelsHz: List<Long>): Long = (channelsHz.min() + channelsHz.max()) / 2 + 250_000
+        /**
+         * Tuned a quarter of the rate under the middle of the channels, where one decimation serves them all and the
+         * radio's DC spike is far; nearer when they spread so wide that the farthest would near the band's edge.
+         */
+        fun centre(channelsHz: List<Long>): Long {
+            val half = (channelsHz.max() - channelsHz.min()) / 2
+            return (channelsHz.min() + channelsHz.max()) / 2 - (MAX_SPAN_HZ / 2 - half).coerceIn(250_000L, SAMPLE_RATE / 4L)
+        }
+    }
+}
+
+/** A carrier [offsetHz] away at [rate] turned to 0 Hz, by a recurrence set right every 1024 samples. */
+internal class CarrierTurn(offsetHz: Double, rate: Double) {
+    private val step = -offsetHz / rate
+    private val stepRe = cos(2 * PI * step).toFloat()
+    private val stepIm = sin(2 * PI * step).toFloat()
+    private var turns = 0.0
+
+    fun process(re: FloatArray, im: FloatArray, n: Int, outRe: FloatArray, outIm: FloatArray) {
+        var i = 0
+        while (i < n) {
+            val end = minOf(i + 1024, n)
+            var c = cos(2 * PI * turns).toFloat()
+            var s = sin(2 * PI * turns).toFloat()
+            turns += step * (end - i)
+            turns -= floor(turns)
+            while (i < end) {
+                outRe[i] = re[i] * c - im[i] * s
+                outIm[i] = re[i] * s + im[i] * c
+                val t = c * stepRe - s * stepIm
+                s = c * stepIm + s * stepRe
+                c = t
+                i++
+            }
+        }
     }
 }
 
