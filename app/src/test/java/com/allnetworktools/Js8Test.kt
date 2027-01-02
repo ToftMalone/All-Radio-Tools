@@ -1,6 +1,7 @@
 package com.allnetworktools
 
 import com.allnetworktools.data.sdr.Js8
+import com.allnetworktools.data.sdr.Osd
 import com.allnetworktools.data.sdr.WefaxSignal
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -13,8 +14,9 @@ class Js8Test {
         val cw = Js8.encode174(b)
         val llr = FloatArray(174) { if (cw[it] == 1) 4f else -4f }
         for (i in 0 until 174 step 13) llr[i] = -llr[i] * 0.3f
-        val (dec, bad) = Js8.ldpcDecode(llr)
-        assertEquals(0, bad)
+        for (c in Js8.CODE.checks) assertEquals(0, c.sumOf { cw[it] } % 2)
+        val dec = IntArray(174)
+        Osd(174, Js8.CODE.words).decode(llr, dec)
         assertTrue(dec.copyOfRange(87, 174).contentEquals(b))
     }
 
@@ -49,18 +51,18 @@ class Js8Test {
         return re to im
     }
 
-    /** −19.5 dB: FT8's finer second look decodes 11 of these 12 heartbeats (the waterfall alone, 3). */
-    @Test fun finerLookDecodesWeakFrames() {
+    /** −21.5 dB: 11 of these 12 heartbeats are read, where belief propagation on the tones' sizes reads 2. */
+    @Test fun decodesWeakFrames() {
         val r = java.util.Random(44)
         var ok = 0
         repeat(12) { t ->
-            val (re, im) = weak(-19.5, t, r)
+            val (re, im) = weak(-21.5, t, r)
             val got = Js8.decode(re, im, re.size)
             assertTrue("false ${got.map { it.text }}", got.all { it.from == "F4ABC" })
             if (got.isNotEmpty()) ok++
         }
-        println("JS8 at -19.5 dB: $ok of 12")
-        assertTrue("$ok of 12", ok >= 8)
+        println("JS8 at -21.5 dB: $ok of 12")
+        assertTrue("$ok of 12", ok >= 9)
     }
 
     @Test fun noiseDecodesNothing() {

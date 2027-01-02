@@ -106,6 +106,7 @@ class HfController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> 
             m,
             onFt8 = { slot, d -> post { accept(slot, d.sortedByDescending { it.snrDb }.map { HfLine(slot, ft8 = it) }) } },
             onWspr = { slot, d -> post { accept(slot, d.sortedByDescending { it.snrDb }.map { HfLine(slot, wspr = it) }) } },
+            dialHz = band.dialHz,
         )
         return object : SdrSink {
             override fun feed(buf: ByteArray, len: Int) = rx.feed(buf, len)

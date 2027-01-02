@@ -99,21 +99,29 @@ class WsprFront {
 /**
  * FT8 and WSPR from the radio: 2.4 MS/s I/Q tuned a quarter of the rate below the dial, brought to 12 kS/s complex
  * (the USB passband at positive frequencies), kept by UTC slot, and decoded on a thread of its own once a slot is
- * over. Decodes come back through [onDecodes] (FT8 or WSPR, with the slot's start).
+ * over. Decodes come back through [onFt8] (JS8 too) or [onWspr], with the slot's start. [dialHz]: how far a radio's crystal
+ * may move the band.
  */
 class HfDigitalReceiver(
     val mode: HfMode,
     private val clock: () -> Long = System::currentTimeMillis,
     private val onFt8: (Long, List<Ft8Decode>) -> Unit = { _, _ -> },
     private val onWspr: (Long, List<WsprSpot>) -> Unit = { _, _ -> },
+    dialHz: Long = 0,
 ) {
     private val d1 = Decimator(2, 500_000.0 / SAMPLE_RATE, 32)
     private val d2 = FloatDecimator(25, 20_000.0 / 1_200_000, 128)
     private val d3 = FloatDecimator(4, 5_500.0 / 48_000, 96)
+    private val blanker = StaticBlanker()
     private val wsprFront = WsprFront()
     private val buf12k = SlotBuffer(Ft8.SAMPLE_RATE, 17)
     private val buf375 = SlotBuffer(Wspr.RATE, 125)
     private val hashes = CallHashes()
+    /** Kept from slot to slot: it remembers what it could not read yet. */
+    private val reader = when (mode) { HfMode.Ft8 -> Ft8Slot(Ft8.CODE); HfMode.Js8 -> Ft8Slot(Js8.CODE); HfMode.Wspr -> null }
+    private val drift = maxOf(50.0, dialHz * CRYSTAL)
+    private val minHz = 100 - drift
+    private val maxHz = minOf(3_000 + drift, EDGE_HZ)
     private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "hf-digital").apply { isDaemon = true; priority = Thread.MIN_PRIORITY } }
     private var lastSlot = -1L
     @Volatile var levelDb = -120.0; private set
@@ -124,8 +132,8 @@ class HfDigitalReceiver(
     private val ai = FloatArray(ar.size)
     private val br = FloatArray(ar.size / 25 + 8)
     private val bi = FloatArray(br.size)
-    private val cr = FloatArray(br.size / 4 + 8)
-    private val ci = FloatArray(cr.size)
+    private var cr = FloatArray(br.size / 4 + 8)
+    private var ci = FloatArray(cr.size)
     private val wr = FloatArray(cr.size / 32 + 8)
     private val wi = FloatArray(wr.size)
 
@@ -141,15 +149,14 @@ class HfDigitalReceiver(
 
     /** Complex samples at 1.2 MS/s ([decimateFirst]) or already at 12 kS/s (tests). */
     fun feed12k(r: FloatArray, i: FloatArray, n: Int, decimateFirst: Boolean = false) {
-        val (xr, xi, k) = if (decimateFirst) {
-            val b = d2.process(r, i, n, br, bi)
-            val c = d3.process(br, bi, b, cr, ci)
-            Triple(cr, ci, c)
-        } else Triple(r, i, n)
+        if (!decimateFirst && cr.size < n) { cr = FloatArray(n); ci = FloatArray(n) }
+        val xr = cr; val xi = ci
+        val k = if (decimateFirst) d3.process(br, bi, d2.process(r, i, n, br, bi), xr, xi) else { r.copyInto(xr, 0, 0, n); i.copyInto(xi, 0, 0, n); n }
         if (k == 0) return
         var p = 0.0
         for (j in 0 until k) p += xr[j] * xr[j] + xi[j] * xi[j]
         levelDb = 10 * log10(p / k + 1e-12)
+        blanker.process(xr, xi, k, xr, xi)
         val now = clock()
         if (mode != HfMode.Wspr) buf12k.append(xr, xi, k, now)
         else {
@@ -178,9 +185,9 @@ class HfDigitalReceiver(
         worker.execute {
             try {
                 when (mode) {
-                    HfMode.Ft8 -> onFt8(slot, Ft8.decode(samples.first, samples.second, samples.first.size, hashes))
+                    HfMode.Ft8 -> onFt8(slot, Ft8.decode(samples.first, samples.second, samples.first.size, hashes, minHz, maxHz, reader!!, slot / slotMs))
                     // JS8 frames shown as FT8 messages are: text, audio frequency, time offset, SNR.
-                    HfMode.Js8 -> onFt8(slot, Js8.decode(samples.first, samples.second, samples.first.size).map { Ft8Decode(it.text, it.freqHz, it.dtS, it.snrDb) })
+                    HfMode.Js8 -> onFt8(slot, Js8.decode(samples.first, samples.second, samples.first.size, minHz, maxHz, reader!!, slot / slotMs).map { Ft8Decode(it.text, it.freqHz, it.dtS, it.snrDb) })
                     HfMode.Wspr -> onWspr(slot, Wspr.decode(samples.first, samples.second))
                 }
             } catch (e: Throwable) {
@@ -195,6 +202,10 @@ class HfDigitalReceiver(
 
     companion object {
         const val SAMPLE_RATE = 2_400_000
+        /** A radio's crystal may be 20 ppm out: 280 Hz on 20 m, 1 kHz on 6 m, which moves the whole band. */
+        private const val CRYSTAL = 20e-6
+        /** Up to here the filters let the band through. */
+        private const val EDGE_HZ = 5_400.0
     }
 }
 

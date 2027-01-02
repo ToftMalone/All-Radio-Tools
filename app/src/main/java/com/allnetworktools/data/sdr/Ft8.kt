@@ -2,11 +2,8 @@ package com.allnetworktools.data.sdr
 
 import java.math.BigInteger
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.cos
-import kotlin.math.log10
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 /**
  * Complex FFT of any size made of the factors 2, 3 and 5 (FT8 needs 3840 points: two symbols at 12 kS/s).
@@ -62,195 +59,15 @@ class MixedFft(val n: Int) {
             }
         }
     }
-}
-
-/**
- * The second look at an FT8 or JS8 candidate, after WSJT-X (ft8_downsample, sync8d, ft8b): the slot's spectrum taken
- * once, each candidate's 60 Hz cut out of it and brought to 200 S/s (32 samples a symbol), the Costas arrays sought
- * again to 5 ms and 0.5 Hz, then each symbol's eight tones correlated over exactly its 0.16 s (the waterfall's
- * window spans two symbols and its grid is 80 ms and 3.1 Hz). Soft bits four ways, as WSJT-X tries them: from one
- * symbol, from two and three symbols taken together coherently (the tones are continuous in phase), and one symbol
- * scaled by the larger tone.
- */
-internal class Ft8Fine(re: FloatArray, im: FloatArray, n: Int, private val costas: IntArray, private val gray: IntArray) {
-    /** The buffers of one slot's second look: the full-slot FFT alone is 180000 points, so they are kept between slots. */
-    private class Work(val n1: Int) {
-        val m = n1 / 60
-        val fft = MixedFft(n1)
-        val specR = FloatArray(n1)
-        val specI = FloatArray(n1)
-        val fftM = MixedFft(m)
-        val cdR = FloatArray(m)
-        val cdI = FloatArray(m)
-        val csR = Array(8) { FloatArray(Ft8.NN) }
-        val csI = Array(8) { FloatArray(Ft8.NN) }
-    }
-
-    private val work = POOL.getAndSet(null)?.takeIf { it.n1 == size(n) } ?: Work(size(n))
-    private val n1 = work.n1
-    private val m = work.m
-    private val specR = work.specR
-    private val specI = work.specI
-    private val fftM = work.fftM
-    private val cdR = work.cdR
-    private val cdI = work.cdI
-    private val tw = TW
-    private val csR = work.csR
-    private val csI = work.csI
-
-    init {
-        for (i in 0 until n) { specR[i] = re[i]; specI[i] = im[i] }
-        specR.fill(0f, n, n1); specI.fill(0f, n, n1)
-        work.fft.forward(specR, specI)
-    }
-
-    /** Hands the buffers back for the next slot; this look must not be used after. */
-    fun release() { POOL.set(work) }
-
-    class Result(val llrs: List<FloatArray>, val freqHz: Float, val startS: Float)
-
-    /** The candidate with tone 0 near [f0] Hz and its first symbol near sample [start] (12 kS/s). */
-    fun demod(f0: Float, start: Int): Result? {
-        // The band from 1.5 tones below tone 0 to 1.5 above tone 7, tapered at its edges, tone 0 at 0 Hz.
-        val df1 = Ft8.SAMPLE_RATE.toDouble() / n1
-        val i0 = Math.round(f0 / df1).toInt()
-        val lo = -Math.round(1.5 * Ft8.TONE_HZ / df1).toInt()
-        val hi = Math.round(8.5 * Ft8.TONE_HZ / df1).toInt()
-        val taper = minOf(100, (hi - lo) / 4)
-        cdR.fill(0f); cdI.fill(0f)
-        for (j in lo..hi) {
-            val b = i0 + j
-            if (b < 0 || b >= n1 / 2) continue
-            val w = when {
-                j - lo < taper -> 0.5f - 0.5f * cos(PI.toFloat() * (j - lo) / taper)
-                hi - j < taper -> 0.5f - 0.5f * cos(PI.toFloat() * (hi - j) / taper)
-                else -> 1f
-            }
-            val o = ((j % m) + m) % m
-            // Inverse transform by conjugation: conj(FFT(conj(x))).
-            cdR[o] = specR[b] * w; cdI[o] = -specI[b] * w
-        }
-        fftM.forward(cdR, cdI)
-        for (k in 0 until m) cdI[k] = -cdI[k]
-        // Fine sync: ±50 ms and ±2 Hz (the waterfall's grid is 80 ms and 3.1 Hz), first in 10 ms steps, then to 5 ms
-        // and 0.5 Hz around the best.
-        val s0 = start / 60
-        var best = -1.0; var bs = s0; var bd = 0
-        fun trySync(d: Int, s: Int) {
-            var sync = 0.0
-            for (arr in 0 until 3) for (k in 0 until 7) {
-                val p = s + 32 * (36 * arr + k)
-                if (p < 0 || p + 32 > m) continue
-                sync += power(p, tw[d][costas[k]])
-            }
-            if (sync > best) { best = sync; bs = s; bd = d }
-        }
-        for (d in DF.indices) for (s in s0 - 10..s0 + 10 step 2) trySync(d, s)
-        val cs = bs; val cd = bd
-        for (d in maxOf(0, cd - 1)..minOf(DF.size - 1, cd + 1)) for (s in cs - 1..cs + 1) if (d != cd || s != cs) trySync(d, s)
-        if (best <= 0) return null
-        // The sync's quality: how many times their share of the eight tones' power the Costas tones carry. Noise
-        // gives about 2 (the best of the trials), a signal that decodes 2.7 and more.
-        var all = 0.0
-        for (arr in 0 until 3) for (k in 0 until 7) {
-            val p = bs + 32 * (36 * arr + k)
-            if (p < 0 || p + 32 > m) continue
-            for (tone in 0 until 8) all += power(p, tw[bd][tone])
-        }
-        if (all <= 0 || best * 8 / all < MIN_SYNC) return null
-        // Every symbol's tones; the frequency offset taken out over the whole frame, so successive symbols cohere.
-        val t = tw[bd]
-        for (k in 0 until Ft8.NN) {
-            val p = bs + 32 * k
-            val a = -2 * PI * DF[bd] * p / RATE
-            val rr = cos(a).toFloat(); val ri = sin(a).toFloat()
-            for (tone in 0 until 8) {
-                var ar = 0f; var ai = 0f
-                if (p >= 0 && p + 32 <= m) {
-                    val w = t[tone]
-                    for (q in 0 until 32) {
-                        val xr = cdR[p + q]; val xi = cdI[p + q]; val c = w[2 * q]; val sn = w[2 * q + 1]
-                        ar += xr * c - xi * sn; ai += xr * sn + xi * c
-                    }
-                }
-                csR[tone][k] = ar * rr - ai * ri; csI[tone][k] = ar * ri + ai * rr
-            }
-        }
-        val a = FloatArray(174); val b = FloatArray(174); val c = FloatArray(174); val dd = FloatArray(174)
-        for (nsym in 1..3) {
-            val nt = 1 shl (3 * nsym)
-            val s2 = FloatArray(nt)
-            for (half in 0 until 2) {
-                var k = 0
-                while (k < 29) {
-                    val ks = (if (half == 0) 7 else 43) + k
-                    for (i in 0 until nt) {
-                        var zr = 0f; var zi = 0f
-                        for (j in 0 until nsym) {
-                            val sym = ks + j
-                            if (sym >= Ft8.NN) continue
-                            val tone = gray[(i shr (3 * (nsym - 1 - j))) and 7]
-                            zr += csR[tone][sym]; zi += csI[tone][sym]
-                        }
-                        s2[i] = sqrt(zr * zr + zi * zi)
-                    }
-                    for (ib in 0 until 3 * nsym) {
-                        val pos = 3 * (29 * half + k) + ib
-                        if (pos >= 87 * (half + 1)) break
-                        var m1 = 0f; var m0 = 0f
-                        val sh = 3 * nsym - 1 - ib
-                        for (i in 0 until nt) { val v = s2[i]; if ((i shr sh) and 1 == 1) { if (v > m1) m1 = v } else if (v > m0) m0 = v }
-                        val bm = m1 - m0
-                        when (nsym) {
-                            1 -> { a[pos] = bm; dd[pos] = if (maxOf(m1, m0) > 0f) bm / maxOf(m1, m0) else 0f }
-                            2 -> b[pos] = bm
-                            else -> c[pos] = bm
-                        }
-                    }
-                    k += nsym
-                }
-            }
-        }
-        val out = listOf(a, b, c, dd).mapNotNull { normalise(it) }
-        if (out.isEmpty()) return null
-        return Result(out, f0 + DF[bd].toFloat(), bs / RATE.toFloat())
-    }
-
-    private fun power(p: Int, w: FloatArray): Double {
-        var ar = 0f; var ai = 0f
-        for (q in 0 until 32) {
-            val xr = cdR[p + q]; val xi = cdI[p + q]; val c = w[2 * q]; val sn = w[2 * q + 1]
-            ar += xr * c - xi * sn; ai += xr * sn + xi * c
-        }
-        return (ar * ar + ai * ai).toDouble()
-    }
-
-    /** To unit spread and WSJT-X's scale; null when there is nothing in it. */
-    private fun normalise(x: FloatArray): FloatArray? {
-        var s = 0.0; var s2 = 0.0
-        for (v in x) { s += v; s2 += v.toDouble() * v }
-        val variance = s2 / x.size - (s / x.size) * (s / x.size)
-        if (variance <= 0) return null
-        val k = (2.83 / sqrt(variance)).toFloat()
-        return FloatArray(x.size) { x[it] * k }
-    }
 
     companion object {
-        const val RATE = 200
-        private const val MIN_SYNC = 2.5
-        private val DF = DoubleArray(9) { -2.0 + 0.5 * it }
-        // Twiddles of the eight tones at each trial frequency offset, over one symbol.
-        private val TW = Array(DF.size) { d -> Array(8) { t -> FloatArray(64) { k -> val a = -2 * PI * (t * Ft8.TONE_HZ + DF[d]) * (k / 2) / RATE; (if (k % 2 == 0) cos(a) else sin(a)).toFloat() } } }
-        // One set of buffers kept between slots (FT8 and JS8 share it); a decode running alongside makes its own.
-        private val POOL = java.util.concurrent.atomic.AtomicReference<Work?>(null)
-
-        /** The FFT length: at least [n], a multiple of 60 whose 60th part has only the factors 2, 3 and 5. */
-        fun size(n: Int): Int {
-            var m = (n + 59) / 60
+        /** The least size of [n] points or more that is a multiple of [of] and has no other factors than 2, 3 and 5. */
+        fun sizeFor(n: Int, of: Int): Int {
+            var m = (n + of - 1) / of
             while (true) {
                 var x = m
                 for (p in intArrayOf(2, 3, 5)) while (x % p == 0) x /= p
-                if (x == 1) return m * 60
+                if (x == 1) return m * of
                 m++
             }
         }
@@ -276,9 +93,7 @@ class CallHashes {
 
 /**
  * FT8 (WSJT-X, K1JT and K9AN): 79 symbols of 8-FSK, 6.25 Hz apart, 0.16 s each, in 15-second slots. Three 7x7
- * Costas arrays for sync, 174 bits of LDPC (174, 91) carrying 77 bits of message and a 14-bit CRC. The receiving
- * side follows ft8_lib (Kārlis Goba, MIT): a waterfall with two steps per symbol and two bins per tone, sync scored
- * on the Costas tones against their neighbours, soft bits from the tone magnitudes, belief propagation.
+ * Costas arrays for sync, 174 bits of LDPC (174, 91) carrying 77 bits of message and a 14-bit CRC. [Ft8Slot] reads it.
  */
 object Ft8 {
     val COSTAS = intArrayOf(3, 1, 4, 0, 6, 5, 2)
@@ -342,55 +157,6 @@ object Ft8 {
             }
         }
         return out
-    }
-
-    private fun checkErrors(plain: IntArray): Int {
-        var errors = 0
-        for (m in 0 until 83) {
-            var x = 0
-            for (i in 0 until Ft8Tables.ROWS[m]) x = x xor plain[Ft8Tables.NM[m * 7 + i] - 1]
-            if (x != 0) errors++
-        }
-        return errors
-    }
-
-    private fun fastTanh(x: Float): Float {
-        if (x < -4.97f) return -1f
-        if (x > 4.97f) return 1f
-        val x2 = x * x
-        return x * (945f + x2 * (105f + x2)) / (945f + x2 * (420f + x2 * 15f))
-    }
-
-    private fun fastAtanh(x: Float): Float {
-        val x2 = x * x
-        return x * (945f + x2 * (-735f + x2 * 64f)) / (945f + x2 * (-1050f + x2 * 225f))
-    }
-
-    /** Belief propagation on log-likelihoods (positive: a 1). The bits and the number of checks still failing. */
-    fun bpDecode(llr: FloatArray, maxIter: Int = 40): Pair<IntArray, Int> {
-        val tov = Array(174) { FloatArray(3) }
-        val toc = Array(83) { FloatArray(7) }
-        val plain = IntArray(174)
-        var best = plain.copyOf()
-        var minErrors = 83
-        for (iter in 0 until maxIter) {
-            for (n in 0 until 174) plain[n] = if (llr[n] + tov[n][0] + tov[n][1] + tov[n][2] > 0) 1 else 0
-            val e = checkErrors(plain)
-            if (e < minErrors) { minErrors = e; best = plain.copyOf(); if (e == 0) break }
-            for (m in 0 until 83) for (ni in 0 until Ft8Tables.ROWS[m]) {
-                val n = Ft8Tables.NM[m * 7 + ni] - 1
-                var t = llr[n]
-                for (mi in 0 until 3) if (Ft8Tables.MN[n * 3 + mi] - 1 != m) t += tov[n][mi]
-                toc[m][ni] = fastTanh(-t / 2)
-            }
-            for (n in 0 until 174) for (mi in 0 until 3) {
-                val m = Ft8Tables.MN[n * 3 + mi] - 1
-                var t = 1f
-                for (ni in 0 until Ft8Tables.ROWS[m]) if (Ft8Tables.NM[m * 7 + ni] - 1 != n) t *= toc[m][ni]
-                tov[n][mi] = -2 * fastAtanh(t)
-            }
-        }
-        return best to minErrors
     }
 
     /** The payload when the decoded bits pass the CRC. */
@@ -594,130 +360,31 @@ object Ft8 {
 
     // ---- receiving ----
 
+    /** What [Ft8Slot] has to know of it. */
+    internal val CODE by lazy {
+        Ft8Code(
+            COSTAS, GRAY,
+            Array(83) { c -> IntArray(Ft8Tables.ROWS[c]) { Ft8Tables.NM[7 * c + it] - 1 } },
+            Array(91) { k ->
+                val a = ByteArray(12).also { setBit(it, k) }
+                val cw = ldpcEncode(a)
+                LongArray(3).also { w -> for (i in 0 until 174) if (bit(cw, i) == 1) w[i shr 6] = w[i shr 6] or (1L shl i) }
+            },
+            // "CQ", a plain call, no R before the grid, a standard message.
+            IntArray(174) { i -> when (i) { 26, 76 -> 1; in 0..28, 58, 74, 75 -> 0; else -> -1 } },
+        ) { bits -> payloadIfValid(bits)?.let { unpack(it) } != null }
+    }
+
     /**
      * Decodes one 15-second slot of complex samples at 12 kS/s (USB: the audio tones at positive frequencies), from
-     * the start of the slot. [minHz]…[maxHz] the audio range searched.
+     * the start of the slot. [minHz]…[maxHz] the audio range searched. A [reader] kept from slot to slot, each with its number in
+     * [slot], adds up what a station repeats.
      */
-    fun decode(re: FloatArray, im: FloatArray, n: Int, hashes: CallHashes? = null, minHz: Float = 100f, maxHz: Float = 3_000f, maxCandidates: Int = 300): List<Ft8Decode> {
-        val block = 1920
-        val step = block / 2
-        val nfft = 2 * block
-        val frames = if (n >= nfft) (n - nfft) / step + 1 else 0
-        if (frames < 2 * 20) return emptyList()
-        val blocks = frames / 2
-        val bin0 = (minHz / TONE_HZ).toInt()
-        val bins = ((maxHz - minHz) / TONE_HZ).toInt()
-        // mag[block][timeSub][freqSub][bin], in dB.
-        val stride = 2 * 2 * bins
-        val mag = FloatArray(blocks * stride)
-        val fft = MixedFft(nfft)
-        val window = FloatArray(nfft) { (0.5 - 0.5 * cos(2 * PI * it / nfft)).toFloat() }
-        val fr = FloatArray(nfft)
-        val fi = FloatArray(nfft)
-        for (f in 0 until blocks * 2) {
-            val off = f * step
-            for (k in 0 until nfft) { fr[k] = re[off + k] * window[k]; fi[k] = im[off + k] * window[k] }
-            fft.forward(fr, fi)
-            val b = f shr 1
-            val ts = f and 1
-            for (fs in 0 until 2) for (k in 0 until bins) {
-                val idx = 2 * (bin0 + k) + fs
-                val p = fr[idx] * fr[idx] + fi[idx] * fi[idx]
-                mag[b * stride + (ts * 2 + fs) * bins + k] = (10 * log10(p + 1e-12)).toFloat()
-            }
-        }
-        fun m(b: Int, ts: Int, fs: Int, k: Int) = mag[b * stride + (ts * 2 + fs) * bins + k]
-
-        class Cand(val t: Int, val ts: Int, val fs: Int, val f: Int, val score: Float)
-        // The noise floor for the SNR: the median magnitude.
-        val noise = mag.copyOf().also { it.sort() }[mag.size / 2]
-        val out = LinkedHashMap<String, Ft8Decode>()
-        val llr = FloatArray(174)
-        var finer: Ft8Fine? = null
-        val fineTried = ArrayList<Pair<Int, Int>>()
-        // A few passes: each takes the signals it decoded off the waterfall, so weaker ones under them come out.
-        for (pass in 0 until 3) {
-        val decoded = ArrayList<Pair<Cand, IntArray>>()
-        val cands = ArrayList<Cand>()
-        for (ts in 0 until 2) for (fs in 0 until 2) for (t in -10 until 20) for (f in 0 until bins - 7) {
-            var score = 0f
-            var count = 0
-            for (s in 0 until 3) for (k in 0 until 7) {
-                val b = t + 36 * s + k
-                if (b < 0) continue
-                if (b >= blocks) break
-                val sm = COSTAS[k]
-                val v = m(b, ts, fs, f + sm)
-                if (sm > 0) { score += v - m(b, ts, fs, f + sm - 1); count++ }
-                if (sm < 7) { score += v - m(b, ts, fs, f + sm + 1); count++ }
-                if (k > 0 && b > 0) { score += v - m(b - 1, ts, fs, f + sm); count++ }
-                if (k + 1 < 7 && b + 1 < blocks) { score += v - m(b + 1, ts, fs, f + sm); count++ }
-            }
-            if (count > 0 && score / count >= 2.0f) cands += Cand(t, ts, fs, f, score / count)
-        }
-        cands.sortByDescending { it.score }
-        for (c in cands.take(maxCandidates)) {
-            var sig = 0f
-            var sigN = 0
-            for (k in 0 until ND) {
-                val sym = k + if (k < 29) 7 else 14
-                val b = c.t + sym
-                if (b < 0 || b >= blocks) { llr[3 * k] = 0f; llr[3 * k + 1] = 0f; llr[3 * k + 2] = 0f; continue }
-                val s2 = FloatArray(8) { j -> m(b, c.ts, c.fs, c.f + GRAY[j]) }
-                llr[3 * k] = maxOf(s2[4], s2[5], s2[6], s2[7]) - maxOf(s2[0], s2[1], s2[2], s2[3])
-                llr[3 * k + 1] = maxOf(s2[2], s2[3], s2[6], s2[7]) - maxOf(s2[0], s2[1], s2[4], s2[5])
-                llr[3 * k + 2] = maxOf(s2[1], s2[3], s2[5], s2[7]) - maxOf(s2[0], s2[2], s2[4], s2[6])
-                sig += s2.max(); sigN++
-            }
-            var sum = 0f
-            var sum2 = 0f
-            for (v in llr) { sum += v; sum2 += v * v }
-            val variance = (sum2 - sum * sum / 174) / 174
-            var freq = (bin0 + c.f + c.fs / 2f) * TONE_HZ
-            var start = ((2 * c.t + c.ts) * step + block / 2) / SAMPLE_RATE.toFloat()
-            var payload: ByteArray? = null
-            if (variance > 0f) {
-                val norm = sqrt(24f / variance)
-                for (i in llr.indices) llr[i] *= norm
-                val (plain, errors) = bpDecode(llr)
-                if (errors == 0) payload = payloadIfValid(plain)
-            }
-            if (payload == null) {
-                // Not from the waterfall: a second, finer look (once per spot of the grid, over all the passes).
-                val tt = 2 * c.t + c.ts; val ff = 2 * c.f + c.fs
-                if (fineTried.any { abs(it.first - tt) <= 1 && abs(it.second - ff) <= 1 }) continue
-                fineTried += tt to ff
-                val fine = (finer ?: Ft8Fine(re, im, n, COSTAS, GRAY).also { finer = it }).demod(freq, tt * step + block / 2)
-                    ?: continue
-                for (l in fine.llrs) {
-                    val (plain, errors) = bpDecode(l)
-                    if (errors > 0) continue
-                    payload = payloadIfValid(plain) ?: continue
-                    freq = fine.freqHz; start = fine.startS
-                    break
-                }
-            }
-            if (payload == null) continue
-            val text = unpack(payload, hashes) ?: continue
-            if (text in out) continue
-            // Signal over noise in 2.5 kHz, as WSJT-X reports it.
-            val snr = (if (sigN > 0) sig / sigN - noise else 0f) - 26f
-            out[text] = Ft8Decode(text, freq, start - 0.5f, Math.round(snr).coerceIn(-30, 40))
-            decoded += c to tones(payload)
-        }
-        if (decoded.isEmpty()) break
-        for ((c, tn) in decoded) for (k in 0 until NN) {
-            val b = c.t + k
-            if (b < 0 || b >= blocks) continue
-            val h = 2 * (c.f + tn[k]) + c.fs
-            for (hh in h - 1..h + 1) {
-                val bin = hh shr 1
-                if (bin < 0 || bin >= bins) continue
-                for (ts in 0 until 2) mag[b * stride + (ts * 2 + (hh and 1)) * bins + bin] = noise
-            }
-        }
-        }
-        finer?.release()
-        return out.values.toList()
-    }
+    internal fun decode(
+        re: FloatArray, im: FloatArray, n: Int, hashes: CallHashes? = null, minHz: Double = 100.0, maxHz: Double = 3_000.0,
+        reader: Ft8Slot = Ft8Slot(CODE), slot: Long = 0,
+    ): List<Ft8Decode> = reader.decode(re, im, n, minHz, maxHz, slot).mapNotNull { f ->
+        val text = payloadIfValid(f.bits)?.let { unpack(it, hashes) } ?: return@mapNotNull null
+        Ft8Decode(text, f.freqHz, f.startS - 0.5f, Math.round(f.snrDb).toInt().coerceIn(-30, 40))
+    }.distinctBy { it.text }
 }
