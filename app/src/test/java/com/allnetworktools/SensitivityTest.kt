@@ -198,7 +198,9 @@ class SensitivityTest {
     }
 
     @Test fun antGainsFrames() {
-        gain("ANT+ noise 13", 8) { antBursts(13.0, 30, 1) }
+        // 12.8 dB Eb/N0, where the discriminator lost over a quarter of them without mending: they are read as they come now. Mending wins its frames 5 dB lower.
+        assertTrue(antBursts(13.0, 30, 1) >= 29)
+        gain("ANT+ noise 24", 16) { antBursts(24.0, 60, 1) }
     }
 
     /** Seconds of pure noise into every receiver that mends with the looser gate: nothing may come out. */

@@ -9,9 +9,9 @@ import java.util.Locale
 /**
  * ANT / ANT+ over the air, ported from OnAir (core/src/ant, GPL-3.0-or-later). The air format is Nordic ShockBurst as sniffed
  * with SDRs (not published by Garmin; two independent reverse-engineering efforts agree): 1 Mbit/s GFSK, about 160 kHz
- * deviation, bytes most significant bit first: preamble 0xAA or 0x55, network marker (0xA6C5 for ANT+), device number
- * (low byte first), device type, transmission type, length 0x0A, 8 payload bytes, CRC-16/CCITT-FALSE over the marker
- * through the payload. ANT+ sensors sit on 2457 MHz.
+ * deviation, bytes most significant bit first: preamble 0xAA or 0x55, the one that alternates into the next bit (0xAA for
+ * ANT+), network marker (0xA6C5 for ANT+), device number (low byte first), device type, transmission type, length 0x0A,
+ * 8 payload bytes, CRC-16/CCITT-FALSE over the marker through the payload. ANT+ sensors sit on 2457 MHz.
  */
 object Ant {
     const val CHANNEL_HZ = 2_457_000_000L
@@ -165,139 +165,58 @@ object Ant {
 class AntHeard(val frame: Ant.Frame, val snrDb: Double)
 
 /**
- * 1 Mbit/s GFSK at 4 MS/s (four samples a bit), the channel centred: the phase turn between samples, summed over a bit
- * and compared with its mean over the 24 bits of preamble and marker (the carrier offset), gives the bit; the four sample phases and both
- * orientations each look for the preamble (two errors allowed) and the ANT+ marker (one), then read the 15 bytes that follow.
+ * 1 Mbit/s GFSK at 4 MS/s, the channel centred. [GfskWatch] finds the bursts by their preamble and the ANT+ marker, on
+ * tune or not and with the IQ either way round; [CpmReader] reads them by following the carrier's phase. A frame that
+ * fails its CRC is read again with the deviation that fits it best, then mended with the rows of bits that came closest:
+ * half of the frames are read at 6.4 dB Eb/N0, where a discriminator needs 12.8.
  */
 class AntReceiver(private val onFrame: (AntHeard) -> Unit) {
-    private val sps = 4
-    private val sync = 0xAAA6C5
-    private val sync2 = 0x55A6C5 and 0xFFFFFF
-    private var pr = 0f
-    private var pi = 0f
-    private val dring = FloatArray(sps)
-    private var dsum = 0f
-    // The running mean of the phase turn over 24 bits, weighted by power: the silence before a burst (noise, no carrier
-    // offset) hardly counts, so the threshold is right from the first bits of the preamble.
-    private val meanIm = FloatArray(24 * sps)
-    private val meanP = FloatArray(24 * sps)
-    private var meanPos = 0
-    private var sumIm = 0.0
-    private var sumP = 0.0
-    private var k = 0L
-    private var dcR = 0.0
-    private var dcI = 0.0
-    private var sig = 0.0
-    private var noise = 1e-6
-    // Channel filter: the GFSK main lobe (about ±700 kHz) passes, the rest of the 4 MHz of noise does not reach the discriminator.
-    private val nt = 15
-    private val taps = FloatArray(nt).also { t ->
-        val fc = 0.24
-        var sum = 0.0
-        val v = DoubleArray(nt) { i -> val m = i - (nt - 1) / 2.0; (if (m == 0.0) 2 * fc else kotlin.math.sin(2 * Math.PI * fc * m) / (Math.PI * m)) * (0.54 - 0.46 * kotlin.math.cos(2 * Math.PI * i / (nt - 1))) }
-        sum = v.sum()
-        for (i in 0 until nt) t[i] = (v[i] / sum).toFloat()
-    }
-    private val hr = FloatArray(2 * nt)
-    private val hi = FloatArray(2 * nt)
-    private var hp = 0
+    private val sync = ByteArray(SYNC) { (((0xAA shl 16) or Ant.ANT_PLUS) ushr (SYNC - 1 - it) and 1).toByte() }
+    private val turned = ByteArray(SYNC) { (1 - sync[it]).toByte() }
+    private val reader = CpmReader(SHAPE, hold = 10.0, clock = 0f)
+    private val others = listOf(CpmReader(SHAPE, hold = 5.0, clock = 0f), CpmReader(CpmShape.gaussian(0.5, 0.5), hold = 10.0, clock = 0f))
+    private val soft = FloatArray(BITS + 1)
+    private val bytes = ByteArray(Ant.FRAME_BYTES)
+    private val watch = GfskWatch(sync, SHAPE, 5, 7f, 0.22f, BITS + 1, BITS + 1) { read(it); 0 }
 
-    private inner class Stream(val inv: Boolean) {
-        var reg = 0
-        var collecting = -1
-        val bytes = ByteArray(Ant.FRAME_BYTES)
-        var bitsIn = 0
-        private var frozen = 0f
-        // The frame's bits and how clear each was, to mend a frame that fails its CRC.
-        private val soft = ByteArray(Ant.FRAME_BYTES * 8)
-        private val margin = FloatArray(Ant.FRAME_BYTES * 8)
-
-        /** [sum]: the phase turn over the last bit; [bias]: its running mean, frozen for the frame once the marker is found. */
-        fun push(sum: Float, bias: Float) {
-            val v = sum - (if (collecting >= 0) frozen else bias)
-            val b0 = if (v > 0) 1 else 0
-            val b = if (inv) b0 xor 1 else b0
-            if (collecting >= 0) {
-                val i = bitsIn / 8
-                bytes[i] = ((bytes[i].toInt() shl 1) or b).toByte()
-                soft[bitsIn] = b.toByte()
-                margin[bitsIn] = kotlin.math.abs(v)
-                bitsIn++
-                if (bitsIn == Ant.FRAME_BYTES * 8) {
-                    collecting = -1
-                    val f = Ant.parse(bytes) ?: run {
-                        // The marker (bits 0 to 15) was matched, not read: only what follows is mended.
-                        var got: Ant.Frame? = null
-                        SoftMend.mend(soft, margin, 16, soft.size, SoftMend.Gate.Synced) {
-                            SoftMend.packMsb(soft, 0, bytes, Ant.FRAME_BYTES)
-                            got = Ant.parse(bytes)
-                            got != null
-                        }
-                        got
-                    }
-                    f?.let { emit(it) }
-                }
-                return
-            }
-            reg = ((reg shl 1) or b) and 0xFFFFFF
-            // The marker must be nearly exact; the preamble, the first bits of the burst, is often damaged by the transmitter
-            // ramping up and is allowed two errors.
-            val marker = Integer.bitCount((reg xor sync) and 0xFFFF)
-            val pre = minOf(Integer.bitCount((reg xor sync) ushr 16), Integer.bitCount((reg xor sync2) ushr 16))
-            if (marker <= 1 && pre <= 2) {
-                bytes[0] = (Ant.ANT_PLUS shr 8).toByte(); bytes[1] = Ant.ANT_PLUS.toByte()
-                for (i in 2 until bytes.size) bytes[i] = 0
-                // Preamble and marker hold as many ones as zeros: the mean over them is the carrier offset; the payload's long
-                // runs would drag a running mean away.
-                frozen = bias
-                for (j in 0 until 16) { soft[j] = ((Ant.ANT_PLUS shr (15 - j)) and 1).toByte(); margin[j] = Float.MAX_VALUE }
-                bitsIn = 16
-                collecting = 0
-            }
+    private fun read(w: GfskWatch) {
+        read(w, 0f)
+        var f = parse(w)
+        if (f == null) {
+            // ANT+ does not whiten its bytes: a deviation a tenth off tells on their long runs of equal bits.
+            var best = 0f; var fit = reader.fit
+            for (wider in WIDER) { read(w, wider); if (reader.fit > fit) { fit = reader.fit; best = wider } }
+            if (best != WIDER.last()) read(w, best)
+            f = parse(w)
+            if (f == null && SoftMend.enabled) reader.mend(SYNC, BITS, TRIES) { f = parse(w); f != null }
+            // Last, a carrier that slides along the frame, and a sender half as wide again.
+            val from = w.at.toInt()
+            if (f == null && fit < OTHER * (1 - w.floor / w.power(from, from + GfskTape.SPS * BITS))) for (r in others) if (f == null) { read(w, 0f, r); f = parse(w, r) }
         }
+        val frame = f ?: return
+        w.read(BITS)
+        SdrHealth.good()
+        val from = w.at.toInt()
+        val level = w.power(from, from + GfskTape.SPS * BITS)
+        onFrame(AntHeard(frame, 10 * kotlin.math.log10(maxOf(1e-3, level.toDouble() / maxOf(w.floor, 1e-12f)))))
     }
 
-    private val streams = Array(sps) { Array(2) { Stream(it == 1) } }
-    private val recent = ArrayDeque<Pair<Long, Int>>()
+    private fun read(w: GfskWatch, wider: Float, reader: CpmReader = this.reader) {
+        reader.read(w.re, w.im, w.size, w.at, GfskTape.SPS.toDouble(), w.turn, w.bits, soft, if (w.swapped) turned else sync, trust = SYNC, wider = wider)
+    }
 
-    private fun emit(f: Ant.Frame) {
-        SdrHealth.good()
-        val h = 31 * f.deviceNumber + f.payload.contentHashCode()
-        while (recent.isNotEmpty() && k - recent.first().first > 4_000) recent.removeFirst()
-        if (recent.any { it.second == h }) return
-        recent.addLast(k to h)
-        onFrame(AntHeard(f, 10 * kotlin.math.log10(maxOf(1e-3, sig / noise))))
+    /** The frame behind the preamble, as the bits read stand. */
+    private fun parse(w: GfskWatch, reader: CpmReader = this.reader): Ant.Frame? {
+        for (b in bytes.indices) {
+            var v = 0
+            for (i in 0 until 8) v = (v shl 1) or (reader.symbols[8 + 8 * b + i].toInt() xor (if (w.swapped) 1 else 0))
+            bytes[b] = v.toByte()
+        }
+        return Ant.parse(bytes)
     }
 
     /** Complex samples at 4 MS/s with the channel at zero. */
-    fun feed(re: FloatArray, im: FloatArray, n: Int) {
-        for (i in 0 until n) {
-            // Quick at first (an average of what came so far), then slow.
-            val a = if (k < 10_000) 1.0 / (k + 1) else 1e-4
-            dcR += a * (re[i] - dcR); dcI += a * (im[i] - dcI)
-            val ur = (re[i] - dcR).toFloat(); val ui = (im[i] - dcI).toFloat()
-            hr[hp] = ur; hr[hp + nt] = ur; hi[hp] = ui; hi[hp + nt] = ui
-            hp = (hp + 1) % nt
-            var xr = 0f; var xi = 0f
-            for (j in 0 until nt) { xr += taps[j] * hr[hp + j]; xi += taps[j] * hi[hp + j] }
-            val p = xr * xr + xi * xi
-            // sin of the phase turn; bounded, so the silence between bursts (no amplitude) cannot swamp the running mean.
-            val d = ((xi * pr - xr * pi) / (p + 1e-9f)).coerceIn(-1f, 1f)
-            val pr0 = pr; val pi0 = pi
-            pr = xr; pi = xi
-            sig += 0.001 * (p - sig)
-            if (p < 3 * noise || noise < 1e-5) noise += 0.0002 * (p - noise)
-            val slot = (k % sps).toInt()
-            dsum += d - dring[slot]; dring[slot] = d
-            val w = xi * pr0 - xr * pi0
-            sumIm += w - meanIm[meanPos]; meanIm[meanPos] = w
-            sumP += p - meanP[meanPos]; meanP[meanPos] = p
-            meanPos = (meanPos + 1) % meanIm.size
-            val bias = (sumIm / maxOf(sumP, 1e-9) * sps).toFloat()
-            for (s in streams[slot]) s.push(dsum, bias)
-            k++
-        }
-    }
+    fun feed(re: FloatArray, im: FloatArray, n: Int) = watch.feed(re, im, n)
 
     fun feedBytes(buf: ByteArray, len: Int, re: FloatArray, im: FloatArray) {
         var off = 0
@@ -311,5 +230,17 @@ class AntReceiver(private val onFrame: (AntHeard) -> Unit) {
 
     companion object {
         const val SAMPLE_RATE = 4_000_000
+        /** Nordic's parts send +/-160 to 170 kHz. */
+        private const val INDEX = 0.32
+        private val SHAPE = CpmShape.gaussian(INDEX, 0.5)
+        /** The other deviations tried, +/-140, 185 and 215 kHz, as what a bit turns beyond the shape's. */
+        private val WIDER = floatArrayOf((Math.PI * (0.28 - INDEX)).toFloat(), (Math.PI * (0.37 - INDEX)).toFloat(), (Math.PI * (0.43 - INDEX)).toFloat())
+        /** Preamble and marker; with the frame behind them. */
+        private const val SYNC = 24
+        private const val BITS = 8 + 8 * Ant.FRAME_BYTES
+        /** Under this share of what stands over the noise, a burst was not read as it was sent; Bluetooth's, which are sent the same way, are above. */
+        private const val OTHER = 0.94f
+        /** Rows of bits tried against the CRC-16: few, a wrong frame passes it once in 65 536. */
+        private const val TRIES = 10
     }
 }

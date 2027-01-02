@@ -1,6 +1,7 @@
 package com.allnetworktools.data.sdr
 
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.log10
 import kotlin.math.sin
@@ -111,173 +112,251 @@ object Nrf24 {
         return re to im
     }
 }
+
 /**
- * Enhanced ShockBurst at 2 Mbit/s from 8 MS/s with the channel centred. A 15-tap filter keeps the channel (about
- * ±1.4 MHz: the GFSK main lobe and a carrier offset of some 100 kHz) so that the 8 MHz of noise around it does not reach
- * the discriminator; the sine of the phase turn summed over a bit, for each of four sample phases, against the
- * power-weighted mean turn of the last 8 bits (the carrier offset), gives the bit. A preamble (8 alternating bits) with
- * the signal over the noise floor starts a packet, read for as long as the longest one can be with the offset frozen;
- * [Nrf24.parse] keeps it if its CRC holds and its bits stand clear of the threshold as a packet's do (noise that passed
- * a 16-bit CRC by chance does not).
+ * Enhanced ShockBurst at 2 Mbit/s from 8 MS/s with the channel centred. With no address known there is nothing to look for but a rise of the
+ * power, which shows a packet 2 dB over the noise already; nothing else is done while the channel is quiet. Then:
+ * - where the burst starts and ends comes from its power, its carrier from the alternating preamble, and its timing from reading its first
+ *   80 bits at each eighth of a bit: the preamble's phase swings too little to tell it. The same bits give the sender's deviation and a finer carrier;
+ * - [CpmReader] reads the whole burst by following its phase, [Nrf24.parse] finds the address's length by the CRC, and a packet that fails it is
+ *   mended with the rows of bits that came closest.
+ *
+ * Half of the 10-byte packets are read at 7.5 dB Eb/N0, where a discriminator needs 14.7. The CRC-16 is then asked a few hundred times about
+ * a burst, so a packet that needed help counts only once its address was read twice: the same wrong bits do not come twice.
  */
 class Nrf24Demod(private val onPacket: (Nrf24Packet) -> Unit) {
+    /** The channel listened to: what was heard on another is dropped with its noise and offset, or its last packet would be counted on the new one. */
     var channel = 0
-    private var dcR = 0.0
-    private var dcI = 0.0
-    private val nt = 15
-    private val taps = FloatArray(nt).also { t ->
-        val fc = 0.18
-        val v = DoubleArray(nt) { i ->
-            val m = i - (nt - 1) / 2.0
-            (if (m == 0.0) 2 * fc else sin(2 * PI * fc * m) / (PI * m)) * (0.54 - 0.46 * cos(2 * PI * i / (nt - 1)))
+        set(value) {
+            if (value != field) { tape.clear(); waiting = 0; up = false; quiet = 0; risen = -1000; until = 0 }
+            field = value
         }
-        val s = v.sum()
-        for (i in 0 until nt) t[i] = (v[i] / s).toFloat()
-    }
-    private val hr = FloatArray(2 * nt)
-    private val hi = FloatArray(2 * nt)
-    private var hp = 0
-    private var pr = 0f; private var pi = 0f; private var pp = 0f
-    private val dLast = FloatArray(SPS)
-    private var dsum = 0f
-    private val wRing = FloatArray(BIAS_BITS * SPS)
-    private val qRing = FloatArray(BIAS_BITS * SPS)
-    private var wPos = 0
-    private var sumW = 0.0
-    private var sumQ = 0.0
-    private var k = 0L
-    private var power = 0.0
-    // The noise floor: the quietest of the last block means of the filtered power.
-    private var blockSum = 0.0
-    private var blockN = 0
-    private val blocks = DoubleArray(NOISE_BLOCKS) { Double.MAX_VALUE }
-    private var blockPos = 0
-    private var noise = Double.MAX_VALUE
-    private val regs = IntArray(SPS)
+    private val tape = GfskTape(REACH + 200)
+    private var sum = 0f
+    private var up = false
+    private var quiet = 0
+    private var risen = -1000L
+    private val before = FloatArray(AGO)
+    /** Rises of the power whose longest packet is still to come in: one of the noise just before a packet must not hide it. */
+    private val rises = LongArray(16)
+    private var waiting = 0
+    /** Samples before this one belong to a burst already looked at. */
+    private var until = 0L
+    private var credit = CREDIT * READ_EVERY
 
-    /** One sample phase: its bit sums kept a while, and the preambles found in them still to be read. */
-    private inner class Slot {
-        val sums = FloatArray(RING)
-        var n = 0L
-        /** Bits up to here belong to a packet already found. */
-        var until = 0L
-        val at = LongArray(PENDING)
-        val bias = FloatArray(PENDING)
-        val last = IntArray(PENDING)
-        val level = FloatArray(PENDING)
-        var pending = 0
-        /** The bit of the last preamble match, and whether the run of matches it ends was taken. */
-        private var lastMatch = -10L
-        private var runTaken = false
-        private val bits = IntArray(MAX_BITS + SLACK)
-        private val margin = FloatArray(MAX_BITS + SLACK)
+    private val narrow = CpmReader(SHAPE, hold = 10.0, clock = 0f)
+    /** For the many compatible chips that send an index of 0.5. */
+    private val broad = CpmReader(CpmShape.gaussian(0.5, 0.5), hold = 10.0, clock = 0f)
+    private var reader = narrow
+    private val soft = FloatArray(LEAD + LONGEST + TAIL)
+    private val bits = IntArray(soft.size)
+    /** The preamble and the first bit of the address, which goes on alternating, drawn at every quarter of a sample; the other preamble is its mirror image. */
+    private val preRe = Array(4) { FloatArray(PRE * SPS) }
+    private val preIm = Array(4) { FloatArray(PRE * SPS) }
+    private val zRe = FloatArray(PRE); private val zIm = FloatArray(PRE)
+    private val mRe = FloatArray(PRE); private val mIm = FloatArray(PRE)
+    /** For each eighth of a bit, the best carrier (rad a bit) and how well the preamble fits with it. */
+    private val turns = DoubleArray(8)
+    private val fits = FloatArray(8)
 
-        fun push(sum: Float) {
-            sums[(n and (RING - 1).toLong()).toInt()] = sum
-            n++
-            while (pending > 0 && n - at[0] >= MAX_BITS + SLACK) {
-                val a = at[0]; val b = bias[0]; val l = last[0]; val lv = level[0]
-                pending--
-                for (j in 0 until pending) { at[j] = at[j + 1]; bias[j] = bias[j + 1]; last[j] = last[j + 1]; level[j] = level[j + 1] }
-                read(a, b, l, lv)
-            }
-        }
+    /** Addresses only read with help so far, the oldest given up first, and those counted on. */
+    private val doubtful = ArrayDeque<Nrf24Packet>()
+    private val sure = LinkedHashSet<String>()
 
-        fun trigger(b: Float, lastBit: Int, lv: Float) {
-            // A longer alternation matches on every bit: its first match, read a few bits on, covers the rest of it.
-            val more = n == lastMatch + 1
-            lastMatch = n
-            if (more && runTaken) return
-            runTaken = false
-            if (n < until) return
-            // Full: the youngest start (most likely alternating bits inside a packet still to be read) gives way.
-            if (pending == PENDING) pending--
-            at[pending] = n; bias[pending] = b; last[pending] = lastBit; level[pending] = lv; pending++
-            runTaken = true
-        }
-
-        /** Starts inside a packet already found are dropped at once, so that they leave room for the next one. */
-        fun prune() {
-            var w = 0
-            for (j in 0 until pending) if (at[j] >= until) { at[w] = at[j]; bias[w] = bias[j]; last[w] = last[j]; level[w] = level[j]; w++ }
-            pending = w
-        }
-
-        private fun read(from: Long, b: Float, lastBit: Int, lv: Float) {
-            if (from < until) return
-            for (j in 0 until MAX_BITS + SLACK) {
-                val v = sums[((from + j) and (RING - 1).toLong()).toInt()] - b
-                bits[j] = if (v > 0) 1 else 0
-                margin[j] = kotlin.math.abs(v)
-            }
-            // The preamble alternates into the address's first bit: a start a few bits on must keep alternating. Noise
-            // just before the preamble can look like its first bits, so the packet may start a few bits on.
-            var prev = lastBit
-            for (s in 0..SLACK) {
-                if (bits[s] == prev) break
-                prev = bits[s]
-                val pkt = Nrf24.parse(bits.copyOfRange(s, s + MAX_BITS), MAX_BITS, channel, lv) ?: continue
-                val used = pkt.address.size * 8 + 9 + pkt.payload.size * 8 + 16
-                if (!clear(margin, s, used)) continue
-                // The packet ends at from + s + used; the other sample phases hear the same packet (their bit counts
-                // differ from this one's by at most one).
-                val end = from + s + used
-                for (o in slots) { o.until = end + (o.n - n); o.prune() }
-                SdrHealth.good(); onPacket(pkt)
-                return
-            }
+    init {
+        for (f in 0 until 4) for (i in 0 until PRE * SPS) {
+            var p = 0.0
+            for (b in 0 until PRE) p += (if (b % 2 == 0) PI else -PI) * INDEX * SHAPE.share((i + f / 4.0) / SPS - b - 0.5)
+            preRe[f][i] = cos(p).toFloat(); preIm[f][i] = sin(p).toFloat()
         }
     }
-
-    private val slots = Array(SPS) { Slot() }
 
     fun feed(re: FloatArray, im: FloatArray, n: Int) {
-        for (i in 0 until n) {
-            // The HackRF's DC spike, taken away slowly: quick at first, then a notch the 2 MHz signal hardly feels.
-            val a = if (k < 10_000) 1.0 / (k + 1) else 1e-4
-            dcR += a * (re[i] - dcR); dcI += a * (im[i] - dcI)
-            val ur = (re[i] - dcR).toFloat(); val ui = (im[i] - dcI).toFloat()
-            hr[hp] = ur; hr[hp + nt] = ur; hi[hp] = ui; hi[hp + nt] = ui
-            hp = (hp + 1) % nt
-            var xr = 0f; var xi = 0f
-            for (j in 0 until nt) { xr += taps[j] * hr[hp + j]; xi += taps[j] * hi[hp + j] }
-            val p = xr * xr + xi * xi
-            power += (p - power) * 0.05
-            blockSum += p
-            if (++blockN == NOISE_BLOCK) {
-                blocks[blockPos] = blockSum / NOISE_BLOCK; blockPos = (blockPos + 1) % NOISE_BLOCKS
-                blockSum = 0.0; blockN = 0
-                noise = blocks.min()
-            }
-            val cross = xi * pr - xr * pi
-            // The sine of the phase turn, bounded so that the silence between packets cannot swamp anything.
-            val d = (cross / ((p + pp) * 0.5f + 1e-12f)).coerceIn(-1f, 1f)
-            pr = xr; pi = xi; pp = p
-            val slot = (k and 3).toInt()
-            dsum += d - dLast[slot]; dLast[slot] = d
-            sumW += cross - wRing[wPos]; wRing[wPos] = cross
-            sumQ += p - qRing[wPos]; qRing[wPos] = p
-            wPos = (wPos + 1) % wRing.size
-            val sl = slots[slot]
-            sl.push(dsum)
-            val bias = (sumW / maxOf(sumQ, 1e-12) * SPS).toFloat()
-            regs[slot] = ((regs[slot] shl 1) or (if (dsum > bias) 1 else 0)) and 0xFF
-            if ((regs[slot] == 0xAA || regs[slot] == 0x55) && k > NOISE_BLOCK && power > LOUD * noise) {
-                // The preamble's 8 bits hold as many ones as zeros: their mean turn is the carrier offset, frozen for the packet.
-                sl.trigger(bias, regs[slot] and 1, (10 * log10(maxOf(power, 1e-12))).toFloat())
-            }
-            k++
+        var i = 0
+        while (i < n) {
+            val m = minOf(GfskTape.BLOCK, n - i)
+            tape.put(re, im, i, m)
+            watch(m)
+            i += m
         }
     }
 
-    /** A packet's bits stand clear of the threshold; noise's often fall near it, even when they passed a CRC by chance. */
-    private fun clear(m: FloatArray, from: Int, n: Int): Boolean {
-        val s = m.copyOfRange(from, from + n)
-        s.sort()
-        val median = s[n / 2]
-        var faint = 0
-        for (v in s) if (v < FAINT * median) faint++ else break
-        return faint <= n * FAINT_SHARE
+    /** The newest [count] samples: the power over [WIDE] of them against the noise's. */
+    private fun watch(count: Int) {
+        credit = minOf(CREDIT * READ_EVERY, credit + count)
+        val x = tape.re; val y = tape.im
+        val first = maxOf(WIDE, tape.size - count)
+        if (first >= tape.size) return
+        // Anew each time: what is added and taken away leaves its rounding behind.
+        sum = tape.power(first - WIDE, first) * WIDE
+        val loud = RISE * WIDE * tape.floor
+        for (o in first until tape.size) {
+            sum += x[o] * x[o] + y[o] * y[o] - x[o - WIDE] * x[o - WIDE] - y[o - WIDE] * y[o - WIDE]
+            val k = tape.base + o
+            val ago = (k % AGO).toInt()
+            val old = before[ago]; before[ago] = sum
+            if (sum > loud) {
+                // Over the noise, or three times what it was 48 samples before: what a strong packet leaves behind must not hide the next.
+                if (!up || (sum > 3 * old && k - risen > 80)) { up = true; risen = k; if (waiting < rises.size) rises[waiting++] = k - WIDE + 1 }
+                quiet = 0
+            } else if (up && ++quiet > 24) up = false
+            while (waiting > 0 && k - rises[0] >= REACH) {
+                val at = rises[0]
+                waiting--
+                for (j in 0 until waiting) rises[j] = rises[j + 1]
+                if (at + 48 >= until) until = maxOf(until, tape.base + burst((at - tape.base).toInt()))
+            }
+        }
+    }
+
+    /** The burst whose power rose about place [near]: read if it is a packet. Returns where it ends, 0 if it was none: what rose behind it has its own look. */
+    private fun burst(near: Int): Int {
+        // Its first and last samples: where the sum of the power, less what lies halfway from the noise to it, is the lowest and the highest.
+        val x = tape.re; val y = tape.im
+        val level = tape.power(near + 8, near + 72)
+        val middle = (level + tape.floor) / 2
+        var s = 0f; var least = 0f
+        var start = maxOf(1, near - 40)
+        for (i in start until near + 48) { s += x[i] * x[i] + y[i] * y[i] - middle; if (s < least) { least = s; start = i + 1 } }
+        var most = 0f; var end = start
+        s = 0f
+        for (i in start until minOf(start + (LONGEST + 10) * SPS, tape.size)) {
+            s += x[i] * x[i] + y[i] * y[i] - middle
+            if (s > most) { most = s; end = i + 1 } else if (s < most - 40 * middle) break
+        }
+        val long = (end - start) / SPS
+        if (long < SHORTEST || long > LONGEST) return 0
+        // A slice of Wi-Fi turns from a sample to the next as noise does, by 0.64 of its power after the filter; a packet at 6 dB by 0.86.
+        var r = 0f; var q = 0f; var p = 0f
+        for (i in start + 2 until end - 2) {
+            r += x[i] * x[i - 1] + y[i] * y[i - 1]; q += y[i] * x[i - 1] - x[i] * y[i - 1]; p += x[i] * x[i] + y[i] * y[i]
+        }
+        if (r * r + q * q < NARROW * NARROW * p * p) return 0
+        // A channel full of Bluetooth: at a third of a millisecond here for each, the phone could not follow.
+        if (credit < READ_EVERY) return 0
+        credit -= READ_EVERY
+        carriers(start)
+        reader = narrow
+        val probe = minOf(long, 80)
+        var fit = 0f; var at = 0.0; var rough = 0.0; var turn = 0.0; var wider = 0f
+        for (e in 0 until 8) {
+            read(place(start, e), turns[e], probe, 0f, PRE)
+            if (reader.fit > fit) { fit = reader.fit; at = place(start, e); rough = turns[e]; turn = reader.endTurn * SPS }
+        }
+        for (w in WIDER) { read(at, rough, probe, w, PRE); if (reader.fit > fit) { fit = reader.fit; wider = w; turn = reader.endTurn * SPS } }
+        // The widest fits best, or none explains what stands over the noise: perhaps a sender half as wide again, whose timing the narrow shape does not tell.
+        if (wider == WIDER.last() || fit < OTHER * (1 - tape.floor / level)) {
+            reader = broad
+            // Half as long again, given back if it was worth it.
+            credit -= READ_EVERY / 2
+            var other = 0f
+            for (e in 0 until 8) {
+                read(place(start, e), turns[e], probe, 0f, PRE)
+                if (reader.fit > fit && reader.fit > other) { other = reader.fit; at = place(start, e); wider = 0f; turn = reader.endTurn * SPS }
+            }
+            if (other > 0f) {
+                fit = other
+                read(at, turn, probe, BROADER, PRE)
+                if (reader.fit > fit) { fit = reader.fit; wider = BROADER; turn = reader.endTurn * SPS }
+            } else reader = narrow
+        }
+        if (fit < LIKE) return 0
+        val from = at - LEAD * SPS
+        val count = LEAD + long + TAIL
+        val last = LEAD + (end - at) / SPS
+        read(from, turn, count, wider, probe)
+        var got = parse(count, last, level)
+        val straight = got != null && plain
+        if (got == null) reader.mend(LEAD + 2, minOf(count, last.toInt() + 3), TRIES) { got = parse(count, last, level); got != null }
+        hand(got ?: return 0, straight)
+        if (reader === broad) credit += READ_EVERY / 2
+        return end
+    }
+
+    /** The start of a bit at the eighth [e] of one nearest to the burst's own [start]. */
+    private fun place(start: Int, e: Int) = 4 * Math.round((start + 4 - e / 2.0 - 0.125) / 4) + e / 2.0 + 0.125
+
+    /** [count] bits from the one that starts at sample [at], the carrier turning by [turn] rad a bit as measured over [trust] of them. */
+    private fun read(at: Double, turn: Double, count: Int, wider: Float, trust: Int) {
+        reader.read(tape.re, tape.im, tape.size, at + SPS / 2, SPS.toDouble(), turn / SPS, count, soft, trust = trust, wider = wider)
+    }
+
+    /** The preamble, either way, around place [start] and with any carrier within 190 kHz: the best carrier for each eighth of a bit. */
+    private fun carriers(start: Int) {
+        val x = tape.re; val y = tape.im
+        fits.fill(-1f)
+        for (i in maxOf(0, start - 10)..start + 10) for (f in 0 until 4) {
+            val a = preRe[f]; val b = preIm[f]
+            for (k in 0 until PRE) {
+                var r = 0f; var q = 0f; var r2 = 0f; var q2 = 0f
+                for (j in k * SPS until (k + 1) * SPS) {
+                    val xa = x[i + j] * a[j]; val yb = y[i + j] * b[j]; val ya = y[i + j] * a[j]; val xb = x[i + j] * b[j]
+                    r += xa + yb; q += ya - xb; r2 += xa - yb; q2 += ya + xb
+                }
+                zRe[k] = r; zIm[k] = q; mRe[k] = r2; mIm[k] = q2
+            }
+            // A start far from the burst's edge counts a little less.
+            val off = (i - start) / 4f
+            val near = 1 - 0.01f * off * off
+            val eighth = Math.floorMod(4 * i - f, 16) / 2
+            for (w in -6..6) {
+                val turn = w * PI / 36
+                val m = maxOf(along(zRe, zIm, turn), along(mRe, mIm, turn)) * near
+                if (m > fits[eighth]) { fits[eighth] = m; turns[eighth] = turn }
+            }
+        }
+    }
+
+    private fun along(re: FloatArray, im: FloatArray, turn: Double): Float {
+        val c = cos(turn).toFloat(); val s = -sin(turn).toFloat()
+        var cr = 1f; var ci = 0f; var r = 0f; var q = 0f
+        for (k in 0 until PRE) {
+            r += re[k] * cr - im[k] * ci; q += re[k] * ci + im[k] * cr
+            val t = cr * c - ci * s; ci = cr * s + ci * c; cr = t
+        }
+        return r * r + q * q
+    }
+
+    /** Whether the packet [parse] gave started where the power rose, give or take a bit. */
+    private var plain = false
+
+    /**
+     * The packet in the [count] bits read, whose power ends at bit [last]. A preamble moved by a bit looks like the opposite one, and a sender may be
+     * heard a few bits before it starts: several starts are tried, each with a preamble alternating before it and the burst's own end behind.
+     */
+    private fun parse(count: Int, last: Double, level: Float): Nrf24Packet? {
+        for (shift in SHIFTS) {
+            val from = LEAD + 8 + shift
+            val n = count - from
+            if (n < 24 + 9 + 16) continue
+            var changes = 0
+            for (j in 0..6) if (reader.symbols[from - j] != reader.symbols[from - j - 1]) changes++
+            if (changes < 6) continue
+            for (i in 0 until n) bits[i] = reader.symbols[from + i].toInt()
+            val p = Nrf24.parse(bits, n, channel, (10 * log10(maxOf(level, 1e-12f)))) ?: continue
+            val end = from + 8 * p.address.size + 9 + 8 * p.payload.size + 16
+            if (abs(end - last) > (if (shift > 9) 20 else if (shift > 3) 10 else 5)) continue
+            plain = abs(shift) <= 1
+            return p
+        }
+        return null
+    }
+
+    private fun hand(p: Nrf24Packet, straight: Boolean) {
+        val name = p.addressText
+        if (name !in sure) {
+            val twin = doubtful.firstOrNull { it.address.contentEquals(p.address) }
+            if (!straight && twin == null) {
+                if (doubtful.size == DOUBTFUL) doubtful.removeFirst()
+                doubtful.addLast(p)
+                return
+            }
+            if (twin != null) { doubtful.remove(twin); SdrHealth.good(); onPacket(twin) }
+            if (sure.size == SURE) sure.remove(sure.first())
+            sure += name
+        }
+        SdrHealth.good()
+        onPacket(p)
     }
 
     /** Signed 8-bit IQ pairs. */
@@ -292,21 +371,40 @@ class Nrf24Demod(private val onPacket: (Nrf24Packet) -> Unit) {
     }
 
     companion object {
-        const val SPS = 4
+        const val SPS = GfskTape.SPS
         const val SAMPLE_RATE = 8_000_000
         /** 5-byte address, control field, 32 bytes, CRC. */
         const val MAX_BITS = 40 + 9 + 256 + 16
-        const val SLACK = 8
-        private const val RING = 1024
-        /** Preambles a sample phase may have waiting to be read. */
-        private const val PENDING = 8
-        private const val BIAS_BITS = 8
-        /** The noise floor: the quietest mean over 512 samples (64 µs) in the last 2 ms. */
-        private const val NOISE_BLOCK = 512
-        private const val NOISE_BLOCKS = 32
-        /** A preamble must stand this far over the noise floor (4.8 dB). */
-        private const val LOUD = 3.0
-        private const val FAINT = 0.25f
-        private const val FAINT_SHARE = 0.08
+        /** +/-160 kHz a Mbit/s, by the data sheet, which the parts only come near: others are tried, as what a bit turns beyond this one. */
+        private const val INDEX = 0.32
+        private val SHAPE = CpmShape.gaussian(INDEX, 0.5)
+        private val WIDER = floatArrayOf((PI * (0.28 - INDEX)).toFloat(), (PI * (0.37 - INDEX)).toFloat(), (PI * (0.43 - INDEX)).toFloat())
+        /** The same beyond an index of 0.5, for 0.6. */
+        private const val BROADER = (0.1 * PI).toFloat()
+        /** Alternating bits the carrier is measured on: the preamble and the one it runs into. */
+        private const val PRE = 9
+        /** Bits read before the preamble and after the burst; bits of the longest burst (the carrier may be there some bits before and after) and of the shortest. */
+        private const val LEAD = 4
+        private const val TAIL = 5
+        private const val LONGEST = 8 + MAX_BITS + 20
+        private const val SHORTEST = 8 + 24 + 9 + 16 - 1
+        /** Samples waited for after a rise. */
+        private const val REACH = (LONGEST + 14) * SPS
+        /** A rise: this many times the noise's power over that many samples. 2.2 to 3.5 find as many packets. */
+        private const val RISE = 2.6f
+        private const val WIDE = 8 * SPS
+        private const val AGO = 48
+        private const val NARROW = 0.74f
+        /** The share of the power an nRF24 packet explains, at the least. */
+        private const val LIKE = 0.42f
+        /** Under this share of what stands over the noise, a burst was read with the wrong deviation. */
+        private const val OTHER = 0.94f
+        private val SHIFTS = intArrayOf(0, 1, -1, 2, -2, 3, -3) + IntArray(17) { it + 4 }
+        private const val TRIES = 8
+        /** Bursts read: 60 in a row, then one every 4 ms. */
+        private const val READ_EVERY = 32_000
+        private const val CREDIT = 60
+        private const val DOUBTFUL = 32
+        private const val SURE = 256
     }
 }

@@ -233,49 +233,22 @@ class BleAdvPdu(
 class BlePacket(val pdu: ByteArray, val channel: Int, val levelDb: Float, val snrDb: Float, val cfoHz: Float, val atUs: Long, val mended: Int)
 
 /**
- * 1 Mbit/s GFSK at 4 MS/s, the channel centred. A 15-tap filter keeps the channel (about ±0.7 MHz), the phase turn between
- * samples summed over a bit gives a soft value for each of the four sample phases; each phase's hard bits, against the
- * power-weighted mean turn of the last 32 bits (the carrier offset), look for the access address (3 errors allowed, either
- * IQ orientation). On a match the bit amplitude and the carrier offset are fitted to the 32 known bits, the header is
- * read and dewhitened to learn the length, then the PDU and CRC; a CRC that fails is mended from the bits' margins.
+ * 1 Mbit/s GFSK at 4 MS/s, the channel centred. [GfskWatch] finds the bursts by their preamble and access address, on tune or not and with
+ * the IQ either way round; [CpmReader] reads them by following the carrier's phase, half a byte beyond the header first, to learn the length,
+ * then to the end. An advert whose CRC fails is read once more as long as the longest legacy one, its length may have been misread, and mended
+ * with the rows of bits that came closest: half of the 37-byte adverts are read at 5.3 dB Eb/N0, where a discriminator needs 10.2.
  */
 class BleReceiver(val channel: Int, private val onPacket: (BlePacket) -> Unit) {
     private val white = BleLink.whitening(channel, MAX_BITS)
-    private val aaSign = FloatArray(32) { if ((BleLink.ADV_AA ushr it) and 1 == 1) 1f else -1f }
-
-    private var k = 0L
-    private var dcR = 0.0
-    private var dcI = 0.0
-    private val nt = 15
-    private val taps = FloatArray(nt).also { t ->
-        // ±720 kHz: the GFSK main lobe and a carrier offset of up to some 180 kHz pass; measured against wider and narrower.
-        val fc = 0.18
-        val v = DoubleArray(nt) { i ->
-            val m = i - (nt - 1) / 2.0
-            (if (m == 0.0) 2 * fc else kotlin.math.sin(2 * Math.PI * fc * m) / (Math.PI * m)) * (0.54 - 0.46 * kotlin.math.cos(2 * Math.PI * i / (nt - 1)))
-        }
-        val s = v.sum()
-        for (i in 0 until nt) t[i] = (v[i] / s).toFloat()
-    }
-    private val hr = FloatArray(2 * nt)
-    private val hi = FloatArray(2 * nt)
-    private var hp = 0
-    private var pr = 0f
-    private var pi = 0f
-    private var pp = 0f
-    private val dLast = FloatArray(SPS)
-    private var dsum = 0f
-    private val dRing = FloatArray(RING)
-    private val pRing = FloatArray(RING)
-    private val wRing = FloatArray(32 * SPS)
-    private val qRing = FloatArray(32 * SPS)
-    private var wPos = 0
-    private var sumW = 0.0
-    private var sumQ = 0.0
-    private var noise = 0.0
-    private val regs = IntArray(SPS)
-    private val active = ArrayList<Collector>()
-    private val recent = ArrayDeque<LongArray>()
+    private val sync = BleLink.syncBits()
+    private val turned = ByteArray(sync.size) { (1 - sync[it]).toByte() }
+    private val exact = CpmReader(SHAPE, hold = 10.0, clock = 0f, stretch = 0.01f)
+    /** For the adverts sent with other makers' chips, an nRF24's above all: two thirds of the standard's deviation. */
+    private val narrow = CpmReader(CpmShape.gaussian(0.33, 0.5), hold = 10.0, clock = 0f, stretch = 0.01f)
+    private var reader = exact
+    private val soft = FloatArray(SYNC + MAX_BITS + 1)
+    private val buf = ByteArray(MAX_BITS / 8)
+    private val watch = GfskWatch(sync, SHAPE, 10, 10f, 0.2f, HEADER, SYNC + MAX_BITS + 1) { read(it) }
 
     /** Packets with a good CRC, and access addresses matched. */
     var packets = 0
@@ -283,94 +256,91 @@ class BleReceiver(val channel: Int, private val onPacket: (BlePacket) -> Unit) {
     var syncs = 0
         private set
 
-    fun reset() {
-        k = 0; dcR = 0.0; dcI = 0.0; hp = 0; pr = 0f; pi = 0f; pp = 0f; dsum = 0f; wPos = 0; sumW = 0.0; sumQ = 0.0; noise = 0.0
-        hr.fill(0f); hi.fill(0f); dLast.fill(0f); dRing.fill(0f); pRing.fill(0f); wRing.fill(0f); qRing.fill(0f); regs.fill(0)
-        active.clear(); recent.clear()
+    fun reset() = watch.clear()
+
+    /** Bit [i] after the access address, as the sender had it before whitening. */
+    private fun bit(w: GfskWatch, i: Int) = reader.symbols[SYNC + i].toInt() xor white[i].toInt() xor (if (w.swapped) 1 else 0)
+
+    /** The bits from the header to the end of the CRC, by the header read; 0 where it cannot be one. */
+    private fun length(w: GfskWatch): Int {
+        var type = 0; var len = 0
+        for (i in 0 until 4) type = type or (bit(w, i) shl i)
+        for (i in 0 until 8) len = len or (bit(w, 8 + i) shl i)
+        return if (BleLink.plausible(type, len)) 16 + 8 * len + 24 else 0
     }
 
-    private inner class Collector(val slot: Int, val pol: Float, val bias: Float, val amp: Float, val atK: Long, val level: Double, val cfoHz: Float) {
-        val bits = ByteArray(MAX_BITS)
-        val margin = FloatArray(MAX_BITS)
-        var n = 0
-        var total = -1
-        var done = false
-
-        fun push(d: Float) {
-            val v = pol * (d - bias)
-            bits[n] = ((if (v > 0) 1 else 0) xor white[n].toInt()).toByte()
-            margin[n] = abs(v) / amp
-            n++
-            if (n == 16) {
-                val type = bits[0] + 2 * bits[1] + 4 * bits[2] + 8 * bits[3]
-                var len = 0
-                for (i in 0 until 8) len = len or (bits[8 + i].toInt() shl i)
-                if (!BleLink.plausible(type, len)) { done = true; return }
-                total = 16 + 8 * len + 24
-            }
-            if (n == total) { done = true; finish() }
+    private fun read(w: GfskWatch): Int {
+        if (w.bits == HEADER) syncs++
+        reader = exact
+        read(w, 0f)
+        var total = length(w)
+        // One bit more than the packet's: what follows a bit proves it.
+        if (w.bits == HEADER) return if (total > 0) SYNC + total + 1 else LEGACY
+        if (total in 1 until w.bits - SYNC + 1 && passes(w, total)) { hand(w, total, 0); return 0 }
+        if (w.bits < LEGACY) return LEGACY
+        // The reader follows a deviation a tenth off by itself, as far as the standard allows; one a fifth off has to be given to it.
+        var best = 0f; var fit = reader.fit
+        for (wider in WIDER) { read(w, wider); if (reader.fit > fit) { fit = reader.fit; best = wider } }
+        if (best != WIDER.last()) read(w, best)
+        total = length(w)
+        if (best != 0f && total in 1 until w.bits - SYNC + 1 && passes(w, total)) { hand(w, total, 0); return 0 }
+        if (best == WIDER.first()) {
+            reader = narrow
+            read(w, 0f)
+            if (reader.fit > fit) {
+                total = length(w)
+                if (total in 1 until w.bits - SYNC + 1 && passes(w, total)) { hand(w, total, 0); return 0 }
+            } else { reader = exact; read(w, best) }
         }
-
-        private fun finish() {
-            val pduBytes = total / 8 - 3
-            val buf = ByteArray(pduBytes + 3)
-            fun check(): Boolean { SoftMend.packLsb(bits, 0, buf, pduBytes + 3); return BleLink.crcOk(buf, pduBytes) }
-            var mended = 0
-            if (!check()) {
-                // The length was read, not checked by anything: it is not to be flipped.
-                for (i in 8 until 16) margin[i] = Float.MAX_VALUE
-                mended = SoftMend.mend(bits, margin, 0, total, SoftMend.Gate.Synced) { check() }
-                if (mended == 0) return
-            }
-            val pdu = buf.copyOf(pduBytes)
-            val h = pdu.contentHashCode().toLong()
-            while (recent.isNotEmpty() && atK - recent.first()[0] > 8_000) recent.removeFirst()
-            if (recent.any { it[1] == h && abs(it[0] - atK) < 8 }) return
-            recent.addLast(longArrayOf(atK, h))
-            packets++
-            SdrHealth.good()
-            val snr = 10 * log10(maxOf(1e-3, level / maxOf(noise, 1e-12)))
-            onPacket(BlePacket(pdu, channel, (10 * log10(maxOf(level, 1e-12))).toFloat(), snr.toFloat(), cfoHz, atK / SPS, mended))
+        // The length may be wrong too: what the bits say has to agree with where the power falls.
+        val end = if (w.bits > LEGACY) total else end(w) - SYNC
+        var got = 0
+        val mended = reader.mend(SYNC, minOf(w.bits, SYNC + end + 2), TRIES) {
+            got = length(w)
+            got > 0 && got <= w.bits - SYNC && abs(got - end) <= 24 && passes(w, got)
         }
+        if (mended > 0) hand(w, got, mended)
+        return 0
+    }
+
+    private fun read(w: GfskWatch, wider: Float) {
+        reader.read(w.re, w.im, w.size, w.at, GfskTape.SPS.toDouble(), w.turn, w.bits, soft, if (w.swapped) turned else sync, trust = SYNC, wider = wider)
+    }
+
+    private fun passes(w: GfskWatch, total: Int): Boolean {
+        for (b in 0 until total / 8) { var v = 0; for (i in 0 until 8) v = v or (bit(w, 8 * b + i) shl i); buf[b] = v.toByte() }
+        return BleLink.crcOk(buf, total / 8 - 3)
+    }
+
+    /** The bit at which the burst ends: where the sum of the power, less what lies halfway from the noise to the burst, is the highest. */
+    private fun end(w: GfskWatch): Int {
+        val from = w.at.toInt() - GfskTape.SPS / 2
+        fun sample(bit: Int) = GfskTape.SPS * bit + from
+        val middle = (w.power(sample(0), sample(SYNC)) + w.floor) / 2
+        // No packet holds less than an address.
+        var sum = 0f; var top = 0f; var at = SYNC + 16 + 48 + 24
+        for (b in SYNC until LEGACY) {
+            for (i in sample(b) until minOf(w.size, sample(b + 1))) sum += w.re[i] * w.re[i] + w.im[i] * w.im[i] - middle
+            if (b + 1 <= at) top = sum else if (sum > top) { top = sum; at = b + 1 }
+        }
+        return at
+    }
+
+    private fun hand(w: GfskWatch, total: Int, mended: Int) {
+        w.read(SYNC + total)
+        packets++
+        SdrHealth.good()
+        val from = w.at.toInt()
+        val level = w.power(from, from + SPS * (SYNC + total)).toDouble()
+        val snr = 10 * log10(maxOf(1e-3, level / maxOf(w.floor.toDouble(), 1e-12)))
+        // An inverted IQ turns the offset round.
+        val cfo = (if (w.swapped) -w.turn else w.turn) * SAMPLE_RATE / (2 * Math.PI)
+        val at = (w.time / SPS).toLong() + SYNC
+        onPacket(BlePacket(buf.copyOf(total / 8 - 3), channel, (10 * log10(maxOf(level, 1e-12))).toFloat(), snr.toFloat(), cfo.toFloat(), at, mended))
     }
 
     /** Complex samples at 4 MS/s with the channel at zero, full scale 1. */
-    fun feed(re: FloatArray, im: FloatArray, count: Int) {
-        for (i in 0 until count) {
-            val a = if (k < 10_000) 1.0 / (k + 1) else 1e-4
-            dcR += a * (re[i] - dcR); dcI += a * (im[i] - dcI)
-            val ur = (re[i] - dcR).toFloat()
-            val ui = (im[i] - dcI).toFloat()
-            hr[hp] = ur; hr[hp + nt] = ur; hi[hp] = ui; hi[hp + nt] = ui
-            hp = (hp + 1) % nt
-            var xr = 0f
-            var xi = 0f
-            for (j in 0 until nt) { xr += taps[j] * hr[hp + j]; xi += taps[j] * hi[hp + j] }
-            val p = xr * xr + xi * xi
-            val cross = xi * pr - xr * pi
-            // The sine of the phase turn, bounded so that the silence between packets cannot swamp anything.
-            val d = (cross / ((p + pp) * 0.5f + 1e-12f)).coerceIn(-1f, 1f)
-            pr = xr; pi = xi; pp = p
-            if (k < 4_000) noise += (p - noise) / (k + 1) else if (p < 2 * noise) noise += 2e-4 * (p - noise) else noise += 2e-6 * (p - noise)
-            val slot = (k and 3).toInt()
-            dsum += d - dLast[slot]; dLast[slot] = d
-            val r = (k and (RING - 1).toLong()).toInt()
-            dRing[r] = dsum; pRing[r] = p
-            sumW += cross - wRing[wPos]; wRing[wPos] = cross
-            sumQ += p - qRing[wPos]; qRing[wPos] = p
-            wPos = (wPos + 1) % wRing.size
-            if (active.isNotEmpty()) {
-                for (c in active) if (c.slot == slot) c.push(dsum)
-                active.removeAll { it.done }
-            }
-            val bias = (sumW / maxOf(sumQ, 1e-12) * SPS).toFloat()
-            val reg = (regs[slot] ushr 1) or ((if (dsum > bias) 1 else 0) shl 31)
-            regs[slot] = reg
-            val e = Integer.bitCount(reg xor BleLink.ADV_AA)
-            if (e <= AA_ERRORS) start(slot, 1f) else if (32 - e <= AA_ERRORS) start(slot, -1f)
-            k++
-        }
-    }
+    fun feed(re: FloatArray, im: FloatArray, count: Int) = watch.feed(re, im, count)
 
     /** Signed 8-bit IQ pairs, as the radios give them. */
     fun feed(buf: ByteArray, len: Int, re: FloatArray, im: FloatArray) {
@@ -383,46 +353,19 @@ class BleReceiver(val channel: Int, private val onPacket: (BlePacket) -> Unit) {
         }
     }
 
-    /** The access address just matched on [slot]: fit the bit amplitude and the offset to it, then read what follows. */
-    private fun start(slot: Int, pol: Float) {
-        if (active.size >= 16 || k < 32 * SPS) return
-        var sds = 0.0
-        var sd = 0.0
-        var ss = 0.0
-        var lv = 0.0
-        val ring = dRing
-        for (j in 0 until 32) {
-            val r = ((k - SPS * (31 - j)) and (RING - 1).toLong()).toInt()
-            val s = pol * aaSign[j]
-            val d = ring[r]
-            sds += d * s; sd += d; ss += s
-        }
-        for (j in 0 until 32 * SPS) lv += pRing[((k - j) and (RING - 1).toLong()).toInt()]
-        val nn = 32.0
-        val det = nn * nn - ss * ss
-        val amp = (sds * nn - sd * ss) / det
-        val c = (sd * nn - sds * ss) / det
-        if (amp <= 0) return
-        var res = 0.0
-        for (j in 0 until 32) {
-            val r = ((k - SPS * (31 - j)) and (RING - 1).toLong()).toInt()
-            val e = ring[r] - amp * pol * aaSign[j] - c
-            res += e * e
-        }
-        // Noise that happened to match leaves the bits barely above their spread; a packet's stand well clear.
-        if (amp * amp < 3 * res / nn) return
-        syncs++
-        // The mean turn per sample is the carrier offset; an inverted IQ turns it round.
-        val cfo = (c / SPS * SAMPLE_RATE / (2 * Math.PI) * pol).toFloat()
-        active += Collector(slot, pol, c.toFloat(), amp.toFloat(), k, lv / (32 * SPS), cfo)
-    }
-
     companion object {
         const val SAMPLE_RATE = 4_000_000
-        const val SPS = 4
-        const val AA_ERRORS = 3
+        const val SPS = GfskTape.SPS
         const val MAX_BITS = 16 + 255 * 8 + 24
-        private const val RING = 256
+        private val SHAPE = CpmShape.gaussian(0.5, 0.5)
+        /** The other deviations tried, +/-200 and 300 kHz, as what a bit turns beyond the shape's. */
+        private val WIDER = floatArrayOf((-0.1 * Math.PI).toFloat(), (0.1 * Math.PI).toFloat())
+        /** Preamble and access address; with the header behind them; with the longest legacy packet, 37 bytes, and a bit more. */
+        private const val SYNC = 40
+        private const val HEADER = SYNC + 16 + 4
+        private const val LEGACY = SYNC + 16 + 37 * 8 + 24 + 1
+        /** Rows of bits tried against the CRC-24: with the three plain readings, a wrong packet for some 500 000 too weak to be read. */
+        private const val TRIES = 30
     }
 }
 
