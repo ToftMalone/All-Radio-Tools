@@ -46,7 +46,7 @@ data class IridiumSat(val id: Int, val beam: Int, val lat: Double, val lon: Doub
  * time from the broadcast frames, and pager messages. Voice and data slots are only counted.
  */
 class IridiumController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(24, 32, 40), 40, listOf(30, 40, 50), 40, amp = true), "sdr-iridium") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(24, 32, 40), 40, listOf(30, 40, 50), 40, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Data), "sdr-iridium") {
     var sats by mutableStateOf<List<IridiumSat>>(emptyList())
         private set
     var counts by mutableStateOf<Map<String, Int>>(emptyMap())

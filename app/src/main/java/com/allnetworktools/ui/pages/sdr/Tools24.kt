@@ -61,7 +61,7 @@ data class ZbRow(val timeMs: Long, val channel: Int, val src: String, val dst: S
 
 /** Zigbee and other IEEE 802.15.4 networks at 2.4 GHz: one channel, or all sixteen in turn. */
 class ZigbeeController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Wideband), "sdr-zigbee") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Data), "sdr-zigbee") {
     /** 11 to 26, or 0 to go through all of them. */
     var channel by mutableIntStateOf(0)
     var listening by mutableIntStateOf(11)

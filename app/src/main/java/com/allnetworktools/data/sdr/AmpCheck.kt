@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 
 /**
  * The HackRF's +14 dB amplifier, as found working or not this session. A dead amplifier (a common failure after a strong
@@ -141,6 +142,9 @@ class AmpCheck {
  *   it off stood well above the converter's own noise, so the amplifier had something to raise: at [SURE_DBFS] or
  *   more, or [FLOOR_GAP_DB] over a look at the lowest gains. Not at the band's edges ([edge]: under 50 MHz, over
  *   5.5 GHz), where a working amplifier may add little: there only a fall is dead.
+ * - Behind a receiver much noisier than the antenna ([faint]) a working amplifier lifts a quiet band by 1 to 6 dB only (4 dB at
+ *   15 dB of noise figure, 1.6 at 20). A dead one may lift the receiver's own noise as much, so that alone proves nothing: all three
+ *   up by [FAINT_DB] is working there only when the signals heard rise by the amplifier's gain too ([passes]).
  * - A dead verdict needs looks where the converter was not driven to full scale (it does not rise then, whatever
  *   comes in); short bursts that clip a little do not count.
  * - Anything else gets one more on / off round. All three looks with it on under all three with it off, be it by
@@ -156,7 +160,7 @@ class AmpCheck {
  * block powers: a burst that fills less than 70 % of the look does not move it. A setting the radio never confirms
  * ends the test as unknown, never as dead.
  */
-class AmpTest(private val fence: GainFence, private val edge: Boolean = false) {
+class AmpTest(private val fence: GainFence, private val edge: Boolean = false, private val faint: Boolean = false) {
     enum class Verdict { Working, Dead, Lowers, Raises, Unknown }
     data class Setting(val lna: Int, val vga: Int, val amp: Boolean)
 
@@ -165,24 +169,27 @@ class AmpTest(private val fence: GainFence, private val edge: Boolean = false) {
     /** What the radio must be set to now. */
     var setting = Setting(40, START_VGA, false)
         private set
-    /** The gains of the on / off comparisons, and the last levels there (dBFS), to start the automatic gain from. */
+    /** The gains of the on / off comparisons. */
     var lna = 40
         private set
     var vga = START_VGA
         private set
-    var levelOn: Double? = null
-        private set
-    var levelOff: Double? = null
-        private set
+    /** The last looks there with the amplifier on and off, to start the automatic gain from. */
+    val seenOn: GainMeasure? get() = looks.filterIndexed { k, _ -> k % 2 == 1 }.lastOrNull()
+    val seenOff: GainMeasure? get() = looks.filterIndexed { k, _ -> k % 2 == 0 }.lastOrNull()
     /** One line on what was seen, for the debug log. */
     var log = ""
         private set
 
     private enum class Phase { Setup, Toggle, Floor }
     private var phase = Phase.Setup
+    private val meter = GainMeter(0).apply { spectra = GainMeter.MAX_BLOCKS; keepBins = true }
     private var tries = 0
     private var phaseAt = 0L
     private val readings = ArrayList<Double>()
+    /** What the last buffer of each of these held, and of the look just taken. */
+    private val looks = ArrayList<GainMeasure?>()
+    private var look: GainMeasure? = null
     private var clipOn = false
     /** Some look had the converter near full scale: no dead verdict from these. */
     private var clipAny = false
@@ -232,6 +239,8 @@ class AmpTest(private val fence: GainFence, private val edge: Boolean = false) {
             i += 4
         }
         if (nb < MIN_BLOCKS) return null
+        meter.reset()
+        look = meter.feed(buf, len, nowNs)
         val sorted = blocks.copyOf(nb).also { it.sort() }
         return next(sorted[(nb * 3) / 10], clipped.toDouble() / counted, nowNs)
     }
@@ -253,7 +262,7 @@ class AmpTest(private val fence: GainFence, private val edge: Boolean = false) {
                 // Still too strong at the lowest gains it may use: no amplifier on into that, and no verdict.
                 if (clip > HEAVY_CLIP || level > TARGET_DBFS + 6) {
                     lna = s.lna; vga = s.vga
-                    readings += level; levelOff = level
+                    readings += level; looks += look
                     return finish(Verdict.Unknown, "too strong to test")
                 }
                 if (level < TARGET_DBFS - 6 && s.vga < 62 && tries < 3) {
@@ -261,20 +270,20 @@ class AmpTest(private val fence: GainFence, private val edge: Boolean = false) {
                     return go(Setting(s.lna, min(62, s.vga + Math.ceil((TARGET_DBFS - level) / 2).toInt() * 2), false), nowNs)
                 }
                 lna = s.lna; vga = s.vga
-                readings += level; levelOff = level
+                readings += level; looks += look
                 if (saturated(level, clip)) clipAny = true
                 phase = Phase.Toggle
                 return go(s.copy(amp = true), nowNs)
             }
             Phase.Toggle -> {
-                readings += level
-                if (s.amp) { levelOn = level; if (clip > CLIP) clipOn = true } else levelOff = level
+                readings += level; looks += look
+                if (s.amp && clip > CLIP) clipOn = true
                 if (saturated(level, clip)) clipAny = true
                 if (readings.size % 2 == 1 || readings.size < 4) return go(s.copy(amp = !s.amp), nowNs)
                 // The last four looks, off / on / off / on: three neighbouring comparisons.
                 val r = readings.takeLast(4)
                 val d = listOf(r[1] - r[0], r[1] - r[2], r[3] - r[2])
-                if (d.min() >= WORKING_DB || (clipOn && d.min() >= 0)) return finish(Verdict.Working, "")
+                if (d.min() >= WORKING_DB || (clipOn && d.min() >= 0) || (faint && d.min() >= FAINT_DB && passes())) return finish(Verdict.Working, "")
                 if (d.max() <= -GONE_DB && !clipAny) return finish(Verdict.Dead, "the level falls with it on")
                 if (d.max() <= DEAD_RISE_DB && !clipAny && !edge) {
                     // Far above any converter's own noise, the level had room to rise: no need to look at the floor.
@@ -298,6 +307,20 @@ class AmpTest(private val fence: GainFence, private val edge: Boolean = false) {
         }
     }
 
+    /**
+     * Most of the signals that stand out in both looks with it on are up by [PASS_DB] or more on both with it off: it passes what comes in. A
+     * dead one cannot do that, whatever it does to the receiver's own noise. False when there is none to tell by.
+     */
+    private fun passes(): Boolean {
+        val (off, on, off2, on2) = looks.takeLast(4).map { it?.bins ?: return false }
+        val heard = DoubleArray(on.size) { min(on[it], on2[it]) }
+        val floor = heard.sorted()[heard.size / 2]
+        // Not the first bins: the radio's own DC offset.
+        val lines = (4 until heard.size - 3).filter { heard[it] > 10 * floor }
+        val up = 10.0.pow(PASS_DB / 10)
+        return lines.count { heard[it] >= up * max(off[it], off2[it]) } > lines.size / 2
+    }
+
     companion object {
         /** Level aimed for with the amplifier off, dBFS. */
         const val TARGET_DBFS = -28.0
@@ -305,6 +328,9 @@ class AmpTest(private val fence: GainFence, private val edge: Boolean = false) {
         /** An amplifier-off level this high is far above the 8-bit converter's own noise (about -44 dBFS). */
         const val SURE_DBFS = -32.0
         const val WORKING_DB = 4.0
+        /** The same where [faint], with signals that rise by [PASS_DB]: a working one brings 1.6 dB at 20 dB of noise figure. */
+        const val FAINT_DB = 1.0
+        const val PASS_DB = 6.0
         const val DEAD_RISE_DB = 2.0
         const val GONE_DB = 5.0
         /** What a look varies by on steady noise is a tenth of this. */
@@ -324,6 +350,12 @@ class AmpTest(private val fence: GainFence, private val edge: Boolean = false) {
          * calls it dead there only when the level falls. [hz] 0: unknown.
          */
         fun edge(hz: Long): Boolean = shortWaves(hz) || hz > 5_500_000_000L
+
+        /**
+         * Where the HackRF's first mixer is in the path, which makes the receiver behind the amplifier noisy (12 to 22 dB); from 2170 to
+         * 2740 MHz it is bypassed (7 dB). [hz] 0: unknown.
+         */
+        fun faint(hz: Long): Boolean = hz in 50_000_000L until 2_170_000_000L || hz in 2_740_000_001L..5_500_000_000L
 
         /** Where it may even take a little away. */
         fun shortWaves(hz: Long): Boolean = hz in 1 until 50_000_000L

@@ -133,7 +133,7 @@ data class SondeInfo(
  */
 class SondeController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) : SdrErrorHolder {
     var frequencyMhz by mutableStateOf("403.000")
-    val gain = SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = false)
+    val gain = SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = false, profile = com.allnetworktools.data.sdr.GainProfile.Data)
     var lnaGain by gain::lna
     var vgaGain by gain::vga
     var amp: Boolean

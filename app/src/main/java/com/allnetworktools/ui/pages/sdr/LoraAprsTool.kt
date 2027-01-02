@@ -46,7 +46,7 @@ import kotlinx.coroutines.CoroutineScope
 
 /** APRS beacons sent over LoRa on 433.775 MHz (SF12) and 434.855 MHz (SF9), from one tuning; kept for the session. */
 class LoraAprsController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true), "sdr-lora-aprs") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Slow), "sdr-lora-aprs") {
     var stations by mutableStateOf<List<AprsInfo>>(emptyList())
         private set
     var totalPackets by mutableIntStateOf(0)

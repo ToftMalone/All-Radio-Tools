@@ -49,7 +49,7 @@ data class TetrapolGroup(val event: TetrapolEvent.Group, val heard: Int, val las
  * channel. Nothing is decrypted and no voice is decoded.
  */
 class TetrapolController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true), "sdr-tetrapol") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Data), "sdr-tetrapol") {
     var lock by mutableStateOf<TetrapolEvent.Locked?>(null)
         private set
     var cell by mutableStateOf<Tetrapol.SysInfo?>(null)

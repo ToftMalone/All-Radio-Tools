@@ -74,7 +74,7 @@ data class LpwanDevice(
 
 /** LoRaWAN and Sigfox devices on 868 MHz, from one tuning. Kept in memory for the session only. */
 class LpwanController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true), "sdr-lpwan") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Slow), "sdr-lpwan") {
     var devices by mutableStateOf<List<LpwanDevice>>(emptyList())
         private set
     var badFrames by mutableIntStateOf(0)

@@ -38,7 +38,9 @@ class AirbandScanner(
         var keyedSince = 0L
     }
 
-    private val analyzer = SpectrumAnalyzer(FFT)
+    /** As fine a spectrum at 4 MS/s as at 2. */
+    private val fft = if (sampleRate > 3_000_000) 2 * FFT else FFT
+    private val analyzer = SpectrumAnalyzer(fft)
     private val raster: LongArray = channelsAround(centerHz, sampleRate)
     private val states = HashMap<Long, State>()
     private var playing: Long? = null
@@ -57,7 +59,7 @@ class AirbandScanner(
         // An FFT every 4 of them, whatever the buffer's size (two a buffer took only 6 % of the samples of a large one): averaged
         // over some 24 a frame, the noise floor wavers within 4 dB instead of 7, so [OPEN_DB] opens on a carrier 3 dB weaker
         // with the same margin over the noise.
-        analyzer.accumulate(buf, len, maxOf(1, len / 2 / (4 * FFT)))
+        analyzer.accumulate(buf, len, maxOf(1, len / 2 / (4 * fft)))
         val now = clock()
         if (now - lastFrameMs >= FRAME_MS) {
             val dt = if (lastFrameMs == 0L) 0L else now - lastFrameMs

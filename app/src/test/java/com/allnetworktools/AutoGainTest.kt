@@ -28,6 +28,8 @@ class FakeFrontEnd(seed: Long = 1) {
      * own noise, made after it, is still there: on a quiet band the level hardly moves, only the signals vanish.
      */
     var ampDead = false
+    /** What a dead one adds to the receiver's own noise by what it shows it, dB. */
+    var deadRiseDb = 0.0
     /** The amplifier's gain and noise figure when it works. */
     var ampDb = 14.0
     var ampNf = 2.0
@@ -38,6 +40,11 @@ class FakeFrontEnd(seed: Long = 1) {
     var offsetDb = -10.0
     /** Antenna noise over the captured band, dBm (2 MHz at room temperature). */
     var noiseDbm = -111.0
+    /**
+     * Products of many strong stations made in the front end, dBm at the antenna with the LNA at 40 dB (null: none): third order, 2 dB less for
+     * each dB less of LNA gain.
+     */
+    var productsDbm: Double? = null
     /** Tones: power in dBm and frequency as a share of the sample rate. */
     val tones = ArrayList<Pair<Double, Double>>()
     var dc = 4.0
@@ -67,11 +74,11 @@ class FakeFrontEnd(seed: Long = 1) {
     /** Noise at the converter, dBFS: the antenna's through everything, the receiver's own after the amplifier. */
     fun noiseDbfs(): Double {
         val rx = (lna + vga) * scale + offsetDb
-        if (!amp) return noiseDbm + nf() + rx
         fun p(db: Double) = 10.0.pow(db / 10)
+        if (!amp) return 10 * log10(p(noiseDbm + nf()) + (productsDbm?.let { p(it - 2 * (40 - lna)) } ?: 0.0)) + rx
         val ga = if (ampDead) -40.0 else ampDb
         val front = p(noiseDbm + ga) + p(KTB + ga) * (p(if (ampDead) 0.0 else ampNf) - 1)
-        val own = p(KTB) * (p(nf()) - 1)
+        val own = p(KTB) * (p(nf()) - 1) * p(if (ampDead) deadRiseDb else 0.0)
         return 10 * log10(front + own) + rx
     }
 
@@ -180,13 +187,13 @@ class AutoGainTest {
         assertTrue("ends $ends", ends.max() - ends.min() <= 8)
     }
 
-    /** A strong signal: down at once, no clipping, the level inside the dead band. */
+    /** A strong signal: down at once, no clipping, and no further than full scale asks for. */
     @Test fun strongSignalComesDownWithoutClipping() {
         val fe = FakeFrontEnd().apply { lna = 40; vga = 62; tones += -35.0 to 0.2 }
         val g = AutoGain(GainProfile.Narrow, 40, 62)
         run(fe, g, 12.0)
         assertTrue("clip ${fe.clipShare()} at ${fe.lna}/${fe.vga}", fe.clipShare() < 0.0005)
-        assertTrue("rms ${g.last?.rmsDbfs}", g.last!!.rmsDbfs in -31.0..-21.0)
+        assertTrue("peak ${g.last?.peak}", g.last!!.peak in 0.5..0.95)
     }
 
     /** Steady input with its noise: once settled, the gain stays put for five minutes. */
@@ -215,9 +222,9 @@ class AutoGainTest {
         assertTrue("back to $after, was $before", after >= before - 4)
     }
 
-    /** Broadcast FM: the LNA, first to overload on strong stations, stays at 24 dB at most. */
+    /** Broadcast FM next to strong stations, whose products rise with the LNA's gain: it stays at 24 dB at most. */
     @Test fun strongProfileSparesTheLna() {
-        val fe = FakeFrontEnd().apply { noiseDbm = -115.0; tones += -70.0 to 0.1 }
+        val fe = FakeFrontEnd().apply { noiseDbm = -115.0; productsDbm = -70.0; tones += -30.0 to 0.1 }
         val g = AutoGain(GainProfile.Strong, 24, 20)
         run(fe, g, 20.0)
         assertTrue("LNA ${fe.lna}", fe.lna <= 24)

@@ -74,7 +74,7 @@ private fun toPicture(i: SstvImage): SstvPicture {
 
 /** SSTV pictures over narrowband FM: the ISS on 145.800 MHz, the 2 m SSTV frequency, or any frequency typed in. */
 class SstvController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true), "sdr-sstv") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Data), "sdr-sstv") {
     var frequencyMhz by mutableStateOf("145.800")
     var current by mutableStateOf<SstvPicture?>(null)
         private set

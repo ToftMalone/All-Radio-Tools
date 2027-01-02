@@ -113,7 +113,7 @@ data class Ship(
 class AisController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) : SdrErrorHolder {
     /** Channel A (161.975 MHz) moved, channel B following 50 kHz above. */
     val free = FreeFrequency(AisReceiver.CENTER_HZ - 25_000L, 100.0, 1000.0)
-    val gain = SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = false)
+    val gain = SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = false, profile = com.allnetworktools.data.sdr.GainProfile.Data)
     var lnaGain by gain::lna
     var vgaGain by gain::vga
     var amp: Boolean

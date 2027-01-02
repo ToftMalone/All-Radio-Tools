@@ -101,7 +101,7 @@ import org.osmdroid.views.overlay.Overlay
  * spot are crossed instead.
  */
 class LocateController(private val context: Context, private val gnss: GnssRepository, repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(0, 8, 16, 24, 32, 40), 16, listOf(10, 20, 30, 40), 20, amp = false), "sdr-locate") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(0, 8, 16, 24, 32, 40), 16, listOf(10, 20, 30, 40), 20, amp = false, profile = com.allnetworktools.data.sdr.GainProfile.Wideband), "sdr-locate") {
     init {
         // A fixed gain: an automatic one would change the levels being compared.
         gain.auto = false

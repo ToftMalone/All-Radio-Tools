@@ -122,7 +122,7 @@ class MeteorController(
     private val onAcquire: () -> Unit = {},
 ) : SdrErrorHolder {
     var frequencyMhz by mutableStateOf("137.900")
-    val gain = SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40, 50), 30, amp = false)
+    val gain = SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40, 50), 30, amp = false, profile = com.allnetworktools.data.sdr.GainProfile.Data)
     var lnaGain by gain::lna
     var vgaGain by gain::vga
     var amp: Boolean

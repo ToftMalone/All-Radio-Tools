@@ -75,7 +75,7 @@ class PocsagController(private val repo: SdrRepository, private val scope: Corou
     /** The carriers the scan found, with the pages each bit rate decoded on them. */
     var carriers by mutableStateOf<List<com.allnetworktools.data.sdr.PagerCarrier>>(emptyList())
         private set
-    val gain = SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true)
+    val gain = SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Data)
     var lnaGain by gain::lna
     var vgaGain by gain::vga
     var amp: Boolean

@@ -126,7 +126,7 @@ data class AprsInfo(
  */
 class AprsController(private val repo: SdrRepository, private val scope: CoroutineScope, private val onAcquire: () -> Unit = {}) : RxHost, SdrErrorHolder {
     var frequencyMhz by mutableStateOf("144.800")
-    val gain = SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = false)
+    val gain = SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = false, profile = com.allnetworktools.data.sdr.GainProfile.Data)
     var lnaGain by gain::lna
     var vgaGain by gain::vga
     var amp: Boolean

@@ -49,7 +49,7 @@ data class WmbusMeter(val key: String, val frame: Wmbus.Frame, val mode: Wmbus.M
 
 /** Wireless M-Bus meters around, T1 and C1 on 868.95 MHz. Kept in memory for the session only. */
 class WmbusController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true), "sdr-wmbus") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Data), "sdr-wmbus") {
     var meters by mutableStateOf<List<WmbusMeter>>(emptyList())
         private set
     var telegrams by mutableIntStateOf(0)

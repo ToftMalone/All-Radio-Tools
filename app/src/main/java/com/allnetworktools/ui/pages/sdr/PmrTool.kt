@@ -77,7 +77,7 @@ data class PmrCall(
  * their ids, and the audio of one channel on demand (FM, or the digital voice decoded). Kept in memory for the session only.
  */
 class PmrController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true), "sdr-pmr") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Data), "sdr-pmr") {
     var channels by mutableStateOf(List(16) { PmrChannelState(it + 1, Pmr446.analogueHz(it + 1), 0.0, 0L, null, null) })
         private set
     var calls by mutableStateOf<List<PmrCall>>(emptyList())

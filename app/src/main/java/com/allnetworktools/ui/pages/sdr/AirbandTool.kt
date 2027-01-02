@@ -30,7 +30,9 @@ import com.allnetworktools.data.sdr.AirChannel
 import com.allnetworktools.data.sdr.AirbandScanner
 import com.allnetworktools.data.sdr.ListenReceiver
 import com.allnetworktools.data.sdr.RadioSound
+import com.allnetworktools.data.sdr.SdrKind
 import com.allnetworktools.data.sdr.SdrRepository
+import com.allnetworktools.data.sdr.SdrSettings
 import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.Hairline
 import com.allnetworktools.ui.components.LeadingIcon
@@ -71,7 +73,12 @@ class AirbandController(repo: SdrRepository, scope: CoroutineScope, onAcquire: (
     @Volatile private var wantVolume = 0.8f
     @Volatile private var wantPin: Long? = null
 
-    override val sampleRate = 2_000_000
+    /**
+     * Twice what the window takes where the radio can: at 2 MS/s the filter still lets through a station 1.1 to 1.5 MHz away, in the next
+     * window, which folds over and is shown and played 2 MHz from where it is. At 4 MS/s, behind 2.5 MHz, nothing folds within 3.1 MHz.
+     */
+    override val sampleRate get() = if (SdrSettings.kind == SdrKind.HackRf || SdrSettings.kind == SdrKind.Pluto) 4_000_000 else 2_000_000
+    override val filterHz = 2_500_000
     override fun tuneHz() = centerHz
 
     fun chooseWindow(hz: Long) {

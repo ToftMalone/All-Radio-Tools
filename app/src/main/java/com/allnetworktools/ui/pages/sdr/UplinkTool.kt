@@ -65,7 +65,7 @@ internal fun uplinkReach(kind: SdrKind?): LongRange = when (kind) {
  * decoded. Kept in memory for the session only.
  */
 class UplinkController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = GainProfile.Pulsed), "sdr-uplink") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = GainProfile.Wideband), "sdr-uplink") {
     /** The bands to sweep, by name: the ones of the Americas only there. */
     var chosen by mutableStateOf(
         Uplink.bands.map { it.name }.filter { Locale.getDefault().country in AMERICAS || it !in Uplink.americasOnly }.toSet(),

@@ -1,7 +1,5 @@
 package com.allnetworktools.data.sdr
 
-import kotlin.math.roundToInt
-
 /**
  * A tool's gain on the radio's sample thread: the automatic gain ([AutoGain]), the amplifier's test when it starts
  * ([AmpTest]) and the amplifier's watch ([AmpCheck]). Clock-free and free of Android, so the whole sequence is tested
@@ -141,7 +139,7 @@ class GainSession(
             wantTest = false; forced = false; recheck = false
             if (go) {
                 val f = GainFence(pipelineBytes, confirmed)
-                val t = AmpTest(f, AmpTest.edge(hz))
+                val t = AmpTest(f, AmpTest.edge(hz), AmpTest.faint(hz))
                 testHz = hz
                 testFence = f
                 test = t
@@ -173,7 +171,8 @@ class GainSession(
         val lp = l.loop
         // Strong signals are what kill it: a heavy overload, then a test once 3 s pass without another, at most once
         // per [RETEST_GAP_S] (a transmitter that keys up again and again must not cost a deaf second each time).
-        if (moved && lp.reason == "overload" && lp.lastCutDb >= 12) heavyAt = now
+        // A burst left to clip counts too, from where the estimate of how far over it went is near its end.
+        if (moved && lp.reason == "overload" && lp.lastCutDb >= 12 || lp.rodeDb >= RODE_DB) heavyAt = now
         if (heavyAt > 0 && now - heavyAt > 3) {
             heavyAt = -1.0
             if (now - lastTestAt > 10 && now - lastHeavyTestAt > RETEST_GAP_S) { lastHeavyTestAt = now; recheck = true }
@@ -215,15 +214,14 @@ class GainSession(
             val (l, v) = old.current
             return Step(l, v, true)
         }
-        // The automatic gain starts from what the test's levels ask for: they stand well above the converter's noise,
-        // where a dB of gain is a dB of level.
-        val level = if (AmpHealth.dead || useless) t.levelOff else t.levelOn ?: t.levelOff
-        val start = if (level != null) {
+        // The automatic gain starts where the test's last look says it will end.
+        val look = if (AmpHealth.dead || useless) t.seenOff else t.seenOn ?: t.seenOff
+        val start = if (look != null) {
             val max = profile.lnaCap / 8 * 8 + 62
-            (t.lna + t.vga + ((profile.targetRms - level) / scale).roundToInt()).coerceIn(0, max)
+            (t.lna + t.vga + Math.floor(GainLoop.missing(look, profile) / scale).toInt()).coerceIn(0, max)
         } else old?.current?.let { it.first + it.second } ?: (t.lna + t.vga)
         val (sl, sv) = AutoGain.split(start, profile.lnaCap)
-        val l = newLoop(sl, sv, seeded = level != null)
+        val l = newLoop(sl, sv, seeded = look != null)
         l.hold(nowNs)
         loop = l
         return Step(sl, sv, true)
@@ -235,5 +233,7 @@ class GainSession(
         /** Least time between tests the watch asks for. */
         const val RETEST_GAP_S = 60.0
         const val STEERED_GAP_S = 300.0
+        /** A burst left to clip that went this far over full scale (-40 dBm and up in a quiet band) may have harmed the amplifier. */
+        const val RODE_DB = 25.0
     }
 }

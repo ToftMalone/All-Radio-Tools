@@ -43,7 +43,7 @@ data class GsmrSeen(val cell: GsmrCell, val lastMs: Long)
  * BSIC, operator, location area, cell identity, neighbours). Nothing addressed to a train is read.
  */
 class GsmrController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true), "sdr-gsmr") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Data), "sdr-gsmr") {
     var cells by mutableStateOf<List<GsmrSeen>>(emptyList())
         private set
 

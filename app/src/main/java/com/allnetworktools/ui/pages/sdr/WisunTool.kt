@@ -46,7 +46,7 @@ import com.allnetworktools.ui.components.NoteCard
  * Kept for the session.
  */
 class WisunController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true), "sdr-wisun") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Data), "sdr-wisun") {
     var frames by mutableStateOf<List<Pair<Long, WisunHeard>>>(emptyList())
         private set
     var spacing by mutableIntStateOf(100_000)

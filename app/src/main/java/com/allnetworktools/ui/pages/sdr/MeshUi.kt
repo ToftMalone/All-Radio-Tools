@@ -95,7 +95,7 @@ enum class MeshTab { Nodes, Map, Messages, Packets, Settings }
  * the whole session (stopping and starting again keeps what was heard; clearing starts over).
  */
 abstract class MeshController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit, threadName: String) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true), threadName) {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Slow), threadName) {
     var snapshot by mutableStateOf(MeshSnapshot.Empty)
         private set
     var tab by mutableStateOf(MeshTab.Nodes)

@@ -245,7 +245,11 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         if (m != mode) { cwText = ""; cwWpm = null }
         mode = m
         wantMode = m
-        gain.profile = if (m == ListenMode.Wfm) com.allnetworktools.data.sdr.GainProfile.Strong else com.allnetworktools.data.sdr.GainProfile.Narrow
+        gain.profile = when (m) {
+            ListenMode.Wfm -> com.allnetworktools.data.sdr.GainProfile.Strong
+            ListenMode.Am, ListenMode.Usb, ListenMode.Lsb, ListenMode.Cw -> com.allnetworktools.data.sdr.GainProfile.Narrow
+            else -> com.allnetworktools.data.sdr.GainProfile.Data
+        }
     }
 
     fun setVolumeLevel(v: Float) { volume = v; wantVolume = v }

@@ -51,7 +51,7 @@ data class ZwFrameRow(val timeMs: Long, val home: String, val src: Int, val dst:
 
 /** Z-Wave home automation on 868.40 / 868.42 / 869.85 MHz: networks (home ids), their nodes and the frames, for the session. */
 class ZwaveController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true), "sdr-zwave") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Data), "sdr-zwave") {
     var nodes by mutableStateOf<List<ZwNode>>(emptyList())
         private set
     var frames by mutableStateOf<List<ZwFrameRow>>(emptyList())

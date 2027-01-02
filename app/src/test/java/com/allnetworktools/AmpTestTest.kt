@@ -234,6 +234,20 @@ class AmpTestTest {
         assertTrue("found at ${rig.verdictAt}", rig.verdictAt < 16.0)
     }
 
+    /** The same in a tool that leaves short bursts to clip: no cut of the gain tells of them, and the amplifier is tested again all the same. */
+    @Test fun amplifierKilledByABurstLeftToClipIsFound() {
+        val rig = HackRfRig(FakeFrontEnd(8).apply { tones += -70.0 to 0.1 }, profile = GainProfile.Data)
+        rig.run(10.0)
+        assertFalse(AmpHealth.dead)
+        val burst = -5.0 to 0.3137
+        rig.run(11.0) { if (burst !in fe.tones) fe.tones += burst }
+        rig.fe.tones -= burst
+        rig.fe.ampDead = true
+        rig.run(20.0)
+        assertTrue(rig.log.toString(), AmpHealth.dead)
+        assertTrue("found at ${rig.verdictAt}", rig.verdictAt < 16.0)
+    }
+
     /** The test alone, at once (no queue, no delay): its verdicts on a dead and a working amplifier. */
     @Test fun testAloneOnASimpleFrontEnd() {
         for (dead in listOf(true, false)) {
@@ -441,6 +455,52 @@ class AmpTestTest {
             rig.run(40.0) { fe.tones.clear(); if (session.probeOff) { probes++; fe.tones += -30.0 to 0.1 } }
             assertEquals("steered $steered, $probes probes: ${rig.log}", !steered, AmpHealth.dead)
             assertEquals(!steered, probes > 0)
+        }
+    }
+
+    /**
+     * A receiver as noisy as the HackRF One measured over the air (17 to 22 dB with the amplifier off), behind a working amplifier (11 dB, 5.5 dB
+     * of noise figure): the band rises by 1 to 3 dB only. It was called dead from 19 dB on, 12 times in 12, and 8 to 10 dB were lost for the
+     * session. One signal that rises by the amplifier's gain tells it from a dead one.
+     */
+    @Test fun worksBehindANoisyReceiver() {
+        for (nf in listOf(17.0, 19.0, 20.0)) for (seed in 1L..4L) {
+            AmpHealth.reset()
+            val rig = HackRfRig(FakeFrontEnd(seed).apply { ampDb = 11.0; ampNf = 5.5; rxNf = nf; tones += -108.0 to 0.1137 }, seed = seed, hz = 868_000_000L)
+            rig.run(1.7)
+            assertFalse("$nf dB, seed $seed: ${rig.log}", AmpHealth.dead)
+            assertTrue("$nf dB, seed $seed: ${rig.log}", rig.log.single().contains(": working"))
+        }
+    }
+
+    /** The same with a dead one, quiet band or not: dead at the first test, as quickly as where the receiver is quiet, and never on again. */
+    @Test fun deadBehindANoisyReceiver() {
+        for ((name, band) in bands) for ((hz, nf) in listOf(433_000_000L to 12.0, 868_000_000L to 20.0, 2_450_000_000L to 7.0)) {
+            AmpHealth.reset()
+            val rig = HackRfRig(FakeFrontEnd(hz / 1_000_000).apply { ampDead = true; rxNf = nf; band() }, seed = hz / 1_000_000, hz = hz)
+            rig.run(1.7)
+            assertTrue("$name, $nf dB: ${rig.log}", AmpHealth.dead)
+            assertTrue("$name, $nf dB: found at ${rig.verdictAt} s: ${rig.log}", rig.verdictAt < 1.3)
+            rig.run(4.0) { assertFalse(fe.amp) }
+        }
+    }
+
+    /**
+     * A dead one that changes the receiver's own noise, as a real one did by half a decibel: dead all the same at the first test up to 2 dB,
+     * and never called working, signals in the band or not, steady or not.
+     */
+    @Test fun deadOneThatLiftsTheNoiseIsNeverWorking() {
+        for (rise in listOf(0.7, 1.3, 1.8, 2.5, 3.5)) for (signal in listOf(null, -95.0, -60.0)) for (seed in 1L..2L) {
+            AmpHealth.reset()
+            val fe = FakeFrontEnd(seed).apply {
+                ampDead = true; deadRiseDb = rise; rxNf = 17.0
+                signal?.let { tones += it to 0.1137 }
+                if (seed == 2L && signal != null) pulse = signal to 0.31
+            }
+            val rig = HackRfRig(fe, seed = seed, hz = 868_000_000L)
+            rig.run(4.0)
+            if (rise < 2) assertTrue("$rise dB, signal $signal: ${rig.log}", AmpHealth.dead && rig.verdictAt < 1.3)
+            assertFalse("$rise dB, signal $signal: ${rig.log}", rig.log.any { it.contains(": working") })
         }
     }
 

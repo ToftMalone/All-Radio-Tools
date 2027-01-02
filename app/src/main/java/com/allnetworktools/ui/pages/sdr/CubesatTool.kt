@@ -67,7 +67,7 @@ data class CubesatPass(val riseMs: Long, val setMs: Long, val maxEl: Double)
  * frequency of one's own. Kept in memory for the session only.
  */
 class CubesatController(repo: SdrRepository, private val tles: WeatherTleRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true), "sdr-cubesat") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Slow), "sdr-cubesat") {
     /** The preset chosen, or null for the custom frequency. */
     var sat by mutableStateOf<Cubesat.Sat?>(Cubesat.sats.first())
     var customMhz by mutableStateOf("437.800")

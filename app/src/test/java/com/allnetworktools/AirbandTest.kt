@@ -25,11 +25,11 @@ class AirbandTest {
         assertTrue(AirbandScanner.channelsAround(118_200_000L).all { it >= AirbandScanner.LOW_HZ })
     }
 
-    /** I/Q bytes at 2 MS/s with an AM carrier on each keyed channel (a 1 kHz tone) and noise. */
-    private fun chunk(centre: Long, keyed: Map<Long, Double>, t0: Int, n: Int, rnd: java.util.Random): ByteArray {
+    /** I/Q bytes at [rate] with an AM carrier on each keyed channel (a 1 kHz tone) and noise. */
+    private fun chunk(centre: Long, keyed: Map<Long, Double>, t0: Int, n: Int, rnd: java.util.Random, rate: Int = 2_000_000): ByteArray {
         val out = ByteArray(2 * n)
         for (i in 0 until n) {
-            val t = (t0 + i) / 2_000_000.0
+            val t = (t0 + i) / rate.toDouble()
             var re = rnd.nextGaussian() * 2.0
             var im = rnd.nextGaussian() * 2.0
             for ((hz, a) in keyed) {
@@ -41,6 +41,35 @@ class AirbandTest {
             out[2 * i + 1] = im.roundToInt().coerceIn(-127, 127).toByte()
         }
         return out
+    }
+
+    /** What is left of a signal [offsetHz] from the tuning behind the HackRF's filter [nominalHz] wide (5th order, 4 dB down at 1 MHz for 1.75 MHz). */
+    private fun filtered(offsetHz: Double, nominalHz: Double) = 1 / Math.sqrt(1 + Math.pow(offsetHz / (1.097 * nominalHz / 2), 10.0))
+
+    /**
+     * A strong station 1.1 to 1.5 MHz from the middle, out of the window: at 2 MS/s it folds over and is shown 2 MHz from where it is, at
+     * the 4 MS/s the tool now asks of the radio nothing is shown. A station in the window is still shown on its own channel alone, be it strong
+     * or weak.
+     */
+    @Test fun stationsOutsideTheWindowAreNotShown() {
+        val centre = 120_700_000L
+        fun shown(hz: Long, amplitude: Double, rate: Int, filterHz: Double): List<Long> {
+            var now = 1_000L
+            val sc = AirbandScanner(centre, rate, onAudio = { _, _ -> }, clock = { now })
+            val rnd = java.util.Random(hz)
+            val n = 65_536
+            for (k in 0 until rate / n / 2) {
+                sc.feed(chunk(centre, mapOf(hz to amplitude * filtered((hz - centre).toDouble(), filterHz)), k * n, n, rnd, rate), 2 * n)
+                now = 1_000L + (k + 1) * n * 1000L / rate
+            }
+            return sc.snapshot().map { it.hz }
+        }
+        for (hz in listOf(121_800_000L, 122_000_000L, 122_200_000L)) {
+            assertEquals(listOf(hz - 2_000_000), shown(hz, 60.0, 2_000_000, 1.75e6))
+            assertEquals(emptyList<Long>(), shown(hz, 60.0, 4_000_000, 2.5e6))
+        }
+        // 42 dB over the noise of a channel, and 15.
+        for (a in listOf(25.0, 0.5)) assertEquals(listOf(121_500_000L), shown(121_500_000L, a, 4_000_000, 2.5e6))
     }
 
     @Test fun channelsOpenPlayAndClose() {

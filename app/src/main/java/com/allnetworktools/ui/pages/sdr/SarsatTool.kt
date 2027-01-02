@@ -52,7 +52,7 @@ data class SarsatBeacon(val beacon: Sarsat.Beacon, val firstMs: Long, val lastMs
 
 /** First-generation 406 MHz distress beacons (EPIRB, ELT, PLB), 406.0 to 406.1 MHz from one tuning; kept for the session. */
 class SarsatController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true), "sdr-sarsat") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Slow), "sdr-sarsat") {
     var beacons by mutableStateOf<List<SarsatBeacon>>(emptyList())
         private set
     var bursts by mutableIntStateOf(0)

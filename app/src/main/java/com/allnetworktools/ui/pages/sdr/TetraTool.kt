@@ -61,7 +61,7 @@ data class TetraCell(
  * (issue #41), as the TETRAPOL tool shows its group calls.
  */
 class TetraController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true), "sdr-tetra") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Data), "sdr-tetra") {
     var cell by mutableStateOf<TetraCell?>(null)
         private set
     /** Signalling blocks received intact and damaged over the last 20 s. */

@@ -66,7 +66,7 @@ class IsmController(private val repo: SdrRepository, private val scope: Coroutin
     /** Replaces the chosen band with the user's frequency. */
     val free = FreeFrequency(433_920_000L)
     var bandHz by mutableStateOf(BANDS.first().first)
-    val gain = SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true)
+    val gain = SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Data)
     var lnaGain by gain::lna
     var vgaGain by gain::vga
     var amp: Boolean

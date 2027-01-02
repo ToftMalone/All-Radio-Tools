@@ -64,7 +64,7 @@ val SsdvFrequencies = listOf(434_150_000L, 434_200_000L, 434_250_000L, 434_450_0
  * leaves its own blocks grey. Kept for the session.
  */
 class SsdvController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true), "sdr-ssdv") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Slow), "sdr-ssdv") {
     var pictures by mutableStateOf<List<SsdvPicture>>(emptyList())
         private set
     var packets by mutableIntStateOf(0)

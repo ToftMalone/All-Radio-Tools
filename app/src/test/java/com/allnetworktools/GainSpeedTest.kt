@@ -62,7 +62,10 @@ class GainSpeedTest {
             val h = run(fe, AutoGain(c.p, c.l, c.v), 20.0)
             println("${c.name}: locked at ${lock(h)} s, ${h.size - 1} changes")
             assertTrue("${c.name}: $h", lock(h) <= 0.6)
-            assertTrue("${c.name}: clip", fe.clipShare() < 0.0005)
+            // ADS-B's pulses may go 2 dB over full scale, where they are still read.
+            val pulse = fe.pulse
+            if (pulse != null) assertTrue("${c.name}: ${pulse.first + fe.gainDb()} dBFS", pulse.first + fe.gainDb() <= 3)
+            else assertTrue("${c.name}: clip", fe.clipShare() < 0.0005)
         }
     }
 

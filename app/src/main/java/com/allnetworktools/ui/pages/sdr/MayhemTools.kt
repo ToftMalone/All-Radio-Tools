@@ -109,7 +109,7 @@ fun aptPicture(i: AptImage): AptPicture? {
  * by its sync. NOAA stopped the three in 2025: the tool is kept for a satellite back on the air, or another APT sender.
  */
 class AptController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true), "sdr-apt") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Data), "sdr-apt") {
     var satellite by mutableStateOf(AptSatellite.Noaa19)
     var picture by mutableStateOf<AptPicture?>(null)
         private set
@@ -209,7 +209,7 @@ val PulseBands = listOf(433_920_000L, 868_350_000L, 315_000_000L, 434_420_000L)
  * Manchester, NRZ), the base unit and the bits. After the Mayhem firmware's ProtoView.
  */
 class ProtoViewController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true), "sdr-protoview") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Data), "sdr-protoview") {
     var bursts by mutableStateOf<List<PulseBurst>>(emptyList())
         private set
     var opened by mutableStateOf<PulseBurst?>(null)
@@ -365,7 +365,7 @@ data class Nrf24Device(val address: String, val kind: Nrf24Kind, val channels: S
  * Needs a HackRF (2.4 GHz).
  */
 class Nrf24Controller(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true), "sdr-nrf24") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Wideband), "sdr-nrf24") {
     var devices by mutableStateOf<List<Nrf24Device>>(emptyList())
         private set
     var channel by mutableIntStateOf(CHANNELS.first())

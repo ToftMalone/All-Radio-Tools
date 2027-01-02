@@ -64,7 +64,7 @@ class AcarsController(private val repo: SdrRepository, private val scope: Corout
     val free = FreeFrequency(com.allnetworktools.data.sdr.Acars.EuropeHz.first(), 100.0, 1000.0)
     private var channels = com.allnetworktools.data.sdr.Acars.EuropeHz
     private var centreHz = Acars.CenterHz
-    val gain = SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true)
+    val gain = SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Data)
     var lnaGain by gain::lna
     var vgaGain by gain::vga
     var amp: Boolean

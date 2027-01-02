@@ -52,7 +52,7 @@ import com.allnetworktools.ui.components.NoteCard
  * interference (a train at 100 / 120 Hz) is left out. Kept for the session.
  */
 class SfericsController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 24, listOf(10, 20, 30, 40), 20, amp = false), "sdr-sferics") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 24, listOf(10, 20, 30, 40), 20, amp = false, profile = com.allnetworktools.data.sdr.GainProfile.Data), "sdr-sferics") {
     var strikes by mutableStateOf(0L); private set
     var flashes by mutableStateOf(0L); private set
     var perMinute by mutableIntStateOf(0); private set

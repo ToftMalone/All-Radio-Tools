@@ -67,7 +67,7 @@ class TpmsController(private val repo: SdrRepository, private val scope: Corouti
     /** Replaces the chosen band with the user's frequency. */
     val free = FreeFrequency(com.allnetworktools.data.sdr.TpmsReceiver.EUROPE_HZ)
     var bandHz by mutableStateOf(TpmsReceiver.EUROPE_HZ)
-    val gain = SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true)
+    val gain = SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Data)
     var lnaGain by gain::lna
     var vgaGain by gain::vga
     var amp: Boolean

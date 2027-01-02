@@ -52,7 +52,7 @@ import kotlinx.coroutines.CoroutineScope
  * announcements and the aircraft's link set-ups. Kept in memory for the session only.
  */
 class Vdl2Controller(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true), "sdr-vdl2") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Data), "sdr-vdl2") {
     var messages by mutableStateOf<List<Vdl2Message>>(emptyList())
         private set
 

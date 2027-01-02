@@ -53,7 +53,7 @@ import kotlinx.coroutines.CoroutineScope
  * only counted. Kept in memory for the session.
  */
 class FlarmController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true), "sdr-flarm") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Data), "sdr-flarm") {
     var aircraft by mutableStateOf<List<FlarmAircraft>>(emptyList())
         private set
     var privateCount by mutableIntStateOf(0)

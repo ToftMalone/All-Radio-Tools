@@ -55,7 +55,7 @@ data class DscHeard(val call: DscCall, val atMs: Long)
 
 /** Digital selective calls on channel 70: distress alerts, safety and routine calls between ships and coast stations. */
 class DscController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () -> Unit = {}) :
-    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true), "sdr-dsc") {
+    SdrRxController(repo, scope, onAcquire, SdrGain(listOf(16, 24, 32, 40), 32, listOf(20, 30, 40), 30, amp = true, profile = com.allnetworktools.data.sdr.GainProfile.Data), "sdr-dsc") {
     var calls by mutableStateOf<List<DscHeard>>(emptyList())
         private set
 
