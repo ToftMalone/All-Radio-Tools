@@ -241,8 +241,8 @@ class Rs41Test {
         for (i in 0 until n) {
             val b = bits[(i / sps).toInt().coerceAtMost(bits.size - 1)]
             ph += 2 * PI * (500_000.0 - 1300 + (if (b == 1) 2400.0 else -2400.0)) / fs
-            iq[2 * i] = (cos(ph) * 9 + rnd.nextGaussian() * 25).toInt().coerceIn(-127, 127).toByte()
-            iq[2 * i + 1] = (sin(ph) * 9 + rnd.nextGaussian() * 25).toInt().coerceIn(-127, 127).toByte()
+            iq[2 * i] = (cos(ph) * 4.8 + rnd.nextGaussian() * 25).toInt().coerceIn(-127, 127).toByte()
+            iq[2 * i + 1] = (sin(ph) * 4.8 + rnd.nextGaussian() * 25).toInt().coerceIn(-127, 127).toByte()
         }
         var errorFree = 0
         val got = ArrayList<SondeFrame>()
@@ -384,5 +384,18 @@ class Rs41Test {
         // The satellites of the newer firmware's block: half-bytes that are not zero.
         val sats = ByteArray(41).also { it[25] = 0x33; it[26] = 0x07; it[40] = 0x50 }
         assertEquals(4, reader.parse(calFrame("U1234568", 0, calibration(), 0x83 to sats))!!.satellites)
+    }
+
+    /** A frame that lost its serial number goes to the last sonde heard, but not when it comes from elsewhere or from another model. */
+    @Test fun aFrameWithoutSerialIsNotTakenForAnotherSonde() {
+        fun f(serial: String?, lat: Double, model: String = "RS41") = SondeFrame(model, serial, null, null, lat, 2.0, 9_000.0, 10.0, 90.0, 5.0, 8)
+        val t = SondeTracker()
+        t.update(f("V3420117", 48.0), 0)
+        t.update(f(null, 48.001), 1_000)
+        assertEquals(48.001, t.sondes["V3420117"]!!.lat!!, 1e-9)
+        t.update(f(null, 49.0), 2_000)
+        t.update(f(null, 48.001, "M10"), 3_000)
+        assertEquals(48.001, t.sondes["V3420117"]!!.lat!!, 1e-9)
+        assertEquals(2, t.sondes["V3420117"]!!.frames)
     }
 }

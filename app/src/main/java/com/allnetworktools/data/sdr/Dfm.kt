@@ -4,10 +4,10 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * Graw DFM radiosondes (DFM-06, DFM-09, DFM-17), launched by Germany's DWD, Czechia and others: Manchester FSK at
- * 2500 Bd, two symbols a bit (1250 bit/s); a frame is the header 0x45CF and three blocks, a configuration block of 7 nibbles and two data blocks of 13,
- * each nibble in an interleaved Hamming(8,4) code word. The serial number comes in two halves in the configuration
- * blocks, the GPS fix spread over the data blocks 0 to 8.
+ * Graw DFM radiosondes (DFM-06, DFM-09, DFM-17), launched by Germany's DWD, Czechia and others: Manchester FSK at 2500 Bd, two symbols a
+ * bit (1250 bit/s); a frame is the header 0x45CF and three blocks, a configuration block of 7 nibbles and two data blocks of 13, each
+ * nibble in an interleaved Hamming(8,4) code word. The serial number comes in two halves in the configuration blocks, the GPS fix spread
+ * over the data blocks 0 to 8.
  *
  * Format from the open-source rs1729/RS "dfm09mod" decoder (GPL-3.0), written afresh here.
  */
@@ -20,6 +20,8 @@ object Dfm {
     private const val CONF = 16
     private const val DAT1 = 16 + 56
     private const val DAT2 = 16 + 160
+    /** Where each block starts and how many code words it has. */
+    private val PARTS = arrayOf(CONF to 7, DAT1 to 13, DAT2 to 13)
     private val H = arrayOf(
         intArrayOf(0, 1, 1, 1, 1, 0, 0, 0),
         intArrayOf(1, 0, 1, 1, 0, 1, 0, 0),
@@ -60,12 +62,12 @@ object Dfm {
     /**
      * Soft decision on the code words of a 280-bit [frame], from how sure each bit was ([soft]: positive for a 1, ±1 for
      * a bit of the mean size around it). Each word becomes the code word that best matches the soft values when it
-     * beats every other by [MARGIN]: two weak wrong bits are mended (the hard decision refuses them) and three no longer
+     * beats every other by [margin]: two weak wrong bits are mended (the hard decision refuses them) and three no longer
      * turn into a wrong nibble. A word with no clear winner is left with two wrong bits, so that [block] refuses it. At
      * 8 dB per bit, a fifth more blocks than the hard decision and fewer wrong ones (39 of 180 and 3 wrong, against 32 and 5).
      */
-    fun mend(frame: IntArray, soft: FloatArray) {
-        for ((at, l) in arrayOf(CONF to 7, DAT1 to 13, DAT2 to 13)) for (i in 0 until l) {
+    fun mend(frame: IntArray, soft: FloatArray, margin: Float = MARGIN) {
+        for ((at, l) in PARTS) for (i in 0 until l) {
             var best = 0
             var m1 = Float.NEGATIVE_INFINITY
             var m2 = Float.NEGATIVE_INFINITY
@@ -76,9 +78,17 @@ object Dfm {
                 if (m > m1) { m2 = m1; m1 = m; best = d } else if (m > m2) m2 = m
             }
             // Two code words differ in at least four bits; half the difference of their matches is how far apart they are.
-            val w = if ((m1 - m2) / 2 >= MARGIN) WORDS[best] else WORDS[best] xor 0x3
+            val w = if ((m1 - m2) / 2 >= margin) WORDS[best] else WORDS[best] xor 0x3
             for (j in 0 until 8) frame[at + l * j + i] = (w shr j) and 1
         }
+    }
+
+    /**
+     * Puts the blocks of [other], another reading of the same frame, in the place of those of [frame]: [all] that check, or only where
+     * [frame]'s own does not.
+     */
+    fun patch(frame: IntArray, other: IntArray, all: Boolean) {
+        for ((at, l) in PARTS) if (block(other, at, l) != null && (all || block(frame, at, l) == null)) System.arraycopy(other, at, frame, at, 8 * l)
     }
 
     fun bits(b: IntArray, from: Int, n: Int): Long { var v = 0L; for (i in 0 until n) v = (v shl 1) or b[from + i].toLong(); return v }
@@ -104,6 +114,9 @@ object Dfm {
 /**
  * What the blocks of one sonde say, put together frame after frame: the serial number once both halves agree twice, the
  * fix once data block 8 closes the cycle. A frame comes out at each block 8 with a position and a serial.
+ *
+ * The data blocks do not say whose they are: a fix far from the last one may be another sonde's, heard while this one fades, or a wrong
+ * nibble the code words let through. It is held back until the serial number has been read again, and the first fix until a second one agrees.
  */
 class DfmDecoder(private val onFrame: (SondeFrame) -> Unit) {
     private var nulCh = 0
@@ -126,6 +139,12 @@ class DfmDecoder(private val onFrame: (SondeFrame) -> Unit) {
     private var course: Double? = null
     private var climb: Double? = null
     private var sats: Int? = null
+    /** The last fix handed on (latitude, longitude, altitude), and before there is any, the one that waits for a second to agree. */
+    private var placed: DoubleArray? = null
+    private var first: DoubleArray? = null
+    /** Whether the fixes since are far from it, and whether the serial number has been read again since they are. */
+    private var strayed = false
+    private var again = false
 
     fun frame(bits: IntArray) {
         val (conf, d1, d2) = Dfm.blocks(bits)
@@ -144,7 +163,7 @@ class DfmDecoder(private val onFrame: (SondeFrame) -> Unit) {
         if (nulCh and 0x58 == 0x58) {
             // DFM-06: the serial whole in one block, trusted when two blocks agree.
             val v = Dfm.bits(c, 4, 24)
-            if (v == sn6 && v != 0L) { serial = "%06X".format(v); model = "DFM-06" }
+            if (v == sn6 && v != 0L) { named("%06X".format(v)); model = "DFM-06" }
             sn6 = v
         } else if (sn2 and 0xF == 0xC || sn2 and 0xF == 0) {
             val v = Dfm.bits(c, 8, 20)
@@ -157,13 +176,36 @@ class DfmDecoder(private val onFrame: (SondeFrame) -> Unit) {
             if (chXbit == 3) {
                 val sn = (chX[0] shl 16) or chX[1]
                 if (sn == snX || snX == 0L) {
-                    serial = "$sn"
+                    named("$sn")
                     model = when (ch) { 0xA -> "DFM-09"; 0xB -> "DFM-17"; 0xC -> "DFM-09P"; 0xD -> "DFM-17P"; else -> "DFM" }
                 }
                 snX = sn
                 chXbit = 0
             }
         }
+    }
+
+    private fun named(s: String) {
+        if (s == serial) again = strayed
+        // Another sonde: nothing of the first one's position is its own.
+        else if (serial != null) { lat = null; lon = null; alt = null; placed = null; first = null; strayed = false; again = false }
+        serial = s
+    }
+
+    /** Whether the fix is this sonde's: near the last one, or the serial number has been read since it left there. */
+    private fun own(la: Double, lo: Double, al: Double): Boolean {
+        val p = placed
+        if (p == null) {
+            val f = first
+            first = doubleArrayOf(la, lo, al)
+            if (f == null || Sonde.far(f[0], f[1], f[2], la, lo, al)) return false
+        } else if (!again && Sonde.far(p[0], p[1], p[2], la, lo, al)) {
+            // Both halves of the serial number have to come from now on.
+            if (!strayed) { strayed = true; chXbit = 0; sn6 = 0L }
+            return false
+        }
+        placed = doubleArrayOf(la, lo, al); strayed = false; again = false
+        return true
     }
 
     private fun dat(d: IntArray) {
@@ -191,7 +233,10 @@ class DfmDecoder(private val onFrame: (SondeFrame) -> Unit) {
             val sn = serial ?: return
             val la = lat; val lo = lon; val al = alt
             // A fix still at zero (no GPS yet) is not a position.
-            val fix = la != null && lo != null && al != null && !(la == 0.0 && lo == 0.0)
+            val there = la != null && lo != null && al != null && !(la == 0.0 && lo == 0.0)
+            val fix = there && own(la!!, lo!!, al!!)
+            // What is not this sonde's for sure is not shown at all, but for a first fix the sonde is: without it.
+            if (there && !fix && placed != null) return
             SdrHealth.good()
             onFrame(SondeFrame(model, sn, frameNumber, null, if (fix) la else null, if (fix) lo else null, if (fix) al else null,
                 speed, course, climb, sats))
@@ -208,12 +253,23 @@ class DfmDecoder(private val onFrame: (SondeFrame) -> Unit) {
  * which says how early or late it was read. How sure each bit was is kept for the soft decision on the code words
  * ([Dfm.mend]), and the frame is handed on with its words so decided. A frame none of whose blocks checks is taken for
  * noise and passed over.
+ *
+ * Beside it [DfmLines] reads a steady sonde 4 dB weaker, and 20 ppm off tune as well, but only some time after: each frame is held until it
+ * has had its say (half a second at the most), then handed on once, in its turn, with the best of both readings. This one alone still
+ * hears single frames, and sondes whose clock or deviation is far off.
  */
 class DfmDemodulator(sampleRate: Double, private val onFrame: (IntArray) -> Unit) {
     private val decim = maxOf(1, (sampleRate / 50_000.0).roundToInt())
     private val lp = if (decim > 1) FloatDecimator(decim, 20_000.0 / sampleRate, 48) else null
     private val rate = sampleRate / decim
+    /** A frame read, where it starts, until no better reading of it can come. */
+    private class Held(val at: Long, val bits: IntArray)
+    private val held = ArrayList<Held>()
+    private var told = Long.MIN_VALUE / 2
+    private val lines = if (rate == DfmLines.RATE) DfmLines({ at, bits -> hold(at, bits, true) }) { upTo -> handOn(upTo) } else null
     private val centre = CarrierCentre(rate, CHANNEL_HZ, taps = (rate * 1.6e-3).roundToInt() or 1, bursty = false)
+    // What the offset is learned from: the noise of a channel open to every sonde would pull it about.
+    private val near = FloatDecimator(1, 12_000.0 / rate, 7)
     private var dRe = FloatArray(0)
     private var dIm = FloatArray(0)
     private var cRe = FloatArray(0)
@@ -228,6 +284,8 @@ class DfmDemodulator(sampleRate: Double, private val onFrame: (IntArray) -> Unit
     private val s = FloatArray(cap)
     private var count = 0
     private var scanFrom = 0
+    /** Samples dropped from [s] so far. */
+    private var gone = 0L
     private var boxIdx = 0
     private val upRe = FloatArray(win); private val upIm = FloatArray(win)
     private val dnRe = FloatArray(win); private val dnIm = FloatArray(win)
@@ -251,7 +309,8 @@ class DfmDemodulator(sampleRate: Double, private val onFrame: (IntArray) -> Unit
             xr = dRe; xi = dIm
         }
         if (cRe.size < m) { cRe = FloatArray(m); cIm = FloatArray(m) }
-        centre.process(xr, xi, m, cRe, cIm)
+        near.process(xr, xi, m, cRe, cIm)
+        centre.process(cRe, cIm, m, cRe, cIm)
         for (i in 0 until m) {
             val ar = cRe[i]
             val ai = cIm[i]
@@ -271,6 +330,24 @@ class DfmDemodulator(sampleRate: Double, private val onFrame: (IntArray) -> Unit
             s[count++] = (sUr * sUr + sUi * sUi) - (sDr * sDr + sDi * sDi)
         }
         scan()
+        if (lines != null) lines.feed(xr, xi, m) else handOn(Long.MAX_VALUE)
+    }
+
+    /** At the end of a recording: hands on what was still held. */
+    fun end() = handOn(Long.MAX_VALUE)
+
+    private fun hold(at: Long, bits: IntArray, surer: Boolean) {
+        // Half a frame apart or less, it is the same one.
+        val half = (Dfm.FRAME_BITS * chip).toLong()
+        if (at < told + half) return
+        val same = held.firstOrNull { abs(it.at - at) < half }
+        if (same != null) { Dfm.patch(same.bits, bits, surer); return }
+        if (Dfm.blocks(bits).toList().all { it == null }) return
+        held.add(held.indexOfFirst { it.at > at }.let { if (it < 0) held.size else it }, Held(at, bits))
+    }
+
+    private fun handOn(upTo: Long) {
+        while (held.isNotEmpty() && held[0].at < upTo) { val f = held.removeAt(0); told = f.at; onFrame(f.bits) }
     }
 
     private fun compact() {
@@ -278,6 +355,7 @@ class DfmDemodulator(sampleRate: Double, private val onFrame: (IntArray) -> Unit
         val drop = if (scanFrom == 0) count / 2 else scanFrom
         System.arraycopy(s, drop, s, 0, count - drop)
         count -= drop
+        gone += drop
         scanFrom = 0
         // The running sums' rounding, cleared now and then.
         sUr = upRe.sum(); sUi = upIm.sum(); sDr = dnRe.sum(); sDi = dnIm.sum()
@@ -365,9 +443,8 @@ class DfmDemodulator(sampleRate: Double, private val onFrame: (IntArray) -> Unit
                 }
                 normalise()
                 Dfm.mend(bits, soft)
-                val (c, d1, d2) = Dfm.blocks(bits)
-                if (c == null && d1 == null && d2 == null) { at = best + 1; continue }
-                onFrame(bits)
+                if (Dfm.blocks(bits).toList().all { it == null }) { at = best + 1; continue }
+                hold(gone + best, bits, false)
                 at = best + ((2 * Dfm.FRAME_BITS - 1) * chip).toInt()
                 continue
             }

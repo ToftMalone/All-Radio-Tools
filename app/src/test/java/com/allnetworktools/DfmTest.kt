@@ -22,7 +22,7 @@ class DfmTest {
     private val serial = 23_456_789L
 
     /** One cycle of the sonde's frames: the two serial halves, then data blocks 0 to 8 (old position layout). */
-    private fun cycle(): List<IntArray> {
+    private fun cycle(serial: Long = this.serial, lat: Double = 48.8566): List<IntArray> {
         val conf = listOf(
             intArrayOf(0xB, 0xC) + nibs(serial ushr 16, 4) + intArrayOf(0),
             intArrayOf(0xB, 0xC) + nibs(serial and 0xFFFF, 4) + intArrayOf(1),
@@ -30,7 +30,7 @@ class DfmTest {
         val d = listOf(
             dat(0, 0x0000_0233L, 0), // mode 2, frame 0x33
             dat(1, 0x0000_0FFFL, 12_000),
-            dat(2, (48.8566 * 1e7).toLong(), 1234), // 12.34 m/s
+            dat(2, (lat * 1e7).toLong(), 1234), // 12.34 m/s
             dat(3, (2.3522 * 1e7).toLong(), 27_000), // 270.00 degrees
             dat(4, 1_234_567L, (-512L) and 0xFFFF), // 12345.67 m, -5.12 m/s
             dat(5, 0, 0), dat(6, 0, 0), dat(7, 0, 0),
@@ -73,6 +73,22 @@ class DfmTest {
         assertEquals(0x33, f.frameNumber)
     }
 
+    /** Two sondes near each other, heard in turn as they fade: the position of one never goes under the serial number of the other. */
+    @Test fun anotherSondesPositionIsNotTaken() {
+        val got = ArrayList<SondeFrame>()
+        val dec = DfmDecoder { got += it }
+        repeat(3) { cycle().forEach(dec::frame) }
+        repeat(4) { cycle(23_456_790L, 50.1).forEach(dec::frame) }
+        repeat(4) { cycle().forEach(dec::frame) }
+        for (f in got) f.lat?.let { assertEquals("${f.serial}", if (f.serial == "$serial") 48.8566 else 50.1, it, 1e-6) }
+        assertTrue("both are heard: $got", got.any { it.serial == "23456790" && it.lat != null } && got.last().serial == "$serial")
+        // The same sonde, heard again far from where it was lost.
+        val before = got.size
+        repeat(3) { cycle(lat = 49.5).forEach(dec::frame) }
+        assertEquals(49.5, got.last().lat!!, 1e-6)
+        assertTrue(got.size > before && got.last().serial == "$serial")
+    }
+
     /** The cycle as a sonde sends it: Manchester chips, FSK, noise, both polarities, through the demodulator. */
     @Test fun demodulatorReadsFramesAtEitherPolarity() {
         for (invert in listOf(false, true)) {
@@ -89,7 +105,8 @@ class DfmTest {
                 ph += 2 * PI * dev / rate
                 re += (cos(ph) + rnd.nextGaussian() * 0.3).toFloat(); im += (sin(ph) + rnd.nextGaussian() * 0.3).toFloat()
             }
-            repeat(2) {
+            // The first fix waits for a second one.
+            repeat(3) {
                 cycle().forEach { frame ->
                     tone(0.0, 20_000)
                     val chips = frame.flatMap { b -> if (b == 1) listOf(0, 1) else listOf(1, 0) }

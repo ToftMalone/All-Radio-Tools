@@ -1,11 +1,7 @@
 package com.allnetworktools.data.sdr
 
-import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.roundToInt
-import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
@@ -146,194 +142,86 @@ object Meteomodem {
 }
 
 /**
- * Demodulator for Meteomodem sondes from complex baseband at [sampleRate] (100 kS/s in the sonde tool). The channel is
- * centred on the sonde (this radio's error and the sonde's drift) and narrowed to ±10 kHz; each symbol (9615 Bd for the
- * M10, 9600 Bd for the M20, two symbols a bit) is one of two tones, about ±4.3 kHz, and the energy of each tone's
- * correlation over the last symbol is compared (no threshold at low signal, as an FM discriminator has, about 3 dB
- * further). Frames are found by correlation
- * with the symbols of each model's first two bytes (either polarity). Every bit ends with a change of level, so the level
- * each bit ends on is read from both symbols of that change (twice the energy of one symbol), and a bit is 1 when it
- * ends on the same level as the bit before. The bit clock follows the sonde's (those changes say how early or late it
- * reads), the weakest levels of a frame that fails its check are mended against it, and only frames whose check matches
- * are passed on.
+ * Frames of the Meteomodem sondes from complex baseband at [sampleRate] (100 kS/s in the sonde tool), the channel open to a sonde
+ * anywhere within 14 kHz of its middle. Each symbol (9615 Bd for the M10, 9600 Bd for the M20, two a bit) is one of two tones, +/-4.3 to
+ * 5.8 kHz. A frame is found by the sonde's sync word and the first two bytes of each model ([FarSync]), or by those bytes alone when it
+ * is stronger. Every bit ends with a change of level: the symbol that ends it and the next are always opposite and bring the phase back
+ * where it was, so they are read as one, following that phase ([CpmReader]), and a bit is 1 when it ends on the same level as the bit
+ * before. The weakest levels of a frame that fails its check are mended against it, and only frames whose check matches are passed on.
+ * Half the frames are read at 8.9 dB per bit, on tune or 8 kHz off, where comparing the energies of the two tones symbol by symbol needed
+ * 10.5 to 10.8.
  */
-class MeteomodemDemodulator(private val sampleRate: Double, private val onFrame: (ByteArray) -> Unit) {
-    private class Pattern(val bytes: ByteArray, val baud: Double, val len: Int, sampleRate: Double) {
-        val symLen = sampleRate / baud
-        val symbols: IntArray = run {
-            // Each pair of symbols differs for a 1 and repeats for a 0, and the next pair starts on the other level.
-            val out = IntArray(bytes.size * 16)
-            var prev = 1
-            var k = 0
-            for (b in bytes) for (i in 7 downTo 0) {
-                val bit = (b.toInt() shr i) and 1
-                val s1 = -prev
-                val s2 = if (bit == 1) -s1 else s1
-                out[k++] = s1; out[k++] = s2
-                prev = s2
-            }
-            out
+class MeteomodemDemodulator(sampleRate: Double, private val onFrame: (ByteArray) -> Unit) {
+    private val rows = Meteomodem.HEADERS.map { (bytes, _, _) -> row(bytes) }
+    // One search for the three models: over the row their symbol rates only drift a tenth of a symbol apart.
+    private val longest = Meteomodem.HEADERS.maxOf { it.third }
+    private val sync = FarSync(
+        sampleRate, Meteomodem.M10_BAUD, BT, INDEXES, rows, REACH_HZ, 0.22f, 0.05, SYNC.length + 16 * longest + 4, alone = 32, leastAlone = 0.42f,
+    ) { read(it) }
+    private val readers = INDEXES.map { CpmReader(CpmShape.manchester(2 * it, BT), hold = 12.0, clock = 0.02f) }
+    /**
+     * The levels already known: what the first 16 bits start from and end on. The few where the two M10s part are left to be read (-1):
+     * in noise the search takes one for the other.
+     */
+    private val known = Array(2 * rows.size) { k ->
+        ByteArray(16) { i ->
+            val at = SYNC.length - 1 + 2 * i
+            val level = rows[k / 2][at].toInt()
+            val sure = rows.indices.all { Meteomodem.HEADERS[it].third != Meteomodem.HEADERS[k / 2].third || rows[it][at].toInt() == level }
+            (if (sure) level xor (k and 1) else -1).toByte()
         }
-        val offsets = IntArray(symbols.size) { ((it + 0.5) * symLen).roundToInt() }
-        /** Samples a frame needs from its start: its symbols, one more either side, and room for a sonde clock off by 0.2 %. */
-        val span: Int get() = ((len * 16 + 2) * symLen * 1.002).toInt() + 4
     }
-
-    private val patterns = Meteomodem.HEADERS.map { (b, baud, len) -> Pattern(b, baud, len, sampleRate) }
-    private val centre = CarrierCentre(sampleRate, CHANNEL_HZ, taps = 61, bursty = false)
-    private var cRe = FloatArray(0)
-    private var cIm = FloatArray(0)
-    private val win = (sampleRate / Meteomodem.M10_BAUD).roundToInt().coerceAtLeast(1)
-    private val cap = 1 shl 17
-    private val s = FloatArray(cap)
-    private var count = 0
-    private var boxIdx = 0
-    private val upRe = FloatArray(win); private val upIm = FloatArray(win)
-    private val dnRe = FloatArray(win); private val dnIm = FloatArray(win)
-    private var sUr = 0f; private var sUi = 0f; private var sDr = 0f; private var sDi = 0f
-    // The tones' oscillator: cos and sin of the phase, turned by one sample's worth each sample.
-    private var nc = 1f
-    private var ns = 0f
-    private val rc = cos(2 * PI * TONE_HZ / sampleRate).toFloat()
-    private val rs = sin(2 * PI * TONE_HZ / sampleRate).toFloat()
-    private var renorm = 0
-    private var scanFrom = 0
-    private var z = FloatArray(0)
-    private var lv = ByteArray(0)
+    private val soft = FloatArray(8 * longest + 9)
+    private val levels = ByteArray(8 * longest + 1)
 
     var frames = 0
         private set
+    /** Whether the frame being handed on had to be mended: one in some thousands of those that fail their check is so made into a wrong one. */
+    var mended = false
+        private set
 
-    fun feed(re: FloatArray, im: FloatArray, n: Int) {
-        if (cRe.size < n) { cRe = FloatArray(n); cIm = FloatArray(n) }
-        centre.process(re, im, n, cRe, cIm)
-        for (i in 0 until n) {
-            val xr = cRe[i]
-            val xi = cIm[i]
-            // The signal brought down by the upper tone and up by the lower one, each summed over the last symbol.
-            val ur = xr * nc + xi * ns; val ui = xi * nc - xr * ns
-            val dr = xr * nc - xi * ns; val di = xi * nc + xr * ns
-            sUr += ur - upRe[boxIdx]; upRe[boxIdx] = ur
-            sUi += ui - upIm[boxIdx]; upIm[boxIdx] = ui
-            sDr += dr - dnRe[boxIdx]; dnRe[boxIdx] = dr
-            sDi += di - dnIm[boxIdx]; dnIm[boxIdx] = di
-            if (++boxIdx == win) boxIdx = 0
-            val t = nc * rc - ns * rs
-            ns = ns * rc + nc * rs
-            nc = t
-            if (++renorm == 1024) { renorm = 0; val g = 1f / sqrt(nc * nc + ns * ns); nc *= g; ns *= g }
-            if (count == cap) compact()
-            s[count++] = (sUr * sUr + sUi * sUi) - (sDr * sDr + sDi * sDi)
-        }
-        scan()
-    }
+    fun feed(re: FloatArray, im: FloatArray, n: Int) = sync.feed(re, im, n)
 
-    private fun compact() {
-        scan()
-        if (scanFrom == 0) scanFrom = count / 2
-        val drop = scanFrom
-        System.arraycopy(s, drop, s, 0, count - drop)
-        count -= drop
-        scanFrom = 0
-        // The running sums' rounding, cleared now and then.
-        sUr = upRe.sum(); sUi = upIm.sum(); sDr = dnRe.sum(); sDi = dnIm.sum()
-    }
-
-    /** Normalised correlation of [p] at sample [at]. */
-    private fun corr(p: Pattern, at: Int): Float {
-        var mean = 0f
-        for (o in p.offsets) mean += s[at + o]
-        mean /= p.offsets.size
-        var c = 0f
-        var norm = 0f
-        for (k in p.offsets.indices) {
-            val v = s[at + p.offsets[k]] - mean
-            c += p.symbols[k] * v
-            norm += abs(v)
-        }
-        return if (norm > 0) c / norm else 0f
-    }
-
-    /** The tones' energy difference between samples, at [x]. */
-    private fun y(x: Double): Float {
-        val i = x.toInt()
-        val f = (x - i).toFloat()
-        return s[i] + f * (s[i + 1] - s[i])
-    }
-
-    /** The frame of [p] whose first symbol is centred on sample [at], or null when it fails its check, mended or not. */
-    private fun read(p: Pattern, at: Int): ByteArray? {
-        val n = p.len * 8
-        if (z.size < n + 1) { z = FloatArray(n + 1); lv = ByteArray(n + 1) }
-        var period = p.symLen
-        var x = at + 0.5 * period
-        // The size of a change of level, from the header's.
-        var amp = 0f
-        for (k in 0 until 16) amp += abs(y(x + (2 * k - 1) * period) - y(x + 2 * k * period))
-        amp /= 32
-        if (amp <= 0f) return null
-        // z[k]: the level bit k - 1 ends on, from the symbol that ends it and the one after (always the other level).
-        var before = y(x - period)
-        for (k in 0..n) {
-            val a = y(x)
-            z[k] = before - a
-            // Halfway through the change the energy difference is midway between the two levels: read late, it is
-            // already nearer the second.
-            val e = ((y(x - period / 2) - (before + a) / 2) * (if (a > before) 1f else -1f) / amp).coerceIn(-1f, 1f)
-            x -= KP * e * period / 2
-            period = (period - KI * e * period / 2).coerceIn(p.symLen * 0.998, p.symLen * 1.002)
-            if (k == n) break
-            before = y(x + period)
-            x += 2 * period
-        }
-        for (i in 0..n) lv[i] = if (z[i] > 0) 1 else 0
-        val f = ByteArray(p.len)
+    private fun read(s: FarSync): Int {
+        val (_, baud, len) = Meteomodem.HEADERS[s.which]
+        val n = len * 8
+        val two = 2 * s.sps * Meteomodem.M10_BAUD / baud
+        readers[s.index].read(
+            s.re, s.im, s.to, s.start + SYNC.length * s.sps, two, s.turn, n + 1, soft, known = known[2 * s.which + if (s.swapped) 1 else 0], trust = SYNC.length,
+        )
+        for (k in 0..n) { levels[k] = if (soft[k] > 0) 1 else 0; soft[k] = abs(soft[k]) }
+        val f = ByteArray(len)
         fun build(): Boolean {
             java.util.Arrays.fill(f, 0)
-            for (k in 0 until n) if (lv[k + 1] == lv[k]) f[k / 8] = (f[k / 8].toInt() or (0x80 shr (k % 8))).toByte()
+            for (k in 0 until n) if (levels[k + 1] == levels[k]) f[k / 8] = (f[k / 8].toInt() or (0x80 shr (k % 8))).toByte()
             return Meteomodem.valid(f)
         }
-        if (build()) return f
-        for (i in 0..n) z[i] = abs(z[i])
-        return if (SoftMend.mend(lv, z, 0, n + 1) { build() } > 0) f else null
-    }
-
-    private fun scan() {
-        val longest = patterns.maxOf { it.span }
-        while (scanFrom + longest < count) {
-            if (scanFrom <= win + 2) { scanFrom = win + 3; continue }
-            var next = scanFrom + 1
-            for (p in patterns) {
-                if (abs(corr(p, scanFrom)) < THRESHOLD) continue
-                // The match peaks within the next symbol: the frame is read from there.
-                var best = scanFrom
-                var bestC = 0f
-                for (d in 0..win) { val c = abs(corr(p, scanFrom + d)); if (c > bestC) { bestC = c; best = scanFrom + d } }
-                val f = read(p, best)
-                if (f != null) {
-                    frames++
-                    SdrHealth.good()
-                    onFrame(f)
-                    next = best + (p.len * 16 * p.symLen).toInt()
-                    break
-                }
-                next = maxOf(next, best + 1)
-            }
-            scanFrom = next
-        }
+        mended = !build()
+        if (mended && SoftMend.mend(levels, soft, 0, n + 1) { build() } == 0) return 0
+        frames++
+        SdrHealth.good()
+        onFrame(f)
+        return SYNC.length + 2 * n
     }
 
     private companion object {
-        const val THRESHOLD = 0.7f
-        /**
-         * Half the channel kept around the centred sonde: ±10 kHz holds the ±4.3–5.8 kHz shift at 9615 Bd, with a sixth
-         * less noise than ±12 kHz.
-         */
-        const val CHANNEL_HZ = 10_000.0
-        /** The tones looked for: between ±4.3 kHz (modulation index 0.9) and ±5.8 kHz (1.2), both quoted by rs1729. */
-        const val TONE_HZ = 5_000.0
-        /** How much of its timing error each change of level corrects, in phase and in rate. */
-        const val KP = 0.05
-        const val KI = 0.001
+        /** What each sonde sends before its frame, in symbols (rs1729's m10mod). */
+        const val SYNC = "10011001100110010100110010011001"
+        const val BT = 1.8
+        /** Modulation indexes of a symbol: +/-4.3 kHz (0.9) and +/-5.8 (1.2) are both quoted by rs1729; 0.75 for narrower ones. */
+        val INDEXES = doubleArrayOf(0.75, 0.9, 1.0, 1.1, 1.2)
+        const val REACH_HZ = 14_000.0
+
+        /** The sync word, then the symbols of [bytes]: two that differ for a 1 and repeat for a 0, each pair starting on the other level. */
+        fun row(bytes: ByteArray): ByteArray {
+            val out = ByteArray(SYNC.length + 16 * bytes.size) { if (it < SYNC.length) (SYNC[it] - '0').toByte() else 0 }
+            for (k in 0 until 8 * bytes.size) {
+                val at = SYNC.length + 2 * k
+                val one = (bytes[k / 8].toInt() shr (7 - k % 8)) and 1
+                out[at] = (1 - out[at - 1]).toByte()
+                out[at + 1] = (if (one == 1) 1 - out[at] else out[at].toInt()).toByte()
+            }
+            return out
+        }
     }
 }

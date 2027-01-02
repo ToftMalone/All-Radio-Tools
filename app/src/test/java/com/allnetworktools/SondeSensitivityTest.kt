@@ -39,18 +39,16 @@ object SondeAir {
         }
         return f
     }
-    fun rs41(ebN0: Double, count: Int, seed: Long = 4, offHz: Double = 1_300.0, baudErr: Double = 0.0, dev: Double = 2_400.0, narrow: Double = com.allnetworktools.data.sdr.Rs41.CHANNEL_HZ): Int {
+    fun rs41(ebN0: Double, count: Int, seed: Long = 4, offHz: Double = 1_300.0, baudErr: Double = 0.0, dev: Double = 2_400.0): Int {
         val rnd = Random(seed)
         val R = com.allnetworktools.data.sdr.Rs41
         val got = HashSet<Int>()
         val cb: (ByteArray) -> Unit = { f -> R.parse(f)?.let { if (it.lat != null && it.serial != null) got += it.frameNumber ?: -1 } }
         val demod = com.allnetworktools.data.sdr.Rs41Demodulator(50_000.0, cb)
         val d1 = com.allnetworktools.data.sdr.Decimator(4, 0.07, taps = 48)
-        val d2 = com.allnetworktools.data.sdr.FloatDecimator(10, 0.024)
+        val d2 = com.allnetworktools.data.sdr.FloatDecimator(10, 0.032, 320)
         val aRe = FloatArray(32768); val aIm = FloatArray(32768)
         val bRe = FloatArray(4096); val bIm = FloatArray(4096)
-        val cRe = FloatArray(4096); val cIm = FloatArray(4096)
-        val centre = com.allnetworktools.data.sdr.CarrierCentre(50_000.0, narrow, bursty = false)
         repeat(count) { k ->
             val f = rs41Frame(100 + k)
             val bits = ArrayList<Int>()
@@ -60,8 +58,7 @@ object SondeAir {
             val iq = Air.fsk(bits.toIntArray(), 2_000_000.0, 4_800.0 * (1 + baudErr), dev, 0.5, 500_000.0 + offHz, ebN0, rnd, lead = 4_000)
             chunks(iq) { b, n ->
                 val m = d1.process(b, n, aRe, aIm, 0)
-                val q = d2.process(aRe, aIm, m, bRe, bIm)
-                centre.process(bRe, bIm, q, cRe, cIm); demod.feed(cRe, cIm, q)
+                demod.feed(bRe, bIm, d2.process(aRe, aIm, m, bRe, bIm))
             }
         }
         return (0 until count).count { 100 + it in got }
@@ -107,7 +104,7 @@ object SondeAir {
         val got = ArrayList<IntArray>()
         val demod = com.allnetworktools.data.sdr.DfmDemodulator(50_000.0) { f -> got += f }
         val d1 = com.allnetworktools.data.sdr.Decimator(4, 0.07, taps = 48)
-        val d2 = com.allnetworktools.data.sdr.FloatDecimator(10, 0.024)
+        val d2 = com.allnetworktools.data.sdr.FloatDecimator(10, 0.032, 320)
         val aRe = FloatArray(32768); val aIm = FloatArray(32768)
         val bRe = FloatArray(4096); val bIm = FloatArray(4096)
         repeat(count) { k ->
@@ -126,6 +123,7 @@ object SondeAir {
                 demod.feed(bRe, bIm, q)
             }
         }
+        demod.end()
         val all = sent.flatten().toSet()
         var right = 0; var wrong = 0
         for (f in got) {
@@ -135,13 +133,38 @@ object SondeAir {
         return right to wrong
     }
 
+    /** A DFM as it is on the air, its frames one behind another without a pause: blocks decoded right, and wrong, of 3*count. */
+    fun dfmSteady(ebN0: Double, count: Int, offHz: Double, dev: Double = 3_000.0, seed: Long = 9): Pair<Int, Int> {
+        val rnd = Random(seed)
+        val D = com.allnetworktools.data.sdr.Dfm
+        val sent = HashSet<List<Int>>()
+        val got = ArrayList<List<Int>>()
+        val chips = ArrayList<Int>()
+        repeat(count) { k ->
+            val conf = intArrayOf(0xB, 0xC, rnd.nextInt(16), rnd.nextInt(16), rnd.nextInt(16), rnd.nextInt(16), k % 2)
+            val a = IntArray(12) { rnd.nextInt(16) } + intArrayOf(k % 9)
+            val b = IntArray(12) { rnd.nextInt(16) } + intArrayOf((k + 1) % 9)
+            for (x in listOf(conf, a, b)) sent += D.nibbleBits(x).toList()
+            for (bit in D.frame(conf, a, b)) { chips += 1 - bit; chips += bit }
+        }
+        val demod = com.allnetworktools.data.sdr.DfmDemodulator(50_000.0) { f -> D.blocks(f).toList().forEach { if (it != null) got += it.toList() } }
+        val d1 = com.allnetworktools.data.sdr.Decimator(4, 0.07, taps = 48)
+        val d2 = com.allnetworktools.data.sdr.FloatDecimator(10, 0.032, 320)
+        val aRe = FloatArray(32768); val aIm = FloatArray(32768)
+        val bRe = FloatArray(4096); val bIm = FloatArray(4096)
+        chunks(Air.fsk(chips.toIntArray(), 2_000_000.0, D.BAUD * (1 + 2e-5), dev, 0.5, 500_000.0 + offHz, ebN0 - 3.0, rnd, lead = 4_000)) { buf, n ->
+            demod.feed(bRe, bIm, d2.process(aRe, aIm, d1.process(buf, n, aRe, aIm, 0), bRe, bIm))
+        }
+        demod.end()
+        return got.count { it in sent } to got.count { it !in sent }
+    }
 }
 
 class SondeSensitivityTest {
     /** RS41 with the sonde's bit clock 100 ppm off (the radio's error included): the bit clock is followed. */
     @Test fun rs41FollowsTheSondeClock() {
-        val fast = SondeAir.rs41(9.5, 40, baudErr = 1e-4, narrow = 4_500.0)
-        val slow = SondeAir.rs41(9.5, 40, baudErr = -1e-4, narrow = 4_500.0)
+        val fast = SondeAir.rs41(9.5, 40, baudErr = 1e-4)
+        val slow = SondeAir.rs41(9.5, 40, baudErr = -1e-4)
         // Before, read at the nominal rate: 14 of 40 (slow); the end of each frame had drifted a quarter of a bit.
         assertTrue("RS41 at 9.5 dB, clock 100 ppm fast: $fast of 40", fast >= 34)
         assertTrue("RS41 at 9.5 dB, clock 100 ppm slow: $slow of 40", slow >= 34)
@@ -206,5 +229,96 @@ class SondeSensitivityTest {
             demod.feed(re, im, re.size)
         }
         assertTrue("$blocks blocks from noise", blocks == 0)
+    }
+
+    /**
+     * RS41 read by following its phase, on tune and with the radio's crystal 20 ppm off: at 7.5 dB per bit, or 6 dB with the ±1.9 kHz
+     * some sondes send, the discriminator behind a centred channel read none of 30 frames.
+     */
+    @Test fun rs41ByItsPhase() {
+        val n = SondeAir.rs41(7.5, 15)
+        assertTrue("RS41 at 7.5 dB: $n of 15", n >= 12)
+        val off = SondeAir.rs41(7.5, 15, offHz = -8_000.0)
+        assertTrue("RS41 at 7.5 dB, 8 kHz off: $off of 15", off >= 12)
+        val small = SondeAir.rs41(6.0, 15, offHz = 8_000.0, dev = 1_900.0)
+        assertTrue("RS41 ±1.9 kHz at 6 dB, 8 kHz off: $small of 15", small >= 12)
+    }
+
+    /** M10 read a whole level (two symbols) at a time, by its phase, at 9.8 dB per bit: 3 and, 8 kHz off, 4 of 30 before. */
+    @Test fun m10ByItsPhase() {
+        val n = SondeAir.m10(9.8, 30, dev = 4_800.0)
+        assertTrue("M10 at 9.8 dB: $n of 30", n >= 20)
+        val off = SondeAir.m10(9.8, 30, dev = 4_800.0, offHz = 8_000.0)
+        assertTrue("M10 at 9.8 dB, 8 kHz off: $off of 30", off >= 20)
+    }
+
+    /** DFM read by its steady lines and its phase, at 5 dB per bit: not one block of 180 before, on tune or off. */
+    @Test fun dfmByItsLines() {
+        for (off in doubleArrayOf(0.0, 8_000.0)) {
+            val (n, bad) = SondeAir.dfmSteady(5.0, 30, off)
+            assertTrue("DFM at 5 dB, $off Hz off: $n blocks of 90, $bad wrong", n >= 54 && bad <= 1)
+        }
+    }
+
+    /** Two minutes of noise, then strong signals of other kinds on the sondes' channel: nothing comes out of either. */
+    @Test fun nothingOutOfNoiseNorOfOtherSignals() {
+        val rnd = Random(33)
+        var out = 0
+        val rs41 = com.allnetworktools.data.sdr.Rs41Demodulator(50_000.0) { out++ }
+        val dfm = com.allnetworktools.data.sdr.DfmDemodulator(50_000.0) { f -> out += com.allnetworktools.data.sdr.Dfm.blocks(f).toList().count { it != null } }
+        val m10 = com.allnetworktools.data.sdr.MeteomodemDemodulator(100_000.0) { out++ }
+        val re = FloatArray(50_000); val im = FloatArray(50_000)
+        repeat(120) {
+            for (i in re.indices) { re[i] = rnd.nextGaussian().toFloat(); im[i] = rnd.nextGaussian().toFloat() }
+            rs41.feed(re, im, re.size); m10.feed(re, im, re.size)
+        }
+        assertTrue("$out from noise", out == 0)
+        // Random bits at the rates and shifts of the three sondes and of a pager, 15 dB over the noise, 20 s at each channel's rate.
+        for ((baud, dev) in listOf(4_800.0 to 2_400.0, 2_500.0 to 2_400.0, 9_600.0 to 4_800.0, 1_200.0 to 4_500.0)) {
+            for (rate in doubleArrayOf(50_000.0, 100_000.0)) {
+                var ph = 0.0; var bit = 0.0; var level = 1
+                repeat((20 * rate / re.size).toInt()) {
+                    for (i in re.indices) {
+                        bit += baud / rate
+                        if (bit >= 1) { bit -= 1; level = if (rnd.nextBoolean()) 1 else -1 }
+                        ph += 2 * Math.PI * (level * dev + 1_000.0) / rate
+                        re[i] = (Math.cos(ph) + 0.13 * rnd.nextGaussian()).toFloat(); im[i] = (Math.sin(ph) + 0.13 * rnd.nextGaussian()).toFloat()
+                    }
+                    if (rate < 60_000) { rs41.feed(re, im, re.size); dfm.feed(re, im, re.size) } else m10.feed(re, im, re.size)
+                }
+            }
+            dfm.end()
+            assertTrue("$out from random bits at $baud Bd", out == 0)
+        }
+    }
+
+    /** Rows found wherever they fall on the ring of samples kept, its seam included, where the search stepped out of it. */
+    @Test fun rowsOnTheSeamOfTheSamplesKept() {
+        val rnd = Random(12)
+        var found = 0
+        val sync = com.allnetworktools.data.sdr.FarSync(50_000.0, 4_800.0, 0.5, doubleArrayOf(1.0), listOf(ByteArray(12) { rnd.nextInt(2).toByte() }), 12_000.0, 0.3f, 0.02, 14) { found++; 0 }
+        val re = FloatArray(50_000); val im = FloatArray(50_000)
+        repeat(40) {
+            for (i in re.indices) { re[i] = rnd.nextGaussian().toFloat(); im[i] = rnd.nextGaussian().toFloat() }
+            sync.feed(re, im, re.size)
+        }
+        assertTrue("$found rows tried", found > 2_000)
+    }
+
+    /** A false start, read as noise, with one block that checks by chance (one find in some ten thousand): not a frame, whose place it would take. */
+    @Test fun rs41GarbageIsNoFrame() {
+        val rnd = Random(3)
+        val f = ByteArray(com.allnetworktools.data.sdr.Rs41.STD_LEN)
+        var passed = 0
+        // A block of no known kind, in a frame of noise, that checks.
+        repeat(200) {
+            rnd.nextBytes(f)
+            f[0x38] = 0x0F; f[0x39] = 210.toByte(); f[0x3A] = 14
+            val crc = com.allnetworktools.data.sdr.Rs41.crc16(f, 0x3B, 14)
+            f[0x3B + 14] = crc.toByte(); f[0x3C + 14] = (crc shr 8).toByte()
+            if (com.allnetworktools.data.sdr.Rs41.sound(f)) passed++
+        }
+        assertTrue("$passed of 200 taken for frames", passed == 0)
+        assertTrue(com.allnetworktools.data.sdr.Rs41.sound(SondeAir.rs41Frame(7)))
     }
 }

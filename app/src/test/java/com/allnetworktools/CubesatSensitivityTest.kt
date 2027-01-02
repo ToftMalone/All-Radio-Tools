@@ -19,14 +19,18 @@ class CubesatSensitivityTest {
 
     private val frame = addr("CQ", 0, false) + addr("RS0ISS", 0, true) + byteArrayOf(0x03, 0xF0.toByte()) + ("T#" + "0123456789ABCDEF".repeat(6)).toByteArray()
 
-    private fun fm(dev: DoubleArray, doppler: Double, noise: Double, seed: Long): Pair<FloatArray, FloatArray> {
+    /** [silence]: nothing is sent before and after the frame, instead of a bare carrier. */
+    private fun fm(dev: DoubleArray, doppler: Double, noise: Double, seed: Long, silence: Boolean = false): Pair<FloatArray, FloatArray> {
         val rnd = Random(seed)
-        val n = dev.size + 40_000
+        val lead = if (silence) 50_000 else 20_000
+        val n = dev.size + 2 * lead
         val re = FloatArray(n); val im = FloatArray(n)
         var ph = 0.0
         for (i in 0 until n) {
-            ph += 2 * PI * (doppler + (if (i in 20_000 until 20_000 + dev.size) dev[i - 20_000] else 0.0)) / 500_000.0
-            re[i] = (cos(ph) + noise * rnd.nextGaussian()).toFloat(); im[i] = (sin(ph) + noise * rnd.nextGaussian()).toFloat()
+            val on = i in lead until lead + dev.size
+            ph += 2 * PI * (doppler + (if (on) dev[i - lead] else 0.0)) / 500_000.0
+            val a = if (on || !silence) 1 else 0
+            re[i] = (a * cos(ph) + noise * rnd.nextGaussian()).toFloat(); im[i] = (a * sin(ph) + noise * rnd.nextGaussian()).toFloat()
         }
         return re to im
     }
@@ -85,5 +89,36 @@ class CubesatSensitivityTest {
             rx.feedFloat(re, im, re.size)
         }
         assertEquals(0, got.size)
+    }
+
+    /**
+     * Frames read by following the signal's phase, each burst by itself, on tune and with the radio 20 ppm off (8.7 kHz at 437 MHz). The
+     * noise, 2.2, is 7.3 dB per bit in this model: the discriminator read none of 30 in any of the three.
+     */
+    @Test fun burstsByTheirPhase() {
+        for (off in doubleArrayOf(0.0, 8_700.0, -8_700.0)) {
+            var ok = 0
+            for (seed in 1L..30) {
+                val got = receive(fm(g3ruh(frame, 50.0), 8_000.0 + off, 2.2, seed, silence = true))
+                assertTrue("a wrong frame", got.all { it.src == "RS0ISS" && it.info.contentEquals(frame.copyOfRange(16, frame.size)) })
+                assertTrue("a frame handed over twice", got.size <= 1)
+                ok += got.size
+            }
+            assertTrue("$off Hz off: $ok of 30", ok >= 22)
+        }
+    }
+
+    /** Two minutes of noise that rises by 3 dB now and then, which the burst reader takes for signals: nothing comes out. */
+    @Test fun noiseBurstsGiveNothing() {
+        val rnd = Random(12)
+        var frames = 0
+        val rx = com.allnetworktools.data.sdr.G3ruhBurstReader { _, _ -> frames++ }
+        val re = FloatArray(5_000); val im = FloatArray(5_000)
+        repeat(1_200) { k ->
+            val loud = if (k % 8 < 5) 1.41f else 1f
+            for (i in re.indices) { re[i] = loud * rnd.nextGaussian().toFloat(); im[i] = loud * rnd.nextGaussian().toFloat() }
+            rx.feed(re, im, re.size)
+        }
+        assertEquals(0, frames)
     }
 }

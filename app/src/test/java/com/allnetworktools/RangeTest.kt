@@ -333,18 +333,12 @@ class RangeTest {
         return f
     }
 
-    /** RS41 frames, one a second as the sonde sends them, through the sonde tool's chain. */
-    private fun rs41(ebN0: Double, count: Int = 30, seed: Long = 4, offHz: Double = 1_300.0, narrow: Double = 0.0): Int {
+    /** RS41 frames, one a second as the sonde sends them, through the sonde tool's receiver. */
+    private fun rs41(ebN0: Double, count: Int = 30, seed: Long = 4, offHz: Double = 1_300.0): Int {
         val rnd = Random(seed)
         val R = com.allnetworktools.data.sdr.Rs41
         val got = HashSet<Int>()
-        val demod = com.allnetworktools.data.sdr.Rs41Demodulator(50_000.0) { f -> R.parse(f)?.let { got += it.frameNumber ?: -1 } }
-        val d1 = com.allnetworktools.data.sdr.Decimator(4, 0.07, taps = 48)
-        val d2 = com.allnetworktools.data.sdr.FloatDecimator(10, 0.024)
-        val aRe = FloatArray(32768); val aIm = FloatArray(32768)
-        val bRe = FloatArray(4096); val bIm = FloatArray(4096)
-        val cRe = FloatArray(4096); val cIm = FloatArray(4096)
-        val centre = if (narrow > 0) com.allnetworktools.data.sdr.CarrierCentre(50_000.0, narrow, bursty = false) else null
+        val rx = com.allnetworktools.data.sdr.SondeReceiver { got += it.frameNumber ?: -1 }
         repeat(count) { k ->
             val f = rs41Frame(100 + k)
             val bits = ArrayList<Int>()
@@ -352,11 +346,7 @@ class RangeTest {
             for (i in f.indices) { val raw = (f[i].toInt() and 0xFF) xor R.MASK[i % 64]; for (b in 0 until 8) bits += (raw shr b) and 1 }
             repeat(40) { bits += it % 2 }
             val iq = Air.fsk(bits.toIntArray(), 2_000_000.0, 4_800.0, 2_400.0, 0.5, 500_000.0 + offHz, ebN0, rnd, lead = 4_000)
-            chunks(iq) { b, n ->
-                val m = d1.process(b, n, aRe, aIm, 0)
-                val q = d2.process(aRe, aIm, m, bRe, bIm)
-                if (centre != null) { centre.process(bRe, bIm, q, cRe, cIm); demod.feed(cRe, cIm, q) } else demod.feed(bRe, bIm, q)
-            }
+            chunks(iq) { b, n -> rx.read(rx.take(b, n)) }
         }
         return (0 until count).count { 100 + it in got }
     }
@@ -514,9 +504,9 @@ class RangeTest {
         assertTrue("APRS at 50 dB-Hz: $n of 20", n >= 16)
     }
 
-    /** RS41 at 10 dB, through the sonde tool's chain (none before). */
+    /** RS41 at 10 dB, through the sonde tool's receiver (none before). */
     @Test fun rs41WeakFrames() {
-        val n = rs41(10.0, 20, narrow = 6_000.0)
+        val n = rs41(10.0, 20)
         assertTrue("RS41 at 10 dB: $n of 20", n >= 13)
     }
 

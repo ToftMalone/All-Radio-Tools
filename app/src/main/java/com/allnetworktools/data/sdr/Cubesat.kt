@@ -83,13 +83,16 @@ class G3ruhDemodulator(private val rate: Double, private val onFrame: (ByteArray
     val mended get() = hdlc.sumOf { it.mended }
     private val recent = HashMap<Int, Long>()
 
-    private fun frame(bits: ByteArray, count: Int) {
+    private fun frame(bits: ByteArray, count: Int) = frame(bits, count, 1.0)
+
+    /** Hands a frame on unless it was within the last [seconds]: also those [G3ruhBurstReader] reads, once their burst is over. */
+    internal fun frame(bits: ByteArray, count: Int, seconds: Double) {
         if (count % 8 != 0) return
         val out = ByteArray(count / 8)
         for (i in 0 until count) if (bits[i].toInt() == 1) out[i / 8] = (out[i / 8].toInt() or (1 shl (i % 8))).toByte()
         val h = out.contentHashCode()
         val last = recent[h]
-        if (last != null && n - last < rate) return
+        if (last != null && n - last < seconds * rate) return
         recent[h] = n
         if (recent.size > 64) recent.entries.removeAll { n - it.value > 10 * rate }
         onFrame(out)
@@ -138,6 +141,9 @@ class CubesatReceiver(mode: Cubesat.Mode, background: Boolean = false, private v
     /** Beacons too weak for [afsk], read in the background or during [feed]. */
     private val weak: ToneReader<ByteArray>? = if (mode == Cubesat.Mode.Afsk1200) ToneReader(ToneModem.BELL, OFF_TUNE_HZ, background, Ax25::frames, ByteArray::contentEquals) { b -> Ax25.parse(b)?.let(onFrame) } else null
     private val g3ruh = if (mode == Cubesat.Mode.G3ruh9600) G3ruhDemodulator(50_000.0) { b -> Ax25.parse(b)?.let(onFrame) } else null
+    // Beside it the burst reader, which reads weaker frames on a channel open to those off tune (a radio 20 ppm off: 8.7 kHz).
+    private val bursts = g3ruh?.let { g -> G3ruhBurstReader { bits, count -> g.frame(bits, count, 2.0) } }
+    private val wide = if (bursts != null) FloatDecimator(10, 22_000.0 / 500_000.0, 320) else null
     /** The Doppler shift (Hz) to take off: the satellite is heard this much above its nominal frequency. */
     @Volatile var dopplerHz = 0.0
     private var pr = 1.0
@@ -164,10 +170,13 @@ class CubesatReceiver(mode: Cubesat.Mode, background: Boolean = false, private v
         var off = 0
         while (off < k) {
             val m = minOf(32768, k - off)
-            val n = d2.process(if (off == 0) re else re.copyOfRange(off, off + m), if (off == 0) im else im.copyOfRange(off, off + m), m, bRe, bIm)
+            val xr = if (off == 0) re else re.copyOfRange(off, off + m)
+            val xi = if (off == 0) im else im.copyOfRange(off, off + m)
+            val n = d2.process(xr, xi, m, bRe, bIm)
             afsk?.feed(bRe, bIm, n)
             weak?.feed(if (off == 0) re else re.copyOfRange(off, off + m), if (off == 0) im else im.copyOfRange(off, off + m), m)
             g3ruh?.feed(bRe, bIm, n)
+            if (wide != null) bursts!!.feed(bRe, bIm, wide.process(xr, xi, m, bRe, bIm))
             off += m
         }
     }

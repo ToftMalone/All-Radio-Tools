@@ -4,7 +4,6 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
-import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -40,13 +39,6 @@ object Rs41 {
     const val BAUD = 4800
     const val STD_LEN = 320
     const val EXT_LEN = 518
-    /**
-     * Half the channel the sonde tool keeps around the centred sonde: ±4.5 kHz holds the ±2.4 kHz GFSK (4800 Bd), and
-     * lets in a quarter less noise than ±6 kHz did: about 0.5 dB further (at 9.5 dB per bit, 38 frames of 40 instead
-     * of 10).
-     */
-    const val CHANNEL_HZ = 4_500.0
-
     /** The header as transmitted, bit by bit in time order. */
     const val HEADER_BITS = "0000100001101101010100111000100001000100011010010100100000011111"
 
@@ -79,6 +71,8 @@ object Rs41 {
     private const val RS_K = 231
     private const val MSG_POS = 0x38
     private const val PAR_POS = 0x08
+    /** Bytes of a codeword tried both ways by [mend]. */
+    private const val SWAPS = 6
     private val EXP = IntArray(512)
     private val LOG = IntArray(256)
     private val GEN: IntArray
@@ -111,12 +105,16 @@ object Rs41 {
         return r.copyOf(RS_R)
     }
 
-    /** Corrects up to 12 bad bytes of [cw] in place; returns how many were bad, or −1 if it cannot. */
-    fun rsDecode(cw: IntArray): Int {
-        val s = IntArray(RS_R) { j -> var v = 0; for (i in 0 until 255) if (cw[i] != 0) v = v xor mul(cw[i], pow(i * j)); v }
-        if (s.all { it == 0 }) return 0
+    /** What the 24 checks of the codeword [cw] give: all zero when it is whole. */
+    private fun syndromes(cw: IntArray) = IntArray(RS_R) { j -> var v = 0; for (i in 254 downTo 0) v = (if (v == 0) 0 else EXP[LOG[v] + j]) xor cw[i]; v }
+
+    /**
+     * From a codeword's checks [s], not all zero: its bad bytes, up to 12, into [pos] and what each is off by into [off]. Returns how
+     * many, or −1 if it cannot.
+     */
+    private fun locate(s: IntArray, pos: IntArray, off: IntArray): Int {
         // Berlekamp-Massey for the error locator.
-        var c = IntArray(RS_R + 1).also { it[0] = 1 }
+        val c = IntArray(RS_R + 1).also { it[0] = 1 }
         var bb = IntArray(RS_R + 1).also { it[0] = 1 }
         var l = 0
         var m = 1
@@ -126,38 +124,86 @@ object Rs41 {
             for (i in 1..l) d = d xor mul(c[i], s[n - i])
             if (d == 0) { m++; continue }
             val coef = mul(d, inv(bd))
-            val t = c.copyOf()
+            val t = if (2 * l <= n) c.copyOf() else bb
             for (i in 0..RS_R - m) c[i + m] = c[i + m] xor mul(coef, bb[i])
             if (2 * l <= n) { l = n + 1 - l; bb = t; bd = d; m = 1 } else m++
+            if (l > RS_R / 2) return -1
         }
-        if (l > RS_R / 2) return -1
         // Error evaluator Ω = S·Λ mod x^24, then Chien search and Forney (first root α^0: e = X·Ω(X⁻¹)/Λ'(X⁻¹)).
         val om = IntArray(RS_R)
         for (i in 0 until RS_R) for (k in 0..minOf(i, l)) om[i] = om[i] xor mul(c[k], s[i - k])
-        val pos = ArrayList<Int>()
-        val vals = ArrayList<Int>()
+        var found = 0
         for (i in 0 until 255) {
-            val xi = pow(-i)
+            val x = (255 - i) % 255
             var lam = 0
-            var xp = 1
-            for (k in 0..l) { lam = lam xor mul(c[k], xp); xp = mul(xp, xi) }
+            for (k in l downTo 0) lam = (if (lam == 0) 0 else EXP[LOG[lam] + x]) xor c[k]
             if (lam != 0) continue
+            if (found == l) return -1
+            val xi = EXP[x]
             var o = 0
-            xp = 1
-            for (k in 0 until RS_R) { o = o xor mul(om[k], xp); xp = mul(xp, xi) }
+            for (k in RS_R - 1 downTo 0) o = mul(o, xi) xor om[k]
             var dl = 0
-            xp = 1
+            var xp = 1
             for (k in 1..l step 2) { dl = dl xor mul(c[k], xp); xp = mul(xp, mul(xi, xi)) }
             if (dl == 0) return -1
-            pos += i
-            vals += mul(pow(i), mul(o, inv(dl)))
+            pos[found] = i
+            off[found++] = mul(EXP[i], mul(o, inv(dl)))
         }
-        if (pos.size != l) return -1
-        val fixed = cw.copyOf()
-        for (k in pos.indices) fixed[pos[k]] = fixed[pos[k]] xor vals[k]
-        for (j in 0 until RS_R) { var v = 0; for (i in 0 until 255) if (fixed[i] != 0) v = v xor mul(fixed[i], pow(i * j)); if (v != 0) return -1 }
-        fixed.copyInto(cw)
-        return l
+        return if (found == l) l else -1
+    }
+
+    /** Corrects up to 12 bad bytes of [cw] in place; returns how many were bad, or −1 if it cannot. */
+    fun rsDecode(cw: IntArray): Int {
+        val s = syndromes(cw)
+        if (s.all { it == 0 }) return 0
+        val pos = IntArray(RS_R / 2)
+        val off = IntArray(RS_R / 2)
+        val n = locate(s, pos, off)
+        for (k in 0 until n) cw[pos[k]] = cw[pos[k]] xor off[k]
+        return n
+    }
+
+    /** Where byte [i] of codeword [w] is in the frame. */
+    private fun place(w: Int, i: Int) = if (i < RS_R) PAR_POS + RS_R * w + i else MSG_POS + 2 * (i - RS_R) + w
+
+    /**
+     * Corrects in place what [correct] alone could not, from how sure each byte of [frame] was ([sure]) and its second choice (what
+     * [other] changes in it): the six least sure bytes of each codeword are swapped for theirs in every combination until twelve wrong
+     * bytes or fewer are left. Six well chosen swaps read a frame some 0.3 dB weaker. A codeword that cannot be mended is left as it is.
+     */
+    fun mend(frame: ByteArray, sure: FloatArray, other: IntArray) {
+        val pos = IntArray(RS_R / 2)
+        val off = IntArray(RS_R / 2)
+        val weak = IntArray(SWAPS)
+        for (w in 0..1) {
+            val cw = IntArray(255) { val at = place(w, it); if (at < frame.size) frame[at].toInt() and 0xFF else 0 }
+            val s = syndromes(cw)
+            if (s.all { it == 0 }) continue
+            var n = 0
+            for (i in 0 until 255) {
+                val at = place(w, i)
+                if (at >= frame.size) break
+                if (n == SWAPS && sure[at] >= sure[place(w, weak[n - 1])]) continue
+                var j = if (n < SWAPS) n++ else n - 1
+                while (j > 0 && sure[place(w, weak[j - 1])] > sure[at]) { weak[j] = weak[j - 1]; j-- }
+                weak[j] = i
+            }
+            // In the order of a Gray code: one swap more or less at a time, which changes the checks by that byte's alone.
+            for (t in 0 until (1 shl SWAPS)) {
+                if (t > 0) {
+                    val i = weak[Integer.numberOfTrailingZeros(t)]
+                    val d = other[place(w, i)]
+                    cw[i] = cw[i] xor d
+                    for (j in 0 until RS_R) s[j] = s[j] xor mul(d, pow(i * j))
+                }
+                val bad = if (s.all { it == 0 }) 0 else locate(s, pos, off)
+                // A "fix" in the padding of a short frame is none.
+                if (bad < 0 || (0 until bad).any { place(w, pos[it]) >= frame.size }) continue
+                for (k in 0 until bad) cw[pos[k]] = cw[pos[k]] xor off[k]
+                for (i in 0 until 255) { val at = place(w, i); if (at < frame.size) frame[at] = cw[i].toByte() }
+                break
+            }
+        }
     }
 
     /**
@@ -176,7 +222,7 @@ object Rs41 {
             val n = rsDecode(cw)
             if (n < 0) return null
             for (i in 0 until 255) if (cw[i] != before[i]) {
-                val at = if (i < RS_R) PAR_POS + RS_R * w + i else MSG_POS + 2 * (i - RS_R) + w
+                val at = place(w, i)
                 if (at >= frame.size) return null // a "fix" in the padding of a short frame: not this frame
                 buf[at] = cw[i].toByte()
             }
@@ -202,6 +248,12 @@ object Rs41 {
         val r = a / sqrt(1 - e2 * sin(phi) * sin(phi))
         return Triple(Math.toDegrees(phi), Math.toDegrees(lam), p / cos(phi) - r)
     }
+
+    /**
+     * Whether a descrambled [frame] is one: its Reed-Solomon code can be corrected, or it still tells a serial number or a position. Any
+     * other block that checks may do so by chance, and noise is often tried.
+     */
+    fun sound(frame: ByteArray): Boolean = parse(frame)?.let { it.serial != null || it.lat != null || correct(frame) != null } ?: false
 
     /**
      * Parses a descrambled frame after its Reed-Solomon correction; blocks whose CRC still fails are skipped. Null if
@@ -280,153 +332,68 @@ object Rs41 {
 }
 
 /**
- * GFSK demodulator for complex baseband at [sampleRate] (about 10 samples per bit): FM discriminator, moving
- * average over one bit, correlation with the 64-bit header (either polarity) to find the frame, then one sample per
- * bit at the bit centres.
+ * The RS41's frames from complex baseband at [sampleRate] (50 kS/s in the sonde tool), the channel open to a sonde anywhere within 12 kHz of
+ * its middle: 20 ppm of this radio's error is 8 kHz. A frame is found by the end of its preamble and its header
+ * ([FarSync]), then read by following its phase ([CpmReader]), and its Reed-Solomon code is given how sure each byte was. Half the frames are
+ * read at 6.5 dB per bit for a ±2.4 kHz sonde (8.6 with the FM discriminator there was, 9.4 and more off tune), at 4.4 for one of ±1.9 kHz.
  */
-class Rs41Demodulator(private val sampleRate: Double, private val onFrame: (ByteArray) -> Unit) {
-    private val sps = sampleRate / Rs41.BAUD
-    private val header = IntArray(64) { if (Rs41.HEADER_BITS[it] == '1') 1 else -1 }
-    private val offsets = IntArray(64) { ((it + 0.5) * sps).roundToInt() }
-    private val win = sps.roundToInt().coerceAtLeast(1)
-
-    private val cap = 1 shl 17
-    private val s = FloatArray(cap) // smoothed discriminator
-    private var count = 0
-    private var prevRe = 0f
-    private var prevIm = 0f
-    private val box = FloatArray(win)
-    private var boxSum = 0f
-    private var boxIdx = 0
-    private var scanFrom = 0
+class Rs41Demodulator(sampleRate: Double, private val onFrame: (ByteArray) -> Unit) {
+    private val sync = FarSync(
+        sampleRate, Rs41.BAUD.toDouble(), BT, INDEXES, listOf(ByteArray(PREAMBLE + HEADER) { if (it < PREAMBLE) (it and 1).toByte() else header(it - PREAMBLE) }),
+        REACH_HZ, 0.2f, 0.02, bits(Rs41.STD_LEN), bits(Rs41.EXT_LEN),
+    ) { read(it) }
+    private val readers = INDEXES.map { CpmReader(CpmShape.gaussian(it, BT), clock = 0.01f, stretch = 0.01f) }
+    private val soft = FloatArray(Rs41.EXT_LEN * 8 + 8)
+    private val known = Array(2) { up -> ByteArray(HEADER) { (header(it).toInt() xor up).toByte() } }
 
     var frames = 0
         private set
 
-    private fun samplesFor(bytes: Int) = ((bytes * 8 + 1) * sps * (1 + MAX_CLOCK)).toInt() + win + 2
+    fun feed(re: FloatArray, im: FloatArray, n: Int) = sync.feed(re, im, n)
 
-    fun feed(re: FloatArray, im: FloatArray, n: Int) {
-        for (i in 0 until n) {
-            // angle(x[n] · conj(x[n−1])): instantaneous frequency.
-            val r = re[i] * prevRe + im[i] * prevIm
-            val q = im[i] * prevRe - re[i] * prevIm
-            prevRe = re[i]; prevIm = im[i]
-            val f = atan2(q, r)
-            boxSum += f - box[boxIdx]
-            box[boxIdx] = f
-            boxIdx = (boxIdx + 1) % win
-            if (count == cap) compact()
-            s[count++] = boxSum / win
+    private fun read(s: FarSync): Int {
+        var frame = bytes(s, Rs41.STD_LEN)
+        if (Rs41.length(frame) == Rs41.EXT_LEN) {
+            if (s.symbols < bits(Rs41.EXT_LEN)) return bits(Rs41.EXT_LEN)
+            frame = bytes(s, Rs41.EXT_LEN)
         }
-        scan()
+        if (!Rs41.sound(frame)) return 0
+        frames++
+        SdrHealth.good()
+        onFrame(frame)
+        return PREAMBLE + frame.size * 8
     }
 
-    /** Drops what has been scanned already; if nothing could be scanned yet, the older half goes. */
-    private fun compact() {
-        scan()
-        if (scanFrom == 0) scanFrom = count / 2
-        val drop = scanFrom
-        System.arraycopy(s, drop, s, 0, count - drop)
-        count -= drop
-        scanFrom = 0
-    }
-
-    private var lastRaw = 0f
-
-    /** Normalised header correlation (−1…1) and the mean level; [lastRaw] keeps the unnormalised value. */
-    private fun corr(p: Int): Pair<Float, Float> {
-        var mean = 0f
-        for (k in 0 until 64) mean += s[p + offsets[k]]
-        mean /= 64
-        var c = 0f
-        var norm = 0f
-        for (k in 0 until 64) {
-            val v = s[p + offsets[k]] - mean
-            c += header[k] * v
-            norm += abs(v)
-        }
-        lastRaw = c
-        return (if (norm > 0) c / norm else 0f) to mean
-    }
-
-    /** The smoothed discriminator between samples, at [x]. */
-    private fun y(x: Double): Float {
-        val i = x.toInt()
-        val f = (x - i).toFloat()
-        return s[i] + f * (s[i + 1] - s[i])
-    }
-
-    /**
-     * [len] bytes of the frame whose header starts at sample [start], descrambled. The bits are read at their centres
-     * with the sonde's own bit clock: where the level changes, the value halfway between two bits is midway between
-     * their levels when they are read on time, nearer the later one when read late.
-     */
-    private fun bytes(start: Int, mean: Float, pol: Int, len: Int): ByteArray {
-        // The size of a bit's level, from the header.
-        var amp = 0f
-        for (k in 0 until 64) amp += abs(s[start + offsets[k]] - mean)
-        amp /= 64
+    /** The [len] bytes of the frame found, descrambled and mended. */
+    private fun bytes(s: FarSync, len: Int): ByteArray {
+        val up = if (s.swapped) 1 else 0
+        readers[s.index].read(s.re, s.im, s.to, s.start + (PREAMBLE + 0.5) * s.sps, s.sps, s.turn, len * 8, soft, known = known[up], trust = PREAMBLE + HEADER)
         val frame = ByteArray(len)
-        val x0 = start + 0.5 * sps
-        var x = x0
-        var period = sps
-        var prev = 0f
+        val sure = FloatArray(len) { Float.MAX_VALUE }
+        val other = IntArray(len)
         for (k in 0 until len * 8) {
-            // The phase steps kept within a bit of where the clamped rate could have taken it: on a frame of noise
-            // they would random-walk the reads past the samples waited for ([samplesFor]), even past the buffer.
-            x = x.coerceIn(x0 + k * sps * (1 - MAX_CLOCK) - sps, x0 + k * sps * (1 + MAX_CLOCK) + sps)
-            val v = y(x) - mean
-            if (v * pol > 0) frame[k / 8] = (frame[k / 8].toInt() or (1 shl (k % 8))).toByte()
-            if (k > 0 && amp > 0f && (v > 0) != (prev > 0)) {
-                val e = ((y(x - period / 2) - mean - (prev + v) / 2) * (if (v > prev) 1f else -1f) / amp).coerceIn(-1f, 1f)
-                x -= KP * e * period / 2
-                period = (period - KI * e * period / 2).coerceIn(sps * (1 - MAX_CLOCK), sps * (1 + MAX_CLOCK))
-            }
-            prev = v
-            x += period
+            val bit = 1 shl (k % 8)
+            if ((soft[k] > 0) != s.swapped) frame[k / 8] = (frame[k / 8].toInt() or bit).toByte()
+            val a = abs(soft[k])
+            if (a < sure[k / 8]) { sure[k / 8] = a; other[k / 8] = bit }
         }
         for (i in frame.indices) frame[i] = (frame[i].toInt() xor Rs41.MASK[i % 64]).toByte()
+        if (Rs41.correct(frame) == null) Rs41.mend(frame, sure, other)
         return frame
     }
 
-    private fun scan() {
-        val headerSpan = offsets.last() + 2 * win
-        while (scanFrom + headerSpan < count) {
-            val (c, _) = corr(scanFrom)
-            if (abs(c) < HEADER_MIN) { scanFrom++; continue }
-            // Refine on the raw correlation: it peaks at bit centres, where the eye is widest.
-            var best = scanFrom
-            var bestC = -1f
-            for (p in scanFrom - win..scanFrom + 2 * win) {
-                if (p < 0) continue
-                corr(p)
-                if (abs(lastRaw) > bestC) { bestC = abs(lastRaw); best = p }
-            }
-            if (best + samplesFor(Rs41.STD_LEN) >= count) return // wait for the rest of the frame
-            val (cb, mean) = corr(best)
-            val pol = if (cb > 0) 1 else -1
-            var frame = bytes(best, mean, pol, Rs41.STD_LEN)
-            if (Rs41.length(frame) == Rs41.EXT_LEN) {
-                if (best + samplesFor(Rs41.EXT_LEN) >= count) return
-                frame = bytes(best, mean, pol, Rs41.EXT_LEN)
-            }
-            // A header found in noise or in a preamble gives a frame in which nothing checks: the search goes on right
-            // after it, so that a real frame just behind is not skipped.
-            if (Rs41.parse(frame) == null) { scanFrom = maxOf(best, scanFrom) + win; continue }
-            frames++
-            SdrHealth.good()
-            onFrame(frame)
-            scanFrom = best + (frame.size * 8 * sps).toInt()
-        }
-    }
+    private companion object {
+        const val BT = 0.5
+        /** Modulation indexes looked for: deviations of 1.7 to 2.9 kHz. The datasheet's 4.8 kHz between tones is 1.0; sondes are heard down to 0.78. */
+        val INDEXES = doubleArrayOf(0.7, 0.8, 0.9, 1.0, 1.1, 1.2)
+        /** Bits of the preamble, which alternates, looked for with the 64 of the header: a sonde sends 320. */
+        const val PREAMBLE = 32
+        const val HEADER = 64
+        const val REACH_HZ = 12_000.0
 
-    companion object {
-        private const val HEADER_MIN = 0.8f
-        /** How much of its timing error each change of level corrects, in phase and in rate. */
-        private const val KP = 0.05
-        private const val KI = 0.001
-        /** How far the sonde's bit clock may be off (this radio's clock error included): 0.1 %. */
-        private const val MAX_CLOCK = 1e-3
+        fun header(k: Int): Byte = (Rs41.HEADER_BITS[k] - '0').toByte()
+        /** What a frame of [len] bytes lasts from the preamble's first bit looked for, and what the reader needs behind it. */
+        fun bits(len: Int) = PREAMBLE + len * 8 + 4
     }
 }
 
@@ -494,15 +461,29 @@ class Sonde(val serial: String, model: String) {
     val track = ArrayList<DoubleArray>() // lat, lon, altitude
     /** Wind profile from the sonde's own drift: altitude, east and north speed, one sample per 100 m layer. */
     val winds = LinkedHashMap<Int, DoubleArray>()
+
+    companion object {
+        /** Whether two fixes (latitude, longitude, altitude) are farther apart than a sonde goes between two frames, some of them lost. */
+        internal fun far(la: Double, lo: Double, al: Double, la2: Double, lo2: Double, al2: Double) =
+            abs(la - la2) > 0.02 || abs(lo - lo2) * cos(Math.toRadians(la)) > 0.02 || abs(al - al2) > 1_000
+    }
 }
 
-/** Groups frames by serial number. A frame whose identity was lost goes to the last sonde heard. */
+/**
+ * Groups frames by serial number. A frame whose identity was lost goes to the last sonde heard, unless its model or its position says that
+ * it is another one's.
+ */
 class SondeTracker {
     val sondes = LinkedHashMap<String, Sonde>()
     private var last: String? = null
 
     fun update(f: SondeFrame, nowMs: Long) {
         val serial = f.serial ?: last ?: return
+        if (f.serial == null) sondes[serial]?.let { s ->
+            if (!s.model.startsWith(f.model) && !f.model.startsWith(s.model)) return
+            val la = s.lat; val lo = s.lon; val al = s.altitudeM
+            if (la != null && lo != null && al != null && f.lat != null && f.lon != null && f.altitudeM != null && Sonde.far(la, lo, al, f.lat, f.lon, f.altitudeM)) return
+        }
         last = serial
         val s = sondes.getOrPut(serial) { Sonde(serial, f.model) }
         s.frames++

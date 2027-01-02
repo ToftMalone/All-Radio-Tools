@@ -100,6 +100,8 @@ class ReceiverStressTest {
         run("Dsc", DscReceiver { }::feed, f)
         run("Acars", AcarsReceiver { }::feed, f)
         run("Flarm", FlarmReceiver { }::feed, f)
+        run("Sonde", SondeReceiver { }.let { rx -> { b, n -> rx.read(rx.take(b, n)) } }, f)
+        run("Cubesat", CubesatReceiver(Cubesat.Mode.G3ruh9600) { }::feed, f)
         for (m in ListenMode.entries) run("Listen ${m.name}", ListenReceiver { _, _ -> }.also { it.mode = m }::feed, f)
         assertTrue(f.joinToString("\n", "\n"), f.isEmpty())
     }

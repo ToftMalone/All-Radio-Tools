@@ -219,7 +219,7 @@ object SignalProof {
             fun got(f: SondeFrame) { p = Proof("sonde", listOfNotNull(f.model, f.serial).joinToString(" ")) }
             val a = c.band(hz, 50_000.0, 8e3)
             Rs41Demodulator(50_000.0) { f -> Rs41.parse(f)?.let(::got) }.feedAll(a) { r, i, n -> feed(r, i, n) }
-            if (p == null) { val dec = DfmDecoder { got(it) }; DfmDemodulator(50_000.0) { dec.frame(it) }.feedAll(a) { r, i, n -> feed(r, i, n) } }
+            if (p == null) { val dec = DfmDecoder { got(it) }; DfmDemodulator(50_000.0) { dec.frame(it) }.let { d -> d.feedAll(a) { r, i, n -> feed(r, i, n) }; d.end() } }
             if (p == null) MeteomodemDemodulator(100_000.0) { f -> Meteomodem.parse(f)?.let(::got) }.feedAll(c.band(hz, 100_000.0, 16e3)) { r, i, n -> feed(r, i, n) }
             p
         },
