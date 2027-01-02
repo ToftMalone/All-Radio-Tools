@@ -130,9 +130,12 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
      * sound of the constructor: broadcast FM in stereo, the other modes the same on both sides.
      */
     @Volatile var stereoOut: ((FloatArray, Int) -> Unit)? = null
-    /** The station listened to: when it changes, FM stereo and RDS start over. */
+    /** The station listened to, Hz (0 when not known): when it changes, what was learnt of the one before is forgotten. */
     @Volatile var stationHz = 0L
     private var lastStationHz = 0L
+    // What takes the sound over from the discriminator when the station is weak.
+    internal val nfmWeak = NfmNarrow()
+    internal val wfmWeak = WfmLoop { fm.sideNoiseDb }
     private var prevRe = 0f
     private var prevIm = 0f
 
@@ -153,8 +156,9 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
     private val histCRe = FloatArray(2 * CH_TAPS)
     private val histCIm = FloatArray(2 * CH_TAPS)
     private var posC = 0
-    // NFM's sound cut above the voice band: the discriminator's noise grows with its frequency, so most of the hiss is above it.
-    private var nfmAudio = Biquad.butterworth(AUDIO_RATE.toDouble(), NFM_AUDIO_HZ, 4, false)
+    // NFM's and AM's sound cut above the voice band, where there is nothing but hiss (most of the discriminator's, which grows with
+    // its frequency; more than half of AM's).
+    private var voiceAudio = Biquad.butterworth(AUDIO_RATE.toDouble(), VOICE_AUDIO_HZ, 4, false)
 
     // SSB: the 50 kS/s channel goes through a band-pass made from a low-pass shifted to the middle of the sideband.
     private val hSsb = lowPass(SSB_TAPS, 1_200.0 / 50_000)
@@ -187,6 +191,18 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
     private var decIm = 0.0
     private val decStRe = cos(2 * PI * CW_DEC_SHIFT_HZ / CW_RATE)
     private val decStIm = sin(2 * PI * CW_DEC_SHIFT_HZ / CW_RATE)
+    // The sound goes to the carrier the decoder has found when nothing stands out in what is heard (20 ppm are 280 Hz at 14 MHz,
+    // where the 500 Hz channel takes 14 dB off, and 560 Hz at 28 MHz, where nothing is heard): the channel is turned by that much.
+    private val cwNear = TonePicker(CW_DEC_SHIFT_HZ - CW_HALF_HZ, CW_DEC_SHIFT_HZ + CW_HALF_HZ, 10.0, rate = CW_RATE)
+    /** How far from the marker the sound is taken, Hz. */
+    private var cwAt = 0.0
+    private var cwTurnRe = 1.0
+    private var cwTurnIm = 0.0
+    private var cwStRe = 1.0
+    private var cwStIm = 0.0
+    /** Blocks to wait before the sound may leave the marker: after tuning, and after something stood out there. */
+    private var cwFresh = 0
+    private var cwHold = 0
     // The tone at 10 kS/s played at 50 kS/s: drawn as a line from the last sample to the new one.
     private var cwLast = 0f
     private var cwNow = 0f
@@ -341,11 +357,11 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         val m = mode
         if (h2Mode != m) retuneStage2(m)
         val st = stationHz
-        if (st != lastStationHz) { lastStationHz = st; fm.reset() }
+        if (st != lastStationHz) { lastStationHz = st; fm.reset(); startOver() }
         val nl = notchesHz
         if (nl !== notchKey || offsetHz != notchOff) setNotches(nl, offsetHz)
         val step = -2 * PI * offsetHz / sampleRate
-        if (step != lastStep) { lastStep = step; stRe = cos(step); stIm = sin(step); dvAfcHz = 0.0; dvLockCount = 0 }
+        if (step != lastStep) { lastStep = step; stRe = cos(step); stIm = sin(step); dvAfcHz = 0.0; dvLockCount = 0; startOver() }
         var i = 0
         var norm = 0
         val nb = blankerOn
@@ -425,17 +441,23 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
     }
     private val chOut = FloatArray(2)
 
+    /** Another station, or another place in the band: what helps a weak one starts from nothing again. */
+    private fun startOver() {
+        nfmWeak.reset(); wfmWeak.reset()
+        cwShift(0.0); cwFresh = CW_FRESH_BLOCKS; cwHold = 0
+    }
+
     private fun retuneStage2(m: ListenMode) {
         h2Mode = m
         h1 = if (m == ListenMode.Wfm) h1Wide else h1Narrow
         h2 = lowPass(64, (if (m == ListenMode.Wfm) 100_000 else m.bandwidthHz.coerceAtLeast(3_200) / 2 + 1_500).toDouble() / 250_000)
         pos2 = 0; phase2 = 0
         hist2Re.fill(0f); hist2Im.fill(0f)
-        fm.reset()
+        fm.reset(); startOver()
         amAvg = 0f; agc = 1f
         power = 0.0; powerN = 0
         histCRe.fill(0f); histCIm.fill(0f); posC = 0
-        nfmAudio = Biquad.butterworth(AUDIO_RATE.toDouble(), NFM_AUDIO_HZ, 4, false)
+        voiceAudio = Biquad.butterworth(AUDIO_RATE.toDouble(), VOICE_AUDIO_HZ, 4, false)
         // Voice queued in DMR/dPMR mode is not for another mode (nor for a later return to it).
         dvQueued = 0; dvRead = 0; dvWrite = 0
         dvPlaying = false; dvWait = 0
@@ -477,14 +499,18 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
             var dr = 0f
             var di = 0f
             for (k in 0 until CW_DEC_TAPS) { dr += hCwDec[k] * histCdRe[posCd + k]; di += hCwDec[k] * histCdIm[posCd + k] }
-            histCwRe[posCw] = dr; histCwRe[posCw + CW_TAPS] = dr
-            histCwIm[posCw] = di; histCwIm[posCw + CW_TAPS] = di
+            val hr = (dr * cwTurnRe - di * cwTurnIm).toFloat()
+            val hi = (dr * cwTurnIm + di * cwTurnRe).toFloat()
+            val hn = cwTurnRe * cwStRe - cwTurnIm * cwStIm
+            cwTurnIm = cwTurnRe * cwStIm + cwTurnIm * cwStRe; cwTurnRe = hn
+            histCwRe[posCw] = hr; histCwRe[posCw + CW_TAPS] = hr
+            histCwIm[posCw] = hi; histCwIm[posCw + CW_TAPS] = hi
             if (++posCw == CW_TAPS) posCw = 0
             // The decoder's copy: the carrier, at 0 Hz here, comes out at CW_DEC_SHIFT_HZ.
             cwRe[cwN] = (dr * decRe - di * decIm).toFloat(); cwIm[cwN] = (dr * decIm + di * decRe).toFloat()
             val dn = decRe * decStRe - decIm * decStIm
             decIm = decRe * decStIm + decIm * decStRe; decRe = dn
-            if (++cwN == CW_BLOCK) { cw?.feed(cwRe, cwIm, cwN); cwN = 0 }
+            if (++cwN == CW_BLOCK) { cw?.let { it.feed(cwRe, cwIm, cwN); cwNear.feed(cwRe, cwIm, cwN); cwFollow(it.heard) }; cwN = 0 }
             var cr = 0f
             var ci = 0f
             for (k in 0 until CW_TAPS) { cr += hCw[k] * histCwRe[posCw + k]; ci += hCw[k] * histCwIm[posCw + k] }
@@ -497,6 +523,7 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
                 bfoNorm = 0
                 val g = 1.0 / hypot(bfoRe, bfoIm); bfoRe *= g; bfoIm *= g
                 val gd = 1.0 / hypot(decRe, decIm); decRe *= gd; decIm *= gd
+                val gs = 1.0 / hypot(cwTurnRe, cwTurnIm); cwTurnRe *= gs; cwTurnIm *= gs
             }
             cwLast = cwNow; cwNow = tr
         }
@@ -505,6 +532,26 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         if (kotlin.math.abs(y * agc) > 0.6f) agc *= 0.9f else agc *= 1.00003f
         agc = agc.coerceIn(1f, 50_000f)
         emit((y * agc).coerceIn(-1f, 1f))
+    }
+
+    /**
+     * Where CW's sound is taken: at the marker as long as something is heard there, and for ten seconds after (a station between
+     * two overs is never left for another, however strong); then at the carrier the decoder reads ([found], in its copy).
+     */
+    private fun cwFollow(found: Double?) {
+        if (cwFresh > 0) { cwFresh--; return }
+        if (cwNear.hz != null) { cwHold = CW_HOLD_BLOCKS; cwShift(0.0); return }
+        if (cwHold > 0) { cwHold--; return }
+        if (found == null) return
+        val at = found - CW_DEC_SHIFT_HZ
+        // Nearer than that it is in the 500 Hz heard already; a few hertz more or less are not worth a change of pitch.
+        if (kotlin.math.abs(at) >= 200 && kotlin.math.abs(at - cwAt) > 4) cwShift(at)
+    }
+
+    private fun cwShift(hz: Double) {
+        if (hz == cwAt) return
+        cwAt = hz
+        cwStRe = cos(2 * PI * hz / CW_RATE); cwStIm = -sin(2 * PI * hz / CW_RATE)
     }
 
     private var sqOpen = false
@@ -579,7 +626,8 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
             prevRe = re; prevIm = im
             // ±75 kHz of deviation to ±1: the multiplex, made into stereo sound and RDS.
             val f = atan2(di, dr) * (250_000f / (2 * PI.toFloat() * 75_000f))
-            if (fm.push(f)) emitStereo(fm.left, fm.right)
+            val y = wfmWeak.push(re, im, f)
+            if (fm.push(wfmWeak.late, y)) emitStereo(fm.left, fm.right)
             return
         }
         hist2Re[pos2] = re; hist2Re[pos2 + h2.size] = re
@@ -599,8 +647,8 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
                 val di = ci * prevRe - cr * prevIm
                 prevRe = cr; prevIm = ci
                 // ±5 kHz of deviation to full scale; a 300 Hz high-pass takes the sub-audible tones out, the low-pass the hiss.
-                var f = atan2(di, dr) * (50_000f / (2 * PI.toFloat() * 5_000f))
-                for (b in nfmAudio) f = b.filter(f)
+                var f = nfmWeak.push(ar, ai, cr, ci, atan2(di, dr) * (50_000f / (2 * PI.toFloat()))) / 5_000f
+                for (b in voiceAudio) f = b.filter(f)
                 hpOut = 0.96f * (hpOut + f - hpIn); hpIn = f
                 emit((hpOut * 0.8f).coerceIn(-1f, 1f))
             }
@@ -640,7 +688,10 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
                 val env = sqrt(chOut[0] * chOut[0] + chOut[1] * chOut[1])
                 amAvg += 0.002f * (env - amAvg)
                 // The carrier level sets the gain: a constant loudness whatever the signal strength.
-                emit(((env - amAvg) / amAvg.coerceAtLeast(1e-4f) * 0.7f).coerceIn(-1f, 1f))
+                var y = (env - amAvg) / amAvg.coerceAtLeast(1e-4f) * 0.7f
+                // Airband and the like send nothing above the voice; a shortwave or medium wave broadcast keeps its treble.
+                if (lastStationHz >= AM_VOICE_FROM_HZ) for (b in voiceAudio) y = b.filter(y)
+                emit(y.coerceIn(-1f, 1f))
             }
             else -> {
                 histSRe[posS] = ar; histSRe[posS + SSB_TAPS] = ar
@@ -703,7 +754,9 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         private const val CH_STOP_DB = 50.0
         private const val NFM_CUT_HZ = 12_000.0
         private const val AM_CUT_HZ = 7_000.0
-        private const val NFM_AUDIO_HZ = 3_400.0
+        private const val VOICE_AUDIO_HZ = 3_400.0
+        /** AM from here up is voice only. */
+        private const val AM_VOICE_FROM_HZ = 30_000_000L
         /** CW: the rate it is filtered and decoded at, its half width, and the filters' lengths. */
         private const val CW_RATE = 10_000
         private const val CW_HALF_HZ = 250.0
@@ -714,6 +767,12 @@ class ListenReceiver(private val sampleRate: Int = 2_000_000, private val onAudi
         private const val CW_TAPS = 255
         /** 10 kS/s samples handed to the decoder at a time (about 50 ms). */
         private const val CW_BLOCK = 512
+        /**
+         * How many of them pass after tuning before the carriers found are those of the new place (2.5 s, two rounds of the tone
+         * pickers), and how long the sound stays at the marker after a carrier there (10 s).
+         */
+        private const val CW_FRESH_BLOCKS = 49
+        private const val CW_HOLD_BLOCKS = 196
         /** Characters of decoded Morse kept for the screens. */
         const val CW_KEEP = 200
     }

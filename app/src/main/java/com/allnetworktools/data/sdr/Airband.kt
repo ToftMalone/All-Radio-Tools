@@ -66,7 +66,7 @@ class AirbandScanner(
             lastFrameMs = now
             analyzer.frame()?.let { look(it, now, dt) }
         }
-        playing?.let { rx.offsetHz = (it - centerHz).toDouble() }
+        playing?.let { rx.offsetHz = (it - centerHz).toDouble(); rx.stationHz = it }
         rx.feed(buf, len)
     }
 

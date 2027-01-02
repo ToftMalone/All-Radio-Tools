@@ -441,7 +441,7 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
                     open = nowOpen
                     // Stereo and RDS in broadcast FM only; an equal snapshot changes nothing on screen.
                     val fmOn = wantMode == ListenMode.Wfm
-                    val info = if (fmOn) rx.fm.rds.info.takeIf { it.groups > 0 || it.synced } else null
+                    val info = if (fmOn) rx.fm.rds.info.takeIf { it.groups > 0 || it.synced || it.pi != 0 } else null
                     val st = fmOn && rx.fm.stereo
                     if (!fmOn || wantStation != fmStation) { fmStation = if (fmOn) wantStation else -1L; fmSinceMs = now }
                     val silent = fmOn && info == null && now - fmSinceMs > 8_000

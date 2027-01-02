@@ -153,11 +153,18 @@ class RdsDecoder {
 
     private var groups = 0L
     private var pi = 0
+    private var piNext = 0
     private var tp = false
     private var ta = false
     private var pty = -1
     private val psBuf = IntArray(8) { 0x20 }
     private var psSeen = 0
+    /** The parts of the last whole collection that no other characters have replaced since. */
+    private var psHeld = 0
+    // A name whose parts come 0, 1, 2, 3 with none lost in between, and the last one collected whole.
+    private var psRun = 0
+    private val psRunBuf = IntArray(8)
+    private val psLast = IntArray(8) { -1 }
     private val psAnyBuf = IntArray(8) { 0x20 }
     private var psAnySeen = 0
     private var psSince = 0
@@ -185,15 +192,46 @@ class RdsDecoder {
     private var nSig = 0
     private var sigPos = 0
 
+    // What a weak station repeats, added up over the groups; and the last symbol, for the differential decoding.
+    private val sum = RdsSum()
+    private var lastSym = 0
+
     fun reset() {
         reg = 0; bitNo = 0; rel.fill(0f); cnt = 0; expect = 0; badRun = 0; okPct = 0f; nHits = 0
         err.fill(2); rawHash = 0; synced = false
-        groups = 0; pi = 0; tp = false; ta = false; pty = -1
-        psBuf.fill(0x20); psSeen = 0; psAnyBuf.fill(0x20); psAnySeen = 0; psSince = 0; ps = ""; psPartial = ""
+        groups = 0; pi = 0; piNext = 0; tp = false; ta = false; pty = -1
+        psBuf.fill(0x20); psSeen = 0; psHeld = 0; psRun = 0; psLast.fill(-1)
+        psAnyBuf.fill(0x20); psAnySeen = 0; psSince = 0; ps = ""; psPartial = ""
         rtBuf.fill(0x20); rtAb = -1; rt2B = false; rtSeen = 0; rt = ""; rtComplete = false
         af.clear(); ecc = -1; clockUtc = 0; clockOff = 0; clockAt = 0
         nSig = 0; sigPos = 0
+        sum.reset(); lastSym = 0
         info = RdsInfo()
+    }
+
+    /** One biphase symbol after the matched filter: [re] the data's axis, [im] the quadrature, where there is only noise. */
+    fun pushSymbol(re: Float, im: Float) {
+        val sym = if (re >= 0) 1 else 0
+        pushBit(sym xor lastSym, abs(re))
+        lastSym = sym
+        val piWas = sum.pi
+        val nameWas = sum.name
+        sum.push(re, im)
+        if (sum.pi == piWas && sum.name == nameWas) return
+        // The name shown is the last one made whole, here or from the blocks.
+        if (sum.name != nameWas && sum.name.isNotEmpty()) showName(sum.name)
+        publish()
+    }
+
+    private fun showName(name: String) { ps = name; psPartial = name; psAnySeen = 0; psSince = 0 }
+
+    /**
+     * A PI is taken once it has come twice running: a clean checkword alone lets one wrong block in a thousand through, and every
+     * weak station showed the PI of others for an instant.
+     */
+    private fun sawPi(v: Int) {
+        if (v == pi) { piNext = 0; return }
+        if (v == piNext) { pi = v; piNext = 0 } else piNext = v
     }
 
     /** One bit after the differential decoding, with its reliability (any positive scale: only their order within a block counts). */
@@ -216,7 +254,7 @@ class RdsDecoder {
             badRun = when (e) { 0 -> 0; 1 -> badRun; else -> badRun + 1 }
             block(w, e, expect, reg)
             expect = (expect + 1) and 3
-            if (badRun >= 24) { synced = false; okPct = 0f; nHits = 0; publish() }
+            if (badRun >= 24) { synced = false; psRun = 0; okPct = 0f; nHits = 0; publish() }
             return
         }
         // Looking for the blocks: a checkword that fits an offset word marks the end of a block; two of them a whole number of
@@ -304,23 +342,23 @@ class RdsDecoder {
 
     /** One group: blocks A to D, each with 0 good, 1 corrected or 2 bad. */
     fun decodeGroup(b: IntArray, e: IntArray, nowMs: Long = System.currentTimeMillis(), raw: Int = 0) {
-        if (e[1] >= 2) { publish(); return }
+        if (e[1] >= 2) { psRun = 0; publish(); return }
         val type = b[1] ushr 12
         val verB = (b[1] ushr 11) and 1 == 1
         var cOk = e[2] < 2
         val dOk = e[3] < 2
         val corrected = e[1] == 1 || (cOk && e[2] == 1) || (dOk && e[3] == 1)
         // The PI: from block A, or from C' in a version B group.
-        if (e[0] == 0) pi = b[0]
-        if (verB && e[2] == 0) pi = b[2]
-        if (!dOk) { publish(); return }
+        if (e[0] == 0) sawPi(b[0])
+        if (verB && e[2] == 0) sawPi(b[2])
+        if (!dOk) { if (type == 0) psRun = 0; publish(); return }
         val repeat = seenBefore(b, e, if (corrected) (if (raw != 0) raw else 1) else 0)
         if (corrected && !repeat) {
-            if (e[1] == 1 || e[3] == 1) { publish(); return }
+            if (e[1] == 1 || e[3] == 1) { psRun = 0; publish(); return }
             // Only C put right: the group is used without it.
             cOk = false
         }
-        if (e[0] == 1 && repeat) pi = b[0]
+        if (e[0] == 1 && repeat) sawPi(b[0])
         groups++
         tp = (b[1] ushr 10) and 1 == 1
         pty = (b[1] ushr 5) and 31
@@ -333,19 +371,28 @@ class RdsDecoder {
                 val c1 = rdsByte(b[3] and 0xFF)
                 // A part that comes again with other characters means the name is changing: the collection starts over from it,
                 // so two versions of the name are never mixed.
-                if ((psSeen ushr seg) and 1 == 1 && (psBuf[seg * 2] != c0 || psBuf[seg * 2 + 1] != c1)) psSeen = 0
+                if (((psSeen or psHeld) ushr seg) and 1 == 1 && (psBuf[seg * 2] != c0 || psBuf[seg * 2 + 1] != c1)) { psSeen = 0; psHeld = 0; psRun = 0 }
                 psBuf[seg * 2] = c0; psBuf[seg * 2 + 1] = c1
                 psSeen = psSeen or (1 shl seg)
                 psAnyBuf[seg * 2] = c0; psAnyBuf[seg * 2 + 1] = c1
                 psAnySeen = psAnySeen or (1 shl seg)
                 psSince++
-                if (psSeen == 15) {
-                    ps = rdsText(psBuf, 0, 8); psSeen = 0; psAnySeen = 0; psSince = 0; psPartial = ps
-                } else if (psAnySeen == 15 && psSince >= 40) {
+                if (seg == 0) psRun = 0
+                if (seg == psRun) { psRunBuf[seg * 2] = c0; psRunBuf[seg * 2 + 1] = c1; psRun++ } else psRun = 0
+                // Blocks lost while the name changes leave parts of two names in one collection: it is shown when its parts came
+                // in order with none lost, or when the next collection gives the same.
+                val whole = psRun == 4
+                if (whole || psSeen == 15) {
+                    if (whole) { psRunBuf.copyInto(psBuf); psRun = 0 }
+                    if (whole || psBuf.contentEquals(psLast)) showName(rdsText(psBuf, 0, 8))
+                    psBuf.copyInto(psLast)
+                    psSeen = 0; psHeld = 15
+                } else if (psAnySeen == 15 && psSince >= 40 && okPct > 95) {
                     // A name that scrolls changes between its parts, so the collection above never completes: after about 40
-                    // groups the latest parts are shown as one name, as a scrolling display would.
-                    ps = rdsText(psAnyBuf, 0, 8); psSeen = 0; psAnySeen = 0; psSince = 0; psPartial = ps
-                } else if (ps.isEmpty()) {
+                    // groups the latest parts are shown as one name, as a scrolling display would (with few blocks lost, or
+                    // they would be parts of any names).
+                    showName(rdsText(psAnyBuf, 0, 8)); psSeen = 0
+                } else if (ps.isEmpty() && psHeld == 0) {
                     val p = IntArray(8) { '_'.code }
                     for (s in 0 until 4) if ((psSeen ushr s) and 1 == 1) { p[s * 2] = psBuf[s * 2]; p[s * 2 + 1] = psBuf[s * 2 + 1] }
                     psPartial = rdsText(p, 0, 8)
@@ -405,7 +452,7 @@ class RdsDecoder {
 
     private fun publish() {
         info = RdsInfo(
-            pi, ps, psPartial, rt, rtComplete, if (groups > 0) pty else -1, tp, ta, af.toList(),
+            if (pi != 0) pi else sum.pi, ps, psPartial, rt, rtComplete, if (groups > 0) pty else -1, tp, ta, af.toList(),
             clockUtc, clockOff, clockAt, ecc, groups, synced, okPct,
         )
     }
@@ -420,7 +467,7 @@ class RdsDecoder {
                 "ÁÀÉÈÍÌÓÒÚÙŘČŠŽÐĿÂÄÊËÎÏÔÖÛÜřčšžđŀÃÅÆŒŷÝÕØÞŊŔĆŚŹŦðãåæœŵýõøþŋŕćśźŧ "
 
         /** A received byte as kept: printable ones and the carriage return as they are, the other control codes as '?'. */
-        private fun rdsByte(c: Int): Int = if (c == 0x0D || (c >= 0x20 && c != 0x7F)) c else '?'.code
+        internal fun rdsByte(c: Int): Int = if (c == 0x0D || (c >= 0x20 && c != 0x7F)) c else '?'.code
 
         internal fun rdsText(bytes: IntArray, from: Int, to: Int): String {
             val sb = StringBuilder(to - from)

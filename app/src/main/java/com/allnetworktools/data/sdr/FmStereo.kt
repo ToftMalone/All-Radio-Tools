@@ -129,7 +129,6 @@ class FmMpx(private val rate: Int = 250_000) {
     private var sinceSym = 0
     private val phaseEnergy = FloatArray(16)
     private var symAvg = 0.01f
-    private var prevSym = 0
 
     /** Back to the start, for another station. */
     fun reset() {
@@ -142,12 +141,18 @@ class FmMpx(private val rate: Int = 250_000) {
         rdsOwn = true; ncoC = 1.0; ncoS = 0.0; histRr.fill(0f); histRi.fill(0f); posR = 0; phaseR = 0
         rsPos = 0.0; prevZr = 0f; prevZi = 0f; sqR = 0f; sqI = 0f; thPrev = 0.0; costasPh = 0.0; costasFr = 0.0
         mfR.fill(0f); mfI.fill(0f); mfPos = 0; sampleIdx = 0; bestPhase = 0; sinceSym = 0; phaseEnergy.fill(0f)
-        symAvg = 0.01f; prevSym = 0
+        symAvg = 0.01f
         rds.reset()
     }
 
-    /** One multiplex sample; true when a new frame is in [left] and [right]. */
-    fun push(x: Float): Boolean {
+    /** The noise beside the pilot (17 and 21 kHz), dB under ±75 kHz of deviation. */
+    internal val sideNoiseDb: Float get() = (10 * log10(0.5 * (nPow1 + nPow2) + 1e-12)).toFloat()
+
+    /**
+     * One multiplex sample; true when a new frame is in [left] and [right]. [sound] is the same sample as the sum of the two
+     * channels is taken from, when a weak station's is made another way than the rest ([WfmLoop]).
+     */
+    fun push(x: Float, sound: Float = x): Boolean {
         dc += (x - dc) * dcA
         val m = (x - dc).toFloat()
         val pb = bp2.filter(bp1.filter(m)).toDouble()
@@ -209,7 +214,8 @@ class FmMpx(private val rate: Int = 250_000) {
 
         // The sum and, from 38 kHz (twice the pilot's phase), the difference: 2·m·sin 2φ.
         val d = (m * 4 * sn * cs).toFloat()
-        histM[posA] = m; histM[posA + AUDIO_TAPS] = m
+        val ms = (sound - dc).toFloat()
+        histM[posA] = ms; histM[posA + AUDIO_TAPS] = ms
         histD[posA] = d; histD[posA + AUDIO_TAPS] = d
         if (++posA == AUDIO_TAPS) posA = 0
         if (++phaseA < 5) return false
@@ -316,8 +322,7 @@ class FmMpx(private val rate: Int = 250_000) {
             costasPh += 2 * 0.707 * wT * e
             costasFr = (costasFr + wT * wT * e / 16).coerceIn(-2 * PI * 25 / 19_000.0, 2 * PI * 25 / 19_000.0)
         }
-        rds.pushBit(sym xor prevSym, abs(yr))
-        prevSym = sym
+        rds.pushSymbol(yr, yi)
     }
 
     companion object {

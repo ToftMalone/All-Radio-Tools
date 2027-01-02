@@ -108,6 +108,8 @@ class CwDecoder(
     private var heardMs = -HEARD_MS - 1
     /** The tone heard (Hz in the audio) and the speed (words a minute). */
     val tone: Double get() = toneHz
+    /** The tone that stands out of the noise now (Hz in the audio), null when none does. */
+    val heard: Double? get() = picker.hz
     val wpm: Double get() = 1200.0 / dotMs
 
     fun feed(re: FloatArray, im: FloatArray, n: Int) {

@@ -9,7 +9,11 @@ import com.allnetworktools.ui.pages.sdr.HfTextMode
 import com.allnetworktools.ui.pages.sdr.hfTextDialOnSwitch
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.log10
+import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.sqrt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -71,6 +75,69 @@ class CwListenTest {
             val (rx, _) = listen("VVV CQ TEST", 20.0, 300_000.0, off)
             assertTrue("$off Hz: decoded '${rx.cwText}'", rx.cwText.contains("CQ TEST"))
         }
+    }
+
+    /**
+     * Carriers, each at so many hertz from the marker with an amplitude at any second, with noise for [cnrDb] in 500 Hz over an
+     * amplitude of 1: the sound of CW mode.
+     */
+    private fun carriers(seconds: Double, cnrDb: Double, vararg stations: Pair<Double, (Double) -> Double>): FloatArray {
+        val fs = ListenReceiver.SAMPLE_RATE.toDouble()
+        val got = ArrayList<Float>()
+        val rx = ListenReceiver { b, n -> for (i in 0 until n) got += b[i] }
+        rx.mode = ListenMode.Cw
+        rx.offsetHz = 300_000.0
+        val rnd = java.util.Random(7)
+        // The noise is 15 steps of the bytes, far over their own.
+        val amp = 15 * sqrt(2 * 500 / fs * 10.0.pow(cnrDb / 10))
+        val buf = ByteArray(2 * 65536)
+        val levels = DoubleArray(stations.size)
+        for (n in 0 until (seconds * fs).toInt()) {
+            val t = n / fs
+            var re = 15 * rnd.nextGaussian()
+            var im = 15 * rnd.nextGaussian()
+            for ((k, st) in stations.withIndex()) {
+                // 5 ms rise and fall, as a real keyer shapes them.
+                levels[k] += (st.second(t) - levels[k]) * (1 / (0.005 * fs))
+                val p = 2 * PI * (300_000.0 + st.first) * n / fs
+                re += amp * levels[k] * cos(p); im += amp * levels[k] * sin(p)
+            }
+            val k = n % 65536
+            buf[2 * k] = re.roundToInt().coerceIn(-127, 127).toByte(); buf[2 * k + 1] = im.roundToInt().coerceIn(-127, 127).toByte()
+            if (k == 65535) rx.feed(buf, buf.size)
+        }
+        return got.toFloatArray()
+    }
+
+    /** The tone at [hz] against all the rest of the last [seconds] of the sound, dB. */
+    private fun sinad(a: FloatArray, hz: Double, seconds: Double): Double {
+        var cr = 0.0; var ci = 0.0; var tot = 0.0
+        val from = a.size - (seconds * ListenReceiver.AUDIO_RATE).toInt()
+        for (i in from until a.size) { val w = 2 * PI * hz * i / ListenReceiver.AUDIO_RATE; cr += a[i] * cos(w); ci += a[i] * sin(w); tot += a[i].toDouble() * a[i] }
+        val n = (a.size - from).toDouble()
+        val tone = 2 * (cr * cr + ci * ci) / (n * n)
+        return 10 * log10(tone / (tot / n - tone))
+    }
+
+    /**
+     * 20 ppm are 280 Hz at 14 MHz and 560 Hz at 28: the decoder writes the text, and the sound now goes to the carrier it found.
+     * At 12 dB of carrier to noise in 500 Hz the 700 Hz tone stands over 10 dB out of the noise; it was 19 dB under it.
+     */
+    @Test fun cwSoundGoesToTheCarrierTheDecoderFound() {
+        for (off in listOf(-280.0, 560.0)) {
+            val a = carriers(6.0, 12.0, off to { _ -> 1.0 })
+            var best = -99.0
+            // The decoder places the carrier within a few hertz.
+            for (q in -20..20) best = maxOf(best, sinad(a, 700 + q * 0.25, 0.5))
+            assertTrue("$off Hz off: $best dB", best > 8)
+        }
+    }
+
+    /** A station on tune silent for 7 s, and another 800 Hz away, 20 dB stronger, all the time: the sound stays where it is tuned. */
+    @Test fun cwSoundNeverLeavesAStationBetweenItsOvers() {
+        val a = carriers(14.0, 14.0, 30.0 to { t -> if (t < 4 || t > 11) 1.0 else 0.0 }, 800.0 to { _ -> 10.0 })
+        val s = sinad(a, 730.0, 1.0)
+        assertTrue("the station on tune: $s dB", s > 8)
     }
 
     @Test fun hfTextModeSwitchKeepsTheSignalHandedOver() {

@@ -104,6 +104,95 @@ class ListenSensitivityTest {
     }
 
     /**
+     * A 1 kHz tone at 2.5 kHz of deviation [mis] Hz off tune, [cnrDb] in 16 kHz, with another station [neighbourDb] stronger on
+     * the next 12.5 kHz channel if any: the voice band's SINAD, and the receiver.
+     */
+    private fun weakNfm(mis: Double, cnrDb: Double, neighbourDb: Double? = null): Pair<Double, ListenReceiver> {
+        val off = 200_000.0
+        val amp = if (neighbourDb == null) 15.0 else 5.0
+        val next = neighbourDb?.let { amp * 10.0.pow(it / 20) } ?: 0.0
+        var ph = 0.0
+        var nph = 0.0
+        val got = ArrayList<Float>()
+        val rx = receiver(ListenMode.Nfm, off, got)
+        val a = run(rx, got, 1.5, sigma(amp, cnrDb, 16_000.0), 11) { n ->
+            ph += 2 * PI * (off + mis + 2_500 * sin(2 * PI * 1000 * n / fs)) / fs
+            nph += 2 * PI * (off + 12_500 + 2_000 * sin(2 * PI * 700 * n / fs)) / fs
+            amp * cos(ph) + next * cos(nph) to amp * sin(ph) + next * sin(nph)
+        }
+        return sinad(voiceBand(a), 1000.0, 25_000) to rx
+    }
+
+    /**
+     * A weak NFM station is heard through a narrower channel turned onto its carrier. On tune at
+     * 4 dB of carrier to noise in 16 kHz: 11.3 dB of SINAD in the voice band instead of 4.8; 4.46 kHz off (10 ppm at 446 MHz) at
+     * 5 dB: 12.3 instead of 0; 3 kHz off the other way: 12.4 instead of 4.0.
+     */
+    @Test fun narrowFmWeakStationThroughANarrowerChannel() {
+        for ((mis, cnr, least) in listOf(Triple(0.0, 4.0, 8.0), Triple(4_460.0, 5.0, 8.0), Triple(-3_000.0, 5.0, 8.0))) {
+            val s = weakNfm(mis, cnr).first
+            assertTrue("NFM $mis Hz off at $cnr dB: SINAD $s dB", s > least)
+        }
+    }
+
+    /** The next channel, 20 dB stronger, does not draw the narrow channel to it: at 7 dB the tone stands 14.8 dB out of the rest, -16 before. */
+    @Test fun narrowFmWeakStationBesideAStrongOne() {
+        val s = weakNfm(0.0, 7.0, neighbourDb = 20.0).first
+        assertTrue("NFM beside a strong one: SINAD $s dB", s > 8)
+    }
+
+    /**
+     * A loud voice held at ±5 kHz does not fit in the narrow channel, which made clicks of it (12 dB worse at 8 dB, on tune or not):
+     * it stays in the wide one. So does noise alone, or a carrier that comes up off tune would start with a thump.
+     */
+    @Test fun narrowFmLeavesWhatDoesNotFitToTheWideChannel() {
+        fun share(mis: Double, cnrDb: Double, amp: Double): Float {
+            val off = 200_000.0
+            var ph = 0.0
+            val got = ArrayList<Float>()
+            val rx = receiver(ListenMode.Nfm, off, got)
+            run(rx, got, 1.5, sigma(15.0, cnrDb, 16_000.0), 11) { n ->
+                val t = 2 * PI * n / fs
+                ph += 2 * PI * (off + mis + 5_000 * (sin(733 * t) + sin(1187 * t + 2) + sin(411 * t)).coerceIn(-1.0, 1.0)) / fs
+                amp * cos(ph) to amp * sin(ph)
+            }
+            return rx.nfmWeak.share
+        }
+        for ((mis, cnr) in listOf(0.0 to 5.0, 4_460.0 to 8.0)) share(mis, cnr, 15.0).let { assertTrue("$mis Hz off at $cnr dB: $it", it < 0.1f) }
+        assertEquals("noise alone", 0f, share(0.0, 8.0, 0.0))
+    }
+
+    /** From 12 dB up the narrow channel has no part in the sound: a good station is heard exactly as through the wide one. */
+    @Test fun narrowFmGoodStationThroughTheWideChannelOnly() {
+        for ((mis, cnr) in listOf(0.0 to 12.0, -4_460.0 to 20.0)) assertEquals("$mis Hz off at $cnr dB", 0f, weakNfm(mis, cnr).second.nfmWeak.share)
+    }
+
+    /**
+     * Airband voice has nothing above 3.4 kHz but hiss, which AM played: 7.1 dB of
+     * SINAD over the whole sound at 10 dB of carrier to noise, 5.2 before, the voice band left as it was. A shortwave broadcast, and a station whose
+     * frequency is not known, keep their treble.
+     */
+    @Test fun airbandHissAboveTheVoiceIsGone() {
+        fun am(hz: Long, tone: Double, cnrDb: Double?): FloatArray {
+            val off = 200_000.0
+            val got = ArrayList<Float>()
+            return run(receiver(ListenMode.Am, off, got).also { it.stationHz = hz }, got, 0.7, cnrDb?.let { sigma(40.0, it, 10_000.0) } ?: 0.0, 2) { n ->
+                val e = 40 * (1 + 0.6 * sin(2 * PI * tone * n / fs)); val p = 2 * PI * off * n / fs
+                e * cos(p) to e * sin(p)
+            }
+        }
+        val before = am(0L, 1000.0, 10.0)
+        val now = am(121_500_000L, 1000.0, 10.0)
+        assertTrue("whole sound ${sinad(now, 1000.0)} dB, ${sinad(before, 1000.0)} before", sinad(now, 1000.0) > sinad(before, 1000.0) + 1.5)
+        assertEquals(sinad(voiceBand(before), 1000.0), sinad(voiceBand(now), 1000.0), 0.3)
+        fun treble(hz: Long) = am(hz, 5_000.0, null).drop(10_000).maxOf { kotlin.math.abs(it) }
+        val broadcast = treble(9_650_000L)
+        val airband = treble(121_500_000L)
+        assertEquals(treble(0L), broadcast, 1e-4f)
+        assertTrue("5 kHz at $airband in the airband, $broadcast on shortwave", broadcast > 0.15f && airband < broadcast / 3)
+    }
+
+    /**
      * AM at 9 dB of carrier to noise in 10 kHz: 3.6 dB of SINAD over the whole sound before, 4.1 now (less noise beside the
      * channel); over 300-3000 Hz it stays at 7 dB. The channel filter is against the next channel, not for range.
      */
