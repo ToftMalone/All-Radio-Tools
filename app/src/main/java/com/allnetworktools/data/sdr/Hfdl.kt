@@ -5,8 +5,9 @@ import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.floor
-import kotlin.math.log10
+import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -105,8 +106,8 @@ object Hfdl {
     }
 
     private fun parity(v: Int) = Integer.bitCount(v) and 1
-    private val OUT0 = IntArray(128) { parity(it and 0x6D) }
-    private val OUT1 = IntArray(128) { parity(it and 0x4F) }
+    internal val OUT0 = IntArray(128) { parity(it and 0x6D) }
+    internal val OUT1 = IntArray(128) { parity(it and 0x4F) }
 
     fun convEncode(bits: IntArray): IntArray {
         val o = IntArray(2 * bits.size); var sr = 0
@@ -115,42 +116,6 @@ object Hfdl {
             o[2 * i] = OUT0[sr]; o[2 * i + 1] = OUT1[sr]
         }
         return o
-    }
-
-    /** Soft Viterbi: two values per bit (positive = 0), [n] bits out. */
-    fun viterbi(soft: FloatArray, n: Int): IntArray {
-        var m = FloatArray(64) { -1e30f }; var nm = FloatArray(64)
-        m[0] = 0f
-        val surv = LongArray(n)
-        for (t in 0 until n) {
-            val s0 = soft[2 * t]; val s1 = soft[2 * t + 1]
-            var bits = 0L
-            var mx = -1e30f
-            for (ns in 0 until 64) {
-                val b = ns and 1
-                var best = -1e30f; var bp = 0
-                for (p in 0..1) {
-                    val ps = (ns shr 1) or (p shl 5)
-                    val reg = ((ps shl 1) or b) and 0x7F
-                    val v = m[ps] + (if (OUT0[reg] != 0) -s0 else s0) + (if (OUT1[reg] != 0) -s1 else s1)
-                    if (v > best) { best = v; bp = p }
-                }
-                nm[ns] = best
-                if (best > mx) mx = best
-                bits = bits or (bp.toLong() shl ns)
-            }
-            surv[t] = bits
-            for (s in 0 until 64) nm[s] -= mx
-            val x = m; m = nm; nm = x
-        }
-        var s = 0
-        for (i in 1 until 64) if (m[i] > m[s]) s = i
-        val out = IntArray(n)
-        for (t in n - 1 downTo 0) {
-            out[t] = s and 1
-            s = (s shr 1) or (((surv[t] ushr s) and 1L).toInt() shl 5)
-        }
-        return out
     }
 
     /** CRC-16/X.25, sent low octet first. */
@@ -177,12 +142,6 @@ object Hfdl {
         return k and ((1 shl bps) - 1)
     }
 
-    private fun pskLabel(bps: Int, k: Int): Int {
-        val g = k xor (k shr 1); var v = 0
-        for (q in 0 until bps) v = v or (((g shr (bps - 1 - q)) and 1) shl q)
-        return v
-    }
-
     private val PSK = Array(4) { bps ->
         if (bps < 2) emptyArray() else Array(1 shl bps) { v ->
             val ph = 2 * PI * pskPhase(bps, v) / (1 shl bps)
@@ -192,21 +151,19 @@ object Hfdl {
 
     internal fun psk(bps: Int, v: Int): Z = if (bps == 1) Z(if (v and 1 != 0) -1f else 1f, 0f) else PSK[bps][v and ((1 shl bps) - 1)]
 
-    internal fun decide(bps: Int, y: Z): Int {
-        if (bps == 1) return if (y.re < 0) 1 else 0
-        val m = 1 shl bps
-        val k = ((atan2(y.im, y.re) / (2 * PI / m)).roundToInt() % m + m) % m
-        return pskLabel(bps, k)
-    }
-
+    /** The odds of each bit (natural logarithm, positive = 0) of a symbol received as [y], the mean power of its error 1 / [scale]; 30 at most. */
     internal fun softBits(bps: Int, y: Z, scale: Float, out: FloatArray, at: Int) {
-        if (bps == 1) { out[at] = y.re * scale; return }
-        val m = 1 shl bps
-        val d = FloatArray(m) { (y - psk(bps, it)).norm() }
+        if (bps == 1) { out[at] = (4 * y.re * scale).coerceIn(-30f, 30f); return }
+        var top = -1e30f
+        for (z in PSK[bps]) top = max(top, y.re * z.re + y.im * z.im)
         for (b in 0 until bps) {
-            var m0 = 1e30f; var m1 = 1e30f
-            for (v in 0 until m) if ((v shr b) and 1 != 0) m1 = min(m1, d[v]) else m0 = min(m0, d[v])
-            out[at + b] = (m1 - m0) * scale * 0.5f
+            var zero = 1e-13f; var one = 1e-13f
+            for (v in PSK[bps].indices) {
+                val z = PSK[bps][v]
+                val p = exp(2 * scale * (y.re * z.re + y.im * z.im - top))
+                if ((v shr b) and 1 == 0) zero += p else one += p
+            }
+            out[at + b] = ln(zero / one)
         }
     }
 
@@ -237,13 +194,7 @@ object Hfdl {
     }
 
     /** Channel-order soft bits of the data symbols → the burst's octets. */
-    fun decodeSoft(m1: Int, chan: FloatArray): ByteArray {
-        val r = rate(m1); val n = codedBits(m1); val pos = interleave(m1)
-        var d = FloatArray(n) { chan[pos[it]] }
-        if (r.quarter) { val h = FloatArray(n / 2) { d[2 * it] + d[2 * it + 1] }; d = h }
-        val bits = viterbi(d, d.size / 2)
-        return ByteArray(payloadOctets(m1)) { i -> var o = 0; for (b in 0 until 8) o = o or (bits[i * 8 + b] shl b); o.toByte() }
-    }
+    fun decodeSoft(m1: Int, chan: FloatArray): ByteArray = HfdlCode().decode(m1, chan, FloatArray(chan.size))
 
     /** Root raised cosine at [t] symbols. */
     fun rrc(t: Double, a: Double = RRC_ALPHA): Double = when {
@@ -520,49 +471,44 @@ data class HfdlMessage(
     val station: Hfdl.Station? get() = Hfdl.station(gsId)
 }
 
-/** A small complex number for the burst decoder. */
+/** A point of the constellation. */
 internal data class Z(val re: Float, val im: Float) {
-    operator fun plus(o: Z) = Z(re + o.re, im + o.im)
-    operator fun minus(o: Z) = Z(re - o.re, im - o.im)
-    operator fun times(o: Z) = Z(re * o.re - im * o.im, re * o.im + im * o.re)
     operator fun times(f: Float) = Z(re * f, im * f)
-    operator fun div(f: Float) = Z(re / f, im / f)
-    fun conj() = Z(re, -im)
-    fun norm() = re * re + im * im
-    fun abs() = sqrt(norm())
-    fun arg() = atan2(im, re)
-
-    companion object {
-        val ZERO = Z(0f, 0f)
-        fun polar(r: Float, th: Double) = Z((r * cos(th)).toFloat(), (r * sin(th)).toFloat())
-    }
 }
 
 /**
  * HFDL receiver for one channel: 12 kS/s complex upper sideband with the dial at 0 Hz (HfAudioFront). The carrier is
  * mixed to 0 Hz, low-passed and resampled to 4 samples per symbol (7200 Hz), then RRC-matched. Bursts are found by
- * correlating A1 + A2 in 8-symbol pieces added without their phase (a few hundred Hz off does not matter), then the
- * offset is refined coherently (±250 Hz), the timing from the correlation peak, the rate from M1. An adaptive
- * equaliser (25 half-symbol taps, 6 feedback taps, normalised LMS) trained on the preamble and probes decodes the data;
- * a burst it cannot decode is tried with a gain/phase tracker alone, then with the probes alone. Port of OnAir.
+ * correlating A1 + A2 in 8-symbol pieces added without their phase, up to 600 Hz either side (a crystal 20 ppm off is
+ * 440 Hz at 21.9 MHz). Both sequences together then give the offset and the time; the burst is taken again from the
+ * samples before the matched filter with both put right, M1 gives the rate, and [HfdlBurst] reads the whole of it.
  */
 class HfdlDecoder(var freqKhz: Int = 0, private val onMessage: (HfdlMessage) -> Unit) {
     private val inRate = HfAudioFront.RATE.toDouble()
-    private val lp = kaiserLowPass(73, 1700.0 / inRate)
+    private val lp = kaiserLowPass(73, 1900.0 / inRate)
     private val lr = FloatArray(lp.size); private val li = FloatArray(lp.size); private var lpos = 0
     private var mr = 1.0; private var mi = 0.0; private var mixN = 0
     private val rotR = cos(-2 * PI * Hfdl.CARRIER_HZ / inRate); private val rotI = sin(-2 * PI * Hfdl.CARRIER_HZ / inRate)
     private val h4r = FloatArray(4); private val h4i = FloatArray(4)
     private var n12 = 0L; private var tNext = 0.0
-    private val mf: FloatArray = run {
-        val h = FloatArray(12 * SPS + 1) { Hfdl.rrc((it - 6.0 * SPS) / SPS).toFloat() }
-        val s = h.sum(); FloatArray(h.size) { h[it] / s }
-    }
+    private val mf = FloatArray(2 * WING + 1) { Hfdl.rrc((it - WING).toDouble() / SPS).toFloat() / SPS }
     private val mhr = FloatArray(mf.size); private val mhi = FloatArray(mf.size); private var mpos = 0
 
-    private var xr = FloatArray(1 shl 15); private var xi = FloatArray(xr.size); private var xa = FloatArray(xr.size)
+    /** The samples before the matched filter, after it (as if on tune), and the size of the latter. */
+    private var ur = FloatArray(1 shl 15); private var ui = FloatArray(ur.size)
+    private var xr = FloatArray(ur.size); private var xi = FloatArray(ur.size); private var xa = FloatArray(ur.size)
     private var xn = 0; private var xBase = 0L
     private var searchAt = 0L; private var waitUntil = 0L
+
+    private val ar = FloatArray(HYP); private val ai = FloatArray(HYP); private val br = FloatArray(HYP); private val bi = FloatArray(HYP)
+    private val sums = FloatArray(2 * HYP)
+    private val fft = Fft(FFT)
+    private val fr = FloatArray(FFT); private val fi = FloatArray(FFT)
+    private val tr = FloatArray(2 * WING + 2); private val ti = FloatArray(tr.size)
+    /** The burst every half symbol, [LEAD] of them before its first. */
+    private val hr = DoubleArray(LEAD + 2 * Hfdl.burstSyms(7)); private val hi = DoubleArray(hr.size)
+    private var cr = 0.0; private var ci = 0.0
+    private val reader = HfdlBurst()
     private val acIcao = HashMap<Int, Int>()
 
     @Volatile var bursts = 0; private set
@@ -612,53 +558,36 @@ class HfdlDecoder(var freqKhz: Int = 0, private val onMessage: (HfdlMessage) -> 
         mpos = (mpos + 1) % mf.size
         var ar = 0f; var ai = 0f; var k = mpos
         for (q in mf.indices) { ar += mhr[k] * mf[q]; ai += mhi[k] * mf[q]; k++; if (k == mf.size) k = 0 }
-        if (xn == xr.size) { xr = xr.copyOf(xn * 2); xi = xi.copyOf(xn * 2); xa = xa.copyOf(xn * 2) }
+        if (xn == xr.size) { ur = ur.copyOf(xn * 2); ui = ui.copyOf(xn * 2); xr = xr.copyOf(xn * 2); xi = xi.copyOf(xn * 2); xa = xa.copyOf(xn * 2) }
+        ur[xn] = r; ui[xn] = i
         xr[xn] = ar; xi[xn] = ai; xa[xn] = sqrt(ar * ar + ai * ai); xn++
     }
 
-    private fun x(pos: Double): Z {
-        val i = floor(pos).toInt(); val f = (pos - i).toFloat()
-        fun at(k: Int) = if (k in 0 until xn) Z(xr[k], xi[k]) else Z.ZERO
-        val a = at(i - 1); val b = at(i); val c = at(i + 1); val d = at(i + 2)
-        val c1 = (c - a) * 0.5f; val c2 = a - b * 2.5f + c * 2f - d * 0.5f; val c3 = (d - a) * 0.5f + (b - c) * 1.5f
-        return ((c3 * f + c2) * f + c1) * f + b
-    }
-
-    private fun coarse(s: Long): Double {
+    /** How much of the samples from [s] on is A1 A2, 0 to 1, at the best of the offsets 100 Hz apart. */
+    private fun coarse(s: Long): Float {
         val i0 = (s - xBase).toInt()
-        if (i0 < 0 || i0 + (SEARCH - 1) * SPS >= xn) return 0.0
-        var sumA = 0.0
-        for (q in 0 until SEARCH) sumA += xa[i0 + q * SPS]
-        if (sumA <= 1e-6 * SEARCH) return 0.0
-        val sumC = FloatArray(HYP)
-        val ar = FloatArray(HYP); val ai = FloatArray(HYP)
+        if (i0 < 0 || i0 + (SEARCH - 1) * SPS >= xn) return 0f
+        var all = 0f
+        for (q in 0 until SEARCH) all += xa[i0 + q * SPS]
+        if (all <= 1e-6f * SEARCH) return 0f
+        sums.fill(0f)
         var q = 0
         while (q < SEARCH) {
-            ar.fill(0f); ai.fill(0f)
-            val q1 = min(SEARCH, q + CHUNK)
-            while (q < q1) {
-                val pr = xr[i0 + q * SPS]; val pi = xi[i0 + q * SPS]
-                for (h in 0 until HYP) { val rr = REF_R[h][q]; val ri = REF_I[h][q]; ar[h] += pr * rr - pi * ri; ai[h] += pr * ri + pi * rr }
-                q++
+            ar.fill(0f); ai.fill(0f); br.fill(0f); bi.fill(0f)
+            val n = min(CHUNK, SEARCH - q)
+            for (c in 0 until n) {
+                val i = i0 + (q + c) * SPS
+                val x = xr[i] * REF[q + c]; val y = xi[i] * REF[q + c]; val o = c * HYP
+                // An offset and its opposite share the same four products.
+                for (h in 0 until HYP) { val u = COS[o + h]; val v = SIN[o + h]; ar[h] += x * u; ai[h] += y * v; br[h] += y * u; bi[h] += x * v }
             }
-            for (h in 0 until HYP) sumC[h] += sqrt(ar[h] * ar[h] + ai[h] * ai[h])
+            for (h in 0 until HYP) {
+                val a = ar[h] + ai[h]; val b = br[h] - bi[h]; val c = ar[h] - ai[h]; val d = br[h] + bi[h]
+                sums[2 * h] += sqrt(a * a + b * b); sums[2 * h + 1] += sqrt(c * c + d * d)
+            }
+            q += CHUNK
         }
-        return sumC.max() / sumA
-    }
-
-    private fun refProducts(t0: Double, n: Int): Array<Z> {
-        val ref = Hfdl.preamble(0)
-        return Array(n) { q -> x(t0 + q * SPS - xBase) * ref[q] }
-    }
-
-    private fun corrAt(y: Array<Z>, f: Double, k0: Int, k1: Int): Z {
-        var ar = 0.0; var ai = 0.0
-        for (q in k0 until k1) {
-            val th = -2 * PI * f * q / Hfdl.BAUD
-            val c = cos(th); val s = sin(th)
-            ar += y[q].re * c - y[q].im * s; ai += y[q].re * s + y[q].im * c
-        }
-        return Z(ar.toFloat(), ai.toFloat())
+        return sums.max() / all
     }
 
     private fun process() {
@@ -676,201 +605,117 @@ class HfdlDecoder(var freqKhz: Int = 0, private val onMessage: (HfdlMessage) -> 
                 val v = coarse(q)
                 if (v > bm) { bm = v; best = q }
             }
-            if (burst(best, end) < 0) return
+            if (!burst(best, end)) return
             if (searchAt <= s) searchAt = s + SPS * 4
         }
-        val keep = searchAt - 64
+        val keep = searchAt - 128
         if (keep - xBase > 40_000) {
             val d = (keep - xBase).toInt()
-            System.arraycopy(xr, d, xr, 0, xn - d); System.arraycopy(xi, d, xi, 0, xn - d); System.arraycopy(xa, d, xa, 0, xn - d)
+            for (x in arrayOf(ur, ui, xr, xi, xa)) System.arraycopy(x, d, x, 0, xn - d)
             xn -= d; xBase = keep
         }
     }
 
-    /** -1 when more samples are needed, else 0 (searchAt moved on). */
-    private fun burst(s0: Long, end: Long): Int {
-        var y = refProducts(s0.toDouble(), SEARCH)
-        var bf = 0.0; var bv = -1.0
-        val mags = ArrayList<Double>()
-        var f = -MAX_CFO
-        while (f <= MAX_CFO + 1e-9) { val v = corrAt(y, f, 0, SEARCH).abs().toDouble(); mags.add(v); if (v > bv) { bv = v; bf = f }; f += 1.5 }
-        run {
-            val i = ((bf + MAX_CFO) / 1.5).roundToInt()
-            if (i > 0 && i + 1 < mags.size) { val a = mags[i - 1]; val b = mags[i]; val c = mags[i + 1]; val den = a - 2 * b + c; if (den < 0) bf += 1.5 * 0.5 * (a - c) / den }
+    /** The carrier's offset, Hz: the line left when A1 A2, from [s] on, lose their signs. */
+    private fun offset(s: Long): Double {
+        fr.fill(0f); fi.fill(0f)
+        val i0 = (s - xBase).toInt()
+        for (q in 0 until SEARCH) { fr[q] = xr[i0 + q * SPS] * REF[q]; fi[q] = xi[i0 + q * SPS] * REF[q] }
+        fft.forward(fr, fi)
+        fun size(b: Int): Float { val j = b and (FFT - 1); return sqrt(fr[j] * fr[j] + fi[j] * fi[j]) }
+        val far = (MAX_CFO * FFT / Hfdl.BAUD).toInt()
+        var at = 0; var top = -1f
+        for (b in -far..far) { val v = size(b); if (v > top) { top = v; at = b } }
+        return (at + summit(size(at - 1), top, size(at + 1))) * Hfdl.BAUD / FFT
+    }
+
+    /** Where between -1 and 1 a parabola through three values has its top. */
+    private fun summit(a: Float, b: Float, c: Float): Double {
+        val bend = a - 2 * b + c
+        return if (bend < 0) (0.5 * (a - c) / bend).coerceIn(-1.0, 1.0) else 0.0
+    }
+
+    /**
+     * The first [n] half symbols of a burst whose first symbol is at [t0], into [hr] and [hi]: the samples before the
+     * matched filter through one moved by the offset [hz] and by the fraction of a sample, so that a carrier far off
+     * tune loses nothing (the filter on tune cuts 2.5 dB of one 440 Hz off).
+     */
+    private fun take(t0: Double, hz: Double, n: Int) {
+        val c = t0 - xBase - WING - 2 * LEAD
+        val i0 = floor(c).toInt(); val w = 2 * PI * hz / FS
+        for (q in tr.indices) {
+            val d = q - WING - (c - i0)
+            val h = Hfdl.rrc(d / SPS) / SPS
+            tr[q] = (h * cos(w * d)).toFloat(); ti[q] = (-h * sin(w * d)).toFloat()
         }
-        val tv = DoubleArray(5) { d -> corrAt(refProducts((s0 + d - 2).toDouble(), SEARCH), bf, 0, SEARCH).abs().toDouble() }
-        var bd = 2
-        for (d in 0 until 5) if (tv[d] > tv[bd]) bd = d
-        var tau = (bd - 2).toDouble()
-        if (bd in 1..3) { val den = tv[bd - 1] - 2 * tv[bd] + tv[bd + 1]; if (den < 0) tau += 0.5 * (tv[bd - 1] - tv[bd + 1]) / den }
-        val t0 = s0 + tau
-        y = refProducts(t0, SEARCH)
-        val c1 = corrAt(y, bf, 0, Hfdl.A_LEN); val c2 = corrAt(y, bf, Hfdl.A_LEN, SEARCH)
-        val df = (c2 * c1.conj()).arg() * Hfdl.BAUD / (2 * PI * Hfdl.A_LEN)
-        if (abs(df) < 6) bf += df
-        val call = corrAt(y, bf, 0, SEARCH)
-        val h = call / SEARCH.toFloat()
-        var se = 0.0
-        for (v in y) se += v.norm()
-        if (call.norm() < 0.3 * SEARCH * se || h.norm() < 1e-12f) { searchAt = max(searchAt, s0) + 2; return 0 }
-        fun sym(i: Double) = x(t0 + i * SPS - xBase) * Z.polar(1f, -2 * PI * bf * i / Hfdl.BAUD)
-        val ms = Array(Hfdl.M1_LEN) { sym((SEARCH + it).toDouble()) * h.conj() }
-        var m1 = -1; var bs = -1e30
-        for (sc in 0 until 8) {
-            var sum = 0.0
-            for (j in 0 until Hfdl.M1_LEN) sum += (if (Hfdl.mBit(sc, j) != 0) -1 else 1) * ms[j].re
-            if (sum > bs) { bs = sum; m1 = sc }
+        for (i in 0 until LEAD + n) {
+            var a = 0f; var b = 0f
+            val o = i0 + 2 * i - WING
+            for (q in max(0, -o) until min(tr.size, xn - o)) { val x = ur[o + q]; val y = ui[o + q]; a += x * tr[q] - y * ti[q]; b += x * ti[q] + y * tr[q] }
+            val u = cos(2 * w * (i - LEAD)); val v = sin(2 * w * (i - LEAD))
+            hr[i] = a * u + b * v; hi[i] = b * u - a * v
         }
-        var me = 0.0
-        for (v in ms) me += v.norm()
-        if (bs / sqrt(Hfdl.M1_LEN * me + 1e-30) < 0.3) { searchAt = max(searchAt + 2, s0 + SEARCH * SPS); return 0 }
+    }
+
+    /** What the [n] signs of [ref] from [from] on make of the half symbols [lag] behind them: [cr], [ci] and its power. */
+    private fun against(ref: FloatArray, from: Int, n: Int, lag: Int = 0): Double {
+        cr = 0.0; ci = 0.0
+        for (q in from until from + n) { val i = LEAD + 2 * q + lag; cr += hr[i] * ref[q]; ci += hi[i] * ref[q] }
+        return cr * cr + ci * ci
+    }
+
+    /** False when more samples are needed, else searchAt has moved on. */
+    private fun burst(s0: Long, end: Long): Boolean {
+        var hz = offset(s0)
+        val near = FloatArray(5) { take((s0 + it - 2).toDouble(), hz, 2 * SEARCH); sqrt(against(REF, 0, SEARCH)).toFloat() }
+        var bd = 1
+        for (d in 2..3) if (near[d] > near[bd]) bd = d
+        val t0 = s0 + bd - 2 + summit(near[bd - 1], near[bd], near[bd + 1])
+        take(t0, hz, 2 * SEARCH)
+        val p1 = against(REF, 0, Hfdl.A_LEN); val r1 = cr; val i1 = ci
+        val p2 = against(REF, Hfdl.A_LEN, Hfdl.A_LEN); val r2 = cr; val i2 = ci
+        var all = 0.0
+        for (i in LEAD until LEAD + 2 * SEARCH step 2) all += hr[i] * hr[i] + hi[i] * hi[i]
+        // Both halves of the sequence must be there: half a sequence early or late, one of them is.
+        if ((r1 + r2) * (r1 + r2) + (i1 + i2) * (i1 + i2) < GATE * SEARCH * all || min(p1, p2) < GATE * max(p1, p2)) {
+            searchAt = max(searchAt, s0) + 2
+            return true
+        }
+        hz += atan2(i2 * r1 - r2 * i1, r2 * r1 + i2 * i1) * Hfdl.BAUD / (2 * PI * Hfdl.A_LEN)
+        take(t0, hz, 2 * Hfdl.PRE_LEN)
+        val m1 = rateWord()
+        if (m1 < 0) { searchAt = max(searchAt + 2, s0 + SEARCH * SPS); return true }
         val nsym = Hfdl.burstSyms(m1)
-        val need = ceil(t0).toLong() + (nsym + L + 8).toLong() * SPS
-        if (need >= end) { waitUntil = need + 1; return -1 }
+        val need = ceil(t0).toLong() + nsym.toLong() * SPS + 2 * WING
+        if (need >= end) { waitUntil = need + 1; return false }
         bursts++
-        val nu = 2 * nsym + 4 * L + 4
-        val uoff = 2 * L + 2
-        var u = Array(nu) { sym((it - uoff) / 2.0) }
-        val r = Hfdl.rate(m1)
-        val pre = Hfdl.preamble(m1)
-        val scr = Hfdl.scrambler(r.blocks * Hfdl.DATA_LEN)
-        var msgs: List<HfdlMessage>? = null
-        var sig2 = 1.0
-        for (mode in 0 until 3) {
-            if (msgs != null) break
-            val dataSym = arrayOfNulls<Z>(r.blocks * Hfdl.DATA_LEN)
-            val probeErr = DoubleArray(r.blocks + 1)
-            if (mode == 2) {
-                u = retime(u, uoff, nu, t0, bf, r.blocks) ?: u
-                val g = arrayOfNulls<Z>(r.blocks + 1); val ctr = DoubleArray(r.blocks + 1)
-                fun at(i: Int) = u[uoff + 2 * i]
-                run {
-                    var a = Z.ZERO; val i0 = Hfdl.PRE_LEN - Hfdl.TRAIN * Hfdl.T_LEN
-                    for (i in i0 until Hfdl.PRE_LEN) a += at(i) * pre[i]
-                    g[0] = a / (Hfdl.PRE_LEN - i0).toFloat(); ctr[0] = 0.5 * (i0 + Hfdl.PRE_LEN)
-                }
-                for (b in 0 until r.blocks) {
-                    val i0 = Hfdl.PRE_LEN + b * Hfdl.BLOCK_LEN + Hfdl.DATA_LEN
-                    var a = Z.ZERO
-                    for (q in 0 until Hfdl.T_LEN) a += at(i0 + q) * Hfdl.T[q].toFloat()
-                    g[b + 1] = a / Hfdl.T_LEN.toFloat(); ctr[b + 1] = i0 + 0.5 * Hfdl.T_LEN
-                }
-                fun gainAt(i: Double): Z {
-                    var k = 0
-                    while (k + 2 < g.size && i > ctr[k + 1]) k++
-                    val w = ((i - ctr[k]) / (ctr[k + 1] - ctr[k])).toFloat()
-                    return g[k]!! * (1 - w) + g[k + 1]!! * w
-                }
-                var eAll = 0.0; var nAll = 0; var di = 0
-                for (b in 0 until r.blocks) {
-                    val i0 = Hfdl.PRE_LEN + b * Hfdl.BLOCK_LEN
-                    for (q in 0 until Hfdl.DATA_LEN) {
-                        val gi = gainAt((i0 + q).toDouble())
-                        dataSym[di] = at(i0 + q) * gi.conj() / (gi.norm() + 1e-12f) * scr[di].toFloat(); di++
-                    }
-                    var e = 0.0
-                    for (q in 0 until Hfdl.T_LEN) {
-                        val gi = gainAt((i0 + Hfdl.DATA_LEN + q).toDouble())
-                        e += (at(i0 + Hfdl.DATA_LEN + q) * gi.conj() / (gi.norm() + 1e-12f) - Z(Hfdl.T[q].toFloat(), 0f)).norm()
-                    }
-                    probeErr[b + 1] = e / Hfdl.T_LEN; eAll += e; nAll += Hfdl.T_LEN
-                }
-                probeErr[0] = if (r.blocks > 0) probeErr[1] else 1.0
-                sig2 = max(1e-4, eAll / max(1, nAll))
-            } else {
-                val eq = Equaliser(u, uoff, h, mode == 0, r.bitsPerSym, scr)
-                repeat(2) { pass ->
-                    eq.restart()
-                    for (i in 0 until Hfdl.PRE_LEN) eq.run(i, Z(pre[i], 0f), if (pass == 0) 0.25f else 0.1f, 0)
-                }
-                probeErr[0] = eq.errKnown / max(1, eq.nKnown)
-                eq.errKnown = 0.0; eq.nKnown = 0
-                var i = Hfdl.PRE_LEN; var di = 0
-                for (b in 0 until r.blocks) {
-                    for (q in 0 until Hfdl.DATA_LEN) { dataSym[di] = eq.run(i, null, 0.15f, di) * scr[di].toFloat(); i++; di++ }
-                    val e0 = eq.errKnown; val n0 = eq.nKnown
-                    for (q in 0 until Hfdl.T_LEN) { eq.run(i, Z(Hfdl.T[q].toFloat(), 0f), 0.5f, 0); i++ }
-                    probeErr[b + 1] = (eq.errKnown - e0) / max(1, eq.nKnown - n0)
-                }
-                sig2 = max(1e-4, eq.errKnown / max(1, eq.nKnown))
-            }
-            val soft = FloatArray(Hfdl.codedBits(m1))
-            for (s in dataSym.indices) {
-                val blk = s / Hfdl.DATA_LEN
-                val e = max(1e-4, 0.5 * (probeErr[blk] + probeErr[blk + 1]))
-                Hfdl.softBits(r.bitsPerSym, dataSym[s]!!, (1.0 / e).toFloat(), soft, s * r.bitsPerSym)
-            }
-            val snr = -10 * log10(sig2)
-            msgs = Hfdl.parse(Hfdl.decodeSoft(m1, soft), HfdlMessage(timeMs = nowMs(), freqKhz = freqKhz, bps = r.bps, snrDb = snr))
-        }
-        searchAt = t0.toLong() + (nsym - 40).toLong() * SPS
-        lastCfoHz = bf; lastSnrDb = -10 * log10(sig2)
-        if (msgs == null) { bad++; searchAt = s0 + SEARCH * SPS; return 0 }
+        take(t0, hz, 2 * nsym)
+        val msgs = reader.read(m1, hr, hi, LEAD, HfdlMessage(timeMs = nowMs(), freqKhz = freqKhz, bps = Hfdl.rate(m1).bps))
+        lastCfoHz = hz; lastSnrDb = reader.snrDb
+        if (msgs == null) { bad++; searchAt = s0 + SEARCH * SPS; return true }
         good++
-        for (m in msgs) onMessage(note(m))
-        return 0
+        searchAt = t0.toLong() + (nsym - 40).toLong() * SPS
+        // Weak bursts often keep their head alone: one line says so, not one for each part lost.
+        for (m in if (msgs.all { it.kind == HfdlMessage.Kind.Bad }) msgs.take(1) else msgs) onMessage(note(m))
+        return true
     }
 
-    /** Symbol timing over the burst from the probes (offset and drift), the samples taken again; null when unsure. */
-    private fun retime(u: Array<Z>, uoff: Int, nu: Int, t0: Double, bf: Double, nb: Int): Array<Z>? {
-        var sw = 0.0; var sx = 0.0; var sy = 0.0; var sxx = 0.0; var sxy = 0.0
-        for (b in 0 until nb) {
-            val i0 = Hfdl.PRE_LEN + b * Hfdl.BLOCK_LEN + Hfdl.DATA_LEN
-            val c = DoubleArray(3) { d ->
-                var a = Z.ZERO
-                for (q in 0 until Hfdl.T_LEN) a += u[uoff + 2 * (i0 + q) + d - 1] * Hfdl.T[q].toFloat()
-                a.abs().toDouble()
-            }
-            val den = c[0] - 2 * c[1] + c[2]
-            if (den >= 0 || c[1] < c[0] || c[1] < c[2]) continue
-            val tau = 0.25 * (c[0] - c[2]) / den; val w = c[1] * c[1]; val xx = i0 + 0.5 * Hfdl.T_LEN
-            sw += w; sx += w * xx; sy += w * tau; sxx += w * xx * xx; sxy += w * xx * tau
+    /**
+     * Which of its 8 shifts M1 is (M2 goes on with it), by the power it gives on the three strongest paths of the
+     * preamble: their phases may have turned meanwhile. -1 when none stands out.
+     */
+    private fun rateWord(): Int {
+        val path = DoubleArray(33) { against(REF, 0, SEARCH, it - 16) }
+        val top = path.max()
+        val power = DoubleArray(8)
+        repeat(3) {
+            val l = path.indices.maxBy { path[it] }
+            if (path[l] < 0.2 * top) return@repeat
+            for (m in power.indices) power[m] += path[l] * against(Hfdl.preamble(m), SEARCH, Hfdl.M1_LEN + Hfdl.T_LEN, l - 16)
+            for (i in max(0, l - 1)..min(path.size - 1, l + 1)) path[i] = 0.0
         }
-        val dd = sw * sxx - sx * sx
-        if (sw <= 0 || dd <= 1e-9 * sw * sw) return null
-        val slope = (sw * sxy - sx * sy) / dd; val off = (sy - slope * sx) / sw
-        if (abs(slope) >= 4e-4 || abs(off) >= 0.5) return null
-        return Array(nu) { m ->
-            val si = (m - uoff) / 2.0
-            x(t0 + (si + off + slope * si) * SPS - xBase) * Z.polar(1f, -2 * PI * bf * si / Hfdl.BAUD)
-        }
-    }
-
-    private class Equaliser(val u: Array<Z>, val uoff: Int, h: Z, val adapt: Boolean, val bps: Int, val scr: IntArray) {
-        val w = Array(2 * L + 1) { Z.ZERO }
-        val b = Array(NB) { Z.ZERO }
-        val dp = Array(NB) { Z.ZERO }
-        var theta = 0.0
-        var errKnown = 0.0; var nKnown = 0
-
-        init { w[L] = h.conj() / (h.norm() + 1e-30f) }
-
-        fun restart() { dp.fill(Z.ZERO); theta = 0.0; errKnown = 0.0; nKnown = 0 }
-
-        fun run(i: Int, ref: Z?, mu: Float, di: Int): Z {
-            val v0 = uoff + 2 * i - L
-            var yv = Z.ZERO; var nrm = 1e-9f
-            for (q in w.indices) { val v = u[v0 + q]; yv += w[q] * v; nrm += v.norm() }
-            for (q in 0 until NB) { yv += b[q] * dp[q]; nrm += dp[q].norm() }
-            val rr = Z.polar(1f, -theta)
-            val z = yv * rr
-            val d = ref ?: run {
-                val sg = scr[di].toFloat()
-                Hfdl.psk(bps, Hfdl.decide(bps, z * sg)) * sg
-            }
-            val e = d - z
-            if (ref != null) { errKnown += e.norm(); nKnown++ }
-            val big = e * rr.conj()
-            val g = mu / nrm
-            if (adapt) {
-                for (q in w.indices) w[q] += big * u[v0 + q].conj() * g
-                for (q in 0 until NB) b[q] += big * dp[q].conj() * g
-            }
-            theta += 0.03 * (z * d.conj()).im / (d.norm() + 1e-9f)
-            for (q in NB - 1 downTo 1) dp[q] = dp[q - 1]
-            dp[0] = d
-            return z
-        }
+        val best = power.indices.maxBy { power[it] }
+        return if (power[best] > 4 * (power.sum() - power[best]) / 7) best else -1
     }
 
     /** Fills the ICAO address from the logons heard. */
@@ -884,20 +729,19 @@ class HfdlDecoder(var freqKhz: Int = 0, private val onMessage: (HfdlMessage) -> 
     private companion object {
         const val FS = 7200.0
         const val SPS = 4
+        /** Samples on each side of the matched filter's middle: 6 symbols. */
+        const val WING = 6 * SPS
+        const val LEAD = 16
         const val SEARCH = 2 * Hfdl.A_LEN
         const val CHUNK = 8
-        const val MAX_CFO = 250.0
-        const val HYP = 9
-        const val THRESHOLD = 0.50
-        const val L = 12
-        const val NB = 6
-        val REF_R: Array<FloatArray>
-        val REF_I: Array<FloatArray>
-
-        init {
-            val ref = Hfdl.preamble(0)
-            REF_R = Array(HYP) { h -> FloatArray(SEARCH) { q -> (ref[q] * cos(-2 * PI * (h - HYP / 2) * 100.0 * q / Hfdl.BAUD)).toFloat() } }
-            REF_I = Array(HYP) { h -> FloatArray(SEARCH) { q -> (ref[q] * sin(-2 * PI * (h - HYP / 2) * 100.0 * q / Hfdl.BAUD)).toFloat() } }
-        }
+        /** Offsets looked at, 100 Hz apart: 0 and 6 on each side. */
+        const val HYP = 7
+        const val MAX_CFO = 560.0
+        const val FFT = 2048
+        const val THRESHOLD = 0.50f
+        const val GATE = 0.12
+        val REF = Hfdl.preamble(0)
+        val COS = FloatArray(CHUNK * HYP) { cos(2 * PI * 100 * (it % HYP) * (it / HYP) / Hfdl.BAUD).toFloat() }
+        val SIN = FloatArray(CHUNK * HYP) { sin(2 * PI * 100 * (it % HYP) * (it / HYP) / Hfdl.BAUD).toFloat() }
     }
 }
