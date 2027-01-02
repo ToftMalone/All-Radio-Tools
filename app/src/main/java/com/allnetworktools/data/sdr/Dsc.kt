@@ -243,6 +243,15 @@ data class DscCall(
     val symbols: List<Int>,
 ) {
     val distress get() = format == Dsc.DISTRESS || category == Dsc.DISTRESS
+
+    /** What it says is possible: a known format, full calling and called MMSIs. */
+    internal val plausible: Boolean get() = format in FORMATS && from.isMmsi() && (to.isMmsi() || format != Dsc.INDIVIDUAL && format != Dsc.GROUP && format != Dsc.AUTOMATIC)
+
+    private fun String?.isMmsi() = this != null && length == 9 && all { it.isDigit() }
+
+    private companion object {
+        val FORMATS = setOf(Dsc.DISTRESS, Dsc.ALL_SHIPS, Dsc.GROUP, Dsc.INDIVIDUAL, Dsc.AREA, Dsc.AUTOMATIC)
+    }
 }
 
 /**
@@ -374,20 +383,7 @@ class DscDecoder(private val onCall: (DscCall) -> Unit) {
         val call = body?.let { Dsc.parse(it, eos, true) }
         // The check character is one 7-bit parity, and the copies that disagree can be paired many ways: a call is only taken
         // when what it says is possible (a known format, a full calling MMSI), which turns away most wrong pairings.
-        if (call != null && plausible(call)) { good++; onCall(call) } else bad++
-    }
-
-    private fun plausible(c: DscCall): Boolean {
-        if (c.format !in FORMATS) return false
-        if (c.from == null || c.from.length != 9 || c.from.any { !it.isDigit() }) return false
-        if (c.format == Dsc.INDIVIDUAL || c.format == Dsc.GROUP || c.format == Dsc.AUTOMATIC) {
-            if (c.to == null || c.to.any { !it.isDigit() }) return false
-        }
-        return true
-    }
-
-    private companion object {
-        val FORMATS = setOf(Dsc.DISTRESS, Dsc.ALL_SHIPS, Dsc.GROUP, Dsc.INDIVIDUAL, Dsc.AREA, Dsc.AUTOMATIC)
+        if (call != null && call.plausible) { good++; onCall(call) } else bad++
     }
 }
 
@@ -535,24 +531,32 @@ class DscDemodulator(private val sampleRate: Double, private val onCall: (DscCal
     }
 }
 
-/** HackRF bytes at 2 MS/s with channel 70 at +fs/4 → 500 kS/s → 50 kS/s → DSC calls. */
-class DscReceiver(onCall: (DscCall) -> Unit) {
+/**
+ * HackRF bytes at 2 MS/s with channel 70 at +fs/4 → 500 kS/s → 50 kS/s → DSC calls. What the FM discriminators cannot read goes to [ToneReader],
+ * in the [background] or during [feed].
+ */
+class DscReceiver(background: Boolean = false, private val onCall: (DscCall) -> Unit) {
     private val d1 = Decimator(4, 0.07, taps = 48)
     private val d2 = FloatDecimator(10, 0.024)
     private val aRe = FloatArray(32768)
     private val aIm = FloatArray(32768)
     private val bRe = FloatArray(4096)
     private val bIm = FloatArray(4096)
-    val demod = DscDemodulator(50_000.0, onCall)
+    val demod = DscDemodulator(50_000.0) { weak.heard(it); onCall(it) }
+    private val soft = DscSoft()
+    private val weak: ToneReader<DscCall> = ToneReader(ToneModem.DSC, OFF_TUNE_HZ, background, soft::read, { a, b -> a.symbols == b.symbols }, onCall)
 
     fun feed(buf: ByteArray, len: Int) {
         val k = d1.process(buf, len, aRe, aIm, 0)
         val m = d2.process(aRe, aIm, k, bRe, bIm)
         demod.feed(bRe, bIm, m)
+        weak.feed(aRe, aIm, k)
     }
 
     companion object {
         const val SAMPLE_RATE = 2_000_000
         const val CHANNEL_70_HZ = 156_525_000L
+        /** The radio's 20 ppm and the ship's own error. */
+        private const val OFF_TUNE_HZ = 4_000.0
     }
 }

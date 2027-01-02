@@ -66,7 +66,7 @@ class DscController(repo: SdrRepository, scope: CoroutineScope, onAcquire: () ->
     override fun newSink(): SdrSink {
         val heard = ArrayList<DscHeard>()
         var changed = false
-        val rx = DscReceiver { c ->
+        val rx = DscReceiver(background = true) { c ->
             // A call repeated within the minute (DSC calls are often sent twice) is kept once.
             val now = System.currentTimeMillis()
             if (heard.none { it.call.symbols == c.symbols && now - it.atMs < 60_000 }) { heard.add(0, DscHeard(c, now)); changed = true }

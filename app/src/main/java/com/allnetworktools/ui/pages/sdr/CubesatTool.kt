@@ -122,7 +122,7 @@ class CubesatController(repo: SdrRepository, private val tles: WeatherTleReposit
     override fun newSink(): SdrSink {
         val list = ArrayDeque<CubesatFrame>()
         var changed = false
-        val rx = CubesatReceiver(mode) { f -> list.addFirst(CubesatFrame(f, System.currentTimeMillis(), dopplerHz)); changed = true; while (list.size > 300) list.removeLast() }
+        val rx = CubesatReceiver(mode, background = true) { f -> list.addFirst(CubesatFrame(f, System.currentTimeMillis(), dopplerHz)); changed = true; while (list.size > 300) list.removeLast() }
         rx.dopplerHz = doppler(System.currentTimeMillis())
         return object : SdrSink {
             override fun feed(buf: ByteArray, len: Int) = rx.feed(buf, len)

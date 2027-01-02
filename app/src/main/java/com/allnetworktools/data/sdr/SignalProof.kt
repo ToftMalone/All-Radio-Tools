@@ -82,13 +82,13 @@ object SignalProof {
         Reader("aprs", { hz, t, _ -> ((hz within 144.0..148.0) || (hz within 430.0..440.0)) && narrow(t) }) { c, hz, _ ->
             var p: Proof? = null
             val rx = AprsReceiver { r -> p = Proof("aprs", r.src) }
-            pieces(channel(c, hz, 2 * M, 9e3, 0.5 * M), 200_000) { b, n -> rx.feed(b, n) }
+            pieces(channel(c, hz, 2 * M, 12e3, 0.5 * M), 600_000) { b, n -> rx.feed(b, n) }
             p
         },
         Reader("dsc", { hz, _, _ -> abs(hz - 156.525 * M) < 12e3 }) { c, _, _ ->
             var p: Proof? = null
             val rx = DscReceiver { r -> p = Proof("dsc", listOfNotNull(r.from?.let { "MMSI $it" }).joinToString()) }
-            pieces(channel(c, DscReceiver.CHANNEL_70_HZ.toDouble(), 2 * M, 9e3, 0.5 * M), 200_000) { b, n -> rx.feed(b, n) }
+            pieces(channel(c, DscReceiver.CHANNEL_70_HZ.toDouble(), 2 * M, 12e3, 0.5 * M), 600_000) { b, n -> rx.feed(b, n) }
             p
         },
         Reader("vdl2", { hz, t, _ -> (hz within 136.6..137.0) && t.widthHz < 30e3 }) { c, hz, _ ->

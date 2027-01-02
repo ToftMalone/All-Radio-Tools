@@ -267,7 +267,7 @@ class AprsController(private val repo: SdrRepository, private val scope: Corouti
         val full = ArrayBlockingQueue<Pair<ByteArray, Int>>(POOL)
         repeat(POOL) { free.add(ByteArray(131072)) }
         val tracker = AprsTracker()
-        val rx = AprsReceiver { tracker.update(it, System.currentTimeMillis()) }
+        val rx = AprsReceiver(background = true) { tracker.update(it, System.currentTimeMillis()) }
         dspRunning = true
         Thread({
             var last = 0L

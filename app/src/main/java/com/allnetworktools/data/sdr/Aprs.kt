@@ -21,6 +21,22 @@ object Ax25 {
         return call + (if (ssid != 0) "-$ssid" else "") + (if (repeated) "*" else "")
     }
 
+    /** The bytes of [count] bits, sent least significant first; null when they do not fill bytes. */
+    fun bytes(bits: ByteArray, count: Int): ByteArray? {
+        if (count % 8 != 0) return null
+        val out = ByteArray(count / 8)
+        for (i in 0 until count) if (bits[i].toInt() == 1) out[i / 8] = (out[i / 8].toInt() or (1 shl (i % 8))).toByte()
+        return out
+    }
+
+    /** The frames in a burst of Bell 202 tones. */
+    internal fun frames(burst: ToneBurst): List<ByteArray> {
+        val out = ArrayList<ByteArray>()
+        val hdlc = Hdlc(Hdlc.AX25_MAX_BITS) { bits, count -> bytes(bits, count)?.let { out += it } }
+        for (k in 0 until burst.count) hdlc.level(burst.bits[k].toInt(), burst.sure[k])
+        return out
+    }
+
     /** Frame bytes without the FCS; null unless it is a UI frame with the APRS protocol id. */
     fun parse(b: ByteArray): Ax25Frame? {
         if (b.size < 16) return null
@@ -315,9 +331,7 @@ class AfskDemodulator(private val sampleRate: Double = 50_000.0, private val onF
     val mended get() = hdlc.sumOf { it.mended }
 
     private fun frame(bits: ByteArray, count: Int) {
-        if (count % 8 != 0) return
-        val out = ByteArray(count / 8)
-        for (i in 0 until count) if (bits[i].toInt() == 1) out[i / 8] = (out[i / 8].toInt() or (1 shl (i % 8))).toByte() // LSB first
+        val out = Ax25.bytes(bits, count) ?: return
         val h = out.contentHashCode()
         val last = recent[h]
         if (last != null && n - last < 25_000) return
@@ -382,28 +396,37 @@ class AfskDemodulator(private val sampleRate: Double = 50_000.0, private val onF
     }
 }
 
-/** HackRF bytes at 2 MS/s tuned fs/4 below the channel in; APRS reports out. */
-class AprsReceiver(private val onReport: (AprsReport) -> Unit) {
+/**
+ * HackRF bytes at 2 MS/s tuned fs/4 below the channel in; APRS reports out. What the FM discriminator cannot read goes to [ToneReader], in the
+ * [background] or during [feed].
+ */
+class AprsReceiver(background: Boolean = false, private val onReport: (AprsReport) -> Unit) {
     private val d1 = Decimator(4, 0.07, taps = 48)
     private val d2 = FloatDecimator(10, 0.024)
     private val aRe = FloatArray(32768)
     private val aIm = FloatArray(32768)
     private val bRe = FloatArray(4096)
     private val bIm = FloatArray(4096)
-    private val afsk = AfskDemodulator { bytes -> Ax25.parse(bytes)?.let(Aprs::decode)?.let(onReport) }
+    private val afsk = AfskDemodulator { bytes -> weak.heard(bytes); frame(bytes) }
+    private val weak: ToneReader<ByteArray> = ToneReader(ToneModem.BELL, OFF_TUNE_HZ, background, Ax25::frames, ByteArray::contentEquals, ::frame)
     private val centre = CarrierCentre(50_000.0, NARROW_HZ)
     private val cRe = FloatArray(4096)
     private val cIm = FloatArray(4096)
+
+    private fun frame(bytes: ByteArray) { Ax25.parse(bytes)?.let(Aprs::decode)?.let(onReport) }
 
     fun feed(buf: ByteArray, len: Int) {
         val k = d1.process(buf, len, aRe, aIm, 0)
         val m = d2.process(aRe, aIm, k, bRe, bIm)
         centre.process(bRe, bIm, m, cRe, cIm)
         afsk.feed(cRe, cIm, m)
+        weak.feed(aRe, aIm, k)
     }
 
     companion object {
         const val SAMPLE_RATE = 2_000_000
         private const val NARROW_HZ = 6_500.0
+        /** The radio's 20 ppm and the sender's own error. */
+        private const val OFF_TUNE_HZ = 4_000.0
     }
 }

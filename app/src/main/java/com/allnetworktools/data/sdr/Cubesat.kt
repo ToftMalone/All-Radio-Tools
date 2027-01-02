@@ -127,14 +127,16 @@ class G3ruhDemodulator(private val rate: Double, private val onFrame: (ByteArray
  * HackRF bytes at 2 MS/s tuned fs/4 below the downlink: 500 kS/s, the Doppler shift taken off (set it as the pass goes),
  * 50 kS/s, then the AFSK or G3RUH demodulator; AX.25 frames out.
  */
-class CubesatReceiver(mode: Cubesat.Mode, private val onFrame: (Ax25Frame) -> Unit) {
+class CubesatReceiver(mode: Cubesat.Mode, background: Boolean = false, private val onFrame: (Ax25Frame) -> Unit) {
     private val d1 = Decimator(4, 0.07, taps = 48)
     private val d2 = FloatDecimator(10, (if (mode == Cubesat.Mode.G3ruh9600) 15_000.0 else 12_000.0) / 500_000.0, 64)
     private val aRe = FloatArray(32768)
     private val aIm = FloatArray(32768)
     private val bRe = FloatArray(4096)
     private val bIm = FloatArray(4096)
-    private val afsk = if (mode == Cubesat.Mode.Afsk1200) AfskDemodulator { b -> Ax25.parse(b)?.let(onFrame) } else null
+    private val afsk = if (mode == Cubesat.Mode.Afsk1200) AfskDemodulator { b -> weak?.heard(b); Ax25.parse(b)?.let(onFrame) } else null
+    /** Beacons too weak for [afsk], read in the background or during [feed]. */
+    private val weak: ToneReader<ByteArray>? = if (mode == Cubesat.Mode.Afsk1200) ToneReader(ToneModem.BELL, OFF_TUNE_HZ, background, Ax25::frames, ByteArray::contentEquals) { b -> Ax25.parse(b)?.let(onFrame) } else null
     private val g3ruh = if (mode == Cubesat.Mode.G3ruh9600) G3ruhDemodulator(50_000.0) { b -> Ax25.parse(b)?.let(onFrame) } else null
     /** The Doppler shift (Hz) to take off: the satellite is heard this much above its nominal frequency. */
     @Volatile var dopplerHz = 0.0
@@ -164,6 +166,7 @@ class CubesatReceiver(mode: Cubesat.Mode, private val onFrame: (Ax25Frame) -> Un
             val m = minOf(32768, k - off)
             val n = d2.process(if (off == 0) re else re.copyOfRange(off, off + m), if (off == 0) im else im.copyOfRange(off, off + m), m, bRe, bIm)
             afsk?.feed(bRe, bIm, n)
+            weak?.feed(if (off == 0) re else re.copyOfRange(off, off + m), if (off == 0) im else im.copyOfRange(off, off + m), m)
             g3ruh?.feed(bRe, bIm, n)
             off += m
         }
@@ -171,5 +174,7 @@ class CubesatReceiver(mode: Cubesat.Mode, private val onFrame: (Ax25Frame) -> Un
 
     companion object {
         const val SAMPLE_RATE = 2_000_000
+        /** The Doppler shift at 145 MHz when no orbit takes it off (3.5 kHz), the radio's 20 ppm and a little of the satellite's own error. */
+        private const val OFF_TUNE_HZ = 7_000.0
     }
 }
