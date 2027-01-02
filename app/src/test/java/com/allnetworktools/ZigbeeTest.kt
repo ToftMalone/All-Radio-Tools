@@ -94,6 +94,7 @@ class ZigbeeTest {
     }
 
     @Test fun softMendingWinsFramesNeverForgesOne() {
-        SoftGain.measure("Zigbee", 2) { heardAt(40.0, 20, 3) }
+        // 4.6 dB of Eb/N0: at 9 (a noise of 40) every frame is read without mending.
+        SoftGain.measure("Zigbee", 2) { heardAt(66.0, 20, 3) }
     }
 }

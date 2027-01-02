@@ -4,6 +4,13 @@
 
 package com.allnetworktools.data.sdr
 
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.log10
+import kotlin.math.sin
+import kotlin.math.sqrt
+
 /**
  * IEEE 802.15.4 / Zigbee frames, receive only, ported from OnAir (core/src/zigbee/zigbee_proto, GPL-3.0-or-later): the MAC header
  * (frame type, security, PAN ID, short and extended addresses, sequence number), MAC commands, the Zigbee beacon payload,
@@ -254,219 +261,53 @@ object Zigbee {
 class ZigbeeHeard(val frame: Zigbee.Frame, val raw: ByteArray, val channel: Int, val snrDb: Double)
 
 /**
- * The 2.4 GHz O-QPSK PHY at 4 MS/s (two samples a chip), one channel centred and filtered to ±1 MHz: O-QPSK with
- * half-sine shaping is MSK, so the phase turn over each chip (the imaginary part of x[k]·conj(x[k−2])) is one soft chip
- * of a known 32-chip pattern per symbol. Both sample phases and both spectral orientations are tried. The preamble
- * (eight symbols 0) is found with up to 4 chip errors and must go on for one more symbol; then symbols are read 32
- * chips apart (the pattern with the highest soft correlation, chip 0 ignored since it depends on the previous symbol)
- * through the start-of-frame delimiter (7, A), the length and the PSDU, whose FCS decides.
+ * The 2.4 GHz O-QPSK PHY at 4 MS/s (two samples a chip), one channel centred and filtered to ±1 MHz, read coherently: half of the
+ * 41-byte frames come through at 3.6 dB of Eb/N0, where telling each chip from the one before it took 9.5.
+ *
+ * - Found: with half-sine chips the phase turns by a quarter of a turn over each chip, one way or the other, whatever the carrier.
+ *   The signs of these turns are held against those of symbol 0, added up over the eight symbols of the preamble.
+ * - Placed: the preamble and the start-of-frame delimiter (7, A) against their own waveform give the start to a quarter of a sample,
+ *   the carrier and its phase, and by how much the sender's quarters of a turn are too long or too short.
+ * - Read: each symbol is the row of 32 chips that stands out most along the phase the symbols before it left. When the FCS fails, the
+ *   least clear symbols take their runner-up.
+ *
+ * A frame is read as its samples come in; what starts meanwhile waits, and is dropped when the frame turns out to be a good one.
  */
 class ZigbeeReceiver(@Volatile var channel: Int, private val onFrame: (ZigbeeHeard) -> Unit) {
-    private val pat = Array(16) { s ->
-        // Sign of the frequency during chip n: c_n · c_{n−1} · (−1)^(n+1) (OnAir zigbee_rx, from the O-QPSK half-sine definition).
-        var r = 0
-        val t = Zigbee.CHIPS[s]
-        for (n in 0 until 32) {
-            val cn = if ((t ushr (31 - n)) and 1 == 1) 1 else -1
-            val cp = if ((t ushr (31 - (n + 31) % 32)) and 1 == 1) 1 else -1
-            if (cn * cp * (if (n % 2 == 0) -1 else 1) > 0) r = r or (1 shl (31 - n))
-        }
-        r
-    }
-    private val mask = 0x7FFFFFFF
-    /** Each pattern's chips 1 to 31 as ±1, chip 1 first: the soft correlation's weights. */
-    private val patSign = Array(16) { s -> FloatArray(31) { n -> if ((pat[s] ushr (30 - n)) and 1 == 1) 1f else -1f } }
-    private val ringBits = 1 shl 15
+    /** The chips of the 16 symbols as ±1, 32 a row. */
+    private val rows = FloatArray(16 * 32) { if ((Zigbee.CHIPS[it shr 5] ushr (31 - (it and 31))) and 1 == 1) 1f else -1f }
 
-    /** One chip stream: a sample phase and an orientation. */
-    private inner class Stream(val inv: Boolean) {
-        val chips = ByteArray(ringBits)
-        /** Each chip's soft value: the phase turn over it, positive for a 1. */
-        val soft = FloatArray(ringBits)
-        var count = 0L
-        var reg = 0
-        val pending = ArrayList<Long>()
-        var until = 0L
-        /** The chip count the first pending start next needs: nothing is decoded again before it is reached. */
-        var need = 0L
-
-        fun push(c: Int, v: Float) {
-            val b = if (inv) c xor 1 else c
-            val at = (count and (ringBits - 1).toLong()).toInt()
-            chips[at] = b.toByte()
-            soft[at] = if (inv) -v else v
-            count++
-            reg = (reg shl 1) or b
-            if (count >= until && Integer.bitCount((reg xor pat[0]) and mask) <= 4 && (pending.isEmpty() || count - pending.last() > 32)) pending += count
-            if (pending.isNotEmpty()) run()
-        }
-
-        // Per symbol of the frame being read: closest pattern, runner-up, distance of the closest, margin, choice.
-        private val first = IntArray(256)
-        private val second = IntArray(256)
-        private val dist = IntArray(256)
-        private val gap = FloatArray(256)
-        private val choice = ByteArray(256)
-
-        private fun pick(j: Int) = if (choice[j].toInt() == 0) first[j] else second[j]
-
-        private val corr = FloatArray(16)
-
-        /** The soft correlation of the 31 chips before [end] (chip 0 left out) with each pattern, in [corr]; their mean size. */
-        private fun correlate(end: Long): Float {
-            val from = end - 31
-            var mag = 0f
-            for (s in 0 until 16) corr[s] = 0f
-            for (n in 0 until 31) {
-                val v = soft[((from + n) and (ringBits - 1).toLong()).toInt()]
-                mag += kotlin.math.abs(v)
-                for (s in 0 until 16) corr[s] += patSign[s][n] * v
-            }
-            return mag / 31
-        }
-
-        private fun symSoft(end: Long, j: Int) {
-            val mag = correlate(end)
-            var b1 = 0; var b2 = -1
-            for (s in 1 until 16) if (corr[s] > corr[b1]) { b2 = b1; b1 = s } else if (b2 < 0 || corr[s] > corr[b2]) b2 = s
-            val d1 = Integer.bitCount((word(end) xor pat[b1]) and mask)
-            first[j] = b1; second[j] = b2; dist[j] = d1
-            // How much closer the best pattern was than the runner-up; a symbol beyond 12 chip errors is the least clear of all.
-            gap[j] = if (d1 > 12) 0.01f else (corr[b1] - corr[b2]) / (mag + 1e-20f) + 0.5f
-        }
-
-        private fun word(end: Long): Int {
-            var w = 0
-            for (k in 0 until 32) w = (w shl 1) or chips[((end - 32 + k) and (ringBits - 1).toLong()).toInt()].toInt()
-            return w
-        }
-
-        /** The pattern whose soft correlation is highest, -1 when its chips are more than 11 off. */
-        private fun sym(end: Long): Int {
-            correlate(end)
-            var best = 0
-            for (s in 1 until 16) if (corr[s] > corr[best]) best = s
-            return if (Integer.bitCount((word(end) xor pat[best]) and mask) <= 11) best else -1
-        }
-
-        /** -1: needs more chips, 0: not a frame, 1: done. */
-        private fun attempt(c: Long): Int {
-            var k = c
-            var zeros = 0
-            while (true) {
-                val e = k + 32
-                if (e > count) { need = e; return -1 }
-                val s = sym(e)
-                if (s == 0 && zeros < 12) { zeros++; k = e; continue }
-                if (s != 7 || zeros < MIN_ZEROS) return 0
-                if (e + 32 > count) { need = e + 32; return -1 }
-                if (sym(e + 32) != 0xA) return 0
-                k = e + 32
-                break
-            }
-            if (k + 64 > count) { need = k + 64; return -1 }
-            val lo = sym(k + 32); val hi = sym(k + 64)
-            if (lo < 0 || hi < 0) return 0
-            val len = (lo or (hi shl 4)) and 0x7F
-            if (len < 5) return 0
-            val end = k + 64 + 64L * len
-            if (end > count) { need = end; return -1 }
-            if (count - end > ringBits - 1000) return 0
-            val psdu = ByteArray(len)
-            // Each symbol: the closest pattern, the runner-up, and how much closer the first was (its margin).
-            var unsure = 0
-            for (j in 0 until 2 * len) {
-                symSoft(k + 64 + 32L * (j + 1), j)
-                if (first[j] < 0) return 0
-                if (dist[j] > 12) unsure++
-            }
-            // A symbol too far from every pattern counts as unsure; more than two and the frame is not one.
-            if (unsure > 2) return 0
-            fun build() { for (i in 0 until len) psdu[i] = (pick(2 * i) or (pick(2 * i + 1) shl 4)).toByte() }
-            fun fcsOk() = Zigbee.crc16(psdu, len - 2) == ((psdu[len - 2].toInt() and 0xFF) or ((psdu[len - 1].toInt() and 0xFF) shl 8))
-            for (j in 0 until 2 * len) choice[j] = 0
-            build()
-            if (!fcsOk()) {
-                // The least clear symbols get their runner-up, one then two at a time (see [SoftMend]).
-                if (SoftMend.mend(choice, gap, 0, 2 * len, SoftMend.Gate.Synced) { build(); fcsOk() } == 0) return 0
-                mended++
-            }
-            until = end
-            emit(psdu)
-            return 1
-        }
-
-        private fun run() {
-            val it = pending.iterator()
-            while (it.hasNext()) {
-                val c = it.next()
-                if (c < until) { it.remove(); need = 0; continue }
-                if (count < need) return
-                when (attempt(c)) { -1 -> return; else -> { it.remove(); need = 0 } }
-            }
-        }
-    }
-
-    private val streams = Array(2) { ph -> Array(2) { Stream(it == 1) } }
-    private val hist = FloatArray(4)
-    private val taps = FloatArray(NT).also { t ->
-        val v = DoubleArray(NT) { i ->
-            val m = i - (NT - 1) / 2.0
-            (if (m == 0.0) 2 * FC else kotlin.math.sin(2 * Math.PI * FC * m) / (Math.PI * m)) * (0.54 - 0.46 * kotlin.math.cos(2 * Math.PI * i / (NT - 1)))
-        }
-        val sum = v.sum()
-        for (i in 0 until NT) t[i] = (v[i] / sum).toFloat()
-    }
-    private val fr = FloatArray(2 * NT)
-    private val fi = FloatArray(2 * NT)
-    private var fp = 0
-    private var k = 0L
-    private var dcR = 0.0
-    private var dcI = 0.0
-    private var noise = 1e-6
-    private var sig = 0.0
-    private val recent = ArrayDeque<Pair<Long, Int>>()
-
-    /** Frames whose FCS passed only once their least clear symbols were mended. */
-    @Volatile var mended = 0; private set
-
-    /** Frames received with a good FCS, all streams together. */
-    @Volatile var frames = 0; private set
-
-    private fun emit(psdu: ByteArray) {
-        SdrHealth.good()
-        // The same frame from another sample phase or orientation is one frame.
-        val h = psdu.contentHashCode()
-        while (recent.isNotEmpty() && k - recent.first().first > 40_000) recent.removeFirst()
-        if (recent.any { it.second == h }) return
-        recent.addLast(k to h)
-        val f = Zigbee.parse(psdu) ?: return
-        frames++
-        onFrame(ZigbeeHeard(f, psdu, channel, 10 * kotlin.math.log10(maxOf(1e-3, sig / noise))))
-    }
+    // ---- The samples ----
+    private val rawR = FloatArray(TAPS - 1 + CHUNK)
+    private val rawI = FloatArray(TAPS - 1 + CHUNK)
+    /** Centred and filtered: [size] of them, the first one the [base]th since the start. */
+    private val xr = FloatArray(SIZE)
+    private val xi = FloatArray(SIZE)
+    private var size = HEAD
+    private var base = -HEAD.toLong()
+    private var dcR = 0f
+    private var dcI = 0f
+    private var centred = 0
+    /**
+     * The half-band filter: the middle tap is 0.5, every second one zero, and these four stand on both sides. The lobe is ±1.5 MHz wide, but
+     * the finder multiplies noise by noise: halving the band wins more there than the edges of the chips lose.
+     */
+    private val half = FloatArray(4) { val m = 2 * it + 1; (sin(PI * m / 2) / (PI * m) * (0.54 + 0.46 * cos(PI * m / 8))).toFloat() }
+        .also { h -> val s = 4 * h.sum(); for (i in h.indices) h[i] /= s }
+    /** Mean power of a sample of noise, and what the samples of the group under way add up to. */
+    private var noise = 0f
+    private var power = 0f
 
     /** Complex samples at 4 MS/s with the channel at zero. */
     fun feed(re: FloatArray, im: FloatArray, n: Int) {
-        for (i in 0 until n) {
-            // The HackRF's DC spike, taken away slowly (a narrow notch the 2 MHz signal hardly feels).
-            // Quick at first (an average of what came so far), then slow.
-            val a = if (k < 10_000) 1.0 / (k + 1) else 1e-4
-            dcR += a * (re[i] - dcR); dcI += a * (im[i] - dcI)
-            val ur = (re[i] - dcR).toFloat(); val ui = (im[i] - dcI).toFloat()
-            fr[fp] = ur; fr[fp + NT] = ur; fi[fp] = ui; fi[fp + NT] = ui
-            fp = (fp + 1) % NT
-            var xr = 0f; var xi = 0f
-            for (j in 0 until NT) { xr += taps[j] * fr[fp + j]; xi += taps[j] * fi[fp + j] }
-            val slot = (k and 1L).toInt()
-            val pr = hist[2 * slot]; val pi = hist[2 * slot + 1]
-            hist[2 * slot] = xr; hist[2 * slot + 1] = xi
-            val v = xi * pr - xr * pi
-            val p = xr * xr + xi * xi
-            sig += 0.001 * (p - sig)
-            if (p < 3 * noise || noise < 1e-5) noise += 0.0002 * (p - noise)
-            val c = if (v > 0) 1 else 0
-            for (s in streams[slot]) s.push(c, v)
-            k++
+        var off = 0
+        while (off < n) {
+            val m = minOf(CHUNK, n - off)
+            if (size + m > SIZE) slide()
+            filter(re, im, off, m)
+            search(m)
+            take()
+            off += m
         }
     }
 
@@ -481,13 +322,641 @@ class ZigbeeReceiver(@Volatile var channel: Int, private val onFrame: (ZigbeeHea
         }
     }
 
+    /** The [n] samples from [off] on, behind those already in, without the radio's own offset nor the noise outside the channel. */
+    private fun filter(re: FloatArray, im: FloatArray, off: Int, n: Int) {
+        // The mean of all that came so far, then a slow one: a strong frame must not pull it.
+        var a = 0f
+        var b = 0f
+        for (i in off until off + n) { a += re[i]; b += im[i] }
+        centred = minOf(centred + n, DC_SAMPLES)
+        dcR += (a - n * dcR) / centred
+        dcI += (b - n * dcI) / centred
+        for (i in 0 until n) { rawR[TAPS - 1 + i] = re[off + i] - dcR; rawI[TAPS - 1 + i] = im[off + i] - dcI }
+        halfBand(rawR, xr, n)
+        halfBand(rawI, xi, n)
+    }
+
+    private fun halfBand(from: FloatArray, to: FloatArray, n: Int) {
+        val h0 = half[0]
+        val h1 = half[1]
+        val h2 = half[2]
+        val h3 = half[3]
+        val o = size
+        for (i in 0 until n) {
+            to[o + i] = 0.5f * from[i + 7] + h0 * (from[i + 6] + from[i + 8]) + h1 * (from[i + 4] + from[i + 10]) +
+                h2 * (from[i + 2] + from[i + 12]) + h3 * (from[i] + from[i + 14])
+        }
+        System.arraycopy(from, n, from, 0, TAPS - 1)
+    }
+
+    /** Lets go of the samples nothing waits for, by whole preambles: the finder goes by a sample's place among them. */
+    private fun slide() {
+        val oldest = if (waiting > 0) starts[0] else if (best >= 0) best else size
+        val by = (oldest - BACK) and -PREAMBLE
+        System.arraycopy(xr, by, xr, 0, size - by)
+        System.arraycopy(xi, by, xi, 0, size - by)
+        size -= by
+        base += by
+        done = maxOf(0, done - by)
+        at -= by
+        if (best >= 0) best -= by
+        for (i in 0 until waiting) starts[i] -= by
+    }
+
+    // ---- The finder ----
+    /** Which way the phase turns over chips 1 to 31 of symbol 0, and the same as a word, 1 for backwards, the last chip lowest. */
+    private val turn0 = FloatArray(31) { val k = it + 1; rows[k] * rows[k - 1] * (if (k and 1 == 0) -1 else 1) }
+    private val word0 = turn0.fold(0) { w, t -> (w shl 1) or (if (t < 0) 1 else 0) }
+    /** The ways of the last 32 turns, for the chips that begin on even samples and those on odd ones. */
+    private val words = IntArray(2)
+    /** Turns right less turns wrong of a symbol 0 ending at each of the last 512 samples, and their sums over the eight symbols before. */
+    private val right = ByteArray(PREAMBLE)
+    private val sums = IntArray(SYMBOL)
+    /** The clearest preamble of the last few samples, by its last sample (-1: none), and how clear it is. */
+    private var best = -1
+    private var clearest = 0f
+    /** The preambles to look at, by their last sample, in order. The symbols of a strong frame look like up to sixty. */
+    private val starts = IntArray(256)
+    private var waiting = 0
+    /** Where the last good frame ended. */
+    private var done = 0
+
+    /** One popcount and two sums a sample; the next [n] samples become part of [size]. */
+    private fun search(n: Int) {
+        for (o in size until size + n) {
+            val a = xr[o]
+            val b = xi[o]
+            val turn = b * xr[o - 2] - a * xi[o - 2]
+            val w = (words[o and 1] shl 1) or (turn.toRawBits() ushr 31)
+            words[o and 1] = w
+            val c = 31 - 2 * Integer.bitCount((w xor word0) and 0x7FFFFFFF)
+            val sum = sums[o and (SYMBOL - 1)] + c - right[o and (PREAMBLE - 1)]
+            sums[o and (SYMBOL - 1)] = sum
+            right[o and (PREAMBLE - 1)] = c.toByte()
+            if (sum >= FOUND) weigh(o)
+            if (best >= 0 && o - best > NEAR) {
+                if (waiting < starts.size) starts[waiting++] = best
+                best = -1
+            }
+            power += a * a + b * b
+            if (o and (GROUP - 1) == GROUP - 1) {
+                val p = power / GROUP
+                power = 0f
+                // The quiet groups are the noise; the others raise it a little, lest it stay low once the gain went up.
+                noise = if (noise == 0f) p else if (p < 2 * noise) noise + 0.05f * (p - noise) else 1.002f * noise
+            }
+        }
+        size += n
+    }
+
+    /** The preamble ending at sample [o], each turn by its size: it must stand out of the noise and be the clearest of its neighbours. */
+    private fun weigh(o: Int) {
+        var t = 0f
+        var e = 0f
+        var each = 0f
+        for (m in 0 until PREAMBLE step SYMBOL) {
+            var ts = 0f
+            var es = 0f
+            var i = o - m - 60
+            for (k in 0 until 31) {
+                val a = xr[i]
+                val b = xi[i]
+                ts += turn0[k] * (b * xr[i - 2] - a * xi[i - 2])
+                es += a * a + b * b
+                i += 2
+            }
+            t += ts
+            e += es
+            // By the power of its own symbol: by that of all, the first symbols of a strong frame would weigh as much as its whole preamble.
+            each += ts / (es + 1e-20f)
+        }
+        if (t >= CLEAR * e && (best < 0 || each > clearest)) { best = o; clearest = each }
+    }
+
+    /** Looks at the starts found, in order, as far as the samples go. */
+    private fun take() {
+        while (waiting > 0) {
+            if (starts[0] >= done) {
+                if (!reading) {
+                    if (starts[0] + AHEAD > size) return
+                    reading = place(starts[0] - PREAMBLE)
+                }
+                if (reading) {
+                    val end = read()
+                    if (end == WAIT) return
+                    if (end > 0) done = end
+                    reading = false
+                }
+            }
+            System.arraycopy(starts, 1, starts, 0, --waiting)
+        }
+    }
+
+    // ---- Where a frame starts, its carrier and its phase ----
+    /** A chip's half sine over its four samples, the first of them 0 to 3 quarters of a sample after its start. */
+    private val pulse = FloatArray(16) { sin(PI / 4 * ((it and 3) + (it shr 2) / 4.0)).toFloat() }
+    /** How fast it changes there, scaled so that a sum over it, against one over the half sine, comes out in samples. */
+    private val slope = FloatArray(16) { (4 / PI * cos(PI / 4 * ((it and 3) + (it shr 2) / 4.0))).toFloat() }
+    /** The preamble and the delimiter as they are sent, for the same four fractions of a sample. */
+    private val knownR = Array(4) { known(it, 0) }
+    private val knownI = Array(4) { known(it, 1) }
+    private val fft = Fft(128)
+    private val spR = FloatArray(128)
+    private val spI = FloatArray(128)
+    /** The samples around the known symbols, turned back by the carrier. */
+    private val offR = FloatArray((KNOWN + 2 * SHIFTS) * SYMBOL + 8)
+    private val offI = FloatArray((KNOWN + 2 * SHIFTS) * SYMBOL + 8)
+    /** What each known symbol adds up to. */
+    private val sumR = FloatArray(KNOWN)
+    private val sumI = FloatArray(KNOWN)
+
+    /** The even chips of the known symbols ([rail] 0) or the odd ones (1), [late] quarters of a sample after the start. */
+    private fun known(late: Int, rail: Int): FloatArray {
+        val out = FloatArray(KNOWN * SYMBOL)
+        for (c in rail until KNOWN * 32 step 2) {
+            for (j in 0 until 4) if (2 * c + j < out.size) out[2 * c + j] += rows[32 * symbolAt(c shr 5) + (c and 31)] * pulse[4 * late + j]
+        }
+        return out
+    }
+
+    /** The symbol sent at place [k] of the known ones. */
+    private fun symbolAt(k: Int) = if (k < 8) 0 else if (k == 8) 7 else 10
+
+    /** Whether a frame starts about sample [from]; its first symbol after the delimiter is then the next one to read. */
+    private fun place(from: Int): Boolean {
+        // The preamble against a symbol 0 over and over, in 64 pieces whose spectrum peaks at the carrier, 3.9 kHz a step up to ±187 kHz.
+        var top = 0f
+        var bin = 0
+        var start = from
+        for (i in from - 1..from + 1) {
+            for (g in 0 until 64) {
+                var r = 0f
+                var q = 0f
+                for (k in 8 * g until 8 * g + 8) {
+                    val w = SYMBOL + (k and (SYMBOL - 1))
+                    r += xr[i + k] * knownR[0][w] + xi[i + k] * knownI[0][w]
+                    q += xi[i + k] * knownR[0][w] - xr[i + k] * knownI[0][w]
+                }
+                spR[g] = r; spI[g] = q
+                spR[64 + g] = 0f; spI[64 + g] = 0f
+            }
+            fft.forward(spR, spI)
+            for (k in -48..48) {
+                val p = spR[k and 127] * spR[k and 127] + spI[k and 127] * spI[k and 127]
+                if (p > top) { top = p; bin = k; start = i }
+            }
+        }
+        if (top < 0.6f * LIKE * PREAMBLE * energy(start, PREAMBLE)) return false
+        var carrier = 2 * PI * bin / 128 / 8
+        // The sum over the preamble may peak a few symbols early or late, which the delimiter tells. Then the place by quarters of a sample.
+        turnBack(start - SHIFTS * SYMBOL - 2, offR.size, carrier)
+        var shift = 0
+        var most = -1f
+        for (s in 0..2 * SHIFTS) { val p = against(8 + 4 * SYMBOL * s); if (p > most) { most = p; shift = s } }
+        var late = 0
+        most = -1f
+        for (q in -2..2) { val p = against(8 + 4 * SYMBOL * shift + q); if (p > most) { most = p; late = q } }
+        start += (shift - SHIFTS) * SYMBOL
+        // The carrier again, from how the phases of the ten symbols lean.
+        against(8 + 4 * SYMBOL * shift + late)
+        for (pass in 0 until 2) {
+            val r = sumR.sum()
+            val q = sumI.sum()
+            var lean = 0f
+            var size = 0f
+            for (k in 0 until KNOWN) {
+                val d = k - (KNOWN - 1) / 2f
+                lean += d * (sumI[k] * r - sumR[k] * q)
+                size += d * d * maxOf(0f, sumR[k] * r + sumI[k] * q)
+            }
+            if (size > 0) carrier += (lean / size).coerceIn(-0.5f, 0.5f) / SYMBOL
+            turnBack(start - 2, KNOWN * SYMBOL + 4, carrier)
+            most = against(8 + late)
+        }
+        if (most < LIKE * KNOWN * SYMBOL * energy(start, KNOWN * SYMBOL)) return false
+        begin(start + late / 4.0, start - 2, carrier, missed(8 + late))
+        return true
+    }
+
+    /** [n] samples from [from] on, turned back by [carrier] radians a sample, into [offR] and [offI]. */
+    private fun turnBack(from: Int, n: Int, carrier: Double) {
+        val cr = cos(carrier)
+        val ci = sin(carrier)
+        var c = 1.0
+        var s = 0.0
+        for (i in 0 until n) {
+            val a = c.toFloat()
+            val b = s.toFloat()
+            offR[i] = xr[from + i] * a + xi[from + i] * b
+            offI[i] = xi[from + i] * a - xr[from + i] * b
+            val t = c * cr - s * ci
+            s = c * ci + s * cr
+            c = t
+        }
+    }
+
+    /** The known symbols against [offR] and [offI] from the [q]th quarter of a sample on: the square of their sum, each one's in [sumR] and [sumI]. */
+    private fun against(q: Int): Float {
+        val i = (q + 3) shr 2
+        val a = knownR[4 * i - q]
+        val b = knownI[4 * i - q]
+        var r = 0f
+        var s = 0f
+        for (m in 0 until KNOWN) {
+            var x = 0f
+            var y = 0f
+            for (k in SYMBOL * m until SYMBOL * (m + 1)) {
+                x += offR[i + k] * a[k] + offI[i + k] * b[k]
+                y += offI[i + k] * a[k] - offR[i + k] * b[k]
+            }
+            sumR[m] = x
+            sumI[m] = y
+            r += x
+            s += y
+        }
+        return r * r + s * s
+    }
+
+    private fun energy(from: Int, n: Int): Float {
+        var e = 0f
+        for (i in from until from + n) e += xr[i] * xr[i] + xi[i] * xi[i]
+        return e
+    }
+
+    // ---- What the sender's quarters of a turn miss by ----
+    /**
+     * A sender that makes its chips as FSK may not turn by exactly a quarter at each. What it misses by, [loose], adds up to another phase
+     * for each symbol: that many times the turns one way less those the other way, counted from symbol 0's, which the carrier found over the
+     * preamble has in it. Over the whole symbol, and on average along it; the first turn, [entry], depends on the symbol before.
+     */
+    private var loose = 0f
+    private val net = FloatArray(16) { s -> var n = -4f; for (k in 1 until 32) n += turn(32 * s + k, 32 * s + k - 1); n }
+    private val mid = FloatArray(16) { s ->
+        var n = 0f
+        var all = 0f
+        for (k in 0 until 32) { if (k > 0) n += turn(32 * s + k, 32 * s + k - 1); all += n - (k + 1) / 8f }
+        all / 32
+    }
+    /** The last symbol, and the turns it was counted with. */
+    private var before = 0
+    private var counted = 0f
+
+    /** Which way the phase turns on chip [k] of [rows] behind chip [last]. */
+    private fun turn(k: Int, last: Int) = rows[k] * rows[last] * (if (k and 1 == 0) -1 else 1)
+    private fun entry(symbol: Int, last: Int) = turn(32 * symbol, 32 * last + 31)
+
+    /** The same count along the chips of the known symbols, the straight line through it (its height and slope), and what is left without the line. */
+    private val path = FloatArray(KNOWN * 32).also { p ->
+        var n = 0f
+        for (c in p.indices) {
+            val s = 32 * symbolAt(c shr 5) + (c and 31)
+            if (c > 0) n += turn(s, if (c and 31 > 0) s - 1 else 32 * symbolAt((c shr 5) - 1) + 31)
+            p[c] = n - (c + 1) / 8f
+        }
+    }
+    private val slant = path.indices.let { all ->
+        val m = (path.size - 1) / 2f
+        all.sumOf { ((it - m) * path[it]).toDouble() }.toFloat() / all.sumOf { ((it - m) * (it - m)).toDouble() }.toFloat()
+    }
+    private val height = path.average().toFloat() - slant * (path.size - 1) / 2
+    private val wander = FloatArray(path.size) { path[it] - height - slant * it }
+    private val wandered = wander.sumOf { (it * it).toDouble() }.toFloat()
+
+    /** What [leaning] gives for the known symbols just as they should be, for the four fractions of a sample: each chip also hears its neighbours. */
+    private val lean0 = FloatArray(4)
+    private val power0 = FloatArray(4)
+    private var leant = 0f
+    private var loud = 0f
+
+    init { for (q in 0..3) { leaning(knownR[q], knownI[q], 0, 4 * q, 1f, 0f); lean0[q] = leant; power0[q] = loud } }
+
+    /** How far each chip of the known symbols, from sample [i] on, stands off the phase [c], [s], held against [wander], and the power of the chips. */
+    private fun leaning(re: FloatArray, im: FloatArray, i: Int, p: Int, c: Float, s: Float) {
+        leant = 0f
+        loud = 0f
+        for (k in 0 until path.size - 1) {
+            var x = 0f
+            var y = 0f
+            for (j in 0 until 4) { x += pulse[p + j] * re[i + 2 * k + j]; y += pulse[p + j] * im[i + 2 * k + j] }
+            loud += x * x + y * y
+            leant += wander[k] * rows[32 * symbolAt(k shr 5) + (k and 31)] * (if (k and 1 == 0) y * c - x * s else -x * c - y * s)
+        }
+    }
+
+    /** What the sender's quarters of a turn miss by, in radians, from the known symbols [q] quarters of a sample on in [offR] and [offI]. */
+    private fun missed(q: Int): Float {
+        val i = (q + 3) shr 2
+        val late = 4 * i - q
+        val r = sumR.sum()
+        val s = sumI.sum()
+        val all = sqrt(r * r + s * s) + 1e-20f
+        leaning(offR, offI, i, 4 * late, r / all, s / all)
+        // A clean chip adds up to 2, the energy of its half sine.
+        val a = all / (2 * path.size)
+        val noise = maxOf(0f, loud / (a * a) - power0[late]) / path.size / 8
+        // The fainter the chips, the less it is believed: most senders miss by 2 % or less.
+        return (leant / a - lean0[late]) / 2 / (wandered + noise / (USUAL * USUAL))
+    }
+
+    // ---- The symbols after the delimiter ----
+    private var reading = false
+    /** The sample the next symbol starts at, and how long one lasts. */
+    private var at = 0.0
+    private var period = 0.0
+    /** The phase to expect at the start of the next symbol, as large as what it was taken from, and its turn from one symbol to the next. */
+    private var refR = 0f
+    private var refI = 0f
+    private var stepR = 0f
+    private var stepI = 0f
+    private var drift = 0f
+    /** The carrier's turn over the samples of a symbol, and over 0 to 3 quarters of one. */
+    private val turnR = FloatArray(SYMBOL + 2)
+    private val turnI = FloatArray(SYMBOL + 2)
+    private val lateR = FloatArray(4)
+    private val lateI = FloatArray(4)
+    /** Symbols read and to read; the closest row of each, the runner-up, and how much less it stood out. */
+    private var count = 0
+    private var total = 0
+    private val first = IntArray(256)
+    private val second = IntArray(256)
+    private val gap = FloatArray(256)
+    /** What the rows read stood out by in all, and the energy of their samples. */
+    private var stood = 0f
+    private var heard = 0f
+    private val along = FloatArray(32)
+    private val across = FloatArray(32)
+    /** The same for the last eight rows, when the sender's quarters of a turn miss by more than [WIDE]. */
+    private val wideAlong = FloatArray(32)
+    private val wideAcross = FloatArray(32)
+    private val stand = FloatArray(16)
+
+    /**
+     * The frame starts at [start]; the carrier was [found] to turn by that many radians a sample, and the sender's quarters of a turn miss by
+     * [miss]. The known symbols were summed with their phase counted from sample [origin].
+     */
+    private fun begin(start: Double, origin: Int, found: Double, miss: Float) {
+        // The carrier found went through the middle of what the chips miss by.
+        val carrier = found - miss * slant / 2
+        // One crystal mostly makes the sender's carrier and its chips: both are off by as much. The symbols correct it as they come.
+        period = SYMBOL / (1 + carrier * SAMPLE_RATE / (2 * PI) / 2.44e9)
+        at = start + KNOWN * period
+        var r = 0f
+        var q = 0f
+        for (k in 0 until KNOWN) {
+            var off = 0f
+            for (c in 32 * k until 32 * k + 32) off += wander[c] / 32
+            val c = cos(miss * off)
+            val s = sin(miss * off)
+            r = KEEP * r + sumR[k] * c + sumI[k] * s
+            q = KEEP * q + sumI[k] * c - sumR[k] * s
+        }
+        val phase = found * (at - origin) + miss * wander.last()
+        val c = cos(phase).toFloat()
+        val s = sin(phase).toFloat()
+        refR = r * c - q * s
+        refI = r * s + q * c
+        stepR = cos(carrier * period).toFloat()
+        stepI = sin(carrier * period).toFloat()
+        drift = 0f
+        loose = miss
+        before = symbolAt(KNOWN - 1)
+        counted = net[before] + entry(before, symbolAt(KNOWN - 2))
+        for (i in turnR.indices) { turnR[i] = cos(carrier * i).toFloat(); turnI[i] = sin(carrier * i).toFloat() }
+        for (i in lateR.indices) { lateR[i] = cos(carrier * i / 4).toFloat(); lateI[i] = sin(carrier * i / 4).toFloat() }
+        count = 0
+        total = 2
+        stood = 0f
+        heard = 0f
+    }
+
+    /** Reads on: where the frame ends once it is out, 0 when there is none, [WAIT] when samples are missing. */
+    private fun read(): Int {
+        while (count < total) {
+            if (!symbol()) return WAIT
+            if (count == 2) {
+                val length = (first[0] or (first[1] shl 4)) and 0x7F
+                if (length < 5) return 0
+                total = 2 + 2 * length
+            }
+            if (count >= 12 && stood * stood < SHARE * count * SYMBOL * heard) return 0
+        }
+        val length = (total - 2) / 2
+        for (i in 0 until length) pack(i)
+        if (!fcsOk(length)) {
+            if (!mend(length)) return 0
+            mended++
+        }
+        emit(psdu.copyOf(length), heard / (total * SYMBOL))
+        return at.toInt()
+    }
+
+    /** The next symbol; false when its samples are not all in. */
+    private fun symbol(): Boolean {
+        val q = (4 * at + 0.5).toInt()
+        val i = (q + 3) shr 2
+        val late = 4 * i - q
+        if (i + SYMBOL + 2 > size) return false
+        at += period
+        val ref = sqrt(refR * refR + refI * refI) + 1e-20f
+        val a = refR / ref
+        val b = refI / ref
+        val c = a * lateR[late] - b * lateI[late]
+        val s = a * lateI[late] + b * lateR[late]
+        for (j in 0 until SYMBOL + 2) {
+            offR[j] = xr[i + j] * turnR[j] + xi[i + j] * turnI[j]
+            offI[j] = xi[i + j] * turnR[j] - xr[i + j] * turnI[j]
+        }
+        // Each chip through its half sine, along the phase expected and across it; the odd chips are a quarter of a turn ahead.
+        val p0 = pulse[4 * late]
+        val p1 = pulse[4 * late + 1]
+        val p2 = pulse[4 * late + 2]
+        val p3 = pulse[4 * late + 3]
+        for (m in 0 until 32 step 2) {
+            val k = 2 * m
+            val er = p0 * offR[k] + p1 * offR[k + 1] + p2 * offR[k + 2] + p3 * offR[k + 3]
+            val ei = p0 * offI[k] + p1 * offI[k + 1] + p2 * offI[k + 2] + p3 * offI[k + 3]
+            along[m] = er * c + ei * s
+            across[m] = ei * c - er * s
+            val or = p0 * offR[k + 2] + p1 * offR[k + 3] + p2 * offR[k + 4] + p3 * offR[k + 5]
+            val oi = p0 * offI[k + 2] + p1 * offI[k + 3] + p2 * offI[k + 4] + p3 * offI[k + 5]
+            along[m + 1] = oi * c - or * s
+            across[m + 1] = -or * c - oi * s
+        }
+        // The last eight rows turn the other way: the more the sender misses by, the further apart their first and last chips.
+        val wide = abs(loose) > WIDE
+        if (wide) for (m in 0 until 32) {
+            val t = -loose * (m + 1) / 4
+            val cm = cos(t)
+            val sm = sin(t)
+            wideAlong[m] = along[m] * cm + across[m] * sm
+            wideAcross[m] = across[m] * cm - along[m] * sm
+        }
+        // They are the first eight with their odd chips the other way round.
+        for (r in 0 until 8) {
+            var even = 0f
+            var odd = 0f
+            for (m in 32 * r until 32 * r + 32 step 2) { even += rows[m] * along[m and 31]; odd += rows[m + 1] * along[(m and 31) + 1] }
+            stand[r] = even + odd
+            if (wide) {
+                even = 0f
+                odd = 0f
+                for (m in 32 * r until 32 * r + 32 step 2) { even += rows[m] * wideAlong[m and 31]; odd += rows[m + 1] * wideAlong[(m and 31) + 1] }
+            }
+            stand[r + 8] = even - odd
+        }
+        var b1 = 0
+        var b2 = -1
+        for (r in 1 until 16) if (stand[r] > stand[b1]) { b2 = b1; b1 = r } else if (b2 < 0 || stand[r] > stand[b2]) b2 = r
+        first[count] = b1
+        second[count] = b2
+        gap[count] = stand[b1] - stand[b2]
+        count++
+        stood += stand[b1]
+        heard += energy(i, SYMBOL)
+        var off = 0f
+        val straight = wide && b1 >= 8
+        val side = if (straight) wideAcross else across
+        for (m in 0 until 32) off += rows[32 * b1 + m] * side[m]
+        at -= (CLOCK * early(32 * b1, late, c, s) / (stand[b1] + 1e-20f)).coerceIn(-0.25f, 0.25f)
+        // The phase from the symbols so far, the last ones most, and the carrier after it, slowly.
+        val entry = entry(b1, before)
+        val turned = loose * (mid[b1] + entry + if (straight) 33 / 8f else 0f)
+        val cm = cos(turned)
+        val sm = sin(turned)
+        val r = KEEP * ref + stand[b1] * cm + off * sm
+        off = off * cm - stand[b1] * sm
+        val miss = off / (sqrt((r - KEEP * ref) * (r - KEEP * ref) + off * off) + 1e-20f)
+        drift += LOOP * miss
+        loose += LOOSE * miss * counted / 64
+        before = b1
+        counted = net[b1] + entry
+        val x = drift + loose * counted
+        val nr = a * r - b * off
+        val ni = a * off + b * r
+        val sx = sin(x)
+        val cx = cos(x)
+        val sr = stepR * cx - stepI * sx
+        val si = stepI * cx + stepR * sx
+        refR = nr * sr - ni * si
+        refI = nr * si + ni * sr
+        return true
+    }
+
+    /** How early the last symbol came, its chips those from [row] on: they are held against the slope of their half sine, along the phase [c], [s]. */
+    private fun early(row: Int, late: Int, c: Float, s: Float): Float {
+        var t = 0f
+        for (m in 0 until 32) {
+            var r = 0f
+            var q = 0f
+            for (j in 0 until 4) { r += slope[4 * late + j] * offR[2 * m + j]; q += slope[4 * late + j] * offI[2 * m + j] }
+            t += rows[row + m] * (if (m and 1 == 0) r * c + q * s else q * c - r * s)
+        }
+        return t
+    }
+
+    // ---- The frame ----
+    private val psdu = ByteArray(127)
+    private val weak = IntArray(WEAK)
+    private val cost = FloatArray(SETS.size)
+    private val recent = ArrayDeque<Pair<Long, Int>>()
+
+    /** Frames whose FCS passed only once their least clear symbols were mended. */
+    @Volatile var mended = 0; private set
+
+    /** Frames received with a good FCS. */
+    @Volatile var frames = 0; private set
+
+    private fun pack(i: Int) { psdu[i] = (first[2 + 2 * i] or (first[3 + 2 * i] shl 4)).toByte() }
+
+    private fun fcsOk(length: Int) =
+        Zigbee.crc16(psdu, length - 2) == ((psdu[length - 2].toInt() and 0xFF) or ((psdu[length - 1].toInt() and 0xFF) shl 8))
+
+    /**
+     * Gives up to three of the [WEAK] least clear symbols their runner-up, the sets that cost the least first, until the FCS passes: with
+     * [TRIES] sets a frame too weak to be read comes out wrong once in 5000 (16 bits, 13 checks).
+     */
+    private fun mend(length: Int): Boolean {
+        if (!SoftMend.enabled) return false
+        for (n in 0 until WEAK) {
+            weak[n] = -1
+            for (j in 2 until total) if ((weak[n] < 0 || gap[j] < gap[weak[n]]) && (0 until n).none { weak[it] == j }) weak[n] = j
+        }
+        for (s in SETS.indices) { cost[s] = 0f; for (n in 0 until WEAK) if (SETS[s] shr n and 1 == 1) cost[s] += gap[weak[n]] }
+        repeat(TRIES) {
+            var s = 0
+            for (n in 1 until SETS.size) if (cost[n] < cost[s]) s = n
+            cost[s] = Float.MAX_VALUE
+            swap(SETS[s])
+            if (fcsOk(length)) return true
+            swap(SETS[s])
+        }
+        return false
+    }
+
+    private fun swap(set: Int) {
+        for (n in 0 until WEAK) if (set shr n and 1 == 1) {
+            val j = weak[n]
+            val r = first[j]
+            first[j] = second[j]
+            second[j] = r
+            pack((j - 2) / 2)
+        }
+    }
+
+    private fun emit(psdu: ByteArray, level: Float) {
+        SdrHealth.good()
+        // The same frame sent again within 10 ms (its acknowledgement was lost) is one frame.
+        val h = psdu.contentHashCode()
+        val now = base + at.toInt()
+        while (recent.isNotEmpty() && now - recent.first().first > 40_000) recent.removeFirst()
+        if (recent.any { it.second == h }) return
+        recent.addLast(now to h)
+        val f = Zigbee.parse(psdu) ?: return
+        frames++
+        onFrame(ZigbeeHeard(f, psdu, channel, 10 * log10(maxOf(1e-3f, level / maxOf(noise, 1e-6f * level)).toDouble())))
+    }
+
     companion object {
-        /** The channel filter: 15 taps, ±1 MHz (the O-QPSK main lobe is ±1.5 MHz, but the differential product squares
-         *  the noise: halving the band before it gained 4 dB, more than the edges of the chips lost). */
-        private const val NT = 15
-        private const val FC = 0.25
-        /** Preamble symbols read as 0 after the one that started the search: one more cuts the starts that noise makes 16-fold. */
-        private const val MIN_ZEROS = 1
         const val SAMPLE_RATE = 4_000_000
+        private const val SYMBOL = 64
+        private const val PREAMBLE = 8 * SYMBOL
+        /** Symbols known beforehand: the preamble and the delimiter. */
+        private const val KNOWN = 10
+        private const val TAPS = 15
+        /** Samples taken at once, and those kept: the longest frame (266 symbols) may wait for another one to be over. */
+        private const val CHUNK = 4096
+        private const val SIZE = 32_768
+        private const val HEAD = 2 * PREAMBLE
+        /** The radio's offset is a mean over 25 ms. */
+        private const val DC_SAMPLES = 100_000
+        private const val GROUP = 256
+        /**
+         * The finder: 2.7 times what noise adds up to over the 248 turns of a preamble (19 000 times a second in noise), then 3.5 times once the
+         * turns are weighed (330 times): lower, the false starts cost more than they bring; higher, weak preambles go. Starts within [NEAR] samples are one.
+         */
+        private const val FOUND = 42
+        private const val CLEAR = 0.157f
+        private const val NEAR = 96
+        /** Symbols the finder may be early or late by; samples looked at before the preamble's end and after it. */
+        private const val SHIFTS = 3
+        private const val BACK = PREAMBLE + SHIFTS * SYMBOL + 8
+        private const val AHEAD = (KNOWN - 8 + SHIFTS) * SYMBOL + 8
+        /** Share of the power the known symbols' waveform must explain (0.2 for a frame just strong enough to be read), and that the symbols read must. */
+        private const val LIKE = 0.08f
+        private const val SHARE = 0.1f
+        /** What is kept of the phase from one symbol to the next, and how fast the carrier follows it. */
+        private const val KEEP = 0.9f
+        private const val LOOP = 0.02f
+        /** Share of a symbol's lead or lag that moves the next ones: 100 ppm of clock leave them 0.13 samples behind. */
+        private const val CLOCK = 0.05f
+        /** How fast what the sender's quarters of a turn miss by follows the symbols; what it mostly is, and from where on it blurs a symbol by itself (radians). */
+        private const val LOOSE = 0.1f
+        private const val USUAL = 0.03f
+        private const val WIDE = 0.05f
+        private const val WEAK = 8
+        private const val TRIES = 12
+        private const val WAIT = -1
+        /** The sets of one to three among eight. */
+        private val SETS = (1 until (1 shl WEAK)).filter { Integer.bitCount(it) <= 3 }.toIntArray()
     }
 }

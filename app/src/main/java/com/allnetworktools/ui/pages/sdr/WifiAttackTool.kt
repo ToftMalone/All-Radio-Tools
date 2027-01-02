@@ -94,6 +94,8 @@ class WifiAttackController(private val context: Context, repo: SdrRepository, sc
     }
 
     override val sampleRate: Int get() = if (SdrSettings.kind == SdrKind.Pluto) 5_000_000 else 10_000_000
+    /** As wide as the samples: the usual 7 MHz at this rate keeps 64 % of the power of an 802.11b frame, 10 MHz keeps 81 %. */
+    override val filterHz get() = if (sampleRate == 10_000_000) sampleRate else super.filterHz
     override fun tuneHz() = Wifi80211.channelHz(channels().first())
 
     fun clear() {
