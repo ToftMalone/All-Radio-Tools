@@ -2,11 +2,9 @@ package com.allnetworktools.data.sdr
 
 import kotlin.math.PI
 import kotlin.math.abs
-import kotlin.math.atan2
 import kotlin.math.cos
-import kotlin.math.min
-import kotlin.math.roundToLong
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * TETRAPOL, the 8 kbit/s GMSK trunked radio of the French police and gendarmerie (Acropol, Rubis) and others, from the
@@ -28,11 +26,13 @@ object Tetrapol {
     const val UHF = 2
     const val VOICE = 0
     const val DATA = 1
-    private const val PART1 = 26
-    private const val PART2 = 50
+    /** The bits of each of a frame's two cyclic codes. */
+    internal const val PART1 = 26
+    internal const val PART2 = 50
 
     class DataFrame(val payload: ByteArray = ByteArray(PAYLOAD_BITS), val asb: ByteArray = ByteArray(2), var scramble: Int = 0)
     class VoiceFrame(val codec: ByteArray = ByteArray(VOICE_BITS), val asb: ByteArray = ByteArray(2), var scramble: Int = 0)
+    /** [ok]: the check agrees and the frame, sent again, would look like what came; [metric]: how many of its bits came differently. */
     class Frame(val type: Int, val ok: Boolean, val metric: Int, val data: DataFrame = DataFrame(), val voice: VoiceFrame = VoiceFrame())
 
     private fun vhfIndex(j: Int): Int = 19 * intArrayOf(0, 4, 2, 6, 1, 5, 3, 7)[j % 8] + (3 * (j / 8)) % 19
@@ -62,6 +62,7 @@ object Tetrapol {
     /** UHF precoding: bit j with bit j−2 at the PRE_COD positions, with bit j−1 elsewhere. */
     private fun precodeLag(j: Int): Int = if ((j in 7..76 && (j - 7) % 3 == 0) || (j in 83..149 && (j - 83) % 3 == 0)) 2 else 1
     private val LAG = IntArray(DATA_BITS) { precodeLag(it) }
+    internal fun lag(j: Int): Int = LAG[j]
 
     /** s(k) = s(k−1) + s(k−7), s(0..6) = 1: the 127-bit scrambling sequence. */
     private val SCR = ByteArray(127).also { s -> for (k in 0 until 7) s[k] = 1; for (k in 7 until 127) s[k] = (s[k - 1].toInt() xor s[k - 7].toInt()).toByte() }
@@ -70,54 +71,15 @@ object Tetrapol {
 
     private fun scramble(x: ByteArray, scr: Int) { if (scr > 0) for (k in 0 until DATA_BITS) x[k] = (x[k].toInt() xor SCR[(k + scr) % 127].toInt()).toByte() }
     private fun precode(x: ByteArray) { for (j in 1 until DATA_BITS) x[j] = (x[j].toInt() xor x[j - LAG[j]].toInt()).toByte() }
-    private fun unprecode(x: ByteArray) { for (j in DATA_BITS - 1 downTo 1) x[j] = (x[j].toInt() xor x[j - LAG[j]].toInt()).toByte() }
 
-    /** The cyclic rate-1/2 code: C2j = bj + bj−1 + bj−2, C2j+1 = bj + bj−2, the indices wrapping round. */
-    private fun convEncode(u: ByteArray, uOff: Int, n: Int, c: ByteArray, cOff: Int) {
-        for (i in 0 until n) {
-            val a = u[uOff + i].toInt(); val b = u[uOff + (i - 1 + n) % n].toInt(); val d = u[uOff + (i - 2 + n) % n].toInt()
-            c[cOff + 2 * i] = (a xor b xor d).toByte(); c[cOff + 2 * i + 1] = (a xor d).toByte()
-        }
+    /** Bit [j] of the cyclic rate-1/2 code of the [n] bits of [u] from [uOff] on: C2i = bi + bi−1 + bi−2, C2i+1 = bi + bi−2, the indices wrapping round. */
+    internal fun codedBit(u: ByteArray, uOff: Int, n: Int, j: Int): Int {
+        val i = j / 2
+        val v = u[uOff + i].toInt() xor u[uOff + (i - 2 + n) % n].toInt()
+        return if (j % 2 == 0) v xor u[uOff + (i - 1 + n) % n].toInt() else v
     }
 
-    /** Tail-biting Viterbi over 4 states, every start state tried. [w] weighs each coded bit (soft decisions). Returns the hard errors. */
-    private fun convDecode(c: ByteArray, cOff: Int, n: Int, u: ByteArray, uOff: Int, w: FloatArray?, wOff: Int): Int {
-        var bestCost = Float.MAX_VALUE
-        val path = IntArray(n * 4)
-        val best = ByteArray(n)
-        val inf = 1e29f
-        val met = FloatArray(4); val nm = FloatArray(4)
-        for (s0 in 0 until 4) {
-            for (s in 0 until 4) met[s] = if (s == s0) 0f else inf
-            for (i in 0 until n) {
-                nm.fill(2 * inf)
-                val w0 = w?.get(wOff + 2 * i) ?: 1f; val w1 = w?.get(wOff + 2 * i + 1) ?: 1f
-                val c0 = c[cOff + 2 * i].toInt(); val c1 = c[cOff + 2 * i + 1].toInt()
-                for (s in 0 until 4) {
-                    if (met[s] >= inf) continue
-                    val p1 = (s shr 1) and 1; val p2 = s and 1
-                    for (b in 0..1) {
-                        val m = met[s] + (if ((b xor p1 xor p2) != c0) w0 else 0f) + (if ((b xor p2) != c1) w1 else 0f)
-                        val ns = (b shl 1) or p1
-                        if (m < nm[ns]) { nm[ns] = m; path[i * 4 + ns] = s }
-                    }
-                }
-                System.arraycopy(nm, 0, met, 0, 4)
-            }
-            if (met[s0] >= bestCost) continue
-            bestCost = met[s0]
-            var s = s0
-            for (i in n - 1 downTo 0) { best[i] = ((s shr 1) and 1).toByte(); s = path[i * 4 + s] }
-        }
-        System.arraycopy(best, 0, u, uOff, n)
-        var err = 0
-        for (i in 0 until n) {
-            val a = best[i].toInt(); val b = best[(i - 1 + n) % n].toInt(); val d = best[(i - 2 + n) % n].toInt()
-            if ((a xor b xor d) != c[cOff + 2 * i].toInt()) err++
-            if ((a xor d) != c[cOff + 2 * i + 1].toInt()) err++
-        }
-        return err
-    }
+    private fun convEncode(u: ByteArray, uOff: Int, n: Int, c: ByteArray, cOff: Int) { for (j in 0 until 2 * n) c[cOff + j] = codedBit(u, uOff, n, j).toByte() }
 
     /** CRC-5, I + D² + D⁵. */
     fun crc5(b: ByteArray, n: Int): ByteArray {
@@ -175,48 +137,16 @@ object Tetrapol {
         return finishFrame(coded, band, VOICE, v.scramble)
     }
 
-    /**
-     * One frame's 152 data bits (the differential undone) under one band coding and scrambling constant. [forceType]
-     * −1 lets the d bit decide. [rel] the reliability of each received bit, for soft decisions.
-     */
-    fun decode(bits152: ByteArray, band: Int, scr: Int, forceType: Int = -1, rel: FloatArray? = null): Frame? {
-        val x = bits152.copyOf()
-        scramble(x, scr)
-        if (band == UHF) unprecode(x)
-        var r: FloatArray? = null
-        if (rel != null) {
-            var mean = 0f
-            for (j in 0 until DATA_BITS) mean += rel[j]
-            mean = mean / DATA_BITS + 1e-9f
-            var run = Float.MAX_VALUE
-            r = FloatArray(DATA_BITS) { j ->
-                val a = min(rel[j] / mean, 2f)
-                if (band == UHF) { if (LAG[j] == 2 && j > 0) min(a, min(rel[j - 1] / mean, 2f)) else a } else { run = min(run, a); run }
-            }
-        }
-        val c = ByteArray(DATA_BITS)
-        val w = FloatArray(DATA_BITS) { 1f }
-        for (j in 0 until 2 * PART1) { val k = interleaveIndex(j, band, DATA); c[j] = x[k]; if (r != null) w[j] = r[k] }
-        val u = ByteArray(PART1 + PART2)
-        val e1 = convDecode(c, 0, PART1, u, 0, r?.let { w }, 0)
-        val type = if (forceType >= 0) forceType else u[0].toInt()
-        if (u[0].toInt() != type) return null
-        for (j in 2 * PART1 until DATA_BITS) { val k = interleaveIndex(j, band, type); c[j] = x[k]; if (r != null) w[j] = r[k] }
-        if (type == VOICE) {
-            val v = VoiceFrame(scramble = scr)
-            for (i in 0 until 20) v.codec[i] = u[1 + i]
-            for (i in 0 until 100) v.codec[20 + i] = c[2 * PART1 + i]
-            v.asb[0] = u[21]; v.asb[1] = u[22]
-            val ok = crc3(u, 23).contentEquals(u.copyOfRange(23, 26))
-            return Frame(VOICE, ok, e1, voice = v)
-        }
-        val e2 = convDecode(c, 2 * PART1, PART2, u, PART1, r?.let { w }, 2 * PART1)
-        val d = DataFrame(scramble = scr)
-        for (i in 0 until PAYLOAD_BITS) d.payload[i] = u[1 + i]
-        d.asb[0] = u[67]; d.asb[1] = u[68]
-        val ok = crc5(u, 69).contentEquals(u.copyOfRange(69, 74)) && u[74].toInt() == 0 && u[75].toInt() == 0
-        return Frame(DATA, ok, e1 + e2, data = d)
+    /** Whether the bits [u] of both codes are a frame's: the check, and for data the three bits that never change. */
+    internal fun intact(u: ByteArray, type: Int): Boolean {
+        val r = if (type == VOICE) crc3(u, 23) else crc5(u, 69)
+        val at = if (type == VOICE) 23 else 69
+        for (i in r.indices) if (r[i] != u[at + i]) return false
+        return type == VOICE || u[0].toInt() == 1 && u[74].toInt() == 0 && u[75].toInt() == 0
     }
+
+    /** One frame's 152 data bits (the differential undone), all of them as sure, under one band coding and scrambling constant. */
+    fun decode(bits152: ByteArray, band: Int, scr: Int): Frame = TetrapolDecoder().decode(FloatArray(DATA_BITS) { if (bits152[it].toInt() == 0) 4f else -4f }, band, scr)
 
     /** The transmission differential over a stream; returns the carry into the next frame. */
     fun diffEncode(bits: ByteArray, prev0: Int): Int {
@@ -522,44 +452,56 @@ sealed interface TetrapolEvent {
 }
 
 /**
- * The receiver: 2.048 MS/s to 64 kS/s (8 samples a bit), an FM discriminator, symbol timing, frame sync on three
- * headers in a row in either polarity, then the band coding and scrambling constant found by the frames' CRCs.
+ * The receiver: 2.048 MS/s to 64 kS/s (8 samples a bit), wide enough for a crystal 20 ppm off, the bits by [TetrapolDemod], the frames by
+ * their headers added up in either polarity, then the band coding and scrambling constant that explain them best.
+ * [short] is for a capture of under [LOOK_SECONDS], which has to give its carrier away sooner.
  */
-class TetrapolReceiver(private val onEvent: (TetrapolEvent) -> Unit) {
+class TetrapolReceiver(short: Boolean = false, private val onEvent: (TetrapolEvent) -> Unit) {
     private val d1 = Decimator(8, 0.03, taps = 48)
-    private val d2 = FloatDecimator(4, 6_000.0 / 256_000.0, 64)
+    private val d2 = FloatDecimator(4, 20_000.0 / 256_000.0, 64, 60.0)
     private val aR = FloatArray(65536); private val aI = FloatArray(65536)
     private val bR = FloatArray(16384); private val bI = FloatArray(16384)
-    private var lr = 0f; private var li = 0f
-    private var dc = 0.0; private var dcN = 0
-    private var dq = FloatArray(1 shl 15); private var dqN = 0
-    private var tsym = SPS.toDouble()
+    private val demod = TetrapolDemod(short, ::bits)
+    private val decoder = TetrapolDecoder()
 
-    private var raw = ByteArray(1 shl 15); private var rel = FloatArray(1 shl 15); private var rawN = 0
-    private var scan = 0
-    private var sync = 0
-    private var frameAt = 0
-    private var invert = false
-    private var candFrames = 0; private var misses = 0; private var lostRun = 0
+    /** The bits kept, the first of them being bit [base] since the start. */
+    private var soft = FloatArray(1 shl 14); private var softN = 0
+    private var base = 0L
+    /**
+     * How strongly each place looks like a frame's start: its first bit modulo 160, then the same with every other bit turned over (a carrier that is not
+     * inverted). Older frames fade, by half in ten.
+     */
+    private val heads = FloatArray(2 * PLACES)
+    private var top = 0
+    /** Places that look like a frame's start while the coding is not known: a channel at rest repeats one frame, whose bits look like a header in several. */
+    private class Place(val at: Int, var next: Long) { val score = FloatArray(256); var n = 0; var read = 0; var voices = 0; var coding = -1 }
+    private val places = ArrayList<Place>()
+    private val frame = FloatArray(Tetrapol.DATA_BITS)
+    /** The place the frames are read from, and the first bit of the next one. */
+    private var start = -1
+    private var next = 0L
+    private var waited = 0
+    private var lostRun = 0
+    /** [framesOk] when the coding was found. */
+    private var okBefore = 0
     private var band = 0; private var scr = -1
-    private val stat = Array(2) { IntArray(128) }
-    private val pending = ArrayDeque<Pair<ByteArray, FloatArray>>()
     private val asmMain = Tetrapol.BlockAssembler(); private val asmVch = Tetrapol.BlockAssembler(); private val asmBch = Tetrapol.BlockAssembler()
     private val asmOther = Tetrapol.BlockAssembler()
     private var sfn = -1
     private var muxType = 0
     private var sawVoice = false
+    private var talking = false
+    private var doubtful = 0
     private var voiceRun = 0
-    private var powerSum = 0.0; private var powerN = 0
 
     var framesOk = 0
         private set
     var framesBad = 0
         private set
     val locked: Boolean get() = scr >= 0
-    val synced: Boolean get() = sync == 2
+    val synced: Boolean get() = start >= 0
 
-    fun takePowerDb(): Double { val v = if (powerN > 0) 10 * kotlin.math.log10(powerSum / powerN + 1e-15) else -150.0; powerSum = 0.0; powerN = 0; return v }
+    fun takePowerDb(): Double = demod.takePowerDb()
 
     fun feed(buf: ByteArray, len: Int) {
         var off = 0
@@ -574,133 +516,117 @@ class TetrapolReceiver(private val onEvent: (TetrapolEvent) -> Unit) {
     }
 
     /** Complex samples at 64 kS/s, the channel at 0 Hz. */
-    fun feedBaseband(re: FloatArray, im: FloatArray, count: Int) {
-        for (i in 0 until count) {
-            val zr = re[i]; val zi = im[i]
-            powerSum += (zr * zr + zi * zi).toDouble(); powerN++
-            val d = atan2(zi * lr - zr * li, zr * lr + zi * li)
-            val first = lr == 0f && li == 0f
-            lr = zr; li = zi
-            if (first) continue
-            if (dcN < 8000) dcN++
-            dc += (d - dc) / dcN
-            if (dqN == dq.size) dq = dq.copyOf(dq.size * 2)
-            dq[dqN++] = (d - dc).toFloat()
+    fun feedBaseband(re: FloatArray, im: FloatArray, count: Int) = demod.feed(re, im, count)
+
+    private fun bits(s: FloatArray, n: Int) {
+        if (softN + n > soft.size) soft = soft.copyOf(2 * soft.size)
+        System.arraycopy(s, 0, soft, softN, n)
+        for (i in maxOf(0, softN - Tetrapol.HDR_BITS + 1) until softN + n - Tetrapol.HDR_BITS + 1) {
+            val m = ((base + i) % PLACES).toInt()
+            heads[m] = heads[m] * FADE + abs(header(i, false)); heads[PLACES + m] = heads[PLACES + m] * FADE + abs(header(i, true))
         }
-        symbols()
-        frames()
+        softN += n
+        top = 0
+        for (m in 1 until heads.size) if (heads[m] > heads[top]) top = m
+        if (scr < 0) settle() else if (lostRun >= 4 && top != start && heads[top] > 1.12f * heads[start] && heads[top] > least(5f)) {
+            // The frames moved: a bit was lost or won, or another station took over. While they are read they have not, whatever else looks like a header; and only one that is read puts an end to the count of those that are not.
+            start = top; next = firstAt(start, next); rest()
+        }
+        while (scr >= 0 && next + Tetrapol.FRAME_BITS <= base + softN) {
+            load(start, next); next += Tetrapol.FRAME_BITS
+            dispatch(decoder.decode(frame, band, scr))
+            if (lostRun >= 60) lose()
+        }
+        val drop = if (scr >= 0) (next - base).toInt() else softN - KEPT
+        if (drop > 2048) { System.arraycopy(soft, drop, soft, 0, softN - drop); softN -= drop; base += drop }
     }
 
-    private fun soft(c: Double): Float {
-        val i0 = c.roundToLong().toInt() - SPS / 2
-        var s = 0f
-        for (k in 0 until SPS) s += dq[i0 + k]
-        return s
+    /** The eight bits at [i] against a header's, its sign not known; [turned]: with every other bit turned over. */
+    private fun header(i: Int, turned: Boolean): Float {
+        var v = 0f
+        for (b in 0 until Tetrapol.HDR_BITS) v += if (((Tetrapol.HDR shr b) and 1 != 0) != (turned && (base + i + b) and 1L != 0L)) -soft[i + b] else soft[i + b]
+        return v
     }
 
-    private fun symbols() {
-        while (tsym + SPS / 2 + 3 < dqN) {
-            if (tsym < SPS / 2 + 3) { tsym += SPS; continue }
-            val s = soft(tsym); val ae = abs(soft(tsym - 2)); val al = abs(soft(tsym + 2))
-            var err = (al - ae) / (ae + al + 1e-9f)
-            if (!err.isFinite()) err = 0f
-            if (rawN == raw.size) { raw = raw.copyOf(raw.size * 2); rel = rel.copyOf(rel.size * 2) }
-            raw[rawN] = if (s < 0f) 1 else 0; rel[rawN] = abs(s); rawN++
-            tsym += SPS + 0.4 * err
-        }
-        val drop = tsym.toInt() - SPS * 2
-        if (drop > 4096) { System.arraycopy(dq, drop, dq, 0, dqN - drop); dqN -= drop; tsym -= drop }
+    /** What a place must reach to stand [sigmas] out of all of them. */
+    private fun least(sigmas: Float): Float {
+        var sum = 0.0; var sq = 0.0
+        for (v in heads) { sum += v; sq += v * v }
+        val mean = sum / heads.size
+        return (mean + sigmas * sqrt(maxOf(0.0, sq / heads.size - mean * mean))).toFloat()
     }
 
-    private fun frames() {
-        val f = Tetrapol.FRAME_BITS
-        while (true) {
-            if (sync == 0) {
-                if (rawN < scan + 3 * f + 8) break
-                var found = false
-                for (inv in booleanArrayOf(false, true)) {
-                    if (found) break
-                    if (Tetrapol.syncErrors(raw, scan, inv) + Tetrapol.syncErrors(raw, scan + f, inv) + Tetrapol.syncErrors(raw, scan + 2 * f, inv) <= 1) { found = true; invert = inv }
-                }
-                if (!found) { scan++; continue }
-                sync = 1; frameAt = scan; candFrames = 0; misses = 0; scr = -1; clearStat()
-                continue
-            }
-            if (rawN < frameAt + f + 8) break
-            var e = Tetrapol.syncErrors(raw, frameAt, invert)
-            if (e > 1) {
-                loop@ for (d in 1..2) for (sg in intArrayOf(-1, 1)) {
-                    val at = frameAt + sg * d
-                    if (at >= 0 && Tetrapol.syncErrors(raw, at, invert) == 0) { frameAt = at; e = 0; break@loop }
-                }
-            }
-            if (e > 1) { if (++misses >= 6) { loseSync(); continue } } else if (misses > 0) misses--
-            onFrame(frameAt)
-            if (sync == 0) continue
-            frameAt += f
-        }
-        val keep = if (sync == 0) scan else maxOf(0, frameAt - 4)
-        if (keep > 4096) {
-            System.arraycopy(raw, keep, raw, 0, rawN - keep); System.arraycopy(rel, keep, rel, 0, rawN - keep)
-            rawN -= keep
-            if (sync == 0) { scan -= keep; frameAt = 0 } else frameAt -= keep
-        }
+    /** The first bit from [from] on, and still kept, where a frame begins at place [at]. */
+    private fun firstAt(at: Int, from: Long): Long { val f = maxOf(base, from); return f + Math.floorMod(at - f, PLACES.toLong()) }
+
+    /** The frame whose header is bit [from], its sign set by it. */
+    private fun load(at: Int, from: Long) {
+        val turned = at >= PLACES
+        val i = (from - base).toInt()
+        val minus = header(i, turned) < 0
+        for (j in frame.indices) { val v = soft[i + Tetrapol.HDR_BITS + j]; frame[j] = if (minus != (turned && (from + j) and 1L != 0L)) -v else v }
     }
 
-    private fun clearStat() { for (s in stat) s.fill(0) }
-
-    private fun good(f: Tetrapol.Frame?, search: Boolean = false): Boolean {
-        if (f == null || !f.ok) return false
-        return if (f.type == Tetrapol.VOICE) f.metric <= (if (search) 3 else 6) else f.metric <= (if (search) 10 else 20)
+    /**
+     * Looks for the frames and their coding. At each likely place the 256 codings add up how well they explain the frames that came. One is taken when
+     * it stands alone and reads a data frame or three of voice; or when it reads three of data, for frames that are all alike tell no more together than one.
+     */
+    private fun settle() {
+        val least = maxOf(0.85f * heads[top], least(2.5f))
+        places.removeAll { heads[it.at] < least }
+        for (m in heads.indices) if (heads[m] >= least && places.size < 8 && places.none { it.at == m }) places += Place(m, firstAt(m, base + maxOf(0, softN - 8 * PLACES)))
+        for (p in places) while (p.next + Tetrapol.FRAME_BITS <= base + softN) {
+            load(p.at, p.next); p.next += Tetrapol.FRAME_BITS
+            if (weigh(p)) { lock(p); return }
+        }
+        // Nothing to read on this carrier, or no carrier.
+        if (++waited >= 80) { demod.retune(); forget() }
     }
 
-    private fun detect(bits: ByteArray, r: FloatArray) {
-        for (b in 0..1) {
-            val bd = if (b == 0) Tetrapol.UHF else Tetrapol.VHF
-            for (s in 0 until 128) {
-                if (good(Tetrapol.decode(bits, bd, s, -1, r), true)) stat[b][s] += 2 else if (stat[b][s] > 0) stat[b][s]--
-            }
-        }
-        var bb = 0; var bs = 0; var best = -1; var second = -1
-        for (b in 0..1) for (s in 0 until 128) {
-            val v = stat[b][s]
-            if (v > best) { second = best; best = v; bb = b; bs = s } else if (v > second) second = v
-        }
-        if (best >= 4 && best >= second + 4) {
-            band = if (bb == 0) Tetrapol.UHF else Tetrapol.VHF
-            scr = bs
-            clearStat()
-            onEvent(TetrapolEvent.Locked(band, scr, invert))
-        }
+    /** One more frame at [p]; true when its coding is settled. */
+    private fun weigh(p: Place): Boolean {
+        decoder.weigh(frame, p.score)
+        p.n++
+        var best = 0; var second = -1f; var sum = 0.0; var sq = 0.0
+        for (h in p.score.indices) { val v = p.score[h]; sum += v; sq += v * v; if (v > p.score[best]) best = h }
+        for (h in p.score.indices) if (h != best && p.score[h] > second) second = p.score[h]
+        if (best != p.coding) { p.coding = best; p.read = 0; p.voices = 0 }
+        if (p.n < 4) return false
+        val f = decoder.decode(frame, bandOf(best), best % 128)
+        if (!f.ok) return false
+        if (f.type == Tetrapol.DATA && ++p.read >= 3) return true
+        // Anything passes for a voice frame now and then, and a voice in FM repeats itself enough for a coding to stand out.
+        if (f.type == Tetrapol.VOICE && ++p.voices < 3) return false
+        val sd = sqrt(maxOf(1e-9, sq / 256 - (sum / 256) * (sum / 256)))
+        return p.score[best] > sum / 256 + 5.5 * sd && p.score[best] - second > 1.5 * sd
     }
 
-    private fun onFrame(at: Int) {
-        val bits = Tetrapol.frameBits152(raw, at, invert)
-        val r = rel.copyOfRange(at + Tetrapol.HDR_BITS, at + Tetrapol.FRAME_BITS)
-        if (sync == 1) {
-            candFrames++
-            detect(bits, r)
-            if (scr >= 0) sync = 2
-            else if (candFrames >= 12) { loseSync(); return }
-        } else if (scr < 0) detect(bits, r)
-        if (scr < 0) {
-            pending.addLast(bits to r)
-            if (pending.size > 50) pending.removeFirst()
-            return
-        }
-        while (pending.isNotEmpty()) { val (pb, pr) = pending.removeFirst(); dispatch(Tetrapol.decode(pb, band, scr, -1, pr)) }
-        dispatch(Tetrapol.decode(bits, band, scr, -1, r))
-        if (lostRun >= 25) {
-            scr = -1; lostRun = 0; sfn = -1; sawVoice = false; clearStat()
-            onEvent(TetrapolEvent.Lost)
-        }
+    private fun bandOf(coding: Int) = if (coding < 128) Tetrapol.UHF else Tetrapol.VHF
+
+    private fun lock(p: Place) {
+        band = bandOf(p.coding); scr = p.coding % 128
+        start = p.at
+        // The frames already here are read too.
+        next = firstAt(start, base)
+        places.clear(); waited = 0; lostRun = 0; okBefore = framesOk
+        onEvent(TetrapolEvent.Locked(band, scr, start < PLACES))
     }
 
-    private fun loseSync() {
-        sync = 0; scan = frameAt + 1; scr = -1
-        pending.clear()
+    private fun lose() {
+        // Another station may have come on another carrier: what followed the last frame read is gone through again, unless too little was read to trust the coding.
+        val back = if (framesOk - okBefore >= 20) (base + softN - next).toInt() + lostRun * Tetrapol.FRAME_BITS else 0
+        scr = -1; start = -1
+        rest(); forget()
+        onEvent(TetrapolEvent.Lost)
+        demod.retune(back)
+    }
+
+    private fun forget() { heads.fill(0f); places.clear(); waited = 0; base += softN; softN = 0 }
+
+    /** What the frames before said no longer holds. */
+    private fun rest() {
         asmMain.reset(); asmVch.reset(); asmBch.reset(); asmOther.reset()
-        sfn = -1; sawVoice = false; clearStat()
+        sfn = -1; sawVoice = false; talking = false; doubtful = 0
     }
 
     private enum class Chan { Sdch, Bch, Other, Vch }
@@ -721,22 +647,32 @@ class TetrapolReceiver(private val onEvent: (TetrapolEvent) -> Unit) {
 
     private fun assembler(c: Chan) = when (c) { Chan.Bch -> asmBch; Chan.Other -> asmOther; Chan.Vch -> asmVch; Chan.Sdch -> asmMain }
 
-    private fun dispatch(f: Tetrapol.Frame?) {
+    private fun dispatch(f: Tetrapol.Frame) {
         if (sfn >= 0) sfn = (sfn + 1) % 200
-        if (f != null && good(f)) {
-            lostRun = 0
-            framesOk++
-            if (f.type == Tetrapol.VOICE) {
-                sawVoice = true
-                if (++voiceRun >= 50) { onEvent(TetrapolEvent.Voice(voiceRun)); voiceRun = 0 }
+        if (f.ok && f.type == Tetrapol.VOICE) {
+            // One frame in a hundred of anything else passes for voice: it is believed from three on, with no data between.
+            doubtful++
+            if (talking || doubtful >= 3) {
+                lostRun = 0
+                framesOk += doubtful
+                sawVoice = true; talking = true
+                voiceRun += doubtful; doubtful = 0
+                if (voiceRun >= 50) { onEvent(TetrapolEvent.Voice(voiceRun)); voiceRun = 0 }
                 return
             }
+        } else if (f.ok) {
+            lostRun = 0
+            framesOk++
+            framesBad += doubtful; doubtful = 0
+            talking = false
             if (voiceRun > 0) { onEvent(TetrapolEvent.Voice(voiceRun)); voiceRun = 0 }
             val ch = route(f)
             assembler(ch).push(f.data, true)?.let { onBlock(it, ch) }
             return
+        } else {
+            framesBad++
+            if (doubtful > 0) { doubtful--; framesBad++ }
         }
-        framesBad++
         lostRun++
         assembler(route(null)).push(null, false)
     }
@@ -760,8 +696,15 @@ class TetrapolReceiver(private val onEvent: (TetrapolEvent) -> Unit) {
 
     companion object {
         const val SAMPLE_RATE = 2_048_000
+        const val BAUD = 8_000
         const val SPS = 8
         const val WORK_RATE = 64_000
+        /** What one look for the carrier takes, and a little more. */
+        const val LOOK_SECONDS = 0.55
+        private const val PLACES = Tetrapol.FRAME_BITS
+        private const val FADE = 0.93f
+        /** The bits kept while the coding is not known: 50 frames. */
+        private const val KEPT = 50 * Tetrapol.FRAME_BITS
 
         /**
          * A baseband test signal at 64 kS/s: [bits] (the frames' bits before the differential) as GMSK-like FM, ±2 kHz.

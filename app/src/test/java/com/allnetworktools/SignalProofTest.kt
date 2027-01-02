@@ -7,6 +7,8 @@ import com.allnetworktools.data.sdr.ModeS
 import com.allnetworktools.data.sdr.SignalId
 import com.allnetworktools.data.sdr.SignalProof
 import com.allnetworktools.data.sdr.SignalScope
+import com.allnetworktools.data.sdr.Tetrapol
+import com.allnetworktools.data.sdr.TetrapolReceiver
 import com.allnetworktools.data.sdr.Zigbee
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -68,6 +70,19 @@ class SignalProofTest {
     @Test fun tetraFromAShortWeakCapture() {
         val (re, im) = TetraTest().stream(24)
         check("tetra", up(re, im, 72_000.0), 392.5e6, 25e3, 0.2, snr = 8.0, detail = "208-1234")
+    }
+
+    @Test fun tetrapol() {
+        // A group call every other frame. A wide capture holds a third of a second only, less than the usual look for the carrier.
+        fun frames(n: Int): ByteArray {
+            val t = Tetrapol.buildGroupActivation(2345, 120, 61, 0x21)
+            val call = Tetrapol.blockFrames(Tetrapol.buildHdlc(0, 0, 0, Tetrapol.CMD_UI, Tetrapol.uiInfo(t, 16), 16), 73)
+            return (0 until n).fold(ByteArray(0)) { a, i -> a + Tetrapol.encodeData(call[i % 2], Tetrapol.UHF) }
+        }
+        for (s in doubleArrayOf(0.33, 1.5)) {
+            val (re, im) = TetrapolReceiver.modulate(frames((s * 50).toInt() + 2))
+            check("tetrapol", up(re, im, 64_000.0), 392.5e6, 8e3, s)
+        }
     }
 
     /** Band-limited samples brought to a rate where straight lines join them. */

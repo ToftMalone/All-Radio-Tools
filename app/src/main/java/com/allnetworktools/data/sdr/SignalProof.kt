@@ -141,8 +141,9 @@ object SignalProof {
         },
         Reader("tetrapol", { hz, t, _ -> hz within 68.0..470.0 && t.widthHz in 4e3..14e3 && t.mod != SignalMod.Am }) { c, hz, _ ->
             var p: Proof? = null
-            val rx = TetrapolReceiver { e -> if (e is TetrapolEvent.Cell || e is TetrapolEvent.Group) p = Proof("tetrapol", "") }
-            pieces(channel(c, hz, TetrapolReceiver.SAMPLE_RATE.toDouble(), 7e3, TetrapolReceiver.SAMPLE_RATE / 4.0)) { b, n -> rx.feed(b, n) }
+            val b = channel(c, hz, TetrapolReceiver.SAMPLE_RATE.toDouble(), 16e3, TetrapolReceiver.SAMPLE_RATE / 4.0)
+            val rx = TetrapolReceiver(short = b.size < 2 * TetrapolReceiver.LOOK_SECONDS * TetrapolReceiver.SAMPLE_RATE) { e -> if (e is TetrapolEvent.Cell || e is TetrapolEvent.Group) p = Proof("tetrapol", "") }
+            pieces(b, 260_000) { d, n -> rx.feed(d, n) }
             p
         },
         Reader("gsm", { hz, t, c -> c.rate >= 1e6 && t.widthHz in 120e3..420e3 && (hz within 869.0..894.0 || hz within 921.0..960.0 || hz within 1805.0..1880.0 || hz within 1930.0..1990.0) }) { c, hz, _ ->
