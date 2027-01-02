@@ -8,11 +8,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.allnetworktools.data.sdr.HackRf
 import com.allnetworktools.data.sdr.OffCentre
+import com.allnetworktools.data.sdr.DrawingPace
 import com.allnetworktools.data.sdr.RadioSound
+import com.allnetworktools.data.sdr.RowSpectrum
 import com.allnetworktools.data.sdr.SdrDevice
 import com.allnetworktools.data.sdr.SdrRadio
 import com.allnetworktools.data.sdr.SdrRepository
-import com.allnetworktools.data.sdr.SpectrumAnalyzer
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
@@ -398,7 +399,8 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
         val free = ArrayBlockingQueue<ByteArray>(POOL)
         val full = ArrayBlockingQueue<Pair<ByteArray, Int>>(POOL)
         repeat(POOL) { free.add(ByteArray(131072)) }
-        var analyzer = SpectrumAnalyzer(FFT)
+        var analyzer = RowSpectrum(FFT)
+        val pace = DrawingPace(4)
         var avg: FloatArray? = null
         val rate = spanMhz * 1_000_000
         var seen = tuned
@@ -418,7 +420,7 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
                     if (!com.allnetworktools.data.sdr.ScreenShown.shows(com.allnetworktools.model.Tool.Spectrum)) return@dspStep
                     // Zoomed in, a longer FFT keeps FFT points across the narrower view.
                     val z = wantZoom
-                    if (analyzer.size != FFT * z) analyzer = SpectrumAnalyzer(FFT * z)
+                    if (analyzer.points != FFT * z) analyzer = RowSpectrum(FFT * z)
                     if (at.asideHz != seen.asideHz) {
                         // The radio moved under a view that stays: the samples from before would show beside their frequency.
                         analyzer.frame()
@@ -427,8 +429,11 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
                     }
                     seen = at
                     if (skipUntil != 0L) { if (System.nanoTime() < skipUntil) return@dspStep; skipUntil = 0L }
-                    // Deep: FFTs half-overlapping across the whole transfer instead of four spread over it.
-                    analyzer.accumulate(buf, len, if (deep) (len / analyzer.size).coerceIn(4, DEEP_BLOCKS) else 4)
+                    // All of the signal at 2 MS/s, a part of it above; deep: FFTs half-overlapping across the whole transfer.
+                    val count = if (deep) analyzer.countAll(len / 2) else analyzer.count(len / 2, FOLLOWED_RATE / rate)
+                    val t0 = System.nanoTime()
+                    analyzer.accumulate(buf, len, maxOf(1, count shr pace.cut), bursts = !deep)
+                    pace.spent(System.nanoTime() - t0, len / 2, rate)
                 } finally {
                     free.offer(buf)
                 }
@@ -655,8 +660,8 @@ class SpectrumController(private val repo: SdrRepository, private val scope: Cor
         /** The sound ahead of the speaker before it starts playing: 100 ms. */
         private const val PRIME_FRAMES = com.allnetworktools.data.sdr.ListenReceiver.AUDIO_RATE / 10
         private const val FRAME_NS = 66_000_000L
-        /** At most this many FFTs per transfer in long averaging (half-overlapping across 64 Ki samples at 1 Ki points). */
-        private const val DEEP_BLOCKS = 128
+        /** The samples a second the spectrum goes through: all of them up to there, as many of a wider span. */
+        private const val FOLLOWED_RATE = 2_500_000.0
         /** Each new frame's weight in long averaging: about 30 frames, two seconds, carry the average. */
         private const val DEEP_ALPHA = 1f / 30f
         private fun dbToPower(db: Float) = Math.pow(10.0, db / 10.0).toFloat()

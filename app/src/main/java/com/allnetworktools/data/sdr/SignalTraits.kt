@@ -223,6 +223,8 @@ object SignalScope {
     fun examine(cap: IqCapture, hz: Double, widthHz: Double?, blurHz: Double = 6_000.0): SignalTraits {
         val nothing = SignalTraits(false, hz, widthHz ?: 0.0, 0.0)
         if (cap.samples < 4096 || !cap.covers(hz, 0.0)) return nothing
+        // Nothing seen on the spectrum: in the narrow look that follows, a weak wide signal has no edge and its ripples would pass for it.
+        if (widthHz == null) hump(cap, hz)?.takeIf { it.widthHz > 2 * blurHz }?.let { return examine(cap, it.hz, it.widthHz, blurHz) }
         // A first look, wide enough for the edges: when it is sent, and its spectrum while it is. Wider if it fills it.
         val brief = shortPulses(cap, hz)
         // Pulses carrying bits are silent half of the time: they rise less over the noise.
@@ -250,7 +252,7 @@ object SignalScope {
             for (i in mid - reach..mid + reach) if (db[i] > db[top]) top = i
             val m = SignalId.measure(db, top.toFloat() / (db.size - 1), hz, r1)
             snr = m.snrDb.toDouble()
-            if (!m.present) return nothing.copy(snrDb = snr)
+            if (!m.present) return hump(cap, hz)?.let { weak(cap, it) } ?: nothing.copy(snrDb = snr)
             at = m.hz.toDouble()
             // Ten decibels under its top the width of a carrier with sidebands is the carrier's: then what holds the power.
             top10 = m.bwHz ?: (2 * m.resolutionHz)
@@ -271,6 +273,69 @@ object SignalScope {
             if (u.mod == SignalMod.Fsk && u.levels > 0) return u
         }
         return t
+    }
+
+    /** What the samples of so weak a signal tell: a chirp or a guard interval when they show one; the noise spoils the other signs. */
+    private fun weak(cap: IqCapture, h: Hump): SignalTraits {
+        val some = if (h.widthHz > 300e3) cap.first(min(0.3, MOST_SAMPLES / cap.rate)) else cap
+        val t = inside(some, h.hz, h.widthHz, h.widthHz, h.floorPerHz, h.snrDb, 8.0)
+        return if (t.mod == SignalMod.Chirp || t.mod == SignalMod.Ofdm) t else SignalTraits(true, h.hz, h.widthHz, h.snrDb)
+    }
+
+    private class Hump(val hz: Double, val widthHz: Double, val snrDb: Double, val floorPerHz: Double)
+
+    /**
+     * The signal [hz] sits in when it is too weak for [SignalId.MIN_SNR_DB]: LoRa, DAB and pagers are read there. The mean of
+     * hundreds of FFTs over all the capture tells [LEAST_DB] over the noise surely, but so little may also be the slope of the
+     * radio's filter or the skirt of a strong neighbour: it must be a hump, with both of its sides back to the noise within a
+     * quarter of its width.
+     */
+    private fun hump(cap: IqCapture, hz: Double): Hump? {
+        val n = 4096
+        val count = min(300, cap.samples / n)
+        if (count < 16) return null
+        val fft = PowerFft(n)
+        val win = FloatArray(n) { (0.5 - 0.5 * cos(2 * PI * it / n)).toFloat() }
+        val re = FloatArray(n); val im = FloatArray(n)
+        val sum = FloatArray(n)
+        val step = (cap.samples - n) / (count - 1)
+        for (k in 0 until count) {
+            val from = 2 * k * step
+            for (i in 0 until n) { re[i] = cap.iq[from + 2 * i] * win[i]; im[i] = cap.iq[from + 2 * i + 1] * win[i] }
+            fft.add(re, im, sum)
+        }
+        // A Hann window's mean square is 3/8: in power per hertz.
+        val p = DoubleArray(n)
+        for (k in 0 until n) p[(fft.bin[k] + n / 2) % n] = sum[k] / (count * n * 0.375 * cap.rate)
+        // The radio's own spike in the middle.
+        val mid = n / 2
+        p.fill((p[mid - 4] + p[mid + 4]) / 2, mid - 3, mid + 4)
+        val sm = DoubleArray(n) { i -> val a = max(0, i - 2); val b = min(n - 1, i + 2); var v = 0.0; for (j in a..b) v += p[j]; v / (b - a + 1) }
+        val noise = p.sortedArray()[n / 10]
+        val at = (((hz - cap.centreHz) / cap.rate + 0.5) * n).toInt().coerceIn(0, n - 1)
+        // Two tones are two humps, and the marker may be between them.
+        val gap = max(3, ceil(TONES_APART_HZ / cap.rate * n).toInt())
+        // First all that passes half of the least height, around the marker; then down to half of its own mean height.
+        var least = noise * (1 + Math.pow(10.0, LEAST_DB / 10)) / 2
+        var top = 0.0
+        var l = at; var r = at
+        repeat(2) {
+            val near = (0..gap / 2).firstNotNullOfOrNull { d -> listOf(at - d, at + d).firstOrNull { it in 0 until n && sm[it] > least } } ?: return null
+            l = near; r = near
+            var i = near
+            while (i >= 0 && l - i <= gap) { if (sm[i] > least) l = i; i-- }
+            i = near
+            while (i < n && i - r <= gap) { if (sm[i] > least) r = i; i++ }
+            top = p.copyOfRange(l, r + 1).average()
+            least = (top + noise) / 2
+        }
+        if (top < noise * Math.pow(10.0, LEAST_DB / 10)) return null
+        val side = max(4, (r - l + 1) / 4)
+        // Clear of the edges of what the radio received, where there is less noise too.
+        if (l - 2 * side < n * 3 / 100 || r + 2 * side > n * 97 / 100) return null
+        val most = noise + 0.3 * (top - noise)
+        if (p.copyOfRange(l - 2 * side, l - side + 1).average() > most || p.copyOfRange(r + side, r + 2 * side + 1).average() > most) return null
+        return Hump(cap.centreHz + ((l + r + 1) / 2.0 / n - 0.5) * cap.rate, (r - l + 1) * cap.rate / n, 10 * log10(top / noise), noise)
     }
 
     /**
@@ -817,6 +882,10 @@ object SignalScope {
 
     private val LORA_BW = doubleArrayOf(31_250.0, 41_670.0, 62_500.0, 125_000.0, 250_000.0, 500_000.0, 812_500.0)
     private const val MOST_SAMPLES = 2_400_000.0
+    /** How far over the noise a weak signal stands at the least, as wide as it is: as much power as the noise's own. */
+    private const val LEAST_DB = 3.0
+    /** Between the two tones of a pager, 4.5 kHz off on each side. */
+    private const val TONES_APART_HZ = 8_000.0
     private const val KNOWN_RATIO = 40.0
     private const val ANY_RATIO = 80.0
 }

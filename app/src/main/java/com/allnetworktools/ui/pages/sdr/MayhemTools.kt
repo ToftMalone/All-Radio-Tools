@@ -592,11 +592,13 @@ class GlassController(private val repo: SdrRepository, private val scope: Corout
             var t0 = System.currentTimeMillis()
             var n0 = 0
             var lastPost = 0L
+            val pace = com.allnetworktools.data.sdr.DrawingPace(1)
             while (dsp) dspStep {
                 val (b, n) = full.poll(200, TimeUnit.MILLISECONDS) ?: return@dspStep
                 // Looking Glass only draws: out of sight, its blocks are handed back unread (B: battery).
                 if (!com.allnetworktools.data.sdr.ScreenShown.shows(com.allnetworktools.model.Tool.Glass)) { free.offer(b); return@dspStep }
                 free.lend(b) {
+                    val began = System.nanoTime()
                     spec.feed(b, n) { db ->
                         val small = SweepSpectrum.shrink(db, POINTS)
                         held = held?.let { hh -> FloatArray(POINTS) { maxOf(hh[it], small[it]) } } ?: small
@@ -606,14 +608,19 @@ class GlassController(private val repo: SdrRepository, private val scope: Corout
                         // The screen at most 5 times a second, whatever the sweep rate.
                         if (now - lastPost >= 200) {
                             lastPost = now
-                            val pk = SweepSpectrum.peaks(db, hzOf = { spec.hzOf(it) - converterHz }).filter { it.hz > 0 }
+                            // All the sweeps since the last post: the line and the list have the time the waterfall's rows lack.
+                            val look = spec.look({ spec.hzOf(it) - converterHz })
+                            val line = look?.let { SweepSpectrum.shrink(it.db, POINTS) } ?: small
+                            val pk = look?.peaks.orEmpty().filter { it.hz > 0 }
                             val wf = waterfallBitmap(rows)
                             val hd = held.copyOf()
                             val count = spec.sweeps
                             if (now - t0 >= 2000) { val rate = (count - n0) * 1000f / (now - t0); t0 = now; n0 = count; scope.launch { perSecond = rate } }
-                            scope.launch { spectrum = small; hold = hd; waterfall = wf; peaks = pk; sweeps = count }
+                            scope.launch { spectrum = line; hold = hd; waterfall = wf; peaks = pk; sweeps = count }
                         }
                     }
+                    pace.spent(System.nanoTime() - began, n / 2, HackRf.SWEEP_STEP_HZ)
+                    spec.ffts = SweepSpectrum.FFTS shr pace.cut
                 }
             }
         }, "sdr-glass").start()
@@ -663,14 +670,14 @@ class GlassController(private val repo: SdrRepository, private val scope: Corout
         const val POINTS = 1024
         const val ROWS = 160
 
-        /** Rows of dB as colours, from deep blue (quiet) through green and yellow to red (loud). */
+        /** Rows of dB as colours, from deep blue (quiet, -105 dBFS) through green and yellow to red (loud, -30 dBFS). */
         fun waterfallBitmap(rows: Collection<FloatArray>): ImageBitmap {
             val w = POINTS
             val h = maxOf(1, rows.size)
             val px = IntArray(w * h)
             rows.forEachIndexed { y, r ->
                 for (x in 0 until w) {
-                    val t = ((r[x] + 100f) / 70f).coerceIn(0f, 1f)
+                    val t = ((r[x] + 105f) / 75f).coerceIn(0f, 1f)
                     px[y * w + x] = heat(t)
                 }
             }

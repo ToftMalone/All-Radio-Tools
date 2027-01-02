@@ -54,7 +54,7 @@ import com.allnetworktools.data.sdr.ListenReceiver
 import com.allnetworktools.data.sdr.OffCentre
 import com.allnetworktools.data.sdr.RadioSound
 import com.allnetworktools.data.sdr.SdrRepository
-import com.allnetworktools.data.sdr.SpectrumAnalyzer
+import com.allnetworktools.data.sdr.RowSpectrum
 import com.allnetworktools.ui.components.AntFilterChip
 import com.allnetworktools.ui.components.SectionCard
 import com.allnetworktools.ui.components.Symbol
@@ -392,7 +392,9 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         rx.fm.deemphasisUs = if (Locale.getDefault().country in com.allnetworktools.data.sdr.FmMpx.DEEMPHASIS_75) 75.0 else 50.0
         // Digital voice: who talks to whom, and whether the call is encrypted (then it stays silent).
         rx.dvEvent = { e -> dvDescribe(e)?.let { d -> post { dvCall = d } } }
-        var analyzer = SpectrumAnalyzer(BINS)
+        var analyzer = RowSpectrum(BINS)
+        // The sound shares this thread: on a phone it fills, the spectrum is what gives way.
+        val pace = com.allnetworktools.data.sdr.DrawingPace(2)
         var lastFrame = 0L
         var notchKey: Pair<List<Long>, Long>? = null
         var quietSinceMs = 0L
@@ -403,6 +405,7 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
         voice.attach { track.setVolume(it) }
         return object : SdrSink {
             override fun feed(buf: ByteArray, len: Int) {
+                val t0 = System.nanoTime()
                 rx.mode = wantMode
                 // From where the samples are, not where the radio is going. Too far, it has not got there yet.
                 val at = streamHz
@@ -419,10 +422,12 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
                 rx.feed(buf, len)
                 // Zoomed in, a longer FFT keeps BINS points across the narrower view.
                 val z = wantZoom
-                if (analyzer.size != BINS * z) analyzer = SpectrumAnalyzer(BINS * z)
+                if (analyzer.points != BINS * z) analyzer = RowSpectrum(BINS * z)
                 // The spectrum is drawing work: only while the page is on screen (B: battery).
                 val showing = com.allnetworktools.data.sdr.ScreenShown.shows(com.allnetworktools.model.Tool.Listen)
-                if (showing) analyzer.accumulate(buf, len, 2)
+                val t1 = System.nanoTime()
+                if (showing) analyzer.accumulate(buf, len, maxOf(1, analyzer.count(len / 2, DRAWN_SHARE) shr pace.cut))
+                pace.spent(System.nanoTime() - t1, len / 2, ListenReceiver.SAMPLE_RATE, rest = t1 - t0)
                 val now = System.currentTimeMillis()
                 if (now - lastFrame >= 100) {
                     lastFrame = now
@@ -512,6 +517,8 @@ class ListenController(repo: SdrRepository, scope: CoroutineScope, onAcquire: ()
 
     companion object {
         const val BINS = 1024
+        /** The part of the signal the spectrum goes through: 4 FFTs of 4 096 points a transfer. */
+        private const val DRAWN_SHARE = 0.25
         /** Transmit rate: 50 times the microphone's 48 kHz. */
         const val TX_RATE = 2_400_000
         /** The signal goes out this far above the tuned frequency of the radio, clear of its carrier leak. */

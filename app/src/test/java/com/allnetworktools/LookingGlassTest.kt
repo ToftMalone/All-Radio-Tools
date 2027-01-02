@@ -23,7 +23,7 @@ class LookingGlassTest {
         val db = got.last()
         // Every bin of the range was measured.
         assertTrue(db.count { it.isNaN() } < 4)
-        val peaks = SweepSpectrum.peaks(db, s::hzOf)
+        val peaks = s.look()!!.peaks
         for (t in tones.keys) assertTrue("$t in ${peaks.map { it.hz }}", peaks.any { kotlin.math.abs(it.hz - t) < 2 * s.binHz })
         assertEquals(3, peaks.size)
         // Shrunk for the screen, the carriers stay as strong.
@@ -57,8 +57,7 @@ class LookingGlassTest {
         val (lo, hi) = SweepSpectrum.hardwarePlan(400, 440, up)
         val s = SweepSpectrum(lo, hi)
         val data = SweepSpectrum.blocks(lo, hi, mapOf(558_920_000L to 30.0), sweeps = 2)
-        var db = FloatArray(0)
-        s.feed(data, data.size) { db = it }
-        assertEquals(433_920_000.0, SweepSpectrum.peaks(db, { s.hzOf(it) - up }).first().hz.toDouble(), 2 * s.binHz)
+        s.feed(data, data.size) { }
+        assertEquals(433_920_000.0, s.look({ s.hzOf(it) - up })!!.peaks.first().hz.toDouble(), 2 * s.binHz)
     }
 }
