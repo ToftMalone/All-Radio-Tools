@@ -61,6 +61,15 @@ class SignalProofTest {
         check("tetra", up(re, im, 72_000.0), 392.5e6, 25e3, 1.1, detail = "208-")
     }
 
+    /**
+     * A fifth of a second with one synchronisation burst, 8 dB over the noise: read from its first slots on. (Nothing
+     * was proved under some 12 dB before.)
+     */
+    @Test fun tetraFromAShortWeakCapture() {
+        val (re, im) = TetraTest().stream(24)
+        check("tetra", up(re, im, 72_000.0), 392.5e6, 25e3, 0.2, snr = 8.0, detail = "208-1234")
+    }
+
     /** Band-limited samples brought to a rate where straight lines join them. */
     private fun up(re: FloatArray, im: FloatArray, rate: Double): SignalLab.Wave {
         val k = 16; val half = 12

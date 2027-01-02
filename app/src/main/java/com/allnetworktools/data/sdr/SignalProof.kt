@@ -134,7 +134,9 @@ object SignalProof {
         Reader("tetra", { hz, t, _ -> hz within 300.0..960.0 && t.widthHz in 12e3..40e3 }) { c, hz, _ ->
             var p: Proof? = null
             val rx = TetraReceiver { e -> if (e is TetraEvent.Cell) p = Proof("tetra", "${e.sync.mcc}-${e.sync.mnc}") }
-            pieces(channel(c, hz, TetraReceiver.SAMPLE_RATE.toDouble(), 16e3, TetraReceiver.SAMPLE_RATE / 4.0)) { b, n -> rx.feed(b, n) }
+            // As wide as the receiver's own filter, which finds the carrier in it and leaves its neighbours out; the
+            // silence after brings a capture shorter than it looks for one in.
+            pieces(channel(c, hz, TetraReceiver.SAMPLE_RATE.toDouble(), 27e3, TetraReceiver.SAMPLE_RATE / 4.0), TetraReceiver.SAMPLE_RATE / 2) { b, n -> rx.feed(b, n) }
             p
         },
         Reader("tetrapol", { hz, t, _ -> hz within 68.0..470.0 && t.widthHz in 4e3..14e3 && t.mod != SignalMod.Am }) { c, hz, _ ->

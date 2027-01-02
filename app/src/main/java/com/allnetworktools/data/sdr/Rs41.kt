@@ -430,8 +430,11 @@ class Rs41Demodulator(private val sampleRate: Double, private val onFrame: (Byte
     }
 }
 
-/** Plain complex FIR low-pass and decimator for float samples. */
-class FloatDecimator(private val decim: Int, cutoff: Double, taps: Int = 64) {
+/**
+ * Plain complex FIR low-pass and decimator for float samples. Its window is Blackman's, or Kaiser's when told how far down the rest must be ([downDb]):
+ * that one cuts more sharply with as many taps.
+ */
+class FloatDecimator(private val decim: Int, cutoff: Double, taps: Int = 64, downDb: Double? = null) {
     private val h: FloatArray
     private val n = taps
     private val hr = FloatArray(taps * 2)
@@ -446,7 +449,7 @@ class FloatDecimator(private val decim: Int, cutoff: Double, taps: Int = 64) {
             sinc * (0.42 - 0.5 * cos(2 * PI * i / (taps - 1)) + 0.08 * cos(4 * PI * i / (taps - 1)))
         }
         val sum = raw.sum()
-        h = FloatArray(taps) { (raw[it] / sum).toFloat() }
+        h = if (downDb != null) kaiserLowPass(taps, cutoff, downDb) else FloatArray(taps) { (raw[it] / sum).toFloat() }
     }
 
     fun process(re: FloatArray, im: FloatArray, len: Int, outRe: FloatArray, outIm: FloatArray): Int {
