@@ -123,11 +123,12 @@ object Acars {
         return false
     }
 
-    /** Mode, address, label and block (the acknowledgement may be NAK) are printable characters. */
-    private fun printableHeader(buf: ByteArray): Boolean {
+    /** Mode, address, label and block (the acknowledgement may be NAK, the label `_DEL`) are printable characters. */
+    internal fun printableHeader(buf: ByteArray): Boolean {
         for (i in 0 until 12) {
             if (i == 8) continue
-            if ((buf[i].toInt() and 0x7F) !in 0x20..0x7E) return false
+            val c = buf[i].toInt() and 0x7F
+            if (c !in 0x20..0x7E && !(i == 10 && c == DEL)) return false
         }
         return true
     }
@@ -226,7 +227,9 @@ class AcarsDecoder(private val audioRate: Double, private val freqMhz: Double, p
     private val count = IntArray(spb)
     private val axisR = FloatArray(spb) { 1f }
     private val axisI = FloatArray(spb)
-    private var n = 0L
+    /** Samples heard so far: inside [onMessage], where the message ended. */
+    internal var n = 0L
+        private set
     private var dc = 0.0
     private var ph = 0.0
 
@@ -392,15 +395,34 @@ class AcarsDecoder(private val audioRate: Double, private val freqMhz: Double, p
 
 /**
  * HackRF bytes at [SAMPLE_RATE] centred on [Acars.CenterHz] to messages on the three European channels: each channel is
- * mixed to zero, filtered down to 48 kS/s, AM-demodulated and handed to its [AcarsDecoder].
+ * mixed to zero and filtered down to 48 kS/s. Its envelope goes to an [AcarsDecoder], which reads the strong messages as
+ * they come, back to back or not; each burst is then read again whole by an [AcarsBurst] for the weaker ones it missed.
  */
 class AcarsReceiver(channelsHz: List<Long> = Acars.EuropeHz, centerHz: Long = Acars.CenterHz, private val onMessage: (AcarsMessage) -> Unit) {
-    private class Channel(offsetHz: Double, freqMhz: Double, onMessage: (AcarsMessage) -> Unit) {
-        val w = -2 * PI * offsetHz / SAMPLE_RATE
-        var ph = 0.0
+    private class Channel(offsetHz: Long, freqMhz: Double, burst: AcarsBurst, onMessage: (AcarsMessage) -> Unit) {
+        /** The mixer: whole turns of the offset, 32 or 96 samples long for channels on multiples of 25 kHz. */
+        val turnRe: FloatArray
+        val turnIm: FloatArray
+        var turnAt = 0
+        init {
+            val period = (SAMPLE_RATE / gcd(SAMPLE_RATE.toLong(), abs(offsetHz))).toInt()
+            val turns = offsetHz * period / SAMPLE_RATE
+            turnRe = FloatArray(period) { cos(2 * PI * ((turns * it) % period) / period).toFloat() }
+            turnIm = FloatArray(period) { -sin(2 * PI * ((turns * it) % period) / period).toFloat() }
+        }
         val d1 = FloatDecimator(10, 0.04, taps = 48)
         val d2 = FloatDecimator(5, 0.03, taps = 64)
-        val decoder = AcarsDecoder(SAMPLE_RATE / 50.0, freqMhz, onMessage)
+        /** Where the last messages given ended, in samples at 48 kS/s. */
+        val given = LongArray(8) { Long.MIN_VALUE / 2 }
+        var gave = 0
+        val decoder: AcarsDecoder = AcarsDecoder(SAMPLE_RATE / 50.0, freqMhz) { m -> gaveAt(position()); onMessage(m) }
+        val bursts = AcarsBurstFinder(burst) { body, len, end ->
+            if (given.none { abs(it - 2 * end) < SAME_END }) Acars.parse(body, len, freqMhz, System.currentTimeMillis())?.let {
+                gaveAt(2 * end)
+                SdrHealth.good()
+                onMessage(it)
+            }
+        }
         val mr = FloatArray(131072)
         val mi = FloatArray(131072)
         val ar = FloatArray(16384)
@@ -408,9 +430,16 @@ class AcarsReceiver(channelsHz: List<Long> = Acars.EuropeHz, centerHz: Long = Ac
         val br = FloatArray(4096)
         val bi = FloatArray(4096)
         val audio = FloatArray(4096)
+        /** Which of two samples the burst reader, at half the rate, takes next. */
+        var odd = false
+
+        private tailrec fun gcd(a: Long, b: Long): Long = if (b == 0L) a else gcd(b, a % b)
+        private fun position() = decoder.n
+        private fun gaveAt(end: Long) { given[gave++ and 7] = end }
     }
 
-    private val channels = channelsHz.map { Channel((it - centerHz).toDouble(), it / 1e6, onMessage) }
+    private val burst = AcarsBurst()
+    private val channels = channelsHz.map { Channel(it - centerHz, it / 1e6, burst, onMessage) }
     private val re = FloatArray(131072)
     private val im = FloatArray(131072)
 
@@ -422,24 +451,26 @@ class AcarsReceiver(channelsHz: List<Long> = Acars.EuropeHz, centerHz: Long = Ac
 
     fun feedFloat(re: FloatArray, im: FloatArray, n: Int) {
         for (c in channels) {
-            val cw = cos(c.w); val sw = sin(c.w)
-            var pr = cos(c.ph); var pi = sin(c.ph)
+            var t = c.turnAt
             for (i in 0 until n) {
-                c.mr[i] = re[i] * pr.toFloat() - im[i] * pi.toFloat()
-                c.mi[i] = re[i] * pi.toFloat() + im[i] * pr.toFloat()
-                val t = pr * cw - pi * sw
-                pi = pr * sw + pi * cw
-                pr = t
+                val cr = c.turnRe[t]; val ci = c.turnIm[t]
+                c.mr[i] = re[i] * cr - im[i] * ci
+                c.mi[i] = re[i] * ci + im[i] * cr
+                if (++t == c.turnRe.size) t = 0
             }
-            c.ph = (c.ph + c.w * n) % (2 * PI)
+            c.turnAt = t
             val k = c.d1.process(c.mr, c.mi, n, c.ar, c.ai)
             val m = c.d2.process(c.ar, c.ai, k, c.br, c.bi)
             for (i in 0 until m) c.audio[i] = sqrt(c.br[i] * c.br[i] + c.bi[i] * c.bi[i])
             c.decoder.feed(c.audio, m)
+            // Filtered to 7 kHz, every second sample is enough.
+            for (i in 0 until m) { if (!c.odd) c.bursts.push(c.br[i], c.bi[i]); c.odd = !c.odd }
         }
     }
 
     companion object {
         const val SAMPLE_RATE = 2_400_000
+        /** Two readings that end within 30 ms of each other (at 48 kS/s) are of one message: the shortest lasts 70 ms. */
+        private const val SAME_END = 1_440L
     }
 }

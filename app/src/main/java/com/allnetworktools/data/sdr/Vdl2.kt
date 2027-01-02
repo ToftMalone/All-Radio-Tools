@@ -4,6 +4,7 @@
 
 package com.allnetworktools.data.sdr
 
+import java.util.PriorityQueue
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -12,8 +13,8 @@ import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.log10
+import kotlin.math.pow
 import kotlin.math.roundToInt
-import kotlin.math.roundToLong
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -141,17 +142,67 @@ object Vdl2 {
         val nParity = nParity0.coerceIn(0, ROOTS)
         val n = RS_N
         val s = IntArray(ROOTS)
-        var zero = true
+        syndromes(cw, s, 0)
+        val zero = s.all { it == 0 }
+        val nEr = ROOTS - nParity + erased.size
+        if (nEr > ROOTS) return -1
+        if (zero && nEr == 0) return 0
+        val lam = locator(s, nParity, erased)
+        val deg = degree(lam)
+        if (deg == 0) return if (zero) 0 else -1
+        val pos = IntArray(ROOTS)
+        if (roots(lam, deg, pos) != deg) return -1
+        val om = IntArray(ROOTS)
+        for (i in 0 until ROOTS) for (k in 0..minOf(i, deg)) om[i] = om[i] xor mul(lam[k], s[i - k])
+        var fixed = 0
+        var errors = 0
+        for (q in 0 until deg) {
+            val j = pos[q]
+            val e = n - 1 - j
+            val xinv = pw(-e)
+            var o = 0
+            var xp = 1
+            for (omi in om) { o = o xor mul(omi, xp); xp = mul(xp, xinv) }
+            var dl = 0
+            var k = 1
+            while (k <= deg) { dl = dl xor mul(lam[k], pw(-e * (k - 1))); k += 2 }
+            if (dl == 0) return -1
+            val v = mul(div(o, dl), pw(e * (1 - FCR)))
+            if (v != 0 && j < RS_K + nParity) { fixed++; if (j !in erased) errors++ }
+            cw[j] = cw[j] xor v
+        }
+        if (2 * errors + nEr > ROOTS) return -1
+        return fixed
+    }
+
+    /** The six syndromes of the word [cw], written in [s] from [at] on. */
+    internal fun syndromes(cw: IntArray, s: IntArray, at: Int) {
         for (i in 0 until ROOTS) {
             val a = pw(FCR + i)
             var v = 0
             for (c in cw) v = mul(v, a) xor c
-            s[i] = v
-            if (v != 0) zero = false
+            s[at + i] = v
         }
+    }
+
+    /** Brings the syndromes in [s] from [at] on to those of the word whose octet [octet] is changed by [by]. */
+    internal fun change(s: IntArray, at: Int, octet: Int, by: Int) {
+        for (i in 0 until ROOTS) s[at + i] = s[at + i] xor mul(by, pw((FCR + i) * (RS_N - 1 - octet)))
+    }
+
+    /** Whether [rsDecode] may find a word near the one of the syndromes [s], all its errors among the [sent] octets or the check's: false is certain. */
+    internal fun rsMay(s: IntArray, nParity: Int, sent: Int): Boolean {
+        if (s.all { it == 0 }) return true
+        val lam = locator(s, nParity, NONE)
+        val deg = degree(lam)
+        val pos = IntArray(ROOTS)
+        return deg > 0 && roots(lam, deg, pos) == deg && (0 until deg).none { pos[it] in sent until RS_K }
+    }
+
+    /** The polynomial whose roots are the places of the errors, and of the erased octets. */
+    private fun locator(s: IntArray, nParity: Int, erased: IntArray): IntArray {
+        val n = RS_N
         val nEr = ROOTS - nParity + erased.size
-        if (nEr > ROOTS) return -1
-        if (zero && nEr == 0) return 0
         var lam = IntArray(ROOTS + 1).also { it[0] = 1 }
         for (e in 0 until nEr) {
             val j = if (e < ROOTS - nParity) RS_K + nParity + e else erased[e - (ROOTS - nParity)]
@@ -170,39 +221,27 @@ object Vdl2 {
             if (2 * l < r + nEr) { l = r + nEr - l; b = IntArray(ROOTS + 1) { div(lam[it], d) } } else b = xb
             lam = t
         }
-        var deg = 0
-        for (k in lam.indices) if (lam[k] != 0) deg = k
-        if (deg == 0) return if (zero) 0 else -1
-        val pos = IntArray(ROOTS)
+        return lam
+    }
+
+    private fun degree(lam: IntArray): Int { var deg = 0; for (k in lam.indices) if (lam[k] != 0) deg = k; return deg }
+
+    /** The octets that [lam] says are wrong, in [pos]: how many, one more than there is room for when it makes no sense. */
+    private fun roots(lam: IntArray, deg: Int, pos: IntArray): Int {
+        // The power of each term at the octet looked at: the term [k] gains k from one octet to the next.
+        val at = IntArray(deg + 1) { if (lam[it] != 0) (log[lam[it]] + it) % 255 else -1 }
         var nr = 0
         for (j in 0 until RS_N) {
-            val e = n - 1 - j
             var v = 0
-            for (k in 0..deg) v = v xor mul(lam[k], pw(-e * k))
-            if (v == 0) { if (nr == ROOTS) return -1; pos[nr++] = j }
+            for (k in 0..deg) {
+                val e = at[k]
+                if (e < 0) continue
+                v = v xor exp[e]
+                at[k] = if (e + k >= 255) e + k - 255 else e + k
+            }
+            if (v == 0) { if (nr == ROOTS) return ROOTS + 1; pos[nr++] = j }
         }
-        if (nr != deg) return -1
-        val om = IntArray(ROOTS)
-        for (i in 0 until ROOTS) for (k in 0..minOf(i, deg)) om[i] = om[i] xor mul(lam[k], s[i - k])
-        var fixed = 0
-        var errors = 0
-        for (q in 0 until nr) {
-            val j = pos[q]
-            val e = n - 1 - j
-            val xinv = pw(-e)
-            var o = 0
-            var xp = 1
-            for (omi in om) { o = o xor mul(omi, xp); xp = mul(xp, xinv) }
-            var dl = 0
-            var k = 1
-            while (k <= deg) { dl = dl xor mul(lam[k], pw(-e * (k - 1))); k += 2 }
-            if (dl == 0) return -1
-            val v = mul(div(o, dl), pw(e * (1 - FCR)))
-            if (v != 0 && j < RS_K + nParity) { fixed++; if (j !in erased) errors++ }
-            cw[j] = cw[j] xor v
-        }
-        if (2 * errors + nEr > ROOTS) return -1
-        return fixed
+        return nr
     }
 
     // ---- burst body
@@ -480,23 +519,26 @@ data class Vdl2Message(
 /**
  * One channel at 50 kS/s: the training sequence is hunted by its differential phases (which a frequency error only
  * turns), the burst is then timed on it, carrier and timing loops run over the symbols, and the header says how many
- * to read. The CRCs (Reed-Solomon, then each frame's FCS) decide.
+ * to read. Each symbol is then decided again against the phase of those around it, and a burst that Reed-Solomon cannot
+ * mend is tried with its least clear symbols read the other way. The CRCs (Reed-Solomon, then each frame's FCS) decide.
  */
 class Vdl2Channel(val freqHz: Long, private val fs: Double, private val onMessage: (Vdl2Message) -> Unit) {
     private val t = fs / Vdl2.SYMBOL_RATE
-    private val x1r = FloatArray(RING)
-    private val x1i = FloatArray(RING)
-    private val x2r = FloatArray(RING)
-    private val x2i = FloatArray(RING)
-    private val h2 = lowpass(ceil(6.6 * fs / 6e3).toInt(), 15e3 / fs)
-    private val h3 = lowpass(ceil(6.6 * fs / 4e3).toInt(), 7.5e3 / fs)
-    private val gd2 = h2.size / 2
-    private var n1 = 0L
-    private var n2 = 0L
+    private val xr = FloatArray(RING)
+    private val xi = FloatArray(RING)
+    private val pw = FloatArray(RING)
+    private val filter = receiveFilter(fs, 49)
+    private var n = 0L
     private var floor = 0f
     private var blk = 0.0
     private var blkN = 0
+    /** The training's 16 symbols from the place searched, in samples, and how many samples they span. */
+    private val place = IntArray(Vdl2.PREAMBLE) { (it * t).roundToInt() }
+    private val span = place.last() + 1
     private var searchAt = 0L
+    /** The energy of the [span] samples from [energyAt] on. */
+    private var energy = 0.0
+    private var energyAt = -1L
     private var peakOn = false
     private var peakM = 0f
     private var peakAt = 0L
@@ -507,6 +549,7 @@ class Vdl2Channel(val freqHz: Long, private val fs: Double, private val onMessag
     private var bAt = 0L
     private var bCfo = 0.0
     private var bNeed = 0L
+    private var bLen = 0
     private var bSyms = 0
 
     var bursts = 0
@@ -515,68 +558,41 @@ class Vdl2Channel(val freqHz: Long, private val fs: Double, private val onMessag
         private set
 
     fun push(re: Float, im: Float) {
-        val i1 = (n1 and MASK).toInt()
-        x1r[i1] = re; x1i[i1] = im
-        n1++
-        if (n1 >= h2.size) {
-            val i = n1 - 1 - gd2
-            var ar = 0f
-            var ai = 0f
-            val b0 = n1 - h2.size
-            for (j in h2.indices) { val k = ((b0 + j) and MASK).toInt(); ar += x1r[k] * h2[j]; ai += x1i[k] * h2[j] }
-            val i2 = (i and MASK).toInt()
-            x2r[i2] = ar; x2i[i2] = ai
-            n2 = i + 1
-            blk += ar * ar + ai * ai
-            if (++blkN == 512) {
-                val m = (blk / 512).toFloat()
-                floor = if (floor <= 0) m else if (m < floor) 0.7f * floor + 0.3f * m else floor * 1.003f
-                blk = 0.0; blkN = 0
-            }
+        val i = (n and MASK).toInt()
+        val p = re * re + im * im
+        xr[i] = re; xi[i] = im; pw[i] = p
+        n++
+        blk += p
+        if (++blkN == 512) {
+            val m = (blk / 512).toFloat()
+            floor = if (floor <= 0) m else if (m < floor) 0.7f * floor + 0.3f * m else floor * 1.003f
+            blk = 0.0; blkN = 0
         }
     }
 
     fun process() {
         search()
-        if (state == 1 && n1 >= bNeed) {
-            val o = demod(9)
-            val len = o?.let { header(it.bits) } ?: -1
-            val l = if (len > 0) Vdl2.layout(len) else null
+        if (state == 1 && n >= bNeed) {
+            bLen = demod(HEADER_SYMS)?.let(::header) ?: -1
+            val l = if (bLen > 0) Vdl2.layout(bLen) else null
             if (l == null) { fail(); return }
             bSyms = (Vdl2.HEADER_BITS + 8 * (l.dataOct + l.fecOct) + 2) / 3
-            bNeed = bAt + ceil((Vdl2.PREAMBLE + bSyms + 4) * t).toLong() + h3.size + 8
+            bNeed = bAt + ceil((Vdl2.PREAMBLE + bSyms + 4) * t).toLong() + filter.size
             if (bNeed - bAt > RING - 8192) { fail(); return }
             state = 2
         }
-        if (state == 2 && n1 >= bNeed) {
+        if (state == 2 && n >= bNeed) {
             val o = demod(bSyms) ?: run { fail(); return }
-            val bits = o.bits.copyOf()
-            Vdl2.scramble(bits)
-            var w = 0
-            for (i in 0 until Vdl2.HEADER_BITS) w = (w shl 1) or bits[i]
-            val len = Vdl2.headerDecode(w)
-            val l = if (len > 0) Vdl2.layout(len) else null
-            if (l == null || bits.size < Vdl2.HEADER_BITS + 8 * (l.dataOct + l.fecOct)) { fail(); return }
-            val data = Vdl2.burstData(bits, Vdl2.HEADER_BITS, l, len, o.rel) ?: run { fail(); return }
+            val l = Vdl2.layout(bLen)!!
+            val frames = decode(o, l) ?: run { fail(); return }
             var any = false
             val now = System.currentTimeMillis()
-            for (f in Vdl2.hdlcFrames(data)) {
-                if (f.size < 11 || !Vdl2.fcsOk(f)) continue
-                Vdl2.parse(f.copyOf(f.size - 2), freqHz, now, o.snrDb)?.let { any = true; SdrHealth.good(); onMessage(it) }
-            }
+            for (f in frames) Vdl2.parse(f.copyOf(f.size - 2), freqHz, now, o.snrDb)?.let { any = true; SdrHealth.good(); onMessage(it) }
             if (any) good++
             state = 0
             searchAt = bAt + floor((Vdl2.PREAMBLE + bSyms) * t).toLong()
             peakOn = false
         }
-    }
-
-    private fun header(bits0: IntArray): Int {
-        val b = bits0.copyOf(Vdl2.HEADER_BITS)
-        Vdl2.scramble(b)
-        var w = 0
-        for (i in 0 until Vdl2.HEADER_BITS) w = (w shl 1) or b[i]
-        return Vdl2.headerDecode(w)
     }
 
     private fun fail() {
@@ -586,66 +602,216 @@ class Vdl2Channel(val freqHz: Long, private val fs: Double, private val onMessag
     }
 
     private fun search() {
-        val span = ceil(15 * t).toInt() + 1
-        val sr = FloatArray(Vdl2.PREAMBLE)
-        val si = FloatArray(Vdl2.PREAMBLE)
-        while (state == 0 && searchAt + span < n2) {
+        while (state == 0 && searchAt + span < n) {
             val at = searchAt
-            if (at < 10 * t + h3.size) { searchAt++; continue }
-            if (n2 - at > RING - 4096) { searchAt = n2 - 1024; peakOn = false; continue }
+            if (at < 10 * t + filter.size) { searchAt++; continue }
+            if (n - at > RING - 4096) { searchAt = n - 1024; peakOn = false; continue }
+            // A glance at the energy first: between bursts nothing more is done.
+            if (energyAt == at - 1) energy += pw[((at + span - 1) and MASK).toInt()] - pw[((at - 1) and MASK).toInt()]
+            else { energy = 0.0; for (i in 0 until span) energy += pw[((at + i) and MASK).toInt()] }
+            energyAt = at
+            if (!peakOn && !(floor > 0 && energy > 2.2 * span * floor)) { searchAt++; continue }
             var e = 0.0
+            var dr = 0.0
+            var di = 0.0
+            var lr = 0f
+            var li = 0f
             for (q in 0 until Vdl2.PREAMBLE) {
-                val k = ((at + (q * t).roundToLong()) and MASK).toInt()
-                sr[q] = x2r[k]; si[q] = x2i[k]
-                e += sr[q] * sr[q] + si[q] * si[q]
+                val k = ((at + place[q]) and MASK).toInt()
+                val r = xr[k]; val i = xi[k]
+                e += r * r + i * i
+                if (q > 0) {
+                    // s[q] · conj(s[q-1]) · e^{-j dp}
+                    val a = r * lr + i * li
+                    val b = i * lr - r * li
+                    dr += a * STEP_COS[q] + b * STEP_SIN[q]; di += b * STEP_COS[q] - a * STEP_SIN[q]
+                }
+                lr = r; li = i
             }
             e /= Vdl2.PREAMBLE
             // Energy over the window only: a real transmitter's raised-cosine shaping takes the envelope down to almost
             // nothing on the training sequence's half-turn steps, so its first or last symbols can be weak.
-            val ener = floor > 0 && e > 3.0 * floor
-            var m = 0f
-            var dr = 0.0
-            var di = 0.0
-            if (ener) {
-                for (q in 0 until Vdl2.PREAMBLE - 1) {
-                    val dp = (Vdl2.preamblePhase[q + 1] - Vdl2.preamblePhase[q]) * PI / 4
-                    // s[q+1] · conj(s[q]) · e^{-j dp}
-                    val pr = sr[q + 1] * sr[q] + si[q + 1] * si[q]
-                    val pi = si[q + 1] * sr[q] - sr[q + 1] * si[q]
-                    val c = cos(-dp); val s = sin(-dp)
-                    dr += pr * c - pi * s; di += pr * s + pi * c
-                }
-                m = (hypot(dr, di) / (e * (Vdl2.PREAMBLE - 1))).toFloat()
-            }
-            if (ener && m >= DET) {
-                if (!peakOn || m >= peakM) {
-                    if (!peakOn) peakEnd = at + ceil((Vdl2.PREAMBLE + 2) * t).toLong()
-                    peakOn = true; peakM = m; peakAt = at; peakDr = dr; peakDi = di
-                }
+            val m = if (floor > 0 && e > 2.5 * floor) (hypot(dr, di) / (e * (Vdl2.PREAMBLE - 1))).toFloat() else 0f
+            if (m >= DET && (!peakOn || m >= peakM)) {
+                if (!peakOn) peakEnd = at + ceil((Vdl2.PREAMBLE + 2) * t).toLong()
+                peakOn = true; peakM = m; peakAt = at; peakDr = dr; peakDi = di
             }
             if (peakOn && (at + 1 >= peakEnd || (m < peakM * DROP && m < DET))) {
                 peakOn = false
-                if (peakM >= DET) {
-                    state = 1
-                    bAt = peakAt
-                    bCfo = atan2(peakDi, peakDr) * Vdl2.SYMBOL_RATE / (2 * PI)
-                    bNeed = bAt + ceil((Vdl2.PREAMBLE + 10) * t).toLong() + h3.size + 8
-                    bursts++
-                }
+                state = 1
+                bAt = peakAt
+                bCfo = atan2(peakDi, peakDr) * Vdl2.SYMBOL_RATE / (2 * PI)
+                bNeed = bAt + ceil((Vdl2.PREAMBLE + HEADER_SYMS + 4) * t).toLong() + filter.size
+                bursts++
             }
             searchAt++
         }
     }
 
-    /** The bits, how reliably each was read (its symbols' distance to a decision edge), and the burst's SNR. */
-    private class Demod(val bits: IntArray, val rel: FloatArray, val snrDb: Double)
+    /**
+     * The symbols behind the training (its last one first) in units of π/4; for each of the [count] others the next best
+     * reading and how much clearer the one taken is; and the burst's SNR.
+     */
+    private class Demod(val count: Int) {
+        val sym = IntArray(count + 1)
+        val other = IntArray(count)
+        val gap = FloatArray(count)
+        var snrDb = 0.0
+    }
+
+    /** The descrambled bits of the symbols [sym], three for each step from one to the next. */
+    private fun bits(sym: IntArray, out: IntArray) {
+        for (q in 0 until sym.size - 1) {
+            val b = Vdl2.grayBits[(sym[q + 1] - sym[q]) and 7]
+            out[3 * q] = b shr 2; out[3 * q + 1] = (b shr 1) and 1; out[3 * q + 2] = b and 1
+        }
+        Vdl2.scramble(out)
+    }
+
+    /** The data length in bits: as the header reads, or after the cheapest change of one or two symbols that makes it a code word; -1 when none does. */
+    private fun header(d: Demod): Int {
+        val out = IntArray(3 * d.count)
+        fun word(): Int { bits(d.sym, out); var w = 0; for (i in 0 until Vdl2.HEADER_BITS) w = (w shl 1) or out[i]; return w }
+        val read = word()
+        val len = Vdl2.headerDecode(read)
+        if (len > 0 && (Vdl2.headerWord(len) xor read) and 0x3FFFFF == 0) return len
+        var best = -1
+        var least = Float.MAX_VALUE
+        for (i in 0 until d.count) for (j in i until d.count) {
+            val cost = d.gap[i] + if (j > i) d.gap[j] else 0f
+            if (cost >= least) continue
+            val a = d.sym[i + 1]; val b = d.sym[j + 1]
+            d.sym[i + 1] = d.other[i]; d.sym[j + 1] = d.other[j]
+            val w = word()
+            d.sym[i + 1] = a; d.sym[j + 1] = b
+            val l = Vdl2.headerDecode(w)
+            if (l in 1..0x1FFF && Vdl2.headerWord(l) == w) { least = cost; best = l }
+        }
+        return best
+    }
+
+    /** Some of the least clear symbols read the other way, as the bits of [set], [last] the clearest of them. */
+    private class Pick(val cost: Float, val last: Int, val set: Int)
+
+    /**
+     * The frames of a burst whose FCS is right: as its symbols read, else with the cheapest set of the [UNCLEAR] least
+     * clear ones changed for their next best reading, [TRIES] sets at most (fewer of a long burst, whose tries cost more).
+     */
+    private fun decode(d: Demod, l: Vdl2.Layout): List<IntArray>? {
+        val out = IntArray(3 * d.count)
+        // A step's bits are as clear as the less clear of its two symbols.
+        fun step(q: Int) = if (q > 0) minOf(d.gap[q], d.gap[q - 1]) else d.gap[0]
+        bits(d.sym, out)
+        frames(Vdl2.burstData(out, Vdl2.HEADER_BITS, l, bLen, FloatArray(out.size) { step(it / 3) }))?.let { return it }
+        // How clear each octet is, and the middle of that: Reed-Solomon may only correct octets under it.
+        val clear = FloatArray(l.dataOct) { k ->
+            val at = Vdl2.HEADER_BITS + 8 * k
+            var m = Float.MAX_VALUE
+            for (q in at / 3..(at + 7) / 3) m = minOf(m, step(q))
+            m
+        }
+        val middle = clear.sortedArray()[l.dataOct / 2]
+        val weak = (0 until d.count).sortedBy { d.gap[it] }.take(UNCLEAR)
+        val sym = d.sym.copyOf()
+        val checks = Checks(l, out)
+        val queue = PriorityQueue<Pick>(compareBy { it.cost })
+        queue += Pick(d.gap[weak[0]], 0, 1)
+        // With fewer than four check octets Reed-Solomon refuses little, and only the FCS is left.
+        repeat(if (l.lastFec < 4) FEW_TRIES else TRIES / l.blocks) {
+            val p = queue.poll() ?: return null
+            for (j in 0..p.last) if ((p.set shr j) and 1 == 1) sym[weak[j] + 1] = d.other[weak[j]]
+            if (checks.may(d.sym, sym, weak, p)) {
+                bits(sym, out)
+                val data = Vdl2.burstData(out, Vdl2.HEADER_BITS, l, bLen)
+                if (data != null && !clearOctetChanged(data, out, l, clear, middle)) frames(data)?.let { return it }
+            }
+            for (j in 0..p.last) sym[weak[j] + 1] = d.sym[weak[j] + 1]
+            val next = p.last + 1
+            if (next < weak.size) {
+                val step = d.gap[weak[next]]
+                queue += Pick(p.cost + step, next, p.set or (1 shl next))
+                queue += Pick(p.cost + step - d.gap[weak[p.last]], next, (p.set and (1 shl p.last).inv()) or (1 shl next))
+            }
+        }
+        return null
+    }
+
+    /**
+     * The Reed-Solomon syndromes of a burst's blocks as [bits] reads them. A change of a few symbols changes a few octets:
+     * theirs are brought up to date, which refuses most sets for a fraction of what decoding the whole burst takes.
+     */
+    private class Checks(private val l: Vdl2.Layout, bits: IntArray) {
+        private val octets = l.dataOct + l.fecOct
+        /** The block of each octet as sent, and its place there. */
+        private val row = IntArray(octets)
+        private val col = IntArray(octets)
+        private val read = IntArray(l.blocks * 6)
+        private val now = IntArray(read.size)
+
+        init {
+            val words = Array(l.blocks) { IntArray(Vdl2.RS_N) }
+            var k = 0
+            for (c in 0 until Vdl2.RS_N) for (r in 0 until l.blocks) {
+                if (r == l.blocks - 1 && (if (c < Vdl2.RS_K) c >= l.lastLen else c - Vdl2.RS_K >= l.lastFec)) continue
+                row[k] = r; col[k] = c
+                for (b in 0 until 8) words[r][c] = words[r][c] or (bits.getOrElse(Vdl2.HEADER_BITS + 8 * k + b) { 0 } shl b)
+                k++
+            }
+            for (r in 0 until l.blocks) Vdl2.syndromes(words[r], read, 6 * r)
+        }
+
+        /** Whether Reed-Solomon may take every block once the symbols of [p] among the [weak] are as in [sym], not as in [was]. */
+        fun may(was: IntArray, sym: IntArray, weak: List<Int>, p: Pick): Boolean {
+            read.copyInto(now)
+            for (j in 0..p.last) if ((p.set shr j) and 1 == 1) {
+                val q = weak[j]
+                step(q, was, sym)
+                // The step after it too, unless the next symbol is changed as well and sees to it.
+                if (q + 2 < sym.size && sym[q + 2] == was[q + 2]) step(q + 1, was, sym)
+            }
+            for (r in 0 until l.blocks) {
+                val last = r == l.blocks - 1
+                val np = if (last) l.lastFec else 6
+                if (np > 0 && !Vdl2.rsMay(now.copyOfRange(6 * r, 6 * r + 6), np, if (last) l.lastLen else Vdl2.RS_K)) return false
+            }
+            return true
+        }
+
+        private fun step(q: Int, was: IntArray, sym: IntArray) {
+            val x = Vdl2.grayBits[(sym[q + 1] - sym[q]) and 7] xor Vdl2.grayBits[(was[q + 1] - was[q]) and 7]
+            for (b in 0 until 3) {
+                val at = 3 * q + b - Vdl2.HEADER_BITS
+                if ((x shr (2 - b)) and 1 == 1 && at >= 0 && at / 8 < octets) Vdl2.change(now, 6 * row[at / 8], col[at / 8], 1 shl (at % 8))
+            }
+        }
+    }
+
+    private fun frames(data: IntArray?): List<IntArray>? =
+        data?.let { Vdl2.hdlcFrames(it).filter { f -> f.size >= 11 && Vdl2.fcsOk(f) }.ifEmpty { null } }
+
+    /**
+     * Whether Reed-Solomon changed an octet among the clearer half of the burst's. Of 236 frames won by the list 10 had
+     * such a change, of 3166 words only Reed-Solomon accepted 2711: it is nearly always a word mended into a wrong one.
+     */
+    private fun clearOctetChanged(data: IntArray, air: IntArray, l: Vdl2.Layout, clear: FloatArray, middle: Float): Boolean {
+        var k = 0
+        for (c in 0 until Vdl2.RS_K) for (r in 0 until l.blocks) {
+            if (r == l.blocks - 1 && c >= l.lastLen) continue
+            if (clear[k] >= middle) for (b in 0 until 8) {
+                val i = 8 * (r * Vdl2.RS_K + c) + b
+                if (i < data.size && data[i] != air[Vdl2.HEADER_BITS + 8 * k + b]) return true
+            }
+            k++
+        }
+        return false
+    }
 
     /** [nSym] symbols after the training sequence, carrier- and timing-tracked; null when the training does not fit. */
     private fun demod(nSym: Int): Demod? {
         val pre = 6
         val a = bAt - ceil(pre * t).toLong()
         val n = ceil((pre + Vdl2.PREAMBLE + nSym + 3) * t).toInt()
-        val L = h3.size
+        val L = filter.size
         val m = L / 2
         val zr = FloatArray(n + L)
         val zi = FloatArray(n + L)
@@ -654,89 +820,118 @@ class Vdl2Channel(val freqHz: Long, private val fs: Double, private val onMessag
             val k = ((a + i - m) and MASK).toInt()
             val ph = w * (i - m)
             val c = cos(ph).toFloat(); val s = sin(ph).toFloat()
-            zr[i] = x1r[k] * c - x1i[k] * s; zi[i] = x1r[k] * s + x1i[k] * c
+            zr[i] = xr[k] * c - xi[k] * s; zi[i] = xr[k] * s + xi[k] * c
         }
         val yr = FloatArray(n)
         val yi = FloatArray(n)
-        for (i in 0 until n) { var ar = 0f; var ai = 0f; for (j in 0 until L) { ar += zr[i + j] * h3[j]; ai += zi[i + j] * h3[j] }; yr[i] = ar; yi[i] = ai }
-        fun interp(tt: Double): Pair<Double, Double> {
+        for (i in 0 until n) { var ar = 0f; var ai = 0f; for (j in 0 until L) { ar += zr[i + j] * filter[j]; ai += zi[i + j] * filter[j] }; yr[i] = ar; yi[i] = ai }
+        // The signal between two samples, left in atR and atI.
+        var atR = 0.0
+        var atI = 0.0
+        fun interp(tt: Double) {
             val i = floor(tt).toInt()
             val f = tt - i
-            if (i < 1 || i + 2 >= n) return 0.0 to 0.0
+            if (i < 1 || i + 2 >= n) { atR = 0.0; atI = 0.0; return }
             val c0 = -f * (f - 1) * (f - 2) / 6; val c1 = (f + 1) * (f - 1) * (f - 2) / 2
             val c2 = -(f + 1) * f * (f - 2) / 2; val c3 = (f + 1) * f * (f - 1) / 6
-            return (yr[i - 1] * c0 + yr[i] * c1 + yr[i + 1] * c2 + yr[i + 2] * c3) to (yi[i - 1] * c0 + yi[i] * c1 + yi[i + 1] * c2 + yi[i + 2] * c3)
+            atR = yr[i - 1] * c0 + yr[i] * c1 + yr[i + 1] * c2 + yr[i + 2] * c3
+            atI = yi[i - 1] * c0 + yi[i] * c1 + yi[i + 1] * c2 + yi[i + 2] * c3
         }
+        // Place, drift and phase fitted together on the whole training.
         val t0 = (bAt - a).toDouble()
-        val refR = DoubleArray(Vdl2.PREAMBLE) { cos(Vdl2.preamblePhase[it] * PI / 4) }
-        val refI = DoubleArray(Vdl2.PREAMBLE) { -sin(Vdl2.preamblePhase[it] * PI / 4) }
-        var bestT = t0
-        var bestV = -1.0
-        var d = -3.0
-        while (d <= 3.0001) {
-            var ar = 0.0; var ai = 0.0
-            for (q in 0 until Vdl2.PREAMBLE) { val (r, i) = interp(t0 + d + q * t); ar += r * refR[q] - i * refI[q]; ai += r * refI[q] + i * refR[q] }
-            val v = ar * ar + ai * ai
-            if (v > bestV) { bestV = v; bestT = t0 + d }
-            d += 0.125
-        }
         val zR = DoubleArray(Vdl2.PREAMBLE)
         val zI = DoubleArray(Vdl2.PREAMBLE)
-        var e = 0.0
-        for (q in 0 until Vdl2.PREAMBLE) {
-            val (r, i) = interp(bestT + q * t)
-            zR[q] = r * refR[q] - i * refI[q]; zI[q] = r * refI[q] + i * refR[q]
-            e += zR[q] * zR[q] + zI[q] * zI[q]
+        var bestV = -1.0
+        var tau = t0
+        var om = 0.0
+        var th = 0.0
+        for (d in -12..12) {
+            for (q in 0 until Vdl2.PREAMBLE) {
+                interp(t0 + d * 0.25 + q * t)
+                val c = COS8[TRAINING[q]]; val s = SIN8[TRAINING[q]]
+                zR[q] = atR * c + atI * s; zI[q] = atI * c - atR * s
+            }
+            for (f in -6..6) {
+                val dr = f * 0.02
+                var u = 0.0; var v = 0.0
+                for (q in 0 until Vdl2.PREAMBLE) { val c = cos(dr * (q - MIDDLE)); val s = sin(dr * (q - MIDDLE)); u += zR[q] * c + zI[q] * s; v += zI[q] * c - zR[q] * s }
+                val p = u * u + v * v
+                if (p > bestV) { bestV = p; tau = t0 + d * 0.25; om = dr; th = atan2(v, u) - MIDDLE * dr }
+            }
         }
-        var dR = 0.0; var dI = 0.0
-        for (q in 0 until Vdl2.PREAMBLE - 1) { dR += zR[q + 1] * zR[q] + zI[q + 1] * zI[q]; dI += zI[q + 1] * zR[q] - zR[q + 1] * zI[q] }
-        val dr = atan2(dI, dR)
-        var pR = 0.0; var pI = 0.0
-        for (q in 0 until Vdl2.PREAMBLE) { val c = cos(-dr * q); val s = sin(-dr * q); pR += zR[q] * c - zI[q] * s; pI += zR[q] * s + zI[q] * c }
-        if (hypot(dR, dI) < 0.5 * e) return null
-        val amp = hypot(pR, pI) / Vdl2.PREAMBLE
-        var th = atan2(pI, pR)
-        var om = dr
-        var tau = bestT
+        val amp = sqrt(bestV) / Vdl2.PREAMBLE
+        if (amp <= 0.0) return null
+        val all = Vdl2.PREAMBLE + nSym
+        val sr = DoubleArray(all)
+        val si = DoubleArray(all)
+        val phase = DoubleArray(all)
+        var idx = IntArray(all)
         val ka = 0.12; val kb = 0.004; val kt = 0.02
-        var prevIdx = 0
-        var sig = 0.0
-        var err2 = 0.0
-        var prev = interp(tau - t)
-        val bits = IntArray(nSym * 3)
-        val rel = FloatArray(nSym * 3)
-        var prevRel = Float.MAX_VALUE
-        var nb = 0
-        for (q in 0 until Vdl2.PREAMBLE + nSym) {
+        interp(tau - t)
+        var prevR = atR
+        var prevI = atI
+        for (q in 0 until all) {
             val tq = tau + q * t
-            val sv = interp(tq)
-            val c = cos(-th); val s = sin(-th)
-            val rr = sv.first * c - sv.second * s
-            val ri = sv.first * s + sv.second * c
-            val idx = if (q < Vdl2.PREAMBLE) ((Vdl2.preamblePhase[q] % 8) + 8) % 8 else (((atan2(ri, rr) / (PI / 4)).roundToInt() % 8) + 8) % 8
-            val decR = cos(idx * PI / 4); val decI = sin(idx * PI / 4)
-            val pe = atan2(ri * decR - rr * decI, rr * decR + ri * decI)
+            interp(tq)
+            val r = atR; val i = atI
+            sr[q] = r; si[q] = i; phase[q] = th
+            val c = cos(th); val s = sin(th)
+            val x = r * c + i * s
+            val y = i * c - r * s
+            val k = if (q < Vdl2.PREAMBLE) TRAINING[q] else nearest(x, y)
+            idx[q] = k
+            val pe = atan2(y * COS8[k] - x * SIN8[k], x * COS8[k] + y * SIN8[k])
             om += kb * pe
             th += om + ka * pe
-            sig += rr * rr + ri * ri
-            err2 += (rr - amp * decR).let { it * it } + (ri - amp * decI).let { it * it }
-            val mid = interp(tq - t * 0.5)
-            val ge = (prev.first - sv.first) * mid.first + (prev.second - sv.second) * mid.second
+            interp(tq - t * 0.5)
+            val ge = (prevR - r) * atR + (prevI - i) * atI
             if (q > 2) tau += (kt * ge / maxOf(1e-12, amp * amp)).coerceIn(-0.05, 0.05) * t * 0.1
-            prev = sv
-            if (q >= Vdl2.PREAMBLE) {
-                val b = Vdl2.grayBits[((idx - prevIdx) % 8 + 8) % 8]
-                // A step's bits are as reliable as the less clear of its two symbols.
-                val r = ((PI / 8 - abs(pe)) * sqrt(rr * rr + ri * ri)).toFloat()
-                val m = minOf(r, prevRel)
-                rel[nb] = m; rel[nb + 1] = m; rel[nb + 2] = m
-                bits[nb++] = (b shr 2) and 1; bits[nb++] = (b shr 1) and 1; bits[nb++] = b and 1
-                prevRel = r
-            }
-            prevIdx = idx
+            prevR = r; prevI = i
         }
-        return Demod(bits, rel, 10 * log10(maxOf(1e-12, sig) / maxOf(1e-12, err2)))
+        // The loop only looks back. Each symbol's phase is taken again from the decisions on both sides of it, turned by
+        // the burst's mean drift (a radio 20 ppm off and the training's short fit leave some), and the symbol decided again.
+        val drift = (phase[all - 1] - phase[Vdl2.PREAMBLE]) / maxOf(1, nSym - 1)
+        val turnC = DoubleArray(2 * AROUND + 1) { (1 - abs(it - AROUND) / (AROUND + 1.0)) * cos(drift * (it - AROUND)) }
+        val turnS = DoubleArray(2 * AROUND + 1) { (1 - abs(it - AROUND) / (AROUND + 1.0)) * sin(drift * (it - AROUND)) }
+        repeat(2) {
+            val again = idx.copyOf()
+            for (q in 0 until all) {
+                var u = 0.0; var v = 0.0
+                for (j in maxOf(0, q - AROUND)..minOf(all - 1, q + AROUND)) {
+                    if (j == q) continue
+                    val c = COS8[idx[j]]; val s = SIN8[idx[j]]
+                    val x = sr[j] * c + si[j] * s; val y = si[j] * c - sr[j] * s
+                    val g = turnC[q - j + AROUND]; val h = turnS[q - j + AROUND]
+                    u += x * g - y * h; v += x * h + y * g
+                }
+                phase[q] = atan2(v, u)
+                if (q >= Vdl2.PREAMBLE) { val c = cos(phase[q]); val s = sin(phase[q]); again[q] = nearest(sr[q] * c + si[q] * s, si[q] * c - sr[q] * s) }
+            }
+            idx = again
+        }
+        val o = Demod(nSym)
+        o.sym[0] = TRAINING.last()
+        var sig = 0.0
+        var err = 0.0
+        for (q in 0 until all) {
+            val c = cos(phase[q]); val s = sin(phase[q])
+            val x = sr[q] * c + si[q] * s; val y = si[q] * c - sr[q] * s
+            val k = idx[q]
+            sig += x * x + y * y
+            err += (x - amp * COS8[k]).let { it * it } + (y - amp * SIN8[k]).let { it * it }
+            if (q < Vdl2.PREAMBLE) continue
+            val up = (k + 1) and 7; val down = (k + 7) and 7
+            val pu = x * COS8[up] + y * SIN8[up]; val pd = x * COS8[down] + y * SIN8[down]
+            val i = q - Vdl2.PREAMBLE
+            o.sym[i + 1] = k
+            o.other[i] = if (pu > pd) up else down
+            o.gap[i] = (x * COS8[k] + y * SIN8[k] - maxOf(pu, pd)).toFloat()
+        }
+        o.snrDb = 10 * log10(maxOf(1e-12, sig) / maxOf(1e-12, err))
+        return o
     }
+
+    private fun nearest(x: Double, y: Double) = (atan2(y, x) / (PI / 4)).roundToInt() and 7
 
     companion object {
         private const val RING = 1 shl 16
@@ -748,17 +943,48 @@ class Vdl2Channel(val freqHz: Long, private val fs: Double, private val onMessag
          */
         private const val DET = 0.78f
         private const val DROP = 0.88f
+        /** Symbols that hold the header. */
+        private const val HEADER_SYMS = (Vdl2.HEADER_BITS + 2) / 3
+        private const val MIDDLE = (Vdl2.PREAMBLE - 1) / 2.0
+        /** Symbols on each side that give one's phase, the nearer the more. */
+        private const val AROUND = 14
+        /**
+         * Sets of changes tried, among the [UNCLEAR] least clear symbols. A wrong one passes Reed-Solomon some 4 times in
+         * 100 and then the FCS once in 65536: with the clearer octets guarded, a false frame in some 28 000 unreadable
+         * bursts. 400 tries win 0.4 dB over 64, and take some 2 ms of a fast processor on a burst that will not read.
+         */
+        private const val TRIES = 400
+        private const val FEW_TRIES = 16
+        private const val UNCLEAR = 24
 
-        fun lowpass(n0: Int, cutoff: Double): FloatArray {
-            val n = if (n0 and 1 == 0) n0 + 1 else n0
-            val m = n / 2
-            val h = DoubleArray(n) { i ->
-                val k = (i - m).toDouble()
-                val s = if (k == 0.0) 2 * cutoff else sin(2 * PI * cutoff * k) / (PI * k)
-                s * (0.42 - 0.5 * cos(2 * PI * i / (n - 1)) + 0.08 * cos(4 * PI * i / (n - 1)))
+        private val COS8 = DoubleArray(8) { cos(it * PI / 4) }
+        private val SIN8 = DoubleArray(8) { sin(it * PI / 4) }
+        private val TRAINING = IntArray(Vdl2.PREAMBLE) { Vdl2.preamblePhase[it] and 7 }
+        /** The turn from each training symbol's predecessor to it. */
+        private val STEP_COS = DoubleArray(Vdl2.PREAMBLE) { if (it > 0) COS8[(TRAINING[it] - TRAINING[it - 1]) and 7] else 0.0 }
+        private val STEP_SIN = DoubleArray(Vdl2.PREAMBLE) { if (it > 0) SIN8[(TRAINING[it] - TRAINING[it - 1]) and 7] else 0.0 }
+
+        /**
+         * The receive filter for the standard's pulse, a raised cosine (roll-off 0.6) shaped by the sender alone: the one
+         * with the least error at 13 dB Es/N0, near the limit, between noise let in and symbols run into each other.
+         */
+        private fun receiveFilter(fs: Double, taps: Int): FloatArray {
+            val t = fs / Vdl2.SYMBOL_RATE
+            // The pulse's spectrum, in units of the symbol rate.
+            fun pulse(f: Double): Double { val a = abs(f); return if (a < 0.2) 1.0 else if (a > 0.8) 0.0 else 0.5 * (1 + cos(PI / 0.6 * (a - 0.2))) }
+            val noise = 0.85 / 10.0.pow(1.3)
+            val steps = 400
+            return FloatArray(taps) { i ->
+                val m = i - taps / 2
+                var s = 0.0
+                for (j in 0 until steps) {
+                    val f = -0.8 + 1.6 * (j + 0.5) / steps
+                    var folded = 0.0
+                    for (q in -1..1) folded += pulse(f + q) * pulse(f + q)
+                    s += pulse(f) / (folded + noise) * cos(2 * PI * f * m / t)
+                }
+                (s / steps * (0.5 + 0.5 * cos(PI * m / (taps / 2 + 1)))).toFloat()
             }
-            val sum = h.sum()
-            return FloatArray(n) { (h[it] / sum).toFloat() }
         }
     }
 }
@@ -766,12 +992,19 @@ class Vdl2Channel(val freqHz: Long, private val fs: Double, private val onMessag
 /** HackRF bytes at 2 MS/s with 136.85 MHz at +fs/4 → 500 kS/s → each channel mixed down and decimated to 50 kS/s. */
 class Vdl2Receiver(channels: List<Long> = Vdl2.EuropeHz, private val centreHz: Long = Vdl2.CENTRE_HZ, onMessage: (Vdl2Message) -> Unit) {
     private class Chan(val off: Double, val ch: Vdl2Channel) {
-        val dec = FloatDecimator(10, 12_000.0 / 500_000.0, 96)
+        /**
+         * To 50 kS/s in two steps, the second one sharp: flat over a signal 20 ppm off (11 kHz), and shut where a
+         * station on the next channel, 25 kHz away, begins (16.6 kHz).
+         */
+        val d1 = FloatDecimator(5, 46_000.0 / 500_000.0, 40)
+        val d2 = FloatDecimator(2, 14_500.0 / 100_000.0, 96)
         /** The mixer's phasor, stepped by a complex multiply and renormalised each block. */
         var pr = 1.0
         var pi = 0.0
         val mr = FloatArray(16384 + 8)
         val mi = FloatArray(16384 + 8)
+        val hr = FloatArray(4096)
+        val hi = FloatArray(4096)
         val or = FloatArray(2048)
         val oi = FloatArray(2048)
     }
@@ -808,7 +1041,7 @@ class Vdl2Receiver(channels: List<Long> = Vdl2.EuropeHz, private val centreHz: L
                 }
                 val g = 1 / hypot(pr, pi)
                 c.pr = pr * g; c.pi = pi * g
-                val n = c.dec.process(c.mr, c.mi, m, c.or, c.oi)
+                val n = c.d2.process(c.hr, c.hi, c.d1.process(c.mr, c.mi, m, c.hr, c.hi), c.or, c.oi)
                 for (i in 0 until n) c.ch.push(c.or[i], c.oi[i])
                 c.ch.process()
                 off += m

@@ -394,43 +394,49 @@ object Flarm {
 class FlarmFrame(val bytes: IntArray, val channel: Int, val snrDb: Double)
 
 /**
- * Both channels from samples at 500 kS/s centred on 868.3 MHz: each is mixed to 0 Hz, low-passed and FM-demodulated;
- * at each of the 5 sampling phases a chip is the sum of the last 5 discriminator samples. A data bit is a pair of chips
- * (the second above the first is a 1), so the carrier offset needs no threshold. The sync is hunted at every phase and
- * both chip parities; the best phase of a match collects the 26 bytes.
+ * Both channels from samples at 500 kS/s centred on 868.3 MHz: each is mixed to 0 Hz and low-passed. The sync is hunted
+ * at every sample without the signal's phase: a chip is the energy of the +50 kHz tone over the last 10 µs less that of
+ * the -50 kHz one, and a bit a pair of chips (the second above the first is a 1), so the carrier offset needs no
+ * threshold. Up to [SYNC_ERRORS] of its 32 bits may be wrong, either way up. The frame behind it is then read whole,
+ * with its phase, by [FlarmReader], which also tells a frame from noise that looked like a sync.
  */
 class FlarmDemodulator(private val onFrame: (FlarmFrame) -> Unit) {
-    private inner class Chan(val idx: Int, offHz: Double) {
+    private class Chan(val idx: Int, offHz: Double) {
         val rotRe = FloatArray(SPS) { cos(-2 * PI * offHz * it / RATE).toFloat() }
         val rotIm = FloatArray(SPS) { sin(-2 * PI * offHz * it / RATE).toFloat() }
-        val lp = FloatDecimator(1, 85_000.0 / RATE, 33)
+        // A radio 20 ppm off puts one of the tones 67 kHz away: a narrower filter would eat into it.
+        val lp = FloatDecimator(1, 110_000.0 / RATE, 25)
         val mr = FloatArray(BLOCK); val mi = FloatArray(BLOCK)
         val yr = FloatArray(BLOCK); val yi = FloatArray(BLOCK)
+        /** The last samples: a frame is read once its end is here. */
+        val xr = FloatArray(RING); val xi = FloatArray(RING)
         var n = 0L
         var rot = 0
-        var s = 0f
         // Each tone's correlation over the last chip: the signal brought down by +50 kHz and by -50 kHz, summed.
         val upRe = FloatArray(SPS); val upIm = FloatArray(SPS)
         val dnRe = FloatArray(SPS); val dnIm = FloatArray(SPS)
         var sUr = 0f; var sUi = 0f; var sDr = 0f; var sDi = 0f
-        val soft = Array(SPS) { FloatArray(RING) }
-        val reg = Array(SPS) { IntArray(2) }
-        val pw = FloatArray(RING)
-        var pwAcc = 0f
+        /** The last chip at each sampling phase, and the last bits (a chip less the one before). */
+        val chip = FloatArray(SPS)
+        val soft = FloatArray(RING)
+        val reg = IntArray(BIT)
+        var best: Sync? = null
+        val found = ArrayDeque<Sync>()
         var blkSum = 0.0
         var blkN = 0
         val blocks = ArrayDeque<Double>()
         var nf = 0.0
-        var grpOpen = false
-        var grpN0 = 0L
-        var best: Cand? = null
-        val jobs = ArrayDeque<Cand>()
-        val done = ArrayDeque<Long>()
     }
 
-    private class Cand(val p: Int, val k0: Long, val inv: Boolean, val err: Int, val score: Float)
+    /** A sync that matched: the sample it ends on, upside down or not, its wrong bits, and how clear all of them are. */
+    private class Sync(val end: Long, val inv: Boolean, val err: Int, val score: Float)
 
     private val ch = arrayOf(Chan(0, -100_000.0), Chan(1, 100_000.0))
+    private val reader = FlarmReader()
+    private val bits = ByteArray(Flarm.FRAME * 8)
+    private val margin = FloatArray(Flarm.FRAME * 8)
+
+    /** Syncs with a frame's carrier behind them. */
     var syncs = 0
         private set
     var badCrc = 0
@@ -438,8 +444,6 @@ class FlarmDemodulator(private val onFrame: (FlarmFrame) -> Unit) {
     /** Frames that passed their CRC only once mended. */
     var mended = 0
         private set
-    private val bits = ByteArray(DATA_CHIPS / 2)
-    private val margin = FloatArray(DATA_CHIPS / 2)
 
     fun feed(re: FloatArray, im: FloatArray, len: Int) {
         var off = 0
@@ -460,16 +464,12 @@ class FlarmDemodulator(private val onFrame: (FlarmFrame) -> Unit) {
         val m = c.lp.process(c.mr, c.mi, len, c.yr, c.yi)
         for (i in 0 until m) {
             val sr = c.yr[i]; val si = c.yi[i]
-            val p = (c.n % SPS).toInt()
-            val k = c.n / SPS
-            val pwr = sr * sr + si * si
-            c.pwAcc = if (p == 0) pwr else c.pwAcc + pwr
-            if (p == SPS - 1) c.pw[(k and MASK).toInt()] = c.pwAcc
-            c.blkSum += pwr
+            val at = (c.n and MASK).toInt()
+            c.xr[at] = sr; c.xi[at] = si
+            c.blkSum += sr * sr + si * si
             if (++c.blkN >= NOISE_BLOCK) blockEnd(c)
-            // A chip is +50 or -50 kHz for 10 µs: the energy of each tone's correlation over the last chip, the higher one
-            // wins (the best a receiver can do without the carrier's phase, some 5 dB better than a discriminator).
-            val t = (c.n % TONE_PERIOD).toInt()
+            val t = (c.n % BIT).toInt()
+            val p = t % SPS
             val tc = TONE_COS[t]; val ts = TONE_SIN[t]
             val ur = sr * tc + si * ts; val ui = si * tc - sr * ts
             val dr = sr * tc - si * ts; val di = si * tc + sr * ts
@@ -477,67 +477,75 @@ class FlarmDemodulator(private val onFrame: (FlarmFrame) -> Unit) {
             c.sUi += ui - c.upIm[p]; c.upIm[p] = ui
             c.sDr += dr - c.dnRe[p]; c.dnRe[p] = dr
             c.sDi += di - c.dnIm[p]; c.dnIm[p] = di
-            c.s = (c.sUr * c.sUr + c.sUi * c.sUi) - (c.sDr * c.sDr + c.sDi * c.sDi)
-            c.soft[p][(k and MASK).toInt()] = c.s
-            val prev = c.soft[p][((k - 1) and MASK).toInt()]
-            val r = (c.reg[p][(k and 1).toInt()] shl 1) or (if (c.s > prev) 1 else 0)
-            c.reg[p][(k and 1).toInt()] = r
+            // Once a chip the sums are taken afresh, or their rounding errors would pile up over the hours.
+            if (p == 0) { c.sUr = sum(c.upRe); c.sUi = sum(c.upIm); c.sDr = sum(c.dnRe); c.sDi = sum(c.dnIm) }
+            val s = (c.sUr * c.sUr + c.sUi * c.sUi) - (c.sDr * c.sDr + c.sDi * c.sDi)
+            val q = s - c.chip[p]
+            c.chip[p] = s
+            c.soft[(c.n and MASK).toInt()] = q
+            val r = (c.reg[t] shl 1) or (if (q > 0) 1 else 0)
+            c.reg[t] = r
+            // The matches within a bit of each other are one sync, read at two places: the clearest one counts.
+            c.best?.let { if (c.n > it.end + SAME_SYNC) { c.found.addLast(it); c.best = null } }
             val e = Integer.bitCount(r xor Flarm.SYNC)
-            val ei = 32 - e
-            if (c.n > 400 && (e <= 2 || ei <= 2) && c.done.none { abs(it - k) <= 6 }) {
-                var score = 0f
-                for (j in 0 until 32) score += abs(c.soft[p][((k - 2 * j) and MASK).toInt()] - c.soft[p][((k - 2 * j - 1) and MASK).toInt()])
-                val cd = Cand(p, k, ei < e, minOf(e, ei), score)
-                if (!c.grpOpen) { c.grpOpen = true; c.grpN0 = c.n; c.best = cd }
-                else if (score > c.best!!.score) c.best = cd
-            }
-            if (c.grpOpen && c.n >= c.grpN0 + 3 * SPS) {
-                c.grpOpen = false
-                syncs++
-                val b = c.best!!
-                c.jobs.addLast(b)
-                c.done.addLast(b.k0)
-                while (c.done.size > 8) c.done.removeFirst()
-            }
-            while (c.jobs.isNotEmpty()) {
-                val j = c.jobs.first()
-                if (c.n < SPS * (j.k0 + DATA_CHIPS) + j.p + 1) break
-                c.jobs.removeFirst()
-                tryJob(c, j)
-            }
+            if ((e <= SYNC_ERRORS || e >= 32 - SYNC_ERRORS) && c.n >= FlarmReader.BEFORE) matched(c, e)
+            while (c.found.isNotEmpty() && c.n >= c.found.first().end + FlarmReader.AFTER) read(c, c.found.removeFirst())
             c.n++
         }
     }
 
-    private fun tryJob(c: Chan, cd: Cand) {
-        val raw = IntArray(Flarm.FRAME)
-        for (i in 0 until DATA_CHIPS / 2) {
-            val a = c.soft[cd.p][((cd.k0 + 1 + 2 * i) and MASK).toInt()]
-            val b = c.soft[cd.p][((cd.k0 + 2 + 2 * i) and MASK).toInt()]
-            val bit = (if (b > a) 1 else 0) xor (if (cd.inv) 1 else 0)
-            raw[i shr 3] = ((raw[i shr 3] shl 1) or bit) and 0xFF
-            bits[i] = bit.toByte()
-            margin[i] = abs(b - a)
+    private fun sum(a: FloatArray) = a[0] + a[1] + a[2] + a[3] + a[4]
+
+    private fun matched(c: Chan, e: Int) {
+        val inv = e > 16
+        var score = 0f
+        for (j in 0 until 32) {
+            val q = c.soft[((c.n - BIT * j) and MASK).toInt()]
+            score += if (((Flarm.SYNC ushr j) and 1 == 1) != inv) q else -q
         }
-        var f = raw
-        var ok = Flarm.checkCrc(f)
-        if (!ok) { f = IntArray(Flarm.FRAME) { raw[it] xor 0xFF }; ok = Flarm.checkCrc(f) }
-        // A clean sync but a bad CRC: the frame is mended from its least clear bits, in the sync's orientation.
-        if (!ok && cd.err <= 1) {
-            val m = IntArray(Flarm.FRAME)
-            if (SoftMend.mend(bits, margin, 0, DATA_CHIPS / 2, SoftMend.Gate.Synced) {
-                    for (j in 0 until Flarm.FRAME) { var v = 0; for (t in 0 until 8) v = (v shl 1) or bits[8 * j + t].toInt(); m[j] = v }
-                    Flarm.checkCrc(m)
-                } > 0) { f = m; ok = true; mended++ }
-        }
-        if (!ok) { if (cd.err <= 1) { badCrc++; SdrHealth.bad() }; return }
-        var pwr = 0.0
-        var cnt = 0
-        for (k in cd.k0 - 31..cd.k0 + DATA_CHIPS) { pwr += c.pw[(k and MASK).toInt()]; cnt++ }
-        pwr /= cnt.toDouble() * SPS
-        val nf = if (c.nf > 0) c.nf else 1e-12
+        if (score > (c.best?.score ?: 0f)) c.best = Sync(c.n, inv, minOf(e, 32 - e), score)
+    }
+
+    /**
+     * The frame behind a sync, with its phase first. A sender whose carrier wanders by kilohertz within the frame leaves
+     * no line there: it is then read on the energies of its chips, which takes some 3 dB more but follows any carrier.
+     */
+    private fun read(c: Chan, s: Sync) {
+        val phase = reader.read(c.xr, c.xi, s.end, s.inv)
+        if (phase) syncs++
+        val floor = if (c.nf > 0) c.nf else 1e-12
+        // Only for a clean sync on a signal that stands out, which noise never does over a whole frame; and mended only
+        // when the phase gave nothing to mend, or a frame that cannot be read would get twice the tries at its CRC.
+        val energies = s.err <= 2 && reader.power > 2 * floor
+        val f = (if (phase) checked(reader.bits, reader.margin, true) else null)
+            ?: (if (energies) { byEnergy(c, s); checked(bits, margin, !phase && s.err <= 1) } else null)
+        if (f == null) { if (phase && s.err <= 1) { badCrc++; SdrHealth.bad() }; return }
+        // A sync that matched inside a frame is its data.
+        c.found.removeAll { it.end < s.end + FlarmReader.AFTER }
         SdrHealth.good()
-        onFrame(FlarmFrame(f, c.idx, 10 * log10(maxOf(pwr - nf, nf * 0.01) / nf)))
+        onFrame(FlarmFrame(f, c.idx, 10 * log10(maxOf(reader.power - floor, floor * 0.01) / floor)))
+    }
+
+    /** The bits behind a sync, each from the energies of its two chips alone. */
+    private fun byEnergy(c: Chan, s: Sync) {
+        for (i in bits.indices) {
+            val q = c.soft[((s.end + BIT * (i + 1L)) and MASK).toInt()]
+            bits[i] = (if ((q > 0) != s.inv) 1 else 0).toByte()
+            margin[i] = abs(q)
+        }
+    }
+
+    /** The frame of these bits when its CRC is right, either way up, or else mended from its least clear bits in the sync's orientation. */
+    private fun checked(bits: ByteArray, margin: FloatArray, mend: Boolean): IntArray? {
+        val f = IntArray(Flarm.FRAME)
+        fun pack() { for (j in 0 until Flarm.FRAME) { var v = 0; for (t in 0 until 8) v = (v shl 1) or bits[8 * j + t].toInt(); f[j] = v } }
+        pack()
+        if (Flarm.checkCrc(f)) return f
+        val other = IntArray(Flarm.FRAME) { f[it] xor 0xFF }
+        if (Flarm.checkCrc(other)) return other
+        if (!mend || SoftMend.mend(bits, margin, 0, bits.size, SoftMend.Gate.Synced) { pack(); Flarm.checkCrc(f) } == 0) return null
+        mended++
+        return f
     }
 
     private fun blockEnd(c: Chan) {
@@ -549,16 +557,177 @@ class FlarmDemodulator(private val onFrame: (FlarmFrame) -> Unit) {
 
     companion object {
         const val RATE = 500_000.0
-        private const val SPS = 5
-        private const val RING = 1024
-        private const val MASK = (RING - 1).toLong()
-        private const val DATA_CHIPS = Flarm.FRAME * 16
+        /** Samples in a chip and in a bit, which is also the period of the +50 kHz tone. */
+        internal const val SPS = 5
+        internal const val BIT = 2 * SPS
+        /** What the samples of a whole frame fit in. */
+        internal const val RING = 4096
+        internal const val MASK = (RING - 1).toLong()
+        /**
+         * Wrong bits allowed in the 32 of the sync: noise then matches some ten times a second and channel, which costs
+         * nothing, and [FlarmReader] sends all of them away.
+         */
+        private const val SYNC_ERRORS = 4
+        private const val SAME_SYNC = BIT + 2
         private const val BLOCK = 8192
         private const val NOISE_BLOCK = 10_000
-        // The +50 kHz tone at 500 kS/s: a tenth of a turn per sample.
-        private const val TONE_PERIOD = 10
-        private val TONE_COS = FloatArray(TONE_PERIOD) { cos(2 * PI * it / TONE_PERIOD).toFloat() }
-        private val TONE_SIN = FloatArray(TONE_PERIOD) { sin(2 * PI * it / TONE_PERIOD).toFloat() }
+        private val TONE_COS = FloatArray(BIT) { cos(2 * PI * it / BIT).toFloat() }
+        private val TONE_SIN = FloatArray(BIT) { sin(2 * PI * it / BIT).toFloat() }
+    }
+}
+
+/**
+ * Reads one frame whole, with its phase. Its tones lie half a turn a chip on either side of the middle, so over the two
+ * chips of a bit the phase draws a triangle, out to half a turn and back to where it was, downwards for a 1 and upwards
+ * for a 0. The cosine of the triangle is the same both ways: half of the power is a carrier that holds no data and tells
+ * the phase. Its sine holds the bit, read against the carrier of the [AROUND] bits on each side. Half of the frames are
+ * read so at 7.4 dB Eb/N0 where the energies of single chips needed 9.5, and with the rounded (Gaussian) shaping of real
+ * devices, whose phase swings less far, at 6.3 instead of 10.8.
+ */
+private class FlarmReader {
+    /** The 208 bits behind the sync (the [Flarm.FRAME] bytes), and how clear each of them is. */
+    val bits = ByteArray(DATA)
+    val margin = FloatArray(DATA)
+    /** The mean power of the frame's samples. */
+    var power = 0.0
+        private set
+
+    private val fft = Fft(128)
+    private val fr = FloatArray(128); private val fi = FloatArray(128)
+    /** The frame brought to 0 Hz, [EDGE] samples more at each end. */
+    private val zr = FloatArray(LEN + 2 * EDGE); private val zi = FloatArray(LEN + 2 * EDGE)
+    /** The carrier (cosine) part and the data (sine) part of each bit. */
+    private val cr = FloatArray(ALL); private val ci = FloatArray(ALL)
+    private val dr = FloatArray(ALL); private val di = FloatArray(ALL)
+
+    /** The frame whose sync ends on sample [end] of the ring [xr], [xi], upside down when [inv]; false when no carrier runs through it. */
+    fun read(xr: FloatArray, xi: FloatArray, end: Long, inv: Boolean): Boolean {
+        val from = end - BEFORE + 1
+        var f = offset(xr, xi, from + EDGE, inv)
+        centre(xr, xi, from, f)
+        // What is left of the offset: how far the carrier still turns in eight bits.
+        parts(EDGE)
+        var a = 0.0; var b = 0.0
+        for (k in 8 until ALL) { a += cr[k] * cr[k - 8] + ci[k] * ci[k - 8]; b += ci[k] * cr[k - 8] - cr[k] * ci[k - 8] }
+        f += atan2(b, a) / (2 * PI * 8 * BIT)
+        centre(xr, xi, from, f)
+        // The sync says where the frame starts to a sample or two: where the sine parts stand out most is right.
+        var at = 0; var top = -1f
+        for (o in EDGE - 2..EDGE + 2) {
+            parts(o)
+            var s = 0f
+            for (k in 0 until ALL) s += abs(cr[k] * di[k] - ci[k] * dr[k])
+            if (s > top) { top = s; at = o }
+        }
+        parts(at)
+        if (line() < LINE) return false
+        decide(inv)
+        return true
+    }
+
+    /**
+     * The carrier's offset in turns a sample, from the sync alone: each of its 64 chips, brought down by its own tone
+     * and by the half turn gained every chip, leaves the carrier, whose line an FFT finds (781 Hz a bin).
+     */
+    private fun offset(xr: FloatArray, xi: FloatArray, from: Long, inv: Boolean): Double {
+        fr.fill(0f); fi.fill(0f)
+        for (k in 0 until 64) {
+            val one = ((Flarm.SYNC ushr (31 - k / 2)) and 1 == 1) != inv
+            val up = (k and 1 == 1) == one
+            var a = 0f; var b = 0f
+            for (j in 0 until SPS) {
+                val i = ((from + SPS * k + j) and FlarmDemodulator.MASK).toInt()
+                val s = if (up) SIN[j] else -SIN[j]
+                a += xr[i] * COS[j] + xi[i] * s; b += xi[i] * COS[j] - xr[i] * s
+            }
+            fr[k] = if (k and 1 == 0) a else -a; fi[k] = if (k and 1 == 0) b else -b
+        }
+        fft.forward(fr, fi)
+        fun size(k: Int): Float { val i = k and 127; return sqrt(fr[i] * fr[i] + fi[i] * fi[i]) }
+        var bin = 0
+        for (k in -MAX_BINS..MAX_BINS) if (size(k) > size(bin)) bin = k
+        val l = size(bin - 1); val r = size(bin + 1)
+        val e = l - 2 * size(bin) + r
+        return (bin + if (e < 0) (0.5f * (l - r) / e).coerceIn(-0.5f, 0.5f) else 0f) / (128.0 * SPS)
+    }
+
+    /** The samples from [from] on turned back by [f] turns each. */
+    private fun centre(xr: FloatArray, xi: FloatArray, from: Long, f: Double) {
+        val wr = cos(-2 * PI * f); val wi = sin(-2 * PI * f)
+        var pr = 1.0; var pi = 0.0
+        var e = 0.0
+        for (i in zr.indices) {
+            val at = ((from + i) and FlarmDemodulator.MASK).toInt()
+            val a = xr[at]; val b = xi[at]
+            zr[i] = (a * pr - b * pi).toFloat(); zi[i] = (a * pi + b * pr).toFloat()
+            e += a * a + b * b
+            val t = pr * wr - pi * wi; pi = pr * wi + pi * wr; pr = t
+        }
+        power = e / zr.size
+    }
+
+    /** Both parts of every bit, the first bit starting at sample [o]. */
+    private fun parts(o: Int) {
+        for (k in 0 until ALL) {
+            var a = 0f; var b = 0f; var c = 0f; var d = 0f
+            for (j in 0 until BIT) {
+                val x = zr[o + BIT * k + j]; val y = zi[o + BIT * k + j]
+                a += x * COS[j]; b += y * COS[j]; c += x * SIN[j]; d += y * SIN[j]
+            }
+            cr[k] = a; ci[k] = b; dr[k] = c; di[k] = d
+        }
+    }
+
+    /** The carrier's energy summed in phase over stretches of [SPAN] bits, over what it is at random: about 1 on noise, 20 and more in a frame that can be read. */
+    private fun line(): Float {
+        var a = 0f; var b = 0f; var s = 0f; var e = 0f
+        for (k in 0 until ALL) {
+            a += cr[k]; b += ci[k]
+            e += cr[k] * cr[k] + ci[k] * ci[k]
+            if (k >= SPAN) { a -= cr[k - SPAN]; b -= ci[k - SPAN] }
+            if (k >= SPAN - 1) s += a * a + b * b
+        }
+        return if (e > 0f) s / (ALL - SPAN + 1) / (SPAN * e / ALL) else 0f
+    }
+
+    private fun decide(inv: Boolean) {
+        var a = 0f; var b = 0f
+        for (k in 0 until AROUND) { a += cr[k]; b += ci[k] }
+        for (k in 0 until ALL) {
+            if (k + AROUND < ALL) { a += cr[k + AROUND]; b += ci[k + AROUND] }
+            if (k > AROUND) { a -= cr[k - AROUND - 1]; b -= ci[k - AROUND - 1] }
+            if (k < SYNC) continue
+            // A 1 turns the phase downwards first: its sine part lies a quarter turn behind the carrier.
+            val s = (b * dr[k] - a * di[k]) / (sqrt(a * a + b * b) + 1e-9f)
+            bits[k - SYNC] = (if ((s > 0) != inv) 1 else 0).toByte()
+            margin[k - SYNC] = abs(s)
+        }
+    }
+
+    companion object {
+        private const val SPS = FlarmDemodulator.SPS
+        private const val BIT = FlarmDemodulator.BIT
+        private const val SYNC = 32
+        private const val DATA = Flarm.FRAME * 8
+        private const val ALL = SYNC + DATA
+        private const val LEN = ALL * BIT
+        private const val EDGE = SPS
+        /** Samples the reader takes from the first one to the sync's last one, and from there to the frame's end. */
+        const val BEFORE = SYNC * BIT + EDGE
+        const val AFTER = DATA * BIT + EDGE
+        /** Bits on each side whose carrier gives the phase (0.24 ms), and those of a stretch. */
+        private const val AROUND = 24
+        private const val SPAN = 2 * AROUND + 1
+        /**
+         * How far over chance the carrier must stand. Of 30 000 frame lengths of noise none got this far, and it
+         * costs nothing where half of the frames are read.
+         */
+        private const val LINE = 8f
+        /** 31 kHz either way: a radio 20 ppm off and a sender 15 ppm off. */
+        private const val MAX_BINS = 40
+        /** The triangle the phase draws over the two chips of a bit, at the middle of each sample. */
+        private val COS = FloatArray(BIT) { cos(PI * (if (it < SPS) it + 0.5 else BIT - 0.5 - it) / SPS).toFloat() }
+        private val SIN = FloatArray(BIT) { sin(PI * (if (it < SPS) it + 0.5 else BIT - 0.5 - it) / SPS).toFloat() }
     }
 }
 
@@ -684,7 +853,8 @@ class FlarmTracker {
 
 /** HackRF bytes at 2 MS/s with 868.3 MHz at +fs/4 → 500 kS/s → both channels. */
 class FlarmReceiver(onFrame: (FlarmFrame) -> Unit) {
-    private val dec = Decimator(4, 150_000.0 / SAMPLE_RATE, 80)
+    // Flat out to the outer tones of a radio 20 ppm off (167 kHz); what folds back falls beside the channels.
+    private val dec = Decimator(4, 215_000.0 / SAMPLE_RATE, 48, kaiserDb = 60.0)
     private val re = FloatArray(131072 / 2 / 4 + 8)
     private val im = FloatArray(re.size)
     val demod = FlarmDemodulator(onFrame)

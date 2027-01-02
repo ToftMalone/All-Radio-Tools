@@ -3,9 +3,14 @@ package com.allnetworktools
 import com.allnetworktools.data.sdr.Acars
 import com.allnetworktools.data.sdr.AcarsDecoder
 import com.allnetworktools.data.sdr.AcarsMessage
+import com.allnetworktools.data.sdr.AcarsReceiver
 import java.util.Random
 import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.sqrt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -133,4 +138,86 @@ class AcarsSensitivityTest {
         val a = FloatArray(48_000 * 60) { (rnd.nextGaussian() * 0.5).toFloat() }
         assertTrue(decode(a).isEmpty())
     }
+
+    /**
+     * Messages sent one after the other on the three channels through the whole receiver, from the radio's bytes, each
+     * carrier [cn0] dB-Hz over the noise and the radio [ppm] off: how many of [count] were read, never a wrong one nor one twice.
+     */
+    private fun heard(cn0: Double, count: Int, seed: Long, ppm: Double = 0.0): Int {
+        val rnd = Random(seed)
+        val fs = AcarsReceiver.SAMPLE_RATE.toDouble()
+        val sigma = minOf(12.0, 50 / sqrt(10.0.pow(cn0 / 10) / fs * 2))
+        val amp = sigma * sqrt(10.0.pow(cn0 / 10) / fs * 2)
+        val sent = HashSet<String>()
+        val got = ArrayList<AcarsMessage>()
+        val rx = AcarsReceiver { got += it }
+        val letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 /.,-"
+        repeat(count) { k ->
+            val txt = "M%02dAAF1234/%s".format(k, String(CharArray(20 + rnd.nextInt(80)) { letters[rnd.nextInt(letters.length)] }) + "Z")
+            sent += txt.substring(10)
+            val b = bits(Acars.frame('2', ".F-HPJA", 'N', "H1", '5', txt))
+            val hz = Acars.EuropeHz[k % 3]
+            val w = 2 * PI * ((hz - Acars.CenterHz) + hz * ppm * 1e-6) / fs
+            val lead = 80_000 + rnd.nextInt(1000)
+            val iq = ByteArray(2 * (lead + b.size * 1000 + 120_000))
+            var audio = 0.0
+            var ph = rnd.nextDouble() * 2 * PI
+            for (i in 0 until iq.size / 2) {
+                val at = i - lead
+                val on = at > -24_000 && at < b.size * 1000 // keyed 10 ms before
+                if (at in 0 until b.size * 1000) { val q = at / 1000; audio += 2 * PI * (if (b[q] == (if (q > 0) b[q - 1] else 1)) 2400 else 1200) / fs }
+                ph += w
+                val a = if (on) amp * (1 + 0.85 * sin(audio)) else 0.0
+                iq[2 * i] = (a * cos(ph) + sigma * rnd.nextGaussian()).roundToInt().coerceIn(-127, 127).toByte()
+                iq[2 * i + 1] = (a * sin(ph) + sigma * rnd.nextGaussian()).roundToInt().coerceIn(-127, 127).toByte()
+            }
+            var o = 0
+            while (o < iq.size) { val n = minOf(131072, iq.size - o); rx.feed(iq.copyOfRange(o, o + n), n); o += n }
+        }
+        got.forEach { assertTrue("never a wrong message: ${it.text}", it.text in sent) }
+        assertEquals("each only once", got.size, got.map { it.text }.toSet().size)
+        return got.size
+    }
+
+    /** From the envelope alone, none of 24 came out, with the radio on tune or 20 ppm off. */
+    @Test fun weakBurstsThroughTheReceiver() {
+        val got = heard(43.0, 24, 5) to heard(43.0, 24, 6, ppm = 20.0)
+        println("ACARS messages of 24 at 43 dB-Hz, on tune and 20 ppm off: $got")
+        assertTrue("$got", got.first >= 18 && got.second >= 18)
+    }
+
+    /** Where hardly any is read the check alone, tried 250 times, let wrong texts through: the odds asked for do not. */
+    @Test fun tooWeakIsSilentRatherThanWrong() {
+        val got = heard(40.5, 12, 7)
+        assertTrue("$got", got <= 6)
+    }
+
+    /** A strong message is read as it comes, and the reading of its whole burst does not give it again. */
+    @Test fun strongBurstsOnce() = assertEquals(9, heard(65.0, 9, 8, ppm = -10.0))
+
+    /** Noise, then a station talking on the channel, its carrier always on: nothing. */
+    @Test fun noiseAndVoiceGiveNoMessage() {
+        val rnd = Random(9)
+        val fs = AcarsReceiver.SAMPLE_RATE.toDouble()
+        val noise = FloatArray(1 shl 16) { (rnd.nextGaussian() * 12).toFloat() }
+        val got = ArrayList<AcarsMessage>()
+        val rx = AcarsReceiver { got += it }
+        val b = ByteArray(131072)
+        val w = 2 * PI * (Acars.EuropeHz[1] - Acars.CenterHz + 500.0) / fs
+        for (block in 0 until 440) { // 12 s
+            for (i in 0 until b.size / 2) {
+                val t = block.toLong() * (b.size / 2) + i
+                val a = if (block < 220) 0.0 else 12 * (1 + 0.8 * voice(t / 300))
+                val r = rnd.nextInt()
+                b[2 * i] = (a * cos(w * t) + noise[r and 0xFFFF]).roundToInt().coerceIn(-127, 127).toByte()
+                b[2 * i + 1] = (a * sin(w * t) + noise[r ushr 16]).roundToInt().coerceIn(-127, 127).toByte()
+            }
+            rx.feed(b, b.size)
+        }
+        assertEquals(emptyList<AcarsMessage>(), got)
+    }
+
+    /** One second of something like a voice at 8 kHz, over and over. */
+    private val spoken = FloatArray(8000) { SignalLab.voice(it / 8000.0).toFloat() }
+    private fun voice(at: Long) = spoken[(at % spoken.size).toInt()]
 }

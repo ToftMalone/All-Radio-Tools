@@ -214,7 +214,7 @@ class FlarmTest {
 
     @Test
     fun softMendingWinsFramesNeverForgesOne() {
-        // Weak enough that the tone correlators lose frames (they decode nearly all at the noise the discriminator needed).
-        SoftGain.measure("FLARM", 5) { heardAt(260.0, 30, 7) }
+        // Weak enough that frames are lost: at the noise of 260 that chips read one by one needed, 28 of 30 come out as they are.
+        SoftGain.measure("FLARM", 5) { heardAt(300.0, 30, 7) }
     }
 }
