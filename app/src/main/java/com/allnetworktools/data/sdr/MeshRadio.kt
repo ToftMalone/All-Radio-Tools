@@ -43,8 +43,9 @@ class MeshRadio(val band: MeshBand, private val onFrame: (MeshFrame) -> Unit) {
         // From 2 MS/s, a short first stage to 1 MS/s: only what folds onto the channel must go.
         private val pre = if (band.wide) FloatDecimator(2, 200_000.0 / 2_000_000.0, 16) else null
         private val decim = (1_000_000.0 / outRate).toInt()
-        // Steep, so a neighbouring transmission does not fold in: 0.56 of the bandwidth on either side.
-        private val dec = FloatDecimator(decim, 0.56 * ch.bwHz / 1_000_000.0, (24 * decim).coerceIn(32, 160))
+        // Steep, so a neighbouring transmission does not fold in: 0.62 of the bandwidth on either side, which leaves room
+        // for a sender 20 ppm off (17 kHz) in 125 kHz or more. (In 62.5 kHz the receiver tells offsets up to 15.6 kHz only.)
+        private val dec = FloatDecimator(decim, 0.62 * ch.bwHz / 1_000_000.0, (24 * decim).coerceIn(32, 160))
         private val step = -2 * PI * (ch.hz - band.centreHz) / rate
         private val sr = cos(step)
         private val sj = sin(step)

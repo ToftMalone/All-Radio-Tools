@@ -172,17 +172,18 @@ class LoraTest {
 
     /**
      * Near the threshold, mending runner-up symbols wins frames whose payload CRC failed; never a wrong one. Soft
-     * decisions now win most of those first, so mending is measured with them off.
+     * decisions now win most of those first, so mending is measured with them off. (At −10 dB, where this was measured
+     * before the symbols were read through a centred low-pass, 28 of 30 now pass with nothing to mend.)
      */
     @Test fun softMendingWinsFramesNeverForgesOne() {
         LoraReceiver.softDecisions = false
         try {
-            SoftGain.measure("LoRa SF7 -10 dB", 3) { goodAt(7, -10.0, 30) }
+            SoftGain.measure("LoRa SF7 -12 dB", 3) { goodAt(7, -12.0, 30) }
         } finally {
             LoraReceiver.softDecisions = true
         }
         // With soft decisions too, mending still never forges a frame.
-        goodAt(7, -10.0, 30)
+        goodAt(7, -12.0, 30)
     }
 
     /** Good frames out of [trials] with soft decisions on and off, mending on. */
@@ -197,10 +198,10 @@ class LoraTest {
     /**
      * Soft decisions: each codeword chosen by maximum likelihood from the bit reliabilities that the dechirped spectrum
      * gives (max-log, non-coherent ln I₀ metric), as gr-lora_sdr's soft decoding does. CR 4/5, which hard decisions
-     * cannot correct at all, gains most: SF7 at −10 dB went from 12 to 18 frames of 30 (mending included).
+     * cannot correct at all, gains most: SF7 at −12 dB goes from 11 to 16 frames of 30 (mending included).
      */
     @Test fun softDecisionsWinWeakFrames() {
-        val (hard7, soft7) = softGain(7, 250_000.0, 1, -10.0, 30)
+        val (hard7, soft7) = softGain(7, 250_000.0, 1, -12.0, 30)
         assertTrue("SF7 CR4/5 $hard7 → $soft7", soft7 >= hard7 + 4)
         val (hard11, soft11) = softGain(11, 250_000.0, 1, -21.0, 30)
         assertTrue("SF11 CR4/5 $hard11 → $soft11", soft11 >= hard11)
@@ -296,13 +297,18 @@ class LoraTest {
         assertTrue("SF12 $sf12", sf12 >= 25)
     }
 
-    /** The added-up pair threshold: two spectra of pure noise pass it about once in 10⁵ slots, not more. */
+    /**
+     * The added-up pair threshold: two spectra of pure noise pass it about as often as asked, no more: one slot in 10³ in
+     * the receiver, and as solved for one in 10⁵.
+     */
     @Test fun downchirpPairThresholdHoldsOnNoise() {
         val rnd = Random(21)
         for (sf in listOf(7, 9)) {
             val n = 1 shl sf
-            val t = LoraReceiver.sfdPairThreshold(n)
+            val t = LoraReceiver.sfdPairThreshold(n, 1e-5)
+            val used = LoraReceiver.sfdPairThreshold(n)
             var pass = 0
+            var passUsed = 0
             val trials = 200_000 shr (sf - 7)
             val prev = DoubleArray(n)
             val cur = DoubleArray(n)
@@ -316,7 +322,9 @@ class LoraTest {
                     if (s > best) best = s
                 }
                 if (best / ((sum - best) / (n - 1)) > t) pass++
+                if (best / ((sum - best) / (n - 1)) > used) passUsed++
             }
+            assertTrue("sf$sf: $passUsed of $trials", passUsed <= 1.3e-3 * trials)
             // 10⁻⁵ expected: 2 out of 200 000 at SF7.
             assertTrue("sf$sf: $pass of $trials", pass <= 8)
         }
@@ -382,7 +390,7 @@ class LoraTest {
         assertTrue("$ok", ok >= 19)
     }
 
-    /** The added-up threshold: four spectra of pure noise, both sample phases, pass it less than once in 10⁶ windows. */
+    /** The added-up threshold: four spectra of pure noise pass it, in the four ways a window is read, about once in 10⁶ windows. */
     @Test fun accumulatedThresholdHoldsOnNoise() {
         val rnd = Random(33)
         val n = 128
@@ -398,7 +406,7 @@ class LoraTest {
             for (k in 0 until n) { tot += sum[k]; if (sum[k] > best) best = sum[k] }
             if (best / ((tot - best) / (n - 1)) > t) pass++
         }
-        // 5·10⁻⁸ per phase expected: 0.02 out of 400 000.
+        // 2.5·10⁻⁷ for each way expected: 0.1 out of 400 000.
         assertTrue("$pass of $trials", pass <= 1)
     }
 

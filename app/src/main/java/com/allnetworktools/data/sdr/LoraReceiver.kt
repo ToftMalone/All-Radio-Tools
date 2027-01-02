@@ -8,6 +8,7 @@ import kotlin.math.floor
 import kotlin.math.log10
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 /** A LoRa frame whose header checksum passed; [crcOk] says whether the payload survived too. */
 class LoraFrame(
@@ -28,13 +29,15 @@ class LoraFrame(
  * gr-lora_sdr (Tapparel et al., EPFL), which interoperates with Semtech chips:
  *
  * 1. Preamble: windows one symbol apart whose dechirped spectrum peaks on the same bin. The upchirps repeat, so this
- *    holds whatever the window's alignment; the bin is the timing offset plus the frequency offset.
+ *    holds whatever the window's alignment; the bin is the timing offset plus the frequency offset. A carrier half way
+ *    between two bins is looked for as well: its peak would be split between them.
  * 2. Fractional frequency offset from the phase turn of that peak from one window to the next, and fractional timing
  *    from the sub-sample start that concentrates the most energy.
  * 3. The windows are shifted so the preamble reads bin 0. A downchirp then reads twice the integer frequency offset,
- *    which separates it from the timing offset and places the true symbol boundary.
- * 4. Header and payload symbols are read with the full frequency offset removed and the timing drift it implies
- *    (carrier and chip clock come from the same crystal), then decoded by [LoraPhy].
+ *    which separates it from the timing offset and places the true symbol boundary. Each bin is read where the clock
+ *    error that goes with its own offset (carrier and chip clock come from the same crystal) puts the downchirp.
+ * 4. Header and payload symbols are read with the full frequency offset and the timing drift removed, through a low-pass
+ *    of half the bandwidth centred on the sender, then decoded by [LoraPhy].
  *
  * The sync word is reported, not required: the header checksum and the CRC decide whether a frame is good.
  */
@@ -73,6 +76,21 @@ class LoraReceiver(
         FloatArray(8) { (t[it] / s).toFloat() }
     }
 
+    // The same with the low-pass of half the bandwidth in one (Kaiser windowed), for a signal brought to the centre.
+    private val sharpTaps = Array(INTERP + 1) { p ->
+        val mu = p.toDouble() / INTERP
+        val t = DoubleArray(SHARP) { k ->
+            val x = (k - (SHARP / 2 - 1)) - mu
+            val sinc = if (abs(x) < 1e-12) 1.0 else sin(PI * x / OS) / (PI * x / OS)
+            val u = x / (SHARP / 2 + 0.5)
+            sinc * bessel(3.4 * sqrt(maxOf(0.0, 1 - u * u)))
+        }
+        val s = t.sum()
+        FloatArray(SHARP) { (t[it] / s).toFloat() }
+    }
+    private val sRe = FloatArray(OS * n + SHARP)
+    private val sIm = FloatArray(OS * n + SHARP)
+
     // Ring buffer of the most recent samples, addressed by absolute sample index.
     // 32 symbols: the preamble windows looked back on and the header retried a slot early, with room to spare.
     // Many receivers run at once (every spreading factor of every channel), so no more.
@@ -108,9 +126,9 @@ class LoraReceiver(
     private var next = 0L
     private class Win(val pos: Long, val bins: IntArray, val pows: DoubleArray)
     private val run = ArrayList<Win>()
-    // The last ACC_WINDOWS windows' power spectra, per sample phase, and their running sum.
-    private val accRing = Array(OS) { Array(ACC_WINDOWS) { FloatArray(n) } }
-    private val accSum = Array(OS) { DoubleArray(n) }
+    // The last ACC_WINDOWS windows' power spectra, per way of reading them (see [WAYS]), and their running sum.
+    private val accRing = Array(WAYS) { Array(ACC_WINDOWS) { FloatArray(n) } }
+    private val accSum = Array(WAYS) { DoubleArray(n) }
     private val accWins = arrayOfNulls<Win>(ACC_WINDOWS)
     private var accHead = 0
     private var accCount = 0
@@ -120,7 +138,8 @@ class LoraReceiver(
     private var accBestWins: List<Win>? = null
     private var accBest = 0.0
     private var accBestBin = 0
-    private var accBestPhase = 0
+    private var accWay = 0
+    private var accRef = 0
     private var accExtra = 0
 
     // Synchronisation.
@@ -132,11 +151,19 @@ class LoraReceiver(
     private var firstDownRatio = 0.0
     private var firstDownPow = 0.0
     private var firstDownUp = 0.0
+    private val earlyRe = FloatArray(n)
+    private val earlyIm = FloatArray(n)
+    private val lateRe = FloatArray(n)
+    private val lateIm = FloatArray(n)
     // The previous slot's downchirp spectrum (power per bin), to add to the next one.
     private val prevDown = FloatArray(n)
     private var prevDownValid = false
-    /** Combined peak of two noise spectra (one bin of drift allowed) over their mean, reached once in 10⁵ slots. */
+    /** Combined peak of two noise spectra (one bin of drift allowed) over their mean, reached once in 10³ slots. */
     private val sfdPairRatio = sfdPairThreshold(n)
+    /** The same once in 10⁵ slots: under it, a frame without a payload CRC is not believed. */
+    private val sfdSureRatio = sfdPairThreshold(n, 1e-5)
+    private var sfdSure = false
+    private var pairRatio = 0.0
 
     // Frame.
     private var cfo = 0.0           // total frequency offset, bins
@@ -235,6 +262,48 @@ class LoraReceiver(
             wIm[m] = xr * ui + xi * ur
         }
         fft.forward(wRe, wIm)
+        peak()
+    }
+
+    /**
+     * [dechirp] for a signal whose whole offset is known, [shift]: centred first, then read from every sample through a
+     * low-pass of half the bandwidth. The channel's own filter leaves room for 20 ppm of offset either side; what
+     * comes through there folds onto the signal when only one sample a chip is taken.
+     */
+    private fun dechirpCentred(at: Double, shift: Double) {
+        var base = floor(at).toLong()
+        var ph = ((at - base) * INTERP).roundToInt()
+        if (ph == INTERP) { ph = 0; base++ }
+        val before = SHARP / 2 - 1
+        val step = -2 * PI * shift / symLen
+        val cr = cos(step)
+        val ci = sin(step)
+        // The turn counts from the first chip, as in [dechirp].
+        val first = step * (-before - ph.toDouble() / INTERP)
+        var rr = cos(first)
+        var ri = sin(first)
+        for (i in sRe.indices) {
+            val k = (base + i - before).toInt() and mask
+            sRe[i] = (bufRe[k] * rr - bufIm[k] * ri).toFloat()
+            sIm[i] = (bufRe[k] * ri + bufIm[k] * rr).toFloat()
+            val nr = rr * cr - ri * ci
+            ri = rr * ci + ri * cr
+            rr = nr
+        }
+        val t = sharpTaps[ph]
+        for (m in 0 until n) {
+            var xr = 0f
+            var xi = 0f
+            for (j in 0 until SHARP) { xr += t[j] * sRe[OS * m + j]; xi += t[j] * sIm[OS * m + j] }
+            wRe[m] = xr * upRe[m] + xi * upIm[m]
+            wIm[m] = xi * upRe[m] - xr * upIm[m]
+        }
+        fft.forward(wRe, wIm)
+        peak()
+    }
+
+    /** The strongest bin of the spectrum in [wRe]/[wIm], left in [pkBin]/[pkPow]/[pkMean]/[pkRe]/[pkIm]. */
+    private fun peak() {
         var best = 0
         var bestP = -1.0
         var sum = 0.0
@@ -261,17 +330,17 @@ class LoraReceiver(
     private fun detect(): Boolean {
         if (next < total - cap + 4L * symLen) { next = total - symLen; run.clear(); accCount = 0; accBestWins = null }
         if (!available(next.toDouble() + OS)) return false
-        val bins = IntArray(OS)
-        val pows = DoubleArray(OS)
+        val bins = IntArray(WAYS)
+        val pows = DoubleArray(WAYS)
         var bestP = -1.0
         var bestBin = 0
         var bestRatio = 0.0
         val slot = accHead
-        for (p in 0 until OS) {
-            dechirp((next + p).toDouble(), 0.0, down = false)
-            bins[p] = pkBin; pows[p] = pkPow
+        for (w in 0 until WAYS) {
+            if (w and 1 == 0) dechirp((next + w / 2).toDouble(), 0.0, down = false) else between()
+            bins[w] = pkBin; pows[w] = pkPow
             if (pkPow > bestP) { bestP = pkPow; bestBin = pkBin; bestRatio = ratio() }
-            accumulate(p, slot)
+            accumulate(w, slot)
         }
         val w = Win(next, bins, pows)
         accWins[slot] = w
@@ -288,7 +357,22 @@ class LoraReceiver(
     }
 
     /**
-     * Adds the spectrum just dechirped (sample phase [p]) to the running sum of the last [ACC_WINDOWS] windows, each
+     * Turns the spectrum just dechirped into the one half a bin higher: a tone half way between two bins is in both,
+     * turned half round, so their difference holds nearly all of it (0.9 dB less than a spectrum made there, for no FFT).
+     * At 20 ppm a preamble between two bins needed 2.5 dB more to be seen than one on a bin.
+     */
+    private fun between() {
+        val r0 = wRe[0]
+        val i0 = wIm[0]
+        for (k in 0 until n) {
+            wRe[k] = (wRe[k] - if (k + 1 < n) wRe[k + 1] else r0) * HALF
+            wIm[k] = (wIm[k] - if (k + 1 < n) wIm[k + 1] else i0) * HALF
+        }
+        peak()
+    }
+
+    /**
+     * Adds the spectrum just dechirped (way [p]) to the running sum of the last [ACC_WINDOWS] windows, each
      * over its own mean and capped at [accCap]: no single window, a strong data symbol say, can carry the sum alone.
      */
     private fun accumulate(p: Int, slot: Int) {
@@ -307,39 +391,54 @@ class LoraReceiver(
 
     /**
      * A preamble too faint for each window to peak on its own: the last [ACC_WINDOWS] windows' spectra added up (the
-     * preamble's upchirps all land on the same bin) peak far enough out that noise does so once in 10⁷ windows.
+     * preamble's upchirps all land on the same bin) peak far enough out that noise does so once in 10⁶ windows.
      */
     private fun accumulated() {
         var bestRatio = 0.0
         var bestBin = 0
-        var bestPhase = 0
-        for (p in 0 until OS) {
+        var bestWay = 0
+        for (p in 0 until WAYS) {
             val sum = accSum[p]
             var pk = 0
             var tot = 0.0
             for (k in 0 until n) { tot += sum[k]; if (sum[k] > sum[pk]) pk = k }
             val r = sum[pk] / ((tot - sum[pk]) / (n - 1)).coerceAtLeast(1e-30)
-            if (r > bestRatio && agreed(p, pk)) { bestRatio = r; bestBin = pk; bestPhase = p }
+            if (r > bestRatio && agreed(p, pk)) { bestRatio = r; bestBin = pk; bestWay = p }
         }
         // Found, the windows are followed while the sum still grows on the same bin (fewer of them reach before the
         // preamble), so the estimates of the lock come from windows wholly inside it.
         val pending = accBestWins != null
         if (pending && bestRatio > accBest && circ(bestBin, accBestBin) <= 1 && accExtra < ACC_WINDOWS) {
-            accBest = bestRatio; accBestBin = bestBin; accBestPhase = bestPhase; accExtra++
+            accBest = bestRatio; accBestBin = bestBin; clearest(bestWay, bestBin); accExtra++
             accBestWins = List(ACC_WINDOWS) { accWins[(accHead + it) % ACC_WINDOWS]!! }
             return
         }
         if (pending) {
-            lock(accBestWins!!, accBestPhase, accBestBin)
+            lock(accBestWins!!, accWay, accRef)
             return
         }
         if (bestRatio <= accThreshold) return
-        accBest = bestRatio; accBestBin = bestBin; accBestPhase = bestPhase; accExtra = 0
+        accBest = bestRatio; accBestBin = bestBin; clearest(bestWay, bestBin); accExtra = 0
         accBestWins = List(ACC_WINDOWS) { accWins[(accHead + it) % ACC_WINDOWS]!! }
     }
 
     /**
-     * Whether the windows summed at sample phase [p] agree on bin [k]: none of them peaks clearly on its own elsewhere.
+     * The way and bin to lock on, near those of the sum's peak: with the windows' powers as they are. A strong preamble
+     * reaches the cap on several bins and in several ways, and the noise would choose among them.
+     */
+    private fun clearest(way: Int, bin: Int) {
+        accWay = way; accRef = bin
+        var best = -1f
+        for (p in 0 until WAYS) for (d in -3..3) {
+            val k = (bin + d) and (n - 1)
+            var s = 0f
+            for (w in accRing[p]) s += w[k]
+            if (s > best) { best = s; accWay = p; accRef = k }
+        }
+    }
+
+    /**
+     * Whether the windows summed in way [p] agree on bin [k]: none of them peaks clearly on its own elsewhere.
      * A faint preamble's windows peak hardly above the noise, or on its bin; a stretch of strong data symbols, each
      * window on its own bin, could otherwise carry the sum over its threshold with a single window.
      */
@@ -354,22 +453,23 @@ class LoraReceiver(
         return true
     }
 
-    /** [phase] and [ref] (the preamble's bin) when already known, else -1: they are read from [wins]. */
-    private fun lock(wins: List<Win>, knownPhase: Int, knownRef: Int) {
+    /** The way the preamble was read and its bin there, when already known, else -1: they are read from [wins]. */
+    private fun lock(wins: List<Win>, knownWay: Int, knownRef: Int) {
         preambles++
         run.clear()
         accCount = 0
         accBestWins = null
-        // Sample phase with the most preamble energy, then the fractional frequency offset: the peak turns by
-        // 2π·frac from one symbol to the next.
-        val phase = if (knownPhase >= 0) knownPhase else (0 until OS).maxBy { p -> wins.sumOf { it.pows[p] } }
-        val ref = if (knownRef >= 0) knownRef else wins.map { it.bins[phase] }.groupingBy { it }.eachCount().maxBy { it.value }.key
+        // The way with the most preamble energy, then the fractional frequency offset: the peak turns by 2π·frac from one
+        // symbol to the next (also when half a bin is taken out to read it: that starts over with each window).
+        val way = if (knownWay >= 0) knownWay else (0 until WAYS).maxBy { p -> wins.sumOf { it.pows[p] } }
+        val phase = way / 2
+        val ref = if (knownRef >= 0) knownRef else wins.map { it.bins[way] }.groupingBy { it }.eachCount().maxBy { it.value }.key
         var accRe = 0.0
         var accIm = 0.0
         var prevRe = 0.0
         var prevIm = 0.0
         wins.forEachIndexed { i, w ->
-            dechirpAt(w.pos + phase.toDouble(), ref)
+            dechirpAt(w.pos + phase.toDouble(), ref, if (way and 1 == 1) 0.5 else 0.0)
             if (i > 0) {
                 accRe += pkRe * prevRe + pkIm * prevIm
                 accIm += pkIm * prevRe - pkRe * prevIm
@@ -411,9 +511,9 @@ class LoraReceiver(
         return best
     }
 
-    /** Dechirps at [at] and reads the complex value of bin [bin] instead of the strongest one. */
-    private fun dechirpAt(at: Double, bin: Int) {
-        dechirp(at, 0.0, down = false)
+    /** Dechirps at [at], [shift] bins removed, and reads the complex value of bin [bin] instead of the strongest one. */
+    private fun dechirpAt(at: Double, bin: Int, shift: Double) {
+        dechirp(at, shift, down = false)
         pkRe = wRe[bin].toDouble(); pkIm = wIm[bin].toDouble()
     }
 
@@ -425,24 +525,26 @@ class LoraReceiver(
         if (tooOld(at)) { restart(total - symLen); return true }
         dechirp(at, frac, down = false)
         val up = pkPow
-        dechirp(at, frac, down = true)
+        downchirp()
         // A weak signal's downchirp may miss the detection threshold on its own, and one of the two slots may straddle
         // the sync word. Two ways to find the pair:
         // - each slot peaks on its own, on the same bin (twice the frequency offset), which noise does not; together
         //   they are clearly stronger dechirped down than up and stand as far out as one detection;
         // - or, when neither peak clears the noise alone, the two spectra added (the earlier one allowed a bin of
-        //   drift) peak far enough out that noise does so about once in 10⁵ slots ([sfdPairRatio]).
+        //   drift) peak far enough out that noise does so about once in 10³ slots ([sfdPairRatio]).
         val r = ratio()
         val pairBin = if (prevDownValid) pairPeak() else -1
         if (firstDown >= 0 && slot == firstDown + 1 && r > SFD_SLOT_RATIO && circ(pkBin, firstDownBin) <= 1 &&
             pkPow + firstDownPow > SFD_DOWN_OVER_UP * (up + firstDownUp) && r + firstDownRatio > 2 * DETECT_RATIO
         ) {
             firstDown = slot - 1
+            sfdSure = true
             synchronise(pkBin)
             return true
         }
         if (pairBin >= 0) {
             firstDown = slot - 1
+            sfdSure = pairRatio > sfdSureRatio
             synchronise(pairBin)
             return true
         }
@@ -455,6 +557,27 @@ class LoraReceiver(
         prevDownValid = true
         if (++slot > SEEK_SLOTS) { sfdLost++; restart(at.toLong()) }
         return true
+    }
+
+    /**
+     * The downchirp spectrum of [slot], each bin read where its own offset (half the bin) puts the slot: the sender's
+     * clock runs as far off as its carrier, by up to a chip by now. Three places, for a clock [DRIFT] slow, exact and as
+     * much fast, serve all the bins.
+     */
+    private fun downchirp() {
+        val length = slot.toDouble() * symLen
+        dechirp(grid + length * (1 + DRIFT), frac, down = true)
+        System.arraycopy(wRe, 0, lateRe, 0, n); System.arraycopy(wIm, 0, lateIm, 0, n)
+        dechirp(grid + length * (1 - DRIFT), frac, down = true)
+        System.arraycopy(wRe, 0, earlyRe, 0, n); System.arraycopy(wIm, 0, earlyIm, 0, n)
+        dechirp(grid + length, frac, down = true)
+        // Half way between two places, in bins of twice the offset.
+        val edge = DRIFT * centerHz / (bw / n)
+        for (k in 0 until n) {
+            val b = signed(k)
+            if (b > edge) { wRe[k] = earlyRe[k]; wIm[k] = earlyIm[k] } else if (b < -edge) { wRe[k] = lateRe[k]; wIm[k] = lateIm[k] }
+        }
+        peak()
     }
 
     /**
@@ -473,9 +596,10 @@ class LoraReceiver(
             if (sk > bestS) { bestS = sk; best = k; bestPrev = prev }
         }
         val mean = ((sum - bestS) / (n - 1)).coerceAtLeast(1e-20)
+        pairRatio = bestS / mean
         // Both slots must hold a good part of a downchirp: a strong first downchirp alone, after the sync word, would
         // otherwise pass a slot early.
-        return if (bestS / mean > sfdPairRatio && bestPrev > SFD_PAIR_BALANCE * (bestS - bestPrev)) best else -1
+        return if (pairRatio > sfdPairRatio && bestPrev > SFD_PAIR_BALANCE * (bestS - bestPrev)) best else -1
     }
 
     private fun restart(from: Long) {
@@ -515,9 +639,9 @@ class LoraReceiver(
 
     /** The two sync symbols just before the first downchirp at [d1] carry the network id, 8 bins per nibble. */
     private fun readSyncWord(d1: Double) {
-        dechirp(d1 - 2 * symLen * rho, cfo, down = false)
+        dechirpCentred(d1 - 2 * symLen * rho, cfo)
         val s1 = syncNibble()
-        dechirp(d1 - symLen * rho, cfo, down = false)
+        dechirpCentred(d1 - symLen * rho, cfo)
         val s2 = syncNibble()
         syncWord = (s1 shl 4) or s2
         lastSyncWord = syncWord
@@ -546,7 +670,7 @@ class LoraReceiver(
 
     /** Reads the symbol at [at]; its soft information (labels [reduced] or not) is left in [lastSoft]. */
     private fun readSymbol(at: Double, reduced: Boolean): Int {
-        dechirp(at, cfo, down = false)
+        dechirpCentred(at, cfo)
         snrs += 10 * log10(ratio() / n)
         // The runner-up, away from the peak's own skirt (its neighbours only leak from it).
         var b2 = -1
@@ -580,11 +704,14 @@ class LoraReceiver(
                 Read(bins, soft, ArrayList(snrs)).also { read[t] = it }
             }
             // Hard decisions first at each place, then soft ones (the header checksum decides either way). A header found
-            // only by soft decisions must announce a payload CRC: a frame without one would have nothing else to check it.
+            // only by soft decisions, or after downchirps that noise may have made, must announce a payload CRC: a frame
+            // without one would have nothing else to check it. One without, found by hard decisions, must be what the soft
+            // ones read too: one misread header in 32 passes its checksum.
             for (pass in 0 until 2) for (t in tries.indices) {
                 if (header != null) break
                 val r = readAt(t)
-                val found = (if (pass == 0) LoraPhy.readHeader(r.bins, sf) else if (softDecisions) LoraPhy.readHeaderSoft(r.soft, sf)?.takeIf { it.first.hasCrc } else null) ?: continue
+                val found = (if (pass == 0) LoraPhy.readHeader(r.bins, sf) else if (softDecisions) LoraPhy.readHeaderSoft(r.soft, sf) else null)
+                    ?.takeIf { it.first.hasCrc || (pass == 0 && sfdSure && (!softDecisions || LoraPhy.readHeaderSoft(r.soft, sf)?.first == it.first)) } ?: continue
                 val h = found.first
                 val shift = tries[t]
                 start += shift.toDouble() * symLen * rho
@@ -665,9 +792,9 @@ class LoraReceiver(
 
         /**
          * Threshold on (P₁[k] + max(P₀[k−1..k+1])) over its mean, for two spectra of [n] bins of pure noise (each bin's
-         * power exponential), so that the largest of the n sums passes once in 10⁵: its tail is solved numerically.
+         * power exponential), so that the largest of the n sums passes [rate] of the time: its tail is solved numerically.
          */
-        internal fun sfdPairThreshold(n: Int): Double {
+        internal fun sfdPairThreshold(n: Int, rate: Double = SFD_PAIR_FALSE): Double {
             // P(E + M > x) with E ~ Exp(1) and M the largest of 3 Exp(1); the sum's mean is 1 + 11/6.
             fun tail(x: Double): Double {
                 val steps = 2000
@@ -683,12 +810,12 @@ class LoraReceiver(
             }
             var lo = 1.0
             var hi = 80.0
-            repeat(50) { val mid = (lo + hi) / 2; if (n * tail(mid) > SFD_PAIR_FALSE) lo = mid else hi = mid }
+            repeat(50) { val mid = (lo + hi) / 2; if (n * tail(mid) > rate) lo = mid else hi = mid }
             return hi / (1 + 11.0 / 6)
         }
         /**
-         * Threshold on the peak of [ACC_WINDOWS] noise spectra of [n] bins added up, over their mean, passed by both
-         * sample phases together once in 10⁷ windows: each bin's sum is Gamma(ACC_WINDOWS), its tail solved numerically.
+         * Threshold on the peak of [ACC_WINDOWS] noise spectra of [n] bins added up, over their mean, passed by the
+         * [WAYS] together once in 10⁶ windows: each bin's sum is Gamma(ACC_WINDOWS), its tail solved numerically.
          */
         internal fun accumulatedThreshold(n: Int): Double {
             fun tail(x: Double): Double {
@@ -699,11 +826,11 @@ class LoraReceiver(
             }
             var lo = 1.0
             var hi = 200.0
-            repeat(60) { val mid = (lo + hi) / 2; if (OS * n * tail(mid) > ACC_FALSE) lo = mid else hi = mid }
+            repeat(60) { val mid = (lo + hi) / 2; if (WAYS * n * tail(mid) > ACC_FALSE) lo = mid else hi = mid }
             return hi / ACC_WINDOWS
         }
         private const val ACC_WINDOWS = 4
-        private const val ACC_FALSE = 1e-7
+        private const val ACC_FALSE = 1e-6
         /** A window peaking this far over the summed threshold stands on its own: it must agree with the sum's bin. */
         private const val ACC_LONE = 1.5
         /**
@@ -711,13 +838,32 @@ class LoraReceiver(
          * strong symbol (it straddles them) then stay below it with the other two windows' noise.
          */
         private const val ACC_CAP = 1.25
-        private const val SFD_PAIR_FALSE = 1e-5
+        /**
+         * What passes is a few symbols of deafness now and then, and the header's checksum and the CRC still stand behind:
+         * at 1e-4, one faint frame in eight was lost here.
+         */
+        private const val SFD_PAIR_FALSE = 1e-3
         private const val SFD_PAIR_BALANCE = 0.25
 
         /** Samples per chip expected on input. */
         const val OS = 2
         private const val INTERP = 64
-        private const val MARGIN = 8
+        /** Ways to read a window in the preamble search: on each sample phase, the carrier on a bin, then half way to the next. */
+        private const val WAYS = 2 * OS
+        private const val HALF = 0.70710678f
+        private const val SHARP = 32
+        private const val MARGIN = SHARP / 2 + 2
+        /** The clock error tried on either side of an exact clock: the three places serve senders up to 24 ppm off. */
+        private const val DRIFT = 16e-6
+
+        /** I₀, the modified Bessel function, of the Kaiser window. */
+        private fun bessel(x: Double): Double {
+            var term = 1.0
+            var sum = 1.0
+            var k = 1
+            while (term > 1e-12 * sum) { term *= (x / (2 * k)) * (x / (2 * k)); sum += term; k++ }
+            return sum
+        }
         private const val PREAMBLE_MIN = 5
         /** Peak over the mean of the other bins; noise alone rarely reaches it on several windows on the same bin. */
         private const val DETECT_RATIO = 6.0

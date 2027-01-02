@@ -180,6 +180,8 @@ object SignalProof {
             val rx = SigfoxReceiver(200_000.0) { u, _ -> p = Proof("sigfox", u.idHex) }
             val x = c.band(868.13 * M, 200_000.0, 90e3)
             rx.feed(x.re, x.im, x.size)
+            // A faint carrier is only seen to stop half a second later: a piece may end before.
+            rx.feed(FloatArray(120_000), FloatArray(120_000), 120_000)
             p
         },
         Reader("flarm", { hz, t, c -> hz within 868.1..868.5 && t.widthHz > 20e3 && c.covers(868.3 * M, 150e3) }) { c, _, _ ->
