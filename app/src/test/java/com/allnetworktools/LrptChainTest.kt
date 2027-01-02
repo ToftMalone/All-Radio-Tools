@@ -217,4 +217,23 @@ class LrptChainTest {
             for (g in got) assertTrue(frames.any { it.contentEquals(g) })
         }
     }
+
+    /** The carrier loop slips a quarter turn in the middle: one frame spoilt, or two when it falls between them, not eight. */
+    @Test fun aQuarterTurnCostsAFrameOrTwo() {
+        val rnd = Random(8)
+        val frames = List(16) { LrptTx.transmissionFrame(ByteArray(892).also(rnd::nextBytes)) }
+        var level = 0
+        val coded = ConvTx.encode(LrptTx.bitStream(frames).map { level = level xor it; level }.toIntArray())
+        for (slip in listOf(60_000, 66_000)) {
+            val got = ArrayList<ByteArray>()
+            val link = LrptLink(true) { got += it }
+            fun soft(bit: Int) = ((if (bit == 1) 60 else -60) + (rnd.nextGaussian() * 30).toInt()).coerceIn(-127, 127)
+            // Offset QPSK: turned a quarter, a symbol's I is the Q before, its Q the I, one of them inverted.
+            for (k in 1 until coded.size / 2) {
+                if (k < slip) link.symbol(soft(coded[2 * k]), soft(coded[2 * k + 1])) else link.symbol(-soft(coded[2 * k - 1]), soft(coded[2 * k]))
+            }
+            val right = frames.count { f -> got.any { it.contentEquals(f) } }
+            assertTrue("$right frames, lost ${link.losses} times", right >= 12 && link.losses == 0)
+        }
+    }
 }

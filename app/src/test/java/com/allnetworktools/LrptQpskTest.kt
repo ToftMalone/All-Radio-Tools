@@ -1,5 +1,7 @@
 package com.allnetworktools
 
+import com.allnetworktools.data.sdr.FrameDecoder
+import com.allnetworktools.data.sdr.LrptLink
 import com.allnetworktools.data.sdr.QpskDemodulator
 import com.allnetworktools.data.sdr.rootRaisedCosine
 import java.util.Random
@@ -143,6 +145,40 @@ class LrptQpskTest {
         // 3 s at 2.5 kHz/s after the first: from -4 kHz to +3.5 kHz.
         assertTrue("cfo ${d.cfoHz}", abs(d.cfoHz - 3_500.0) < 300)
         assertTrue("snr ${d.snrDb} dB at the end, $early dB early", d.confirmed && d.snrDb > early - 1.0)
+    }
+
+    /**
+     * A satellite that fades by 6 dB every second and a half, from 6.5 dB a symbol down to where the code gives up (2 dB):
+     * what is sent over that is read, 113 of the 180 frames here. With the carrier loop wide after each search, and the
+     * frames looked for anew after each slip, 87 came out.
+     */
+    @Test fun readsBetweenTheFades() {
+        val good = (41L..43L).sumOf { fading(it) }
+        assertTrue("$good frames", good >= 101)
+    }
+
+    private fun fading(seed: Long): Int {
+        val rnd = Random(seed)
+        val frames = List(60) { LrptTx.transmissionFrame(ByteArray(892).also(rnd::nextBytes)) }
+        var level = 0
+        val bits = LrptTx.bitStream(frames).map { level = level xor it; level }.toIntArray()
+        val (re, im) = QpskTx.waveform(ConvTx.encode(bits), 4.0, 0.7, 15.0, -2_500.0, 288_000.0, 60.0, 42, oqpsk = true, driftHzPerS = 30.0)
+        fun fade(i: Int) = -3 * (1 - cos(2 * PI * i / 288_000.0 / 1.5)) // dB
+        val sigma = sqrt(4 * 0.5 / Math.pow(10.0, 0.65)) // four samples of a unit pulse a symbol
+        for (i in re.indices) {
+            val g = Math.pow(10.0, fade(i) / 20)
+            re[i] = (re[i] * g + rnd.nextGaussian() * sigma).toFloat()
+            im[i] = (im[i] * g + rnd.nextGaussian() * sigma).toFloat()
+        }
+        val decoder = FrameDecoder()
+        var good = 0
+        val link = LrptLink(true) { if (decoder.decode(it) != null) good++ }
+        val d = QpskDemodulator(offsetQ = true) { i, q -> link.symbol(i, q) }
+        for (k in re.indices step 4096) {
+            val n = minOf(4096, re.size - k)
+            d.feed(re.copyOfRange(k, k + n), im.copyOfRange(k, k + n), n)
+        }
+        return good
     }
 
     /** Twenty seconds of noise: the lower thresholds of the averaged search still find nothing in it. */

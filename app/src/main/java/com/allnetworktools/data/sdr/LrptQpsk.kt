@@ -39,7 +39,7 @@ fun rootRaisedCosine(alpha: Double, sps: Int, span: Int): FloatArray {
  * line is looked for in the mean of up to four blocks, against thresholds that keep the false alarms as rare as on one
  * (after OnAir's Meteor receiver). A tone gives that line too: up to three lines are tried in turn, and one whose decisions
  * barely change is dropped. Tracking: the offset is removed, a Gardner detector with cubic interpolation recovers the symbol
- * clock and a decision-directed Costas loop the carrier phase; both loops narrow once pulled in. The offset is taken off
+ * clock and a decision-directed Costas loop the carrier phase; both narrow once pulled in. The offset is taken off
  * before the matched filter, which then sees the spectrum centred. The four-fold phase
  * ambiguity is left to the frame synchroniser. The lock is judged by the fourth-power coherence of the symbols, which
  * stays well above noise down to the 2 to 3 dB where the code still decodes (their spread does not: at 3 dB it is that of
@@ -53,7 +53,6 @@ class QpskDemodulator(
     private val kp: Double = KP,
     private val ki: Double = KI,
     private val alpha: Float = ALPHA,
-    private val beta: Float = BETA,
     private val offsetQ: Boolean = false,
     private val onSymbol: (Int, Int) -> Unit,
 ) {
@@ -135,7 +134,7 @@ class QpskDemodulator(
     private var m4Slow = 2.0
     private var lockSlow = 0.0
     private var alphaNow = alpha.toDouble()
-    private var betaNow = beta.toDouble()
+    private var betaNow = BETA
     private var kpNow = kp
     private var kiNow = ki
 
@@ -280,7 +279,7 @@ class QpskDemodulator(
         prevRe = 0f; prevIm = 0f
         power = 1.0; bad = 0
         m2 = 1.0; m4 = 2.0; c4 = 0.0; c4Slow = 0.0; m4Slow = 2.0; lockSlow = 0.0
-        alphaNow = alpha.toDouble(); betaNow = beta.toDouble(); kpNow = kp; kiNow = ki
+        alphaNow = alpha.toDouble(); betaNow = BETA; kpNow = kp; kiNow = ki
         rRe.fill(0f); rIm.fill(0f)
     }
 
@@ -343,12 +342,12 @@ class QpskDemodulator(
             // The symbol period can wander a little, never collapse: that would stall the loop.
             strobe += (sps - (kpNow * e + integ)).coerceIn(0.5 * sps, 1.5 * sps)
             // Costas carrier loop.
-            val err = (if (pr > 0) 1f else -1f) * pi - (if (pi > 0) 1f else -1f) * pr
+            val err = (pr * SURE).coerceIn(-1f, 1f) * pi - (pi * SURE).coerceIn(-1f, 1f) * pr
             freq += betaNow * err
             theta += freq + alphaNow * err
             if (theta > PI) theta -= 2 * PI else if (theta < -PI) theta += 2 * PI
             // Pulled in: both loops narrow, so that at 2 to 3 dB the noise no longer walks them off.
-            if (symbols == NARROW_SYMBOLS) { alphaNow = NARROW_ALPHA; betaNow = NARROW_BETA; kpNow = kp * 0.25; kiNow = ki * 0.0625 }
+            if (symbols == NARROW_SYMBOLS) { alphaNow = NARROW_ALPHA; kpNow = kp * 0.25; kiNow = ki * 0.0625 }
             // The Doppler moves the carrier by kilohertz over a pass: what the loop has followed goes to the oscillator before
             // the matched filter, which so stays centred on the signal.
             if (symbols > NARROW_SYMBOLS && symbols % 1000 == 999L) { ncoInc += freq / sps; freq = 0.0; cfoHz = ncoInc * sampleRate / (2 * PI) }
@@ -398,13 +397,18 @@ class QpskDemodulator(
         private const val LOST_COHERENCE = 0.07
         private const val CONFIRM_COHERENCE = 0.12
         private const val NARROW_SYMBOLS = 6000L
-        /** The carrier loop once pulled in: a noise bandwidth of about 0.004 of the symbol rate (about 290 Hz). */
+        /**
+         * The carrier loop once pulled in, and its frequency part from the very start: the search already gives the carrier
+         * within a few hertz, and a faster one walked hundreds of hertz away in the noise of a signal coming back from a fade,
+         * then followed nothing for seconds.
+         */
         private const val NARROW_ALPHA = 0.0076
-        private const val NARROW_BETA = 4.0e-5
+        private const val BETA = 4.0e-5
+        /** A branch counts in the phase error by how sure its sign is, in full from half a symbol's size. */
+        private const val SURE = 2f
         private const val KP = 0.02
         private const val KI = 2e-5
         private const val ALPHA = 0.04f
-        private const val BETA = 0.0004f
         private const val SOFT_SCALE = 100f
     }
 }

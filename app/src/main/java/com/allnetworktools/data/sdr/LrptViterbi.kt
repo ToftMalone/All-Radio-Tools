@@ -8,51 +8,33 @@ package com.allnetworktools.data.sdr
  * Input: one pair of soft values per decoded bit, in −127…127, positive for a coded 1.
  */
 class ViterbiK7(private val onBit: (Int) -> Unit) {
-    private val pm = IntArray(64)
-    private val next = IntArray(64)
-    private val steps = BLOCK + DEPTH
-    private val decisions = LongArray(steps)
+    private var pm = IntArray(64)
+    private var next = IntArray(64)
+    private val decisions = LongArray(BLOCK + DEPTH)
+    private val out = IntArray(BLOCK + DEPTH)
     private var count = 0
-    private var started = false
+    private var fresh = 0 // steps since the metrics were last brought back
 
     fun reset() {
-        pm.fill(0); count = 0; started = false
+        pm.fill(0); count = 0; fresh = 0
     }
 
     /** Adds one step: [s1] and [s2] are the soft values of the first and second coded bit. */
     fun push(s1: Int, s2: Int) {
-        // Branch metric per expected pair (e1, e2): correlation with the received signs.
-        val bm0 = -s1 - s2 // 00
-        val bm1 = -s1 + s2 // 01
-        val bm2 = s1 - s2 // 10
-        val bm3 = s1 + s2 // 11
-        var dec = 0L
-        for (ns in 0 until 64) {
-            val u = ns shr 5
-            val p0 = (ns shl 1) and 63
-            val p1 = p0 or 1
-            val m0 = pm[p0] + metric(u, p0, bm0, bm1, bm2, bm3)
-            val m1 = pm[p1] + metric(u, p1, bm0, bm1, bm2, bm3)
-            if (m1 > m0) { next[ns] = m1; dec = dec or (1L shl ns) } else next[ns] = m0
+        decisions[count++] = step(pm, next, s1, s2)
+        val p = pm; pm = next; next = p
+        if (++fresh == BLOCK) {
+            fresh = 0
+            val best = pm[best(pm)]
+            for (i in 0 until 64) pm[i] -= best // keep the metrics in range
         }
-        decisions[count++] = dec
-        var best = Int.MIN_VALUE
-        for (i in 0 until 64) { pm[i] = next[i]; if (next[i] > best) best = next[i] }
-        for (i in 0 until 64) pm[i] -= best // keep the metrics in range
-        if (count == steps) flush()
-    }
-
-    private fun metric(u: Int, p: Int, bm0: Int, bm1: Int, bm2: Int, bm3: Int): Int = when (EXPECT[(u shl 6) or p]) {
-        0 -> bm0; 1 -> bm1; 2 -> bm2; else -> bm3
+        if (count == decisions.size) flush()
     }
 
     /** Traces back from the best state over all pending steps and releases the oldest BLOCK of them. */
     private fun flush() {
-        var best = 0
-        for (i in 1 until 64) if (pm[i] > pm[best]) best = i
-        var state = best
-        val out = IntArray(steps)
-        for (t in steps - 1 downTo 0) {
+        var state = best(pm)
+        for (t in decisions.size - 1 downTo 0) {
             out[t] = state shr 5
             val b = ((decisions[t] shr state) and 1L).toInt()
             state = ((state shl 1) and 63) or b
@@ -66,11 +48,33 @@ class ViterbiK7(private val onBit: (Int) -> Unit) {
         const val BLOCK = 128
         const val DEPTH = 64 // ten constraint lengths
 
-        /** Expected coded pair (first bit in bit 1) for each encoder register value. */
-        private val EXPECT = IntArray(128) { r ->
-            ((Integer.bitCount(r and 0x79) and 1) shl 1) or (Integer.bitCount(r and 0x5B) and 1)
+        /** Signs of the two coded bits on the way from state 2j with a 0: both generators hold the newest and the oldest bit. */
+        private val FIRST = IntArray(32) { j -> if (Integer.bitCount((2 * j) and 0x79) and 1 == 1) 1 else -1 }
+        private val SECOND = IntArray(32) { j -> if (Integer.bitCount((2 * j) and 0x5B) and 1 == 1) 1 else -1 }
+
+        /**
+         * One step of the trellis for all the states, [from] their metrics [to] the next ones; returns one decision a state.
+         * States 2j and 2j + 1 lead to j and j + 32, and the four branches between them carry plus or minus one metric.
+         */
+        internal fun step(from: IntArray, to: IntArray, s1: Int, s2: Int): Long {
+            var low = 0L
+            var high = 0L
+            for (j in 0 until 32) {
+                val m = FIRST[j] * s1 + SECOND[j] * s2
+                val a = from[2 * j]
+                val b = from[2 * j + 1]
+                if (b - m > a + m) { to[j] = b - m; low = low or (1L shl j) } else to[j] = a + m
+                if (b + m > a - m) { to[j + 32] = b + m; high = high or (1L shl j) } else to[j + 32] = a - m
+            }
+            return low or (high shl 32)
         }
 
+        /** The state of highest metric. */
+        internal fun best(metrics: IntArray): Int {
+            var best = 0
+            for (i in 1 until 64) if (metrics[i] > metrics[best]) best = i
+            return best
+        }
     }
 }
 
@@ -86,7 +90,15 @@ class FrameSync(private val onFrame: (ByteArray) -> Unit) {
     var locked = false
         private set
     private var nextAsm = 0L
-    private var misses = 0
+    private var hope = NOWHERE
+
+    /** Markers in a row that were not where they were due, while locked. */
+    var misses = 0
+        private set
+
+    /** Where the last marker was due, while locked: its last bit, counted from 1 since the last reset. */
+    val due: Long get() = nextAsm - FRAME_BITS
+
     private val frame = ByteArray(FRAME_BYTES)
     private var collecting = false
     private var collected = 0 // bits
@@ -94,8 +106,10 @@ class FrameSync(private val onFrame: (ByteArray) -> Unit) {
     var framesEmitted = 0
         private set
 
-    fun reset() {
+    /** Starts again. A marker ending at bit [hope], give or take two, needs no second one: the frames were followed up to there. */
+    fun reset(hope: Long = NOWHERE) {
         reg = 0; pos = 0; candidates.clear(); locked = false; misses = 0; collecting = false; collected = 0
+        this.hope = hope
     }
 
     fun push(bit: Int) {
@@ -121,7 +135,7 @@ class FrameSync(private val onFrame: (ByteArray) -> Unit) {
             // A random pattern inside the data matches about once in 10⁵ bits, so keep every candidate of the last frame
             // instead of only the latest: one false match must not hide the real marker.
             while (candidates.isNotEmpty() && candidates.first() < pos - FRAME_BITS) candidates.removeFirst()
-            if (candidates.contains(pos - FRAME_BITS)) {
+            if (candidates.contains(pos - FRAME_BITS) || pos in hope - 2..hope + 2) {
                 locked = true; misses = 0; candidates.clear()
                 nextAsm = pos + FRAME_BITS
                 startFrame()
@@ -144,5 +158,6 @@ class FrameSync(private val onFrame: (ByteArray) -> Unit) {
         private const val SEARCH_TOLERANCE = 4
         private const val TOLERANCE = 10
         private const val MAX_MISSES = 4
+        private const val NOWHERE = -FRAME_BITS
     }
 }
